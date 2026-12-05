@@ -461,34 +461,8 @@ const AppLayout = () => {
                       image: "assets/icons/sub-icons/pay-pr.png",
                       isAccountant: true,
                     },
-                    {
-                      title: "TB Monthly Yearly",
-                      icon: "BarChart3",
-                      color: "bg-blue-500 text-white",
-                      image: "https://ym.yaikh.com/IMG/dashboard.png",
-                      isAccountant: true,
-                    },
-                    {
-                      title: "TOI",
-                      icon: "Globe",
-                      color: "bg-green-600 text-white",
-                      image: "https://ym.yaikh.com/IMG/global-connection.png",
-                      isAccountant: true,
-                    },
-                    {
-                      title: "Factory Accounting",
-                      icon: "Calculator",
-                      color: "bg-purple-500 text-white",
-                      image: "modules-image/factory-account.png",
-                      isAccountant: true,
-                    },
-                    {
-                      title: "TAX Reporting",
-                      icon: "FileText",
-                      color: "bg-purple-400 text-white",
-                      image: "modules-image/tax-reporting.png",
-                      isAccountant: true,
-                    },
+                    // TB Monthly Yearly, TOI, Factory Accounting and TAX Reporting
+                    // were taken out of i Accounting on 2026-12-05.
                   ]
                 : id === "gatepass"
                   ? [
