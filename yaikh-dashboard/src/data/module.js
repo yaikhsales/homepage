@@ -43,7 +43,7 @@ export const DASHBOARD_DATA = [
         modules: [
           {
             id: "accountant",
-            title: "Accountant",
+            title: "Ai Account",
             image: "IMG/avatars/agent-1.png",
             status: "active",
             demoType: "SUBMENU_PR",
@@ -52,12 +52,20 @@ export const DASHBOARD_DATA = [
           },
           {
             id: "iews",
-            title: "IEWS",
+            title: "IEWS Account",
             image: "IMG/avatars/agent-2.png",
             status: "active",
             demoType: "SUBMENU_IEWS",
             popupTitle: "ADMINISTRATION · ACCOUNTANT",
             description: "I handle e-invoicing — issuing and validating invoices through CamInv / the GDT e-invoice system so every invoice is compliant and traceable."
+          },
+          {
+            id: "sales",
+            title: "Sales",
+            image: "IMG/avatars/agent-39.png",
+            status: "active",
+            popupTitle: "ADMINISTRATION · ACCOUNTANT",
+            description: "I run sales — quotations, customer orders and sales invoices, and I pass every sale straight to the books so income is recorded the day it is made."
           }
         ]
       },
