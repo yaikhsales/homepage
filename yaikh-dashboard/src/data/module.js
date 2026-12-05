@@ -43,7 +43,7 @@ export const DASHBOARD_DATA = [
         modules: [
           {
             id: "accountant",
-            title: "Ai Account",
+            title: "i Accounting",
             image: "IMG/avatars/agent-1.png",
             status: "active",
             demoType: "SUBMENU_PR",
@@ -52,7 +52,7 @@ export const DASHBOARD_DATA = [
           },
           {
             id: "iews",
-            title: "IEWS Account",
+            title: "IEWS ACC",
             image: "IMG/avatars/agent-2.png",
             status: "active",
             demoType: "SUBMENU_IEWS",
