@@ -440,29 +440,10 @@ const AppLayout = () => {
                 ]
               : demoType === "SUBMENU_PR"
                 ? [
-                    {
-                      title: "Verify PR",
-                      icon: "CheckCircle",
-                      color: "bg-yellow-400 text-black",
-                      image: "assets/icons/sub-icons/verify-image.png",
-                      isAccountant: true,
-                    },
-                    {
-                      title: "Approval PR",
-                      icon: "FileCheck",
-                      color: "bg-blue-500 text-white",
-                      image: "assets/icons/sub-icons/approval_images.png",
-                      isAccountant: true,
-                    },
-                    {
-                      title: "Pay PR",
-                      icon: "Banknote",
-                      color: "bg-orange-500 text-white",
-                      image: "assets/icons/sub-icons/pay-pr.png",
-                      isAccountant: true,
-                    },
-                    // TB Monthly Yearly, TOI, Factory Accounting and TAX Reporting
-                    // were taken out of i Accounting on 2026-12-05.
+                    // i Accounting: the topic towers are drawn by
+                    // components/AccountingSections; this marker card tells
+                    // SubMenuView to use that layout.
+                    { title: "i Accounting", accountingTowers: true },
                   ]
                 : id === "gatepass"
                   ? [

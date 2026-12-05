@@ -8,6 +8,7 @@ import GeneralAIAgent from "../general-ag";
 import BotModules from "../chatbot/bot-modules";
 import { PA_BY_SUBMENU_TITLE, PA_TITLE_TO_TOPIC, PA_GRADIENT, PA_NAME } from "../chatbot/pa-owner";
 import VideoViewer from "../components/VideoViewer";
+import AccountingSections from "../components/AccountingSections";
 import { YQMS_CARDS } from "../data/yqmsCards";
 import { FC_CARDS } from "../data/fcCards";
 import { MRP_CARDS } from "../data/mrpCards";
@@ -1017,6 +1018,14 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
             })}
           </div>
         </div>
+      ) : Array.isArray(cards) && cards.some((c) => c.accountingTowers) ? (
+        <AccountingSections
+          translate={translateModuleTitle}
+          onOpen={(moduleTitle) => {
+            setSelectedBotModule(moduleTitle);
+            setIsBotOpen(true);
+          }}
+        />
       ) : isAccountantView ? (
         // Accountant special layout: 3 cards top row, then 3 columns with TAX Reporting under TB Monthly Yearly
         <div className="w-full max-w-6xl px-4">
