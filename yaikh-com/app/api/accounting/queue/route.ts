@@ -16,7 +16,7 @@ import { NextResponse } from "next/server";
 import { ObjectId, type Document } from "mongodb";
 import { getDb } from "@/lib/mongo";
 import {
-  TOPICS, STEPS, REQUEST_PREFIX, VOUCHER_KINDS, TAX_KINDS,
+  TOPICS, STEPS, REQUEST_PREFIX, VOUCHER_KINDS,
   stageOf, rowOf, type Step,
 } from "@/lib/accounting-queue";
 
@@ -92,7 +92,6 @@ export async function POST(req: Request) {
       if (!prefix) return bad("unknown topic");
       const kind = clean(body.kind, 60);
       if (topic === "voucher" && !VOUCHER_KINDS.includes(kind)) return bad("unknown voucher kind");
-      if (topic === "tax" && !TAX_KINDS.includes(kind)) return bad("unknown request kind");
       const who = clean(body.who, 80);
       const description = clean(body.description, 400);
       const amount = Number(body.amount);

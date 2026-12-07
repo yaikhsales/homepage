@@ -19,7 +19,6 @@ const SHOP_TABS = [
   { step: "verify", label: "Check Delivery" },
   { step: "history", label: "Delivery History" },
 ];
-const TAX_KINDS = ["TB Monthly / Yearly", "TOI", "Factory Accounting", "Tax Reporting"];
 const CAN_RAISE = { sr: true, tax: true, voucher: true };
 const NAME_KEY = "yai-acct-name";
 
@@ -50,7 +49,7 @@ function Trail({ acct }) {
 }
 
 function RaiseForm({ topic, kind, onDone, by }) {
-  const [f, setF] = useState({ kind: kind || (topic === "tax" ? TAX_KINDS[0] : ""), who: by || "", dept: "", description: "", amount: "" });
+  const [f, setF] = useState({ kind: kind || "", who: by || "", dept: "", description: "", amount: "" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -70,11 +69,6 @@ function RaiseForm({ topic, kind, onDone, by }) {
   const input = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm";
   return (
     <form onSubmit={submit} className="mb-4 grid gap-2 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200 sm:grid-cols-2">
-      {topic === "tax" && (
-        <select value={f.kind} onChange={set("kind")} className={input}>
-          {TAX_KINDS.map((k) => <option key={k}>{k}</option>)}
-        </select>
-      )}
       <input required placeholder="Requested by" value={f.who} onChange={set("who")} className={input} />
       <input placeholder="Department" value={f.dept} onChange={set("dept")} className={input} />
       <input required type="number" min="0" step="0.01" placeholder="Amount (USD)" value={f.amount} onChange={set("amount")} className={input} />

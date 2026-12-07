@@ -55,7 +55,9 @@ export const DASHBOARD_DATA = [
             title: "IEWS ACC",
             image: "IMG/avatars/agent-2.png",
             status: "active",
-            demoType: "SUBMENU_IEWS",
+            // IEWS accounts live on GK SMART's own site: open its sign-in.
+            demoType: "EXTERNAL_URL",
+            url: "https://www.ggmt.sg/login",
             popupTitle: "ADMINISTRATION · ACCOUNTANT",
             description: "I handle e-invoicing — issuing and validating invoices through CamInv / the GDT e-invoice system so every invoice is compliant and traceable."
           },

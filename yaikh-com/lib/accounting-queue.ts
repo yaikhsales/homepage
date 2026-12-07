@@ -7,7 +7,7 @@
  * accounting steps, which are the same for every topic:
  *
  *   1. Verify Request          — the accountant checks the request
- *   2. Approve <the request>   — e.g. Approve Purchase Request
+ *   2. The request itself      — e.g. Purchase Request, approved here
  *   3. Cashier Payout / Bank Transfer
  *   4. History                 — paid or rejected
  *
@@ -114,7 +114,6 @@ export const VOUCHER_KINDS = [
   "Bank Income Voucher",
   "Cash Income Voucher",
 ];
-export const TAX_KINDS = ["TB Monthly / Yearly", "TOI", "Factory Accounting", "Tax Reporting"];
 
 export function stageOf(topic: Topic, doc: Document): Step {
   const s = doc?.acct?.stage;
