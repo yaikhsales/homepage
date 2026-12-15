@@ -130,3 +130,44 @@ export async function sendSubscriptionOtp(input: OtpEmail) {
     );
   }
 }
+
+type EcomMail = {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  /** Same key twice = Outlook sends once. */
+  idempotencyKey: string;
+};
+
+/** Any other mail from the ecom mailbox (event confirmations, …). */
+export async function sendEcomMail(input: EcomMail) {
+  const config = getMicrosoftGraphConfig();
+  const accessToken = await getMicrosoftGraphAccessToken(config);
+  const response = await graphFetch(
+    `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(config.sender)}/sendMail`,
+    {
+      method: "POST",
+      cache: "no-store",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": input.idempotencyKey,
+      },
+      body: JSON.stringify({
+        message: {
+          subject: input.subject,
+          body: { contentType: "HTML", content: input.html },
+          toRecipients: [{ emailAddress: { address: input.to } }],
+        },
+        saveToSentItems: true,
+      }),
+    },
+  );
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    const code = normalizedGraphErrorCode(payload);
+    logGraphFailure(response.status, code);
+    throw new MicrosoftGraphError("Microsoft Outlook could not send the email.", response.status, code);
+  }
+}

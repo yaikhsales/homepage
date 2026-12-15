@@ -13,6 +13,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { randomBytes } from "crypto";
 import { getDb } from "@/lib/mongo";
+import { sendEventConfirmation } from "@/lib/event-email";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 
@@ -154,6 +155,25 @@ export async function POST(request: Request, { params }: { params: { id: string 
       },
       { upsert: true }
     );
+
+    // Confirmation email from ecom@yaikh.com when they left an address. Not
+    // awaited: the guest's form never waits on Outlook. The outcome lands on
+    // the row as `confirmEmail` so the registry can show sent / failed.
+    if (email) {
+      const saved = await regs.findOne({ eventId: params.id, identity }, { projection: { _id: 1 } });
+      if (saved) {
+        void sendEventConfirmation({
+          regId: String(saved._id),
+          to: email,
+          name,
+          code: checkInCode,
+          day: date,
+          event: event as Record<string, string>,
+        })
+          .then((confirmEmail) => regs.updateOne({ _id: saved._id }, { $set: { confirmEmail } }))
+          .catch(() => {});
+      }
+    }
 
     return NextResponse.json({ ok: true, registered: true, attendDays, checkInCode, name });
   } catch (err) {
