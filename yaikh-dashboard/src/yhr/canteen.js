@@ -61,7 +61,7 @@ const Canteen = ({ onBack }) => {
     },
     {
       id: 3,
-      name: "Sin Khun",
+      name: "Ouk Sambath",
       gender: "MALE",
       phone: "+855 015 445 667",
       department: "Engineering",
@@ -73,7 +73,7 @@ const Canteen = ({ onBack }) => {
     },
     {
       id: 4,
-      name: "Voun Samnang",
+      name: "Prum Vibol",
       gender: "MALE",
       phone: "+855 099 556 778",
       department: "HR",
@@ -85,7 +85,7 @@ const Canteen = ({ onBack }) => {
     },
     {
       id: 5,
-      name: "Set Sophy",
+      name: "Meas Sopheap",
       gender: "FEMALE",
       phone: "+855 088 667 889",
       department: "Operations",
@@ -97,7 +97,7 @@ const Canteen = ({ onBack }) => {
     },
     {
       id: 6,
-      name: "Ton Sreyneang",
+      name: "Phal Sreyleak",
       gender: "FEMALE",
       phone: "+855 081 223 998",
       department: "Production",
@@ -121,7 +121,7 @@ const Canteen = ({ onBack }) => {
     },
     {
       id: 8,
-      name: "Sobon Sreypich",
+      name: "Nget Sreyroth",
       gender: "FEMALE",
       phone: "+855 010 778 334",
       department: "Engineering",
@@ -133,7 +133,7 @@ const Canteen = ({ onBack }) => {
     },
     {
       id: 9,
-      name: "Yeom Chetra",
+      name: "Kong Piseth",
       gender: "MALE",
       phone: "+855 012 889 001",
       department: "Production",

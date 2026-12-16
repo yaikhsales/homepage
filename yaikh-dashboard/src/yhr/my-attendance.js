@@ -92,7 +92,7 @@ const MyAttendance = ({ onBack }) => {
     },
     {
       id: "TS00004171",
-      name: "Sin Khun",
+      name: "Ouk Sambath",
       sex: "Male",
       position: "Backend Dev",
       startDate: "19/11/2025",
@@ -106,17 +106,17 @@ const MyAttendance = ({ onBack }) => {
     const photoDetails = [
       {
         photo: "/assets/Yaikh-Uploads/H01_00004177_20260112101013.jpeg",
-        name: "Voun Samnang",
+        name: "Prum Vibol",
         gender: "Male",
       },
       {
         photo: "/assets/Yaikh-Uploads/H01_00004193_20260110100532.jpeg",
-        name: "Set Sophy",
+        name: "Meas Sopheap",
         gender: "Female",
       },
       {
         photo: "/assets/Yaikh-Uploads/H01_00004198_20251215163335.jpeg",
-        name: "Ton Sreyneang",
+        name: "Phal Sreyleak",
         gender: "Female",
       },
       {
@@ -126,7 +126,7 @@ const MyAttendance = ({ onBack }) => {
       },
       {
         photo: "/assets/Yaikh-Uploads/H01_00004202_20260110100639.jpeg",
-        name: "Sobon Sreypich",
+        name: "Nget Sreyroth",
         gender: "Female",
       },
       {
@@ -146,7 +146,7 @@ const MyAttendance = ({ onBack }) => {
       },
       {
         photo: "/assets/Yaikh-Uploads/H01_00004220_20260108154036.jpeg",
-        name: "Sokhim",
+        name: "Sokha",
         gender: "Female",
       },
     ];

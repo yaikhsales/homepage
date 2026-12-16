@@ -66,7 +66,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM6472",
-      name: "Sin Khun",
+      name: "Ouk Sambath",
       sex: "Male",
       position: "IT",
       startDate: "15/07/2024",
@@ -82,7 +82,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM1234",
-      name: "Set Sophy",
+      name: "Meas Sopheap",
       sex: "Female",
       position: "HR Supervisor",
       startDate: "26/07/2024",
@@ -90,7 +90,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM5678",
-      name: "Ton Sreyneang",
+      name: "Phal Sreyleak",
       sex: "Female",
       position: "Admin Supervisor",
       startDate: "26/07/2024",
@@ -106,7 +106,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM3456",
-      name: "Sobon Sreypich",
+      name: "Nget Sreyroth",
       sex: "Female",
       position: "General Affairs Manager",
       startDate: "26/07/2024",
@@ -138,7 +138,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM0123",
-      name: "Sokhim",
+      name: "Sokha",
       sex: "Female",
       position: "CSR Manager",
       startDate: "26/07/2024",
@@ -146,7 +146,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM4567",
-      name: "Samnang",
+      name: "Vibol",
       sex: "Male",
       position: "HR Supervisor",
       startDate: "26/07/2024",
@@ -154,7 +154,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM8901",
-      name: "Sophy",
+      name: "Sopheap",
       sex: "Female",
       position: "Admin Supervisor",
       startDate: "26/07/2024",
@@ -162,7 +162,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM2346",
-      name: "Phanith",
+      name: "Rithy",
       sex: "Male",
       position: "Administration Clerk",
       startDate: "26/07/2024",
@@ -170,7 +170,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM5679",
-      name: "Thida",
+      name: "Chanthy",
       sex: "Female",
       position: "General Affairs Manager",
       startDate: "26/07/2024",
@@ -194,7 +194,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM7891",
-      name: "Noeun",
+      name: "Sarin",
       sex: "Male",
       position: "IT",
       startDate: "26/07/2024",
@@ -202,7 +202,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM2347",
-      name: "Phanny",
+      name: "Sokunthea",
       sex: "Female",
       position: "CSR Manager",
       startDate: "26/07/2024",
@@ -253,22 +253,22 @@ const ChecklistAttendance = ({ onBack }) => {
       },
       {
         photo: "/assets/Yaikh-Uploads/H01_00004171_20260108143914.jpeg",
-        name: "Sin Khun",
+        name: "Ouk Sambath",
         gender: "Male",
       },
       {
         photo: "/assets/Yaikh-Uploads/H01_00004177_20260112101013.jpeg",
-        name: "Voun Samnang",
+        name: "Prum Vibol",
         gender: "Male",
       },
       {
         photo: "/assets/Yaikh-Uploads/H01_00004193_20260110100532.jpeg",
-        name: "Set Sophy",
+        name: "Meas Sopheap",
         gender: "Female",
       },
       {
         photo: "/assets/Yaikh-Uploads/H01_00004198_20251215163335.jpeg",
-        name: "Ton Sreyneang",
+        name: "Phal Sreyleak",
         gender: "Female",
       },
       {
@@ -278,7 +278,7 @@ const ChecklistAttendance = ({ onBack }) => {
       },
       {
         photo: "/assets/Yaikh-Uploads/H01_00004202_20260110100639.jpeg",
-        name: "Sobon Sreypich",
+        name: "Nget Sreyroth",
         gender: "Female",
       },
       {
