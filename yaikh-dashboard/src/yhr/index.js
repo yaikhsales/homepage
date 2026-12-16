@@ -286,11 +286,11 @@ const YHR = ({ onBack }) => {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 overflow-y-auto p-6 sm:p-8 bg-gradient-to-b from-gray-50 to-gray-100">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gradient-to-b from-gray-50 to-gray-100">
         {!showAttendantSubMenu && !showFWCMSSubMenu && !showBenefitSubMenu ? (
-          <div className="max-w-[1500px] mx-auto flex flex-col lg:flex-row gap-8 lg:gap-0">
+          <div className="max-w-[1500px] flex flex-col lg:flex-row gap-8 lg:gap-0">
             {/* Common column — the same 4 for every HR team member */}
-            <div className="lg:w-[170px] shrink-0 lg:pr-8 lg:border-r lg:border-black">
+            <div className="lg:w-[150px] shrink-0 lg:pr-6 lg:border-r lg:border-black">
               <h2 className="text-2xl font-bold text-black mb-6 opacity-0 hidden lg:block select-none" aria-hidden="true">.</h2>
               <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-1 gap-4">
                 {commonModules.map((m) => {
@@ -299,26 +299,26 @@ const YHR = ({ onBack }) => {
                     <button
                       key={m.title}
                       onClick={m.onClick}
-                      className={`bg-gradient-to-br ${m.color} ${m.shadow} text-white rounded-xl shadow-lg hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 flex flex-col items-center justify-center gap-2 h-[120px] w-full relative overflow-hidden group`}
+                      className={`bg-gradient-to-br ${m.color} ${m.shadow} text-white rounded-xl shadow-lg hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 flex flex-col items-center justify-center gap-2 h-[104px] w-full relative overflow-hidden group`}
                     >
                       <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                       <div className="relative z-10 flex items-center justify-center w-12 h-12 bg-white/15 rounded-xl ring-1 ring-white/25">
                         <Icon className="w-7 h-7 text-white" strokeWidth={1.75} />
                       </div>
-                      <span className="relative z-10 font-bold text-xs text-center leading-tight">{translateModuleTitle(m.title)}</span>
+                      <span className="relative z-10 font-bold text-sm text-center leading-tight">{translateModuleTitle(m.title)}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
             {/* Two Column Layout */}
-            <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-0 relative lg:pl-8">
+            <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-0 relative lg:pl-6">
               {/* Left Column - YHR Modules */}
-              <div className="flex flex-col pr-0 lg:pr-12 pb-8 lg:pb-0">
+              <div className="flex flex-col pr-0 lg:pr-8 pb-8 lg:pb-0">
                 <h2 className="text-2xl font-bold text-black mb-6">
                   {t("yhr")}
                 </h2>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 auto-rows-fr">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-4 auto-rows-fr">
                   {yhrModules.map((module, idx) => {
                     const Icon = YHR_ICONS[module.title];
                     return (
@@ -381,7 +381,7 @@ const YHR = ({ onBack }) => {
                         className={`
                           ${module.color} 
                           text-white 
-                          p-6 
+                          p-4 
                           rounded-xl 
                           shadow-lg 
                           ${module.shadow}
@@ -395,7 +395,7 @@ const YHR = ({ onBack }) => {
                           items-center 
                           justify-center 
                           gap-4
-                          h-[180px]
+                          h-[136px]
                           w-full
                           relative
                           overflow-hidden
@@ -406,10 +406,10 @@ const YHR = ({ onBack }) => {
                         <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
 
                         {/* Icon Container */}
-                        <div className="relative z-10 flex items-center justify-center w-20 h-20 mb-2 bg-white/15 rounded-2xl backdrop-blur-sm ring-1 ring-white/25 shadow-inner">
+                        <div className="relative z-10 flex items-center justify-center w-14 h-14 bg-white/15 rounded-2xl backdrop-blur-sm ring-1 ring-white/25 shadow-inner">
                           {Icon ? (
                             <Icon
-                              className="w-11 h-11 text-white drop-shadow-lg"
+                              className="w-8 h-8 text-white drop-shadow-lg"
                               strokeWidth={1.75}
                             />
                           ) : (
@@ -418,7 +418,7 @@ const YHR = ({ onBack }) => {
                         </div>
 
                         {/* Text Label */}
-                        <span className="relative z-10 font-bold text-sm text-center leading-tight drop-shadow-md">
+                        <span className="relative z-10 font-bold text-base text-center leading-tight drop-shadow-md">
                           {translateModuleTitle(module.title)}
                         </span>
                       </button>
@@ -431,11 +431,11 @@ const YHR = ({ onBack }) => {
               <div className="hidden lg:block absolute left-1/2 top-0 bottom-0 w-[1px] bg-black transform -translate-x-1/2"></div>
 
               {/* Right Column - Salary Bill Modules */}
-              <div className="flex flex-col pl-0 lg:pl-12">
+              <div className="flex flex-col pl-0 lg:pl-8">
                 <h2 className="text-2xl font-bold text-black mb-6">
                   {t("salaryBill")}
                 </h2>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 auto-rows-fr">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-4 auto-rows-fr">
                   {salaryBillModules.map((module, idx) => {
                     const Icon = SALARY_BILL_ICONS[module.title];
                     return (
@@ -445,7 +445,7 @@ const YHR = ({ onBack }) => {
                         className={`
                           ${module.color} 
                           text-white 
-                          p-6 
+                          p-4 
                           rounded-xl 
                           shadow-lg 
                           ${module.shadow}
@@ -459,7 +459,7 @@ const YHR = ({ onBack }) => {
                           items-center 
                           justify-center 
                           gap-4
-                          h-[180px]
+                          h-[136px]
                           w-full
                           relative
                           overflow-hidden
@@ -470,10 +470,10 @@ const YHR = ({ onBack }) => {
                         <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
 
                         {/* Icon Container */}
-                        <div className="relative z-10 flex items-center justify-center w-20 h-20 mb-2 bg-white/15 rounded-2xl backdrop-blur-sm ring-1 ring-white/25 shadow-inner">
+                        <div className="relative z-10 flex items-center justify-center w-14 h-14 bg-white/15 rounded-2xl backdrop-blur-sm ring-1 ring-white/25 shadow-inner">
                           {Icon ? (
                             <Icon
-                              className="w-11 h-11 text-white drop-shadow-lg"
+                              className="w-8 h-8 text-white drop-shadow-lg"
                               strokeWidth={1.75}
                             />
                           ) : (
@@ -482,7 +482,7 @@ const YHR = ({ onBack }) => {
                         </div>
 
                         {/* Text Label */}
-                        <span className="relative z-10 font-bold text-sm text-center leading-tight drop-shadow-md">
+                        <span className="relative z-10 font-bold text-base text-center leading-tight drop-shadow-md">
                           {translateModuleTitle(module.title)}
                         </span>
                       </button>

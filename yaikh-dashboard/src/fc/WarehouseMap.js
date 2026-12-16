@@ -284,7 +284,7 @@ const WarehouseMap = ({ onBack }) => {
 
   return (
     <div ref={topRef} style={{ paddingTop: topPad }} className="yai-pa-aware min-h-screen bg-slate-900 text-slate-200 px-4 md:px-6 pb-6 font-sans">
-      <style>{`body.yai-pa-open .yai-pa-aware { padding-right: 436px; }`}</style>
+      <style>{`body.yai-pa-open .yai-pa-aware { padding-right: 484px; }`}</style>
       <NavCover />
       {/* one toolbar line: back, title and day, the key figures, refresh */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-2">

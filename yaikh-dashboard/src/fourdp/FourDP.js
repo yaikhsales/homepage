@@ -108,7 +108,7 @@ function LinePop({ pop, onClose, onOpen, onSketch }) {
     window.addEventListener("keydown", key);
     return () => { live = false; clearInterval(t); window.removeEventListener("keydown", key); };
   }, [line, order, garment, onClose]);
-  const room = window.innerWidth - (document.body.classList.contains("yai-pa-open") ? 436 : 0);
+  const room = window.innerWidth - (document.body.classList.contains("yai-pa-open") ? 484 : 0);
   const W = Math.min(760, room - 24);
   const left = Math.max(8, Math.min(pop.x - 120, room - W - 12));
   const below = pop.y < window.innerHeight / 2;
@@ -171,7 +171,7 @@ function StatusPop({ pop, onTab, onClose }) {
   }, [onClose]);
   const W = 430;
   // Stay clear of the department PA panel on the right while it is open.
-  const room = window.innerWidth - (document.body.classList.contains("yai-pa-open") ? 436 : 0);
+  const room = window.innerWidth - (document.body.classList.contains("yai-pa-open") ? 484 : 0);
   const left = Math.max(8, Math.min(pop.x - 40, room - W - 12));
   // Open below the bubble in the top half of the screen, above it in the bottom half, so the feed is never cut off.
   const below = pop.y < window.innerHeight / 2;
@@ -451,7 +451,7 @@ const FourDP = () => {
   return (
     <div className="yai-pa-aware min-h-screen bg-slate-900 text-slate-200 px-3 pb-3 pt-28 font-sans">
       {/* Leave room for the department PA panel while it is open (body.yai-pa-open is set by the PA mount). */}
-      <style>{`body.yai-pa-open .yai-pa-aware { padding-right: 436px; }`}</style>
+      <style>{`body.yai-pa-open .yai-pa-aware { padding-right: 484px; }`}</style>
       <div className="flex gap-3 items-start">
         {/* LEFT — topics */}
         <aside className="w-40 flex-shrink-0 rounded-xl border border-slate-700 bg-slate-800/60 p-1.5 sticky top-28">
