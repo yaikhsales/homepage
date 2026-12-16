@@ -4,7 +4,8 @@
  * Payslip · Profile · Leave. A team leave calendar on top shows who is off each day.
  * Demo has no login, so "Viewing as" picks the team (HR by default, or any department /
  * sewing line). People = the demo workforce (/api/workforce-master, fake names only).
- * Leave = /api/hr-leave (the Leave fork); until it exists the calendar says so.
+ * Leave = /api/hr-leave (Leave app): approved + pending requests for the month; Sundays and
+ * public holidays are not leave days. The Leave button opens the Leave app on that person.
  * The 1,032-person simulated directory stays one click away.
  */
 import React, { useEffect, useMemo, useState } from "react";
@@ -40,7 +41,7 @@ function normLeave(x) {
   const to = String(x.to || x.end_date || x.end || from).slice(0, 10);
   const status = String(x.status || "approved").toLowerCase();
   if (!emp || !from || /reject|cancel/.test(status)) return null;
-  return { emp, from, to, type: x.type || x.leave_type || "Leave", status, absent: /absent|awol|unpaid absence/i.test(x.type || x.leave_type || "") };
+  return { emp, from, to, type: titleCase(x.type || x.leave_type || "Leave"), status, pending: /pending/.test(status), half: x.half_day || null, days: x.days, absent: /absent|awol/i.test(x.type || x.leave_type || "") };
 }
 
 export default function MyTeam({ onBack }) {
@@ -48,7 +49,7 @@ export default function MyTeam({ onBack }) {
   const [people, setPeople] = useState([]);
   const [err, setErr] = useState(false);
   const [team, setTeam] = useState(HR_KEY);
-  const [leave, setLeave] = useState({ state: "loading", items: [] });
+  const [leave, setLeave] = useState({ state: "loading", items: [], holidays: [] });
   const [pop, setPop] = useState(null); // { kind, person }
   const ym = today().slice(0, 7);
   const days = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
@@ -58,11 +59,11 @@ export default function MyTeam({ onBack }) {
       .then((r) => r.json())
       .then((j) => { if (!j?.ok) throw new Error(); setPeople((j.items || []).filter((p) => p.status === "active" || p.status === "leave")); })
       .catch(() => setErr(true));
-    fetch(`/api/hr-leave?month=${ym}`)
+    fetch(`/api/hr-leave?from=${ym}-01&to=${ym}-${String(days).padStart(2, "0")}&status=approved,pending_supervisor,pending_hr`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((j) => setLeave({ state: j?.ok === false ? "missing" : "ok", items: (j.items || j.leaves || j.requests || []).map(normLeave).filter(Boolean) }))
-      .catch(() => setLeave({ state: "missing", items: [] }));
-  }, [ym]);
+      .then((j) => setLeave({ state: j?.ok === false ? "missing" : "ok", items: (j.items || []).map(normLeave).filter(Boolean), holidays: (j.holidays || []).map((h) => h.date) }))
+      .catch(() => setLeave({ state: "missing", items: [], holidays: [] }));
+  }, [ym, days]);
 
   const teams = useMemo(() => {
     const m = new Map();
@@ -81,8 +82,10 @@ export default function MyTeam({ onBack }) {
   const head = members[0];
 
   const leaveOf = (no) => leave.items.filter((l) => l.emp === no);
+  const offDay = (d) => new Date(`${d}T00:00:00`).getDay() === 0 || leave.holidays.includes(d);
+  const leaveOn = (p, d) => (offDay(d) ? null : leaveOf(p.no).find((l) => l.from <= d && d <= l.to));
   const statusOn = (p, d) => {
-    const hit = leaveOf(p.no).find((l) => l.from <= d && d <= l.to);
+    const hit = leaveOn(p, d);
     if (hit) return hit.absent ? "absent" : "leave";
     if (d === today() && p.status === "leave") return "leave";
     return "present";
@@ -127,9 +130,9 @@ export default function MyTeam({ onBack }) {
             <div className="rounded-xl border border-slate-200 bg-white mb-4 overflow-hidden">
               <div className="px-3 py-2 border-b border-slate-100 flex flex-wrap items-center gap-2">
                 <div className="font-bold text-sm">ប្រតិទិនច្បាប់ក្រុម · Team leave calendar — {MONTHS[Number(ym.slice(5, 7)) - 1]} {ym.slice(0, 4)}</div>
-                <span className="ml-auto flex items-center gap-2 text-[11px] text-slate-500"><i className="inline-block w-3 h-3 rounded bg-amber-300" /> on leave <i className="inline-block w-3 h-3 rounded bg-rose-400" /> absent <i className="inline-block w-3 h-3 rounded bg-slate-100 border border-slate-200" /> Sunday</span>
+                <span className="ml-auto flex items-center gap-2 text-[11px] text-slate-500"><i className="inline-block w-3 h-3 rounded bg-amber-300" /> on leave <i className="inline-block w-3 h-3 rounded bg-rose-400" /> absent <i className="inline-block w-3 h-3 rounded bg-amber-100 border border-amber-300" /> pending <i className="inline-block w-3 h-3 rounded bg-slate-100 border border-slate-200" /> Sunday / holiday</span>
               </div>
-              {leave.state === "missing" && <div className="px-3 py-1.5 text-[12px] bg-amber-50 text-amber-800 border-b border-amber-100">The Leave feed (hr_leave) is being built — days will fill in as soon as it is live. Everyone shows present until then.</div>}
+              {leave.state === "missing" && <div className="px-3 py-1.5 text-[12px] bg-amber-50 text-amber-800 border-b border-amber-100">Leave data could not be loaded — everyone shows present.</div>}
               <div className="overflow-x-auto">
                 <table className="text-[11px] border-collapse">
                   <thead>
@@ -137,7 +140,7 @@ export default function MyTeam({ onBack }) {
                       <th className="sticky left-0 bg-white text-left px-2 py-1 font-semibold text-slate-500 min-w-[150px]">Name</th>
                       {Array.from({ length: days }, (_, i) => {
                         const d = `${ym}-${String(i + 1).padStart(2, "0")}`;
-                        const sun = new Date(`${d}T00:00:00`).getDay() === 0;
+                        const sun = offDay(d);
                         return <th key={d} className={`w-6 text-center font-semibold ${d === today() ? "text-indigo-700" : sun ? "text-slate-300" : "text-slate-500"}`}>{i + 1}</th>;
                       })}
                     </tr>
@@ -148,10 +151,9 @@ export default function MyTeam({ onBack }) {
                         <td className="sticky left-0 bg-white px-2 py-0.5 whitespace-nowrap font-semibold text-slate-700">{p.name_en}</td>
                         {Array.from({ length: days }, (_, i) => {
                           const d = `${ym}-${String(i + 1).padStart(2, "0")}`;
-                          const sun = new Date(`${d}T00:00:00`).getDay() === 0;
-                          const s = statusOn(p, d);
-                          const cls = s === "leave" ? "bg-amber-300" : s === "absent" ? "bg-rose-400" : sun ? "bg-slate-100" : "";
-                          return <td key={d} className={`p-0 ${d === today() ? "ring-1 ring-inset ring-indigo-300" : ""}`}><div className={`w-6 h-5 ${cls}`} title={s !== "present" ? `${p.name_en}: ${LABEL[s]} ${d}` : undefined} /></td>;
+                          const hit = leaveOn(p, d);
+                          const cls = hit ? (hit.absent ? "bg-rose-400" : hit.pending ? "bg-amber-100 border border-amber-300" : "bg-amber-300") : offDay(d) ? "bg-slate-100" : "";
+                          return <td key={d} className={`p-0 ${d === today() ? "ring-1 ring-inset ring-indigo-300" : ""}`}><div className={`w-6 h-5 ${cls}`} title={hit ? `${p.name_en}: ${hit.type}${hit.half ? ` (${hit.half})` : ""} ${hit.from}${hit.to !== hit.from ? ` → ${hit.to}` : ""} · ${hit.status.replace(/_/g, " ")}` : undefined} /></td>;
                         })}
                       </tr>
                     ))}
@@ -186,7 +188,7 @@ export default function MyTeam({ onBack }) {
                             <div className="mt-2 flex gap-1">
                               <button onClick={() => setPop({ kind: "payslip", person: p })} className={`${btn} border-indigo-200 text-indigo-700 hover:bg-indigo-50`}><Receipt size={12} /> Payslip</button>
                               <button onClick={() => setPop({ kind: "profile", person: p })} className={`${btn} border-slate-200 text-slate-600 hover:bg-slate-50`}><UserRound size={12} /> Profile</button>
-                              <button onClick={() => setPop({ kind: "leave", person: p })} className={`${btn} border-amber-200 text-amber-700 hover:bg-amber-50`}><CalendarX2 size={12} /> Leave</button>
+                              <button onClick={() => navigate(`/dashboard/hr-leave?emp=${encodeURIComponent(p.no)}&tab=me`)} className={`${btn} border-amber-200 text-amber-700 hover:bg-amber-50`}><CalendarX2 size={12} /> Leave</button>
                             </div>
                           </div>
                         );
@@ -223,7 +225,7 @@ export default function MyTeam({ onBack }) {
               <div className="p-4 text-sm">
                 {leave.state === "missing" ? <div className="text-slate-500">The Leave app (hr_leave) is being built. {pop.person.name_en}'s leave balance and requests will show here once it is live.</div>
                   : leaveOf(pop.person.no).length === 0 ? <div className="text-slate-500">No leave this month.</div>
-                  : leaveOf(pop.person.no).map((l, i) => <div key={i} className="flex justify-between border-b border-slate-100 py-1.5"><span className="font-semibold">{l.type}</span><span className="text-slate-600">{l.from}{l.to !== l.from ? ` → ${l.to}` : ""} · {l.status}</span></div>)}
+                  : leaveOf(pop.person.no).map((l, i) => <div key={i} className="flex justify-between border-b border-slate-100 py-1.5"><span className="font-semibold">{l.type}</span><span className="text-slate-600">{l.from}{l.to !== l.from ? ` → ${l.to}` : ""} · {l.status.replace(/_/g, " ")}</span></div>)}
               </div>
             )}
           </div>
