@@ -12,7 +12,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Receipt, UserRound, CalendarX2, X, Search, Minus, Plus, Maximize2, ChevronDown, ChevronUp } from "lucide-react";
-import { buildTree, layout, subtree, BAND_NAME, BAND_KM, BAND_SHORT, BW, BH, SH, SG, SP } from "./org-tree";
+import { buildTree, layout, subtree, BAND_NAME, BAND_KM, BAND_SHORT, BW, BH, SH, SG, SP, LEFT } from "./org-tree";
 import { PayslipViewer } from "./payslip-viewer";
 import { deptOf } from "../salary-bill/payroll-lines";
 import { NAV_BOTTOM } from "../components/ScreenTop";
@@ -66,7 +66,8 @@ function toUnit(list) {
     return { id: p.no, name: p.name_en || p.no, title: titleOf(p), deptId: d, line: p.line || "", level: r < 4 ? LEVELS[r] : PRODUCTION.has(d) ? "worker" : "staff", src: p };
   });
   const names = [...new Set(people.map((p) => p.deptId))];
-  const headOf = (d) => people.filter((p) => p.deptId === d).sort((a, b) => rank(a.src) - rank(b.src) || a.name.localeCompare(b.name))[0]?.id;
+  const deputy = (p) => (/assistant|asst|deputy|coordinator|junior/i.test(p.title) ? 1 : 0); // the manager heads, not the assistant
+  const headOf = (d) => people.filter((p) => p.deptId === d).sort((a, b) => rank(a.src) - rank(b.src) || deputy(a) - deputy(b) || a.name.localeCompare(b.name))[0]?.id;
   const depts = names.map((d) => ({
     id: d, name: d, side: PRODUCTION.has(d) ? "production" : "admin", headId: headOf(d),
     parentId: d === "Management" ? null : UNDER_PRODUCTION.has(d) && names.includes("Production") ? "Production" : names.includes("Management") ? "Management" : null,
@@ -91,6 +92,7 @@ export default function MyTeam() {
   const [q, setQ] = useState("");
   const [scale, setScale] = useState(0);
   const [scrollTop, setScrollTop] = useState(0);
+  const [wrapW, setWrapW] = useState(0);
   const [calOpen, setCalOpen] = useState(true);
   const [leave, setLeave] = useState({ state: "loading", items: [], holidays: [] });
   const [pop, setPop] = useState(null);
@@ -137,10 +139,17 @@ export default function MyTeam() {
   };
   useLayoutEffect(() => { setScale(fitTo(focus ? 0.6 : 0.3)); }, [L]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
+    const w = wrap.current; if (!w) return undefined;
+    const ro = new ResizeObserver(() => setWrapW(w.clientWidth));
+    ro.observe(w); setWrapW(w.clientWidth);
+    return () => ro.disconnect();
+  }, [L]);
+  useLayoutEffect(() => {
     const w = wrap.current; if (!w || !L || !scale) return;
     const first = s && L.all.find((n) => (n.kind === "box" && hit(byNo.get(n.id) || {})) || (n.kind === "stack" && n.ids.some((id) => hit(byNo.get(id) || {}))));
     const c = first || L.all[0];
-    w.scrollLeft = c.cx * scale - w.clientWidth / 2;
+    const pad = Math.max(0, 104 - LEFT * scale, (w.clientWidth - L.W * scale) / 2);
+    w.scrollLeft = Math.max(0, c.cx * scale + pad - w.clientWidth / 2);
     w.scrollTop = first ? Math.max(0, first.y * scale - 60) : 0;
   }, [scale, L, s]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -208,6 +217,8 @@ export default function MyTeam() {
     );
   };
   const k = scale || 1;
+  // Keep cards clear of the 104px rail, and centre a chart narrower than the view.
+  const padL = L ? Math.max(0, 104 - LEFT * k, (wrapW - L.W * k) / 2) : 0;
 
   return (
     <div className="yai-pa-popup fixed left-0 right-0 bottom-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden" style={{ top: NAV_BOTTOM }}>
@@ -246,7 +257,7 @@ export default function MyTeam() {
               {/* sticky left rail with the level names */}
               <div className="absolute left-0 top-0 bottom-0 z-20 overflow-hidden pointer-events-none" style={{ width: 104 }}>
                 {L.bands.map((b) => (
-                  <div key={b.level} className="absolute left-0 right-0 flex flex-col justify-center px-2 border-r border-slate-200 bg-white/90" style={{ top: b.y0 * k - scrollTop, height: (b.y1 - b.y0) * k }}>
+                  <div key={b.level} className="absolute left-0 right-0 flex flex-col justify-center px-2 border-r border-b border-slate-200 bg-white" style={{ top: b.y0 * k - scrollTop, height: (b.y1 - b.y0) * k }}>
                     <div className="text-[9px] font-black uppercase tracking-wider text-slate-500 leading-tight">{k < 0.45 ? BAND_SHORT[b.level] : BAND_NAME[b.level]}</div>
                     <div className="text-[9px] text-slate-400 leading-tight">{BAND_KM[b.level]}</div>
                   </div>
@@ -258,7 +269,7 @@ export default function MyTeam() {
                 <span>· {Math.round(k * 100)}%</span>
               </div>
               <div ref={wrap} className="absolute inset-0 overflow-auto cursor-grab active:cursor-grabbing" onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up}>
-                <div style={{ width: L.W * k, height: L.H * k, position: "relative" }}>
+                <div style={{ width: L.W * k, height: L.H * k, position: "relative", marginLeft: padL }}>
                   <div className="absolute left-0 top-0 origin-top-left" style={{ width: L.W, height: L.H, transform: `scale(${k})` }}>
                     {L.bands.map((b, i) => <div key={b.level} className={`absolute left-0 right-0 ${i % 2 ? "bg-white" : "bg-slate-100/70"}`} style={{ top: b.y0, height: b.y1 - b.y0 }} />)}
                     <svg className="absolute left-0 top-0 pointer-events-none" width={L.W} height={L.H}>
