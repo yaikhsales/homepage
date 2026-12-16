@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 type Db = Awaited<ReturnType<typeof getDb>>;
-type Item = { employee_no: string; name_en?: string; name_kh?: string; section?: string; line?: string | null; position?: string; date?: string; nationality?: string; wage_usd?: number };
+type Item = { employee_no: string; name_en?: string; name_kh?: string; section?: string; line?: string | null; position?: string; date?: string; nationality?: string; wage_usd?: number; sent?: boolean; note?: string };
 type Job = {
   no: string; portal: PortalKey; command: string; items: Item[]; status: string;
   log: { at: string; step: string }[]; result?: { receipt?: string; note?: string; error?: string };
@@ -38,7 +38,17 @@ async function sources(db: Db, today: string) {
     line: (p.line as string) || null, position: p.position as string, date: date ?? (p.hire_date as string), nationality: p.nationality as string,
   });
   const since30 = addDays(today, -30), since60 = addDays(today, -60), since90 = addDays(today, -90);
-  const foreignAll = active.filter((p) => p.nationality && p.nationality !== "KH");
+  // Foreign staff come from YHR Visa & Work Permit (hr_foreigners); the workforce nationality is the fallback.
+  const nextYear = Number(today.slice(0, 4)) + 1;
+  const fdocs = await db.collection("hr_foreigners").find({}, { projection: { _id: 0, employee_no: 1, name_en: 1, nationality: 1, position: 1, department: 1, join_date: 1, workPermits: 1 } }).limit(2000).toArray();
+  const OK = new Set(["applied", "approved", "issued", "renewing"]);
+  const foreignAll: Record<string, unknown>[] = fdocs.length
+    ? fdocs.map((f) => {
+        const wp = ((f.workPermits || []) as { year: number; status: string }[]).find((w) => w.year === nextYear);
+        return { no: f.employee_no, name_en: f.name_en, section: f.department, position: f.position, hire_date: f.join_date, nationality: f.nationality,
+          sent: !!wp && OK.has(wp.status), note: `${nextYear} permit: ${wp?.status || "none"}` };
+      })
+    : active.filter((p) => p.nationality && p.nationality !== "KH");
   const leavers = await db.collection("hr_resignations").find({ last_day: { $gte: since60, $lte: today } }, { projection: { _id: 0 } }).sort({ last_day: -1 }).limit(500).toArray();
   const bps = await db.collection("benefit_profiles").find({ effective_to: null }, { projection: { _id: 0, employee_no: 1, base_salary_usd: 1 } }).toArray();
   const wage = new Map(bps.map((b) => [String(b.employee_no), Number(b.base_salary_usd) || 0]));
@@ -47,7 +57,7 @@ async function sources(db: Db, today: string) {
     // started in the last 30 days (people who start later are not due yet)
     new_hires: active.filter((p) => { const d = String(p.hire_date || ""); return d >= since30 && d <= today; }).map((p) => toItem(p)),
     leavers: leavers.map((r) => ({ employee_no: String(r.employee_no), name_en: r.name_en, name_kh: r.name_kh, section: r.department, line: r.line || null, position: r.position, date: r.last_day })),
-    foreign: foreignAll.map((p) => toItem(p)),
+    foreign: foreignAll.map((p) => ({ ...toItem(p), ...(p.note ? { note: String(p.note), sent: !!p.sent } : {}) })),
     foreign_new: foreignAll.filter((p) => { const d = String(p.hire_date || ""); return d >= since90 && d <= today; }).map((p) => toItem(p)),
     nssf_all: active.map((p) => ({ ...toItem(p), wage_usd: wage.get(String(p.no)) || 0 })),
     headcount: [],
@@ -148,7 +158,7 @@ export async function GET(req: Request) {
       let pending = items;
       if (c.declares) {
         const sent = new Set(jobs.filter((j) => j.command === c.key && j.status === "done").flatMap((j) => j.items.map((i) => i.employee_no)));
-        pending = items.filter((i) => !sent.has(i.employee_no));
+        pending = items.filter((i) => !sent.has(i.employee_no) && !i.sent);
       }
       pendingCount[c.key] = c.declares ? pending.length : 0;
       const lastRun = jobs.find((j) => j.command === c.key) || null;
