@@ -20,11 +20,14 @@
  */
 import "server-only";
 import { createHmac, timingSafeEqual } from "crypto";
+import type { Collection, Document } from "mongodb";
+import { rateOk } from "@/lib/join-server";
 
 const secret = () => process.env.YAI_COOKIE_SECRET || "dev-only-secret-change-in-production";
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://yaikh.com";
 
-export const AUDIO_MAX = 40 * 1024 * 1024; // ~3.5 h at 24 kbps
+export const AUDIO_MAX = 15 * 1024 * 1024; // the Record button (24 kbps) makes ~6 MB for 35 min
+export const MAX_MINUTES = 35; // the Record button stops itself at 35 min
 export const AI_STEPS = ["queued", "transcribing", "summarising", "done", "failed"];
 
 const mac = (no: string, exp: number) => createHmac("sha256", secret()).update(`interview-audio:${no}:${exp}`).digest("hex");
@@ -99,4 +102,29 @@ export function cleanTranscript(v: unknown) {
       }),
     at: new Date(),
   };
+}
+
+
+/* ───────── abuse guard ─────────
+ * /experience is public (visitors play with the demo), so recordings and M4
+ * jobs are open only on interviews marked demo; real ones need a staff
+ * session. Per-IP and global caps keep one visitor from filling the M4 queue. */
+const BUSY_STEPS = ["queued", "transcribing", "summarising"];
+const IP_MAX = 5, IP_WINDOW = 3600e3, GLOBAL_MAX = 10;
+
+export async function guardM4Job(
+  req: Request,
+  col: Collection<Document>,
+  doc: Document,
+  staff: boolean,
+): Promise<{ error: string; status: number } | null> {
+  const iv = doc as { demo?: boolean; ai?: { status?: string } | null };
+  if (!iv.demo && !staff) return { error: "Sign in as staff to record a real interview. The demo interviews are open to everyone.", status: 401 };
+  if (iv.ai?.status && BUSY_STEPS.includes(String(iv.ai.status)))
+    return { error: "The M4 is already making notes for this interview. Wait for it to finish.", status: 409 };
+  if (!staff && !rateOk(req, "interview-m4", IP_MAX, IP_WINDOW))
+    return { error: "Too many recordings from this device. Try again in an hour.", status: 429 };
+  const waiting = await col.countDocuments({ "ai.status": { $in: BUSY_STEPS }, "ai.at": { $gt: new Date(Date.now() - 2 * 3600e3) } });
+  if (waiting >= GLOBAL_MAX) return { error: "The M4 notes queue is full right now. Try again in a few minutes.", status: 503 };
+  return null;
 }

@@ -5,11 +5,13 @@
  *                     this asks the M4 for news and stores the transcript when
  *                     it is done.
  *   POST { no }     → (re)queue the stored audio on the M4
- *                     (only when INTERVIEW_AI_ENABLED=1).
+ *                     (only when INTERVIEW_AI_ENABLED=1; same guard as the upload).
  */
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { COOKIE_NAME, verifySession } from "@/lib/auth";
 import { getDb } from "@/lib/mongo";
-import { aiEnabled, cleanTranscript, pollM4, queueOnM4 } from "@/lib/interview-ai";
+import { aiEnabled, cleanTranscript, guardM4Job, pollM4, queueOnM4 } from "@/lib/interview-ai";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -44,8 +46,11 @@ export async function POST(req: Request) {
   if (!NO.test(no)) return NextResponse.json({ ok: false, error: "Bad interview number." }, { status: 400 });
   if (!aiEnabled()) return NextResponse.json({ ok: false, error: "The M4 notes service is not switched on yet." }, { status: 503 });
   const col = (await getDb()).collection("interviews");
-  const iv = await col.findOne({ no }, { projection: { audio: 1, position: 1 } });
+  const iv = await col.findOne({ no }, { projection: { audio: 1, position: 1, demo: 1, ai: 1 } });
   if (!iv?.audio?.key) return NextResponse.json({ ok: false, error: "Record the interview first." }, { status: 400 });
+  const staff = !!verifySession(cookies().get(COOKIE_NAME)?.value);
+  const blocked = await guardM4Job(req, col, iv, staff);
+  if (blocked) return NextResponse.json({ ok: false, error: blocked.error }, { status: blocked.status });
   const q = await queueOnM4(no, iv.position || null);
   const now = new Date();
   const ai = "id" in q ? { id: q.id, status: "queued", progress: 0, at: now } : { id: null, status: "failed", error: q.error, at: now };

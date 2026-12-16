@@ -1,6 +1,7 @@
 /* /api/interviews/audio — the interview recording (YHR → Interview → Notes).
  *
- *   POST multipart {no, consent:"yes", file (audio/webm;codecs=opus, ≤40 MB)}
+ *   POST multipart {no, consent:"yes", file (audio/webm;codecs=opus, ≤15 MB / 35 min)}
+ *        Demo interviews: anyone; real ones: staff only. Rate-limited (guardM4Job).
  *        → stores the audio in the site file store (interviews/audio/<no>-<uuid>.webm),
  *          sets `audio` on the interview, transcript {status:"pending"} and,
  *          when INTERVIEW_AI_ENABLED=1, queues it on the M4 (`ai`).
@@ -14,7 +15,7 @@ import { randomUUID } from "crypto";
 import { getDb } from "@/lib/mongo";
 import { r2Configured, r2Get, r2Put } from "@/lib/r2";
 import { COOKIE_NAME, verifySession } from "@/lib/auth";
-import { AUDIO_MAX, aiEnabled, audioSigOk, queueOnM4, signedAudioUrl } from "@/lib/interview-ai";
+import { AUDIO_MAX, MAX_MINUTES, aiEnabled, audioSigOk, guardM4Job, queueOnM4, signedAudioUrl } from "@/lib/interview-ai";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,7 +35,15 @@ export async function POST(req: Request) {
   if (!NO.test(no) || !(file instanceof Blob)) return NextResponse.json({ ok: false, error: "Bad upload." }, { status: 400 });
   if (String(form.get("consent")) !== "yes") return NextResponse.json({ ok: false, error: "The applicant must agree to the recording first." }, { status: 400 });
   if (file.size < 1000) return NextResponse.json({ ok: false, error: "The recording is empty." }, { status: 400 });
-  if (file.size > AUDIO_MAX) return NextResponse.json({ ok: false, error: "The recording is too long (over 40 MB)." }, { status: 413 });
+  if (file.size > AUDIO_MAX) return NextResponse.json({ ok: false, error: `The recording is too big (over 15 MB). Keep recordings under ${MAX_MINUTES} minutes.` }, { status: 413 });
+
+  const db0 = await getDb();
+  const iv0 = await db0.collection("interviews").findOne({ no }, { projection: { demo: 1, ai: 1 } });
+  if (!iv0) return NextResponse.json({ ok: false, error: "Interview not found." }, { status: 404 });
+  const staff = !!verifySession(cookies().get(COOKIE_NAME)?.value);
+  const blocked = await guardM4Job(req, db0.collection("interviews"), iv0, staff);
+  if (blocked) return NextResponse.json({ ok: false, error: blocked.error }, { status: blocked.status });
+
   const buf = Buffer.from(await file.arrayBuffer());
   // WebM/Matroska (1A 45 DF A3) or Ogg (OggS) — Safari's mp4 recordings too.
   const head = buf.subarray(0, 12);

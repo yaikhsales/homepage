@@ -365,7 +365,11 @@ function Recorder({ iv, onSaved }) {
       mr.start(5000);
       setRec(mr);
       setSecs(0);
-      timer.current = setInterval(() => setSecs((s) => s + 1), 1000);
+      // The server takes up to 35 min (15 MB); stop there by ourselves.
+      timer.current = setInterval(() => setSecs((s) => {
+        if (s + 1 >= 35 * 60 && mr.state === "recording") mr.stop();
+        return s + 1;
+      }), 1000);
     } catch (e) {
       setErr(e.name === "NotAllowedError" ? "Allow the microphone in the browser to record." : e.message);
     }
@@ -477,6 +481,7 @@ function NotesModal({ iv, onClose, onChanged }) {
             ))}
           </div>
           {aiLabel && <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${aiTone}`}>{aiLabel}{data?.ai?.progress ? ` ${data.ai.progress}%` : ""}</span>}
+          {data?.ai?.status === "failed" && data.ai.error && <span className="text-[11px] text-rose-700">({String(data.ai.error)})</span>}
           {ready && (
             <button onClick={download} className="ml-auto rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 flex items-center gap-1">
               <Download size={13} /> Download .txt
