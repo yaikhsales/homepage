@@ -46,8 +46,9 @@ export default function Overview() {
     return mains(data).filter((c) => {
       if (["active", "pending", "prospect"].includes(filter) && c.status !== filter) return false;
       return match(q, c.name, c.legal, c.code, c.short, ...groupsOf(data, c.code).map((g) => g.name));
-    });
-  }, [data, filter, q]);
+    }).map((c) => ({ c, t: YEARS.filter((y) => all || y === year).reduce((a, y) => a + [1, 2, 3, 4].reduce((b, qq) => b + (c.forecast?.[`${y}Q${qq}`] || 0), 0), 0) }))
+      .sort((a, b) => b.t - a.t || a.c.code.localeCompare(b.c.code)).map((x) => x.c); // biggest first: paying, then test, then pipeline
+  }, [data, filter, q, all, year]);
 
   const total = (fc) => (all ? YEARS.reduce((a, y) => a + k.fYear({ forecast: fc }, y), 0) : k.fYear({ forecast: fc }, year));
   const growth = (fc) => {
