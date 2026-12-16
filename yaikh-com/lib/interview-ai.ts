@@ -18,6 +18,7 @@
  *     {status:"pending"|"ready", sections:[{key:"intro"|"background"|"job"|
  *      "applicant", title:{km,en,zh}, points:[{q:{km,en,zh}, a:{km,en,zh}}]}]}
  */
+import { getDb } from "@/lib/mongo";
 import "server-only";
 import { createHmac, timingSafeEqual } from "crypto";
 import type { Collection, Document } from "mongodb";
@@ -48,6 +49,21 @@ export const aiEnabled = () => process.env.INTERVIEW_AI_ENABLED === "1" && !!pro
 const aiUrl = () => (process.env.INTERVIEW_AI_URL || "https://mac.tl.yaikh.com/api/ai/interview").replace(/\/$/, "");
 const headers = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${process.env.AI_LLM_TOKEN}` });
 
+/** The demo company's own job titles and departments, so the M4 notes use HR's
+ *  words in km/zh (M4 glossary, up to 200 rows each). Empty on any error. */
+async function glossary() {
+  try {
+    const db = await getDb();
+    const row = (d: Document) => [String(d.en || d.name || ""), String(d.km || ""), String(d.zh || "")];
+    const ok = (r: string[]) => r[0] && (r[1] || r[2]);
+    const titles = (await db.collection("job_titles").find({ active: { $ne: false } }, { projection: { _id: 0, en: 1, km: 1, zh: 1 } }).limit(200).toArray()).map(row).filter(ok);
+    const depts = (await db.collection("hr_departments").find({}, { projection: { _id: 0, name: 1, km: 1, zh: 1 } }).limit(200).toArray()).map(row).filter(ok);
+    return { titles, depts };
+  } catch {
+    return undefined;
+  }
+}
+
 /** Queue an interview's audio on the M4. Returns the job id, or an error. */
 export async function queueOnM4(no: string, role: string | null): Promise<{ id: string } | { error: string }> {
   try {
@@ -55,7 +71,7 @@ export async function queueOnM4(no: string, role: string | null): Promise<{ id: 
       method: "POST",
       headers: headers(),
       signal: AbortSignal.timeout(15_000),
-      body: JSON.stringify({ interviewId: no, audioUrl: signedAudioUrl(no), role: role || "", langs: ["km", "en", "zh"] }),
+      body: JSON.stringify({ interviewId: no, audioUrl: signedAudioUrl(no), role: role || "", langs: ["km", "en", "zh"], glossary: await glossary() }),
     });
     const j = await r.json().catch(() => null);
     if ((r.status === 202 || r.ok) && j?.id) return { id: String(j.id) };
