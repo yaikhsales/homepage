@@ -300,7 +300,7 @@ export function ScaledPoster({ post, maxWidth = POSTER_W, id }: { post: JobPost;
   }, [maxWidth]);
   const k = w / POSTER_W;
   return (
-    <div ref={ref} style={{ width: "100%", maxWidth }}>
+    <div ref={ref} style={{ width: "100%", maxWidth, minWidth: 0 }}>
       <div style={{ width: w, height: POSTER_H * k, overflow: "hidden", borderRadius: 18 * k, boxShadow: "0 12px 30px rgba(15,23,42,.25)" }}>
         <div style={{ transform: `scale(${k})`, transformOrigin: "top left", width: POSTER_W, height: POSTER_H }}>
           <JobPoster post={post} id={id} />

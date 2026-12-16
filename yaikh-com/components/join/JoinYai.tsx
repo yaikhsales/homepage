@@ -141,7 +141,7 @@ export default function JoinYai() {
         <p className="mt-1 text-lg text-slate-600">Jobs at factories that run on Yai</p>
 
         {open ? (
-          <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)]">
+          <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)]">
             <ScaledPoster post={open} />
             <div>
               {open.status !== "open" ? (
