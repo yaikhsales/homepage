@@ -9,7 +9,7 @@
 // and camera / document buttons are hidden.
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, Video, FileText } from "lucide-react";
+import { ArrowLeft, Video } from "lucide-react";
 
 const YHR_CHILDREN = ["hr-leave", "my-attendance", "checklist-attendance", "recruitment", "interview", "onboarding", "benefit-profile", "payroll", "payroll-bill", "visa-work-permit", "canteen", "nssf",
   "hr-settings", "tax-on-salary", "monthly-salary", "weekly-incentive", "permit-fee", "resign-payment", "hr-resign", "hr-benefit-deduction", "hr-training", "hr-calendar", "gov-agent", "my-payslip", "my-team", "hr"];
@@ -188,7 +188,7 @@ export default function TopbarPageControls({ part }) {
   const shared = window.__yaiPageTools;
   if (isHome || !shared) return null;
   const { refs: r, has: h } = shared;
-  if (!h.video && !h.doc) return null;
+  if (!h.video) return null;
   const click = (k) => { const el = r.current[k]; if (el && document.contains(el)) el.click(); };
   return (
     <>
@@ -198,11 +198,7 @@ export default function TopbarPageControls({ part }) {
           <Video size={17} />
         </button>
       )}
-      {h.doc && (
-        <button onClick={() => click("doc")} className={iconBtn} title="SOP / report training" aria-label="SOP or report training">
-          <FileText size={17} />
-        </button>
-      )}
+      {/* no document / report-training button in the top bar (Gamini 12-17: remove this report) */}
     </>
   );
 }

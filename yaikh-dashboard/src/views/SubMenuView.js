@@ -822,22 +822,28 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
       const left = mr.left + parseFloat(cs.paddingLeft || 0);
       const right = Math.min(window.innerWidth, mr.right) - parseFloat(cs.paddingRight || 0);
       const measure = () => {
-        let maxR = -Infinity;
+        let maxR = -Infinity, w = 0;
         root.querySelectorAll("button, h3, section, [class*='rounded']").forEach((el) => {
           if (el.closest(".fixed")) return;
           const r = el.getBoundingClientRect();
-          if (r.width && r.height && r.right > maxR) maxR = r.right;
+          if (r.width && r.height && r.right > maxR) { maxR = r.right; w = r.width; }
         });
-        return maxR;
+        return { maxR, w };
       };
-      // shrink step by step (visual sizes) until the right-most tile ends left of the panel / window edge
-      let z = 1;
-      for (let i = 0; i < 10; i += 1) {
-        const maxR = measure();
-        if (!(maxR > right - 8) || right - left < 200) break;
-        z = Math.max(0.5, z * Math.min(0.98, (right - left - 16) / (maxR - left)));
+      // Chrome reports rects inside a zoomed element in its own (un-zoomed) units, Safari in screen units:
+      // calibrate on the first step, then shrink until the right-most tile ends left of the panel / window edge.
+      const first = measure();
+      if (!(first.maxR > right - 8) || right - left < 200) return;
+      let z = Math.max(0.5, Math.min(0.98, (right - left - 16) / (first.maxR - left)));
+      root.style.zoom = z.toFixed(3);
+      const second = measure();
+      const zoomedUnits = Math.abs(second.w - first.w) < 0.5; // sizes unchanged → rects are in zoomed units
+      for (let i = 0; i < 8; i += 1) {
+        const { maxR } = i === 0 ? second : measure();
+        const vis = zoomedUnits ? maxR * z : maxR;
+        if (!(vis > right - 8) || z <= 0.5) break;
+        z = Math.max(0.5, z * Math.min(0.98, (right - left - 16) / (vis - left)));
         root.style.zoom = z.toFixed(3);
-        if (z <= 0.5) break;
       }
     };
     const kick = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
