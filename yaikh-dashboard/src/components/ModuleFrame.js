@@ -16,6 +16,12 @@ const HUB = [[/^\/dashboard\/yqms\//, "/dashboard/submenu/yqms"]];
 const CSS = `
 .module-frame .sticky.top-0, .module-frame header.sticky { position: relative !important; top: auto !important; }
 .module-body > .fixed.inset-0, .module-body > .fixed, .module-body > .h-screen { position: relative !important; inset: auto !important; height: auto !important; min-height: calc(100vh - 150px); overflow: visible !important; animation: none !important; }
+/* a page root kept its own z-[50] after becoming relative, so it painted over the NavCover band (z 45) once
+   the page scrolled and the 3-mode nav floated over the page title and tabs. The root needs no z of its own. */
+.module-body > * { z-index: auto !important; }
+/* the page's own square chat button duplicates the department PA (bubble or docked panel) — show only the PA */
+body:has(button[aria-label="Open department PA"]) .module-body button.fixed.bottom-8.right-8,
+body.yai-pa-open .module-body button.fixed.bottom-8.right-8 { display: none !important; }
 .module-body > .fixed > .flex-1.overflow-auto, .module-body > .fixed > .flex-1.overflow-y-auto { overflow: visible !important; }
 .module-body > div > header, .module-body > div > div > header { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; }
 .module-frame header h1, .module-frame header h2 { font-size: 1.125rem !important; line-height: 1.2 !important; }

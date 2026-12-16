@@ -39,6 +39,7 @@ import {
   Plus,
   RotateCcw,
   Send,
+  Search,
   Sparkles,
   UserCheck,
   Video,
@@ -52,6 +53,7 @@ import DocumentViewer from "../components/DocumentViewer";
 const COMPANY = "TEST FACTORY CO LTD";
 const POSTER_W = 540;
 const POSTER_H = 720;
+const PREVIEW_W = 300; // 300×400 preview: fits beside the form on a 1512 laptop, PA open or closed
 
 // Job titles come from HR Settings → Job titles (GET /api/job-titles):
 // Khmer · English · Chinese, grouped by department, only active ones shown.
@@ -168,38 +170,147 @@ function Avatar({ doc, idx }) {
 }
 
 /* ─────────────── Create Post ─────────────── */
-const Step = ({ n, title, children }) => (
-  <div className="mb-6">
-    <div className="flex items-center gap-2 mb-3">
-      <span className="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">{n}</span>
-      <span className="font-bold text-slate-800">{title}</span>
+// Compact layout (Gamini 12-16): the whole form + preview fits a 1512×860 laptop, PA open or closed.
+// Job titles: one search box (Khmer / English / 中文) with a dropdown; "+ Add your own title" is the last item.
+const Step = ({ n, title, children, className = "" }) => (
+  <div className={`mb-4 ${className}`}>
+    <div className="flex items-center gap-2 mb-1.5">
+      <span className="w-5 h-5 rounded-full bg-blue-600 text-white text-[11px] font-bold flex items-center justify-center">{n}</span>
+      <span className="font-bold text-sm text-slate-800">{title}</span>
     </div>
     {children}
   </div>
 );
+
+function TitlePicker({ catalog, setCatalog, titles, setTitles, lang, onChange }) {
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const [own, setOwn] = useState(null); // { km, en, zh, dept } while the add pop-up is open
+  const [err, setErr] = useState("");
+  const [adding, setAdding] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    const close = (e) => box.current && !box.current.contains(e.target) && setOpen(false);
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+  const depts = useMemo(() => [...new Set(catalog.map((t) => t.dept || "Other"))], [catalog]);
+  const matches = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    const picked = new Set(titles.map((t) => t.en));
+    return catalog
+      .filter((t) => !picked.has(t.en))
+      .filter((t) => !s || [t.km, t.en, t.zh, t.dept].some((x) => String(x || "").toLowerCase().includes(s)))
+      .slice(0, 8);
+  }, [catalog, q, titles]);
+  const full = titles.length >= 3;
+  const pick = (t) => {
+    if (full) return;
+    setTitles((cur) => [...cur, { km: t.km, en: t.en, zh: t.zh }]);
+    setQ("");
+    setOpen(false);
+    onChange();
+  };
+  const startOwn = () => {
+    const s = q.trim();
+    const isKm = /[ក-៿]/.test(s), isZh = /[一-鿿]/.test(s);
+    setOwn({ km: isKm ? s : "", zh: isZh ? s : "", en: !isKm && !isZh ? s : "", dept: "" });
+    setErr("");
+    setOpen(false);
+  };
+  const saveOwn = async () => {
+    const t = { km: own.km.trim(), en: own.en.trim(), zh: own.zh.trim(), dept: own.dept.trim() || "Other" };
+    if (!t.km || !t.en || !t.zh) return setErr("Fill Khmer, English and Chinese.");
+    setAdding(true);
+    setErr("");
+    try {
+      const r = await fetch("/api/job-titles", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(t) });
+      const j = await r.json();
+      if (!r.ok || !j.ok) throw new Error(j.error || "Could not add the title.");
+      setCatalog((c) => [...c, j.item]);
+      setOwn(null);
+      pick(j.item);
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setAdding(false);
+    }
+  };
+  const field = "w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm";
+  return (
+    <div ref={box} className="relative">
+      <div className="relative">
+        <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+        <input
+          value={q}
+          disabled={full}
+          onChange={(e) => { setQ(e.target.value); setOpen(true); }}
+          onFocus={() => setOpen(true)}
+          onKeyDown={(e) => { if (e.key === "Enter" && matches[0]) pick(matches[0]); if (e.key === "Escape") setOpen(false); }}
+          placeholder={full ? "3 titles picked — remove one to change" : "Search job title · ស្វែងរក · 搜索职位"}
+          className="w-full rounded-lg border border-slate-300 pl-8 pr-3 py-2 text-sm disabled:bg-slate-50"
+        />
+      </div>
+      {open && !full && (
+        <div className="absolute z-30 mt-1 w-full rounded-lg border border-slate-200 bg-white shadow-xl overflow-hidden">
+          {catalog.length === 0 && <div className="px-3 py-2 text-sm text-slate-400">Loading titles from HR Settings…</div>}
+          {matches.map((t) => (
+            <button key={t.key} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(t)} className="w-full text-left px-3 py-1.5 text-sm hover:bg-blue-50 flex items-baseline gap-2">
+              <span className="font-semibold text-slate-800">{t.km}</span>
+              <span className="text-slate-500">{t.en}</span>
+              <span className="text-rose-500">{t.zh}</span>
+              <span className="ml-auto text-[10px] uppercase tracking-wide text-slate-400">{t.dept}</span>
+            </button>
+          ))}
+          {catalog.length > 0 && matches.length === 0 && <div className="px-3 py-1.5 text-sm text-slate-400">No match in HR Settings.</div>}
+          <button onMouseDown={(e) => e.preventDefault()} onClick={startOwn} className="w-full text-left px-3 py-2 text-sm font-semibold text-blue-700 border-t border-slate-100 hover:bg-blue-50 flex items-center gap-1.5">
+            <Plus size={14} /> Add your own title{q.trim() ? `: “${q.trim()}”` : ""}
+          </button>
+        </div>
+      )}
+      {own && (
+        <div className="absolute z-30 mt-1 w-full rounded-lg border border-blue-200 bg-white shadow-xl p-3">
+          <div className="text-xs font-bold text-slate-600 mb-2">New job title · saved to HR Settings</div>
+          <div className="grid grid-cols-2 gap-2">
+            <input autoFocus className={field} placeholder="ខ្មែរ Khmer" value={own.km} onChange={(e) => setOwn({ ...own, km: e.target.value })} />
+            <input className={field} placeholder="English" value={own.en} onChange={(e) => setOwn({ ...own, en: e.target.value })} />
+            <input className={field} placeholder="中文 Chinese" value={own.zh} onChange={(e) => setOwn({ ...own, zh: e.target.value })} />
+            <input className={field} placeholder="Department" list="cp-depts" value={own.dept} onChange={(e) => setOwn({ ...own, dept: e.target.value })} />
+            <datalist id="cp-depts">{depts.map((d) => <option key={d} value={d} />)}</datalist>
+          </div>
+          {err && <div className="mt-2 text-xs font-semibold text-rose-600">{err}</div>}
+          <div className="mt-2 flex justify-end gap-2">
+            <button onClick={() => setOwn(null)} className="rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100">Cancel</button>
+            <button onClick={saveOwn} disabled={adding} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50">{adding ? "Adding…" : "Add & select"}</button>
+          </div>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-1.5 mt-2 min-h-[30px]">
+        {titles.length === 0 && <span className="text-xs text-slate-400 self-center">Up to 3 titles per post.</span>}
+        {titles.map((t) => (
+          <span key={t.en} className="rounded-full bg-blue-600 text-white pl-3 pr-1.5 py-1 text-[13px] flex items-center gap-1">
+            {lang === "zh" ? t.zh || t.km : t.km} <span className="text-blue-100">{t.en}</span>
+            <button onClick={() => { setTitles((c) => c.filter((x) => x.en !== t.en)); onChange(); }} title="Remove" className="rounded-full hover:bg-white/20 p-0.5">
+              <X size={13} />
+            </button>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function CreatePost({ posts, counts, onSaved, reloadPosts }) {
   const [template, setTemplate] = useState("teal");
   const [lang, setLang] = useState("km");
   const [titles, setTitles] = useState([]);
   const [catalog, setCatalog] = useState([]);
-  const [custom, setCustom] = useState({ en: "", km: "", zh: "", dept: "" });
-  const [adding, setAdding] = useState(false);
   useEffect(() => {
     fetch("/api/job-titles")
       .then((r) => r.json())
       .then((j) => j?.ok && setCatalog(j.items.filter((t) => t.active !== false)))
       .catch(() => {});
   }, []);
-  const groups = useMemo(() => {
-    const m = new Map();
-    catalog.forEach((t) => {
-      const d = t.dept || "Other";
-      if (!m.has(d)) m.set(d, []);
-      m.get(d).push(t);
-    });
-    return Array.from(m.entries());
-  }, [catalog]);
   const [showSalary, setShowSalary] = useState(true);
   const [salary, setSalary] = useState({ min: 220, max: 300 });
   const [closing, setClosing] = useState(addDays(14));
@@ -221,33 +332,6 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
     [template, lang, titles, showSalary, salary, closing, saved],
   );
   const previewSrc = titles.length ? `/jobposter?d=${encodeDraft(draft)}` : null;
-
-  const toggleTitle = (t) => {
-    setSaved(null);
-    const pick = { km: t.km, en: t.en, zh: t.zh };
-    setTitles((cur) => (cur.some((x) => x.en === t.en) ? cur.filter((x) => x.en !== t.en) : cur.length >= 3 ? cur : [...cur, pick]));
-  };
-  // Own title: saved to HR Settings (all three languages), then selected.
-  const addCustom = async () => {
-    setError("");
-    const t = { en: custom.en.trim(), km: custom.km.trim(), zh: custom.zh.trim(), dept: custom.dept || "Other" };
-    if (!t.en || !t.km || !t.zh) return setError("Give the new title in Khmer, English and Chinese.");
-    if (titles.length >= 3) return setError("Up to 3 job titles per post.");
-    setAdding(true);
-    try {
-      const r = await fetch("/api/job-titles", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(t) });
-      const j = await r.json();
-      if (!r.ok || !j.ok) throw new Error(j.error || "Could not add the title.");
-      setCatalog((c) => [...c, j.item]);
-      setTitles((cur) => [...cur, { km: j.item.km, en: j.item.en, zh: j.item.zh }]);
-      setCustom({ en: "", km: "", zh: "", dept: custom.dept });
-      setSaved(null);
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setAdding(false);
-    }
-  };
 
   const generate = async () => {
     setError("");
@@ -295,169 +379,112 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
   };
 
   return (
-    <div className="p-6 lg:p-8">
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div>
-          <Step n={1} title="Pick a template">
-            <div className="grid grid-cols-3 gap-3 max-w-xl">
-              {TEMPLATES.map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() => {
-                    setTemplate(t.id);
-                    setSaved(null);
-                  }}
-                  className={`rounded-xl border-2 p-2 text-left transition ${template === t.id ? "border-blue-600 ring-2 ring-blue-100" : "border-slate-200 hover:border-slate-300"}`}
-                >
-                  <div className="h-16 rounded-lg mb-2" style={{ background: t.swatch }} />
-                  <div className="text-sm font-bold text-slate-800">{t.name}</div>
-                  <div className="text-xs text-slate-500">{t.sub}</div>
-                </button>
-              ))}
-            </div>
-          </Step>
-
-          <Step n={2} title="Poster language">
-            <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden text-sm font-semibold">
-              {[
-                ["km", "ខ្មែរ Khmer + English"],
-                ["zh", "中文 Chinese + English"],
-              ].map(([id, label]) => (
-                <button key={id} onClick={() => { setLang(id); setSaved(null); }} className={`px-3 py-2 ${lang === id ? "bg-blue-600 text-white" : "bg-white text-slate-600"}`}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          </Step>
-
-          <Step n={3} title={`Pick job titles (${titles.length}/3)`}>
-            {titles.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-3 max-w-3xl">
-                {titles.map((t) => (
-                  <span key={t.en} className="rounded-full border border-blue-600 bg-blue-600 text-white px-3 py-1.5 text-sm flex items-center gap-1">
-                    {t.km} <span className="text-blue-100">{t.en}</span>
-                    {lang === "zh" && t.zh && <span className="text-blue-100">{t.zh}</span>}
-                    <button onClick={() => { setTitles((c) => c.filter((x) => x.en !== t.en)); setSaved(null); }} title="Remove">
-                      <X size={14} />
-                    </button>
-                  </span>
+    <div className="px-5 pt-4 pb-6">
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="w-full max-w-[560px]">
+          <div className="flex flex-wrap gap-x-6">
+            <Step n={1} title="Template">
+              <div className="flex gap-2">
+                {TEMPLATES.map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => { setTemplate(t.id); setSaved(null); }}
+                    title={t.sub}
+                    className={`w-[104px] rounded-lg border-2 p-1 text-left transition ${template === t.id ? "border-blue-600 ring-2 ring-blue-100" : "border-slate-200 hover:border-slate-300"}`}
+                  >
+                    <div className="h-7 rounded" style={{ background: t.swatch }} />
+                    <div className="mt-1 text-xs font-bold text-slate-800 leading-tight">{t.name}</div>
+                  </button>
                 ))}
               </div>
-            )}
-            <div className="max-w-3xl max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 space-y-3">
-              {groups.length === 0 && <div className="text-sm text-slate-400">Loading job titles from HR Settings…</div>}
-              {groups.map(([dept, list]) => (
-                <div key={dept}>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">{dept}</div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {list.map((t) => {
-                      const on = titles.some((x) => x.en === t.en);
-                      return (
-                        <button
-                          key={t.key}
-                          onClick={() => toggleTitle(t)}
-                          className={`rounded-full border px-2.5 py-1 text-[13px] transition ${on ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-slate-300 text-slate-700 hover:border-blue-400"}`}
-                        >
-                          <span className="font-semibold">{t.km}</span> <span className={on ? "text-blue-100" : "text-slate-400"}>{t.en}</span>
-                          {lang === "zh" && t.zh && <span className={on ? "text-blue-100" : "text-rose-500"}> {t.zh}</span>}
-                        </button>
-                      );
-                    })}
+            </Step>
+            <Step n={2} title="Language">
+              <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden text-xs font-semibold">
+                {[
+                  ["km", "ខ្មែរ + EN"],
+                  ["zh", "中文 + EN"],
+                ].map(([id, label]) => (
+                  <button key={id} onClick={() => { setLang(id); setSaved(null); }} className={`px-3 py-2 ${lang === id ? "bg-blue-600 text-white" : "bg-white text-slate-600"}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </Step>
+          </div>
+
+          <Step n={3} title={`Job titles (${titles.length}/3)`}>
+            <TitlePicker catalog={catalog} setCatalog={setCatalog} titles={titles} setTitles={setTitles} lang={lang} onChange={() => setSaved(null)} />
+          </Step>
+
+          <div className="flex flex-wrap gap-x-6">
+            <Step n={4} title="Salary">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden text-xs font-semibold">
+                  <button onClick={() => { setShowSalary(true); setSaved(null); }} className={`px-2.5 py-2 ${showSalary ? "bg-blue-600 text-white" : "bg-white text-slate-600"}`}>Range</button>
+                  <button onClick={() => { setShowSalary(false); setSaved(null); }} className={`px-2.5 py-2 ${!showSalary ? "bg-blue-600 text-white" : "bg-white text-slate-600"}`}>Hide</button>
+                </div>
+                {showSalary && (
+                  <div className="flex items-center gap-1.5 text-sm">
+                    <span className="text-slate-500">$</span>
+                    <input type="number" min="0" value={salary.min} onChange={(e) => { setSalary({ ...salary, min: e.target.value }); setSaved(null); }} className="w-[68px] rounded-md border border-slate-300 px-2 py-1.5" />
+                    <span className="text-slate-500">–</span>
+                    <input type="number" min="0" value={salary.max} onChange={(e) => { setSalary({ ...salary, max: e.target.value }); setSaved(null); }} className="w-[68px] rounded-md border border-slate-300 px-2 py-1.5" />
+                    <span className="text-xs text-slate-500">/ month</span>
                   </div>
-                </div>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-2 mt-3 max-w-3xl">
-              <input value={custom.km} onChange={(e) => setCustom({ ...custom, km: e.target.value })} placeholder="Own title · Khmer" className="flex-1 min-w-[130px] rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-              <input value={custom.en} onChange={(e) => setCustom({ ...custom, en: e.target.value })} placeholder="English" className="flex-1 min-w-[130px] rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-              <input value={custom.zh} onChange={(e) => setCustom({ ...custom, zh: e.target.value })} placeholder="中文 Chinese" className="flex-1 min-w-[110px] rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-              <select value={custom.dept} onChange={(e) => setCustom({ ...custom, dept: e.target.value })} className="rounded-lg border border-slate-300 px-2 py-2 text-sm text-slate-700">
-                <option value="">Department…</option>
-                {groups.map(([d]) => (
-                  <option key={d} value={d}>{d}</option>
-                ))}
-                {!groups.some(([d]) => d === "Other") && <option value="Other">Other</option>}
-              </select>
-              <button onClick={addCustom} disabled={adding} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1 disabled:opacity-50">
-                <Plus size={14} /> {adding ? "Adding…" : "Add"}
-              </button>
-            </div>
-          </Step>
-
-          <Step n={4} title="Salary">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden text-sm font-semibold">
-                <button onClick={() => { setShowSalary(true); setSaved(null); }} className={`px-3 py-2 ${showSalary ? "bg-blue-600 text-white" : "bg-white text-slate-600"}`}>
-                  Show a range
-                </button>
-                <button onClick={() => { setShowSalary(false); setSaved(null); }} className={`px-3 py-2 ${!showSalary ? "bg-blue-600 text-white" : "bg-white text-slate-600"}`}>
-                  Don't show
-                </button>
+                )}
               </div>
-              {showSalary && (
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="text-slate-500">$</span>
-                  <input type="number" min="0" value={salary.min} onChange={(e) => { setSalary({ ...salary, min: e.target.value }); setSaved(null); }} className="w-24 rounded-lg border border-slate-300 px-2 py-2" />
-                  <span className="text-slate-500">to $</span>
-                  <input type="number" min="0" value={salary.max} onChange={(e) => { setSalary({ ...salary, max: e.target.value }); setSaved(null); }} className="w-24 rounded-lg border border-slate-300 px-2 py-2" />
-                  <span className="text-slate-500">per month</span>
-                </div>
-              )}
-            </div>
-          </Step>
+            </Step>
+            <Step n={5} title="Closing date">
+              <input type="date" value={closing} min={addDays(0)} onChange={(e) => { setClosing(e.target.value); setSaved(null); }} className="rounded-md border border-slate-300 px-2 py-1.5 text-sm" />
+            </Step>
+          </div>
 
-          <Step n={5} title="Closing date">
-            <input type="date" value={closing} min={addDays(0)} onChange={(e) => { setClosing(e.target.value); setSaved(null); }} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-          </Step>
-
-          {error && <p className="mb-3 text-sm font-semibold text-rose-600">{error}</p>}
+          {error && <p className="mb-2 text-sm font-semibold text-rose-600">{error}</p>}
 
           {saved ? (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 max-w-2xl">
-              <div className="flex items-center gap-2 text-emerald-800 font-bold">
-                <CheckCircle2 size={20} /> Post {saved.no} saved — share this link on Facebook or Telegram
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+              <div className="flex items-center gap-2 text-emerald-800 font-bold text-sm">
+                <CheckCircle2 size={18} /> Post {saved.no} saved — share on Facebook or Telegram
               </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <code className="rounded-lg bg-white border border-emerald-200 px-3 py-2 text-sm text-slate-800">{joinLink(saved.no)}</code>
-                <button onClick={() => copy(saved.no)} className="rounded-lg bg-emerald-600 text-white px-3 py-2 text-sm font-semibold flex items-center gap-1">
-                  <Copy size={14} /> {copied === saved.no ? "Copied" : "Copy link"}
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <code className="rounded-md bg-white border border-emerald-200 px-2 py-1.5 text-xs text-slate-800">{joinLink(saved.no)}</code>
+                <button onClick={() => copy(saved.no)} className="rounded-md bg-emerald-600 text-white px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1">
+                  <Copy size={13} /> {copied === saved.no ? "Copied" : "Copy link"}
                 </button>
-                <a href={joinLink(saved.no)} target="_blank" rel="noreferrer" className="rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm font-semibold text-emerald-800 flex items-center gap-1">
-                  <ExternalLink size={14} /> Open
+                <a href={joinLink(saved.no)} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-800 flex items-center gap-1">
+                  <ExternalLink size={13} /> Open
                 </a>
-                <button onClick={() => png(saved.no)} disabled={busy === saved.no} className="rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm font-semibold text-emerald-800 flex items-center gap-1 disabled:opacity-50">
-                  <Download size={14} /> {busy === saved.no ? "Saving…" : "Poster PNG"}
+                <button onClick={() => png(saved.no)} disabled={busy === saved.no} className="rounded-md border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-800 flex items-center gap-1 disabled:opacity-50">
+                  <Download size={13} /> {busy === saved.no ? "Saving…" : "Poster PNG"}
                 </button>
+                <button onClick={() => setSaved(null)} className="text-xs font-semibold text-emerald-700 underline">Make another</button>
               </div>
-              <button onClick={() => setSaved(null)} className="mt-3 text-sm font-semibold text-emerald-700 underline">
-                Make another post
-              </button>
             </div>
           ) : (
-            <button onClick={generate} disabled={saving || !titles.length} className="rounded-xl bg-blue-600 px-6 py-3 font-bold text-white shadow hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2">
+            <button onClick={generate} disabled={saving || !titles.length} className="rounded-xl bg-blue-600 px-5 py-2.5 font-bold text-white shadow hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2">
               <Send size={16} /> {saving ? "Generating…" : "Generate post & link"}
             </button>
           )}
         </div>
 
-        <div>
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Preview</div>
-          <div className="rounded-2xl overflow-hidden shadow-lg border border-slate-200 bg-slate-100" style={{ width: 360, height: 480 }}>
+        <div className="sticky top-2">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Preview</div>
+          <div className="rounded-xl overflow-hidden shadow-lg border border-slate-200 bg-slate-100" style={{ width: PREVIEW_W, height: PREVIEW_W * POSTER_H / POSTER_W }}>
             {previewSrc ? (
               <iframe
                 key={previewSrc}
                 title="Poster preview"
                 src={previewSrc}
-                style={{ width: POSTER_W, height: POSTER_H, border: 0, transform: `scale(${360 / POSTER_W})`, transformOrigin: "top left" }}
+                style={{ width: POSTER_W, height: POSTER_H, border: 0, transform: `scale(${PREVIEW_W / POSTER_W})`, transformOrigin: "top left" }}
               />
             ) : (
-              <div className="h-full flex items-center justify-center text-sm text-slate-400">Pick a job title</div>
+              <div className="h-full flex items-center justify-center text-sm text-slate-400 px-6 text-center">Pick a job title to see the poster</div>
             )}
           </div>
         </div>
       </div>
 
-      <div className="mt-10">
+      <div className="mt-8">
         <div className="font-bold text-slate-800 mb-3">Posts ({posts.length})</div>
         <div className="overflow-x-auto rounded-xl border border-slate-200">
           <table className="w-full text-sm">
