@@ -140,7 +140,8 @@ export function Card({ title, sub, right, children, className = "" }) {
 
 export function Modal({ title, onClose, children, wide }) {
   return (
-    <div className="fixed inset-0 z-[300] bg-slate-900/40 flex items-center justify-center p-4" role="dialog" onClick={onClose}>
+    <div className="fixed inset-0 z-[300] bg-slate-900/40 flex items-center justify-center p-4" role="dialog" onClick={onClose}
+      style={typeof document !== "undefined" && document.body.classList.contains("yai-pa-open") ? { paddingRight: 500 } : undefined}>
       <div className={`bg-white rounded-2xl shadow-xl w-full ${wide ? "max-w-3xl" : "max-w-lg"} max-h-[88vh] flex flex-col`} onClick={(e) => e.stopPropagation()}>
         <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between"><h3 className="font-black text-slate-800">{title}</h3><button onClick={onClose} className="p-1 rounded-lg hover:bg-slate-100" aria-label="Close"><X size={18} /></button></div>
         <div className="p-4 overflow-y-auto">{children}</div>

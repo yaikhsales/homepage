@@ -57,7 +57,7 @@ export default function SalesForce() {
       {data && tab === "billing" && <Billing d={data} q={q} onOpen={setCard} patch={patch} />}
 
       {card && data && coOf(data, card) && (
-        <CompanyCard d={data} co={coOf(data, card)} onClose={() => setCard(null)} onMeet={setMeet} patch={patch}
+        <CompanyCard d={data} co={coOf(data, card)} onClose={() => setCard(null)} onMeet={(no) => { setCard(null); setMeet(no); }} patch={patch}
           onSchedule={(kind) => setSchedule({ company: card, kind })} />
       )}
       {meet && data && meetings.find((m) => m.no === meet) && (
@@ -279,7 +279,7 @@ function Billing({ d, q, onOpen, patch }) {
   const [pay, setPay] = useState(null);
   const inv = d.invoices || [];
   const rows = inv.filter((v) => (f === "all" || (f === "open" ? v.status !== "paid" : v.status === f)) && match(q, coName(d, v.company), v.no, v.receipt?.no))
-    .sort((a, b) => b.date.localeCompare(a.date) || a.company.localeCompare(b.company));
+    .sort((a, b) => ["overdue", "unpaid", "paid"].indexOf(a.status) - ["overdue", "unpaid", "paid"].indexOf(b.status) || b.date.localeCompare(a.date) || a.company.localeCompare(b.company));
   const sum = (xs) => xs.reduce((a, v) => a + v.amount, 0);
   const yr = today.slice(0, 4);
   const y = inv.filter((v) => v.date.startsWith(yr));
