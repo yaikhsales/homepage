@@ -106,7 +106,7 @@ export default function PermitManagement() {
   const ownTypes = (data?.types || []).filter((t) => t.dept === as);
 
   const PermitTable = ({ rows, showDept }) => (
-    <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+    <div className="rounded-xl border border-slate-200 bg-white overflow-x-auto">
       <table className="w-full text-xs">
         <thead className="bg-slate-50 text-[10px] uppercase text-slate-500 whitespace-nowrap"><tr>
           {["Permit", ...(showDept ? ["Dept"] : []), "Authority", "Applied", "Approved", "Valid", "Left", "Fee", "Status", "Responsible"].map((h) => <th key={h} className="text-left font-bold px-2 py-2">{h}</th>)}
@@ -327,7 +327,8 @@ function PermitDrawer({ p, t, canEdit, as, busy, act, onClose, navigate, all }) 
   const row = (k, v) => <div className="flex gap-2 py-0.5"><span className="w-28 shrink-0 text-slate-400">{k}</span><span className="text-slate-800">{v || "—"}</span></div>;
   const linked = [p.renewal_of, p.renewed_by].filter(Boolean).map((n) => all.find((x) => x.no === n)).filter(Boolean);
   return (
-    <div className="fixed inset-0 z-[300] bg-black/30 flex justify-end" onClick={onClose}>
+    <div className="fixed inset-0 z-[300] bg-black/30 flex justify-start" onClick={onClose}>
+      {/* opens on the left so the docked HR PA panel on the right never covers it */}
       <div className="bg-white w-full max-w-md h-full overflow-y-auto shadow-2xl p-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start gap-2 mb-2">
           <div className="flex-1"><div className="text-[10px] text-slate-400">{p.no} · {t?.en}</div><h3 className="font-black text-slate-800">{p.title}</h3></div>
