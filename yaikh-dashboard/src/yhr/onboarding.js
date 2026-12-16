@@ -14,6 +14,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import ContractManagement from "./contracts";
 import {
   AlertTriangle,
   Briefcase,
@@ -588,6 +589,7 @@ function InductionForm({ start, refs, onClose, onSaved }) {
 export default function Onboarding() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [area, setArea] = useState(() => (new URLSearchParams(window.location.search).get("view") === "contracts" ? "contracts" : "onboarding"));
   const [tab, setTab] = useState("todo");
   const [rows, setRows] = useState([]);
   const [cands, setCands] = useState([]);
@@ -655,9 +657,27 @@ export default function Onboarding() {
   }
 
   const list = tab === "todo" ? todo.filter(match) : (tab === "draft" ? drafts : completed).filter(match);
+  const areaSwitch = (
+    <div className="flex rounded-lg bg-slate-100 p-0.5 mr-3 shrink-0">
+      {[["onboarding", "Onboarding", UserPlus], ["contracts", "Contract Management", FileSignature]].map(([id, label, Icon]) => (
+        <button key={id} onClick={() => setArea(id)} className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-bold ${area === id ? "bg-white text-blue-600 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>
+          <Icon size={15} /> {label}
+        </button>
+      ))}
+    </div>
+  );
+  if (area === "contracts") {
+    return (
+      <div className="min-h-full bg-slate-50">
+        <div className="bg-white border-b border-slate-200 px-5 py-2 flex items-center">{areaSwitch}<span className="text-[13px] text-slate-500">Probation · FDC · UDC contracts issued at onboarding — {COMPANY}</span></div>
+        <ContractManagement />
+      </div>
+    );
+  }
   return (
     <div className="min-h-full bg-slate-50">
       <div className="bg-white border-b border-slate-200 px-5 flex items-center gap-2">
+        {areaSwitch}
         {LIST_TABS.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)} className={`flex items-center gap-1.5 px-3 py-3 text-sm font-semibold border-b-2 -mb-px ${tab === t.id ? "border-blue-600 text-blue-600" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
             <t.icon size={16} /> {t.label} <span className="text-slate-400 font-normal">({counts[t.id]})</span>

@@ -16,6 +16,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongo";
 import { nextNo } from "@/lib/join-server";
 import { INDUCTIONS, clean, contractOf, missing, natCode, skillGradeOf } from "@/lib/induction";
+import { CONTRACTS, DEFAULT_MONTHS, addMonths, classOf, deptOf } from "@/lib/contracts";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -176,6 +177,26 @@ export async function POST(req: Request) {
       }
       const skills = Array.isArray(data.skills) ? data.skills.map(String).slice(0, 30) : [];
       if (skills.length) await db.collection("hr_skills").updateMany({ key: { $in: skills } }, { $addToSet: { people: empNo }, $set: { updatedAt: now } } as never);
+
+      // Contract Management: the contract issued at onboarding.
+      {
+        const cls = classOf(data.role, data.department);
+        const type = ["probation", "fdc", "udc", "internship"].includes(String(data.contract_type)) ? String(data.contract_type) : "probation";
+        const start = String(data.c_start || data.start_date);
+        const end = type === "udc" ? null : String(data.c_end || "") || addMonths(start, Number(data.duration_months) || DEFAULT_MONTHS[cls]);
+        await db.collection(CONTRACTS).updateOne(
+          { employee_no: empNo },
+          {
+            $set: {
+              employee_no: empNo, name_en: String(data.name_en), name_kh: String(data.name_kh || ""), department: deptOf(data.department),
+              line: data.section || null, role: data.role || null, cls, position: data.position || null, type, start, end,
+              last_action: "issued", last_action_at: now, renewal: null, demo: !!d.demo,
+            },
+            $push: { history: { action: "issued", type, start, end, at: now, by: "HR", note: `Onboarding ${no}` } } as never,
+          },
+          { upsert: true },
+        );
+      }
 
       if (d.candidate_no) {
         await db.collection("candidates").updateOne(
