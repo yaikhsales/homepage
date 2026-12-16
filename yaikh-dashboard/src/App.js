@@ -57,7 +57,7 @@ import YhrLeave from "./yhr/leave";
 import YhrAttendance from "./yhr/attendance";
 import MyTeam from "./yhr/my-team";
 import WeeklyIncentive from "./salary-bill/weekly-incentive";
-import PermitFee from "./salary-bill/permit-fee";
+import PermitManagement from "./yhr/permit-management";
 import TaxOnSalary from "./salary-bill/tax-on-salary";
 import HrSettings from "./yhr/hr-settings";
 import ResignPayment from "./salary-bill/resign-payment";
@@ -290,10 +290,8 @@ export default function App() {
             path="weekly-incentive"
             element={<ModuleFrame><WeeklyIncentive onBack={handleBack} /></ModuleFrame>}
           />
-          <Route
-            path="permit-fee"
-            element={<ModuleFrame><PermitFee onBack={handleBack} /></ModuleFrame>}
-          />
+          <Route path="permit-management" element={<ModuleFrame><PermitManagement /></ModuleFrame>} />
+          <Route path="permit-fee" element={<Navigate to="/dashboard/permit-management" replace />} />
           <Route
             path="hr-settings"
             element={<ModuleFrame><HrSettings onBack={handleBack} /></ModuleFrame>}

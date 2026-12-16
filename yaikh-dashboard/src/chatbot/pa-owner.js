@@ -144,7 +144,7 @@ export const PA_BY_ROUTE = [
   ["/dashboard/call-out", "qa-bot"],
   // Shipping + E-GOV
   ["/dashboard/shipping/", "shipping-bot"],
-  ["/dashboard/permit-fee", "accounting-bot"], // lives in the Salary Bill pack
+  ["/dashboard/permit-management", "hr-bot"], // company-wide permit register (Salary Bill column)
   // Accounting
   ["/dashboard/accounting", "accounting-bot"],
   ["/dashboard/verify-pr", "accounting-bot"],

@@ -297,6 +297,7 @@ const translations = {
     // Salary Bill Sub-modules
     monthlySalary: "月薪",
     weeklyIncentive: "周激励",
+    permitManagement: "许可证管理",
     permitFee: "许可证费",
     resignPayment: "辞职付款",
 

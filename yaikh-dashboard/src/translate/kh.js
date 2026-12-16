@@ -297,6 +297,7 @@ const translations = {
     // Salary Bill Sub-modules
     monthlySalary: "ប្រាក់ខែប្រចាំខែ",
     weeklyIncentive: "រង្វាន់ប្រចាំសប្តាហ៍",
+    permitManagement: "ការគ្រប់គ្រងលិខិតអនុញ្ញាត",
     permitFee: "ថ្លៃអនុញ្ញាត",
     resignPayment: "ការបង់ប្រាក់លាឈប់",
 

@@ -63,7 +63,7 @@ const SALARY_BILL_ICONS = {
   "Payroll Bill": ReceiptText,
   "Monthly Salary": Wallet,
   Incentive: Trophy,                 // production reward
-  "Permit Fee": Landmark,            // fee paid to the government
+  "Permit Management": Landmark,     // company-wide permit register
   "Resign Payment": BanknoteArrowUp, // final pay for a leaver
   TOS: Percent,                      // tax on salary
 };
@@ -230,7 +230,7 @@ const YHR = ({ onBack }) => {
       shadow: "shadow-green-200",
     },
     {
-      title: "Permit Fee",
+      title: "Permit Management",
       color: "bg-gradient-to-br from-purple-500 to-purple-600",
       shadow: "shadow-purple-200",
     },
@@ -251,7 +251,7 @@ const YHR = ({ onBack }) => {
       Payroll: "/dashboard/payroll",
       "Payroll Bill": "/dashboard/payroll-bill",
       Incentive: "/dashboard/weekly-incentive",
-      "Permit Fee": "/dashboard/permit-fee",
+      "Permit Management": "/dashboard/permit-management",
       "Resign Payment": "/dashboard/resign-payment",
       TOS: "/dashboard/tax-on-salary",
     };

@@ -297,6 +297,7 @@ const translations = {
     // Salary Bill Sub-modules
     monthlySalary: "Monthly Salary",
     weeklyIncentive: "Weekly Incentive",
+    permitManagement: "Permit Management",
     permitFee: "Permit Fee",
     resignPayment: "Resign Payment",
 
