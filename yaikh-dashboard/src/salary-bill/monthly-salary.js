@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -21,6 +21,19 @@ import {
 } from "lucide-react";
 import GeneralAIAgent from "../general-ag";
 import { useTranslation } from "../translate/TranslationContext";
+import { tosKhr } from "./tax-on-salary";
+
+/* Monthly Salary (real data since 2026-12-16): active workforce_master joined
+ * with /api/benefit-profiles?month=YYYY-MM, the same pay as Payroll, with
+ * personal raises in force by month end. Gross = basic + attendance + seniority
+ * + transport + meal + rice (as Payroll). Deduct = Tax on Salary (same scale as
+ * the TOS page, KHR 4,100 per USD, no dependants). Days = full month until the
+ * attendance feed is joined; advances = 0 (no advance records yet). */
+const KHR_PER_USD = 4100;
+const WORK_DAYS = 26;
+const money = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const thisMonth = () => new Date().toISOString().slice(0, 7);
+const monthName = (m) => new Date(`${m}-01T00:00:00`).toLocaleString("en-US", { month: "long", year: "numeric" });
 
 const MonthlySalaryDashboard = ({ onBack }) => {
   const navigate = useNavigate();
@@ -37,74 +50,70 @@ const MonthlySalaryDashboard = ({ onBack }) => {
     search: "",
   });
 
-  // Mock Data matching the new detailed table format
-  const [salaryRecords] = useState([
-    {
-      no: 1,
-      name: "Rothanak",
-      id: "YMDRIVER",
-      section: "-",
-      basic: 0,
-      days: 0,
-      gross: 0,
-      advance: 0,
-      deduct: 0,
-      net: 0,
-      status: "PAY",
-    },
-    {
-      no: 2,
-      name: "Lawrence Yue",
-      id: "000005",
-      section: "-",
-      basic: 0,
-      days: 0,
-      gross: 0,
-      advance: 0,
-      deduct: 0,
-      net: 0,
-      status: "PAY",
-    },
-    {
-      no: 3,
-      name: "Trista",
-      id: "000002",
-      section: "Head Office",
-      basic: 0,
-      days: 0,
-      gross: 0,
-      advance: 0,
-      deduct: 0,
-      net: 0,
-      status: "PAY",
-    },
-    {
-      no: 4,
-      name: "micky yu",
-      id: "00003",
-      section: "Head Office",
-      basic: 0,
-      days: 0.5,
-      gross: 9.38,
-      advance: 0,
-      deduct: 0.19,
-      net: 9.19,
-      status: "PAY",
-    },
-    {
-      no: 5,
-      name: "Suon Nai",
-      id: "YM1430",
-      section: "Boiler",
-      basic: 0,
-      days: 0.5,
-      gross: 9.19,
-      advance: 0,
-      deduct: 0.18,
-      net: 9.01,
-      status: "WAITING APPROVAL",
-    },
-  ]);
+  const [month, setMonth] = useState(thisMonth());
+  const [salaryRecords, setSalaryRecords] = useState([]);
+  const [loadState, setLoadState] = useState("loading");
+  const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoadState("loading");
+    Promise.all([
+      fetch("/api/workforce-master?status=active").then((r) => r.json()),
+      fetch(`/api/benefit-profiles?month=${month}`).then((r) => r.json()),
+    ])
+      .then(([emp, bp]) => {
+        if (cancelled) return;
+        if (!emp?.ok || !bp?.ok) throw new Error("bad answer");
+        const latest = new Map();
+        (bp.items || []).forEach((x) => {
+          const prev = latest.get(x.employee_no);
+          if (!prev || (x.effective_from || "") > (prev.effective_from || "")) latest.set(x.employee_no, x);
+        });
+        const rows = (emp.items || [])
+          .filter((e) => e.status === "active")
+          .map((e, i) => {
+            const bp1 = latest.get(e.no) || {};
+            const basic = bp1.base_salary_usd || 0;
+            const gross = basic + (bp1.attendance_bonus_usd || 0) + (bp1.seniority_usd || 0) + (bp1.transport_usd || 0) + (bp1.meal_usd || 0) + (bp1.rice_allowance_usd || 0);
+            const deduct = Math.round((tosKhr(gross * KHR_PER_USD, 0) / KHR_PER_USD) * 100) / 100;
+            return {
+              no: i + 1,
+              name: e.name_en || e.name_kh || "—",
+              nameKh: e.name_kh || "",
+              id: e.no,
+              department: e.section || "—",
+              section: e.line || e.section || "—",
+              basic,
+              days: WORK_DAYS,
+              gross,
+              advance: 0,
+              deduct,
+              net: Math.round((gross - deduct) * 100) / 100,
+              raised: Array.isArray(bp1.personal_applied) && bp1.personal_applied.length > 0,
+              status: "PAY",
+            };
+          });
+        setSalaryRecords(rows);
+        setLoadState("ok");
+      })
+      .catch(() => !cancelled && setLoadState("error"));
+    return () => { cancelled = true; };
+  }, [month, reload]);
+
+  const shown = useMemo(() => {
+    const q = filters.search.trim().toLowerCase();
+    return salaryRecords
+      .filter((r) => filters.department === "All Departments" || r.department === filters.department)
+      .filter((r) => filters.section === "All Sections" || r.section === filters.section)
+      .filter((r) => filters.status !== "Paid")
+      .filter((r) => !q || [r.name, r.nameKh, r.id].some((x) => String(x).toLowerCase().includes(q)))
+      .map((r, i) => ({ ...r, no: i + 1 }));
+  }, [salaryRecords, filters]);
+  const totals = useMemo(() => shown.reduce((t, r) => ({ basic: t.basic + r.basic, gross: t.gross + r.gross, deduct: t.deduct + r.deduct, net: t.net + r.net }), { basic: 0, gross: 0, deduct: 0, net: 0 }), [shown]);
+  const departments = useMemo(() => ["All Departments", ...[...new Set(salaryRecords.map((r) => r.department))].sort()], [salaryRecords]);
+  const sections = useMemo(() => ["All Sections", ...[...new Set(salaryRecords.filter((r) => filters.department === "All Departments" || r.department === filters.department).map((r) => r.section))].sort()], [salaryRecords, filters.department]);
+  const setFilter = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value, ...(k === "department" ? { section: "All Sections" } : {}) }));
 
   const handleBack = () => (onBack ? onBack() : navigate(-1));
 
@@ -123,8 +132,14 @@ const MonthlySalaryDashboard = ({ onBack }) => {
               </h1>
               <span className="text-slate-400">/</span>
               <span className="text-slate-500 font-medium">
-                Payroll Review: January 2026
+                Payroll Review: {monthName(month)}
               </span>
+              <input
+                type="month"
+                value={month}
+                onChange={(e) => e.target.value && setMonth(e.target.value)}
+                className="ml-2 px-2 py-1 border border-slate-200 rounded-lg text-xs text-slate-600"
+              />
             </div>
             <p className="text-xs text-slate-400">
               Reviewing and finalizing payroll for the current period
@@ -158,29 +173,29 @@ const MonthlySalaryDashboard = ({ onBack }) => {
         <div className="grid grid-cols-4 gap-6">
           <StatCard
             title="EMPLOYEES"
-            value="95"
+            value={loadState === "loading" ? "…" : String(shown.length)}
             sub="Processed"
             icon={<Users />}
             color="blue"
           />
           <StatCard
             title="GROSS EARNINGS"
-            value="$12,774.45"
-            sub="Base: $12,520"
+            value={`$${money(totals.gross)}`}
+            sub={`Base: $${money(totals.basic)}`}
             icon={<DollarSign />}
             color="emerald"
           />
           <StatCard
             title="TOTAL DEDUCTIONS"
-            value="$12,062.87"
-            sub="NSSF, Tax & Absences"
+            value={`$${money(totals.deduct)}`}
+            sub="Tax on salary (NSSF not yet)"
             icon={<TrendingDown />}
             color="rose"
             textColor="text-red-600"
           />
           <StatCard
             title="NET DISBURSEMENT"
-            value="$711.58"
+            value={`$${money(totals.net)}`}
             sub="Final to Pay"
             icon={<Wallet />}
             color="indigo"
@@ -192,15 +207,21 @@ const MonthlySalaryDashboard = ({ onBack }) => {
           <div className="flex-1 grid grid-cols-4 gap-4">
             <FilterSelect
               label="Department"
-              options={["All Departments", "Production", "HR", "Admin"]}
+              options={departments}
+              value={filters.department}
+              onChange={setFilter("department")}
             />
             <FilterSelect
               label="Section"
-              options={["All Sections", "Boiler", "Sewing"]}
+              options={sections}
+              value={filters.section}
+              onChange={setFilter("section")}
             />
             <FilterSelect
               label="Payment Status"
               options={["All Status", "Paid", "Pending"]}
+              value={filters.status}
+              onChange={setFilter("status")}
             />
             <div className="space-y-1">
               <label className="text-[10px] font-bold text-slate-400 uppercase">
@@ -214,6 +235,8 @@ const MonthlySalaryDashboard = ({ onBack }) => {
                 <input
                   type="text"
                   placeholder="Type Name or ID Card #..."
+                  value={filters.search}
+                  onChange={setFilter("search")}
                   className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
@@ -243,9 +266,21 @@ const MonthlySalaryDashboard = ({ onBack }) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm font-bold text-slate-700">
-              {salaryRecords.map((item) => (
+              {loadState !== "ok" && (
+                <tr>
+                  <td colSpan={11} className="px-4 py-10 text-center text-slate-400 font-medium">
+                    {loadState === "loading" ? "Loading…" : (
+                      <span className="text-rose-500">
+                        Could not load the salary list.{" "}
+                        <button onClick={() => setReload((n) => n + 1)} className="underline">Retry</button>
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              )}
+              {loadState === "ok" && shown.map((item) => (
                 <tr
-                  key={item.no}
+                  key={item.id}
                   className="hover:bg-slate-50 transition-colors"
                 >
                   <td className="px-4 py-4 text-center text-slate-400 font-medium">
@@ -254,7 +289,7 @@ const MonthlySalaryDashboard = ({ onBack }) => {
                   <td className="px-6 py-4">
                     <div className="flex flex-col">
                       <span className="text-slate-900">{item.name}</span>
-                      <span className="text-[10px] text-slate-300">-</span>
+                      <span className="text-[10px] text-slate-400 font-medium">{item.nameKh || "-"}{item.raised ? " · raise applied" : ""}</span>
                     </div>
                   </td>
                   <td className="px-4 py-4 text-slate-500 text-xs tracking-tighter">
@@ -263,12 +298,12 @@ const MonthlySalaryDashboard = ({ onBack }) => {
                   <td className="px-4 py-4 text-slate-500 font-medium">
                     {item.section}
                   </td>
-                  <td className="px-4 py-4">${item.basic}</td>
+                  <td className="px-4 py-4">${money(item.basic)}</td>
                   <td className="px-4 py-4 text-blue-600">{item.days}</td>
-                  <td className="px-4 py-4">${item.gross}</td>
-                  <td className="px-4 py-4 text-rose-500">${item.advance}</td>
-                  <td className="px-4 py-4 text-rose-500">${item.deduct}</td>
-                  <td className="px-4 py-4 text-blue-700">${item.net}</td>
+                  <td className="px-4 py-4">${money(item.gross)}</td>
+                  <td className="px-4 py-4 text-rose-500">${money(item.advance)}</td>
+                  <td className="px-4 py-4 text-rose-500">${money(item.deduct)}</td>
+                  <td className="px-4 py-4 text-blue-700">${money(item.net)}</td>
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-2">
                       <button
@@ -474,12 +509,12 @@ const StatCard = ({
   );
 };
 
-const FilterSelect = ({ label, options }) => (
+const FilterSelect = ({ label, options, value, onChange }) => (
   <div className="space-y-1">
     <label className="text-[10px] font-bold text-slate-400 uppercase">
       {label}
     </label>
-    <select className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
+    <select value={value} onChange={onChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
       {options.map((opt) => (
         <option key={opt}>{opt}</option>
       ))}
