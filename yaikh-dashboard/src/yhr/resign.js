@@ -135,9 +135,11 @@ export default function Resign({ onBack }) {
       const m = new Map(); last90.forEach((r) => r.province && m.set(r.province, (m.get(r.province) || 0) + 1));
       const top = [...m.entries()].sort((a, b) => b[1] - a[1])[0];
       if (top && top[1] / last90.length >= 0.22) {
-        const why = new Map(); last90.filter((r) => r.province === top[0]).forEach((r) => why.set(r.reason, (why.get(r.reason) || 0) + 1));
+        // Province patterns are about where people live: leave line issues (supervisor, harassment) to the line cards.
+        const why = new Map(); last90.filter((r) => r.province === top[0] && !["supervisor", "harassment"].includes(r.reason)).forEach((r) => why.set(r.reason, (why.get(r.reason) || 0) + 1));
         const topWhy = [...why.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-        out.push({ level: "mid", title: `${top[0]}: ${top[1]} of ${last90.length} leavers in 90 days (${Math.round((top[1] / last90.length) * 100)}%)`, body: `Most say: ${R[topWhy]?.en?.toLowerCase() || "—"}`, action: ACTION[topWhy] || "check transport and recruitment from this province" });
+        const provAction = { transport: "check the worker truck / bus route from this province", home_province: "recruit and keep people from this province — transport, housing, home-visit leave", abroad: "talk to workers from this province about migration plans" };
+        out.push({ level: "mid", title: `${top[0]}: ${top[1]} of ${last90.length} leavers in 90 days (${Math.round((top[1] / last90.length) * 100)}%)`, body: topWhy ? `Most say: ${R[topWhy]?.en?.toLowerCase()}` : "Mixed reasons", action: provAction[topWhy] || "check transport and recruitment from this province" });
       }
       const early = last90.filter((r) => r.tenure_days != null && r.tenure_days < 91).length;
       if (early / last90.length >= 0.25) out.push({ level: "mid", title: `${early} of ${last90.length} leavers stayed under 3 months`, body: "Early leaving points at hiring or the first weeks", action: "review the induction, the first-week buddy and the line placement" });
