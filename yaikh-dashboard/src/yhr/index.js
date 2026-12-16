@@ -119,7 +119,7 @@ const YHR = ({ onBack }) => {
     { title: "Payslip", icon: Wallet, color: "from-blue-500 to-blue-600", shadow: "shadow-blue-200",
       onClick: () => navigate("/dashboard/my-payslip") },
     { title: "Leave", icon: CalendarX2, color: "from-blue-500 to-blue-600", shadow: "shadow-blue-200",
-      onClick: () => setIsBotOpen(true) },
+      onClick: () => navigate("/dashboard/hr-leave") },
     { title: "Attendance", icon: Fingerprint, color: "from-orange-500 to-orange-600", shadow: "shadow-orange-200",
       onClick: () => setShowAttendantSubMenu(true) },
     // The general factory calendar for everyone (Gamini 12-16) + "My training".

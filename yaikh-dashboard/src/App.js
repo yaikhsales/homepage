@@ -48,6 +48,7 @@ import NSSF from "./yhr/NSSF";
 import GovAgent from "./yhr/gov-agent";
 import MonthlySalary from "./salary-bill/monthly-salary";
 import MyPayslip from "./yhr/my-payslip";
+import YhrLeave from "./yhr/leave";
 import MyTeam from "./yhr/my-team";
 import WeeklyIncentive from "./salary-bill/weekly-incentive";
 import PermitFee from "./salary-bill/permit-fee";
@@ -267,6 +268,7 @@ export default function App() {
             path="my-payslip"
             element={<ModuleFrame><MyPayslip onBack={handleBack} /></ModuleFrame>}
           />
+          <Route path="hr-leave" element={<ModuleFrame><YhrLeave /></ModuleFrame>} />
           <Route
             path="monthly-salary"
             element={<ModuleFrame><MonthlySalary onBack={handleBack} /></ModuleFrame>}
