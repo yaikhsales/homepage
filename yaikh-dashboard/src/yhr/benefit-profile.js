@@ -69,16 +69,22 @@ export default function BenefitProfile({ onBack }) {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden text-sm font-bold">
-            {[["direct", "Direct · production"], ["indirect", "Indirect · office"]].map(([g, l]) => (
-              <button key={g} onClick={() => g !== side && switchSide(g)} className={`px-3 py-1.5 ${side === g ? (g === "direct" ? "bg-orange-500 text-white" : "bg-teal-600 text-white") : "bg-white text-slate-500 hover:bg-slate-50"}`}>{l}</button>
-            ))}
-          </div>
           <button onClick={() => setSelectedVideo("/assets/short-video-training/new-updated-vd/YHR.mp4")} className="p-2 hover:bg-slate-200 rounded-lg border border-slate-300 bg-white" title="Video Training"><Video size={18} className="text-blue-600" /></button>
           <button onClick={() => setSelectedDocument("/assets/report-training/yhr-report.xlsx")} className="p-2 hover:bg-slate-200 rounded-lg border border-slate-300 bg-white" title="Report Training"><FileText size={18} className="text-blue-600" /></button>
         </div>
       </div>
 
+      <div className="px-4 lg:px-6 py-2 border-b border-slate-100 bg-white shrink-0 flex flex-wrap items-center gap-3">
+        <h2 className="text-lg font-black text-slate-800 tracking-tight">{side === "direct" ? "Benefits Direct" : "Benefits Indirect"}</h2>
+        <span className="text-xs text-slate-400">{side === "direct" ? "Production departments" : "Office / corporate office"} · Direct or Indirect is set per department in HR Settings</span>
+        <div className="ml-auto">
+            <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden text-sm font-bold">
+            {[["direct", "Direct · production"], ["indirect", "Indirect · office"]].map(([g, l]) => (
+              <button key={g} onClick={() => g !== side && switchSide(g)} className={`px-3 py-1.5 ${side === g ? (g === "direct" ? "bg-orange-500 text-white" : "bg-teal-600 text-white") : "bg-white text-slate-500 hover:bg-slate-50"}`}>{l}</button>
+            ))}
+          </div>
+        </div>
+      </div>
       <div className="flex-1 min-h-0 flex bg-slate-50/40">
         <aside className="w-52 shrink-0 border-r border-slate-100 bg-white overflow-y-auto p-2 space-y-1">
           <div className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-slate-400">Departments · {headcount}</div>
