@@ -50,6 +50,7 @@ const MASTER_ROWS = [
   ["Skill / child / other", "ផ្សេងៗ", (ls) => sumBy(ls, (l) => (l.alw_skill || 0) + (l.alw_child || 0) + (l.alw_phone === undefined && l.alw_position === undefined ? l.other_allow || 0 : 0))],
   ["OT hours", "ម៉ោងបន្ថែម", (ls) => sumBy(ls, (l) => (l.ot150_h || 0) + (l.ot_sun_h || 0) + (l.ot_hol_h || 0) + (l.ot_night_h || 0)), "n"],
   ["OT pay", "ថ្លៃម៉ោងបន្ថែម", (ls) => sumBy(ls, (l) => l.ot_pay)],
+  ["Incentive", "ប្រាក់លើកទឹកចិត្ត", (ls) => sumBy(ls, (l) => l.incentive)],
   ["Bonus / retro", "រង្វាន់/បង្គ្រប់", (ls) => sumBy(ls, (l) => (l.one_time_bonus || 0) + (l.retro_pay || 0))],
   ["GROSS", "ប្រាក់សរុប", (ls) => sumBy(ls, (l) => l.gross), "b"],
   ["Absence / late", "អវត្តមាន/យឺត", (ls) => sumBy(ls, (l) => (l.absence_ded || 0) + (l.late_ded || 0) + (l.unpaid_ded || 0)), "neg"],

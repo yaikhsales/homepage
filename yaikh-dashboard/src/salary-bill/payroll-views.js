@@ -34,7 +34,7 @@ export function simpleCols(period, hasTeam, group = "direct") {
     { k: "phone", en: "Phone", km: "ទូរស័ព្ទ", get: (l) => n(l.alw_phone), sum: true },
     { k: "position", en: "Position", km: "មុខតំណែង", get: (l) => n(l.alw_position), sum: true },
     { k: "dorm", en: "Housing", km: "ស្នាក់នៅ", get: (l) => n(l.alw_dorm), sum: true },
-    { k: "oth", en: "Other", km: "ផ្សេងៗ", get: (l) => n((l.gross || 0) - (l.basic || 0) - (l.alw_travel ?? l.transport ?? 0) - (l.alw_meal ?? l.meal ?? 0) - (l.alw_phone || 0) - (l.alw_position || 0) - (l.alw_dorm || 0)), sum: true, tip: "Seniority, skill, child, OT (OT-eligible titles only), bonus, retro" },
+    { k: "oth", en: "Other", km: "ផ្សេងៗ", get: (l) => n((l.gross || 0) - (l.basic || 0) - (l.alw_travel ?? l.transport ?? 0) - (l.alw_meal ?? l.meal ?? 0) - (l.alw_phone || 0) - (l.alw_position || 0) - (l.alw_dorm || 0)), sum: true, tip: "Seniority, skill, child, OT (OT-eligible titles only), incentive, bonus, retro" },
     ...tail];
   return [...head, basicCol,
     { k: "transport", en: "Transport / housing", km: "ធ្វើដំណើរ/ស្នាក់នៅ", get: (l) => n(l.transport), sum: true },
@@ -42,7 +42,7 @@ export function simpleCols(period, hasTeam, group = "direct") {
     { k: "att", en: "Attendance", km: "វត្តមាន", get: (l) => n(l.att_bonus), sum: true },
     { k: "sen", en: "Seniority", km: "អតីតភាព", get: (l) => n(l.seniority), sum: true },
     { k: "ot", en: "OT", km: "ម៉ោងបន្ថែម", get: (l) => n(l.ot_pay), sum: true },
-    { k: "oth", en: "Other", km: "ផ្សេងៗ", get: (l) => n((l.other_allow || 0) + (l.one_time_bonus || 0) + (l.retro_pay || 0)), sum: true, tip: "Position, skill, child allowances, one-time bonus, retro pay" },
+    { k: "oth", en: "Other", km: "ផ្សេងៗ", get: (l) => n((l.other_allow || 0) + (l.one_time_bonus || 0) + (l.incentive || 0) + (l.retro_pay || 0)), sum: true, tip: "Position, skill, child allowances, incentive, one-time bonus, retro pay" },
     ...tail];
 }
 
@@ -79,8 +79,9 @@ export function extendedCols(period, hasTeam, rate = 4100, alwKeys = null) {
         { k: "oa", en: "Other allowance", km: "ប្រាក់ឧបត្ថម្ភផ្សេង", get: (l) => n(l.other_allow), sum: true },
       ]),
     { k: "bonus", en: "One-time bonus", km: "រង្វាន់ម្ដង", get: (l) => n(l.one_time_bonus), sum: true },
+    { k: "incentive", en: "Incentive", km: "ប្រាក់លើកទឹកចិត្ត", get: (l) => n(l.incentive ?? l.alw_incentive), sum: true, tip: "Released / paid incentives of the month: line incentive + special allowances (Incentive page)" },
     { k: "retro", en: "Retro pay", km: "ប្រាក់ខែបង្គ្រប់", get: (l) => n(l.retro_pay), sum: true, tip: "retro hours × contract basic ÷ 208" },
-    { k: "gross", en: "Gross", km: "ប្រាក់សរុប", get: (l) => n(l.gross), sum: true, strong: true, tip: "Basic for month + OT + all allowances + bonus + retro" },
+    { k: "gross", en: "Gross", km: "ប្រាក់សរុប", get: (l) => n(l.gross), sum: true, strong: true, tip: "Basic for month + OT + all allowances + bonus + incentive + retro" },
     { k: "abs", en: "Absence", km: "អវត្តមាន", get: (l) => n(l.absence_ded), sum: true, neg: true, tip: "absent days × contract basic ÷ 26" },
     { k: "late", en: "Late / early", km: "យឺត/ចេញមុន", get: (l) => n(l.late_ded), sum: true, neg: true, tip: "minutes ÷ 60 × contract basic ÷ 208" },
     { k: "uh", en: "Unpaid hours", km: "ម៉ោងគ្មានប្រាក់", get: (l) => n(l.unpaid_ded), sum: true, neg: true },

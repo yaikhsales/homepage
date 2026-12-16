@@ -113,9 +113,9 @@ export function firstPayment(basic, hire, ym, settings) {
 /** Load everything one month needs (tolerant: adjustments / leave may not exist yet). */
 export async function loadMonth(ym) {
   const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [wf, bp, adj, deps, leave, split, pp, attF] = await Promise.all([
+  const [wf, bp, adj, deps, leave, split, pp, attF, incF] = await Promise.all([
     get("/api/workforce-master?status=active"), get(`/api/benefit-profiles?month=${ym}`), get(`/api/hr-pay-adjustments?ym=${ym}`),
-    get("/api/hr-departments"), get(`/api/hr-leave?unpaid=${ym}`), get("/api/hr-benefit-people"), get("/api/hr-pay-profiles"), get(`/api/hr-attendance?payroll=${ym}`),
+    get("/api/hr-departments"), get(`/api/hr-leave?unpaid=${ym}`), get("/api/hr-benefit-people"), get("/api/hr-pay-profiles"), get(`/api/hr-attendance?payroll=${ym}`), get(`/api/hr-incentives?payroll=${ym}`),
   ]);
   if (!wf?.ok || !bp?.ok) throw new Error("Could not load staff or benefit profiles.");
   const depts = (deps?.ok && deps.items?.length ? deps.items : FALLBACK_DEPTS).map((d, i) => ({ name: d.name, km: d.km || "", group: d.group === "direct" ? "direct" : "indirect", order: d.order ?? i }));
@@ -129,6 +129,8 @@ export async function loadMonth(ym) {
     // scan attendance only when the feed covers the whole month (a part month would under-pay); else demo values
     att: attF?.ok && attF.through >= `${ym}-${String(lastDay(ym)).padStart(2, "0")}` ? new Map((attF.items || []).map((x) => [x.employee_no, x])) : null,
     workingDays: Number(leave?.working_days) || 26,
+    // released / paid incentives of the month (line incentive + special allowances), paid with the final payment
+    incentive: new Map(((incF?.ok && incF.items) || []).map((x) => [x.employee_no, Number(x.incentive_usd) || 0])),
     adj: new Map(((adj?.ok && adj.items) || []).map((x) => [x.employee_no, x])),
     unpaid: new Map(((leave?.ok && leave.items) || []).map((x) => [x.employee_no, Number(x.unpaid_days) || 0])),
     depts, leaveLive: !!leave?.ok, adjLive: !!adj?.ok,
@@ -223,12 +225,14 @@ export function buildLines(ctx, group, period, settings) {
     .map(({ p, dept, team, inp }) => {
       const { bp, person, alw } = inp;
       const sc = ctx.att?.get(p.no);
-      const a = sc ? { ...(ctx.adj.get(p.no) || {}), att: { absent_days: Number(sc.absent) || 0, late_min: Number(sc.late_min) || 0, early_min: Number(sc.early_min) || 0, ot150_h: inp.otOk ? Number(sc.ot_h) || 0 : 0, ot_sun_h: 0, ot_hol_h: 0, ot_night_h: 0 } } : ctx.adj.get(p.no);
+      const a0 = sc ? { ...(ctx.adj.get(p.no) || {}), att: { absent_days: Number(sc.absent) || 0, late_min: Number(sc.late_min) || 0, early_min: Number(sc.early_min) || 0, ot150_h: inp.otOk ? Number(sc.ot_h) || 0 : 0, ot_sun_h: 0, ot_hol_h: 0, ot_night_h: 0 } } : ctx.adj.get(p.no);
+      const inc = ctx.incentive?.get(p.no) || 0;
+      const a = inc ? { ...(a0 || {}), incentive_usd: inc } : a0;
       const basic = Number(bp.base_salary_usd || 0);
       const adv1 = firstPayment(basic, p.hire_date, ym, settings);
       const pm = payMethodOf(p, group);
       const place = placeOf(p, dept, team);
-      const extra = { group, period, dept_name: dept, line: team, sub: place.sub, team: place.team, role: p.role || "", ...pm, att_source: sc ? "scan" : "demo", calc: group === "direct" ? "worker" : "staff", pay_source: inp.source, ot_eligible: inp.otOk, ...(alw || {}) };
+      const extra = { group, period, dept_name: dept, line: team, sub: place.sub, team: place.team, role: p.role || "", ...pm, alw_incentive: period === "p1" ? 0 : r2(inc), att_source: sc ? "scan" : "demo", calc: group === "direct" ? "worker" : "staff", pay_source: inp.source, ot_eligible: inp.otOk, ...(alw || {}) };
       if (period === "p1") {
         const head = payLine(person, bp, a, ym, rate, "advance");
         return { ...head, ...extra, basic, rule: settings?.advance?.mode === "pct" ? `${settings.advance.pct}% of basic` : `$${settings?.advance?.fixed_usd ?? 100} advance`, advance_p1: adv1, gross: adv1, total_ded: 0, advance: 0, net: adv1, net_khr: Math.round(adv1 * rate) };
@@ -294,7 +298,7 @@ export const CSV_COLS = [
   ["employee_no", "Emp no"], ["name_en", "Name"], ["dept_name", "Department"], ["line", "Line"], ["position", "Position"],
   ["basic", "Basic"], ["worked_days", "Days worked"], ["base_days", "Base days"], ["ot150_h", "OT 150% h"], ["ot_sun_h", "Sun h"], ["ot_hol_h", "Hol h"], ["ot_pay", "OT $"],
   ["att_bonus", "Attendance bonus"], ["seniority", "Seniority"], ["transport", "Transport/housing"], ["meal", "Meal"], ["rice", "Rice"], ["other_allow", "Other allowance"],
-  ["one_time_bonus", "One-time bonus"], ["retro_pay", "Retro pay"], ["gross", "Gross"], ["absence_ded", "Absence"], ["late_ded", "Late/early"], ["unpaid_ded", "Unpaid hours"],
+  ["one_time_bonus", "One-time bonus"], ["incentive", "Incentive"], ["retro_pay", "Retro pay"], ["gross", "Gross"], ["absence_ded", "Absence"], ["late_ded", "Late/early"], ["unpaid_ded", "Unpaid hours"],
   ["unpaid_leave_ded", "Unpaid leave"], ["nssf_emp", "NSSF employee"], ["tos", "TOS"], ["union_fees", "Union fees"], ["other_ded", "Other deduction"], ["total_ded", "Total deductions"],
   ["advance", "Advance (paid 25th)"], ["net", "Net"], ["net_khr", "Net KHR"], ["pay_method", "Pay"], ["bank", "Bank"], ["account", "Account"],
 ];

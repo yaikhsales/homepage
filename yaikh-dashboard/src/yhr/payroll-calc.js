@@ -109,8 +109,9 @@ export function payLine(person, bp, adj, ym, rate = DEFAULT_RATE, period = "fina
   };
   const allowTotal = r2(Object.values(allow).reduce((s, v) => s + v, 0));
   const bonus = Number(a.one_time_bonus || 0);
+  const incentive = r2(Number(a.incentive_usd || 0)); // released / paid incentives (/api/hr-incentives?payroll=)
   const retro = r2(Number(a.retro_hours || 0) * hourly);
-  const gross = r2(basicPeriod + otPay + allowTotal + bonus + retro);
+  const gross = r2(basicPeriod + otPay + allowTotal + bonus + incentive + retro);
   const absenceDed = r2(absentDays * daily);
   const lateDed = r2(((att.late_min + att.early_min) / 60) * hourly);
   const unpaidDed = r2(Number(a.unpaid_hours || 0) * hourly);
@@ -129,7 +130,7 @@ export function payLine(person, bp, adj, ym, rate = DEFAULT_RATE, period = "fina
     late_min: att.late_min, early_min: att.early_min, absent_days: absentDays,
     ot150_h: att.ot150_h, ot_sun_h: att.ot_sun_h, ot_hol_h: att.ot_hol_h, ot_night_h: att.ot_night_h,
     ot150, ot_sun: otSun, ot_hol: otHol, ot_night: otNight, ot_pay: otPay,
-    ...allow, allow_total: allowTotal, one_time_bonus: bonus, retro_hours: Number(a.retro_hours || 0), retro_pay: retro,
+    ...allow, allow_total: allowTotal, one_time_bonus: bonus, incentive, retro_hours: Number(a.retro_hours || 0), retro_pay: retro,
     gross, absence_ded: absenceDed, late_ded: lateDed, unpaid_hours: Number(a.unpaid_hours || 0), unpaid_ded: unpaidDed,
     nssf_wage_khr: Math.round(insurable), nssf_emp: nssfEmp, nssf_er: nssfEr, tos, tos_khr: Math.round(taxKhr),
     union_fee_1: Number(a.union_fee_1 || 0), union_fee_2: Number(a.union_fee_2 || 0), union_fee_3: Number(a.union_fee_3 || 0), union_fees: unions,
