@@ -25,6 +25,7 @@ import {
   DoorOpen,
   Building2,
   Percent,
+  Settings,
   BanknoteArrowUp,
 } from "lucide-react";
 import GeneralAIAgent from "../general-ag";
@@ -118,6 +119,9 @@ const YHR = ({ onBack }) => {
       onClick: () => setShowAttendantSubMenu(true) },
     { title: "HR Calendar", icon: CalendarDays, color: "from-green-500 to-green-600", shadow: "shadow-green-200",
       onClick: () => setIsBotOpen(true) },
+    // Demo: everyone can open Settings ("for the demo, we show all").
+    { title: "Settings", icon: Settings, color: "from-slate-600 to-slate-700", shadow: "shadow-slate-300",
+      onClick: () => navigate("/dashboard/hr-settings") },
   ];
 
   // HR flow first (Recruitment → … → Resign), then the government systems.
@@ -288,7 +292,7 @@ const YHR = ({ onBack }) => {
             {/* Common column — the same 4 for every HR team member */}
             <div className="lg:w-[170px] shrink-0 lg:pr-8 lg:border-r lg:border-black">
               <h2 className="text-2xl font-bold text-black mb-6 opacity-0 hidden lg:block select-none" aria-hidden="true">.</h2>
-              <div className="grid grid-cols-4 lg:grid-cols-1 gap-4">
+              <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-1 gap-4">
                 {commonModules.map((m) => {
                   const Icon = m.icon;
                   return (

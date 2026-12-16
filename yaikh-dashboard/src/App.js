@@ -46,6 +46,7 @@ import MonthlySalary from "./salary-bill/monthly-salary";
 import WeeklyIncentive from "./salary-bill/weekly-incentive";
 import PermitFee from "./salary-bill/permit-fee";
 import TaxOnSalary from "./salary-bill/tax-on-salary";
+import HrSettings from "./yhr/hr-settings";
 import ResignPayment from "./salary-bill/resign-payment";
 import SalaryBill from "./salary-bill/salary-bill";
 import BillClaim from "./bill-claim/bill-claim";
@@ -259,6 +260,10 @@ export default function App() {
           <Route
             path="permit-fee"
             element={<ModuleFrame><PermitFee onBack={handleBack} /></ModuleFrame>}
+          />
+          <Route
+            path="hr-settings"
+            element={<ModuleFrame><HrSettings onBack={handleBack} /></ModuleFrame>}
           />
           <Route
             path="tax-on-salary"

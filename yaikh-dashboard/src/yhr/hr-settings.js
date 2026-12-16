@@ -1,0 +1,127 @@
+// HR Settings — the first things set when a package starts. Today: Job titles,
+// each in Khmer · English · Chinese (GET/POST/PATCH /api/job-titles). Demo:
+// everyone can open and edit it; on Yai Cloud only the unit admin can.
+import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft, BriefcaseBusiness, Plus, Eye, EyeOff } from "lucide-react";
+
+const SETTINGS = [{ id: "titles", label: "Job titles", sub: "ចំណងជើងការងារ · 职位", icon: BriefcaseBusiness }];
+
+export default function HrSettings({ onBack }) {
+  const navigate = useNavigate();
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [form, setForm] = useState({ km: "", en: "", zh: "", dept: "" });
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [q, setQ] = useState("");
+
+  const load = () =>
+    fetch("/api/job-titles")
+      .then((r) => r.json())
+      .then((d) => d?.ok && setItems(d.items || []))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  useEffect(() => { load(); }, []);
+
+  const groups = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    const m = new Map();
+    items
+      .filter((t) => !s || [t.en, t.km, t.zh, t.dept].some((x) => String(x || "").toLowerCase().includes(s)))
+      .forEach((t) => {
+        if (!m.has(t.dept)) m.set(t.dept, []);
+        m.get(t.dept).push(t);
+      });
+    return [...m.entries()];
+  }, [items, q]);
+  const depts = useMemo(() => [...new Set(items.map((t) => t.dept))], [items]);
+
+  const add = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setMsg("");
+    try {
+      const r = await fetch("/api/job-titles", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const d = await r.json();
+      if (!d.ok) setMsg(d.error || "Could not add.");
+      else { setForm({ km: "", en: "", zh: "", dept: form.dept }); setMsg(`Added: ${d.item.en}`); load(); }
+    } catch { setMsg("Network problem — try again."); }
+    setBusy(false);
+  };
+
+  const toggle = async (t) => {
+    setItems((xs) => xs.map((x) => (x.key === t.key ? { ...x, active: !t.active } : x)));
+    await fetch("/api/job-titles", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: t.key, active: !t.active }) }).catch(() => {});
+  };
+
+  const field = "rounded-lg border border-slate-300 px-3 py-2 text-sm w-full";
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="bg-white border-b border-slate-200 px-6 py-3 flex items-center gap-3">
+        <button onClick={() => (onBack ? onBack() : navigate(-1))} className="p-2 rounded-full border border-slate-200"><ArrowLeft size={20} /></button>
+        <div>
+          <h1 className="text-lg font-bold">ការកំណត់ HR · HR Settings</h1>
+          <p className="text-xs text-slate-500">TEST FACTORY CO LTD · demo: everyone can edit</p>
+        </div>
+      </header>
+
+      <div className="max-w-6xl mx-auto p-6 flex flex-col md:flex-row gap-6">
+        <nav className="md:w-56 shrink-0 space-y-2">
+          {SETTINGS.map((s) => (
+            <div key={s.id} className="flex items-center gap-3 rounded-xl bg-indigo-600 text-white px-4 py-3">
+              <s.icon size={18} />
+              <div><div className="font-semibold text-sm">{s.label}</div><div className="text-xs opacity-80">{s.sub}</div></div>
+            </div>
+          ))}
+        </nav>
+
+        <main className="flex-1 space-y-5">
+          <form onSubmit={add} className="rounded-xl bg-white border border-slate-200 p-4">
+            <h2 className="font-bold mb-3 flex items-center gap-2"><Plus size={18} /> Add your own title</h2>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <input className={field} placeholder="ខ្មែរ (Khmer)" value={form.km} onChange={(e) => setForm({ ...form, km: e.target.value })} required maxLength={120} />
+              <input className={field} placeholder="English" value={form.en} onChange={(e) => setForm({ ...form, en: e.target.value })} required maxLength={80} />
+              <input className={field} placeholder="中文 (Chinese)" value={form.zh} onChange={(e) => setForm({ ...form, zh: e.target.value })} required maxLength={60} />
+              <input className={field} placeholder="Department" list="hr-depts" value={form.dept} onChange={(e) => setForm({ ...form, dept: e.target.value })} maxLength={40} />
+              <datalist id="hr-depts">{depts.map((d) => <option key={d} value={d} />)}</datalist>
+            </div>
+            <div className="mt-3 flex items-center gap-3">
+              <button disabled={busy} className="rounded-lg bg-indigo-600 text-white px-4 py-2 text-sm font-semibold disabled:opacity-50">Add title</button>
+              {msg && <span className="text-sm text-slate-600">{msg}</span>}
+            </div>
+          </form>
+
+          <div className="rounded-xl bg-white border border-slate-200">
+            <div className="p-4 flex items-center gap-3 border-b border-slate-100">
+              <h2 className="font-bold">Job titles <span className="text-slate-400 font-normal">({items.length})</span></h2>
+              <input className="ml-auto rounded-lg border border-slate-300 px-3 py-1.5 text-sm w-56" placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />
+            </div>
+            {loading && <p className="p-6 text-center text-slate-400 text-sm">Loading…</p>}
+            {groups.map(([dept, list]) => (
+              <div key={dept} className="border-b border-slate-100 last:border-0">
+                <div className="px-4 pt-3 pb-1 text-xs font-bold uppercase tracking-wide text-slate-500">{dept}</div>
+                <table className="w-full text-sm">
+                  <tbody>
+                    {list.map((t) => (
+                      <tr key={t.key} className={`border-t border-slate-50 ${t.active === false ? "opacity-40" : ""}`}>
+                        <td className="px-4 py-2 w-[38%]">{t.km}</td>
+                        <td className="px-4 py-2 w-[30%] font-semibold">{t.en}{t.custom && <span className="ml-2 text-[10px] rounded bg-amber-100 text-amber-700 px-1.5 py-0.5">own</span>}</td>
+                        <td className="px-4 py-2">{t.zh}</td>
+                        <td className="px-4 py-2 text-right">
+                          <button onClick={() => toggle(t)} title={t.active === false ? "Show" : "Hide"} className="text-slate-400 hover:text-slate-700">
+                            {t.active === false ? <EyeOff size={16} /> : <Eye size={16} />}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
