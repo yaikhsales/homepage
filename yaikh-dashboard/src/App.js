@@ -47,6 +47,9 @@ import VisaWorkPermit from "./yhr/visa-work-permit";
 import Canteen from "./yhr/canteen";
 import NSSF from "./yhr/NSSF";
 import BenefitDeduction from "./yhr/benefit-deduction";
+import PerfEval from "./yhr/perf-eval";
+import IdCardHub from "./yhr/id-card";
+import HrReports from "./yhr/hr-reports";
 import GovAgent from "./yhr/gov-agent";
 import MonthlySalary from "./salary-bill/monthly-salary";
 import MyPayslip from "./yhr/my-payslip";
@@ -234,6 +237,9 @@ export default function App() {
           <Route path="interview" element={<ModuleFrame><Interview onBack={handleBack} /></ModuleFrame>} />
           <Route path="hr-resign" element={<ModuleFrame><Resign onBack={handleBack} /></ModuleFrame>} />
           <Route path="hr-benefit-deduction" element={<ModuleFrame><BenefitDeduction onBack={handleBack} /></ModuleFrame>} />
+          <Route path="hr-perf-eval" element={<ModuleFrame><PerfEval onBack={handleBack} /></ModuleFrame>} />
+          <Route path="hr-idcards" element={<ModuleFrame><IdCardHub onBack={handleBack} /></ModuleFrame>} />
+          <Route path="hr-reports" element={<ModuleFrame><HrReports onBack={handleBack} /></ModuleFrame>} />
           <Route path="hr-training" element={<ModuleFrame><TrainingRecord onBack={handleBack} /></ModuleFrame>} />
           <Route path="hr-calendar" element={<ModuleFrame><HrCalendar onBack={handleBack} /></ModuleFrame>} />
           <Route

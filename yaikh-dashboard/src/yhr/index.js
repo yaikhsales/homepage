@@ -8,6 +8,9 @@ import {
   UserSearch,
   MessagesSquare,
   IdCard,
+  Award,
+  Contact,
+  FileBarChart2,
   HeartHandshake,
   HandCoins,
   Globe,
@@ -42,7 +45,10 @@ const YHR_ICONS = {
   Interview: MessagesSquare,         // two-way conversation
   Onboarding: IdCard,                // new staff card on day one
   "Benefit Profile": HeartHandshake, // care / benefits
+  "Performance Evaluation": Award,   // supervisor → head → HR scores, raises
+  "ID Card": Contact,                // staff ID card requests + print
   "Training Record": GraduationCap,  // who attended which training
+  "HR Reports": FileBarChart2,       // EP01–EP05 report pack
   Attendance: Fingerprint,           // clock-in scanner
   Resign: DoorOpen,                  // leaving the company
   LACMS: Building2,                  // Ministry of Labour system, local staff
@@ -161,11 +167,23 @@ const YHR = ({ onBack }) => {
       shadow: "shadow-indigo-200",
       hasSubMenu: true,
     },
+    // Performance Evaluation (TexLink gap, mac.tl keys): an increase flows into Benefit Profile → Payroll.
+    {
+      title: "Performance Evaluation",
+      color: "bg-gradient-to-br from-violet-500 to-violet-600",
+      shadow: "shadow-violet-200",
+    },
     // The whole factory's training record (Gamini 12-16); materials live in the Training module.
     {
       title: "Training Record",
       color: "bg-gradient-to-br from-amber-500 to-amber-600",
       shadow: "shadow-amber-200",
+    },
+    // ID Card Hub: request → HR prints → issued.
+    {
+      title: "ID Card",
+      color: "bg-gradient-to-br from-cyan-500 to-cyan-600",
+      shadow: "shadow-cyan-200",
     },
     {
       title: "Resign",
@@ -192,6 +210,12 @@ const YHR = ({ onBack }) => {
       title: "Visa and Work Permit",
       color: "bg-gradient-to-br from-red-500 to-red-600",
       shadow: "shadow-red-200",
+    },
+    // HR report pack EP01–EP05 (TexLink templates).
+    {
+      title: "HR Reports",
+      color: "bg-gradient-to-br from-slate-600 to-slate-700",
+      shadow: "shadow-slate-300",
     },
   ];
 
@@ -362,6 +386,9 @@ const YHR = ({ onBack }) => {
                               Interview: "/dashboard/interview",
                               Onboarding: "/dashboard/onboarding",
                               "Training Record": "/dashboard/hr-training",
+                              "Performance Evaluation": "/dashboard/hr-perf-eval",
+                              "ID Card": "/dashboard/hr-idcards",
+                              "HR Reports": "/dashboard/hr-reports",
                               "Benefit Profile": "/dashboard/benefit-profile",
                               Payroll: "/dashboard/payroll",
                               "Visa and Work Permit":
