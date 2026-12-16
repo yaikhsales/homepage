@@ -3,10 +3,12 @@
 // everyone can open and edit it; on Yai Cloud only the unit admin can.
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import HrShifts from "./hr-shifts";
+import HrPayGrades from "./hr-pay-grades";
 import { ArrowLeft, BriefcaseBusiness, Plus, Eye, EyeOff, Clock3, BadgeDollarSign, Award, ScanFace, Cctv, Construction } from "lucide-react";
 
 // Same menu as Yai Cloud (mac.tl) Settings, so the demo and the real system match.
-// Only Job titles works today; the rest fill in step by step.
+// Job titles, Shifts and Pay grades work; the rest fill in step by step.
 const SETTINGS = [
   { id: "titles", label: "Job titles & departments", sub: "ចំណងជើងការងារ · 职位", icon: BriefcaseBusiness },
   { id: "shifts", label: "Shifts", sub: "វេនការងារ · 班次", icon: Clock3 },
@@ -76,22 +78,26 @@ export default function HrSettings({ onBack }) {
         </div>
       </header>
 
-      <div className="max-w-6xl mx-auto p-6 flex flex-col md:flex-row gap-6">
-        <nav className="md:w-56 shrink-0 space-y-2">
+      <div className="max-w-6xl p-4 flex flex-col md:flex-row gap-4">
+        <nav className="md:w-52 shrink-0 space-y-1.5">
           {SETTINGS.map((s) => (
             <button key={s.id} onClick={() => setTab(s.id)}
-              className={`w-full text-left flex items-center gap-3 rounded-xl px-4 py-3 border transition ${tab === s.id ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-800 border-slate-200 hover:border-indigo-300"}`}>
+              className={`w-full text-left flex items-center gap-3 rounded-xl px-3 py-2 border transition ${tab === s.id ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-800 border-slate-200 hover:border-indigo-300"}`}>
               <s.icon size={18} className="shrink-0" />
               <div className="min-w-0">
                 <div className="font-semibold text-sm leading-tight">{s.label}</div>
                 <div className={`text-xs ${tab === s.id ? "opacity-80" : "text-slate-500"}`}>{s.sub}</div>
               </div>
-              {s.id !== "titles" && <span className={`ml-auto text-[10px] rounded px-1.5 py-0.5 ${tab === s.id ? "bg-white/20" : "bg-slate-100 text-slate-500"}`}>next</span>}
+              {!["titles", "shifts", "grades"].includes(s.id) && <span className={`ml-auto text-[10px] rounded px-1.5 py-0.5 ${tab === s.id ? "bg-white/20" : "bg-slate-100 text-slate-500"}`}>next</span>}
             </button>
           ))}
         </nav>
 
-        {tab !== "titles" ? (
+        {tab === "shifts" ? (
+          <main className="flex-1 min-w-0"><HrShifts /></main>
+        ) : tab === "grades" ? (
+          <main className="flex-1 min-w-0"><HrPayGrades /></main>
+        ) : tab !== "titles" ? (
           <main className="flex-1">
             {(() => {
               const s = SETTINGS.find((x) => x.id === tab);
