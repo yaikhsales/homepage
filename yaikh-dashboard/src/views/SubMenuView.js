@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { MessageCircle, Video } from "lucide-react";
 import { IconRenderer } from "../components/IconRenderer";
@@ -6,7 +6,7 @@ import YQMSProcessIcon from "../components/YQMSProcessIcon";
 import { useTranslation } from "../translate/TranslationContext";
 import GeneralAIAgent from "../general-ag";
 import BotModules from "../chatbot/bot-modules";
-import { PA_BY_SUBMENU_TITLE, PA_TITLE_TO_TOPIC, PA_GRADIENT, PA_NAME } from "../chatbot/pa-owner";
+import { PA_BY_SUBMENU_TITLE, PA_TITLE_TO_TOPIC, PA_GRADIENT, PA_NAME, paOpenPush, paOpenPop } from "../chatbot/pa-owner";
 import VideoViewer from "../components/VideoViewer";
 import AccountingSections from "../components/AccountingSections";
 import { YQMS_CARDS } from "../data/yqmsCards";
@@ -807,6 +807,41 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
   const [isBotOpen, setIsBotOpen] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState(null);
 
+  // Fit every column left of the open PA (Gamini 12-17): when the tile columns are wider than the room
+  // left of the panel (or the window), the whole sub-menu is zoomed down so no column is hidden or cut.
+  const fitRef = useRef(null);
+  useEffect(() => {
+    const root = fitRef.current;
+    if (!root) return undefined;
+    let raf = 0;
+    const fit = () => {
+      root.style.zoom = "";
+      const main = root.closest("main") || document.body;
+      const cs = getComputedStyle(main);
+      const mr = main.getBoundingClientRect();
+      const left = mr.left + parseFloat(cs.paddingLeft || 0);
+      const right = Math.min(window.innerWidth, mr.right) - parseFloat(cs.paddingRight || 0);
+      let minL = Infinity, maxR = -Infinity;
+      root.querySelectorAll("button, h3, section, [class*='rounded']").forEach((el) => {
+        if (el.closest(".fixed")) return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        if (r.left < minL) minL = r.left;
+        if (r.right > maxR) maxR = r.right;
+      });
+      const avail = right - left - 16;
+      const need = Math.max(maxR - minL, maxR - left);
+      if (need > avail && avail > 200) root.style.zoom = String(Math.max(0.55, avail / (maxR - minL)).toFixed(3));
+    };
+    const kick = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
+    kick();
+    const t = setTimeout(kick, 600);
+    window.addEventListener("resize", kick);
+    const mo = new MutationObserver(kick);
+    mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    return () => { cancelAnimationFrame(raf); clearTimeout(t); window.removeEventListener("resize", kick); mo.disconnect(); };
+  });
+
   // Auto-greet on PA-owned sub-menus. The PA pops itself open ~700ms
   // after the page mounts with the topic pre-scoped, so the user lands
   // on the page and is met by the right PA. Non-PA modules stay silent
@@ -815,6 +850,16 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
   // rule: the department PA pops up for every module, same PA deeper in.
   const paBotId = PA_BY_SUBMENU_TITLE[title] || null;
   const isPaSubmenu = !!paBotId;
+  // The legacy assistant panel (GeneralAIAgent, non-PA sub-menus such as i Accounting) is docked on the right
+  // like the PAs, so it reserves the same room (body.yai-pa-open → main gets 484 px right padding).
+  // BotModules (PA sub-menus) already does this itself.
+  const legacyPanelOpen = isBotOpen && !!selectedBotModule && !isPaSubmenu;
+  useEffect(() => {
+    if (!legacyPanelOpen) return undefined;
+    paOpenPush();
+    return () => paOpenPop();
+  }, [legacyPanelOpen]);
+
   const paInitialTopic = isPaSubmenu ? (PA_TITLE_TO_TOPIC[title] ?? null) : null;
   const paBotsFilter = isPaSubmenu ? [paBotId] : null;
   // Bubble palette matches the owning PA's brand gradient.
@@ -911,6 +956,7 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
 
   return (
     <div
+      ref={fitRef}
       className={`flex flex-col items-center h-full overflow-y-auto min-h-[500px] animate-in fade-in zoom-in duration-300 ${isEGovView ? "relative z-10" : ""}`}
     >
       <div
