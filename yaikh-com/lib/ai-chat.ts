@@ -22,13 +22,16 @@
 
 import { getDb } from "@/lib/mongo";
 import { getPaConfig, type PaConfig } from "@/lib/pa-mapping";
+import { hostsFor, postAi } from "@/lib/ai-host";
 
 /* Demo-data honesty: some retrieval rows are static sample facts frozen on
  * 2026-09-06 (machine downtime, day plans, YTD costs…). The PAs must never
  * present them as live figures, and must never name real client brands. */
 const DATA_HONESTY_GUARD =
   "IMPORTANT: Any dated operational figures in your reference data (e.g. from 2026-09-06) are STATIC SAMPLE DATA for demonstration, not live readings — when you cite one, say it is sample data, never call it today's number. " +
-  "Never name real customer or buyer brands in answers; say 'a buyer' or 'a client brand' instead.";
+  "Never name real customer or buyer brands in answers; say 'a buyer' or 'a client brand' instead. " +
+  // Gamini 2026-12-16: the demo company every PA works for.
+  "The factory you work for is TEST FACTORY CO LTD; use that name whenever you refer to the company.";
 
 const M1_URL = (process.env.M1_LLM_URL || "").replace(/\/$/, "");
 const M1_TOKEN = process.env.M1_LLM_TOKEN || "";
@@ -76,29 +79,18 @@ export class AssistantUnavailableError extends Error {
 }
 
 function requireM1(): void {
-  if (!M1_URL || !M1_TOKEN) {
+  if (hostsFor("pa/query").length === 0) {
     throw new AssistantUnavailableError(
       "M1_LLM_URL / M1_LLM_TOKEN are not set (Railway → yaikh-com → Variables)."
     );
   }
 }
 
+/* M4 first, M1 as backup (lib/ai-host.ts, 2026-12-16). Throws on network failure like fetch did. */
 async function postM1(path: string, body: unknown): Promise<Response> {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), M1_TIMEOUT_MS);
-  try {
-    return await fetch(`${M1_URL}${path}`, {
-      method: "POST",
-      signal: ctl.signal,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${M1_TOKEN}`,
-      },
-      body: JSON.stringify(body),
-    });
-  } finally {
-    clearTimeout(timer);
-  }
+  const { res, error } = await postAi(path, JSON.stringify(body), M1_TIMEOUT_MS);
+  if (!res) throw new Error(error || "AI host unreachable");
+  return res;
 }
 
 /** Strip attachments + ObjectIds for token-budget safety. */

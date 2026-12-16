@@ -9,11 +9,16 @@
  *   M1_LLM_URL    e.g. https://llm.ggmt.sg
  *   M1_LLM_TOKEN  bearer token for the guard
  *
+ * Since 2026-12-16 the AI routes (AI_PATHS) go to the M4 first when
+ * AI_LLM_URL / AI_LLM_TOKEN are set, with the M1 as backup — see lib/ai-host.ts.
+ * The data routes (sim/view, pa/skills) stay on the M1.
+ *
  * Only the guard routes the app actually uses are forwarded; anything else
  * gets a 404 so this cannot be used as an open relay.
  */
 
 import { NextResponse } from "next/server";
+import { AI_PATHS, hostsFor, postAi } from "@/lib/ai-host";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -39,8 +44,8 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
   if (!ALLOWED.has(path)) {
     return NextResponse.json({ ok: false, error: "Unknown route." }, { status: 404 });
   }
-  if (!M1_URL || !M1_TOKEN) {
-    console.error("[api/m1] M1_LLM_URL / M1_LLM_TOKEN are not set");
+  if (hostsFor(path).length === 0) {
+    console.error("[api/m1] no host configured (M1_LLM_URL / AI_LLM_URL)");
     return NextResponse.json(
       { ok: false, error: "The assistant is unavailable right now. Please try again in a moment." },
       { status: 503 }
@@ -55,6 +60,24 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
   // Anything that generates an answer is NOT retried: it is slow, it costs
   // model time, and a second identical question is not free.
   const RETRYABLE = path === "sim/view" || path === "pa/skills";
+
+  // AI routes: M4 first, M1 as backup (lib/ai-host.ts). Not retried beyond that.
+  if (AI_PATHS.has(path)) {
+    const slowAi = path === "boss/query" || path === "boss/chart" || path === "pa/query";
+    const { res, host, error } = await postAi(path, await req.text(), slowAi ? 57000 : Math.max(TIMEOUT_MS, 30000));
+    const text = res ? await res.text() : "";
+    if (!res || !res.ok) {
+      console.error(`[api/m1/${path}] ${host || "-"} failed: ${error || res?.status} ${text.slice(0, 200)}`);
+      return NextResponse.json(
+        { ok: false, error: "The assistant is unavailable right now. Please try again in a moment." },
+        { status: 503 }
+      );
+    }
+    return new NextResponse(text, {
+      status: 200,
+      headers: { "Content-Type": res.headers.get("content-type") || "application/json", "x-yai-host": host || "" },
+    });
+  }
 
   const ctl = new AbortController();
   // Big Brain's boss/query runs entirely on the local Qwen model (route, answer per PA, merge), which takes
