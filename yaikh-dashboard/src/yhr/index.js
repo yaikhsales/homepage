@@ -331,8 +331,8 @@ const YHR = ({ onBack }) => {
                             } else if (module.title === "FWCMS") {
                               handleFWCMSClick();
                             } else if (module.title === "Benefit Profile") {
-                              // Canteen removed (Gamini 12-16): go straight to the Benefit Profile page.
-                              navigate("/dashboard/benefit-profile");
+                              // Two choices: Benefits Direct / Benefits Indirect (Gamini 12-16).
+                              setShowBenefitSubMenu(true);
                             }
                           } else {
                             // Navigate to respective module pages
@@ -604,7 +604,7 @@ const YHR = ({ onBack }) => {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <button
-                onClick={() => navigate("/dashboard/benefit-profile")}
+                onClick={() => navigate("/dashboard/benefit-profile?group=direct")}
                 className="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white p-10 rounded-xl shadow-lg shadow-indigo-200 hover:shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 flex flex-col items-center justify-center gap-5 min-h-[200px] relative overflow-hidden group"
               >
                 <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
@@ -616,7 +616,23 @@ const YHR = ({ onBack }) => {
                   />
                 </div>
                 <span className="relative z-10 font-bold text-lg sm:text-xl drop-shadow-md text-center">
-                  Benefit
+                  Benefits Direct
+                </span>
+              </button>
+              <button
+                onClick={() => navigate("/dashboard/benefit-profile?group=indirect")}
+                className="bg-gradient-to-br from-teal-500 to-teal-600 text-white p-10 rounded-xl shadow-lg shadow-teal-200 hover:shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 flex flex-col items-center justify-center gap-5 min-h-[200px] relative overflow-hidden group"
+              >
+                <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center bg-white rounded-xl p-3 shadow-lg">
+                  <img
+                    src={process.env.PUBLIC_URL + "/assets/icons/sub-icons/benefit-profile.png"}
+                    alt="Benefit Profile"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <span className="relative z-10 font-bold text-lg sm:text-xl drop-shadow-md text-center">
+                  Benefits Indirect
                 </span>
               </button>
             </div>
