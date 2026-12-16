@@ -27,6 +27,7 @@ import {
   Percent,
   Settings,
   BanknoteArrowUp,
+  GraduationCap,
 } from "lucide-react";
 import GeneralAIAgent from "../general-ag";
 import BotModules from "../chatbot/bot-modules";
@@ -40,6 +41,7 @@ const YHR_ICONS = {
   Interview: MessagesSquare,         // two-way conversation
   Onboarding: IdCard,                // new staff card on day one
   "Benefit Profile": HeartHandshake, // care / benefits
+  "Training Record": GraduationCap,  // who attended which training
   Attendance: Fingerprint,           // clock-in scanner
   Resign: DoorOpen,                  // leaving the company
   LACMS: Building2,                  // Ministry of Labour system, local staff
@@ -120,8 +122,9 @@ const YHR = ({ onBack }) => {
       onClick: () => setIsBotOpen(true) },
     { title: "Attendance", icon: Fingerprint, color: "from-orange-500 to-orange-600", shadow: "shadow-orange-200",
       onClick: () => setShowAttendantSubMenu(true) },
+    // The general factory calendar for everyone (Gamini 12-16) + "My training".
     { title: "HR Calendar", icon: CalendarDays, color: "from-green-500 to-green-600", shadow: "shadow-green-200",
-      onClick: () => setIsBotOpen(true) },
+      onClick: () => navigate("/dashboard/hr-calendar") },
     // Demo: everyone can open Settings ("for the demo, we show all").
     { title: "Settings", icon: Settings, color: "from-slate-600 to-slate-700", shadow: "shadow-slate-300",
       onClick: () => navigate("/dashboard/hr-settings") },
@@ -149,6 +152,12 @@ const YHR = ({ onBack }) => {
       color: "bg-gradient-to-br from-indigo-500 to-indigo-600",
       shadow: "shadow-indigo-200",
       hasSubMenu: true,
+    },
+    // The whole factory's training record (Gamini 12-16); materials live in the Training module.
+    {
+      title: "Training Record",
+      color: "bg-gradient-to-br from-amber-500 to-amber-600",
+      shadow: "shadow-amber-200",
     },
     {
       title: "Resign",
@@ -338,6 +347,7 @@ const YHR = ({ onBack }) => {
                               Recruitment: "/dashboard/recruitment",
                               Interview: "/dashboard/interview",
                               Onboarding: "/dashboard/onboarding",
+                              "Training Record": "/dashboard/hr-training",
                               "Benefit Profile": "/dashboard/benefit-profile",
                               Payroll: "/dashboard/payroll",
                               "Visa and Work Permit":
