@@ -24,7 +24,7 @@
  *   wageindicator.org/en-kh/work-in-cambodia/labour-law (annual leave, sick leave, maternity).
  * Working week: Mon–Sat (48 h), Sunday off; public holidays from the shared YHR holiday list.
  */
-import { CAMBODIA_HOLIDAYS } from "@/components/task/cambodia-holidays";
+import { HR_HOLIDAYS } from "@/lib/hr-holidays";
 
 export const LEAVES = "hr_leave_requests";
 export const BALANCES = "hr_leave_balances";
@@ -48,8 +48,7 @@ export const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
 export const addDays = (s: string, n: number) => iso(D(s) + n * 864e5);
 
 export type Holiday = { date: string; en: string; km?: string; to_confirm?: boolean };
-const LUNAR = /visak|plow|plough|pchum|water festival/i;
-export const HOLIDAYS: Holiday[] = CAMBODIA_HOLIDAYS.map((h) => ({ date: h.date, en: h.name, to_confirm: LUNAR.test(h.name) || h.date >= "2027-01-01" }));
+export const HOLIDAYS: Holiday[] = HR_HOLIDAYS.map((h) => ({ date: h.date, en: h.en, km: h.km, to_confirm: !!h.to_confirm }));
 const HOLI = new Set(HOLIDAYS.map((h) => h.date));
 export const isHolidayDate = (s: string) => HOLI.has(s);
 export const isSunday = (s: string) => new Date(D(s)).getUTCDay() === 0;
