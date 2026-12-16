@@ -1,6 +1,8 @@
 /* Sales module (Gamini 2026-12-17) — demo TEST FACTORY CO LTD. Built from a read-only sweep of the real system's
  * Sales (17 topics in 5 groups + calendar), adapted to a garment factory and to the demo look. Routes:
- *   /dashboard/sales                       landing: Dashboards + Work areas + calendar
+ *   /dashboard/sales                       landing: Part 1 Sales Force · Part 2 Contracting & Subscriptions · dashboards · desk
+ *   /dashboard/sales/force?tab=            board | list | meetings | domains | billing   (Sales Force, 5 stages)
+ *   /dashboard/sales/contracting?tab=      contracts | institutional | renewals | subscriptions
  *   /dashboard/sales/overview              income KPIs + 4-year quarterly forecast
  *   /dashboard/sales/reports               income / sales costs / net by year and month
  *   /dashboard/sales/calendar              every dated sales item
@@ -21,6 +23,8 @@ import Clients from "./Clients";
 import Pipeline from "./Pipeline";
 import Contracts from "./Contracts";
 import Finance from "./Finance";
+import SalesForce from "./SalesForce";
+import Contracting from "./Contracting";
 
 export default function SalesModule() {
   const { pathname } = useLocation();
@@ -33,6 +37,8 @@ export default function SalesModule() {
     case "pipeline": return <Pipeline />;
     case "contracts": return <Contracts />;
     case "finance": return <Finance />;
+    case "force": return <SalesForce />;
+    case "contracting": return <Contracting />;
     default: return <SalesHome />;
   }
 }

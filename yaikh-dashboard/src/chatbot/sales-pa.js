@@ -4,11 +4,11 @@
 let cache = null;
 let at = 0;
 async function load() {
-  if (cache && Date.now() - at < 60e3) return cache;
-  const d = await fetch("/api/sales").then((r) => r.json());
+  if (cache && Date.now() - at < 30e3) return cache;
+  const [d, f] = await Promise.all([fetch("/api/sales").then((r) => r.json()), fetch("/api/sales/force").then((r) => r.json()).catch(() => null)]);
   if (!d?.ok) throw new Error(d?.error || "no data");
-  cache = d; at = Date.now();
-  return d;
+  cache = { ...d, sf: f?.ok ? f : null }; at = Date.now();
+  return cache;
 }
 
 const $ = (n) => `$${Math.round(Number(n || 0)).toLocaleString("en-US")}`;
@@ -19,12 +19,13 @@ const STAGE = { lead: "Lead", quotation: "Quotation", sampling: "Sampling", nego
 
 export const SALES_PA_STARTERS = [
   { text: "Sales today", highlight: true },
-  { text: "Overdue invoices" },
-  { text: "Pipeline by stage" },
-  { text: "Forecast 2027" },
-  { text: "Top clients 2026" },
-  { text: "Follow-ups due" },
   { text: "Meetings this week" },
+  { text: "Follow-ups due" },
+  { text: "Demos expiring" },
+  { text: "NDAs pending" },
+  { text: "Contracts expiring" },
+  { text: "Unpaid subscriptions" },
+  { text: "Top clients 2026" },
 ];
 
 export async function salesPaAnswer(message) {
@@ -39,6 +40,53 @@ export async function salesPaAnswer(message) {
   const open = d.deals.filter((x) => !["won", "lost"].includes(x.stage));
   const fu = d.followups.filter((f) => f.status === "pending");
   const fy = (c, y) => [1, 2, 3, 4].reduce((a, q) => a + (c.forecast?.[`${y}Q${q}`] || 0), 0);
+
+  // ---- Sales Force + Contracting (part 1 and 2)
+  const sf = d.sf;
+  const sfName = (code) => (sf?.companies.find((c) => c.code === code) || {}).name || code;
+  if (sf && /nda/.test(t)) {
+    const sent = sf.companies.filter((c) => c.nda?.status === "sent");
+    const none = sf.companies.filter((c) => ["demo", "test"].includes(c.stage) && c.nda?.status === "none");
+    return `📝 NDAs pending: ${sent.length} sent, not signed${none.length ? ` · ${none.length} not sent yet (demo/test stage)` : ""}\n\n` +
+      [...sent.map((c) => `• ${c.name} · sent ${c.nda.date} · ${c.owner}`), ...none.map((c) => `• ${c.name} · not sent · ${c.owner}`)].join("\n") +
+      "\n\nNDA first, then the system sales contract → Contracting & Subscriptions.";
+  }
+  if (sf && /demo.*(expir|end)|test.*(domain|expir|end)|domain/.test(t)) {
+    const rows = sf.companies.filter((c) => c.stage === "test" && c.domain).map((c) => ({ c, left: c.domain.test_to ? days(today, c.domain.test_to) : null }))
+      .sort((a, b) => (a.left ?? 999) - (b.left ?? 999));
+    return `🌐 Test demos (stage 4): ${rows.length}\n\n` + rows.map(({ c, left }) => `• ${c.domain.domain} · ${c.domain.status}${left == null ? " · not issued yet" : left < 0 ? ` · ended ${-left} days ago` : ` · ${left} days left`} · ${c.domain.users_invited} users`).join("\n");
+  }
+  if (sf && /contract.*(expir|renew)|expir.*contract|renewal|mou/.test(t)) {
+    const end = (x) => x.end || x.expiry;
+    const rows = [...sf.contracts.filter((c) => c.end && !["renewed", "draft"].includes(c.status)).map((c) => ({ ref: c.no, who: sfName(c.company), end: c.end })),
+      ...sf.institutional.filter((x) => x.expiry && x.status !== "renewed").map((x) => ({ ref: x.no, who: x.party, end: x.expiry }))]
+      .filter((r) => r.end <= addDays(today, 90)).sort((a, b) => end(a).localeCompare(end(b)));
+    return `🔁 Contracts and MOUs expiring within 90 days (or expired): ${rows.length}\n\n` + (rows.map((r) => { const n = days(today, r.end); return `• ${r.end} · ${r.ref} · ${r.who} · ${n < 0 ? `expired ${-n} days ago` : `${n} days`}`; }).join("\n") || "None.");
+  }
+  if (sf && /subscri|unpaid/.test(t)) {
+    const rows = sf.companies.filter((c) => c.plan).map((c) => {
+      const inv = sf.invoices.filter((v) => v.company === c.code && v.status !== "paid");
+      return { c, late: inv.filter((v) => v.status === "overdue"), open: inv.filter((v) => v.status === "unpaid") };
+    }).filter((r) => r.late.length || r.open.length).sort((a, b) => b.late.length - a.late.length);
+    const sum = (xs) => xs.reduce((a, v) => a + v.amount, 0);
+    return `💳 Unpaid subscriptions: ${rows.length} clients · ${$(rows.reduce((a, r) => a + sum(r.late) + sum(r.open), 0))}\n\n` +
+      rows.map((r) => `• ${r.c.name} · ${r.c.plan.name} ${$(r.c.plan.fee_mo)}/mo · ${r.late.length ? `⚠️ ${r.late.length} overdue ${$(sum(r.late))}` : ""}${r.late.length && r.open.length ? " · " : ""}${r.open.length ? `${r.open.length} not yet due` : ""}`).join("\n") +
+      "\n\nAccounting records the payment in IEWS; the client then shows Payment received ✓ in Sales Force.";
+  }
+  if (sf && /meeting|visit|this week|agenda/.test(t)) {
+    const wk = sf.meetings.filter((m) => m.status === "scheduled" && m.date >= today && m.date <= addDays(today, 7)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    if (!wk.length) return "📅 No Sales Force meetings in the next 7 days.";
+    return `📅 Sales Force meetings in the next 7 days: ${wk.length}\n\n` + wk.map((m) => `• ${m.date} ${m.time} · ${sfName(m.company)} · ${m.kind === "demo" ? "Demo (meeting 3)" : "First presentation"} · ${m.online ? "online" : m.place}`).join("\n");
+  }
+  if (sf && /follow|chase|remind/.test(t)) {
+    const fu = sf.meetings.flatMap((m) => (m.followups || []).map((f) => ({ ...f, company: m.company }))).filter((f) => f.status === "open").sort((a, b) => a.due.localeCompare(b.due));
+    const late = fu.filter((f) => f.due < today);
+    return `📞 Follow-ups open: ${fu.length} · ${late.length} late\n\n` + fu.slice(0, 10).map((f) => `• ${f.due < today ? "⚠️ " : ""}${f.due} · ${sfName(f.company)} · ${f.task} (${f.owner})`).join("\n");
+  }
+  if (sf && /board|stage|sales force|funnel/.test(t)) {
+    const st = [["contact", "1 First contact"], ["presentation", "2 Presentation"], ["demo", "3 Demo"], ["test", "4 Test domain"], ["billing", "5 Billing"]];
+    return "🧭 Sales Force board\n\n" + st.map(([k, l]) => `• ${l}: ${sf.companies.filter((c) => c.stage === k).length}`).join("\n");
+  }
 
   if (/overdue|unpaid|outstanding|collect|owe|late pay|receivable/.test(t)) {
     if (!overdue.length) return "✅ No invoice is overdue today.";
@@ -94,7 +142,13 @@ export async function salesPaAnswer(message) {
   // default: today's sales summary
   const ytd = inv.filter((i) => i.date.startsWith(yr));
   const month = inv.filter((i) => i.date.startsWith(today.slice(0, 7)));
-  return `👋 I'm the Sales PA for TEST FACTORY CO LTD.\n\n` +
+  const sfLine = sf ? (() => {
+    const st = ["contact", "presentation", "demo", "test", "billing"].map((k) => sf.companies.filter((c) => c.stage === k).length).join(" → ");
+    const mrr = sf.companies.filter((c) => c.plan).reduce((a, c) => a + c.plan.fee_mo, 0);
+    const od = sf.invoices.filter((v) => v.status === "overdue");
+    return `Sales Force (contact → presentation → demo → test → billing): ${st}\n• Subscriptions: ${k$(mrr)}/month · ${od.length} invoices overdue\n• Meetings in 7 days: ${sf.meetings.filter((m) => m.status === "scheduled" && m.date >= today && m.date <= addDays(today, 7)).length} · NDAs pending: ${sf.companies.filter((c) => c.nda?.status === "sent").length}\n\n`;
+  })() : "";
+  return `👋 I'm the Sales PA for TEST FACTORY CO LTD.\n\n` + sfLine +
     `Today ${today}:\n` +
     `• Invoiced ${yr}: ${k$(ytd.reduce((a, i) => a + i.amount, 0))} · collected ${k$(ytd.reduce((a, i) => a + i.paid, 0))}\n` +
     `• This month: ${month.length} invoices · ${k$(month.reduce((a, i) => a + i.amount, 0))}\n` +
@@ -102,5 +156,5 @@ export async function salesPaAnswer(message) {
     `• Open pipeline: ${open.length} deals · weighted ${k$(open.reduce((a, x) => a + x.value * (x.probability || 0) / 100, 0))}\n` +
     `• Follow-ups pending: ${fu.length} (${fu.filter((f) => f.due < today).length} overdue)\n` +
     `• New sale requests: ${d.requests.filter((r) => r.status === "new").length}\n\n` +
-    `Ask me about overdue invoices, the pipeline, the forecast, top clients, meetings, follow-ups, requests, sales costs or renewals.`;
+    `Ask me about meetings, follow-ups, test demos, NDAs, contracts expiring, unpaid subscriptions, the forecast or top clients.`;
 }

@@ -79,6 +79,9 @@ export const STATUS_TONE = {
   lead: "slate", quotation: "blue", sampling: "violet", negotiation: "amber", won: "emerald", lost: "rose",
   issued: "blue", partial: "amber", paid: "emerald", draft: "slate", signed: "emerald", active: "emerald", income: "emerald", expense: "rose", both: "violet",
   high: "rose", medium: "amber", low: "slate",
+  // Sales Force + Contracting
+  unpaid: "amber", sent: "blue", expiring: "amber", expired: "rose", renewed: "violet", requested: "slate", open: "amber", complete: "emerald",
+  "renewal due": "amber", none: "slate", direct: "blue", intermediary: "violet", custom: "amber", test: "amber",
 };
 export function Chip({ s, tone, children }) {
   return <span className={`inline-block rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase whitespace-nowrap ${TONE[tone || STATUS_TONE[s] || "slate"]}`}>{children || String(s || "").replace("_", " ")}</span>;
