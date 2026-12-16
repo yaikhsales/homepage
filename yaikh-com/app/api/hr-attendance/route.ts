@@ -110,7 +110,8 @@ async function applyFix(db: Db, f: { employee_no: string; date: string; which: s
   const d = await col.findOne({ employee_no: f.employee_no, date: f.date });
   if (!d) return;
   const inT = f.which === "in" ? f.time : d.in; const outT = f.which === "out" ? f.time : d.out;
-  const shift = d.shift as Shift;
+  const full = (await db.collection<Shift>("hr_shifts").findOne({ id: (d.shift as Shift).id }, { projection: { _id: 0 } })) as Shift | null;
+  const shift = { ...(FALLBACK_SHIFTS.find((x) => x.id === (d.shift as Shift).id) || {}), ...(full || {}), ...(d.shift as Shift), breaks: full?.breaks || FALLBACK_SHIFTS.find((x) => x.id === (d.shift as Shift).id)?.breaks || [] } as Shift;
   const m = measure(shift, inT, outT);
   const status = d.status === "absent" || d.status === "present" || d.status === "late" ? (inT && m.late_min ? "late" : "present") : d.status;
   await col.updateOne({ _id: d._id }, { $set: { in: inT, out: outT, ...m, status, missing: !inT ? "in" : !outT ? "out" : null, corrected: true, fix_no: f.no, [`${f.which}_machine`]: "HR correction" } });
@@ -165,6 +166,12 @@ export async function GET(req: Request) {
       await seedFixes(db, person, hist, sup);
     }
     const days = (await daysFor(db, [person], from, to, ctx)).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    const own = shiftFor(person, ctx.shifts);
+    for (const d of days) {
+      if (!d.corrected || !d.in || !d.out) continue;
+      const m = measure({ ...own, ...(d.shift as Shift), breaks: own.breaks }, String(d.in), String(d.out));
+      if (m.worked_h !== d.worked_h || m.ot_h !== d.ot_h) { Object.assign(d, m); await db.collection(DAYS_COL).updateOne({ employee_no: emp, date: d.date }, { $set: m }); }
+    }
     const fixes = await db.collection(FIXES_COL).find({ employee_no: emp }, { projection: { _id: 0 } }).sort({ date: -1 }).limit(200).toArray();
     return NextResponse.json({
       ok: true, today, since: ATT_FROM, person, supervisor: sup, shift: shiftFor(person, ctx.shifts), machines: machinesFor(person, ctx.machines),

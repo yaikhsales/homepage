@@ -150,7 +150,8 @@ export function seedLeave(people: P[], today: string): { requests: Record<string
       else if (past) status = roll < 0.08 ? "rejected" : roll < 0.11 ? "cancelled" : "approved";
       else status = "approved";
       if (type === "maternity") status = "approved";
-      const applied = addDays(from, -(type === "sick" ? 0 : 3 + Math.floor(r() * 10)));
+      const asked = addDays(from, -(type === "sick" ? 0 : 3 + Math.floor(r() * 10)));
+      const applied = asked < today ? asked : addDays(today, -1 - Math.floor(r() * 3));
       const at = (s: string, h: number) => `${s}T0${h}:${String(10 + Math.floor(r() * 49))}:00+07:00`;
       const chain: Record<string, unknown>[] = [{ step: "employee", role: "Employee", by: p.name_en, at: at(applied, 7), action: "applied" }];
       const supName = sup?.name || "Department head";
