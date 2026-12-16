@@ -52,33 +52,30 @@ function scan() {
     b.querySelector("svg.lucide-arrow-left") && !b.closest("[role=dialog], .fixed.inset-0.z-\\[200\\]") &&
     (b.closest("[data-yai-pagehead]") || b.hasAttribute("data-yai-hide") || (visible(b) && b.getBoundingClientRect().top < 260)));
   if (!back) return found;
-  // header bar = the outermost ancestor of the back button that is still a short bar
-  let head = back.parentElement, bar = back.closest("[data-yai-pagehead]");
-  if (!bar && back.hasAttribute("data-yai-hide")) bar = back.closest("[data-yai-bar]");
-  while (!bar && head && head !== main) {
-    const r = head.getBoundingClientRect();
-    if (r.height <= 150 && r.width >= window.innerWidth * 0.3) bar = head;
-    if (r.height > 150) break;
-    head = head.parentElement;
-  }
-  bar = bar || back.parentElement;
-  bar.setAttribute("data-yai-bar", "1");
-  const ctrls = Array.from(bar.querySelectorAll("button, input, select, textarea, a[href], [role=tab]"));
+  const stop = (p) => !p || p === main || p.classList.contains("module-body") || p.classList.contains("module-frame");
+  // row = the outermost short bar around the back button (heights of parts hidden on earlier passes count as 0)
+  let row = back.parentElement;
+  while (!stop(row.parentElement) && row.parentElement.getBoundingClientRect().height <= 160) row = row.parentElement;
+  const btns = Array.from(row.querySelectorAll("button"));
   found.back = back;
-  found.video = ctrls.find((b) => b.tagName === "BUTTON" && isVideoBtn(b)) || null;
-  found.doc = ctrls.find((b) => b.tagName === "BUTTON" && b !== found.video && isDocBtn(b)) || null;
-  const known = new Set([back, found.video, found.doc, ...ctrls.filter((b) => b.tagName === "BUTTON" && isLogoBtn(b))]);
-  const others = ctrls.filter((c) => !known.has(c) && !back.contains(c));
-  if (!others.length) {
-    bar.setAttribute("data-yai-pagehead", "hide");
-  } else {
-    known.forEach((el) => el && el.setAttribute("data-yai-hide", "1"));
-    bar.querySelectorAll("h1, h2").forEach((h) => {
-      const block = h.parentElement && !h.parentElement.querySelector("button, input, select") && h.parentElement !== bar ? h.parentElement : h;
-      block.setAttribute("data-yai-hide", "1");
-    });
-    bar.querySelectorAll("img").forEach((img) => { if (!img.closest("button") && /logo|yai/i.test(img.getAttribute("src") || "")) img.setAttribute("data-yai-hide", "1"); });
-  }
+  found.video = btns.find(isVideoBtn) || null;
+  found.doc = btns.find((b) => b !== found.video && isDocBtn(b)) || null;
+  const known = new Set([back, found.video, found.doc, ...btns.filter(isLogoBtn)].filter(Boolean));
+  const hasOthers = (el) => Array.from(el.querySelectorAll("button, input, select, textarea, a[href], [role=tab]"))
+    .some((c) => !known.has(c) && !Array.from(known).some((k) => k.contains(c)));
+  // full = the largest block around the back button that holds nothing but back / title / logo / camera / SOP
+  let full = back.parentElement;
+  if (hasOthers(full)) full = null;
+  while (full && full !== row && !hasOthers(full.parentElement)) full = full.parentElement;
+  if (full) full.setAttribute("data-yai-pagehead", "hide");
+  known.forEach((el) => el.setAttribute("data-yai-hide", "1"));
+  row.querySelectorAll("h1, h2").forEach((h) => {
+    const block = h.parentElement && h.parentElement !== row && !h.parentElement.querySelector("button, input, select") ? h.parentElement : h;
+    block.setAttribute("data-yai-hide", "1");
+  });
+  row.querySelectorAll("img").forEach((img) => { if (/logo|yai/i.test(img.getAttribute("src") || "")) img.setAttribute("data-yai-hide", "1"); });
+  // a row left with nothing visible collapses too
+  if (!hasOthers(row)) row.setAttribute("data-yai-pagehead", "hide");
   return found;
 }
 
