@@ -50,7 +50,7 @@ const ChecklistAttendance = ({ onBack }) => {
   const sampleEmployees = [
     {
       id: "YM7654",
-      name: "Dot Sreynoch",
+      name: "Sok Chanthou",
       sex: "Female",
       position: "CSR Manager",
       startDate: "28/05/2024",
@@ -58,7 +58,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM3854",
-      name: "Koem Phanny",
+      name: "Meas Kunthea",
       sex: "Female",
       position: "Compliance Worker",
       startDate: "10/07/2024",
@@ -74,7 +74,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM0109",
-      name: "Voun Thida",
+      name: "Tep Sreymom",
       sex: "Female",
       position: "Supervisor Digital Development",
       startDate: "17/07/2024",
@@ -98,7 +98,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM9012",
-      name: "Proeurng Sokhim",
+      name: "Nhem Rothana",
       sex: "Male",
       position: "Administration Clerk",
       startDate: "26/07/2024",
@@ -114,7 +114,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM7890",
-      name: "Van Phanith",
+      name: "Phal Vibol",
       sex: "Male",
       position: "Purchasing Supervisor",
       startDate: "26/07/2024",
@@ -130,7 +130,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM6789",
-      name: "Young Sengheang",
+      name: "Lim Bunthoeun",
       sex: "Male",
       position: "IT",
       startDate: "26/07/2024",
@@ -186,7 +186,7 @@ const ChecklistAttendance = ({ onBack }) => {
     },
     {
       id: "YM3457",
-      name: "Yasomi",
+      name: "Ouk Sreypich",
       sex: "Female",
       position: "Compliance Worker",
       startDate: "26/07/2024",
@@ -243,12 +243,12 @@ const ChecklistAttendance = ({ onBack }) => {
     const photoDetails = [
       {
         photo: "/assets/Yaikh-Uploads/H01_00004155_20251224132344.jpeg",
-        name: "Dot Sreynoch",
+        name: "Sok Chanthou",
         gender: "Female",
       },
       {
         photo: "/assets/Yaikh-Uploads/H01_00004163_20260110104202.jpeg",
-        name: "Koem Phanny",
+        name: "Meas Kunthea",
         gender: "Female",
       },
       {
@@ -273,7 +273,7 @@ const ChecklistAttendance = ({ onBack }) => {
       },
       {
         photo: "/assets/Yaikh-Uploads/H01_00004199_20260110100611.jpeg",
-        name: "Proeurng Sokhim",
+        name: "Nhem Rothana",
         gender: "Male",
       },
       {
@@ -283,7 +283,7 @@ const ChecklistAttendance = ({ onBack }) => {
       },
       {
         photo: "/assets/Yaikh-Uploads/H01_00004203_20250903122655.jpeg",
-        name: "Van Phanith",
+        name: "Phal Vibol",
         gender: "Male",
       },
       {

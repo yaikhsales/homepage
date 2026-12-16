@@ -37,7 +37,7 @@ const Canteen = ({ onBack }) => {
   const orders = [
     {
       id: 1,
-      name: "Dot Sreynoch",
+      name: "Sok Chanthou",
       gender: "FEMALE",
       phone: "+855 010 223 445",
       department: "Production",
@@ -49,7 +49,7 @@ const Canteen = ({ onBack }) => {
     },
     {
       id: 2,
-      name: "Koem Phanny",
+      name: "Meas Kunthea",
       gender: "FEMALE",
       phone: "+855 012 334 556",
       department: "Logistics",
@@ -109,7 +109,7 @@ const Canteen = ({ onBack }) => {
     },
     {
       id: 7,
-      name: "Proeurng Sokhim",
+      name: "Nhem Rothana",
       gender: "MALE",
       phone: "+855 092 556 887",
       department: "Marketing",

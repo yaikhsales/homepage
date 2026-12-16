@@ -56,7 +56,7 @@ const ShippingFormModal = ({ onClose }) => {
               <label className="text-[10px] font-black uppercase text-gray-500 tracking-wider px-1">Name</label>
               <input 
                 type="text" 
-                value="Sin Khon" 
+                value="Chea Sokun" 
                 readOnly 
                 className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 text-sm font-bold text-gray-700 outline-none"
               />

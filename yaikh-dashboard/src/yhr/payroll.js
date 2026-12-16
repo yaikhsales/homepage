@@ -37,7 +37,7 @@ const Payroll = ({ onBack }) => {
   const [records, setRecords] = useState([
     {
       id: 1,
-      name: "Dot Sreynoch",
+      name: "Sok Chanthou",
       gender: "FEMALE",
       age: 26,
       phone: "+855 010 223 445",
@@ -51,7 +51,7 @@ const Payroll = ({ onBack }) => {
     },
     {
       id: 2,
-      name: "Koem Phanny",
+      name: "Meas Kunthea",
       gender: "FEMALE",
       age: 28,
       phone: "+855 012 334 556",
@@ -121,7 +121,7 @@ const Payroll = ({ onBack }) => {
     },
     {
       id: 7,
-      name: "Proeurng Sokhim",
+      name: "Nhem Rothana",
       gender: "MALE",
       age: 24,
       phone: "+855 092 556 887",

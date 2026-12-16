@@ -163,7 +163,7 @@ const CuttingPanel = ({ onBack, embeddedPad=false, onRecord }) => {
           </div>
           <div className="text-left">
             <p className="text-xs font-black text-white leading-none">
-              Proeurng Sokhim
+              Nhem Rothana
             </p>
             <p className="text-[10px] font-bold tracking-tighter text-start text-white/80 uppercase mt-1">
               TL18
@@ -372,10 +372,10 @@ const CuttingPanel = ({ onBack, embeddedPad=false, onRecord }) => {
 
                                             <div className="space-y-10">
                                                 {[
-                                                    { type: "Submission", user: "Proeurng Sokhim", mo: "YAIDD11", time: "10:30 AM Today", badge: "New" },
-                                                    { type: "Modification", user: "Proeurng Sokhim", mo: "YAICC74", time: "09:15 AM Today", badge: "Update" },
+                                                    { type: "Submission", user: "Nhem Rothana", mo: "YAIDD11", time: "10:30 AM Today", badge: "New" },
+                                                    { type: "Modification", user: "Nhem Rothana", mo: "YAICC74", time: "09:15 AM Today", badge: "Update" },
                                                     { type: "Submission", user: "TL Supervisor", mo: "YAIDD35", time: "Yesterday", badge: "Reviewed" },
-                                                    { type: "Submission", user: "Proeurng Sokhim", mo: "YAICC72", time: "Yesterday", badge: "Archive" },
+                                                    { type: "Submission", user: "Nhem Rothana", mo: "YAICC72", time: "Yesterday", badge: "Archive" },
                                                 ].map((log, i) => (
                                                     <div key={i} className="relative pl-14 group">
                                                         {/* Dot */}

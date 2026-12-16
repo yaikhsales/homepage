@@ -76,7 +76,7 @@ const MyAttendance = ({ onBack }) => {
   const sampleEmployees = [
     {
       id: "TS00004155",
-      name: "Dot Sreynoch",
+      name: "Sok Chanthou",
       sex: "Female",
       position: "HR Specialist",
       startDate: "14/07/2025",
@@ -84,7 +84,7 @@ const MyAttendance = ({ onBack }) => {
     },
     {
       id: "TS00004163",
-      name: "Koem Phanny",
+      name: "Meas Kunthea",
       sex: "Female",
       position: "Logistics Lead",
       startDate: "19/11/2025",
@@ -121,7 +121,7 @@ const MyAttendance = ({ onBack }) => {
       },
       {
         photo: "/assets/Yaikh-Uploads/H01_00004199_20260110100611.jpeg",
-        name: "Proeurng Sokhim",
+        name: "Nhem Rothana",
         gender: "Male",
       },
       {
@@ -131,7 +131,7 @@ const MyAttendance = ({ onBack }) => {
       },
       {
         photo: "/assets/Yaikh-Uploads/H01_00004203_20250903122655.jpeg",
-        name: "Van Phanith",
+        name: "Phal Vibol",
         gender: "Male",
       },
       {
@@ -141,7 +141,7 @@ const MyAttendance = ({ onBack }) => {
       },
       {
         photo: "/assets/Yaikh-Uploads/H01_00004219_20260114093834.jpeg",
-        name: "Young Sengheang",
+        name: "Lim Bunthoeun",
         gender: "Male",
       },
       {

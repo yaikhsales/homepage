@@ -112,7 +112,7 @@ const YHR = ({ onBack }) => {
   // will later show per role (salary bill only, attendance only, permits…).
   const commonModules = [
     { title: "My Team", icon: Users, color: "from-indigo-500 to-violet-600", shadow: "shadow-indigo-200",
-      onClick: () => navigate("/dashboard/hr/employees") },
+      onClick: () => navigate("/dashboard/my-team") },
     // The person's own payslip (Gamini 12-16): not payroll, so it sits here.
     { title: "Payslip", icon: Wallet, color: "from-blue-500 to-blue-600", shadow: "shadow-blue-200",
       onClick: () => navigate("/dashboard/my-payslip") },
