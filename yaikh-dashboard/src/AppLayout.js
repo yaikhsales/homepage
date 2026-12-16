@@ -909,7 +909,9 @@ const AppLayout = () => {
         body.yai-pa-open .yai-topbar .yai-agent-avatar { width: 30px; height: 30px; }
         body.yai-pa-open .yai-topbar { gap: 6px; }
         /* module pages' own header bar (back arrow · title · Yai logo · camera · SOP) — now in the top bar */
-        main.yai-main [data-yai-pagehead="hide"], main.yai-main [data-yai-hide], main.yai-main [data-yai-back] { display: none !important; }
+        /* doubled attribute + html body: must beat ModuleFrame's back-button restyle (display: inline-flex !important) */
+        html body main.yai-main [data-yai-pagehead="hide"][data-yai-pagehead], html body main.yai-main [data-yai-hide][data-yai-hide],
+        html body main.yai-main [data-yai-back][data-yai-back] { display: none !important; }
         @media (max-width: 767px) { body.yai-pa-open .yai-topbar { right: 0; } .yai-topbar .yai-agent-label { display: none; } }
       `}</style>
       {/* in-flow spacer where the old header row sat, so every page starts under the bar */}
