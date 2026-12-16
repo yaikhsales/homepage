@@ -86,6 +86,21 @@ function scan() {
   const found = { back: null, video: null, doc: null };
   if (!main) return found;
   markBackButtons(main);
+  // Page-level camera / report buttons anywhere in the page (Gamini 12-17): ONLY the camera, ONLY in the top bar;
+  // no report / document button anywhere. Short buttons whose icon or label says video / report / SOP / training,
+  // outside overlays (viewers, chat panels, dialogs). The first camera one drives the top-bar camera.
+  const label = (b) => `${b.title || ""} ${b.getAttribute("aria-label") || ""} ${(b.textContent || "").trim()}`;
+  Array.from(main.querySelectorAll("button")).forEach((b) => {
+    if (b.closest(".yai-topbar") || inOverlay(b, main)) return;
+    const txt = (b.textContent || "").trim();
+    if (txt.length > 24) return;
+    const vid = !!b.querySelector("svg.lucide-video, svg.lucide-clapperboard, svg.lucide-circle-play") && (!txt || /video|training|វីដេអូ|视频/i.test(label(b)));
+    const docIcon = !!b.querySelector("svg.lucide-file-text, svg.lucide-book-open, svg.lucide-file-spreadsheet, svg.lucide-notebook-text");
+    const doc = docIcon && (/report|sop|training|document|manual|guide|របាយការណ៍|报告/i.test(label(b)) || (!txt && b.getBoundingClientRect().top < 260));
+    if (!vid && !doc) return;
+    b.setAttribute("data-yai-hide", "1");
+    if (vid && !found.video) found.video = b;
+  });
   // the page's own back arrow, in the top part of the page (deeper back buttons belong to sub-views)
   // (a header hidden on an earlier pass is found again through its marks)
   const back = Array.from(main.querySelectorAll("button")).find((b) =>
@@ -98,7 +113,7 @@ function scan() {
   while (!stop(row.parentElement) && row.parentElement.getBoundingClientRect().height <= 160) row = row.parentElement;
   const btns = Array.from(row.querySelectorAll("button"));
   found.back = back;
-  found.video = btns.find(isVideoBtn) || null;
+  found.video = btns.find(isVideoBtn) || found.video;
   found.doc = btns.find((b) => b !== found.video && isDocBtn(b)) || null;
   const known = new Set([back, found.video, found.doc, ...btns.filter(isLogoBtn)].filter(Boolean));
   const hasOthers = (el) => Array.from(el.querySelectorAll("button, input, select, textarea, a[href], [role=tab]"))
