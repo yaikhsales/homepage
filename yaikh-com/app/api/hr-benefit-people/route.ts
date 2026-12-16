@@ -28,7 +28,7 @@ const fail = (err: unknown) => bad(err instanceof Error ? err.message : String(e
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const money = (n: number) => Math.round(n * 100) / 100;
 
-type Emp = { no: string; name_en?: string; name_kh?: string; position?: string; section?: string; line?: string; hire_date?: string; status?: string; sex?: string };
+type Emp = { no: string; name_en?: string; name_kh?: string; position?: string; skill_grade?: string; section?: string; line?: string; hire_date?: string; status?: string; sex?: string };
 type Override = { employee_no: string; values: Record<string, unknown>; history: Hist[] };
 type Hist = { field: string; label: string; old: unknown; new: unknown; reason: string; effective: string; by: string; at: Date };
 
@@ -49,7 +49,7 @@ async function ctx() {
 
 /* Title profile + personal values → what this person actually gets. */
 function resolve(e: Emp, c: Awaited<ReturnType<typeof ctx>>) {
-  const titleKey = titleKeyFor(e.position || "", e.section || "", c.titleByEn);
+  const titleKey = titleKeyFor(e.position || e.skill_grade || "", e.section || "", c.titleByEn);
   const title = c.profByKey.get(titleKey) || defaultProfile(titleKey || "staff");
   const v = c.ovByNo.get(e.no)?.values || {};
   const personal: Record<string, boolean> = {};

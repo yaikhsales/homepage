@@ -55,7 +55,7 @@ export const ALLOWANCES = [
   A("phone", "Communication / phone", "ប្រាក់ទូរស័ព្ទ", "通讯补贴", 0, "month", "policy",
     "Company policy: phone and data for staff who must be reachable."),
   A("child", "Child / milk allowance", "ប្រាក់ទឹកដោះគោកូន", "育儿/奶粉补贴", 9, "month", "policy",
-    "Company policy (common in the sector): $9/month per young child. Not found in the law itself — confirm."),
+    "Company policy (common in the sector): $9/month per young child — switch on per person in Benefit Profile. Not found in the law itself — confirm."),
   A("position", "Position allowance", "ប្រាក់មុខតំណែង", "职务津贴", 0, "month", "policy",
     "Company policy: extra for responsibility (leaders, supervisors, managers)."),
   A("skill", "Skill allowance", "ប្រាក់ជំនាញ", "技能津贴", 0, "month", "policy",
@@ -174,12 +174,12 @@ export function defaultProfile(key: string, levelHint?: string): PayProfile {
   let keys: string[];
   const amounts: Record<string, number> = {};
   if (level === "worker" || level === "leader") {
-    keys = [...law, "meal", "child"];
+    keys = [...law, "meal"];
     if (level === "leader") { keys.push("position"); amounts.position = 20; }
   } else if (level === "staff") {
-    keys = [...law, "meal", "child"];
+    keys = [...law, "meal"];
   } else if (level === "supervisory") {
-    keys = ["seniority", "seniority_indemnity", "meal", "phone", "position", "child"];
+    keys = ["seniority", "seniority_indemnity", "meal", "phone", "position"];
     amounts.phone = 15; amounts.position = 50;
   } else {
     keys = ["seniority_indemnity", "phone", "position", "travel"];
