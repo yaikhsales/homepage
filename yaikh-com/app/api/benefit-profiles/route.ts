@@ -1,6 +1,11 @@
 /* /api/benefit-profiles
  *
- *   GET  ?employee_no=EMP-YYYY-NNNN
+ *   GET  ?employee_no=EMP-YYYY-NNNN  [&month=YYYY-MM, default this month]
+ *        Personal changes from YHR → Benefit Profile (Mongo hr_benefit_overrides) that are
+ *        in force by the end of that month (effective ≤ month end) are applied on top:
+ *        basic → base_salary_usd, attendance / transport / meal allowances → their fields.
+ *        Same item shape as before, plus `personal_applied: [{ field, from, to, reason, effective }]`
+ *        and `stored_base_salary_usd` when the basic was changed. The stored rows are not edited.
  *
  *   POST { employee_no, base_salary_usd, attendance_bonus_usd?, seniority_usd?,
  *          transport_usd?, meal_usd?, rice_allowance_usd?, effective_from, effective_to? }
@@ -24,6 +29,50 @@ export const runtime = "nodejs";
 
 const COLLECTION = "benefit_profiles";
 
+type Hist = { field: string; new: unknown; reason: string; effective: string; at?: Date | string };
+const FIELD_MAP: Record<string, string> = {
+  basic: "base_salary_usd",
+  "allowance:attendance": "attendance_bonus_usd",
+  "allowance:transport": "transport_usd",
+  "allowance:meal": "meal_usd",
+};
+
+function monthEnd(month: string | null) {
+  const m = /^(\d{4})-(\d{2})$/.exec(month || "");
+  const d = m ? new Date(Date.UTC(+m[1], +m[2], 0)) : new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 0));
+  return d.toISOString().slice(0, 10);
+}
+
+/* The latest profile of each person gets the personal changes in force by month end. */
+async function applyOverrides(db: Awaited<ReturnType<typeof getDb>>, docs: Record<string, unknown>[], end: string) {
+  const latest = new Map<string, Record<string, unknown>>();
+  for (const d of docs) {
+    const k = String(d.employee_no), p = latest.get(k);
+    if (!p || String(d.effective_from || "") > String(p.effective_from || "")) latest.set(k, d);
+  }
+  if (!latest.size) return docs;
+  const ovs = await db.collection("hr_benefit_overrides").find({ employee_no: { $in: [...latest.keys()] } }, { projection: { _id: 0, employee_no: 1, history: 1 } }).toArray();
+  for (const o of ovs) {
+    const doc = latest.get(String(o.employee_no));
+    if (!doc) continue;
+    const rows = ((o.history || []) as Hist[])
+      .filter((h) => FIELD_MAP[h.field] && /^\d{4}-\d{2}-\d{2}$/.test(String(h.effective)) && h.effective <= end)
+      .sort((a, b) => a.effective.localeCompare(b.effective) || String(a.at || "").localeCompare(String(b.at || "")));
+    const inForce = new Map<string, Hist>();
+    rows.forEach((h) => inForce.set(h.field, h));
+    const applied: unknown[] = [];
+    for (const [field, h] of inForce) {
+      if (h.reason === "Reset to title default" || typeof h.new !== "number") continue;
+      const key = FIELD_MAP[field];
+      if (key === "base_salary_usd" && doc.stored_base_salary_usd === undefined) doc.stored_base_salary_usd = doc[key];
+      applied.push({ field, from: doc[key], to: h.new, reason: h.reason, effective: h.effective });
+      doc[key] = h.new;
+    }
+    if (applied.length) doc.personal_applied = applied;
+  }
+  return docs;
+}
+
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
@@ -37,10 +86,12 @@ export async function GET(req: Request) {
       .collection(COLLECTION)
       .find(filter)
       .sort({ effective_from: -1, no: -1 })
-      .limit(200)
+      .limit(2000)
       .toArray();
 
-    return NextResponse.json({ ok: true, count: docs.length, items: docs });
+    const end = monthEnd(searchParams.get("month"));
+    await applyOverrides(db, docs as Record<string, unknown>[], end);
+    return NextResponse.json({ ok: true, count: docs.length, month_end: end, items: docs });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     return NextResponse.json({ ok: false, error: msg }, { status: 500 });

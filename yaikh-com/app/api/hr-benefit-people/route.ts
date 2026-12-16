@@ -14,7 +14,8 @@
  *   POST { action: "bulk", nos?: [], dept?: "", mode: "pct"|"usd", value, effective, reason, by, preview }
  *       → bulk increment of basic salary; preview: true returns the rows without saving.
  *
- * /api/benefit-profiles (payroll, TOS) is not changed by this route.
+ * Payroll and TOS read /api/benefit-profiles, which applies these personal changes
+ * once they are in force (effective ≤ month end). The stored benefit_profiles rows are not edited.
  */
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongo";

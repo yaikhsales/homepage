@@ -31,6 +31,7 @@ export default function BenefitProfile({ onBack }) {
   const location = useLocation();
   const side = new URLSearchParams(location.search).get("group") === "indirect" ? "indirect" : "direct";
   const [team, setTeam] = useState("");
+  const [loadErr, setLoadErr] = useState("");
   const [deps, setDeps] = useState(null);
   const [dept, setDept] = useState("");
   const [q, setQ] = useState("");
@@ -41,10 +42,12 @@ export default function BenefitProfile({ onBack }) {
   const [selectedDocument, setSelectedDocument] = useState(null);
 
   const load = useCallback(() => fetch(`/api/hr-benefit-people?group=${side}`).then((r) => r.json()).then((d) => {
-    if (!d?.ok) return;
+    if (!d?.ok) throw new Error(d?.error || "The server did not answer.");
+    setLoadErr("");
     setDeps(d.departments);
     setDept((cur) => (d.departments.some((g) => g.dept === cur) ? cur : d.departments[0]?.dept || ""));
-  }).catch(() => setDeps([])), [side]);
+  }).catch((e) => { setLoadErr(e?.message && !/JSON|fetch/i.test(e.message) ? e.message : "Could not load the people list."); setDeps((cur) => cur || []); }), [side]);
+  const retry = () => { setLoadErr(""); setDeps(null); load(); };
   const switchSide = (g) => { setDeps(null); setOpen(null); setQ(""); setTeam(""); setTicked(new Set()); navigate(`${location.pathname}?group=${g}`, { replace: true }); };
   useEffect(() => { load(); }, [load]);
 
@@ -87,7 +90,14 @@ export default function BenefitProfile({ onBack }) {
       </div>
       <div className="flex-1 min-h-0 flex bg-slate-50/40">
         <aside className="w-52 shrink-0 border-r border-slate-100 bg-white overflow-y-auto p-2 space-y-1">
-          <div className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-slate-400">Departments · {headcount}</div>
+          {loadErr ? (
+            <div className="m-1 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 space-y-2">
+              <div>{loadErr}</div>
+              <button onClick={retry} className="rounded-lg bg-red-600 text-white px-3 py-1 text-xs font-bold">Retry</button>
+            </div>
+          ) : (
+            <div className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-slate-400">Departments · {deps ? headcount : "…"}</div>
+          )}
           {(deps || []).map((g) => (
             <button key={g.dept} onClick={() => { setDept(g.dept); setTeam(""); setOpen(null); setQ(""); setTicked(new Set()); }}
               className={`w-full flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold ${dept === g.dept && !q ? "bg-blue-600 text-white" : "hover:bg-slate-50 text-slate-700"}`}>
@@ -140,7 +150,8 @@ export default function BenefitProfile({ onBack }) {
                         <td className="px-4 text-right font-bold text-blue-700">{usd(p.total)}</td>
                       </tr>
                     ))}
-                    {deps && people.length === 0 && <tr><td colSpan={6} className="text-center text-slate-400 py-8">No one here.</td></tr>}
+                    {deps && !loadErr && people.length === 0 && <tr><td colSpan={6} className="text-center text-slate-400 py-8">No one here.</td></tr>}
+                    {loadErr && <tr><td colSpan={6} className="text-center py-8"><span className="text-red-700 text-sm">{loadErr}</span> <button onClick={retry} className="ml-2 rounded-lg bg-red-600 text-white px-3 py-1 text-xs font-bold">Retry</button></td></tr>}
                   </tbody>
                 </table>
               </div>
