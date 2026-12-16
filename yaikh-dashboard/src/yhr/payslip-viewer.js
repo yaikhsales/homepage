@@ -13,11 +13,19 @@
  * dependants. Attendance, OT, advances, union fees and NSSF are not linked in the demo
  * yet: full month, 0 and "—".
  *
- * Exports: PayslipViewer({ person, initialYm }), slipFromProfile(bp), payProfileFor(person, ym).
+ * Source of the numbers (2026-12-17): the APPROVED payroll run (/api/payroll-runs, frozen
+ * lines from Payroll) when there is one, so the slip equals Payroll to the cent; otherwise a
+ * DRAFT built with Payroll's own buildLines() for the month ("Draft, not yet approved");
+ * people Payroll does not cover fall back to their pay profile. Direct staff: the 1st payment
+ * (25th) shows as the "Salary advance" deduction on the final slip.
+ *
+ * Exports: PayslipViewer({ person, initialYm }), slipFromLine(line), slipFromProfile(bp),
+ * payProfileFor(person, ym), loadPayslip(person, ym).
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Download, Share2, Copy, Send, Mail, X, Printer, Eye, EyeOff } from "lucide-react";
 import { tosKhr } from "../salary-bill/tax-on-salary";
+import { loadMonth as loadPayrollMonth, buildLines } from "../salary-bill/payroll-lines";
 
 const COMPANY = "TEST FACTORY CO., LTD.";
 const LOGO = "/brand/test-factory-logo.svg";
@@ -123,13 +131,88 @@ export function slipFromProfile(bp) {
     raised: (bp.personal_applied || []).length > 0, standard: bp.standard };
 }
 
+/** A payroll line (approved run or draft from buildLines) → payslip lines. Totals are Payroll's own. */
+export function slipFromLine(l) {
+  if (!l) return null;
+  const n = (k) => Number(l[k] || 0);
+  const L = (km, en, v, extra = {}) => ({ km, en, v: v == null ? null : Number(v || 0), ...extra });
+  const otH = n("ot150_h") + n("ot_sun_h") + n("ot_hol_h") + n("ot_night_h");
+  const ot = [
+    L("ម៉ោងបន្ថែម ១៥០%", "OT 150%", n("ot150"), { sub: hm(n("ot150_h")) }), L("ម៉ោងបន្ថែមថ្ងៃអាទិត្យ ២០០%", "Sunday OT 200%", n("ot_sun"), { sub: hm(n("ot_sun_h")) }),
+    L("ម៉ោងបន្ថែមថ្ងៃបុណ្យ ២០០%", "Holiday OT 200%", n("ot_hol"), { sub: hm(n("ot_hol_h")) }), L("ម៉ោងបន្ថែមពេលយប់ ២០០%", "Night OT 200%", n("ot_night"), { sub: hm(n("ot_night_h")) }),
+  ];
+  const earn = [
+    L("ប្រាក់ខែគោល", "Basic salary", n("basic"), { sub: `${money(n("daily"))}/day`, keep: true }),
+    L("ម៉ោងបន្ថែមសរុប", "Overtime total", n("ot_pay"), { sub: hm(otH), children: ot, keep: true }),
+    L("ប្រាក់រង្វាន់វត្តមាន", "Attendance bonus", n("att_bonus")),
+    L("ប្រាក់អាហារ", "Lunch allowance", n("meal")),
+    L("ប្រាក់ធ្វើដំណើរ / ស្នាក់នៅ", "Transport / housing", n("transport")),
+    L("ប្រាក់អតីតភាពការងារ", "Seniority pay", n("seniority")),
+    L("ប្រាក់ឧបត្ថម្ភការរស់នៅ (អង្ករ)", "Living allowance (rice)", n("rice")),
+    L("ប្រាក់ឧបត្ថម្ភផ្សេងៗ", "Other allowances", n("other_allow")),
+    L("ប្រាក់រង្វាន់ម្ដង", "One-time bonus", n("one_time_bonus")),
+    L("ប្រាក់បើកបន្ថែមពីមុន", "Retro pay", n("retro_pay"), { sub: n("retro_hours") ? hm(n("retro_hours")) : "" }),
+    L("ប្រាក់ឧបត្ថម្ភកូន", "Child care allow.", 0), L("ប្រាក់រង្វាន់ក្រុម", "Group bonus", 0), L("ប្រាក់ឧបត្ថម្ភទូរស័ព្ទ", "Communication allow.", 0),
+    L("ប្រាក់សម្រាលកូន", "Maternity pay", 0), L("ប្រាក់ច្បាប់ប្រចាំឆ្នាំមិនបានប្រើ", "Unused AL payout", 0), L("ប្រាក់បំណាច់ការងារ", "Severance pay", 0),
+  ];
+  const adv1 = n("advance_p1"), mid = n("mid_advance");
+  const ded = [
+    L("ភាគទាន ប.ស.ស (សោធននិវត្តន៍)", "Pension / NSSF contribution", n("nssf_emp"), { keep: true }),
+    L("អវត្តមាន", "Absence", n("absence_ded"), { sub: `${n("absent_days")}d` }),
+    L("ម៉ោងគ្មានប្រាក់ខែ", "Unpaid hours", n("unpaid_ded"), { sub: hm(n("unpaid_hours")) }),
+    L("ច្បាប់គ្មានប្រាក់ខែ", "Unpaid leave", n("unpaid_leave_ded"), { sub: `${n("unpaid_leave_days")}d` }),
+    L("មកយឺត / ចេញមុន", "Late / early", n("late_ded"), { sub: `${n("late_min") + n("early_min")} min` }),
+    L("ភាគទានសហជីព ១", "Union fee 1", n("union_fee_1")), L("ភាគទានសហជីព ២", "Union fee 2", n("union_fee_2")), L("ភាគទានសហជីព ៣", "Union fee 3", n("union_fee_3")),
+    L("ពន្ធលើប្រាក់បៀវត្សរ៍", "Tax on salary (TOS)", n("tos"), { keep: true }),
+    L("ការកាត់ផ្សេងៗ", "Other deduction", n("other_ded")),
+    L("ប្រាក់ខែបើកលើកទី១ (ថ្ងៃ២៥)", "Salary advance (1st payment, 25th)", adv1, { keep: l.group === "direct" }),
+    L("ប្រាក់ខ្ចីមុនពាក់កណ្ដាលខែ", "Mid-month advance", mid),
+  ];
+  const rate = l.net_khr && l.net ? Math.round(l.net_khr / l.net) : KHR_PER_USD;
+  const worked = n("worked_days"), base = n("base_days") || BASE_DAYS;
+  const credited = worked * HOURS_PER_DAY;
+  return {
+    basic: n("contract") || n("basic"), earn, gross: n("gross"), ded,
+    totalDed: r2(n("total_ded") + n("advance")), net: n("net"), netKhr: Math.round((n("net") * rate) / 100) * 100, rate,
+    raised: !!l.personal_raise, worked, base, credited, paid: credited - n("unpaid_hours"),
+    payMethod: l.pay_method === "cash" ? "Cash" : `${l.bank || "Bank"} transfer${l.account ? ` · ${l.account}` : ""}`,
+    period: l.period === "p2" ? { km: "បើកលើកទី២ · ថ្ងៃ១០", en: `2nd payment · 10th${adv1 ? ` (1st payment ${money(adv1)} on the 25th)` : ""}` } : { km: "ប្រចាំខែ", en: "Monthly" },
+    group: l.group, attDemo: l.att_source === "demo", dept: l.dept_name, line: l.line, position: l.position,
+  };
+}
+
+const runsSettings = { p: null };
+const loadSettings = () => (runsSettings.p ||= fetch("/api/payroll-runs?settings=1").then((r) => r.json()).then((j) => j?.settings || null).catch(() => { runsSettings.p = null; return null; }));
+const monthCtx = new Map();
+const ctxFor = (ym) => { if (!monthCtx.has(ym)) monthCtx.set(ym, loadPayrollMonth(ym).catch((e) => { monthCtx.delete(ym); throw e; })); return monthCtx.get(ym); };
+/** { kind: "run" | "draft" | "profile", slip, approved? } — approved run first, then draft, then pay profile. */
+export async function loadPayslip(person, ym) {
+  const runs = await fetch(`/api/payroll-runs?ym=${ym}&employee_no=${encodeURIComponent(person.no)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const items = runs?.items || [];
+  const fin = items.find((i) => (i.period === "p2" || i.period === "m") && i.status === "approved");
+  if (fin?.line) {
+    const p1 = items.find((i) => i.period === "p1");
+    return { kind: "run", slip: slipFromLine(fin.line), approved: { at: fin.approved_at, by: fin.approved_by, p1: p1?.status } };
+  }
+  try {
+    const [settings, ctx] = await Promise.all([loadSettings(), ctxFor(ym)]);
+    for (const group of ["direct", "indirect"]) {
+      const period = (settings?.schedule?.[group] || (group === "direct" ? "twice" : "monthly")) === "twice" ? "p2" : "m";
+      const hit = buildLines(ctx, group, period, settings).find((l) => l.employee_no === person.no);
+      if (hit) return { kind: "draft", slip: slipFromLine(hit) };
+    }
+  } catch { /* fall through to the pay profile */ }
+  const bp = await payProfileFor(person, ym);
+  return { kind: "profile", slip: slipFromProfile(bp) };
+}
+
 /** person: { no, name_en?, name_kh?, section?, line?, department?, title?, position?, level?, grade?, skill_grade?, hire_date?, nssf_no? } */
 export function PayslipViewer({ person, initialYm }) {
   const emp = person?.no || "";
   const initYm = /^\d{4}-\d{2}$/.test(initialYm || "") ? initialYm : nowYm();
   const [year, setYear] = useState(Number(initYm.slice(0, 4)));
   const [month, setMonth] = useState(Number(initYm.slice(5, 7)));
-  const [bp, setBp] = useState(null);
+  const [res, setRes] = useState(null);
   const [state, setState] = useState("loading");
   const [reload, setReload] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -143,8 +226,8 @@ export function PayslipViewer({ person, initialYm }) {
   useEffect(() => {
     let off = false;
     setState("loading");
-    payProfileFor(person, ym)
-      .then((p) => { if (!off) { setBp(p); setState("ok"); } })
+    loadPayslip(person, ym)
+      .then((r) => { if (!off) { setRes(r); setState("ok"); } })
       .catch(() => !off && setState("error"));
     return () => { off = true; };
   }, [ym, person, reload]);
@@ -158,7 +241,7 @@ export function PayslipViewer({ person, initialYm }) {
   }, [hireYm, cur]);
   const notEmployed = hireYm && ym < hireYm;
   const future = ym > cur;
-  const slip = useMemo(() => slipFromProfile(bp), [bp]);
+  const slip = res?.slip || null;
   const show = (x) => allLines || x.keep || x.v;
   const ready = state === "ok" && slip && !notEmployed && !future;
 
@@ -231,14 +314,14 @@ export function PayslipViewer({ person, initialYm }) {
       {x.children && (allLines || x.v) ? x.children.filter((c) => allLines || c.v).map((c) => <Row key={c.en} x={c} child />) : null}
     </div>
   ));
-  const workedDays = BASE_DAYS; // attendance feed not linked yet: full period
+  const worked = slip?.worked ?? BASE_DAYS, base = slip?.base ?? BASE_DAYS;
   const info = [
-    ["ផ្នែក", "Department", person?.department || person?.section || "—"],
-    ["ក្រុម / ខ្សែ", "Section / line", person?.line || "—"],
-    ["មុខតំណែង", "Position", person?.position || person?.title || titleCase(person?.skill_grade) || "—"],
-    ["ថ្ងៃធ្វើការ", "Workday", <>{workedDays.toFixed(2)} / {BASE_DAYS}<div className="text-[10px] font-normal text-slate-400">{BASE_DAYS.toFixed(2)}d base − {(BASE_DAYS - workedDays).toFixed(2)}d missed</div></>],
-    ["ម៉ោងវត្តមានទទួលស្គាល់", "Attendance credited hrs", `${hm(workedDays * HOURS_PER_DAY)} / ${BASE_DAYS * HOURS_PER_DAY}h`],
-    ["ម៉ោងបើកប្រាក់", "Payroll paid hrs", `${hm(workedDays * HOURS_PER_DAY)} / ${BASE_DAYS * HOURS_PER_DAY}h`],
+    ["ផ្នែក", "Department", slip?.dept || person?.department || person?.section || "—"],
+    ["ក្រុម / ខ្សែ", "Section / line", slip?.line || person?.line || "—"],
+    ["មុខតំណែង", "Position", person?.position || slip?.position || person?.title || titleCase(person?.skill_grade) || "—"],
+    ["ថ្ងៃធ្វើការ", "Workday", <>{worked.toFixed(2)} / {base}<div className="text-[10px] font-normal text-slate-400">{base.toFixed(2)}d base − {(base - worked).toFixed(2)}d missed</div></>],
+    ["ម៉ោងវត្តមានទទួលស្គាល់", "Attendance credited hrs", `${hm(slip?.credited ?? worked * HOURS_PER_DAY)} / ${base * HOURS_PER_DAY}h`],
+    ["ម៉ោងបើកប្រាក់", "Payroll paid hrs", `${hm(slip?.paid ?? worked * HOURS_PER_DAY)} / ${base * HOURS_PER_DAY}h`],
     ["ប្រាក់ខែតាមកិច្ចសន្យា", "Contract basic", slip ? money(slip.basic) : "—"],
     ["ថ្ងៃចូលធ្វើការ", "Start date", person?.hire_date || "—"],
   ];
@@ -292,7 +375,10 @@ export function PayslipViewer({ person, initialYm }) {
               <div className="text-right">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Payroll period</div>
                 <div className="font-black text-slate-800 uppercase">{MONTHS[month - 1]} {year}</div>
-                <div className="text-[11px] text-slate-500">ពេញខែ · Full month</div>
+                <div className="text-[11px] text-slate-500">{slip.period ? `${slip.period.km} · ${slip.period.en}` : "ពេញខែ · Full month"}</div>
+                {res?.kind === "run"
+                  ? <div className="mt-1 inline-block rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Approved{res.approved?.at ? ` ${res.approved.at.slice(0, 10)}` : ""}{res.approved?.by ? ` · ${typeof res.approved.by === "string" ? res.approved.by : res.approved.by.name || ""}` : ""}</div>
+                  : <div className="mt-1 inline-block rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-700">Draft, not yet approved</div>}
               </div>
             </div>
 
@@ -329,14 +415,14 @@ export function PayslipViewer({ person, initialYm }) {
                 <div className="text-sm font-bold text-slate-700 tabular-nums">៛ {slip.netKhr.toLocaleString("en-US")}</div>
               </div>
               <div className="text-right">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Exchange rate: 1$ = {KHR_PER_USD.toLocaleString("en-US")} KHR</div>
-                <Label km="វិធីបង់ប្រាក់" en="Payment method" /><div className="text-sm font-bold text-slate-800">ABA bank transfer</div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Exchange rate: 1$ = {(slip.rate || KHR_PER_USD).toLocaleString("en-US")} KHR</div>
+                <Label km="វិធីបង់ប្រាក់" en="Payment method" /><div className="text-sm font-bold text-slate-800">{slip.payMethod || "ABA bank transfer"}</div>
               </div>
             </div>
             <div className="mt-2 text-[11px] text-slate-400">
               {slip.raised && "Includes a personal pay change in force this month. "}
               {slip.standard && `Standard pay for ${slip.standard} (no personal pay profile yet). `}
-              Attendance, OT, advances, union fees and NSSF are not linked yet in the demo. Training figures — {COMPANY}
+              {res?.kind === "profile" ? "Attendance, OT, advances, union fees and NSSF are not linked for this person. " : slip.attDemo ? "Attendance is demo data until the scanners are linked. " : ""}Same numbers as Payroll. Training figures — {COMPANY}
             </div>
           </div>
         )}
