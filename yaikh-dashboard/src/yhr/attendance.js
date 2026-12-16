@@ -338,11 +338,12 @@ function PrintSheet({ data, onClose }) {
         }
       `}</style>
       <div className="att-no-print sticky top-0 z-10 flex items-center gap-2 px-4 py-2 bg-slate-800 text-white">
-        <Printer size={16} /><b className="text-sm">Print preview</b><span className="text-xs text-slate-300">Choose “Save as PDF” in the print window for a PDF.</span>
-        <button onClick={() => window.print()} className="ml-auto px-3 py-1.5 rounded-lg bg-white text-slate-800 text-sm font-bold">Print / Save PDF</button>
+        <Printer size={16} /><b className="text-sm">Print preview</b>
+        <button onClick={() => window.print()} className="px-3 py-1.5 rounded-lg bg-white text-slate-800 text-sm font-bold">Print / Save PDF</button>
         <button onClick={onClose} className="px-3 py-1.5 rounded-lg border border-white/30 text-sm font-bold">Close</button>
+        <span className="text-xs text-slate-300">Choose “Save as PDF” in the print window for a PDF.</span>
       </div>
-      <div className="att-sheet mx-auto my-4 bg-white shadow-2xl text-slate-900" style={{ width: "210mm", minHeight: "297mm", padding: "12mm", fontSize: 10.5 }}>
+      <div className="att-sheet ml-6 my-4 bg-white shadow-2xl text-slate-900" style={{ width: "210mm", minHeight: "297mm", padding: "12mm", fontSize: 10.5 }}>
         <div className="flex items-start justify-between border-b-2 border-slate-800 pb-2">
           <div><div className="text-[13px]">{COMPANY_KH}</div><div className="text-lg font-black tracking-wide">{COMPANY}</div><div className="text-[10px] text-slate-500">Human Resources · demo company</div></div>
           <div className="text-right"><div className="text-[13px]">របាយការណ៍វត្តមាន</div><div className="text-base font-black">ATTENDANCE REPORT</div><div className="text-[10px] text-slate-500">{fmt(data.from)} – {fmt(data.to)}</div></div>
@@ -365,7 +366,7 @@ function PrintSheet({ data, onClose }) {
                 <td className="border border-slate-300 px-1 font-bold">{d.out || (d.missing === "out" ? "MISSING" : "")}</td><td className="border border-slate-300 px-1">{d.out_machine || ""}</td>
                 <td className="border border-slate-300 px-1 text-right">{d.worked_h ? h2(d.worked_h) : ""}</td><td className="border border-slate-300 px-1 text-right">{d.late_min || ""}</td>
                 <td className="border border-slate-300 px-1 text-right">{d.early_min || ""}</td><td className="border border-slate-300 px-1 text-right">{d.ot_h || ""}</td>
-                <td className="border border-slate-300 px-1">{d.status === "leave" ? `Leave (${d.leave?.type})` : d.status === "holiday" ? d.holiday : ST[d.status]?.en}{d.corrected ? " · corrected" : ""}</td>
+                <td className="border border-slate-300 px-1">{d.today && d.status === "absent" ? "Today — not in yet" : d.today ? `${ST[d.status]?.en} (today)` : d.status === "leave" ? `Leave (${d.leave?.type})` : d.status === "holiday" ? d.holiday : ST[d.status]?.en}{d.corrected ? " · corrected" : ""}</td>
               </tr>
             ))}
           </tbody>
