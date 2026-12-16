@@ -16,7 +16,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, FileText, Video, ChevronDown, ChevronRight, ChevronLeft, AlertTriangle, Sparkles, Plane, CalendarDays, BookUser, ShieldCheck, Plus, X, Search,
+  ArrowLeft, FileText, Video, Users, Clock, ChevronDown, ChevronRight, ChevronLeft, AlertTriangle, Sparkles, Plane, CalendarDays, BookUser, ShieldCheck, Plus, X, Search,
 } from "lucide-react";
 import VideoViewer from "../components/VideoViewer";
 import DocumentViewer from "../components/DocumentViewer";
@@ -40,7 +40,7 @@ const STATE = {
   applied: "bg-blue-50 text-blue-700 border-blue-200",
   missing: "bg-rose-50 text-rose-700 border-rose-200",
 };
-const Chip = ({ s, children }) => <span className={`inline-block px-1.5 py-0.5 rounded border text-[10px] font-bold uppercase ${STATE[s] || "bg-slate-50 text-slate-600 border-slate-200"}`}>{children || s}</span>;
+const Chip = ({ s, children }) => <span className={`inline-block rounded-md border px-2 py-0.5 text-[11px] font-bold tracking-wide uppercase whitespace-nowrap ${STATE[s] || "bg-slate-100 text-slate-600 border-slate-200"}`}>{children || s}</span>;
 
 function Card({ title, sub, children, className = "" }) {
   return (
@@ -149,10 +149,10 @@ export default function VisaWorkPermit({ onBack }) {
 
   const inputCls = "rounded-lg border border-slate-200 px-2 py-1.5 text-xs bg-white";
   const kpis = data ? [
-    { label: "Foreign staff", value: items.length, sub: `quota ${data.quota.usedTotal}/${data.quota.cap} · ${data.headcount.cambodian} Cambodian staff`, tone: data.quota.usedTotal >= data.quota.cap ? "text-rose-600" : "text-slate-800" },
-    { label: "Visas end ≤ 30 days", value: items.filter((f) => f.visa.days_left <= 30).length, sub: `${items.filter((f) => f.visa.days_left <= 30 && f.visa.state !== "submitted").length} not submitted`, tone: "text-amber-600" },
-    { label: "Passports away", value: items.filter((f) => f.passport.holder !== "Employee").length, sub: "with HR or immigration", tone: "text-blue-600" },
-    { label: `Work permit ${today?.slice(0, 4)}`, value: items.filter((f) => f.permit.state === "valid" || f.permit.state === "expiring").length, sub: `${items.filter((f) => f.permit.next_year).length}/${items.length} renewed for ${Number(today?.slice(0, 4)) + 1}`, tone: "text-emerald-600" },
+    { icon: Users, label: "Foreign staff", value: items.length, sub: `quota ${data.quota.usedTotal}/${data.quota.cap} · ${data.headcount.cambodian} Cambodian staff`, tone: data.quota.usedTotal >= data.quota.cap ? "text-rose-600" : "text-slate-800" },
+    { icon: Clock, label: "Visas end ≤ 30 days", value: items.filter((f) => f.visa.days_left <= 30).length, sub: `${items.filter((f) => f.visa.days_left <= 30 && f.visa.state !== "submitted").length} not submitted`, tone: "text-amber-600" },
+    { icon: BookUser, label: "Passports away", value: items.filter((f) => f.passport.holder !== "Employee").length, sub: "with HR or immigration", tone: "text-blue-600" },
+    { icon: ShieldCheck, label: `Work permit ${today?.slice(0, 4)}`, value: items.filter((f) => f.permit.state === "valid" || f.permit.state === "expiring").length, sub: `${items.filter((f) => f.permit.next_year).length}/${items.length} renewed for ${Number(today?.slice(0, 4)) + 1}`, tone: "text-emerald-600" },
   ] : [];
 
   return (
@@ -166,28 +166,35 @@ export default function VisaWorkPermit({ onBack }) {
           </div>
         </div>
         <div className="flex items-center gap-3">
+          {data && (
+            <label className="flex items-center gap-1.5 text-xs text-slate-500" title="Renewal submission date = visa expiry minus this">Submit
+              <select value={data.settings.submit_days_before} onChange={(e) => act("set", "PATCH", { settings: { submit_days_before: Number(e.target.value) } })} className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-700">
+                {[14, 21, 28, 35, 42].map((n) => <option key={n} value={n}>{n / 7} weeks</option>)}
+              </select>before expiry
+            </label>
+          )}
+          <button onClick={askPa} disabled={!data} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 flex items-center gap-1"><Sparkles size={13} /> Ask HR PA</button>
           <button onClick={() => setSelectedVideo("/assets/short-video-training/new-updated-vd/YHR.mp4")} className="p-2 hover:bg-slate-200 rounded-lg border border-slate-300 bg-white" title="Video Training"><Video size={18} className="text-blue-600" /></button>
           <button onClick={() => setSelectedDocument("/assets/report-training/yhr-report.xlsx")} className="p-2 hover:bg-slate-200 rounded-lg border border-slate-300 bg-white" title="Report Training"><FileText size={18} className="text-blue-600" /></button>
         </div>
       </div>
 
-      <div className="px-4 lg:px-6 py-2 border-b border-slate-100 bg-white shrink-0 flex flex-wrap items-center gap-2">
-        {[["list", `Foreigners (${items.length})`, Plane], ["cal", "Calendar", CalendarDays], ["batch", `Passport batches (${(data?.batches || []).filter((b) => b.status !== "returned").length})`, BookUser], ["quota", "Quota & permits", ShieldCheck]].map(([k, l, I]) => (
-          <button key={k} onClick={() => setTab(k)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold ${tab === k ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100"}`}><I size={15} />{l}</button>
-        ))}
-        <div className="ml-auto flex items-center gap-2">
-          {data && (
-            <label className="flex items-center gap-1 text-[11px] text-slate-500">Submit
-              <select value={data.settings.submit_days_before} onChange={(e) => act("set", "PATCH", { settings: { submit_days_before: Number(e.target.value) } })} className={inputCls}>
-                {[14, 21, 28, 35, 42].map((n) => <option key={n} value={n}>{n / 7} weeks</option>)}
-              </select>before expiry
-            </label>
-          )}
-          <button onClick={askPa} disabled={!data} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold border border-indigo-200 text-indigo-700 hover:bg-indigo-50"><Sparkles size={15} /> Ask HR PA</button>
+      {/* Tabs wrap instead of scrolling, so none hide under the docked PA panel (same bar as Recruitment / Interviews). */}
+      <div className="px-4 lg:px-6 border-b border-slate-100 bg-white shrink-0">
+        <div className="flex flex-wrap gap-x-1">
+          {[["list", "Foreigners", Plane, items.length], ["cal", "Calendar", CalendarDays, null], ["batch", "Passport batches", BookUser, (data?.batches || []).filter((b) => b.status !== "returned").length], ["quota", "Quota & permits", ShieldCheck, null]].map(([k, l, I, n]) => {
+            const on = tab === k;
+            return (
+              <button key={k} onClick={() => setTab(k)} className={`flex items-center gap-1.5 px-3 py-3 text-sm font-semibold border-b-2 transition ${on ? "border-blue-600 text-blue-700 bg-blue-50/50" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
+                <I size={15} /> {l}{n != null && <span className={`text-xs ${on ? "text-blue-600" : "text-slate-400"}`}>({data ? n : "…"})</span>}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto bg-slate-50 px-4 lg:px-6 py-3">
+      <div className="flex-1 overflow-y-auto bg-slate-50/40">
+        <div className="p-4 lg:p-6 space-y-3">
         {err && <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 flex items-center gap-3">{err}<button onClick={() => { setErr(""); load(); }} className="ml-auto px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">Retry</button></div>}
         {!data && !err && <div className="text-center text-slate-400 text-sm py-10">Loading…</div>}
 
@@ -195,10 +202,9 @@ export default function VisaWorkPermit({ onBack }) {
           <div className="space-y-3">
             <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
               {kpis.map((k) => (
-                <div key={k.label} className="rounded-xl border border-slate-200 bg-white px-3 py-2">
-                  <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{k.label}</div>
-                  <div className={`text-2xl font-black ${k.tone}`}>{k.value}</div>
-                  <div className="text-[11px] text-slate-500 truncate">{k.sub}</div>
+                <div key={k.label} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 flex items-center gap-3">
+                  <k.icon size={22} className={k.tone} />
+                  <div className="min-w-0"><div className="text-[10px] font-bold uppercase text-slate-400">{k.label}</div><div className={`text-xl font-black ${k.tone}`}>{k.value}</div><div className="text-[10px] text-slate-400 truncate">{k.sub}</div></div>
                 </div>
               ))}
             </div>
@@ -214,24 +220,26 @@ export default function VisaWorkPermit({ onBack }) {
                 </div>
               </Card>
             )}
-            <div className="rounded-xl border border-slate-200 bg-white">
-              <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-100">
-                <Search size={14} className="text-slate-400" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, nationality, position, passport…" className="text-xs flex-1 outline-none" />
-                <span className="text-[10px] text-slate-400">Passport numbers are FAKE demo data · sorted by days left</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, nationality, passport" className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 pl-8 w-64" />
               </div>
-              <table className="w-full text-xs">
-                <thead className="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500">
+              <span className="text-xs text-slate-400">Sorted by days left · passport numbers are FAKE demo data</span>
+            </div>
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table className="w-full text-sm">
+                <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
                   <tr>
-                    <th className="text-left px-3 py-1.5 w-6"></th>
-                    <th className="text-left px-2 py-1.5">Name · position</th>
-                    <th className="text-left px-2 py-1.5">Passport</th>
-                    <th className="text-left px-2 py-1.5">Joined</th>
-                    <th className="text-left px-2 py-1.5">Current visa</th>
-                    <th className="text-right px-2 py-1.5">Days left</th>
-                    <th className="text-left px-2 py-1.5">Submit by</th>
-                    <th className="text-left px-2 py-1.5">Work permit</th>
-                    <th className="text-left px-2 py-1.5">Quota</th>
+                    <th className="text-left pl-4 pr-1 py-3 w-6"></th>
+                    <th className="text-left px-3 py-3">Name · position</th>
+                    <th className="text-left px-3 py-3">Passport</th>
+                    <th className="text-left px-3 py-3">Joined</th>
+                    <th className="text-left px-3 py-3">Current visa</th>
+                    <th className="text-right px-3 py-3">Days left</th>
+                    <th className="text-left px-3 py-3">Submit by</th>
+                    <th className="text-left px-3 py-3">Work permit</th>
+                    <th className="text-left px-3 py-3">Quota</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -239,32 +247,32 @@ export default function VisaWorkPermit({ onBack }) {
                     const isOpen = open === f.employee_no;
                     return (
                       <React.Fragment key={f.employee_no}>
-                        <tr onClick={() => setOpen(isOpen ? null : f.employee_no)} className={`border-t border-slate-100 cursor-pointer ${isOpen ? "bg-indigo-50/50" : "hover:bg-slate-50"}`}>
-                          <td className="px-3 py-1.5 text-slate-400">{isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</td>
-                          <td className="px-2 py-1.5">
-                            <div className="font-bold text-slate-800">{f.flag} {f.name_en}{f.name_zh ? <span className="font-normal text-slate-400"> {f.name_zh}</span> : null}</div>
-                            <div className="text-[11px] text-slate-500">{f.position} · {f.department} · {f.nationality_name}</div>
+                        <tr onClick={() => setOpen(isOpen ? null : f.employee_no)} className={`border-t border-slate-100 cursor-pointer ${isOpen ? "bg-blue-50/50" : "hover:bg-slate-50/60"}`}>
+                          <td className="pl-4 pr-1 py-2.5 text-slate-400">{isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</td>
+                          <td className="px-3 py-2.5">
+                            <div className="font-bold text-slate-800">{f.name_en}{f.name_zh ? <span className="font-normal text-slate-400"> {f.name_zh}</span> : null}</div>
+                            <div className="text-xs text-slate-500">{f.position} · {f.department} · {f.nationality_name}</div>
                           </td>
-                          <td className="px-2 py-1.5">
+                          <td className="px-3 py-2.5">
                             <div className="font-mono text-[11px]">{f.passport.no}</div>
                             <div className={`text-[10px] ${f.passport.days_left <= 183 ? "text-rose-600 font-bold" : "text-slate-400"}`}>exp {fmt(f.passport.expiry)}</div>
                             {f.passport.holder !== "Employee" && <div className="text-[10px] text-blue-600 font-bold">with {f.passport.holder}</div>}
                           </td>
-                          <td className="px-2 py-1.5 text-slate-600">{fmt(f.join_date)}</td>
-                          <td className="px-2 py-1.5">
+                          <td className="px-3 py-2.5 text-slate-600">{fmt(f.join_date)}</td>
+                          <td className="px-3 py-2.5">
                             <div><b>{f.visa.type}</b> {f.visa.months} mo · {fmtShort(f.visa.from)} → {fmt(f.visa.to)}</div>
                             <div className="text-[10px] text-slate-400">{f.extensions} extension{f.extensions === 1 ? "" : "s"} since joining</div>
                           </td>
-                          <td className="px-2 py-1.5 text-right"><Chip s={f.visa.state}>{f.visa.days_left < 0 ? "expired" : `${f.visa.days_left} d`}</Chip>{f.visa.state === "submitted" && <div className="text-[10px] text-blue-600">submitted</div>}</td>
-                          <td className={`px-2 py-1.5 ${f.visa.state !== "submitted" && f.visa.submit_by <= today ? "text-rose-600 font-bold" : "text-slate-600"}`}>{f.visa.state === "submitted" ? "—" : fmt(f.visa.submit_by)}</td>
-                          <td className="px-2 py-1.5">
+                          <td className="px-3 py-2.5 text-right"><Chip s={f.visa.state}>{f.visa.days_left < 0 ? "expired" : `${f.visa.days_left} d`}</Chip>{f.visa.state === "submitted" && <div className="text-[10px] text-blue-600">submitted</div>}</td>
+                          <td className={`px-3 py-2.5 ${f.visa.state !== "submitted" && f.visa.submit_by <= today ? "text-rose-600 font-bold" : "text-slate-600"}`}>{f.visa.state === "submitted" ? "—" : fmt(f.visa.submit_by)}</td>
+                          <td className="px-3 py-2.5">
                             <Chip s={f.permit.state}>{f.permit.state}</Chip>
                             <div className="text-[10px] text-slate-400">{f.permit.next_year ? `${f.permit.next_year.year}: ${f.permit.next_year.status}` : `${Number(today.slice(0, 4)) + 1}: not applied`}</div>
                           </td>
-                          <td className="px-2 py-1.5 text-slate-600 capitalize">{f.quota_cat}</td>
+                          <td className="px-3 py-2.5 text-slate-600 capitalize">{f.quota_cat}</td>
                         </tr>
                         {isOpen && (
-                          <tr className="bg-indigo-50/30">
+                          <tr className="bg-blue-50/30">
                             <td></td>
                             <td colSpan={8} className="px-2 pb-3 pt-1">
                               <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
@@ -317,13 +325,13 @@ export default function VisaWorkPermit({ onBack }) {
           const cells = [...Array(start).fill(null), ...Array.from({ length: nDays }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`)];
           const go = (k) => { const d = new Date(Date.UTC(y, m - 1 + k, 1)); setMonth(iso(d).slice(0, 7)); setDay(null); };
           const dayEv = day ? evByDay.get(day) || [] : [];
-          const KIND = { visa: ["bg-rose-500", "Visa ends"], submit: ["bg-amber-500", "Submit by"], permit: ["bg-violet-500", "Permit ends"], passport: ["bg-slate-500", "Passport"], collect: ["bg-blue-500", "Collect passports"], handover: ["bg-indigo-600", "Hand to immigration"] };
+          const KIND = { visa: ["bg-rose-500", "Visa ends"], submit: ["bg-amber-500", "Submit by"], permit: ["bg-violet-500", "Permit ends"], passport: ["bg-slate-500", "Passport"], collect: ["bg-blue-500", "Collect passports"], handover: ["bg-blue-600", "Hand to immigration"] };
           return (
             <div className="space-y-3">
               <Card title="Visa expiries by month" sub="dark = visas ending · light = renewals to submit (not yet submitted)">
                 <div className="grid grid-cols-12 gap-1">
                   {strip.map((s) => (
-                    <button key={s.key} onClick={() => { setMonth(s.key); setDay(null); }} className={`rounded-lg border px-1 py-1 text-center ${s.key === month ? "border-indigo-500 bg-indigo-50" : "border-slate-200 hover:bg-slate-50"}`}>
+                    <button key={s.key} onClick={() => { setMonth(s.key); setDay(null); }} className={`rounded-lg border px-1 py-1 text-center ${s.key === month ? "border-blue-500 bg-blue-50" : "border-slate-200 hover:bg-slate-50"}`}>
                       <div className="text-[10px] text-slate-500">{s.label}</div>
                       <div className="text-sm font-black text-rose-600">{s.n || "·"}</div>
                       <div className="text-[10px] text-amber-600">{s.s ? `${s.s} to submit` : " "}</div>
@@ -346,8 +354,8 @@ export default function VisaWorkPermit({ onBack }) {
                       const ev = evByDay.get(c) || [];
                       const counts = {}; ev.forEach((e) => { counts[e.kind] = (counts[e.kind] || 0) + 1; });
                       return (
-                        <button key={c} onClick={() => setDay(c)} className={`h-[58px] rounded-lg border text-left p-1 flex flex-col ${c === day ? "border-indigo-500 bg-indigo-50" : c === today ? "border-indigo-300" : "border-slate-100 hover:bg-slate-50"}`}>
-                          <span className={`text-[11px] font-bold ${c === today ? "text-indigo-600" : "text-slate-600"}`}>{Number(c.slice(8))}</span>
+                        <button key={c} onClick={() => setDay(c)} className={`h-[58px] rounded-lg border text-left p-1 flex flex-col ${c === day ? "border-blue-500 bg-blue-50" : c === today ? "border-blue-300" : "border-slate-100 hover:bg-slate-50"}`}>
+                          <span className={`text-[11px] font-bold ${c === today ? "text-blue-600" : "text-slate-600"}`}>{Number(c.slice(8))}</span>
                           <span className="flex flex-wrap gap-0.5 mt-auto">
                             {Object.entries(counts).map(([k, n]) => <span key={k} className={`${KIND[k][0]} text-white rounded px-1 text-[9px] font-bold`}>{n}</span>)}
                           </span>
@@ -364,7 +372,7 @@ export default function VisaWorkPermit({ onBack }) {
                       <div key={i} className="flex items-start gap-2 text-xs">
                         <span className={`w-2 h-2 rounded-full mt-1 shrink-0 ${KIND[e.kind][0]}`} />
                         {e.f ? (
-                          <button onClick={() => { setTab("list"); setOpen(e.f.employee_no); }} className="text-left hover:underline"><b>{e.f.flag} {e.f.name_en}</b> <span className="text-slate-500">· {e.f.position}</span><div className="text-[11px] text-slate-500">{e.text}</div></button>
+                          <button onClick={() => { setTab("list"); setOpen(e.f.employee_no); }} className="text-left hover:underline"><b>{e.f.name_en}</b> <span className="text-slate-500">· {e.f.position}</span><div className="text-[11px] text-slate-500">{e.text}</div></button>
                         ) : (
                           <button onClick={() => setTab("batch")} className="text-left hover:underline"><b>{e.text}</b><div className="text-[11px] text-slate-500">{e.b.people.map((p) => byNo.get(p.employee_no)?.name_en || p.employee_no).join(", ")}</div></button>
                         )}
@@ -389,19 +397,19 @@ export default function VisaWorkPermit({ onBack }) {
                     <span className="ml-auto text-[11px] text-slate-400">{b.people.filter((p) => p.collected).length}/{b.people.length} collected</span>
                   </div>
                   {b.note && <div className="px-3 pt-1.5 text-[11px] text-slate-500">{b.note}</div>}
-                  <table className="w-full text-xs">
-                    <thead className="text-[10px] uppercase tracking-wide text-slate-400"><tr><th className="text-left px-3 py-1">Person</th><th className="text-left px-2">Passport</th><th className="text-left px-2">Visa ends</th><th className="text-center px-2">Collected</th><th className="text-center px-2">Handed over</th><th className="text-center px-2">Returned</th><th className="text-left px-3">Holds it now</th></tr></thead>
+                  <table className="w-full text-sm">
+                    <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500"><tr><th className="text-left px-4 py-2.5">Person</th><th className="text-left px-2">Passport</th><th className="text-left px-2">Visa ends</th><th className="text-center px-2">Collected</th><th className="text-center px-2">Handed over</th><th className="text-center px-2">Returned</th><th className="text-left px-3">Holds it now</th></tr></thead>
                     <tbody>
                       {b.people.map((p) => {
                         const f = byNo.get(p.employee_no);
                         const holder = p.returned ? "Employee" : p.handed ? "Immigration agent" : p.collected ? "HR" : "Employee";
                         return (
-                          <tr key={p.employee_no} className="border-t border-slate-50">
-                            <td className="px-3 py-1"><b>{f?.flag} {f?.name_en || p.employee_no}</b><div className="text-[10px] text-slate-400">{f?.position}</div></td>
+                          <tr key={p.employee_no} className="border-t border-slate-100 hover:bg-slate-50/60">
+                            <td className="px-4 py-2"><b>{f?.name_en || p.employee_no}</b><div className="text-[10px] text-slate-400">{f?.position}</div></td>
                             <td className="px-2 font-mono text-[11px]">{f?.passport.no}</td>
                             <td className="px-2">{f ? fmt(f.visa.to) : "—"}</td>
                             {["collected", "handed", "returned"].map((s) => (
-                              <td key={s} className="px-2 text-center"><input type="checkbox" checked={!!p[s]} disabled={!!busy} onChange={(e) => act(`${b.no}${p.employee_no}${s}`, "PATCH", { batch: b.no, employee_no: p.employee_no, step: s, value: e.target.checked })} className="w-4 h-4 accent-indigo-600" /></td>
+                              <td key={s} className="px-2 text-center"><input type="checkbox" checked={!!p[s]} disabled={!!busy} onChange={(e) => act(`${b.no}${p.employee_no}${s}`, "PATCH", { batch: b.no, employee_no: p.employee_no, step: s, value: e.target.checked })} className="w-4 h-4 accent-blue-600" /></td>
                             ))}
                             <td className={`px-3 text-[11px] font-bold ${holder === "Employee" ? "text-slate-500" : holder === "HR" ? "text-amber-600" : "text-blue-600"}`}>{holder}</td>
                           </tr>
@@ -420,7 +428,7 @@ export default function VisaWorkPermit({ onBack }) {
                     <div key={i} className="rounded-lg border border-slate-200 p-2 text-xs">
                       <div className="flex items-center"><b>Hand over {fmt(g.submit)}</b><span className="ml-auto text-[10px] text-slate-400">{g.people.length} passport{g.people.length === 1 ? "" : "s"}</span></div>
                       <div className="text-[11px] text-slate-500 my-1">{g.people.map((f) => `${f.name_en} (visa ${fmtShort(f.visa.to)})`).join(", ")}</div>
-                      <button onClick={() => setNewBatch({ collect_date: g.collect, submit_date: g.submit, employee_nos: g.people.map((f) => f.employee_no) })} className="px-2 py-1 rounded bg-indigo-600 text-white text-[11px] font-bold flex items-center gap-1"><Plus size={12} /> Create batch</button>
+                      <button onClick={() => setNewBatch({ collect_date: g.collect, submit_date: g.submit, employee_nos: g.people.map((f) => f.employee_no) })} className="px-2 py-1 rounded bg-blue-600 text-white text-[11px] font-bold flex items-center gap-1"><Plus size={12} /> Create batch</button>
                     </div>
                   ))}
                 </div>
@@ -455,7 +463,7 @@ export default function VisaWorkPermit({ onBack }) {
                     return (
                       <div key={k} className="flex items-center gap-2 text-[11px] py-0.5">
                         <span className="w-28">{c.en} ({c.pct}%)</span>
-                        <span className="flex-1 h-3 bg-slate-100 rounded overflow-hidden"><span className={`block h-full ${used > cap ? "bg-rose-500" : "bg-indigo-500"}`} style={{ width: `${Math.min(100, (used / Math.max(1, cap)) * 100)}%` }} /></span>
+                        <span className="flex-1 h-3 bg-slate-100 rounded overflow-hidden"><span className={`block h-full ${used > cap ? "bg-rose-500" : "bg-blue-500"}`} style={{ width: `${Math.min(100, (used / Math.max(1, cap)) * 100)}%` }} /></span>
                         <b className="w-10 text-right">{used}/{cap}</b>
                       </div>
                     );
@@ -469,18 +477,18 @@ export default function VisaWorkPermit({ onBack }) {
                 )}
                 <Card title="Rule & sources" sub="training figures — confirm with HR / a labour adviser">
                   <div className="text-[11px] text-slate-600 mb-1">{data.quota.rule}</div>
-                  {data.sources.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="block text-[11px] text-indigo-600 hover:underline truncate">{s.label}</a>)}
+                  {data.sources.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="block text-[11px] text-blue-600 hover:underline truncate">{s.label}</a>)}
                   <div className="text-[10px] text-slate-400 mt-1">{data.fees.note}</div>
                 </Card>
               </div>
               <div className="xl:col-span-2 rounded-xl border border-slate-200 bg-white">
                 <div className="px-3 py-2 border-b border-slate-100 text-xs font-black uppercase tracking-wide text-slate-600">Work permit / employment card status</div>
-                <table className="w-full text-xs">
-                  <thead className="text-[10px] uppercase tracking-wide text-slate-400"><tr><th className="text-left px-3 py-1">Person</th><th className="text-left px-2">Quota</th><th className="text-left px-2">{yr} card</th><th className="text-left px-2">Status</th><th className="text-left px-2">Ends</th><th className="text-left px-2">{yr + 1} renewal</th><th></th></tr></thead>
+                <table className="w-full text-sm">
+                  <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500"><tr><th className="text-left px-4 py-2.5">Person</th><th className="text-left px-2">Quota</th><th className="text-left px-2">{yr} card</th><th className="text-left px-2">Status</th><th className="text-left px-2">Ends</th><th className="text-left px-2">{yr + 1} renewal</th><th></th></tr></thead>
                   <tbody>
                     {[...items].sort((a, b) => (a.permit.state === b.permit.state ? 0 : a.permit.state === "applied" || a.permit.state === "missing" ? -1 : 1)).map((f) => (
-                      <tr key={f.employee_no} className="border-t border-slate-50">
-                        <td className="px-3 py-1"><b>{f.flag} {f.name_en}</b><div className="text-[10px] text-slate-400">{f.position}</div></td>
+                      <tr key={f.employee_no} className="border-t border-slate-100 hover:bg-slate-50/60">
+                        <td className="px-4 py-2"><b>{f.name_en}</b><div className="text-[10px] text-slate-400">{f.position}</div></td>
                         <td className="px-2 capitalize">{f.quota_cat}</td>
                         <td className="px-2 font-mono text-[10px]">{f.permit.this_year?.card_no || "—"}</td>
                         <td className="px-2"><Chip s={f.permit.state}>{f.permit.state}</Chip></td>
@@ -496,6 +504,7 @@ export default function VisaWorkPermit({ onBack }) {
             </div>
           );
         })()}
+        </div>
       </div>
 
       {newBatch && (
@@ -509,12 +518,12 @@ export default function VisaWorkPermit({ onBack }) {
             <div className="max-h-56 overflow-y-auto border border-slate-100 rounded-lg mb-3">
               {items.filter((f) => f.visa.state !== "submitted").map((f) => (
                 <label key={f.employee_no} className="flex items-center gap-2 px-2 py-1 text-xs border-b border-slate-50">
-                  <input type="checkbox" checked={newBatch.employee_nos.includes(f.employee_no)} onChange={(e) => setNewBatch({ ...newBatch, employee_nos: e.target.checked ? [...newBatch.employee_nos, f.employee_no] : newBatch.employee_nos.filter((n) => n !== f.employee_no) })} className="accent-indigo-600" />
+                  <input type="checkbox" checked={newBatch.employee_nos.includes(f.employee_no)} onChange={(e) => setNewBatch({ ...newBatch, employee_nos: e.target.checked ? [...newBatch.employee_nos, f.employee_no] : newBatch.employee_nos.filter((n) => n !== f.employee_no) })} className="accent-blue-600" />
                   <b>{f.name_en}</b><span className="text-slate-400">visa {fmtShort(f.visa.to)}</span>{f.passport.batch && <span className="ml-auto text-[10px] text-amber-600">in {f.passport.batch}</span>}
                 </label>
               ))}
             </div>
-            <button disabled={!!busy || !newBatch.employee_nos.length} onClick={async () => { const d = await act("nb", "POST", { action: "batch", ...newBatch }); if (d?.ok) { setNewBatch(null); setTab("batch"); } }} className="w-full py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold disabled:opacity-50">Create batch ({newBatch.employee_nos.length})</button>
+            <button disabled={!!busy || !newBatch.employee_nos.length} onClick={async () => { const d = await act("nb", "POST", { action: "batch", ...newBatch }); if (d?.ok) { setNewBatch(null); setTab("batch"); } }} className="w-full py-2 rounded-lg bg-blue-600 text-white text-sm font-bold disabled:opacity-50">Create batch ({newBatch.employee_nos.length})</button>
           </div>
         </div>
       )}
