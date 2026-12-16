@@ -80,7 +80,8 @@ export default function BenefitProfile({ onBack }) {
       <div className="px-4 lg:px-6 py-2 border-b border-slate-100 bg-white shrink-0 flex flex-wrap items-center gap-3">
         <h2 className="text-lg font-black text-slate-800 tracking-tight">{side === "direct" ? "Benefits Direct" : "Benefits Indirect"}</h2>
         <span className="text-xs text-slate-400">{side === "direct" ? "Production departments" : "Office / corporate office"} · Direct or Indirect is set per department in HR Settings</span>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+            <button onClick={() => navigate("/dashboard/hr-benefit-deduction")} className="px-3 py-1.5 rounded-lg text-sm font-bold border border-indigo-200 text-indigo-700 hover:bg-indigo-50" title="This month's one-off bonuses, retro pay, advances, union fees and other deductions">Benefit &amp; Deduction Entry</button>
             <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden text-sm font-bold">
             {[["direct", "Direct · production"], ["indirect", "Indirect · office"]].map(([g, l]) => (
               <button key={g} onClick={() => g !== side && switchSide(g)} className={`px-3 py-1.5 ${side === g ? (g === "direct" ? "bg-orange-500 text-white" : "bg-teal-600 text-white") : "bg-white text-slate-500 hover:bg-slate-50"}`}>{l}</button>

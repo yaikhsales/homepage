@@ -103,6 +103,7 @@ export default function GovAgent({ onBack }) {
         <div className="flex-1 flex items-center justify-end gap-2 min-w-0">
           {/* the top bar hides the page's back/title block, so the agent's name sits here too */}
           {P && <div className="mr-auto min-w-0 flex items-baseline gap-2"><span className="text-base font-black text-slate-800 uppercase tracking-tight">{P.name} Agent</span><span className="text-xs text-slate-400 truncate">{P.km} · {P.full}</span></div>}
+          {portal === "nssf" && <button onClick={() => navigate("/dashboard/nssf")} className="flex items-center gap-1 text-xs font-bold text-teal-700 border border-teal-200 rounded-lg hover:bg-teal-50 px-2 py-1.5">NSSF Management</button>}
           {P && <a href={P.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-indigo-700 px-2 py-1.5"><ExternalLink size={13} /> Open the government site</a>}
           <button onClick={askAgent} disabled={!data} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold border border-indigo-200 text-indigo-700 hover:bg-indigo-50"><Sparkles size={15} /> Ask the agent</button>
         </div>
