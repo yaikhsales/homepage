@@ -901,6 +901,13 @@ const AppLayout = () => {
         body.yai-pa-open .yai-topbar { right: 484px; }
         @media (max-width: 1439px) { .yai-topbar .yai-flag-label { display: none; } }
         body.yai-pa-open .yai-topbar .yai-flag-label { display: none; }
+        /* tighter bar when room is short (PA open, or a small laptop): smaller flags, avatars and labels */
+        @media (max-width: 1300px) { .yai-topbar img[width="24"] { width: 20px; height: 14px; } .yai-topbar .yai-agent-label { font-size: 14px; } }
+        body.yai-pa-open .yai-topbar img[width="24"] { width: 20px; height: 14px; }
+        body.yai-pa-open .yai-topbar [aria-pressed] { padding-left: 4px; padding-right: 4px; }
+        body.yai-pa-open .yai-topbar .yai-agent-label { font-size: 14px; }
+        body.yai-pa-open .yai-topbar .yai-agent-avatar { width: 30px; height: 30px; }
+        body.yai-pa-open .yai-topbar { gap: 6px; }
         /* module pages' own header bar (back arrow · title · Yai logo · camera · SOP) — now in the top bar */
         main.yai-main [data-yai-pagehead="hide"], main.yai-main [data-yai-hide] { display: none !important; }
         @media (max-width: 767px) { body.yai-pa-open .yai-topbar { right: 0; } .yai-topbar .yai-agent-label { display: none; } }
@@ -941,7 +948,7 @@ const AppLayout = () => {
               className={`shrink-0 flex items-center gap-2 ${isHome ? "cursor-default" : "cursor-pointer hover:scale-105 transition-transform"}`}
             >
               <div
-                className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0 ring-2 ring-orange-400/70 ring-offset-1 ring-offset-slate-900"
+                className="yai-agent-avatar w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0 ring-2 ring-orange-400/70 ring-offset-1 ring-offset-slate-900"
                 style={{
                   background: "radial-gradient(circle at 30% 25%, #fed7aa 0%, #f97316 55%, #c2410c 100%)",
                   boxShadow: "inset -4px -4px 8px rgba(0,0,0,0.30), inset 3px 3px 6px rgba(255,255,255,0.35), 0 4px 16px rgba(249,115,22,0.55)",
@@ -965,7 +972,7 @@ const AppLayout = () => {
               className="shrink-0 flex items-center gap-2 cursor-pointer group hover:scale-105 transition-transform"
             >
               <div
-                className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
+                className="yai-agent-avatar w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
                 style={{
                   background: "radial-gradient(circle at 30% 25%, #93c5fd 0%, #3b82f6 55%, #1d4ed8 100%)",
                   boxShadow: "inset -4px -4px 8px rgba(0,0,0,0.30), inset 3px 3px 6px rgba(255,255,255,0.35), 0 4px 12px rgba(59,130,246,0.4)",
@@ -987,7 +994,7 @@ const AppLayout = () => {
               className="shrink-0 flex items-center gap-2 cursor-pointer group hover:scale-105 transition-transform"
             >
               <div
-                className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
+                className="yai-agent-avatar w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
                 style={{
                   background: "radial-gradient(circle at 30% 25%, #a7f3d0 0%, #10b981 55%, #047857 100%)",
                   boxShadow: "inset -4px -4px 8px rgba(0,0,0,0.30), inset 3px 3px 6px rgba(255,255,255,0.35), 0 4px 12px rgba(16,185,129,0.4)",
@@ -1197,7 +1204,7 @@ const AppLayout = () => {
               >
                 <span className="hidden xl:inline text-white font-bold text-base drop-shadow-lg">My</span>
                 <span
-                  className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
+                  className="yai-agent-avatar w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
                   style={{
                     background: "radial-gradient(circle at 30% 25%, #fed7aa 0%, #f97316 55%, #c2410c 100%)",
                     boxShadow: "inset -4px -4px 8px rgba(0,0,0,0.30), inset 3px 3px 6px rgba(255,255,255,0.35), 0 4px 12px rgba(249,115,22,0.4)",

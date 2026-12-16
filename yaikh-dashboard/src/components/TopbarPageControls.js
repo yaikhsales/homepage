@@ -47,19 +47,22 @@ function scan() {
   const found = { back: null, video: null, doc: null };
   if (!main) return found;
   // the page's own back arrow, in the top part of the page (deeper back buttons belong to sub-views)
+  // (a header hidden on an earlier pass is found again through its marks)
   const back = Array.from(main.querySelectorAll("button")).find((b) =>
-    b.querySelector(":scope > svg.lucide-arrow-left, :scope svg.lucide-arrow-left") && visible(b) && b.getBoundingClientRect().top < 260 &&
-    !b.closest("[role=dialog], .fixed.inset-0.z-\\[200\\]"));
+    b.querySelector("svg.lucide-arrow-left") && !b.closest("[role=dialog], .fixed.inset-0.z-\\[200\\]") &&
+    (b.closest("[data-yai-pagehead]") || b.hasAttribute("data-yai-hide") || (visible(b) && b.getBoundingClientRect().top < 260)));
   if (!back) return found;
   // header bar = the outermost ancestor of the back button that is still a short bar
-  let head = back.parentElement, bar = null;
-  while (head && head !== main) {
+  let head = back.parentElement, bar = back.closest("[data-yai-pagehead]");
+  if (!bar && back.hasAttribute("data-yai-hide")) bar = back.closest("[data-yai-bar]");
+  while (!bar && head && head !== main) {
     const r = head.getBoundingClientRect();
     if (r.height <= 150 && r.width >= window.innerWidth * 0.3) bar = head;
     if (r.height > 150) break;
     head = head.parentElement;
   }
   bar = bar || back.parentElement;
+  bar.setAttribute("data-yai-bar", "1");
   const ctrls = Array.from(bar.querySelectorAll("button, input, select, textarea, a[href], [role=tab]"));
   found.back = back;
   found.video = ctrls.find((b) => b.tagName === "BUTTON" && isVideoBtn(b)) || null;
