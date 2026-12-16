@@ -51,11 +51,11 @@ export default async function Image({ params }: { params: { no: string } }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={LOGO} width={90} height={90} alt="" />
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 40, fontWeight: 800 }}>{COMPANY.name}</div>
-            <div style={{ fontSize: 26, color: "#9fd3dc" }}>{COMPANY.city} · via Yai</div>
+            <div style={{ display: "flex", fontSize: 40, fontWeight: 800 }}>{COMPANY.name}</div>
+            <div style={{ display: "flex", fontSize: 26, color: "#9fd3dc" }}>{`${COMPANY.city} · via Yai`}</div>
           </div>
         </div>
-        <div style={{ marginTop: 46, fontSize: 72, fontWeight: 900, color: "#ffffff" }}>We are hiring</div>
+        <div style={{ display: "flex", marginTop: 46, fontSize: 72, fontWeight: 900, color: "#ffffff" }}>We are hiring</div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginTop: 24 }}>
           {titles.slice(0, 3).map((t) => (
             <div key={t} style={{ display: "flex", fontSize: 34, fontWeight: 700, padding: "10px 26px", borderRadius: 999, border: "3px solid #2dd4bf", color: "#5eead4" }}>
