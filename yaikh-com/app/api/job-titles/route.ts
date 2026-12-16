@@ -18,7 +18,9 @@ const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().sli
 
 async function col() {
   const c = (await getDb()).collection("job_titles");
-  if ((await c.estimatedDocumentCount()) === 0) {
+  // Load defaults on first use, and again whenever new defaults are added to
+  // lib/job-titles.ts (upsert only fills missing keys; own edits are kept).
+  if ((await c.countDocuments({ custom: { $ne: true } })) < DEFAULT_JOB_TITLES.length) {
     const now = new Date();
     await c.bulkWrite(
       DEFAULT_JOB_TITLES.map((t, i) => ({

@@ -8,7 +8,8 @@ import HrPayGrades from "./hr-pay-grades";
 import HrSkills from "./hr-skills";
 import HrFaceMachines from "./hr-face-machines";
 import HrCctv from "./hr-cctv";
-import { ArrowLeft, BriefcaseBusiness, Plus, Eye, EyeOff, Clock3, BadgeDollarSign, Award, ScanFace, Cctv, Construction } from "lucide-react";
+import HrPayBenefits from "./hr-pay-benefits";
+import { HandCoins, ArrowLeft, BriefcaseBusiness, Plus, Eye, EyeOff, Clock3, BadgeDollarSign, Award, ScanFace, Cctv, Construction } from "lucide-react";
 
 // Same menu as Yai Cloud (mac.tl) Settings, so the demo and the real system match.
 // All six sections work.
@@ -16,6 +17,7 @@ const SETTINGS = [
   { id: "titles", label: "Job titles & departments", sub: "ចំណងជើងការងារ · 职位", icon: BriefcaseBusiness },
   { id: "shifts", label: "Shifts", sub: "វេនការងារ · 班次", icon: Clock3 },
   { id: "grades", label: "Pay grades", sub: "កម្រិតប្រាក់ខែ · 薪级", icon: BadgeDollarSign },
+  { id: "pay", label: "Pay & benefits", sub: "ប្រាក់ឈ្នួល និងអត្ថប្រយោជន៍ · 薪酬福利", icon: HandCoins },
   { id: "skills", label: "Skills", sub: "ជំនាញ · 技能", icon: Award },
   { id: "face", label: "Assign face scan machines", sub: "ម៉ាស៊ីនស្កេនមុខ · 人脸考勤机", icon: ScanFace },
   { id: "cctv", label: "Assign CCTV cameras", sub: "កាមេរ៉ា CCTV · 监控摄像头", icon: Cctv },
@@ -103,6 +105,8 @@ export default function HrSettings({ onBack }) {
           <main className="flex-1 min-w-0"><HrSkills /></main>
         ) : tab === "face" ? (
           <main className="flex-1 min-w-0"><HrFaceMachines /></main>
+        ) : tab === "pay" ? (
+          <main className="flex-1 min-w-0"><HrPayBenefits /></main>
         ) : tab === "cctv" ? (
           <main className="flex-1 min-w-0"><HrCctv /></main>
         ) : tab !== "titles" ? (

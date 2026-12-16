@@ -1,638 +1,286 @@
-import React, { useState, useEffect, useCallback } from "react";
+/* YHR → Benefit Profile (rebuilt 2026-12-16): who receives which benefits.
+ *
+ * Departments (with headcount) → people (title, basic, package) → one
+ * person's profile: basic, OT, shift and every allowance. Values start from
+ * the person's job title profile (HR Settings → Pay & benefits); annual
+ * increments / performance raises / promotions / corrections are made here on
+ * the person only, with a history (old → new, reason, effective date, by) and
+ * a "reset to title default". Bulk annual increment for a department or the
+ * ticked people, with a preview. API: /api/hr-benefit-people.
+ * Payroll and TOS still read /api/benefit-profiles (unchanged).
+ */
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Search,
-  Eye,
-  Edit2,
-  Trash2,
-  Check,
-  X,
-  Plus,
-  MessageCircle,
-  ArrowLeft,
-  Heart,
-  Shield,
-  Phone,
-  FileText,
-} from "lucide-react";
-import GeneralAIAgent from "../general-ag";
-import { Video } from "lucide-react";
+import { ArrowLeft, FileText, Video, Search, TrendingUp, RotateCcw, Pencil, History, X } from "lucide-react";
 import VideoViewer from "../components/VideoViewer";
 import DocumentViewer from "../components/DocumentViewer";
-import { useTranslation } from "../translate/TranslationContext";
 
-const BenefitProfile = ({ onBack }) => {
+const COMPANY = "TEST FACTORY CO LTD";
+const REASONS = ["Annual increment", "Performance", "Promotion", "Correction"];
+const UNIT = { month: "/ month", day: "/ day", ot_day: "/ OT day", year: "days / year", auto: "by years" };
+const usd = (n) => `$${Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+const today = () => new Date().toISOString().slice(0, 10);
+const json = (method, body) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const showVal = (v) => (typeof v === "boolean" ? (v ? "Yes / on" : "No / off") : typeof v === "number" ? usd(v) : String(v ?? "—"));
+const initials = (n) => String(n || "?").split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
+
+export default function BenefitProfile({ onBack }) {
   const navigate = useNavigate();
-  const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState("all");
-  const [isBotOpen, setIsBotOpen] = useState(false);
+  const [deps, setDeps] = useState(null);
+  const [dept, setDept] = useState("");
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(null);
+  const [ticked, setTicked] = useState(new Set());
+  const [bulk, setBulk] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [selectedDocument, setSelectedDocument] = useState(null);
-  const [showDetailModal, setShowDetailModal] = useState(false);
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [selectedEmployee, setSelectedEmployee] = useState(null);
 
-  const tabs = [{ id: "all", label: "Benefit Profiles", count: 10 }];
+  const load = useCallback(() => fetch("/api/hr-benefit-people").then((r) => r.json()).then((d) => {
+    if (!d?.ok) return;
+    setDeps(d.departments);
+    setDept((cur) => cur || d.departments[0]?.dept || "");
+  }).catch(() => setDeps([])), []);
+  useEffect(() => { load(); }, [load]);
 
-  const [employees, setEmployees] = useState([
-    {
-      id: 1,
-      name: "Dot Sreynoch",
-      gender: "FEMALE",
-      age: 26,
-      phone: "+855 010 223 445",
-      department: "Production",
-      position: "QA Engineer",
-      status: "ACTIVE",
-      plan: "PREMIUM HEALTH",
-      type: "EXPAT",
-      date: "Jan 15, 2026",
-      photo: "/assets/Yaikh-Uploads/H01_00004155_20251224132344.jpeg",
-    },
-    {
-      id: 2,
-      name: "Koem Phanny",
-      gender: "FEMALE",
-      age: 28,
-      phone: "+855 012 334 556",
-      department: "Logistics",
-      position: "Coordinator",
-      status: "ACTIVE",
-      plan: "STANDARD HEALTH",
-      type: "EXPAT",
-      date: "Jan 20, 2026",
-      photo: "/assets/Yaikh-Uploads/H01_00004163_20260110104202.jpeg",
-    },
-    {
-      id: 3,
-      name: "Sin Khun",
-      gender: "MALE",
-      age: 30,
-      phone: "+855 015 445 667",
-      department: "Engineering",
-      position: "Developer",
-      status: "PENDING",
-      plan: "PREMIUM HEALTH",
-      type: "EXPAT",
-      date: "Feb 01, 2026",
-      photo: "/assets/Yaikh-Uploads/H01_00004171_20260108143914.jpeg",
-    },
-    {
-      id: 4,
-      name: "Voun Samnang",
-      gender: "MALE",
-      age: 25,
-      phone: "+855 099 556 778",
-      department: "Admin",
-      position: "Assistant",
-      status: "ACTIVE",
-      plan: "BASIC HEALTH",
-      type: "EXPAT",
-      date: "Feb 05, 2026",
-      photo: "/assets/Yaikh-Uploads/H01_00004177_20260112101013.jpeg",
-    },
-    {
-      id: 5,
-      name: "Set Sophy",
-      gender: "FEMALE",
-      age: 27,
-      phone: "+855 088 667 889",
-      department: "Operations",
-      position: "Manager",
-      status: "ACTIVE",
-      plan: "PREMIUM HEALTH",
-      type: "EXPAT",
-      date: "Feb 10, 2026",
-      photo: "/assets/Yaikh-Uploads/H01_00004193_20260110100532.jpeg",
-    },
-    {
-      id: 6,
-      name: "Ton Sreyneang",
-      gender: "FEMALE",
-      age: 32,
-      phone: "+855 077 778 990",
-      department: "Maintenance",
-      position: "Technician",
-      status: "ACTIVE",
-      plan: "BASIC HEALTH",
-      type: "EXPAT",
-      date: "Feb 12, 2026",
-      photo: "/assets/Yaikh-Uploads/H01_00004198_20251215163335.jpeg",
-    },
-    {
-      id: 7,
-      name: "Proeurng Sokhim",
-      gender: "MALE",
-      age: 24,
-      phone: "+855 011 222 333",
-      department: "Design",
-      position: "UI Designer",
-      status: "SUSPENDED",
-      plan: "STANDARD HEALTH",
-      type: "EXPAT",
-      date: "Feb 14, 2026",
-      photo: "/assets/Yaikh-Uploads/H01_00004199_20260110100611.jpeg",
-    },
-    {
-      id: 8,
-      name: "Sobon Sreypich",
-      gender: "FEMALE",
-      age: 31,
-      phone: "+855 012 889 001",
-      department: "Production",
-      position: "Full Stack",
-      status: "ACTIVE",
-      plan: "EXECUTIVE HEALTH",
-      type: "EXPAT",
-      date: "Feb 13, 2026",
-      photo: "/assets/Yaikh-Uploads/H01_00004202_20260110100639.jpeg",
-    },
-    {
-      id: 9,
-      name: "Young Sengheang",
-      gender: "MALE",
-      age: 29,
-      phone: "+855 093 112 334",
-      department: "HR",
-      position: "Specialist",
-      status: "ACTIVE",
-      plan: "STANDARD HEALTH",
-      type: "EXPAT",
-      date: "Feb 13, 2026",
-      photo: "/assets/Yaikh-Uploads/H01_00004219_20260114093834.jpeg",
-    },
-    {
-      id: 10,
-      name: "Yeom Sreysros",
-      gender: "FEMALE",
-      age: 31,
-      phone: "+855 095 555 666",
-      department: "Logistics",
-      position: "Fleet Admin",
-      status: "ACTIVE",
-      plan: "BASIC HEALTH",
-      type: "EXPAT",
-      date: "Feb 14, 2026",
-      photo: "/assets/Yaikh-Uploads/H01_00004216_20260114093811.jpeg",
-    },
-  ]);
-
-  /* Benefit Profile: per-employee active benefit row (base + allowances). */
-  const joinEmployeeBenefits = useCallback((emps, benefits) => {
-    const byEmp = new Map();
-    benefits.forEach((b) => {
-      const prev = byEmp.get(b.employee_no);
-      if (!prev || (b.effective_from || "") > (prev.effective_from || "")) {
-        byEmp.set(b.employee_no, b);
-      }
-    });
-    return emps
-      .filter((e) => e.status === "active")
-      .map((e, idx) => {
-        const b = byEmp.get(e.no) || {};
-        const allowanceTotal =
-          (b.attendance_bonus_usd || 0) +
-          (b.seniority_usd || 0) +
-          (b.transport_usd || 0) +
-          (b.meal_usd || 0) +
-          (b.rice_allowance_usd || 0);
-        return {
-          id: e.no || idx + 1,
-          no: e.no,
-          name: e.name_en || e.name_kh || "—",
-          gender: e.sex === "M" ? "MALE" : e.sex === "F" ? "FEMALE" : "—",
-          age: e.dob ? new Date().getFullYear() - parseInt(String(e.dob).slice(0, 4), 10) : "",
-          department: e.section || e.line || "—",
-          position: e.skill_grade || "—",
-          baseSalary: `$${(b.base_salary_usd || 0).toFixed(2)}`,
-          allowance: `$${allowanceTotal.toFixed(2)}`,
-          plan: e.contract_type === "undefined" ? "FULL HEALTH" : "BASIC HEALTH",
-          type: e.nationality === "KH" ? "Worker" : "Staff",
-          date: b.effective_from || e.hire_date || "—",
-          photo: "/assets/icons/sub-icons/benefit-profile.png",
-          _mongo: { employee: e, benefit: b },
-        };
-      });
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all([
-      fetch("/api/workforce-master?status=active").then((r) => r.json()),
-      fetch("/api/benefit-profiles").then((r) => r.json()),
-    ])
-      .then(([empRes, bpRes]) => {
-        if (cancelled) return;
-        if (empRes?.ok && bpRes?.ok && Array.isArray(empRes.items) && empRes.items.length > 0) {
-          const joined = joinEmployeeBenefits(empRes.items, bpRes.items || []);
-          if (joined.length > 0) setEmployees(joined);
-        }
-      })
-      .catch(() => {});
-    return () => { cancelled = true; };
-  }, [joinEmployeeBenefits]);
-
-  const handleBack = () => {
-    if (onBack) onBack();
-    else navigate(-1);
-  };
-
-  const handleAction = (type, employee) => {
-    setSelectedEmployee(employee);
-    if (type === "View") setShowDetailModal(true);
-    else if (type === "Edit") setShowEditModal(true);
-  };
+  const handleBack = () => (onBack ? onBack() : navigate(-1));
+  const group = deps?.find((g) => g.dept === dept);
+  const people = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    const list = s ? (deps || []).flatMap((g) => g.people) : group?.people || [];
+    return list.filter((p) => !s || [p.name, p.title, p.no, p.line].some((x) => String(x || "").toLowerCase().includes(s)));
+  }, [deps, group, q]);
+  const headcount = (deps || []).reduce((n, g) => n + g.count, 0);
+  const tick = (no) => setTicked((t) => { const n = new Set(t); n.has(no) ? n.delete(no) : n.add(no); return n; });
 
   return (
     <div className="fixed inset-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden">
-      <div className="flex-1 flex flex-col min-h-0 bg-white">
-        {/* Header */}
-        <div className="px-8 py-6 border-b border-slate-50 flex items-center justify-between bg-white shrink-0">
-          <div className="flex items-center gap-6">
-            <button
-              onClick={handleBack}
-              className="p-2 hover:bg-slate-50 rounded-full transition-all text-slate-400 hover:text-slate-600 border border-slate-100 shadow-sm"
-            >
-              <ArrowLeft size={20} />
-            </button>
-            <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase">
-              Benefit Profiles
-            </h2>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() =>
-                setSelectedVideo(
-                  "/assets/short-video-training/new-updated-vd/YHR.mp4",
-                )
-              }
-              className="p-2 hover:bg-slate-200 rounded-lg transition-colors flex items-center justify-center shrink-0 border border-slate-300 bg-white"
-              title="Video Training"
-            >
-              <Video size={18} className="text-blue-600" />
-            </button>
-            <button
-              onClick={() =>
-                setSelectedDocument("/assets/report-training/yhr-report.xlsx")
-              }
-              className="p-2 hover:bg-slate-200 rounded-lg transition-colors flex items-center justify-center shrink-0 border border-slate-300 bg-white"
-              title="Report Training"
-            >
-              <FileText size={18} className="text-blue-600" />
-            </button>
-            <button className="px-6 py-2.5 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all flex items-center gap-2">
-              Add Profile
-            </button>
+      <div className="px-6 lg:px-8 py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+        <div className="flex items-center gap-4">
+          <button onClick={handleBack} className="p-2 hover:bg-slate-50 rounded-full text-slate-400 hover:text-slate-600 border border-slate-100 shadow-sm"><ArrowLeft size={20} /></button>
+          <div>
+            <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase">Benefit Profiles</h2>
+            <div className="text-xs text-slate-400">{COMPANY}</div>
           </div>
         </div>
-
-        {/* Search & Tabs */}
-        <div className="px-8 py-4 bg-white border-b border-slate-50 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-8">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 pb-4 -mb-4 transition-all relative ${activeTab === tab.id ? "text-indigo-600 font-black" : "text-slate-400 font-bold hover:text-slate-600"}`}
-              >
-                <span className="text-xs uppercase tracking-widest">
-                  {tab.label}
-                </span>
-                <span
-                  className={`px-1.5 py-0.5 rounded-md text-[9px] ${activeTab === tab.id ? "bg-indigo-50 text-indigo-600" : "bg-slate-50 text-slate-400"}`}
-                >
-                  {tab.count}
-                </span>
-                {activeTab === tab.id && (
-                  <div className="absolute bottom-0 left-0 right-0 h-1 bg-indigo-600 rounded-full animate-in slide-in-from-bottom-2"></div>
-                )}
-              </button>
-            ))}
-          </div>
-          <div className="relative group w-72">
-            <Search
-              size={14}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-600 transition-colors"
-            />
-            <input
-              type="text"
-              placeholder="Search profiles..."
-              className="w-full bg-slate-50 border border-slate-100 rounded-xl py-2.5 pl-11 pr-4 text-xs font-bold text-slate-700 outline-none focus:bg-white focus:border-indigo-100 focus:ring-4 focus:ring-indigo-500/5 transition-all"
-            />
-          </div>
-        </div>
-
-        {/* Table Content */}
-        <div className="flex-1 overflow-auto px-8 pb-8">
-          <div className="bg-white border-t border-l border-black shadow-sm overflow-hidden">
-            <table className="w-full text-left border-collapse min-w-[1100px]">
-              <thead>
-                <tr className="bg-gradient-to-r from-blue-600 to-blue-700 text-[16px] font-bold text-white uppercase tracking-widest sticky top-0 z-10">
-                  <th className="px-6 py-4 border-r border-b border-black text-center w-20">
-                    Photo
-                  </th>
-                  <th className="px-6 py-4 border-r border-b border-black">
-                    Employee / Contact
-                  </th>
-                  <th className="px-6 py-4 border-r border-b border-black">
-                    Department
-                  </th>
-                  <th className="px-6 py-4 border-r border-b border-black text-center">
-                    Status
-                  </th>
-                  <th className="px-6 py-4 border-r border-b border-black text-center">
-                    Benefit Plan
-                  </th>
-                  <th className="px-6 py-4 border-r border-b border-black">
-                    Enrollment Date
-                  </th>
-                  <th className="px-6 py-4 border-r border-b border-black text-center whitespace-nowrap">
-                    Action
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {employees.map((emp) => (
-                  <tr
-                    key={emp.id}
-                    className="hover:bg-slate-50 transition-colors"
-                  >
-                    <td className="px-6 py-4 border-r border-b border-black text-center">
-                      <div className="inline-block relative w-28 h-28 rounded-lg border-2 border-black overflow-hidden shadow-sm">
-                        <img
-                          src={emp.photo}
-                          alt={emp.name}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 border-r border-b border-black">
-                      <div className="flex flex-col gap-1">
-                        <span className="font-bold text-black text-[18px] tracking-tight">
-                          {emp.name}
-                        </span>
-                        <div className="flex items-center gap-2 text-[18px] font-bold text-black uppercase">
-                          <span>{emp.age} YRS</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 text-[18px] font-bold text-black">
-                          <Phone size={18} className="text-indigo-400" />
-                          <span>{emp.phone}</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 border-r border-b border-black">
-                      <div className="flex flex-col">
-                        <span className="font-bold text-black text-[18px]">
-                          {emp.department}
-                        </span>
-                        <span className="text-[18px] font-medium text-black">
-                          {emp.position}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 border-r border-b border-black text-center">
-                      <span
-                        className={`px-3 py-1 rounded-md text-[18px] font-black tracking-widest border ${emp.status === "ACTIVE" ? "bg-emerald-50 text-emerald-600 border-emerald-100" : "bg-amber-50 text-amber-600 border-amber-100"}`}
-                      >
-                        {emp.status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 border-r border-b border-black text-center">
-                      <span className="px-2.5 py-1 bg-white border border-black rounded text-[18px] font-bold text-indigo-600 shadow-sm uppercase">
-                        {emp.plan}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 border-r border-b border-black">
-                      <div className="font-bold text-black text-[18px]">
-                        {emp.date}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 border-r border-b border-black">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => handleAction("View", emp)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 text-white rounded text-[18px] font-bold uppercase hover:bg-indigo-700 transition-colors shadow-sm"
-                        >
-                          <Eye size={18} strokeWidth={3} />
-                          View
-                        </button>
-                        <button
-                          onClick={() => handleAction("Edit", emp)}
-                          className="px-3 py-1.5 bg-white border border-black text-black rounded text-[18px] font-bold uppercase hover:bg-slate-50 transition-colors"
-                        >
-                          Edit
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <div className="flex items-center gap-3">
+          <button onClick={() => setSelectedVideo("/assets/short-video-training/new-updated-vd/YHR.mp4")} className="p-2 hover:bg-slate-200 rounded-lg border border-slate-300 bg-white" title="Video Training"><Video size={18} className="text-blue-600" /></button>
+          <button onClick={() => setSelectedDocument("/assets/report-training/yhr-report.xlsx")} className="p-2 hover:bg-slate-200 rounded-lg border border-slate-300 bg-white" title="Report Training"><FileText size={18} className="text-blue-600" /></button>
         </div>
       </div>
 
-      {/* View Detail Modal */}
-      {showDetailModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-[32px] w-full max-w-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 border border-slate-100">
-            <div className="px-8 py-6 border-b border-indigo-100 flex items-center justify-between bg-white">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 shadow-inner">
-                  <Heart size={24} />
-                </div>
-                <div>
-                  <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">
-                    Benefit Summary
-                  </h3>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                    Coverage and plan details
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowDetailModal(false)}
-                className="p-2 hover:bg-slate-50 rounded-xl transition-all text-slate-400"
-              >
-                <X size={24} />
-              </button>
-            </div>
+      <div className="flex-1 min-h-0 flex bg-slate-50/40">
+        <aside className="w-52 shrink-0 border-r border-slate-100 bg-white overflow-y-auto p-2 space-y-1">
+          <div className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-slate-400">Departments · {headcount}</div>
+          {(deps || []).map((g) => (
+            <button key={g.dept} onClick={() => { setDept(g.dept); setOpen(null); setQ(""); setTicked(new Set()); }}
+              className={`w-full flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold ${dept === g.dept && !q ? "bg-blue-600 text-white" : "hover:bg-slate-50 text-slate-700"}`}>
+              <span className="truncate">{g.dept}</span>
+              <span className={`text-xs rounded-full px-2 ${dept === g.dept && !q ? "bg-white/20" : "bg-slate-100 text-slate-500"}`}>{g.count}</span>
+            </button>
+          ))}
+          {!deps && <p className="text-sm text-slate-400 p-3">Loading…</p>}
+          <button onClick={() => navigate("/dashboard/hr-settings")} className="mt-3 w-full text-left rounded-lg px-3 py-2 text-xs text-blue-700 hover:bg-blue-50">Title defaults: HR Settings → Pay & benefits ›</button>
+        </aside>
 
-            <div className="p-0">
-              <div className="p-8 bg-gradient-to-br from-indigo-50/50 to-slate-50/30 border-b border-slate-100 flex items-center gap-8">
+        <main className="flex-1 min-w-0 overflow-y-auto p-4 lg:p-6">
+          {open ? (
+            <Person no={open} onClose={() => { setOpen(null); load(); }} />
+          ) : (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-black text-slate-800 mr-2">{q ? "Search all departments" : dept}</h3>
                 <div className="relative">
-                  <img
-                    src={selectedEmployee?.photo}
-                    className="w-24 h-24 rounded-[2rem] border-4 border-white shadow-xl"
-                    alt=""
-                  />
+                  <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a person, title or line" className="rounded-lg border border-slate-300 bg-white pl-8 pr-2 py-1.5 text-sm w-60" />
                 </div>
-                <div className="space-y-2">
-                  <h2 className="text-2xl font-black text-slate-800 tracking-tight leading-none uppercase">
-                    {selectedEmployee?.name}
-                  </h2>
-                  <div className="flex gap-3">
-                    <span className="text-[9px] font-black text-indigo-600 uppercase tracking-[0.15em] bg-white border border-indigo-100 px-3 py-1 rounded-lg">
-                      {selectedEmployee?.plan}
-                    </span>
-                    <span className="text-[9px] font-black text-emerald-600 uppercase tracking-[0.15em] bg-white border border-emerald-100 px-3 py-1 rounded-lg">
-                      {selectedEmployee?.status}
-                    </span>
-                  </div>
-                </div>
+                <button onClick={() => setBulk(true)} className="ml-auto flex items-center gap-1.5 rounded-lg bg-blue-600 text-white px-3 py-1.5 text-sm font-semibold">
+                  <TrendingUp size={15} /> Annual increment{ticked.size ? ` (${ticked.size} ticked)` : ` · ${dept}`}
+                </button>
               </div>
-
-              <div className="grid grid-cols-1 divide-y divide-slate-100">
-                <div className="grid grid-cols-3">
-                  <div className="p-4 bg-slate-50/30 font-black text-slate-400 text-[9px] uppercase tracking-widest flex items-center">
-                    ID & Position
-                  </div>
-                  <div className="col-span-2 p-4">
-                    <div className="text-sm font-bold text-slate-700 uppercase">
-                      {selectedEmployee?.position}
-                    </div>
-                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                      {selectedEmployee?.department} Department
-                    </div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3">
-                  <div className="p-4 bg-slate-50/30 font-black text-slate-400 text-[9px] uppercase tracking-widest flex items-center">
-                    Enrollment
-                  </div>
-                  <div className="col-span-2 p-4 text-sm font-bold text-slate-500">
-                    Registered on {selectedEmployee?.date}
-                  </div>
-                </div>
+              <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
+                <table className="w-full text-sm">
+                  <thead className="bg-slate-50 text-xs text-slate-500 uppercase tracking-wide">
+                    <tr><th className="w-8"></th><th className="text-left px-2 py-2">Name</th><th className="text-left px-2">Job title</th><th className="text-left px-2">Line</th><th className="text-right px-2">Basic</th><th className="text-right px-4">Package / month</th></tr>
+                  </thead>
+                  <tbody>
+                    {people.map((p) => (
+                      <tr key={p.no} className="border-t border-slate-100 hover:bg-blue-50/60 cursor-pointer" onClick={() => setOpen(p.no)}>
+                        <td className="text-center" onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={ticked.has(p.no)} onChange={() => tick(p.no)} /></td>
+                        <td className="px-2 py-1.5">
+                          <div className="flex items-center gap-2">
+                            <span className="w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center justify-center shrink-0">{initials(p.name)}</span>
+                            <div><div className="font-semibold leading-tight">{p.name}</div><div className="text-[11px] text-slate-400">{p.no}</div></div>
+                            {p.personal && <span className="text-[10px] font-bold rounded bg-amber-100 text-amber-700 px-1.5">PERSONAL</span>}
+                          </div>
+                        </td>
+                        <td className="px-2">{p.title}</td>
+                        <td className="px-2 text-slate-500">{p.line || "—"}</td>
+                        <td className="px-2 text-right font-semibold">{usd(p.basic)}</td>
+                        <td className="px-4 text-right font-bold text-blue-700">{usd(p.total)}</td>
+                      </tr>
+                    ))}
+                    {deps && people.length === 0 && <tr><td colSpan={6} className="text-center text-slate-400 py-8">No one here.</td></tr>}
+                  </tbody>
+                </table>
               </div>
             </div>
+          )}
+        </main>
+      </div>
 
-            <div className="p-8 bg-slate-50 flex justify-end">
-              <button
-                onClick={() => setShowDetailModal(false)}
-                className="px-10 py-4 bg-slate-900 text-white rounded-2xl text-[10px] font-black uppercase hover:bg-slate-800 transition-all shadow-xl active:scale-95"
-              >
-                Close Summary
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Edit Modal */}
-      {showEditModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-[32px] w-full max-w-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 border border-slate-100">
-            <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-white">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-100">
-                  <Edit2 size={24} strokeWidth={3} />
-                </div>
-                <div>
-                  <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">
-                    Modify Benefits
-                  </h3>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                    Adjust employee insurance plans
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowEditModal(false)}
-                className="p-2 hover:bg-slate-50 rounded-xl transition-all text-slate-400"
-              >
-                <X size={24} />
-              </button>
-            </div>
-
-            <div className="p-0">
-              <div className="grid grid-cols-1 divide-y divide-slate-100 border-b border-slate-100">
-                <div className="grid grid-cols-3">
-                  <div className="p-5 bg-slate-50/50 flex items-center">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                      Coverage Plan
-                    </label>
-                  </div>
-                  <div className="col-span-2 p-5">
-                    <select
-                      className="w-full bg-transparent border-none text-sm font-bold text-slate-700 outline-none cursor-pointer"
-                      defaultValue={selectedEmployee?.plan}
-                    >
-                      <option>PREMIUM HEALTH</option>
-                      <option>STANDARD HEALTH</option>
-                      <option>BASIC HEALTH</option>
-                      <option>EXECUTIVE HEALTH</option>
-                    </select>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3">
-                  <div className="p-5 bg-slate-50/50 flex items-center">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                      Plan Status
-                    </label>
-                  </div>
-                  <div className="col-span-2 p-5">
-                    <select
-                      className="w-full bg-transparent border-none text-sm font-bold text-slate-700 outline-none cursor-pointer"
-                      defaultValue={selectedEmployee?.status}
-                    >
-                      <option>ACTIVE</option>
-                      <option>PENDING</option>
-                      <option>SUSPENDED</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-8 bg-slate-50 flex justify-end gap-3">
-              <button
-                onClick={() => setShowEditModal(false)}
-                className="px-8 py-4 text-[10px] font-black uppercase text-slate-400 hover:text-slate-600 transition-colors tracking-widest"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => {
-                  alert("Changes saved successfully!");
-                  setShowEditModal(false);
-                }}
-                className="px-10 py-4 bg-indigo-600 text-white rounded-2xl text-[10px] font-black uppercase hover:bg-indigo-700 shadow-xl shadow-indigo-100 transition-all active:scale-95 flex items-center gap-2"
-              >
-                <Check size={16} strokeWidth={3} />
-                Save Coverage
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-      <button
-        onClick={() => setIsBotOpen(true)}
-        className="fixed bottom-8 right-8 z-[150] w-14 h-14 bg-indigo-600 text-white rounded-2xl shadow-xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center group"
-      >
-        <MessageCircle className="w-7 h-7 group-hover:rotate-12 transition-transform" />
-      </button>
-
-      {isBotOpen && (
-        <GeneralAIAgent
-          onClose={() => setIsBotOpen(false)}
-          moduleContext="Benefit Profile"
-        />
-      )}
-      {selectedVideo && (
-        <VideoViewer
-          videoPath={selectedVideo}
-          onClose={() => setSelectedVideo(null)}
-        />
-      )}
-      {selectedDocument && (
-        <DocumentViewer
-          documentUrl={selectedDocument}
-          onClose={() => setSelectedDocument(null)}
-        />
-      )}
+      {bulk && <Bulk dept={dept} nos={ticked.size ? [...ticked] : null} onClose={(saved) => { setBulk(false); if (saved) { setTicked(new Set()); load(); } }} />}
+      {selectedVideo && <VideoViewer videoPath={selectedVideo} onClose={() => setSelectedVideo(null)} />}
+      {selectedDocument && <DocumentViewer documentUrl={selectedDocument} onClose={() => setSelectedDocument(null)} />}
     </div>
   );
-};
+}
 
-export default BenefitProfile;
+function Person({ no, onClose }) {
+  const [d, setD] = useState(null);
+  const [change, setChange] = useState(null);
+  const [msg, setMsg] = useState("");
+  const load = useCallback(() => fetch(`/api/hr-benefit-people?no=${encodeURIComponent(no)}`).then((r) => r.json()).then((x) => x?.ok && setD(x)).catch(() => {}), [no]);
+  useEffect(() => { load(); }, [load]);
+  if (!d) return <p className="text-sm text-slate-400 p-6">Loading…</p>;
+
+  const { person, resolved: r, titleProfile: t, personal } = d;
+  const reset = async (field) => {
+    const x = await fetch("/api/hr-benefit-people", json("PATCH", { no, field, reset: true, by: "HR (demo)" })).then((res) => res.json()).catch(() => null);
+    setMsg(x?.ok ? "Back to the title default." : x?.error || "Could not reset.");
+    load();
+  };
+  const save = async () => {
+    const x = await fetch("/api/hr-benefit-people", json("PATCH", { no, field: change.field, value: change.bool ? change.value : Number(change.value), reason: change.reason, effective: change.effective, by: "HR (demo)" })).then((res) => res.json()).catch(() => null);
+    if (x?.ok) { setChange(null); setMsg("Saved on this person only."); load(); } else setMsg(x?.error || "Could not save.");
+  };
+
+  const Row = ({ field, label, value, def, bool, unit, basis, note }) => (
+    <tr className="border-t border-slate-100">
+      <td className="px-3 py-1.5"><div className="font-semibold leading-tight">{label}</div>{note && <div className="text-[11px] text-slate-400">{note}</div>}</td>
+      <td className="px-2">{basis && <span className={`text-[10px] font-bold rounded px-1.5 py-0.5 ${basis === "law" ? "bg-emerald-100 text-emerald-700" : "bg-sky-100 text-sky-700"}`}>{basis === "law" ? "LAW" : "POLICY"}</span>}</td>
+      <td className="px-2 text-right font-semibold whitespace-nowrap">{bool ? (value ? "Yes" : "No") : usd(value)} <span className="text-xs text-slate-400 font-normal">{unit}</span></td>
+      <td className="px-2 text-xs whitespace-nowrap">{personal[field] ? <span className="font-bold rounded bg-amber-100 text-amber-700 px-1.5 py-0.5">PERSONAL · title {bool ? (def ? "Yes" : "No") : usd(def)}</span> : <span className="text-slate-400">title default</span>}</td>
+      <td className="px-3 text-right whitespace-nowrap">
+        {field && <button onClick={() => setChange({ field, label, bool, value: bool ? !value : value, reason: REASONS[0], effective: today() })} className="text-blue-700 hover:underline text-xs font-semibold inline-flex items-center gap-0.5"><Pencil size={12} /> Change</button>}
+        {field && personal[field] && <button onClick={() => reset(field)} className="ml-2 text-slate-500 hover:underline text-xs inline-flex items-center gap-0.5"><RotateCcw size={12} /> Reset</button>}
+      </td>
+    </tr>
+  );
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <button onClick={onClose} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 flex items-center gap-1"><ArrowLeft size={13} /> {person.dept}</button>
+        <span className="w-9 h-9 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center">{initials(person.name)}</span>
+        <div>
+          <div className="font-black text-lg leading-tight">{person.name} <span className="text-sm font-normal text-slate-400">{person.nameKh}</span></div>
+          <div className="text-xs text-slate-500">{person.no} · {person.title}{person.line ? ` · ${person.line}` : ""} · {d.years} years of service</div>
+        </div>
+        <div className="ml-auto text-right"><div className="text-xs text-slate-500">Package / month</div><div className="text-2xl font-black text-blue-700">{usd(d.total)}</div><div className="text-[11px] text-slate-400">title default {usd(t.total)}</div></div>
+      </div>
+      {msg && <div className="text-sm text-slate-600">{msg}</div>}
+      {change && (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-blue-50 border border-blue-200 p-3 text-sm">
+          <b>{change.label}</b>
+          {change.bool
+            ? <select className="rounded-lg border border-slate-300 px-2 py-1" value={change.value ? "1" : "0"} onChange={(e) => setChange({ ...change, value: e.target.value === "1" })}><option value="1">Yes / on</option><option value="0">No / off</option></select>
+            : <input type="number" min="0" step="0.5" className="rounded-lg border border-slate-300 px-2 py-1 w-28" value={change.value} onChange={(e) => setChange({ ...change, value: e.target.value })} />}
+          <select className="rounded-lg border border-slate-300 px-2 py-1" value={change.reason} onChange={(e) => setChange({ ...change, reason: e.target.value })}>{REASONS.map((x) => <option key={x}>{x}</option>)}</select>
+          <span>from</span><input type="date" className="rounded-lg border border-slate-300 px-2 py-1" value={change.effective} onChange={(e) => setChange({ ...change, effective: e.target.value })} />
+          <span className="text-xs text-slate-500">This person only — the title profile stays the same.</span>
+          <button onClick={() => setChange(null)} className="ml-auto rounded-lg border border-slate-300 px-3 py-1">Cancel</button>
+          <button onClick={save} disabled={!change.bool && change.value === ""} className="rounded-lg bg-blue-600 text-white px-3 py-1 font-semibold disabled:opacity-50">Save</button>
+        </div>
+      )}
+      <div className="grid xl:grid-cols-[1fr_300px] gap-3">
+        <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
+          <table className="w-full text-sm">
+            <tbody>
+              <Row field="basic" label="Basic salary" value={r.basic} def={t.basic} unit="/ month" />
+              <Row field="otEligible" label="Overtime" bool value={r.ot.eligible} def={t.ot.eligible} note={r.ot.eligible ? `Day ${r.ot.normal}% · night ${r.ot.night}% · day off ${r.ot.restDay}%` : "No OT on this title"} />
+              <Row label="Night work" bool value={r.night.eligible} def={t.night.eligible} note={r.night.eligible ? `${r.night.premium}% of the day rate` : ""} />
+              <Row field="shiftAllowance" label="Shift allowance" value={r.shiftAllowance} def={t.shiftAllowance} unit="/ month" />
+              {r.allowances.filter((a) => a.on || personal[`allowanceOn:${a.key}`]).map((a) => {
+                const ta = t.allowances.find((x) => x.key === a.key) || {};
+                const auto = a.unit === "auto";
+                return <Row key={a.key} field={auto ? null : `allowance:${a.key}`} label={a.en} note={`${a.km} · ${a.zh}`} basis={a.basis}
+                  value={auto ? d.seniority : a.amount} def={auto ? d.seniority : ta.amount} unit={auto ? "/ month (by years)" : UNIT[a.unit]} />;
+              })}
+            </tbody>
+          </table>
+          <OffAllowances r={r} onAdd={(a) => setChange({ field: `allowanceOn:${a.key}`, label: `${a.en} (on/off)`, bool: true, value: true, reason: REASONS[0], effective: today() })} />
+        </div>
+        <div className="rounded-xl bg-white border border-slate-200 p-3">
+          <div className="flex items-center gap-1.5 font-bold text-sm mb-2"><History size={15} /> History</div>
+          {d.history.length === 0 && <p className="text-xs text-slate-400">No personal changes yet — everything follows the title.</p>}
+          <div className="space-y-2 max-h-[52vh] overflow-y-auto">
+            {d.history.map((h, i) => (
+              <div key={i} className="border-l-2 border-blue-300 pl-2 text-xs">
+                <div className="font-semibold text-slate-800">{h.label}: {showVal(h.old)} → <span className="text-blue-700">{showVal(h.new)}</span></div>
+                <div className="text-slate-500">{h.reason}{h.bulk ? ` (bulk ${h.bulk})` : ""} · from {h.effective} · {h.by}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function OffAllowances({ r, onAdd }) {
+  const off = r.allowances.filter((a) => !a.on);
+  if (!off.length) return null;
+  return (
+    <div className="border-t border-slate-100 px-3 py-2 flex flex-wrap items-center gap-1.5 text-xs">
+      <span className="text-slate-500">Not on this title:</span>
+      {off.map((a) => <button key={a.key} onClick={() => onAdd(a)} className="rounded-full border border-slate-300 px-2 py-0.5 hover:border-blue-400">+ {a.en}</button>)}
+    </div>
+  );
+}
+
+function Bulk({ dept, nos, onClose }) {
+  const [f, setF] = useState({ mode: "pct", value: "", reason: "Annual increment", effective: `${new Date().getFullYear() + 1}-01-01` });
+  const [rows, setRows] = useState(null);
+  const [msg, setMsg] = useState("");
+  const body = (preview) => ({ action: "bulk", ...(nos ? { nos } : { dept }), mode: f.mode, value: Number(f.value), reason: f.reason, effective: f.effective, by: "HR (demo)", preview });
+  const preview = async () => {
+    const d = await fetch("/api/hr-benefit-people", json("POST", body(true))).then((r) => r.json()).catch(() => null);
+    if (d?.ok) { setRows(d); setMsg(""); } else setMsg(d?.error || "Could not preview.");
+  };
+  const save = async () => {
+    const d = await fetch("/api/hr-benefit-people", json("POST", body(false))).then((r) => r.json()).catch(() => null);
+    if (d?.ok) onClose(true); else setMsg(d?.error || "Could not save.");
+  };
+  const input = "rounded-lg border border-slate-300 px-2 py-1 text-sm";
+  return (
+    <div className="fixed inset-0 z-[300] bg-slate-900/40 flex items-center justify-center p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose(false)}>
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col">
+        <div className="px-5 py-3 border-b border-slate-100 flex items-center">
+          <div><div className="font-black">Annual increment</div><div className="text-xs text-slate-500">{nos ? `${nos.length} ticked people` : `Everyone in ${dept}`} · basic salary · this changes the people, not the title profiles</div></div>
+          <button onClick={() => onClose(false)} className="ml-auto text-slate-400"><X size={18} /></button>
+        </div>
+        <div className="px-5 py-3 flex flex-wrap items-center gap-2 text-sm">
+          {[["pct", "%"], ["usd", "$"]].map(([k, l]) => <button key={k} onClick={() => { setF({ ...f, mode: k }); setRows(null); }} className={`rounded-full border px-3 py-1 ${f.mode === k ? "bg-blue-600 border-blue-600 text-white" : "border-slate-300"}`}>{l}</button>)}
+          <input type="number" min="0" step="0.5" className={`${input} w-24`} placeholder={f.mode === "pct" ? "e.g. 3" : "e.g. 10"} value={f.value} onChange={(e) => { setF({ ...f, value: e.target.value }); setRows(null); }} />
+          <select className={input} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })}>{REASONS.map((x) => <option key={x}>{x}</option>)}</select>
+          <span>from</span><input type="date" className={input} value={f.effective} onChange={(e) => setF({ ...f, effective: e.target.value })} />
+          <button onClick={preview} disabled={!f.value} className="ml-auto rounded-lg border border-blue-600 text-blue-700 px-3 py-1 font-semibold disabled:opacity-40">Preview</button>
+        </div>
+        {msg && <div className="px-5 text-sm text-red-600">{msg}</div>}
+        <div className="flex-1 overflow-y-auto px-5">
+          {rows && (
+            <table className="w-full text-sm">
+              <thead className="text-xs text-slate-500"><tr><th className="text-left py-1">Name</th><th className="text-left">Title</th><th className="text-right">Now</th><th className="text-right">New</th></tr></thead>
+              <tbody>{rows.rows.map((x) => <tr key={x.no} className="border-t border-slate-100"><td className="py-1">{x.name}</td><td>{x.title}</td><td className="text-right">{usd(x.old)}</td><td className="text-right font-semibold text-blue-700">{usd(x.new)}</td></tr>)}</tbody>
+            </table>
+          )}
+        </div>
+        <div className="px-5 py-3 border-t border-slate-100 flex items-center gap-2">
+          {rows && <span className="text-sm text-slate-600">{rows.rows.length} people · +{usd(rows.total)} a month in basic salary</span>}
+          <button onClick={() => onClose(false)} className="ml-auto rounded-lg border border-slate-300 px-4 py-1.5 text-sm">Cancel</button>
+          <button onClick={save} disabled={!rows} className="rounded-lg bg-blue-600 text-white px-4 py-1.5 text-sm font-semibold disabled:opacity-40">Save for {rows ? rows.rows.length : 0} people</button>
+        </div>
+      </div>
+    </div>
+  );
+}

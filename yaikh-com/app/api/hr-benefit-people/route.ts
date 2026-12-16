@@ -1,0 +1,194 @@
+/* /api/hr-benefit-people — YHR Benefit Profile: who gets which benefits.
+ *
+ * Each person starts from their job title's profile (HR Settings → Pay &
+ * benefits, /api/hr-pay-profiles). Personal changes (annual increment,
+ * performance, promotion, correction) are stored per person in Mongo
+ * `hr_benefit_overrides` and NEVER change the title profile.
+ *
+ *   GET                 → { ok, departments: [{ dept, count, people: [{ no, name, title, titleKey, line, basic, total, personal }] }] }
+ *   GET ?no=EMP-…       → { ok, person, titleProfile, resolved, personal: {field: true}, history }
+ *   PATCH { no, field, value, reason, effective, by }   → personal change (+ history row)
+ *   PATCH { no, field, reset: true, by }                → back to the title default (+ history row)
+ *       field: "basic" | "shiftAllowance" | "otEligible" | "allowance:<key>" (amount) | "allowanceOn:<key>" (true/false)
+ *   POST { action: "bulk", nos?: [], dept?: "", mode: "pct"|"usd", value, effective, reason, by, preview }
+ *       → bulk increment of basic salary; preview: true returns the rows without saving.
+ *
+ * /api/benefit-profiles (payroll, TOS) is not changed by this route.
+ */
+import { NextResponse } from "next/server";
+import { getDb } from "@/lib/mongo";
+import { defaultProfile, monthlyTotal, seniorityBonus, titleKeyFor, yearsSince, type PayProfile } from "@/lib/hr-pay";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+const REASONS = ["Annual increment", "Performance", "Promotion", "Correction"];
+const bad = (error: string, status = 400) => NextResponse.json({ ok: false, error }, { status });
+const fail = (err: unknown) => bad(err instanceof Error ? err.message : String(err), 500);
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const money = (n: number) => Math.round(n * 100) / 100;
+
+type Emp = { no: string; name_en?: string; name_kh?: string; position?: string; section?: string; line?: string; hire_date?: string; status?: string; sex?: string };
+type Override = { employee_no: string; values: Record<string, unknown>; history: Hist[] };
+type Hist = { field: string; label: string; old: unknown; new: unknown; reason: string; effective: string; by: string; at: Date };
+
+async function ctx() {
+  const db = await getDb();
+  const [emps, titles, profiles, overrides] = await Promise.all([
+    db.collection<Emp>("workforce_master").find({ status: "active" }, { projection: { _id: 0 } }).toArray(),
+    db.collection("job_titles").find({}, { projection: { _id: 0, key: 1, en: 1, km: 1, zh: 1, dept: 1 } }).toArray(),
+    db.collection<PayProfile>("hr_pay_profiles").find({}, { projection: { _id: 0 } }).toArray(),
+    db.collection<Override>("hr_benefit_overrides").find({}, { projection: { _id: 0 } }).toArray(),
+  ]);
+  const titleByEn = new Map(titles.map((t) => [String(t.en).toLowerCase(), String(t.key)]));
+  const titleByKey = new Map(titles.map((t) => [String(t.key), t]));
+  const profByKey = new Map(profiles.map((p) => [p.key, p]));
+  const ovByNo = new Map(overrides.map((o) => [o.employee_no, o]));
+  return { db, emps, titleByEn, titleByKey, profByKey, ovByNo };
+}
+
+/* Title profile + personal values → what this person actually gets. */
+function resolve(e: Emp, c: Awaited<ReturnType<typeof ctx>>) {
+  const titleKey = titleKeyFor(e.position || "", e.section || "", c.titleByEn);
+  const title = c.profByKey.get(titleKey) || defaultProfile(titleKey || "staff");
+  const v = c.ovByNo.get(e.no)?.values || {};
+  const personal: Record<string, boolean> = {};
+  const r: PayProfile = JSON.parse(JSON.stringify(title));
+  if ("basic" in v) { r.basic = Number(v.basic); personal.basic = true; }
+  if ("shiftAllowance" in v) { r.shiftAllowance = Number(v.shiftAllowance); personal.shiftAllowance = true; }
+  if ("otEligible" in v) { r.ot.eligible = v.otEligible === true; personal.otEligible = true; }
+  for (const a of r.allowances) {
+    if (`allowance:${a.key}` in v) { a.amount = Number(v[`allowance:${a.key}`]); personal[`allowance:${a.key}`] = true; }
+    if (`allowanceOn:${a.key}` in v) { a.on = v[`allowanceOn:${a.key}`] === true; personal[`allowanceOn:${a.key}`] = true; }
+  }
+  const years = yearsSince(e.hire_date);
+  return { titleKey, title, resolved: r, personal, years, seniority: seniorityBonus(years), total: monthlyTotal(r, years) };
+}
+
+const deptOf = (e: Emp, titleDept?: string) => {
+  const s = String(e.section || "").trim();
+  if (/^(management|office|hr|admin)$/i.test(s)) return "Office / Management";
+  if (/^production$/i.test(s)) return "Production";
+  return s || titleDept || "Other";
+};
+
+export async function GET(req: Request) {
+  try {
+    const c = await ctx();
+    const no = str(new URL(req.url).searchParams.get("no"), 40);
+    if (no) {
+      const e = c.emps.find((x) => x.no === no);
+      if (!e) return bad("Person not found.", 404);
+      const r = resolve(e, c);
+      const t = c.titleByKey.get(r.titleKey);
+      return NextResponse.json({
+        ok: true,
+        person: { no: e.no, name: e.name_en || e.name_kh, nameKh: e.name_kh, sex: e.sex, line: e.line, dept: deptOf(e, t?.dept as string), hireDate: e.hire_date, title: t?.en || e.position, titleKey: r.titleKey },
+        titleProfile: { ...r.title, total: monthlyTotal(r.title, r.years) },
+        resolved: r.resolved, personal: r.personal, years: Math.floor(r.years * 10) / 10, seniority: r.seniority, total: r.total,
+        history: [...(c.ovByNo.get(no)?.history || [])].reverse(),
+      });
+    }
+    const groups = new Map<string, { dept: string; count: number; people: unknown[] }>();
+    for (const e of c.emps) {
+      const r = resolve(e, c);
+      const t = c.titleByKey.get(r.titleKey);
+      const dept = deptOf(e, t?.dept as string);
+      if (!groups.has(dept)) groups.set(dept, { dept, count: 0, people: [] });
+      const g = groups.get(dept)!;
+      g.count++;
+      g.people.push({ no: e.no, name: e.name_en || e.name_kh, title: t?.en || e.position, titleKey: r.titleKey, line: e.line || "", basic: r.resolved.basic, total: r.total, personal: Object.keys(r.personal).length > 0 });
+    }
+    const order = ["Office / Management", "Accounting", "Merchandising", "Warehouse", "Cutting", "Sewing", "Finishing", "QC", "Maintenance", "Production"];
+    const departments = [...groups.values()].sort((a, b) => (order.indexOf(a.dept) + 1 || 99) - (order.indexOf(b.dept) + 1 || 99) || a.dept.localeCompare(b.dept));
+    return NextResponse.json({ ok: true, departments, reasons: REASONS });
+  } catch (err) { return fail(err); }
+}
+
+function fieldLabel(field: string, title: PayProfile) {
+  if (field === "basic") return "Basic salary";
+  if (field === "shiftAllowance") return "Shift allowance";
+  if (field === "otEligible") return "OT eligible";
+  const [kind, key] = field.split(":");
+  const a = title.allowances.find((x) => x.key === key);
+  return kind === "allowanceOn" ? `${a?.en || key} (on/off)` : a?.en || key;
+}
+function currentValue(field: string, r: PayProfile) {
+  if (field === "basic") return r.basic;
+  if (field === "shiftAllowance") return r.shiftAllowance;
+  if (field === "otEligible") return r.ot.eligible;
+  const [kind, key] = field.split(":");
+  const a = r.allowances.find((x) => x.key === key);
+  return kind === "allowanceOn" ? a?.on : a?.amount;
+}
+const FIELD = /^(basic|shiftAllowance|otEligible|allowance:[\w-]{1,40}|allowanceOn:[\w-]{1,40})$/;
+
+export async function PATCH(req: Request) {
+  let b: Record<string, unknown>;
+  try { b = await req.json(); } catch { return bad("Bad request."); }
+  const no = str(b.no, 40), field = str(b.field, 60), by = str(b.by, 60) || "HR";
+  if (!no || !FIELD.test(field)) return bad("Bad request.");
+  try {
+    const c = await ctx();
+    const e = c.emps.find((x) => x.no === no);
+    if (!e) return bad("Person not found.", 404);
+    const r = resolve(e, c);
+    if (field.includes(":") && !r.title.allowances.some((a) => a.key === field.split(":")[1])) return bad("No such allowance.");
+    const old = currentValue(field, r.resolved);
+    const col = c.db.collection<Override>("hr_benefit_overrides");
+    const at = new Date();
+    if (b.reset === true) {
+      const back = currentValue(field, r.title);
+      const hist: Hist = { field, label: fieldLabel(field, r.title), old, new: back, reason: "Reset to title default", effective: at.toISOString().slice(0, 10), by, at };
+      await col.updateOne({ employee_no: no }, { $unset: { [`values.${field}`]: "" }, $push: { history: hist } }, { upsert: true });
+      return NextResponse.json({ ok: true });
+    }
+    const reason = REASONS.includes(String(b.reason)) ? String(b.reason) : "";
+    if (!reason) return bad("Pick a reason: " + REASONS.join(" / ") + ".");
+    const effective = /^\d{4}-\d{2}-\d{2}$/.test(String(b.effective)) ? String(b.effective) : "";
+    if (!effective) return bad("Give the effective date.");
+    let value: unknown;
+    if (field === "otEligible" || field.startsWith("allowanceOn:")) value = b.value === true;
+    else { const n = Number(b.value); if (!Number.isFinite(n) || n < 0 || n > 1e7) return bad("Amount must be a number."); value = money(n); }
+    const hist: Hist = { field, label: fieldLabel(field, r.title), old, new: value, reason, effective, by, at };
+    await col.updateOne({ employee_no: no }, { $set: { [`values.${field}`]: value, updatedAt: at }, $push: { history: hist } }, { upsert: true });
+    return NextResponse.json({ ok: true });
+  } catch (err) { return fail(err); }
+}
+
+export async function POST(req: Request) {
+  let b: Record<string, unknown>;
+  try { b = await req.json(); } catch { return bad("Bad request."); }
+  if (b.action !== "bulk") return bad("Bad request.");
+  const mode = b.mode === "usd" ? "usd" : "pct";
+  const value = Number(b.value);
+  if (!Number.isFinite(value) || value <= 0 || (mode === "pct" ? value > 100 : value > 5000)) return bad(mode === "pct" ? "Give a % between 0 and 100." : "Give a $ amount.");
+  const reason = REASONS.includes(String(b.reason)) ? String(b.reason) : "Annual increment";
+  const effective = /^\d{4}-\d{2}-\d{2}$/.test(String(b.effective)) ? String(b.effective) : "";
+  if (!effective) return bad("Give the effective date.");
+  const by = str(b.by, 60) || "HR";
+  try {
+    const c = await ctx();
+    const nos = Array.isArray(b.nos) ? new Set((b.nos as unknown[]).map(String)) : null;
+    const dept = str(b.dept, 60);
+    const pick = c.emps.filter((e) => (nos ? nos.has(e.no) : dept ? deptOf(e, c.titleByKey.get(resolve(e, c).titleKey)?.dept as string) === dept : false));
+    if (!pick.length) return bad("Pick a department or people.");
+    const rows = pick.map((e) => {
+      const r = resolve(e, c);
+      const old = r.resolved.basic;
+      const nw = money(mode === "pct" ? old * (1 + value / 100) : old + value);
+      return { no: e.no, name: e.name_en || e.name_kh, title: c.titleByKey.get(r.titleKey)?.en || e.position, old, new: nw };
+    });
+    if (b.preview !== false) return NextResponse.json({ ok: true, preview: true, rows, total: money(rows.reduce((s, x) => s + x.new - x.old, 0)) });
+    const col = c.db.collection<Override>("hr_benefit_overrides");
+    const at = new Date();
+    await col.bulkWrite(rows.map((x) => ({
+      updateOne: {
+        filter: { employee_no: x.no },
+        update: { $set: { "values.basic": x.new, updatedAt: at }, $push: { history: { field: "basic", label: "Basic salary", old: x.old, new: x.new, reason, effective, by, at, bulk: `${mode === "pct" ? value + "%" : "$" + value}` } } },
+        upsert: true,
+      },
+    })));
+    return NextResponse.json({ ok: true, saved: rows.length });
+  } catch (err) { return fail(err); }
+}
