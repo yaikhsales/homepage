@@ -19,6 +19,9 @@ import {
   Landmark,
   UserMinus,
   CookingPot,
+  DoorOpen,
+  Building2,
+  BanknoteArrowUp,
 } from "lucide-react";
 import GeneralAIAgent from "../general-ag";
 import BotModules from "../chatbot/bot-modules";
@@ -28,23 +31,25 @@ import { useTranslation } from "../translate/TranslationContext";
 
 // One icon per topic, picked to say what the tile is about at a glance.
 const YHR_ICONS = {
-  Recruitment: UserSearch,          // looking for people
-  Interview: MessagesSquare,        // two-way conversation
-  Onboarding: IdCard,               // new staff card on day one
+  Recruitment: UserSearch,           // looking for people
+  Interview: MessagesSquare,         // two-way conversation
+  Onboarding: IdCard,                // new staff card on day one
   "Benefit Profile": HeartHandshake, // care / benefits
-  Payroll: HandCoins,               // paying people
-  FWCMS: Globe,                     // foreign worker records
-  "Visa and Work Permit": BookUser, // passport
-  NSSF: ShieldPlus,                 // social security cover
+  Attendance: Fingerprint,           // clock-in scanner
+  Resign: DoorOpen,                  // leaving the company
+  LACMS: Building2,                  // Ministry of Labour system, local staff
+  FWCMS: Globe,                      // foreign worker records
+  NSSF: ShieldPlus,                  // social security cover
+  "Visa and Work Permit": BookUser,  // passport
   Canteen: CookingPot,
 };
 
 const SALARY_BILL_ICONS = {
-  Attendant: Fingerprint,      // clock-in scanner
+  Payroll: HandCoins,
   "Monthly Salary": Wallet,
-  Incentive: Trophy,           // production reward
-  "Permit Fee": Landmark,      // fee paid to the government
-  "Resign Payment": UserMinus, // final pay for a leaver
+  Incentive: Trophy,                 // production reward
+  "Permit Fee": Landmark,            // fee paid to the government
+  "Resign Payment": BanknoteArrowUp, // final pay for a leaver
 };
 
 const YHR = ({ onBack }) => {
@@ -97,6 +102,7 @@ const YHR = ({ onBack }) => {
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
+  // HR flow first (Recruitment → … → Resign), then the government systems.
   const yhrModules = [
     {
       title: "Recruitment",
@@ -120,9 +126,20 @@ const YHR = ({ onBack }) => {
       hasSubMenu: true,
     },
     {
-      title: "Payroll",
-      color: "bg-gradient-to-br from-yellow-500 to-yellow-600",
-      shadow: "shadow-yellow-200",
+      title: "Attendance",
+      color: "bg-gradient-to-br from-orange-500 to-orange-600",
+      shadow: "shadow-orange-200",
+      hasSubMenu: true,
+    },
+    {
+      title: "Resign",
+      color: "bg-gradient-to-br from-rose-500 to-rose-600",
+      shadow: "shadow-rose-200",
+    },
+    {
+      title: "LACMS",
+      color: "bg-gradient-to-br from-sky-500 to-sky-600",
+      shadow: "shadow-sky-200",
     },
     {
       title: "FWCMS",
@@ -131,23 +148,22 @@ const YHR = ({ onBack }) => {
       hasSubMenu: true,
     },
     {
-      title: "Visa and Work Permit",
-      color: "bg-gradient-to-br from-red-500 to-red-600",
-      shadow: "shadow-red-200",
-    },
-    {
       title: "NSSF",
       color: "bg-gradient-to-br from-teal-500 to-teal-600",
       shadow: "shadow-teal-200",
+    },
+    {
+      title: "Visa and Work Permit",
+      color: "bg-gradient-to-br from-red-500 to-red-600",
+      shadow: "shadow-red-200",
     },
   ];
 
   const salaryBillModules = [
     {
-      title: "Attendant",
-      color: "bg-gradient-to-br from-orange-500 to-orange-600",
-      shadow: "shadow-orange-200",
-      hasSubMenu: true,
+      title: "Payroll",
+      color: "bg-gradient-to-br from-yellow-500 to-yellow-600",
+      shadow: "shadow-yellow-200",
     },
     {
       title: "Monthly Salary",
@@ -172,12 +188,8 @@ const YHR = ({ onBack }) => {
   ];
 
   const handleSalaryBillClick = (module) => {
-    if (module.hasSubMenu && module.title === "Attendant") {
-      handleAttendantClick();
-      return;
-    }
-
     const routeMap = {
+      Payroll: "/dashboard/payroll",
       "Monthly Salary": "/dashboard/monthly-salary",
       Incentive: "/dashboard/weekly-incentive",
       "Permit Fee": "/dashboard/permit-fee",
@@ -270,7 +282,7 @@ const YHR = ({ onBack }) => {
                         key={idx}
                         onClick={() => {
                           if (module.hasSubMenu) {
-                            if (module.title === "Attendant") {
+                            if (module.title === "Attendance") {
                               handleAttendantClick();
                             } else if (module.title === "FWCMS") {
                               handleFWCMSClick();
@@ -290,6 +302,19 @@ const YHR = ({ onBack }) => {
                               Canteen: "/dashboard/canteen",
                             };
 
+                            // No HR resign page yet: the HR PA takes it.
+                            if (module.title === "Resign") {
+                              setIsBotOpen(true);
+                              return;
+                            }
+                            if (module.title === "LACMS") {
+                              window.open(
+                                "https://lacms.mlvt.gov.kh/",
+                                "_blank",
+                                "noopener,noreferrer",
+                              );
+                              return;
+                            }
                             if (module.title === "NSSF") {
                               window.open(
                                 "https://enterprise.nssf.gov.kh/auth/login",
