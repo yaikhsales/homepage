@@ -28,6 +28,7 @@ import {
   Settings,
   BanknoteArrowUp,
   GraduationCap,
+  ReceiptText,
 } from "lucide-react";
 import GeneralAIAgent from "../general-ag";
 import BotModules from "../chatbot/bot-modules";
@@ -53,6 +54,7 @@ const YHR_ICONS = {
 
 const SALARY_BILL_ICONS = {
   Payroll: HandCoins,
+  "Payroll Bill": ReceiptText,
   "Monthly Salary": Wallet,
   Incentive: Trophy,                 // production reward
   "Permit Fee": Landmark,            // fee paid to the government
@@ -120,8 +122,9 @@ const YHR = ({ onBack }) => {
       onClick: () => navigate("/dashboard/my-payslip") },
     { title: "Leave", icon: CalendarX2, color: "from-blue-500 to-blue-600", shadow: "shadow-blue-200",
       onClick: () => navigate("/dashboard/hr-leave") },
-    { title: "Attendance", icon: Fingerprint, color: "from-orange-500 to-orange-600", shadow: "shadow-orange-200",
-      onClick: () => setShowAttendantSubMenu(true) },
+    // My Attendance (Gamini 12-16): the person's own days; the HR-wide checklist is a button on that page.
+    { title: "My Attendance", icon: Fingerprint, color: "from-orange-500 to-orange-600", shadow: "shadow-orange-200",
+      onClick: () => navigate("/dashboard/my-attendance") },
     // The general factory calendar for everyone (Gamini 12-16) + "My training".
     { title: "HR Calendar", icon: CalendarDays, color: "from-green-500 to-green-600", shadow: "shadow-green-200",
       onClick: () => navigate("/dashboard/hr-calendar") },
@@ -194,6 +197,11 @@ const YHR = ({ onBack }) => {
       shadow: "shadow-yellow-200",
     },
     {
+      title: "Payroll Bill",
+      color: "bg-gradient-to-br from-amber-600 to-orange-600",
+      shadow: "shadow-amber-200",
+    },
+    {
       title: "Incentive",
       color: "bg-gradient-to-br from-green-500 to-green-600",
       shadow: "shadow-green-200",
@@ -218,6 +226,7 @@ const YHR = ({ onBack }) => {
   const handleSalaryBillClick = (module) => {
     const routeMap = {
       Payroll: "/dashboard/payroll",
+      "Payroll Bill": "/dashboard/payroll-bill",
       Incentive: "/dashboard/weekly-incentive",
       "Permit Fee": "/dashboard/permit-fee",
       "Resign Payment": "/dashboard/resign-payment",

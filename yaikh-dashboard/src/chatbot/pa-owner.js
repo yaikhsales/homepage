@@ -157,7 +157,7 @@ export const PA_BY_ROUTE = [
   ["/dashboard/money-claim", "accounting-bot"],
   ["/dashboard/salary-bill", "accounting-bot"],
   ["/dashboard/monthly-salary", "accounting-bot"],
-  ["/dashboard/payroll", "accounting-bot"],
+  ["/dashboard/payroll", "hr-bot"], // Payroll + Payroll Bill live in YHR (Gamini 12-16: HR PA open beside them)
   ["/dashboard/nssf", "accounting-bot"],
   ["/dashboard/resign-payment", "accounting-bot"],
   ["/dashboard/weekly-incentive", "accounting-bot"],

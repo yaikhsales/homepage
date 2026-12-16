@@ -1,0 +1,169 @@
+/* Payroll lines for YHR Payroll (Direct / Indirect) and Payroll Bill — Gamini 2026-12-16, demo TEST FACTORY CO LTD.
+ * Builds on yhr/payroll-calc.js (the TexLink-style payslip line: basic, OT 150/200%, attendance bonus, seniority,
+ * transport, meal, rice, other, bonus, retro − absence, late/early, unpaid hours, NSSF 2%, TOS, union fees, other).
+ * Adds here:
+ *   - department + group from HR Settings → Departments (workforce `section` mapped to a department)
+ *   - pay schedule per group (setting): twice = p1 first payment (advance) + p2 balance; monthly = m one payment
+ *   - advance rule (setting): % of basic or a fixed $; nobody hired after the 15th gets a first payment
+ *   - unpaid leave from /api/hr-leave?unpaid=YYYY-MM when it exists
+ *   - pay method (bank / cash) — DEMO: fake bank + masked account, stable per person
+ * Line shape (frozen into /api/payroll-runs when a department is checked; the payslip reads the same numbers):
+ *   every payLine() field + { group, period, dept_name, line, advance_p1, unpaid_leave_days, unpaid_leave_ded,
+ *   pay_method: "bank"|"cash", bank, account, att_source: "demo"|"scan" }
+ *   p1 lines: { …head, period:"p1", basic, rule, gross = net = first payment, total_ded 0 }
+ */
+import { payLine, latestProfiles, r2, DEFAULT_RATE } from "../yhr/payroll-calc";
+
+export const API_RUNS = "/api/payroll-runs";
+export const API_BILLS = "/api/payroll-bills";
+export const COMPANY = "TEST FACTORY CO LTD";
+
+/** workforce `section` → HR Settings department name. Office staff are split by position. */
+const SECTION_DEPT = {
+  Sewing: "Sewing", Cutting: "Cutting", Finishing: "Packing & Finishing", Packing: "Packing & Finishing", Warehouse: "Warehouse",
+  Maintenance: "Maintenance", Production: "Production", Security: "Security", QC: "Quality", QA: "Quality", Quality: "Quality",
+  Merchandising: "Merchandising", Planning: "Planning", Shipping: "Shipping", HR: "HR", Accounting: "Accounting",
+  Compliance: "Compliance", Management: "Management", Admin: "Admin", IT: "IT",
+};
+export function deptOf(p) {
+  const pos = String(p.position || "");
+  if (/cleaner|auntie|aunty|janitor|housekeep|canteen|cook|driver|gardener/i.test(pos)) return "Admin"; // Gamini: admin workers, cleaners, aunties → indirect
+  if (p.section === "Office") {
+    if (/\bHR\b|human/i.test(pos)) return "HR";
+    if (/compliance/i.test(pos)) return "Compliance";
+    if (/\bIT\b/i.test(pos)) return "IT";
+    if (/account|financ/i.test(pos)) return "Accounting";
+    return "Admin";
+  }
+  return SECTION_DEPT[p.section] || p.section || "Admin";
+}
+
+/** Fallback when /api/hr-departments is down — same as lib/hr-departments.ts DEFAULT_DEPARTMENTS. */
+const FALLBACK_DEPTS = [
+  ["Management", "indirect", "គណៈគ្រប់គ្រង"], ["Merchandising", "indirect", "ផ្នែកទំនិញ"], ["Planning", "indirect", "ផែនការ"],
+  ["Quality", "indirect", "គុណភាព"], ["Shipping", "indirect", "ដឹកជញ្ជូន"], ["Admin", "indirect", "រដ្ឋបាល"], ["HR", "indirect", "ធនធានមនុស្ស"],
+  ["Compliance", "indirect", "អនុលោមភាព"], ["Accounting", "indirect", "គណនេយ្យ"], ["IT", "indirect", "ព័ត៌មានវិទ្យា"],
+  ["Production", "direct", "ផលិតកម្ម"], ["Warehouse", "direct", "ឃ្លាំង"], ["Cutting", "direct", "កាត់"], ["Sewing", "direct", "ដេរ"],
+  ["Packing & Finishing", "direct", "វេចខ្ចប់ និងបញ្ចប់"], ["Maintenance", "direct", "ជួសជុល"], ["Security", "direct", "សន្តិសុខ"],
+].map(([name, group, km], i) => ({ name, group, km, order: i }));
+
+const BANKS = ["ABA", "ABA", "ABA", "ACLEDA", "Wing"];
+function hash(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+/** DEMO pay method: office, supervisors and up → bank; production workers ~80% bank, the rest cash. */
+export function payMethodOf(p, group) {
+  const h = hash(p.no || "");
+  const cash = group === "direct" && !["supervisor", "leader", "management", "executive"].includes(p.role) && h % 5 === 0;
+  if (cash) return { pay_method: "cash", bank: "", account: "" };
+  return { pay_method: "bank", bank: BANKS[h % BANKS.length], account: `*** ${String(h % 1000).padStart(3, "0")} ${String((h >> 10) % 1000).padStart(3, "0")}` };
+}
+
+const lastDay = (ym) => new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
+
+export function firstPayment(basic, hire, ym, settings) {
+  if (hire && hire.slice(0, 7) === ym && Number(hire.slice(8, 10)) > 15) return 0;
+  const a = settings?.advance || { mode: "pct", pct: 50 };
+  return r2(a.mode === "fixed" ? Math.min(basic, Number(a.fixed_usd) || 0) : (basic * (Number(a.pct) || 0)) / 100);
+}
+
+/** Load everything one month needs (tolerant: adjustments / leave may not exist yet). */
+export async function loadMonth(ym) {
+  const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [wf, bp, adj, deps, leave] = await Promise.all([
+    get("/api/workforce-master?status=active"), get(`/api/benefit-profiles?month=${ym}`), get(`/api/hr-pay-adjustments?ym=${ym}`),
+    get("/api/hr-departments"), get(`/api/hr-leave?unpaid=${ym}`),
+  ]);
+  if (!wf?.ok || !bp?.ok) throw new Error("Could not load staff or benefit profiles.");
+  const depts = (deps?.ok && deps.items?.length ? deps.items : FALLBACK_DEPTS).map((d, i) => ({ name: d.name, km: d.km || "", group: d.group === "direct" ? "direct" : "indirect", order: d.order ?? i }));
+  return {
+    ym, people: wf.items || [], prof: latestProfiles(bp.items),
+    adj: new Map(((adj?.ok && adj.items) || []).map((x) => [x.employee_no, x])),
+    unpaid: new Map(((leave?.ok && leave.items) || []).map((x) => [x.employee_no, Number(x.unpaid_days) || 0])),
+    depts, leaveLive: !!leave?.ok, adjLive: !!adj?.ok,
+  };
+}
+
+/** All lines of one group + period for the month, each with dept_name. */
+export function buildLines(ctx, group, period, settings) {
+  const { ym } = ctx;
+  const rate = Number(settings?.rate) || DEFAULT_RATE;
+  const end = `${ym}-${String(lastDay(ym)).padStart(2, "0")}`;
+  const groupOf = new Map(ctx.depts.map((d) => [d.name, d.group]));
+  return ctx.people
+    .filter((p) => p.status === "active" && (!p.hire_date || p.hire_date <= end) && ctx.prof.get(p.no))
+    .map((p) => ({ p, dept: deptOf(p) }))
+    .filter(({ dept }) => (groupOf.get(dept) || "indirect") === group)
+    .map(({ p, dept }) => {
+      const bp = ctx.prof.get(p.no);
+      const a = ctx.adj.get(p.no);
+      const basic = Number(bp.base_salary_usd || 0);
+      const adv1 = firstPayment(basic, p.hire_date, ym, settings);
+      const pm = payMethodOf(p, group);
+      const extra = { group, period, dept_name: dept, line: p.line || "", role: p.role || "", ...pm, att_source: "demo" };
+      if (period === "p1") {
+        const head = payLine(p, bp, a, ym, rate, "advance");
+        return { ...head, ...extra, basic, rule: settings?.advance?.mode === "fixed" ? `fixed $${settings.advance.fixed_usd}` : `${settings?.advance?.pct ?? 50}% of basic`, advance_p1: adv1, gross: adv1, total_ded: 0, advance: 0, net: adv1, net_khr: Math.round(adv1 * rate) };
+      }
+      const l = payLine(p, bp, a, ym, rate, "final");
+      const ulDays = Math.min(ctx.unpaid.get(p.no) || 0, Math.max(0, l.worked_days));
+      const ulDed = r2(ulDays * (basic / 26));
+      const total_ded = r2(l.total_ded + ulDed);
+      const advance = r2((period === "p2" ? adv1 : 0) + Number(l.mid_advance || 0));
+      const net = r2(l.gross - total_ded - advance);
+      return { ...l, ...extra, advance_p1: period === "p2" ? adv1 : 0, unpaid_leave_days: ulDays, unpaid_leave_ded: ulDed, total_ded, advance, net, net_khr: Math.round(net * rate) };
+    })
+    .sort((x, y) => String(x.line).localeCompare(String(y.line), undefined, { numeric: true }) || String(x.name_en).localeCompare(String(y.name_en)));
+}
+
+export function totalsOf(lines) {
+  const t = { people: lines.length, gross: 0, total_ded: 0, advance: 0, net: 0, nssf_emp: 0, nssf_er: 0, tos: 0, ot_pay: 0, allow_total: 0, bank_net: 0, bank_people: 0, cash_net: 0, cash_people: 0 };
+  lines.forEach((l) => {
+    ["gross", "total_ded", "advance", "net", "nssf_emp", "nssf_er", "tos", "ot_pay", "allow_total"].forEach((k) => { t[k] += Number(l[k] || 0); });
+    if (l.pay_method === "cash") { t.cash_net += l.net; t.cash_people += 1; } else { t.bank_net += l.net; t.bank_people += 1; }
+  });
+  Object.keys(t).forEach((k) => { t[k] = r2(t[k]); });
+  return t;
+}
+
+/** Group lines by department in HR Settings order. */
+export function byDept(lines, depts) {
+  const order = new Map(depts.map((d, i) => [d.name, d.order ?? i]));
+  const m = new Map();
+  lines.forEach((l) => { if (!m.has(l.dept_name)) m.set(l.dept_name, []); m.get(l.dept_name).push(l); });
+  return [...m.entries()].sort((a, b) => (order.get(a[0]) ?? 99) - (order.get(b[0]) ?? 99)).map(([dept, ls]) => ({ dept, km: depts.find((d) => d.name === dept)?.km || "", lines: ls }));
+}
+
+export const PERIOD_LABEL = { p1: "1st payment", p2: "2nd payment", m: "Monthly" };
+export const PERIOD_KM = { p1: "បើកលើកទី១", p2: "បើកលើកទី២", m: "ប្រចាំខែ" };
+export const GROUP_LABEL = { direct: "Direct", indirect: "Indirect" };
+export const GROUP_KM = { direct: "បៀវត្សផ្ទាល់", indirect: "បៀវត្សប្រយោល" };
+export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const ymLabel = (ym) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
+export const dLabel = (s) => (s ? `${Number(s.slice(8, 10))} ${MONTHS[Number(s.slice(5, 7)) - 1]}` : "—");
+export const atLabel = (s) => (s ? `${dLabel(s.slice(0, 10))} ${s.slice(11, 16)}` : "");
+export const money = (n) => `$${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const money0 = (n) => `$${Math.round(Number(n || 0)).toLocaleString("en-US")}`;
+/** Demo signers (FAKE names). */
+export const SIGNERS = [
+  { name: "Sok Dara", role: "Payroll clerk" },
+  { name: "Keo Malis", role: "HR Manager" },
+  { name: "Lim Sopheak", role: "Finance" },
+  { name: "Heng Vuthy", role: "General Manager" },
+];
+export function monthsAround(today) {
+  const y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7));
+  return Array.from({ length: 8 }, (_, i) => { const d = new Date(Date.UTC(y, m - 1 + 1 - i, 1)); return d.toISOString().slice(0, 7); });
+}
+export function csvDownload(name, rows) {
+  const esc = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const blob = new Blob(["﻿" + rows.map((r) => r.map(esc).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+export const CSV_COLS = [
+  ["employee_no", "Emp no"], ["name_en", "Name"], ["dept_name", "Department"], ["line", "Line"], ["position", "Position"],
+  ["basic", "Basic"], ["worked_days", "Days worked"], ["base_days", "Base days"], ["ot150_h", "OT 150% h"], ["ot_sun_h", "Sun h"], ["ot_hol_h", "Hol h"], ["ot_pay", "OT $"],
+  ["att_bonus", "Attendance bonus"], ["seniority", "Seniority"], ["transport", "Transport/housing"], ["meal", "Meal"], ["rice", "Rice"], ["other_allow", "Other allowance"],
+  ["one_time_bonus", "One-time bonus"], ["retro_pay", "Retro pay"], ["gross", "Gross"], ["absence_ded", "Absence"], ["late_ded", "Late/early"], ["unpaid_ded", "Unpaid hours"],
+  ["unpaid_leave_ded", "Unpaid leave"], ["nssf_emp", "NSSF employee"], ["tos", "TOS"], ["union_fees", "Union fees"], ["other_ded", "Other deduction"], ["total_ded", "Total deductions"],
+  ["advance", "Advance / 1st payment"], ["net", "Net"], ["net_khr", "Net KHR"], ["pay_method", "Pay"], ["bank", "Bank"], ["account", "Account"],
+];

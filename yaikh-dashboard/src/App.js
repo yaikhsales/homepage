@@ -29,7 +29,6 @@ import VerifyPR from "./accountant/verify-pr";
 import ApprovalPR from "./accountant/approval-pr";
 import PayPR from "./accountant/pay-pr";
 import ChecklistAttendance from "./yhr/checklist-attendance";
-import MyAttendance from "./yhr/my-attendance";
 import YHR from "./yhr/index";
 import SpeakUp from "./speak-up/speak-up";
 import FireAlarm from "./fire-alarm/fire-alarm";
@@ -41,7 +40,8 @@ import BenefitProfile from "./yhr/benefit-profile";
 import Resign from "./yhr/resign";
 import TrainingRecord from "./yhr/training-record";
 import HrCalendar from "./yhr/hr-calendar";
-import Payroll from "./yhr/payroll";
+import Payroll from "./salary-bill/payroll";
+import PayrollBill from "./salary-bill/payroll-bill";
 import VisaWorkPermit from "./yhr/visa-work-permit";
 import Canteen from "./yhr/canteen";
 import NSSF from "./yhr/NSSF";
@@ -50,6 +50,7 @@ import GovAgent from "./yhr/gov-agent";
 import MonthlySalary from "./salary-bill/monthly-salary";
 import MyPayslip from "./yhr/my-payslip";
 import YhrLeave from "./yhr/leave";
+import YhrAttendance from "./yhr/attendance";
 import MyTeam from "./yhr/my-team";
 import WeeklyIncentive from "./salary-bill/weekly-incentive";
 import PermitFee from "./salary-bill/permit-fee";
@@ -243,6 +244,7 @@ export default function App() {
             element={<ModuleFrame><BenefitProfile onBack={handleBack} /></ModuleFrame>}
           />
           <Route path="payroll" element={<ModuleFrame><Payroll onBack={handleBack} /></ModuleFrame>} />
+          <Route path="payroll-bill" element={<ModuleFrame><PayrollBill /></ModuleFrame>} />
           <Route
             path="visa-work-permit"
             element={<ModuleFrame><VisaWorkPermit onBack={handleBack} /></ModuleFrame>}
@@ -337,7 +339,7 @@ export default function App() {
           />
           <Route
             path="my-attendance"
-            element={<ModuleFrame><MyAttendance onBack={handleBack} /></ModuleFrame>}
+            element={<ModuleFrame><YhrAttendance /></ModuleFrame>}
           />
           <Route path="compliance-certificate" element={<Certificates onBack={handleBack} />} />
           <Route path="audit-plan" element={<AuditPlan onBack={handleBack} />} />

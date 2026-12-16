@@ -1,102 +1,172 @@
-/* /api/payroll-runs
+/* /api/payroll-runs — YHR Payroll Direct / Indirect, department by department (spec in lib/payroll-runs.ts).
  *
- *   GET  ?period=YYYY-MM&status=draft|finalized|paid
- *
- *   POST { period, run_date, worker_count, gross_total_usd, deductions_total_usd,
- *          net_total_usd, nssf_total_usd, status?, paid_via?, salary_bill_no? }
- *        → creates a payroll run record, auto-generates PAY-YYYY-MM number
- *
- * Boundary contract — HR owns the CALCULATION (this collection), Accounting
- * owns the BILL (`salary_bills` collection). When this run is finalized,
- * HR hands off to Accounting by setting `salary_bill_no` to the SAL-YYYY-NNN
- * record that pays this run. Payment via ABA bulk transfer or Wing.
- *
- * Cambodia garment factory cadence: monthly run on the 25th, paid by month-end.
- *
- * Records live in Mongo collection `payroll_runs`. Owned by HR PA.
+ *   GET ?ym=YYYY-MM                 → { ok, ym, today, settings, payments[{key,group,period,due,bill_status}],
+ *                                       runs[dept runs, no lines], groups[group approvals] }
+ *   GET ?ym&group&period&dept       → { ok, item } one dept run with its frozen lines (null if still draft)
+ *   GET ?ym&employee_no=EMP-…       → { ok, items[{group,period,dept,status,approved_at,line}] } — for the payslip
+ *   GET ?settings=1                 → { ok, settings }
+ *   GET ?period=YYYY-MM             → legacy monthly run records (old HR PA seed)
+ *   POST { action, ym, group, period, dept?, by, lines?, totals?, depts?, settings? }
+ *     check       draft → checked    (needs lines + totals: the clerk's view is frozen)
+ *     approve     checked → approved (lines/totals may be re-sent)
+ *     unapprove   approved → checked (refused once that payment's bill is Finance-verified or later)
+ *     reset       checked → draft    (drops the frozen lines)
+ *     approve_group   every dept in `depts` approved → group approved
+ *     unapprove_group (refused once billed)
+ *     settings    save { schedule, advance, days, rate }
  */
-
 import { NextResponse } from "next/server";
+import type { Document } from "mongodb";
 import { getDb } from "@/lib/mongo";
+import { todayPP } from "@/lib/contracts";
+import {
+  RUNS, BILLS, SETTINGS, GROUPS, BILL_LOCKED, mergeSettings, paymentsOf, payKey, cleanTotals, loadSettings,
+} from "@/lib/payroll-runs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const COLLECTION = "payroll_runs";
+const YM = /^\d{4}-\d{2}$/;
+const EMP = /^[A-Z]{2,5}-\d{4}-[A-Z0-9]{3,6}$/;
+const bad = (error: string, status = 400) => NextResponse.json({ ok: false, error }, { status });
+const fail = (e: unknown) => NextResponse.json({ ok: false, error: e instanceof Error ? e.message : String(e) }, { status: 500 });
+const str = (v: unknown, n = 80) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+
 
 export async function GET(req: Request) {
   try {
-    const { searchParams } = new URL(req.url);
-    const period = searchParams.get("period");
-    const status = searchParams.get("status");
-
+    const u = new URL(req.url).searchParams;
     const db = await getDb();
-    const filter: Record<string, unknown> = {};
-    if (period) filter.period = period;
-    if (status) filter.status = status;
+    if (u.get("settings")) return NextResponse.json({ ok: true, settings: await loadSettings(db) });
 
-    const docs = await db
-      .collection(COLLECTION)
-      .find(filter)
-      .sort({ period: -1 })
-      .limit(60)
-      .toArray();
+    const legacy = u.get("period");
+    if (legacy && !u.get("ym")) {
+      const items = await db.collection(RUNS).find({ period: legacy, kind: { $exists: false } }).limit(60).toArray();
+      return NextResponse.json({ ok: true, count: items.length, items });
+    }
 
-    return NextResponse.json({ ok: true, count: docs.length, items: docs });
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return NextResponse.json({ ok: false, error: msg }, { status: 500 });
-  }
+    const ym = u.get("ym") || "";
+    if (!YM.test(ym)) return bad("ym=YYYY-MM is required");
+    const runs = db.collection(RUNS);
+
+    const emp = u.get("employee_no");
+    if (emp) {
+      if (!EMP.test(emp)) return bad("bad employee_no");
+      const docs = await runs.find({ kind: "dept", ym, "lines.employee_no": emp }, { projection: { _id: 0, group: 1, period: 1, dept: 1, status: 1, approved_at: 1, approved_by: 1, "lines.$": 1 } }).toArray();
+      return NextResponse.json({ ok: true, ym, items: docs.map((d) => ({ group: d.group, period: d.period, dept: d.dept, status: d.status, approved_by: d.approved_by || null, approved_at: d.approved_at || null, line: d.lines?.[0] || null })) });
+    }
+
+    const dept = u.get("dept");
+    if (dept) {
+      const item = await runs.findOne({ kind: "dept", ym, group: u.get("group"), period: u.get("period"), dept }, { projection: { _id: 0 } });
+      return NextResponse.json({ ok: true, item });
+    }
+
+    const settings = await loadSettings(db);
+    const [list, groups, bill] = await Promise.all([
+      runs.find({ kind: "dept", ym }, { projection: { _id: 0, lines: 0 } }).toArray(),
+      runs.find({ kind: "group", ym }, { projection: { _id: 0 } }).toArray(),
+      db.collection(BILLS).findOne({ ym }),
+    ]);
+    const payments = paymentsOf(settings, ym).map((p) => ({ ...p, bill_status: bill?.payments?.[p.key]?.status || "draft" }));
+    return NextResponse.json({ ok: true, ym, today: todayPP(), settings, payments, runs: list, groups, bill_no: bill?.no || `PB-${ym}` });
+  } catch (e) { return fail(e); }
+}
+
+function cleanLines(v: unknown) {
+  if (!Array.isArray(v) || v.length > 600) return null;
+  return v.map((l) => {
+    const o: Record<string, string | number | boolean | null> = {};
+    if (!l || typeof l !== "object") return o;
+    Object.entries(l as Record<string, unknown>).slice(0, 90).forEach(([k, x]) => {
+      if (!/^[a-z0-9_]{1,30}$/i.test(k)) return;
+      if (typeof x === "number" && Number.isFinite(x)) o[k] = Math.round(x * 100) / 100;
+      else if (typeof x === "string") o[k] = x.slice(0, 120);
+      else if (typeof x === "boolean" || x === null) o[k] = x;
+    });
+    return o;
+  });
 }
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const {
-      period, run_date, worker_count, gross_total_usd, deductions_total_usd,
-      net_total_usd, nssf_total_usd, status, paid_via, salary_bill_no,
-    } = body ?? {};
-
-    if (!period || !/^\d{4}-\d{2}$/.test(period) || typeof worker_count !== "number" || typeof gross_total_usd !== "number") {
-      return NextResponse.json(
-        { ok: false, error: "period (YYYY-MM), worker_count, gross_total_usd are required" },
-        { status: 400 }
-      );
-    }
-
-    const no = `PAY-${period}`;
-
+    const b = await req.json().catch(() => null);
+    if (!b || typeof b !== "object") return bad("JSON body required");
+    const action = str(b.action, 20);
+    const by = str(b.by, 60) || "Payroll clerk";
     const db = await getDb();
-    const col = db.collection(COLLECTION);
-    const existing = await col.findOne({ no });
-    if (existing) {
-      return NextResponse.json(
-        { ok: false, error: `Payroll run ${no} already exists` },
-        { status: 409 }
-      );
+    const runs = db.collection(RUNS);
+    const now = new Date();
+
+    if (action === "settings") {
+      const s = mergeSettings(b.settings);
+      if (!["twice", "monthly"].includes(s.schedule.direct) || !["twice", "monthly"].includes(s.schedule.indirect)) return bad("schedule is twice | monthly");
+      s.advance.mode = s.advance.mode === "fixed" ? "fixed" : "pct";
+      s.advance.pct = Math.min(100, Math.max(0, Number(s.advance.pct) || 0));
+      s.advance.fixed_usd = Math.min(5000, Math.max(0, Number(s.advance.fixed_usd) || 0));
+      (["p1", "p2", "m"] as const).forEach((k) => { s.days[k] = Math.min(28, Math.max(1, Math.round(Number(s.days[k]) || 1))); });
+      await db.collection(SETTINGS).updateOne({ _id: "settings" as unknown as Document["_id"] }, { $set: { ...s, by, updatedAt: now } }, { upsert: true });
+      return NextResponse.json({ ok: true, settings: s });
     }
 
-    const now = new Date();
-    const doc = {
-      no,
-      period,
-      run_date: run_date ?? now.toISOString().slice(0, 10),
-      worker_count,
-      gross_total_usd,
-      deductions_total_usd: deductions_total_usd ?? 0,
-      net_total_usd: net_total_usd ?? gross_total_usd - (deductions_total_usd ?? 0),
-      nssf_total_usd: nssf_total_usd ?? 0,
-      status: status ?? "draft",
-      paid_via: paid_via ?? null,
-      salary_bill_no: salary_bill_no ?? null,
-      createdAt: now,
-      updatedAt: now,
-    };
+    const ym = str(b.ym, 7), group = str(b.group, 10), period = str(b.period, 3);
+    if (!YM.test(ym) || !GROUPS.includes(group as never) || !["p1", "p2", "m"].includes(period)) return bad("ym, group (direct|indirect) and period (p1|p2|m) are required");
+    const bill = await db.collection(BILLS).findOne({ ym });
+    const billStatus = bill?.payments?.[payKey(group, period)]?.status || "draft";
+    const locked = BILL_LOCKED.has(billStatus);
+    const at = now.toISOString();
 
-    const r = await col.insertOne(doc);
-    return NextResponse.json({ ok: true, id: r.insertedId, item: doc });
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return NextResponse.json({ ok: false, error: msg }, { status: 500 });
-  }
+    if (action === "approve_group" || action === "unapprove_group") {
+      const key = { kind: "group", ym, group, period };
+      if (action === "unapprove_group") {
+        if (locked) return bad(`Already billed (${billStatus}) — Finance must send the bill back first.`, 409);
+        await runs.deleteOne(key);
+        return NextResponse.json({ ok: true });
+      }
+      const depts = Array.isArray(b.depts) ? b.depts.map((d: unknown) => str(d, 60)).filter(Boolean) : [];
+      if (!depts.length) return bad("depts[] required");
+      const ok = await runs.countDocuments({ kind: "dept", ym, group, period, dept: { $in: depts }, status: "approved" });
+      if (ok !== depts.length) return bad(`${depts.length - ok} department(s) are not approved yet.`, 409);
+      await runs.updateOne(key, { $set: { ...key, status: "approved", depts, approved_by: by, approved_at: at, updatedAt: now } }, { upsert: true });
+      return NextResponse.json({ ok: true });
+    }
+
+    const dept = str(b.dept, 60);
+    if (!dept) return bad("dept required");
+    const key = { kind: "dept", ym, group, period, dept };
+    const cur = await runs.findOne(key);
+    const status = cur?.status || "draft";
+    const hist = { action, by, at };
+
+    if (action === "check" || action === "approve") {
+      if (locked) return bad(`This payment is already billed (${billStatus}).`, 409);
+      if (action === "approve" && status !== "checked" && !b.lines) return bad("Check the department first.", 409);
+      if (status === "approved") return bad("Already approved.", 409);
+      const lines = b.lines ? cleanLines(b.lines) : null;
+      if (b.lines && !lines) return bad("lines must be an array (max 600)");
+      if (!lines && !cur?.lines) return bad("lines + totals required");
+      const set: Document = { ...key, updatedAt: now };
+      if (lines) { set.lines = lines; set.totals = cleanTotals(b.totals); }
+      if (action === "check") { set.status = "checked"; set.checked_by = by; set.checked_at = at; }
+      else {
+        set.status = "approved"; set.approved_by = by; set.approved_at = at;
+        if (status === "draft") { set.checked_by = by; set.checked_at = at; }
+      }
+      await runs.updateOne(key, { $set: set, $push: { history: hist } as never, $setOnInsert: { createdAt: now } }, { upsert: true });
+      return NextResponse.json({ ok: true });
+    }
+    if (action === "unapprove") {
+      if (status !== "approved") return bad("Not approved.", 409);
+      if (locked) return bad(`Already billed (${billStatus}) — Finance must send the bill back first.`, 409);
+      await runs.updateOne(key, { $set: { status: "checked", approved_by: null, approved_at: null, updatedAt: now }, $push: { history: hist } as never });
+      await runs.deleteOne({ kind: "group", ym, group, period }); // the group sign-off no longer holds
+      return NextResponse.json({ ok: true });
+    }
+    if (action === "reset") {
+      if (status !== "checked") return bad("Only a checked department goes back to draft.", 409);
+      await runs.updateOne(key, { $set: { status: "draft", lines: [], totals: cleanTotals({}), checked_by: null, checked_at: null, updatedAt: now }, $push: { history: hist } as never });
+      return NextResponse.json({ ok: true });
+    }
+    return bad("unknown action");
+  } catch (e) { return fail(e); }
 }
