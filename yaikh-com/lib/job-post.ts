@@ -36,18 +36,7 @@ export const TEMPLATES = [
 export type TemplateId = (typeof TEMPLATES)[number]["id"];
 export const isTemplate = (v: unknown): v is TemplateId => TEMPLATES.some((t) => t.id === v);
 
-/** Preset staff titles (factory workers don't apply this way); HR can also type their own. */
-export const JOB_TITLES: Bilingual[] = [
-  { km: "អ្នកសម្របសម្រួលការបញ្ជាទិញ", en: "Merchandiser", zh: "跟单员" },
-  { km: "អ្នកត្រួតពិនិត្យគុណភាព", en: "Quality Controller", zh: "品质检验员" },
-  { km: "ប្រធានត្រួតពិនិត្យគុណភាព", en: "QC Supervisor", zh: "品质主管" },
-  { km: "អ្នកគ្រប់គ្រង", en: "Supervisor", zh: "主管" },
-  { km: "អ្នកគ្រប់គ្រងផលិតកម្ម", en: "Production Supervisor", zh: "生产主管" },
-  { km: "អ្នកគ្រប់គ្រងផ្នែកបញ្ចប់", en: "Finishing Supervisor", zh: "后整主管" },
-  { km: "ប្រធានខ្សែផលិតកម្ម", en: "Line Leader", zh: "拉长" },
-  { km: "ជំនួយការធនធានមនុស្ស", en: "HR Assistant", zh: "人事助理" },
-  { km: "បុគ្គលិកឃ្លាំង", en: "Warehouse Clerk", zh: "仓管员" },
-];
+/* Job titles live in HR Settings → Job titles (lib/job-titles.ts, /api/job-titles). */
 
 export const POSTER_TEXT = {
   headline: { km: "ឱកាសការងារ", en: "Job Opportunity", zh: "工作机会" } as Bilingual,

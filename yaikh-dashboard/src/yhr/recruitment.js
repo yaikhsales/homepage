@@ -53,19 +53,8 @@ const COMPANY = "TEST FACTORY CO LTD";
 const POSTER_W = 540;
 const POSTER_H = 720;
 
-// Same list as yaikh-com/lib/job-post.ts JOB_TITLES (the poster's source of truth).
-// Staff roles only — factory workers don't apply this way.
-const JOB_TITLES = [
-  { km: "អ្នកសម្របសម្រួលការបញ្ជាទិញ", en: "Merchandiser", zh: "跟单员" },
-  { km: "អ្នកត្រួតពិនិត្យគុណភាព", en: "Quality Controller", zh: "品质检验员" },
-  { km: "ប្រធានត្រួតពិនិត្យគុណភាព", en: "QC Supervisor", zh: "品质主管" },
-  { km: "អ្នកគ្រប់គ្រង", en: "Supervisor", zh: "主管" },
-  { km: "អ្នកគ្រប់គ្រងផលិតកម្ម", en: "Production Supervisor", zh: "生产主管" },
-  { km: "អ្នកគ្រប់គ្រងផ្នែកបញ្ចប់", en: "Finishing Supervisor", zh: "后整主管" },
-  { km: "ប្រធានខ្សែផលិតកម្ម", en: "Line Leader", zh: "拉长" },
-  { km: "ជំនួយការធនធានមនុស្ស", en: "HR Assistant", zh: "人事助理" },
-  { km: "បុគ្គលិកឃ្លាំង", en: "Warehouse Clerk", zh: "仓管员" },
-];
+// Job titles come from HR Settings → Job titles (GET /api/job-titles):
+// Khmer · English · Chinese, grouped by department, only active ones shown.
 
 const OFFICE = "TEST FACTORY CO LTD office, Phnom Penh";
 const MODE_BADGE = {
@@ -192,8 +181,25 @@ const Step = ({ n, title, children }) => (
 function CreatePost({ posts, counts, onSaved, reloadPosts }) {
   const [template, setTemplate] = useState("teal");
   const [lang, setLang] = useState("km");
-  const [titles, setTitles] = useState([JOB_TITLES[0], JOB_TITLES[1]]);
-  const [custom, setCustom] = useState({ en: "", km: "", zh: "" });
+  const [titles, setTitles] = useState([]);
+  const [catalog, setCatalog] = useState([]);
+  const [custom, setCustom] = useState({ en: "", km: "", zh: "", dept: "" });
+  const [adding, setAdding] = useState(false);
+  useEffect(() => {
+    fetch("/api/job-titles")
+      .then((r) => r.json())
+      .then((j) => j?.ok && setCatalog(j.items.filter((t) => t.active !== false)))
+      .catch(() => {});
+  }, []);
+  const groups = useMemo(() => {
+    const m = new Map();
+    catalog.forEach((t) => {
+      const d = t.dept || "Other";
+      if (!m.has(d)) m.set(d, []);
+      m.get(d).push(t);
+    });
+    return Array.from(m.entries());
+  }, [catalog]);
   const [showSalary, setShowSalary] = useState(true);
   const [salary, setSalary] = useState({ min: 220, max: 300 });
   const [closing, setClosing] = useState(addDays(14));
@@ -218,15 +224,29 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
 
   const toggleTitle = (t) => {
     setSaved(null);
-    setTitles((cur) => (cur.some((x) => x.en === t.en) ? cur.filter((x) => x.en !== t.en) : cur.length >= 3 ? cur : [...cur, t]));
+    const pick = { km: t.km, en: t.en, zh: t.zh };
+    setTitles((cur) => (cur.some((x) => x.en === t.en) ? cur.filter((x) => x.en !== t.en) : cur.length >= 3 ? cur : [...cur, pick]));
   };
-  const addCustom = () => {
-    const t = { en: custom.en.trim(), km: custom.km.trim(), zh: custom.zh.trim() };
-    if (!t.en && !t.km && !t.zh) return;
+  // Own title: saved to HR Settings (all three languages), then selected.
+  const addCustom = async () => {
+    setError("");
+    const t = { en: custom.en.trim(), km: custom.km.trim(), zh: custom.zh.trim(), dept: custom.dept || "Other" };
+    if (!t.en || !t.km || !t.zh) return setError("Give the new title in Khmer, English and Chinese.");
     if (titles.length >= 3) return setError("Up to 3 job titles per post.");
-    setTitles((cur) => [...cur, t]);
-    setCustom({ en: "", km: "", zh: "" });
-    setSaved(null);
+    setAdding(true);
+    try {
+      const r = await fetch("/api/job-titles", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(t) });
+      const j = await r.json();
+      if (!r.ok || !j.ok) throw new Error(j.error || "Could not add the title.");
+      setCatalog((c) => [...c, j.item]);
+      setTitles((cur) => [...cur, { km: j.item.km, en: j.item.en, zh: j.item.zh }]);
+      setCustom({ en: "", km: "", zh: "", dept: custom.dept });
+      setSaved(null);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setAdding(false);
+    }
   };
 
   const generate = async () => {
@@ -311,39 +331,55 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
           </Step>
 
           <Step n={3} title={`Pick job titles (${titles.length}/3)`}>
-            <div className="flex flex-wrap gap-2 max-w-3xl">
-              {JOB_TITLES.map((t) => {
-                const on = titles.some((x) => x.en === t.en);
-                return (
-                  <button
-                    key={t.en}
-                    onClick={() => toggleTitle(t)}
-                    className={`rounded-full border px-3 py-1.5 text-sm transition ${on ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-slate-300 text-slate-700 hover:border-blue-400"}`}
-                  >
-                    <span className="font-semibold">{lang === "zh" ? t.zh : t.km}</span> <span className={on ? "text-blue-100" : "text-slate-400"}>{t.en}</span>
-                  </button>
-                );
-              })}
-              {titles
-                .filter((t) => !JOB_TITLES.some((x) => x.en === t.en))
-                .map((t) => (
-                  <span key={t.en + t.km} className="rounded-full border border-blue-600 bg-blue-600 text-white px-3 py-1.5 text-sm flex items-center gap-1">
-                    {lang === "zh" ? t.zh || t.km : t.km || t.zh} {t.en && <span className="text-blue-100">{t.en}</span>}
-                    <button onClick={() => setTitles((c) => c.filter((x) => x !== t))}>
+            {titles.length > 0 && (
+              <div className="flex flex-wrap gap-2 mb-3 max-w-3xl">
+                {titles.map((t) => (
+                  <span key={t.en} className="rounded-full border border-blue-600 bg-blue-600 text-white px-3 py-1.5 text-sm flex items-center gap-1">
+                    {t.km} <span className="text-blue-100">{t.en}</span>
+                    {lang === "zh" && t.zh && <span className="text-blue-100">{t.zh}</span>}
+                    <button onClick={() => { setTitles((c) => c.filter((x) => x.en !== t.en)); setSaved(null); }} title="Remove">
                       <X size={14} />
                     </button>
                   </span>
                 ))}
+              </div>
+            )}
+            <div className="max-w-3xl max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 space-y-3">
+              {groups.length === 0 && <div className="text-sm text-slate-400">Loading job titles from HR Settings…</div>}
+              {groups.map(([dept, list]) => (
+                <div key={dept}>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">{dept}</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {list.map((t) => {
+                      const on = titles.some((x) => x.en === t.en);
+                      return (
+                        <button
+                          key={t.key}
+                          onClick={() => toggleTitle(t)}
+                          className={`rounded-full border px-2.5 py-1 text-[13px] transition ${on ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-slate-300 text-slate-700 hover:border-blue-400"}`}
+                        >
+                          <span className="font-semibold">{t.km}</span> <span className={on ? "text-blue-100" : "text-slate-400"}>{t.en}</span>
+                          {lang === "zh" && t.zh && <span className={on ? "text-blue-100" : "text-rose-500"}> {t.zh}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
             <div className="flex flex-wrap gap-2 mt-3 max-w-3xl">
-              {lang === "zh" ? (
-                <input value={custom.zh} onChange={(e) => setCustom({ ...custom, zh: e.target.value })} placeholder="Own title in Chinese" className="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-              ) : (
-                <input value={custom.km} onChange={(e) => setCustom({ ...custom, km: e.target.value })} placeholder="Own title in Khmer" className="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-              )}
-              <input value={custom.en} onChange={(e) => setCustom({ ...custom, en: e.target.value })} placeholder="…and in English" className="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-              <button onClick={addCustom} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1">
-                <Plus size={14} /> Add
+              <input value={custom.km} onChange={(e) => setCustom({ ...custom, km: e.target.value })} placeholder="Own title · Khmer" className="flex-1 min-w-[130px] rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <input value={custom.en} onChange={(e) => setCustom({ ...custom, en: e.target.value })} placeholder="English" className="flex-1 min-w-[130px] rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <input value={custom.zh} onChange={(e) => setCustom({ ...custom, zh: e.target.value })} placeholder="中文 Chinese" className="flex-1 min-w-[110px] rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <select value={custom.dept} onChange={(e) => setCustom({ ...custom, dept: e.target.value })} className="rounded-lg border border-slate-300 px-2 py-2 text-sm text-slate-700">
+                <option value="">Department…</option>
+                {groups.map(([d]) => (
+                  <option key={d} value={d}>{d}</option>
+                ))}
+                {!groups.some(([d]) => d === "Other") && <option value="Other">Other</option>}
+              </select>
+              <button onClick={addCustom} disabled={adding} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1 disabled:opacity-50">
+                <Plus size={14} /> {adding ? "Adding…" : "Add"}
               </button>
             </div>
           </Step>
