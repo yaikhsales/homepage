@@ -63,9 +63,11 @@ export function useTrainingIndex(sessions, today) {
     return { pass, next, byEmp };
   }, [sessions, today]);
 
+  // emp = employee no, or the person (then new joiners get 30 days before "not trained" counts).
   const stateOf = useCallback((p, emp) => {
-    const last = idx.pass.get(`${p.key}|${emp}`);
-    if (!last) return { state: "missing", last: null };
+    const no = typeof emp === "string" ? emp : emp.no;
+    const last = idx.pass.get(`${p.key}|${no}`);
+    if (!last) return typeof emp !== "string" && emp.hire_date && daysBetween(emp.hire_date, today) <= 30 ? { state: "due", last: null, newJoiner: true } : { state: "missing", last: null };
     if (!last.expires) return { state: "ok", last };
     const left = daysBetween(today, last.expires);
     return { state: left < 0 ? "expired" : left <= 30 ? "due" : "ok", last, left };
@@ -148,9 +150,10 @@ export default function TrainingRecord({ onBack }) {
   const mandatory = useMemo(() => programs.filter((p) => p.mandatory), [programs]);
   const checks = useMemo(() => {
     const out = [];
-    for (const p of mandatory) for (const e of people) if (appliesTo(p.key, e.section)) out.push({ p, e, ...stateOf(p, e.no) });
+    const started = people.filter((e) => !e.hire_date || e.hire_date <= today);
+    for (const p of mandatory) for (const e of started) if (appliesTo(p.key, e.section)) out.push({ p, e, ...stateOf(p, e) });
     return out;
-  }, [mandatory, people, stateOf]);
+  }, [mandatory, people, stateOf, today]);
 
   const stats = useMemo(() => {
     const yr = today.slice(0, 4);
@@ -255,7 +258,7 @@ export default function TrainingRecord({ onBack }) {
         )}
 
         {data && tab === "programs" && prog && (
-          <ProgramsTab programs={programs} prog={prog} setProgSel={setProgSel} sessions={sessions} people={people} idx={idx} stateOf={stateOf}
+          <ProgramsTab programs={programs} prog={prog} setProgSel={setProgSel} sessions={sessions} people={people} idx={idx} stateOf={stateOf} today={today}
             onOpen={setOpenNo} onArrange={askArrange} onNew={() => setNewProg(true)} />
         )}
 
@@ -278,9 +281,9 @@ export default function TrainingRecord({ onBack }) {
   );
 }
 
-function ProgramsTab({ programs, prog, setProgSel, sessions, people, idx, stateOf, onOpen, onArrange, onNew }) {
+function ProgramsTab({ programs, prog, setProgSel, sessions, people, idx, stateOf, today, onOpen, onArrange, onNew }) {
   const mine = sessions.filter((s) => s.program === prog.key);
-  const need = prog.mandatory ? people.filter((e) => appliesTo(prog.key, e.section)).map((e) => ({ e, ...stateOf(prog, e.no) })).filter((c) => c.state !== "ok") : [];
+  const need = prog.mandatory ? people.filter((e) => appliesTo(prog.key, e.section) && (!e.hire_date || e.hire_date <= today)).map((e) => ({ e, ...stateOf(prog, e) })).filter((c) => c.state !== "ok") : [];
   const trained = (key) => new Set(sessions.filter((s) => s.program === key && s.status === "done").flatMap((s) => s.attendees.filter((a) => a.result === "pass").map((a) => a.employee_no))).size;
   return (
     <div className="flex gap-3 items-start">
@@ -388,7 +391,7 @@ function PeopleTab({ people, q, setQ, sel, setSel, programs, idx, stateOf, P, to
   const s = q.trim().toLowerCase();
   const list = people.filter((p) => !s || [p.name_en, p.name_kh, p.no, p.section, p.line].some((x) => String(x || "").toLowerCase().includes(s)));
   const person = people.find((p) => p.no === sel) || null;
-  const gaps = (e) => programs.filter((p) => p.mandatory && appliesTo(p.key, e.section)).filter((p) => ["missing", "expired"].includes(stateOf(p, e.no).state)).length;
+  const gaps = (e) => programs.filter((p) => p.mandatory && appliesTo(p.key, e.section)).filter((p) => ["missing", "expired"].includes(stateOf(p, e).state)).length;
   return (
     <div className="flex gap-3 items-start">
       <div className="w-72 shrink-0 rounded-xl border border-slate-200 bg-white p-2 sticky top-0">
@@ -424,11 +427,11 @@ export function PersonTraining({ person, programs, idx, stateOf, P, today, onOpe
             <Card title="Mandatory training" sub="status today">
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
                 {programs.filter((p) => p.mandatory && appliesTo(p.key, person.section)).map((p) => {
-                  const st = stateOf(p, person.no); const nxt = idx.next.get(`${p.key}|${person.no}`);
+                  const st = stateOf(p, person); const nxt = idx.next.get(`${p.key}|${person.no}`);
                   return (
                     <div key={p.key} className={`rounded-lg border px-2 py-1.5 ${STATE[st.state].cls}`}>
                       <div className="text-xs font-black">{p.en}</div>
-                      <div className="text-[11px]">{STATE[st.state].label}{st.last ? ` · passed ${fmt(st.last.date)}` : ""}{st.last?.expires ? ` · until ${fmt(st.last.expires)}` : ""}</div>
+                      <div className="text-[11px]">{st.newJoiner ? "New joiner — train within 30 days" : STATE[st.state].label}{st.last ? ` · passed ${fmt(st.last.date)}` : ""}{st.last?.expires ? ` · until ${fmt(st.last.expires)}` : ""}</div>
                       {nxt && <div className="text-[10px] font-bold">✉ invited {fmt(nxt.date)}</div>}
                     </div>
                   );
@@ -530,7 +533,7 @@ function ArrangeModal({ init, programs, people, stateOf, today, onClose, onSaved
   const allDepts = useMemo(() => [...new Set(people.map((p) => p.section || "Other"))].sort(), [people]);
   const invited = useMemo(() => {
     if (init.emps && program === init.program) { const set = new Set(init.emps); return people.filter((p) => set.has(p.no)); }
-    return people.filter((p) => (!depts.length || depts.includes(p.section || "Other")) && appliesTo(program, p.section) && (!onlyNeed || stateOf(prog, p.no).state !== "ok"));
+    return people.filter((p) => (!depts.length || depts.includes(p.section || "Other")) && appliesTo(program, p.section) && (!onlyNeed || stateOf(prog, p).state !== "ok"));
   }, [init, program, people, depts, onlyNeed, prog, stateOf]);
   const submit = async () => {
     setBusy(true); setMsg("");

@@ -88,10 +88,11 @@ async function seed(db: Db, today: string) {
   const hiredBy = (d: string) => people.filter((p) => !p.hire_date || p.hire_date <= d);
   const forProg = (key: string, d: string) => hiredBy(d).filter((p) => appliesTo({ key }, p.section));
 
-  // Induction: one session per start day, everyone who started that day (newest two years only).
-  const byStart = new Map<string, Person[]>();
-  people.forEach((p) => { const d = p.hire_date || ""; if (d >= "2025-01-01") byStart.set(d, [...(byStart.get(d) || []), p]); });
-  [...byStart.entries()].forEach(([d, who]) => add("induction", d, who, { place: "HR office", trainer: "HR team", rate: 1 }));
+  // Induction: one session per start week (on the last start day of that week), newest two years only.
+  const byWeek = new Map<string, Person[]>();
+  const weekOf = (d: string) => { const t = Date.parse(`${d}T00:00:00Z`); const dow = (new Date(t).getUTCDay() + 6) % 7; return new Date(t - dow * 864e5).toISOString().slice(0, 10); };
+  people.forEach((p) => { const d = p.hire_date || ""; if (d >= "2025-01-01") { const w = weekOf(d); byWeek.set(w, [...(byWeek.get(w) || []), p]); } });
+  [...byWeek.values()].forEach((who) => add("induction", who.map((p) => p.hire_date || "").sort().pop() || "", who, { place: "HR office", trainer: "HR team", rate: 1 }));
   // Older staff: their induction is on file as one catch-up record.
   const older = people.filter((p) => !p.hire_date || p.hire_date < "2025-01-01");
   if (older.length) add("induction", "2024-12-18", older, { place: "HR office", trainer: "HR team", rate: 1 });
@@ -111,6 +112,12 @@ async function seed(db: Db, today: string) {
   add("supervisor_leadership", "2026-10-14", pick(hiredBy("2026-10-14").filter((p) => ["Sewing", "Finishing", "QC", "Cutting"].includes(p.section || "")), 10, "sl"), { place: "Meeting room 2" });
   add("quality_basics", "2026-08-12", forProg("quality_basics", "2026-08-12").filter((p) => p.section === "QC" || rnd(p.no + "qb") < 0.15));
   add("forklift", "2026-03-25", forProg("forklift", "2026-03-25").slice(0, 4), { place: "Warehouse" });
+
+  // New-joiner catch-up (9 Dec 2026): everyone already working who has not passed a mandatory refresher yet.
+  for (const key of ["health_safety", "fire_drill", "code_of_conduct", "machine_safety", "chemical"]) {
+    const ok = new Set(sessions.filter((s) => s.program === key && s.status === "done").flatMap((s) => s.attendees.filter((a) => a.result === "pass").map((a) => a.employee_no)));
+    add(key, "2026-12-09", forProg(key, "2026-11-30").filter((p) => !ok.has(p.no)), { place: "Training room A", rate: 0.9 });
+  }
 
   // Coming up (planned): make-up classes for the gaps, the January refreshers, the next first-aid group.
   const passed = (program: string) => new Set(sessions.filter((s) => s.program === program && s.status === "done").flatMap((s) => s.attendees.filter((a) => a.result === "pass").map((a) => a.employee_no)));
