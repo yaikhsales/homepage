@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="TEST FACTORY CO LTD">
+  <defs>
+    <linearGradient id="tfg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#4f46e5"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="57" fill="url(#tfg)"/>
+  <circle cx="60" cy="60" r="49" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="2"/>
+  <!-- needle -->
+  <g transform="rotate(-38 60 60)">
+    <rect x="57.5" y="14" width="5" height="70" rx="2.5" fill="#ffffff"/>
+    <ellipse cx="60" cy="22" rx="1.4" ry="4" fill="#4f46e5"/>
+    <path d="M57.5 84 L60 96 L62.5 84 Z" fill="#ffffff"/>
+  </g>
+  <!-- thread -->
+  <path d="M38 30 C20 50 34 66 52 60 S86 70 82 92" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
+  <text x="60" y="76" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-weight="800" font-size="34" fill="#ffffff" letter-spacing="1">TF</text>
+</svg>

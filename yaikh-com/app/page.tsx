@@ -8,6 +8,7 @@ import { LangProvider, useLang, type Lang } from "./i18n";
 import Footer from "@/components/site-footer";
 import MobileNav from "@/components/mobile-nav";
 import ContactChatBubble from "@/components/chat-bubble";
+import JoinYai from "@/components/join/JoinYai";
 import { MessageCircle } from "lucide-react";
 
 /* yaikh.com home — modern, partner-review optimised single-page scroll.
@@ -53,6 +54,7 @@ export default function Home() {
         <PricingTease />
         <Impact />
         <CTA />
+        <JoinYai />
         <Footer />
         <ContactChatBubble />
       </main>

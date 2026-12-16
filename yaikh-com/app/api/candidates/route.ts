@@ -10,6 +10,13 @@
  * employee referrals (most common — referrer gets a small bonus on confirmation),
  * and Khmer job portals. address_province tracks the 25 KH provinces.
  *
+ *   PATCH { no, stage, note? } → move a candidate between the Recruitment
+ *        tabs (2026-12-16): received · interview · onboarding · ready ·
+ *        hired · talent_pool · archived · rejected. Each move is kept in
+ *        `history`.
+ *
+ * Applications from a shared job post arrive through /api/join/apply.
+ *
  * Records live in Mongo collection `candidates`. Owned by HR PA.
  */
 
@@ -94,6 +101,35 @@ export async function POST(req: Request) {
 
     const r = await col.insertOne(doc);
     return NextResponse.json({ ok: true, id: r.insertedId, item: doc });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return NextResponse.json({ ok: false, error: msg }, { status: 500 });
+  }
+}
+
+const STAGES = ["received", "new", "screening", "interview", "onboarding", "offer", "ready", "hired", "talent_pool", "archived", "rejected"];
+
+export async function PATCH(req: Request) {
+  try {
+    const body = (await req.json()) as { no?: string; stage?: string; note?: string; by?: string };
+    const no = String(body?.no || "");
+    const stage = String(body?.stage || "");
+    if (!/^CAN-\d{4}-\d{3,5}$/.test(no) || !STAGES.includes(stage)) {
+      return NextResponse.json({ ok: false, error: "no and a valid stage are required" }, { status: 400 });
+    }
+    const now = new Date();
+    const db = await getDb();
+    const r = await db.collection(COLLECTION).updateOne(
+      { no },
+      {
+        $set: { stage, updatedAt: now },
+        $push: {
+          history: { stage, at: now, note: String(body.note || "").slice(0, 300) || null, by: String(body.by || "").slice(0, 80) || null },
+        } as never,
+      }
+    );
+    if (!r.matchedCount) return NextResponse.json({ ok: false, error: "Candidate not found." }, { status: 404 });
+    return NextResponse.json({ ok: true, no, stage });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     return NextResponse.json({ ok: false, error: msg }, { status: 500 });
