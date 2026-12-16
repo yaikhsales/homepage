@@ -5,20 +5,20 @@ import {
   MessageCircle,
   Video,
   FileText,
-  UserPlus,
-  MessageSquare,
-  ClipboardCheck,
-  Gift,
-  Calculator,
-  Database,
-  Stamp,
-  ShieldCheck,
-  CalendarCheck,
-  Banknote,
-  TrendingUp,
-  Receipt,
-  LogOut,
-  Utensils,
+  UserSearch,
+  MessagesSquare,
+  IdCard,
+  HeartHandshake,
+  HandCoins,
+  Globe,
+  BookUser,
+  ShieldPlus,
+  Fingerprint,
+  Wallet,
+  Trophy,
+  Landmark,
+  UserMinus,
+  CookingPot,
 } from "lucide-react";
 import GeneralAIAgent from "../general-ag";
 import BotModules from "../chatbot/bot-modules";
@@ -26,24 +26,25 @@ import VideoViewer from "../components/VideoViewer";
 import DocumentViewer from "../components/DocumentViewer";
 import { useTranslation } from "../translate/TranslationContext";
 
+// One icon per topic, picked to say what the tile is about at a glance.
 const YHR_ICONS = {
-  Recruitment: UserPlus,
-  Interview: MessageSquare,
-  Onboarding: ClipboardCheck,
-  "Benefit Profile": Gift,
-  Payroll: Calculator,
-  FWCMS: Database,
-  "Visa and Work Permit": Stamp,
-  NSSF: ShieldCheck,
-  Canteen: Utensils,
+  Recruitment: UserSearch,          // looking for people
+  Interview: MessagesSquare,        // two-way conversation
+  Onboarding: IdCard,               // new staff card on day one
+  "Benefit Profile": HeartHandshake, // care / benefits
+  Payroll: HandCoins,               // paying people
+  FWCMS: Globe,                     // foreign worker records
+  "Visa and Work Permit": BookUser, // passport
+  NSSF: ShieldPlus,                 // social security cover
+  Canteen: CookingPot,
 };
 
 const SALARY_BILL_ICONS = {
-  Attendant: CalendarCheck,
-  "Monthly Salary": Banknote,
-  Incentive: TrendingUp,
-  "Permit Fee": Receipt,
-  "Resign Payment": LogOut,
+  Attendant: Fingerprint,      // clock-in scanner
+  "Monthly Salary": Wallet,
+  Incentive: Trophy,           // production reward
+  "Permit Fee": Landmark,      // fee paid to the government
+  "Resign Payment": UserMinus, // final pay for a leaver
 };
 
 const YHR = ({ onBack }) => {
