@@ -12,7 +12,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, Video, FileText } from "lucide-react";
 
 const YHR_CHILDREN = ["recruitment", "interview", "onboarding", "benefit-profile", "payroll", "visa-work-permit", "canteen", "nssf",
-  "hr-settings", "tax-on-salary", "monthly-salary", "weekly-incentive", "permit-fee", "resign-payment", "hr-resign", "hr"];
+  "hr-settings", "tax-on-salary", "monthly-salary", "weekly-incentive", "permit-fee", "resign-payment", "hr-resign", "gov-agent", "hr"];
 const PR_CHILDREN = ["purchase-requisition-form", "verify-pr", "approval-pr", "pay-pr", "show-list-request", "master-list", "my-confirm-received"];
 
 // The module home a page belongs to; "/" for a module home itself; null = unknown (use the page's own back).

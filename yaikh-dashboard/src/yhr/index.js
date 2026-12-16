@@ -329,7 +329,8 @@ const YHR = ({ onBack }) => {
                             if (module.title === "Attendance") {
                               handleAttendantClick();
                             } else if (module.title === "FWCMS") {
-                              handleFWCMSClick();
+                              // FWCMS is now an agent page (Gamini 12-16).
+                              navigate("/dashboard/gov-agent/fwcms");
                             } else if (module.title === "Benefit Profile") {
                               // Two choices: Benefits Direct / Benefits Indirect (Gamini 12-16).
                               setShowBenefitSubMenu(true);
@@ -350,20 +351,9 @@ const YHR = ({ onBack }) => {
                               navigate("/dashboard/hr-resign");
                               return;
                             }
-                            if (module.title === "LACMS") {
-                              window.open(
-                                "https://lacms.mlvt.gov.kh/",
-                                "_blank",
-                                "noopener,noreferrer",
-                              );
-                              return;
-                            }
-                            if (module.title === "NSSF") {
-                              window.open(
-                                "https://enterprise.nssf.gov.kh/auth/login",
-                                "_blank",
-                                "noopener,noreferrer",
-                              );
+                            // Government portals open their agents (Gamini 12-16).
+                            if (module.title === "LACMS" || module.title === "NSSF") {
+                              navigate(`/dashboard/gov-agent/${module.title.toLowerCase()}`);
                               return;
                             }
 

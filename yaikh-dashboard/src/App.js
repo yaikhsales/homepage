@@ -43,6 +43,7 @@ import Payroll from "./yhr/payroll";
 import VisaWorkPermit from "./yhr/visa-work-permit";
 import Canteen from "./yhr/canteen";
 import NSSF from "./yhr/NSSF";
+import GovAgent from "./yhr/gov-agent";
 import MonthlySalary from "./salary-bill/monthly-salary";
 import WeeklyIncentive from "./salary-bill/weekly-incentive";
 import PermitFee from "./salary-bill/permit-fee";
@@ -239,6 +240,7 @@ export default function App() {
           />
           <Route path="canteen" element={<ModuleFrame><Canteen onBack={handleBack} /></ModuleFrame>} />
           <Route path="nssf" element={<ModuleFrame><NSSF onBack={handleBack} /></ModuleFrame>} />
+          <Route path="gov-agent/:portal" element={<ModuleFrame><GovAgent onBack={handleBack} /></ModuleFrame>} />
           <Route
             path="salary-bill"
             element={<ModuleFrame><SalaryBill onBack={handleBack} /></ModuleFrame>}
