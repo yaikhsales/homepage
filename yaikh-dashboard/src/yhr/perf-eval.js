@@ -38,6 +38,8 @@ const TYPE_CLS = {
 };
 const REC_CLS = { increase: "text-emerald-700", promotion: "text-indigo-700", confirm: "text-teal-700", extend: "text-amber-700", warning: "text-rose-700", none: "text-slate-500" };
 const LEVEL_CLS = { trainee: "bg-slate-400", worker_l1: "bg-sky-400", worker_l2: "bg-sky-500", worker_l3: "bg-sky-600", leader_l1: "bg-violet-500", leader_l2: "bg-violet-600", supervisor: "bg-amber-500" };
+const SHORT = { motion: "Motion", understanding: "Understand", machine_control: "Machine", quality_output: "Output Q", speed: "Speed", rhythm: "Rhythm", communication: "Comms", quality_concept: "Q concept" };
+const short = (c) => SHORT[c.key] || c.en.split(/[ /]/)[0];
 const ratingOf = (avg, ratings) => (ratings.find((r) => avg >= r.min) || ratings[ratings.length - 1] || { key: "-" }).key;
 const Rating = ({ r }) => <span className={`inline-flex w-6 h-6 rounded-md items-center justify-center text-white text-xs font-black ${RATING_CLS[r] || "bg-slate-400"}`}>{r}</span>;
 const critFor = (data, part, type) => (data?.criteria_sets || {})[part === "office" ? (type === "entry_interview" ? "interview" : "office") : "operation"] || [];
@@ -128,7 +130,8 @@ export default function PerfEval() {
   const TABS = part === "office"
     ? [["dash", "Dashboard", BarChart3], ["list", `Evaluations (${items.length})`, ClipboardList], ["interview", "Interview stage", MessagesSquare], ["cal", `Calendar${dueOpen.length ? ` (${dueOpen.length})` : ""}`, CalendarClock], ["rules", "Criteria", ListChecks]]
     : [["dash", "Dashboard", BarChart3], ["list", `Evaluations (${items.length})`, ClipboardList], ["gate", `Gate skill tests (${batches.length})`, Users], ["ladder", "Career ladder", ChevronsUp], ["cal", `Calendar${dueOpen.length ? ` (${dueOpen.length})` : ""}`, CalendarClock], ["rules", "Criteria", ListChecks]];
-  const levelsCount = (data?.levels || []).map((l) => ({ ...l, n: people.filter((p) => (p.level || "") === l.key).length }));
+  // Supervisors are evaluated in Part A, but the ladder still counts them.
+  const levelsCount = (data?.levels || []).map((l) => ({ ...l, n: (l.key === "supervisor" ? data?.people || [] : people).filter((p) => (p.level || "") === l.key).length }));
 
   return (
     <div className="fixed inset-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden">
@@ -267,7 +270,7 @@ export default function PerfEval() {
               <table className="w-full text-xs">
                 <thead><tr className="text-left text-[10px] font-black uppercase text-slate-400 bg-slate-50"><th className="px-3 py-2">Person</th><th>Department</th><th>Level</th><th>Since</th><th>History</th><th /></tr></thead>
                 <tbody>
-                  {people.filter((p) => !lvl || (p.level || "") === lvl).slice(0, 300).map((p) => {
+                  {(lvl === "supervisor" ? data.people || [] : people).filter((p) => !lvl || (p.level || "") === lvl).slice(0, 300).map((p) => {
                     const hist = p.level_history || [];
                     const last = hist[hist.length - 1];
                     const idx = (data.levels || []).findIndex((l) => l.key === p.level);
@@ -276,7 +279,7 @@ export default function PerfEval() {
                       <tr key={p.no} className="border-t border-slate-100">
                         <td className="px-3 py-1.5"><div className="font-semibold text-slate-800">{p.name_en}</div><div className="text-[10px] text-slate-400">{p.no} · {p.title}</div></td>
                         <td>{p.dept}{p.line ? ` · ${p.line}` : ""}</td>
-                        <td><span className={`inline-block px-2 py-0.5 rounded-md text-white text-[11px] font-bold ${LEVEL_CLS[p.level] || "bg-slate-300"}`}>{levelLabel[p.level] || "—"}</span></td>
+                        <td><span className={`inline-block whitespace-nowrap px-2 py-0.5 rounded-md text-white text-[11px] font-bold ${LEVEL_CLS[p.level] || "bg-slate-300"}`}>{levelLabel[p.level] || "—"}</span></td>
                         <td>{last ? fmt(last.effective) : fmt(p.hire_date)}</td>
                         <td className="text-[11px] text-slate-500">{hist.length ? hist.map((h) => levelLabel[h.level] || h.level).join(" → ") : "—"}</td>
                         <td className="text-right pr-3">{next && <button onClick={() => setForm({ part: "operation", employee_no: p.no, type: p.level === "trainee" ? "probation" : "quarterly", recommendation: "promotion", proposed_level: next.key })} className="px-2 py-1 rounded-lg border border-indigo-200 text-indigo-700 font-bold">Evaluate for {next.en}</button>}</td>
@@ -397,7 +400,7 @@ function GateTable({ rows, crit, levelLabel, onOpen }) {
   return (
     <div className="overflow-x-auto border-t border-slate-100">
       <table className="w-full text-xs">
-        <thead><tr className="text-left text-[10px] font-black uppercase text-slate-400 bg-slate-50"><th className="px-3 py-1.5">Candidate</th>{crit.map((c) => <th key={c.key} className="text-center" title={c.en}>{c.en.split(/[ /]/)[0]}</th>)}<th className="text-center">Avg</th><th>Result</th></tr></thead>
+        <thead><tr className="text-left text-[10px] font-black uppercase text-slate-400 bg-slate-50"><th className="px-3 py-1.5">Candidate</th>{crit.map((c) => <th key={c.key} className="text-center" title={c.en}>{short(c)}</th>)}<th className="text-center">Avg</th><th>Result</th></tr></thead>
         <tbody>
           {rows.map((e) => (
             <tr key={e.no} onClick={() => onOpen(e.no)} className="border-t border-slate-100 hover:bg-indigo-50/40 cursor-pointer">
@@ -704,7 +707,7 @@ function GateBatch({ data, onClose, onSaved }) {
           <table className="w-full text-xs">
             <thead className="sticky top-0 bg-slate-50"><tr className="text-[10px] font-black uppercase text-slate-400">
               <th className="px-2 py-2 text-left">#</th><th className="text-left">Candidate name</th><th className="text-left">Sex</th>
-              {crit.map((c) => <th key={c.key} className="px-0.5 text-center leading-tight w-12" title={`${c.en} — ${c.hint}`}>{c.en.split(/[ /]/)[0]}</th>)}
+              {crit.map((c) => <th key={c.key} className="px-0.5 text-center leading-tight w-12" title={`${c.en} — ${c.hint}`}>{short(c)}</th>)}
               <th className="text-center">Avg</th><th>Result</th><th>Start level</th><th />
             </tr></thead>
             <tbody>
