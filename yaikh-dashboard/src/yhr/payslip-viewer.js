@@ -19,13 +19,13 @@
  * people Payroll does not cover fall back to their pay profile. Direct staff: the 1st payment
  * (25th) shows as the "Salary advance" deduction on the final slip.
  *
- * Exports: PayslipViewer({ person, initialYm }), slipFromLine(line), slipFromProfile(bp),
+ * Exports: PayslipViewer({ person, initialYm }), slipFromLine(line, alwKeys), slipFromProfile(bp),
  * payProfileFor(person, ym), loadPayslip(person, ym).
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Download, Share2, Copy, Send, Mail, X, Printer, Eye, EyeOff } from "lucide-react";
 import { tosKhr } from "../salary-bill/tax-on-salary";
-import { loadMonth as loadPayrollMonth, buildLines } from "../salary-bill/payroll-lines";
+import { loadMonth as loadPayrollMonth, buildLines, ALW_LABEL } from "../salary-bill/payroll-lines";
 
 const COMPANY = "TEST FACTORY CO., LTD.";
 const LOGO = "/brand/test-factory-logo.svg";
@@ -132,10 +132,13 @@ export function slipFromProfile(bp) {
 }
 
 /** A payroll line (approved run or draft from buildLines) → payslip lines. Totals are Payroll's own. */
-export function slipFromLine(l) {
+export function slipFromLine(l, alwKeys = null) {
   if (!l) return null;
   const n = (k) => Number(l[k] || 0);
   const L = (km, en, v, extra = {}) => ({ km, en, v: v == null ? null : Number(v || 0), ...extra });
+  const own = Object.keys(l).filter((k) => k.startsWith("alw_")).map((k) => k.slice(4));
+  const order = [...(own.length ? alwKeys || [] : []), ...Object.keys(ALW_LABEL), ...own];
+  const alw = [...new Set(order)].filter((k) => k !== "attendance" && k !== "seniority" && (own.includes(k) || (alwKeys || []).includes(k)));
   const otH = n("ot150_h") + n("ot_sun_h") + n("ot_hol_h") + n("ot_night_h");
   const ot = [
     L("ម៉ោងបន្ថែម ១៥០%", "OT 150%", n("ot150"), { sub: hm(n("ot150_h")) }), L("ម៉ោងបន្ថែមថ្ងៃអាទិត្យ ២០០%", "Sunday OT 200%", n("ot_sun"), { sub: hm(n("ot_sun_h")) }),
@@ -145,11 +148,16 @@ export function slipFromLine(l) {
     L("ប្រាក់ខែគោល", "Basic salary", n("basic"), { sub: `${money(n("daily"))}/day`, keep: true }),
     L("ម៉ោងបន្ថែមសរុប", "Overtime total", n("ot_pay"), { sub: hm(otH), children: ot, keep: true }),
     L("ប្រាក់រង្វាន់វត្តមាន", "Attendance bonus", n("att_bonus")),
-    L("ប្រាក់អាហារ", "Lunch allowance", n("meal")),
-    L("ប្រាក់ធ្វើដំណើរ / ស្នាក់នៅ", "Transport / housing", n("transport")),
     L("ប្រាក់អតីតភាពការងារ", "Seniority pay", n("seniority")),
-    L("ប្រាក់ឧបត្ថម្ភការរស់នៅ (អង្ករ)", "Living allowance (rice)", n("rice")),
-    L("ប្រាក់ឧបត្ថម្ភផ្សេងៗ", "Other allowances", n("other_allow")),
+    // Same allowance rows as Payroll Extended: one per alw_<key> (the group's allowance list order),
+    // else the old lump lines for runs frozen before alw_ keys existed.
+    ...(alw.length ? alw.map((k) => L((ALW_LABEL[k] || [])[1] || k, (ALW_LABEL[k] || [k])[0], n(`alw_${k}`), { sub: k === "ot_meal" ? "per OT day" : "" }))
+      : [
+        L("ប្រាក់អាហារ", "Lunch allowance", n("meal")),
+        L("ប្រាក់ធ្វើដំណើរ / ស្នាក់នៅ", "Transport / housing", n("transport")),
+        L("ប្រាក់ឧបត្ថម្ភការរស់នៅ (អង្ករ)", "Living allowance (rice)", n("rice")),
+        L("ប្រាក់ឧបត្ថម្ភផ្សេងៗ", "Other allowances", n("other_allow")),
+      ]),
     L("ប្រាក់រង្វាន់ម្ដង", "One-time bonus", n("one_time_bonus")),
     L("ប្រាក់បើកបន្ថែមពីមុន", "Retro pay", n("retro_pay"), { sub: n("retro_hours") ? hm(n("retro_hours")) : "" }),
     L("ប្រាក់ឧបត្ថម្ភកូន", "Child care allow.", 0), L("ប្រាក់រង្វាន់ក្រុម", "Group bonus", 0), L("ប្រាក់ឧបត្ថម្ភទូរស័ព្ទ", "Communication allow.", 0),
@@ -192,14 +200,15 @@ export async function loadPayslip(person, ym) {
   const fin = items.find((i) => (i.period === "p2" || i.period === "m") && i.status === "approved");
   if (fin?.line) {
     const p1 = items.find((i) => i.period === "p1");
-    return { kind: "run", slip: slipFromLine(fin.line), approved: { at: fin.approved_at, by: fin.approved_by, p1: p1?.status } };
+    const settings = await loadSettings();
+    return { kind: "run", slip: slipFromLine(fin.line, settings?.allowances?.[fin.group || fin.line.group]), approved: { at: fin.approved_at, by: fin.approved_by, p1: p1?.status } };
   }
   try {
     const [settings, ctx] = await Promise.all([loadSettings(), ctxFor(ym)]);
     for (const group of ["direct", "indirect"]) {
       const period = (settings?.schedule?.[group] || (group === "direct" ? "twice" : "monthly")) === "twice" ? "p2" : "m";
       const hit = buildLines(ctx, group, period, settings).find((l) => l.employee_no === person.no);
-      if (hit) return { kind: "draft", slip: slipFromLine(hit) };
+      if (hit) return { kind: "draft", slip: slipFromLine(hit, settings?.allowances?.[group]) };
     }
   } catch { /* fall through to the pay profile */ }
   const bp = await payProfileFor(person, ym);
