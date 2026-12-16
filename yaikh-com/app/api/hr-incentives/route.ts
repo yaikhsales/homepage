@@ -62,10 +62,14 @@ export async function GET(req: Request) {
         { kind: "line", week: { $gte: addDays(prev, -6), $lte: `${ym}-31` } },
         { kind: { $in: ["driver", "maintenance", "waste"] }, date: { $gte: prev, $lte: `${ym}-31` } },
       ] }, { projection: { _id: 0, employee_no: 1, kind: 1, week: 1, date: 1, amount: 1 } }).toArray();
+      // nobody earns before they start: drop entries dated before the person's hire date (week = its Saturday)
+      const hires = new Map((await db.collection("workforce_master").find({ no: { $in: [...new Set(docs.map((d) => String(d.employee_no)))] } }, { projection: { _id: 0, no: 1, hire_date: 1 } }).toArray()).map((w) => [String(w.no), String(w.hire_date || "")]));
       const m = new Map<string, { employee_no: string; line_usd: number; special_usd: number; incentive_usd: number; entries: number }>();
       for (const d of docs) {
         const month = d.kind === "line" ? payMonthOfWeek(String(d.week)) : String(d.date).slice(0, 7);
         if (month !== ym) continue;
+        const hire = hires.get(String(d.employee_no));
+        if (hire && hire > (d.kind === "line" ? addDays(String(d.week), 5) : String(d.date))) continue;
         const k = String(d.employee_no);
         const x = m.get(k) || { employee_no: k, line_usd: 0, special_usd: 0, incentive_usd: 0, entries: 0 };
         if (d.kind === "line") x.line_usd = r2(x.line_usd + d.amount); else x.special_usd = r2(x.special_usd + d.amount);
@@ -129,8 +133,10 @@ export async function POST(req: Request) {
       if (!people.length) return NextResponse.json({ ok: true, week, items: [] });
       const R = await rates();
       const have = new Map((await col.find({ kind: "line", week, employee_no: { $in: people.map((p: { no: string }) => p.no) } }, { projection: { _id: 0 } }).toArray()).map((d) => [String(d.employee_no), d]));
+      const hireOf = new Map((await db.collection("workforce_master").find({ no: { $in: people.map((p: { no: string }) => p.no) } }, { projection: { _id: 0, no: 1, hire_date: 1 } }).toArray()).map((w) => [String(w.no), String(w.hire_date || "")]));
       const ops: object[] = [];
       for (const p of people) {
+        const hire = hireOf.get(p.no) || "";
         const rate = lineRate(R, p.dept, p.team, p.sub);
         const d = have.get(p.no);
         if (d && d.status !== "pending") continue;
@@ -139,7 +145,7 @@ export async function POST(req: Request) {
         DAYS.forEach((k, i) => {
           const day = addDays(week, i);
           const old = (d?.days as Record<string, number | null> | undefined)?.[k];
-          days[k] = old ?? (d && !d.demo ? null : demoEarned(p.no, day, now));
+          days[k] = old ?? (d && !d.demo ? null : hire && day < hire ? 0 : demoEarned(p.no, day, now)); // no demo hours before the start date
         });
         const hours = r2(Object.values(days).reduce((s: number, v) => s + (Number(v) || 0), 0));
         const set = { kind: "line", id: `L-${week}-${p.no}`, employee_no: p.no, name: p.name, dept: p.dept, sub: p.sub, team: p.team, week, days, hours, rate, amount: r2(hours * rate), updatedAt: new Date().toISOString() };
