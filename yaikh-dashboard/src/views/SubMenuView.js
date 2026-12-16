@@ -821,17 +821,24 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
       const mr = main.getBoundingClientRect();
       const left = mr.left + parseFloat(cs.paddingLeft || 0);
       const right = Math.min(window.innerWidth, mr.right) - parseFloat(cs.paddingRight || 0);
-      let minL = Infinity, maxR = -Infinity;
-      root.querySelectorAll("button, h3, section, [class*='rounded']").forEach((el) => {
-        if (el.closest(".fixed")) return;
-        const r = el.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        if (r.left < minL) minL = r.left;
-        if (r.right > maxR) maxR = r.right;
-      });
-      const avail = right - left - 16;
-      const need = Math.max(maxR - minL, maxR - left);
-      if (need > avail && avail > 200) root.style.zoom = String(Math.max(0.55, avail / (maxR - minL)).toFixed(3));
+      const measure = () => {
+        let maxR = -Infinity;
+        root.querySelectorAll("button, h3, section, [class*='rounded']").forEach((el) => {
+          if (el.closest(".fixed")) return;
+          const r = el.getBoundingClientRect();
+          if (r.width && r.height && r.right > maxR) maxR = r.right;
+        });
+        return maxR;
+      };
+      // shrink step by step (visual sizes) until the right-most tile ends left of the panel / window edge
+      let z = 1;
+      for (let i = 0; i < 10; i += 1) {
+        const maxR = measure();
+        if (!(maxR > right - 8) || right - left < 200) break;
+        z = Math.max(0.5, z * Math.min(0.98, (right - left - 16) / (maxR - left)));
+        root.style.zoom = z.toFixed(3);
+        if (z <= 0.5) break;
+      }
     };
     const kick = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
     kick();
