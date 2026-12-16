@@ -134,7 +134,7 @@ function dues(portal: PortalKey, today: string, pending: Record<string, number>)
     if (pending.declare_new_hires) out.push({ label: `${pending.declare_new_hires} new contract(s) not on the staff list`, date: today, level: "overdue", note: "Due within 7 days of signing." });
     if (pending.declare_leavers) out.push({ label: `${pending.declare_leavers} leaver(s) not declared`, date: today, level: "due" });
   } else {
-    out.push({ label: "Work permit renewals due", date: `${m >= 4 ? y + 1 : y}-03-31`, level: "due", note: "Every foreign worker, each year." });
+    out.push({ label: pending.renew_permit ? `Work permit renewals due — ${pending.renew_permit} not applied yet` : "Work permit renewals due", date: `${m >= 4 ? y + 1 : y}-03-31`, level: "due", note: "Every foreign worker, each year." });
     out.push({ label: "Next quota window", date: `${m >= 12 ? y + 1 : y}-09-01`, level: "info", note: "Foreign Manpower Quota for the following year: 1 Sep – 30 Nov." });
     if (pending.new_work_permit) out.push({ label: `${pending.new_work_permit} new arrival(s) without a permit`, date: today, level: "overdue", note: "Apply within 90 days of arrival." });
   }
