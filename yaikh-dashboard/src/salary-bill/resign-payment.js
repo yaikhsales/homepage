@@ -78,7 +78,7 @@ export default function ResignPayment() {
     const sum = (a) => r2(a.reduce((s, i) => s + Number(i.total || 0), 0));
     const by = (st) => inPeriod.filter((i) => i.status === st);
     const dept = new Map(); inPeriod.forEach((i) => dept.set(i.department, (dept.get(i.department) || 0) + Number(i.total || 0)));
-    const endYm = ym || (year === today.slice(0, 4) ? today.slice(0, 7) : `${year}-12`);
+    const endYm = ym || (!year || year === today.slice(0, 4) ? today.slice(0, 7) : `${year}-12`);
     const trend = [];
     for (let k = 11; k >= 0; k--) {
       const d = new Date(`${endYm}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() - k);
@@ -157,7 +157,7 @@ export default function ResignPayment() {
       <div className="flex-1 overflow-y-auto bg-slate-50 px-4 lg:px-6 py-3 space-y-3">
         {err && <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 flex items-center gap-3">{err}<button onClick={() => { setErr(""); load(); }} className="ml-auto px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">Retry</button></div>}
         {!data && !err && <div className="text-center text-slate-400 text-sm py-10">Loading…</div>}
-        {data && (
+        {data && year && (
           <>
             <div className="grid grid-cols-3 xl:grid-cols-6 gap-2">
               <Kpi label={`Paid ${ymLabel(stats.curM)}`} value={usd(stats.paidMonth)} sub={`${stats.paidMonthN} people`} tone="text-emerald-600" />
