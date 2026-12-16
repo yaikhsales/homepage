@@ -29,6 +29,7 @@ export const SALES_COLLECTIONS = {
 export type SalesKind = keyof typeof SALES_COLLECTIONS;
 
 // Prefix + year-less counter for new records made in the demo.
+export const SALES_SEED_VERSION = 2; // v2 2026-12-17: realistic scale (~$25k/month, ~35 client accounts)
 export const NUMBER_PREFIX: Partial<Record<SalesKind, string>> = {
   customers: "CUS", requests: "SR", meetings: "SM", followups: "FU", deals: "DL", contracts: "CC", products: "SV", packages: "PK", expenses: "EX", invoices: "INV",
 };
@@ -69,24 +70,35 @@ type Main = {
   groups?: [string, string, string, number][]; // [code suffix, name, scope, share]
 };
 const MAINS: Main[] = [
-  { code: "IND-001", short: "NWA", name: "Northwind Apparel", legal: "NORTHWIND APPAREL GROUP INC.", country: "USA", city: "Los Angeles, USA", product: "Knit tops, fleece & kidswear", terms: 45, incoterm: "FOB", contact: ["Ms.", "Laura Bennett", "Sourcing Director"], base: 420000, growth: 0.08,
+  { code: "IND-001", short: "NWA", name: "Northwind Apparel", legal: "NORTHWIND APPAREL GROUP INC.", country: "USA", city: "Los Angeles, USA", product: "Knit tops, fleece & kidswear", terms: 45, incoterm: "FOB", contact: ["Ms.", "Laura Bennett", "Sourcing Director"], base: 10500, growth: 0.11,
     groups: [["01", "Northwind Kids", "Kidswear · knits", 0.45], ["02", "Northwind Active", "Activewear · fleece", 0.35], ["03", "Northwind Basics", "Basic tees & polos", 0.2]] },
-  { code: "IND-002", short: "BHK", name: "Blue Harbor Kids", legal: "BLUE HARBOR KIDS LTD.", country: "Canada", city: "Toronto, Canada", product: "Babywear & kids sets", terms: 30, incoterm: "FOB", contact: ["Mr.", "Daniel Ortiz", "Head of Sourcing"], base: 210000, growth: 0.06 },
-  { code: "IND-003", short: "SVT", name: "Silverholt Trading", legal: "SILVERHOLT TRADING (HK) LIMITED", country: "Hong Kong", city: "Kowloon, Hong Kong", product: "Buying agent · home & outdoor", terms: 60, incoterm: "CMT", contact: ["Ms.", "Mei Lin Chow", "Merchandising Manager"], base: 260000, growth: 0.05,
+  { code: "IND-002", short: "BHK", name: "Blue Harbor Kids", legal: "BLUE HARBOR KIDS LTD.", country: "Canada", city: "Toronto, Canada", product: "Babywear & kids sets", terms: 30, incoterm: "FOB", contact: ["Mr.", "Daniel Ortiz", "Head of Sourcing"], base: 4200, growth: 0.1,
+    groups: [["01", "Blue Harbor Baby", "Babywear 0–24 months", 1]] },
+  { code: "IND-003", short: "SVT", name: "Silverholt Trading", legal: "SILVERHOLT TRADING (HK) LIMITED", country: "Hong Kong", city: "Kowloon, Hong Kong", product: "Buying agent · home & outdoor", terms: 60, incoterm: "CMT", contact: ["Ms.", "Mei Lin Chow", "Merchandising Manager"], base: 5200, growth: 0.09,
     groups: [["01", "Silverholt Home", "Loungewear & home textiles", 0.55], ["02", "Silverholt Outdoor", "Outerwear & shells", 0.45]] },
-  { code: "IND-004", short: "MCS", name: "Maplecrest Sportswear", legal: "MAPLECREST SPORTSWEAR CORP.", country: "Canada", city: "Vancouver, Canada", product: "Teamwear & yoga", terms: 45, incoterm: "FOB", contact: ["Mr.", "Ryan Whitfield", "VP Production"], base: 300000, growth: 0.1,
+  { code: "IND-004", short: "MCS", name: "Maplecrest Sportswear", legal: "MAPLECREST SPORTSWEAR CORP.", country: "Canada", city: "Vancouver, Canada", product: "Teamwear & yoga", terms: 45, incoterm: "FOB", contact: ["Mr.", "Ryan Whitfield", "VP Production"], base: 6000, growth: 0.14,
     groups: [["01", "Maplecrest Team", "Teamwear · sublimation", 0.6], ["02", "Maplecrest Yoga", "Yoga & leggings", 0.4]] },
-  { code: "IND-005", short: "ORM", name: "Orchidmere Fashion", legal: "ORCHIDMERE FASHION LTD.", country: "United Kingdom", city: "Manchester, UK", product: "Women's woven & knit", terms: 60, incoterm: "FOB", contact: ["Ms.", "Hannah Price", "Buying Manager"], base: 180000, growth: 0.04 },
-  { code: "IND-006", short: "BMW", name: "Brightmoor Workwear", legal: "BRIGHTMOOR WORKWEAR PTY LTD", country: "Australia", city: "Melbourne, Australia", product: "Workwear & uniforms", terms: 30, incoterm: "FOB", contact: ["Mr.", "Tom Gallagher", "Product Manager"], base: 240000, growth: 0.07,
+  { code: "IND-005", short: "ORM", name: "Orchidmere Fashion", legal: "ORCHIDMERE FASHION LTD.", country: "United Kingdom", city: "Manchester, UK", product: "Women's woven & knit", terms: 60, incoterm: "FOB", contact: ["Ms.", "Hannah Price", "Buying Manager"], base: 3200, growth: 0.08 },
+  { code: "IND-006", short: "BMW", name: "Brightmoor Workwear", legal: "BRIGHTMOOR WORKWEAR PTY LTD", country: "Australia", city: "Melbourne, Australia", product: "Workwear & uniforms", terms: 30, incoterm: "FOB", contact: ["Mr.", "Tom Gallagher", "Product Manager"], base: 4800, growth: 0.11,
     groups: [["01", "Brightmoor Safety", "Hi-vis & safety", 0.6], ["02", "Brightmoor Hospitality", "Hotel & catering uniforms", 0.4]] },
-  { code: "IND-007", short: "TMD", name: "Tidemark Denim", legal: "TIDEMARK DENIM CO.", country: "USA", city: "Dallas, USA", product: "Denim bottoms (with washing)", terms: 45, incoterm: "FOB", contact: ["Mr.", "Marcus Hale", "Sourcing Lead"], base: 330000, growth: 0.06,
+  { code: "IND-007", short: "TMD", name: "Tidemark Denim", legal: "TIDEMARK DENIM CO.", country: "USA", city: "Dallas, USA", product: "Denim bottoms (with washing)", terms: 45, incoterm: "FOB", contact: ["Mr.", "Marcus Hale", "Sourcing Lead"], base: 7000, growth: 0.1,
     groups: [["01", "Tidemark Wash Program", "Denim + laundry", 1]] },
-  { code: "IND-008", short: "ALR", name: "Amberlyn Retail", legal: "AMBERLYN RETAIL GROUP B.V.", country: "Netherlands", city: "Rotterdam, Netherlands", product: "Fashion basics · 3 divisions", terms: 60, incoterm: "FOB", contact: ["Ms.", "Sanne de Wit", "Category Buyer"], base: 380000, growth: 0.05,
+  { code: "IND-008", short: "ALR", name: "Amberlyn Retail", legal: "AMBERLYN RETAIL GROUP B.V.", country: "Netherlands", city: "Rotterdam, Netherlands", product: "Fashion basics · 3 divisions", terms: 60, incoterm: "FOB", contact: ["Ms.", "Sanne de Wit", "Category Buyer"], base: 9000, growth: 0.09,
     groups: [["01", "Amberlyn Women", "Women's basics", 0.45], ["02", "Amberlyn Men", "Men's tees & polos", 0.35], ["03", "Amberlyn Teens", "Teen knits", 0.2]] },
-  { code: "IND-009", short: "PVO", name: "Pinvale Outfitters", legal: "PINVALE OUTFITTERS LLC", country: "USA", city: "Denver, USA", product: "Outdoor fleece & hoodies", terms: 45, incoterm: "FOB", contact: ["Mr.", "Kevin Morrow", "Production Director"], base: 150000, growth: 0.12 },
-  { code: "IND-010", short: "LUM", name: "Lumora Loungewear", legal: "LUMORA LOUNGEWEAR K.K.", country: "Japan", city: "Osaka, Japan", product: "Loungewear & sleepwear", terms: 30, incoterm: "CMT", contact: ["Ms.", "Aiko Tanabe", "Production Manager"], base: 120000, growth: 0.05 },
-  { code: "IND-011", short: "CRW", name: "Coralwick Swim", legal: "CORALWICK SWIM PTY LTD", country: "Australia", city: "Sydney, Australia", product: "Swim & rash guards", terms: 30, incoterm: "FOB", contact: ["Ms.", "Jess Romano", "Head of Product"], base: 95000, growth: 0.15, start: "2027-04-01", status: "pending" },
-  { code: "IND-012", short: "FHB", name: "Fernhollow Basics", legal: "FERNHOLLOW BASICS GMBH", country: "Germany", city: "Hamburg, Germany", product: "Organic basics (GOTS)", terms: 60, incoterm: "FOB", contact: ["Mr.", "Jonas Keller", "Sourcing Manager"], base: 140000, growth: 0.03, end: "2028-06-30" },
+  { code: "IND-009", short: "PVO", name: "Pinvale Outfitters", legal: "PINVALE OUTFITTERS LLC", country: "USA", city: "Denver, USA", product: "Outdoor fleece & hoodies", terms: 45, incoterm: "FOB", contact: ["Mr.", "Kevin Morrow", "Production Director"], base: 3000, growth: 0.15,
+    groups: [["01", "Pinvale Trail", "Trail fleece & hoodies", 1]] },
+  { code: "IND-010", short: "LUM", name: "Lumora Loungewear", legal: "LUMORA LOUNGEWEAR K.K.", country: "Japan", city: "Osaka, Japan", product: "Loungewear & sleepwear", terms: 30, incoterm: "CMT", contact: ["Ms.", "Aiko Tanabe", "Production Manager"], base: 2400, growth: 0.08 },
+  { code: "IND-011", short: "CRW", name: "Coralwick Swim", legal: "CORALWICK SWIM PTY LTD", country: "Australia", city: "Sydney, Australia", product: "Swim & rash guards", terms: 30, incoterm: "FOB", contact: ["Ms.", "Jess Romano", "Head of Product"], base: 1800, growth: 0.16, start: "2027-10-01", status: "pending" },
+  { code: "IND-012", short: "FHB", name: "Fernhollow Basics", legal: "FERNHOLLOW BASICS GMBH", country: "Germany", city: "Hamburg, Germany", product: "Organic basics (GOTS)", terms: 60, incoterm: "FOB", contact: ["Mr.", "Jonas Keller", "Sourcing Manager"], base: 2800, growth: 0.05, end: "2028-06-30" },
+  { code: "IND-013", short: "QBU", name: "Quillbrook Uniforms", legal: "QUILLBROOK UNIFORMS PTE. LTD.", country: "Singapore", city: "Singapore", product: "School uniforms", terms: 30, incoterm: "FOB", contact: ["Ms.", "Rachel Tan", "Operations Manager"], base: 3600, growth: 0.1 },
+  { code: "IND-014", short: "HGG", name: "Harrowgate Golf", legal: "HARROWGATE GOLF LTD.", country: "United Kingdom", city: "Leeds, UK", product: "Golf polos", terms: 45, incoterm: "FOB", contact: ["Mr.", "Oliver Grant", "Buyer"], base: 2600, growth: 0.12 },
+  { code: "IND-015", short: "SRK", name: "Sunreach Kids", legal: "SUNREACH KIDS SDN. BHD.", country: "Malaysia", city: "Kuala Lumpur, Malaysia", product: "Kids tees & shorts", terms: 30, incoterm: "CMT", contact: ["Ms.", "Nur Aisyah", "Sourcing Executive"], base: 2200, growth: 0.12 },
+  { code: "IND-016", short: "VMW", name: "Velmont Medical Wear", legal: "VELMONT MEDICAL WEAR INC.", country: "USA", city: "Columbus, USA", product: "Scrubs & lab coats", terms: 45, incoterm: "FOB", contact: ["Mr.", "Brian Foster", "Supply Manager"], base: 3400, growth: 0.14 },
+  { code: "IND-017", short: "KRC", name: "Kestrel Run Club", legal: "KESTREL RUN CLUB LTD.", country: "New Zealand", city: "Auckland, New Zealand", product: "Running tees & singlets", terms: 30, incoterm: "FOB", contact: ["Ms.", "Emma Walsh", "Founder"], base: 1800, growth: 0.16 },
+  { code: "IND-018", short: "OKH", name: "Oakhaven Home", legal: "OAKHAVEN HOME SARL", country: "France", city: "Lyon, France", product: "Pyjamas & home textiles", terms: 60, incoterm: "FOB", contact: ["Mme", "Claire Moreau", "Product Manager"], base: 2400, growth: 0.09 },
+  { code: "IND-019", short: "DSC", name: "Driftwood Surf Co", legal: "DRIFTWOOD SURF CO PTY LTD", country: "Australia", city: "Gold Coast, Australia", product: "Boardshorts & surf tees", terms: 30, incoterm: "FOB", contact: ["Mr.", "Jake Ellison", "Owner"], base: 1600, growth: 0.16, start: "2027-01-01", status: "prospect" },
+  { code: "IND-020", short: "MLF", name: "Marlow & Finch", legal: "MARLOW & FINCH LIMITED", country: "Ireland", city: "Dublin, Ireland", product: "Women's knit tops", terms: 45, incoterm: "FOB", contact: ["Ms.", "Siobhan Kelly", "Buying Director"], base: 1500, growth: 0.12, start: "2028-01-01", status: "pending" },
+
 ];
 
 const YEARS = [2026, 2027, 2028, 2029];
@@ -141,29 +153,34 @@ export function seedSales() {
   }));
   [["Swiftline Courier Co., Ltd.", "Courier (samples)"], ["Mekong Textile Testing Lab", "Lab testing"], ["Asia Apparel Expo Organisers", "Trade fairs"]].forEach(([name, cat], i) => {
     customers.push({
-      no: `CUS-${pad(13 + i)}`, client: "", title: "Mr.", contact: pick(["Vann Rithy", "Seng Bora", "Ouk Pisey"]), name, phone: `0${Math.floor(between(10, 99))} ${Math.floor(between(100, 999))} ${Math.floor(between(100, 999))}`,
+      no: `CUS-${pad(MAINS.length + 1 + i)}`, client: "", title: "Mr.", contact: pick(["Vann Rithy", "Seng Bora", "Ouk Pisey"]), name, phone: `0${Math.floor(between(10, 99))} ${Math.floor(between(100, 999))} ${Math.floor(between(100, 999))}`,
       type: "expense", category: cat, email: `billing@${name.toLowerCase().replace(/[^a-z]/g, "").slice(0, 14)}.example`, vat_tin: tin(), persons: [], bank: { bank: "ABA Bank", account_name: name, account_no: `•••• ${Math.floor(between(1000, 9999))}`, swift: "ABAAKHPP" }, terms_days: 30,
     });
   });
 
-  // ---- invoices 2026: one per active main client per month; the year's total follows the forecast
+  // ---- invoices 2026: each active main client ships every few months (bigger clients more often, ~$2–6k a shipment);
+  //      the year's total follows its forecast. Whole factory ≈ 6–10 invoices and ≈ $25k a month.
   const today = "2026-12-17";
   const invoices: Record<string, unknown>[] = [];
   const mains = clients.filter((c) => c.kind === "main") as { code: string; legal: string; forecast: Record<string, number>; payment_terms: number; status: string; incoterm: string; industry: string }[];
   const rows: { date: string; c: (typeof mains)[number]; amount: number; m: number }[] = [];
+  const SEASON = [0.9, 1.05, 1.15, 0.9];
   mains.forEach((c) => {
-    for (let m = 1; m <= 12; m++) {
-      const q = `2026Q${Math.ceil(m / 3)}`;
-      if (!c.forecast[q]) continue;
-      rows.push({ date: `2026-${pad(m, 2)}-${pad(1 + Math.floor(R() * 6), 2)}`, c, amount: r2((c.forecast[q] / 3) * between(0.88, 1.12)), m });
-    }
+    const year = [1, 2, 3, 4].reduce((a, q) => a + (c.forecast[`2026Q${q}`] || 0), 0);
+    if (!year) return;
+    const k = Math.max(2, Math.min(12, Math.round(year / 3600)));
+    const off = R();
+    const months = [...new Set(Array.from({ length: k }, (_, j) => 1 + Math.floor(((j + off) * 12) / k)))];
+    months.forEach((m) => {
+      rows.push({ date: `2026-${pad(m, 2)}-${pad(1 + Math.floor(R() * 26), 2)}`, c, amount: r2((year / months.length) * SEASON[Math.ceil(m / 3) - 1] * between(0.88, 1.12)), m });
+    });
   });
   rows.sort((a, b) => a.date.localeCompare(b.date)).forEach((r, i) => {
     const due = addDays(r.date, r.c.payment_terms);
     const late = R();
     let status = "paid"; let paid = r.amount; let paid_on: string | null = addDays(due, Math.floor(between(-6, 9)));
     if (paid_on > today) { paid_on = null; paid = 0; status = due < today ? "overdue" : "issued"; }
-    if (status === "paid" && r.m >= 9 && r.m <= 11 && late < 0.3) { status = "overdue"; paid = 0; paid_on = null; }
+    if (status === "paid" && r.m >= 9 && r.m <= 11 && late < 0.45) { status = "overdue"; paid = 0; paid_on = null; }
     if (status === "issued" && late < 0.25) { status = "partial"; paid = r2(r.amount * 0.4); }
     if (status === "overdue" && late < 0.05) { status = "partial"; paid = r2(r.amount * 0.5); }
     const ship = Math.round(r.amount / between(2.6, 4.2));
@@ -178,18 +195,18 @@ export function seedSales() {
   // ---- sales costs 2026 (feed net in Sales Reports)
   const expenses: Record<string, unknown>[] = [];
   const EXP: [string, number, number, string[]][] = [
-    ["Samples & courier", 900, 3200, ["Courier of fit samples", "PP samples to buyer office", "Salesman samples courier"]],
-    ["Travel & visits", 1500, 6500, ["Buyer office visit", "Sourcing trip", "Factory audit visit hosting"]],
-    ["Trade fairs", 6000, 14000, ["Apparel sourcing fair booth", "Textile expo booth"]],
-    ["Agent commission", 2500, 9000, ["Buying agent commission"]],
-    ["Lab testing", 600, 2600, ["Shrinkage & colour-fastness tests", "Pre-shipment lab tests"]],
-    ["Marketing & catalogues", 400, 2200, ["Capability catalogue print", "Website & photos"]],
-    ["Client entertainment", 200, 1200, ["Buyer dinner", "Visit lunch"]],
-    ["Software & tools", 150, 900, ["PLM / costing tool licence", "Video calls licence"]],
+    ["Samples & courier", 120, 420, ["Courier of fit samples", "PP samples to buyer office", "Salesman samples courier"]],
+    ["Travel & visits", 350, 1700, ["Buyer office visit", "Sourcing trip", "Factory audit visit hosting"]],
+    ["Trade fairs", 2200, 4800, ["Apparel sourcing fair booth", "Textile expo booth"]],
+    ["Agent commission", 300, 1200, ["Buying agent commission"]],
+    ["Lab testing", 150, 600, ["Shrinkage & colour-fastness tests", "Pre-shipment lab tests"]],
+    ["Marketing & catalogues", 120, 600, ["Capability catalogue print", "Website & photos"]],
+    ["Client entertainment", 60, 280, ["Buyer dinner", "Visit lunch"]],
+    ["Software & tools", 50, 180, ["PLM / costing tool licence", "Video calls licence"]],
   ];
   let e = 0;
   for (let m = 1; m <= 12; m++) {
-    const n = 4 + Math.floor(R() * 4);
+    const n = 3 + Math.floor(R() * 3);
     for (let k = 0; k < n; k++) {
       const [cat, lo, hi, what] = pick(EXP);
       if (cat === "Trade fairs" && ![3, 9].includes(m)) continue;
@@ -207,8 +224,8 @@ export function seedSales() {
   const groupsOf = (code: string) => clients.filter((c) => c.parent === code).map((c) => c.name as string);
   const requests = Array.from({ length: 11 }, (_, i) => {
     const m = pick(MAINS);
-    const qty = Math.round(between(6, 60)) * 1000;
-    const price = r2(between(1.6, 9.5));
+    const qty = Math.round(between(5, 18)) * 100;
+    const price = r2(between(1.6, 4.5));
     const date = addDays(today, -Math.floor(between(0, 75)));
     return {
       no: `SR-2026-${pad(i + 1)}`, client: m.code, product: `${pick(STYLES)} · ${pick(["SS27", "AW27", "Core", "Holiday 27"])}`, facility: pick(groupsOf(m.code).length ? groupsOf(m.code) : [m.name]),
@@ -242,8 +259,8 @@ export function seedSales() {
     "won", "won", "won", "won", "won", "won", "won", "won", "won", "lost", "lost", "lost"];
   const deals = stages.map((stage, i) => {
     const m = MAINS[i % MAINS.length];
-    const qty = Math.round(between(8, 120)) * 1000;
-    const price = r2(between(1.8, 11));
+    const qty = Math.round(between(5, 18)) * 100;
+    const price = r2(between(1.8, 4.5));
     const start = addDays("2026-01-05", Math.floor(between(0, 340)));
     const value = r2(qty * price);
     const tl: Record<string, unknown[]> = {

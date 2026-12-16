@@ -10,7 +10,7 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongo";
 import { todayPP } from "@/lib/contracts";
-import { SALES_COLLECTIONS, NUMBER_PREFIX, SALES_TEAM, seedSales, type SalesKind, REQUEST_STATUSES, MEETING_STATUSES, FOLLOWUP_STATUSES, DEAL_STAGES, EXPENSE_CATEGORIES } from "@/lib/sales";
+import { SALES_COLLECTIONS, SALES_SEED_VERSION, NUMBER_PREFIX, SALES_TEAM, seedSales, type SalesKind, REQUEST_STATUSES, MEETING_STATUSES, FOLLOWUP_STATUSES, DEAL_STAGES, EXPENSE_CATEGORIES } from "@/lib/sales";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -55,14 +55,32 @@ function clean(kind: SalesKind, src: Record<string, unknown>): Record<string, un
   return out;
 }
 
+/* Seed on first use. When SALES_SEED_VERSION goes up, the old sales_* data is first copied to
+ * sales_bak_v<old>_<kind>, then the new seed replaces it (2026-12-17 v2: realistic $25k/month, 35 clients). */
 async function ensureSeed(db: Db) {
-  if (await db.collection(SALES_COLLECTIONS.clients).estimatedDocumentCount()) return;
+  const meta = db.collection("sales_meta");
+  const cur = (await meta.findOne({ _id: "seed" as unknown as never })) as { version?: number } | null;
+  const have = await db.collection(SALES_COLLECTIONS.clients).estimatedDocumentCount();
+  if (have && (cur?.version || 1) >= SALES_SEED_VERSION) return;
   try {
-    await db.collection("sales_meta").insertOne({ _id: "seed" as unknown as never, at: new Date() });
+    await meta.insertOne({ _id: `lock-v${SALES_SEED_VERSION}` as unknown as never, at: new Date() });
   } catch {
-    // another request is seeding: wait for it briefly
-    for (let i = 0; i < 20 && !(await db.collection(SALES_COLLECTIONS.clients).estimatedDocumentCount()); i++) await new Promise((r) => setTimeout(r, 300));
+    // another request is (re)seeding: wait for it briefly
+    for (let i = 0; i < 30; i++) {
+      const m = (await meta.findOne({ _id: "seed" as unknown as never })) as { version?: number } | null;
+      if ((m?.version || 0) >= SALES_SEED_VERSION && (await db.collection(SALES_COLLECTIONS.clients).estimatedDocumentCount())) return;
+      await new Promise((r) => setTimeout(r, 300));
+    }
     return;
+  }
+  if (have) {
+    const old = cur?.version || 1;
+    for (const [kind, coll] of Object.entries(SALES_COLLECTIONS)) {
+      const docs = await db.collection(coll).find({}).toArray();
+      const bak = db.collection(`sales_bak_v${old}_${kind}`);
+      await bak.deleteMany({});
+      if (docs.length) await bak.insertMany(docs);
+    }
   }
   const data = seedSales();
   for (const [kind, coll] of Object.entries(SALES_COLLECTIONS)) {
@@ -71,6 +89,7 @@ async function ensureSeed(db: Db) {
     if (docs.length) await db.collection(coll).insertMany(docs.map((d) => ({ ...d })));
   }
   await db.collection(SALES_COLLECTIONS.clients).createIndex({ code: 1 }).catch(() => {});
+  await meta.updateOne({ _id: "seed" as unknown as never }, { $set: { version: SALES_SEED_VERSION, at: new Date() } }, { upsert: true });
 }
 
 export async function GET() {
