@@ -1,6 +1,15 @@
 /* /api/interviews
  *
  *   GET  ?candidate_no=CAN-YYYY-NNN&outcome=pending|pass|fail
+ *        → old shape (up to 200, newest first) — Recruitment uses this.
+ *
+ *   GET  ?tab=upcoming|waiting|passed|failed|all&limit=25&cursor=…
+ *        &q=<name or phone>&position=…&from=YYYY-MM-DD&to=YYYY-MM-DD
+ *        &result=pass|hold|fail|pending
+ *        → YHR → Interview page, paged for 1,000+ interviews:
+ *          { ok, items (each with `cand` = applicant name/phone/photo),
+ *            next_cursor | null, counts {upcoming,waiting,passed,failed,all},
+ *            positions [] }. Upcoming is oldest-first, the rest newest-first.
  *
  *   POST { candidate_no, scheduled_at, line_leader, location?, outcome?, score?, notes? }
  *        → creates an interview record, auto-generates INT-YYYY-NNN number
@@ -14,6 +23,8 @@
  *   PATCH { no, status?: scheduled|done|cancelled, outcome?: pass|fail,
  *           meeting_link?, notes? }
  *
+ *   PATCH { no, resend_invite: true } → send the interview invite again.
+ *
  *   PATCH { no, result: { interviewer, scores: {experience, skills,
  *           communication, attitude, language} (1–5), overall?, notes?,
  *           recommendation: pass|hold|fail } }
@@ -26,31 +37,163 @@
  * by the line leader / production supervisor for sewing operators; HR-only for
  * office roles. Walk-in candidates often interview same-day.
  *
+ * Booking also sends the applicant an invite (lib/interview-invite.ts) on the
+ * channel they gave at JOIN (email / Telegram), stored as `invite`.
+ * Audio + co-pilot notes: /api/interviews/audio and /api/interviews/ai;
+ * the interview keeps `audio`, `audioDeleteAfter`, `ai` and `transcript`.
+ *
  * Records live in Mongo collection `interviews`. Owned by HR PA.
  */
 
 import { NextResponse } from "next/server";
+import type { Db, Document, Filter } from "mongodb";
 import { getDb } from "@/lib/mongo";
+import { sendInterviewInvite } from "@/lib/interview-invite";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const COLLECTION = "interviews";
 
+let indexed = false;
+async function ensureIndexes(db: Db) {
+  if (indexed) return;
+  indexed = true;
+  const col = db.collection(COLLECTION);
+  await Promise.all([
+    col.createIndex({ scheduled_at: -1, no: -1 }),
+    col.createIndex({ status: 1, outcome: 1, scheduled_at: -1 }),
+    col.createIndex({ position: 1, scheduled_at: -1 }),
+    col.createIndex({ candidate_no: 1 }),
+  ]).catch(() => {
+    indexed = false;
+  });
+}
+
+const TABS = ["upcoming", "waiting", "passed", "failed", "all"] as const;
+type Tab = (typeof TABS)[number];
+const LIVE = { status: { $nin: ["cancelled", "rescheduled", "archived"] } };
+
+function tabFilter(tab: Tab, nowIso: string): Filter<Document> {
+  switch (tab) {
+    case "upcoming":
+      return { status: "scheduled", outcome: { $nin: ["pass", "fail"] }, "result.recommendation": { $ne: "hold" }, scheduled_at: { $gt: nowIso } };
+    case "waiting":
+      return {
+        ...LIVE,
+        outcome: { $nin: ["pass", "fail"] },
+        $or: [{ status: { $ne: "scheduled" } }, { scheduled_at: { $lte: nowIso } }, { "result.recommendation": "hold" }],
+      };
+    case "passed":
+      return { ...LIVE, outcome: "pass" };
+    case "failed":
+      return { ...LIVE, outcome: "fail" };
+    default:
+      return {};
+  }
+}
+
+const reEsc = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const enc = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
+const dec = (v: string) => {
+  try {
+    return JSON.parse(Buffer.from(v, "base64url").toString()) as { s: string; n: string };
+  } catch {
+    return null;
+  }
+};
+
+async function pagedList(db: Db, sp: URLSearchParams) {
+  await ensureIndexes(db);
+  const col = db.collection(COLLECTION);
+  const tab = (TABS as readonly string[]).includes(sp.get("tab") || "") ? (sp.get("tab") as Tab) : "all";
+  const limit = Math.min(100, Math.max(5, Number(sp.get("limit")) || 25));
+  const nowIso = new Date().toISOString();
+
+  // Filters shared by the list and the tab counts.
+  const base: Filter<Document>[] = [];
+  const q = (sp.get("q") || "").trim().slice(0, 60);
+  if (q) {
+    const digits = q.replace(/\D/g, "");
+    const or: Filter<Document>[] = [{ candidate_name: { $regex: reEsc(q), $options: "i" } }, { no: q.toUpperCase() }, { candidate_no: q.toUpperCase() }];
+    if (digits.length >= 3) or.push({ candidate_phone: { $regex: digits.split("").join("\\D*") } });
+    base.push({ $or: or });
+  }
+  const position = (sp.get("position") || "").slice(0, 80);
+  if (position) base.push({ position });
+  const from = sp.get("from"), to = sp.get("to");
+  if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) base.push({ scheduled_at: { $gte: new Date(`${from}T00:00:00+07:00`).toISOString() } });
+  if (to && /^\d{4}-\d{2}-\d{2}$/.test(to)) base.push({ scheduled_at: { $lte: new Date(`${to}T23:59:59+07:00`).toISOString() } });
+  const result = sp.get("result");
+  if (result === "pass" || result === "fail") base.push({ outcome: result });
+  else if (result === "hold") base.push({ "result.recommendation": "hold" });
+  else if (result === "pending") base.push({ result: null, outcome: { $nin: ["pass", "fail"] } });
+
+  const and = (extra: Filter<Document>) => {
+    const parts = [...base, extra].filter((f) => Object.keys(f).length);
+    return parts.length ? { $and: parts } : {};
+  };
+
+  const asc = tab === "upcoming";
+  const cur = sp.get("cursor") ? dec(sp.get("cursor") as string) : null;
+  const page: Filter<Document> = cur
+    ? {
+        $or: [
+          { scheduled_at: { [asc ? "$gt" : "$lt"]: cur.s } },
+          { scheduled_at: cur.s, no: { [asc ? "$gt" : "$lt"]: cur.n } },
+        ],
+      }
+    : {};
+  const listFilter = and({ ...tabFilter(tab, nowIso), ...(cur ? { $and: [page] } : {}) });
+  const docs = await col
+    .find(listFilter, { projection: { result: 1, no: 1, candidate_no: 1, candidate_name: 1, candidate_phone: 1, position: 1, job_posting_no: 1, mode: 1, location: 1, meeting_link: 1, scheduled_at: 1, duration_min: 1, status: 1, outcome: 1, line_leader: 1, created_by: 1, invite: 1, ai: 1, "transcript.status": 1, "audio.at": 1, "audio.size": 1, audioDeleteAfter: 1, demo: 1 } })
+    .sort({ scheduled_at: asc ? 1 : -1, no: asc ? 1 : -1 })
+    .limit(limit + 1)
+    .toArray();
+  const more = docs.length > limit;
+  const items = docs.slice(0, limit);
+  const last = items[items.length - 1];
+
+  // The applicant's name / phone / photo for the page, in one query.
+  const nos = Array.from(new Set(items.map((d) => d.candidate_no).filter(Boolean)));
+  const cands = nos.length
+    ? await db
+        .collection("candidates")
+        .find({ no: { $in: nos } }, { projection: { _id: 0, no: 1, name_en: 1, name_kh: 1, phone: 1, email: 1, telegram: 1, photo_id: 1, photo_url: 1, position: 1, stage: 1, demo: 1 } })
+        .toArray()
+    : [];
+  const byNo = new Map(cands.map((c) => [c.no, c]));
+
+  const counts: Record<string, number> = {};
+  if (!cur) {
+    await Promise.all(TABS.map(async (t) => (counts[t] = await col.countDocuments(and(tabFilter(t, nowIso))))));
+  }
+  const positions = !cur ? (await col.distinct("position", { position: { $nin: [null, ""] } })).sort() : undefined;
+
+  return {
+    ok: true,
+    tab,
+    items: items.map((d) => ({ ...d, cand: byNo.get(d.candidate_no) || null })),
+    next_cursor: more && last ? enc({ s: last.scheduled_at, n: last.no }) : null,
+    ...(cur ? {} : { counts, positions }),
+  };
+}
+
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
+    const db = await getDb();
+    if (searchParams.has("tab") || searchParams.has("limit")) return NextResponse.json(await pagedList(db, searchParams));
+
     const candidate_no = searchParams.get("candidate_no");
     const outcome = searchParams.get("outcome");
-
-    const db = await getDb();
     const filter: Record<string, unknown> = {};
     if (candidate_no) filter.candidate_no = candidate_no;
     if (outcome) filter.outcome = outcome;
 
     const docs = await db
       .collection(COLLECTION)
-      .find(filter)
+      .find(filter, { projection: { transcript: 0 } })
       .sort({ scheduled_at: -1, no: -1 })
       .limit(200)
       .toArray();
@@ -109,6 +252,7 @@ async function book(body: Record<string, unknown>) {
       no: await nextIntNo(col),
       candidate_no,
       candidate_name: cand.name_en || cand.name_kh || null,
+      candidate_phone: cand.phone || null,
       position: cand.position || null,
       job_posting_no: cand.job_posting_no || null,
       mode,
@@ -200,6 +344,15 @@ export async function PATCH(req: Request) {
       set.outcome = r.recommendation === "hold" ? "pending" : r.recommendation;
     }
     const db = await getDb();
+    if (body.resend_invite === true) {
+      const iv = await db.collection(COLLECTION).findOne({ no });
+      if (!iv) return NextResponse.json({ ok: false, error: "Interview not found." }, { status: 404 });
+      const cand = await db.collection("candidates").findOne({ no: iv.candidate_no });
+      if (!cand) return NextResponse.json({ ok: false, error: "Candidate not found." }, { status: 404 });
+      set.invite = await sendInterviewInvite(db, iv as never, cand as never);
+    }
+    // Audio is kept 90 days after the hire / no-hire decision, then deleted.
+    if (set.outcome === "pass" || set.outcome === "fail") set.audioDeleteAfter = new Date(Date.now() + 90 * 864e5);
     const r = await db.collection(COLLECTION).findOneAndUpdate({ no }, { $set: set }, { returnDocument: "after" });
     if (!r) return NextResponse.json({ ok: false, error: "Interview not found." }, { status: 404 });
     return NextResponse.json({ ok: true, item: r });
