@@ -19,8 +19,12 @@ import {
   Landmark,
   UserMinus,
   CookingPot,
+  Users,
+  CalendarX2,
+  CalendarDays,
   DoorOpen,
   Building2,
+  Percent,
   BanknoteArrowUp,
 } from "lucide-react";
 import GeneralAIAgent from "../general-ag";
@@ -50,6 +54,7 @@ const SALARY_BILL_ICONS = {
   Incentive: Trophy,                 // production reward
   "Permit Fee": Landmark,            // fee paid to the government
   "Resign Payment": BanknoteArrowUp, // final pay for a leaver
+  TOS: Percent,                      // tax on salary
 };
 
 const YHR = ({ onBack }) => {
@@ -102,6 +107,19 @@ const YHR = ({ onBack }) => {
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
+  // Common to every HR team member, whatever their level. The other tiles
+  // will later show per role (salary bill only, attendance only, permits…).
+  const commonModules = [
+    { title: "My Team", icon: Users, color: "from-indigo-500 to-violet-600", shadow: "shadow-indigo-200",
+      onClick: () => navigate("/dashboard/hr/employees") },
+    { title: "Leave", icon: CalendarX2, color: "from-blue-500 to-blue-600", shadow: "shadow-blue-200",
+      onClick: () => setIsBotOpen(true) },
+    { title: "Attendance", icon: Fingerprint, color: "from-orange-500 to-orange-600", shadow: "shadow-orange-200",
+      onClick: () => setShowAttendantSubMenu(true) },
+    { title: "HR Calendar", icon: CalendarDays, color: "from-green-500 to-green-600", shadow: "shadow-green-200",
+      onClick: () => setIsBotOpen(true) },
+  ];
+
   // HR flow first (Recruitment → … → Resign), then the government systems.
   const yhrModules = [
     {
@@ -123,12 +141,6 @@ const YHR = ({ onBack }) => {
       title: "Benefit Profile",
       color: "bg-gradient-to-br from-indigo-500 to-indigo-600",
       shadow: "shadow-indigo-200",
-      hasSubMenu: true,
-    },
-    {
-      title: "Attendance",
-      color: "bg-gradient-to-br from-orange-500 to-orange-600",
-      shadow: "shadow-orange-200",
       hasSubMenu: true,
     },
     {
@@ -185,6 +197,11 @@ const YHR = ({ onBack }) => {
       color: "bg-gradient-to-br from-orange-500 to-orange-600",
       shadow: "shadow-orange-200",
     },
+    {
+      title: "TOS",
+      color: "bg-gradient-to-br from-teal-500 to-teal-600",
+      shadow: "shadow-teal-200",
+    },
   ];
 
   const handleSalaryBillClick = (module) => {
@@ -194,6 +211,7 @@ const YHR = ({ onBack }) => {
       Incentive: "/dashboard/weekly-incentive",
       "Permit Fee": "/dashboard/permit-fee",
       "Resign Payment": "/dashboard/resign-payment",
+      TOS: "/dashboard/tax-on-salary",
     };
     const route = routeMap[module.title];
     if (route) {
@@ -266,9 +284,31 @@ const YHR = ({ onBack }) => {
       {/* Main Content */}
       <div className="flex-1 overflow-y-auto p-6 sm:p-8 bg-gradient-to-b from-gray-50 to-gray-100">
         {!showAttendantSubMenu && !showFWCMSSubMenu && !showBenefitSubMenu ? (
-          <div className="max-w-7xl mx-auto">
+          <div className="max-w-[1500px] mx-auto flex flex-col lg:flex-row gap-8 lg:gap-0">
+            {/* Common column — the same 4 for every HR team member */}
+            <div className="lg:w-[170px] shrink-0 lg:pr-8 lg:border-r lg:border-black">
+              <h2 className="text-2xl font-bold text-black mb-6 opacity-0 hidden lg:block select-none" aria-hidden="true">.</h2>
+              <div className="grid grid-cols-4 lg:grid-cols-1 gap-4">
+                {commonModules.map((m) => {
+                  const Icon = m.icon;
+                  return (
+                    <button
+                      key={m.title}
+                      onClick={m.onClick}
+                      className={`bg-gradient-to-br ${m.color} ${m.shadow} text-white rounded-xl shadow-lg hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 flex flex-col items-center justify-center gap-2 h-[120px] w-full relative overflow-hidden group`}
+                    >
+                      <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                      <div className="relative z-10 flex items-center justify-center w-12 h-12 bg-white/15 rounded-xl ring-1 ring-white/25">
+                        <Icon className="w-7 h-7 text-white" strokeWidth={1.75} />
+                      </div>
+                      <span className="relative z-10 font-bold text-xs text-center leading-tight">{translateModuleTitle(m.title)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
             {/* Two Column Layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 relative">
+            <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-0 relative lg:pl-8">
               {/* Left Column - YHR Modules */}
               <div className="flex flex-col pr-0 lg:pr-12 pb-8 lg:pb-0">
                 <h2 className="text-2xl font-bold text-black mb-6">
