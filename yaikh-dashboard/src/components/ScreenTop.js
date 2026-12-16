@@ -11,19 +11,30 @@ import { useLocation } from "react-router-dom";
 const h = React.createElement;
 export const NAV_BOTTOM = 146; // window y just under the 3-mode nav (top 80 + 56 high + the avatar ring)
 
+// Routes that show no site header. There the 64 px kept for the header would be an empty dark strip,
+// so the nav moves up by that much and the band under it shrinks to match.
+const NO_HEADER = ["purchase-requisition-form", "verify-pr", "approval-pr", "pay-pr", "ticket", "y-shop", "ytm-shop", "ytm",
+  "traffic-light", "pwip", "call-out", "yhr", "salary-bill", "shipping/request", "money-claim"];
+export const HEADER_ROOM = 64;
+export const hidesSiteHeader = (pathname) => NO_HEADER.some((p) => (pathname || "").includes(p));
+export const navBottom = (pathname) => NAV_BOTTOM - (hidesSiteHeader(pathname) ? HEADER_ROOM : 0);
+
 // Solid band behind the fixed nav: above the page (z 45), below the site header (z 50) and the nav (z 60).
-export const NavCover = () => h("div", { "aria-hidden": true, className: "fixed top-0 left-0 right-0 z-[45] bg-slate-900", style: { height: NAV_BOTTOM } });
+export const NavCover = () => {
+  const { pathname } = useLocation();
+  return h("div", { "aria-hidden": true, className: "fixed top-0 left-0 right-0 z-[45] bg-slate-900", style: { height: navBottom(pathname) } });
+};
 
 // ref for the screen wrapper + its top padding, so the toolbar starts 4 px under the band.
 export const useScreenTop = () => {
   const ref = useRef(null);
   const { pathname } = useLocation();
-  const [pad, setPad] = useState(NAV_BOTTOM + 4 - 64);
+  const [pad, setPad] = useState(navBottom(pathname) + 4 - 64);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY; // the site header's height on routes that show it
-    setPad(Math.max(8, Math.round(NAV_BOTTOM + 4 - top)));
+    setPad(Math.max(8, Math.round(navBottom(pathname) + 4 - top)));
   }, [pathname]);
   return [ref, pad];
 };

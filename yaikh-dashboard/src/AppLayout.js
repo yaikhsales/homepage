@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { hidesSiteHeader, HEADER_ROOM } from "./components/ScreenTop";
 import { useLocation, useNavigate, Outlet } from "react-router-dom";
 import {
   Search,
@@ -937,21 +938,7 @@ const AppLayout = () => {
                     background: transparent;
                 }
             `}</style>
-      {!location.pathname.includes("purchase-requisition-form") &&
-        !location.pathname.includes("verify-pr") &&
-        !location.pathname.includes("approval-pr") &&
-        !location.pathname.includes("pay-pr") &&
-        !location.pathname.includes("ticket") &&
-        !location.pathname.includes("y-shop") &&
-        !location.pathname.includes("ytm-shop") &&
-        !location.pathname.includes("ytm") &&
-        !location.pathname.includes("traffic-light") &&
-        !location.pathname.includes("pwip") &&
-        !location.pathname.includes("call-out") &&
-        !location.pathname.includes("yhr") &&
-        !location.pathname.includes("salary-bill") &&
-        !location.pathname.includes("shipping/request") &&
-        !location.pathname.includes("money-claim") && <Header />}
+      {!hidesSiteHeader(location.pathname) && <Header />}
 
       {/* Yai Data panel — horizontal row: Yai Agents · Agent Collective · Big Brain
           (shown on every page, not just home). Hidden while a chat modal
@@ -959,7 +946,7 @@ const AppLayout = () => {
       {!isYaiDataBotOpen && (
         <div
           className="fixed z-[60] text-white animate-in fade-in slide-in-from-left duration-1000"
-          style={{ left: yaiPanelPos.x, top: yaiPanelPos.y, userSelect: 'none' }}
+          style={{ left: yaiPanelPos.x, top: yaiPanelPos.y - (hidesSiteHeader(location.pathname) ? HEADER_ROOM : 0), userSelect: 'none' }}
         >
           {/* 3-mode nav: My Task Agent (current, orange) · Agent Collective (blue) · Big Brain (green) */}
           <div
