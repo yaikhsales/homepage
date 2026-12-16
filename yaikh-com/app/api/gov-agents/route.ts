@@ -44,10 +44,11 @@ async function sources(db: Db, today: string) {
   const wage = new Map(bps.map((b) => [String(b.employee_no), Number(b.base_salary_usd) || 0]));
   const out: Record<ItemSource, Item[]> = {
     none: [],
-    new_hires: active.filter((p) => String(p.hire_date || "") >= since30).map((p) => toItem(p)),
+    // started in the last 30 days (people who start later are not due yet)
+    new_hires: active.filter((p) => { const d = String(p.hire_date || ""); return d >= since30 && d <= today; }).map((p) => toItem(p)),
     leavers: leavers.map((r) => ({ employee_no: String(r.employee_no), name_en: r.name_en, name_kh: r.name_kh, section: r.department, line: r.line || null, position: r.position, date: r.last_day })),
     foreign: foreignAll.map((p) => toItem(p)),
-    foreign_new: foreignAll.filter((p) => String(p.hire_date || "") >= since90).map((p) => toItem(p)),
+    foreign_new: foreignAll.filter((p) => { const d = String(p.hire_date || ""); return d >= since90 && d <= today; }).map((p) => toItem(p)),
     nssf_all: active.map((p) => ({ ...toItem(p), wage_usd: wage.get(String(p.no)) || 0 })),
     headcount: [],
   };

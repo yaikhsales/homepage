@@ -91,7 +91,7 @@ export default function GovAgent({ onBack }) {
 
   return (
     <div className="fixed inset-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden">
-      <div className="px-6 lg:px-8 py-3 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+      <div className="px-6 lg:px-8 py-3 border-b border-slate-100 flex items-center justify-between gap-3 bg-white shrink-0">
         <div className="flex items-center gap-4 min-w-0">
           <button onClick={handleBack} className="p-2 hover:bg-slate-50 rounded-full text-slate-400 hover:text-slate-600 border border-slate-100 shadow-sm"><ArrowLeft size={20} /></button>
           <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${ACCENT[portal] || ACCENT.nssf} text-white flex items-center justify-center shrink-0`}><Bot size={20} /></div>
@@ -100,7 +100,9 @@ export default function GovAgent({ onBack }) {
             <div className="text-xs text-slate-400 truncate">{P ? `${P.km} · ${P.full} · ${P.owner}` : COMPANY}</div>
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex-1 flex items-center justify-end gap-2 min-w-0">
+          {/* the top bar hides the page's back/title block, so the agent's name sits here too */}
+          {P && <div className="mr-auto min-w-0 flex items-baseline gap-2"><span className="text-base font-black text-slate-800 uppercase tracking-tight">{P.name} Agent</span><span className="text-xs text-slate-400 truncate">{P.km} · {P.full}</span></div>}
           {P && <a href={P.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-indigo-700 px-2 py-1.5"><ExternalLink size={13} /> Open the government site</a>}
           <button onClick={askAgent} disabled={!data} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold border border-indigo-200 text-indigo-700 hover:bg-indigo-50"><Sparkles size={15} /> Ask the agent</button>
         </div>
