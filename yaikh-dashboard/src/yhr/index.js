@@ -114,7 +114,7 @@ const YHR = ({ onBack }) => {
     { title: "My Team", icon: Users, color: "from-indigo-500 to-violet-600", shadow: "shadow-indigo-200",
       onClick: () => navigate("/dashboard/hr/employees") },
     // The person's own payslip (Gamini 12-16): not payroll, so it sits here.
-    { title: "Monthly Salary", icon: Wallet, color: "from-blue-500 to-blue-600", shadow: "shadow-blue-200",
+    { title: "Payslip", icon: Wallet, color: "from-blue-500 to-blue-600", shadow: "shadow-blue-200",
       onClick: () => navigate("/dashboard/my-payslip") },
     { title: "Leave", icon: CalendarX2, color: "from-blue-500 to-blue-600", shadow: "shadow-blue-200",
       onClick: () => setIsBotOpen(true) },
