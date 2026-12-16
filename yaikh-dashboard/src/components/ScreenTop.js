@@ -9,13 +9,13 @@ import React, { useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 const h = React.createElement;
-export const NAV_BOTTOM = 146; // window y just under the 3-mode nav (top 80 + 56 high + the avatar ring)
+export const NAV_BOTTOM = 56; // window y just under the ONE top bar (Home · languages · Cover · 3 agents), 56 px high
 
 // Routes that show no site header. There the 64 px kept for the header would be an empty dark strip,
 // so the nav moves up by that much and the band under it shrinks to match.
 const NO_HEADER = ["purchase-requisition-form", "verify-pr", "approval-pr", "pay-pr", "ticket", "y-shop", "ytm-shop", "ytm",
   "traffic-light", "pwip", "call-out", "yhr", "salary-bill", "shipping/request", "money-claim"];
-export const HEADER_ROOM = 64;
+export const HEADER_ROOM = 0; // the site header row is gone (merged into the top bar) — nothing to subtract any more
 export const hidesSiteHeader = (pathname) => NO_HEADER.some((p) => (pathname || "").includes(p));
 export const navBottom = (pathname) => NAV_BOTTOM - (hidesSiteHeader(pathname) ? HEADER_ROOM : 0);
 

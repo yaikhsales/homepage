@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from "react";
-import { hidesSiteHeader, HEADER_ROOM } from "./components/ScreenTop";
 import { useLocation, useNavigate, Outlet } from "react-router-dom";
 import {
   Search,
@@ -8,7 +7,8 @@ import {
   MessageCircle,
 } from "lucide-react";
 
-import Header from "./components/Header";
+import LangFlags from "./components/LangFlags";
+import { openCover, coverButtonLabel } from "./components/ExperienceCover";
 import SectionContainer from "./components/SectionContainer";
 import AppsDeviceShowcase from "./components/AppsDeviceShowcase";
 import { DASHBOARD_DATA } from "./data/module";
@@ -30,24 +30,6 @@ import { MRP_CARDS } from "./data/mrpCards";
 import { YPI_CARDS } from "./data/ypiCards";
 import { DIGITAL_AUDIT_CARDS, ENERGY_CARDS, WASTE_CARDS, AIR_CARDS } from "./data/csrCards";
 
-// Claude attribution badge — Anthropic brand orange sparkle + "Claude" label.
-// Shown next to every Yai mode name in the nav to make the runtime visible.
-const ClaudeBadge = ({ size = "sm" }) => (
-  <span
-    className={`flex items-center gap-1 ${size === "sm" ? "ml-1" : "ml-2"} px-2 py-0.5 rounded-full bg-white/5 border border-white/10`}
-    title="Powered by Claude · Anthropic"
-  >
-    <svg viewBox="0 0 24 24" className={size === "sm" ? "w-3.5 h-3.5" : "w-4 h-4"} xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path
-        fill="#D97757"
-        d="M12 1.5c.3 2.7.9 4.7 2 6s2.9 2.2 5.5 2.5c-2.6.3-4.4 1.2-5.5 2.5s-1.7 3.3-2 6c-.3-2.7-.9-4.7-2-6s-2.9-2.2-5.5-2.5c2.6-.3 4.4-1.2 5.5-2.5s1.7-3.3 2-6z"
-      />
-    </svg>
-    <span className={`text-white/70 font-medium ${size === "sm" ? "text-[10px]" : "text-xs"} whitespace-nowrap`}>
-      Claude
-    </span>
-  </span>
-);
 
 // A new layout component to hold the shared UI (Header, Background)
 // Admin & Support sub-menus → the matching simulated-factory screen on the M1
@@ -89,7 +71,7 @@ export const LIVE_DATA_VIEW = {
 };
 
 const AppLayout = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -98,6 +80,8 @@ const AppLayout = () => {
   // both standalone (V2 dev :3002) and embedded under yaikh-com. The
   // constellation renders when pathname is exactly "/".
   const isHome = location.pathname === "/";
+  // YQMS module screens keep their own language strip, so the bar shows no flags/cover there (as the old header did)
+  const yqmsTopbar = /^\/dashboard\/yqms\/[^/]+/.test(location.pathname) || /^\/quality-pad\//.test(location.pathname);
   // The module grid (all department columns) is zoomed down to the screen width so
   // every column is visible at once; no column sits off-screen or behind a scroll.
   const gridRowRef = useRef(null);
@@ -123,38 +107,6 @@ const AppLayout = () => {
     const t = setTimeout(fit, 600);
     return () => { if (ro) ro.disconnect(); window.removeEventListener("resize", fit); clearTimeout(t); if (main) main.style.overflowX = ""; };
   }, [isHome]);
-
-  // ── Draggable Yai Data panel ──────────────────────────────────────
-  // The whole chatbot icon + dropdown can be dragged anywhere. The
-  // "Yai Data" header is the drag handle (cursor-move).
-  const [yaiPanelPos, setYaiPanelPos] = useState({ x: 24, y: 80 });
-  const yaiDragRef = useRef({ dragging: false });
-
-  const handleYaiPanelMouseDown = (e) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    yaiDragRef.current = {
-      dragging: true,
-      startX: e.clientX,
-      startY: e.clientY,
-      origX: yaiPanelPos.x,
-      origY: yaiPanelPos.y,
-    };
-    const move = (ev) => {
-      if (!yaiDragRef.current.dragging) return;
-      setYaiPanelPos({
-        x: yaiDragRef.current.origX + (ev.clientX - yaiDragRef.current.startX),
-        y: yaiDragRef.current.origY + (ev.clientY - yaiDragRef.current.startY),
-      });
-    };
-    const up = () => {
-      yaiDragRef.current.dragging = false;
-      document.removeEventListener('mousemove', move);
-      document.removeEventListener('mouseup', up);
-    };
-    document.addEventListener('mousemove', move);
-    document.addEventListener('mouseup', up);
-  };
 
   const [isGMChatOpen, setGMChatOpen] = useState(false);
   const [isDropdownOpen, setDropdownOpen] = useState(false);
@@ -938,23 +890,39 @@ const AppLayout = () => {
                     background: transparent;
                 }
             `}</style>
-      {!hidesSiteHeader(location.pathname) && <Header />}
-
-      {/* Yai Data panel — horizontal row: Yai Agents · Agent Collective · Big Brain
-          (shown on every page, not just home). Hidden while a chat modal
-          is open so the modal's own header can own the top of the screen. */}
-      {!isYaiDataBotOpen && (
-        <div
-          className="fixed z-[60] text-white animate-in fade-in slide-in-from-left duration-1000"
-          style={{ left: yaiPanelPos.x, top: yaiPanelPos.y - (hidesSiteHeader(location.pathname) ? HEADER_ROOM : 0), userSelect: 'none' }}
+      {/* ONE compact top bar (Gamini 2026-12-16): Home · languages · Cover page · My Task Agent ·
+          Agent Collective · Big Brain. It replaces the site header row + the floating agent row, so the
+          page content gets the height. 56 px high (NAV_BOTTOM in ScreenTop.js); it stops at the docked
+          PA panel and scrolls sideways if it ever runs out of room. */}
+      <style>{`
+        .yai-topbar { scrollbar-width: none; }
+        .yai-topbar::-webkit-scrollbar { display: none; }
+        body.yai-pa-open .yai-topbar { right: 484px; }
+        @media (max-width: 1439px) { .yai-topbar .yai-flag-label { display: none; } }
+        body.yai-pa-open .yai-topbar .yai-flag-label { display: none; }
+        @media (max-width: 767px) { body.yai-pa-open .yai-topbar { right: 0; } .yai-topbar .yai-agent-label { display: none; } }
+      `}</style>
+      {/* in-flow spacer where the old header row sat, so every page starts under the bar */}
+      <div aria-hidden className="h-14 shrink-0" />
+      <div className="yai-topbar fixed top-0 left-0 right-0 z-[60] h-14 bg-slate-900 text-white flex items-center gap-2 sm:gap-3 px-3 overflow-x-auto shadow-md" style={{ userSelect: "none" }}>
+        <button
+          onClick={() => { window.location.href = "/"; }}
+          aria-label="Back to yaikh.com homepage"
+          className="shrink-0 px-3 sm:px-4 py-1.5 rounded-full bg-yai-orange text-white text-sm font-semibold hover:bg-yai-orange/90 transition shadow-md"
         >
-          {/* 3-mode nav: My Task Agent (current, orange) · Agent Collective (blue) · Big Brain (green) */}
-          <div
-            className="flex items-center gap-6"
-            onMouseDown={handleYaiPanelMouseDown}
-            title="Drag to move"
-            style={{ cursor: "move" }}
+          ← Home
+        </button>
+        {!yqmsTopbar && <div className="shrink-0"><LangFlags /></div>}
+        {!yqmsTopbar && (
+          <button
+            type="button"
+            onClick={openCover}
+            className="shrink-0 px-3 py-1.5 rounded-full border border-white/25 bg-white/10 text-white text-sm font-semibold hover:bg-white/20 transition whitespace-nowrap"
           >
+            {coverButtonLabel(language)}
+          </button>
+        )}
+        <div className="shrink-0 w-px h-8 bg-white/15 mx-1" />
             {/* Orange My Task Agent — the task-agent view lives at "/", so from
                 any other page this has to navigate there. It used to be an
                 inert div, which is why clicking it did nothing off the home
@@ -966,10 +934,10 @@ const AppLayout = () => {
                 if (!isHome) navigate("/");
               }}
               title={isHome ? "My Task Agent — where you are now" : "Go to My Task Agent"}
-              className={`flex items-center gap-3 ${isHome ? "cursor-default" : "cursor-pointer hover:scale-105 transition-transform"}`}
+              className={`shrink-0 flex items-center gap-2 ${isHome ? "cursor-default" : "cursor-pointer hover:scale-105 transition-transform"}`}
             >
               <div
-                className="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0 ring-4 ring-orange-400/60 ring-offset-2 ring-offset-slate-900"
+                className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0 ring-2 ring-orange-400/70 ring-offset-1 ring-offset-slate-900"
                 style={{
                   background: "radial-gradient(circle at 30% 25%, #fed7aa 0%, #f97316 55%, #c2410c 100%)",
                   boxShadow: "inset -4px -4px 8px rgba(0,0,0,0.30), inset 3px 3px 6px rgba(255,255,255,0.35), 0 4px 16px rgba(249,115,22,0.55)",
@@ -977,10 +945,9 @@ const AppLayout = () => {
               >
                 <img src={process.env.PUBLIC_URL + "/assets/modules-image/top-bot.png"} alt="Yai" className="w-full h-full rounded-full object-cover" />
               </div>
-              <span className="text-orange-400 font-bold text-xl whitespace-nowrap">
+              <span className="yai-agent-label text-orange-400 font-bold text-base whitespace-nowrap">
                 {t('My Task Agent')}
               </span>
-              <ClaudeBadge />
             </button>
 
             {/* Blue Agent Collective — switch */}
@@ -991,10 +958,10 @@ const AppLayout = () => {
                 setBotModuleContext(null);
                 setYaiDataBotOpen(true);
               }}
-              className="flex items-center gap-3 cursor-pointer group hover:scale-105 transition-transform"
+              className="shrink-0 flex items-center gap-2 cursor-pointer group hover:scale-105 transition-transform"
             >
               <div
-                className="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
+                className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
                 style={{
                   background: "radial-gradient(circle at 30% 25%, #93c5fd 0%, #3b82f6 55%, #1d4ed8 100%)",
                   boxShadow: "inset -4px -4px 8px rgba(0,0,0,0.30), inset 3px 3px 6px rgba(255,255,255,0.35), 0 4px 12px rgba(59,130,246,0.4)",
@@ -1002,10 +969,9 @@ const AppLayout = () => {
               >
                 <img src={process.env.PUBLIC_URL + "/assets/modules-image/yai1.png"} alt="Yai" className="w-full h-full rounded-full object-cover" />
               </div>
-              <span className="text-blue-400 font-bold text-xl whitespace-nowrap">
+              <span className="yai-agent-label text-blue-400 font-bold text-base whitespace-nowrap">
                 {t('Agent Collective')}
               </span>
-              <ClaudeBadge />
             </button>
 
             {/* Green Big Brain — switch */}
@@ -1014,10 +980,10 @@ const AppLayout = () => {
                 setYaiVersion("yai2");
                 setYaiDataBotOpen(true);
               }}
-              className="flex items-center gap-3 cursor-pointer group hover:scale-105 transition-transform"
+              className="shrink-0 flex items-center gap-2 cursor-pointer group hover:scale-105 transition-transform"
             >
               <div
-                className="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
+                className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
                 style={{
                   background: "radial-gradient(circle at 30% 25%, #a7f3d0 0%, #10b981 55%, #047857 100%)",
                   boxShadow: "inset -4px -4px 8px rgba(0,0,0,0.30), inset 3px 3px 6px rgba(255,255,255,0.35), 0 4px 12px rgba(16,185,129,0.4)",
@@ -1025,14 +991,11 @@ const AppLayout = () => {
               >
                 <img src={process.env.PUBLIC_URL + "/assets/modules-image/yai2.png"} alt="Yai" className="w-full h-full rounded-full object-cover" />
               </div>
-              <span className="text-emerald-400 font-bold text-xl whitespace-nowrap">
+              <span className="yai-agent-label text-emerald-400 font-bold text-base whitespace-nowrap">
                 {t('Big Brain')}
               </span>
-              <ClaudeBadge />
             </button>
-          </div>
-        </div>
-      )}
+      </div>
 
       {/* Dragon Animation */}
       {showDragon && (

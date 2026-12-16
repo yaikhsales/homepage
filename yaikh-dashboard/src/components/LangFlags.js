@@ -17,7 +17,7 @@ export const LangFlags = ({ showLabels = true }) => {
   const { language, changeLanguage } = useTranslation();
   return (
     <div
-      className="flex items-center gap-2 rounded-full bg-slate-900/70 backdrop-blur px-2 py-1 border border-white/15"
+      className="flex items-center gap-1 rounded-full bg-slate-900/70 backdrop-blur px-1.5 py-0.5 border border-white/15"
       title="Language · ភាសា · 语言"
       style={{ maxWidth: 'min(calc(100vw - 110px), 560px)', overflowX: 'auto' }}
       onMouseDown={(e) => e.stopPropagation()}
@@ -41,13 +41,13 @@ export const LangFlags = ({ showLabels = true }) => {
             <img
               src={`https://flagcdn.com/w40/${f.cc}.png`}
               srcSet={`https://flagcdn.com/w80/${f.cc}.png 2x`}
-              width="28"
-              height="20"
+              width="24"
+              height="17"
               alt={f.title}
               className="rounded-[3px] shadow"
               style={{ objectFit: "cover" }}
             />
-            {showLabels && <span className="text-xs font-bold text-white/90">{f.label}</span>}
+            {showLabels && <span className="yai-flag-label text-xs font-bold text-white/90">{f.label}</span>}
           </button>
         );
       })}
