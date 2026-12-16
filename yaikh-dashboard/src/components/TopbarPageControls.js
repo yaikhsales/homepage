@@ -42,15 +42,55 @@ const isDocBtn = (b) => !!b.querySelector("svg.lucide-file-text, svg.lucide-book
 const isLogoBtn = (b) => !!b.querySelector("img") && !b.textContent.trim();
 const visible = (el) => !!(el && el.getClientRects().length);
 
+// ── ONE back arrow on the whole site (Gamini 2026-12-16): every in-page back button is hidden and the
+// top-bar arrow drives it. A back button = a button with an ArrowLeft / ChevronLeft icon, or short "Back" text.
+// Kept: pager / tab-scroll arrows (a right-arrow button sits next to them) and anything inside an overlay
+// (video / document viewers, chat panels: fixed, z ≥ 200), which keep their own close.
+const LEFT_ICON = "svg.lucide-arrow-left, svg.lucide-chevron-left, svg.lucide-move-left, svg.lucide-circle-arrow-left";
+const RIGHT_ICON = "svg.lucide-arrow-right, svg.lucide-chevron-right, svg.lucide-move-right, svg.lucide-circle-arrow-right";
+const BACK_TEXT = /^(?:[←‹<]\s*)?(?:back|go back|ត្រឡប់|返回)\b/i;
+function inOverlay(el, main) {
+  for (let p = el.parentElement; p && p !== main; p = p.parentElement) {
+    const cs = getComputedStyle(p);
+    if (cs.position === "fixed" && (parseInt(cs.zIndex, 10) || 0) >= 200) return true;
+    if (p.getAttribute("role") === "dialog") return true;
+  }
+  return false;
+}
+function isBackButton(b, main) {
+  if (b.closest(".yai-topbar")) return false;
+  const txt = (b.textContent || "").trim();
+  const icon = b.querySelector(LEFT_ICON);
+  if (!icon && !(txt.length <= 30 && BACK_TEXT.test(txt))) return false;
+  if (icon && txt.length > 30) return false; // a content button that happens to carry an arrow
+  // pager / carousel / tab-scroll: a right-arrow button nearby
+  for (let p = b.parentElement, i = 0; p && i < 2; p = p.parentElement, i += 1) {
+    if (Array.from(p.querySelectorAll("button")).some((o) => o !== b && o.querySelector(RIGHT_ICON))) return false;
+  }
+  return !inOverlay(b, main);
+}
+// rendered = nothing but our own hide marks stands between it and the page
+export function isRendered(el) {
+  for (let p = el; p && p !== document.body; p = p.parentElement) {
+    if (p.hasAttribute("data-yai-hide") || p.hasAttribute("data-yai-back") || p.getAttribute("data-yai-pagehead") === "hide") continue;
+    if (getComputedStyle(p).display === "none" || getComputedStyle(p).visibility === "hidden") return false;
+  }
+  return true;
+}
+function markBackButtons(main) {
+  main.querySelectorAll("button:not([data-yai-back])").forEach((b) => { if (isBackButton(b, main)) b.setAttribute("data-yai-back", "1"); });
+}
+
 function scan() {
   const main = document.querySelector("main.yai-main");
   const found = { back: null, video: null, doc: null };
   if (!main) return found;
+  markBackButtons(main);
   // the page's own back arrow, in the top part of the page (deeper back buttons belong to sub-views)
   // (a header hidden on an earlier pass is found again through its marks)
   const back = Array.from(main.querySelectorAll("button")).find((b) =>
     b.querySelector("svg.lucide-arrow-left") && !b.closest("[role=dialog], .fixed.inset-0.z-\\[200\\]") &&
-    (b.closest("[data-yai-pagehead]") || b.hasAttribute("data-yai-hide") || (visible(b) && b.getBoundingClientRect().top < 260)));
+    (b.closest("[data-yai-pagehead]") || b.hasAttribute("data-yai-hide") || ((visible(b) || b.hasAttribute("data-yai-back")) && b.getBoundingClientRect().top < 260)));
   if (!back) return found;
   const stop = (p) => !p || p === main || p.classList.contains("module-body") || p.classList.contains("module-frame");
   // row = the outermost short bar around the back button (heights of parts hidden on earlier passes count as 0)
@@ -62,7 +102,7 @@ function scan() {
   found.doc = btns.find((b) => b !== found.video && isDocBtn(b)) || null;
   const known = new Set([back, found.video, found.doc, ...btns.filter(isLogoBtn)].filter(Boolean));
   const hasOthers = (el) => Array.from(el.querySelectorAll("button, input, select, textarea, a[href], [role=tab]"))
-    .some((c) => !known.has(c) && !Array.from(known).some((k) => k.contains(c)));
+    .some((c) => !known.has(c) && !c.hasAttribute("data-yai-back") && !Array.from(known).some((k) => k.contains(c)));
   // full = the largest block around the back button that holds nothing but back / title / logo / camera / SOP
   let full = back.parentElement;
   if (hasOthers(full)) full = null;
@@ -80,7 +120,8 @@ function scan() {
 }
 
 export default function TopbarPageControls({ part }) {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
   const navigate = useNavigate();
   const refs = useRef({ back: null, video: null, doc: null });
   const [has, setHas] = useState({ video: false, doc: false });
@@ -124,14 +165,21 @@ export default function TopbarPageControls({ part }) {
   if (part === "back") {
     if (isHome) return null;
     const goUp = () => {
+      // 1) a sub-view inside the page (sub-menu, tab detail, person drawer) steps back one level first
+      const main = document.querySelector("main.yai-main");
+      const header = refs.current.back;
+      const subBacks = main ? Array.from(main.querySelectorAll("button[data-yai-back]")).filter((b) => b !== header && isRendered(b)) : [];
+      if (subBacks.length) return subBacks[subBacks.length - 1].click();
+      // 2) the previous page, when there is one in this tab
+      if (location.key && location.key !== "default" && window.history.length > 1) return navigate(-1);
+      // 3) opened directly: up to the module home
       const parent = parentOf(pathname);
       if (parent) return navigate(parent);
-      const b = refs.current.back;
-      if (b && document.contains(b)) return b.click();
-      return navigate(-1);
+      if (header && document.contains(header)) return header.click();
+      return navigate("/");
     };
     return (
-      <button onClick={goUp} className={iconBtn} title="Back · up one level" aria-label="Back to the module home">
+      <button onClick={goUp} className={iconBtn} title="Back" aria-label="Back">
         <ArrowLeft size={18} />
       </button>
     );
