@@ -11,6 +11,7 @@ import {
     Menu, Trash2, ChevronRight, ChevronDown, Volume2
 } from 'lucide-react';
 import { generateGeminiResponse, generateDirectGeminiResponse, generateChatResponse, generatePAOrChat, shouldUseGemini } from './gemini-api';
+import { salesPaAnswer, SALES_PA_STARTERS } from './sales-pa';
 
 // Bot id → department PA on the guard (/pa/query). Module-level so every handler in this file can use it.
 const PA_SLUG_BY_BOT = {
@@ -46,6 +47,7 @@ const PA_FACE = {
     'ce-bot': ['CE', 'សុវណ្ណ'],
     'ytm-bot': ['YTM', 'វណ្ណា'],
     'social-bot': ['Social', 'លីដា'],
+    'sales-bot': ['Sales', 'វិចិត្រ'],
 };
 /* Accounting topics are their own specialists — face + name follow. */
 const ACC_TOPIC_KH = { 'Purchase Request': 'ពិសី', 'Bill Claim': 'សុធា', 'Salary Bill': 'ចរិយា', 'Shipping Bill': 'សំណាង', 'IEWS': 'បូផា', 'Accountant': 'សុភា' };
@@ -327,6 +329,19 @@ const PREDEFINED_BOTS = [
             { text: 'Instagram comments' },
             { text: 'LinkedIn comments' },
         ],
+    },
+    {
+        // Sales module's own PA (Gamini 2026-12-17) — the Agent Collective "Sales" agent; answers from /api/sales.
+        id: 'sales-bot',
+        name: 'Sales PA',
+        description: 'Clients, sale requests, pipeline, forecast, contracts and sales invoices',
+        icon: TrendingUp,
+        bgGradient: 'from-orange-500 to-red-500',
+        lightBg: 'bg-gradient-to-br from-orange-50 via-amber-50 to-rose-50',
+        lightAccent: 'from-orange-200 to-amber-200',
+        textColor: 'text-orange-800',
+        borderColor: 'border-orange-200',
+        suggestedActions: SALES_PA_STARTERS,
     },
 ];
 // eslint-disable-next-line no-unused-vars
@@ -4132,6 +4147,12 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
 
             // Track if we found a predefined response
             const originalResponse = botResponse;
+
+            // Sales PA: every answer is computed from the Sales module's own records.
+            if (botId === 'sales-bot') {
+                try { botResponse = await salesPaAnswer(message); hasPredefinedResponse = true; }
+                catch (e) { botResponse = 'I could not read the Sales records just now. Please try again in a moment.'; hasPredefinedResponse = true; }
+            }
 
             // Finance PA module selection handling
             if (botId === 'finance-bot') {

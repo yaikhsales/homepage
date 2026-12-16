@@ -91,6 +91,7 @@ export const PA_NAME = {
   "4dp-bot": "4DP PA",
   "ypi-bot": "YPI PA",
   "social-bot": "Social PA",
+  "sales-bot": "Sales PA",
 };
 
 /* botId → bubble gradient (mirrors bgGradient in bot-modules.js). */
@@ -108,6 +109,7 @@ export const PA_GRADIENT = {
   "4dp-bot": "from-amber-500 to-yellow-500",
   "ypi-bot": "from-lime-500 to-green-500",
   "social-bot": "from-sky-500 to-blue-500",
+  "sales-bot": "from-orange-500 to-red-500",
 };
 
 /* Route prefix → owning PA, for pages that never pass through SubMenuView.
@@ -162,7 +164,7 @@ export const PA_BY_ROUTE = [
   ["/dashboard/resign-payment", "accounting-bot"],
   ["/dashboard/weekly-incentive", "accounting-bot"],
   ["/dashboard/shipping-bill", "accounting-bot"],
-  ["/dashboard/sales", "accounting-bot"], // Sales sits in the Accountant column
+  ["/dashboard/sales", "sales-bot"], // the Sales module has its own PA (Gamini 2026-12-17)
   // HR
   ["/dashboard/hr", "hr-bot"],
   ["/dashboard/yhr", "hr-bot"],
