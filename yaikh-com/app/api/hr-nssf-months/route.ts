@@ -3,6 +3,7 @@
  *   GET              → { ok, items: [{ ym, status, rate?, paid_at?, receipt?, by? }], nssf: rates & wage bounds }
  *   PUT { ym, status: paid|pending, receipt?, by? } → mark a month paid (receipt / NSSF slip no.) or back to pending
  *   PUT { ym, rate }  → the month's NSSF exchange rate (KHR per USD)
+ *   PUT { register: EMP-…, nssf_no } → record a person's NSSF number on workforce_master (after the agent registers them)
  * The amounts are calculated in the page from the same payroll lines as Payroll (payroll-calc.js).
  * Demo site (TEST FACTORY CO LTD): simulated — nothing is sent to the NSSF portal.
  */
@@ -30,6 +31,13 @@ export async function PUT(req: Request) {
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return bad("Bad request."); }
   try {
+    if (b.register !== undefined) {
+      const emp = String(b.register || ""), nssf = typeof b.nssf_no === "string" ? b.nssf_no.trim().slice(0, 30) : "";
+      if (!/^[A-Z]{2,5}-\d{4}-\d{3,5}$/.test(emp)) return bad("Pick a person.");
+      if (!/^[0-9A-Za-z-]{6,30}$/.test(nssf)) return bad("Give the NSSF number.");
+      const r = await (await getDb()).collection("workforce_master").updateOne({ no: emp }, { $set: { nssf_no: nssf, nssf_registered_at: new Date(), updatedAt: new Date() } });
+      return r.matchedCount ? NextResponse.json({ ok: true }) : bad("Person not found.", 404);
+    }
     const ym = String(b.ym || "");
     if (!YM.test(ym)) return bad("Pick a month.");
     const now = new Date();

@@ -146,6 +146,12 @@ export default function NSSF({ onBack }) {
     const j = await fetch("/api/hr-nssf-months", json({ ym, rate: Number(rate) })).then((r) => r.json()).catch(() => ({}));
     if (j.ok) loadStatus(); else alert(j.error || "Could not save the rate.");
   };
+  const recordNo = async (p) => {
+    const no = window.prompt(`NSSF number for ${p.name_en} (${p.no})`, "");
+    if (!no) return;
+    const j = await fetch("/api/hr-nssf-months", json({ register: p.no, nssf_no: no })).then((r) => r.json()).catch(() => ({}));
+    if (j.ok) load(); else alert(j.error || "Could not save.");
+  };
   const undoPaid = async (ym) => { await fetch("/api/hr-nssf-months", json({ ym, status: "pending" })); loadStatus(); };
 
   const inputCls = "rounded-lg border border-slate-200 px-2 py-1.5 text-xs bg-white";
@@ -229,7 +235,10 @@ export default function NSSF({ onBack }) {
                             : future ? <span className="rounded-md bg-slate-100 text-slate-500 px-1.5 py-0.5 font-bold">Starts {p.hire_date} — register within 3 days</span>
                               : <span className={`rounded-md px-1.5 py-0.5 font-bold ${late ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700"}`}>Not registered{p.hire_date && p.status === "active" ? ` · ${daysSince(p.hire_date, today)} days since start` : ""}</span>}
                         </td>
-                        <td className="px-2 py-1.5 text-right">{!p.nssf_no && p.status === "active" && <button onClick={() => navigate("/dashboard/gov-agent/nssf")} className="text-[11px] font-bold text-teal-700 hover:underline">Register via agent →</button>}</td>
+                        <td className="px-2 py-1.5 text-right whitespace-nowrap">{!p.nssf_no && p.status === "active" && <>
+                          <button onClick={() => recordNo(p)} className="text-[11px] font-bold text-slate-500 hover:text-slate-800 mr-3">Record no.</button>
+                          <button onClick={() => navigate("/dashboard/gov-agent/nssf")} className="text-[11px] font-bold text-teal-700 hover:underline">Register via agent →</button>
+                        </>}</td>
                       </tr>
                     );
                   })}
