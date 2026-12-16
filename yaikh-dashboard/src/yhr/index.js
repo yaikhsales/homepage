@@ -211,12 +211,6 @@ const YHR = ({ onBack }) => {
       color: "bg-gradient-to-br from-red-500 to-red-600",
       shadow: "shadow-red-200",
     },
-    // HR report pack EP01–EP05 (TexLink templates).
-    {
-      title: "HR Reports",
-      color: "bg-gradient-to-br from-slate-600 to-slate-700",
-      shadow: "shadow-slate-300",
-    },
   ];
 
   const salaryBillModules = [
@@ -525,6 +519,22 @@ const YHR = ({ onBack }) => {
                       </button>
                     );
                   })}
+                </div>
+                {/* HR report pack EP01–EP05 (TexLink templates) — its own row so the YHR grid fits one screen. */}
+                <h2 className="text-2xl font-bold text-black mt-8 mb-6">Reports</h2>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-4 auto-rows-fr">
+                  <button
+                    onClick={() => navigate("/dashboard/hr-reports")}
+                    className="bg-gradient-to-br from-slate-600 to-slate-700 text-white p-4 rounded-xl shadow-lg shadow-slate-300 hover:shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 flex flex-col items-center justify-center gap-4 h-[136px] w-full relative overflow-hidden group"
+                  >
+                    <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div className="relative z-10 flex items-center justify-center w-14 h-14 bg-white/15 rounded-2xl backdrop-blur-sm ring-1 ring-white/25 shadow-inner">
+                      <FileBarChart2 className="w-8 h-8 text-white drop-shadow-lg" strokeWidth={1.75} />
+                    </div>
+                    <span className="relative z-10 font-bold text-base text-center leading-tight drop-shadow-md">
+                      {translateModuleTitle("HR Reports")}
+                    </span>
+                  </button>
                 </div>
               </div>
             </div>
