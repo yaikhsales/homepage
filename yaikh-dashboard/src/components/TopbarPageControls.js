@@ -1,0 +1,160 @@
+// Top-bar page controls (Gamini 2026-12-16): every module page loses its own header bar (round back arrow,
+// page title, Yai logo). The top bar instead shows
+//   • a round back arrow right after Home → UP ONE LEVEL to the module's own home (see parentOf), and
+//   • the page's camera (video training) and SOP / report (document) buttons, right after Big Brain.
+// Pages are not edited one by one: after each render the page's header bar is found in the DOM (the bar
+// that holds the page's first back-arrow button), marked hidden, and its camera / document buttons are
+// driven from proxies here (proxy click → the hidden original's click, so each page keeps its own handler).
+// A header that also holds other controls (tabs, filters, search…) is kept; only its back arrow, title, logo
+// and camera / document buttons are hidden.
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { ArrowLeft, Video, FileText } from "lucide-react";
+
+const YHR_CHILDREN = ["recruitment", "interview", "onboarding", "benefit-profile", "payroll", "visa-work-permit", "canteen", "nssf",
+  "hr-settings", "tax-on-salary", "monthly-salary", "weekly-incentive", "permit-fee", "resign-payment", "hr"];
+const PR_CHILDREN = ["purchase-requisition-form", "verify-pr", "approval-pr", "pay-pr", "show-list-request", "master-list", "my-confirm-received"];
+
+// The module home a page belongs to; "/" for a module home itself; null = unknown (use the page's own back).
+export function parentOf(pathname) {
+  const p = (pathname || "").replace(/\/+$/, "");
+  if (p === "" || p === "/" || p === "/dashboard") return null;
+  const m = p.match(/^\/dashboard\/(.+)$/);
+  if (!m) return "/";
+  const segs = m[1].split("/");
+  const [a, b] = segs;
+  if (a === "submenu") return b === "yqms-workspace" ? "/dashboard/submenu/yqms" : "/";
+  if (a === "yqms") return b === "aquaboy" && segs[2] ? "/dashboard/yqms/aquaboy" : "/dashboard/submenu/yqms";
+  if (YHR_CHILDREN.includes(a)) return a === "hr" && b === "employee" ? "/dashboard/hr/employees" : "/dashboard/yhr";
+  if (PR_CHILDREN.includes(a)) return null; // reached from the Purchase Request sub-menu: the page's own back knows it
+  if (a === "4dp") return b === "line" ? "/dashboard/4dp/master-plan" : "/";
+  if (segs.length > 1) {
+    // sections whose first segment is itself a page (the module home)
+    if (["ce", "energy", "air", "water", "cctv", "gatepass", "training", "chemical"].includes(a)) return `/dashboard/${a}`;
+    return null; // fc / mrp / ypi / accounting … are opened from a sub-menu: the page's own back knows the way
+  }
+  return "/"; // a single-segment page opened from a home tile is a module home
+}
+
+const isVideoBtn = (b) => !!b.querySelector("svg.lucide-video") || /video/i.test(b.title || b.getAttribute("aria-label") || "");
+const isDocBtn = (b) => !!b.querySelector("svg.lucide-file-text, svg.lucide-book-open, svg.lucide-file-spreadsheet") ||
+  /report|sop|document/i.test(b.title || b.getAttribute("aria-label") || "");
+const isLogoBtn = (b) => !!b.querySelector("img") && !b.textContent.trim();
+const visible = (el) => !!(el && el.getClientRects().length);
+
+function scan() {
+  const main = document.querySelector("main.yai-main");
+  const found = { back: null, video: null, doc: null };
+  if (!main) return found;
+  // the page's own back arrow, in the top part of the page (deeper back buttons belong to sub-views)
+  const back = Array.from(main.querySelectorAll("button")).find((b) =>
+    b.querySelector(":scope > svg.lucide-arrow-left, :scope svg.lucide-arrow-left") && visible(b) && b.getBoundingClientRect().top < 260 &&
+    !b.closest("[role=dialog], .fixed.inset-0.z-\\[200\\]"));
+  if (!back) return found;
+  // header bar = the outermost ancestor of the back button that is still a short bar
+  let head = back.parentElement, bar = null;
+  while (head && head !== main) {
+    const r = head.getBoundingClientRect();
+    if (r.height <= 150 && r.width >= window.innerWidth * 0.3) bar = head;
+    if (r.height > 150) break;
+    head = head.parentElement;
+  }
+  bar = bar || back.parentElement;
+  const ctrls = Array.from(bar.querySelectorAll("button, input, select, textarea, a[href], [role=tab]"));
+  found.back = back;
+  found.video = ctrls.find((b) => b.tagName === "BUTTON" && isVideoBtn(b)) || null;
+  found.doc = ctrls.find((b) => b.tagName === "BUTTON" && b !== found.video && isDocBtn(b)) || null;
+  const known = new Set([back, found.video, found.doc, ...ctrls.filter((b) => b.tagName === "BUTTON" && isLogoBtn(b))]);
+  const others = ctrls.filter((c) => !known.has(c) && !back.contains(c));
+  if (!others.length) {
+    bar.setAttribute("data-yai-pagehead", "hide");
+  } else {
+    known.forEach((el) => el && el.setAttribute("data-yai-hide", "1"));
+    bar.querySelectorAll("h1, h2").forEach((h) => {
+      const block = h.parentElement && !h.parentElement.querySelector("button, input, select") && h.parentElement !== bar ? h.parentElement : h;
+      block.setAttribute("data-yai-hide", "1");
+    });
+    bar.querySelectorAll("img").forEach((img) => { if (!img.closest("button") && /logo|yai/i.test(img.getAttribute("src") || "")) img.setAttribute("data-yai-hide", "1"); });
+  }
+  return found;
+}
+
+export default function TopbarPageControls({ part }) {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const refs = useRef({ back: null, video: null, doc: null });
+  const [has, setHas] = useState({ video: false, doc: false });
+
+  const rescan = useCallback(() => {
+    const f = scan();
+    refs.current = f;
+    setHas((h) => (h.video === !!f.video && h.doc === !!f.doc ? h : { video: !!f.video, doc: !!f.doc }));
+  }, []);
+
+  useEffect(() => {
+    if (part !== "back") return undefined; // one instance (the back arrow) owns the scanning
+    let raf = 0;
+    const kick = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(rescan); };
+    kick();
+    const main = document.querySelector("main.yai-main");
+    const mo = main ? new MutationObserver(kick) : null;
+    if (mo) mo.observe(main, { childList: true, subtree: true });
+    const t = setTimeout(kick, 800);
+    return () => { cancelAnimationFrame(raf); clearTimeout(t); mo && mo.disconnect(); };
+  }, [pathname, part, rescan]);
+
+  // share found buttons with the "tools" instance
+  useEffect(() => {
+    if (part !== "back") return undefined;
+    window.__yaiPageTools = { refs, has };
+    window.dispatchEvent(new Event("yai-page-tools"));
+    return undefined;
+  }, [has, part]);
+  const [, force] = useState(0);
+  useEffect(() => {
+    if (part !== "tools") return undefined;
+    const on = () => force((n) => n + 1);
+    window.addEventListener("yai-page-tools", on);
+    return () => window.removeEventListener("yai-page-tools", on);
+  }, [part]);
+
+  const isHome = pathname === "/" || pathname === "/dashboard" || pathname === "/dashboard/";
+  const iconBtn = "shrink-0 w-9 h-9 rounded-full border border-white/25 bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition";
+
+  if (part === "back") {
+    if (isHome) return null;
+    const goUp = () => {
+      const parent = parentOf(pathname);
+      if (parent) return navigate(parent);
+      const b = refs.current.back;
+      if (b && document.contains(b)) return b.click();
+      return navigate(-1);
+    };
+    return (
+      <button onClick={goUp} className={iconBtn} title="Back · up one level" aria-label="Back to the module home">
+        <ArrowLeft size={18} />
+      </button>
+    );
+  }
+
+  const shared = window.__yaiPageTools;
+  if (isHome || !shared) return null;
+  const { refs: r, has: h } = shared;
+  if (!h.video && !h.doc) return null;
+  const click = (k) => { const el = r.current[k]; if (el && document.contains(el)) el.click(); };
+  return (
+    <>
+      <div className="shrink-0 w-px h-8 bg-white/15 mx-1" />
+      {h.video && (
+        <button onClick={() => click("video")} className={iconBtn} title="Video training" aria-label="Video training">
+          <Video size={17} />
+        </button>
+      )}
+      {h.doc && (
+        <button onClick={() => click("doc")} className={iconBtn} title="SOP / report training" aria-label="SOP or report training">
+          <FileText size={17} />
+        </button>
+      )}
+    </>
+  );
+}

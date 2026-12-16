@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 import LangFlags from "./components/LangFlags";
+import TopbarPageControls from "./components/TopbarPageControls";
 import { openCover, coverButtonLabel } from "./components/ExperienceCover";
 import SectionContainer from "./components/SectionContainer";
 import AppsDeviceShowcase from "./components/AppsDeviceShowcase";
@@ -900,6 +901,8 @@ const AppLayout = () => {
         body.yai-pa-open .yai-topbar { right: 484px; }
         @media (max-width: 1439px) { .yai-topbar .yai-flag-label { display: none; } }
         body.yai-pa-open .yai-topbar .yai-flag-label { display: none; }
+        /* module pages' own header bar (back arrow · title · Yai logo · camera · SOP) — now in the top bar */
+        main.yai-main [data-yai-pagehead="hide"], main.yai-main [data-yai-hide] { display: none !important; }
         @media (max-width: 767px) { body.yai-pa-open .yai-topbar { right: 0; } .yai-topbar .yai-agent-label { display: none; } }
       `}</style>
       {/* in-flow spacer where the old header row sat, so every page starts under the bar */}
@@ -910,8 +913,9 @@ const AppLayout = () => {
           aria-label="Back to yaikh.com homepage"
           className="shrink-0 px-3 sm:px-4 py-1.5 rounded-full bg-yai-orange text-white text-sm font-semibold hover:bg-yai-orange/90 transition shadow-md"
         >
-          ← Home
+          Home
         </button>
+        <TopbarPageControls part="back" />
         {!yqmsTopbar && <div className="shrink-0"><LangFlags /></div>}
         {!yqmsTopbar && (
           <button
@@ -995,6 +999,7 @@ const AppLayout = () => {
                 {t('Big Brain')}
               </span>
             </button>
+        <TopbarPageControls part="tools" />
       </div>
 
       {/* Dragon Animation */}
