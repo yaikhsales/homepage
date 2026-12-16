@@ -14,6 +14,14 @@
  *   PATCH { no, status?: scheduled|done|cancelled, outcome?: pass|fail,
  *           meeting_link?, notes? }
  *
+ *   PATCH { no, result: { interviewer, scores: {experience, skills,
+ *           communication, attitude, language} (1–5), overall?, notes?,
+ *           recommendation: pass|hold|fail } }
+ *        → YHR → Interview result form (after the interview). Stores
+ *          `result {…, at}`, marks the interview done and sets outcome
+ *          (pass / fail; hold stays pending). The page then moves the
+ *          candidate (pass → onboarding, fail → talent_pool or archived).
+ *
  * Cambodia garment factory context: interviews are usually done at the factory
  * by the line leader / production supervisor for sewing operators; HR-only for
  * office roles. Walk-in candidates often interview same-day.
@@ -137,6 +145,30 @@ async function book(body: Record<string, unknown>) {
   return NextResponse.json({ ok: true, item: doc });
 }
 
+const CRITERIA = ["experience", "skills", "communication", "attitude", "language"];
+const RECS = ["pass", "hold", "fail"];
+
+/** Interviewer's result form → stored shape, or an error message. */
+function cleanResult(v: unknown) {
+  if (!v || typeof v !== "object") return "Bad result.";
+  const b = v as Record<string, unknown>;
+  const interviewer = String(b.interviewer || "").trim().slice(0, 80);
+  if (!interviewer) return "Give the interviewer's name.";
+  const recommendation = String(b.recommendation || "");
+  if (!RECS.includes(recommendation)) return "Pick Pass, Hold or Fail.";
+  const raw = (b.scores && typeof b.scores === "object" ? b.scores : {}) as Record<string, unknown>;
+  const scores: Record<string, number> = {};
+  for (const k of CRITERIA) {
+    const n = Math.round(Number(raw[k]));
+    if (!(n >= 1 && n <= 5)) return `Score ${k} from 1 to 5.`;
+    scores[k] = n;
+  }
+  const avg = Math.round((CRITERIA.reduce((a, k) => a + scores[k], 0) / CRITERIA.length) * 10) / 10;
+  const o = Number(b.overall);
+  const overall = o >= 1 && o <= 5 ? Math.round(o * 10) / 10 : avg;
+  return { interviewer, scores, overall, notes: String(b.notes || "").slice(0, 1000) || null, recommendation, at: new Date() };
+}
+
 export async function PATCH(req: Request) {
   try {
     const body = await req.json();
@@ -158,6 +190,15 @@ export async function PATCH(req: Request) {
       set.meeting_link = link;
     }
     if (typeof body.notes === "string") set.notes = body.notes.slice(0, 1000);
+    if (body.result !== undefined) {
+      const r = cleanResult(body.result);
+      if (typeof r === "string") return NextResponse.json({ ok: false, error: r }, { status: 400 });
+      set.result = r;
+      set.score = r.overall;
+      set.line_leader = r.interviewer;
+      set.status = "done";
+      set.outcome = r.recommendation === "hold" ? "pending" : r.recommendation;
+    }
     const db = await getDb();
     const r = await db.collection(COLLECTION).findOneAndUpdate({ no }, { $set: set }, { returnDocument: "after" });
     if (!r) return NextResponse.json({ ok: false, error: "Interview not found." }, { status: 404 });
