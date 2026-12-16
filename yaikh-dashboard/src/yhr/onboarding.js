@@ -572,7 +572,7 @@ function InductionForm({ start, refs, onClose, onSaved }) {
       {/* body */}
       <div className="flex-1 overflow-y-auto p-4">{body()}</div>
       {/* sticky footer */}
-      <div className="bg-white border-t border-slate-200 px-5 py-2.5 flex items-center gap-3">
+      <div className="bg-white border-t border-slate-200 pl-5 pr-32 py-2.5 flex items-center gap-3">
         <button onClick={discard} className="rounded-lg border border-rose-200 bg-rose-50 text-rose-700 px-3 py-2 text-sm font-semibold hover:bg-rose-100">{done ? "Close" : "Discard induction"}</button>
         {msg && <span className={`text-sm ${msg.bad ? "text-rose-600" : "text-emerald-700"}`}>{msg.text}</span>}
         <div className="ml-auto flex items-center gap-2">
