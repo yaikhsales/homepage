@@ -3,7 +3,7 @@
 // (level + reports to). /api/hr-pay-profiles. Employees start from these;
 // personal changes are made in YHR → Benefit Profile and never change them.
 import React, { useEffect, useMemo, useState } from "react";
-import { Search, Plus, RotateCcw, Scale, Building2, ListTree, AlertTriangle } from "lucide-react";
+import { Search, Plus, RotateCcw, Scale, Building2, ListTree, AlertTriangle, Coins } from "lucide-react";
 
 const LEVELS = [["corporate", "Corporate"], ["gm", "GM & Directors"], ["management", "Management"], ["supervisory", "Supervisory"], ["leader", "Leader"], ["staff", "Staff"], ["worker", "Worker"]];
 const LEVEL_NAME = Object.fromEntries(LEVELS);
@@ -13,7 +13,7 @@ const json = (method, body) => ({ method, headers: { "Content-Type": "applicatio
 
 export default function HrPayBenefits() {
   const [data, setData] = useState(null);
-  const [view, setView] = useState("profiles");
+  const [view, setView] = useState(() => (new URLSearchParams(window.location.search).get("sub") === "incentive" ? "incentive" : "profiles"));
   const [edit, setEdit] = useState(null);
   const [q, setQ] = useState("");
   const [dept, setDept] = useState("");
@@ -132,6 +132,7 @@ export default function HrPayBenefits() {
       <div className="flex flex-wrap items-center gap-2">
         {tab("profiles", "Pay profiles", Building2)}
         {tab("org", "Org chart", ListTree)}
+        {tab("incentive", "Incentive & special allowance rates", Coins)}
         {tab("law", "Law & sources", Scale)}
         {msg && <span className="text-sm text-slate-500">{msg}</span>}
       </div>
@@ -170,6 +171,7 @@ export default function HrPayBenefits() {
         </>
       )}
       {view === "org" && <OrgChart items={items} byKey={byKey} counts={counts} onOpen={(t) => { setView("profiles"); setEdit(JSON.parse(JSON.stringify(t))); }} />}
+      {view === "incentive" && <IncentiveRates />}
       {view === "law" && (
         <div className="grid lg:grid-cols-2 gap-3">
           <div className="rounded-xl bg-white border border-slate-200 p-3 space-y-1.5">
@@ -229,6 +231,82 @@ function OrgChart({ items, byKey, counts, onOpen }) {
     <div className="rounded-xl bg-white border border-slate-200 p-3 max-h-[calc(100vh-260px)] overflow-y-auto">
       <p className="text-xs text-slate-500 mb-2">Built from each title's "Reports to". Click a title to edit its pay profile and where it sits.</p>
       {tops.map((t) => <Node key={t.key} t={t} depth={0} />)}
+    </div>
+  );
+}
+
+/* Incentive & special allowance rates (Gamini 12-17) — used by YHR → Incentive (/api/hr-incentives).
+ * Company policy, demo figures. Line rate: $ per earned hour, default + per line / section overrides. */
+function IncentiveRates() {
+  const [r, setR] = useState(null);
+  const [msg, setMsg] = useState("");
+  const [key, setKey] = useState("");
+  const [val, setVal] = useState("");
+  useEffect(() => { fetch("/api/hr-incentives?rates=1").then((x) => x.json()).then((d) => d?.ok && setR(d.rates)).catch(() => setMsg("Could not load the rates.")); }, []);
+  if (!r) return <p className="p-6 text-center text-slate-400 text-sm">{msg || "Loading…"}</p>;
+  const set = (g, k, v) => setR({ ...r, [g]: { ...r[g], [k]: v } });
+  const save = async () => {
+    setMsg("");
+    const d = await fetch("/api/hr-incentives", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rates: r, by: "HR (demo)" }) }).then((x) => x.json()).catch(() => null);
+    if (d?.ok) { setR(d.rates); setMsg("Saved. New and pending incentives use these rates; released and paid ones keep theirs."); } else setMsg(d?.error || "Could not save.");
+  };
+  const f = "rounded-lg border border-slate-300 px-2 py-1 text-sm w-24 text-right";
+  const row = (g, k, label, unit) => (
+    <label key={g + k} className="flex items-center justify-between gap-2 py-1 border-t border-slate-100 text-sm">
+      <span>{label}</span>
+      <span className="flex items-center gap-1"><input type="number" min="0" step="0.01" className={f} value={r[g][k]} onChange={(e) => set(g, k, e.target.value)} /><span className="text-xs text-slate-400 w-20">{unit}</span></span>
+    </label>
+  );
+  const ov = r.line.overrides || {};
+  return (
+    <div className="space-y-3">
+      <div className="grid lg:grid-cols-2 gap-3">
+        <div className="rounded-xl bg-white border border-slate-200 p-3">
+          <h3 className="font-bold text-sm">Production lines — earned-hours incentive</h3>
+          <p className="text-xs text-slate-500 mb-1">Earned hours per day × rate = the day's incentive. Set per line (team) or sub-section; anything not listed uses the default.</p>
+          {row("line", "default", "Default rate", "$ / earned h")}
+          {Object.entries(ov).map(([k, v]) => (
+            <div key={k} className="flex items-center justify-between gap-2 py-1 border-t border-slate-100 text-sm">
+              <span>{k.replace("|", " · ")}</span>
+              <span className="flex items-center gap-1">
+                <input type="number" min="0" step="0.01" className={f} value={v} onChange={(e) => setR({ ...r, line: { ...r.line, overrides: { ...ov, [k]: e.target.value } } })} />
+                <button onClick={() => { const o = { ...ov }; delete o[k]; setR({ ...r, line: { ...r.line, overrides: o } }); }} className="text-xs text-slate-400 w-20 text-left hover:text-red-600">remove</button>
+              </span>
+            </div>
+          ))}
+          <div className="flex items-center gap-1 pt-2 text-sm">
+            <select className="rounded-lg border border-slate-300 px-2 py-1 text-sm flex-1" value={key} onChange={(e) => setKey(e.target.value)}>
+              <option value="">Add a line / section rate…</option>
+              {[["Sewing", ["Section A", "Section B", "Section C", ...Array.from({ length: 30 }, (_, i) => `Team ${i + 1}`)]], ["Cutting", ["Fabric relaxing", "Cutting", "Preparation", "Transport"]], ["Packing & Finishing", ["Finishing", "Packing", "Export warehouse"]], ["Warehouse", ["Fabric warehouse", "Accessories warehouse"]]]
+                .flatMap(([d, xs]) => xs.map((x) => `${d}|${x}`)).filter((k) => !(k in ov)).map((k) => <option key={k} value={k}>{k.replace("|", " · ")}</option>)}
+            </select>
+            <input type="number" min="0" step="0.01" className={f} placeholder="$" value={val} onChange={(e) => setVal(e.target.value)} />
+            <button disabled={!key || val === ""} onClick={() => { setR({ ...r, line: { ...r.line, overrides: { ...ov, [key]: val } } }); setKey(""); setVal(""); }} className="rounded-lg bg-indigo-600 text-white px-3 py-1 text-xs font-semibold disabled:opacity-40">Add</button>
+          </div>
+          <p className="text-[11px] text-slate-400 pt-1">Sewing teams use their team rate first, then the section, then Sewing, then the default.</p>
+        </div>
+        <div className="rounded-xl bg-white border border-slate-200 p-3">
+          <h3 className="font-bold text-sm">Special allowances — indirect workforce</h3>
+          <div className="text-xs font-semibold text-slate-500 pt-2">Drivers</div>
+          {row("driver", "long_km", "Long-distance trip from", "km")}
+          {row("driver", "long_flat", "Long-distance trip", "$ / trip")}
+          {row("driver", "per_km_over", "Plus, per km over that", "$ / km")}
+          {row("driver", "vip", "VIP passenger", "$ / trip")}
+          {row("driver", "customer", "Customer / buyer passenger", "$ / trip")}
+          <div className="text-xs font-semibold text-slate-500 pt-2">Maintenance / electric team</div>
+          {row("maintenance", "holiday_hour", "Holiday work", "$ / hour")}
+          {row("maintenance", "offpeak_hour", "Off-peak (after shift / night)", "$ / hour")}
+          {row("maintenance", "meal", "Meal on those shifts", "$ / shift")}
+          <div className="text-xs font-semibold text-slate-500 pt-2">Cleaners</div>
+          {row("waste", "per_task", "Waste handling", "$ / task")}
+          {row("waste", "hazardous_extra", "Hazardous waste extra", "$ / task")}
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="text-xs text-amber-700">Company policy, not law — demo figures for TEST FACTORY CO LTD.</span>
+        {msg && <span className="text-sm text-slate-600">{msg}</span>}
+        <button onClick={save} className="ml-auto rounded-lg bg-indigo-600 text-white px-4 py-1.5 text-sm font-semibold">Save rates</button>
+      </div>
     </div>
   );
 }

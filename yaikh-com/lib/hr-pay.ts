@@ -140,6 +140,7 @@ export const ORG: Record<string, [string, string]> = {
   "junior-admin-officer": ["staff", "admin-officer"],
   "senior-driver": ["staff", "admin-supervisor"],
   "driver": ["staff", "senior-driver"],
+  "cleaner": ["worker", "admin-supervisor"],
   "it-manager": ["management", "general-manager"],
   "it-executive": ["management", "it-manager"],
   "it-officer": ["staff", "it-executive"],
@@ -176,7 +177,7 @@ const BASIC: Record<string, number> = {
   "junior-hr-officer": 320, "junior-admin-officer": 300, "junior-it-officer": 350, "junior-compliance-officer": 320,
   "junior-shipping-officer": 320, "junior-accountant": 350,
   "quality-controller": 300, "electrician": 380, "plumber": 330, "carpenter": 330, "mechanic": 400,
-  "driver": 300, "senior-driver": 380, "security-in-charge": 600,
+  "driver": 300, "cleaner": 210, "senior-driver": 380, "security-in-charge": 600,
 };
 const LEVEL_BASIC: Record<string, number> = { gm: 2500, management: 1200, supervisory: 700, leader: 350, staff: 400, worker: 210, corporate: 3000 };
 

@@ -31,7 +31,7 @@ export default function HrSettings({ onBack }) {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState("");
-  const [tab, setTab] = useState("titles");
+  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get("tab") || "titles");
 
   const [deps, setDeps] = useState({});
   const loadDeps = () => fetch("/api/hr-departments").then((r) => r.json()).then((d) => d?.ok && setDeps(Object.fromEntries(d.items.map((x) => [x.name, x])))).catch(() => {});

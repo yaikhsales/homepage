@@ -80,6 +80,8 @@ export const DEFAULT_JOB_TITLES: JobTitle[] = [
   t("Quality", "Checker", "អ្នកពិនិត្យគុណភាព", "查货员"),
   t("Planning", "Planning Manager", "អ្នកគ្រប់គ្រងផែនការ", "计划经理"),
   t("Planning", "Planning Officer", "មន្ត្រីផែនការ", "计划员"),
+  // Added 2026-12-17 with YHR Incentive (cleaners get the waste-handling allowance).
+  t("Admin", "Cleaner", "អ្នកសម្អាត", "清洁工"),
   t("Security", "Security In-charge", "អ្នកទទួលបន្ទុកសន្តិសុខ", "保安负责人"),
   t("Security", "Security Supervisor", "ប្រធានផ្នែកសន្តិសុខ", "保安主管"),
   t("Security", "Security Leader", "ប្រធានក្រុមសន្តិសុខ", "保安组长"),
