@@ -46,3 +46,58 @@ TexLink sells software functions on subscription. The demo adapts the same flow 
 - `PATCH {kind, no, set}`: update a record. For invoices, `{pay:{amount,date,method}}` records a payment. For deals, `{note}` adds a note to the timeline.
 - Collections: `sales_clients, sales_customers, sales_requests, sales_meetings, sales_followups, sales_deals, sales_templates, sales_contracts, sales_products, sales_packages, sales_invoices, sales_expenses`.
 - Seed: 12 main + 13 group clients, 15 customers, 11 requests, 10 meetings, 12 follow-ups, 30 deals, 3 templates, 7 contracts, 12 services, 4 packages, 132 invoices for 2026 (≈$10.8M), 59 expenses, and the 2026–2029 forecast.
+
+---
+
+# Sales — Part 1 Sales Force + Part 2 Contracting & Subscriptions (Gamini 2026-12-17)
+
+The landing `/dashboard/sales` now has two main parts. Below them sit the dashboards and the sales desk (the 17 topics above).
+
+## Part 1 · Sales Force `/dashboard/sales/force?tab=board|list|meetings|domains|billing`
+Each prospect company moves through 5 stages. When a stage is complete, the client card moves it to the next one with "Stage n complete → move to …".
+
+| # | Stage | What is recorded |
+|---|---|---|
+| 1 | First contact | Source: direct / event / referral (with the referring client's code); date; channel; contact person; owner; notes; next step |
+| 2 | First presentation | Meeting (date, time, place or online, attendees) → **recorded** (same recorder and M4 pipeline as the YHR interview) → point-by-point notes in km/en/zh → follow-ups (owner, due, open → complete) |
+| 3 | Demo / hands-on (meeting 3) | Same as stage 2 |
+| 4 | Test demo released | `<company>.yaikh.com` (a record only, no DNS); status requested / issued / active / expired; issued date; test period; users invited; case notes |
+| 5 | Billing & payment | Invoices from IEWS (demo: `IEWS-INV-…`, "Source: IEWS (demo)"). Accounting records the payment → receipt `RC-…` → the timeline ends with **Payment received ✓** |
+
+- Board: 5 columns with counts, plus KPIs (companies, meetings in 7 days, live test domains, monthly subscriptions).
+- Client card: the whole timeline across the 5 stages, plus NDA status and the client's contracts.
+
+## Part 2 · Contracting & Subscriptions `/dashboard/sales/contracting?tab=contracts|institutional|renewals|subscriptions`
+- **Sales contracts:** NDA first, then the system sales contract. There are 3 types:
+  - **direct** sale;
+  - **intermediary** — a partner builds on our foundation and brings its own clients, listed as `sub_clients`;
+  - **custom** — a system built for and owned by the client, plus a maintenance contract (`setup_fee`).
+  - Fields: no., type, client, NDA status/date, sent, signed, start/end, fee/mo, value, payment terms, status (draft / sent / signed / active / expiring / expired / renewed), doc (placeholder), notes.
+- **Institutional & MOUs** (not sales): party, type (Partnership / MOU / Vendor / Data centre), signed, expiry, renewal due, owner, status, notes. The demo uses generic parties only ("AI Model Provider (demo)", "Ministry Partner A (demo MOU)", and so on).
+- **Renewals:** every contract and MOU end date, with alerts at expired / ≤30 / ≤60 / ≤90 days.
+- **Subscriptions** (derived): plan, fee, cycle, next due, last paid, and state paid / unpaid / overdue from the IEWS invoices. Expiring and unpaid come first.
+
+## API `/api/sales/force` (yaikh-com/app/api/sales/force/route.ts · seed lib/sales-force.ts, SF_SEED_VERSION)
+- `GET` → `{ok, today, team, stages, companies, meetings, invoices, contracts, institutional}`. It seeds on first use; when the version goes up it backs up the old data to `sales_bak_sf_v<n>_*`.
+- `POST {kind, item}`, where kind is one of:
+  - `companies`: new first contact, number SF-nnn;
+  - `meetings`: SFM-yyyy-nnn;
+  - `contracts`: CT-yyyy-nnn;
+  - `institutional`: INS-nnn.
+- `PATCH {kind:"companies", no, advance:true}` moves the company to the next stage; stage 4 creates the `<sub>.yaikh.com` record.
+- `PATCH {kind:"companies", no, set:{nda_status, first_contact:{…}, domain:{status, users_invited, test_to, note}, owner}}`
+- `PATCH {kind:"meetings", no, set:{date,time,place,status,notes}}`. Follow-ups: `{followup:{task,owner,due}}` adds one; `{fno, fstatus}` changes its status.
+- `PATCH {kind:"invoices", no, pay:{amount,date,method}}`: Accounting records the payment → receipt, and `stage_done.billing` is set.
+- `PATCH {kind:"contracts"|"institutional", no, set:{status, start, end, fee_mo, value, notes …}}`
+- Recording:
+  - `POST /api/sales/force/audio` (multipart no, consent, file) → file store `sales/meetings/…`, then queued on the M4 when `INTERVIEW_AI_ENABLED=1`.
+  - The M4 call is the interview endpoint, with `{interviewId: SFM-…, kind: "sales-meeting", audioUrl (1-h signed /api/sales/force/audio), role, langs:[km,en,zh]}`.
+  - `GET /api/sales/force/ai?no=` polls. The answer may be `{summary:[{km,en,zh}]}` or the interview `{sections:[{points:[{q,a}]}]}` shape; the `a` of each point becomes a summary line.
+- Collections: `sales_sf_companies, sales_sf_meetings, sales_sf_invoices, sales_sf_contracts, sales_sf_institutional`, plus meta `sales_meta` (`sf-seed`).
+- Demo seed:
+  - 35 fake companies: 7 / 6 / 5 / 6 / 11 by stage.
+  - 50 meetings.
+  - 118 invoices, $20.7k–26.1k a month.
+  - 18 contracts: 15 direct, 1 intermediary with 3 sub-clients, 2 custom.
+  - 6 institutional agreements.
+- Sales PA quick questions: Meetings this week · Follow-ups due · Demos expiring · NDAs pending · Contracts expiring · Unpaid subscriptions.
