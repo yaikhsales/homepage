@@ -295,6 +295,9 @@ const AppLayout = () => {
       else if (demoType === "SUBMENU_YHR") {
         // Navigate directly to YHR component
         navigate("/dashboard/yhr");
+      } else if (demoType === "SUBMENU_SALES") {
+        // Sales module: dashboards + clients, pipeline, contracts, billing (Gamini 2026-12-17)
+        navigate("/dashboard/sales");
       } else if (demoType === "SUBMENU_SALARY_BILL") {
         // Navigate directly to Salary Bill component
         navigate("/dashboard/salary-bill");

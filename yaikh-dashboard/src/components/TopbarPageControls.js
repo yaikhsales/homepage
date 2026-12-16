@@ -30,7 +30,7 @@ export function parentOf(pathname) {
   if (a === "4dp") return b === "line" ? "/dashboard/4dp/master-plan" : "/";
   if (segs.length > 1) {
     // sections whose first segment is itself a page (the module home)
-    if (["ce", "energy", "air", "water", "cctv", "gatepass", "training", "chemical"].includes(a)) return `/dashboard/${a}`;
+    if (["ce", "energy", "air", "water", "cctv", "gatepass", "training", "chemical", "sales"].includes(a)) return `/dashboard/${a}`;
     return null; // fc / mrp / ypi / accounting … are opened from a sub-menu: the page's own back knows the way
   }
   return "/"; // a single-segment page opened from a home tile is a module home

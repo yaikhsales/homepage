@@ -162,6 +162,7 @@ export const PA_BY_ROUTE = [
   ["/dashboard/resign-payment", "accounting-bot"],
   ["/dashboard/weekly-incentive", "accounting-bot"],
   ["/dashboard/shipping-bill", "accounting-bot"],
+  ["/dashboard/sales", "accounting-bot"], // Sales sits in the Accountant column
   // HR
   ["/dashboard/hr", "hr-bot"],
   ["/dashboard/yhr", "hr-bot"],

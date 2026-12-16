@@ -42,6 +42,7 @@ import TrainingRecord from "./yhr/training-record";
 import HrCalendar from "./yhr/hr-calendar";
 import Payroll from "./salary-bill/payroll";
 import PayrollBill from "./salary-bill/payroll-bill";
+import SalesModule from "./sales/SalesModule";
 import VisaWorkPermit from "./yhr/visa-work-permit";
 import Canteen from "./yhr/canteen";
 import NSSF from "./yhr/NSSF";
@@ -245,6 +246,8 @@ export default function App() {
           />
           <Route path="payroll" element={<ModuleFrame><Payroll onBack={handleBack} /></ModuleFrame>} />
           <Route path="payroll-bill" element={<ModuleFrame><PayrollBill /></ModuleFrame>} />
+          <Route path="sales" element={<ModuleFrame><SalesModule /></ModuleFrame>} />
+          <Route path="sales/*" element={<ModuleFrame><SalesModule /></ModuleFrame>} />
           <Route
             path="visa-work-permit"
             element={<ModuleFrame><VisaWorkPermit onBack={handleBack} /></ModuleFrame>}

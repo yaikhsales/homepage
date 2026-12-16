@@ -66,6 +66,7 @@ export const DASHBOARD_DATA = [
             title: "Sales",
             image: "IMG/avatars/agent-39.png",
             status: "active",
+            demoType: "SUBMENU_SALES",
             popupTitle: "ADMINISTRATION · ACCOUNTANT",
             description: "I run sales — quotations, customer orders and sales invoices, and I pass every sale straight to the books so income is recorded the day it is made."
           }
