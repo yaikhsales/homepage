@@ -58,7 +58,7 @@ import YhrAttendance from "./yhr/attendance";
 import MyTeam from "./yhr/my-team";
 import WeeklyIncentive from "./salary-bill/weekly-incentive";
 import PermitManagement from "./yhr/permit-management";
-import TaxOnSalary from "./salary-bill/tax-on-salary";
+import TaxOnSalary from "./salary-bill/tos-bill";
 import HrSettings from "./yhr/hr-settings";
 import ResignPayment from "./salary-bill/resign-payment";
 import SalaryBill from "./salary-bill/salary-bill";
