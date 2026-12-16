@@ -226,7 +226,7 @@ export default function Resign({ onBack }) {
         )}
         <div className="ml-auto flex items-center gap-2">
           <button onClick={askPa} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold border border-indigo-200 text-indigo-700 hover:bg-indigo-50"><Sparkles size={15} /> Ask HR PA</button>
-          <button onClick={() => setAdding(true)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold bg-rose-600 text-white hover:bg-rose-700"><Plus size={15} /> Add resignation</button>
+          <button onClick={() => setAdding(true)} disabled={!data} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold bg-rose-600 text-white hover:bg-rose-700"><Plus size={15} /> Add resignation</button>
         </div>
       </div>
 
@@ -379,7 +379,7 @@ export default function Resign({ onBack }) {
       </div>
 
       {open && <Detail r={open} data={data} onClose={() => setOpen(null)} onSaved={() => { load(); setOpen(null); }} navigate={navigate} />}
-      {adding && <AddResign data={data} onClose={() => setAdding(false)} onSaved={() => { setAdding(false); load(); }} />}
+      {adding && data && <AddResign data={data} onClose={() => setAdding(false)} onSaved={() => { setAdding(false); load(); }} />}
       {showCases && (
         <div className="fixed inset-0 z-[300] bg-black/40 flex items-center justify-center p-4" onClick={() => setShowCases(false)}>
           <div className="bg-white rounded-2xl w-full max-w-lg p-4" onClick={(e) => e.stopPropagation()}>
