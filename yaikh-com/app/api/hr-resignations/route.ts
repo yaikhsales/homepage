@@ -81,6 +81,9 @@ export async function POST(req: Request) {
   try {
     const employee_no = str(b.employee_no, 30);
     if (!EMP.test(employee_no)) return bad("Pick the person who left.");
+    if (!b.last_day) return bad("Give the last working day.");
+    if (!b.type) return bad("Pick a type.");
+    if (!b.reason) return bad("Pick a reason.");
     let f: Record<string, unknown>;
     try { f = fields({ last_day: b.last_day, type: b.type, reason: b.reason, province: b.province ?? "", note: b.note ?? "", exit_notes: b.exit_notes ?? "", notice_given: b.notice_given === true }); }
     catch (e) { return bad((e as Error).message); }
