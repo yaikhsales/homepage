@@ -1,895 +1,720 @@
-import React, { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+/* YHR → Onboarding — "Master Personnel Induction" (rebuilt 2026-12-16).
+ *
+ * Copied from TexLink's induction form (spec: docs/yhr-onboarding-form-spec.md):
+ * 13 tabs + sticky footer (Discard · Save draft · Complete induction & activate profile).
+ * Data: /api/induction (Mongo `inductions`), files: /api/induction/doc.
+ *   - From Recruitment → Onboarding Confirm (?candidate=CAN-…): prefilled from JOIN
+ *     (name, gender, nationality, DOB, place of birth, address, photo, ID, phone, email,
+ *     alternative contact → emergency contact, position, department).
+ *   - "+ New employee": a blank form.
+ *   - Complete → workforce_master (EMP no) + benefit_profiles + shift + skills,
+ *     candidate → "hired".
+ * Dropdowns: Job titles, Shifts, Pay grades, Skills (HR Settings) and the demo
+ * workforce (departments = sections, supervisors). Look copies recruitment.js.
+ */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
-  Search,
-  Eye,
-  Edit2,
-  Trash2,
-  Check,
-  X,
-  Send,
-  Calendar,
-  Phone,
+  AlertTriangle,
+  Briefcase,
+  CheckCircle2,
+  FileSignature,
   FileText,
-  User,
-  ChevronDown,
+  GraduationCap,
+  Languages,
+  Medal,
   Plus,
-  MessageCircle,
-  ArrowLeft,
+  Search,
+  Settings2,
+  Trash2,
+  Upload,
+  UserPlus,
+  UserRound,
+  Users,
+  Phone,
+  BookOpen,
+  History,
+  ListChecks,
+  X,
+  Save,
+  Eye,
+  ClipboardCheck,
 } from "lucide-react";
-import GeneralAIAgent from "../general-ag";
-import { Video } from "lucide-react";
-import VideoViewer from "../components/VideoViewer";
-import DocumentViewer from "../components/DocumentViewer";
-import { useTranslation } from "../translate/TranslationContext";
 
-const teamPhotos = [
-  "/assets/Yaikh-Uploads/H01_00004155_20251224132344.jpeg",
-  "/assets/Yaikh-Uploads/H01_00004163_20260110104202.jpeg",
-  "/assets/Yaikh-Uploads/H01_00004171_20260108143914.jpeg",
-  "/assets/Yaikh-Uploads/H01_00004177_20260112101013.jpeg",
-  "/assets/Yaikh-Uploads/H01_00004193_20260110100532.jpeg",
-  "/assets/Yaikh-Uploads/H01_00004198_20251215163335.jpeg",
-  "/assets/Yaikh-Uploads/H01_00004199_20260110100611.jpeg",
-  "/assets/Yaikh-Uploads/H01_00004202_20260110100639.jpeg",
-  "/assets/Yaikh-Uploads/H01_00004203_20250903122655.jpeg",
-  "/assets/Yaikh-Uploads/H01_00004216_20260114093811.jpeg",
+const COMPANY = "TEST FACTORY CO LTD";
+
+const PROVINCES = [
+  ["កណ្ដាល", "Kandal"], ["កែប", "Kep"], ["កោះកុង", "Koh Kong"], ["កំពង់ចាម", "Kampong Cham"], ["កំពង់ឆ្នាំង", "Kampong Chhnang"],
+  ["កំពង់ធំ", "Kampong Thom"], ["កំពង់ស្ពឺ", "Kampong Speu"], ["កំពត", "Kampot"], ["ក្រចេះ", "Kratie"], ["តាកែវ", "Takeo"],
+  ["ត្បូងឃ្មុំ", "Tboung Khmum"], ["បន្ទាយមានជ័យ", "Banteay Meanchey"], ["បាត់ដំបង", "Battambang"], ["ប៉ៃលិន", "Pailin"], ["ពោធិ៍សាត់", "Pursat"],
+  ["ព្រៃវែង", "Prey Veng"], ["ព្រះវិហារ", "Preah Vihear"], ["ព្រះសីហនុ", "Preah Sihanouk"], ["ភ្នំពេញ", "Phnom Penh"], ["មណ្ឌលគិរី", "Mondul Kiri"],
+  ["រតនគិរី", "Ratanak Kiri"], ["សៀមរាប", "Siemreap"], ["ស្ទឹងត្រែង", "Stung Treng"], ["ស្វាយរៀង", "Svay Rieng"], ["ឧត្ដរមានជ័យ", "Oddar Meanchey"],
+];
+const NATIONALITIES = ["Cambodian", "Chinese", "Vietnamese", "Filipino", "Malaysian", "Thai", "Indonesian", "Bangladeshi", "Indian", "Sri Lankan", "Korean", "Japanese", "Taiwanese", "Other"];
+const EDU = [["diploma", "Diploma (សញ្ញាបត្រ)"], ["associate", "Associate (បរិញ្ញាបត្ររង)"], ["bachelor", "Bachelor (បរិញ្ញាបត្រ)"], ["master", "Master (បរិញ្ញាបត្រជាន់ខ្ពស់)"], ["phd", "PhD (បណ្ឌិត)"]];
+const ROLES = [["executive", "Top management / Executive"], ["management", "Management"], ["supervisor", "Supervisor"], ["leader", "Leader / Assistant Supervisor"], ["officer", "Officer / Assistant / Clerk"]];
+const CALENDARS = [["mon_sat", "Mon → Sat · 26 days"], ["mon_fri", "Mon → Fri · 22 days"], ["mon_sun", "Mon → Sun · whole month"]];
+const PAY_GROUPS = ["Supervisor", "Office", "Office (150%/200% OT)", "Production", "Leader", "Doctor", "Fixed salary"];
+const CONTRACTS = [["probation", "Probation"], ["fdc", "Fixed Duration Contract (FDC)"], ["udc", "Undefined Duration Contract (UDC)"], ["internship", "Internship"]];
+const EMP_STATUS = [
+  "New Application", "Under Review", "Action Needed", "Interview Scheduled", "Needs Reschedule", "Interview Confirmed",
+  "Pending Contract Setup", "Filling Forms", "Onboarding Completed", "Account Created (Pending Activation)", "Active Staff",
+  "Talent Pool", "Rejected", "Not Renewed", "Offer Rejected", "Renewal Offered", "Resigned", "Terminated", "Abandoned",
+  "Contract Ended", "Temporary Training Participant",
+];
+const LEVELS = ["Basic", "Good", "Fluent", "Native"];
+
+const DOCS = [
+  { key: "personal_background", en: "Personal Background", km: "ប្រវត្តិរូប", group: "compliance" },
+  { key: "onboarding_agreement", en: "Onboarding Agreement", km: "កិច្ចព្រមព្រៀងចូលធ្វើការ", group: "compliance" },
+  { key: "signed_nda", en: "Signed NDA", km: "កិច្ចព្រមព្រៀងរក្សាការសម្ងាត់", group: "compliance" },
+  { key: "employment_contract", en: "Employment Contract", km: "កិច្ចសន្យាការងារ", group: "compliance" },
+  { key: "employee_signature", en: "Employee Signature", km: "ហត្ថលេខាបុគ្គលិក", group: "compliance" },
+  { key: "national_id", en: "Identity Card (National ID)", km: "អត្តសញ្ញាណប័ណ្ណ", group: "onboarding" },
+  { key: "family_book", en: "Family Book / Birth Certificate", km: "សៀវភៅគ្រួសារ / សំបុត្រកំណើត", group: "onboarding" },
+  { key: "education_cert", en: "Education Certificate", km: "សញ្ញាបត្រ", group: "onboarding" },
+  { key: "photo_4x6", en: "Photo (4×6)", km: "រូបថត ៤×៦", group: "onboarding" },
+  { key: "work_book", en: "Work Book (Local)", km: "សៀវភៅការងារ", group: "onboarding" },
+  { key: "health_cert", en: "Health Certificate", km: "វិញ្ញាបនបត្រសុខភាព", group: "onboarding" },
+  { key: "nssf_card", en: "NSSF Card", km: "កាត ប.ស.ស", group: "onboarding" },
 ];
 
-const Onboarding = ({ onBack }) => {
+const LISTS = {
+  education: { title: "Education Background", add: "Add Education", cols: [["from", "From", "month"], ["to", "To", "month"], ["level", "Level"], ["major", "Major"], ["school", "School name"], ["certificate", "Certificate"]] },
+  training: { title: "Training Record", add: "Add Training", cols: [["from", "From", "date"], ["to", "To", "date"], ["topic", "Topic"], ["result", "Result"], ["trainer", "Trainer"]] },
+  experience: { title: "Work Experience", add: "Add Experience", cols: [["from", "From", "month"], ["to", "To", "month"], ["position", "Position"], ["salary", "Salary ($)"], ["company", "Company"]] },
+  family: { title: "Family Members", add: "Add Family Member", cols: [["relation", "Relation"], ["name", "Name"], ["dob", "Date of birth", "date"], ["occupation", "Occupation"]] },
+  contacts: { title: "Contact Registry", add: "Add Contact", cols: [["relation", "Relation"], ["name", "Name"], ["phone", "Phone"], ["email", "Email"]] },
+  awards: { title: "Awards & Rewards", add: "Add Award", cols: [["date", "Date", "date"], ["body", "Awarding body"], ["name", "Award name"]] },
+  languages: { title: "Language Proficiency", add: "Add Language", cols: [["language", "Language"], ["reading", "Reading", LEVELS], ["writing", "Writing", LEVELS], ["speaking", "Speaking / listening", LEVELS]] },
+};
+
+const FORM_TABS = [
+  { id: "personal", label: "Personal Info", icon: UserRound },
+  { id: "working", label: "Working Info", icon: Briefcase },
+  { id: "contract", label: "Contract", icon: FileSignature },
+  { id: "custom", label: "Custom Field", icon: Settings2 },
+  { id: "education", label: "Education", icon: GraduationCap, list: true },
+  { id: "training", label: "Training", icon: BookOpen, list: true },
+  { id: "experience", label: "Experiences", icon: History, list: true },
+  { id: "family", label: "Family", icon: Users, list: true },
+  { id: "contacts", label: "Contact", icon: Phone, list: true },
+  { id: "awards", label: "Award", icon: Medal, list: true },
+  { id: "documents", label: "Documents", icon: FileText },
+  { id: "languages", label: "Language", icon: Languages, list: true },
+  { id: "system", label: "System Info", icon: ListChecks },
+];
+
+const LIST_TABS = [
+  { id: "todo", label: "Ready to onboard", icon: ClipboardCheck },
+  { id: "draft", label: "In progress", icon: FileText },
+  { id: "complete", label: "Completed", icon: CheckCircle2 },
+];
+
+const AVATAR_TONES = ["bg-sky-500", "bg-violet-500", "bg-emerald-500", "bg-amber-500", "bg-rose-500", "bg-indigo-500", "bg-teal-500"];
+const api = async (url, opts) => {
+  const r = await fetch(url, opts);
+  return r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` }));
+};
+const json = (body, method = "POST") => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const get = (o, path) => path.split(".").reduce((x, k) => (x == null ? x : x[k]), o);
+const setIn = (o, path, v) => {
+  const ks = path.split(".");
+  const out = { ...o };
+  let cur = out;
+  ks.slice(0, -1).forEach((k) => { cur[k] = { ...(cur[k] || {}) }; cur = cur[k]; });
+  cur[ks[ks.length - 1]] = v;
+  return out;
+};
+
+function Avatar({ name, src, idx = 0, size = "w-10 h-10" }) {
+  const [broken, setBroken] = useState(false);
+  if (src && !broken) return <img src={src} alt="" onError={() => setBroken(true)} className={`${size} rounded-full object-cover border border-slate-200`} />;
+  const initials = String(name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+  return <div className={`${size} rounded-full ${AVATAR_TONES[idx % AVATAR_TONES.length]} text-white flex items-center justify-center font-bold text-sm shrink-0`}>{initials || "?"}</div>;
+}
+
+/* ───────── small field kit ───────── */
+const inputCls = (miss) => `w-full h-9 rounded-lg border px-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 ${miss ? "border-rose-300 bg-rose-50/40" : "border-slate-300"}`;
+function F({ label, req, miss, hint, span = 1, children }) {
+  return (
+    <label className={`block ${span === 2 ? "col-span-2" : span === 4 ? "col-span-full" : ""}`}>
+      <span className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-600 mb-1">
+        {label}{req && <span className="text-rose-500">*</span>}
+        {miss && <span className="text-[9px] font-bold tracking-wide rounded bg-rose-100 text-rose-600 px-1 py-px">MISSING</span>}
+      </span>
+      {children}
+      {hint && <span className="block text-[11px] text-slate-400 mt-0.5 leading-snug">{hint}</span>}
+    </label>
+  );
+}
+function Section({ title, children, cols = 4 }) {
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white p-4">
+      <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">{title}</h3>
+      <div className={`grid gap-x-4 gap-y-3 ${cols === 3 ? "grid-cols-2 lg:grid-cols-3" : cols === 2 ? "grid-cols-2" : "grid-cols-2 lg:grid-cols-4"}`}>{children}</div>
+    </section>
+  );
+}
+
+function RecordList({ cfg, rows, onChange }) {
+  const add = () => onChange([...(rows || []), {}]);
+  const upd = (i, k, v) => onChange(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  const del = (i) => onChange(rows.filter((_, j) => j !== i));
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white">
+      <div className="flex items-center px-4 py-3 border-b border-slate-100">
+        <h3 className="font-bold text-slate-800">{cfg.title}</h3>
+        <button onClick={add} className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-blue-600 text-white px-3 py-1.5 text-sm font-semibold hover:bg-blue-700"><Plus size={15} /> {cfg.add}</button>
+      </div>
+      <table className="w-full text-sm">
+        <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
+          <tr>{cfg.cols.map(([k, l]) => <th key={k} className="text-left px-3 py-2">{l}</th>)}<th className="w-10" /></tr>
+        </thead>
+        <tbody>
+          {(!rows || !rows.length) && <tr><td colSpan={cfg.cols.length + 1} className="px-4 py-6 text-center text-slate-400">No records yet — use “{cfg.add}”.</td></tr>}
+          {(rows || []).map((r, i) => (
+            <tr key={i} className="border-t border-slate-100">
+              {cfg.cols.map(([k, , kind]) => (
+                <td key={k} className="px-2 py-1.5">
+                  {Array.isArray(kind) ? (
+                    <select className={inputCls()} value={r[k] || ""} onChange={(e) => upd(i, k, e.target.value)}>
+                      <option value="">—</option>{kind.map((o) => <option key={o}>{o}</option>)}
+                    </select>
+                  ) : (
+                    <input type={kind || "text"} className={inputCls()} value={r[k] || ""} onChange={(e) => upd(i, k, e.target.value)} />
+                  )}
+                </td>
+              ))}
+              <td className="px-2"><button onClick={() => del(i)} className="text-slate-400 hover:text-rose-600" title="Remove"><Trash2 size={16} /></button></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function AddressRow({ value = {}, onChange, withLine }) {
+  const v = value || {};
+  const set = (k, x) => onChange({ ...v, [k]: x });
+  return (
+    <>
+      <F label="Province">
+        <select className={inputCls()} value={v.province || ""} onChange={(e) => set("province", e.target.value)}>
+          <option value="">Select province</option>
+          {v.province && !PROVINCES.some(([, en]) => en === v.province) && <option value={v.province}>{v.province}</option>}
+          {PROVINCES.map(([km, en]) => <option key={en} value={en}>{km} ({en})</option>)}
+        </select>
+      </F>
+      <F label="District"><input className={inputCls()} value={v.district || ""} onChange={(e) => set("district", e.target.value)} /></F>
+      <F label="Commune"><input className={inputCls()} value={v.commune || ""} onChange={(e) => set("commune", e.target.value)} /></F>
+      <F label="Village"><input className={inputCls()} value={v.village || ""} onChange={(e) => set("village", e.target.value)} /></F>
+      {withLine && <F label="Street / house (from JOIN)" span={4}><input className={inputCls()} value={v.line || ""} onChange={(e) => set("line", e.target.value)} /></F>}
+    </>
+  );
+}
+
+/* ───────── the form ───────── */
+function InductionForm({ start, refs, onClose, onSaved }) {
+  const [rec, setRec] = useState(start);
+  const [data, setData] = useState(start.data || {});
+  const [tab, setTab] = useState("personal");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const [dirty, setDirty] = useState(false);
+  const fileRef = useRef(null);
+  const [upKey, setUpKey] = useState(null);
+
+  const missing = useMemo(() => {
+    const req = { name_en: "personal", sex: "personal", dob: "personal", phone: "personal", id_card: "personal", start_date: "working", department: "working", position: "working", contract_type: "contract", basic_salary: "contract" };
+    return Object.entries(req).filter(([k]) => data[k] === undefined || data[k] === null || String(data[k]).trim() === "").map(([k, t]) => ({ key: k, tab: t }));
+  }, [data]);
+  const missOn = (k) => missing.some((m) => m.key === k);
+  const missTabs = useMemo(() => new Set(missing.map((m) => m.tab)), [missing]);
+
+  const v = (path) => get(data, path) ?? "";
+  const set = (path, val) => { setData((d) => setIn(d, path, val)); setDirty(true); };
+  const txt = (path, props = {}) => <input className={inputCls(props.req && missOn(path))} value={v(path)} onChange={(e) => set(path, e.target.value)} {...props} req={undefined} />;
+  const num = (path) => <input type="number" step="0.01" className={inputCls(missOn(path))} value={v(path)} onChange={(e) => set(path, e.target.value === "" ? "" : Number(e.target.value))} />;
+  const date = (path, type = "date") => <input type={type} className={inputCls(missOn(path))} value={v(path)} onChange={(e) => set(path, e.target.value)} />;
+  const sel = (path, opts, ph = "Select…") => (
+    <select className={inputCls(missOn(path))} value={v(path)} onChange={(e) => set(path, e.target.value)}>
+      <option value="">{ph}</option>
+      {opts.map((o) => (Array.isArray(o) ? <option key={o[0]} value={o[0]}>{o[1]}</option> : <option key={o} value={o}>{o}</option>))}
+    </select>
+  );
+  const chips = (path, opts) => (
+    <div className="flex flex-wrap gap-1.5">
+      {opts.map(([val, label]) => (
+        <button key={val} type="button" onClick={() => set(path, val)} className={`rounded-full border px-3 py-1 text-[13px] font-semibold ${v(path) === val ? "bg-blue-600 border-blue-600 text-white" : "border-slate-300 text-slate-600 hover:border-blue-300"}`}>{label}</button>
+      ))}
+    </div>
+  );
+
+  const save = useCallback(async (quiet) => {
+    setBusy(true);
+    const r = await api("/api/induction", json({ no: rec.no || undefined, candidate_no: rec.candidate_no || undefined, data }));
+    setBusy(false);
+    if (!r.ok) { setMsg({ bad: true, text: r.error || "Could not save." }); return null; }
+    setRec(r.item); setDirty(false);
+    if (!quiet) setMsg({ text: `Saved ${r.item.no}` });
+    onSaved && onSaved();
+    return r.item;
+  }, [rec, data, onSaved]);
+
+  const complete = async () => {
+    const cur = dirty || !rec.no ? await save(true) : rec;
+    if (!cur) return;
+    if (missing.length) { setMsg({ bad: true, text: `Fill the ${missing.length} MISSING field(s) first.` }); setTab(missing[0].tab); return; }
+    setBusy(true);
+    const r = await api("/api/induction", json({ no: cur.no, action: "complete" }));
+    setBusy(false);
+    if (!r.ok) { setMsg({ bad: true, text: r.error || "Could not complete." }); if (r.missing?.[0]) setTab(r.missing[0].tab); return; }
+    setRec((x) => ({ ...x, status: "complete", employee_no: r.employee_no }));
+    setData((d) => ({ ...d, emp_status: "Active Staff" }));
+    setMsg({ text: `Profile activated — ${r.employee_no} is now Active Staff.` });
+    onSaved && onSaved();
+  };
+
+  const discard = async () => {
+    if (rec.status === "complete") return onClose();
+    if (!window.confirm("Discard this induction? Nothing will be kept.")) return;
+    if (rec.no) await api(`/api/induction?no=${rec.no}`, { method: "DELETE" });
+    onSaved && onSaved();
+    onClose();
+  };
+
+  const upload = async (doc, file) => {
+    if (!file) return;
+    const cur = rec.no ? rec : await save(true);
+    if (!cur) return;
+    const fd = new FormData();
+    fd.append("no", cur.no); fd.append("doc", doc); fd.append("file", file);
+    setBusy(true);
+    const r = await api("/api/induction/doc", { method: "POST", body: fd });
+    setBusy(false);
+    if (!r.ok) return setMsg({ bad: true, text: r.error || "Upload failed." });
+    setRec((x) => ({ ...x, no: cur.no, documents: { ...(x.documents || {}), [doc]: r.file } }));
+    setMsg({ text: "Uploaded." });
+  };
+  const pick = (doc) => { setUpKey(doc); fileRef.current && (fileRef.current.value = "", fileRef.current.click()); };
+  const docUrl = (doc) => `/api/induction/doc?no=${rec.no}&doc=${doc}`;
+  const photoSrc = rec.documents?.photo ? docUrl("photo") : data.photo_id ? `/api/join/file?id=${data.photo_id}` : null;
+
+  const positions = refs.titles.filter((t) => t.active !== false);
+  const deptOptions = [...new Set([...refs.depts, ...(data.department ? [data.department] : [])])];
+
+  const body = () => {
+    switch (tab) {
+      case "personal":
+        return (
+          <div className="space-y-3">
+            <Section title="Basic information">
+              <F label="Employee code" hint="System generated on activation"><input className={inputCls()} value={rec.employee_no || "AUTO"} disabled /></F>
+              <F label="Name (English)" req miss={missOn("name_en")}>{txt("name_en")}</F>
+              <F label="Name (Khmer)">{txt("name_kh")}</F>
+              <F label="Gender" req miss={missOn("sex")}>{sel("sex", [["M", "Male"], ["F", "Female"], ["O", "Other"]])}</F>
+              <F label="Date of birth" req miss={missOn("dob")} hint="Min. 18 years old">{date("dob")}</F>
+              <F label="Nationality">{sel("nationality", NATIONALITIES)}</F>
+              <F label="Marital status" hint="Dependent spouse = 0.5 tax deduction">{sel("marital", ["Single", "Married", "Divorced", "Widowed"])}</F>
+              <F label="Education level">{sel("education_level", EDU)}</F>
+              <F label="Eligible children (tax)" hint="0.5 deduction per child">{num("children_eligible")}</F>
+              <F label="Total children (HR record)">{num("children_total")}</F>
+            </Section>
+            <Section title="Place of birth"><AddressRow value={data.pob} onChange={(x) => set("pob", x)} /></Section>
+            <Section title="Contact">
+              <F label="Phone" req miss={missOn("phone")}>{txt("phone")}</F>
+              <F label="Email">{txt("email")}</F>
+              <F label="Telegram">{txt("telegram")}</F>
+              <F label="Attendance report">
+                <label className="flex items-center gap-2 h-9 text-sm"><input type="checkbox" checked={!!data.email_attendance} onChange={(e) => set("email_attendance", e.target.checked)} /> Auto-send by email</label>
+              </F>
+            </Section>
+            <Section title="Present address"><AddressRow value={data.present} onChange={(x) => set("present", x)} withLine /></Section>
+            <Section title="Permanent address">
+              <F label="" span={4}><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!data.perm_same} onChange={(e) => set("perm_same", e.target.checked)} /> Same as present address</label></F>
+              {!data.perm_same && <AddressRow value={data.permanent} onChange={(x) => set("permanent", x)} />}
+            </Section>
+            <Section title="Primary emergency contact (from JOIN alternative contact)">
+              <F label="Name">{txt("emergency.name")}</F>
+              <F label="Relationship">{txt("emergency.relation")}</F>
+              <F label="Tel">{txt("emergency.tel")}</F>
+              <F label="Address">{txt("emergency.address")}</F>
+            </Section>
+            <Section title="Identity documents">
+              <F label="ID card number" req miss={missOn("id_card")}>{txt("id_card")}</F>
+              <F label="NSSF number" hint="1234567-8907655-ត">
+                <input className={inputCls()} value={v("nssf_no")} onChange={(e) => {
+                  const raw = e.target.value.replace(/[^0-9A-Za-zក-៿]/g, "");
+                  const parts = [raw.slice(0, 7), raw.slice(7, 14), raw.slice(14, 15)].filter(Boolean);
+                  set("nssf_no", parts.join("-"));
+                }} />
+              </F>
+              {[["workbook_no", "Work book no."], ["medical_no", "Medical cert no."], ["passport_no", "Passport no."], ["visa_no", "Visa no."], ["residence_no", "Residence cert no."], ["work_permit_no", "Work permit no."], ["police_no", "Police clearance no."], ["report_order_no", "Report order no."]].map(([k, l]) => <F key={k} label={l}>{txt(k)}</F>)}
+            </Section>
+          </div>
+        );
+      case "working": {
+        const shift = refs.shifts.find((s) => s.id === data.shift_id);
+        return (
+          <div className="space-y-3">
+            <Section title="Position">
+              <F label="Start date (join date)" req miss={missOn("start_date")}>{date("start_date")}</F>
+              <F label="Department" req miss={missOn("department")}>{sel("department", deptOptions)}</F>
+              <F label="Section / line">{sel("section", ["Line-1", "Line-2", "Line-3", "Office"])}</F>
+              <F label="Position" req miss={missOn("position")} hint="From HR Settings › Job titles">
+                <select className={inputCls(missOn("position"))} value={v("position")} onChange={(e) => {
+                  const t = positions.find((x) => x.en === e.target.value);
+                  set("position", e.target.value);
+                  if (t && !data.department) set("department", t.dept);
+                }}>
+                  <option value="">Select position</option>
+                  {data.position && !positions.some((t) => t.en === data.position) && <option value={data.position}>{data.position}</option>}
+                  {[...new Set(positions.map((t) => t.dept))].map((d) => (
+                    <optgroup key={d} label={d}>{positions.filter((t) => t.dept === d).map((t) => <option key={t.key} value={t.en}>{t.km} · {t.en}</option>)}</optgroup>
+                  ))}
+                </select>
+              </F>
+              <F label="Role (org chart level)" span={2}>{sel("role", ROLES)}</F>
+              <F label="Supervisor" span={2}>{sel("supervisor", refs.people.map((p) => [p.no, `${p.name_en || p.name_kh} · ${p.section || ""} (${p.no})`]))}</F>
+            </Section>
+            <Section title="Calendar, NSSF & payroll">
+              <F label="Working calendar" span={2}>{chips("calendar", CALENDARS)}</F>
+              <F label="NSSF status">{sel("nssf_status", [["eligible", "Eligible (2% deduction)"], ["not", "Not eligible"]])}</F>
+              <F label="Normal payroll" hint="Excluded = NSSF & exports only">{sel("payroll_status", [["included", "Included in normal payroll"], ["excluded", "Excluded (Director / NSSF only)"]])}</F>
+              <F label="Seniority allowance" hint="$2–$11/month after 1 year">{sel("seniority_allow", [["eligible", "Eligible"], ["not", "Not eligible"]])}</F>
+              <F label="Annual leave start">{date("leave_start")}</F>
+              <F label="Annual leave policy">{sel("leave_policy", [["standard", "Standard (18–20 days/year)"], ["none", "No annual leave"]])}</F>
+              <F label="Payroll group">{sel("payroll_group", PAY_GROUPS)}</F>
+            </Section>
+            <Section title="Attendance">
+              <F label="Attendance rule (shift)" span={2} hint="From HR Settings › Shifts">
+                {sel("shift_id", refs.shifts.map((s) => [s.id, `${s.en} · ${s.km} · ${s.start}–${s.end}`]))}
+              </F>
+              <F label="Shift days">{shift ? <div className="h-9 flex items-center text-sm text-slate-600">{(shift.days || []).map((d) => d.slice(0, 2)).join(" ")}</div> : <div className="h-9 flex items-center text-sm text-slate-400">—</div>}</F>
+              <F label="Payroll approval"><label className="flex items-center gap-2 h-9 text-sm"><input type="checkbox" checked={!!data.ignore_att_approval} onChange={(e) => set("ignore_att_approval", e.target.checked)} /> Ignore attendance approval</label></F>
+            </Section>
+            <Section title="Manual adjustments (Benefit & Deduction)">
+              <F label="Manual bonus ($)">{num("adj.bonus")}</F>
+              <F label="Retro pay (ប៉ូវម៉ោង, hrs)">{num("adj.retro_hours")}</F>
+              <F label="Mid-month deduction ($)">{num("adj.mid_month")}</F>
+              <F label="Other deduction ($)">{num("adj.other_ded")}</F>
+              <F label="Union fee 1 ($)">{num("adj.union1")}</F>
+              <F label="Union fee 2 ($)">{num("adj.union2")}</F>
+              <F label="Union fee 3 ($)">{num("adj.union3")}</F>
+            </Section>
+          </div>
+        );
+      }
+      case "contract": {
+        const grade = refs.grades.find((g) => g.code === data.pay_grade);
+        return (
+          <div className="space-y-3">
+            <Section title="Current contract">
+              <F label="Contract type" req miss={missOn("contract_type")} span={4}>{chips("contract_type", CONTRACTS)}</F>
+              <F label="Duration (months)">{num("duration_months")}</F>
+              <F label="Employer notice (days)" hint="FDC ≤ 6 months: no notice needed">{num("notice_days")}</F>
+              <F label="Start date">{date("c_start")}</F>
+              <F label="End date">{date("c_end")}</F>
+              <F label="Reference date (original join)" hint="Seniority across renewals">{date("ref_date")}</F>
+            </Section>
+            <Section title="Salary">
+              <F label="Basic salary ($)" req miss={missOn("basic_salary")} hint="Used by payroll">{num("basic_salary")}</F>
+              <F label="Salary grade" hint={grade ? `$${grade.from}–$${grade.to} / month` : "From HR Settings › Pay grades"}>{sel("pay_grade", refs.grades.map((g) => [g.code, `${g.code} · ${g.en}`]))}</F>
+              <F label="Planned next salary ($)">{num("next_salary")}</F>
+              <F label="Tax responsibility">{sel("tax_by", [["company", "Company pays (no deduction)"], ["employee", "Employee pays (deduct)"]])}</F>
+            </Section>
+            <Section title="Legal & compliance (Cambodia law)">
+              <F label="Severance pay (5%)">{sel("severance", [["eligible", "Eligible (5% at end)"], ["now", "Pay now (one-time)"], ["custom", "Custom amount"], ["not", "Not eligible"]])}</F>
+              <F label="Seniority pay (UDC)" hint="7.5 days in Jun / Dec">{sel("seniority_pay", [["eligible", "Eligible"], ["now", "Pay now (one-time)"], ["not", "Not eligible"]])}</F>
+              <F label="Unused leave payout">{sel("leave_payout", [["eligible", "Eligible (on contract end)"], ["now", "Pay now (one-time)"], ["not", "Not eligible"]])}</F>
+              <F label="Company signature on print"><label className="flex items-center gap-2 h-9 text-sm"><input type="checkbox" checked={!!data.print_blank_sig} onChange={(e) => set("print_blank_sig", e.target.checked)} /> Leave empty (sign by hand)</label></F>
+            </Section>
+            <Section title="Allowances & benefits ($ / month)">
+              <F label="Transport & housing">{num("allow.transport_housing")}</F>
+              <F label="Attendance bonus" hint="Standard $10">{num("allow.attendance")}</F>
+              <F label="Full attendance bonus" hint="Standard $5">{num("allow.full_attendance")}</F>
+              <F label="Group bonus">{num("allow.group")}</F>
+              <F label="Meal">
+                <div className="flex gap-2">{num("allow.meal")}<select className={inputCls()} value={v("allow.meal_mode")} onChange={(e) => set("allow.meal_mode", e.target.value)}><option value="cash">💰 Cash</option><option value="food">🍱 Factory food</option></select></div>
+              </F>
+              <F label="Living allowance">{num("allow.living")}</F>
+              <F label="Communication">{num("allow.communication")}</F>
+              <F label="Other allowance">{num("allow.other")}</F>
+              <F label="Child #1 start" hint="$9/month · 18 + 18 months">{date("child1")}</F>
+              <F label="Child #2 start">{date("child2")}</F>
+              <F label="Child #3 start">{date("child3")}</F>
+              <F label="Meeting hours">
+                <div className="flex gap-2"><select className={inputCls()} value={v("meeting_enabled") ? "1" : ""} onChange={(e) => set("meeting_enabled", !!e.target.value)}><option value="">Off</option><option value="1">On</option></select>{data.meeting_enabled ? <>{num("meeting_hours")}{num("meeting_rate")}</> : null}</div>
+              </F>
+              <F label="Contract notes" span={4}><textarea rows={2} className={`${inputCls()} h-auto py-2`} value={v("contract_notes")} onChange={(e) => set("contract_notes", e.target.value)} /></F>
+            </Section>
+          </div>
+        );
+      }
+      case "custom":
+        return (
+          <div className="space-y-3">
+            <Section title="Bank information">
+              <F label="Account name (EN)">{txt("bank_name_en")}</F>
+              <F label="Account no (USD)">{txt("bank_no_usd")}</F>
+              <F label="Account name (KH)">{txt("bank_name_kh")}</F>
+              <F label="Account no (KHR)">{txt("bank_no_khr")}</F>
+            </Section>
+            <Section title="Other details">
+              <F label="Worker type">{sel("worker_type", ["Direct", "Indirect"])}</F>
+              <F label="ID card (IE)">{txt("ie_card")}</F>
+              <F label="Sewing skill grade">{sel("sewing_grade", ["Grade A", "Grade B", "Grade C"])}</F>
+              <F label="Father name (optional)">{txt("father_name")}</F>
+              <F label="Mother name (optional)">{txt("mother_name")}</F>
+            </Section>
+            <section className="rounded-xl border border-slate-200 bg-white p-4">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Skills (HR Settings › Skills)</h3>
+              <div className="flex flex-wrap gap-1.5">
+                {refs.skills.map((s) => {
+                  const on = (data.skills || []).includes(s.key);
+                  return <button key={s.key} type="button" onClick={() => set("skills", on ? data.skills.filter((x) => x !== s.key) : [...(data.skills || []), s.key])} className={`rounded-full border px-2.5 py-1 text-[12px] font-semibold ${on ? "bg-emerald-600 border-emerald-600 text-white" : "border-slate-300 text-slate-600 hover:border-emerald-300"}`}>{s.en} · {s.km}</button>;
+                })}
+              </div>
+            </section>
+          </div>
+        );
+      case "documents":
+        return (
+          <div className="rounded-xl border border-slate-200 bg-white">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500"><tr><th className="text-left px-4 py-2">Document</th><th className="text-left px-4 py-2">Group</th><th className="text-left px-4 py-2">Status</th><th className="text-right px-4 py-2">File</th></tr></thead>
+              <tbody>
+                {DOCS.map((d) => {
+                  const f = rec.documents?.[d.key];
+                  return (
+                    <tr key={d.key} className="border-t border-slate-100">
+                      <td className="px-4 py-2"><div className="font-semibold text-slate-800">{d.en}</div><div className="text-[12px] text-slate-500">{d.km}</div></td>
+                      <td className="px-4 py-2"><span className={`text-[10px] font-bold tracking-wide rounded px-1.5 py-0.5 ${d.group === "compliance" ? "bg-indigo-50 text-indigo-700" : "bg-slate-100 text-slate-600"}`}>{d.group.toUpperCase()}</span></td>
+                      <td className="px-4 py-2">
+                        {f ? <span className="text-[11px] font-bold rounded border border-emerald-200 bg-emerald-50 text-emerald-700 px-2 py-0.5">UPLOADED</span>
+                          : d.group === "compliance" ? <span className="text-[11px] font-bold rounded border border-amber-200 bg-amber-50 text-amber-700 px-2 py-0.5">TO SIGN</span>
+                          : <span className="text-[11px] font-bold rounded border border-rose-200 bg-rose-50 text-rose-600 px-2 py-0.5">MISSING</span>}
+                      </td>
+                      <td className="px-4 py-2 text-right whitespace-nowrap">
+                        {f && <a href={docUrl(d.key)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 mr-2 text-blue-600 font-semibold"><Eye size={15} /> View</a>}
+                        <button onClick={() => pick(d.key)} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1 font-semibold text-slate-700 hover:border-blue-300"><Upload size={14} /> {f ? "Replace" : "Upload"}</button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        );
+      case "system":
+        return (
+          <div className="space-y-3">
+            <Section title="Employment status">
+              <F label="Status" span={2}>{sel("emp_status", EMP_STATUS)}</F>
+              <F label="Public profile (social)" span={2}>{txt("social")}</F>
+              <F label="Admin notes / remarks" span={4}><textarea rows={3} className={`${inputCls()} h-auto py-2`} value={v("admin_notes")} onChange={(e) => set("admin_notes", e.target.value)} /></F>
+            </Section>
+            <Section title="System account & signature">
+              <F label="System account" span={2} hint="Digital induction login: [Code] [Name] · password = employee ID">{txt("account_user", { placeholder: rec.employee_no ? `${rec.employee_no} ${data.name_en || ""}` : "Created on activation" })}</F>
+              <F label="Employee signature" span={2} hint="PNG or JPG on white or transparent background">
+                <div className="flex items-center gap-3 h-9">
+                  {rec.documents?.signature ? <img src={docUrl("signature")} alt="signature" className="h-9 border rounded bg-white" /> : <span className="text-sm text-slate-400">No signature</span>}
+                  <button onClick={() => pick("signature")} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-semibold text-slate-700"><Upload size={14} /> Upload</button>
+                </div>
+              </F>
+            </Section>
+          </div>
+        );
+      default:
+        return LISTS[tab] ? <RecordList cfg={LISTS[tab]} rows={data[tab] || []} onChange={(rows) => set(tab, rows)} /> : null;
+    }
+  };
+
+  const done = rec.status === "complete";
+  return (
+    <div className="flex flex-col h-[calc(100vh-64px)] bg-slate-50">
+      <input ref={fileRef} type="file" accept=".pdf,.jpg,.jpeg,.png" className="hidden" onChange={(e) => upload(upKey, e.target.files?.[0])} />
+      {/* header strip */}
+      <div className="bg-white border-b border-slate-200 px-5 py-2.5 flex items-center gap-3">
+        <button onClick={() => pick("photo")} title="Change photo" className="relative group">
+          <Avatar name={data.name_en} src={photoSrc} size="w-11 h-11" />
+          <span className="absolute inset-0 rounded-full bg-black/40 text-white text-[9px] font-bold hidden group-hover:flex items-center justify-center">PHOTO</span>
+        </button>
+        <div className="min-w-0">
+          <div className="font-bold text-slate-900 truncate">{data.name_en || "New employee"} {data.name_kh && <span className="font-normal text-slate-500">· {data.name_kh}</span>}</div>
+          <div className="text-[12px] text-slate-500 truncate">
+            Master Personnel Induction · {COMPANY}{data.position ? ` · ${data.position}` : ""}{rec.candidate_no ? ` · from ${rec.candidate_no}` : ""}{rec.no ? ` · ${rec.no}` : ""}
+          </div>
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          {done ? <span className="text-[11px] font-bold rounded border border-emerald-200 bg-emerald-50 text-emerald-700 px-2 py-1">ACTIVE STAFF · {rec.employee_no}</span>
+            : missing.length ? <span className="text-[11px] font-bold rounded border border-rose-200 bg-rose-50 text-rose-600 px-2 py-1 inline-flex items-center gap-1"><AlertTriangle size={13} /> {missing.length} MISSING</span>
+            : <span className="text-[11px] font-bold rounded border border-emerald-200 bg-emerald-50 text-emerald-700 px-2 py-1">READY TO ACTIVATE</span>}
+          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700" title="Close"><X size={18} /></button>
+        </div>
+      </div>
+      {/* tabs */}
+      <div className="bg-white border-b border-slate-200 px-3 flex flex-wrap">
+        {FORM_TABS.map((t) => {
+          const on = tab === t.id;
+          const count = t.list ? (data[t.id] || []).length : t.id === "documents" ? Object.keys(rec.documents || {}).filter((k) => DOCS.some((d) => d.key === k)).length : 0;
+          return (
+            <button key={t.id} onClick={() => setTab(t.id)} className={`flex items-center gap-1.5 px-3 py-2.5 text-[13px] font-semibold border-b-2 -mb-px ${on ? "border-blue-600 text-blue-600" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
+              <t.icon size={15} /> {t.label}
+              {count > 0 && <span className="text-[11px] text-slate-400">({count})</span>}
+              {missTabs.has(t.id) && <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />}
+            </button>
+          );
+        })}
+      </div>
+      {/* body */}
+      <div className="flex-1 overflow-y-auto p-4">{body()}</div>
+      {/* sticky footer */}
+      <div className="bg-white border-t border-slate-200 px-5 py-2.5 flex items-center gap-3">
+        <button onClick={discard} className="rounded-lg border border-rose-200 bg-rose-50 text-rose-700 px-3 py-2 text-sm font-semibold hover:bg-rose-100">{done ? "Close" : "Discard induction"}</button>
+        {msg && <span className={`text-sm ${msg.bad ? "text-rose-600" : "text-emerald-700"}`}>{msg.text}</span>}
+        <div className="ml-auto flex items-center gap-2">
+          <button disabled={busy} onClick={() => save(false)} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 disabled:opacity-50"><Save size={15} /> Save draft</button>
+          <button disabled={busy || done} onClick={complete} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 text-white px-4 py-2 text-sm font-bold hover:bg-blue-700 disabled:opacity-50"><CheckCircle2 size={16} /> {done ? "Profile active" : "Complete induction & activate profile"}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ───────── list page ───────── */
+export default function Onboarding() {
   const navigate = useNavigate();
-  const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState("onboarding");
-  const [isBotOpen, setIsBotOpen] = useState(false);
-  const [selectedVideo, setSelectedVideo] = useState(null);
-  const [selectedDocument, setSelectedDocument] = useState(null);
-  const [selectedApplicant, setSelectedApplicant] = useState(null);
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [showSetupModal, setShowSetupModal] = useState(false);
-  const [showDetailModal, setShowDetailModal] = useState(false);
-  const [showEditModal, setShowEditModal] = useState(false);
+  const location = useLocation();
+  const [tab, setTab] = useState("todo");
+  const [rows, setRows] = useState([]);
+  const [cands, setCands] = useState([]);
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [refs, setRefs] = useState({ titles: [], shifts: [], grades: [], skills: [], people: [], depts: [] });
 
-  const tabs = [{ id: "onboarding", label: "Onboarding", count: 2 }];
-
-  const [applicants, setApplicants] = useState([
-    {
-      id: 1,
-      name: "Dot Sreynoch",
-      gender: "FEMALE",
-      age: 26,
-      phone: "+855 012 889 001",
-      department: "Production",
-      position: "Full Stack",
-      status: "PHASE 3: ONBOARDING",
-      subStatus: "DRAFT CONTRACT",
-      type: "Staff",
-      date: "Feb 13, 2026",
-      time: "02:30 PM",
-      photo: "/assets/Yaikh-Uploads/H01_00004155_20251224132344.jpeg",
-    },
-    {
-      id: 2,
-      name: "Koem Phanny",
-      gender: "FEMALE",
-      age: 28,
-      phone: "+855 093 112 334",
-      department: "HR",
-      position: "Specialist",
-      status: "PHASE 3: ONBOARDING",
-      subStatus: "IT SETUP PENDING",
-      type: "Staff",
-      date: "Feb 13, 2026",
-      time: "03:15 PM",
-      photo: "/assets/Yaikh-Uploads/H01_00004163_20260110104202.jpeg",
-    },
-    {
-      id: 3,
-      name: "Sin Khun",
-      gender: "MALE",
-      age: 30,
-      phone: "+855 017 667 223",
-      department: "Finance",
-      position: "Accountant",
-      status: "PHASE 3: ONBOARDING",
-      subStatus: "ORIENTATION",
-      type: "Staff",
-      date: "Feb 13, 2026",
-      time: "04:30 PM",
-      photo: "/assets/Yaikh-Uploads/H01_00004171_20260108143914.jpeg",
-    },
-    {
-      id: 4,
-      name: "Voun Samnang",
-      gender: "MALE",
-      age: 25,
-      phone: "+855 085 443 112",
-      department: "IT",
-      position: "SysAdmin",
-      status: "PHASE 3: ONBOARDING",
-      subStatus: "SECURITY TRAINING",
-      type: "Worker",
-      date: "Feb 14, 2026",
-      time: "09:00 AM",
-      photo: "/assets/Yaikh-Uploads/H01_00004177_20260112101013.jpeg",
-    },
-    {
-      id: 5,
-      name: "Set Sophy",
-      gender: "FEMALE",
-      age: 27,
-      phone: "+855 010 223 445",
-      department: "Production",
-      position: "QA Engineer",
-      status: "PHASE 3: ONBOARDING",
-      subStatus: "BENEFITS ENROLLMENT",
-      type: "Staff",
-      date: "Feb 14, 2026",
-      time: "10:30 AM",
-      photo: "/assets/Yaikh-Uploads/H01_00004193_20260110100532.jpeg",
-    },
-    {
-      id: 6,
-      name: "Ton Sreyneang",
-      gender: "FEMALE",
-      age: 32,
-      phone: "+855 012 334 556",
-      department: "Logistics",
-      position: "Coordinator",
-      status: "PHASE 3: ONBOARDING",
-      subStatus: "WORKSPACE SETUP",
-      type: "Worker",
-      date: "Feb 14, 2026",
-      time: "02:45 PM",
-      photo: "/assets/Yaikh-Uploads/H01_00004198_20251215163335.jpeg",
-    },
-    {
-      id: 7,
-      name: "Proeurng Sokhim",
-      gender: "MALE",
-      age: 24,
-      phone: "+855 015 445 667",
-      department: "Engineering",
-      position: "Developer",
-      status: "PHASE 3: ONBOARDING",
-      subStatus: "TEAM INTRODUCTION",
-      type: "Staff",
-      date: "Feb 15, 2026",
-      time: "09:15 AM",
-      photo: "/assets/Yaikh-Uploads/H01_00004199_20260110100611.jpeg",
-    },
-    // {
-    //   id: 8,
-    //   name: "Voun Thida",
-    //   gender: "FEMALE",
-    //   age: 25,
-    //   phone: "+855 099 556 778",
-    //   department: "Admin",
-    //   position: "Assistant",
-    //   status: "PHASE 3: ONBOARDING",
-    //   subStatus: "DOCUMENTS PENDING",
-    //   type: "EXPAT",
-    //   date: "Feb 15, 2026",
-    //   time: "11:00 AM",
-    //   photo: "/assets/about-us/teams/Voun-Thida.jpeg",
-    // },
-    // {
-    //   id: 9,
-    //   name: "Set Sophy",
-    //   gender: "FEMALE",
-    //   age: 27,
-    //   phone: "+855 088 667 889",
-    //   department: "Operations",
-    //   position: "Manager",
-    //   status: "PHASE 3: ONBOARDING",
-    //   subStatus: "FINAL CHECKLIST",
-    //   type: "EXPAT",
-    //   date: "Feb 15, 2026",
-    //   time: "01:30 PM",
-    //   photo: "/assets/about-us/teams/Set-Sophy.jpg",
-    // },
-    // {
-    //   id: 10,
-    //   name: "Ton Noeun",
-    //   gender: "MALE",
-    //   age: 32,
-    //   phone: "+855 077 778 990",
-    //   department: "Maintenance",
-    //   position: "Technician",
-    //   status: "PHASE 3: ONBOARDING",
-    //   subStatus: "SAFETY BRIEFING",
-    //   type: "EXPAT",
-    //   date: "Feb 16, 2026",
-    //   time: "10:00 AM",
-    //   photo: "/assets/about-us/teams/Ton-Noeun.jpeg",
-    // },
-  ]);
-
-  /* Onboarding shows hired candidates + their onboarding checklist progress.
-   * Fetch hired candidates from Mongo and map into the UI shape. */
-  const mapHiredDoc = useCallback((doc, idx) => {
-    const sub = doc.submitted_at ? new Date(doc.submitted_at) : new Date(doc.createdAt || Date.now());
-    const dobYear = doc.dob ? parseInt(String(doc.dob).slice(0, 4), 10) : null;
-    return {
-      id: doc.no || idx + 1,
-      no: doc.no,
-      name: doc.name_en || doc.name_kh || "—",
-      gender: doc.sex === "M" ? "MALE" : doc.sex === "F" ? "FEMALE" : "—",
-      age: dobYear ? new Date().getFullYear() - dobYear : "",
-      phone: doc.phone || "—",
-      department: doc.dept || "—",
-      position: doc.position || "—",
-      status: doc.status_phase || "PHASE 3: ONBOARDING",
-      subStatus: doc.status_sub || "DRAFT CONTRACT",
-      type: doc.applicant_type || "Staff",
-      date: sub.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }),
-      time: sub.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }),
-      photo: doc.photo_url || "/assets/icons/sub-icons/onboarding.png",
-      _mongo: doc,
-    };
+  const load = useCallback(async () => {
+    const [ind, c1, c2] = await Promise.all([
+      api("/api/induction"),
+      api("/api/candidates?stage=onboarding"),
+      api("/api/candidates?stage=ready"),
+    ]);
+    setRows(ind.items || []);
+    setCands([...(c1.items || []), ...(c2.items || [])]);
+    setLoading(false);
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    fetch("/api/candidates?stage=hired")
-      .then((r) => r.json())
-      .then((j) => {
-        if (!cancelled && j?.ok && Array.isArray(j.items) && j.items.length > 0) {
-          setApplicants(j.items.map(mapHiredDoc));
-        }
-      })
-      .catch(() => {});
-    return () => { cancelled = true; };
-  }, [mapHiredDoc]);
+    load();
+    Promise.all([api("/api/job-titles"), api("/api/hr-shifts"), api("/api/hr-pay-grades"), api("/api/hr-skills"), api("/api/workforce-master?status=active")]).then(([t, s, g, k, w]) => {
+      const people = w.items || [];
+      setRefs({
+        titles: t.items || [], shifts: s.items || [], grades: g.items || [], skills: k.items || [], people,
+        depts: [...new Set([...people.map((p) => p.section).filter(Boolean), "Merchandising", "Admin", "Warehouse", "Maintenance", "Management"])].sort(),
+      });
+    });
+  }, [load]);
 
-  const handleBack = () => {
-    if (onBack) onBack();
-    else navigate(-1);
+  const openCandidate = useCallback(async (no) => {
+    const r = await api(`/api/induction?candidate=${encodeURIComponent(no)}`);
+    if (r.ok) setOpen(r.item);
+  }, []);
+  const openRecord = async (no) => {
+    const r = await api(`/api/induction?no=${encodeURIComponent(no)}`);
+    if (r.ok) setOpen(r.item);
   };
+  const newBlank = () => setOpen({ no: null, candidate_no: null, status: "new", data: { nationality: "Cambodian", start_date: new Date().toISOString().slice(0, 10), role: "officer", calendar: "mon_sat", nssf_status: "eligible", payroll_status: "included", contract_type: "probation", perm_same: true, tax_by: "employee", emp_status: "Filling Forms" }, documents: {} });
 
-  const handleView = (applicant) => {
-    setSelectedApplicant(applicant);
-    setShowDetailModal(true);
-  };
+  // Opened from Recruitment → Onboarding Confirm (?candidate=CAN-…)
+  useEffect(() => {
+    const c = new URLSearchParams(location.search).get("candidate");
+    if (c) openCandidate(c);
+  }, [location.search, openCandidate]);
 
-  const handleEdit = (applicant) => {
-    setSelectedApplicant(applicant);
-    setShowEditModal(true);
-  };
+  const byCand = useMemo(() => new Map(rows.filter((r) => r.candidate_no).map((r) => [r.candidate_no, r])), [rows]);
+  const todo = useMemo(() => cands.filter((c) => !byCand.has(c.no)), [cands, byCand]);
+  const drafts = rows.filter((r) => r.status === "draft");
+  const completed = rows.filter((r) => r.status === "complete");
+  const counts = { todo: todo.length, draft: drafts.length, complete: completed.length };
+  const s = q.trim().toLowerCase();
+  const match = (x) => !s || [x.name_en, x.name_kh, x.phone, x.position, x.no, x.employee_no].some((y) => String(y || "").toLowerCase().includes(s));
 
+  if (open) {
+    return (
+      <InductionForm
+        key={open.no || open.candidate_no || "new"}
+        start={open}
+        refs={refs}
+        onSaved={load}
+        onClose={() => { setOpen(null); if (location.search) navigate("/dashboard/onboarding", { replace: true }); load(); }}
+      />
+    );
+  }
+
+  const list = tab === "todo" ? todo.filter(match) : (tab === "draft" ? drafts : completed).filter(match);
   return (
-    <div className="fixed inset-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden">
-      {/* Main Table Container (Edge-to-Edge) */}
-      <div className="flex-1 flex flex-col min-h-0 bg-white">
-        <div className="flex-1 overflow-hidden flex flex-col">
-          {/* Header Action Bar */}
-          <div className="px-8 py-6 border-b border-slate-50 flex items-center justify-between bg-white shrink-0">
-            <div className="flex items-center gap-6">
-              <button
-                onClick={handleBack}
-                className="p-2 hover:bg-slate-50 rounded-full transition-all text-slate-400 hover:text-slate-600 border border-slate-100 shadow-sm"
-              >
-                <ArrowLeft size={20} />
-              </button>
-              <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase">
-                Onboarding
-              </h2>
-            </div>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() =>
-                  setSelectedVideo(
-                    "/assets/short-video-training/new-updated-vd/YHR.mp4",
-                  )
-                }
-                className="p-2 hover:bg-slate-200 rounded-lg transition-colors flex items-center justify-center shrink-0 border border-slate-300 bg-white"
-                title="Video Training"
-              >
-                <Video size={18} className="text-blue-600" />
-              </button>
-              <button
-                onClick={() =>
-                  setSelectedDocument("/assets/report-training/yhr-report.xlsx")
-                }
-                className="p-2 hover:bg-slate-200 rounded-lg transition-colors flex items-center justify-center shrink-0 border border-slate-300 bg-white"
-                title="Report Training"
-              >
-                <FileText size={18} className="text-blue-600" />
-              </button>
-              {/* Button Removed */}
-            </div>
-          </div>
-
-          <div className="flex-1 overflow-auto px-8 pb-8">
-            <div className="bg-white border-t border-l border-black shadow-sm overflow-hidden">
-              <table className="w-full text-left border-collapse min-w-[1100px]">
-                <thead>
-                  <tr className="bg-gradient-to-r from-blue-600 to-blue-700 text-[16px] font-bold text-white uppercase tracking-widest sticky top-0 z-10">
-                    <th className="px-6 py-4 border-r border-b border-black text-center w-20">
-                      Photo
-                    </th>
-                    <th className="px-6 py-4 border-r border-b border-black">
-                      Applicant / Contact
-                    </th>
-                    <th className="px-6 py-4 border-r border-b border-black">
-                      Department
-                    </th>
-                    <th className="px-6 py-4 border-r border-b border-black text-center">
-                      Status
-                    </th>
-                    <th className="px-6 py-4 border-r border-b border-black text-center">
-                      Type
-                    </th>
-                    <th className="px-6 py-4 border-r border-b border-black">
-                      Start Date
-                    </th>
-                    <th className="px-6 py-4 border-r border-b border-black text-center whitespace-nowrap">
-                      Action
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {applicants.map((applicant) => (
-                    <tr
-                      key={applicant.id}
-                      className="hover:bg-slate-50 transition-colors"
-                    >
-                      <td className="px-6 py-4 border-r border-b border-black text-center">
-                        <div className="inline-block relative w-28 h-28 rounded-lg border-2 border-black overflow-hidden shadow-sm">
-                          <img
-                            src={applicant.photo}
-                            alt={applicant.name}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 border-r border-b border-black">
-                        <div className="flex flex-col gap-1">
-                          <span className="font-bold text-black text-[18px] tracking-tight">
-                            {applicant.name}
-                          </span>
-                          <div className="flex items-center gap-2 text-[18px] font-bold text-black uppercase">
-                            <span>{applicant.age} YRS</span>
-                          </div>
-                          <div className="flex items-center gap-1.5 text-[18px] font-bold text-black">
-                            <Phone size={10} className="text-blue-400" />
-                            <span>{applicant.phone}</span>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 border-r border-b border-black">
-                        <div className="flex flex-col text-[18px] font-bold text-black">
-                          <span>{applicant.department}</span>
-                          <span className="text-[18px] font-medium text-black">
-                            {applicant.position}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 border-r border-b border-black">
-                        <div className="flex flex-col items-center gap-2 text-center">
-                          <span className="text-[18px] font-bold text-black uppercase tracking-widest italic leading-none">
-                            {applicant.status}
-                          </span>
-                          <span className="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-md text-[18px] font-black tracking-widest border border-indigo-100">
-                            {applicant.subStatus}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 border-r border-b border-black text-center">
-                        <span className="px-2 py-0.5 bg-slate-100 border border-black rounded text-[18px] font-bold text-black uppercase">
-                          {applicant.type}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 border-r border-b border-black">
-                        <div className="flex flex-col text-[18px] font-bold text-black">
-                          <span>{applicant.date}</span>
-                          <span className="text-[18px] text-black uppercase tracking-tighter">
-                            {applicant.time}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-8 py-6 border-r border-b border-black">
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            onClick={() => handleView(applicant)}
-                            className="flex items-center gap-1.5 px-4 py-1.5 bg-blue-600 text-white rounded-lg text-[18px] font-black uppercase hover:bg-blue-700 transition-colors shadow-sm"
-                          >
-                            <Eye size={12} strokeWidth={3} />
-                            View
-                          </button>
-                          <button
-                            onClick={() => handleEdit(applicant)}
-                            className="px-4 py-1.5 bg-white border border-black text-black rounded-lg text-[18px] font-black uppercase hover:bg-slate-50 transition-colors"
-                          >
-                            Edit
-                          </button>
-                          <div className="flex items-center gap-1 ml-2 border-l border-black pl-3">
-                            <button className="p-1.5 text-black hover:text-black hover:bg-white hover:shadow-sm rounded transition-all">
-                              <FileText size={14} />
-                            </button>
-                            <button className="p-1.5 text-black hover:text-blue-600 hover:bg-white hover:shadow-sm rounded transition-all">
-                              <Eye size={14} />
-                            </button>
-                            <button className="p-1.5 text-black hover:text-black hover:bg-white hover:shadow-sm rounded transition-all">
-                              <Edit2 size={14} />
-                            </button>
-                            <button className="p-1.5 text-black hover:text-red-500 hover:bg-white hover:shadow-sm rounded transition-all">
-                              <Trash2 size={14} />
-                            </button>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+    <div className="min-h-full bg-slate-50">
+      <div className="bg-white border-b border-slate-200 px-5 flex items-center gap-2">
+        {LIST_TABS.map((t) => (
+          <button key={t.id} onClick={() => setTab(t.id)} className={`flex items-center gap-1.5 px-3 py-3 text-sm font-semibold border-b-2 -mb-px ${tab === t.id ? "border-blue-600 text-blue-600" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
+            <t.icon size={16} /> {t.label} <span className="text-slate-400 font-normal">({counts[t.id]})</span>
+          </button>
+        ))}
+        <div className="ml-auto flex items-center gap-2 py-2">
+          <div className="relative"><Search size={15} className="absolute left-2.5 top-2.5 text-slate-400" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name / phone…" className="h-9 w-56 rounded-lg border border-slate-300 pl-8 pr-2 text-sm" /></div>
+          <button onClick={newBlank} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 text-white px-3 py-2 text-sm font-semibold hover:bg-blue-700"><UserPlus size={16} /> New employee</button>
         </div>
       </div>
 
-      {/* New Hire Modal */}
-      {showAddModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-[32px] w-full max-w-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 border border-slate-100">
-            <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-white">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-100">
-                  <User size={24} strokeWidth={3} />
-                </div>
-                <div>
-                  <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">
-                    Register New Hire
-                  </h3>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                    Initialize onboarding process for a candidate
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowAddModal(false)}
-                className="p-2 hover:bg-slate-50 rounded-xl transition-all text-slate-400 hover:text-slate-600"
-              >
-                <X size={24} />
-              </button>
-            </div>
-
-            <div className="p-0">
-              <div className="border-b border-slate-100">
-                <div className="grid grid-cols-1 divide-y divide-slate-100">
-                  <div className="grid grid-cols-3">
-                    <div className="p-4 bg-slate-50/50 flex items-center">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                        Select Employee
-                      </label>
-                    </div>
-                    <div className="col-span-2 p-4">
-                      <select className="w-full bg-transparent border-none text-sm font-bold text-slate-700 outline-none cursor-pointer">
-                        <option value="">Choose a candidate...</option>
-                        {applicants.map((a) => (
-                          <option key={a.id} value={a.id}>
-                            {a.name} - {a.position}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-3">
-                    <div className="p-4 bg-slate-50/50 flex items-center">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                        Start Date
-                      </label>
-                    </div>
-                    <div className="col-span-2 p-4">
-                      <input
-                        type="date"
-                        className="w-full bg-transparent border-none text-sm font-bold text-slate-700 outline-none"
-                      />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-3">
-                    <div className="p-4 bg-slate-50/50 flex items-center">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                        Orientation Set
-                      </label>
-                    </div>
-                    <div className="col-span-2 p-4">
-                      <select className="w-full bg-transparent border-none text-sm font-bold text-slate-700 outline-none cursor-pointer">
-                        <option>Batch A (Morning)</option>
-                        <option>Batch B (Afternoon)</option>
-                        <option>Individual</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-3">
-                    <div className="p-4 bg-slate-50/50 flex items-center">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                        Equipment Setup
-                      </label>
-                    </div>
-                    <div className="col-span-2 p-4">
-                      <div className="flex items-center gap-4">
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            className="rounded border-slate-300 text-blue-600"
-                          />
-                          <span className="text-xs font-bold text-slate-600 uppercase">
-                            IT Kit
-                          </span>
-                        </label>
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            className="rounded border-slate-300 text-blue-600"
-                          />
-                          <span className="text-xs font-bold text-slate-600 uppercase">
-                            Uniform
-                          </span>
-                        </label>
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            className="rounded border-slate-300 text-blue-600"
-                          />
-                          <span className="text-xs font-bold text-slate-600 uppercase">
-                            ID Card
-                          </span>
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-8 bg-slate-50 flex items-center justify-end gap-4">
-              <button
-                onClick={() => setShowAddModal(false)}
-                className="px-6 py-3 text-[10px] font-black uppercase text-slate-400 hover:text-slate-600 transition-colors tracking-widest"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => {
-                  alert("Onboarding initialized!");
-                  setShowAddModal(false);
-                }}
-                className="px-10 py-3 bg-blue-600 text-white rounded-2xl text-[10px] font-black uppercase hover:bg-blue-700 shadow-xl shadow-blue-100 transition-all active:scale-95 flex items-center gap-2"
-              >
-                <Check size={16} strokeWidth={3} />
-                Confirm Onboarding
-              </button>
-            </div>
-          </div>
+      <div className="p-5">
+        <div className="text-[12px] text-slate-500 mb-3">
+          {tab === "todo" && "Passed the interview (Recruitment › Onboarding Confirm / Ready to Hire). Start their induction — the JOIN details are filled in already."}
+          {tab === "draft" && "Inductions started but not activated yet."}
+          {tab === "complete" && "Activated profiles — now Active Staff in the workforce list."}
         </div>
-      )}
-
-      {/* Contract Setup Modal */}
-      {showSetupModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 border border-slate-100">
-            <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-100">
-                  <FileText size={20} />
-                </div>
-                <div>
-                  <h3 className="text-lg font-black text-slate-800 tracking-tight uppercase">
-                    Setup Contract
-                  </h3>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                    Digital Service Agreement
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowSetupModal(false)}
-                className="p-2 hover:bg-white hover:shadow-sm rounded-xl transition-all text-slate-400 hover:text-slate-600"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="p-8 space-y-8">
-              <div className="flex items-center gap-4 p-4 bg-blue-50/50 rounded-2xl border border-blue-100/50">
-                <img
-                  src={selectedApplicant?.photo}
-                  alt=""
-                  className="w-12 h-12 rounded-xl border-2 border-white shadow-sm"
-                />
-                <div>
-                  <p className="text-xs font-black text-slate-800 uppercase tracking-tight">
-                    {selectedApplicant?.name}
-                  </p>
-                  <p className="text-[10px] font-bold text-blue-600 uppercase tracking-widest">
-                    Candidate for Probation
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.15em] ml-1">
-                    Contract Type{" "}
-                    <span className="text-slate-200">| លក្ខណៈកិច្ចសន្យា</span>
-                  </label>
-                  <div className="relative group">
-                    <select className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3.5 px-4 text-xs font-bold text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all appearance-none cursor-pointer group-hover:bg-white">
-                      <option>Probation</option>
-                      <option>Fixed Term</option>
-                      <option>Permanent</option>
-                    </select>
-                    <ChevronDown
-                      size={14}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none group-hover:text-blue-500 transition-colors"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.15em] ml-1">
-                    Template Language{" "}
-                    <span className="text-slate-200">| ភាសាកិច្ចសន្យា</span>
-                  </label>
-                  <div className="relative group">
-                    <select className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3.5 px-4 text-xs font-bold text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all appearance-none cursor-pointer group-hover:bg-white">
-                      <option>Khmer (Official)</option>
-                      <option>English</option>
-                      <option>Bilingual (KH/EN)</option>
-                    </select>
-                    <ChevronDown
-                      size={14}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none group-hover:text-blue-500 transition-colors"
-                    />
-                  </div>
-                </div>
-
-                <div className="col-span-2 space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.15em] ml-1">
-                    Official Position{" "}
-                    <span className="text-slate-200">| មុខតំណែងផ្លូវការ</span>
-                  </label>
-                  <input
-                    type="text"
-                    defaultValue="Software Engineer"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3.5 px-4 text-xs font-bold text-slate-700 outline-none focus:border-blue-500 focus:bg-white transition-all"
-                  />
-                </div>
-              </div>
-
-              <div className="pt-4 flex items-center justify-end gap-3">
-                <button
-                  onClick={() => setShowSetupModal(false)}
-                  className="px-6 py-3 text-[10px] font-black uppercase text-slate-400 hover:text-slate-600 transition-colors tracking-widest"
-                >
-                  Cancel
-                </button>
-                <button className="px-8 py-3 bg-slate-900 text-white rounded-xl text-[10px] font-black uppercase hover:bg-slate-800 shadow-xl shadow-slate-200 transition-all active:scale-95">
-                  Confirm Setup
-                </button>
-              </div>
-            </div>
-          </div>
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
+              <tr>
+                <th className="text-left px-5 py-3">Employee</th>
+                <th className="text-left px-5 py-3">Position</th>
+                <th className="text-left px-5 py-3">{tab === "todo" ? "Stage" : "Progress"}</th>
+                <th className="text-left px-5 py-3">{tab === "complete" ? "Employee no" : tab === "todo" ? "Candidate" : "Induction"}</th>
+                <th className="text-right px-5 py-3">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading && <tr><td colSpan={5} className="px-5 py-8 text-center text-slate-400">Loading…</td></tr>}
+              {!loading && !list.length && <tr><td colSpan={5} className="px-5 py-8 text-center text-slate-400">Nothing here yet.</td></tr>}
+              {list.map((r, i) => (
+                <tr key={r.no} className="border-t border-slate-100 hover:bg-slate-50/60">
+                  <td className="px-5 py-3">
+                    <div className="flex items-center gap-3">
+                      <Avatar name={r.name_en || r.name_kh} src={r.photo_id ? `/api/join/file?id=${r.photo_id}` : null} idx={i} />
+                      <div><div className="font-bold text-slate-900">{r.name_en || r.name_kh || "—"}</div><div className="text-[12px] text-slate-500">{r.phone || ""}</div></div>
+                    </div>
+                  </td>
+                  <td className="px-5 py-3 text-slate-700">{r.position || "—"}{r.department ? <div className="text-[12px] text-slate-400">{r.department}</div> : null}</td>
+                  <td className="px-5 py-3">
+                    {tab === "todo" ? <span className="text-[11px] font-bold rounded border border-amber-200 bg-amber-50 text-amber-700 px-2 py-0.5">{r.stage === "ready" ? "READY TO HIRE" : "ONBOARDING CONFIRM"}</span>
+                      : tab === "draft" ? (r.missing ? <span className="text-[11px] font-bold rounded border border-rose-200 bg-rose-50 text-rose-600 px-2 py-0.5">{r.missing} MISSING · {r.docs} docs</span> : <span className="text-[11px] font-bold rounded border border-emerald-200 bg-emerald-50 text-emerald-700 px-2 py-0.5">READY · {r.docs} docs</span>)
+                      : <span className="text-[11px] font-bold rounded border border-emerald-200 bg-emerald-50 text-emerald-700 px-2 py-0.5">ACTIVE STAFF</span>}
+                  </td>
+                  <td className="px-5 py-3 font-mono text-[13px] text-slate-600">{tab === "complete" ? r.employee_no : r.no}</td>
+                  <td className="px-5 py-3 text-right">
+                    <button onClick={() => (tab === "todo" ? openCandidate(r.no) : openRecord(r.no))} className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 px-3 py-1.5 text-sm font-semibold hover:bg-blue-100">
+                      {tab === "todo" ? <><ClipboardCheck size={15} /> Start onboarding</> : tab === "draft" ? <><FileText size={15} /> Continue</> : <><Eye size={15} /> Open</>}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      )}
-
-      {/* Onboarding Detail Modal */}
-      {showDetailModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-[32px] w-full max-w-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 border border-slate-100">
-            <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-white">
-              <div className="flex items-center gap-5">
-                <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 shadow-inner">
-                  <User size={24} />
-                </div>
-                <div>
-                  <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">
-                    Onboarding File
-                  </h3>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                    New hire integration status
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowDetailModal(false)}
-                className="p-2 hover:bg-slate-50 rounded-xl transition-all text-slate-400"
-              >
-                <X size={24} />
-              </button>
-            </div>
-
-            <div className="p-0">
-              <div className="p-8 bg-gradient-to-br from-indigo-50/50 to-slate-50/30 border-b border-slate-100 flex items-center gap-8">
-                <div className="relative">
-                  <img
-                    src={selectedApplicant?.photo}
-                    className="w-24 h-24 rounded-[2rem] border-4 border-white shadow-xl"
-                    alt=""
-                  />
-                  <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-white rounded-xl shadow-md flex items-center justify-center border border-slate-100">
-                    <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></div>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <h2 className="text-2xl font-black text-slate-800 tracking-tight leading-none uppercase">
-                    {selectedApplicant?.name}
-                  </h2>
-                  <div className="flex gap-3">
-                    <span className="text-[9px] font-black text-indigo-600 uppercase tracking-[0.15em] bg-white border border-indigo-100 px-3 py-1 rounded-lg">
-                      {selectedApplicant?.subStatus}
-                    </span>
-                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-[0.15em] bg-white border border-slate-100 px-3 py-1 rounded-lg">
-                      {selectedApplicant?.type}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 divide-y divide-slate-100">
-                <div className="grid grid-cols-3">
-                  <div className="p-4 bg-slate-50/30 font-black text-slate-400 text-[9px] uppercase tracking-widest flex items-center">
-                    Employment
-                  </div>
-                  <div className="col-span-2 p-4">
-                    <div className="text-sm font-bold text-slate-700 uppercase">
-                      {selectedApplicant?.position}
-                    </div>
-                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                      {selectedApplicant?.department} Department
-                    </div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3">
-                  <div className="p-4 bg-slate-50/30 font-black text-slate-400 text-[9px] uppercase tracking-widest flex items-center">
-                    Checklist
-                  </div>
-                  <div className="col-span-2 p-4 flex gap-3">
-                    <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
-                      <Check size={10} /> IT Setup
-                    </div>
-                    <div className="flex items-center gap-1 text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-100">
-                      Pending: NSSF
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-8 bg-slate-50 flex justify-end">
-              <button
-                onClick={() => setShowDetailModal(false)}
-                className="px-10 py-4 bg-slate-900 text-white rounded-2xl text-[10px] font-black uppercase hover:bg-slate-800 transition-all shadow-xl active:scale-95"
-              >
-                Close File
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Onboarding Edit Modal */}
-      {showEditModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-[32px] w-full max-w-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 border border-slate-100">
-            <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-white">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-100">
-                  <Edit2 size={24} strokeWidth={3} />
-                </div>
-                <div>
-                  <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">
-                    Update Progress
-                  </h3>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                    Manage onboarding milestones
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowEditModal(false)}
-                className="p-2 hover:bg-slate-50 rounded-xl transition-all text-slate-400"
-              >
-                <X size={24} />
-              </button>
-            </div>
-
-            <div className="p-0">
-              <div className="grid grid-cols-1 divide-y divide-slate-100 border-b border-slate-100">
-                <div className="grid grid-cols-3">
-                  <div className="p-5 bg-slate-50/50 flex items-center">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                      Current Phase
-                    </label>
-                  </div>
-                  <div className="col-span-2 p-5">
-                    <select
-                      className="w-full bg-transparent border-none text-sm font-bold text-slate-700 outline-none cursor-pointer"
-                      defaultValue={selectedApplicant?.subStatus}
-                    >
-                      <option>Document Verification</option>
-                      <option>IT Setup Pending</option>
-                      <option>Orientation</option>
-                      <option>Security Training</option>
-                      <option>Benefits Enrollment</option>
-                    </select>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3">
-                  <div className="p-5 bg-slate-50/50 flex items-center">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                      Next Step
-                    </label>
-                  </div>
-                  <div className="col-span-2 p-5">
-                    <input
-                      type="text"
-                      className="w-full bg-transparent border-none text-sm font-bold text-slate-700 outline-none placeholder:text-slate-300"
-                      placeholder="e.g. Health Check-up"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-8 bg-slate-50 flex justify-end gap-3">
-              <button
-                onClick={() => setShowEditModal(false)}
-                className="px-8 py-4 text-[10px] font-black uppercase text-slate-400 hover:text-slate-600 transition-colors tracking-widest"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => {
-                  alert("Progress updated successfully!");
-                  setShowEditModal(false);
-                }}
-                className="px-10 py-4 bg-blue-600 text-white rounded-2xl text-[10px] font-black uppercase hover:bg-blue-700 shadow-xl shadow-blue-100 transition-all active:scale-95 flex items-center gap-2"
-              >
-                <Check size={16} strokeWidth={3} />
-                Save Progress
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-      <button
-        onClick={() => setIsBotOpen(true)}
-        className="fixed bottom-8 right-8 z-[150] w-14 h-14 bg-blue-600 text-white rounded-2xl shadow-xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center group"
-      >
-        <MessageCircle className="w-7 h-7 group-hover:rotate-12 transition-transform" />
-      </button>
-
-      {isBotOpen && (
-        <GeneralAIAgent
-          onClose={() => setIsBotOpen(false)}
-          moduleContext="Onboarding"
-        />
-      )}
-
-      <style jsx>{`
-        .scroller-hide::-webkit-scrollbar {
-          display: none;
-        }
-        .scroller-hide {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `}</style>
-      {selectedVideo && (
-        <VideoViewer
-          videoPath={selectedVideo}
-          onClose={() => setSelectedVideo(null)}
-        />
-      )}
-      {selectedDocument && (
-        <DocumentViewer
-          documentUrl={selectedDocument}
-          onClose={() => setSelectedDocument(null)}
-        />
-      )}
+      </div>
     </div>
   );
-};
-
-export default Onboarding;
+}

@@ -789,6 +789,7 @@ function Details({ cand, iv, onClose }) {
 }
 
 function Applicants({ tab, rows, move, ivOf, onBook, onDetail, decide }) {
+  const navigate = useNavigate();
   const [cat, setCat] = useState("");
   const positions = useMemo(() => Array.from(new Set(rows.map((r) => r.position).filter(Boolean))).sort(), [rows]);
   const shown = tab === "talent" && cat ? rows.filter((r) => r.position === cat) : rows;
@@ -822,9 +823,21 @@ function Applicants({ tab, rows, move, ivOf, onBook, onDetail, decide }) {
           ],
         };
       case "onboarding":
-        return { main: [btn("Confirm", green, ClipboardCheck, () => move(r, "ready"))], menu: [toPool, toArchive] };
+        return {
+          main: [
+            btn("Onboarding form", blue, ClipboardCheck, () => navigate(`/dashboard/onboarding?candidate=${r.no}`)),
+            btn("Confirm", green, ClipboardCheck, () => move(r, "ready")),
+          ],
+          menu: [toPool, toArchive],
+        };
       case "ready":
-        return { main: [btn("Hired", green, BadgeCheck, () => move(r, "hired"))], menu: [toArchive] };
+        return {
+          main: [
+            btn("Onboarding form", blue, ClipboardCheck, () => navigate(`/dashboard/onboarding?candidate=${r.no}`)),
+            btn("Hired", green, BadgeCheck, () => move(r, "hired")),
+          ],
+          menu: [toArchive],
+        };
       case "talent":
         return { main: [btn("Interview", green, CalendarClock, () => onBook(r))], menu: [toArchive] };
       case "archived":
