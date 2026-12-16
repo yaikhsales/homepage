@@ -949,8 +949,8 @@ const SOPMapContent = ({ onBack, scope }) => {
   };
 
   return (
-    // pt-20 clears the fixed agent bar (My Task Agent / Agent Collective / Big Brain) that floats under the header
-    <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col pt-20">
+    // the one top bar is in flow-spaced already (AppLayout spacer), so no extra top padding
+    <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col">
       <div className="flex items-center gap-3 px-4 py-3 border-b border-white/10">
         <button onClick={onBack} className="p-2 rounded-lg hover:bg-white/10" aria-label="Back"><ArrowLeft size={18} /></button>
         <div className="flex-1 flex flex-wrap items-center gap-x-4 gap-y-1">

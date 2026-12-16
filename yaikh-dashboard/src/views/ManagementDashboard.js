@@ -88,8 +88,8 @@ const ManagementDashboard = ({ onBack }) => {
   const asOf = data?.as_of ? new Date(data.as_of).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
 
   return (
-    // pt-20 clears the fixed agent bar that floats under the header
-    <div className="min-h-screen bg-slate-900 text-slate-100 pt-20 pb-10">
+    // the one top bar is spaced by AppLayout, so no extra top padding
+    <div className="min-h-screen bg-slate-900 text-slate-100 pb-10">
       <div className="flex items-center gap-3 px-4 py-3 border-b border-white/10">
         <button onClick={onBack} className="p-2 rounded-lg hover:bg-white/10" aria-label="Back"><ArrowLeft size={18} /></button>
         <div className="flex-1">
