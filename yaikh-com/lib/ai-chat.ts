@@ -22,7 +22,7 @@
 
 import { getDb } from "@/lib/mongo";
 import { getPaConfig, type PaConfig } from "@/lib/pa-mapping";
-import { hostsFor, postAi } from "@/lib/ai-host";
+import { askM4, m4Configured } from "@/lib/ai-host";
 
 /* Demo-data honesty: some retrieval rows are static sample facts frozen on
  * 2026-09-06 (machine downtime, day plans, YTD costs…). The PAs must never
@@ -79,18 +79,29 @@ export class AssistantUnavailableError extends Error {
 }
 
 function requireM1(): void {
-  if (hostsFor("pa/query").length === 0) {
+  if ((!M1_URL || !M1_TOKEN) && !m4Configured()) {
     throw new AssistantUnavailableError(
       "M1_LLM_URL / M1_LLM_TOKEN are not set (Railway → yaikh-com → Variables)."
     );
   }
 }
 
-/* M4 first, M1 as backup (lib/ai-host.ts, 2026-12-16). Throws on network failure like fetch did. */
 async function postM1(path: string, body: unknown): Promise<Response> {
-  const { res, error } = await postAi(path, JSON.stringify(body), M1_TIMEOUT_MS);
-  if (!res) throw new Error(error || "AI host unreachable");
-  return res;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), M1_TIMEOUT_MS);
+  try {
+    return await fetch(`${M1_URL}${path}`, {
+      method: "POST",
+      signal: ctl.signal,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${M1_TOKEN}`,
+      },
+      body: JSON.stringify(body),
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Strip attachments + ObjectIds for token-budget safety. */
@@ -204,6 +215,26 @@ async function askCompletions(
   };
 }
 
+async function askPaOnM4(cfg: PaConfig, block: string, req: ChatRequest) {
+  return askM4([
+    { role: "system", content: `${cfg.systemPrompt}\n\n${DATA_HONESTY_GUARD}\n\n${block}` },
+    ...(req.history || []).slice(-6).map((m) => ({
+      role: (m.role === "user" ? "user" : "assistant") as "user" | "assistant",
+      content: m.text,
+    })),
+    { role: "user", content: req.message },
+  ]);
+}
+
+/** For the /api/m1/pa/query proxy: answer a PA question on the M4 from that
+ * PA's Mongo data. null = unknown PA or the M4 did not answer (use the M1). */
+export async function paQueryOnM4(paSlug: string, question: string, history: ChatMessage[]) {
+  const cfg = getPaConfig(paSlug);
+  if (!cfg || !m4Configured()) return null;
+  const { block } = await buildMongoContext(cfg);
+  return askPaOnM4(cfg, block, { paSlug, message: question, history });
+}
+
 export async function runChat(req: ChatRequest): Promise<ChatResult> {
   const cfg = getPaConfig(req.paSlug);
   if (!cfg) {
@@ -212,6 +243,14 @@ export async function runChat(req: ChatRequest): Promise<ChatResult> {
 
   requireM1();
   const { block, stats } = await buildMongoContext(cfg);
+
+  // 2026-12-16: the M4 (Gemma 4 12B / Apple) answers first, from the PA's
+  // own Mongo data; the M1 route below is the backup.
+  if (m4Configured()) {
+    const a = await askPaOnM4(cfg, block, req);
+    if (a) return { ok: true, reply: a.text, model: a.model, source: a.source, contextStats: stats };
+    if (!M1_URL || !M1_TOKEN) throw new AssistantUnavailableError("The M4 did not answer and no M1 is set.");
+  }
 
   const grounded = await askPaQuery(req.paSlug, req);
   if (grounded) {

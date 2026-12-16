@@ -1,75 +1,83 @@
-/* Which machine answers Yai's AI questions.
+/* Yai's AI on the Mac mini M4 (Gamini, 2026-12-16).
  *
- * 2026-12-16, Gamini: the AI service moves to the Mac mini M4 (Apple
- * Intelligence + Gemini). The M1 guard keeps everything that is data, not
- * AI — sim/view (the simulated factory screens) and pa/skills (alerts) —
- * and stays as the automatic backup for the AI routes until the M4 has
- * proved itself.
+ * The M4 runs Gemma 4 12B (Khmer, English, Chinese) and Apple's on-device
+ * model (fast, no Khmer). It opens no port: it pulls jobs from Yai Cloud
+ * (mac.tl.yaikh.com). yaikh.com hands a question to Yai Cloud's ask API and
+ * waits for the M4's answer.
+ *
+ * What goes to the M4: chat with a system prompt + data block
+ * (v1/chat/completions, and the server-side PA chat in lib/ai-chat.ts).
+ * What stays on the M1 guard: pa/query (its pa_docs retrieval lives there),
+ * Big Brain (boss/*, v1/chat/claude) and the data routes (sim/view,
+ * pa/skills). If the M4 is unset, slow or down, the M1 answers as before.
  *
  * Env (server-only):
- *   AI_LLM_URL / AI_LLM_TOKEN   the M4 (unset = everything stays on the M1)
- *   AI_LLM_TIMEOUT_MS           how long the M4 gets before the M1 is tried (25 s)
- *   M1_LLM_URL / M1_LLM_TOKEN   the M1 guard, as before
+ *   AI_LLM_URL     Yai Cloud ask endpoint, e.g. https://mac.tl.yaikh.com/api/ai/ask
+ *   AI_LLM_TOKEN   = YAIKH_AI_TOKEN on Yai Cloud
+ *   AI_LLM_TIMEOUT_MS  how long to wait for the M4 (default 50 s)
  */
 
-export const AI_PATHS = new Set(["pa/query", "boss/query", "boss/chart", "v1/chat/claude", "v1/chat/completions"]);
+export type AiMessage = { role: "system" | "user" | "assistant"; content: string };
+export type M4Answer = { text: string; model: string; source: string; ms?: number };
 
-type Host = { name: "m4" | "m1"; url: string; token: string };
+const URL_ = (process.env.AI_LLM_URL || "").replace(/\/$/, "");
+const TOKEN = process.env.AI_LLM_TOKEN || "";
+const TIMEOUT_MS = Number(process.env.AI_LLM_TIMEOUT_MS || 50000);
 
-const clean = (u?: string) => (u || "").replace(/\/$/, "");
+// Gemma on the M4 runs with an 8k-token window (prompt + answer). Keep the
+// whole prompt well inside it; Khmer costs about 3x the tokens of English.
+const MAX_PROMPT_CHARS = 14000;
 
-export function m4Host(): Host | null {
-  const url = clean(process.env.AI_LLM_URL), token = process.env.AI_LLM_TOKEN || "";
-  return url && token ? { name: "m4", url, token } : null;
-}
-export function m1Host(): Host | null {
-  const url = clean(process.env.M1_LLM_URL), token = process.env.M1_LLM_TOKEN || "";
-  return url && token ? { name: "m1", url, token } : null;
-}
+export const m4Configured = () => !!(URL_ && TOKEN);
 
-/** Hosts to try for a path, in order. AI paths: M4 first, then M1. Data paths: M1 only. */
-export function hostsFor(path: string): Host[] {
-  const p = path.replace(/^\//, "");
-  const m1 = m1Host();
-  if (!AI_PATHS.has(p)) return m1 ? [m1] : [];
-  return [m4Host(), m1].filter((h): h is Host => !!h);
+export function langOf(text: string): "km" | "zh" | "en" {
+  if (/[ក-៿]/.test(text)) return "km";
+  if (/[一-鿿]/.test(text)) return "zh";
+  return "en";
 }
 
-export const M4_TIMEOUT_MS = Number(process.env.AI_LLM_TIMEOUT_MS || 25000);
-
-/** POST to the first host that answers OK. Returns the response and which host gave it,
- * or the last failure. `budgetMs` is the whole time allowed across hosts. */
-export async function postAi(
-  path: string,
-  body: string,
-  budgetMs: number
-): Promise<{ res: Response | null; host: Host["name"] | null; error?: string }> {
-  const hosts = hostsFor(path);
-  const p = path.replace(/^\//, "");
-  const started = Date.now();
-  let last: { res: Response | null; host: Host["name"] | null; error?: string } = { res: null, host: null, error: "no host configured" };
-  for (let i = 0; i < hosts.length; i++) {
-    const h = hosts[i];
-    const left = budgetMs - (Date.now() - started);
-    if (left < 2000) break;
-    const isLast = i === hosts.length - 1;
-    const ms = isLast ? left : Math.min(M4_TIMEOUT_MS, left);
-    try {
-      const res = await fetch(`${h.url}/${p}`, {
-        method: "POST",
-        signal: AbortSignal.timeout(ms),
-        cache: "no-store",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${h.token}` },
-        body,
-      });
-      if (res.ok || isLast) return { res, host: h.name };
-      console.error(`[ai-host] ${h.name} ${p} → ${res.status}, trying next`);
-      last = { res, host: h.name, error: `status ${res.status}` };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.error(`[ai-host] ${h.name} ${p} failed: ${msg}${isLast ? "" : ", trying next"}`);
-      last = { res: null, host: h.name, error: msg };
-    }
+/** Trim the longest system message so the whole prompt fits the M4's window. */
+function fit(messages: AiMessage[]): AiMessage[] {
+  const total = () => messages.reduce((n, m) => n + m.content.length, 0);
+  if (total() <= MAX_PROMPT_CHARS) return messages;
+  const out = messages.map((m) => ({ ...m }));
+  const sys = out.filter((m) => m.role === "system").sort((a, b) => b.content.length - a.content.length)[0];
+  if (sys) {
+    const over = out.reduce((n, m) => n + m.content.length, 0) - MAX_PROMPT_CHARS;
+    sys.content = sys.content.slice(0, Math.max(2000, sys.content.length - over - 40)) + "\n…(data trimmed)";
   }
-  return last;
+  // Still too long: drop the oldest history turns, keep the first system and the last user message.
+  while (out.reduce((n, m) => n + m.content.length, 0) > MAX_PROMPT_CHARS && out.length > 2) out.splice(1, 1);
+  return out;
+}
+
+/** Ask the M4. Returns null on any failure so the caller can fall back to the M1. */
+export async function askM4(messages: AiMessage[], budgetMs = TIMEOUT_MS): Promise<M4Answer | null> {
+  if (!m4Configured()) return null;
+  const msgs = fit(messages);
+  const lastUser = [...msgs].reverse().find((m) => m.role === "user")?.content || "";
+  const lang = langOf(lastUser);
+  const size = msgs.reduce((n, m) => n + m.content.length, 0);
+  // Short English/Chinese questions go to Apple (~1.5 s); everything else to Gemma.
+  const engine = lang !== "km" && size < 3000 ? "apple" : undefined;
+  try {
+    const res = await fetch(URL_, {
+      method: "POST",
+      cache: "no-store",
+      signal: AbortSignal.timeout(Math.min(budgetMs, TIMEOUT_MS)),
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` },
+      body: JSON.stringify({ messages: msgs, lang, ...(engine ? { engine } : {}) }),
+    });
+    if (!res.ok) {
+      console.error(`[ai-host] M4 ask → ${res.status}`);
+      return null;
+    }
+    const d = (await res.json()) as { text?: string; model?: string; source?: string; ms?: number };
+    const text = typeof d?.text === "string" ? d.text.trim() : "";
+    if (!text) return null;
+    return { text, model: d.model || "m4", source: `m4/${d.source || d.model || "local"}`, ms: d.ms };
+  } catch (err) {
+    console.error("[ai-host] M4 ask failed:", err instanceof Error ? err.message : String(err));
+    return null;
+  }
 }

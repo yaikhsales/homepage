@@ -55,7 +55,8 @@ const isClaude = (src) => src === "claude" || src === "claude-haiku-4-5";
 // "claude" here made every PA chat say "unavailable". Only an empty or failed answer is masked now.
 const ANSWER_SOURCES = new Set(["claude", "claude-haiku-4-5", "qwen", "direct", "direct+qwen", "qwen+claude",
   "claude-backup", "qwen-fallback", "records-only"]);
-const isAnswerSource = (src) => !src || ANSWER_SOURCES.has(String(src));
+// "m4/…" = answered on the Mac mini M4 (Gemma 4 12B or Apple on-device), since 2026-12-16.
+const isAnswerSource = (src) => !src || ANSWER_SOURCES.has(String(src)) || String(src).startsWith("m4/");
 
 /* ─── Big Brain / PA skills: Alerts · Reminders · Forecasts ─────────────
  * POST /api/m1/pa/skills {pa}. pa:"all" = Big Brain (every dept merged, each

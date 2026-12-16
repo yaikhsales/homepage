@@ -9,16 +9,17 @@
  *   M1_LLM_URL    e.g. https://llm.ggmt.sg
  *   M1_LLM_TOKEN  bearer token for the guard
  *
- * Since 2026-12-16 the AI routes (AI_PATHS) go to the M4 first when
+ * Since 2026-12-16 v1/chat/completions goes to the M4 first when
  * AI_LLM_URL / AI_LLM_TOKEN are set, with the M1 as backup — see lib/ai-host.ts.
- * The data routes (sim/view, pa/skills) stay on the M1.
+ * Everything else stays on the M1.
  *
  * Only the guard routes the app actually uses are forwarded; anything else
  * gets a 404 so this cannot be used as an open relay.
  */
 
 import { NextResponse } from "next/server";
-import { AI_PATHS, hostsFor, postAi } from "@/lib/ai-host";
+import { askM4, m4Configured, type AiMessage } from "@/lib/ai-host";
+import { paQueryOnM4 } from "@/lib/ai-chat";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -44,8 +45,38 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
   if (!ALLOWED.has(path)) {
     return NextResponse.json({ ok: false, error: "Unknown route." }, { status: 404 });
   }
-  if (hostsFor(path).length === 0) {
-    console.error("[api/m1] no host configured (M1_LLM_URL / AI_LLM_URL)");
+  const body = await req.text();
+
+  // Generic chat: the M4 first, the M1 as backup. Reply in the OpenAI shape the chat expects.
+  if (path === "v1/chat/completions" && m4Configured()) {
+    let messages: AiMessage[] = [];
+    try {
+      const parsed = JSON.parse(body) as { messages?: AiMessage[] };
+      messages = (parsed.messages || []).filter((m) => m && typeof m.content === "string");
+    } catch {}
+    const a = messages.length ? await askM4(messages, 30000) : null;
+    if (a) {
+      return NextResponse.json(
+        { choices: [{ message: { role: "assistant", content: a.text } }], model: a.model, source: a.source },
+        { headers: { "x-yai-host": "m4" } }
+      );
+    }
+  }
+
+  // PA questions: the M4 answers from the PA's own Mongo data; the M1 (pa_docs retrieval) is the backup.
+  if (path === "pa/query" && m4Configured()) {
+    try {
+      const q = JSON.parse(body) as { pa?: string; question?: string; history?: { from?: string; text?: string }[] };
+      const history = (q.history || []).map((h) => ({ role: h.from === "user" ? "user" : "model", text: String(h.text || "") }) as const);
+      const a = q.pa && q.question ? await paQueryOnM4(String(q.pa).toLowerCase(), String(q.question), history) : null;
+      if (a) return NextResponse.json({ answer: a.text, model: a.model, source: a.source }, { headers: { "x-yai-host": "m4" } });
+    } catch (err) {
+      console.error("[api/m1/pa/query] M4 path failed:", err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  if (!M1_URL || !M1_TOKEN) {
+    console.error("[api/m1] M1_LLM_URL / M1_LLM_TOKEN are not set");
     return NextResponse.json(
       { ok: false, error: "The assistant is unavailable right now. Please try again in a moment." },
       { status: 503 }
@@ -61,24 +92,6 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
   // model time, and a second identical question is not free.
   const RETRYABLE = path === "sim/view" || path === "pa/skills";
 
-  // AI routes: M4 first, M1 as backup (lib/ai-host.ts). Not retried beyond that.
-  if (AI_PATHS.has(path)) {
-    const slowAi = path === "boss/query" || path === "boss/chart" || path === "pa/query";
-    const { res, host, error } = await postAi(path, await req.text(), slowAi ? 57000 : Math.max(TIMEOUT_MS, 30000));
-    const text = res ? await res.text() : "";
-    if (!res || !res.ok) {
-      console.error(`[api/m1/${path}] ${host || "-"} failed: ${error || res?.status} ${text.slice(0, 200)}`);
-      return NextResponse.json(
-        { ok: false, error: "The assistant is unavailable right now. Please try again in a moment." },
-        { status: 503 }
-      );
-    }
-    return new NextResponse(text, {
-      status: 200,
-      headers: { "Content-Type": res.headers.get("content-type") || "application/json", "x-yai-host": host || "" },
-    });
-  }
-
   const ctl = new AbortController();
   // Big Brain's boss/query runs entirely on the local Qwen model (route, answer per PA, merge), which takes
   // longer than a single PA answer; give it up to 55 s inside the 60 s function limit. pa/query is local Qwen
@@ -86,7 +99,6 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
   const slow = path === "boss/query" || path === "boss/chart" || path === "pa/query";
   const timer = setTimeout(() => ctl.abort(), slow ? Math.max(TIMEOUT_MS, 55000) : TIMEOUT_MS);
   try {
-    const body = await req.text();
     const call = () =>
       fetch(`${M1_URL}/${path}`, {
         method: "POST",
