@@ -67,7 +67,12 @@ const YHR = ({ onBack }) => {
   const { t, translateModuleTitle } = useTranslation();
   const [showAttendantSubMenu, setShowAttendantSubMenu] = useState(false);
   const [showFWCMSSubMenu, setShowFWCMSSubMenu] = useState(false);
-  const [showBenefitSubMenu, setShowBenefitSubMenu] = useState(false);
+  // Back from Benefits Direct/Indirect returns to this Benefit sub-menu: the YHR history entry remembers it.
+  const [showBenefitSubMenu, setShowBenefitSubMenu] = useState(() => window.history.state?.usr?.yhrSub === "benefit");
+  const openBenefitGroup = (g) => {
+    navigate(window.location.pathname.replace(/^\/experience/, ""), { replace: true, state: { yhrSub: "benefit" } });
+    navigate(`/dashboard/benefit-profile?group=${g}`);
+  };
   const [isBotOpen, setIsBotOpen] = useState(false);
   // HR PA greets on land — same auto-open pattern as the Accounting
   // billing pages. Pre-scopes the HR PA chip filter to "Attendance today".
@@ -609,7 +614,7 @@ const YHR = ({ onBack }) => {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <button
-                onClick={() => navigate("/dashboard/benefit-profile?group=direct")}
+                onClick={() => openBenefitGroup("direct")}
                 className="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white p-10 rounded-xl shadow-lg shadow-indigo-200 hover:shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 flex flex-col items-center justify-center gap-5 min-h-[200px] relative overflow-hidden group"
               >
                 <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
@@ -625,7 +630,7 @@ const YHR = ({ onBack }) => {
                 </span>
               </button>
               <button
-                onClick={() => navigate("/dashboard/benefit-profile?group=indirect")}
+                onClick={() => openBenefitGroup("indirect")}
                 className="bg-gradient-to-br from-teal-500 to-teal-600 text-white p-10 rounded-xl shadow-lg shadow-teal-200 hover:shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 flex flex-col items-center justify-center gap-5 min-h-[200px] relative overflow-hidden group"
               >
                 <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
