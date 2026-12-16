@@ -175,6 +175,8 @@ export const PA_BY_ROUTE = [
   ["/dashboard/onboarding", "hr-bot"],
   ["/dashboard/benefit-profile", "hr-bot"],
   ["/dashboard/my-attendance", "hr-bot"],
+  ["/dashboard/my-team", "hr-bot"],
+  ["/dashboard/my-payslip", "hr-bot"],
   ["/dashboard/checklist-attendance", "hr-bot"],
   ["/dashboard/speak-up", "hr-bot"],
   ["/dashboard/temp-worker-request", "hr-bot"],
