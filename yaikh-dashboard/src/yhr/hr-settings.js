@@ -3,9 +3,18 @@
 // everyone can open and edit it; on Yai Cloud only the unit admin can.
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, BriefcaseBusiness, Plus, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, BriefcaseBusiness, Plus, Eye, EyeOff, Clock3, BadgeDollarSign, Award, ScanFace, Cctv, Construction } from "lucide-react";
 
-const SETTINGS = [{ id: "titles", label: "Job titles", sub: "ចំណងជើងការងារ · 职位", icon: BriefcaseBusiness }];
+// Same menu as Yai Cloud (mac.tl) Settings, so the demo and the real system match.
+// Only Job titles works today; the rest fill in step by step.
+const SETTINGS = [
+  { id: "titles", label: "Job titles & departments", sub: "ចំណងជើងការងារ · 职位", icon: BriefcaseBusiness },
+  { id: "shifts", label: "Shifts", sub: "វេនការងារ · 班次", icon: Clock3 },
+  { id: "grades", label: "Pay grades", sub: "កម្រិតប្រាក់ខែ · 薪级", icon: BadgeDollarSign },
+  { id: "skills", label: "Skills", sub: "ជំនាញ · 技能", icon: Award },
+  { id: "face", label: "Assign face scan machines", sub: "ម៉ាស៊ីនស្កេនមុខ · 人脸考勤机", icon: ScanFace },
+  { id: "cctv", label: "Assign CCTV cameras", sub: "កាមេរ៉ា CCTV · 监控摄像头", icon: Cctv },
+];
 
 export default function HrSettings({ onBack }) {
   const navigate = useNavigate();
@@ -15,6 +24,7 @@ export default function HrSettings({ onBack }) {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState("");
+  const [tab, setTab] = useState("titles");
 
   const load = () =>
     fetch("/api/job-titles")
@@ -69,13 +79,35 @@ export default function HrSettings({ onBack }) {
       <div className="max-w-6xl mx-auto p-6 flex flex-col md:flex-row gap-6">
         <nav className="md:w-56 shrink-0 space-y-2">
           {SETTINGS.map((s) => (
-            <div key={s.id} className="flex items-center gap-3 rounded-xl bg-indigo-600 text-white px-4 py-3">
-              <s.icon size={18} />
-              <div><div className="font-semibold text-sm">{s.label}</div><div className="text-xs opacity-80">{s.sub}</div></div>
-            </div>
+            <button key={s.id} onClick={() => setTab(s.id)}
+              className={`w-full text-left flex items-center gap-3 rounded-xl px-4 py-3 border transition ${tab === s.id ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-800 border-slate-200 hover:border-indigo-300"}`}>
+              <s.icon size={18} className="shrink-0" />
+              <div className="min-w-0">
+                <div className="font-semibold text-sm leading-tight">{s.label}</div>
+                <div className={`text-xs ${tab === s.id ? "opacity-80" : "text-slate-500"}`}>{s.sub}</div>
+              </div>
+              {s.id !== "titles" && <span className={`ml-auto text-[10px] rounded px-1.5 py-0.5 ${tab === s.id ? "bg-white/20" : "bg-slate-100 text-slate-500"}`}>next</span>}
+            </button>
           ))}
         </nav>
 
+        {tab !== "titles" ? (
+          <main className="flex-1">
+            {(() => {
+              const s = SETTINGS.find((x) => x.id === tab);
+              return (
+                <div className="rounded-xl bg-white border border-dashed border-slate-300 p-10 text-center">
+                  <s.icon size={40} className="mx-auto text-indigo-500" />
+                  <h2 className="mt-3 text-lg font-bold">{s.label}</h2>
+                  <p className="text-sm text-slate-500">{s.sub}</p>
+                  <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-50 text-amber-700 px-3 py-1 text-sm">
+                    <Construction size={16} /> Coming next · នឹងមកដល់ឆាប់ៗ · 即将推出
+                  </p>
+                </div>
+              );
+            })()}
+          </main>
+        ) : (
         <main className="flex-1 space-y-5">
           <form onSubmit={add} className="rounded-xl bg-white border border-slate-200 p-4">
             <h2 className="font-bold mb-3 flex items-center gap-2"><Plus size={18} /> Add your own title</h2>
@@ -121,6 +153,7 @@ export default function HrSettings({ onBack }) {
             ))}
           </div>
         </main>
+        )}
       </div>
     </div>
   );
