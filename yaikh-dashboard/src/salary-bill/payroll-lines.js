@@ -2,7 +2,11 @@
  * Builds on yhr/payroll-calc.js (the TexLink-style payslip line: basic, OT 150/200%, attendance bonus, seniority,
  * transport, meal, rice, other, bonus, retro − absence, late/early, unpaid hours, NSSF 2%, TOS, union fees, other).
  * Adds here:
- *   - department + group from HR Settings → Departments (workforce `section` mapped to a department)
+ *   - department + group from the person's job title (HR Settings → Departments), the same split as Benefits
+ *     Direct / Indirect (/api/hr-benefit-people); workforce `section` only as a fallback.
+ *     Gamini 12-16: Indirect = office incl. Production / Mechanic / Warehouse / Packing Office (managers, asst
+ *     managers, senior supervisors), paid once on the 10th; Direct = production supervisors and below, paid
+ *     $100 by the 25th + the balance on the 10th.
  *   - pay schedule per group (setting): twice = p1 first payment (advance) + p2 balance; monthly = m one payment
  *   - advance rule (setting): % of basic or a fixed $; nobody hired after the 15th gets a first payment
  *   - unpaid leave from /api/hr-leave?unpaid=YYYY-MM when it exists
@@ -25,8 +29,14 @@ const SECTION_DEPT = {
   Merchandising: "Merchandising", Planning: "Planning", Shipping: "Shipping", HR: "HR", Accounting: "Accounting",
   Compliance: "Compliance", Management: "Management", Admin: "Admin", IT: "IT",
 };
+const OFFICE_OF = { Production: "Production Office", Cutting: "Production Office", Sewing: "Production Office", "Packing & Finishing": "Packing Office", Warehouse: "Warehouse Office", Maintenance: "Mechanic Office" };
 export function deptOf(p) {
   const pos = String(p.position || "");
+  const base = SECTION_DEPT[p.section];
+  if (/manager|senior supervisor|clerk/i.test(pos)) {
+    if (/production|cutting|sewing/i.test(pos)) return "Production Office";
+    if (OFFICE_OF[base]) return OFFICE_OF[base];
+  }
   if (/cleaner|auntie|aunty|janitor|housekeep|canteen|cook|driver|gardener/i.test(pos)) return "Admin"; // Gamini: admin workers, cleaners, aunties → indirect
   if (p.section === "Office") {
     if (/\bHR\b|human/i.test(pos)) return "HR";
@@ -43,9 +53,40 @@ const FALLBACK_DEPTS = [
   ["Management", "indirect", "គណៈគ្រប់គ្រង"], ["Merchandising", "indirect", "ផ្នែកទំនិញ"], ["Planning", "indirect", "ផែនការ"],
   ["Quality", "indirect", "គុណភាព"], ["Shipping", "indirect", "ដឹកជញ្ជូន"], ["Admin", "indirect", "រដ្ឋបាល"], ["HR", "indirect", "ធនធានមនុស្ស"],
   ["Compliance", "indirect", "អនុលោមភាព"], ["Accounting", "indirect", "គណនេយ្យ"], ["IT", "indirect", "ព័ត៌មានវិទ្យា"],
+  ["Production Office", "indirect", "ការិយាល័យផលិតកម្ម"], ["Mechanic Office", "indirect", "ការិយាល័យមេកានិក"], ["Warehouse Office", "indirect", "ការិយាល័យឃ្លាំង"], ["Packing Office", "indirect", "ការិយាល័យវេចខ្ចប់"],
   ["Production", "direct", "ផលិតកម្ម"], ["Warehouse", "direct", "ឃ្លាំង"], ["Cutting", "direct", "កាត់"], ["Sewing", "direct", "ដេរ"],
   ["Packing & Finishing", "direct", "វេចខ្ចប់ និងបញ្ចប់"], ["Maintenance", "direct", "ជួសជុល"], ["Security", "direct", "សន្តិសុខ"],
 ].map(([name, group, km], i) => ({ name, group, km, order: i }));
+
+/* Production section tree (Gamini 12-17) — Direct payroll sections, each paid twice (25th + 10th).
+ * Department (approval block) → sub-section → team. Shared HR data is untouched: the place is derived here from
+ * the person's line / position (Sewing Line-N → Team N, Section A = 1–10, B = 11–20, C = 21–30; F-Line-N → Team N). */
+export const DIRECT_TREE = {
+  Warehouse: [["Fabric warehouse", []], ["Accessories warehouse", []]],
+  Cutting: [["Fabric relaxing", []], ["Cutting", []], ["Preparation", []], ["Transport", []]],
+  Sewing: [["Section A", range(1, 10)], ["Section B", range(11, 20)], ["Section C", range(21, 30)]],
+  "Packing & Finishing": [["Finishing", range(1, 8)], ["Packing", range(1, 8)], ["Export warehouse", []]],
+};
+function range(a, b) { return Array.from({ length: b - a + 1 }, (_, i) => `Team ${a + i}`); }
+export function placeOf(p, dept, team) {
+  const pos = String(p.position || "");
+  const num = Number((String(team || p.line || "").match(/(\d+)/) || [])[1]) || 0;
+  const h = hash(p.no || "");
+  const boss = /supervisor|manager/i.test(pos);
+  if (dept === "Sewing") return num ? { sub: num <= 10 ? "Section A" : num <= 20 ? "Section B" : "Section C", team: `Team ${num}` } : { sub: "Section A", team: "" };
+  if (dept === "Packing & Finishing") {
+    if (/export/i.test(pos)) return { sub: "Export warehouse", team: "" };
+    return { sub: /pack/i.test(pos) ? "Packing" : "Finishing", team: num ? `Team ${num}` : "" };
+  }
+  if (dept === "Cutting") {
+    if (/relax/i.test(pos)) return { sub: "Fabric relaxing", team: "" };
+    if (/prep|bundl|number/i.test(pos)) return { sub: "Preparation", team: "" };
+    if (/transport|trolley/i.test(pos)) return { sub: "Transport", team: "" };
+    return { sub: boss ? "Cutting" : DIRECT_TREE.Cutting[h % 4][0], team: "" };
+  }
+  if (dept === "Warehouse") return { sub: /access|trim/i.test(pos) ? "Accessories warehouse" : /fabric/i.test(pos) ? "Fabric warehouse" : DIRECT_TREE.Warehouse[h % 2][0], team: "" };
+  return { sub: team || "", team: "" }; // e.g. Merchandising Team 1–3, QA team
+}
 
 const BANKS = ["ABA", "ABA", "ABA", "ACLEDA", "Wing"];
 function hash(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
@@ -61,21 +102,25 @@ const lastDay = (ym) => new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)),
 
 export function firstPayment(basic, hire, ym, settings) {
   if (hire && hire.slice(0, 7) === ym && Number(hire.slice(8, 10)) > 15) return 0;
-  const a = settings?.advance || { mode: "pct", pct: 50 };
+  const a = settings?.advance || { mode: "fixed", fixed_usd: 100 };
   return r2(a.mode === "fixed" ? Math.min(basic, Number(a.fixed_usd) || 0) : (basic * (Number(a.pct) || 0)) / 100);
 }
 
 /** Load everything one month needs (tolerant: adjustments / leave may not exist yet). */
 export async function loadMonth(ym) {
   const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [wf, bp, adj, deps, leave] = await Promise.all([
+  const [wf, bp, adj, deps, leave, split] = await Promise.all([
     get("/api/workforce-master?status=active"), get(`/api/benefit-profiles?month=${ym}`), get(`/api/hr-pay-adjustments?ym=${ym}`),
-    get("/api/hr-departments"), get(`/api/hr-leave?unpaid=${ym}`),
+    get("/api/hr-departments"), get(`/api/hr-leave?unpaid=${ym}`), get("/api/hr-benefit-people"),
   ]);
   if (!wf?.ok || !bp?.ok) throw new Error("Could not load staff or benefit profiles.");
   const depts = (deps?.ok && deps.items?.length ? deps.items : FALLBACK_DEPTS).map((d, i) => ({ name: d.name, km: d.km || "", group: d.group === "direct" ? "direct" : "indirect", order: d.order ?? i }));
+  // person → department / team, exactly as Benefits Direct / Indirect shows them
+  const home = new Map();
+  ((split?.ok && split.departments) || []).forEach((g) => (g.people || []).forEach((x) => home.set(x.no, { dept: g.dept, group: g.group, team: x.line || "" })));
+  ((split?.ok && split.departments) || []).forEach((g) => { if (!depts.some((d) => d.name === g.dept)) depts.push({ name: g.dept, km: g.km || "", group: g.group, order: g.order ?? 999 }); });
   return {
-    ym, people: wf.items || [], prof: latestProfiles(bp.items),
+    ym, people: wf.items || [], prof: latestProfiles(bp.items), home,
     adj: new Map(((adj?.ok && adj.items) || []).map((x) => [x.employee_no, x])),
     unpaid: new Map(((leave?.ok && leave.items) || []).map((x) => [x.employee_no, Number(x.unpaid_days) || 0])),
     depts, leaveLive: !!leave?.ok, adjLive: !!adj?.ok,
@@ -90,18 +135,19 @@ export function buildLines(ctx, group, period, settings) {
   const groupOf = new Map(ctx.depts.map((d) => [d.name, d.group]));
   return ctx.people
     .filter((p) => p.status === "active" && (!p.hire_date || p.hire_date <= end) && ctx.prof.get(p.no))
-    .map((p) => ({ p, dept: deptOf(p) }))
-    .filter(({ dept }) => (groupOf.get(dept) || "indirect") === group)
-    .map(({ p, dept }) => {
+    .map((p) => { const h = ctx.home?.get(p.no); const dept = h?.dept || deptOf(p); return { p, dept, g: h?.group || groupOf.get(dept) || "indirect", team: h?.team || p.line || "" }; })
+    .filter(({ g }) => g === group)
+    .map(({ p, dept, team }) => {
       const bp = ctx.prof.get(p.no);
       const a = ctx.adj.get(p.no);
       const basic = Number(bp.base_salary_usd || 0);
       const adv1 = firstPayment(basic, p.hire_date, ym, settings);
       const pm = payMethodOf(p, group);
-      const extra = { group, period, dept_name: dept, line: p.line || "", role: p.role || "", ...pm, att_source: "demo" };
+      const place = placeOf(p, dept, team);
+      const extra = { group, period, dept_name: dept, line: team, sub: place.sub, team: place.team, role: p.role || "", ...pm, att_source: "demo" };
       if (period === "p1") {
         const head = payLine(p, bp, a, ym, rate, "advance");
-        return { ...head, ...extra, basic, rule: settings?.advance?.mode === "fixed" ? `fixed $${settings.advance.fixed_usd}` : `${settings?.advance?.pct ?? 50}% of basic`, advance_p1: adv1, gross: adv1, total_ded: 0, advance: 0, net: adv1, net_khr: Math.round(adv1 * rate) };
+        return { ...head, ...extra, basic, rule: settings?.advance?.mode === "pct" ? `${settings.advance.pct}% of basic` : `$${settings?.advance?.fixed_usd ?? 100} advance`, advance_p1: adv1, gross: adv1, total_ded: 0, advance: 0, net: adv1, net_khr: Math.round(adv1 * rate) };
       }
       const l = payLine(p, bp, a, ym, rate, "final");
       const ulDays = Math.min(ctx.unpaid.get(p.no) || 0, Math.max(0, l.worked_days));
@@ -111,7 +157,7 @@ export function buildLines(ctx, group, period, settings) {
       const net = r2(l.gross - total_ded - advance);
       return { ...l, ...extra, advance_p1: period === "p2" ? adv1 : 0, unpaid_leave_days: ulDays, unpaid_leave_ded: ulDed, total_ded, advance, net, net_khr: Math.round(net * rate) };
     })
-    .sort((x, y) => String(x.line).localeCompare(String(y.line), undefined, { numeric: true }) || String(x.name_en).localeCompare(String(y.name_en)));
+    .sort((x, y) => String(x.sub).localeCompare(String(y.sub), undefined, { numeric: true }) || String(x.team).localeCompare(String(y.team), undefined, { numeric: true }) || String(x.name_en).localeCompare(String(y.name_en)));
 }
 
 export function totalsOf(lines) {
@@ -165,5 +211,5 @@ export const CSV_COLS = [
   ["att_bonus", "Attendance bonus"], ["seniority", "Seniority"], ["transport", "Transport/housing"], ["meal", "Meal"], ["rice", "Rice"], ["other_allow", "Other allowance"],
   ["one_time_bonus", "One-time bonus"], ["retro_pay", "Retro pay"], ["gross", "Gross"], ["absence_ded", "Absence"], ["late_ded", "Late/early"], ["unpaid_ded", "Unpaid hours"],
   ["unpaid_leave_ded", "Unpaid leave"], ["nssf_emp", "NSSF employee"], ["tos", "TOS"], ["union_fees", "Union fees"], ["other_ded", "Other deduction"], ["total_ded", "Total deductions"],
-  ["advance", "Advance / 1st payment"], ["net", "Net"], ["net_khr", "Net KHR"], ["pay_method", "Pay"], ["bank", "Bank"], ["account", "Account"],
+  ["advance", "Advance (paid 25th)"], ["net", "Net"], ["net_khr", "Net KHR"], ["pay_method", "Pay"], ["bank", "Bank"], ["account", "Account"],
 ];

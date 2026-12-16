@@ -7,13 +7,14 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, ChevronRight, Download, FileText, Lock, Settings2, Sparkles, Video, X, CheckCircle2, Users, Wallet, Receipt } from "lucide-react";
+import { ChevronDown, ChevronRight, FileText, FileSpreadsheet, Lock, Printer, Settings2, Sparkles, Video, X, CheckCircle2, Users, Wallet, Receipt } from "lucide-react";
 import VideoViewer from "../components/VideoViewer";
 import DocumentViewer from "../components/DocumentViewer";
 import {
   API_RUNS, COMPANY, loadMonth, buildLines, totalsOf, byDept, PERIOD_LABEL, PERIOD_KM, GROUP_LABEL, GROUP_KM, ymLabel, dLabel, atLabel,
-  money, money0, SIGNERS, monthsAround, csvDownload, CSV_COLS,
+  money, money0, SIGNERS, monthsAround, DIRECT_TREE, placeOf,
 } from "./payroll-lines";
+import { simpleCols, extendedCols, colTotals, fmtCell, downloadXlsx, printPdf } from "./payroll-views";
 
 const json = (body) => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const ST = {
@@ -22,34 +23,90 @@ const ST = {
   approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
 };
 const Chip = ({ s, children }) => <span className={`inline-block rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase whitespace-nowrap ${ST[s] || ST.draft}`}>{children || s}</span>;
-const n2 = (v) => (Number(v) ? Number(v).toFixed(2) : "–");
-const h = (v) => (Number(v) ? String(v) : "–");
+/** Frozen lines from older runs may lack sub/team: derive them the same way. */
+const withPlace = (l) => (l.sub !== undefined ? l : { ...l, ...placeOf({ position: l.position, no: l.employee_no, line: l.line }, l.dept_name, l.line) });
 
-/* columns of the final / monthly line: [key or fn, km, en, cls] */
-const COLS = [
-  [(l) => `${l.worked_days}/${l.base_days}`, "ថ្ងៃ", "Days", ""],
-  ["basic", "ប្រាក់ខែគោល", "Basic", ""],
-  [(l) => h(l.ot150_h + l.ot_sun_h + l.ot_hol_h + l.ot_night_h), "ម៉ោងបន្ថែម", "OT h", ""],
-  ["ot_pay", "ថ្លៃម៉ោងបន្ថែម", "OT $", ""],
-  ["att_bonus", "រង្វាន់វត្តមាន", "Attend.", ""],
-  ["seniority", "អតីតភាព", "Senior.", ""],
-  ["transport", "ធ្វើដំណើរ/ស្នាក់នៅ", "Transp./house", ""],
-  ["meal", "អាហារ", "Meal", ""],
-  [(l) => n2((l.rice || 0) + (l.other_allow || 0) + (l.one_time_bonus || 0) + (l.retro_pay || 0)), "ផ្សេងៗ", "Other", ""],
-  ["gross", "ប្រាក់សរុប", "Gross", "font-bold"],
-  [(l) => n2((l.absence_ded || 0) + (l.late_ded || 0) + (l.unpaid_ded || 0)), "អវត្តមាន/យឺត", "Absent/late", "text-rose-600"],
-  ["unpaid_leave_ded", "ច្បាប់គ្មានប្រាក់", "Unpaid leave", "text-rose-600"],
-  ["nssf_emp", "ប.ស.ស", "NSSF 2%*", "text-rose-600"],
-  ["tos", "ពន្ធប្រាក់ខែ", "TOS", "text-rose-600"],
-  [(l) => n2((l.union_fees || 0) + (l.other_ded || 0)), "ផ្សេងៗ", "Union/other", "text-rose-600"],
-  ["advance", "បុរេប្រទាន", "Advance/1st", "text-amber-700"],
-  ["net", "ប្រាក់ទទួល", "Net", "font-black text-indigo-700"],
-];
-const val = (c, l) => (typeof c[0] === "function" ? c[0](l) : n2(l[c[0]]));
-const sumCols = ["basic", "ot_pay", "att_bonus", "seniority", "transport", "meal", "gross", "unpaid_leave_ded", "nssf_emp", "tos", "advance", "net"];
-
-function Th({ km, en, right = true }) {
-  return <th className={`px-1.5 py-1 font-bold ${right ? "text-right" : "text-left"}`}><div className="text-[9px] font-normal normal-case text-slate-400 leading-tight">{km}</div>{en}</th>;
+/* One section's table: node chips (sub-section → team, totals roll up) + Simple / Extended + Excel / PDF. */
+function SectionTable({ r, ls, ym, group, period, rate }) {
+  const [sub, setSub] = useState("");
+  const [team, setTeam] = useState("");
+  const [view, setView] = useState("simple");
+  const tree = group === "direct" ? DIRECT_TREE[r.dept] : null;
+  const subs = useMemo(() => {
+    const names = tree ? tree.map(([n]) => n) : [];
+    ls.forEach((l) => { if (l.sub && !names.includes(l.sub)) names.push(l.sub); });
+    return names.map((n) => { const x = ls.filter((l) => l.sub === n); return { n, people: x.length, net: x.reduce((s, l) => s + (l.net || 0), 0) }; });
+  }, [ls, tree]);
+  const teams = useMemo(() => {
+    if (!sub) return [];
+    const defined = (tree?.find(([n]) => n === sub) || [])[1] || [];
+    const names = [...defined];
+    ls.forEach((l) => { if (l.sub === sub && l.team && !names.includes(l.team)) names.push(l.team); });
+    return names.map((n) => { const x = ls.filter((l) => l.sub === sub && l.team === n); return { n, people: x.length, net: x.reduce((s, l) => s + (l.net || 0), 0) }; });
+  }, [ls, sub, tree]);
+  const shown = ls.filter((l) => (!sub || l.sub === sub) && (!team || l.team === team));
+  const hasTeam = shown.some((l) => l.team || l.sub);
+  const cols = view === "ext" ? extendedCols(period, hasTeam, rate) : simpleCols(period, hasTeam);
+  const colsT = hasTeam ? cols.map((c) => (c.k === "team" ? { ...c, get: (l) => [l.sub, l.team].filter(Boolean).join(" · ") } : c)) : cols;
+  const tot = colTotals(colsT, shown);
+  const section = [r.dept, sub, team].filter(Boolean).join(" · ");
+  const out = { section, group, period, ym, view, cols: colsT, lines: shown };
+  const chip = (on, label, x, click, empty) => (
+    <button key={label} onClick={click} className={`px-2 py-0.5 rounded-md border text-[11px] whitespace-nowrap ${on ? "bg-indigo-600 border-indigo-600 text-white font-bold" : empty ? "border-dashed border-slate-200 text-slate-300" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}>
+      {label} <span className={on ? "text-indigo-100" : "text-slate-400"}>{x.people}{x.people ? ` · ${money0(x.net)}` : ""}</span>
+    </button>
+  );
+  return (
+    <div className="border-t border-slate-100">
+      <div className="flex flex-wrap items-center gap-1.5 px-3 py-1.5 bg-slate-50/70">
+        {subs.length > 0 && <>
+          {chip(!sub, "All", { people: ls.length, net: ls.reduce((s, l) => s + (l.net || 0), 0) }, () => { setSub(""); setTeam(""); })}
+          {subs.map((x) => chip(sub === x.n, x.n, x, () => { setSub(x.n); setTeam(""); }, !x.people))}
+        </>}
+        <div className="ml-auto flex items-center gap-1.5">
+          <div className="flex rounded-lg border border-slate-200 overflow-hidden text-[11px] font-bold">
+            {[["simple", "Simple"], ["ext", "Extended"]].map(([k, l]) => <button key={k} onClick={() => setView(k)} className={`px-2.5 py-1 ${view === k ? "bg-slate-800 text-white" : "bg-white text-slate-600 hover:bg-slate-50"}`}>{l}</button>)}
+          </div>
+          <button onClick={() => downloadXlsx(out)} className="flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-bold text-emerald-700 hover:bg-emerald-50"><FileSpreadsheet size={13} /> Excel</button>
+          <button onClick={() => printPdf(out)} className="flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-bold text-rose-700 hover:bg-rose-50"><Printer size={13} /> PDF</button>
+        </div>
+      </div>
+      {teams.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1 px-3 py-1 bg-slate-50/40 border-t border-slate-100">
+          <span className="text-[10px] font-bold uppercase text-slate-400 mr-1">{sub}</span>
+          {chip(!team, "All teams", { people: ls.filter((l) => l.sub === sub).length, net: ls.filter((l) => l.sub === sub).reduce((s, l) => s + (l.net || 0), 0) }, () => setTeam(""))}
+          {teams.map((x) => chip(team === x.n, x.n.replace("Team ", "T"), x, () => setTeam(x.n), !x.people))}
+        </div>
+      )}
+      <div className="overflow-x-auto max-h-[420px]">
+        <table className="w-full text-[11px] whitespace-nowrap">
+          <thead className="bg-slate-50 text-[10px] uppercase text-slate-500 sticky top-0 z-10">
+            <tr>
+              {colsT.map((c) => (
+                <th key={c.k} title={c.tip || ""} className={`px-1.5 py-1 font-bold ${c.sticky ? "sticky left-0 bg-slate-50 z-20 text-left" : ["no", "emp", "title", "team", "pay", "rule", "hire", "days"].includes(c.k) ? "text-left" : "text-right"}`}>
+                  <div className="text-[9px] font-normal normal-case text-slate-400 leading-tight">{c.km}</div>{c.en}{c.tip && <span className="text-indigo-400"> ⓘ</span>}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((l, i) => (
+              <tr key={l.employee_no} className="border-t border-slate-100 hover:bg-slate-50 group">
+                {colsT.map((c) => {
+                  const v = c.get(l, i);
+                  return <td key={c.k} className={`px-1.5 py-0.5 ${c.sticky ? "sticky left-0 bg-white group-hover:bg-slate-50 font-bold text-slate-800" : typeof v === "number" && c.k !== "no" ? "text-right" : "text-slate-500"} ${c.net ? "font-black text-indigo-700" : c.strong ? "font-bold" : c.neg && v ? "text-rose-600" : ""}`}>{v === 0 && c.k !== "no" ? "–" : fmtCell(v, c)}</td>;
+                })}
+              </tr>
+            ))}
+            <tr className="border-t-2 border-slate-300 bg-slate-100 font-bold sticky bottom-0">
+              {colsT.map((c, i) => <td key={c.k} className={`px-1.5 py-1 ${c.sticky ? "sticky left-0 bg-slate-100" : "text-right"}`}>{c.sticky ? `Total · ${shown.length}` : fmtCell(tot[i], c)}</td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      {view === "ext" && <div className="px-3 py-1 text-[10px] text-slate-400">ⓘ hover a header for how it is calculated · hourly = contract basic ÷ 208 · daily = contract basic ÷ 26 · TOS base and NSSF base in riel at {rate} · *NSSF to confirm</div>}
+    </div>
+  );
 }
 
 export default function Payroll() {
@@ -107,7 +164,7 @@ export default function Payroll() {
   const tabCount = (g) => (ctx && settings ? buildLines(ctx, g, settings.schedule[g] === "twice" ? "p1" : "m", settings).length : 0);
   const counts = useMemo(() => ({ direct: tabCount("direct"), indirect: tabCount("indirect") }), [ctx, settings]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const linesOf = (r) => (r.status === "draft" ? r.lines : frozen[r.dept] || r.lines);
+  const linesOf = (r) => (r.status === "draft" ? r.lines : (frozen[r.dept] || r.lines).map(withPlace));
   const toggle = async (r) => {
     const nowOpen = !open[r.dept];
     setOpen((o) => ({ ...o, [r.dept]: nowOpen }));
@@ -128,8 +185,12 @@ export default function Payroll() {
   };
   const deptAct = (r, action) => act(`${r.dept}:${action}`, { action, dept: r.dept, ...(action === "check" || (action === "approve" && r.status === "draft") ? { lines: r.lines, totals: r.live } : {}) });
 
-  const exportCsv = (list, name) => csvDownload(`${name}.csv`, [CSV_COLS.map((c) => c[1]), ...list.map((l) => CSV_COLS.map(([k]) => l[k] ?? ""))]);
-  const groupLines = () => rows.flatMap((r) => linesOf(r));
+  const groupOut = (view) => {
+    const ls = rows.flatMap((r) => linesOf(r));
+    const cols = (view === "ext" ? extendedCols : simpleCols)(period, true, settings?.rate);
+    const withDept = [...cols.slice(0, 4), { k: "dept", en: "Section", km: "ផ្នែក", get: (l) => [l.dept_name, l.sub, l.team].filter(Boolean).join(" · ") }, ...cols.slice(4).filter((c) => c.k !== "team")];
+    return { section: `${GROUP_LABEL[group]} — all sections`, group, period, ym, view, cols: withDept, lines: ls };
+  };
 
   const askPa = () => {
     const text = [
@@ -220,7 +281,8 @@ export default function Payroll() {
               ) : <span className="text-slate-400">Approve every department, then the group → it goes to the Payroll Bill.</span>}
               <span className="text-slate-400">· Attendance & OT: demo values{ctx.leaveLive ? " · unpaid leave from Leave" : ""} · *NSSF to confirm</span>
               <div className="ml-auto flex items-center gap-2">
-                <button onClick={() => exportCsv(groupLines(), `payroll-${ym}-${group}-${period}`)} className="flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 font-bold text-slate-600 hover:bg-slate-50"><Download size={13} /> Group CSV</button>
+                <button onClick={() => downloadXlsx(groupOut("ext"))} title="Every section, extended view" className="flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 font-bold text-emerald-700 hover:bg-emerald-50"><FileSpreadsheet size={13} /> Group Excel</button>
+                <button onClick={() => printPdf(groupOut("simple"))} title="Every section, simple view" className="flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 font-bold text-rose-700 hover:bg-rose-50"><Printer size={13} /> PDF</button>
                 {groupDoc ? (!billed && <button disabled={!!busy} onClick={() => act("ug", { action: "unapprove_group" })} className="px-2 py-1 rounded-lg border border-rose-200 font-bold text-rose-600 hover:bg-rose-50">Unapprove group</button>)
                   : <button disabled={!allApproved || !!busy} onClick={() => act("ag", { action: "approve_group", depts: rows.map((r) => r.dept) })} title={allApproved ? "" : "Every department must be approved first"} className={`px-2.5 py-1 rounded-lg font-bold ${allApproved ? "bg-emerald-600 text-white hover:bg-emerald-700" : "bg-slate-100 text-slate-400 cursor-not-allowed"}`}>Approve {GROUP_LABEL[group]} {PERIOD_LABEL[period].toLowerCase()}</button>}
               </div>
@@ -229,7 +291,6 @@ export default function Payroll() {
             {rows.map((r) => {
               const isOpen = !!open[r.dept];
               const ls = linesOf(r);
-              const byLine = r.dept === "Sewing" && !isP1;
               return (
                 <div key={r.dept} className="rounded-xl border border-slate-200 bg-white overflow-hidden">
                   <div className={`flex items-center gap-3 px-3 py-1.5 text-xs ${isOpen ? "bg-indigo-50/60" : ""}`}>
@@ -248,7 +309,6 @@ export default function Payroll() {
                       {r.drift && <span className="text-amber-600 font-bold"> · recalculated net differs ({money(r.live.net)})</span>}
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <button onClick={() => exportCsv(ls, `payroll-${ym}-${period}-${r.dept.replace(/\W+/g, "-")}`)} title="Department CSV" className="p-1 rounded border border-slate-200 text-slate-500 hover:bg-slate-50"><Download size={13} /></button>
                       {!billed && r.status === "draft" && <button disabled={!!busy} onClick={() => deptAct(r, "check")} className="px-2 py-1 rounded-lg bg-blue-600 text-white font-bold hover:bg-blue-700">Check</button>}
                       {!billed && r.status === "checked" && <>
                         <button disabled={!!busy} onClick={() => deptAct(r, "reset")} className="px-2 py-1 rounded-lg border border-slate-200 font-bold text-slate-500 hover:bg-slate-50">Draft</button>
@@ -258,44 +318,7 @@ export default function Payroll() {
                       {billed && <Lock size={13} className="text-amber-600" />}
                     </div>
                   </div>
-                  {isOpen && (
-                    <div className="overflow-x-auto border-t border-slate-100">
-                      <table className="w-full text-[11px] whitespace-nowrap">
-                        <thead className="bg-slate-50 text-[10px] uppercase text-slate-500">
-                          <tr>
-                            <th className="px-2 py-1 text-left font-bold w-6">#</th>
-                            <Th km="ឈ្មោះ · តួនាទី" en="Name · position" right={false} />
-                            {isP1 ? <><Th km="ប្រាក់ខែគោល" en="Basic" /><Th km="គោលការណ៍" en="Rule" /><Th km="បើកលើកទី១" en="1st payment" /></> : COLS.map((c) => <Th key={c[2]} km={c[1]} en={c[2]} />)}
-                            <Th km="របៀបបើក" en="Pay" right={false} />
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {ls.map((l, i) => {
-                            const newLine = byLine && (i === 0 || ls[i - 1].line !== l.line);
-                            const lineRows = newLine ? ls.filter((x) => x.line === l.line) : null;
-                            return (
-                              <React.Fragment key={l.employee_no}>
-                                {newLine && (
-                                  <tr className="bg-indigo-50/40 text-[10px] font-bold text-indigo-800">
-                                    <td colSpan={2} className="px-2 py-0.5">{l.line || "No line"} · {lineRows.length} people</td>
-                                    {COLS.map((c) => <td key={c[2]} className="px-1.5 text-right">{typeof c[0] === "string" && sumCols.includes(c[0]) ? n2(lineRows.reduce((s, x) => s + Number(x[c[0]] || 0), 0)) : ""}</td>)}
-                                    <td />
-                                  </tr>
-                                )}
-                                <tr className="border-t border-slate-100 hover:bg-slate-50">
-                                  <td className="px-2 py-0.5 text-slate-400">{i + 1}</td>
-                                  <td className="px-1.5 py-0.5"><b className="text-slate-800">{l.name_en}</b> <span className="text-slate-400">{l.employee_no} · {l.position}</span>{l.joined_this_month && <span className="ml-1 text-[9px] font-bold text-amber-600">NEW</span>}{l.personal_raise && <span className="ml-1 text-[9px] font-bold text-emerald-600">RAISE</span>}</td>
-                                  {isP1 ? <><td className="px-1.5 text-right">{n2(l.basic)}</td><td className="px-1.5 text-right text-slate-400">{l.rule}</td><td className="px-1.5 text-right font-black text-indigo-700">{n2(l.net)}</td></>
-                                    : COLS.map((c) => <td key={c[2]} className={`px-1.5 text-right ${c[3]}`}>{val(c, l)}</td>)}
-                                  <td className="px-1.5">{l.pay_method === "cash" ? <span className="font-bold text-amber-700">Cash</span> : <span className="text-slate-500">{l.bank} {l.account}</span>}</td>
-                                </tr>
-                              </React.Fragment>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
+                  {isOpen && <SectionTable r={r} ls={ls} ym={ym} group={group} period={period} rate={settings.rate} />}
                 </div>
               );
             })}

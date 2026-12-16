@@ -154,7 +154,7 @@ export default function PayrollBill() {
                     <div className="min-w-0">
                       <div className="text-[10px] text-slate-400">{titleKm(p)}</div>
                       <div className="font-black text-slate-800 text-sm">{title(p)}</div>
-                      <div className="text-[11px] text-slate-500">{p.period === "p1" ? "Pay by" : "Pay on"} <b>{dLabel(p.due)}</b>{p.period === "p1" ? " · first payment (advance)" : p.period === "p2" ? " · balance after the 1st payment" : " · one payment"}</div>
+                      <div className="text-[11px] text-slate-500">{p.period === "p1" ? "Pay by" : "Pay on"} <b>{dLabel(p.due)}</b>{p.period === "p1" ? (bill.settings?.advance?.mode === "pct" ? ` · advance ${bill.settings.advance.pct}% of basic` : ` · $${bill.settings?.advance?.fixed_usd ?? 100} advance × ${p.t.people}`) : p.period === "p2" ? " · balance (net − advance)" : " · one payment"}</div>
                     </div>
                     <div className="ml-auto"><Chip s={p.status} /></div>
                   </div>

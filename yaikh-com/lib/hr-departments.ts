@@ -23,7 +23,13 @@ export const DEFAULT_DEPARTMENTS: Department[] = [
   d(80, "Compliance", "ផ្នែកអនុលោមភាព", "合规部", "indirect"),
   d(90, "Accounting", "ផ្នែកគណនេយ្យ", "财务部", "indirect"),
   d(100, "IT", "ផ្នែកព័ត៌មានវិទ្យា", "IT部", "indirect"),
-  // DIRECT — production
+  // Office teams of the production side (Gamini 12-16): managers, assistant managers and senior supervisors
+  // above the production supervisor are office staff → Indirect payroll, paid once on the 10th.
+  d(110, "Production Office", "ការិយាល័យផលិតកម្ម", "生产办公室", "indirect"),
+  d(120, "Mechanic Office", "ការិយាល័យមេកានិក", "机修办公室", "indirect"),
+  d(130, "Warehouse Office", "ការិយាល័យឃ្លាំង", "仓库办公室", "indirect"),
+  d(140, "Packing Office", "ការិយាល័យវេចខ្ចប់", "包装办公室", "indirect"),
+  // DIRECT — production: supervisors, leaders and workers (paid twice: $100 by the 25th, balance on the 10th)
   d(200, "Production", "ផ្នែកផលិតកម្ម", "生产部", "direct"),
   d(210, "Warehouse", "ឃ្លាំង", "仓库", "direct"),
   d(220, "Cutting", "ផ្នែកកាត់", "裁床部", "direct"),

@@ -1,9 +1,13 @@
 /* YHR Payroll (Direct / Indirect) + Payroll Bill — demo TEST FACTORY CO LTD, fake people (Gamini 2026-12-16).
  *
- * Groups come from HR Settings → Departments (group direct | indirect).
- *   INDIRECT = office: Management, Merchandising (Team 1-3), Planning, Quality, Shipping, Admin, HR, Compliance,
- *              Accounting, IT — plus admin workers, cleaners and "aunties" (they sit in Admin).
- *   DIRECT   = production: Production, Cutting, Sewing (by line), Packing & Finishing, Warehouse, Maintenance, Security.
+ * Groups come from HR Settings → Departments (group direct | indirect) via each person's job title (same split as
+ * Benefits Direct / Indirect, /api/hr-benefit-people). Gamini's rules 12-16:
+ *   INDIRECT = office, paid ONCE on the 10th of next month: Management, Shipping, Planning, Merchandising (Team 1-3),
+ *              Quality, Admin, HR, Compliance, Accounting, IT, Production Office (Production Manager, Assistant PM,
+ *              Senior Supervisor, Cutting Manager), Mechanic Office, Warehouse Office, Packing Office.
+ *   DIRECT   = production supervisors and below (supervisors, leaders, workers): Production, Cutting, Sewing (by line),
+ *              Packing & Finishing, Warehouse, Maintenance, Security — paid TWICE: $100 advance by the 25th,
+ *              the balance (net − $100) on the 10th of next month.
  *
  * Pay schedule per group is a SETTING (Gamini said both "direct paid twice" and "direct is monthly"):
  *   twice   → p1 = first payment (advance) by the 25th of the month, p2 = balance on the 10th of next month
@@ -40,7 +44,7 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   schedule: { direct: "twice", indirect: "monthly" },
-  advance: { mode: "pct", pct: 50, fixed_usd: 100 },
+  advance: { mode: "fixed", pct: 50, fixed_usd: 100 }, // Gamini 12-16: $100 to each direct worker by the 25th
   days: { p1: 25, p2: 10, m: 10 },
   rate: 4100,
 };
