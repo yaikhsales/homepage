@@ -10,13 +10,13 @@
  * corporate). All details are the demo company's — nothing real. */
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { COMPANY, POSTER_TEXT, dateEn, dateKm, joinUrl, salaryText, type JobPost, type TemplateId } from "@/lib/job-post";
+import { COMPANY, POSTER_TEXT, dateEn, dateKm, joinUrl, local, salaryText, type JobPost, type TemplateId } from "@/lib/job-post";
 
 export const POSTER_W = 540;
 export const POSTER_H = 720;
 
 const FONT =
-  '"Kantumruy Pro", "Noto Sans Khmer", "Khmer Sangam MN", "Khmer OS Battambang", "Leelawadee UI", Inter, system-ui, sans-serif';
+  '"Kantumruy Pro", "Noto Sans Khmer", "Khmer Sangam MN", "Khmer OS Battambang", "Leelawadee UI", Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif';
 
 type Theme = {
   bg: string;
@@ -131,9 +131,16 @@ function Tick({ color }: { color: string }) {
 }
 
 /** The poster at its native 540 × 720. */
+const dateZh = (iso: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  return m ? `${m[1]}年${Number(m[2])}月${Number(m[3])}日` : iso;
+};
+
 export function JobPoster({ post, id }: { post: JobPost; id?: string }) {
   const th = THEMES[post.template] || THEMES.teal;
   const T = POSTER_TEXT;
+  const zh = post.lang === "zh";
+  const L = (b: { km: string; en: string; zh?: string }) => local(b, zh ? "zh" : "km");
   const salary = salaryText(post.salary);
   const link = post.no ? joinUrl(post.no).replace("https://", "") : "yaikh.com/join";
   const light = post.template !== "teal";
@@ -164,15 +171,15 @@ export function JobPoster({ post, id }: { post: JobPost; id?: string }) {
         <img src={COMPANY.logo} alt="" width={50} height={50} style={{ width: 50, height: 50, borderRadius: "50%", background: "#fff", boxShadow: "0 2px 8px rgba(0,0,0,.25)" }} />
         <div style={{ lineHeight: 1.15 }}>
           <div style={{ fontWeight: 800, fontSize: 15, letterSpacing: 0.4, color: post.template === "blue" ? "#ffffff" : th.text }}>{COMPANY.name}</div>
-          <div style={{ fontSize: 11, color: post.template === "blue" ? "#c7d2fe" : th.muted }}>{COMPANY.cityKm} · {COMPANY.city}</div>
+          <div style={{ fontSize: 11, color: post.template === "blue" ? "#c7d2fe" : th.muted }}>{zh ? "金边" : COMPANY.cityKm} · {COMPANY.city}</div>
         </div>
       </div>
 
       {/* Headline */}
       <div style={{ position: "relative", marginTop: 16 }}>
-        <div style={{ fontSize: 56, fontWeight: 900, lineHeight: 1.1, color: th.headline, textShadow: th.headlineShadow }}>{T.headline.km}</div>
+        <div style={{ fontSize: 56, fontWeight: 900, lineHeight: 1.1, color: th.headline, textShadow: th.headlineShadow }}>{L(T.headline)}</div>
         <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: post.template === "blue" ? "#bfdbfe" : th.accent, marginTop: 2 }}>{T.headline.en}</div>
-        <div style={{ fontSize: 17, fontWeight: 700, marginTop: 6, color: post.template === "blue" ? "#ffffff" : th.text }}>{T.subtitle.km}</div>
+        <div style={{ fontSize: 17, fontWeight: 700, marginTop: 6, color: post.template === "blue" ? "#ffffff" : th.text }}>{L(T.subtitle)}</div>
         <div style={{ fontSize: 13, color: post.template === "blue" ? "#dbeafe" : th.muted }}>{T.subtitle.en}</div>
       </div>
 
@@ -189,7 +196,7 @@ export function JobPoster({ post, id }: { post: JobPost; id?: string }) {
           boxShadow: light ? "0 4px 14px rgba(15,23,42,.08)" : "none",
         }}
       >
-        <div style={{ fontSize: 12.5, lineHeight: 1.5 }}>{T.intro.km}</div>
+        <div style={{ fontSize: 12.5, lineHeight: 1.5 }}>{L(T.intro)}</div>
         <div style={{ fontSize: 10.5, lineHeight: 1.35, color: th.muted, marginTop: 2 }}>{T.intro.en}</div>
       </div>
 
@@ -206,7 +213,7 @@ export function JobPoster({ post, id }: { post: JobPost; id?: string }) {
         }}
       >
         <div style={{ display: "flex", alignItems: "baseline", gap: 8, borderBottom: `2px solid ${th.accent}`, paddingBottom: 4, marginBottom: 8 }}>
-          <span style={{ fontSize: 17, fontWeight: 800 }}>{T.positions.km}</span>
+          <span style={{ fontSize: 17, fontWeight: 800 }}>{L(T.positions)}</span>
           <span style={{ fontSize: 12, color: th.muted }}>{T.positions.en}</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -224,8 +231,8 @@ export function JobPoster({ post, id }: { post: JobPost; id?: string }) {
                 padding: "4px 14px",
               }}
             >
-              <span style={{ fontSize: 16, fontWeight: 800, color: th.pillText }}>{t.km || t.en}</span>
-              {t.en && t.km && <span style={{ fontSize: 13, fontWeight: 700, color: th.pillEn }}>({t.en})</span>}
+              <span style={{ fontSize: 16, fontWeight: 800, color: th.pillText }}>{L(t) || t.en}</span>
+              {t.en && L(t) && <span style={{ fontSize: 13, fontWeight: 700, color: th.pillEn }}>({t.en})</span>}
             </div>
           ))}
         </div>
@@ -234,7 +241,7 @@ export function JobPoster({ post, id }: { post: JobPost; id?: string }) {
             <div style={{ display: "flex", gap: 8 }}>
               <Tick color={th.tick} />
               <div>
-                <div style={{ fontSize: 13, fontWeight: 800 }}>{salary.km}</div>
+                <div style={{ fontSize: 13, fontWeight: 800 }}>{L(salary)}</div>
                 <div style={{ fontSize: 10.5, color: th.muted }}>{salary.en}</div>
               </div>
             </div>
@@ -243,7 +250,7 @@ export function JobPoster({ post, id }: { post: JobPost; id?: string }) {
             <div key={i} style={{ display: "flex", gap: 8 }}>
               <Tick color={th.tick} />
               <div>
-                <div style={{ fontSize: 13, fontWeight: 600 }}>{b.km}</div>
+                <div style={{ fontSize: 13, fontWeight: 600 }}>{L(b)}</div>
                 <div style={{ fontSize: 10.5, color: th.muted }}>{b.en}</div>
               </div>
             </div>
@@ -255,7 +262,7 @@ export function JobPoster({ post, id }: { post: JobPost; id?: string }) {
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, background: th.strip, color: th.stripText, padding: "10px 20px 14px" }}>
         <div style={{ display: "flex", justifyContent: "center", gap: 14, fontSize: 12.5, flexWrap: "wrap" }}>
           <span>
-            {T.apply.km} · {T.apply.en}: <b>{link}</b>
+            {L(T.apply)} · {T.apply.en}: <b>{link}</b>
           </span>
           <span style={{ opacity: 0.6 }}>|</span>
           <span>{COMPANY.email}</span>
@@ -273,7 +280,7 @@ export function JobPoster({ post, id }: { post: JobPost; id?: string }) {
             }}
           >
             <div style={{ fontSize: 14, fontWeight: 800 }}>
-              {T.closing.km}៖ {dateKm(post.closing_at)}
+              {zh ? `${T.closing.zh}：${dateZh(post.closing_at)}` : `${T.closing.km}៖ ${dateKm(post.closing_at)}`}
             </div>
             <div style={{ fontSize: 10.5, opacity: 0.85 }}>
               {T.closing.en}: {dateEn(post.closing_at)}

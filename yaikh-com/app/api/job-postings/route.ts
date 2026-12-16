@@ -13,7 +13,7 @@
  * Poster posts (YHR → Recruitment → Create Post, 2026-12-16):
  *   GET  ?no=JP-YYYY-NNN       → one post
  *   GET  ?kind=poster&status=open → the posts shown in JOIN Yai on yaikh.com
- *   POST { template, titles[], salary{show,min,max}, closing_at }
+ *   POST { template, lang?(km|zh), titles[{km,en,zh?}], salary{show,min,max}, closing_at }
  *        → saves a poster post (kind "poster", company TEST FACTORY CO LTD)
  *          and returns its share link https://yaikh.com/join/<no>
  *   PATCH { no, status: open|closed } → open or close a post
@@ -134,6 +134,7 @@ async function createPosterPost(body: Record<string, unknown>) {
       kind: "poster",
       company: COMPANY.name,
       template: post.template,
+      lang: post.lang || "km",
       titles: post.titles,
       salary: post.salary,
       title: post.titles.map((t) => t.en || t.km).join(" · "),

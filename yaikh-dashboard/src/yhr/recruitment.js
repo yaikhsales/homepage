@@ -54,17 +54,25 @@ const POSTER_W = 540;
 const POSTER_H = 720;
 
 // Same list as yaikh-com/lib/job-post.ts JOB_TITLES (the poster's source of truth).
+// Staff roles only — factory workers don't apply this way.
 const JOB_TITLES = [
-  { km: "ជាងដេរ", en: "Sewing Operator" },
-  { km: "អ្នកត្រួតពិនិត្យគុណភាព", en: "QC Inspector" },
-  { km: "ប្រធានខ្សែផលិតកម្ម", en: "Line Leader" },
-  { km: "ជាងកាត់", en: "Cutting Operator" },
-  { km: "ជាងអ៊ុត", en: "Ironing Operator" },
-  { km: "កម្មករវេចខ្ចប់", en: "Packing Worker" },
-  { km: "បុគ្គលិកឃ្លាំង", en: "Warehouse Clerk" },
-  { km: "ជាងជួសជុលម៉ាស៊ីន", en: "Mechanic" },
-  { km: "ជំនួយការធនធានមនុស្ស", en: "HR Assistant" },
+  { km: "អ្នកសម្របសម្រួលការបញ្ជាទិញ", en: "Merchandiser", zh: "跟单员" },
+  { km: "អ្នកត្រួតពិនិត្យគុណភាព", en: "Quality Controller", zh: "品质检验员" },
+  { km: "ប្រធានត្រួតពិនិត្យគុណភាព", en: "QC Supervisor", zh: "品质主管" },
+  { km: "អ្នកគ្រប់គ្រង", en: "Supervisor", zh: "主管" },
+  { km: "អ្នកគ្រប់គ្រងផលិតកម្ម", en: "Production Supervisor", zh: "生产主管" },
+  { km: "អ្នកគ្រប់គ្រងផ្នែកបញ្ចប់", en: "Finishing Supervisor", zh: "后整主管" },
+  { km: "ប្រធានខ្សែផលិតកម្ម", en: "Line Leader", zh: "拉长" },
+  { km: "ជំនួយការធនធានមនុស្ស", en: "HR Assistant", zh: "人事助理" },
+  { km: "បុគ្គលិកឃ្លាំង", en: "Warehouse Clerk", zh: "仓管员" },
 ];
+
+const OFFICE = "TEST FACTORY CO LTD office, Phnom Penh";
+const MODE_BADGE = {
+  onsite: ["CALL IN", "bg-amber-50 text-amber-700 border-amber-200"],
+  teams: ["TEAMS", "bg-indigo-50 text-indigo-700 border-indigo-200"],
+  zoom: ["ZOOM", "bg-sky-50 text-sky-700 border-sky-200"],
+};
 
 const TEMPLATES = [
   { id: "teal", name: "Dark teal", sub: "Tech look", swatch: "linear-gradient(135deg,#04121c,#0b3b47 60%,#2dd4bf)" },
@@ -153,7 +161,9 @@ async function downloadPoster(no) {
 
 function Avatar({ doc, idx }) {
   const name = doc.name_en || doc.name_kh || "?";
-  if (doc.photo_url) return <img src={doc.photo_url} alt="" className="w-11 h-11 rounded-full object-cover border border-slate-200" />;
+  const [broken, setBroken] = useState(false);
+  const src = doc.photo_id ? `/api/join/file?id=${doc.photo_id}` : doc.photo_url;
+  if (src && !broken) return <img src={src} alt="" onError={() => setBroken(true)} className="w-11 h-11 rounded-full object-cover border border-slate-200" />;
   const initials = name
     .split(/\s+/)
     .filter(Boolean)
@@ -181,8 +191,9 @@ const Step = ({ n, title, children }) => (
 
 function CreatePost({ posts, counts, onSaved, reloadPosts }) {
   const [template, setTemplate] = useState("teal");
+  const [lang, setLang] = useState("km");
   const [titles, setTitles] = useState([JOB_TITLES[0], JOB_TITLES[1]]);
-  const [custom, setCustom] = useState({ en: "", km: "" });
+  const [custom, setCustom] = useState({ en: "", km: "", zh: "" });
   const [showSalary, setShowSalary] = useState(true);
   const [salary, setSalary] = useState({ min: 220, max: 300 });
   const [closing, setClosing] = useState(addDays(14));
@@ -195,12 +206,13 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
   const draft = useMemo(
     () => ({
       template,
+      lang,
       titles,
       salary: { show: showSalary, min: showSalary ? Number(salary.min) || null : null, max: showSalary ? Number(salary.max) || null : null },
       closing_at: closing,
       ...(saved ? { no: saved.no } : {}),
     }),
-    [template, titles, showSalary, salary, closing, saved],
+    [template, lang, titles, showSalary, salary, closing, saved],
   );
   const previewSrc = titles.length ? `/jobposter?d=${encodeDraft(draft)}` : null;
 
@@ -209,11 +221,11 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
     setTitles((cur) => (cur.some((x) => x.en === t.en) ? cur.filter((x) => x.en !== t.en) : cur.length >= 3 ? cur : [...cur, t]));
   };
   const addCustom = () => {
-    const t = { en: custom.en.trim(), km: custom.km.trim() };
-    if (!t.en && !t.km) return;
+    const t = { en: custom.en.trim(), km: custom.km.trim(), zh: custom.zh.trim() };
+    if (!t.en && !t.km && !t.zh) return;
     if (titles.length >= 3) return setError("Up to 3 job titles per post.");
     setTitles((cur) => [...cur, t]);
-    setCustom({ en: "", km: "" });
+    setCustom({ en: "", km: "", zh: "" });
     setSaved(null);
   };
 
@@ -285,7 +297,20 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
             </div>
           </Step>
 
-          <Step n={2} title={`Pick job titles (${titles.length}/3)`}>
+          <Step n={2} title="Poster language">
+            <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden text-sm font-semibold">
+              {[
+                ["km", "ខ្មែរ Khmer + English"],
+                ["zh", "中文 Chinese + English"],
+              ].map(([id, label]) => (
+                <button key={id} onClick={() => { setLang(id); setSaved(null); }} className={`px-3 py-2 ${lang === id ? "bg-blue-600 text-white" : "bg-white text-slate-600"}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </Step>
+
+          <Step n={3} title={`Pick job titles (${titles.length}/3)`}>
             <div className="flex flex-wrap gap-2 max-w-3xl">
               {JOB_TITLES.map((t) => {
                 const on = titles.some((x) => x.en === t.en);
@@ -295,7 +320,7 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
                     onClick={() => toggleTitle(t)}
                     className={`rounded-full border px-3 py-1.5 text-sm transition ${on ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-slate-300 text-slate-700 hover:border-blue-400"}`}
                   >
-                    <span className="font-semibold">{t.km}</span> <span className={on ? "text-blue-100" : "text-slate-400"}>{t.en}</span>
+                    <span className="font-semibold">{lang === "zh" ? t.zh : t.km}</span> <span className={on ? "text-blue-100" : "text-slate-400"}>{t.en}</span>
                   </button>
                 );
               })}
@@ -303,7 +328,7 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
                 .filter((t) => !JOB_TITLES.some((x) => x.en === t.en))
                 .map((t) => (
                   <span key={t.en + t.km} className="rounded-full border border-blue-600 bg-blue-600 text-white px-3 py-1.5 text-sm flex items-center gap-1">
-                    {t.km} {t.en && <span className="text-blue-100">{t.en}</span>}
+                    {lang === "zh" ? t.zh || t.km : t.km || t.zh} {t.en && <span className="text-blue-100">{t.en}</span>}
                     <button onClick={() => setTitles((c) => c.filter((x) => x !== t))}>
                       <X size={14} />
                     </button>
@@ -311,7 +336,11 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
                 ))}
             </div>
             <div className="flex flex-wrap gap-2 mt-3 max-w-3xl">
-              <input value={custom.km} onChange={(e) => setCustom({ ...custom, km: e.target.value })} placeholder="Own title in Khmer" className="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              {lang === "zh" ? (
+                <input value={custom.zh} onChange={(e) => setCustom({ ...custom, zh: e.target.value })} placeholder="Own title in Chinese" className="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              ) : (
+                <input value={custom.km} onChange={(e) => setCustom({ ...custom, km: e.target.value })} placeholder="Own title in Khmer" className="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              )}
               <input value={custom.en} onChange={(e) => setCustom({ ...custom, en: e.target.value })} placeholder="…and in English" className="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-3 py-2 text-sm" />
               <button onClick={addCustom} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1">
                 <Plus size={14} /> Add
@@ -319,7 +348,7 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
             </div>
           </Step>
 
-          <Step n={3} title="Salary">
+          <Step n={4} title="Salary">
             <div className="flex flex-wrap items-center gap-3">
               <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden text-sm font-semibold">
                 <button onClick={() => { setShowSalary(true); setSaved(null); }} className={`px-3 py-2 ${showSalary ? "bg-blue-600 text-white" : "bg-white text-slate-600"}`}>
@@ -341,7 +370,7 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
             </div>
           </Step>
 
-          <Step n={4} title="Closing date">
+          <Step n={5} title="Closing date">
             <input type="date" value={closing} min={addDays(0)} onChange={(e) => { setClosing(e.target.value); setSaved(null); }} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
           </Step>
 
@@ -414,11 +443,14 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
               )}
               {posts.map((p) => (
                 <tr key={p.no} className="border-t border-slate-100">
-                  <td className="px-4 py-3 font-mono font-bold text-slate-700">{p.no}</td>
+                  <td className="px-4 py-3 font-mono font-bold text-slate-700">
+                    {p.no}
+                    {p.lang === "zh" && <div className="text-[10px] font-sans font-bold text-rose-600">中文</div>}
+                  </td>
                   <td className="px-4 py-3">
                     {(p.titles || []).map((t) => (
                       <div key={t.en + t.km}>
-                        <span className="font-semibold">{t.km}</span> <span className="text-slate-400">{t.en}</span>
+                        <span className="font-semibold">{p.lang === "zh" ? t.zh || t.km : t.km || t.zh}</span> <span className="text-slate-400">{t.en}</span>
                       </div>
                     ))}
                   </td>
@@ -486,7 +518,210 @@ function RowMenu({ items }) {
   );
 }
 
-function Applicants({ tab, rows, move, navigate }) {
+const fmtSlot = (iso) =>
+  new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Phnom_Penh" });
+
+/* Interview button → call in at the office, or online on Teams / Zoom. */
+function InterviewModal({ cand, onClose, onBooked }) {
+  const [mode, setMode] = useState("onsite");
+  const [date, setDate] = useState(addDays(1));
+  const [time, setTime] = useState("09:00");
+  const [dur, setDur] = useState(30);
+  const [location, setLocation] = useState(OFFICE);
+  const [link, setLink] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const start = new Date(`${date}T${time}`);
+  const end = new Date(start.getTime() + dur * 60000);
+  const name = cand.name_en || cand.name_kh;
+  const subject = `Interview: ${name} - ${cand.position || "TEST FACTORY CO LTD"}`;
+
+  const setUpTeams = () => {
+    const q = new URLSearchParams({ subject, startTime: start.toISOString(), endTime: end.toISOString(), content: `${COMPANY} interview for ${cand.position || "the role"}.` });
+    window.open(`https://teams.microsoft.com/l/meeting/new?${q.toString()}`, "_blank", "noopener");
+  };
+  const setUpZoom = () => window.open("https://zoom.us/meeting/schedule", "_blank", "noopener");
+
+  const confirm = async () => {
+    setError("");
+    if (Number.isNaN(start.getTime())) return setError("Pick the date and time.");
+    setSaving(true);
+    try {
+      const r = await fetch("/api/interviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          candidate_no: cand.no,
+          mode,
+          scheduled_at: start.toISOString(),
+          duration_min: dur,
+          location: mode === "onsite" ? location : undefined,
+          meeting_link: mode === "onsite" ? undefined : link.trim() || undefined,
+          by: localStorage.getItem("yai-acct-name") || "",
+        }),
+      });
+      const j = await r.json();
+      if (!r.ok || !j.ok) throw new Error(j.error || "Not saved");
+      onBooked(j.item);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const ModeBtn = ({ id, title, sub }) => (
+    <button onClick={() => setMode(id)} className={`flex-1 rounded-xl border-2 p-3 text-left ${mode === id ? "border-blue-600 bg-blue-50" : "border-slate-200 hover:border-slate-300"}`}>
+      <div className="font-bold text-slate-800 text-sm">{title}</div>
+      <div className="text-xs text-slate-500">{sub}</div>
+    </button>
+  );
+
+  return (
+    <div className="fixed inset-0 z-[200] bg-slate-900/50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <div>
+            <div className="font-black text-slate-800">Schedule interview</div>
+            <div className="text-xs text-slate-500">
+              {name} · {cand.position || "—"} · {cand.no}
+            </div>
+          </div>
+          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+            <X size={18} />
+          </button>
+        </div>
+        <div className="p-5 space-y-4">
+          <div className="flex gap-2">
+            <ModeBtn id="onsite" title="Call in" sub="At the office" />
+            <ModeBtn id="teams" title="Teams" sub="Online" />
+            <ModeBtn id="zoom" title="Zoom" sub="Online" />
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <label className="text-xs font-semibold text-slate-600">
+              Date
+              <input type="date" value={date} min={addDays(0)} onChange={(e) => setDate(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm" />
+            </label>
+            <label className="text-xs font-semibold text-slate-600">
+              Time
+              <input type="time" value={time} step={900} onChange={(e) => setTime(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm" />
+            </label>
+            <label className="text-xs font-semibold text-slate-600">
+              Length
+              <select value={dur} onChange={(e) => setDur(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm">
+                {[15, 30, 45, 60, 90].map((m) => (
+                  <option key={m} value={m}>
+                    {m} min
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {mode === "onsite" ? (
+            <label className="block text-xs font-semibold text-slate-600">
+              Office location
+              <input value={location} onChange={(e) => setLocation(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </label>
+          ) : (
+            <div className="space-y-2">
+              <button onClick={mode === "teams" ? setUpTeams : setUpZoom} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2">
+                <ExternalLink size={14} /> Set up {mode === "teams" ? "Teams" : "Zoom"} meeting
+              </button>
+              <label className="block text-xs font-semibold text-slate-600">
+                Meeting link <span className="font-normal text-slate-400">(optional — paste it from {mode === "teams" ? "Teams" : "Zoom"})</span>
+                <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://…" className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              </label>
+            </div>
+          )}
+          {error && <p className="text-sm font-semibold text-rose-600">{error}</p>}
+        </div>
+        <div className="flex justify-end gap-2 border-t border-slate-100 px-5 py-4">
+          <button onClick={onClose} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600">
+            Cancel
+          </button>
+          <button onClick={confirm} disabled={saving} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50 flex items-center gap-1">
+            <CheckCircle2 size={15} /> {saving ? "Saving…" : "Confirm"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const FORM_LABELS = {
+  sex: "Gender",
+  name_en: "Full name",
+  name_kh: "Full name (Khmer)",
+  nationality: "Nationality",
+  dob: "Date of birth",
+  position: "Position applied",
+  id_card: "ID card number",
+  place_of_birth: "Place of birth",
+  address: "Present address",
+  alt_name: "Alternative contact",
+  alt_relation: "Relationship",
+  alt_phone: "Tel",
+  alt_address: "Address",
+};
+
+/* Click an applicant → what they sent. */
+function Details({ cand, iv, onClose }) {
+  const f = cand.form || {};
+  const rows = Object.keys(FORM_LABELS)
+    .map((k) => [FORM_LABELS[k], k === "sex" ? { M: "Male", F: "Female" }[f[k]] || f[k] : f[k] ?? cand[k]])
+    .filter(([, v]) => v);
+  return (
+    <div className="fixed inset-0 z-[200] bg-slate-900/40 flex justify-end" onClick={onClose}>
+      <div className="h-full w-full max-w-md overflow-y-auto bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center gap-3 border-b border-slate-100 p-5">
+          <Avatar doc={cand} idx={0} />
+          <div className="flex-1">
+            <div className="font-black text-slate-800">{cand.name_en || cand.name_kh}</div>
+            <div className="text-xs text-slate-500">
+              {cand.no} · {cand.job_posting_no || "—"}
+            </div>
+          </div>
+          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+            <X size={18} />
+          </button>
+        </div>
+        <div className="p-5 space-y-4 text-sm">
+          <div className="space-y-1">
+            {cand.phone && <div className="flex items-center gap-2 text-slate-700"><Phone size={13} /> {cand.phone}</div>}
+            {cand.telegram && <div className="flex items-center gap-2 text-slate-700"><Send size={13} /> @{cand.telegram}</div>}
+            {cand.email && <div className="flex items-center gap-2 text-slate-700"><Mail size={13} /> {cand.email}</div>}
+          </div>
+          {iv && (
+            <div className="rounded-xl border border-violet-200 bg-violet-50 p-3">
+              <div className="text-xs font-bold text-violet-700 mb-1">Interview {iv.no}</div>
+              <div className="font-semibold text-slate-800">{fmtSlot(iv.scheduled_at)}</div>
+              <div className="text-slate-600">{iv.mode === "onsite" ? iv.location : iv.mode === "teams" ? "Microsoft Teams" : "Zoom"}</div>
+              {iv.meeting_link && <a href={iv.meeting_link} target="_blank" rel="noreferrer" className="text-blue-600 underline break-all">{iv.meeting_link}</a>}
+            </div>
+          )}
+          <table className="w-full">
+            <tbody>
+              {rows.map(([k, v]) => (
+                <tr key={k} className="border-t border-slate-100">
+                  <td className="py-1.5 pr-3 text-slate-500 align-top whitespace-nowrap">{k}</td>
+                  <td className="py-1.5 text-slate-800">{String(v)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {cand.cv_id && (
+            <a href={`/api/join/file?id=${cand.cv_id}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 font-semibold text-slate-700 hover:bg-slate-50">
+              <FileText size={15} /> Open CV
+            </a>
+          )}
+          {!cand.form && <p className="text-xs text-slate-400">Added before the online form; no form details.</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Applicants({ tab, rows, move, ivOf, onBook, onDetail, decide }) {
   const [cat, setCat] = useState("");
   const positions = useMemo(() => Array.from(new Set(rows.map((r) => r.position).filter(Boolean))).sort(), [rows]);
   const shown = tab === "talent" && cat ? rows.filter((r) => r.position === cat) : rows;
@@ -502,7 +737,7 @@ function Applicants({ tab, rows, move, navigate }) {
       case "received":
         return {
           main: [
-            btn("Interview", green, CalendarClock, () => move(r, "interview")),
+            btn("Interview", green, CalendarClock, () => onBook(r)),
             btn("Reject", red, X, () => window.confirm(`Reject ${r.name_en || r.name_kh}?`) && move(r, "rejected")),
           ],
           menu: [toPool, toArchive],
@@ -510,17 +745,21 @@ function Applicants({ tab, rows, move, navigate }) {
       case "interview":
         return {
           main: [
-            btn("Open Interview", blue, ExternalLink, () => navigate("/dashboard/interview")),
-            btn("Passed", green, CheckCircle2, () => move(r, "onboarding")),
+            btn("Passed → Onboarding", green, CheckCircle2, () => decide(r, "pass", "onboarding")),
+            btn("Fail", red, X, () => decide(r, "fail", "talent_pool")),
           ],
-          menu: [toPool, toArchive],
+          menu: [
+            { label: "Reschedule", icon: CalendarClock, run: () => onBook(r) },
+            { label: "Fail → Talent Pool", icon: Sparkles, run: () => decide(r, "fail", "talent_pool") },
+            { label: "Fail → Archive", icon: Archive, run: () => decide(r, "fail", "archived") },
+          ],
         };
       case "onboarding":
         return { main: [btn("Confirm", green, ClipboardCheck, () => move(r, "ready"))], menu: [toPool, toArchive] };
       case "ready":
         return { main: [btn("Hired", green, BadgeCheck, () => move(r, "hired"))], menu: [toArchive] };
       case "talent":
-        return { main: [btn("Interview", green, CalendarClock, () => move(r, "interview"))], menu: [toArchive] };
+        return { main: [btn("Interview", green, CalendarClock, () => onBook(r))], menu: [toArchive] };
       case "archived":
         return { main: [btn("Restore", blue, RotateCcw, () => move(r, "received"))], menu: [] };
       default:
@@ -546,7 +785,7 @@ function Applicants({ tab, rows, move, navigate }) {
               <th className="text-left px-5 py-3">Applicant / Contact</th>
               <th className="text-left px-5 py-3">Position applied for</th>
               <th className="text-left px-5 py-3">Status</th>
-              <th className="text-left px-5 py-3">Submitted</th>
+              <th className="text-left px-5 py-3">{tab === "interview" ? "Interview" : "Submitted"}</th>
               <th className="text-right px-5 py-3">Action</th>
             </tr>
           </thead>
@@ -566,7 +805,7 @@ function Applicants({ tab, rows, move, navigate }) {
                     <div className="flex items-center gap-3">
                       <Avatar doc={r} idx={i} />
                       <div>
-                        <div className="font-bold text-slate-800">
+                        <div className="font-bold text-slate-800 cursor-pointer hover:text-blue-700" onClick={() => onDetail(r)}>
                           {r.name_en || r.name_kh}
                           {r.name_en && r.name_kh && r.name_kh !== r.name_en && <span className="font-normal text-slate-400"> · {r.name_kh}</span>}
                         </div>
@@ -589,8 +828,30 @@ function Applicants({ tab, rows, move, navigate }) {
                     <span className={`rounded-md border px-2 py-1 text-[11px] font-bold tracking-wide ${tone}`}>{label}</span>
                   </td>
                   <td className="px-5 py-3">
-                    <div className="text-slate-700">{when.date}</div>
-                    <div className="text-xs text-slate-400">{when.time}</div>
+                    {tab === "interview" && ivOf(r) ? (
+                      (() => {
+                        const iv = ivOf(r);
+                        const [ml, mt] = MODE_BADGE[iv.mode] || ["—", "bg-slate-100 text-slate-600 border-slate-200"];
+                        return (
+                          <div>
+                            <span className={`rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${mt}`}>{ml}</span>
+                            <div className="mt-1 font-semibold text-slate-700">{fmtSlot(iv.scheduled_at)}</div>
+                            <div className="text-xs text-slate-500 max-w-[220px] truncate">
+                              {iv.mode === "onsite" ? iv.location : iv.meeting_link ? (
+                                <a href={iv.meeting_link} target="_blank" rel="noreferrer" className="text-blue-600 underline">Join link</a>
+                              ) : (
+                                "Link not added yet"
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })()
+                    ) : (
+                      <>
+                        <div className="text-slate-700">{when.date}</div>
+                        <div className="text-xs text-slate-400">{when.time}</div>
+                      </>
+                    )}
                   </td>
                   <td className="px-5 py-3">
                     <div className="flex items-center justify-end gap-2">
@@ -622,6 +883,9 @@ const Recruitment = ({ onBack }) => {
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [selectedDocument, setSelectedDocument] = useState(null);
   const [toast, setToast] = useState("");
+  const [ivs, setIvs] = useState([]);
+  const [booking, setBooking] = useState(null);
+  const [detail, setDetail] = useState(null);
 
   const loadPosts = useCallback(() => {
     fetch("/api/job-postings?kind=poster")
@@ -635,10 +899,38 @@ const Recruitment = ({ onBack }) => {
       .then((j) => j?.ok && setCands(j.items))
       .catch(() => {});
   }, []);
+  const loadIvs = useCallback(() => {
+    fetch("/api/interviews")
+      .then((r) => r.json())
+      .then((j) => j?.ok && setIvs(j.items))
+      .catch(() => {});
+  }, []);
   useEffect(() => {
     loadPosts();
     loadCands();
-  }, [loadPosts, loadCands]);
+    loadIvs();
+  }, [loadPosts, loadCands, loadIvs]);
+
+  // Latest booking per candidate (a scheduled one wins).
+  const ivOf = useCallback(
+    (c) => {
+      const mine = ivs.filter((i) => i.candidate_no === c.no && i.mode);
+      return mine.find((i) => i.status === "scheduled") || mine[0] || null;
+    },
+    [ivs],
+  );
+
+  const flash = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(""), 2400);
+  };
+
+  const decide = async (r, outcome, stage) => {
+    const iv = ivOf(r);
+    if (iv) await fetch("/api/interviews", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ no: iv.no, outcome }) }).catch(() => {});
+    await move(r, stage);
+    loadIvs();
+  };
 
   const counts = useMemo(() => {
     const c = {};
@@ -720,10 +1012,23 @@ const Recruitment = ({ onBack }) => {
         {tab === "post" ? (
           <CreatePost posts={posts} counts={counts} onSaved={loadPosts} reloadPosts={loadPosts} />
         ) : (
-          <Applicants tab={tab} rows={rowsFor(tab)} move={move} navigate={navigate} />
+          <Applicants tab={tab} rows={rowsFor(tab)} move={move} ivOf={ivOf} onBook={setBooking} onDetail={setDetail} decide={decide} />
         )}
       </div>
 
+      {booking && (
+        <InterviewModal
+          cand={booking}
+          onClose={() => setBooking(null)}
+          onBooked={(iv) => {
+            setCands((cur) => cur.map((c) => (c.no === booking.no ? { ...c, stage: "interview" } : c)));
+            setIvs((cur) => [iv, ...cur.map((x) => (x.candidate_no === iv.candidate_no && x.status === "scheduled" ? { ...x, status: "rescheduled" } : x))]);
+            flash(`${booking.name_en || booking.name_kh} → Interview ${fmtSlot(iv.scheduled_at)}`);
+            setBooking(null);
+          }}
+        />
+      )}
+      {detail && <Details cand={detail} iv={ivOf(detail)} onClose={() => setDetail(null)} />}
       {toast && <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[160] rounded-full bg-slate-900 text-white px-4 py-2 text-sm shadow-lg">{toast}</div>}
 
       <button onClick={() => setIsBotOpen(true)} className="fixed bottom-8 right-8 z-[150] w-14 h-14 bg-blue-600 text-white rounded-2xl shadow-xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center group">
