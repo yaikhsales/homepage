@@ -5,7 +5,8 @@
  * performance, promotion, correction) are stored per person in Mongo
  * `hr_benefit_overrides` and NEVER change the title profile.
  *
- *   GET                 → { ok, departments: [{ dept, count, people: [{ no, name, title, titleKey, line, basic, total, personal }] }] }
+ *   GET [?group=direct|indirect] → { ok, departments: [{ dept, km, zh, group, teams, count, people: [{ no, name, title, titleKey, line, basic, total, personal }] }] }
+ *       dept = the job title's department (HR Settings → departments, Mongo hr_departments); line = sewing line or team.
  *   GET ?no=EMP-…       → { ok, person, titleProfile, resolved, personal: {field: true}, history }
  *   PATCH { no, field, value, reason, effective, by }   → personal change (+ history row)
  *   PATCH { no, field, reset: true, by }                → back to the title default (+ history row)
@@ -17,6 +18,7 @@
  */
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongo";
+import { DEFAULT_DEPARTMENTS, SECTION_TO_DEPT, type Department } from "@/lib/hr-departments";
 import { defaultProfile, monthlyTotal, seniorityBonus, titleKeyFor, yearsSince, type PayProfile } from "@/lib/hr-pay";
 
 export const dynamic = "force-dynamic";
@@ -34,17 +36,20 @@ type Hist = { field: string; label: string; old: unknown; new: unknown; reason: 
 
 async function ctx() {
   const db = await getDb();
-  const [emps, titles, profiles, overrides] = await Promise.all([
+  const [emps, titles, profiles, overrides, depts] = await Promise.all([
     db.collection<Emp>("workforce_master").find({ status: "active" }, { projection: { _id: 0 } }).toArray(),
     db.collection("job_titles").find({}, { projection: { _id: 0, key: 1, en: 1, km: 1, zh: 1, dept: 1 } }).toArray(),
     db.collection<PayProfile>("hr_pay_profiles").find({}, { projection: { _id: 0 } }).toArray(),
     db.collection<Override>("hr_benefit_overrides").find({}, { projection: { _id: 0 } }).toArray(),
+    db.collection<Department>("hr_departments").find({}, { projection: { _id: 0 } }).toArray(),
   ]);
+  const deptByName = new Map<string, Department>(DEFAULT_DEPARTMENTS.map((d) => [d.name, d]));
+  depts.forEach((d) => deptByName.set(d.name, d));
   const titleByEn = new Map(titles.map((t) => [String(t.en).toLowerCase(), String(t.key)]));
   const titleByKey = new Map(titles.map((t) => [String(t.key), t]));
   const profByKey = new Map(profiles.map((p) => [p.key, p]));
   const ovByNo = new Map(overrides.map((o) => [o.employee_no, o]));
-  return { db, emps, titleByEn, titleByKey, profByKey, ovByNo };
+  return { db, emps, titleByEn, titleByKey, profByKey, ovByNo, deptByName };
 }
 
 /* Title profile + personal values → what this person actually gets. */
@@ -65,11 +70,11 @@ function resolve(e: Emp, c: Awaited<ReturnType<typeof ctx>>) {
   return { titleKey, title, resolved: r, personal, years, seniority: seniorityBonus(years), total: monthlyTotal(r, years) };
 }
 
+/* The person's department = their job title's department; old records without a title use the section. */
 const deptOf = (e: Emp, titleDept?: string) => {
+  if (titleDept) return titleDept;
   const s = String(e.section || "").trim();
-  if (/^(management|office|hr|admin)$/i.test(s)) return "Office / Management";
-  if (/^production$/i.test(s)) return "Production";
-  return s || titleDept || "Other";
+  return SECTION_TO_DEPT[s.toLowerCase()] || s || "Other";
 };
 
 export async function GET(req: Request) {
@@ -83,24 +88,27 @@ export async function GET(req: Request) {
       const t = c.titleByKey.get(r.titleKey);
       return NextResponse.json({
         ok: true,
-        person: { no: e.no, name: e.name_en || e.name_kh, nameKh: e.name_kh, sex: e.sex, line: e.line, dept: deptOf(e, t?.dept as string), hireDate: e.hire_date, title: t?.en || e.position, titleKey: r.titleKey },
+        person: { no: e.no, name: e.name_en || e.name_kh, nameKh: e.name_kh, sex: e.sex, line: e.line, dept: deptOf(e, t?.dept as string), group: c.deptByName.get(deptOf(e, t?.dept as string))?.group || "direct", hireDate: e.hire_date, title: t?.en || e.position, titleKey: r.titleKey },
         titleProfile: { ...r.title, total: monthlyTotal(r.title, r.years) },
         resolved: r.resolved, personal: r.personal, years: Math.floor(r.years * 10) / 10, seniority: r.seniority, total: r.total,
         history: [...(c.ovByNo.get(no)?.history || [])].reverse(),
       });
     }
-    const groups = new Map<string, { dept: string; count: number; people: unknown[] }>();
+    const want = str(new URL(req.url).searchParams.get("group"), 10);
+    const groups = new Map<string, { dept: string; km: string; zh: string; group: string; teams: string[]; order: number; count: number; people: unknown[] }>();
     for (const e of c.emps) {
       const r = resolve(e, c);
       const t = c.titleByKey.get(r.titleKey);
       const dept = deptOf(e, t?.dept as string);
-      if (!groups.has(dept)) groups.set(dept, { dept, count: 0, people: [] });
+      const d = c.deptByName.get(dept);
+      const group = d?.group || "direct";
+      if (want && want !== group) continue;
+      if (!groups.has(dept)) groups.set(dept, { dept, km: d?.km || "", zh: d?.zh || "", group, teams: d?.teams || [], order: d?.order ?? 999, count: 0, people: [] });
       const g = groups.get(dept)!;
       g.count++;
       g.people.push({ no: e.no, name: e.name_en || e.name_kh, title: t?.en || e.position, titleKey: r.titleKey, line: e.line || "", basic: r.resolved.basic, total: r.total, personal: Object.keys(r.personal).length > 0 });
     }
-    const order = ["Office / Management", "Accounting", "Merchandising", "Warehouse", "Cutting", "Sewing", "Finishing", "QC", "Maintenance", "Production"];
-    const departments = [...groups.values()].sort((a, b) => (order.indexOf(a.dept) + 1 || 99) - (order.indexOf(b.dept) + 1 || 99) || a.dept.localeCompare(b.dept));
+    const departments = [...groups.values()].sort((a, b) => a.order - b.order || a.dept.localeCompare(b.dept));
     return NextResponse.json({ ok: true, departments, reasons: REASONS });
   } catch (err) { return fail(err); }
 }

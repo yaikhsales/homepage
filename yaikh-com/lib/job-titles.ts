@@ -70,6 +70,16 @@ export const DEFAULT_JOB_TITLES: JobTitle[] = [
   t("Accounting", "Accounting Manager", "អ្នកគ្រប់គ្រងគណនេយ្យ", "会计经理"),
   t("Accounting", "Accountant", "គណនេយ្យករ", "会计"),
   t("Accounting", "Junior Accountant", "គណនេយ្យកររង", "初级会计"),
+  // Added 2026-12-16 with Benefits Direct / Indirect (Gamini: merchandising
+  // teams, quality management, planning).
+  t("Merchandising", "Merchandising Supervisor", "ប្រធានផ្នែកតាមដានការបញ្ជាទិញ", "跟单主管"),
+  t("Merchandising", "Purchasing Officer", "មន្ត្រីលទ្ធកម្ម", "采购专员"),
+  t("Quality", "Quality Manager", "អ្នកគ្រប់គ្រងគុណភាព", "品质经理"),
+  t("Quality", "Quality Coordinator", "អ្នកសម្របសម្រួលគុណភាព", "品质协调员"),
+  t("Quality", "Quality Leader", "ប្រធានក្រុមគុណភាព", "品质组长"),
+  t("Quality", "Checker", "អ្នកពិនិត្យគុណភាព", "查货员"),
+  t("Planning", "Planning Manager", "អ្នកគ្រប់គ្រងផែនការ", "计划经理"),
+  t("Planning", "Planning Officer", "មន្ត្រីផែនការ", "计划员"),
   t("Security", "Security In-charge", "អ្នកទទួលបន្ទុកសន្តិសុខ", "保安负责人"),
   t("Security", "Security Supervisor", "ប្រធានផ្នែកសន្តិសុខ", "保安主管"),
   t("Security", "Security Leader", "ប្រធានក្រុមសន្តិសុខ", "保安组长"),

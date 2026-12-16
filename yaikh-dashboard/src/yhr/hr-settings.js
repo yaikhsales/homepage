@@ -33,6 +33,20 @@ export default function HrSettings({ onBack }) {
   const [q, setQ] = useState("");
   const [tab, setTab] = useState("titles");
 
+  const [deps, setDeps] = useState({});
+  const loadDeps = () => fetch("/api/hr-departments").then((r) => r.json()).then((d) => d?.ok && setDeps(Object.fromEntries(d.items.map((x) => [x.name, x])))).catch(() => {});
+  useEffect(() => { loadDeps(); }, []);
+  const putDep = async (name, patch) => {
+    setDeps((m) => ({ ...m, [name]: { ...(m[name] || { name, teams: [] }), ...patch, unsure: false } }));
+    const d = await fetch("/api/hr-departments", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, ...patch }) }).then((r) => r.json()).catch(() => null);
+    if (!d?.ok) { setMsg(d?.error || "Could not save the department."); loadDeps(); }
+  };
+  const addTeam = (name) => {
+    const t = window.prompt(`New team in ${name} (e.g. Team 4):`);
+    if (t && t.trim()) putDep(name, { teams: [...(deps[name]?.teams || []), t.trim()] });
+  };
+  const dropTeam = (name, team) => window.confirm(`Remove ${team} from ${name}?`) && putDep(name, { teams: (deps[name]?.teams || []).filter((x) => x !== team) });
+
   const load = () =>
     fetch("/api/job-titles")
       .then((r) => r.json())
@@ -150,7 +164,18 @@ export default function HrSettings({ onBack }) {
             {loading && <p className="p-6 text-center text-slate-400 text-sm">Loading…</p>}
             {groups.map(([dept, list]) => (
               <div key={dept} className="border-b border-slate-100 last:border-0">
-                <div className="px-4 pt-3 pb-1 text-xs font-bold uppercase tracking-wide text-slate-500">{dept}</div>
+                <div className="px-4 pt-3 pb-1 flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{dept}</span>
+                  {deps[dept]?.km && <span className="text-xs text-slate-400">{deps[dept].km} · {deps[dept].zh}</span>}
+                  <span className="inline-flex rounded-full border border-slate-300 overflow-hidden text-[11px] font-bold">
+                    {[["direct", "Direct"], ["indirect", "Indirect"]].map(([g, l]) => (
+                      <button key={g} onClick={() => putDep(dept, { group: g })} className={`px-2 py-0.5 ${(deps[dept]?.group || "direct") === g ? (g === "direct" ? "bg-orange-500 text-white" : "bg-teal-600 text-white") : "bg-white text-slate-500"}`}>{l}</button>
+                    ))}
+                  </span>
+                  {deps[dept]?.unsure && <span className="text-[10px] text-amber-700" title="Not named by HR yet — set to Direct by default">check</span>}
+                  {(deps[dept]?.teams || []).map((t) => <button key={t} onClick={() => dropTeam(dept, t)} title="Remove team" className="text-[11px] rounded-full bg-indigo-50 text-indigo-700 px-2 py-0.5">{t} ×</button>)}
+                  <button onClick={() => addTeam(dept)} className="text-[11px] text-indigo-700 font-semibold">+ team</button>
+                </div>
                 <table className="w-full text-sm">
                   <tbody>
                     {list.map((t) => (

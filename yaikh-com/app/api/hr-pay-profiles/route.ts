@@ -2,7 +2,8 @@
  *
  *   GET                 → { ok, items: PayProfile+title names, allowances, lawNotes, sources, lastChecked }
  *                         (every active job title has a profile; defaults are made on first use)
- *   GET ?title=key      → { ok, item }          (e.g. onboarding Contract tab prefill)
+ *   GET ?title=key      → { ok, item }          (e.g. onboarding Contract tab prefill;
+ *                                                item.group = "direct" | "indirect" from the department = induction worker type default)
  *   PUT { key, ...PayProfile fields } → save the title's profile
  *   POST { action: "reset", key }     → back to the demo default
  *
@@ -10,6 +11,7 @@
  * hr_benefit_overrides (/api/hr-benefit-people). TRAINING FIGURES.
  */
 import { NextResponse } from "next/server";
+import { DEFAULT_DEPARTMENTS } from "@/lib/hr-departments";
 import { getDb } from "@/lib/mongo";
 import { ALLOWANCES, LAST_CHECKED, LAW_NOTES, LEVELS, SOURCES, defaultProfile, monthlyTotal, type Allowance, type PayProfile } from "@/lib/hr-pay";
 
@@ -57,10 +59,12 @@ function cleanAllowances(v: unknown): Allowance[] {
 export async function GET(req: Request) {
   try {
     const { titles, profiles } = await load();
+    const deptGroup = new Map<string, string>(DEFAULT_DEPARTMENTS.map((d) => [d.name, d.group]));
+    (await (await getDb()).collection("hr_departments").find({}, { projection: { _id: 0, name: 1, group: 1 } }).toArray()).forEach((d) => deptGroup.set(String(d.name), String(d.group)));
     const want = str(new URL(req.url).searchParams.get("title"), 100);
     const items = titles.map((t) => {
       const p = profiles.get(t.key) || defaultProfile(t.key, t.level);
-      return { ...p, en: t.en, km: t.km, zh: t.zh, dept: t.dept, total: monthlyTotal(p) };
+      return { ...p, en: t.en, km: t.km, zh: t.zh, dept: t.dept, group: deptGroup.get(t.dept) || "direct", total: monthlyTotal(p) };
     });
     if (want) {
       const item = items.find((i) => i.key === want);

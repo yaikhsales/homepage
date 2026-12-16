@@ -1,4 +1,6 @@
-/* YHR → Benefit Profile (rebuilt 2026-12-16): who receives which benefits.
+/* YHR → Benefits Direct / Benefits Indirect (?group=direct|indirect; rebuilt 2026-12-16):
+ * who receives which benefits. Direct = production departments, Indirect = office /
+ * corporate office (per department, HR Settings → Job titles & departments).
  *
  * Departments (with headcount) → people (title, basic, package) → one
  * person's profile: basic, OT, shift and every allowance. Values start from
@@ -10,7 +12,7 @@
  * Payroll and TOS still read /api/benefit-profiles (unchanged).
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, FileText, Video, Search, TrendingUp, RotateCcw, Pencil, History, X } from "lucide-react";
 import VideoViewer from "../components/VideoViewer";
 import DocumentViewer from "../components/DocumentViewer";
@@ -26,6 +28,9 @@ const initials = (n) => String(n || "?").split(/\s+/).map((x) => x[0]).slice(0, 
 
 export default function BenefitProfile({ onBack }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const side = new URLSearchParams(location.search).get("group") === "indirect" ? "indirect" : "direct";
+  const [team, setTeam] = useState("");
   const [deps, setDeps] = useState(null);
   const [dept, setDept] = useState("");
   const [q, setQ] = useState("");
@@ -35,20 +40,21 @@ export default function BenefitProfile({ onBack }) {
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [selectedDocument, setSelectedDocument] = useState(null);
 
-  const load = useCallback(() => fetch("/api/hr-benefit-people").then((r) => r.json()).then((d) => {
+  const load = useCallback(() => fetch(`/api/hr-benefit-people?group=${side}`).then((r) => r.json()).then((d) => {
     if (!d?.ok) return;
     setDeps(d.departments);
-    setDept((cur) => cur || d.departments[0]?.dept || "");
-  }).catch(() => setDeps([])), []);
+    setDept((cur) => (d.departments.some((g) => g.dept === cur) ? cur : d.departments[0]?.dept || ""));
+  }).catch(() => setDeps([])), [side]);
+  const switchSide = (g) => { setDeps(null); setOpen(null); setQ(""); setTeam(""); setTicked(new Set()); navigate(`${location.pathname}?group=${g}`, { replace: true }); };
   useEffect(() => { load(); }, [load]);
 
   const handleBack = () => (onBack ? onBack() : navigate(-1));
   const group = deps?.find((g) => g.dept === dept);
   const people = useMemo(() => {
     const s = q.trim().toLowerCase();
-    const list = s ? (deps || []).flatMap((g) => g.people) : group?.people || [];
+    const list = s ? (deps || []).flatMap((g) => g.people) : (group?.people || []).filter((p) => !team || p.line === team);
     return list.filter((p) => !s || [p.name, p.title, p.no, p.line].some((x) => String(x || "").toLowerCase().includes(s)));
-  }, [deps, group, q]);
+  }, [deps, group, q, team]);
   const headcount = (deps || []).reduce((n, g) => n + g.count, 0);
   const tick = (no) => setTicked((t) => { const n = new Set(t); n.has(no) ? n.delete(no) : n.add(no); return n; });
 
@@ -58,11 +64,16 @@ export default function BenefitProfile({ onBack }) {
         <div className="flex items-center gap-4">
           <button onClick={handleBack} className="p-2 hover:bg-slate-50 rounded-full text-slate-400 hover:text-slate-600 border border-slate-100 shadow-sm"><ArrowLeft size={20} /></button>
           <div>
-            <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase">Benefit Profiles</h2>
+            <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase">{side === "direct" ? "Benefits Direct" : "Benefits Indirect"}</h2>
             <div className="text-xs text-slate-400">{COMPANY}</div>
           </div>
         </div>
         <div className="flex items-center gap-3">
+          <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden text-sm font-bold">
+            {[["direct", "Direct · production"], ["indirect", "Indirect · office"]].map(([g, l]) => (
+              <button key={g} onClick={() => g !== side && switchSide(g)} className={`px-3 py-1.5 ${side === g ? (g === "direct" ? "bg-orange-500 text-white" : "bg-teal-600 text-white") : "bg-white text-slate-500 hover:bg-slate-50"}`}>{l}</button>
+            ))}
+          </div>
           <button onClick={() => setSelectedVideo("/assets/short-video-training/new-updated-vd/YHR.mp4")} className="p-2 hover:bg-slate-200 rounded-lg border border-slate-300 bg-white" title="Video Training"><Video size={18} className="text-blue-600" /></button>
           <button onClick={() => setSelectedDocument("/assets/report-training/yhr-report.xlsx")} className="p-2 hover:bg-slate-200 rounded-lg border border-slate-300 bg-white" title="Report Training"><FileText size={18} className="text-blue-600" /></button>
         </div>
@@ -72,7 +83,7 @@ export default function BenefitProfile({ onBack }) {
         <aside className="w-52 shrink-0 border-r border-slate-100 bg-white overflow-y-auto p-2 space-y-1">
           <div className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-slate-400">Departments · {headcount}</div>
           {(deps || []).map((g) => (
-            <button key={g.dept} onClick={() => { setDept(g.dept); setOpen(null); setQ(""); setTicked(new Set()); }}
+            <button key={g.dept} onClick={() => { setDept(g.dept); setTeam(""); setOpen(null); setQ(""); setTicked(new Set()); }}
               className={`w-full flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold ${dept === g.dept && !q ? "bg-blue-600 text-white" : "hover:bg-slate-50 text-slate-700"}`}>
               <span className="truncate">{g.dept}</span>
               <span className={`text-xs rounded-full px-2 ${dept === g.dept && !q ? "bg-white/20" : "bg-slate-100 text-slate-500"}`}>{g.count}</span>
@@ -88,19 +99,23 @@ export default function BenefitProfile({ onBack }) {
           ) : (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-base font-black text-slate-800 mr-2">{q ? "Search all departments" : dept}</h3>
+                <h3 className="text-base font-black text-slate-800 mr-1">{q ? `Search all ${side} departments` : dept}</h3>
+                {!q && group?.km && <span className="text-xs text-slate-400 mr-1">{group.km} · {group.zh}</span>}
+                {!q && (group?.teams || []).length > 0 && ["", ...group.teams].map((t) => (
+                  <button key={t || "all"} onClick={() => { setTeam(t); setTicked(new Set()); }} className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${team === t ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-slate-300 text-slate-600"}`}>{t || "All teams"}</button>
+                ))}
                 <div className="relative">
                   <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a person, title or line" className="rounded-lg border border-slate-300 bg-white pl-8 pr-2 py-1.5 text-sm w-60" />
                 </div>
                 <button onClick={() => setBulk(true)} className="ml-auto flex items-center gap-1.5 rounded-lg bg-blue-600 text-white px-3 py-1.5 text-sm font-semibold">
-                  <TrendingUp size={15} /> Annual increment{ticked.size ? ` (${ticked.size} ticked)` : ` · ${dept}`}
+                  <TrendingUp size={15} /> Annual increment{ticked.size ? ` (${ticked.size} ticked)` : ` · ${team ? `${dept} ${team}` : dept}`}
                 </button>
               </div>
               <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
                 <table className="w-full text-sm">
                   <thead className="bg-slate-50 text-xs text-slate-500 uppercase tracking-wide">
-                    <tr><th className="w-8"></th><th className="text-left px-2 py-2">Name</th><th className="text-left px-2">Job title</th><th className="text-left px-2">Line</th><th className="text-right px-2">Basic</th><th className="text-right px-4">Package / month</th></tr>
+                    <tr><th className="w-8"></th><th className="text-left px-2 py-2">Name</th><th className="text-left px-2">Job title</th><th className="text-left px-2">Line / team</th><th className="text-right px-2">Basic</th><th className="text-right px-4">Package / month</th></tr>
                   </thead>
                   <tbody>
                     {people.map((p) => (
@@ -128,7 +143,7 @@ export default function BenefitProfile({ onBack }) {
         </main>
       </div>
 
-      {bulk && <Bulk dept={dept} nos={ticked.size ? [...ticked] : null} onClose={(saved) => { setBulk(false); if (saved) { setTicked(new Set()); load(); } }} />}
+      {bulk && <Bulk dept={team ? `${dept} ${team}` : dept} nos={ticked.size ? [...ticked] : team ? people.map((p) => p.no) : null} onClose={(saved) => { setBulk(false); if (saved) { setTicked(new Set()); load(); } }} />}
       {selectedVideo && <VideoViewer videoPath={selectedVideo} onClose={() => setSelectedVideo(null)} />}
       {selectedDocument && <DocumentViewer documentUrl={selectedDocument} onClose={() => setSelectedDocument(null)} />}
     </div>
@@ -256,7 +271,7 @@ function Bulk({ dept, nos, onClose }) {
     <div className="fixed inset-0 z-[300] bg-slate-900/40 flex items-center justify-center p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose(false)}>
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col">
         <div className="px-5 py-3 border-b border-slate-100 flex items-center">
-          <div><div className="font-black">Annual increment</div><div className="text-xs text-slate-500">{nos ? `${nos.length} ticked people` : `Everyone in ${dept}`} · basic salary · this changes the people, not the title profiles</div></div>
+          <div><div className="font-black">Annual increment</div><div className="text-xs text-slate-500">{nos ? `${nos.length} people${dept ? ` · ${dept}` : ""}` : `Everyone in ${dept}`} · basic salary · this changes the people, not the title profiles</div></div>
           <button onClick={() => onClose(false)} className="ml-auto text-slate-400"><X size={18} /></button>
         </div>
         <div className="px-5 py-3 flex flex-wrap items-center gap-2 text-sm">
