@@ -346,9 +346,8 @@ const YHR = ({ onBack }) => {
                                 "/dashboard/visa-work-permit",
                             };
 
-                            // No HR resign page yet: the HR PA takes it.
                             if (module.title === "Resign") {
-                              setIsBotOpen(true);
+                              navigate("/dashboard/hr-resign");
                               return;
                             }
                             if (module.title === "LACMS") {

@@ -5544,6 +5544,25 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
         }));
     };
 
+    // A page can hand the PA a ready question (e.g. YHR Resign "Ask HR PA"):
+    // window event "yai:pa-prefill" {bot, text}, or sessionStorage "yai-pa-prefill"
+    // when the panel mounts after the event fired.
+    useEffect(() => {
+        const apply = (bot, text) => { if (bot && typeof text === "string") handleInputChange(bot, text.slice(0, 4000)); };
+        try {
+            const raw = sessionStorage.getItem("yai-pa-prefill");
+            if (raw) {
+                const p = JSON.parse(raw);
+                if (p && Date.now() - (p.at || 0) < 15000) apply(p.bot, p.text);
+                sessionStorage.removeItem("yai-pa-prefill");
+            }
+        } catch (e) {}
+        const on = (e) => { apply(e.detail && e.detail.bot, e.detail && e.detail.text); try { sessionStorage.removeItem("yai-pa-prefill"); } catch (err) {} };
+        window.addEventListener("yai:pa-prefill", on);
+        return () => window.removeEventListener("yai:pa-prefill", on);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     const handleNewChat = (botId) => {
         createNewChat(botId);
     };

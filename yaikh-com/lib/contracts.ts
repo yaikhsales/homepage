@@ -48,6 +48,7 @@ type C = { type?: string; end?: string | null; last_action?: string; last_action
 export function statusOf(c: C, today = todayPP()): string {
   if (c.renewal?.state) return "Renewal pending";
   if (c.last_action === "not_renewed") return "Not renewed";
+  if (c.last_action === "left") return "Left";
   const left = daysLeft(c.end, today);
   if (left !== null && left < 0) return "Expired";
   if (left !== null && left <= 30) return "Expiring soon";

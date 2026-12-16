@@ -38,6 +38,7 @@ import Recruitment from "./yhr/recruitment";
 import Interview from "./yhr/interview";
 import Onboarding from "./yhr/onboarding";
 import BenefitProfile from "./yhr/benefit-profile";
+import Resign from "./yhr/resign";
 import Payroll from "./yhr/payroll";
 import VisaWorkPermit from "./yhr/visa-work-permit";
 import Canteen from "./yhr/canteen";
@@ -222,6 +223,7 @@ export default function App() {
             element={<ModuleFrame><Recruitment onBack={handleBack} /></ModuleFrame>}
           />
           <Route path="interview" element={<ModuleFrame><Interview onBack={handleBack} /></ModuleFrame>} />
+          <Route path="hr-resign" element={<ModuleFrame><Resign onBack={handleBack} /></ModuleFrame>} />
           <Route
             path="onboarding"
             element={<ModuleFrame><Onboarding onBack={handleBack} /></ModuleFrame>}
