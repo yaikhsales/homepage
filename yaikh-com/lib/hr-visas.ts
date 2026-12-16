@@ -46,7 +46,10 @@ export const VISA_FEE: Record<number, number> = { 1: 35, 3: 80, 6: 155, 12: 285 
 export const PERMIT_FEE = 100; // demo figure, per employment card per year
 
 export type Visa = { n: number; type: string; label: string; from: string; to: string; months: number; fee: number };
-export type Permit = { year: number; card_no: string; from: string; to: string; status: "valid" | "applied" | "expired"; fee: number; applied_on?: string };
+/** Same statuses as mac.tl: none | applied | approved | issued | renewing | cancelled ("expired" is worked out from `to`). */
+export const PERMIT_STATUSES = ["none", "applied", "approved", "issued", "renewing", "cancelled"] as const;
+export const VISA_TYPES = ["EB", "EG", "ER", "ES", "E", "K", "T", "other"] as const;
+export type Permit = { year: number; card_no: string; from: string; to: string; status: (typeof PERMIT_STATUSES)[number]; fee: number; applied_on?: string };
 export type Foreigner = {
   employee_no: string; name_en: string; name_zh?: string; nationality: string; position: string; department: string;
   join_date: string; quota_cat: QuotaCat;
@@ -91,7 +94,7 @@ function permits(join: string, cardSeed: number, renew2027: "applied" | "none" |
   const y0 = Number(join.slice(0, 4)), y1 = Number(today.slice(0, 4));
   for (let y = y0; y <= y1; y++) {
     const from = y === y0 ? join : `${y}-01-15`;
-    out.push({ year: y, card_no: `DEMO-WP-${y}-${String(cardSeed + y).padStart(5, "0")}`, from, to: `${y}-12-31`, status: y < y1 ? "expired" : "valid", fee: PERMIT_FEE });
+    out.push({ year: y, card_no: `DEMO-WP-${y}-${String(cardSeed + y).padStart(5, "0")}`, from, to: `${y}-12-31`, status: "issued", fee: PERMIT_FEE });
   }
   if (renew2027 === "applied") out.push({ year: y1 + 1, card_no: "", from: `${y1 + 1}-01-01`, to: `${y1 + 1}-12-31`, status: "applied", fee: PERMIT_FEE, applied_on: addDays(today, -6) });
   return out;
@@ -150,7 +153,7 @@ export async function ensureVisaSeed(db: Db, today: string) {
       join_date: s.join, quota_cat: s.cat,
       passport: { no: s.pp, issued: addMonths(s.ppExp, -120), expiry: s.ppExp, holder: s.submitted ? "Immigration agent" : "Employee" },
       visas, workPermits: wp,
-      renewal: s.submitted ? { status: "submitted", submitted_on: s.submitted, batch: "PB-2026-012" } : { status: "none" },
+      renewal: s.submitted ? { status: "submitted", submitted_on: s.submitted, batch: "PB-2026-12" } : { status: "none" },
       demo: true,
     };
   });
@@ -166,16 +169,29 @@ export async function ensureVisaSeed(db: Db, today: string) {
   }, { upsert: true });
   await db.collection(BATCHES).insertMany([
     {
-      no: "PB-2026-012", collect_date: "2026-12-08", submit_date: "2026-12-09", status: "with immigration",
+      no: "PB-2026-12", collect_date: "2026-12-08", submit_date: "2026-12-09", status: "with immigration",
       people: [{ employee_no: "EMP-2026-2001", collected: true, handed: true, returned: false }],
       note: "Park Ji-hoon — visa ends 30 Dec. Agent expects the passport back around 23 Dec.", demo: true, createdAt: now,
     },
     {
-      no: "PB-2026-013", collect_date: "2026-12-17", submit_date: "2026-12-18", status: "collecting",
+      no: "PB-2026-13", collect_date: "2026-12-17", submit_date: "2026-12-18", status: "collecting",
       people: ["EMP-2026-1096", "EMP-2026-2007", "EMP-2026-0009", "EMP-2026-0007", "EMP-2026-2010"].map((n, k) => ({ employee_no: n, collected: k < 2, handed: false, returned: false })),
       note: "January visa renewals + Nguyen Van Hai (late — visa ends 28 Dec).", demo: true, createdAt: now,
     },
   ]);
+}
+
+/** One-time alignment with mac.tl names (permit "valid"/"expired" → "issued", batches PB-YYYY-NN). */
+export async function alignVisaNames(db: Db) {
+  const col = db.collection(FOREIGNERS);
+  if (await col.countDocuments({ "workPermits.status": { $in: ["valid", "expired"] } })) {
+    await col.updateMany({}, { $set: { "workPermits.$[w].status": "issued" } }, { arrayFilters: [{ "w.status": { $in: ["valid", "expired"] } }] });
+  }
+  for (const b of await db.collection(BATCHES).find({ no: { $regex: "^PB-\\d{4}-\\d{3}$" } }).toArray()) {
+    const no = `PB-${String(b.no).slice(3, 7)}-${String(Number(String(b.no).slice(-3))).padStart(2, "0")}`;
+    await db.collection(BATCHES).updateOne({ _id: b._id }, { $set: { no } });
+    await col.updateMany({ "renewal.batch": b.no }, { $set: { "renewal.batch": no } });
+  }
 }
 
 export const holderOf = (p: { collected?: boolean; handed?: boolean; returned?: boolean }) =>

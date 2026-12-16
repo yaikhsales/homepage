@@ -1,5 +1,6 @@
 /* /api/hr-visas — YHR Visa and Work Permit (demo: TEST FACTORY CO LTD, open like the other YHR demo APIs).
  *
+ *   Names follow mac.tl: permit status none|applied|approved|issued|renewing|cancelled, visa types EB/EG/ER/ES/E/K/T/other, batches PB-YYYY-NN.
  *   GET → { ok, today, settings, items, batches, headcount: { cambodian, foreign }, quota, sources, nationalities, quotaCats }
  *         items: each foreigner with `visa` (current: type, from, to, months, days_left, submit_by, state),
  *         `permit` (this year's card + next year's renewal), passport `holder` (from open batches), `alerts`.
@@ -17,7 +18,7 @@ import { getDb } from "@/lib/mongo";
 import { todayPP } from "@/lib/contracts";
 import {
   FOREIGNERS, BATCHES, SETTINGS, NATIONALITY, QUOTA_CATS, QUOTA_SOURCES, VISA_FEE, PERMIT_FEE,
-  ensureVisaSeed, addDays, addMonths, daysBetween, holderOf, type Foreigner, type Visa,
+  ensureVisaSeed, alignVisaNames, PERMIT_STATUSES, VISA_TYPES, addDays, addMonths, daysBetween, holderOf, type Foreigner, type Visa,
 } from "@/lib/hr-visas";
 
 export const dynamic = "force-dynamic";
@@ -38,6 +39,7 @@ export async function GET() {
     const db = await getDb();
     const today = todayPP();
     await ensureVisaSeed(db, today);
+    await alignVisaNames(db);
     const settings = ((await db.collection(SETTINGS).findOne({ _id: "settings" as unknown as never }, { projection: { _id: 0 } })) || { submit_days_before: 21, quota: [] }) as unknown as Settings;
     const before = Number(settings.submit_days_before) || 21;
     const docs = (await db.collection(FOREIGNERS).find({}, { projection: { _id: 0 } }).sort({ join_date: 1 }).toArray()) as unknown as Foreigner[];
@@ -56,7 +58,7 @@ export async function GET() {
       const state = left < 0 ? "expired" : submitted ? "submitted" : left <= 30 ? "expiring" : "valid";
       const thisYear = f.workPermits.find((w) => w.year === year);
       const nextYear = f.workPermits.find((w) => w.year === year + 1);
-      const permitState = !thisYear ? "missing" : thisYear.status === "applied" ? "applied" : daysBetween(today, thisYear.to) < 0 ? "expired" : daysBetween(today, thisYear.to) <= 30 ? "expiring" : "valid";
+      const permitState = !thisYear || thisYear.status === "none" || thisYear.status === "cancelled" ? "missing" : thisYear.status === "applied" || thisYear.status === "approved" ? "applied" : daysBetween(today, thisYear.to) < 0 ? "expired" : daysBetween(today, thisYear.to) <= 30 ? "expiring" : "valid";
       const ppLeft = daysBetween(today, f.passport.expiry);
       const h = openHolder.get(f.employee_no);
       const alerts: { level: "red" | "amber"; text: string }[] = [];
@@ -91,7 +93,7 @@ export async function GET() {
       items, batches: batches.map((b) => ({ ...b, status: batchStatus(b) })),
       headcount: { cambodian, foreign, total: active.length },
       quota: { cap, capBy, used, usedTotal: items.length, rule: "Foreign staff ≤ 10% of Cambodian staff (office 3% · skilled 6% · unskilled 1%), Prakas 196 MLVT (2014). Extra quota needs a justified request. Yearly request window: 1 Sep – 30 Nov for the next year." },
-      sources: QUOTA_SOURCES, nationalities: NATIONALITY, quotaCats: QUOTA_CATS, fees: { visa: VISA_FEE, permit: PERMIT_FEE, note: "Demo figures — confirm current immigration fees." },
+      sources: QUOTA_SOURCES, permitStatuses: PERMIT_STATUSES, visaTypes: VISA_TYPES, nationalities: NATIONALITY, quotaCats: QUOTA_CATS, fees: { visa: VISA_FEE, permit: PERMIT_FEE, note: "Demo figures — confirm current immigration fees." },
     });
   } catch (e) {
     return fail(e);
@@ -111,9 +113,8 @@ export async function POST(req: Request) {
       const collect_date = String(b.collect_date || ""), submit_date = String(b.submit_date || "");
       if (!nos.length || !DAY.test(collect_date) || !DAY.test(submit_date)) return bad("Pick people, a collection date and a submission date.");
       const yr = submit_date.slice(0, 4);
-      const last = await db.collection(BATCHES).find({ no: { $regex: `^PB-${yr}-` } }).sort({ no: -1 }).limit(1).toArray();
-      const n = last.length ? Number(String(last[0].no).slice(-3)) + 1 : 1;
-      const no = `PB-${yr}-${String(n).padStart(3, "0")}`;
+      const nums = (await db.collection(BATCHES).find({ no: { $regex: `^PB-${yr}-` } }, { projection: { no: 1 } }).toArray()).map((x) => Number(String(x.no).split("-")[2]) || 0);
+      const no = `PB-${yr}-${String((nums.length ? Math.max(...nums) : 0) + 1).padStart(2, "0")}`;
       await db.collection(BATCHES).insertOne({
         no, collect_date, submit_date, note: String(b.note || "").slice(0, 300), demo: true, createdAt: new Date(),
         people: nos.map((employee_no) => ({ employee_no, collected: false, handed: false, returned: false })),
@@ -162,7 +163,7 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ ok: true });
     }
     const batch = String(b.batch || ""), employee_no = String(b.employee_no || ""), step = String(b.step || "");
-    if (!/^PB-\d{4}-\d{3}$/.test(batch) || !EMP.test(employee_no) || !["collected", "handed", "returned"].includes(step) || typeof b.value !== "boolean") return bad("Bad request.");
+    if (!/^PB-\d{4}-\d{2,3}$/.test(batch) || !EMP.test(employee_no) || !["collected", "handed", "returned"].includes(step) || typeof b.value !== "boolean") return bad("Bad request.");
     const set: Record<string, boolean> = { [`people.$.${step}`]: b.value };
     if (b.value && step === "handed") set["people.$.collected"] = true;
     if (b.value && step === "returned") { set["people.$.collected"] = true; set["people.$.handed"] = true; }

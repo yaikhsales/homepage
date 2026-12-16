@@ -292,7 +292,7 @@ export default function VisaWorkPermit({ onBack }) {
                                   <div className="rounded-lg border border-slate-200 bg-white p-2 text-[11px]">
                                     <div className="text-[10px] font-black uppercase tracking-wide text-slate-500 mb-1">Work permit / employment card</div>
                                     {[...f.workPermits].reverse().map((w) => (
-                                      <div key={w.year} className="flex items-center gap-2 py-0.5"><b className="w-9">{w.year}</b><Chip s={w.status === "expired" ? "" : w.status}>{w.status}</Chip><span className="font-mono text-[10px] text-slate-400 truncate">{w.card_no || (w.applied_on ? `applied ${fmtShort(w.applied_on)}` : "")}</span></div>
+                                      <div key={w.year} className="flex items-center gap-2 py-0.5"><b className="w-9">{w.year}</b>{(() => { const st = w.status === "issued" && w.to < today ? "expired" : w.status; return <Chip s={st === "expired" ? "" : st === "issued" ? "valid" : st}>{st}</Chip>; })()}<span className="font-mono text-[10px] text-slate-400 truncate">{w.card_no || (w.applied_on ? `applied ${fmtShort(w.applied_on)}` : "")}</span></div>
                                     ))}
                                   </div>
                                   <div className="rounded-lg border border-slate-200 bg-white p-2 flex flex-wrap gap-1.5">
