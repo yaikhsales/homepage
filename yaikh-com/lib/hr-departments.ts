@@ -35,9 +35,9 @@ export const DEFAULT_DEPARTMENTS: Department[] = [
   d(220, "Cutting", "ផ្នែកកាត់", "裁床部", "direct"),
   d(230, "Sewing", "ផ្នែកដេរ", "车缝部", "direct"),
   d(240, "Packing & Finishing", "ផ្នែកបញ្ចប់ និងវេចខ្ចប់", "后整包装部", "direct"),
-  // Not named by Gamini — direct until HR decides (the rule: unsure → direct).
-  d(250, "Maintenance", "ផ្នែកថែទាំ និងមេកានិក", "设备维修部", "direct", [], true),
-  d(260, "Security", "ផ្នែកសន្តិសុខ", "保安部", "direct", [], true),
+  // Gamini 12-17: Maintenance workers, Security and the Mechanic office are all INDIRECT (office payroll, once on the 10th).
+  d(150, "Maintenance", "ផ្នែកថែទាំ និងមេកានិក", "设备维修部", "indirect"),
+  d(160, "Security", "ផ្នែកសន្តិសុខ", "保安部", "indirect"),
 ];
 
 /* Old workforce `section` names → department name. */

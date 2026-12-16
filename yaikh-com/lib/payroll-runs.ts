@@ -3,10 +3,10 @@
  * Groups come from HR Settings → Departments (group direct | indirect) via each person's job title (same split as
  * Benefits Direct / Indirect, /api/hr-benefit-people). Gamini's rules 12-16:
  *   INDIRECT = office, paid ONCE on the 10th of next month: Management, Shipping, Planning, Merchandising (Team 1-3),
- *              Quality, Admin, HR, Compliance, Accounting, IT, Production Office (Production Manager, Assistant PM,
+ *              Quality, Admin, HR, Compliance, Accounting, IT, Maintenance, Security, Production Office (Production Manager, Assistant PM,
  *              Senior Supervisor, Cutting Manager), Mechanic Office, Warehouse Office, Packing Office.
  *   DIRECT   = production supervisors and below (supervisors, leaders, workers): Production, Cutting, Sewing (by line),
- *              Packing & Finishing, Warehouse, Maintenance, Security — paid TWICE: $100 advance by the 25th,
+ *              Packing & Finishing, Warehouse — paid TWICE: $100 advance by the 25th,
  *              the balance (net − $100) on the 10th of next month.
  *
  * Pay schedule per group is a SETTING (Gamini said both "direct paid twice" and "direct is monthly"):

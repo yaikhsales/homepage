@@ -55,7 +55,7 @@ const FALLBACK_DEPTS = [
   ["Compliance", "indirect", "អនុលោមភាព"], ["Accounting", "indirect", "គណនេយ្យ"], ["IT", "indirect", "ព័ត៌មានវិទ្យា"],
   ["Production Office", "indirect", "ការិយាល័យផលិតកម្ម"], ["Mechanic Office", "indirect", "ការិយាល័យមេកានិក"], ["Warehouse Office", "indirect", "ការិយាល័យឃ្លាំង"], ["Packing Office", "indirect", "ការិយាល័យវេចខ្ចប់"],
   ["Production", "direct", "ផលិតកម្ម"], ["Warehouse", "direct", "ឃ្លាំង"], ["Cutting", "direct", "កាត់"], ["Sewing", "direct", "ដេរ"],
-  ["Packing & Finishing", "direct", "វេចខ្ចប់ និងបញ្ចប់"], ["Maintenance", "direct", "ជួសជុល"], ["Security", "direct", "សន្តិសុខ"],
+  ["Packing & Finishing", "direct", "វេចខ្ចប់ និងបញ្ចប់"], ["Maintenance", "indirect", "ជួសជុល"], ["Security", "indirect", "សន្តិសុខ"],
 ].map(([name, group, km], i) => ({ name, group, km, order: i }));
 
 /* Production section tree (Gamini 12-17) — Direct payroll sections, each paid twice (25th + 10th).

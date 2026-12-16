@@ -33,7 +33,7 @@ const sectionOf = (l) => {
   if (l.group === "direct" && l.dept_name === "Packing & Finishing") return l.sub || "Packing";
   return l.dept_name;
 };
-const PROD_ORDER = ["Warehouse", "Cutting", "Sewing A", "Sewing B", "Sewing C", "Finishing", "Packing", "Export warehouse", "Production", "Maintenance", "Security"];
+const PROD_ORDER = ["Warehouse", "Cutting", "Sewing A", "Sewing B", "Sewing C", "Finishing", "Packing", "Export warehouse", "Production"];
 const sumBy = (ls, f) => r2(ls.reduce((s, l) => s + (Number(f(l)) || 0), 0));
 
 /* Master payroll rows: [label, km, fn(lines)] */
