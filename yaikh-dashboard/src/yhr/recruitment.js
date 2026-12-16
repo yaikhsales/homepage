@@ -1025,8 +1025,9 @@ const Recruitment = ({ onBack }) => {
         </div>
       </div>
 
-      <div className="px-4 lg:px-8 border-b border-slate-100 bg-white shrink-0 overflow-x-auto">
-        <div className="flex gap-1 min-w-max">
+      {/* Tabs wrap instead of scrolling, so none hide under the docked PA panel. */}
+      <div className="px-4 lg:px-6 border-b border-slate-100 bg-white shrink-0">
+        <div className="flex flex-wrap gap-x-1">
           {TABS.map((t) => {
             const n = t.id === "post" ? posts.length : rowsFor(t.id).length;
             const on = tab === t.id;
@@ -1034,7 +1035,7 @@ const Recruitment = ({ onBack }) => {
               <button
                 key={t.id}
                 onClick={() => setTab(t.id)}
-                className={`flex items-center gap-2 px-4 py-3.5 text-sm font-semibold border-b-2 transition ${on ? "border-blue-600 text-blue-700 bg-blue-50/50" : "border-transparent text-slate-500 hover:text-slate-800"}`}
+                className={`flex items-center gap-1.5 px-3 py-3 text-sm font-semibold border-b-2 transition ${on ? "border-blue-600 text-blue-700 bg-blue-50/50" : "border-transparent text-slate-500 hover:text-slate-800"}`}
               >
                 <t.icon size={15} /> {t.label}
                 {t.id !== "all" && <span className={`text-xs ${on ? "text-blue-600" : "text-slate-400"}`}>({n})</span>}
