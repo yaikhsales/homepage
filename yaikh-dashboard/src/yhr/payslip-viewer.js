@@ -165,7 +165,7 @@ export function slipFromLine(l) {
     L("ភាគទានសហជីព ១", "Union fee 1", n("union_fee_1")), L("ភាគទានសហជីព ២", "Union fee 2", n("union_fee_2")), L("ភាគទានសហជីព ៣", "Union fee 3", n("union_fee_3")),
     L("ពន្ធលើប្រាក់បៀវត្សរ៍", "Tax on salary (TOS)", n("tos"), { keep: true }),
     L("ការកាត់ផ្សេងៗ", "Other deduction", n("other_ded")),
-    L("ប្រាក់ខែបើកលើកទី១ (ថ្ងៃ២៥)", "Salary advance (1st payment, 25th)", adv1, { keep: l.group === "direct" }),
+    L("ប្រាក់ខែបើកមុន (ថ្ងៃ២៥)", "Advance (paid 25th)", adv1, { keep: l.group === "direct" }),
     L("ប្រាក់ខ្ចីមុនពាក់កណ្ដាលខែ", "Mid-month advance", mid),
   ];
   const rate = l.net_khr && l.net ? Math.round(l.net_khr / l.net) : KHR_PER_USD;
@@ -176,7 +176,7 @@ export function slipFromLine(l) {
     totalDed: r2(n("total_ded") + n("advance")), net: n("net"), netKhr: Math.round((n("net") * rate) / 100) * 100, rate,
     raised: !!l.personal_raise, worked, base, credited, paid: credited - n("unpaid_hours"),
     payMethod: l.pay_method === "cash" ? "Cash" : `${l.bank || "Bank"} transfer${l.account ? ` · ${l.account}` : ""}`,
-    period: l.period === "p2" ? { km: "បើកលើកទី២ · ថ្ងៃ១០", en: `2nd payment · 10th${adv1 ? ` (1st payment ${money(adv1)} on the 25th)` : ""}` } : { km: "ប្រចាំខែ", en: "Monthly" },
+    period: l.period === "p2" ? { km: "បើកលើកទី២ · ថ្ងៃ១០", en: `2nd payment · 10th${adv1 ? ` (advance ${money(adv1)} paid 25th)` : ""}` } : { km: "ប្រចាំខែ", en: "Monthly" },
     group: l.group, attDemo: l.att_source === "demo", dept: l.dept_name, line: l.line, position: l.position,
   };
 }
