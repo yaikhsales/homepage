@@ -145,8 +145,9 @@ const seniorityBonus = (y) => (y >= 1 ? Math.min(Math.floor(y) + 1, 11) : 0); //
  *  INDIRECT = staff-style (fixed monthly salary, staff allowances, OT only for OT-eligible titles). */
 function payInputs(ctx, p, group, settings, end) {
   const h = ctx.home?.get(p.no);
-  const t = h && ctx.titles?.get(h.titleKey);
   const old = ctx.prof.get(p.no);
+  // a title not in the job-title list (e.g. "Recruiter"): pay the person's basic, no title allowances — HR should add the title
+  const t = h && (ctx.titles?.get(h.titleKey) || (h.basic > 0 && !old ? { allowances: [], ot: { eligible: group === "direct" }, missing: true } : null));
   const otRule = settings?.ot?.[group] || "eligible";
   if (!t) {
     if (!old) return null;
@@ -183,7 +184,7 @@ function payInputs(ctx, p, group, settings, end) {
     personal_applied: h.personal ? ["personal"] : [],
   };
   const alw = Object.fromEntries(Object.entries(A).map(([k, v]) => [`alw_${k}`, r2(v)]));
-  return { bp, person, alw, otOk, source: "pay-benefits", title_key: h.titleKey };
+  return { bp, person, alw, otOk, source: t.missing ? "no-job-title" : "pay-benefits", title_key: h.titleKey };
 }
 
 /** Everyone payable this month (active, hired by month end, with pay inputs) → { direct: [...], indirect: [...], none: [...] }. */
