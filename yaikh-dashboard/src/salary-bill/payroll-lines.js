@@ -265,7 +265,8 @@ export const GROUP_KM = { direct: "បៀវត្សផ្ទាល់", indire
 export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const ymLabel = (ym) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
 export const dLabel = (s) => (s ? `${Number(s.slice(8, 10))} ${MONTHS[Number(s.slice(5, 7)) - 1]}` : "—");
-export const atLabel = (s) => (s ? `${dLabel(s.slice(0, 10))} ${s.slice(11, 16)}` : "");
+// stored times are UTC ISO; show them in Phnom Penh time (UTC+7)
+export const atLabel = (s) => { if (!s) return ""; const d = new Date(s); if (isNaN(d)) return String(s); const t = new Date(d.getTime() + 7 * 3600e3).toISOString(); return `${dLabel(t.slice(0, 10))} ${t.slice(11, 16)}`; };
 export const money = (n) => `$${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const money0 = (n) => `$${Math.round(Number(n || 0)).toLocaleString("en-US")}`;
 /** Demo signers (FAKE names). */
