@@ -6,7 +6,7 @@
  * Downloads: Excel (.xlsx via the `xlsx` package already in deps) and PDF (landscape print layout).
  * Column spec: { k, en, km, get(line, ctx) → number | string, sum?: true, tip? }
  */
-import { COMPANY, ymLabel, PERIOD_LABEL, GROUP_LABEL } from "./payroll-lines";
+import { COMPANY, ymLabel, PERIOD_LABEL, GROUP_LABEL, ALW_LABEL } from "./payroll-lines";
 
 const n = (v) => Math.round((Number(v) || 0) * 100) / 100;
 const otRate = (l, x) => n(((Number(l.contract) || 0) / 208) * x);
@@ -19,24 +19,34 @@ const NAME = [
 ];
 const TEAM = { k: "team", en: "Line / team", km: "ខ្សែ/ក្រុម", get: (l) => l.line || "" };
 
-export function simpleCols(period, hasTeam) {
+export function simpleCols(period, hasTeam, group = "direct") {
   const head = [...NAME, ...(hasTeam ? [TEAM] : [])];
   if (period === "p1") return [...head, { k: "basic", en: "Basic", km: "ប្រាក់ខែគោល", get: (l) => n(l.basic), sum: true }, { k: "adv", en: "Advance (by 25th)", km: "បុរេប្រទាន", get: (l) => n(l.net), sum: true, strong: true }, { k: "pay", en: "Pay", km: "របៀបបើក", get: (l) => (l.pay_method === "cash" ? "Cash" : `${l.bank}`) }];
-  return [...head,
-    { k: "basic", en: "Basic", km: "ប្រាក់ខែគោល", get: (l) => n(l.basic), sum: true },
-    { k: "transport", en: "Travel / housing", km: "ធ្វើដំណើរ/ស្នាក់នៅ", get: (l) => n(l.transport), sum: true },
-    { k: "meal", en: "Food", km: "អាហារ", get: (l) => n((l.meal || 0) + (l.rice || 0)), sum: true },
-    { k: "att", en: "Attendance", km: "វត្តមាន", get: (l) => n(l.att_bonus), sum: true },
-    { k: "sen", en: "Seniority", km: "អតីតភាព", get: (l) => n(l.seniority), sum: true },
-    { k: "ot", en: "OT", km: "ម៉ោងបន្ថែម", get: (l) => n(l.ot_pay), sum: true },
-    { k: "oth", en: "Other", km: "ផ្សេងៗ", get: (l) => n((l.other_allow || 0) + (l.one_time_bonus || 0) + (l.retro_pay || 0)), sum: true },
+  const tail = [
     { k: "gross", en: "Total", km: "សរុប", get: (l) => n(l.gross), sum: true, strong: true },
     { k: "ded", en: "Deductions", km: "កាត់", get: (l) => n((l.total_ded || 0) + (l.advance || 0)), sum: true, neg: true },
     { k: "net", en: "Net pay", km: "ប្រាក់ទទួល", get: (l) => n(l.net), sum: true, strong: true, net: true },
   ];
+  const basicCol = { k: "basic", en: "Basic", km: "ប្រាក់ខែគោល", get: (l) => n(l.basic), sum: true };
+  if (group === "indirect") return [...head, basicCol,
+    { k: "travel", en: "Travel", km: "ធ្វើដំណើរ", get: (l) => n(l.alw_travel ?? l.transport), sum: true },
+    { k: "meal", en: "Food", km: "អាហារ", get: (l) => n(l.alw_meal ?? l.meal), sum: true },
+    { k: "phone", en: "Phone", km: "ទូរស័ព្ទ", get: (l) => n(l.alw_phone), sum: true },
+    { k: "position", en: "Position", km: "មុខតំណែង", get: (l) => n(l.alw_position), sum: true },
+    { k: "dorm", en: "Housing", km: "ស្នាក់នៅ", get: (l) => n(l.alw_dorm), sum: true },
+    { k: "oth", en: "Other", km: "ផ្សេងៗ", get: (l) => n((l.gross || 0) - (l.basic || 0) - (l.alw_travel ?? l.transport ?? 0) - (l.alw_meal ?? l.meal ?? 0) - (l.alw_phone || 0) - (l.alw_position || 0) - (l.alw_dorm || 0)), sum: true, tip: "Seniority, skill, child, OT (OT-eligible titles only), bonus, retro" },
+    ...tail];
+  return [...head, basicCol,
+    { k: "transport", en: "Transport / housing", km: "ធ្វើដំណើរ/ស្នាក់នៅ", get: (l) => n(l.transport), sum: true },
+    { k: "meal", en: "Food", km: "អាហារ", get: (l) => n((l.meal || 0) + (l.rice || 0)), sum: true },
+    { k: "att", en: "Attendance", km: "វត្តមាន", get: (l) => n(l.att_bonus), sum: true },
+    { k: "sen", en: "Seniority", km: "អតីតភាព", get: (l) => n(l.seniority), sum: true },
+    { k: "ot", en: "OT", km: "ម៉ោងបន្ថែម", get: (l) => n(l.ot_pay), sum: true },
+    { k: "oth", en: "Other", km: "ផ្សេងៗ", get: (l) => n((l.other_allow || 0) + (l.one_time_bonus || 0) + (l.retro_pay || 0)), sum: true, tip: "Position, skill, child allowances, one-time bonus, retro pay" },
+    ...tail];
 }
 
-export function extendedCols(period, hasTeam, rate = 4100) {
+export function extendedCols(period, hasTeam, rate = 4100, alwKeys = null) {
   const head = [...NAME, ...(hasTeam ? [TEAM] : [])];
   if (period === "p1") return [...head,
     { k: "contract", en: "Contract basic", km: "ប្រាក់ខែគោល", get: (l) => n(l.basic), sum: true },
@@ -61,10 +71,13 @@ export function extendedCols(period, hasTeam, rate = 4100) {
     { k: "ot", en: "OT total", km: "ម៉ោងបន្ថែមសរុប", get: (l) => n(l.ot_pay), sum: true },
     { k: "att", en: "Attendance bonus", km: "រង្វាន់វត្តមាន", get: (l) => n(l.att_bonus), sum: true, tip: "Paid when 0 absent days and under 30 late minutes" },
     { k: "sen", en: "Seniority", km: "អតីតភាព", get: (l) => n(l.seniority), sum: true },
-    { k: "transport", en: "Travel / housing", km: "ធ្វើដំណើរ/ស្នាក់នៅ", get: (l) => n(l.transport), sum: true },
-    { k: "meal", en: "Food", km: "អាហារ", get: (l) => n(l.meal), sum: true },
-    { k: "rice", en: "Rice", km: "អង្ករ", get: (l) => n(l.rice), sum: true },
-    { k: "oa", en: "Other allowance", km: "ប្រាក់ឧបត្ថម្ភផ្សេង", get: (l) => n(l.other_allow), sum: true },
+    ...(alwKeys ? alwKeys.filter((k) => k !== "attendance" && k !== "seniority").map((k) => ({ k: `alw_${k}`, en: (ALW_LABEL[k] || [k])[0], km: (ALW_LABEL[k] || ["", ""])[1], get: (l) => n(l[`alw_${k}`]), sum: true, tip: k === "ot_meal" ? "$ per OT day (OT hours ÷ 2, rounded up)" : "From the job title's Pay & benefits profile (HR Settings)" }))
+      : [
+        { k: "transport", en: "Travel / housing", km: "ធ្វើដំណើរ/ស្នាក់នៅ", get: (l) => n(l.transport), sum: true },
+        { k: "meal", en: "Food", km: "អាហារ", get: (l) => n(l.meal), sum: true },
+        { k: "rice", en: "Rice", km: "អង្ករ", get: (l) => n(l.rice), sum: true },
+        { k: "oa", en: "Other allowance", km: "ប្រាក់ឧបត្ថម្ភផ្សេង", get: (l) => n(l.other_allow), sum: true },
+      ]),
     { k: "bonus", en: "One-time bonus", km: "រង្វាន់ម្ដង", get: (l) => n(l.one_time_bonus), sum: true },
     { k: "retro", en: "Retro pay", km: "ប្រាក់ខែបង្គ្រប់", get: (l) => n(l.retro_pay), sum: true, tip: "retro hours × contract basic ÷ 208" },
     { k: "gross", en: "Gross", km: "ប្រាក់សរុប", get: (l) => n(l.gross), sum: true, strong: true, tip: "Basic for month + OT + all allowances + bonus + retro" },

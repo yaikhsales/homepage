@@ -21,9 +21,11 @@
  *   kind "dept":  { ym, group, period: p1|p2|m, dept, status: draft|checked|approved, lines[], totals,
  *                   checked_by, checked_at, approved_by, approved_at, history[] }
  *   kind "group": { ym, group, period, status: approved, approved_by, approved_at, depts[] }
- * Mongo `payroll_bills`: { no: PB-YYYY-MM, ym, payments: { "<group>:<period>": { status: draft|verified|gm_approved|paid,
- *                   due, totals (frozen at Finance verify), verified_by/at, gm_by/at, paid_by/at, paid_ref, history[] } } }
- * Mongo `payroll_settings`: one doc { _id: "settings", schedule, advance, days, rate }.
+ * Mongo `payroll_bills`: { no: PB-YYYY-MM, ym, payments: { "<group>:<period>": { status: draft|sent, due, totals (frozen when
+ *                   sent), salary_bill_no, sent_by, sent_at, history[] } } }
+ *   "Send to Accounting" creates a `salary_bills` record (SAL-YYYY-MM-D1 | D2 | IN, status "Submitted") — the
+ *   HR · Salary Bill column of Accounting: Verify Request → Approve → Cashier payout. The bill shows that status.
+ * Mongo `payroll_settings`: one doc { _id: "settings", schedule, advance, days, rate, allowances, ot }.
  * The line items are calculated in yaikh-dashboard/src/salary-bill/payroll-lines.js (on top of yhr/payroll-calc.js)
  * and frozen into the run when the clerk checks a department — the payslip reads those frozen lines.
  */
@@ -40,6 +42,8 @@ export type Settings = {
   advance: { mode: "pct" | "fixed"; pct: number; fixed_usd: number };
   days: { p1: number; p2: number; m: number }; // p1 = day of the month; p2 and m = day of the NEXT month
   rate: number;
+  allowances: Record<Group, string[]>; // Pay & benefits allowance keys this tab pays (amounts come from the title profile)
+  ot: Record<Group, "eligible" | "none">; // eligible = OT for OT-eligible titles (from attendance); none = no OT
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -47,7 +51,13 @@ export const DEFAULT_SETTINGS: Settings = {
   advance: { mode: "fixed", pct: 50, fixed_usd: 100 }, // Gamini 12-16: $100 to each direct worker by the 25th
   days: { p1: 25, p2: 10, m: 10 },
   rate: 4100,
+  allowances: {
+    direct: ["attendance", "transport", "transport_temp", "seniority", "ot_meal", "meal", "dorm", "child", "skill", "position"],
+    indirect: ["travel", "phone", "position", "meal", "dorm", "seniority", "child", "skill"],
+  },
+  ot: { direct: "eligible", indirect: "eligible" },
 };
+export const ALLOWANCE_KEYS = ["attendance", "transport", "transport_temp", "seniority", "ot_meal", "meal", "travel", "dorm", "phone", "child", "position", "skill"];
 
 export const GROUPS: Group[] = ["direct", "indirect"];
 export const periodsOf = (s: Settings, g: Group): Period[] => (s.schedule[g] === "twice" ? ["p1", "p2"] : ["m"]);
@@ -73,6 +83,8 @@ export function mergeSettings(doc: Partial<Settings> | null | undefined): Settin
     advance: { ...DEFAULT_SETTINGS.advance, ...(d.advance || {}) },
     days: { ...DEFAULT_SETTINGS.days, ...(d.days || {}) },
     rate: Number(d.rate) > 0 ? Number(d.rate) : DEFAULT_SETTINGS.rate,
+    allowances: { ...DEFAULT_SETTINGS.allowances, ...(d.allowances || {}) },
+    ot: { ...DEFAULT_SETTINGS.ot, ...(d.ot || {}) },
   };
 }
 
@@ -88,9 +100,18 @@ export function addTotals(list: Totals[]): Totals {
   return z;
 }
 
-/** A bill payment past Draft locks its departments (no unapprove). */
-export const BILL_LOCKED = new Set(["verified", "gm_approved", "paid"]);
-export const BILL_STEPS = ["draft", "verified", "gm_approved", "paid"] as const;
+export const SALARY_BILLS = "salary_bills";
+export const SAL_SUFFIX: Record<string, string> = { "direct:p1": "D1", "direct:p2": "D2", "direct:m": "DM", "indirect:m": "IN", "indirect:p1": "I1", "indirect:p2": "I2" };
+
+/** Where a bill payment stands: draft (not sent) or the Accounting status of its salary bill. Locked = sent and not rejected. */
+export async function paymentState(db: Db, ym: string, key: string) {
+  const bill = await db.collection(BILLS).findOne({ ym });
+  const st = (bill?.payments?.[key] || {}) as Document;
+  if (st.status !== "sent" || !st.salary_bill_no) return { status: "draft", acct: null as string | null, locked: false, st };
+  const sal = await db.collection(SALARY_BILLS).findOne({ no: st.salary_bill_no }, { projection: { status: 1 } });
+  const acct = String(sal?.status || "Submitted");
+  return { status: "sent", acct, locked: acct !== "Rejected", st };
+}
 
 export async function loadSettings(db: Db): Promise<Settings> {
   const doc = await db.collection(SETTINGS).findOne({ _id: "settings" as unknown as Document["_id"] });

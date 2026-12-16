@@ -257,16 +257,6 @@ const SalaryBill = ({ onBack }) => {
                         </div>
                     </div>
 
-                    {/* SOP reminder */}
-                    <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-5 text-sm text-indigo-900">
-                        <div className="font-semibold mb-1">Cambodia garment-factory payroll rhythm</div>
-                        <p className="leading-relaxed">
-                            Two regular cycles: <strong>10th</strong> (1st-half wages) and <strong>25th</strong> (2nd-half wages + OT).
-                            Plus monthly allowances: <strong>NSSF</strong> employer contribution, <strong>tax withholding</strong> filed to GDT,
-                            <strong> foreign-worker permit fees</strong> to MoLVT, and ad-hoc overtime batches when production spikes.
-                            All routed to Accountant → Verify → Finance Approve → Cashier pays via ABA bulk transfer or Wing.
-                        </p>
-                    </div>
                 </div>
             </div>
 

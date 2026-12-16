@@ -7,12 +7,10 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, ChevronRight, FileText, FileSpreadsheet, Lock, Printer, Settings2, Sparkles, Video, X, CheckCircle2, Users, Wallet, Receipt } from "lucide-react";
-import VideoViewer from "../components/VideoViewer";
-import DocumentViewer from "../components/DocumentViewer";
+import { ChevronDown, ChevronRight, FileSpreadsheet, Lock, Printer, Settings2, Sparkles, X, CheckCircle2, Users, Wallet, Receipt, AlertTriangle } from "lucide-react";
 import {
   API_RUNS, COMPANY, loadMonth, buildLines, totalsOf, byDept, PERIOD_LABEL, PERIOD_KM, GROUP_LABEL, GROUP_KM, ymLabel, dLabel, atLabel,
-  money, money0, SIGNERS, monthsAround, DIRECT_TREE, placeOf,
+  money, money0, SIGNERS, monthsAround, DIRECT_TREE, placeOf, headcountCheck, ALW_LABEL,
 } from "./payroll-lines";
 import { simpleCols, extendedCols, colTotals, fmtCell, downloadXlsx, printPdf } from "./payroll-views";
 
@@ -27,7 +25,7 @@ const Chip = ({ s, children }) => <span className={`inline-block rounded-md bord
 const withPlace = (l) => (l.sub !== undefined ? l : { ...l, ...placeOf({ position: l.position, no: l.employee_no, line: l.line }, l.dept_name, l.line) });
 
 /* One section's table: node chips (sub-section → team, totals roll up) + Simple / Extended + Excel / PDF. */
-function SectionTable({ r, ls, ym, group, period, rate }) {
+function SectionTable({ r, ls, ym, group, period, rate, alwKeys }) {
   const [sub, setSub] = useState("");
   const [team, setTeam] = useState("");
   const [view, setView] = useState("simple");
@@ -46,7 +44,7 @@ function SectionTable({ r, ls, ym, group, period, rate }) {
   }, [ls, sub, tree]);
   const shown = ls.filter((l) => (!sub || l.sub === sub) && (!team || l.team === team));
   const hasTeam = shown.some((l) => l.team || l.sub);
-  const cols = view === "ext" ? extendedCols(period, hasTeam, rate) : simpleCols(period, hasTeam);
+  const cols = view === "ext" ? extendedCols(period, hasTeam, rate, alwKeys) : simpleCols(period, hasTeam, group);
   const colsT = hasTeam ? cols.map((c) => (c.k === "team" ? { ...c, get: (l) => [l.sub, l.team].filter(Boolean).join(" · ") } : c)) : cols;
   const tot = colTotals(colsT, shown);
   const section = [r.dept, sub, team].filter(Boolean).join(" · ");
@@ -123,8 +121,6 @@ export default function Payroll() {
   const [err, setErr] = useState("");
   const [showSet, setShowSet] = useState(false);
   const [draftSet, setDraftSet] = useState(null);
-  const [selectedVideo, setSelectedVideo] = useState(null);
-  const [selectedDocument, setSelectedDocument] = useState(null);
 
   const loadInfo = useCallback((m) => fetch(`${API_RUNS}?ym=${m}`).then((r) => r.json()).then((d) => { if (!d.ok) throw new Error(d.error); setInfo(d); return d; }), []);
 
@@ -159,6 +155,7 @@ export default function Payroll() {
     rows.forEach((r) => Object.keys(t).forEach((k) => { t[k] += Number(r.t[k] || 0); }));
     return t;
   }, [rows]);
+  const hc = useMemo(() => (ctx && settings ? headcountCheck(ctx, settings) : null), [ctx, settings]);
   const nApproved = rows.filter((r) => r.status === "approved").length;
   const allApproved = rows.length > 0 && nApproved === rows.length;
   const tabCount = (g) => (ctx && settings ? buildLines(ctx, g, settings.schedule[g] === "twice" ? "p1" : "m", settings).length : 0);
@@ -187,7 +184,7 @@ export default function Payroll() {
 
   const groupOut = (view) => {
     const ls = rows.flatMap((r) => linesOf(r));
-    const cols = (view === "ext" ? extendedCols : simpleCols)(period, true, settings?.rate);
+    const cols = view === "ext" ? extendedCols(period, true, settings?.rate, settings?.allowances?.[group]) : simpleCols(period, true, group);
     const withDept = [...cols.slice(0, 4), { k: "dept", en: "Section", km: "ផ្នែក", get: (l) => [l.dept_name, l.sub, l.team].filter(Boolean).join(" · ") }, ...cols.slice(4).filter((c) => c.k !== "team")];
     return { section: `${GROUP_LABEL[group]} — all sections`, group, period, ym, view, cols: withDept, lines: ls };
   };
@@ -219,14 +216,10 @@ export default function Payroll() {
 
   return (
     <div className="fixed inset-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden">
-      <div className="px-6 lg:px-8 py-3 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+      <div className="px-6 lg:px-8 py-2.5 border-b border-slate-100 flex items-center bg-white shrink-0">
         <div>
           <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase">Payroll <span className="text-slate-400 font-bold normal-case text-sm">បៀវត្សរ៍</span></h2>
-          <div className="text-xs text-slate-400">{COMPANY}</div>
-        </div>
-        <div className="flex items-center gap-3">
-          <button onClick={() => setSelectedVideo("/assets/short-video-training/new-updated-vd/YHR.mp4")} className="p-2 hover:bg-slate-200 rounded-lg border border-slate-300 bg-white" title="Video Training"><Video size={18} className="text-blue-600" /></button>
-          <button onClick={() => setSelectedDocument("/assets/report-training/yhr-report.xlsx")} className="p-2 hover:bg-slate-200 rounded-lg border border-slate-300 bg-white" title="Report Training"><FileText size={18} className="text-blue-600" /></button>
+          <div className="text-xs text-slate-400">{COMPANY} · Direct = production workers, paid twice · Indirect = office staff, paid once</div>
         </div>
       </div>
 
@@ -253,7 +246,7 @@ export default function Payroll() {
           <select value={signer} onChange={(e) => setSigner(e.target.value)} className={inputCls}>{SIGNERS.map((s) => <option key={s.name} value={s.name}>{s.name} · {s.role}</option>)}</select>
         </label>
         <div className="ml-auto flex items-center gap-2">
-          <button onClick={() => { setDraftSet(JSON.parse(JSON.stringify(settings))); setShowSet(true); }} disabled={!settings} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 text-slate-600 hover:bg-slate-50"><Settings2 size={14} /> Pay schedule</button>
+          <button onClick={() => { setDraftSet(JSON.parse(JSON.stringify(settings))); setShowSet(true); }} disabled={!settings} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 text-slate-600 hover:bg-slate-50"><Settings2 size={14} /> Payroll profiles</button>
           <button onClick={() => navigate("/dashboard/payroll-bill")} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 text-slate-600 hover:bg-slate-50"><Receipt size={14} /> Payroll Bill</button>
           <button onClick={askPa} disabled={!ctx} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold border border-indigo-200 text-indigo-700 hover:bg-indigo-50"><Sparkles size={15} /> Ask HR PA</button>
         </div>
@@ -275,11 +268,13 @@ export default function Payroll() {
 
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs">
               <b className="text-slate-700">{GROUP_LABEL[group]} · {PERIOD_LABEL[period]} · {ymLabel(ym)}</b>
-              {billed && <span className="flex items-center gap-1 text-amber-700 font-bold"><Lock size={12} /> Billed ({pay.bill_status.replace("_", " ")}) — locked</span>}
+              {billed && <span className="flex items-center gap-1 text-amber-700 font-bold"><Lock size={12} /> {pay.salary_bill_no} {pay.bill_status} — locked</span>}
               {groupDoc ? (
                 <span className="flex items-center gap-1 text-emerald-700 font-bold"><CheckCircle2 size={13} /> Group approved by {groupDoc.approved_by} · {atLabel(groupDoc.approved_at)}</span>
-              ) : <span className="text-slate-400">Approve every department, then the group → it goes to the Payroll Bill.</span>}
-              <span className="text-slate-400">· Attendance & OT: demo values{ctx.leaveLive ? " · unpaid leave from Leave" : ""} · *NSSF to confirm</span>
+              ) : <span className="text-slate-400">Approve every section, then the group → Payroll Bill → Accounting.</span>}
+              {hc && <span className={`flex items-center gap-1 font-bold ${hc.none.length || hc.direct + hc.indirect !== hc.total ? "text-rose-600" : "text-emerald-700"}`} title={hc.none.length ? `No pay profile: ${hc.none.join(", ")}` : "Every active employee is in exactly one tab"}>
+                {hc.none.length ? <AlertTriangle size={12} /> : <CheckCircle2 size={12} />} Direct {hc.direct} + Indirect {hc.indirect} = {hc.direct + hc.indirect} / {hc.total} staff{hc.none.length ? ` · ${hc.none.length} without pay profile` : " ✓"}
+              </span>}
               <div className="ml-auto flex items-center gap-2">
                 <button onClick={() => downloadXlsx(groupOut("ext"))} title="Every section, extended view" className="flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 font-bold text-emerald-700 hover:bg-emerald-50"><FileSpreadsheet size={13} /> Group Excel</button>
                 <button onClick={() => printPdf(groupOut("simple"))} title="Every section, simple view" className="flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 font-bold text-rose-700 hover:bg-rose-50"><Printer size={13} /> PDF</button>
@@ -318,48 +313,64 @@ export default function Payroll() {
                       {billed && <Lock size={13} className="text-amber-600" />}
                     </div>
                   </div>
-                  {isOpen && <SectionTable r={r} ls={ls} ym={ym} group={group} period={period} rate={settings.rate} />}
+                  {isOpen && <SectionTable r={r} ls={ls} ym={ym} group={group} period={period} rate={settings.rate} alwKeys={settings.allowances?.[group]} />}
                 </div>
               );
             })}
             {!rows.length && <div className="text-center text-slate-400 text-sm py-8">Nobody in {GROUP_LABEL[group]} for {ymLabel(ym)}.</div>}
-            <div className="text-[10px] text-slate-400 px-1">Pay from Benefit Profile (raises in force by month end) · OT, absence and late are demo attendance until the scan feed is live · TOS = same bands as the TOS page · *NSSF pension 2% employee on KHR 600k–1.5M (Prakas 234, from Nov 2026) — to confirm · bank accounts are fake demo data.</div>
+            <div className="text-[10px] text-slate-400 px-1">{group === "direct" ? "Worker calc: daily/hourly basis (÷26 / ÷208), OT from attendance 150% / Sun-Hol 200%, attendance bonus, seniority, garment-sector meal / transport / housing" : "Staff calc: fixed monthly salary, staff allowances (travel, food, phone, position, housing), OT only for OT-eligible titles"} · basic and allowances from HR Settings → Pay & benefits (job title) + personal raises · OT, absence and late are demo attendance until the scan feed is live · TOS = same bands as the TOS page · *NSSF 2% employee on ៛600k–1.5M (Prakas 234) — to confirm · bank accounts are fake.</div>
           </div>
         )}
       </div>
 
       {showSet && draftSet && (
         <div className="fixed inset-0 z-[60] bg-black/30 flex items-center justify-center" onClick={() => setShowSet(false)}>
-          <div className="bg-white rounded-2xl shadow-xl p-4 w-[440px] text-xs space-y-3" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center"><b className="text-sm">Pay schedule settings</b><button onClick={() => setShowSet(false)} className="ml-auto p-1 text-slate-400"><X size={16} /></button></div>
-            {["direct", "indirect"].map((g) => (
-              <label key={g} className="flex items-center gap-2"><span className="w-24 font-bold">{GROUP_LABEL[g]}</span>
-                <select value={draftSet.schedule[g]} onChange={(e) => setDraftSet({ ...draftSet, schedule: { ...draftSet.schedule, [g]: e.target.value } })} className={inputCls}>
-                  <option value="twice">Twice a month (1st + 2nd payment)</option><option value="monthly">Monthly (one payment)</option>
-                </select>
-              </label>
-            ))}
-            <label className="flex items-center gap-2"><span className="w-24 font-bold">1st payment</span>
-              <select value={draftSet.advance.mode} onChange={(e) => setDraftSet({ ...draftSet, advance: { ...draftSet.advance, mode: e.target.value } })} className={inputCls}><option value="pct">% of basic</option><option value="fixed">Fixed $</option></select>
-              {draftSet.advance.mode === "pct"
-                ? <input type="number" value={draftSet.advance.pct} onChange={(e) => setDraftSet({ ...draftSet, advance: { ...draftSet.advance, pct: e.target.value } })} className={`${inputCls} w-16`} />
-                : <input type="number" value={draftSet.advance.fixed_usd} onChange={(e) => setDraftSet({ ...draftSet, advance: { ...draftSet.advance, fixed_usd: e.target.value } })} className={`${inputCls} w-20`} />}
-              <span className="text-slate-400">{draftSet.advance.mode === "pct" ? "%" : "$ each"}</span>
-            </label>
-            <div className="flex items-center gap-2"><span className="w-24 font-bold">Pay days</span>
-              1st by <input type="number" value={draftSet.days.p1} onChange={(e) => setDraftSet({ ...draftSet, days: { ...draftSet.days, p1: e.target.value } })} className={`${inputCls} w-12`} />
-              2nd <input type="number" value={draftSet.days.p2} onChange={(e) => setDraftSet({ ...draftSet, days: { ...draftSet.days, p2: e.target.value } })} className={`${inputCls} w-12`} />
-              monthly <input type="number" value={draftSet.days.m} onChange={(e) => setDraftSet({ ...draftSet, days: { ...draftSet.days, m: e.target.value } })} className={`${inputCls} w-12`} />
+          <div className="bg-white rounded-2xl shadow-xl p-4 w-[720px] max-h-[90vh] overflow-y-auto text-xs space-y-3" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center"><b className="text-sm">Payroll profiles — Direct and Indirect are set up separately</b><button onClick={() => setShowSet(false)} className="ml-auto p-1 text-slate-400"><X size={16} /></button></div>
+            <div className="grid grid-cols-2 gap-3">
+              {["direct", "indirect"].map((g) => {
+                const twice = draftSet.schedule[g] === "twice";
+                const setD = (patch) => setDraftSet((d) => ({ ...d, ...patch(d) }));
+                return (
+                  <div key={g} className={`rounded-xl border p-3 space-y-2 ${g === "direct" ? "border-indigo-200" : "border-sky-200"}`}>
+                    <div><div className="text-[10px] text-slate-400">{GROUP_KM[g]}</div><b className="text-sm">{GROUP_LABEL[g]} — {g === "direct" ? "production workers" : "office staff"}</b></div>
+                    <label className="flex items-center gap-2"><span className="w-20 font-bold">Pay</span>
+                      <select value={draftSet.schedule[g]} onChange={(e) => setD((d) => ({ schedule: { ...d.schedule, [g]: e.target.value } }))} className={inputCls}>
+                        <option value="twice">Twice a month</option><option value="monthly">Once a month</option>
+                      </select>
+                    </label>
+                    {twice ? <>
+                      <label className="flex items-center gap-2"><span className="w-20 font-bold">Payment 1</span>
+                        <select value={draftSet.advance.mode} onChange={(e) => setD((d) => ({ advance: { ...d.advance, mode: e.target.value } }))} className={inputCls}><option value="fixed">Fixed $</option><option value="pct">% of basic</option></select>
+                        {draftSet.advance.mode === "pct"
+                          ? <input type="number" value={draftSet.advance.pct} onChange={(e) => setD((d) => ({ advance: { ...d.advance, pct: e.target.value } }))} className={`${inputCls} w-14`} />
+                          : <input type="number" value={draftSet.advance.fixed_usd} onChange={(e) => setD((d) => ({ advance: { ...d.advance, fixed_usd: e.target.value } }))} className={`${inputCls} w-16`} />}
+                        by day <input type="number" value={draftSet.days.p1} onChange={(e) => setD((d) => ({ days: { ...d.days, p1: e.target.value } }))} className={`${inputCls} w-12`} />
+                      </label>
+                      <label className="flex items-center gap-2"><span className="w-20 font-bold">Payment 2</span>balance, day <input type="number" value={draftSet.days.p2} onChange={(e) => setD((d) => ({ days: { ...d.days, p2: e.target.value } }))} className={`${inputCls} w-12`} /> of next month</label>
+                    </> : <label className="flex items-center gap-2"><span className="w-20 font-bold">Pay day</span>day <input type="number" value={draftSet.days.m} onChange={(e) => setD((d) => ({ days: { ...d.days, m: e.target.value } }))} className={`${inputCls} w-12`} /> of next month</label>}
+                    <label className="flex items-center gap-2"><span className="w-20 font-bold">OT</span>
+                      <select value={draftSet.ot[g]} onChange={(e) => setD((d) => ({ ot: { ...d.ot, [g]: e.target.value } }))} className={inputCls}>
+                        <option value="eligible">OT-eligible job titles, from attendance</option><option value="none">No OT</option>
+                      </select>
+                    </label>
+                    <div><div className="font-bold mb-1">Allowances paid <span className="font-normal text-slate-400">(amounts per job title in Pay & benefits)</span></div>
+                      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
+                        {Object.entries(ALW_LABEL).map(([k, [en]]) => (
+                          <label key={k} className="flex items-center gap-1.5"><input type="checkbox" checked={draftSet.allowances[g].includes(k)} onChange={(e) => setD((d) => ({ allowances: { ...d.allowances, [g]: e.target.checked ? [...d.allowances[g], k] : d.allowances[g].filter((x) => x !== k) } }))} />{en}</label>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-            <div className="text-[10px] text-slate-400">1st payment day is in the pay month; 2nd and monthly are in the next month.</div>
-            <label className="flex items-center gap-2"><span className="w-24 font-bold">KHR rate</span><input type="number" value={draftSet.rate} onChange={(e) => setDraftSet({ ...draftSet, rate: e.target.value })} className={`${inputCls} w-24`} /></label>
-            <div className="rounded-lg bg-amber-50 border border-amber-200 p-2 text-[10px] text-amber-800">Cambodia: Labour Law Art. 116 — labourers paid at least twice a month (≤16 days apart). Prakas 442 (2018) asks twice-monthly pay for all employees (half of base mid-month). Check before switching Indirect to monthly-only.</div>
+            <label className="flex items-center gap-2"><span className="font-bold">KHR rate (NSSF, TOS)</span><input type="number" value={draftSet.rate} onChange={(e) => setDraftSet({ ...draftSet, rate: e.target.value })} className={`${inputCls} w-24`} /></label>
+            <div className="rounded-lg bg-amber-50 border border-amber-200 p-2 text-[10px] text-amber-800">Cambodia: Labour Law Art. 116 — labourers paid at least twice a month (≤16 days apart). Prakas 442 (2018) asks twice-monthly pay for all employees. Office staff on one monthly payment is Gamini's rule — check with the law session before go-live.</div>
             <div className="flex justify-end gap-2"><button onClick={() => setShowSet(false)} className="px-3 py-1.5 rounded-lg border border-slate-200 font-bold">Cancel</button><button onClick={saveSettings} className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold">Save</button></div>
           </div>
         </div>
       )}
-      {selectedVideo && <VideoViewer videoPath={selectedVideo} onClose={() => setSelectedVideo(null)} />}
-      {selectedDocument && <DocumentViewer documentUrl={selectedDocument} onClose={() => setSelectedDocument(null)} />}
     </div>
   );
 }

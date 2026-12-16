@@ -9,7 +9,7 @@
  *   POST { action, ym, group, period, dept?, by, lines?, totals?, depts?, settings? }
  *     check       draft → checked    (needs lines + totals: the clerk's view is frozen)
  *     approve     checked → approved (lines/totals may be re-sent)
- *     unapprove   approved → checked (refused once that payment's bill is Finance-verified or later)
+ *     unapprove   approved → checked (refused once that payment is sent to Accounting, unless Accounting rejected it)
  *     reset       checked → draft    (drops the frozen lines)
  *     approve_group   every dept in `depts` approved → group approved
  *     unapprove_group (refused once billed)
@@ -20,7 +20,7 @@ import type { Document } from "mongodb";
 import { getDb } from "@/lib/mongo";
 import { todayPP } from "@/lib/contracts";
 import {
-  RUNS, BILLS, SETTINGS, GROUPS, BILL_LOCKED, mergeSettings, paymentsOf, payKey, cleanTotals, loadSettings,
+  RUNS, BILLS, SETTINGS, GROUPS, ALLOWANCE_KEYS, mergeSettings, paymentsOf, payKey, cleanTotals, loadSettings, paymentState,
 } from "@/lib/payroll-runs";
 
 export const dynamic = "force-dynamic";
@@ -68,7 +68,10 @@ export async function GET(req: Request) {
       runs.find({ kind: "group", ym }, { projection: { _id: 0 } }).toArray(),
       db.collection(BILLS).findOne({ ym }),
     ]);
-    const payments = paymentsOf(settings, ym).map((p) => ({ ...p, bill_status: bill?.payments?.[p.key]?.status || "draft" }));
+    const payments = await Promise.all(paymentsOf(settings, ym).map(async (p) => {
+      const ps = bill?.payments?.[p.key]?.status === "sent" ? await paymentState(db, ym, p.key) : null;
+      return { ...p, bill_status: ps?.locked ? `sent · ${ps.acct}` : "draft", salary_bill_no: ps?.st?.salary_bill_no || null };
+    }));
     return NextResponse.json({ ok: true, ym, today: todayPP(), settings, payments, runs: list, groups, bill_no: bill?.no || `PB-${ym}` });
   } catch (e) { return fail(e); }
 }
@@ -105,21 +108,25 @@ export async function POST(req: Request) {
       s.advance.pct = Math.min(100, Math.max(0, Number(s.advance.pct) || 0));
       s.advance.fixed_usd = Math.min(5000, Math.max(0, Number(s.advance.fixed_usd) || 0));
       (["p1", "p2", "m"] as const).forEach((k) => { s.days[k] = Math.min(28, Math.max(1, Math.round(Number(s.days[k]) || 1))); });
+      (["direct", "indirect"] as const).forEach((g) => {
+        s.allowances[g] = Array.isArray(s.allowances[g]) ? s.allowances[g].filter((k) => ALLOWANCE_KEYS.includes(k)) : [];
+        s.ot[g] = s.ot[g] === "none" ? "none" : "eligible";
+      });
       await db.collection(SETTINGS).updateOne({ _id: "settings" as unknown as Document["_id"] }, { $set: { ...s, by, updatedAt: now } }, { upsert: true });
       return NextResponse.json({ ok: true, settings: s });
     }
 
     const ym = str(b.ym, 7), group = str(b.group, 10), period = str(b.period, 3);
     if (!YM.test(ym) || !GROUPS.includes(group as never) || !["p1", "p2", "m"].includes(period)) return bad("ym, group (direct|indirect) and period (p1|p2|m) are required");
-    const bill = await db.collection(BILLS).findOne({ ym });
-    const billStatus = bill?.payments?.[payKey(group, period)]?.status || "draft";
-    const locked = BILL_LOCKED.has(billStatus);
+    const ps = await paymentState(db, ym, payKey(group, period));
+    const locked = ps.locked;
+    const billStatus = `sent to Accounting (${ps.acct})`;
     const at = now.toISOString();
 
     if (action === "approve_group" || action === "unapprove_group") {
       const key = { kind: "group", ym, group, period };
       if (action === "unapprove_group") {
-        if (locked) return bad(`Already billed (${billStatus}) — Finance must send the bill back first.`, 409);
+        if (locked) return bad(`Already ${billStatus} — Accounting must reject it first.`, 409);
         await runs.deleteOne(key);
         return NextResponse.json({ ok: true });
       }
@@ -139,7 +146,7 @@ export async function POST(req: Request) {
     const hist = { action, by, at };
 
     if (action === "check" || action === "approve") {
-      if (locked) return bad(`This payment is already billed (${billStatus}).`, 409);
+      if (locked) return bad(`This payment is already ${billStatus}.`, 409);
       if (action === "approve" && status !== "checked" && !b.lines) return bad("Check the department first.", 409);
       if (status === "approved") return bad("Already approved.", 409);
       const lines = b.lines ? cleanLines(b.lines) : null;
@@ -157,7 +164,7 @@ export async function POST(req: Request) {
     }
     if (action === "unapprove") {
       if (status !== "approved") return bad("Not approved.", 409);
-      if (locked) return bad(`Already billed (${billStatus}) — Finance must send the bill back first.`, 409);
+      if (locked) return bad(`Already ${billStatus} — Accounting must reject it first.`, 409);
       await runs.updateOne(key, { $set: { status: "checked", approved_by: null, approved_at: null, updatedAt: now }, $push: { history: hist } as never });
       await runs.deleteOne({ kind: "group", ym, group, period }); // the group sign-off no longer holds
       return NextResponse.json({ ok: true });
