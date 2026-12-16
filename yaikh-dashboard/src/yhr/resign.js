@@ -323,7 +323,7 @@ export default function Resign({ onBack }) {
                       <td className="px-2 py-1.5">{r.confidential ? <span className="text-rose-700 font-bold flex items-center gap-1"><Lock size={11} /> Confidential</span> : reasonLabel(r.reason)}</td>
                       <td className="px-2 py-1.5">{r.province || "—"}</td>
                       <td className="px-2 py-1.5">{r.notice_given ? "Yes" : <span className="text-amber-600">No</span>}</td>
-                      <td className="px-2 py-1.5">{r.final_pay?.status === "paid" ? <span className="text-emerald-600 font-bold">Paid</span> : <span className="text-slate-500">Pending</span>}</td>
+                      <td className="px-2 py-1.5">{r.final_pay?.status === "paid" ? <span className="text-emerald-600 font-bold">Paid</span> : r.final_pay?.status === "approved" ? <span className="text-indigo-600 font-bold">Approved</span> : <span className="text-slate-500">Pending</span>}{r.final_pay?.amount ? <div className="text-[10px] text-slate-400">${Number(r.final_pay.amount).toFixed(2)}</div> : null}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -401,7 +401,7 @@ export default function Resign({ onBack }) {
 }
 
 function Detail({ r, data, onClose, onSaved, navigate }) {
-  const [v, setV] = useState({ type: r.type, reason: r.reason, note: r.note || "", exit_notes: r.exit_notes || "", notice_given: !!r.notice_given, province: r.province || "", last_day: r.last_day, final_pay_status: r.final_pay?.status || "pending" });
+  const [v, setV] = useState({ type: r.type, reason: r.reason, note: r.note || "", exit_notes: r.exit_notes || "", notice_given: !!r.notice_given, province: r.province || "", last_day: r.last_day });
   const [msg, setMsg] = useState("");
   const save = async () => {
     setMsg("Saving…");
@@ -429,7 +429,7 @@ function Detail({ r, data, onClose, onSaved, navigate }) {
           <label className="text-[10px] font-bold uppercase text-slate-500 flex items-end gap-2 pb-1.5"><input type="checkbox" checked={v.notice_given} onChange={(e) => setV({ ...v, notice_given: e.target.checked })} /> Notice given</label>
           <label className="text-[10px] font-bold uppercase text-slate-500 col-span-2">Note<textarea rows={2} className={ic} value={v.note} onChange={(e) => setV({ ...v, note: e.target.value })} /></label>
           <label className="text-[10px] font-bold uppercase text-slate-500 col-span-2">Exit interview notes<textarea rows={4} className={ic} value={v.exit_notes} onChange={(e) => setV({ ...v, exit_notes: e.target.value })} /></label>
-          <label className="text-[10px] font-bold uppercase text-slate-500">Final pay<select className={ic} value={v.final_pay_status} onChange={(e) => setV({ ...v, final_pay_status: e.target.value })}><option value="pending">Pending</option><option value="paid">Paid</option></select></label>
+          <div className="text-[10px] font-bold uppercase text-slate-500">Final pay<div className="text-xs normal-case font-semibold text-slate-700 py-1.5 capitalize">{r.final_pay?.status || "pending"}{r.final_pay?.amount ? ` · $${Number(r.final_pay.amount).toFixed(2)}` : ""}</div></div>
           <button onClick={() => navigate("/dashboard/resign-payment")} className="self-end mb-0.5 text-xs font-bold text-indigo-700 underline text-left">Open Resign Payment →</button>
         </div>
         <div className="flex items-center gap-2 mt-4">

@@ -161,7 +161,7 @@ export const PA_BY_ROUTE = [
   ["/dashboard/monthly-salary", "accounting-bot"],
   ["/dashboard/payroll", "hr-bot"], // Payroll + Payroll Bill live in YHR (Gamini 12-16: HR PA open beside them)
   ["/dashboard/nssf", "accounting-bot"],
-  ["/dashboard/resign-payment", "accounting-bot"],
+  ["/dashboard/resign-payment", "hr-bot"], // YHR → Salary Bill → Resign Payment: HR PA beside it (12-17)
   ["/dashboard/weekly-incentive", "accounting-bot"],
   ["/dashboard/shipping-bill", "accounting-bot"],
   ["/dashboard/sales", "sales-bot"], // the Sales module has its own PA (Gamini 2026-12-17)
