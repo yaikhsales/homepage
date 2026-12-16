@@ -97,7 +97,7 @@ export async function PUT(req: Request) {
       shiftAllowance: num(b.shiftAllowance),
       allowances: "allowances" in b ? cleanAllowances(b.allowances) : cur.allowances,
     };
-    await c.updateOne({ key }, { $set: { ...next, updatedAt: new Date() } }, { upsert: true });
+    await c.updateOne({ key }, { $set: { ...next, demo: false, updatedAt: new Date() } }, { upsert: true });
     return NextResponse.json({ ok: true, item: { ...next, total: monthlyTotal(next) } });
   } catch (err) { return fail(err); }
 }
