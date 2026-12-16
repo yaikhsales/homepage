@@ -318,7 +318,7 @@ export default function Payroll() {
               );
             })}
             {!rows.length && <div className="text-center text-slate-400 text-sm py-8">Nobody in {GROUP_LABEL[group]} for {ymLabel(ym)}.</div>}
-            <div className="text-[10px] text-slate-400 px-1">{group === "direct" ? "Worker calc: daily/hourly basis (÷26 / ÷208), OT from attendance 150% / Sun-Hol 200%, attendance bonus, seniority, garment-sector meal / transport / housing" : "Staff calc: fixed monthly salary, staff allowances (travel, food, phone, position, housing), OT only for OT-eligible titles"} · basic and allowances from HR Settings → Pay & benefits (job title) + personal raises · OT, absence and late are demo attendance until the scan feed is live · TOS = same bands as the TOS page · *NSSF 2% employee on ៛600k–1.5M (Prakas 234) — to confirm · bank accounts are fake.</div>
+            <div className="text-[10px] text-slate-400 px-1">{group === "direct" ? "Worker calc: daily/hourly basis (÷26 / ÷208), OT from attendance 150% / Sun-Hol 200%, attendance bonus, seniority, garment-sector meal / transport / housing" : "Staff calc: fixed monthly salary, staff allowances (travel, food, phone, position, housing), OT only for OT-eligible titles"} · basic and allowances from HR Settings → Pay & benefits (job title) + personal raises · {ctx.att ? "OT, absence and late from scan attendance" : "OT, absence and late are demo values (the scan feed is used once the month is over)"} · TOS = same bands as the TOS page · *NSSF 2% employee on ៛600k–1.5M (Prakas 234) — to confirm · bank accounts are fake.</div>
           </div>
         )}
       </div>

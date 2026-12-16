@@ -109,9 +109,9 @@ export function firstPayment(basic, hire, ym, settings) {
 /** Load everything one month needs (tolerant: adjustments / leave may not exist yet). */
 export async function loadMonth(ym) {
   const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [wf, bp, adj, deps, leave, split, pp] = await Promise.all([
+  const [wf, bp, adj, deps, leave, split, pp, attF] = await Promise.all([
     get("/api/workforce-master?status=active"), get(`/api/benefit-profiles?month=${ym}`), get(`/api/hr-pay-adjustments?ym=${ym}`),
-    get("/api/hr-departments"), get(`/api/hr-leave?unpaid=${ym}`), get("/api/hr-benefit-people"), get("/api/hr-pay-profiles"),
+    get("/api/hr-departments"), get(`/api/hr-leave?unpaid=${ym}`), get("/api/hr-benefit-people"), get("/api/hr-pay-profiles"), get(`/api/hr-attendance?payroll=${ym}`),
   ]);
   if (!wf?.ok || !bp?.ok) throw new Error("Could not load staff or benefit profiles.");
   const depts = (deps?.ok && deps.items?.length ? deps.items : FALLBACK_DEPTS).map((d, i) => ({ name: d.name, km: d.km || "", group: d.group === "direct" ? "direct" : "indirect", order: d.order ?? i }));
@@ -122,6 +122,9 @@ export async function loadMonth(ym) {
   return {
     ym, people: wf.items || [], prof: latestProfiles(bp.items), home,
     titles: new Map(((pp?.ok && pp.items) || []).map((t) => [t.key, t])),
+    // scan attendance only when the feed covers the whole month (a part month would under-pay); else demo values
+    att: attF?.ok && attF.through >= `${ym}-${String(lastDay(ym)).padStart(2, "0")}` ? new Map((attF.items || []).map((x) => [x.employee_no, x])) : null,
+    workingDays: Number(leave?.working_days) || 26,
     adj: new Map(((adj?.ok && adj.items) || []).map((x) => [x.employee_no, x])),
     unpaid: new Map(((leave?.ok && leave.items) || []).map((x) => [x.employee_no, Number(x.unpaid_days) || 0])),
     depts, leaveLive: !!leave?.ok, adjLive: !!adj?.ok,
@@ -167,7 +170,8 @@ function payInputs(ctx, p, group, settings, end) {
   const otOk = otRule !== "none" && !!t.ot?.eligible;
   const person = otOk ? { ...p, section: OT_SECTIONS.includes(p.section) ? p.section : "Production", role: ["manager", "management", "gm"].includes(p.role) ? "staff" : p.role } : { ...p, section: "Office" };
   if ("ot_meal" in A) {
-    const at = demoAttendance(person, ctx.ym);
+    const sc = ctx.att?.get(p.no);
+    const at = sc ? { ot150_h: Number(sc.ot_h) || 0 } : demoAttendance(person, ctx.ym);
     const otDays = Math.ceil(((at.ot150_h || 0) + (at.ot_sun_h || 0) + (at.ot_hol_h || 0) + (at.ot_night_h || 0)) / 2);
     const rule = (t.allowances || []).find((a) => a.key === "ot_meal");
     A.ot_meal = r2(otDays * (Number(rule?.amount) || 0));
@@ -214,19 +218,20 @@ export function buildLines(ctx, group, period, settings) {
     .filter(({ inp }) => inp)
     .map(({ p, dept, team, inp }) => {
       const { bp, person, alw } = inp;
-      const a = ctx.adj.get(p.no);
+      const sc = ctx.att?.get(p.no);
+      const a = sc ? { ...(ctx.adj.get(p.no) || {}), att: { absent_days: Number(sc.absent) || 0, late_min: Number(sc.late_min) || 0, early_min: Number(sc.early_min) || 0, ot150_h: inp.otOk ? Number(sc.ot_h) || 0 : 0, ot_sun_h: 0, ot_hol_h: 0, ot_night_h: 0 } } : ctx.adj.get(p.no);
       const basic = Number(bp.base_salary_usd || 0);
       const adv1 = firstPayment(basic, p.hire_date, ym, settings);
       const pm = payMethodOf(p, group);
       const place = placeOf(p, dept, team);
-      const extra = { group, period, dept_name: dept, line: team, sub: place.sub, team: place.team, role: p.role || "", ...pm, att_source: "demo", calc: group === "direct" ? "worker" : "staff", pay_source: inp.source, ot_eligible: inp.otOk, ...(alw || {}) };
+      const extra = { group, period, dept_name: dept, line: team, sub: place.sub, team: place.team, role: p.role || "", ...pm, att_source: sc ? "scan" : "demo", calc: group === "direct" ? "worker" : "staff", pay_source: inp.source, ot_eligible: inp.otOk, ...(alw || {}) };
       if (period === "p1") {
         const head = payLine(person, bp, a, ym, rate, "advance");
         return { ...head, ...extra, basic, rule: settings?.advance?.mode === "pct" ? `${settings.advance.pct}% of basic` : `$${settings?.advance?.fixed_usd ?? 100} advance`, advance_p1: adv1, gross: adv1, total_ded: 0, advance: 0, net: adv1, net_khr: Math.round(adv1 * rate) };
       }
       const l = payLine(person, bp, a, ym, rate, "final");
       const ulDays = Math.min(ctx.unpaid.get(p.no) || 0, Math.max(0, l.worked_days));
-      const ulDed = r2(ulDays * (basic / 26));
+      const ulDed = r2(ulDays * (basic / (ctx.workingDays || 26))); // same as the Leave page: basic ÷ working days × unpaid days
       const total_ded = r2(l.total_ded + ulDed);
       const advance = r2((period === "p2" ? adv1 : 0) + Number(l.mid_advance || 0));
       const net = r2(l.gross - total_ded - advance);

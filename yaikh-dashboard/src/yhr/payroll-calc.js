@@ -82,7 +82,7 @@ export function payLine(person, bp, adj, ym, rate = DEFAULT_RATE, period = "fina
   const factor = joinedThisMonth ? (lastDayOf(ym) - Number(hire.slice(8, 10)) + 1) / lastDayOf(ym) : 1;
   const baseDays = r2(BASE_DAYS * factor);
   const daily = basic / BASE_DAYS, hourly = basic / BASE_HOURS;
-  const att = demoAttendance(person, ym);
+  const att = a.att || demoAttendance(person, ym); // a.att = the month's scan totals from /api/hr-attendance?payroll= (Payroll passes it)
   const absentDays = Math.min(att.absent_days, baseDays);
   const head = {
     employee_no: person.no, name_en: person.name_en || "", name_kh: person.name_kh || "", sex: person.sex || "",
