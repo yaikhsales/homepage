@@ -57,10 +57,27 @@ async function ctx() {
 }
 
 /* Title profile + personal values → what this person actually gets. */
-function resolve(e: Emp, c: Awaited<ReturnType<typeof ctx>>, asOf = asOfDate()) {
+/* Personal values in force on a date (for ?month=): replay the history up to that date, so a raise
+ * effective next month is not paid this month. Same rule as /api/benefit-profiles?month=. */
+function valuesAsOf(o: Override | undefined, asOf: string): Record<string, unknown> {
+  if (!o) return {};
+  const v: Record<string, unknown> = { ...(o.values || {}) };
+  const hist = [...(o.history || [])].sort((a, b) => String(a.effective || "").localeCompare(String(b.effective || "")) || String(a.at || "").localeCompare(String(b.at || "")));
+  const seen = new Set(hist.map((h) => h.field));
+  for (const f of seen) delete v[f]; // fields with a history are rebuilt from it below
+  for (const h of hist) {
+    const eff = /^\d{4}-\d{2}-\d{2}$/.test(String(h.effective)) ? String(h.effective) : new Date(h.at || 0).toISOString().slice(0, 10);
+    if (eff > asOf) continue;
+    if (h.reason === "Reset to title default" || h.new === null || h.new === undefined) delete v[h.field];
+    else v[h.field] = h.new;
+  }
+  return v;
+}
+
+function resolve(e: Emp, c: Awaited<ReturnType<typeof ctx>>, asOf = asOfDate(), dated = false) {
   const titleKey = titleKeyFor(e.position || e.skill_grade || "", e.section || "", c.titleByEn);
   const title = c.profByKey.get(titleKey) || defaultProfile(titleKey || "staff");
-  const v = c.ovByNo.get(e.no)?.values || {};
+  const v = dated ? valuesAsOf(c.ovByNo.get(e.no), asOf) : c.ovByNo.get(e.no)?.values || {};
   const personal: Record<string, boolean> = {};
   const r: PayProfile = JSON.parse(JSON.stringify(title));
   if ("basic" in v) { r.basic = Number(v.basic); personal.basic = true; }
@@ -87,12 +104,14 @@ const deptOf = (e: Emp, titleDept?: string) => {
 export async function GET(req: Request) {
   try {
     const c = await ctx();
-    const asOf = asOfDate(new URL(req.url).searchParams.get("month"));
+    const month = new URL(req.url).searchParams.get("month");
+    const asOf = asOfDate(month);
+    const dated = !!month && /^\d{4}-\d{2}$/.test(month);
     const no = str(new URL(req.url).searchParams.get("no"), 40);
     if (no) {
       const e = c.emps.find((x) => x.no === no);
       if (!e) return bad("Person not found.", 404);
-      const r = resolve(e, c, asOf);
+      const r = resolve(e, c, asOf, dated);
       const t = c.titleByKey.get(r.titleKey);
       return NextResponse.json({
         ok: true,
@@ -105,7 +124,7 @@ export async function GET(req: Request) {
     const want = str(new URL(req.url).searchParams.get("group"), 10);
     const groups = new Map<string, { dept: string; km: string; zh: string; group: string; teams: string[]; order: number; count: number; people: unknown[] }>();
     for (const e of c.emps) {
-      const r = resolve(e, c, asOf);
+      const r = resolve(e, c, asOf, dated);
       const t = c.titleByKey.get(r.titleKey);
       const dept = deptOf(e, t?.dept as string);
       const d = c.deptByName.get(dept);
