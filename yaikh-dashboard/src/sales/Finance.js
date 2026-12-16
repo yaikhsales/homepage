@@ -6,7 +6,7 @@ import React, { useMemo, useState } from "react";
 import { DollarSign, Files, Receipt, RotateCcw, Plus, Download, Printer, ChevronLeft, ChevronRight, AlertTriangle, Clock, RefreshCw } from "lucide-react";
 import { Shell, useSales, useTab, Kpi, Chip, Modal, FormModal, Table, Th, Td, Search, match, money, money0, kmoney, dLabel, mains, clientName, inputCls, MONTHS, addDays, daysBetween, csvDownload, COMPANY } from "./shared";
 
-const CATS = ["Samples & courier", "Travel & visits", "Trade fairs", "Agent commission", "Lab testing", "Marketing & catalogues", "Client entertainment", "Software & tools", "Other"];
+const CATS = ["Demo visits & travel", "Test domains & hosting", "Events & expos", "Partner commission", "Marketing & content", "Client entertainment", "Software & tools", "Other"];
 
 export default function Finance() {
   const [tab, setTab, params] = useTab("records");
@@ -175,7 +175,7 @@ export default function Finance() {
       {paying && <FormModal title={`Record payment · ${paying.no}`} onClose={() => setPaying(null)} saveLabel="Record payment" initial={{ amount: paying.balance, date: today, method: "Bank transfer (TT)" }}
         fields={[{ k: "amount", label: `Amount (balance ${money(paying.balance)})`, type: "number", required: true }, { k: "date", label: "Date received", type: "date", required: true }, { k: "method", label: "Method", options: ["Bank transfer (TT)", "Letter of credit", "Cheque", "Cash"], wide: true }]}
         onSave={(v) => patch("invoices", paying.no, {}, { pay: { amount: Number(v.amount), date: v.date, method: v.method } })} />}
-      {adding && <FormModal title="Add sales expense" onClose={() => setAdding(false)} initial={{ date: today, category: "Samples & courier", status: "pending" }}
+      {adding && <FormModal title="Add sales expense" onClose={() => setAdding(false)} initial={{ date: today, category: "Demo visits & travel", status: "pending" }}
         fields={[{ k: "date", label: "Date", type: "date", required: true }, { k: "category", label: "Category", options: CATS }, { k: "description", label: "Description", required: true, wide: true }, { k: "amount", label: "Amount (USD)", type: "number", required: true }, { k: "client", label: "For client (optional)", options: mains(data).map((c) => [c.code, c.name]) }, { k: "status", label: "Status", options: ["pending", "paid"] }, { k: "by", label: "By", options: (data?.team || []).map((t) => t.name) }]}
         onSave={(v) => create("expenses", { ...v, amount: Number(v.amount) })} />}
       {viewInv && (

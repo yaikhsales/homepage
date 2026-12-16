@@ -1,5 +1,5 @@
 /* Sales module (Gamini 2026-12-17) — demo TEST FACTORY CO LTD. Built from a read-only sweep of the real system's
- * Sales (17 topics in 5 groups + calendar), adapted to a garment factory and to the demo look. Routes:
+ * Sales (17 topics in 5 groups + calendar), adapted to Yaikh selling its system to factories; one data set with Sales Force. Routes:
  *   /dashboard/sales                       landing: Part 1 Sales Force · Part 2 Contracting & Subscriptions · dashboards · desk
  *   /dashboard/sales/force?tab=            board | list | meetings | domains | billing   (Sales Force, 5 stages)
  *   /dashboard/sales/contracting?tab=      contracts | institutional | renewals | subscriptions

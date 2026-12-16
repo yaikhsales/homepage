@@ -101,3 +101,20 @@ Each prospect company moves through 5 stages. When a stage is complete, the clie
   - 18 contracts: 15 direct, 1 intermediary with 3 sub-clients, 2 custom.
   - 6 institutional agreements.
 - Sales PA quick questions: Meetings this week · Follow-ups due · Demos expiring · NDAs pending · Contracts expiring · Unpaid subscriptions.
+
+## One data set (2026-12-17, seed v3)
+
+Sales Overview, Sales Reports, the sales desk (Clients, Pipeline, Contracts, Billing & Finance, Calendar) and the Sales PA
+now read the same records as Sales Force and Subscriptions: 35 companies (`sales_sf_companies`), the IEWS invoices
+(`sales_sf_invoices`, $276.4k invoiced in 2026, $26.1k a month now), meetings + follow-ups and contracts.
+
+- `lib/sales-view.ts` turns the Sales Force records into the desk shape: clients (paying = active, test = pending,
+  earlier = prospect; partner sub-clients = group rows), invoices, meetings, follow-ups, deals (one per company,
+  stage keys lead/quotation/sampling/negotiation/won = contact/presentation/demo/test/billing), contracts (NDAs + system contracts).
+- Forecast: 2026 = actual invoiced; 2027+ = plan fee × 3 a quarter (+4 % a year from 2028); pipeline companies add
+  fee × chance of signing from the quarter they could start.
+- `lib/sales.ts` (SALES_SEED_VERSION 3) seeds only the desk extras: quote requests, sales costs (~$24k/yr), vendors,
+  templates (NDA, System Sales Contract, Custom + Maintenance), modules and plans. The garment-buyer demo (v1/v2) was
+  copied to `sales_bak_v2_*` before the reseed.
+- Desk edits of Sales Force rows (pay an invoice, follow-up done, meeting outcome, deal stage, NDA/contract signed)
+  are written to the Sales Force records by `/api/sales` PATCH.

@@ -1,5 +1,5 @@
 /* Sales → Contracts & Packages: Customer contracts (saved agreements) · Generate contract (template → fields → live
- * preview → save / print) · Contract templates (fields + wording) · Services & packages (what we sell, priced per piece). */
+ * preview → save / print) · Contract templates (fields + wording) · Modules & plans (what Yaikh sells, priced per month). */
 import React, { useMemo, useState } from "react";
 import { Plus, FileSignature, Printer, Layers, Package } from "lucide-react";
 import { Shell, useSales, useTab, Chip, Modal, FormModal, Table, Th, Td, Search, match, money, dLabel, mains, clientName, clientOf, inputCls, COMPANY } from "./shared";
@@ -26,11 +26,11 @@ export default function Contracts() {
   const T = useMemo(() => Object.fromEntries((data?.templates || []).map((t) => [t.no, t])), [data]);
   const today = data?.today || "2026-12-17";
 
-  const startGen = (t) => { setTpl(t); setVals({ effective: today, currency: "USD", governing_law: "Kingdom of Cambodia", compliance: "Buyer code of conduct + Cambodian Labour Law", term_years: 3 }); setMsg(""); setTab("generate"); };
+  const startGen = (t) => { setTpl(t); setVals({ effective: today, currency: "USD", governing_law: "Kingdom of Cambodia", payment_terms: "Net 30", term_years: 3, purpose: "Yaikh system evaluation" }); setMsg(""); setTab("generate"); };
   const pickClient = (code) => {
     const c = clientOf(data, code);
     if (!c) return setVals({ ...vals, _client: "" });
-    setVals({ ...vals, _client: code, client: c.legal, client_address: c.location, signatory: `${c.contact?.title} ${c.contact?.name}`, signatory_title: c.contact?.role, incoterm: c.incoterm, payment_terms: c.payment_terms });
+    setVals({ ...vals, _client: code, client: c.legal, client_address: c.location, signatory: `${c.contact?.title || ""} ${c.contact?.name || ""}`.trim(), signatory_title: c.contact?.role, plan: c.incoterm?.replace(/ plan$/, "") || "", fee_mo: c.pricing_mo || "", domain: c.domain || "", payment_terms: `Net ${c.payment_terms}` });
   };
   const saveGen = async (status) => {
     if (!vals._client) { setMsg("Pick the client first."); return; }
@@ -120,7 +120,7 @@ export default function Contracts() {
             <>
               <div className="flex items-center gap-2">
                 <div className="flex rounded-lg border border-slate-200 overflow-hidden bg-white">{[["services", "Services", Layers], ["packages", "Packages", Package]].map(([k, l, I]) => <button key={k} onClick={() => setSub(k)} className={`flex items-center gap-1 px-3 py-1.5 text-sm font-bold ${sub === k ? "bg-sky-500 text-white" : "text-slate-600"}`}><I size={14} /> {l}</button>)}</div>
-                <span className="text-xs text-slate-500">What the factory sells, priced per piece. Packages bundle services for a client program.</span>
+                <span className="text-xs text-slate-500">What Yaikh sells: modules priced per month (services one-off). Plans bundle modules for a client.</span>
                 <button onClick={() => setAdding(sub)} className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold bg-sky-500 text-white"><Plus size={15} /> {sub === "services" ? "Add service" : "Create package"}</button>
               </div>
               {sub === "services" ? (
@@ -142,7 +142,7 @@ export default function Contracts() {
                         <div className="text-[10px] font-black uppercase text-slate-400 mt-2">Included services</div>
                         <div className="flex flex-wrap gap-1 mt-1">{(p.items || []).map((id) => <span key={id} className="text-[10px] px-1.5 py-0.5 rounded bg-sky-50 text-sky-700">{data.products.find((x) => x.no === id)?.name || id}</span>)}</div>
                       </div>
-                      <div className="text-right shrink-0"><div className="text-[10px] font-black uppercase text-slate-400">Per piece</div><div className="text-xl font-black text-slate-800">{money(p.price_pc)}</div></div>
+                      <div className="text-right shrink-0"><div className="text-[10px] font-black uppercase text-slate-400">Per month</div><div className="text-xl font-black text-slate-800">{money(p.price_pc)}</div></div>
                     </div>
                   ))}
                 </div>
@@ -162,11 +162,11 @@ export default function Contracts() {
           </Modal>
         );
       })()}
-      {adding === "services" && <FormModal title="Add service" onClose={() => setAdding(null)} initial={{ unit: "per piece" }}
-        fields={[{ k: "name", label: "Service", required: true, wide: true }, { k: "category", label: "Category", options: ["Cutting", "Sewing CMT", "Laundry", "Decoration", "Finishing", "Quality", "Sourcing"] }, { k: "price_pc", label: "Price $/pc", type: "number", required: true }, { k: "unit", label: "Unit" }, { k: "note", label: "Note", wide: true }]}
+      {adding === "services" && <FormModal title="Add service" onClose={() => setAdding(null)} initial={{ unit: "per month" }}
+        fields={[{ k: "name", label: "Service", required: true, wide: true }, { k: "category", label: "Category", options: ["Module", "AI", "Service", "Custom"] }, { k: "price_pc", label: "Price $/month", type: "number", required: true }, { k: "unit", label: "Unit" }, { k: "note", label: "Note", wide: true }]}
         onSave={(v) => create("products", { ...v, price_pc: Number(v.price_pc) })} />}
       {adding === "packages" && <FormModal title="Create package" onClose={() => setAdding(null)}
-        fields={[{ k: "name", label: "Package name", required: true, wide: true }, { k: "client", label: "For client (optional)", options: mains(data).map((c) => [c.code, c.name]) }, { k: "price_pc", label: "Price $/pc", type: "number", required: true }, { k: "note", label: "Note", wide: true }]}
+        fields={[{ k: "name", label: "Package name", required: true, wide: true }, { k: "client", label: "For client (optional)", options: mains(data).map((c) => [c.code, c.name]) }, { k: "price_pc", label: "Plan $/month", type: "number", required: true }, { k: "note", label: "Note", wide: true }]}
         onSave={(v) => create("packages", { ...v, price_pc: Number(v.price_pc), items: [] })} />}
     </Shell>
   );

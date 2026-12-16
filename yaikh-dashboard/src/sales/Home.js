@@ -10,10 +10,10 @@ import { useForce, SF_STAGE_META, followupsOf, subscriptions, renewals } from ".
 
 export const GROUPS = [
   { key: "clients", title: "Clients", km: "អតិថិជន", sub: "Who we sell to", icon: Users, c: "emerald",
-    topics: [["customers", "Customers"], ["main", "Main clients"], ["group", "Group clients"]] },
+    topics: [["customers", "Customers"], ["main", "Companies"], ["group", "Partner sub-clients"]] },
   { key: "contracts", title: "Contracts & Packages", km: "កិច្ចសន្យា និងកញ្ចប់", sub: "What we sell and the paperwork behind it", icon: FileSignature, c: "violet",
-    topics: [["customer", "Customer contracts"], ["generate", "Generate contract"], ["templates", "Contract templates"], ["packages", "Services & packages"]] },
-  { key: "pipeline", title: "Sales Pipeline", km: "ដំណើរការលក់", sub: "From first request to confirmed order", icon: Filter, c: "blue",
+    topics: [["customer", "Customer contracts"], ["generate", "Generate contract"], ["templates", "Contract templates"], ["packages", "Modules & plans"]] },
+  { key: "pipeline", title: "Sales Pipeline", km: "ដំណើរការលក់", sub: "Requests, meetings, follow-ups · same 5 steps", icon: Filter, c: "blue",
     topics: [["requests", "Sale requests"], ["meetings", "Meetings"], ["followups", "Follow-ups"], ["process", "Sales process"]] },
   { key: "finance", title: "Billing & Finance", km: "វិក្កយបត្រ និងហិរញ្ញវត្ថុ", sub: "Money in and sales costs", icon: Landmark, c: "amber",
     topics: [["records", "Sales records"], ["invoices", "Invoices"], ["reminders", "Invoice reminders"], ["expenses", "Sales expenses"]] },
@@ -149,7 +149,7 @@ export default function SalesHome() {
               </div>
             </div>
             <div>
-              <div className="text-[11px] font-black uppercase tracking-wide text-slate-500 mb-1.5">Sales desk <span className="font-normal normal-case text-slate-400">· buyers, orders and the paperwork</span></div>
+              <div className="text-[11px] font-black uppercase tracking-wide text-slate-500 mb-1.5">Sales desk <span className="font-normal normal-case text-slate-400">· the same companies and invoices as Sales Force</span></div>
               <div className="grid grid-cols-2 gap-2">
                 {GROUPS.map((g) => (
                   <div key={g.key} className="rounded-xl bg-white border border-slate-200 p-2.5 hover:border-slate-300">

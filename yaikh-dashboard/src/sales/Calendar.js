@@ -8,7 +8,7 @@ import { Shell, useSales, money0, dLabel, clientName, MONTHS, addDays } from "./
 const TYPES = [
   ["request", "Sale requests", "bg-blue-500", "pipeline?tab=requests"], ["meeting", "Meetings", "bg-violet-500", "pipeline?tab=meetings"],
   ["followup", "Follow-ups", "bg-cyan-500", "pipeline?tab=followups"], ["presentation", "Presentations", "bg-indigo-500", "pipeline?tab=process"],
-  ["sample", "Samples", "bg-fuchsia-500", "pipeline?tab=process"], ["invoice", "Invoices issued", "bg-emerald-500", "finance?tab=invoices"],
+  ["sample", "Demos & test domains", "bg-fuchsia-500", "pipeline?tab=process"], ["invoice", "Invoices issued", "bg-emerald-500", "finance?tab=invoices"],
   ["due", "Invoices due", "bg-amber-500", "finance?tab=reminders"], ["expense", "Expenses", "bg-rose-500", "finance?tab=expenses"],
   ["contract", "Contracts", "bg-slate-600", "contracts?tab=customer"], ["renewal", "Renewals", "bg-orange-500", "finance?tab=reminders"],
 ];

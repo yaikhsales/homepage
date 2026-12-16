@@ -10,7 +10,6 @@
  * Contracting: NDA first, then the system sales contract (direct / intermediary / custom + maintenance);
  *   institutional agreements & MOUs (not sales); renewals 90/60/30 days; subscription fees.
  */
-import { SALES_TEAM } from "@/lib/sales";
 
 export const SF_SEED_VERSION = 1;
 export const SF_COLLECTIONS = {
@@ -32,6 +31,8 @@ export const INST_TYPES = ["Partnership", "MOU", "Vendor", "Data centre"];
 export const INST_STATUSES = ["draft", "active", "renewal due", "expired", "renewed"];
 export const MEETING_KINDS = ["presentation", "demo"];
 export const SF_TODAY = "2026-12-17";
+// fake sales team (same people and order as SALES_TEAM in lib/sales.ts)
+export const SF_STAFF = ["Sok Dara", "Chan Rachana", "Lim Vibol", "Heng Sreypov", "Kim Sopheak", "Mao Vanna"];
 
 function rng(seed: number) {
   let a = seed >>> 0;
@@ -139,7 +140,7 @@ export function seedSalesForce() {
   const R = rng(20261218);
   const pick = <T,>(a: T[]) => a[Math.floor(R() * a.length)];
   const between = (lo: number, hi: number) => lo + R() * (hi - lo);
-  const STAFF = SALES_TEAM.map((s) => s.name);
+  const STAFF = SF_STAFF;
   const today = SF_TODAY;
   const companies: Record<string, unknown>[] = [];
   const meetings: Record<string, unknown>[] = [];

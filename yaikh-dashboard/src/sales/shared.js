@@ -87,8 +87,9 @@ export function Chip({ s, tone, children }) {
   return <span className={`inline-block rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase whitespace-nowrap ${TONE[tone || STATUS_TONE[s] || "slate"]}`}>{children || String(s || "").replace("_", " ")}</span>;
 }
 export const STAGES = [
-  ["lead", "Lead", "អតិថិជនសក្តានុពល"], ["quotation", "Quotation", "សម្រង់តម្លៃ"], ["sampling", "Sampling", "គំរូ"],
-  ["negotiation", "Negotiation", "ចរចា"], ["won", "Won · order", "ទទួលបានការបញ្ជាទិញ"], ["lost", "Lost", "បាត់បង់"],
+  // same 5 steps as Sales Force (keys kept: lead=contact · quotation=presentation · sampling=demo · negotiation=test · won=billing)
+  ["lead", "First contact", "ទំនាក់ទំនងដំបូង"], ["quotation", "Presentation", "បទបង្ហាញលើកដំបូង"], ["sampling", "Demo", "សាកល្បងផ្ទាល់"],
+  ["negotiation", "Test domain", "ដែនសាកល្បង"], ["won", "Paying", "វិក្កយបត្រ និងការបង់ប្រាក់"], ["lost", "Lost", "បាត់បង់"],
 ];
 
 // ---- page shell (one top bar on the site: no back arrow or logo here)

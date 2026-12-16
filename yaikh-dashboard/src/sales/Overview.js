@@ -1,5 +1,5 @@
-/* Sales Overview — income KPIs + the 4-year (2026–2029) quarter-by-quarter forecast per main client, expandable to its
- * group clients (divisions). Views: one year by quarter or month, or all 4 years side by side. */
+/* Sales Overview — income KPIs + the 4-year (2026–2029) quarter-by-quarter forecast per company. Same data as Sales Force:
+ * the 35 companies, the IEWS invoices (2026 = actual invoiced) and the plan fees; a partner expands to its sub-clients. Views: one year by quarter or month, or all 4 years side by side. */
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { DollarSign, Users, Receipt, TrendingUp, Target, ChevronRight, ChevronDown, Download } from "lucide-react";
@@ -28,7 +28,8 @@ export default function Overview() {
     const fYear = (c, y) => [1, 2, 3, 4].reduce((a, qq) => a + (c.forecast?.[`${y}Q${qq}`] || 0), 0);
     return {
       collected, invoiced, n: inv.length, avg: inv.length ? invoiced / inv.length : 0,
-      mainsN: ms.length, groupsN: (data.clients || []).length - ms.length, pending: ms.filter((c) => c.status !== "active").length,
+      mainsN: ms.length, groupsN: (data.clients || []).length - ms.length, paying: ms.filter((c) => c.status === "active").length,
+      test: ms.filter((c) => c.status === "pending").length, pipe: ms.filter((c) => c.status === "prospect").length,
       runRate: ms.filter((c) => c.status === "active").reduce((a, c) => a + (c.pricing_mo || 0), 0),
       fYear, fcThis: ms.reduce((a, c) => a + fYear(c, Number(yr)), 0),
     };
@@ -43,9 +44,7 @@ export default function Overview() {
   const rows = useMemo(() => {
     if (!data) return [];
     return mains(data).filter((c) => {
-      if (filter === "groups" && !c.groups) return false;
-      if (filter === "single" && c.groups) return false;
-      if (filter.startsWith("IND-") && c.code !== filter) return false;
+      if (["active", "pending", "prospect"].includes(filter) && c.status !== filter) return false;
       return match(q, c.name, c.legal, c.code, c.short, ...groupsOf(data, c.code).map((g) => g.name));
     });
   }, [data, filter, q]);
@@ -71,7 +70,6 @@ export default function Overview() {
   };
 
   const ms = data ? mains(data) : [];
-  const withGroups = ms.filter((c) => c.groups);
   return (
     <Shell title="Sales Overview" km="ទិដ្ឋភាពទូទៅការលក់" sub="Client income, accounts and the 4-year quarter-to-quarter forecast" err={err} onRetry={reload} loading={!data && !err}
       right={<>
@@ -82,20 +80,20 @@ export default function Overview() {
         <div className="space-y-3">
           <div className="grid grid-cols-2 xl:grid-cols-5 gap-2">
             <Kpi icon={DollarSign} label={`Income collected ${today.slice(0, 4)}`} value={kmoney(k.collected)} sub={`${k.n} invoices · ${kmoney(k.invoiced)} invoiced`} c="text-emerald-600" />
-            <Kpi icon={Users} label="Client accounts" value={k.mainsN + k.groupsN} sub={`${k.mainsN} main · ${k.groupsN} group · ${k.pending} pending`} c="text-indigo-600" />
-            <Kpi icon={Receipt} label="Average invoice" value={kmoney(k.avg)} sub="per shipment invoice" c="text-slate-800" />
-            <Kpi icon={TrendingUp} label="Monthly run-rate" value={kmoney(k.runRate)} sub="Q4 forecast ÷ 3, active clients" c="text-violet-600" />
+            <Kpi icon={Users} label="Client companies" value={k.mainsN} sub={`${k.paying} paying · ${k.test} test · ${k.pipe} pipeline`} c="text-indigo-600" />
+            <Kpi icon={Receipt} label="Average invoice" value={kmoney(k.avg)} sub="monthly subscription (IEWS)" c="text-slate-800" />
+            <Kpi icon={TrendingUp} label="Monthly run-rate" value={kmoney(k.runRate)} sub={`${k.paying} paying plans · = Subscriptions`} c="text-violet-600" />
             <Kpi icon={Target} label={`Forecast ${today.slice(0, 4)}`} value={kmoney(k.fcThis)} sub={`actual invoiced ${k.fcThis ? Math.round((k.invoiced / k.fcThis) * 100) : 0}% of it`} c="text-amber-600" />
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white">
             <div className="p-3 border-b border-slate-100 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <div className="mr-2"><div className="font-black text-slate-800">Sales forecast summary</div><div className="text-[11px] text-slate-400">Quarter-to-quarter income forecast per main client and its group clients (2026–2029)</div></div>
+                <div className="mr-2"><div className="font-black text-slate-800">Sales forecast summary</div><div className="text-[11px] text-slate-400">2026 = invoiced from IEWS · 2027–29 = plan fees + pipeline × chance of signing</div></div>
                 <div className="ml-auto flex items-center gap-2"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter client…" className={`${inputCls} w-44`} /><button onClick={exportCsv} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 text-slate-600 hover:bg-slate-50"><Download size={14} /> CSV</button></div>
               </div>
               <div className="flex flex-wrap gap-1">
-                {[["all", `All main clients (${ms.length})`], ["groups", `With group clients (${withGroups.length})`], ["single", `Single clients (${ms.length - withGroups.length})`], ...withGroups.map((c) => [c.code, `${c.name} (${c.groups})`])].map(([kk, l]) => (
+                {[["all", `All companies (${ms.length})`], ["active", `Paying (${k.paying})`], ["pending", `Test domain (${k.test})`], ["prospect", `Pipeline (${k.pipe})`]].map(([kk, l]) => (
                   <button key={kk} onClick={() => setFilter(kk)} className={`px-2 py-1 rounded-lg text-[11px] font-bold border ${filter === kk ? "bg-indigo-600 text-white border-indigo-600" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}>{l}</button>
                 ))}
               </div>
@@ -110,8 +108,8 @@ export default function Overview() {
               <table className="w-full min-w-[760px]">
                 <thead className="bg-slate-50 border-b border-slate-100">
                   <tr>
-                    <th className="px-2.5 py-2 text-left text-[10px] font-black uppercase text-slate-400 sticky left-0 bg-slate-50">Client / organisation</th>
-                    <th className="px-2 py-2 text-center text-[10px] font-black uppercase text-slate-400">Groups</th>
+                    <th className="px-2.5 py-2 text-left text-[10px] font-black uppercase text-slate-400 sticky left-0 bg-slate-50">Company</th>
+                    <th className="px-2 py-2 text-center text-[10px] font-black uppercase text-slate-400">Sub-clients</th>
                     {cols.map((c) => <th key={c.key} className="px-2 py-2 text-right text-[10px] font-black uppercase text-indigo-600 whitespace-nowrap">{c.label}{c.sub && <div className="font-normal normal-case text-slate-400">{c.sub}</div>}</th>)}
                     <th className="px-2 py-2 text-right text-[10px] font-black uppercase text-slate-700 bg-emerald-50">{all ? "2026–29 total" : `${year} total`}</th>
                     <th className="px-2 py-2 text-right text-[10px] font-black uppercase text-slate-400">{all ? "CAGR" : "vs last year"}</th>
@@ -120,7 +118,7 @@ export default function Overview() {
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs">
                   <tr className="bg-slate-900 text-white font-bold">
-                    <td className="px-2.5 py-2 sticky left-0 bg-slate-900">Σ Grand total · {rows.length} main clients</td>
+                    <td className="px-2.5 py-2 sticky left-0 bg-slate-900">Σ Grand total · {rows.length} companies</td>
                     <td className="px-2 py-2 text-center">{rows.reduce((a, c) => a + (c.groups || 0), 0)}</td>
                     {cols.map((c) => <td key={c.key} className="px-2 py-2 text-right tabular-nums">{money0(c.val(sumFc))}</td>)}
                     <td className="px-2 py-2 text-right tabular-nums bg-emerald-700">{money0(total(sumFc))}</td>
@@ -136,14 +134,14 @@ export default function Overview() {
                             <button onClick={() => gs.length && setOpen({ ...open, [c.code]: !open[c.code] })} className="flex items-center gap-2 text-left">
                               {gs.length ? (open[c.code] ? <ChevronDown size={14} className="text-slate-400" /> : <ChevronRight size={14} className="text-slate-400" />) : <span className="w-3.5" />}
                               <span className="w-9 h-7 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-black flex items-center justify-center shrink-0">{c.short}</span>
-                              <span className="min-w-0"><span className="block font-bold text-slate-800 truncate">{c.name}</span><span className="block text-[10px] text-slate-400 truncate">{c.code} · {c.country} · {c.incoterm}</span></span>
+                              <span className="min-w-0"><span className="block font-bold text-slate-800 truncate">{c.name}</span><span className="block text-[10px] text-slate-400 truncate">{c.code} · {c.incoterm}{c.domain ? ` · ${c.domain}` : ""}</span></span>
                             </button>
                           </td>
                           <td className="px-2 py-2 text-center">{c.groups || "—"}</td>
                           {cols.map((x) => { const v = x.val(c.forecast); return <td key={x.key} className={`px-2 py-2 text-right tabular-nums ${v ? "text-slate-700" : "text-slate-300"}`}>{money0(v)}</td>; })}
                           <td className="px-2 py-2 text-right tabular-nums font-bold bg-emerald-50/60">{money0(total(c.forecast))}</td>
                           <td className={`px-2 py-2 text-right tabular-nums ${g == null ? "text-slate-300" : g >= 0 ? "text-emerald-600" : "text-rose-600"}`}>{g == null ? "—" : `${g >= 0 ? "+" : ""}${g.toFixed(1)}%`}</td>
-                          <td className="px-2 py-2">{c.status === "active" ? (c.end ? <Chip tone="amber">ends {c.end.slice(0, 7)}</Chip> : <Chip tone="emerald">Contracted</Chip>) : <Chip tone="blue">starts {c.since.slice(0, 7)}</Chip>}</td>
+                          <td className="px-2 py-2">{c.status === "active" ? (c.end && c.end <= new Date(Date.parse(`${today}T00:00:00Z`) + 90 * 864e5).toISOString().slice(0, 10) ? <Chip tone="amber">ends {c.end.slice(0, 7)}</Chip> : <Chip tone="emerald">Paying</Chip>) : c.status === "pending" ? <Chip tone="amber">Test domain</Chip> : <Chip tone="blue">Pipeline</Chip>}</td>
                         </tr>
                         {open[c.code] && gs.map((gr) => {
                           const fc = scaled(c.forecast, gr.share);

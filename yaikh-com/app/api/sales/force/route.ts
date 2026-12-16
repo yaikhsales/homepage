@@ -16,10 +16,11 @@
  */
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongo";
+import { ensureSalesForce } from "@/lib/sales-view";
 import { todayPP } from "@/lib/contracts";
 import { SALES_TEAM } from "@/lib/sales";
 import {
-  SF_COLLECTIONS, SF_SEED_VERSION, SF_STAGES, seedSalesForce, type SfKind, SF_SOURCES, DOMAIN_STATUSES, CONTRACT_TYPES, CONTRACT_STATUSES,
+  SF_COLLECTIONS, SF_STAGES, type SfKind, SF_SOURCES, DOMAIN_STATUSES, CONTRACT_TYPES, CONTRACT_STATUSES,
   NDA_STATUSES, INST_TYPES, INST_STATUSES, MEETING_KINDS,
 } from "@/lib/sales-force";
 
@@ -35,37 +36,7 @@ const day = (v: unknown) => (typeof v === "string" && DAY.test(v) ? v : "");
 const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) && n >= 0 && n < 1e9 ? n : 0; };
 const oneOf = (v: unknown, list: readonly string[], d: string) => (list.includes(String(v)) ? String(v) : d);
 
-async function ensureSeed(db: Db) {
-  const meta = db.collection("sales_meta");
-  const cur = (await meta.findOne({ _id: "sf-seed" as unknown as never })) as { version?: number } | null;
-  const have = await db.collection(SF_COLLECTIONS.companies).estimatedDocumentCount();
-  if (have && (cur?.version || 0) >= SF_SEED_VERSION) return;
-  try {
-    await meta.insertOne({ _id: `sf-lock-v${SF_SEED_VERSION}` as unknown as never, at: new Date() });
-  } catch {
-    for (let i = 0; i < 30; i++) {
-      const m = (await meta.findOne({ _id: "sf-seed" as unknown as never })) as { version?: number } | null;
-      if ((m?.version || 0) >= SF_SEED_VERSION) return;
-      await new Promise((r) => setTimeout(r, 300));
-    }
-    return;
-  }
-  if (have) {
-    for (const [kind, coll] of Object.entries(SF_COLLECTIONS)) {
-      const docs = await db.collection(coll).find({}).toArray();
-      const bak = db.collection(`sales_bak_sf_v${cur?.version || 0}_${kind}`);
-      await bak.deleteMany({});
-      if (docs.length) await bak.insertMany(docs);
-    }
-  }
-  const data = seedSalesForce();
-  for (const [kind, coll] of Object.entries(SF_COLLECTIONS)) {
-    const docs = data[kind as SfKind] as Record<string, unknown>[];
-    await db.collection(coll).deleteMany({});
-    if (docs.length) await db.collection(coll).insertMany(docs.map((d) => ({ ...d })));
-  }
-  await meta.updateOne({ _id: "sf-seed" as unknown as never }, { $set: { version: SF_SEED_VERSION, at: new Date() } }, { upsert: true });
-}
+const ensureSeed = (db: Db) => ensureSalesForce(db); // shared with /api/sales (lib/sales-view.ts)
 
 export async function GET() {
   try {

@@ -42,8 +42,8 @@ export default function Pipeline() {
               <>
                 <div className="text-xs text-slate-500">Incoming product and price requests (RFQs) from clients. {data.requests.length} records.</div>
                 <StatusCards value={st} onPick={setSt} items={[["new", "New"], ["reviewing", "Reviewing"], ["approved", "Approved"], ["rejected", "Rejected"], ["closed", "Closed"]].map(([k, l]) => [k, l, lists.req[k] || 0])} />
-                <div className="flex items-center gap-2"><Search value={q} onChange={setQ} placeholder="Search client, style or reference…" /><button onClick={() => setAdding("requests")} className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold bg-slate-900 text-white"><Plus size={15} /> New request</button></div>
-                <Table head={<><Th>ID</Th><Th>Client</Th><Th>Product / style</Th><Th>Division</Th><Th right>Qty</Th><Th right>Target $/pc</Th><Th right>Amount</Th><Th>Priority</Th><Th>Assigned</Th><Th>Date</Th><Th>Status</Th></>} empty={!rows.length && "No requests found."}>
+                <div className="flex items-center gap-2"><Search value={q} onChange={setQ} placeholder="Search company, request or reference…" /><button onClick={() => setAdding("requests")} className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold bg-slate-900 text-white"><Plus size={15} /> New request</button></div>
+                <Table head={<><Th>ID</Th><Th>Client</Th><Th>Request</Th><Th>Size</Th><Th right>Months</Th><Th right>Target $/mo</Th><Th right>Amount</Th><Th>Priority</Th><Th>Assigned</Th><Th>Date</Th><Th>Status</Th></>} empty={!rows.length && "No requests found."}>
                   {rows.map((r) => (
                     <tr key={r.no} className="hover:bg-slate-50">
                       <Td className="font-mono text-[11px]">{r.no}</Td><Td className="font-bold">{cn(r.client)}</Td><Td>{r.product}</Td><Td className="text-slate-500">{r.facility}</Td>
@@ -103,7 +103,7 @@ export default function Pipeline() {
             const val = (s) => data.deals.filter((d) => d.stage === s).reduce((a, d) => a + d.value, 0);
             return (
               <>
-                <div className="text-xs text-slate-500">Every deal from lead to confirmed order: presentations, samples, order items, invoices, payments and contracts in one timeline.</div>
+                <div className="text-xs text-slate-500">Every company from first contact to paying: presentations, demos and the test domain, plan, IEWS invoices, payments and contracts in one timeline.</div>
                 <div className="grid grid-cols-3 xl:grid-cols-6 gap-2">
                   {STAGES.map(([k, l, km]) => (
                     <button key={k} onClick={() => setSt(st === k ? "all" : k)} className={`rounded-xl border px-3 py-2 text-left bg-white ${st === k ? "border-indigo-400 ring-2 ring-indigo-100" : "border-slate-200 hover:border-slate-300"}`}>
@@ -112,7 +112,7 @@ export default function Pipeline() {
                     </button>
                   ))}
                 </div>
-                <div className="flex items-center gap-2"><Search value={q} onChange={setQ} placeholder="Search client, program or owner…" /><span className="text-xs text-slate-500">Weighted open pipeline <b>{kmoney(data.deals.filter((d) => !["won", "lost"].includes(d.stage)).reduce((a, d) => a + d.value * d.probability / 100, 0))}</b></span><button onClick={() => setAdding("deals")} className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold bg-slate-900 text-white"><Plus size={15} /> Add new sale</button></div>
+                <div className="flex items-center gap-2"><Search value={q} onChange={setQ} placeholder="Search company, plan or owner…" /><span className="text-xs text-slate-500">Weighted open pipeline <b>{kmoney(data.deals.filter((d) => !["won", "lost"].includes(d.stage)).reduce((a, d) => a + d.value * d.probability / 100, 0))}</b></span><button onClick={() => setAdding("deals")} className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold bg-slate-900 text-white"><Plus size={15} /> Add new sale</button></div>
                 <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-100">
                   {rows.map((d) => {
                     const t = d.timeline || {};
@@ -120,7 +120,7 @@ export default function Pipeline() {
                       <div key={d.no}>
                         <div className="flex items-center gap-3 px-3 py-2 hover:bg-slate-50 cursor-pointer" onClick={() => setOpen({ ...open, [d.no]: !open[d.no] })}>
                           {open[d.no] ? <ChevronDown size={15} className="text-slate-400" /> : <ChevronRight size={15} className="text-slate-400" />}
-                          <div className="min-w-0 flex-1"><div className="font-bold text-sm text-slate-800 truncate">{d.title}</div><div className="text-[10px] text-slate-400">{d.no} · {d.owner} · {Number(d.qty).toLocaleString()} pcs × {money(d.price_pc)}</div></div>
+                          <div className="min-w-0 flex-1"><div className="font-bold text-sm text-slate-800 truncate">{d.title}</div><div className="text-[10px] text-slate-400">{d.no} · {d.owner} · {money(d.price_pc)}/month</div></div>
                           <Chip s={d.stage}>{STAGES.find((s) => s[0] === d.stage)?.[1]}</Chip>
                           <div className="text-[11px] text-slate-500 w-40 hidden xl:block">{dLabel(d.start)} → {dLabel(d.end)}</div>
                           <div className="w-24 text-right font-black text-sm">{money0(d.value)}</div>
@@ -129,8 +129,8 @@ export default function Pipeline() {
                         {open[d.no] && (
                           <div className="px-4 pb-3 pt-1 border-l-4 border-amber-300 ml-4 grid grid-cols-1 xl:grid-cols-2 gap-2">
                             <Section title="Presentations" rows={t.presentations} cols={[["date", "Date", dLabel], ["type", "Type"], ["notes", "Notes"]]} />
-                            <Section title="Samples" rows={t.samples} cols={[["date", "Date", dLabel], ["kind", "Sample"], ["status", "Status", (v) => <Chip s={v === "approved" ? "approved" : "pending"}>{v}</Chip>]]} />
-                            <Section title="Order items" rows={t.items} cols={[["name", "Item"], ["type", "Terms"], ["qty", "Qty", (v) => Number(v).toLocaleString()], ["price", "$/pc", (v) => money(v)]]} />
+                            <Section title="Demos & test domain" rows={t.samples} cols={[["date", "Date", dLabel], ["kind", "Step"], ["status", "Status", (v) => <Chip s={v === "approved" ? "approved" : "pending"}>{v}</Chip>]]} />
+                            <Section title="Plan" rows={t.items} cols={[["name", "Plan"], ["type", "Contract"], ["qty", "Sites", (v) => Number(v).toLocaleString()], ["price", "$/month", (v) => money(v)]]} />
                             <Section title="Invoices" rows={t.invoices} cols={[["no", "Ref"], ["amount", "Amount", (v) => money(v)], ["status", "Status", (v) => <Chip s={v} />]]} />
                             <Section title="Payments" rows={t.payments} cols={[["date", "Date", dLabel], ["invoice", "Invoice"], ["amount", "Amount", (v) => money(v)], ["method", "Method"]]} />
                             <Section title="Contracts" rows={t.contracts} cols={[["date", "Date", dLabel], ["template", "Template"]]} />
@@ -154,16 +154,16 @@ export default function Pipeline() {
       )}
 
       {adding === "requests" && <FormModal title="New sale request" onClose={() => setAdding(null)} initial={{ date: today, priority: "medium" }}
-        fields={[{ k: "client", label: "Client", options: clientOpts, required: true, wide: true }, { k: "product", label: "Product / style", required: true, wide: true }, { k: "qty", label: "Quantity (pcs)", type: "number", required: true }, { k: "target_price", label: "Target price $/pc", type: "number", required: true }, { k: "priority", label: "Priority", options: ["high", "medium", "low"] }, { k: "assigned", label: "Assigned to", options: staff }, { k: "date", label: "Date", type: "date" }, { k: "facility", label: "Division / facility" }]}
+        fields={[{ k: "client", label: "Client", options: clientOpts, required: true, wide: true }, { k: "product", label: "Request (plan / module)", required: true, wide: true }, { k: "qty", label: "Months", type: "number", required: true }, { k: "target_price", label: "Target fee $/month", type: "number", required: true }, { k: "priority", label: "Priority", options: ["high", "medium", "low"] }, { k: "assigned", label: "Assigned to", options: staff }, { k: "date", label: "Date", type: "date" }, { k: "facility", label: "Size (workers / factories)" }]}
         onSave={(v) => create("requests", { ...v, qty: Number(v.qty), target_price: Number(v.target_price), amount: Number(v.qty) * Number(v.target_price) })} />}
       {adding === "meetings" && <FormModal title="New meeting" onClose={() => setAdding(null)} initial={{ date: today, time: "10:00", duration_h: 1, type: "Online", attendees: 2 }}
-        fields={[{ k: "client", label: "Client", options: clientOpts, required: true, wide: true }, { k: "agenda", label: "Agenda", required: true, wide: true }, { k: "date", label: "Date", type: "date", required: true }, { k: "time", label: "Time", type: "time" }, { k: "duration_h", label: "Hours", type: "number" }, { k: "type", label: "Type", options: ["Online", "Factory visit", "Buyer office"] }, { k: "attendees", label: "People", type: "number" }, { k: "host", label: "Host", options: staff }]}
+        fields={[{ k: "client", label: "Client", options: clientOpts, required: true, wide: true }, { k: "agenda", label: "Agenda", required: true, wide: true }, { k: "date", label: "Date", type: "date", required: true }, { k: "time", label: "Time", type: "time" }, { k: "duration_h", label: "Hours", type: "number" }, { k: "type", label: "Type", options: ["Online", "Client factory", "Yaikh office"] }, { k: "attendees", label: "People", type: "number" }, { k: "host", label: "Host", options: staff }]}
         onSave={(v) => create("meetings", { ...v, duration_h: Number(v.duration_h || 1), attendees: Number(v.attendees || 1) })} />}
       {adding === "followups" && <FormModal title="New follow-up" onClose={() => setAdding(null)} initial={{ due: today, method: "Email" }}
         fields={[{ k: "client", label: "Client", options: clientOpts, required: true, wide: true }, { k: "due", label: "Due date", type: "date", required: true }, { k: "method", label: "Method", options: ["Call", "Email", "Visit", "Video call"] }, { k: "assigned", label: "Assigned to", options: staff }, { k: "related", label: "Related (SR / SM / DL no.)" }, { k: "notes", label: "Notes", required: true, wide: true }]}
         onSave={(v) => create("followups", v)} />}
       {adding === "deals" && <FormModal title="Add new sale" onClose={() => setAdding(null)} initial={{ start: today, stage: "lead" }}
-        fields={[{ k: "client", label: "Client", options: clientOpts, required: true, wide: true }, { k: "title", label: "Program / style", required: true, wide: true }, { k: "qty", label: "Quantity (pcs)", type: "number", required: true }, { k: "price_pc", label: "Price $/pc", type: "number", required: true }, { k: "stage", label: "Stage", options: STAGES.map(([k, l]) => [k, l]) }, { k: "owner", label: "Owner", options: staff }, { k: "start", label: "Start", type: "date" }, { k: "end", label: "Contract end", type: "date" }]}
+        fields={[{ k: "client", label: "Client", options: clientOpts, required: true, wide: true }, { k: "title", label: "Plan / scope", required: true, wide: true }, { k: "qty", label: "Months", type: "number", required: true }, { k: "price_pc", label: "Fee $/month", type: "number", required: true }, { k: "stage", label: "Stage", options: STAGES.map(([k, l]) => [k, l]) }, { k: "owner", label: "Owner", options: staff }, { k: "start", label: "Start", type: "date" }, { k: "end", label: "Contract end", type: "date" }]}
         onSave={(v) => create("deals", { ...v, title: `${clientName(data, v.client)} · ${v.title}`, qty: Number(v.qty), price_pc: Number(v.price_pc), value: Number(v.qty) * Number(v.price_pc) })} />}
     </Shell>
   );
