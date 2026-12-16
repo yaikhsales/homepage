@@ -73,6 +73,10 @@ export function placeOf(p, dept, team) {
   const num = Number((String(team || p.line || "").match(/(\d+)/) || [])[1]) || 0;
   const h = hash(p.no || "");
   const boss = /supervisor|manager/i.test(pos);
+  // a real sub-section on the person (workforce_master.sub_section) wins over guessing from the title
+  const own = String(p.sub_section || "").trim();
+  const node = own && DIRECT_TREE[dept]?.find(([n]) => n === own);
+  if (node) return { sub: own, team: num && node[1].includes(`Team ${num}`) ? `Team ${num}` : "" };
   if (dept === "Sewing") return num ? { sub: num <= 10 ? "Section A" : num <= 20 ? "Section B" : "Section C", team: `Team ${num}` } : { sub: "Section A", team: "" };
   if (dept === "Packing & Finishing") {
     if (/export/i.test(pos)) return { sub: "Export warehouse", team: "" };

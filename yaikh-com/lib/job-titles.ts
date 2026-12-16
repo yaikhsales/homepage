@@ -89,4 +89,9 @@ export const DEFAULT_JOB_TITLES: JobTitle[] = [
   t("Packing Office", "Packing Clerk", "បុគ្គលិកការិយាល័យវេចខ្ចប់", "包装文员"),
   t("Security", "Security (Male)", "សន្តិសុខ (ប្រុស)", "保安（男）"),
   t("Security", "Security (Female)", "សន្តិសុខ (ស្រី)", "保安（女）"),
+  // Added 2026-12-17 with Payroll (titles people already had, plus Finishing / Export warehouse workers).
+  t("HR", "Recruiter", "មន្ត្រីជ្រើសរើសបុគ្គលិក", "招聘专员"),
+  t("HR", "Payroll Officer", "មន្ត្រីបើកប្រាក់បៀវត្សរ៍", "薪资专员"),
+  t("Packing & Finishing", "Finishing Worker", "កម្មករបញ្ចប់ផលិតផល", "后整工"),
+  t("Packing & Finishing", "Export Warehouse Worker", "កម្មករឃ្លាំងទំនិញនាំចេញ", "成品出口仓工"),
 ];
