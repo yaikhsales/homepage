@@ -12,7 +12,9 @@
  *        recommendation "increase" writes { field: "basic", old, new, reason: "Performance", effective }
  *        into hr_benefit_overrides (Benefit Profile history) → Payroll + Payslip.
  *   PATCH { no, action: "return", by, note }          back to the supervisor (status returned)
- *   PATCH { no, action: "resubmit", scores, recommendation, increase?, comments?, by }  returned → pending_head
+ *   PATCH { no, action: "resubmit", scores, score_comments?, recommendation, increase?, comments?, by }  returned → pending_head
+ *   PATCH { no, action: "ack", comment? }   the employee acknowledges the evaluation (once) → ack { at, comment }
+ * score_comments: { quality…learning: text } — one comment per scored line (optional).
  * Demo site (TEST FACTORY CO LTD): open like the other YHR demo APIs.
  */
 import { NextResponse } from "next/server";
@@ -38,6 +40,7 @@ type Eval = {
   no: string; employee_no: string; name_en?: string; name_kh?: string; dept: string; title?: string; line?: string | null;
   type: string; period: string; review_date: string; scores: Record<string, number>; average: number; rating: string;
   recommendation: string; increase: Increase; comments: string; status: string;
+  score_comments?: Record<string, string>; ack?: { at: Date; comment: string } | null;
   supervisor?: { by: string; at: Date }; head?: { by: string; at: Date; note?: string }; hr?: { by: string; at: Date; note?: string };
   returned?: { by: string; at: Date; note: string; stage: string } | null;
   applied?: { field: string; old: number; new: number; effective: string; at: Date } | null;
@@ -64,6 +67,13 @@ function readIncrease(v: unknown, rec: string): Increase | "bad" {
   if (!Number.isFinite(value) || value <= 0 || (mode === "pct" ? value > 50 : value > 2000)) return "bad";
   if (!Number.isFinite(old) || old < 0 || old > 1e6) return "bad";
   return { mode, value: money(value), old: money(old), new: money(mode === "pct" ? old * (1 + value / 100) : old + value) };
+}
+function readNotes(v: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!v || typeof v !== "object") return out;
+  const o = v as Record<string, unknown>;
+  for (const k of CRITERIA_KEYS) { const t = str(o[k], 200); if (t) out[k] = t; }
+  return out;
 }
 const avgOf = (s: Record<string, number>) => money(CRITERIA_KEYS.reduce((t, k) => t + s[k], 0) / CRITERIA_KEYS.length);
 
@@ -145,8 +155,8 @@ export async function POST(req: Request) {
     const doc: Eval = {
       no, employee_no, name_en: p.name_en, name_kh: p.name_kh, dept: str(b.dept, 60) || p.section || "Other", title: p.position || "", line: p.line || "",
       type, period: str(b.period, 20) || (type === "annual" ? year : review_date.slice(0, 7)), review_date,
-      scores, average, rating: ratingOf(average), recommendation, increase, comments: str(b.comments, 1000),
-      status: "pending_head", supervisor: { by, at: now }, returned: null, applied: null,
+      scores, score_comments: readNotes(b.score_comments), average, rating: ratingOf(average), recommendation, increase, comments: str(b.comments, 1000),
+      status: "pending_head", ack: null, supervisor: { by, at: now }, returned: null, applied: null,
       ...(b.demo === true ? { demo: true } : {}), createdAt: now, updatedAt: now,
     };
     await col.insertOne(doc);
@@ -185,10 +195,16 @@ export async function PATCH(req: Request) {
       if (increase === "bad") return bad("Give the increase ($ or %) and the current basic.");
       const average = avgOf(scores);
       await col.updateOne({ no }, { $set: {
-        scores, average, rating: ratingOf(average), recommendation, increase, comments: str(b.comments, 1000) || e.comments,
+        scores, score_comments: readNotes(b.score_comments), average, rating: ratingOf(average), recommendation, increase, comments: str(b.comments, 1000) || e.comments,
         status: "pending_head", supervisor: { by: by || e.supervisor?.by || "Supervisor", at: now }, updatedAt: now,
       } });
       return NextResponse.json({ ok: true, status: "pending_head" });
+    }
+    if (action === "ack") {
+      if (e.ack) return bad("Already acknowledged.");
+      if (e.status === "returned") return bad("This evaluation was sent back — wait for the new version.");
+      await col.updateOne({ no }, { $set: { ack: { at: now, comment: str(b.comment, 500) }, updatedAt: now } });
+      return NextResponse.json({ ok: true });
     }
     if (action === "hr_approve") {
       if (e.status !== "pending_hr") return bad("This evaluation is not waiting for HR.");

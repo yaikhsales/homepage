@@ -4,6 +4,8 @@
  *   { no: PE-YYYY-NNN, employee_no, name_en, name_kh, dept, title, line,
  *     type: probation|annual|contract|special, period ("2026", "2026-12" …), review_date,
  *     scores: { quality, output, attendance, teamwork, safety, learning } (1–5 each),
+ *     score_comments: { <criterion>: text } (optional comment per scored line),
+ *     ack: { at, comment } | null  (employee acknowledgement),
  *     average, rating: A|B|C|D|E,
  *     recommendation: none|increase|promotion|confirm|extend|warning,
  *     increase: { mode: usd|pct, value, old, new, effective } | null,

@@ -4,6 +4,7 @@
  *   Evaluations     — list per department (left), status filter; open one for scores, flow and approval.
  *   Review calendar — probation ends, contract renewals and annual (hire anniversary) reviews due; "Evaluate".
  *   Criteria        — the 6 criteria, the A–E scale and what each recommendation does.
+ * Each scored line can carry a comment; the employee acknowledges the evaluation (ack { at, comment }).
  * Flow: supervisor scores → department head → HR. HR approval of a "Salary increase" writes a pay-history
  * row (reason "Performance") into the Benefit Profile history, so Payroll and the Payslip use it.
  * API: /api/hr-perf-evals (+ /api/hr-benefit-people?no= for the current basic). No in-page back arrow.
@@ -284,6 +285,7 @@ function EvalDetail({ no, data, recLabel, typeLabel, onClose, onChanged, onEdit 
               <span className="w-40 text-xs text-slate-600">{c.en}</span>
               <span className="flex gap-0.5">{[1, 2, 3, 4, 5].map((n) => <span key={n} className={`w-5 h-3 rounded-sm ${n <= e.scores[c.key] ? "bg-indigo-500" : "bg-slate-100"}`} />)}</span>
               <span className="text-xs font-bold text-slate-700">{e.scores[c.key]}</span>
+              {e.score_comments?.[c.key] && <span className="text-[11px] text-slate-500 italic truncate" title={e.score_comments[c.key]}>“{e.score_comments[c.key]}”</span>}
             </div>
           ))}
         </div>
@@ -293,6 +295,7 @@ function EvalDetail({ no, data, recLabel, typeLabel, onClose, onChanged, onEdit 
           </div>
           {e.comments && <div><div className="text-[10px] font-black uppercase text-slate-400">Supervisor comments</div><div className="text-sm text-slate-700">{e.comments}</div></div>}
           <div><div className="text-[10px] font-black uppercase text-slate-400 mb-1">Flow</div><Flow e={e} /></div>
+          <Ack e={e} onChanged={onChanged} />
           {e.returned && <div className="rounded-lg bg-rose-50 border border-rose-200 p-2 text-xs text-rose-700"><b>Sent back</b> by {e.returned.by}: {e.returned.note}</div>}
           {(e.head?.note || e.hr?.note) && <div className="text-xs text-slate-500">{e.head?.note && <div>Head: {e.head.note}</div>}{e.hr?.note && <div>HR: {e.hr.note}</div>}</div>}
           {(e.status === "pending_head" || e.status === "pending_hr") && <input value={note} onChange={(x) => setNote(x.target.value)} placeholder="Note (needed to send back)" className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm" />}
@@ -302,12 +305,38 @@ function EvalDetail({ no, data, recLabel, typeLabel, onClose, onChanged, onEdit 
   );
 }
 
+function Ack({ e, onChanged }) {
+  const [c, setC] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  if (e.ack) return <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-2 text-xs text-emerald-800"><b>Acknowledged by {e.name_en}</b> · {fmt(String(e.ack.at).slice(0, 10))}{e.ack.comment ? <div className="italic mt-0.5">“{e.ack.comment}”</div> : null}</div>;
+  if (e.status === "returned") return null;
+  const go = async () => {
+    setBusy(true); setMsg("");
+    const r = await fetch(API, json("PATCH", { no: e.no, action: "ack", comment: c })).then((x) => x.json()).catch(() => ({ ok: false, error: "Network error." }));
+    setBusy(false);
+    if (!r.ok) { setMsg(r.error); return; }
+    onChanged();
+  };
+  return (
+    <div className="rounded-lg border border-slate-200 p-2 space-y-1.5">
+      <div className="text-[10px] font-black uppercase text-slate-400">Employee acknowledgement <span className="normal-case font-normal">· ការទទួលស្គាល់របស់បុគ្គលិក</span></div>
+      <div className="flex gap-2">
+        <input value={c} onChange={(x) => setC(x.target.value)} placeholder="Employee comment (optional)" className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm" />
+        <button disabled={busy} onClick={go} className="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold whitespace-nowrap">I have read it</button>
+      </div>
+      {msg && <div className="text-xs text-rose-600">{msg}</div>}
+    </div>
+  );
+}
+
 function EvalForm({ init, data, onClose, onSaved }) {
   const [people, setPeople] = useState([]);
   const [emp, setEmp] = useState(init.employee_no || "");
   const [type, setType] = useState(init.type || "annual");
   const [date, setDate] = useState(init.review_date || data.today);
   const [scores, setScores] = useState(init.scores || {});
+  const [notes, setNotes] = useState(init.score_comments || {});
   const [rec, setRec] = useState(init.recommendation || "none");
   const [mode, setMode] = useState(init.increase?.mode || "usd");
   const [val, setVal] = useState(init.increase?.value || "");
@@ -341,8 +370,8 @@ function EvalForm({ init, data, onClose, onSaved }) {
     setBusy(true); setMsg("");
     const increase = withRaise && v && basic !== null ? { mode, value: v, old: basic } : null;
     const body = resubmit
-      ? { no: init.no, action: "resubmit", scores, recommendation: rec, increase, comments, by: init.supervisor?.by || "Line supervisor" }
-      : { employee_no: emp, type, review_date: date, scores, recommendation: rec, increase, comments, dept: init.dept || person?.section, by: person?.line ? `${person.line} supervisor` : `${person?.section || ""} supervisor`.trim() };
+      ? { no: init.no, action: "resubmit", scores, score_comments: notes, recommendation: rec, increase, comments, by: init.supervisor?.by || "Line supervisor" }
+      : { employee_no: emp, type, review_date: date, scores, score_comments: notes, recommendation: rec, increase, comments, dept: init.dept || person?.section, by: person?.line ? `${person.line} supervisor` : `${person?.section || ""} supervisor`.trim() };
     const r = await fetch(API, json(resubmit ? "PATCH" : "POST", body)).then((x) => x.json()).catch(() => ({ ok: false, error: "Network error." }));
     setBusy(false);
     if (!r.ok) { setMsg(r.error); return; }
@@ -394,6 +423,7 @@ function EvalForm({ init, data, onClose, onSaved }) {
                 <div className="flex-1 min-w-0"><div className="text-sm font-bold text-slate-800">{c.en}</div><div className="text-[10px] text-slate-400 truncate">{c.km} · {c.hint}</div></div>
                 <div className="flex gap-1">{[1, 2, 3, 4, 5].map((n) => <button key={n} onClick={() => setScores((s) => ({ ...s, [c.key]: n }))} className={`w-7 h-7 rounded-md text-xs font-black ${scores[c.key] === n ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-500 hover:bg-indigo-100"}`}>{n}</button>)}</div>
               </div>
+              <input value={notes[c.key] || ""} onChange={(e) => setNotes((x) => ({ ...x, [c.key]: e.target.value.slice(0, 200) }))} placeholder="Comment on this line (optional)" className="mt-1 w-full rounded-md border border-slate-100 px-2 py-1 text-[11px] text-slate-600" />
             </div>
           ))}
           <div className="mt-2 flex items-center gap-2 rounded-lg bg-slate-50 border border-slate-200 p-2">
