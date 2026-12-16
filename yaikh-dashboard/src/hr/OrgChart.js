@@ -1,4 +1,9 @@
-// HR · Organization chart — Gamini's master chart: a classic top-down box tree (OrgTree.js) from the General
+// HR · Organization chart (2026-12-17 M4 style): ONE slim toolbar row — view picker (Headcount / Master chart /
+// Section list / Worker directory), search, organization picker, Whole company + department chips, Show N staff,
+// − Fit +. The default organization "TEST FACTORY · HQ" is the mac.tl-style chart from ../yhr/org-chart-kit.js
+// (shared with My Team), drawn from the same fake people, departments and teams as Payroll and Benefits.
+// The older views stay in the organization picker. Previously:
+// Gamini's master chart: a classic top-down box tree (OrgTree.js) from the General
 // Manager down to and ENDING at the leaders (GM → factory manager / department managers → supervisors →
 // leaders), every box title + YAI ID with its team size; a sewing supervisor carries "Line 1" / "Line 2" buttons, a section supervisor
 // one button for its section, a leader its line — each opens the section-by-section chart (the custom
@@ -6,11 +11,13 @@
 // "By department", shows group → department → section with headcounts, present / on leave, heads and
 // people loaded in place.
 // Data: {"module":"hr","view":"org-tree"} → tree[], mgmt; people of a node from {"view":"employees", …}.
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, RefreshCw, ChevronDown, ChevronRight, ExternalLink, Users, LayoutGrid } from "lucide-react";
-import { NavCover, useScreenTop } from "../components/ScreenTop";
-import { post, num, GROUP, Person, RoleIcon, HrNav, Chip } from "./hr";
+import { ChevronDown, ChevronRight, ExternalLink, Users, LayoutGrid, Search, X, Minus, Plus, Maximize2 } from "lucide-react";
+import { NAV_BOTTOM } from "../components/ScreenTop";
+import { post, num, GROUP, Person, RoleIcon, Chip, HR_NAV } from "./hr";
+import { buildTree, subtree } from "../yhr/org-tree";
+import { useWorkforce, useMonthLeave, toUnit, titleOf, OrgCanvas, PersonPopup, CHIP, LABEL } from "../yhr/org-chart-kit";
 import OrgTree, { defaultOpen } from "./OrgTree";
 import SewingQualityRoles from "./SewingQualityRoles";
 import YaiOrganization from "./YaiOrganization";
@@ -85,19 +92,41 @@ const Box = ({ node, depth, open, toggle, showPeople, togglePeople, onPerson, gr
 
 const collect = (nodes, kinds, out = []) => { (nodes || []).forEach((n) => { if (kinds.includes(n.kind)) out.push(n.id); collect(n.children, kinds, out); }); return out; };
 
-const OrgChart = ({ onBack }) => {
+const ORGS = [["factory", "TEST FACTORY · HQ"], ["yai", "YAIKH organization"], ["sewing", "Sewing quality roles"], ["mgmt", "Simulated factory (M1)"], ["dept", "Simulated departments (M1)"]];
+
+const OrgChart = () => {
   const navigate = useNavigate();
-  const [topRef, topPad] = useScreenTop();
+  const [mode, setMode] = useState("factory");
+  // ---- TEST FACTORY · HQ: the shared mac.tl-style chart ----
+  const { people, depts, err: wfErr } = useWorkforce();
+  const { statusOn } = useMonthLeave();
+  const [view, setView] = useState("all"); // all | dept:<name>
+  const [q, setQ] = useState("");
+  const [foldPref, setFoldPref] = useState(null);
+  const [pop, setPop] = useState(null);
+  const canvas = useRef(null);
+  const unit = useMemo(() => toUnit(people, depts), [people, depts]);
+  const t = useMemo(() => (unit.people.length ? buildTree(unit) : null), [unit]);
+  const chips = useMemo(() => unit.depts.filter((x) => x.headId && t && x.headId !== t.root), [unit, t]);
+  const focus = useMemo(() => (t && view.startsWith("dept:") ? unit.depts.find((x) => x.id === view.slice(5))?.headId || null : null), [t, view, unit]);
+  const teamIds = useMemo(() => (t ? (focus ? subtree(t, focus) : [...t.byId.keys()]) : []), [t, focus]);
+  const byNo = useMemo(() => new Map(people.map((p) => [p.no, p])), [people]);
+  const leafCount = useMemo(() => teamIds.filter((id) => ["staff", "worker"].includes(t?.byId.get(id)?.level)).length, [teamIds, t]);
+  const s = q.trim().toLowerCase();
+  const isHit = (p) => !!s && [p.name_en, p.name_kh, p.no, titleOf(p), p.dept, p.team].some((x) => String(x || "").toLowerCase().includes(s));
+  const fold = !s && (foldPref ?? leafCount > 40);
+  const pick = (v) => { setView(v); setFoldPref(null); };
+  const onOpen = (kind, p) => (kind === "leave" ? navigate(`/dashboard/hr-leave?emp=${encodeURIComponent(p.no)}&tab=me`) : setPop({ kind, person: p }));
+  const counts = teamIds.reduce((c, id) => { const p = byNo.get(id); if (p) { const st = statusOn(p); c[st] = (c[st] || 0) + 1; } return c; }, {});
+
+  // ---- older views (M1 simulated directory) ----
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [mode, setMode] = useState("yai");
+  const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(() => new Set());
   const [showPeople, setShowPeople] = useState(() => new Set());
   const [mopen, setMopen] = useState(() => new Set());
-  const back = () => (onBack ? onBack() : navigate(-1));
   const onPerson = useCallback((no) => navigate("/dashboard/hr/employee/" + no), [navigate]);
-
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -112,48 +141,84 @@ const OrgChart = ({ onBack }) => {
       setLoading(false);
     }
   }, []);
-  useEffect(() => { load(); }, [load]);
-
+  useEffect(() => { if ((mode === "mgmt" || mode === "dept") && !data && !loading) load(); }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
   const d = data || {};
   const tree = d.tree || [];
   const mgmt = d.mgmt;
-  const toggle = (id) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const togglePeople = (id) => setShowPeople((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const toggle = (id) => setOpen((x) => { const n = new Set(x); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const togglePeople = (id) => setShowPeople((x) => { const n = new Set(x); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const gm = useMemo(() => (mgmt ? { emp_no: mgmt.emp_no, title: mgmt.title, level: mgmt.level } : null), [mgmt]);
 
+  const chipCls = (on) => `shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border whitespace-nowrap ${on ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"}`;
+  const tb = "p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50";
+  const small = "shrink-0 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-50 whitespace-nowrap";
+
   return (
-    <div ref={topRef} style={{ paddingTop: topPad }} className="yai-pa-aware min-h-screen bg-slate-900 text-slate-200 px-3 md:px-5 pb-8 font-sans">
-      <style>{`body.yai-pa-open .yai-pa-aware { padding-right: 436px; }`}</style>
-      <NavCover />
-      <div className="flex flex-wrap items-center gap-2 mb-2">
-        <button onClick={back} className="p-1 -ml-1 hover:bg-slate-700 rounded-full transition-colors text-slate-400 hover:text-white" aria-label="Back"><ArrowLeft size={18} /></button>
-        <h1 className="text-lg font-black text-white leading-none">Organization chart</h1>
-        <HrNav current="org-chart-master" />
-        <div className="ml-auto flex flex-wrap gap-x-3 text-xs text-slate-400">{(mode === "mgmt" || mode === "dept" ? d.summary || [] : []).map((x) => <span key={x.label} className="whitespace-nowrap">{x.label} <b className="text-white tabular-nums">{num(x.value)}</b></span>)}</div>
-        <button onClick={load} className="p-1.5 bg-slate-800 border border-slate-700 rounded-lg hover:bg-slate-700" aria-label="Refresh"><RefreshCw size={14} className={loading ? "animate-spin" : ""} /></button>
-      </div>
-      {error && (mode === "mgmt" || mode === "dept") && <div className="mb-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-200 px-3 py-2 text-sm">{error}</div>}
-      <div className="flex flex-wrap items-center gap-2 mb-3">
-        <div className="inline-flex rounded-lg border border-slate-700 overflow-hidden text-xs">{[["yai", "YAIKH organization"], ["mgmt", "Simulated factory"], ["dept", "Simulated departments"], ["sewing", "Sewing quality roles"]].map(([k, l]) => <button key={k} onClick={() => setMode(k)} className={`px-3 py-1 font-bold ${mode === k ? "bg-white text-slate-900" : "bg-slate-800 text-slate-300 hover:bg-slate-700"}`}>{l}</button>)}</div>
-        {mode === "dept" ? <><button onClick={() => setOpen(new Set(collect(tree, ["group", "department", "section"])))} className="rounded-md border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-700">expand all</button><button onClick={() => setOpen(new Set(collect(tree, ["group"])))} className="rounded-md border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-700">departments only</button><button onClick={() => { setOpen(new Set()); setShowPeople(new Set()); }} className="rounded-md border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-700">collapse all</button></> : null}
-        {(mode === "mgmt" || mode === "dept") && <><button onClick={() => navigate("/dashboard/hr/sections")} className="inline-flex items-center gap-1 rounded-md border border-sky-500/50 bg-sky-500/10 text-sky-200 hover:bg-sky-500/25 px-2 py-1 text-[11px] font-bold"><LayoutGrid size={12} />section-by-section chart (all ID grids)</button>
-        <span className="text-[11px] text-slate-500">GM → Factory Manager → Supervisors → Leaders; the workers are in the section chart (ID grids) · titles for management, employee numbers for everyone · no names, no photos</span>
-        <span className="ml-auto flex gap-1.5"><Chip cls={GROUP.operations.chip}>Operations</Chip><Chip cls={GROUP.administrative.chip}>Administrative</Chip></span></>}
+    <div className="yai-pa-popup fixed left-0 right-0 bottom-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden" style={{ top: NAV_BOTTOM }}>
+      {/* ONE slim toolbar row */}
+      <div className="h-11 px-3 border-b border-slate-100 bg-white shrink-0 flex items-center gap-2">
+        <select value="org-chart-master" onChange={(e) => navigate(HR_NAV.find((n) => n.view === e.target.value).path)} className="shrink-0 rounded-lg border border-slate-800 bg-slate-800 px-1.5 py-1 text-xs font-bold text-white w-40" title="HR view">
+          {HR_NAV.map((n) => <option key={n.view} value={n.view}>{n.title}</option>)}
+        </select>
+        {mode === "factory" && (
+          <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1 w-44 shrink-0">
+            <Search size={14} className="text-slate-400" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a person or job title…" className="w-full bg-transparent text-xs outline-none" />
+            {q && <button onClick={() => setQ("")} className="text-slate-400" aria-label="Clear search"><X size={12} /></button>}
+          </label>
+        )}
+        <select value={mode} onChange={(e) => setMode(e.target.value)} className="shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-1.5 py-1 text-xs font-bold text-indigo-700 w-40" title="Organization">
+          {ORGS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        </select>
+        <div className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
+          {mode === "factory" && <>
+            <button onClick={() => pick("all")} className={chipCls(view === "all")}>Whole company</button>
+            {chips.map((x) => <button key={x.id} onClick={() => pick(`dept:${x.id}`)} className={chipCls(view === `dept:${x.id}`)}>{x.name}</button>)}
+          </>}
+          {mode === "dept" && <>
+            <button onClick={() => setOpen(new Set(collect(tree, ["group", "department", "section"])))} className={small}>expand all</button>
+            <button onClick={() => setOpen(new Set(collect(tree, ["group"])))} className={small}>departments only</button>
+            <button onClick={() => { setOpen(new Set()); setShowPeople(new Set()); }} className={small}>collapse all</button>
+          </>}
+          {(mode === "mgmt" || mode === "dept") && <button onClick={() => navigate("/dashboard/hr/sections")} className={`${small} inline-flex items-center gap-1 text-sky-700 border-sky-200`}><LayoutGrid size={12} />section-by-section chart</button>}
+          {(mode === "mgmt" || mode === "dept") && (d.summary || []).map((x) => <span key={x.label} className="shrink-0 text-[11px] text-slate-500 whitespace-nowrap">{x.label} <b className="text-slate-800 tabular-nums">{num(x.value)}</b></span>)}
+        </div>
+        {mode === "factory" && (
+          <div className="shrink-0 flex items-center gap-1">
+            {leafCount > 0 && <button onClick={() => setFoldPref(!fold)} className={`${tb} text-[11px] font-bold px-2 flex items-center gap-1 ${fold ? "" : "bg-indigo-50 text-indigo-700 border-indigo-200"}`} title="Fold or show staff and workers"><Users size={12} /> {fold ? `Show ${leafCount} staff` : "Fold staff"}</button>}
+            <button onClick={() => canvas.current?.zoomOut()} className={tb} title="Zoom out"><Minus size={14} /></button>
+            <button onClick={() => canvas.current?.fit()} className={`${tb} text-[11px] font-bold px-2 flex items-center gap-1`} title="Fit to width"><Maximize2 size={12} /> Fit</button>
+            <button onClick={() => canvas.current?.zoomIn()} className={tb} title="Zoom in"><Plus size={14} /></button>
+          </div>
+        )}
       </div>
 
-      {mode === "yai" && <YaiOrganization />}
-      {mode === "sewing" && <SewingQualityRoles />}
-      {mode === "dept" && tree.length > 0 && (
-        <div>
-          {gm && <div className="rounded-xl border-2 border-amber-400 bg-slate-800/60 px-3 py-2 mb-2 inline-flex items-center gap-3"><RoleIcon level="gm" size={18} /><button onClick={() => onPerson(gm.emp_no)} className="font-black text-white hover:underline">{gm.title}</button><span className="text-[11px] text-slate-400">{gm.emp_no} · {num(mgmt.team)} people · {num(mgmt.direct)} direct</span></div>}
-          <div className="grid gap-3 xl:grid-cols-2 items-start">
-            {tree.map((g) => <div key={g.id}><Box node={g} depth={0} open={open} toggle={toggle} showPeople={showPeople} togglePeople={togglePeople} onPerson={onPerson} group={g.id} parentLabel="" /></div>)}
-          </div>
+      {mode === "factory" ? (
+        <div className="flex-1 min-h-0 bg-slate-50">
+          {wfErr && <div className="m-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">Could not load the organization. Reload to try again.</div>}
+          {!wfErr && !t && <div className="text-center text-slate-400 text-sm py-10">Loading…</div>}
+          {t && <OrgCanvas ref={canvas} t={t} focus={focus} fold={fold} byNo={byNo} isHit={isHit} q={s} statusOf={(p) => statusOn(p)} onOpen={onOpen} onUnfold={() => setFoldPref(false)} height="100%"
+            badge={(k) => <><b className="text-slate-700">{teamIds.length}</b> people {["present", "leave", "absent"].map((st) => <span key={st} className={`rounded-full border px-1.5 ${CHIP[st]}`}>{LABEL[st]} {counts[st] || 0}</span>)}<span>· {Math.round(k * 100)}%</span></>} />}
+        </div>
+      ) : (
+        <div className="flex-1 min-h-0 overflow-auto bg-slate-900 text-slate-200 px-3 md:px-5 py-3">
+          {mode === "yai" && <YaiOrganization />}
+          {mode === "sewing" && <SewingQualityRoles />}
+          {error && (mode === "mgmt" || mode === "dept") && <div className="mb-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-200 px-3 py-2 text-sm">{error}</div>}
+          {mode === "dept" && tree.length > 0 && (
+            <div>
+              {gm && <div className="rounded-xl border-2 border-amber-400 bg-slate-800/60 px-3 py-2 mb-2 inline-flex items-center gap-3"><RoleIcon level="gm" size={18} /><button onClick={() => onPerson(gm.emp_no)} className="font-black text-white hover:underline">{gm.title}</button><span className="text-[11px] text-slate-400">{gm.emp_no} · {num(mgmt.team)} people · {num(mgmt.direct)} direct</span></div>}
+              <div className="grid gap-3 xl:grid-cols-2 items-start">
+                {tree.map((g) => <div key={g.id}><Box node={g} depth={0} open={open} toggle={toggle} showPeople={showPeople} togglePeople={togglePeople} onPerson={onPerson} group={g.id} parentLabel="" /></div>)}
+              </div>
+            </div>
+          )}
+          {mode === "mgmt" && mgmt && <OrgTree mgmt={mgmt} onPerson={onPerson} open={mopen} setOpen={setMopen} />}
+          {!data && (mode === "mgmt" || mode === "dept") && <div className="rounded-2xl border border-dashed border-slate-700 p-8 text-center text-sm text-slate-500">{loading ? "Loading the organization…" : ""}</div>}
+          {(mode === "mgmt" || mode === "dept") && <p className="mt-3 text-[10px] text-slate-500">{d.as_of ? `As of ${String(d.as_of).replace("T", " ").slice(0, 16)} · ` : ""}simulated factory — employee numbers and roles only, no real person</p>}
         </div>
       )}
-      {mode === "mgmt" && mgmt && <OrgTree mgmt={mgmt} onPerson={onPerson} open={mopen} setOpen={setMopen} />}
-      {!data && (mode === "mgmt" || mode === "dept") && <div className="rounded-2xl border border-dashed border-slate-700 p-8 text-center text-sm text-slate-500">{loading ? "Loading the organization…" : ""}</div>}
-      {(mode === "mgmt" || mode === "dept") && <p className="mt-3 text-[10px] text-slate-500">{d.as_of ? `As of ${String(d.as_of).replace("T", " ").slice(0, 16)} · ` : ""}simulated factory — employee numbers and roles only, no real person</p>}
+      <PersonPopup pop={pop} onClose={() => setPop(null)} statusOf={(p) => statusOn(p)} onOpen={onOpen} />
     </div>
   );
 };

@@ -72,7 +72,8 @@ export function subtree(t, id) {
   return out;
 }
 
-export function layout(t, focus) {
+/** opts.fold: leaf stacks shrink to one "+N people" tile (mac.tl folds staff when a view has over 40). */
+export function layout(t, focus, opts = {}) {
   const kidsOf = (id) => t.kids.get(id) || [];
   const lvOf = (id) => bandOf(t.byId.get(id)?.level);
   const make = (id) => {
@@ -83,7 +84,7 @@ export function layout(t, focus) {
       if (!groups.has(lv)) { const g = { kind: "stack", ids: [], level: lv, kids: [] }; groups.set(lv, g); out.push(g); }
       groups.get(lv).ids.push(k);
     }
-    const kids = out.map((o) => (o.kind === "stack" && o.ids.length === 1 ? { kind: "box", id: o.ids[0], level: o.level, kids: [] } : o));
+    const kids = out.map((o) => (o.kind !== "stack" ? o : opts.fold && (o.level === "staff" || o.level === "worker") ? { ...o, folded: true } : o.ids.length === 1 ? { kind: "box", id: o.ids[0], level: o.level, kids: [] } : o));
     return { kind: "box", id, level: lvOf(id), kids };
   };
   const gmGroup = (kids) => ({ kind: "group", ids: [t.root, ...t.co], level: lvOf(t.root), kids });
@@ -93,7 +94,7 @@ export function layout(t, focus) {
   for (let i = chain.length - 1; i >= 0; i--) top = chain[i] === t.root && t.co.length ? gmGroup([top]) : { kind: "box", id: chain[i], level: lvOf(chain[i]), kids: [top] };
   const all = []; const q = [[top, null]];
   while (q.length) { const [n, p] = q.shift(); n.parent = p; all.push(n); for (const k of n.kids) q.push([k, n]); }
-  const hOf = (n) => (n.kind === "stack" ? n.ids.length * SH + (n.ids.length - 1) * SG + 2 * SP : n.kind === "group" ? BH + 12 : BH);
+  const hOf = (n) => (n.kind === "stack" ? (n.folded ? SH + 2 * SP : n.ids.length * SH + (n.ids.length - 1) * SG + 2 * SP) : n.kind === "group" ? BH + 12 : BH);
   const wOf = (n) => (n.kind === "stack" ? BW + 2 * SP : n.kind === "group" ? n.ids.length * (BW + 8) + 4 : BW);
   const bs = Object.fromEntries(BAND.map((b) => [b, 0]));
   for (let it = 0; it < 40; it++) {
