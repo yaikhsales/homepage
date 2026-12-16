@@ -331,7 +331,8 @@ const YHR = ({ onBack }) => {
                             } else if (module.title === "FWCMS") {
                               handleFWCMSClick();
                             } else if (module.title === "Benefit Profile") {
-                              setShowBenefitSubMenu(true);
+                              // Canteen removed (Gamini 12-16): go straight to the Benefit Profile page.
+                              navigate("/dashboard/benefit-profile");
                             }
                           } else {
                             // Navigate to respective module pages
@@ -343,7 +344,6 @@ const YHR = ({ onBack }) => {
                               Payroll: "/dashboard/payroll",
                               "Visa and Work Permit":
                                 "/dashboard/visa-work-permit",
-                              Canteen: "/dashboard/canteen",
                             };
 
                             // No HR resign page yet: the HR PA takes it.
@@ -617,22 +617,6 @@ const YHR = ({ onBack }) => {
                 </div>
                 <span className="relative z-10 font-bold text-lg sm:text-xl drop-shadow-md text-center">
                   Benefit
-                </span>
-              </button>
-              <button
-                onClick={() => navigate("/dashboard/canteen")}
-                className="bg-gradient-to-br from-cyan-500 to-cyan-600 text-white p-10 rounded-xl shadow-lg shadow-cyan-200 hover:shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 flex flex-col items-center justify-center gap-5 min-h-[200px] relative overflow-hidden group"
-              >
-                <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <div className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center bg-white rounded-xl p-3 shadow-lg">
-                  <img
-                    src={process.env.PUBLIC_URL + "/assets/icons/sub-icons/food-canteen.png"}
-                    alt="Canteen"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-                <span className="relative z-10 font-bold text-lg sm:text-xl drop-shadow-md">
-                  Canteen
                 </span>
               </button>
             </div>
