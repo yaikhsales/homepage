@@ -30,6 +30,8 @@ const STATE = {
 };
 const Chip = ({ s }) => <span className={`inline-block rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase whitespace-nowrap ${STATE[s] || STATE.draft}`}>{s}</span>;
 const leftTone = (d) => (d == null ? "text-slate-400" : d < 0 ? "text-rose-600 font-bold" : d <= 14 ? "text-rose-600 font-bold" : d <= 30 ? "text-amber-600 font-bold" : d <= 60 ? "text-yellow-600" : "text-slate-500");
+const RANK = { expired: 0, expiring: 1, rejected: 2, applied: 3, draft: 4, approved: 5, renewed: 6 };
+const byUrgency = (a, b) => (RANK[a.live_status] - RANK[b.live_status]) || ((a.days_left ?? 9999) - (b.days_left ?? 9999)) || (a.no < b.no ? 1 : -1);
 const window_ = (d) => (d == null ? null : d < 0 ? "expired" : d <= 14 ? 14 : d <= 30 ? 30 : d <= 60 ? 60 : null);
 
 function Card({ title, sub, children, className = "" }) {
@@ -78,11 +80,11 @@ export default function PermitManagement() {
   const today = data?.today;
   const canEdit = (p) => p && as === p.dept;
   const depts = data?.depts || [];
-  const byDept = useMemo(() => Object.fromEntries(depts.map((d) => [d, items.filter((p) => p.dept === d)])), [items, depts]);
+  const byDept = useMemo(() => Object.fromEntries(depts.map((d) => [d, items.filter((p) => p.dept === d).sort(byUrgency)])), [items, depts]);
   const list = useMemo(() => {
     const s = f.q.trim().toLowerCase();
     return items.filter((p) => (!s || [p.no, p.title, p.authority, p.ref_no, p.responsible].some((x) => String(x || "").toLowerCase().includes(s)))
-      && (!f.type || p.type === f.type) && (!f.dept || p.dept === f.dept) && (!f.status || p.live_status === f.status));
+      && (!f.type || p.type === f.type) && (!f.dept || p.dept === f.dept) && (!f.status || p.live_status === f.status)).sort(byUrgency);
   }, [items, f]);
   const alerts = useMemo(() => items.filter((p) => p.live_status !== "renewed" && !p.renewed_by && p.valid_to && p.days_left <= 60 && p.days_left >= -60 && (p.status === "approved"))
     .sort((a, b) => a.days_left - b.days_left), [items]);
@@ -113,9 +115,9 @@ export default function PermitManagement() {
           {!rows.length && <tr><td colSpan={10} className="px-2 py-8 text-center text-slate-400">No permits here yet.</td></tr>}
           {rows.map((p) => (
             <tr key={p.no} onClick={() => setOpen(p)} className="border-t border-slate-100 hover:bg-indigo-50/40 cursor-pointer">
-              <td className="px-2 py-1.5"><div className="font-bold text-slate-800">{p.title}</div><div className="text-[10px] text-slate-400">{p.no} · {types.get(p.type)?.en}{p.scope ? ` · ${p.scope.headcount} staff` : ""}</div></td>
+              <td className="px-2 py-1.5 min-w-[230px]"><div className="font-bold text-slate-800">{p.title}</div><div className="text-[10px] text-slate-400">{p.no} · {types.get(p.type)?.en.split(" (")[0]}{p.scope ? ` · ${p.scope.headcount} staff` : ""}</div></td>
               {showDept && <td className="px-2 py-1.5">{p.dept}</td>}
-              <td className="px-2 py-1.5 text-slate-600">{p.authority}</td>
+              <td className="px-2 py-1.5 text-slate-600 text-[11px] whitespace-nowrap">{p.authority.replace(" — ", " · ")}</td>
               <td className="px-2 py-1.5 whitespace-nowrap">{fmt(p.applied_on)}</td>
               <td className="px-2 py-1.5 whitespace-nowrap">{fmt(p.approved_on)}</td>
               <td className="px-2 py-1.5 whitespace-nowrap">{p.valid_from || p.valid_to ? `${fmt(p.valid_from)} → ${p.valid_to ? fmt(p.valid_to) : "no expiry"}` : "—"}</td>
@@ -176,7 +178,7 @@ export default function PermitManagement() {
             </div>
 
             {tab === "dept" && (
-              <div className="grid grid-cols-1 xl:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 xl:grid-cols-5 gap-3">
                 <div className="space-y-2">
                   {depts.map((d) => {
                     const rows = byDept[d] || [];
@@ -191,7 +193,7 @@ export default function PermitManagement() {
                   })}
                   <div className="text-[10px] text-slate-400 px-1">{as === "Payroll" ? "HR payroll sees every department read-only." : `As ${as} you can apply and edit ${as} permits; other departments are read-only.`}</div>
                 </div>
-                <div className="xl:col-span-3 space-y-3">
+                <div className="xl:col-span-4 space-y-3">
                   {dept === "HR" && (
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <button onClick={() => navigate(data.links.visa.to)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-left hover:border-indigo-200">
