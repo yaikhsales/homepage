@@ -96,3 +96,7 @@ body.yai-pa-open main.yai-main:not(:has(.yai-pa-aware)) { padding-right: 484px; 
 @media (max-width: 767px) {
   body.yai-pa-open main.yai-main:not(:has(.yai-pa-aware)) { padding-right: 0; }
 }
+
+/* Popups that must stay clear of the open PA panel (460 + margins). */
+body.yai-pa-open .yai-pa-popup { right: 484px; }
+@media (max-width: 767px) { body.yai-pa-open .yai-pa-popup { right: 0; } }

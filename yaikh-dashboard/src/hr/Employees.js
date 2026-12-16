@@ -98,7 +98,7 @@ const Employees = ({ onBack }) => {
         </table>
       </div>
       {slipFor && (
-        <div className="fixed inset-0 z-[300] bg-black/50 flex items-center justify-center p-3" onClick={() => setSlipFor(null)}>
+        <div className="yai-pa-popup fixed inset-0 z-[300] bg-black/50 flex items-center justify-center p-3" onClick={() => setSlipFor(null)}>
           <div className="bg-white text-slate-900 rounded-2xl w-full max-w-[820px] max-h-[94vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <div className="px-4 py-2.5 border-b border-slate-100 flex items-center gap-2">
               <div className="font-black uppercase tracking-tight">Payslip</div>
