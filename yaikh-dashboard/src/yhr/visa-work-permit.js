@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import VideoViewer from "../components/VideoViewer";
 import DocumentViewer from "../components/DocumentViewer";
+import { usePaPageContext } from "../chatbot/page-context";
 
 const COMPANY = "TEST FACTORY CO LTD";
 const API = "/api/hr-visas";
@@ -137,6 +138,10 @@ export default function VisaWorkPermit({ onBack }) {
     });
   }, [items, today]);
 
+  usePaPageContext(data ? {
+    page: "Visa & Work Permit", tab,
+    summary: `Visa & work permit, ${today}: ${items.length} foreign staff, quota ${data.quota?.usedTotal}/${data.quota?.cap} (10% rule). Alerts: ${alerts.slice(0, 8).map((a) => `${a.f.name_en}: ${a.text}`).join("; ") || "none"}.`,
+  } : null);
   const askPa = () => {
     const text = [
       `Visa & work permit status for ${COMPANY} on ${today}: ${items.length} foreign staff, quota ${data.quota.usedTotal}/${data.quota.cap} (10% rule).`,

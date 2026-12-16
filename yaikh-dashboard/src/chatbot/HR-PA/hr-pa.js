@@ -1,0 +1,341 @@
+/* HR PA — the M4 method (mac.tl, Gamini 2026-12-17): data first, then the model words it.
+ *
+ * 1. Every answer starts from the new YHR package's own records (fake demo data, TEST FACTORY CO LTD): leave,
+ *    attendance, Payroll (the same calc the Payroll page runs), visas, training, permits, incentives, resign payments,
+ *    performance / gate tests, HR Calendar, TOS.
+ * 2. A question the PA recognises is answered straight from those figures — instant and exact, so it always matches
+ *    the page. Khmer and Chinese questions get the same figures, worded by the M4 (Gemma) in that language.
+ * 3. Anything else goes to the M4 with a FACTS block built from the same records, focused on the page you are on
+ *    (/api/m1/pa/query with facts + page → Yai Cloud ask → Gemma 4 12B / Apple on-device). No outside AI.
+ */
+import { loadMonth, buildLines, totalsOf, byDept, placeOf, API_RUNS, ymLabel } from "../../salary-bill/payroll-lines";
+import { getPaPageContext } from "../page-context";
+
+const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const ppToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+const addDays = (d, n) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 864e5);
+const usd = (n) => `$${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const usd0 = (n) => `$${Math.round(Number(n || 0)).toLocaleString("en-US")}`;
+const dShort = (d) => (d ? `${Number(d.slice(8, 10))} ${ymLabel(d.slice(0, 7)).slice(0, 3)}` : "—");
+const r2 = (n) => Math.round(Number(n || 0) * 100) / 100;
+const list = (xs, n = 8) => xs.slice(0, n).join("\n") + (xs.length > n ? `\n• … and ${xs.length - n} more` : "");
+
+/* ---------------- data (cached) ---------------- */
+let light = null; let lightAt = 0;
+async function loadLight() {
+  if (light && Date.now() - lightAt < 60e3) return light;
+  const today = ppToday(); const ym = today.slice(0, 7);
+  const [wf, onLeave, pendLeave, visas, training, permits, resign, cal, perf] = await Promise.all([
+    get("/api/workforce-master?status=active"),
+    get(`/api/hr-leave?from=${today}&to=${today}&status=approved`),
+    get(`/api/hr-leave?from=${addDays(today, -120)}&to=${addDays(today, 180)}&status=pending`),
+    get("/api/hr-visas"), get("/api/hr-training"), get("/api/hr-permits"), get("/api/hr-resign-payments"),
+    get("/api/hr-calendar"), get("/api/hr-perf-evals"),
+  ]);
+  light = { today, ym, people: wf?.items || [], onLeave: onLeave?.items || [], pendLeave: pendLeave?.items || [], visas, training, permits, resign, cal, perf };
+  lightAt = Date.now();
+  return light;
+}
+
+const payCache = new Map();
+/** The month's payroll exactly as the Payroll page shows it (approved departments keep their frozen totals). */
+async function loadPayroll(ym) {
+  const hit = payCache.get(ym);
+  if (hit && Date.now() - hit.at < 120e3) return hit.v;
+  const [info, ctx] = await Promise.all([get(`${API_RUNS}?ym=${ym}`), loadMonth(ym)]);
+  if (!info?.ok) throw new Error("payroll settings not available");
+  const settings = info.settings;
+  const periodsOf = (g) => (settings.schedule?.[g] === "twice" ? ["p1", "p2"] : ["m"]);
+  const groups = {};
+  for (const g of ["direct", "indirect"]) {
+    groups[g] = {};
+    for (const p of periodsOf(g)) {
+      const lines = buildLines(ctx, g, p, settings);
+      const rows = byDept(lines, ctx.depts).map((b) => {
+        const run = info.runs?.find((r) => r.group === g && r.period === p && r.dept === b.dept);
+        const status = run?.status || "draft";
+        const live = totalsOf(b.lines);
+        return { dept: b.dept, status, t: status === "draft" ? live : { ...live, ...run.totals } };
+      });
+      const all = rows.reduce((t, r) => { ["people", "gross", "total_ded", "advance", "net", "tos", "nssf_emp"].forEach((k) => { t[k] = r2((t[k] || 0) + Number(r.t[k] || 0)); }); return t; }, {});
+      const pay = info.payments?.find((x) => x.group === g && x.period === p);
+      groups[g][p] = { lines, rows, all, due: pay?.due, bill: pay?.bill_status || "draft" };
+    }
+  }
+  const v = { ym, settings, groups, ctx };
+  payCache.set(ym, { at: Date.now(), v });
+  return v;
+}
+
+const incCache = new Map();
+async function loadIncentive(ym) {
+  if (incCache.has(ym)) return incCache.get(ym);
+  const d = await get(`/api/hr-incentives?payroll=${ym}`);
+  const v = d?.ok ? d.items || [] : [];
+  incCache.set(ym, v);
+  return v;
+}
+
+/* ---------------- understanding the question ---------------- */
+const MONTH_EN = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const MONTH_KM = ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"];
+function monthOf(t, today, fallback) {
+  const ym = today.slice(0, 7);
+  if (/last month|previous month|ខែមុន/.test(t)) { const d = new Date(`${ym}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); }
+  if (/this month|ខែនេះ/.test(t)) return ym;
+  let m = MONTH_EN.findIndex((x) => new RegExp(`\\b${x}`).test(t));
+  if (m < 0) m = MONTH_KM.findIndex((x) => t.includes(x));
+  if (m < 0) return fallback || ym;
+  const yr = (t.match(/\b(20\d\d)\b/) || [])[1];
+  let y = Number(yr || today.slice(0, 4));
+  if (!yr && m + 1 > Number(today.slice(5, 7)) + 1) y -= 1; // "March" asked in December = the March just gone
+  return `${y}-${String(m + 1).padStart(2, "0")}`;
+}
+export const langOf = (s) => (/[ក-៿]/.test(s) ? "km" : /[一-鿿]/.test(s) ? "zh" : "en");
+
+/* ---------------- answers ---------------- */
+function leaveToday(d) {
+  const xs = d.onLeave;
+  if (!xs.length) return `🌴 Nobody is on approved leave today (${dShort(d.today)}).`;
+  const by = {}; xs.forEach((x) => { by[x.type] = (by[x.type] || 0) + 1; });
+  return `🌴 On leave today (${dShort(d.today)}): ${xs.length} ${xs.length === 1 ? "person" : "people"} · ${Object.entries(by).map(([k, n]) => `${n} ${k}`).join(", ")}\n\n` +
+    list(xs.map((x) => `• ${x.name_en} · ${x.department}${x.line ? ` ${x.line}` : ""} · ${x.type} ${dShort(x.from)}–${dShort(x.to)}`));
+}
+function leavePending(d) {
+  const xs = d.pendLeave.slice().sort((a, b) => a.from.localeCompare(b.from));
+  const sup = xs.filter((x) => x.status === "pending_supervisor"); const hr = xs.filter((x) => x.status === "pending_hr");
+  if (!xs.length) return "✅ No leave requests are waiting for approval.";
+  return `📝 Leave waiting for approval: ${xs.length} · ${sup.length} with the supervisor, ${hr.length} with HR\n\n` +
+    list(xs.map((x) => `• ${x.name_en} · ${x.department} · ${x.type} ${dShort(x.from)}–${dShort(x.to)} (${x.days} d) · ${x.status === "pending_hr" ? "HR" : "supervisor"}`)) +
+    "\n\nApprove in YHR → Leave (inbox).";
+}
+async function payrollTotal(d, t, ym) {
+  const P = await loadPayroll(ym);
+  const want = /indirect|ប្រយោល/.test(t) ? ["indirect"] : /direct|ផ្ទាល់/.test(t) ? ["direct"] : ["direct", "indirect"];
+  const out = [`💰 Payroll ${ymLabel(ym)} — from the Payroll page's own calc`];
+  let grand = 0;
+  for (const g of want) {
+    const ps = P.groups[g]; const keys = Object.keys(ps);
+    const last = ps[keys[keys.length - 1]];
+    const net = keys.reduce((s, k) => s + ps[k].all.net, 0); grand += net;
+    out.push(`\n${g === "direct" ? "Direct" : "Indirect"} · ${last.all.people} people · gross ${usd0(last.all.gross)} · total net ${usd(net)}`);
+    keys.forEach((k) => {
+      const x = ps[k]; const ap = x.rows.filter((r) => r.status === "approved").length;
+      out.push(`• ${k === "p1" ? "1st payment" : k === "p2" ? "2nd payment" : "Monthly"} (due ${dShort(x.due)}): net ${usd(x.all.net)} · ${ap}/${x.rows.length} departments approved · bill ${x.bill}`);
+    });
+  }
+  if (want.length > 1) out.push(`\nAll staff net: ${usd(grand)}`);
+  return out.join("\n");
+}
+async function personPay(d, t, ym, person) {
+  const P = await loadPayroll(ym);
+  const find = (g, p) => P.groups[g]?.[p]?.lines.find((l) => l.employee_no === person.no);
+  const p1 = find("direct", "p1"); const p2 = find("direct", "p2"); const m = find("indirect", "m");
+  const fin = p2 || m;
+  if (!fin) return `I found ${person.name_en} (${person.no}) but no ${ymLabel(ym)} payroll line — hired after the month, or not active.`;
+  const take = r2((p1?.net || 0) + fin.net);
+  return `🧾 ${person.name_en} · ${person.no} · ${person.section}${person.line ? ` ${person.line}` : ""} · ${p2 ? "Direct" : "Indirect"} · ${ymLabel(ym)}\n\n` +
+    `• Gross ${usd(fin.gross)} (basic ${usd(fin.basic)}${fin.ot_pay ? `, OT ${usd(fin.ot_pay)}` : ""}${fin.allow_total ? `, allowances ${usd(fin.allow_total)}` : ""})\n` +
+    `• Deductions ${usd(fin.total_ded)}${fin.tos ? ` (TOS ${usd(fin.tos)})` : ""}${fin.nssf_emp ? ` · NSSF ${usd(fin.nssf_emp)}` : ""}\n` +
+    (p1 ? `• 1st payment (advance) ${usd(p1.net)} · 2nd payment ${usd(fin.net)}\n` : "") +
+    `• Net pay for the month: **${usd(take)}**${p1 ? "" : ` (paid ${dShort(P.groups.indirect.m.due)})`}\n\nSame figures as Payroll and the person's Payslip.`;
+}
+async function tosTotal(d, ym) {
+  const P = await loadPayroll(ym);
+  const finals = [...(P.groups.direct.p2?.lines || P.groups.direct.m?.lines || []), ...(P.groups.indirect.m?.lines || P.groups.indirect.p2?.lines || [])];
+  const payers = finals.filter((l) => Number(l.tos) > 0).sort((a, b) => b.tos - a.tos);
+  const tos = r2(payers.reduce((s, l) => s + Number(l.tos), 0));
+  const khr = Math.round(payers.reduce((s, l) => s + Number(l.tos_khr || 0), 0));
+  return `🧮 TOS (tax on salary) ${ymLabel(ym)}: ${usd(tos)}${khr ? ` (KHR ${khr.toLocaleString("en-US")})` : ""} · ${payers.length} payers of ${finals.length} staff\n\nTop: ${payers.slice(0, 5).map((l) => `${l.name_en} ${usd(l.tos)}`).join(", ")}\n\nOne TOS bill for Direct + Indirect → Salary Bill → TOS.`;
+}
+function visasDue(d, ym) {
+  const xs = (d.visas?.items || []).filter((f) => f.visa?.to);
+  const end = xs.filter((f) => f.visa.to.startsWith(ym)).sort((a, b) => a.visa.to.localeCompare(b.visa.to));
+  const soon = xs.filter((f) => f.visa.days_left >= 0 && f.visa.days_left <= 30 && !f.visa.to.startsWith(ym)).sort((a, b) => a.visa.days_left - b.visa.days_left);
+  const subm = xs.filter((f) => f.visa.submit_by?.startsWith(ym) && f.visa.state !== "submitted");
+  const permits = xs.filter((f) => f.permit?.this_year?.to?.startsWith(ym));
+  return `🛂 Visas ending in ${ymLabel(ym)}: ${end.length}` + (end.length ? `\n${list(end.map((f) => `• ${f.name_en} (${f.nationality}) · ${f.visa.label} ends ${dShort(f.visa.to)} · ${f.visa.state}`))}` : "") +
+    `\n\nRenewals to submit this month: ${subm.length}${subm.length ? ` — ${subm.map((f) => `${f.name_en} by ${dShort(f.visa.submit_by)}`).join(", ")}` : ""}` +
+    (soon.length ? `\nEnding within 30 days: ${soon.map((f) => `${f.name_en} ${dShort(f.visa.to)}`).join(", ")}` : "") +
+    (permits.length ? `\nWork permits ending this month: ${permits.length} (${permits.filter((f) => f.permit.next_year?.status).length} renewals applied)` : "") +
+    `\n\n${d.visas?.headcount?.foreign || 0} foreign staff of ${d.visas?.headcount?.total || 0}.`;
+}
+const AUDIENCE = { chemical: ["Finishing", "Warehouse", "Maintenance", "QC"], machine_safety: ["Sewing", "Cutting", "Finishing", "Maintenance"] };
+function trainingGaps(d, onlyExpired) {
+  const T = d.training || {}; const today = d.today;
+  const pass = new Map();
+  (T.sessions || []).forEach((s) => s.status === "done" && (s.attendees || []).forEach((a) => {
+    if (a.result !== "pass") return; const k = `${s.program}|${a.employee_no}`; const cur = pass.get(k);
+    if (!cur || cur.date < s.date) pass.set(k, { date: s.date, expires: a.expires });
+  }));
+  const people = (T.people || []).filter((e) => !e.hire_date || e.hire_date <= today);
+  const rows = (T.programs || []).filter((p) => p.mandatory).map((p) => {
+    const st = { expired: [], missing: [], due: [] };
+    people.filter((e) => !AUDIENCE[p.key] || AUDIENCE[p.key].includes(e.section || "")).forEach((e) => {
+      const last = pass.get(`${p.key}|${e.no}`);
+      if (!last) { if (e.hire_date && daysBetween(e.hire_date, today) <= 30) st.due.push(e); else st.missing.push(e); return; }
+      if (!last.expires) return;
+      const left = daysBetween(today, last.expires);
+      if (left < 0) st.expired.push(e); else if (left <= 30) st.due.push(e);
+    });
+    return { p, ...st };
+  });
+  const exp = rows.filter((r) => r.expired.length).sort((a, b) => b.expired.length - a.expired.length);
+  const head = `🎓 Mandatory trainings — ${exp.reduce((s, r) => s + r.expired.length, 0)} expired certificates in ${exp.length} programs`;
+  const body = exp.length ? list(exp.map((r) => `• ${r.p.en}: ${r.expired.length} expired (${r.expired.slice(0, 3).map((e) => e.name_en).join(", ")}${r.expired.length > 3 ? " …" : ""})`)) : "• None expired.";
+  if (onlyExpired) return `${head}\n\n${body}\n\nNot trained yet: ${rows.reduce((s, r) => s + r.missing.length, 0)} · due in 30 days: ${rows.reduce((s, r) => s + r.due.length, 0)}. Plan sessions in Training Record.`;
+  return `${head}\n\n${body}\n\n${rows.filter((r) => r.missing.length).map((r) => `• ${r.p.en}: ${r.missing.length} not trained`).join("\n")}`;
+}
+function otPermits(d) {
+  const P = d.permits || {}; const miss = (P.ot_today || []).filter((x) => !x.valid); const ok = (P.ot_today || []).filter((x) => x.valid);
+  const c = P.counts || {};
+  return `🛡️ OT permits today: ${miss.length ? `⚠️ ${miss.length} department${miss.length > 1 ? "s" : ""} without a valid OT permit — ${miss.map((x) => x.dept).join(", ")}` : "every department with OT is covered"}\n\n` +
+    list(ok.map((x) => `• ${x.dept} · ${x.no} valid to ${dShort(x.to)}`)) +
+    `\n\nAll permits: ${c.active || 0} active · ${c.expiring30 || 0} expiring in 30 days · ${c.expired || 0} expired · ${c.pending || 0} pending (Permit Management).`;
+}
+function resignPending(d) {
+  const xs = d.resign?.items || [];
+  const pend = xs.filter((x) => x.status === "pending"); const appr = xs.filter((x) => x.status === "approved");
+  const sum = (a) => r2(a.reduce((s, x) => s + Number(x.total || 0), 0));
+  return `🧾 Resign payments: ${pend.length} pending (${usd(sum(pend))}) · ${appr.length} approved, not paid (${usd(sum(appr))})\n\n` +
+    list([...pend, ...appr].map((x) => `• ${x.name_en} · ${x.department}${x.line ? ` ${x.line}` : ""} · last day ${dShort(x.last_day)} · ${usd(x.total)} · ${x.status}`)) +
+    "\n\nSalary Bill → Resign Payment.";
+}
+function fireDrill(d) {
+  const ev = (d.cal?.events || []).filter((e) => e.type === "fire_drill").sort((a, b) => a.date.localeCompare(b.date));
+  const next = ev.find((e) => e.date >= d.today); const last = [...ev].reverse().find((e) => e.date < d.today);
+  const ses = (d.training?.sessions || []).find((s) => s.program === "fire_drill" && s.status === "planned" && s.date === next?.date);
+  if (!next) return "🔥 No fire drill is on the HR Calendar yet.";
+  return `🔥 Next fire drill: ${dShort(next.date)} ${next.date.slice(0, 4)} (in ${daysBetween(d.today, next.date)} days)${ses ? ` · ${ses.start}–${ses.end} · ${ses.place} · ${ses.trainer} · ${ses.attendees?.length || 0} invited` : ""}${last ? `\nLast one: ${dShort(last.date)} ${last.date.slice(0, 4)}.` : ""}`;
+}
+function gateTests(d, ym) {
+  const xs = (d.perf?.items || []).filter((e) => e.type === "entry_skill_test" && (e.period === ym || String(e.review_date || "").startsWith(ym)));
+  if (!xs.length) return `🧪 No gate skill tests recorded in ${ymLabel(ym)}.`;
+  const pass = xs.filter((e) => e.result === "pass");
+  const byTask = {}; xs.forEach((e) => { const k = e.task || "other"; byTask[k] = byTask[k] || { n: 0, p: 0 }; byTask[k].n++; if (e.result === "pass") byTask[k].p++; });
+  return `🧪 Gate skill tests ${ymLabel(ym)}: ${xs.length} candidates · ${pass.length} passed (${Math.round((pass.length / xs.length) * 100)}%)\n\n` +
+    Object.entries(byTask).map(([k, v]) => `• ${k}: ${v.p}/${v.n} passed`).join("\n") +
+    `\n\nFailed: ${xs.filter((e) => e.result !== "pass").map((e) => e.name_en).join(", ") || "none"}.`;
+}
+async function incentive(d, t, ym) {
+  const items = await loadIncentive(ym);
+  const byNo = new Map(d.people.map((p) => [p.no, p]));
+  const sec = /sewing\s*(section\s*)?a\b|section a/.test(t) ? "Section A" : /sewing\s*(section\s*)?b\b|section b/.test(t) ? "Section B" : /sewing\s*(section\s*)?c\b|section c/.test(t) ? "Section C" : null;
+  const rows = items.map((x) => { const p = byNo.get(x.employee_no); const dept = p?.section || "Other"; return { ...x, p, dept, sub: p ? placeOf(p, dept, p.line).sub : "" }; });
+  const pick = sec ? rows.filter((r) => r.dept === "Sewing" && r.sub === sec) : rows;
+  const sum = (a, k) => r2(a.reduce((s, x) => s + Number(x[k] || 0), 0));
+  const head = `🏆 Incentive released for ${ymLabel(ym)} payroll${sec ? ` · Sewing ${sec}` : ""}: ${usd(sum(pick, "incentive_usd"))} · ${pick.length} people`;
+  const teams = {}; pick.forEach((r) => { const k = r.p?.line || r.dept; teams[k] = (teams[k] || 0) + Number(r.incentive_usd || 0); });
+  return `${head}\n(line incentive ${usd(sum(pick, "line_usd"))} + special ${usd(sum(pick, "special_usd"))}; released + paid weeks, paid with the final payment)\n\n` +
+    list(Object.entries(teams).sort((a, b) => b[1] - a[1]).map(([k, v]) => `• ${k}: ${usd(v)}`), 10);
+}
+function headcount(d) {
+  const by = {}; d.people.forEach((p) => { by[p.section || "Other"] = (by[p.section || "Other"] || 0) + 1; });
+  const newJ = d.people.filter((p) => p.hire_date && daysBetween(p.hire_date, d.today) >= 0 && daysBetween(p.hire_date, d.today) <= 30);
+  return `👥 Headcount: ${d.people.length} active · ${d.visas?.headcount?.foreign || 0} foreign\n\n` +
+    Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, n]) => `• ${k}: ${n}`).join("\n") +
+    `\n\nNew joiners (last 30 days): ${newJ.length}.`;
+}
+
+/* ---------------- facts for the model ---------------- */
+async function factsBlock(d, page, t) {
+  const ym = page.month || monthOf(t, d.today, d.ym);
+  const parts = [
+    `TODAY: ${d.today} (Phnom Penh). COMPANY: TEST FACTORY CO LTD (demo, fake people). PAGE: ${page.page}${page.month ? ` · month ${page.month}` : ""}${page.group ? ` · ${page.group}` : ""}${page.period ? ` · ${page.period}` : ""}${page.section ? ` · ${page.section}` : ""}.`,
+    page.summary ? `ON SCREEN: ${page.summary}` : "",
+    headcount(d), leaveToday(d), leavePending(d), visasDue(d, d.ym), trainingGaps(d, true), otPermits(d), resignPending(d), fireDrill(d), gateTests(d, d.ym),
+  ];
+  if (/pay|salary|wage|net|gross|tos|tax|បៀវត្ស|ប្រាក់ខែ/.test(t) || ["payroll", "payroll-bill", "tax-on-salary", "my-payslip"].includes(page.key)) {
+    try { parts.push(await payrollTotal(d, "", ym)); } catch (e) { /* payroll not loadable: the model gets the rest */ }
+  }
+  return parts.filter(Boolean).join("\n\n").slice(0, 9000);
+}
+
+/** Ask the M4 (via yaikh.com's proxy) to word an answer from FACTS. Returns null when it does not answer in time. */
+async function askM4(question, facts, history, lang, page) {
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 58000);
+  try {
+    const r = await fetch("/api/m1/pa/query", {
+      method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pa: "hr", question, lang, facts, page: { page: page.page, key: page.key, month: page.month || null }, history: (history || []).slice(-6).map((m) => ({ from: m.from === "user" ? "user" : "bot", text: typeof m.text === "string" ? m.text.slice(0, 600) : "" })) }),
+    });
+    const j = r.ok ? await r.json() : null;
+    return typeof j?.answer === "string" && j.answer.trim() ? j.answer.trim() : null;
+  } catch (e) { return null; } finally { clearTimeout(timer); }
+}
+
+/* ---------------- chips ---------------- */
+const PAGE_CHIPS = {
+  payroll: ["Summarize this page", "Direct payroll this month", "Indirect payroll this month", "TOS this month"],
+  "payroll-bill": ["Summarize this page", "Direct payroll this month", "Indirect payroll this month"],
+  "tax-on-salary": ["Summarize this page", "TOS last month", "TOS this month"],
+  "weekly-incentive": ["Incentive released for Sewing A", "Incentive released this month"],
+  "resign-payment": ["Resign payments pending"],
+  "permit-management": ["Any OT permit missing?"],
+  "visa-work-permit": ["Summarize this page", "Visas expiring this month"],
+  "hr-training": ["Mandatory trainings expired", "Next fire drill"], training: ["Mandatory trainings expired", "Next fire drill"],
+  "hr-calendar": ["Next fire drill"], "hr-leave": ["On leave today", "Pending leave approvals"],
+  "hr-perf-eval": ["Gate test results this month"],
+};
+/** Live chips: the page's own first, then the HR home set with today's counts (mac.tl style "Not signed in 130"). */
+export async function hrPaChips() {
+  const page = getPaPageContext();
+  let d = null; try { d = await loadLight(); } catch (e) { /* chips without counts */ }
+  const n = (x) => (d ? ` ${x}` : "");
+  const missingOt = d ? (d.permits?.ot_today || []).filter((x) => !x.valid).length : 0;
+  const visaSoon = d ? (d.visas?.items || []).filter((f) => f.visa?.days_left >= 0 && f.visa.days_left <= 30).length : 0;
+  const resignPend = d ? (d.resign?.items || []).filter((x) => x.status === "pending").length : 0;
+  const home = [
+    { text: "Headcount", label: `Headcount${n(d?.people.length)}` },
+    { text: "On leave today", label: `On leave${n(d?.onLeave.length)}` },
+    { text: "Pending leave approvals", label: `Leave to approve${n(d?.pendLeave.length)}`, alert: d?.pendLeave.length > 0 },
+    { text: "Visas expiring this month", label: `Visas ≤30d${n(visaSoon)}`, alert: visaSoon > 0 },
+    { text: "Mandatory trainings expired", label: "Training gaps" },
+    { text: "Any OT permit missing?", label: `OT permit missing${n(missingOt)}`, alert: missingOt > 0 },
+    { text: "Resign payments pending", label: `Resign pending${n(resignPend)}`, alert: resignPend > 0 },
+    { text: "Next fire drill", label: "Fire drill" },
+    { text: "Direct payroll this month", label: "Payroll" },
+  ];
+  const own = (PAGE_CHIPS[page.key] || []).map((text) => ({ text, label: text, page: true }));
+  const seen = new Set(own.map((c) => c.text));
+  return { page, chips: [...own, ...home.filter((c) => !seen.has(c.text))] };
+}
+
+/* ---------------- main ---------------- */
+export async function hrPaAnswer(message, history = []) {
+  const raw = String(message || "").trim();
+  const t = raw.toLowerCase();
+  const lang = langOf(raw);
+  const page = getPaPageContext();
+  const d = await loadLight();
+  const ym = monthOf(t, d.today, page.month);
+  const person = d.people.find((p) => p.name_en && t.includes(p.name_en.toLowerCase())) || (/[ក-៿]/.test(raw) ? d.people.find((p) => p.name_kh && raw.includes(p.name_kh)) : null);
+
+  let exact = null;
+  if (/what page|which page|this page|summari[sz]e|ទំព័រនេះ|这个页面/.test(t)) {
+    exact = `📍 You are on **${page.page}**${page.month ? ` · ${ymLabel(page.month)}` : ""}${page.group ? ` · ${page.group}` : ""}${page.period ? ` · ${page.period}` : ""}${page.section ? ` · ${page.section}` : ""}.\n\n` +
+      (page.summary ? page.summary : (await factsBlock(d, page, t)).split("\n\n").slice(2, 5).join("\n\n"));
+  } else if (person && /net|pay|salary|wage|payslip|ប្រាក់|បៀវត្ស|工资/.test(t)) exact = await personPay(d, t, ym, person);
+  else if (/\btos\b|tax on salary|ពន្ធ|个税/.test(t)) exact = await tosTotal(d, ym);
+  else if (/incentive|ប្រាក់លើកទឹកចិត្ត|奖金/.test(t)) exact = await incentive(d, t, ym);
+  else if (/(pending|approv|waiting|to approve).*leave|leave.*(pending|approv|waiting)|រង់ចាំ.*ច្បាប់/.test(t)) exact = leavePending(d);
+  else if (/on leave|leave today|absent today|ឈប់សម្រាក|សុំច្បាប់|请假/.test(t)) exact = leaveToday(d);
+  else if (/payroll|salary total|wage bill|ប្រាក់បៀវត្ស|បៀវត្សរ៍|工资总/.test(t)) exact = await payrollTotal(d, t, ym);
+  else if (/visa|work permit|passport|ទិដ្ឋាការ|签证/.test(t)) exact = visasDue(d, ym);
+  else if (/fire drill|drill|សមយុទ្ធ|消防/.test(t)) exact = fireDrill(d);
+  else if (/training|trainings|certificate|បណ្តុះបណ្តាល|培训/.test(t)) exact = trainingGaps(d, true);
+  else if (/\bot\b|overtime|permit|ម៉ោងបន្ថែម|加班/.test(t)) exact = otPermits(d);
+  else if (/resign|final pay|លាលែង|离职/.test(t)) exact = resignPending(d);
+  else if (/gate|skill test|តេស្តជំនាញ|技能测试/.test(t)) exact = gateTests(d, ym);
+  else if (/headcount|how many (staff|people|workers|employees)|ចំនួនបុគ្គលិក|人数/.test(t)) exact = headcount(d);
+
+  if (exact && lang === "en") return { text: exact, source: "records" };
+  // Khmer / Chinese, or a question without a ready answer: FACTS → the M4 words it.
+  const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully):\n${exact}` : await factsBlock(d, page, t);
+  const worded = await askM4(raw, facts, history, lang, page);
+  if (worded) return { text: worded, source: "m4" };
+  return exact
+    ? { text: `${exact}\n\n_(The Yai Mac is busy — figures shown in English.)_`, source: "records" }
+    : { text: "The Yai Mac is busy right now. Try a chip, or ask about leave, payroll, visas, training, permits, incentives, resign payments, TOS or the HR Calendar.", source: "none" };
+}

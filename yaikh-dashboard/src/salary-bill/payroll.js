@@ -13,6 +13,7 @@ import {
   money, money0, SIGNERS, monthsAround, DIRECT_TREE, placeOf, headcountCheck, ALW_LABEL,
 } from "./payroll-lines";
 import { simpleCols, extendedCols, colTotals, fmtCell, downloadXlsx, printPdf } from "./payroll-views";
+import { usePaPageContext } from "../chatbot/page-context";
 
 const json = (body) => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const ST = {
@@ -158,6 +159,11 @@ export default function Payroll() {
   const hc = useMemo(() => (ctx && settings ? headcountCheck(ctx, settings) : null), [ctx, settings]);
   const nApproved = rows.filter((r) => r.status === "approved").length;
   const allApproved = rows.length > 0 && nApproved === rows.length;
+  // HR PA knows this page and its filters (M4 method).
+  usePaPageContext(ctx && settings && period ? {
+    page: "Payroll", month: ym, group: GROUP_LABEL[group], period: PERIOD_LABEL[period],
+    summary: `Payroll ${GROUP_LABEL[group]} · ${PERIOD_LABEL[period]} · ${ymLabel(ym)}: ${all.people} people, gross ${money0(all.gross)}, net ${money0(all.net)} · ${nApproved}/${rows.length} departments approved${pay ? ` · due ${dLabel(pay.due)} · bill ${pay.bill_status}` : ""}.\nDepartments: ${rows.map((r) => `${r.dept} ${r.status} (${r.t.people} people, net ${money0(r.t.net)})`).join("; ")}.`,
+  } : null);
   const tabCount = (g) => (ctx && settings ? buildLines(ctx, g, settings.schedule[g] === "twice" ? "p1" : "m", settings).length : 0);
   const counts = useMemo(() => ({ direct: tabCount("direct"), indirect: tabCount("indirect") }), [ctx, settings]); // eslint-disable-line react-hooks/exhaustive-deps
 

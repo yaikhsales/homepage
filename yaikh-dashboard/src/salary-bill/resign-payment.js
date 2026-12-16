@@ -9,6 +9,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BanknoteArrowUp, Download, FileText, Sparkles, Scale, CheckCircle2, AlertTriangle, Search } from "lucide-react";
 import { COMPANY, json, fmt, usd, ymLabel, Chip, Card, Kpi, Bars, Modal, askHrPa, exportXlsx, exportPdf } from "../yhr/hr-ui";
+import { usePaPageContext } from "../chatbot/page-context";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const TYPE = { resigned: "Resigned", abandoned: "Abandoned", not_renewed: "Not renewed", terminated: "Terminated", contract_ended: "Contract ended" };
@@ -124,6 +125,10 @@ export default function ResignPayment() {
   const sumLine = [`${period}`, `${list.length} leavers`, `total ${usd(stats.sum(list))}`, `paid ${usd(stats.sum(list.filter((i) => i.status === "paid")))}`];
   const fileBase = `resign-payments-${ym || year}`;
 
+  usePaPageContext(data ? {
+    page: "Resign Payment", month: ym || null,
+    summary: `Resign payments ${period}: ${inPeriod.length} leavers, total ${usd(stats.total)} · pending ${stats.pending.length} (${usd(stats.sum(stats.pending))}), approved ${stats.approved.length} (${usd(stats.sum(stats.approved))}), paid ${stats.paid.length} (${usd(stats.sum(stats.paid))}).`,
+  } : null);
   const askPa = () => askHrPa([
     `Resign payments, ${COMPANY}, ${period}:`,
     `${inPeriod.length} leavers, total payout ${usd(stats.total)}, average ${usd(stats.avg)}.`,

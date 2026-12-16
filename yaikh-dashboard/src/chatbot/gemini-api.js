@@ -30,6 +30,7 @@ const M1_LLM_TOKEN = "";   // sent by the proxy, never by the browser
 const M1_LLM_MODEL = process.env.REACT_APP_M1_LLM_MODEL || "";  // server chooses when empty
 const M1_LLM_TIMEOUT_MS = 12000;   // fall through to Gemini after this
 const M1_COOLDOWN_MS    = 60000;   // if M1 fails, skip it for 60s
+const PA_QUERY_TIMEOUT_MS = 58000; // pa/query waits for the M4 (proxy budget 55 s)
 
 let m1SkipUntil = 0;
 
@@ -185,7 +186,8 @@ export const generatePAResponse = async (pa, userMessage, chatHistory = [], visi
   if (Date.now() < m1SkipUntil) return holdingMessage();
   try {
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), M1_LLM_TIMEOUT_MS);
+    // The M4 (Gemma) answers a PA question in 5–50 s; the old 12 s cut-off showed "heavy load" for every PA.
+    const timer = setTimeout(() => ctl.abort(), PA_QUERY_TIMEOUT_MS);
     const r = await fetch(`${M1_LLM_URL.replace(/\/$/, "")}/pa/query`, {
       method: "POST",
       signal: ctl.signal,

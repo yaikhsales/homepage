@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { generateGeminiResponse, generateDirectGeminiResponse, generateChatResponse, generatePAOrChat, shouldUseGemini } from './gemini-api';
 import { salesPaAnswer, SALES_PA_STARTERS } from './sales-pa';
+import { hrPaAnswer, hrPaChips } from './HR-PA/hr-pa';
 
 // Bot id → department PA on the guard (/pa/query). Module-level so every handler in this file can use it.
 const PA_SLUG_BY_BOT = {
@@ -61,7 +62,7 @@ const paFace = (botId, activeTopic) => {
     return img ? { image: img, kh: f[1] } : null;
 };
 import { useTranslation } from '../translate/TranslationContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import PaSkills, { usePaSkills } from './PaSkills';
 import Icom, { useIcomUnread, ICOM_DEPT } from './Icom';
 import { paOpenPush, paOpenPop } from './pa-owner';
@@ -628,6 +629,28 @@ const PhoneFrame = ({
     }, [skillsOpen, icomOpen]);
     const icomDept = ICOM_DEPT[notifSlug] || notifSlug;
     const icomUnread = useIcomUnread(icomDept);
+    // HR PA live chips (M4 method): page-aware first, then today's counts. Reloaded on every page change and
+    // whenever the PA comes back home.
+    const routerLoc = useLocation();
+    const [liveChips, setLiveChips] = useState(null);
+    const atHome = messages.length === 0;
+    useEffect(() => {
+        if (botId !== 'hr-bot' || !atHome) return undefined;
+        let alive = true;
+        const load = () => hrPaChips().then((r) => { if (alive) setLiveChips(r); }).catch(() => {});
+        load();
+        window.addEventListener('yai:pa-page', load);
+        return () => { alive = false; window.removeEventListener('yai:pa-page', load); };
+    }, [botId, routerLoc.pathname, atHome]);
+    // Which of the three views shows: Chat (Icom or chat history), Task (approvals / skills) or PA (home + chat).
+    const paView = icomOpen || isHistoryOpen ? 'chat' : skillsOpen ? 'task' : 'pa';
+    // The blue Yai PA tile always goes home: close Chat / Task / history; tapped on home with a conversation open,
+    // it starts a fresh chat so the chips show again.
+    const goPaHome = () => {
+        const wasHome = !icomOpen && !skillsOpen && !isHistoryOpen && !sampleView;
+        setIcomOpen(false); setSkillsOpen(false); setIsHistoryOpen(false); setSampleView(null); setIsLanguageDropdownOpen(false);
+        if (wasHome && messages.length > 0 && onNewChat) onNewChat();
+    };
     // "My PA chats" sample conversations (kb/pa-history) — every PA shows
     // 1-3 look-alike past chats instead of blank "New Chat" rows.
     const [paSamples, setPaSamples] = useState([]);
@@ -1414,6 +1437,11 @@ const PhoneFrame = ({
         suggestedActions = allActions.filter(action => !usedActions.includes(action.text));
     }
 
+    // HR PA: the live, page-aware chips replace the old Attend · Leave · Training · Org · Temp · Speak Up set.
+    if (botId === 'hr-bot' && liveChips) {
+        suggestedActions = liveChips.chips.map((c) => ({ text: c.text, label: c.label, live: true, alert: c.alert, page: c.page }));
+    }
+
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages]);
@@ -1463,7 +1491,8 @@ const PhoneFrame = ({
                             <div className="flex flex-col h-full">
                                 {/* Sidebar Header */}
                                 <div className={`flex items-center justify-between p-4 border-b ${bot.borderColor || 'border-gray-200'}`}>
-                                    <h2 className={`text-sm font-semibold ${bot.textColor || 'text-gray-800'}`}>Chat History</h2>
+                                    <button onClick={() => setIsHistoryOpen(false)} className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900">← Back to PA</button>
+                                    <h2 className={`text-sm font-semibold ${bot.textColor || 'text-gray-800'}`}>My chats</h2>
                                     <button
                                         onClick={() => setIsHistoryOpen(false)}
                                         className={`p-1.5 rounded-full hover:bg-black/5 transition`}
@@ -1554,81 +1583,50 @@ const PhoneFrame = ({
 
                         {/* Header with Bot Name and Avatar */}
                         <div ref={paHeaderRef} className={`flex-shrink-0 flex items-center justify-between ${notifSlug ? 'px-3' : 'px-4'} pt-12 pb-3 border-b ${KHMER_NEW_YEAR.isActive ? 'border-red-400/50 bg-gradient-to-r from-red-600/10 via-orange-500/10 to-yellow-500/10' : bot.borderColor || 'border-gray-200'} relative z-10`}>
-                            {/* gap-4: Icom and Yai breathe apart — their badges
-                                were colliding (Gamini 2026-11-11: "spaced!"). */}
-                            <div className="flex items-center gap-4">
+                            {/* M4 method header (mac.tl, Gamini 2026-12-17): three round tiles — Chat · Task · PA.
+                                PA (the blue Yai) is home: the landing screen with the chips, highlighted when active.
+                                Tapping Chat or Task again goes back home; each inner screen has "← Back to PA". */}
+                            <div className="flex items-center gap-2 flex-shrink-0">
                                 <button
                                     onClick={() => {
-                                        // Department PAs: the Icom button is the TEAM CHAT —
-                                        // it must never open the old chat-history drawer
-                                        // (Gamini, HR PA live review 2026-10-06).
-                                        if (notifSlug) {
-                                            setSkillsOpen(false);
-                                            setIcomOpen((v) => !v);
-                                            return;
-                                        }
-                                        // Legacy bots: module reset / chat history.
-                                        if (botId === 'admin-bot') {
-                                            if (adminPAModule && onResetAdminPAModule) {
-                                                onResetAdminPAModule();
-                                            } else {
-                                                setIsHistoryOpen(true);
-                                            }
-                                        } else if (botId === 'finance-bot') {
-                                            if (financePAModule && onResetFinancePAModule) {
-                                                onResetFinancePAModule();
-                                            } else {
-                                                setIsHistoryOpen(true);
-                                            }
-                                        } else if (botId === 'hr-bot') {
-                                            if (hrPAModule && onResetHrPAModule) {
-                                                onResetHrPAModule();
-                                            } else {
-                                                setIsHistoryOpen(true);
-                                            }
-                                        } else if (botId === 'csr-bot') {
-                                            if (csrPAModule && onResetCsrPAModule) {
-                                                onResetCsrPAModule();
-                                            } else {
-                                                setIsHistoryOpen(true);
-                                            }
-                                        } else {
-                                            // For other bots, show chat history
-                                            setIsHistoryOpen(true);
-                                        }
+                                        setSkillsOpen(false);
+                                        if (notifSlug) { setIsHistoryOpen(false); setIcomOpen((v) => !v); return; }
+                                        setIsHistoryOpen((v) => !v);
                                     }}
-                                    className={`p-2 rounded-full hover:bg-black/5 transition`}
-                                    title={((botId === 'admin-bot' && adminPAModule) || (botId === 'finance-bot' && financePAModule) || (botId === 'hr-bot' && hrPAModule) || (botId === 'csr-bot' && csrPAModule)) ? "Show modules" : "Chat history"}
+                                    className={`relative w-[34px] h-[34px] rounded-full flex flex-col items-center justify-center transition ${paView === 'chat' ? 'bg-blue-600 text-white shadow-md' : `bg-white/80 border border-gray-200 hover:bg-blue-50 ${bot.textColor || 'text-gray-600'}`}`}
+                                    title="Chat — team chat and your chats"
+                                    aria-label="Chat"
                                 >
-                                    {notifSlug ? (
-                                        <span className="relative inline-flex items-center gap-1">
-                                            <MessageCircle size={18} className={bot.textColor || 'text-gray-600'} />
-                                            <span className={`text-[10px] font-black ${bot.textColor || 'text-gray-600'}`}>Icom</span>
-                                            {icomUnread > 0 && <span className="absolute -top-2.5 -right-3 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold leading-4 text-center ring-2 ring-white shadow-sm">{icomUnread > 99 ? '99+' : icomUnread}</span>}
-                                        </span>
-                                    ) : (
-                                        <Menu size={18} className={bot.textColor || 'text-gray-600'} />
-                                    )}
+                                    <MessageCircle size={14} />
+                                    <span className="text-[7px] font-black leading-none mt-px">Chat</span>
+                                    {notifSlug && icomUnread > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-600 text-white text-[8px] font-bold leading-[15px] text-center ring-2 ring-white">{icomUnread > 99 ? '99+' : icomUnread}</span>}
                                 </button>
-                                {/* Blue Yai — opens the PA's four-skills view (tasks &
-                                    approvals first); red badge = alerts + open approvals. */}
                                 {notifSlug && (
                                     <button
-                                        onClick={() => { setIcomOpen(false); setSkillsOpen((v) => !v); }}
-                                        className="relative w-9 h-9 flex-shrink-0 transition-transform hover:scale-105 active:scale-95"
-                                        title="Yai — tasks, alerts, reminders, forecasts"
+                                        onClick={() => { setIcomOpen(false); setIsHistoryOpen(false); setSkillsOpen((v) => !v); }}
+                                        className={`relative w-[34px] h-[34px] rounded-full flex flex-col items-center justify-center transition ${paView === 'task' ? 'bg-blue-600 text-white shadow-md' : `bg-white/80 border border-gray-200 hover:bg-blue-50 ${bot.textColor || 'text-gray-600'}`}`}
+                                        title="Task — approvals and tasks to finish"
+                                        aria-label="Task"
                                     >
-                                        {/* Same blue Yai logo as the Agent Collective button (AppLayout) */}
-                                        <span
-                                            className="block w-9 h-9 rounded-full overflow-hidden"
-                                            style={{ background: "radial-gradient(circle at 30% 25%, #93c5fd 0%, #3b82f6 55%, #1d4ed8 100%)", boxShadow: "inset -3px -3px 6px rgba(0,0,0,0.30), inset 2px 2px 5px rgba(255,255,255,0.35), 0 3px 8px rgba(59,130,246,0.4)" }}
-                                        >
-                                            <img src={process.env.PUBLIC_URL + "/assets/modules-image/yai1.png"} alt="Yai" className="w-full h-full rounded-full object-cover" />
-                                        </span>
-                                        {/* badge sits outside the clipped circle so it is never cut */}
-                                        {paSkills && paSkills.badge > 0 && <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold leading-4 text-center ring-2 ring-white shadow-sm">{paSkills.badge > 99 ? '99+' : paSkills.badge}</span>}
+                                        <ClipboardCheck size={14} />
+                                        <span className="text-[7px] font-black leading-none mt-px">Task</span>
+                                        {paSkills && paSkills.badge > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-600 text-white text-[8px] font-bold leading-[15px] text-center ring-2 ring-white">{paSkills.badge > 99 ? '99+' : paSkills.badge}</span>}
                                     </button>
                                 )}
+                                <button
+                                    onClick={goPaHome}
+                                    className={`relative w-[34px] h-[34px] flex-shrink-0 rounded-full transition-transform hover:scale-105 active:scale-95 ${paView === 'pa' ? 'ring-2 ring-blue-500 ring-offset-2' : 'opacity-80'}`}
+                                    title="PA — home"
+                                    aria-label="PA home"
+                                >
+                                    <span
+                                        className="block w-[34px] h-[34px] rounded-full overflow-hidden"
+                                        style={{ background: "radial-gradient(circle at 30% 25%, #93c5fd 0%, #3b82f6 55%, #1d4ed8 100%)", boxShadow: "inset -3px -3px 6px rgba(0,0,0,0.30), inset 2px 2px 5px rgba(255,255,255,0.35), 0 3px 8px rgba(59,130,246,0.4)" }}
+                                    >
+                                        <img src={process.env.PUBLIC_URL + "/assets/modules-image/yai1.png"} alt="PA" className="w-full h-full rounded-full object-cover" />
+                                    </span>
+                                    <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-1 rounded bg-white text-[7px] font-black leading-[10px] text-blue-700 shadow-sm">PA</span>
+                                </button>
                             </div>
                             {/* Bot Name - Centered. For Accounting PA, the
                                 identity shifts to the active topic agent so the
@@ -1770,12 +1768,15 @@ const PhoneFrame = ({
                                         </div>
                                     ) : (
                                         // Regular Suggested Actions or Admin PA Module Actions
-                                        suggestedActions.length > 0 && (
+                                        suggestedActions.length > 0 && (<>
+                                            {botId === 'hr-bot' && liveChips?.page && (
+                                                <div className="text-[11px] text-indigo-700/80 font-semibold">📍 {t(liveChips.page.page)}{liveChips.page.month ? ` · ${liveChips.page.month}` : ''} — {t('I read this page and the YHR records')}</div>
+                                            )}
                                             <div className={`${notifSlug ? 'flex flex-wrap gap-1.5 mt-4 justify-start' : 'flex flex-col gap-2 mt-8'}`}>
                                                 {suggestedActions.map((action, idx) => {
                                                     // PAs with notifications + topic filtering. Adds HR alongside
                                                     // Accounting — both use the same chip-toggle / pending-items flow.
-                                                    const isAccountingFilter = !!notifSlug;
+                                                    const isAccountingFilter = !!notifSlug && !action.live;
                                                     const isActiveTopic = isAccountingFilter && activeTopic === action.text;
                                                     const badgeCount = isAccountingFilter ? (notifCounts[action.text] || 0) : 0;
                                                     // Short one-word label for compact PA chips so 6 fit in 2 rows
@@ -1808,7 +1809,7 @@ const PhoneFrame = ({
                                                         'Compliance audits':      'Audits',
                                                         'Environmental alerts':   'Alerts',
                                                     };
-                                                    const chipLabel = t(isAccountingFilter ? (SHORT_LABEL[action.text] || action.text) : action.text);
+                                                    const chipLabel = action.live ? t(action.label || action.text) : t(isAccountingFilter ? (SHORT_LABEL[action.text] || action.text) : action.text);
                                                     return (
                                                         <button
                                                             key={idx}
@@ -1900,9 +1901,10 @@ const PhoneFrame = ({
                                                                 }
                                                                 onSendMessage(action.text);
                                                             }}
-                                                            className={`text-left rounded-full bg-gradient-to-r ${bot.lightAccent || 'from-gray-100 to-gray-200'} ${bot.textColor || 'text-gray-800'} hover:opacity-80 hover:shadow-md transition flex items-center font-medium ${isAccountingFilter ? 'px-3 py-1.5 gap-1.5 text-xs' : 'px-3.5 py-2 gap-1.5 text-sm'} ${isActiveTopic ? 'ring-2 ring-offset-1 ring-emerald-500 shadow-md' : ''}`}
+                                                            className={`text-left rounded-full bg-gradient-to-r ${bot.lightAccent || 'from-gray-100 to-gray-200'} ${bot.textColor || 'text-gray-800'} hover:opacity-80 hover:shadow-md transition flex items-center font-medium ${isAccountingFilter || action.live ? 'px-3 py-1.5 gap-1.5 text-xs' : 'px-3.5 py-2 gap-1.5 text-sm'} ${isActiveTopic ? 'ring-2 ring-offset-1 ring-emerald-500 shadow-md' : ''} ${action.page ? 'ring-1 ring-indigo-400' : ''} ${action.alert ? 'text-rose-700' : ''}`}
                                                         >
-                                                            {action.highlight && !isAccountingFilter && <Sparkles size={16} className={`text-${bot.bgGradient.split('-')[1]}-500`} />}
+                                                            {action.alert && <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />}
+                                                            {action.highlight && !isAccountingFilter && !action.live && <Sparkles size={16} className={`text-${bot.bgGradient.split('-')[1]}-500`} />}
                                                             <span className={isAccountingFilter ? '' : 'flex-1'}>{chipLabel}</span>
                                                             {badgeCount > 0 && (
                                                                 <span
@@ -1919,7 +1921,7 @@ const PhoneFrame = ({
                                                     );
                                                 })}
                                             </div>
-                                        )
+                                        </>)
                                     )}
                                 </div>
                             ) : (
@@ -2424,7 +2426,7 @@ const PhoneFrame = ({
             {/* Four-skills view — opened by the blue Yai header button. */}
             {skillsOpen && (
                 <div ref={measurePaOverlay} style={{ top: paOverlayBox.top, left: paOverlayBox.left, width: paOverlayBox.width, height: paOverlayBox.height }} className="absolute z-30 overflow-y-auto bg-white px-3 pb-4 rounded-b-3xl">
-                    <div className="sticky top-0 z-10 -mx-3 mb-2 px-3 py-2 bg-white/95 backdrop-blur border-b border-gray-100"><button onClick={() => setSkillsOpen(false)} className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-900">← Back to PA</button></div>
+                    <div className="sticky top-0 z-10 -mx-3 mb-2 px-3 py-2 bg-white/95 backdrop-blur border-b border-gray-100"><button onClick={() => setSkillsOpen(false)} className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900">← Back to PA</button></div>
                     {paSkills ? (
                         <PaSkills data={paSkills} loading={paSkillsLoading} onRefresh={reloadPaSkills} onTaskAction={paSkillsAct} onOpenLink={(l) => { setSkillsOpen(false); if (onClose) onClose(); navigateTo(l); }} />
                     ) : (
@@ -2450,7 +2452,7 @@ const PhoneFrame = ({
             {/* Icom — the department team chat, from the header's Icom button. */}
             {icomOpen && notifSlug && (
                 <div ref={measurePaOverlay} style={{ top: paOverlayBox.top, left: paOverlayBox.left, width: paOverlayBox.width, height: paOverlayBox.height }} className="absolute z-30 bg-white rounded-b-3xl overflow-hidden flex flex-col">
-                    <div className="flex-shrink-0 px-3 py-2 border-b border-gray-100"><button onClick={() => setIcomOpen(false)} className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-900">← Back to PA</button></div>
+                    <div className="flex-shrink-0 px-3 py-2 border-b border-gray-100 bg-white"><button onClick={() => setIcomOpen(false)} className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900">← Back to PA</button></div>
                     <div className="flex-1 min-h-0"><Icom dept={icomDept} onMyChats={() => { setIcomOpen(false); setIsHistoryOpen(true); }} /></div>
                 </div>
             )}
@@ -4152,6 +4154,16 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
             if (botId === 'sales-bot') {
                 try { botResponse = await salesPaAnswer(message); hasPredefinedResponse = true; }
                 catch (e) { botResponse = 'I could not read the Sales records just now. Please try again in a moment.'; hasPredefinedResponse = true; }
+            }
+
+            // HR PA (M4 method, 2026-12-17): the new YHR package's own records first — exact answers for what it
+            // recognises, FACTS → the M4 for the rest and for Khmer / Chinese. Never the old module menu.
+            if (botId === 'hr-bot' && !message.includes('[IMAGE_DATA:')) {
+                let text;
+                try { text = (await hrPaAnswer(message, chatHistoryForGemini || [])).text; }
+                catch (e) { text = 'I could not read the HR records just now. Please try again in a moment.'; }
+                streamBotResponse(botId, text);
+                return;
             }
 
             // Finance PA module selection handling

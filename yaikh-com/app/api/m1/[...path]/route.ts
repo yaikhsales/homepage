@@ -39,6 +39,27 @@ const ALLOWED = new Set([
   "pa/skills", // read-only: each PA's alerts, reminders and forecasts ("all" for Big Brain)
 ]);
 
+const PA_NAME: Record<string, string> = { hr: "HR PA", accounting: "Accounting PA", admin: "Admin PA", sales: "Sales PA", csr: "CSR PA" };
+const LANG_NAME: Record<string, string> = { km: "Khmer", zh: "Chinese", en: "English" };
+
+/** System + history + "FACTS … QUESTION" — the same prompt shape mac.tl sends to its M4 worker. */
+function factsMessages(q: { pa?: string; question?: string; facts?: string; lang?: string; page?: { page?: string; month?: string | null }; history?: { from?: string; text?: string }[] }): AiMessage[] {
+  const pa = PA_NAME[String(q.pa).toLowerCase()] || "PA";
+  const lang = LANG_NAME[String(q.lang || "en")] || "English";
+  const sys =
+    `You are the ${pa} of TEST FACTORY CO LTD, a demo garment factory in Cambodia (all people and figures are fake demo data). ` +
+    `The person is on the page "${String(q.page?.page || "dashboard").slice(0, 60)}".\n` +
+    `RULES: answer ONLY from FACTS. Use the figures exactly as written — never round, change or invent numbers, names or dates. ` +
+    `If FACTS do not cover the question, say so in one line and name the page that has it. Short: 2–8 lines, bullets welcome. ` +
+    `Reply in ${lang}${lang === "Khmer" ? " (keep names, codes and $ amounts as written)" : ""}.`;
+  const history: AiMessage[] = (q.history || []).slice(-6).map((h) => ({ role: h.from === "user" ? "user" : "assistant", content: String(h.text || "").slice(0, 600) }));
+  return [
+    { role: "system", content: sys },
+    ...history,
+    { role: "user", content: `FACTS:\n${String(q.facts).slice(0, 9000)}\n\nQUESTION (${lang}): ${String(q.question).slice(0, 800)}` },
+  ];
+}
+
 export async function POST(req: Request, { params }: { params: { path: string[] } }) {
   const path = (params.path || []).join("/");
 
@@ -60,6 +81,21 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
         { choices: [{ message: { role: "assistant", content: a.text } }], model: a.model, source: a.source },
         { headers: { "x-yai-host": "m4" } }
       );
+    }
+  }
+
+  // M4 method (mac.tl, 2026-12-17): the PA sends a FACTS block built from its module's own records and the page
+  // the person is on; the M4 only words the answer from those facts. No FACTS → the older paths below.
+  if (path === "pa/query" && m4Configured()) {
+    try {
+      const q = JSON.parse(body) as { pa?: string; question?: string; facts?: string; lang?: string; page?: { page?: string; month?: string | null }; history?: { from?: string; text?: string }[] };
+      if (q.facts && q.question && q.pa) {
+        const a = await askM4(factsMessages(q), 55000);
+        if (a) return NextResponse.json({ answer: a.text, model: a.model, source: a.source }, { headers: { "x-yai-host": "m4" } });
+        return NextResponse.json({ ok: false, error: "The Yai Mac is busy." }, { status: 503 });
+      }
+    } catch (err) {
+      console.error("[api/m1/pa/query] facts path failed:", err instanceof Error ? err.message : String(err));
     }
   }
 
