@@ -113,6 +113,9 @@ const YHR = ({ onBack }) => {
   const commonModules = [
     { title: "My Team", icon: Users, color: "from-indigo-500 to-violet-600", shadow: "shadow-indigo-200",
       onClick: () => navigate("/dashboard/hr/employees") },
+    // The person's own payslip (Gamini 12-16): not payroll, so it sits here.
+    { title: "Monthly Salary", icon: Wallet, color: "from-blue-500 to-blue-600", shadow: "shadow-blue-200",
+      onClick: () => navigate("/dashboard/my-payslip") },
     { title: "Leave", icon: CalendarX2, color: "from-blue-500 to-blue-600", shadow: "shadow-blue-200",
       onClick: () => setIsBotOpen(true) },
     { title: "Attendance", icon: Fingerprint, color: "from-orange-500 to-orange-600", shadow: "shadow-orange-200",
@@ -182,11 +185,6 @@ const YHR = ({ onBack }) => {
       shadow: "shadow-yellow-200",
     },
     {
-      title: "Monthly Salary",
-      color: "bg-gradient-to-br from-blue-500 to-blue-600",
-      shadow: "shadow-blue-200",
-    },
-    {
       title: "Incentive",
       color: "bg-gradient-to-br from-green-500 to-green-600",
       shadow: "shadow-green-200",
@@ -211,7 +209,6 @@ const YHR = ({ onBack }) => {
   const handleSalaryBillClick = (module) => {
     const routeMap = {
       Payroll: "/dashboard/payroll",
-      "Monthly Salary": "/dashboard/monthly-salary",
       Incentive: "/dashboard/weekly-incentive",
       "Permit Fee": "/dashboard/permit-fee",
       "Resign Payment": "/dashboard/resign-payment",
@@ -289,21 +286,21 @@ const YHR = ({ onBack }) => {
       <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gradient-to-b from-gray-50 to-gray-100">
         {!showAttendantSubMenu && !showFWCMSSubMenu && !showBenefitSubMenu ? (
           <div className="max-w-[1500px] flex flex-col lg:flex-row gap-8 lg:gap-0">
-            {/* Common column — the same 4 for every HR team member */}
+            {/* Common column — the same for every HR team member */}
             <div className="lg:w-[150px] shrink-0 lg:pr-6 lg:border-r lg:border-black">
               <h2 className="text-2xl font-bold text-black mb-6 opacity-0 hidden lg:block select-none" aria-hidden="true">.</h2>
-              <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-1 gap-4">
+              <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-1 gap-3">
                 {commonModules.map((m) => {
                   const Icon = m.icon;
                   return (
                     <button
                       key={m.title}
                       onClick={m.onClick}
-                      className={`bg-gradient-to-br ${m.color} ${m.shadow} text-white rounded-xl shadow-lg hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 flex flex-col items-center justify-center gap-2 h-[104px] w-full relative overflow-hidden group`}
+                      className={`bg-gradient-to-br ${m.color} ${m.shadow} text-white rounded-xl shadow-lg hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 flex flex-col items-center justify-center gap-1.5 h-[88px] w-full relative overflow-hidden group`}
                     >
                       <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                      <div className="relative z-10 flex items-center justify-center w-12 h-12 bg-white/15 rounded-xl ring-1 ring-white/25">
-                        <Icon className="w-7 h-7 text-white" strokeWidth={1.75} />
+                      <div className="relative z-10 flex items-center justify-center w-10 h-10 bg-white/15 rounded-xl ring-1 ring-white/25">
+                        <Icon className="w-6 h-6 text-white" strokeWidth={1.75} />
                       </div>
                       <span className="relative z-10 font-bold text-sm text-center leading-tight">{translateModuleTitle(m.title)}</span>
                     </button>
