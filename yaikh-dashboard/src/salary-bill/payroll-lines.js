@@ -115,7 +115,7 @@ export async function loadMonth(ym) {
   const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const [wf, bp, adj, deps, leave, split, pp, attF, incF] = await Promise.all([
     get("/api/workforce-master?status=active"), get(`/api/benefit-profiles?month=${ym}`), get(`/api/hr-pay-adjustments?ym=${ym}`),
-    get("/api/hr-departments"), get(`/api/hr-leave?unpaid=${ym}`), get("/api/hr-benefit-people"), get("/api/hr-pay-profiles"), get(`/api/hr-attendance?payroll=${ym}`), get(`/api/hr-incentives?payroll=${ym}`),
+    get("/api/hr-departments"), get(`/api/hr-leave?unpaid=${ym}`), get(`/api/hr-benefit-people?month=${ym}`), get("/api/hr-pay-profiles"), get(`/api/hr-attendance?payroll=${ym}`), get(`/api/hr-incentives?payroll=${ym}`),
   ]);
   if (!wf?.ok || !bp?.ok) throw new Error("Could not load staff or benefit profiles.");
   const depts = (deps?.ok && deps.items?.length ? deps.items : FALLBACK_DEPTS).map((d, i) => ({ name: d.name, km: d.km || "", group: d.group === "direct" ? "direct" : "indirect", order: d.order ?? i }));

@@ -25,7 +25,7 @@
 
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongo";
-import { minWageOn } from "@/lib/hr-pay";
+import { defaultProfile, minWageOn, titleKeyFor } from "@/lib/hr-pay";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -46,7 +46,29 @@ function monthEnd(month: string | null) {
   return d.toISOString().slice(0, 10);
 }
 
-/* The latest profile of each person gets the personal changes in force by month end. */
+/* One source of truth for the basic (Gamini 2026-12-17): the job title's profile in HR Settings →
+ * Pay & benefits (Mongo hr_pay_profiles), then the person's own raises (hr_benefit_overrides) in force
+ * by month end, then the minimum wage. The stored row's basic is kept as stored_base_salary_usd only.
+ * Same rule as /api/hr-benefit-people, which Payroll, the payslip and Performance raises read. */
+async function titleBasics(db: Awaited<ReturnType<typeof getDb>>, nos: string[]) {
+  const [emps, titles, profiles] = await Promise.all([
+    db.collection("workforce_master").find({ no: { $in: nos } }, { projection: { _id: 0, no: 1, position: 1, skill_grade: 1, section: 1 } }).toArray(),
+    db.collection("job_titles").find({}, { projection: { _id: 0, key: 1, en: 1 } }).toArray(),
+    db.collection("hr_pay_profiles").find({}, { projection: { _id: 0, key: 1, basic: 1 } }).toArray(),
+  ]);
+  const byEn = new Map(titles.map((t) => [String(t.en).toLowerCase(), String(t.key)]));
+  const prof = new Map(profiles.map((p) => [String(p.key), Number(p.basic)]));
+  const out = new Map<string, { key: string; basic: number }>();
+  for (const e of emps) {
+    const key = titleKeyFor(String(e.position || e.skill_grade || ""), String(e.section || ""), byEn);
+    if (!key) continue;
+    const basic = prof.has(key) ? prof.get(key)! : defaultProfile(key).basic;
+    if (basic > 0) out.set(String(e.no), { key, basic });
+  }
+  return out;
+}
+
+/* The latest profile of each person: title basic, then the personal changes in force by month end. */
 async function applyOverrides(db: Awaited<ReturnType<typeof getDb>>, docs: Record<string, unknown>[], end: string) {
   const latest = new Map<string, Record<string, unknown>>();
   for (const d of docs) {
@@ -54,6 +76,14 @@ async function applyOverrides(db: Awaited<ReturnType<typeof getDb>>, docs: Recor
     if (!p || String(d.effective_from || "") > String(p.effective_from || "")) latest.set(k, d);
   }
   if (!latest.size) return docs;
+  const tb = await titleBasics(db, [...latest.keys()]);
+  for (const [no, doc] of latest) {
+    const t = tb.get(no);
+    if (!t) continue;
+    if (Number(doc.base_salary_usd) !== t.basic) doc.stored_base_salary_usd = doc.base_salary_usd;
+    doc.base_salary_usd = t.basic;
+    doc.title_key = t.key;
+  }
   const ovs = await db.collection("hr_benefit_overrides").find({ employee_no: { $in: [...latest.keys()] } }, { projection: { _id: 0, employee_no: 1, history: 1 } }).toArray();
   for (const o of ovs) {
     const doc = latest.get(String(o.employee_no));
