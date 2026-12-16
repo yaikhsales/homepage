@@ -214,12 +214,12 @@ function TitlePicker({ catalog, setCatalog, titles, setTitles, lang, onChange })
   const startOwn = () => {
     const s = q.trim();
     const isKm = /[ក-៿]/.test(s), isZh = /[一-鿿]/.test(s);
-    setOwn({ km: isKm ? s : "", zh: isZh ? s : "", en: !isKm && !isZh ? s : "", dept: "" });
+    setOwn({ km: isKm ? s : "", zh: isZh ? s : "", en: !isKm && !isZh ? s : "", dept: "", level: "" });
     setErr("");
     setOpen(false);
   };
   const saveOwn = async () => {
-    const t = { km: own.km.trim(), en: own.en.trim(), zh: own.zh.trim(), dept: own.dept.trim() || "Other" };
+    const t = { km: own.km.trim(), en: own.en.trim(), zh: own.zh.trim(), dept: own.dept.trim() || "Other", level: own.level };
     if (!t.km || !t.en || !t.zh) return setErr("Fill Khmer, English and Chinese.");
     setAdding(true);
     setErr("");
@@ -277,6 +277,10 @@ function TitlePicker({ catalog, setCatalog, titles, setTitles, lang, onChange })
             <input className={field} placeholder="中文 Chinese" value={own.zh} onChange={(e) => setOwn({ ...own, zh: e.target.value })} />
             <input className={field} placeholder="Department" list="cp-depts" value={own.dept} onChange={(e) => setOwn({ ...own, dept: e.target.value })} />
             <datalist id="cp-depts">{depts.map((d) => <option key={d} value={d} />)}</datalist>
+            <select className={`${field} col-span-2 text-slate-700`} value={own.level} onChange={(e) => setOwn({ ...own, level: e.target.value })}>
+              <option value="">Level…</option>
+              {["Manager", "Executive", "Supervisor", "Leader", "Officer", "Worker"].map((l) => <option key={l} value={l}>{l}</option>)}
+            </select>
           </div>
           {err && <div className="mt-2 text-xs font-semibold text-rose-600">{err}</div>}
           <div className="mt-2 flex justify-end gap-2">
