@@ -19,7 +19,8 @@ export const runtime = "nodejs";
 
 const LEVELS = ["corporate", "gm", "management", "supervisory", "leader", "staff", "worker"];
 const SEED = [
-  { code: "G1", en: "Operator", km: "ប្រតិបត្តិករ", zh: "操作工", from: 210, to: 260, levels: ["worker"],
+  { code: "G1", en: "Operator", km: "ប្រតិបត្តិករ", zh: "操作工", from: 212, to: 260, // from = garment minimum wage 2027 ($212, Prakas 226/26)
+    levels: ["worker"],
     titles: ["sewing-operator", "cutter", "warehouse-worker", "security-male", "security-female", "driver"] },
   { code: "G2", en: "Leader", km: "ប្រធានក្រុម", zh: "组长", from: 260, to: 350, levels: ["leader", "staff"],
     titles: ["sewing-leader", "cutting-leader", "warehouse-leader", "security-leader", "quality-controller", "merchandising-clerk", "electrician", "plumber", "carpenter"] },

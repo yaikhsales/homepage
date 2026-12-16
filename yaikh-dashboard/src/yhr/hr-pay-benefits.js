@@ -158,7 +158,7 @@ export default function HrPayBenefits() {
                     <tr key={t.key} onClick={() => { setMsg(""); setEdit(JSON.parse(JSON.stringify(t))); }} className="border-t border-slate-100 hover:bg-indigo-50 cursor-pointer">
                       <td className="px-3 py-1"><span className="font-semibold">{t.en}</span> <span className="text-xs text-slate-400">{t.km}</span></td>
                       <td className="px-2 text-xs text-slate-600">{LEVEL_NAME[t.level] || t.level}</td>
-                      <td className="px-2 text-right font-semibold">{usd(t.basic)}</td>
+                      <td className="px-2 text-right font-semibold">{usd(t.basic)}{Number(t.basic) > 0 && Number(t.basic) < 212 && <div className="text-[10px] font-bold text-amber-700" title="Garment minimum wage $212 from 1 Jan 2027 (Prakas 226/26) — Payroll pays $212 from January">→ $212 from Jan 2027</div>}</td>
                       <td className="px-2 text-center">{t.ot?.eligible ? <span className="text-emerald-600 font-bold">✓</span> : <span className="text-slate-300">—</span>}</td>
                       <td className="px-2 text-xs text-slate-500 truncate max-w-[260px]">{on.length} · {on.slice(0, 4).map((a) => a.en.split(" ")[0]).join(", ")}{on.length > 4 ? "…" : ""}</td>
                       <td className="px-3 text-right font-bold text-indigo-700">{usd(t.total)}</td>
@@ -181,7 +181,7 @@ export default function HrPayBenefits() {
           <div className="rounded-xl bg-white border border-slate-200 p-3 space-y-1.5">
             <h3 className="font-bold text-sm">Sources · last checked {data.lastChecked}</h3>
             {(data.sources || []).map((s) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="block text-sm text-indigo-700 underline">{s.name}</a>)}
-            <p className="text-xs text-slate-500 pt-2">Where sources disagree (2027 minimum wage $212 vs $210; seniority back-pay rules) the page says so. Check the Prakas before using these for real payroll.</p>
+            <p className="text-xs text-slate-500 pt-2">Where sources disagree (seniority back-pay rules) the page says so. 2027 minimum wage $212 confirmed by HR. Check the Prakas before using these for real payroll.</p>
           </div>
         </div>
       )}

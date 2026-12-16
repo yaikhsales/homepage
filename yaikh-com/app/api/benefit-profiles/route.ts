@@ -11,8 +11,10 @@
  *          transport_usd?, meal_usd?, rice_allowance_usd?, effective_from, effective_to? }
  *        → creates a benefit profile snapshot, auto-generates BP-YYYY-NNN number
  *
- * Cambodia garment factory context: 2026 minimum wage for garment workers
- * is $204/month. Typical add-ons: attendance bonus $10 (paid only if 0 absences),
+ * Minimum wage: a base_salary_usd below the garment minimum in force at month end ($210 in 2026,
+ * $212 from 1 Jan 2027 — lib/hr-pay MIN_WAGE) is raised to it; `min_wage_applied: { from, to }`.
+ *
+ * Cambodia garment factory context (old note): minimum wage for garment workers. Typical add-ons: attendance bonus $10 (paid only if 0 absences),
  * seniority $2/year, transport $7, meal $0.50/day, rice allowance $5.
  *
  * A worker can have multiple records over time — the active one is the most
@@ -23,6 +25,7 @@
 
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongo";
+import { minWageOn } from "@/lib/hr-pay";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -69,6 +72,15 @@ async function applyOverrides(db: Awaited<ReturnType<typeof getDb>>, docs: Recor
       doc[key] = h.new;
     }
     if (applied.length) doc.personal_applied = applied;
+  }
+  const floor = minWageOn(end);
+  for (const doc of latest.values()) {
+    const b = Number(doc.base_salary_usd);
+    if (b > 0 && b < floor) {
+      if (doc.stored_base_salary_usd === undefined) doc.stored_base_salary_usd = b;
+      doc.min_wage_applied = { from: b, to: floor };
+      doc.base_salary_usd = floor;
+    }
   }
   return docs;
 }

@@ -62,10 +62,30 @@ export const ALLOWANCES = [
     "Company policy: extra for a skill grade or a licence (mechanic, electrician, forklift)."),
 ];
 
+/* Garment-sector minimum wage (USD / month), by start date. 2027 confirmed by Gamini 2026-12-17.
+ * minWageOn(date) gives the one in force; Benefit People / Benefit Profiles raise any basic below it. */
+export const MIN_WAGE = [
+  { from: "2026-01-01", usd: 210, ref: "Prakas 214/25" },
+  { from: "2027-01-01", usd: 212, ref: "Prakas 226/26" },
+] as const;
+export function minWageOn(date: string): number {
+  let w = 0;
+  for (const m of MIN_WAGE) if (m.from <= date) w = m.usd;
+  return w;
+}
+/* Month end (YYYY-MM-DD) of "YYYY-MM", or today's date in Phnom Penh. */
+export function asOfDate(month?: string | null): string {
+  if (month && /^\d{4}-\d{2}$/.test(month)) {
+    const [y, m] = month.split("-").map(Number);
+    return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  }
+  return new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+}
+
 /* Rules that are not monthly amounts — shown on the page as notes. */
 export const LAW_NOTES = [
   { en: "Minimum wage 2026 (garment, textile, footwear, travel goods, bags): $210/month regular, $208 probation — Prakas 214/25.", km: "ប្រាក់ឈ្នួលអប្បបរមា ២០២៦៖ $២១០", zh: "2026 最低工资：$210/月" },
-  { en: "Minimum wage 2027: $212/month from 1 Jan 2027 — Prakas 226/26 (per KPMG). One news report says $210; check the Prakas.", km: "ប្រាក់ឈ្នួលអប្បបរមា ២០២៧៖ $២១២", zh: "2027 最低工资：$212/月（待核实）" },
+  { en: "Minimum wage 2027: $212/month from 1 Jan 2027 — Prakas 226/26. Confirmed by HR 2026-12-17. Anyone below $212 is raised to $212 from January 2027 pay.", km: "ប្រាក់ឈ្នួលអប្បបរមា ២០២៧៖ $២១២ ចាប់ពី ១ មករា ២០២៧", zh: "2027 最低工资：$212/月，2027年1月1日起" },
   { en: "Overtime: 150% by day on working days; 200% at night (22:00–05:00) and on the weekly day off. Labour Law §139, Prakas 112/25.", km: "ថែមម៉ោង ១៥០% / ២០០%", zh: "加班 150% / 200%" },
   { en: "Night work (not overtime): 130% of the day hourly rate.", km: "ការងារពេលយប់ ១៣០%", zh: "夜班 130%" },
   { en: "Maternity: 90 calendar days; employer pays 50% of wages (before leave starts, Instruction 015/25) and NSSF pays 70% if 9 months' contributions.", km: "ច្បាប់សម្រាកលំហែមាតុភាព ៩០ ថ្ងៃ", zh: "产假 90 天" },

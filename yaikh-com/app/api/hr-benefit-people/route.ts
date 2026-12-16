@@ -14,13 +14,16 @@
  *   POST { action: "bulk", nos?: [], dept?: "", mode: "pct"|"usd", value, effective, reason, by, preview }
  *       → bulk increment of basic salary; preview: true returns the rows without saving.
  *
+ * Minimum wage: GET [&month=YYYY-MM] (default today) raises any basic below the garment minimum in force
+ * then (lib/hr-pay MIN_WAGE: $210 in 2026, $212 from 1 Jan 2027); the person gets `minWage: true`.
+ *
  * Payroll and TOS read /api/benefit-profiles, which applies these personal changes
  * once they are in force (effective ≤ month end). The stored benefit_profiles rows are not edited.
  */
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongo";
 import { DEFAULT_DEPARTMENTS, SECTION_TO_DEPT, type Department } from "@/lib/hr-departments";
-import { defaultProfile, monthlyTotal, seniorityBonus, titleKeyFor, yearsSince, type PayProfile } from "@/lib/hr-pay";
+import { asOfDate, defaultProfile, minWageOn, monthlyTotal, seniorityBonus, titleKeyFor, yearsSince, type PayProfile } from "@/lib/hr-pay";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -54,7 +57,7 @@ async function ctx() {
 }
 
 /* Title profile + personal values → what this person actually gets. */
-function resolve(e: Emp, c: Awaited<ReturnType<typeof ctx>>) {
+function resolve(e: Emp, c: Awaited<ReturnType<typeof ctx>>, asOf = asOfDate()) {
   const titleKey = titleKeyFor(e.position || e.skill_grade || "", e.section || "", c.titleByEn);
   const title = c.profByKey.get(titleKey) || defaultProfile(titleKey || "staff");
   const v = c.ovByNo.get(e.no)?.values || {};
@@ -67,8 +70,11 @@ function resolve(e: Emp, c: Awaited<ReturnType<typeof ctx>>) {
     if (`allowance:${a.key}` in v) { a.amount = Number(v[`allowance:${a.key}`]); personal[`allowance:${a.key}`] = true; }
     if (`allowanceOn:${a.key}` in v) { a.on = v[`allowanceOn:${a.key}`] === true; personal[`allowanceOn:${a.key}`] = true; }
   }
+  const floor = minWageOn(asOf);
+  const minWage = Number(r.basic) > 0 && Number(r.basic) < floor;
+  if (minWage) r.basic = floor;
   const years = yearsSince(e.hire_date);
-  return { titleKey, title, resolved: r, personal, years, seniority: seniorityBonus(years), total: monthlyTotal(r, years) };
+  return { titleKey, title, resolved: r, personal, years, minWage, seniority: seniorityBonus(years), total: monthlyTotal(r, years) };
 }
 
 /* The person's department = their job title's department; old records without a title use the section. */
@@ -81,24 +87,25 @@ const deptOf = (e: Emp, titleDept?: string) => {
 export async function GET(req: Request) {
   try {
     const c = await ctx();
+    const asOf = asOfDate(new URL(req.url).searchParams.get("month"));
     const no = str(new URL(req.url).searchParams.get("no"), 40);
     if (no) {
       const e = c.emps.find((x) => x.no === no);
       if (!e) return bad("Person not found.", 404);
-      const r = resolve(e, c);
+      const r = resolve(e, c, asOf);
       const t = c.titleByKey.get(r.titleKey);
       return NextResponse.json({
         ok: true,
         person: { no: e.no, name: e.name_en || e.name_kh, nameKh: e.name_kh, sex: e.sex, line: e.line, dept: deptOf(e, t?.dept as string), group: c.deptByName.get(deptOf(e, t?.dept as string))?.group || "direct", hireDate: e.hire_date, title: t?.en || e.position, titleKey: r.titleKey },
         titleProfile: { ...r.title, total: monthlyTotal(r.title, r.years) },
-        resolved: r.resolved, personal: r.personal, years: Math.floor(r.years * 10) / 10, seniority: r.seniority, total: r.total,
+        resolved: r.resolved, personal: r.personal, minWage: r.minWage, years: Math.floor(r.years * 10) / 10, seniority: r.seniority, total: r.total,
         history: [...(c.ovByNo.get(no)?.history || [])].reverse(),
       });
     }
     const want = str(new URL(req.url).searchParams.get("group"), 10);
     const groups = new Map<string, { dept: string; km: string; zh: string; group: string; teams: string[]; order: number; count: number; people: unknown[] }>();
     for (const e of c.emps) {
-      const r = resolve(e, c);
+      const r = resolve(e, c, asOf);
       const t = c.titleByKey.get(r.titleKey);
       const dept = deptOf(e, t?.dept as string);
       const d = c.deptByName.get(dept);
@@ -107,10 +114,10 @@ export async function GET(req: Request) {
       if (!groups.has(dept)) groups.set(dept, { dept, km: d?.km || "", zh: d?.zh || "", group, teams: d?.teams || [], order: d?.order ?? 999, count: 0, people: [] });
       const g = groups.get(dept)!;
       g.count++;
-      g.people.push({ no: e.no, name: e.name_en || e.name_kh, title: t?.en || e.position, titleKey: r.titleKey, line: e.line || "", basic: r.resolved.basic, total: r.total, personal: Object.keys(r.personal).length > 0 });
+      g.people.push({ no: e.no, name: e.name_en || e.name_kh, title: t?.en || e.position, titleKey: r.titleKey, line: e.line || "", basic: r.resolved.basic, total: r.total, personal: Object.keys(r.personal).length > 0, minWage: r.minWage });
     }
     const departments = [...groups.values()].sort((a, b) => a.order - b.order || a.dept.localeCompare(b.dept));
-    return NextResponse.json({ ok: true, departments, reasons: REASONS });
+    return NextResponse.json({ ok: true, departments, reasons: REASONS, asOf, minWage: minWageOn(asOf) });
   } catch (err) { return fail(err); }
 }
 
