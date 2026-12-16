@@ -5,10 +5,12 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import HrShifts from "./hr-shifts";
 import HrPayGrades from "./hr-pay-grades";
+import HrSkills from "./hr-skills";
+import HrFaceMachines from "./hr-face-machines";
 import { ArrowLeft, BriefcaseBusiness, Plus, Eye, EyeOff, Clock3, BadgeDollarSign, Award, ScanFace, Cctv, Construction } from "lucide-react";
 
 // Same menu as Yai Cloud (mac.tl) Settings, so the demo and the real system match.
-// Job titles, Shifts and Pay grades work; the rest fill in step by step.
+// Job titles, Shifts, Pay grades, Skills and Face scan machines work; the rest fill in step by step.
 const SETTINGS = [
   { id: "titles", label: "Job titles & departments", sub: "ចំណងជើងការងារ · 职位", icon: BriefcaseBusiness },
   { id: "shifts", label: "Shifts", sub: "វេនការងារ · 班次", icon: Clock3 },
@@ -88,7 +90,7 @@ export default function HrSettings({ onBack }) {
                 <div className="font-semibold text-sm leading-tight">{s.label}</div>
                 <div className={`text-xs ${tab === s.id ? "opacity-80" : "text-slate-500"}`}>{s.sub}</div>
               </div>
-              {!["titles", "shifts", "grades"].includes(s.id) && <span className={`ml-auto text-[10px] rounded px-1.5 py-0.5 ${tab === s.id ? "bg-white/20" : "bg-slate-100 text-slate-500"}`}>next</span>}
+              {!["titles", "shifts", "grades", "skills", "face"].includes(s.id) && <span className={`ml-auto text-[10px] rounded px-1.5 py-0.5 ${tab === s.id ? "bg-white/20" : "bg-slate-100 text-slate-500"}`}>next</span>}
             </button>
           ))}
         </nav>
@@ -97,6 +99,10 @@ export default function HrSettings({ onBack }) {
           <main className="flex-1 min-w-0"><HrShifts /></main>
         ) : tab === "grades" ? (
           <main className="flex-1 min-w-0"><HrPayGrades /></main>
+        ) : tab === "skills" ? (
+          <main className="flex-1 min-w-0"><HrSkills /></main>
+        ) : tab === "face" ? (
+          <main className="flex-1 min-w-0"><HrFaceMachines /></main>
         ) : tab !== "titles" ? (
           <main className="flex-1">
             {(() => {
