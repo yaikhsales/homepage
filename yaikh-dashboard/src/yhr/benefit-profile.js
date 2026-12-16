@@ -156,7 +156,7 @@ function Person({ no, onClose }) {
 
   const Row = ({ field, label, value, def, bool, unit, basis, note }) => (
     <tr className="border-t border-slate-100">
-      <td className="px-3 py-1.5"><div className="font-semibold leading-tight">{label}</div>{note && <div className="text-[11px] text-slate-400">{note}</div>}</td>
+      <td className="px-3 py-1.5 min-w-[220px]"><div className="font-semibold leading-tight">{label}</div>{note && <div className="text-[11px] text-slate-400">{note}</div>}</td>
       <td className="px-2">{basis && <span className={`text-[10px] font-bold rounded px-1.5 py-0.5 ${basis === "law" ? "bg-emerald-100 text-emerald-700" : "bg-sky-100 text-sky-700"}`}>{basis === "law" ? "LAW" : "POLICY"}</span>}</td>
       <td className="px-2 text-right font-semibold whitespace-nowrap">{bool ? (value ? "Yes" : "No") : usd(value)} <span className="text-xs text-slate-400 font-normal">{unit}</span></td>
       <td className="px-2 text-xs whitespace-nowrap">{personal[field] ? <span className="font-bold rounded bg-amber-100 text-amber-700 px-1.5 py-0.5">PERSONAL · title {bool ? (def ? "Yes" : "No") : usd(def)}</span> : <span className="text-slate-400">title default</span>}</td>
@@ -192,7 +192,19 @@ function Person({ no, onClose }) {
           <button onClick={save} disabled={!change.bool && change.value === ""} className="rounded-lg bg-blue-600 text-white px-3 py-1 font-semibold disabled:opacity-50">Save</button>
         </div>
       )}
-      <div className="grid xl:grid-cols-[1fr_300px] gap-3">
+      <div className="space-y-3">
+        <div className="rounded-xl bg-white border border-slate-200 p-3">
+          <div className="flex items-center gap-1.5 font-bold text-sm mb-2"><History size={15} /> History</div>
+          {d.history.length === 0 && <p className="text-xs text-slate-400">No personal changes yet — everything follows the title.</p>}
+          <div className="grid sm:grid-cols-2 gap-2 max-h-32 overflow-y-auto">
+            {d.history.map((h, i) => (
+              <div key={i} className="border-l-2 border-blue-300 pl-2 text-xs">
+                <div className="font-semibold text-slate-800">{h.label}: {showVal(h.old)} → <span className="text-blue-700">{showVal(h.new)}</span></div>
+                <div className="text-slate-500">{h.reason}{h.bulk ? ` (bulk ${h.bulk})` : ""} · from {h.effective} · {h.by}</div>
+              </div>
+            ))}
+          </div>
+        </div>
         <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
           <table className="w-full text-sm">
             <tbody>
@@ -209,18 +221,6 @@ function Person({ no, onClose }) {
             </tbody>
           </table>
           <OffAllowances r={r} onAdd={(a) => setChange({ field: `allowanceOn:${a.key}`, label: `${a.en} (on/off)`, bool: true, value: true, reason: REASONS[0], effective: today() })} />
-        </div>
-        <div className="rounded-xl bg-white border border-slate-200 p-3">
-          <div className="flex items-center gap-1.5 font-bold text-sm mb-2"><History size={15} /> History</div>
-          {d.history.length === 0 && <p className="text-xs text-slate-400">No personal changes yet — everything follows the title.</p>}
-          <div className="space-y-2 max-h-[52vh] overflow-y-auto">
-            {d.history.map((h, i) => (
-              <div key={i} className="border-l-2 border-blue-300 pl-2 text-xs">
-                <div className="font-semibold text-slate-800">{h.label}: {showVal(h.old)} → <span className="text-blue-700">{showVal(h.new)}</span></div>
-                <div className="text-slate-500">{h.reason}{h.bulk ? ` (bulk ${h.bulk})` : ""} · from {h.effective} · {h.by}</div>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </div>
