@@ -132,6 +132,7 @@ export function slipFromProfile(bp) {
 }
 
 /** A payroll line (approved run or draft from buildLines) → payslip lines. Totals are Payroll's own. */
+const LBL = { ...ALW_LABEL, incentive: ALW_LABEL.incentive || ["Incentive", "ប្រាក់លើកទឹកចិត្ត"] };
 export function slipFromLine(l, alwKeys = null) {
   if (!l) return null;
   const n = (k) => Number(l[k] || 0);
@@ -151,13 +152,15 @@ export function slipFromLine(l, alwKeys = null) {
     L("ប្រាក់អតីតភាពការងារ", "Seniority pay", n("seniority")),
     // Same allowance rows as Payroll Extended: one per alw_<key> (the group's allowance list order),
     // else the old lump lines for runs frozen before alw_ keys existed.
-    ...(alw.length ? alw.map((k) => L((ALW_LABEL[k] || [])[1] || k, (ALW_LABEL[k] || [k])[0], n(`alw_${k}`), { sub: k === "ot_meal" ? "per OT day" : "" }))
+    ...(alw.length ? alw.map((k) => L((LBL[k] || [])[1] || k, (LBL[k] || [k])[0], n(`alw_${k}`), { sub: k === "ot_meal" ? "per OT day" : "" }))
       : [
         L("ប្រាក់អាហារ", "Lunch allowance", n("meal")),
         L("ប្រាក់ធ្វើដំណើរ / ស្នាក់នៅ", "Transport / housing", n("transport")),
         L("ប្រាក់ឧបត្ថម្ភការរស់នៅ (អង្ករ)", "Living allowance (rice)", n("rice")),
         L("ប្រាក់ឧបត្ថម្ភផ្សេងៗ", "Other allowances", n("other_allow")),
       ]),
+    // `incentive` and `alw_incentive` are the same money: show it once.
+    ...(alw.includes("incentive") ? [] : [L("ប្រាក់លើកទឹកចិត្ត", "Incentive", n("incentive"))]),
     L("ប្រាក់រង្វាន់ម្ដង", "One-time bonus", n("one_time_bonus")),
     L("ប្រាក់បើកបន្ថែមពីមុន", "Retro pay", n("retro_pay"), { sub: n("retro_hours") ? hm(n("retro_hours")) : "" }),
     L("ប្រាក់ឧបត្ថម្ភកូន", "Child care allow.", 0), L("ប្រាក់រង្វាន់ក្រុម", "Group bonus", 0), L("ប្រាក់ឧបត្ថម្ភទូរស័ព្ទ", "Communication allow.", 0),
