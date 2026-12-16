@@ -20,6 +20,7 @@ import { Download, Share2, Copy, Send, Mail, X, Printer, Eye, EyeOff } from "luc
 import { tosKhr } from "../salary-bill/tax-on-salary";
 
 const COMPANY = "TEST FACTORY CO., LTD.";
+const LOGO = "/brand/test-factory-logo.svg";
 const COMPANY_KM = "ក្រុមហ៊ុន ធេស្ត ហ្វាក់ធ័រី ឯ.ក";
 const KHR_PER_USD = 4100;
 const BASE_DAYS = 26;
@@ -166,11 +167,19 @@ export function PayslipViewer({ person, initialYm }) {
 
   async function makePdf() {
     const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import("html2canvas"), import("jspdf")]);
-    const canvas = await html2canvas(slipRef.current, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
-    const pdf = new jsPDF({ unit: "mm", format: "a4" });
+    // html2canvas drops SVG <img>: rasterise the logo first and swap it in the clone.
+    let logo = null;
+    try {
+      const im = new Image(); im.src = LOGO; await im.decode();
+      const c = document.createElement("canvas"); c.width = 176; c.height = 176;
+      c.getContext("2d").drawImage(im, 0, 0, 176, 176); logo = c.toDataURL("image/png");
+    } catch { /* PDF without logo */ }
+    const canvas = await html2canvas(slipRef.current, { scale: 2, backgroundColor: "#ffffff", useCORS: true,
+      onclone: (doc) => { if (logo) doc.querySelectorAll("img[data-logo]").forEach((i) => { i.src = logo; }); } });
+    const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
     const w = 190, h = (canvas.height * w) / canvas.width;
     const fit = h > 277 ? 277 / h : 1;
-    pdf.addImage(canvas.toDataURL("image/png"), "PNG", 10 + (w - w * fit) / 2, 10, w * fit, h * fit);
+    pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 10 + (w - w * fit) / 2, 10, w * fit, h * fit);
     return pdf;
   }
   async function download() {
@@ -273,7 +282,7 @@ export function PayslipViewer({ person, initialYm }) {
           <div ref={slipRef} className="max-w-[760px] mx-auto rounded-2xl border border-slate-200 bg-white p-5">
             <div className="flex items-start justify-between gap-4 pb-3">
               <div className="flex items-center gap-3">
-                <img src="/brand/test-factory-logo.svg" alt="" className="w-11 h-11 rounded-lg" crossOrigin="anonymous" />
+                <img src={LOGO} data-logo alt="" className="w-11 h-11 rounded-lg" />
                 <div>
                   <div className="text-[11px] text-slate-500">{COMPANY_KM}</div>
                   <div className="font-black text-slate-800">{COMPANY}</div>
