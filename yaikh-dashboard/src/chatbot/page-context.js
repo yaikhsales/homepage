@@ -39,8 +39,11 @@ export function getPaPageContext() {
 export function usePaPageContext(c) {
   const sig = c ? JSON.stringify(c) : "";
   useEffect(() => {
-    if (c) setPaPageContext(c);
-    return () => { if (current && current.path === window.location.pathname) current = null; };
+    if (!c) return undefined;
+    setPaPageContext(c);
+    const mine = current;
+    // Clear only what THIS page set — a second copy of the page mounting / unmounting must not wipe it.
+    return () => { if (current === mine) current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig]);
 }

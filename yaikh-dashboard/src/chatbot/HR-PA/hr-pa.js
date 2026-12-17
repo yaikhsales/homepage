@@ -314,8 +314,15 @@ export async function hrPaAnswer(message, history = []) {
 
   let exact = null;
   if (/what page|which page|this page|summari[sz]e|ទំព័រនេះ|这个页面/.test(t)) {
-    exact = `📍 You are on **${page.page}**${page.month ? ` · ${ymLabel(page.month)}` : ""}${page.group ? ` · ${page.group}` : ""}${page.period ? ` · ${page.period}` : ""}${page.section ? ` · ${page.section}` : ""}.\n\n` +
-      (page.summary ? page.summary : (await factsBlock(d, page, t)).split("\n\n").slice(2, 5).join("\n\n"));
+    const pm = page.month || d.ym;
+    const ofPage = {
+      "visa-work-permit": () => visasDue(d, pm), "hr-leave": () => `${leaveToday(d)}\n\n${leavePending(d)}`, "hr-training": () => trainingGaps(d, true),
+      training: () => trainingGaps(d, true), "permit-management": () => otPermits(d), "resign-payment": () => resignPending(d), "hr-perf-eval": () => gateTests(d, pm),
+      "hr-calendar": () => fireDrill(d), payroll: () => payrollTotal(d, "", pm), "payroll-bill": () => payrollTotal(d, "", pm), "tax-on-salary": () => tosTotal(d, pm),
+      "weekly-incentive": () => incentive(d, "", pm),
+    }[page.key];
+    const own = page.summary ? (ofPage && !/payroll/.test(page.key) ? `${page.summary}\n\n${await ofPage()}` : page.summary) : ofPage ? await ofPage() : `${headcount(d)}\n\n${leaveToday(d)}\n\n${leavePending(d)}`;
+    exact = `📍 You are on **${page.page}**${page.month ? ` · ${ymLabel(page.month)}` : ""}${page.group ? ` · ${page.group}` : ""}${page.period ? ` · ${page.period}` : ""}${page.section ? ` · ${page.section}` : ""}.\n\n${own}`;
   } else if (person && /net|pay|salary|wage|payslip|ប្រាក់|បៀវត្ស|工资/.test(t)) exact = await personPay(d, t, ym, person);
   else if (/\btos\b|tax on salary|ពន្ធ|个税/.test(t)) exact = await tosTotal(d, ym);
   else if (/incentive|ប្រាក់លើកទឹកចិត្ត|奖金/.test(t)) exact = await incentive(d, t, ym);
