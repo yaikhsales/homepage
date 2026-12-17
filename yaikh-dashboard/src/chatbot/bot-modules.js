@@ -13,6 +13,7 @@ import {
 import { generateGeminiResponse, generateDirectGeminiResponse, generateChatResponse, generatePAOrChat, shouldUseGemini } from './gemini-api';
 import { salesPaAnswer, SALES_PA_STARTERS } from './sales-pa';
 import { hrPaAnswer, hrPaChips } from './HR-PA/hr-pa';
+import { paLiveAnswer, paLiveChips, PA_NAME } from './pa-live';
 
 // Bot id → department PA on the guard (/pa/query). Module-level so every handler in this file can use it.
 const PA_SLUG_BY_BOT = {
@@ -64,7 +65,7 @@ const paFace = (botId, activeTopic) => {
 import { useTranslation } from '../translate/TranslationContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import PaSkills, { usePaSkills } from './PaSkills';
-import Icom, { useIcomUnread, ICOM_DEPT } from './Icom';
+import Icom, { useIcomUnread, ICOM_DEPT, ICOM_READY } from './Icom';
 import { paOpenPush, paOpenPop } from './pa-owner';
 import { useKhmerTTS } from "./useKhmerTTS";
 import { VolumeX } from "lucide-react";
@@ -501,6 +502,58 @@ const InlineChart = ({ chart }) => {
 };
 
 // Phone Frame Component with Gemini Chatbot Inside
+/* Agent Collective top bar — Chat · Task with badges summed over every department PA (Gamini 2026-12-17, as on
+   mac.tl). Tapping one lists the departments with something waiting; tapping a department scrolls to its PA card and
+   opens that card's Chat (Icom) or Task view. */
+const CollectiveChatTask = () => {
+    const [b, setB] = useState(() => window.__yaiPaBadges || {});
+    const [open, setOpen] = useState(null);
+    useEffect(() => {
+        const on = () => setB({ ...(window.__yaiPaBadges || {}) });
+        window.addEventListener('yai:pa-badges', on);
+        return () => window.removeEventListener('yai:pa-badges', on);
+    }, []);
+    const sum = (k) => Object.values(b).reduce((n, x) => n + (x[k] || 0), 0);
+    const go = (botId, view) => {
+        setOpen(null);
+        const el = document.querySelector(`.bot-container[data-bot-id="${botId}"]`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        setTimeout(() => window.dispatchEvent(new CustomEvent('yai:pa-open', { detail: { botId, view } })), 350);
+    };
+    const Btn = ({ k, label, Icon }) => (
+        <button onClick={() => setOpen(open === k ? null : k)} title={`${label} — every department`}
+            className={`relative flex flex-col items-center gap-0.5`}>
+            <span className={`w-[46px] h-[46px] rounded-full grid place-items-center border-2 ${open === k ? 'bg-white text-slate-900 border-white' : 'border-slate-500 text-white hover:border-slate-300'}`}><Icon size={22} /></span>
+            <span className="text-[12.5px] font-bold text-white">{label}</span>
+            {sum(k) > 0 && <span className="absolute -top-1 -right-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-red-600 text-white text-[11px] font-bold grid place-items-center">{sum(k) > 99 ? '99+' : sum(k)}</span>}
+        </button>
+    );
+    const rows = open ? Object.entries(b).filter(([, x]) => (x[open] || 0) > 0).sort((x, y) => y[1][open] - x[1][open]) : [];
+    return (
+        <div className="absolute top-3 right-5 z-50 pointer-events-auto">
+            <div className="flex items-start gap-4">
+                <Btn k="chat" label="Chat" Icon={MessageCircle} />
+                <Btn k="task" label="Task" Icon={ClipboardCheck} />
+            </div>
+            {open && (
+                <>
+                    <div className="fixed inset-0 z-40" onClick={() => setOpen(null)} />
+                    <div className="absolute right-0 mt-2 z-50 w-[300px] max-h-[60vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-slate-200 p-2">
+                        <div className="px-2 py-1.5 text-[13px] font-bold text-slate-800">{open === 'chat' ? 'Team chat — unread' : 'Tasks & alerts'} · {sum(open)}</div>
+                        {rows.length === 0 && <div className="px-2 py-3 text-[13px] text-slate-500">Nothing waiting. All clear.</div>}
+                        {rows.map(([id, x]) => (
+                            <button key={id} onClick={() => go(id, open)} className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-slate-100 text-left">
+                                <span className="text-[14px] font-semibold text-slate-800">{x.name}</span>
+                                <span className="min-w-[24px] h-[22px] px-1.5 rounded-full bg-red-600 text-white text-[11.5px] font-bold grid place-items-center">{x[open]}</span>
+                            </button>
+                        ))}
+                    </div>
+                </>
+            )}
+        </div>
+    );
+};
+
 const PhoneFrame = ({
     bot,
     messages,
@@ -599,6 +652,7 @@ const PhoneFrame = ({
         '4dp-bot':        '4dp',
         'ypi-bot':        'ypi',
         'social-bot':     'social',
+        'sales-bot':      'sales',  // Chat · Task · PA (Task feed from the Sales records)
     };
     const notifSlug = NOTIF_SLUG[botId];
     // Four-skills feed from the M1 (alerts / reminders / forecasts). When it
@@ -630,19 +684,36 @@ const PhoneFrame = ({
     }, [skillsOpen, icomOpen]);
     const icomDept = ICOM_DEPT[notifSlug] || notifSlug;
     const icomUnread = useIcomUnread(icomDept);
+    // Agent Collective top bar (mac.tl): every card reports its Chat / Task badges, and the bar can open a card's view.
+    useEffect(() => {
+        if (!notifSlug) return;
+        window.__yaiPaBadges = { ...(window.__yaiPaBadges || {}), [botId]: { chat: icomUnread || 0, task: paSkills?.badge || 0, name: bot?.name || botId } };
+        window.dispatchEvent(new CustomEvent('yai:pa-badges'));
+    }, [botId, notifSlug, icomUnread, paSkills?.badge]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => {
+        const onOpen = (e) => {
+            const d = e.detail || {};
+            if (d.botId !== botId) return;
+            setIsHistoryOpen(false); setSampleView(null);
+            if (d.view === 'task') { setIcomOpen(false); setSkillsOpen(true); }
+            else if (d.view === 'chat') { setSkillsOpen(false); if (ICOM_READY.has(icomDept)) setIcomOpen(true); else setIsHistoryOpen(true); }
+        };
+        window.addEventListener('yai:pa-open', onOpen);
+        return () => window.removeEventListener('yai:pa-open', onOpen);
+    }, [botId]); // eslint-disable-line react-hooks/exhaustive-deps
     // HR PA live chips (M4 method): page-aware first, then today's counts. Reloaded on every page change and
     // whenever the PA comes back home.
     const routerLoc = useLocation();
     const [liveChips, setLiveChips] = useState(null);
     const atHome = messages.length === 0;
     useEffect(() => {
-        if (botId !== 'hr-bot' || !atHome) return undefined;
+        if (!notifSlug || notifSlug === 'sales' || !atHome) return undefined;
         let alive = true;
-        const load = () => hrPaChips().then((r) => { if (alive) setLiveChips(r); }).catch(() => {});
+        const load = () => (botId === 'hr-bot' ? hrPaChips() : paLiveChips(notifSlug)).then((r) => { if (alive) setLiveChips(r); }).catch(() => {});
         load();
         window.addEventListener('yai:pa-page', load);
         return () => { alive = false; window.removeEventListener('yai:pa-page', load); };
-    }, [botId, routerLoc.pathname, atHome]);
+    }, [botId, notifSlug, routerLoc.pathname, atHome]);
     // Which of the three views shows: Chat (Icom or chat history), Task (approvals / skills) or PA (home + chat).
     const paView = icomOpen || isHistoryOpen ? 'chat' : skillsOpen ? 'task' : 'pa';
     // The blue Yai PA tile always goes home: close Chat / Task / history; tapped on home with a conversation open,
@@ -1441,6 +1512,17 @@ const PhoneFrame = ({
     // HR PA: the live, page-aware chips replace the old Attend · Leave · Training · Org · Temp · Speak Up set.
     if (botId === 'hr-bot' && liveChips) {
         suggestedActions = liveChips.chips.map((c) => ({ text: c.text, label: c.label, live: true, alert: c.alert, page: c.page }));
+    } else if (botId === 'sales-bot') {
+        // Sales PA chips send their question (answered from the Sales records) — never the topic-filter flow.
+        suggestedActions = (bot.suggestedActions || []).map((c) => ({ ...c, live: true, label: c.text }));
+    } else if (notifSlug && liveChips) {
+        // M4 method for every department PA: page chips → the PA's own live chips → its topic chips (badges, pending
+        // items with Approve buttons). Topics mac.tl does not show on that PA are dropped.
+        const DROP = { accounting: ['Purchase Request', 'Accountant'], admin: ['Y Shop orders', 'Visitors today'] };
+        const pageTopics = new Set(liveChips.pageTopics || []);
+        const topics = suggestedActions.filter((a) => !(DROP[notifSlug] || []).includes(a.text)).map((a) => (pageTopics.has(a.text) ? { ...a, page: true } : a));
+        const live = liveChips.chips.map((c) => ({ text: c.text, label: c.label, live: true, alert: c.alert, page: c.page, nav: c.nav, after: c.after }));
+        suggestedActions = [...topics.filter((a) => a.page), ...live.filter((c) => !c.after), ...topics.filter((a) => !a.page), ...live.filter((c) => c.after)];
     }
 
     useEffect(() => {
@@ -1590,7 +1672,7 @@ const PhoneFrame = ({
                             <div className="flex items-start gap-2.5 flex-shrink-0">
                                 {[
                                     { key: 'chat', label: 'Chat', Icon: MessageCircle, badge: notifSlug ? icomUnread : 0, show: true, title: 'Chat — team chat and your chats',
-                                      onClick: () => { setSkillsOpen(false); if (notifSlug) { setIsHistoryOpen(false); setIcomOpen((v) => !v); } else setIsHistoryOpen((v) => !v); } },
+                                      onClick: () => { setSkillsOpen(false); if (notifSlug && ICOM_READY.has(icomDept)) { setIsHistoryOpen(false); setIcomOpen((v) => !v); } else setIsHistoryOpen((v) => !v); } },
                                     { key: 'task', label: 'Task', Icon: ClipboardCheck, badge: paSkills?.badge || 0, show: !!notifSlug, title: 'Task — approvals and tasks to finish',
                                       onClick: () => { setIcomOpen(false); setIsHistoryOpen(false); setSkillsOpen((v) => !v); } },
                                 ].filter((b) => b.show).map(({ key, label, Icon, badge, title, onClick }) => (
@@ -1880,6 +1962,7 @@ const PhoneFrame = ({
                                                                 if (botId === 'hr-bot' && hrPAModule && onMarkHrActionUsed) {
                                                                     onMarkHrActionUsed(hrPAModule, action.text);
                                                                 }
+                                                                if (action.nav) { navigateTo(action.nav); return; }
                                                                 onSendMessage(action.text);
                                                             }}
                                                             className={`text-left rounded-full bg-gradient-to-r ${bot.lightAccent || 'from-gray-100 to-gray-200'} ${bot.textColor || 'text-gray-800'} hover:opacity-80 hover:shadow-md transition flex items-center font-medium ${isAccountingFilter || action.live ? 'px-4 py-2.5 gap-1.5 text-[15px] leading-tight' : 'px-4 py-2.5 gap-1.5 text-[15px]'} ${isActiveTopic ? 'ring-2 ring-offset-1 ring-emerald-500 shadow-md' : ''} ${action.page ? 'ring-1 ring-indigo-400' : ''} ${action.alert ? 'text-rose-700' : ''}`}
@@ -4146,6 +4229,15 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
                 streamBotResponse(botId, text);
                 return;
             }
+            // Every other department PA, same M4 method: its own records first, FACTS → the M4 for the rest (pa-live.js).
+            const liveSlug = PA_SLUG_BY_BOT[botId];
+            if (liveSlug && PA_NAME[liveSlug] && !message.includes('[IMAGE_DATA:')) {
+                let text;
+                try { text = (await paLiveAnswer(liveSlug, message, chatHistoryForGemini || [])).text; }
+                catch (e) { text = 'I could not read the records just now. Please try again in a moment.'; }
+                streamBotResponse(botId, text);
+                return;
+            }
 
             // Finance PA module selection handling
             if (botId === 'finance-bot') {
@@ -6173,6 +6265,9 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
                 </div>
             )}
 
+            {/* Agent Collective Chat · Task (mac.tl): all departments' team-chat unread and tasks in one place. */}
+            {!isCompactMount && <CollectiveChatTask />}
+
             {/* Yai Data Header — Orange Yai brand + Blue Agent Collective + Green Big Brain */}
             {!isCompactMount && (
             <div className="absolute top-4 left-4 z-50 pointer-events-none">
@@ -6324,6 +6419,7 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
                                 <div
                                     key={bot.id}
                                     className="bot-container"
+                                    data-bot-id={bot.id}
                                 >
                                     {/* Phone Frame Wrapper */}
                                     <div className="phone-frame-wrapper">

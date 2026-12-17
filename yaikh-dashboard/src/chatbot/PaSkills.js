@@ -5,6 +5,7 @@
 // Shared by every department PA; an empty department shows a calm state.
 import React, { useCallback, useEffect, useState } from "react";
 import { RefreshCw, CheckCircle2, Bell, CalendarDays, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { salesSkills } from "./sales-pa";
 
 const API = (process.env.REACT_APP_M1_LLM_URL || "/api/m1").replace(/\/$/, "");
 
@@ -15,6 +16,8 @@ export const usePaSkills = (pa) => {
     if (!pa) return;
     setLoading(true);
     try {
+      // Sales has no feed on the M1: its Task view is built from the Sales records (sales-pa.js).
+      if (pa === "sales") { setData(await salesSkills()); return; }
       const r = await fetch(`${API}/pa/skills`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pa }) });
       const j = await r.json();
       setData(r.ok && j && j.ok ? j : null);
@@ -23,6 +26,7 @@ export const usePaSkills = (pa) => {
   }, [pa]);
   useEffect(() => { load(); const t = setInterval(load, 60000); return () => clearInterval(t); }, [load]);
   const act = useCallback(async (taskId, action) => {
+    if (pa === "sales") { load(); return; }
     try {
       await fetch(`${API}/pa/skills`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pa, task_id: taskId, action, by: "boss" }) });
     } catch (e) { /* refetch shows the truth either way */ }

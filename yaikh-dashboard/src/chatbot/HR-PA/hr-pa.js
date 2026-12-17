@@ -303,6 +303,13 @@ export async function hrPaChips() {
 }
 
 /* ---------------- main ---------------- */
+/* HR words → Khmer, applied to the records before a Khmer question goes to the M4. Longest first. */
+const KM_HR = {
+  "maternity leave": "ច្បាប់លំហែមាតុភាព", maternity: "លំហែមាតុភាព", "annual leave": "ច្បាប់ប្រចាំឆ្នាំ", annual: "ប្រចាំឆ្នាំ",
+  "sick leave": "ច្បាប់ឈឺ", sick: "ឈឺ", "special leave": "ច្បាប់ពិសេស", special: "ពិសេស", unpaid: "គ្មានប្រាក់ឈ្នួល",
+  supervisor: "អ្នកគ្រប់គ្រងផ្នែក", pending: "កំពុងរង់ចាំ", approved: "បានអនុម័ត",
+};
+
 export async function hrPaAnswer(message, history = []) {
   const raw = String(message || "").trim();
   const t = raw.toLowerCase();
@@ -339,7 +346,9 @@ export async function hrPaAnswer(message, history = []) {
 
   if (exact && lang === "en") return { text: exact, source: "records" };
   // Khmer / Chinese, or a question without a ready answer: FACTS → the M4 words it.
-  const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully):\n${exact}` : await factsBlock(d, page, t);
+  // Khmer: put the HR words into Khmer before the M4 sees them, so none stay half-English ("មaternity").
+  const kmWords = (x) => (lang === "km" ? Object.entries(KM_HR).reduce((a, [en, km]) => a.replace(new RegExp(`\\b${en}\\b`, "gi"), km), x) : x);
+  const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully; keep the Khmer words as given):\n${kmWords(exact)}` : kmWords(await factsBlock(d, page, t));
   const worded = await askM4(raw, facts, history, lang, page);
   if (worded) return { text: worded, source: "m4" };
   return exact

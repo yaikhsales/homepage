@@ -39,7 +39,10 @@ const ALLOWED = new Set([
   "pa/skills", // read-only: each PA's alerts, reminders and forecasts ("all" for Big Brain)
 ]);
 
-const PA_NAME: Record<string, string> = { hr: "HR PA", accounting: "Accounting PA", admin: "Admin PA", sales: "Sales PA", csr: "CSR PA" };
+const PA_NAME: Record<string, string> = {
+  hr: "HR PA", accounting: "Accounting PA", admin: "Admin PA", sales: "Sales PA", csr: "CSR PA", shipping: "Shipping PA", mrp: "MRP PA",
+  qa: "QA PA", production: "Production PA", ce: "CE PA", ytm: "YTM PA", "4dp": "4DP PA", ypi: "YPI PA", social: "Social PA",
+};
 const LANG_NAME: Record<string, string> = { km: "Khmer", zh: "Chinese", en: "English" };
 
 /** System + history + "FACTS … QUESTION" — the same prompt shape mac.tl sends to its M4 worker. */

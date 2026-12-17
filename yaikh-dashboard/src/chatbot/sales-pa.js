@@ -159,3 +159,31 @@ export async function salesPaAnswer(message) {
     `• New quote requests: ${d.requests.filter((r) => r.status === "new").length}\n\n` +
     `Ask me about meetings, follow-ups, test demos, NDAs, contracts expiring, unpaid subscriptions, the forecast or top clients.`;
 }
+
+/* Sales Task feed (Gamini 2026-12-17, M4 method — Chat · Task · PA on every PA): built from the Sales records, in the
+ * same shape as the department PAs' skills feed, so the Task view and its red badge work for Sales too. */
+export async function salesSkills() {
+  const d = await load();
+  const today = d.today; const sf = d.sf;
+  const name = (code) => (sf?.companies.find((c) => c.code === code) || d.clients.find((c) => c.code === code) || {}).name || code;
+  const overdue = d.invoices.filter((i) => i.balance > 0 && (i.status === "overdue" || i.due < today)).sort((a, b) => a.due.localeCompare(b.due));
+  const renew = sf ? [
+    ...sf.contracts.filter((c) => c.end && !["renewed", "draft"].includes(c.status) && c.end <= addDays(today, 60)).map((c) => ({ ref: c.no, who: name(c.company), end: c.end, owner: c.owner || "" })),
+    ...sf.institutional.filter((x) => x.expiry && x.status !== "renewed" && x.expiry <= addDays(today, 60)).map((x) => ({ ref: x.no, who: x.party, end: x.expiry, owner: x.owner || "" })),
+  ].sort((a, b) => a.end.localeCompare(b.end)) : [];
+  const ndas = sf ? sf.companies.filter((c) => c.nda?.status === "sent") : [];
+  const fu = (d.followups || []).filter((f) => f.status === "pending");
+  const tasks = [
+    ...overdue.map((i) => ({ id: `sales-inv-${i.no}`, dept: "sales", kind: "chase", title: `Chase overdue invoice ${i.no} — ${i.customer || name(i.client)}, ${$(i.balance)} (due ${i.due})`, ref: i.no, from: "IEWS", since: i.date, due: i.due, blocks: "cash in; subscription service", priority: days(i.due, today) > 30 ? "high" : "normal", actions: [], link: "/dashboard/sales" })),
+    ...renew.map((r) => ({ id: `sales-renew-${r.ref}`, dept: "sales", kind: "renewal", title: `Renew ${r.ref} — ${r.who} (${r.end < today ? `expired ${-days(today, r.end)} days ago` : `ends ${r.end}`})`, ref: r.ref, from: r.owner || "Sales", since: today, due: r.end, blocks: "service continuity", priority: r.end < addDays(today, 14) ? "high" : "normal", actions: [], link: "/dashboard/sales" })),
+  ];
+  const alerts = [
+    ...(overdue.length ? [{ id: "sales-overdue", dept: "sales", label: `${overdue.length} invoices overdue · ${$(overdue.reduce((s, i) => s + i.balance, 0))}`, count: overdue.length, severity: "red", refs: overdue.slice(0, 5).map((i) => i.no), link: "/dashboard/sales" }] : []),
+    ...(renew.filter((r) => r.end < today).length ? [{ id: "sales-expired", dept: "sales", label: `${renew.filter((r) => r.end < today).length} contracts / MOUs expired, not renewed`, count: 1, severity: "red", refs: [], link: "/dashboard/sales" }] : []),
+  ];
+  const reminders = [
+    ...ndas.map((c) => ({ id: `sales-nda-${c.code}`, dept: "sales", type: "deadline", title: `NDA sent, not signed — ${c.name} (${c.owner})`, when: c.nda.date || today, time: null, refs: [c.code], link: "/dashboard/sales" })),
+    ...fu.slice(0, 8).map((f, i) => ({ id: `sales-fu-${i}`, dept: "sales", type: "meeting", title: `Follow up ${name(f.client)}${f.notes ? ` — ${f.notes}` : ""} (${f.assigned || "Sales"})`, when: f.due || today, time: null, refs: [], link: "/dashboard/sales" })),
+  ];
+  return { ok: true, pa: "sales", as_of: new Date().toISOString(), simulated: true, badge: tasks.length + alerts.filter((a) => a.severity === "red").length, tasks_count: tasks.length, approvals_count: 0, tasks, alerts, reminders, forecasts: [] };
+}
