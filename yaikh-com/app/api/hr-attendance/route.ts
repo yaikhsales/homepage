@@ -5,6 +5,10 @@
  *   GET ?inbox=supervisor|hr|all → correction requests waiting (oldest first)
  *   GET ?payroll=YYYY-MM         → { ok, month, items: [{ employee_no, name_en, department, line, workdays, present,
  *                                     late, absent, leave, worked_h, late_min, early_min, ot_h, missing }] } — every active person
+ *   GET ?hub=1&from=&to=         → Attendance Hub: departments (direct/indirect), people with possible deduction hours,
+ *                                  late / early (CCTV gate, matched to gate passes) / absent events, passes, leave, confirms
+ *   POST  { action: "confirm"|"unconfirm", ym, dept, by } → HR confirms a department's possible deduction hours (Mongo
+ *         hr_attendance_confirms); ?payroll= then gives deduction_h_confirmed (null until confirmed)
  *   POST  { employee_no, date, kind: missing_in|missing_out|wrong_time, which?: in|out, time: "HH:MM", reason, attachment? }
  *   PATCH { no, action: approve|reject|cancel, note?, by? }
  *         pending_supervisor → pending_hr → approved: the day gets the corrected time, `corrected: true`, `fix_no`.
@@ -14,6 +18,8 @@ import { getDb } from "@/lib/mongo";
 import { todayPP } from "@/lib/contracts";
 import { HR_HOLIDAYS } from "@/lib/hr-holidays";
 import { LEAVES, supervisorFor } from "@/lib/hr-leave";
+import { loadOrg, type Org } from "@/lib/hr-org";
+import { PASSES, CONFIRMS, seedPasses, matchGate, isPaidReason, toMin as gpMin } from "@/lib/hr-gatepass";
 import {
   DAYS_COL, FIXES_COL, ATT_FROM, FALLBACK_SHIFTS, shiftFor, machinesFor, makeDay, measure, totals, addDays, toMin,
   type Shift, type Machine, type Person, type Leave,
@@ -34,6 +40,7 @@ type Db = Awaited<ReturnType<typeof getDb>>;
 const HOLI = new Map(HR_HOLIDAYS.map((h) => [h.date, h.en]));
 
 function nowPP(): number { const d = new Date(Date.now() + 7 * 3600e3); return d.getUTCHours() * 60 + d.getUTCMinutes(); }
+const addDaysIso = (s: string, n: number) => new Date(Date.parse(`${s}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const monthEnd = (ym: string) => `${ym}-${String(new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0)).getUTCDate()).padStart(2, "0")}`;
 
 async function context(db: Db) {
@@ -117,6 +124,72 @@ async function applyFix(db: Db, f: { employee_no: string; date: string; which: s
   await col.updateOne({ _id: d._id }, { $set: { in: inT, out: outT, ...m, status, missing: !inT ? "in" : !outT ? "out" : null, corrected: true, fix_no: f.no, [`${f.which}_machine`]: "HR correction" } });
 }
 
+/* ---------------- Attendance Hub (HR / management) ---------------- */
+const r2 = (n: number) => Math.round(n * 100) / 100;
+const shiftHours = (sh: { start: string; end: string }) => { let e = toMin(sh.end); const st = toMin(sh.start); if (e <= st) e += 1440; return Math.max(0, (e - st - 60) / 60); };
+
+/** Per person over [from,to]: attendance, gate events matched to passes, leave, and the POSSIBLE deduction hours (HR to confirm). */
+async function hubCompute(db: Db, org: Org, from: string, to: string, ctx: { shifts: Shift[]; machines: Machine[] }) {
+  const today = todayPP();
+  const people = org.people as unknown as Person[];
+  const days = await daysFor(db, people, from, to, ctx);
+  await seedPasses(db, org, days.filter((d) => !d.today), today);
+  await matchGate(db, today);
+  const passes = await db.collection(PASSES).find({ date: { $gte: from, $lte: to } }, { projection: { _id: 0 } }).toArray();
+  const passBy = new Map<string, Record<string, unknown>[]>();
+  for (const g of passes) { const k = `${g.employee_no}|${g.date}`; if (!passBy.has(k)) passBy.set(k, []); passBy.get(k)!.push(g); }
+  const leaves = await db.collection(LEAVES).find({ from: { $lte: to }, to: { $gte: from }, status: { $nin: ["cancelled"] } }, { projection: { _id: 0, chain: 0 } }).sort({ from: 1 }).toArray();
+  const yms = [...new Set([from.slice(0, 7), to.slice(0, 7)])];
+  const confirms = await db.collection(CONFIRMS).find({ ym: { $in: yms } }, { projection: { _id: 0 } }).toArray();
+  const confirmed = new Map<string, number>();
+  for (const c of confirms) for (const [no, h] of Object.entries((c.people || {}) as Record<string, number>)) confirmed.set(`${c.ym}|${no}`, (confirmed.get(`${c.ym}|${no}`) || 0) + Number(h));
+  const rows = new Map<string, Record<string, number | string | null>>();
+  const late: Record<string, unknown>[] = []; const early: Record<string, unknown>[] = []; const absent: Record<string, unknown>[] = [];
+  for (const d of days) {
+    const p = org.byNo.get(String(d.employee_no)); if (!p) continue;
+    const r = rows.get(p.no) || { days: 0, present: 0, late: 0, late_min: 0, early: 0, early_min: 0, early_no_pass: 0, absent: 0, leave: 0, ot_h: 0, worked_h: 0, late_h: 0, early_h: 0, pass_h: 0, absent_h: 0, possible_h: 0, passes: 0 };
+    rows.set(p.no, r);
+    const st = String(d.status); const num = (k: string) => Number(r[k]) || 0;
+    if (["present", "late", "absent", "leave"].includes(st)) r.days = num("days") + 1;
+    if (st === "present" || st === "late") r.present = num("present") + 1;
+    if (st === "leave") r.leave = num("leave") + 1;
+    r.ot_h = num("ot_h") + (Number(d.ot_h) || 0); r.worked_h = num("worked_h") + (Number(d.worked_h) || 0);
+    const gps = passBy.get(`${p.no}|${d.date}`) || [];
+    const ok = gps.filter((g) => g.status === "approved");
+    r.passes = num("passes") + ok.length;
+    const who = { no: p.no, name: p.name_en, name_kh: p.name_kh, dept: p.dept, group: p.group, line: p.line, title: p.title, date: d.date };
+    if (Number(d.late_min) > 0) {
+      r.late = num("late") + 1; r.late_min = num("late_min") + Number(d.late_min); r.late_h = num("late_h") + Number(d.late_min) / 60;
+      late.push({ ...who, in: d.in, shift_start: (d.shift as Shift)?.start, late_min: d.late_min, source: d.in_machine === "HR correction" ? "HR correction" : `CCTV · ${d.in_machine || "Main gate 1"}` });
+    }
+    if (Number(d.early_min) > 0 && d.out) {
+      const g = ok.find((x) => !x.returning);
+      const paid = !!g && isPaidReason(String(g.reason));
+      r.early = num("early") + 1; r.early_min = num("early_min") + Number(d.early_min);
+      if (!g) r.early_no_pass = num("early_no_pass") + 1;
+      if (!paid) r.early_h = num("early_h") + Number(d.early_min) / 60;
+      early.push({ ...who, out: d.out, shift_end: (d.shift as Shift)?.end, early_min: d.early_min, source: `CCTV · ${d.out_machine || "Main gate 2"}`, pass_no: g?.no || null, reason: g?.reason || null, paid, flag: !g });
+    }
+    for (const g of ok) if (g.returning && !isPaidReason(String(g.reason)) && (g.gate as Record<string, string> | null)?.out_at) {
+      const gt = g.gate as Record<string, string>;
+      const back = gt.back_at || (d.out ? String(d.out) : null);
+      if (back) r.pass_h = num("pass_h") + Math.max(0, gpMin(back) - gpMin(gt.out_at)) / 60;
+    }
+    if (st === "absent" && !d.today) { r.absent = num("absent") + 1; r.absent_h = num("absent_h") + shiftHours(d.shift as Shift); absent.push({ ...who }); }
+  }
+  const out = org.people.map((p) => {
+    const r = rows.get(p.no) || {};
+    const n = (k: string) => r2(Number(r[k]) || 0);
+    const possible = r2(n("late_h") + n("early_h") + n("pass_h") + n("absent_h"));
+    const conf = yms.reduce((a, ym) => (confirmed.has(`${ym}|${p.no}`) ? (a ?? 0) + (confirmed.get(`${ym}|${p.no}`) as number) : a), null as number | null);
+    return { no: p.no, name: p.name_en, name_kh: p.name_kh, dept: p.dept, group: p.group, line: p.line, title: p.title, level: p.level,
+      days: n("days"), present: n("present"), late: n("late"), late_min: n("late_min"), early: n("early"), early_min: n("early_min"), early_no_pass: n("early_no_pass"),
+      absent: n("absent"), leave: n("leave"), ot_h: n("ot_h"), worked_h: n("worked_h"), passes: n("passes"),
+      deduction: { late_h: n("late_h"), early_h: n("early_h"), pass_h: n("pass_h"), absent_h: n("absent_h"), possible_h: possible, confirmed_h: conf == null ? null : r2(conf) } };
+  });
+  return { people: out, late, early, absent, passes, leaves, confirms, days };
+}
+
 export async function GET(req: Request) {
   try {
     const sp = new URL(req.url).searchParams;
@@ -132,6 +205,26 @@ export async function GET(req: Request) {
       return NextResponse.json({ ok: true, today, items });
     }
 
+    if (sp.get("hub")) {
+      let from = sp.get("from") || today; let to = sp.get("to") || from;
+      if (!DAY.test(from) || !DAY.test(to)) return bad("from/to must be YYYY-MM-DD");
+      if (to < from) [from, to] = [to, from];
+      if (Date.parse(to) - Date.parse(from) > 40 * 864e5) return bad("pick a day, a week or a month");
+      const org = await loadOrg(db);
+      const ctx = await context(db);
+      const h = await hubCompute(db, org, from, to, ctx);
+      const lines: Record<string, string[]> = {};
+      for (const p of org.people) if (p.line) { lines[p.dept] ||= []; if (!lines[p.dept].includes(p.line)) lines[p.dept].push(p.line); }
+      Object.values(lines).forEach((l) => l.sort());
+      const used = new Set(org.people.map((p) => p.dept));
+      return NextResponse.json({
+        ok: true, today, from, to,
+        departments: org.departments.filter((d) => used.has(d.name)).map((d) => ({ name: d.name, km: d.km, zh: d.zh, group: d.group, lines: lines[d.name] || [], headcount: org.people.filter((p) => p.dept === d.name).length })),
+        people: h.people, late: h.late, early: h.early, absent: h.absent, passes: h.passes, leaves: h.leaves, confirms: h.confirms,
+        rules: "Possible deduction = late minutes + early-out minutes without a pass or with a not-paid reason + time out on a not-paid returning pass + absent days × shift hours. HR confirms before payroll uses it.",
+      });
+    }
+
     const payroll = sp.get("payroll");
     if (payroll) {
       if (!YM.test(payroll)) return bad("payroll must be YYYY-MM");
@@ -140,7 +233,10 @@ export async function GET(req: Request) {
       const days = await daysFor(db, people, `${payroll}-01`, monthEnd(payroll), ctx);
       const by = new Map<string, Record<string, unknown>[]>();
       for (const d of days) { const k = String(d.employee_no); if (!by.has(k)) by.set(k, []); by.get(k)!.push(d); }
-      const items = people.map((p) => { const t = totals(by.get(p.no) || []); return { employee_no: p.no, name_en: p.name_en, department: p.section || "Other", line: p.line || null, workdays: t.workdays, present: t.present + t.late, late: t.late, absent: t.absent, leave: t.leave, worked_h: t.worked_h, late_min: t.late_min, early_min: t.early_min, ot_h: t.ot_h, missing: t.missing }; });
+      const org = await loadOrg(db);
+      const hub = await hubCompute(db, org, `${payroll}-01`, monthEnd(payroll), ctx);
+      const ded = new Map(hub.people.map((x) => [x.no, x]));
+      const items = people.map((p) => { const t = totals(by.get(p.no) || []); const h = ded.get(p.no); return { employee_no: p.no, name_en: p.name_en, department: h?.dept || p.section || "Other", group: h?.group || null, line: p.line || null, workdays: t.workdays, present: t.present + t.late, late: t.late, absent: t.absent, leave: t.leave, worked_h: t.worked_h, late_min: t.late_min, early_min: t.early_min, ot_h: t.ot_h, missing: t.missing, early_no_pass: h?.early_no_pass || 0, possible_deduction_h: h?.deduction.possible_h || 0, deduction_h_confirmed: h?.deduction.confirmed_h ?? null }; });
       return NextResponse.json({ ok: true, month: payroll, through: monthEnd(payroll) < today ? monthEnd(payroll) : today, items });
     }
 
@@ -173,9 +269,11 @@ export async function GET(req: Request) {
       if (m.worked_h !== d.worked_h || m.ot_h !== d.ot_h) { Object.assign(d, m); await db.collection(DAYS_COL).updateOne({ employee_no: emp, date: d.date }, { $set: m }); }
     }
     const fixes = await db.collection(FIXES_COL).find({ employee_no: emp }, { projection: { _id: 0 } }).sort({ date: -1 }).limit(200).toArray();
+    await matchGate(db, today);
+    const passes = await db.collection(PASSES).find({ employee_no: emp, date: { $gte: from, $lte: to } }, { projection: { _id: 0 } }).sort({ date: 1, time_out: 1 }).toArray();
     return NextResponse.json({
       ok: true, today, since: ATT_FROM, person, supervisor: sup, shift: shiftFor(person, ctx.shifts), machines: machinesFor(person, ctx.machines),
-      from, to, days, totals: totals(days.filter((d) => !d.today)), fixes, holidays: HR_HOLIDAYS.filter((h) => h.date >= from && h.date <= to),
+      from, to, days, totals: totals(days.filter((d) => !d.today)), fixes, passes, holidays: HR_HOLIDAYS.filter((h) => h.date >= from && h.date <= to),
     });
   } catch (e) {
     return fail(e);
@@ -185,6 +283,21 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const b = await req.json().catch(() => ({}));
+    if (b.action === "confirm" || b.action === "unconfirm") {
+      // HR confirms a department's possible deduction hours for a month → payroll reads deduction_h_confirmed.
+      const ym = str(b.ym, 7); const dept = str(b.dept, 60); const by = str(b.by, 80) || "HR";
+      if (!YM.test(ym) || !dept) return bad("give ym and dept");
+      const db = await getDb();
+      if (b.action === "unconfirm") { await db.collection(CONFIRMS).deleteOne({ ym, dept }); return NextResponse.json({ ok: true }); }
+      const today = todayPP(); const end = monthEnd(ym) < today ? monthEnd(ym) : addDaysIso(today, -1);
+      const org = await loadOrg(db);
+      const h = await hubCompute(db, org, `${ym}-01`, end, await context(db));
+      const people: Record<string, number> = {};
+      for (const x of h.people) if (x.dept === dept && x.deduction.possible_h > 0) people[x.no] = x.deduction.possible_h;
+      const doc = { ym, dept, through: end, people, total_h: r2(Object.values(people).reduce((a, n) => a + n, 0)), by, at: new Date() };
+      await db.collection(CONFIRMS).updateOne({ ym, dept }, { $set: doc }, { upsert: true });
+      return NextResponse.json({ ok: true, confirm: doc });
+    }
     const employee_no = str(b.employee_no, 20); const date = str(b.date, 10); const kind = str(b.kind, 20);
     const time = str(b.time, 5); const reason = str(b.reason, 500);
     const which = kind === "missing_in" ? "in" : kind === "missing_out" ? "out" : b.which === "in" || b.which === "out" ? b.which : "";

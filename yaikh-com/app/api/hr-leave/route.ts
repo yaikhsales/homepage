@@ -37,8 +37,45 @@ type Db = Awaited<ReturnType<typeof getDb>>;
 const PROJ = { _id: 0, no: 1, name_en: 1, name_kh: 1, sex: 1, section: 1, line: 1, position: 1, hire_date: 1, status: 1 };
 
 let seeding: Promise<void> | null = null;
+let toppedUp = 0;
+/** People added to the demo workforce after the first seed get their own fake leave history too (once each). */
+async function topUp(db: Db) {
+  if (Date.now() - toppedUp < 10 * 60e3) return;
+  toppedUp = Date.now();
+  const meta = db.collection<{ _id: string; nos: string[] }>("hr_leave_meta");
+  let m = await meta.findOne({ _id: "seeded" });
+  if (!m) {
+    const nos = [...new Set([...(await db.collection(LEAVES).distinct("employee_no")), ...(await db.collection(BALANCES).distinct("employee_no"))].map(String))];
+    await meta.updateOne({ _id: "seeded" }, { $setOnInsert: { nos } }, { upsert: true });
+    m = await meta.findOne({ _id: "seeded" });
+  }
+  const done = new Set(m?.nos || []);
+  const all = await db.collection<Person>("workforce_master").find({ status: "active" }, { projection: PROJ }).toArray();
+  const fresh = all.filter((p) => !done.has(p.no));
+  if (!fresh.length) return;
+  // claim them first so two requests never seed the same people
+  const r = await meta.updateOne({ _id: "seeded", nos: { $nin: fresh.map((p) => p.no) } }, { $addToSet: { nos: { $each: fresh.map((p) => p.no) } } });
+  if (!r.modifiedCount) return;
+  const nums = (await db.collection(LEAVES).find({}, { projection: { no: 1 } }).toArray()).map((d) => Number(String(d.no).slice(8)) || 0);
+  const { requests, balances } = seedLeave(fresh, todayPP(), Math.max(0, ...nums), all);
+  if (requests.length) await db.collection(LEAVES).insertMany(requests, { ordered: false }).catch(() => undefined);
+  if (balances.length) await db.collection(BALANCES).insertMany(balances, { ordered: false }).catch(() => undefined);
+  // attendance days already on record for those dates become "on leave", so My Attendance and the Attendance Hub agree
+  const today = todayPP();
+  for (const q of requests) {
+    if (q.status !== "approved" || q.half_day) continue;
+    const ds: string[] = [];
+    for (let t = Date.parse(`${q.from}T00:00:00Z`); t <= Date.parse(`${q.to}T00:00:00Z`); t += 864e5) { const d = new Date(t).toISOString().slice(0, 10); if (d < today) ds.push(d); }
+    if (!ds.length) continue;
+    await db.collection("hr_attendance_days").updateMany(
+      { employee_no: q.employee_no, date: { $in: ds }, status: { $in: ["present", "late", "absent"] } },
+      { $set: { status: "leave", in: null, out: null, in_machine: null, out_machine: null, worked_h: 0, late_min: 0, early_min: 0, ot_h: 0, missing: null, leave: { no: q.no, type: q.type, half_day: null } } },
+    );
+  }
+}
+
 async function ensureSeed(db: Db) {
-  if (await db.collection(LEAVES).estimatedDocumentCount() > 0) return;
+  if (await db.collection(LEAVES).estimatedDocumentCount() > 0) { await topUp(db); return; }
   seeding ||= (async () => {
     const people = await db.collection<Person>("workforce_master").find({ status: "active" }, { projection: PROJ }).toArray();
     const { requests, balances } = seedLeave(people, todayPP());

@@ -55,6 +55,7 @@ import MonthlySalary from "./salary-bill/monthly-salary";
 import MyPayslip from "./yhr/my-payslip";
 import YhrLeave from "./yhr/leave";
 import YhrAttendance from "./yhr/attendance";
+import AttendanceHub from "./yhr/attendance-hub";
 import MyTeam from "./yhr/my-team";
 import WeeklyIncentive from "./salary-bill/weekly-incentive";
 import PermitManagement from "./yhr/permit-management";
@@ -282,6 +283,7 @@ export default function App() {
             element={<ModuleFrame><MyPayslip onBack={handleBack} /></ModuleFrame>}
           />
           <Route path="hr-leave" element={<ModuleFrame><YhrLeave /></ModuleFrame>} />
+          <Route path="attendance-hub" element={<ModuleFrame><AttendanceHub /></ModuleFrame>} />
           <Route
             path="monthly-salary"
             element={<ModuleFrame><MonthlySalary onBack={handleBack} /></ModuleFrame>}

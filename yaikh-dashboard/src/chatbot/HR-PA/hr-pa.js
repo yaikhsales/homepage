@@ -238,13 +238,41 @@ function headcount(d) {
     `\n\nNew joiners (last 30 days): ${newJ.length}.`;
 }
 
+/* ---------------- gate: late / left early / gate passes (Attendance Hub, Gamini 12-17) ---------------- */
+let gate = null; let gateAt = 0;
+async function loadGate() {
+  if (gate && Date.now() - gateAt < 60e3) return gate;
+  const today = ppToday();
+  const [hub, inbox] = await Promise.all([get(`/api/hr-attendance?hub=1&from=${today}&to=${today}`), get("/api/hr-gate-pass?inbox=1")]);
+  gate = { today, late: hub?.late || [], early: hub?.early || [], absent: hub?.absent || [], passes: hub?.passes || [], toApprove: inbox?.items || [] };
+  gateAt = Date.now();
+  return gate;
+}
+function lateToday(g) {
+  if (!g.late.length) return `⏰ Nobody came in late at the gate today (${dShort(g.today)}) so far.`;
+  return `⏰ Late at the gate today (${dShort(g.today)}): ${g.late.length} · ${g.late.reduce((a, e) => a + e.late_min, 0)} min in all (CCTV gate camera)\n\n` +
+    list(g.late.slice().sort((a, b) => b.late_min - a.late_min).map((e) => `• ${e.name} · ${e.dept}${e.line ? ` ${e.line}` : ""} · in ${e.in} (+${e.late_min} min)`));
+}
+function earlyToday(g) {
+  if (!g.early.length) return `🚪 Nobody has left the gate early today (${dShort(g.today)}) so far.`;
+  const nop = g.early.filter((e) => e.flag);
+  return `🚪 Left the gate early today (${dShort(g.today)}): ${g.early.length} · ${nop.length} without a gate pass\n\n` +
+    list(g.early.map((e) => `• ${e.name} · ${e.dept} · out ${e.out} (−${e.early_min} min) · ${e.pass_no || "NO PASS"}`)) +
+    "\n\nPossible deduction hours are for HR to confirm in the Attendance Hub before payroll uses them.";
+}
+function passesToApprove(g) {
+  if (!g.toApprove.length) return "✅ No gate passes are waiting for approval.";
+  return `🎫 Gate passes waiting for approval: ${g.toApprove.length}\n\n` +
+    list(g.toApprove.map((x) => `• ${x.name_en} · ${x.dept} · ${dShort(x.date)} out ${x.time_out}${x.returning ? ` → ${x.time_back}` : " (not returning)"} · waiting ${x.steps?.[x.step]?.name} (${x.steps?.[x.step]?.role})`));
+}
+
 /* ---------------- facts for the model ---------------- */
 async function factsBlock(d, page, t) {
   const ym = page.month || monthOf(t, d.today, d.ym);
   const parts = [
     `TODAY: ${d.today} (Phnom Penh). COMPANY: TEST FACTORY CO LTD (demo, fake people). PAGE: ${page.page}${page.month ? ` · month ${page.month}` : ""}${page.group ? ` · ${page.group}` : ""}${page.period ? ` · ${page.period}` : ""}${page.section ? ` · ${page.section}` : ""}.`,
     page.summary ? `ON SCREEN: ${page.summary}` : "",
-    headcount(d), leaveToday(d), leavePending(d), visasDue(d, d.ym), trainingGaps(d, true), otPermits(d), resignPending(d), fireDrill(d), gateTests(d, d.ym),
+    headcount(d), leaveToday(d), leavePending(d), ...(await loadGate().then((g) => [lateToday(g), earlyToday(g), passesToApprove(g)]).catch(() => [])), visasDue(d, d.ym), trainingGaps(d, true), otPermits(d), resignPending(d), fireDrill(d), gateTests(d, d.ym),
   ];
   if (/pay|salary|wage|net|gross|tos|tax|បៀវត្ស|ប្រាក់ខែ/.test(t) || ["payroll", "payroll-bill", "tax-on-salary", "my-payslip"].includes(page.key)) {
     try { parts.push(await payrollTotal(d, "", ym)); } catch (e) { /* payroll not loadable: the model gets the rest */ }
@@ -275,14 +303,16 @@ const PAGE_CHIPS = {
   "permit-management": ["Any OT permit missing?"],
   "visa-work-permit": ["Summarize this page", "Visas expiring this month"],
   "hr-training": ["Mandatory trainings expired", "Next fire drill"], training: ["Mandatory trainings expired", "Next fire drill"],
-  "hr-calendar": ["Next fire drill"], "hr-leave": ["On leave today", "Pending leave approvals"],
+  "hr-calendar": ["Next fire drill"], "hr-leave": ["On leave today", "Pending leave approvals"], "attendance-hub": ["Summarize this page", "Late today", "Left early today", "Gate passes to approve"], "my-attendance": ["Gate passes to approve", "Late today"],
   "hr-perf-eval": ["Gate test results this month"],
 };
 /** Live chips: the page's own first, then the HR home set with today's counts (mac.tl style "Not signed in 130"). */
 export async function hrPaChips() {
   const page = getPaPageContext();
   let d = null; try { d = await loadLight(); } catch (e) { /* chips without counts */ }
+  let g = null; try { g = await loadGate(); } catch (e) { /* gate chips without counts */ }
   const n = (x) => (d ? ` ${x}` : "");
+  const ng = (x) => (g ? ` ${x}` : "");
   const missingOt = d ? (d.permits?.ot_today || []).filter((x) => !x.valid).length : 0;
   const visaSoon = d ? (d.visas?.items || []).filter((f) => f.visa?.days_left >= 0 && f.visa.days_left <= 30).length : 0;
   const resignPend = d ? (d.resign?.items || []).filter((x) => x.status === "pending").length : 0;
@@ -290,6 +320,9 @@ export async function hrPaChips() {
     { text: "Headcount", label: `Headcount${n(d?.people.length)}` },
     { text: "On leave today", label: `On leave${n(d?.onLeave.length)}` },
     { text: "Pending leave approvals", label: `Leave to approve${n(d?.pendLeave.length)}`, alert: d?.pendLeave.length > 0 },
+    { text: "Late today", label: `Late today${ng(g?.late.length)}`, alert: g?.late.length > 0 },
+    { text: "Left early today", label: `Left early${ng(g?.early.length)}`, alert: (g?.early || []).some((e) => e.flag) },
+    { text: "Gate passes to approve", label: `Gate pass to approve${ng(g?.toApprove.length)}`, alert: g?.toApprove.length > 0 },
     { text: "Visas expiring this month", label: `Visas ≤30d${n(visaSoon)}`, alert: visaSoon > 0 },
     { text: "Mandatory trainings expired", label: "Training gaps" },
     { text: "Any OT permit missing?", label: `OT permit missing${n(missingOt)}`, alert: missingOt > 0 },
@@ -334,6 +367,9 @@ export async function hrPaAnswer(message, history = [], uiLang = "en") {
   } else if (person && /net|pay|salary|wage|payslip|ប្រាក់|បៀវត្ស|工资/.test(t)) exact = await personPay(d, t, ym, person);
   else if (/\btos\b|tax on salary|ពន្ធ|个税/.test(t)) exact = await tosTotal(d, ym);
   else if (/incentive|ប្រាក់លើកទឹកចិត្ត|奖金/.test(t)) exact = await incentive(d, t, ym);
+  else if (/gate ?pass|លិខិតអនុញ្ញាតចេញ|出门条/.test(t)) exact = passesToApprove(await loadGate());
+  else if (/late today|late at the gate|came in late|មកយឺត|迟到/.test(t)) exact = lateToday(await loadGate());
+  else if (/left early|leave early|left the gate|ចេញមុន|早退/.test(t)) exact = earlyToday(await loadGate());
   else if (/(pending|approv|waiting|to approve).*leave|leave.*(pending|approv|waiting)|រង់ចាំ.*ច្បាប់/.test(t)) exact = leavePending(d);
   else if (/on leave|leave today|absent today|ឈប់សម្រាក|សុំច្បាប់|请假/.test(t)) exact = leaveToday(d);
   else if (/payroll|salary total|wage bill|ប្រាក់បៀវត្ស|បៀវត្សរ៍|工资总/.test(t)) exact = await payrollTotal(d, t, ym);

@@ -115,19 +115,19 @@ const REASONS: Record<string, string[]> = {
   maternity: ["Maternity leave — expected delivery"],
 };
 
-export function seedLeave(people: P[], today: string): { requests: Record<string, unknown>[]; balances: Record<string, unknown>[] } {
+export function seedLeave(people: P[], today: string, startSeq = 0, all: P[] = people): { requests: Record<string, unknown>[]; balances: Record<string, unknown>[] } {
   const start = addDays(today, -92); const end = addDays(today, 46);
   const requests: Record<string, unknown>[] = []; const balances: Record<string, unknown>[] = [];
   const year = Number(today.slice(0, 4));
-  let seq = 0;
+  let seq = startSeq;
   const now = new Date();
   const sorted = [...people].sort((a, b) => a.no.localeCompare(b.no));
   let maternityLeft = 2;
-  const hrName = people.find((q) => q.section === "HR")?.name_en || "HR officer";
+  const hrName = all.find((q) => q.section === "HR")?.name_en || "HR officer";
   for (const p of sorted) {
     if (!p.hire_date || p.hire_date > today) continue;
     const r = rng(`leave:${p.no}`);
-    const sup = supervisorFor(p, people);
+    const sup = supervisorFor(p, all);
     if (p.hire_date < `${year}-01-01`) balances.push({ employee_no: p.no, year, opening_annual_used: Math.floor(r() * 9), opening_sick_used: r() < 0.4 ? 1 + Math.floor(r() * 3) : 0, note: "Leave taken Jan–Aug before the system (demo)", demo: true });
     const n = Math.floor(r() * 4.2); // 0..4 requests
     let cursor = p.hire_date > start ? p.hire_date : start;

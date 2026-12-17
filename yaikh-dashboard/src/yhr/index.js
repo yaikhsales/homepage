@@ -17,6 +17,7 @@ import {
   BookUser,
   ShieldPlus,
   Fingerprint,
+  ScanFace,
   Wallet,
   Trophy,
   Landmark,
@@ -50,6 +51,7 @@ const YHR_ICONS = {
   "Training Record": GraduationCap,  // who attended which training
   "HR Reports": FileBarChart2,       // EP01–EP05 report pack
   Attendance: Fingerprint,           // clock-in scanner
+  "Attendance Hub": ScanFace,        // CCTV gate + face scan, department by department
   Resign: DoorOpen,                  // leaving the company
   LACMS: Building2,                  // Ministry of Labour system, local staff
   FWCMS: Globe,                      // foreign worker records
@@ -172,6 +174,13 @@ const YHR = ({ onBack }) => {
       title: "Performance Evaluation",
       color: "bg-gradient-to-br from-violet-500 to-violet-600",
       shadow: "shadow-violet-200",
+    },
+    // Attendance Hub (Gamini 12-17): HR / management — department by department, late / early at the CCTV gate,
+    // leave, gate passes, possible deduction hours for HR to confirm.
+    {
+      title: "Attendance Hub",
+      color: "bg-gradient-to-br from-teal-600 to-emerald-600",
+      shadow: "shadow-teal-200",
     },
     // The whole factory's training record (Gamini 12-16); materials live in the Training module.
     {
@@ -380,6 +389,7 @@ const YHR = ({ onBack }) => {
                               Interview: "/dashboard/interview",
                               Onboarding: "/dashboard/onboarding",
                               "Training Record": "/dashboard/hr-training",
+                              "Attendance Hub": "/dashboard/attendance-hub",
                               "Performance Evaluation": "/dashboard/hr-perf-eval",
                               "ID Card": "/dashboard/hr-idcards",
                               "HR Reports": "/dashboard/hr-reports",

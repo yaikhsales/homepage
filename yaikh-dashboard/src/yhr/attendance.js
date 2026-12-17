@@ -11,7 +11,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Fingerprint, Printer, ClipboardList, Check, X, Clock, Paperclip, Send, Wrench, Inbox, User, Sparkles, Pencil } from "lucide-react";
+import { Fingerprint, Printer, ClipboardList, Check, X, Clock, Paperclip, Send, Wrench, Inbox, User, Sparkles, Pencil, DoorOpen } from "lucide-react";
+import GatePassTab from "./gate-pass";
 
 const COMPANY = "TEST FACTORY CO LTD";
 const COMPANY_KH = "ក្រុមហ៊ុន តេស្ត ហ្វាក់ទ័រី ឯ.ក";
@@ -142,7 +143,7 @@ export default function YhrAttendance() {
       </div>
 
       <div className="px-4 lg:px-6 py-2 border-b border-slate-100 bg-white shrink-0 flex flex-wrap items-center gap-2">
-        {[["me", "My attendance", User], ["fix", `Corrections${inbox ? ` (${inbox.length} waiting)` : ""}`, Inbox]].map(([k, l, Icon]) => (
+        {[["me", "My attendance", User], ["fix", `Corrections${inbox ? ` (${inbox.length} waiting)` : ""}`, Inbox], ["gp", "Gate pass", DoorOpen]].map(([k, l, Icon]) => (
           <button key={k} onClick={() => setTab(k)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold ${tab === k ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100"}`}><Icon size={15} />{l}</button>
         ))}
         {tab === "me" && (
@@ -167,6 +168,7 @@ export default function YhrAttendance() {
         {err && <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 flex items-center gap-3">{err}<button onClick={load} className="ml-auto px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">Retry</button></div>}
         {tab === "me" && (!data ? !err && <div className="text-center text-slate-400 text-sm py-10">Loading…</div> : <MyDays data={data} onFix={setFixDay} />)}
         {tab === "fix" && <Corrections mine={myFixes} person={data?.person} inbox={inbox} act={act} />}
+        {tab === "gp" && <GatePassTab emp={emp} today={today} />}
       </div>
 
       {fixDay && data && <FixForm day={fixDay} person={data.person} supervisor={data.supervisor} onClose={() => setFixDay(null)} onDone={() => { setFixDay(null); load(); loadInbox(); }} />}
@@ -178,6 +180,7 @@ export default function YhrAttendance() {
 function MyDays({ data, onFix }) {
   const { person: p, totals: t, days, shift, machines } = data;
   const pendingByDate = new Map((data.fixes || []).filter((f) => String(f.status).startsWith("pending")).map((f) => [f.date, f]));
+  const passByDate = new Map((data.passes || []).filter((g) => g.status === "approved").map((g) => [g.date, g]));
   const cards = [
     ["វត្តមាន", "Present", t.present + t.late, "text-emerald-600", `of ${t.workdays} working days`],
     ["យឺត", "Late", t.late, "text-amber-500", minTxt(t.late_min)],
@@ -224,6 +227,8 @@ function MyDays({ data, onFix }) {
                     <Chip cls={ST[d.status]?.cls}>{d.today && d.status === "absent" ? "Not in yet" : d.status === "leave" ? `Leave · ${d.leave?.type}` : ST[d.status]?.en}</Chip>
                     {d.leave?.half_day && d.status !== "leave" && <span className="ml-1 text-[10px] text-indigo-600">½ {d.leave.type}</span>}
                     {d.corrected && <span className="ml-1"><Chip cls="bg-sky-50 text-sky-700 border-sky-200">corrected</Chip></span>}
+                    {passByDate.get(d.date) && <span className="ml-1" title={`${passByDate.get(d.date).no} · out ${passByDate.get(d.date).time_out}${passByDate.get(d.date).returning ? ` back ${passByDate.get(d.date).time_back}` : " not returning"}`}><Chip cls="bg-emerald-50 text-emerald-700 border-emerald-200">gate pass</Chip></span>}
+                    {d.early_min > 0 && !passByDate.get(d.date) && <span className="ml-1"><Chip cls="bg-rose-50 text-rose-700 border-rose-200">early, no pass</Chip></span>}
                   </td>
                   <td className="px-2 text-right whitespace-nowrap">
                     {pend ? <Chip cls={FIX_ST[pend.status][1]}>{FIX_ST[pend.status][0]}</Chip>
