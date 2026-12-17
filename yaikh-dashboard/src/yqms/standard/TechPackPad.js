@@ -25,6 +25,10 @@ const UIX = {
 const siteLang = (l) => (l === "km" ? "kh" : l === "zh" ? "cn" : "en");
 const when = (d) => new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Phnom_Penh" });
 
+/* 12-17 Gamini: the pad lists about 5 orders, all fully complete (11/11) — first 5 by order no */
+const PAD_ORDERS = 5;
+const padOrders = (o) => o.filter((x) => x.count && x.count === x.of).sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true })).slice(0, PAD_ORDERS);
+
 export async function loadTechPack(pick, lang) {
   const r = await fetch(`${TP.API}/sim/view`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ module: "ypi", view: "techpack", pick: pick || undefined, lang: lang && lang !== "en" ? lang : undefined }) });
   const j = await r.json();
@@ -89,7 +93,7 @@ export default function TechPackPad({ lang: langProp, setLang: setLangProp, onPi
   const rest = useMemo(() => TP.SECTIONS.filter((s) => !BOOK.includes(s.key)), []);
   const total = sections.length;
 
-  useEffect(() => { loadTechPack("", "en").then((j) => setList((j.picker && j.picker.options) || [])).catch(() => setError(u.unavailable)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { loadTechPack("", "en").then((j) => setList(padOrders((j.picker && j.picker.options) || []))).catch(() => setError(u.unavailable)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const load = useCallback(async () => {
     if (!pick) return;
