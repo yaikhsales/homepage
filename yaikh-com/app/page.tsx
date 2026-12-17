@@ -195,7 +195,7 @@ function Nav() {
               </button>
             </span>
             <a href="/events"    className="hover:text-yai-orange transition whitespace-nowrap">Events</a>
-            <a href="#join"      className="hover:text-yai-orange transition font-semibold whitespace-nowrap">{t("nav.join")}</a>
+            <a href="https://tl.yaikh.com/recruitment" className="hover:text-yai-orange transition font-semibold whitespace-nowrap">{t("nav.join")}</a>
           </div>
         </div>
 
