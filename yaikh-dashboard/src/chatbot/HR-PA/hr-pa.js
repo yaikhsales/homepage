@@ -309,8 +309,7 @@ const PAGE_CHIPS = {
 /** Live chips: the page's own first, then the HR home set with today's counts (mac.tl style "Not signed in 130"). */
 export async function hrPaChips() {
   const page = getPaPageContext();
-  let d = null; try { d = await loadLight(); } catch (e) { /* chips without counts */ }
-  let g = null; try { g = await loadGate(); } catch (e) { /* gate chips without counts */ }
+  const [d, g] = await Promise.all([loadLight().catch(() => null), loadGate().catch(() => null)]);
   const n = (x) => (d ? ` ${x}` : "");
   const ng = (x) => (g ? ` ${x}` : "");
   const missingOt = d ? (d.permits?.ot_today || []).filter((x) => !x.valid).length : 0;
@@ -330,7 +329,7 @@ export async function hrPaChips() {
     { text: "Next fire drill", label: "Fire drill" },
     { text: "Direct payroll this month", label: "Payroll" },
   ];
-  const own = (PAGE_CHIPS[page.key] || []).map((text) => ({ text, label: text, page: true }));
+  const own = (PAGE_CHIPS[page.key] || []).map((text) => ({ ...(home.find((c) => c.text === text) || { text, label: text }), page: true }));
   const seen = new Set(own.map((c) => c.text));
   return { page, chips: [...own, ...home.filter((c) => !seen.has(c.text))] };
 }

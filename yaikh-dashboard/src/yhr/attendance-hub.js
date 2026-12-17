@@ -162,7 +162,7 @@ export default function AttendanceHub() {
                   </button>
                   {dept === d.name && d.lines.length > 0 && (
                     <div className="pb-1">
-                      {d.lines.map((l) => <button key={l} onClick={() => setLine(line === l ? "" : l)} className={`w-full text-left pl-6 pr-3 py-1 text-xs ${line === l ? "text-indigo-700 font-bold" : "text-slate-600 hover:bg-slate-50"}`}>{l}</button>)}
+                      {[...d.lines].sort((x, y) => x.localeCompare(y, undefined, { numeric: true })).map((l) => <button key={l} onClick={() => setLine(line === l ? "" : l)} className={`w-full text-left pl-6 pr-3 py-1 text-xs ${line === l ? "text-indigo-700 font-bold" : "text-slate-600 hover:bg-slate-50"}`}>{l}</button>)}
                     </div>
                   )}
                 </div>
@@ -198,6 +198,8 @@ function Card({ km, en, value, sub, cls = "text-slate-800", icon: Icon }) {
 function Dashboard({ v, deptStats, dept, line, mode, from, to, ym, confirmOf, confirm, busy, navigate, today, reasons }) {
   const max = Math.max(1, ...deptStats.map((d) => Math.max(d.late, d.early, d.ded)));
   const c = dept ? confirmOf(dept) : null;
+  const [ask, setAsk] = useState(false);
+  useEffect(() => { setAsk(false); }, [dept, ym]);
   const [sort, setSort] = useState("ded");
   const people = [...v.people].sort((a, b) => sort === "ded" ? b.deduction.possible_h - a.deduction.possible_h || a.name.localeCompare(b.name) : sort === "late" ? b.late_min - a.late_min : sort === "early" ? b.early_min - a.early_min : a.name.localeCompare(b.name));
   const leaveNow = v.leaves.filter((q) => q.status === "approved");
@@ -211,8 +213,8 @@ function Dashboard({ v, deptStats, dept, line, mode, from, to, ym, confirmOf, co
         <Card km="ច្បាប់" en="On leave" value={leaveNow.length} sub={`${leaveAsk.length} asked, waiting`} cls="text-indigo-600" icon={CalendarX2} />
         <Card km="អវត្តមាន" en="Absent" value={v.absent.length} sub="no punch, no leave" cls={v.absent.length ? "text-rose-600" : "text-slate-800"} icon={UserX} />
         <Card km="លិខិតចេញ" en="Gate passes" value={v.passes.filter((g) => g.status === "approved").length} sub={`${v.passes.filter((g) => g.status === "pending").length} waiting approval`} cls="text-emerald-600" icon={DoorOpen} />
-        <Card km="ម៉ោងកាត់ (អាចមាន)" en="Possible deduction" value={`${h2(v.ded)} h`} sub="possible – HR to confirm" cls="text-violet-600" icon={Clock} />
-        <Card km="បានបញ្ជាក់" en="Confirmed (payroll)" value={`${h2(v.conf)} h`} sub={`for ${MONTHS[Number(ym.slice(5)) - 1]} ${ym.slice(0, 4)}`} cls="text-emerald-700" icon={BadgeCheck} />
+        <Card km="ម៉ោងកាត់ (អាចមាន)" en="Possible deduction" value={`${v.ded ? h2(v.ded) : 0} h`} sub="possible – HR to confirm" cls="text-violet-600" icon={Clock} />
+        <Card km="បានបញ្ជាក់" en="Confirmed (payroll)" value={`${v.conf ? h2(v.conf) : 0} h`} sub={`for ${MONTHS[Number(ym.slice(5)) - 1]} ${ym.slice(0, 4)}`} cls="text-emerald-700" icon={BadgeCheck} />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_330px] gap-3 items-start">
@@ -244,7 +246,17 @@ function Dashboard({ v, deptStats, dept, line, mode, from, to, ym, confirmOf, co
               <button disabled={busy === dept} onClick={() => confirm(dept, true)} className="mt-1 text-[11px] underline text-emerald-700">Undo</button>
             </div>
           ) : (
-            <button disabled={busy === dept} onClick={() => window.confirm(`Confirm the possible deduction hours of ${dept} for ${ym}? Payroll will deduct them.`) && confirm(dept)} className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold disabled:opacity-50"><BadgeCheck size={15} />{busy === dept ? "Confirming…" : `HR confirm ${dept} · ${ym}`}</button>
+            ask ? (
+              <div className="rounded-lg border border-violet-200 bg-violet-50 p-2 space-y-1.5">
+                <div className="text-[11px] text-violet-800">Payroll will deduct the possible hours of <b>{dept}</b> for {ym} (up to yesterday). Sure?</div>
+                <div className="flex gap-2">
+                  <button disabled={busy === dept} onClick={() => confirm(dept)} className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold disabled:opacity-50"><BadgeCheck size={14} />{busy === dept ? "Confirming…" : "Yes, confirm"}</button>
+                  <button onClick={() => setAsk(false)} className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-600">Not now</button>
+                </div>
+              </div>
+            ) : (
+              <button onClick={() => setAsk(true)} className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold"><BadgeCheck size={15} />HR confirm {dept} · {ym}</button>
+            )
           ))}
           {mode !== "month" && <div className="text-[10px] text-slate-400">Confirm counts the whole month up to yesterday, not just the {mode} shown.</div>}
         </div>

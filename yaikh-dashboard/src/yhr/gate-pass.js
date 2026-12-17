@@ -13,6 +13,7 @@ const json = (method, body) => ({ method, headers: { "Content-Type": "applicatio
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const fmt = (s) => (s ? `${Number(s.slice(8, 10))} ${MONTHS[Number(s.slice(5, 7)) - 1]} ${s.slice(2, 4)}` : "—");
 const ppNow = () => new Date(Date.now() + 7 * 3600e3).toISOString();
+const ppHM = (at) => { const t = new Date(at).getTime(); return Number.isFinite(t) ? new Date(t + 7 * 3600e3).toISOString().slice(11, 16) : String(at).slice(11, 16); };
 export const GP_STATUS = {
   pending: ["Waiting approval", "bg-amber-50 text-amber-700 border-amber-200"],
   approved: ["Approved", "bg-emerald-50 text-emerald-700 border-emerald-200"],
@@ -39,7 +40,7 @@ export function PassSteps({ g }) {
             <span className="text-slate-300">→</span>
             <div className="flex items-center gap-1.5" title={s.note || ""}>
               <span className={`w-5 h-5 rounded-full flex items-center justify-center ${ok ? "bg-emerald-500 text-white" : no ? "bg-rose-500 text-white" : waiting ? "bg-amber-400 text-white" : "bg-slate-200 text-slate-400"}`}>{ok ? <Check size={12} /> : no ? <X size={12} /> : <Clock size={11} />}</span>
-              <div className="leading-tight"><div className="text-[10px] uppercase tracking-wide text-slate-400">{s.role}</div><div className="text-[11px] font-semibold text-slate-700">{s.name}{s.at ? ` · ${String(s.at).slice(11, 16)}` : ""}</div></div>
+              <div className="leading-tight"><div className="text-[10px] uppercase tracking-wide text-slate-400">{s.role}</div><div className="text-[11px] font-semibold text-slate-700">{s.name}{s.at ? ` · ${ppHM(s.at)}` : ""}</div></div>
             </div>
           </React.Fragment>
         );
@@ -87,7 +88,7 @@ export default function GatePassTab({ emp, today }) {
   const [data, setData] = useState(null);
   const [inbox, setInbox] = useState(null);
   const [card, setCard] = useState(null);
-  const [rej, setRej] = useState(null); const [note, setNote] = useState("");
+  const [rej, setRej] = useState(null); const [note, setNote] = useState(""); const [cx, setCx] = useState(null);
   const [err, setErr] = useState("");
   const load = useCallback(() => {
     if (!emp) return;
@@ -121,7 +122,9 @@ export default function GatePassTab({ emp, today }) {
                   <span className="ml-auto flex items-center gap-1.5">
                     <Chip cls={GP_STATUS[g.status]?.[1]}>{GP_STATUS[g.status]?.[0]}</Chip>
                     {g.status === "approved" && <button onClick={() => setCard(g)} className="flex items-center gap-1 px-2 py-0.5 rounded-md border border-emerald-300 text-emerald-700 text-[11px] font-bold hover:bg-emerald-50"><QrCode size={12} />Pass</button>}
-                    {["pending", "approved"].includes(g.status) && !g.gate && <button onClick={() => window.confirm(`Cancel ${g.no}?`) && act(g, "cancel")} className="text-[11px] font-bold text-slate-500 hover:text-rose-600 underline">Cancel</button>}
+                    {["pending", "approved"].includes(g.status) && !g.gate && (cx === g.no
+                      ? <><button onClick={async () => { if (await act(g, "cancel")) setCx(null); }} className="text-[11px] font-bold text-rose-600 underline">Yes, cancel {g.no}</button><button onClick={() => setCx(null)} className="text-[11px] text-slate-400 underline">keep</button></>
+                      : <button onClick={() => setCx(g.no)} className="text-[11px] font-bold text-slate-500 hover:text-rose-600 underline">Cancel</button>)}
                   </span>
                 </div>
                 {g.note && <div className="text-xs text-slate-500 mt-0.5">{g.note}</div>}
@@ -183,8 +186,8 @@ function PassForm({ person, approvers, reasons, today, onDone }) {
   return (
     <div className="rounded-xl bg-white border border-slate-200 p-3 space-y-2.5">
       <div className="flex items-center gap-2"><DoorOpen size={16} className="text-emerald-600" /><L km="ស្នើសុំលិខិតអនុញ្ញាតចេញ" en="Ask for a gate pass" /></div>
-      <div className="grid grid-cols-3 gap-2">
-        <label className="text-[11px] font-bold text-slate-500">Date · ថ្ងៃ<input type="date" value={f.date} min={today} onChange={(e) => setF({ ...f, date: e.target.value })} className={inp} /></label>
+      <label className="block text-[11px] font-bold text-slate-500">Date · ថ្ងៃ<input type="date" value={f.date} min={today} onChange={(e) => setF({ ...f, date: e.target.value })} className={inp} /></label>
+      <div className="grid grid-cols-2 gap-2">
         <label className="text-[11px] font-bold text-slate-500">Out · ចេញ<input type="time" value={f.time_out} onChange={(e) => setF({ ...f, time_out: e.target.value })} className={inp} placeholder={nowHM} /></label>
         <label className="text-[11px] font-bold text-slate-500">Back · ត្រឡប់<input type="time" value={f.returning ? f.time_back : ""} disabled={!f.returning} onChange={(e) => setF({ ...f, time_back: e.target.value })} className={`${inp} disabled:bg-slate-50`} /></label>
       </div>
