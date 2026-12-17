@@ -6194,7 +6194,7 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
 
             {/* Top nav — matches the home page: ← Home · My Task Agent · Agent Collective · Big Brain */}
             {!isCompactMount && (
-                <div className="absolute top-4 left-4 z-50 flex items-center gap-5 pointer-events-auto">
+                <div className="yai-ac-nav absolute top-4 left-4 z-50 flex items-center gap-5 pointer-events-auto">
                     <button
                         onClick={onClose}
                         className="px-4 py-1.5 rounded-full bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm flex items-center gap-1.5 shadow-md transition-colors"
