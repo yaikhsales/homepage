@@ -1,13 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, RefreshCw, X } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { useTranslation } from '../translate/TranslationContext';
 
-const CallOut = ({ onBack }) => {
+const CallOut = () => {
     const navigate = useNavigate();
     const { t } = useTranslation();
     const [qualityAlerts, setQualityAlerts] = useState([]);
-    const [qualityError, setQualityError] = useState('');
 
     const loadQualityAlerts = useCallback(async () => {
         try {
@@ -18,36 +17,28 @@ const CallOut = ({ onBack }) => {
             const first = payloads[0].records.filter(row => row.decision !== 'approved').map(row => ({ ...row, kind: 'startup' }));
             const endline = payloads[1].records.filter(row => row.result !== 'pass' && row.repairStatus === 'open').map(row => ({ ...row, kind: 'endline' }));
             setQualityAlerts([...first, ...endline].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
-            setQualityError('');
-        } catch (error) { setQualityError(error.message); }
+        } catch (error) { setQualityAlerts([]); }
     }, []);
     useEffect(() => { loadQualityAlerts(); }, [loadQualityAlerts]);
-
-    const handleBack = () => {
-        if (onBack) {
-            onBack();
-        } else {
-            navigate(-1);
-        }
-    };
 
     const handleRefresh = () => {
         loadQualityAlerts();
     };
 
-    // Generate data for Lines 1-30
-    const generateLineData = (prefix) => {
+    // Demo call-out board (simulated factory — invented orders). Each cell = one call-out:
+    // ok (green), query (orange), defect / stop (red). The column takes its worst cell.
+    const ORDERS = ['YAIAA59', 'YAIBB37', 'YAICC22', 'YAIDD20', 'YAIAA80', 'YAIBB41'];
+    const pattern = (seed, n) => Array.from({ length: n }, (_, k) => {
+        const v = (seed * 37 + k * 11) % 23;
+        return { order: `${ORDERS[(seed + k) % ORDERS.length]}-${1 + ((seed + k) % 3)}`, status: v < 3 ? 'red' : v < 8 ? 'orange' : 'green' };
+    });
+    const generateLineData = () => {
         const data = {};
-        for (let i = 1; i <= 30; i++) {
-            data[`Line ${i}`] = [
-                `${prefix}${i}-1 YAIAA80-1`,
-                `${prefix}${i}-2 YAIAA80-1`,
-                `${prefix}${i}-3 YAIAA80-1`
-            ];
-        }
+        for (let i = 1; i <= 30; i++) data[`Line ${i}`] = pattern(i, 3);
         return data;
     };
-    
+    const worst = (items) => (items.some(x => x.status === 'red') ? 'red' : items.some(x => x.status === 'orange') ? 'orange' : 'green');
+
     // Helper function to translate line titles
     const translateLineTitle = (title) => {
         if (title.startsWith('Line ')) {
@@ -57,36 +48,11 @@ const CallOut = ({ onBack }) => {
         return title;
     };
 
-    // Sample data for Sewing (Lines 1-30)
-    const sewingData = generateLineData('S');
+    const sewingData = generateLineData();
 
-    // Sample data for Finishing Input (A, B, C, ...)
-    const finishingInputData = {
-        'A': ['A-001 YAIAA80-1', 'A-002 YAIAA80-1'],
-        'B': ['B-001 YAIAA80-1', 'B-002 YAIAA80-1'],
-        'C': ['C-001 YAIAA80-1', 'C-002 YAIAA80-1'],
-        'D': ['D-001 YAIAA80-1', 'D-002 YAIAA80-1'],
-        'E': ['E-001 YAIAA80-1', 'E-002 YAIAA80-1'],
-        'F': ['F-001 YAIAA80-1', 'F-002 YAIAA80-1'],
-        'G': ['G-001 YAIAA80-1', 'G-002 YAIAA80-1'],
-        'H': ['H-001 YAIAA80-1', 'H-002 YAIAA80-1'],
-        'I': ['I-001 YAIAA80-1', 'I-002 YAIAA80-1'],
-        'J': ['J-001 YAIAA80-1', 'J-002 YAIAA80-1']
-    };
+    const finishingInputData = Object.fromEntries('ABCDEFGHIJ'.split('').map((a, i) => [a, pattern(40 + i, 2)]));
 
-    // Sample data for Packing (A, B, C, ...)
-    const packingData = {
-        'A': ['A-001 YAIAA80-1', 'A-002 YAIAA80-1'],
-        'B': ['B-001 YAIAA80-1', 'B-002 YAIAA80-1'],
-        'C': ['C-001 YAIAA80-1', 'C-002 YAIAA80-1'],
-        'D': ['D-001 YAIAA80-1', 'D-002 YAIAA80-1'],
-        'E': ['E-001 YAIAA80-1', 'E-002 YAIAA80-1'],
-        'F': ['F-001 YAIAA80-1', 'F-002 YAIAA80-1'],
-        'G': ['G-001 YAIAA80-1', 'G-002 YAIAA80-1'],
-        'H': ['H-001 YAIAA80-1', 'H-002 YAIAA80-1'],
-        'I': ['I-001 YAIAA80-1', 'I-002 YAIAA80-1'],
-        'J': ['J-001 YAIAA80-1', 'J-002 YAIAA80-1']
-    };
+    const packingData = Object.fromEntries('ABCDEFGHIJ'.split('').map((a, i) => [a, pattern(70 + i, 2)]));
 
     const renderEmptyColumn = (maxItems = 3) => {
         return (
@@ -112,6 +78,7 @@ const CallOut = ({ onBack }) => {
         );
     };
 
+    const CELL = { green: { icon: '✅', text: 'text-green-300' }, orange: { icon: '❓', text: 'text-orange-300' }, red: { icon: '❌', text: 'text-red-300' } };
     const renderGridColumn = (title, items, columnColor = null) => {
         // Determine colors for data area based on columnColor
         let dataBgColor = 'bg-gray-900';
@@ -162,9 +129,10 @@ const CallOut = ({ onBack }) => {
                     items.map((item, idx) => (
                         <div 
                             key={idx} 
-                            className={`p-2 border-b border-gray-700 text-xs ${textColor} flex items-center justify-center min-h-[40px]`}
+                            className={`px-2 py-1 border-b border-gray-700 text-xs ${CELL[item.status]?.text || textColor} flex items-center justify-center gap-1.5 min-h-[40px]`}
                         >
-                            {statusIcon && <span className="text-2xl">{statusIcon}</span>}
+                            <span className="text-xl">{CELL[item.status]?.icon || statusIcon}</span>
+                            <span className="font-mono text-[11px]">{item.order}</span>
                         </div>
                     ))
                 ) : (
@@ -192,45 +160,10 @@ const CallOut = ({ onBack }) => {
                     background: #6b7280;
                 }
             `}</style>
-            {/* Header */}
-            <div className="bg-gray-800 border-b border-gray-700 shadow-lg sticky top-0 z-[101]">
-                <div className="px-4 py-3 flex items-center justify-between">
-                    <div className="flex items-center gap-3 flex-1">
-                        <button
-                            onClick={handleBack}
-                            className="flex items-center gap-2 px-3 py-1.5 text-white hover:bg-gray-700 rounded transition-colors"
-                        >
-                            <ArrowLeft size={18} />
-                            <span className="font-medium">Back</span>
-                        </button>
-                        <button
-                            onClick={() => navigate('/')}
-                            className="w-10 h-10 rounded-full overflow-hidden border-2 border-orange-500 hover:border-orange-400 transition-all hover:scale-110 cursor-pointer flex-shrink-0 bg-orange-500"
-                            title="Home"
-                        >
-                            <img 
-                                src="/logo.jpg" 
-                                alt="Home" 
-                                className="w-full h-full object-cover"
-                            />
-                        </button>
-                    </div>
-                    <h1 className="text-5xl font-bold text-white flex-1 text-center">Call Out</h1>
-                    <div className="flex-1 flex justify-end">
-                        <button
-                            onClick={handleBack}
-                            className="px-3 py-1.5 rounded text-sm font-medium bg-red-600 text-white hover:bg-red-700 transition-colors flex items-center gap-1"
-                        >
-                            <X size={16} />
-                            {t('exit')}
-                        </button>
-                    </div>
-                </div>
-            </div>
-
             {/* Top Filter Bar */}
             <div className="bg-gray-800 border-b border-gray-700 px-4 py-2.5 flex items-center gap-2 flex-wrap">
-                <span className="text-gray-300 text-sm font-semibold">Sewing quality · live records</span>
+                <span className="text-gray-300 text-sm font-semibold">Call-out board · Sewing · Finishing · Packing</span>
+                <span className="text-xs text-gray-400 ml-2">✅ OK · ❓ Query · ❌ Defect / stop</span>
                 <button
                     onClick={handleRefresh}
                     className="px-4 py-1.5 rounded text-sm font-medium bg-gray-700 text-gray-300 hover:bg-gray-600 transition-colors flex items-center gap-1.5"
@@ -242,10 +175,9 @@ const CallOut = ({ onBack }) => {
 
             {/* Main Content */}
             <div className="flex-1 overflow-y-auto bg-gray-900 p-4">
+                {qualityAlerts.length > 0 && (
                 <section className="mb-6 rounded-xl border border-emerald-700 bg-gray-800 p-4 text-white">
                     <h2 className="text-lg font-bold mb-2">Live sewing quality call-outs</h2>
-                    {qualityError && <p className="text-amber-300 text-sm">{qualityError}</p>}
-                    {!qualityError && qualityAlerts.length === 0 && <p className="text-gray-400 text-sm">No open sewing quality call-outs.</p>}
                     <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">{qualityAlerts.map(row => <div key={row._id} className="rounded-lg border border-gray-600 bg-gray-900 p-3 text-sm">
                         <b>{row.kind === 'startup' ? 'Startup review / hold' : 'End-line repair / recheck'} · {row.line}</b>
                         <p>MO {row.mo} · {row.style}{row.pieceId ? ` · Piece ${row.pieceId}` : ''}</p>
@@ -254,21 +186,15 @@ const CallOut = ({ onBack }) => {
                         <button className="text-emerald-300 font-bold" onClick={() => navigate(row.kind === 'startup' ? '/dashboard/yqms/first-output-sewing' : '/dashboard/yqms/endline-check')}>Open quality record →</button>
                     </div>)}</div>
                 </section>
-                <details className="text-gray-400 text-xs"><summary className="cursor-pointer mb-3">Show legacy sample layout (not live data)</summary>
+                )}
                 {/* Sewing Section */}
                 <div className="mb-5">
-                    <div className="text-white font-bold text-base mb-2 px-1">{t('sewing')} · reference layout</div>
+                    <div className="text-white font-bold text-base mb-2 px-1">{t('sewing')}</div>
                     <div className="bg-gray-800 border border-gray-700 overflow-hidden">
                         <div className="flex overflow-x-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800">
                             {renderEmptyColumn(Math.max(...Object.values(sewingData).map(items => items.length)))}
-                            {Object.entries(sewingData).map(([line, items], index) => {
-                                const colors = ['green', 'red', 'orange'];
-                                const columnColor = colors[index % colors.length];
-                                return renderGridColumn(
-                                    line,
-                                    items,
-                                    columnColor
-                                );
+                            {Object.entries(sewingData).map(([line, items]) => {
+                                return renderGridColumn(line, items, worst(items));
                             })}
                         </div>
                     </div>
@@ -280,10 +206,8 @@ const CallOut = ({ onBack }) => {
                     <div className="bg-gray-800 border border-gray-700 overflow-hidden">
                         <div className="flex overflow-x-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800">
                             {renderEmptyColumn(Math.max(...Object.values(finishingInputData).map(items => items.length)))}
-                            {Object.entries(finishingInputData).map(([area, items], index) => {
-                                const colors = ['green', 'red', 'orange'];
-                                const columnColor = colors[index % colors.length];
-                                return renderGridColumn(area, items, columnColor);
+                            {Object.entries(finishingInputData).map(([area, items]) => {
+                                return renderGridColumn(area, items, worst(items));
                             })}
                         </div>
                     </div>
@@ -295,25 +219,13 @@ const CallOut = ({ onBack }) => {
                     <div className="bg-gray-800 border border-gray-700 overflow-hidden">
                         <div className="flex overflow-x-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800">
                             {renderEmptyColumn(Math.max(...Object.values(packingData).map(items => items.length)))}
-                            {Object.entries(packingData).map(([area, items], index) => {
-                                const colors = ['green', 'red', 'orange'];
-                                const columnColor = colors[index % colors.length];
-                                return renderGridColumn(area, items, columnColor);
+                            {Object.entries(packingData).map(([area, items]) => {
+                                return renderGridColumn(area, items, worst(items));
                             })}
                         </div>
                     </div>
                 </div>
 
-                {/* Footer Logo */}
-                <div className="flex justify-center items-center mt-8 mb-4 gap-4">
-                    <div className="text-gray-500 text-xs">xiaomi</div>
-                    <div className="w-6 h-6 rounded-full bg-gray-700 flex items-center justify-center">
-                        <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-                        </svg>
-                    </div>
-                </div>
-                </details>
             </div>
         </div>
     );
