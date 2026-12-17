@@ -133,7 +133,9 @@ export default function TechPackPad({ lang: langProp, setLang: setLangProp, onPi
     const px = cx === undefined ? b.clientWidth / 2 : (cx - r.left) * kk;
     const py = cy === undefined ? b.clientHeight / 2 : (cy - r.top) * kk;
     const old = zoomRef.current;
-    anchor.current = { px, py, sx: (b.scrollLeft + px) / (size.fit * old), sy: (b.scrollTop + py) / (size.fit * old) };
+    const w = b.querySelector(".tpp-sheet-wrap");
+    const ox = w ? w.offsetLeft : 0, oy = w ? w.offsetTop : 0;
+    anchor.current = { px, py, sx: (b.scrollLeft + px - ox) / (size.fit * old), sy: (b.scrollTop + py - oy) / (size.fit * old) };
     zoomRef.current = nz;
     setZoom(nz);
   };
@@ -141,8 +143,10 @@ export default function TechPackPad({ lang: langProp, setLang: setLangProp, onPi
     const a = anchor.current, b = box.current;
     if (!a || !b) return;
     anchor.current = null;
-    b.scrollLeft = a.sx * scale - a.px;
-    b.scrollTop = a.sy * scale - a.py;
+    const w = b.querySelector(".tpp-sheet-wrap");
+    const ox = w ? w.offsetLeft : 0, oy = w ? w.offsetTop : 0;
+    b.scrollLeft = a.sx * scale + ox - a.px;
+    b.scrollTop = a.sy * scale + oy - a.py;
   }, [scale]);
 
   const go = (n) => { setPage((p) => Math.min(total, Math.max(0, p + n))); setZoom(1); setDraft(null); setOpenNote(null); if (box.current) box.current.scrollTo({ top: 0, left: 0 }); };
