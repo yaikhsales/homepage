@@ -68,7 +68,7 @@ export function toUnit(list, deptList = []) {
   const deptIdOf = (p) => {
     if (/factory manager/i.test(p.title) && p.dept === "Management") return FACTORY;
     // an office manager named after a section heads that section (Cutting Manager → Cutting)
-    if (/ Office$/.test(p.dept)) { const sec = [...names0].find((d) => !/ Office$/.test(d) && d.split(/\s/)[0] === String(p.title).split(/\s/)[0]); if (sec && /manager/i.test(p.title)) return sec; }
+    if (/ Office$/.test(p.dept)) { const own = p.dept.replace(/ Office$/, ""); const w = String(p.title).split(/\s/)[0]; const sec = w !== own && [...names0].find((d) => !/ Office$/.test(d) && d.split(/\s/)[0] === w); if (sec && /manager/i.test(p.title)) return sec; }
     return p.dept;
   };
   const people = list.map((p) => {
@@ -144,7 +144,9 @@ export const OrgCanvas = forwardRef(function OrgCanvas({ t, focus, fold, byNo, i
   const drag = useRef(null);
   const fitTo = () => {
     const w = wrap.current; if (!w || !L) return 1;
-    const k = (w.clientWidth - 8) / L.W;
+    // fit to width, but never so big that the Supervisory band falls below the first screen
+    const sup = [...L.bands].reverse().find((b) => ["supervisory", "management", "gm"].includes(b.level));
+    const k = Math.min((w.clientWidth - 8) / L.W, sup ? (w.clientHeight - 8) / sup.y1 : 1);
     return Math.round(Math.max(focus ? 0.6 : 0.3, Math.min(1, k)) * 100) / 100;
   };
   useImperativeHandle(ref, () => ({
