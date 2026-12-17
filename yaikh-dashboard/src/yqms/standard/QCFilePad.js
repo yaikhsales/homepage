@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import CuttingFormTablet from '../CuttingFormTablet';
+import TechPackPad from './TechPackPad';
 
 const documents = [
   'Tech pack / current revision',
@@ -23,6 +24,23 @@ export default function QCFilePad({ onRecord, legacy }) {
   const [files, setFiles] = useState([]);
   const [fileKey, setFileKey] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState('techpack');
+  const [lang, setLang] = useState('en');
+  // Picking an order on the Tech-pack tab fills the QC check from the same YPI tech-pack.
+  const onPicked = (j) => {
+    const o = (j && j.order) || {};
+    const prep = (j && j.spec_sheet && j.spec_sheet.prepared) || {};
+    if (!o.ref) return;
+    setForm(current => ({
+      ...current,
+      mo: o.ref,
+      style: [o.style, o.customer_style].filter(Boolean).join(' · '),
+      buyer: o.customer || '',
+      po: o.buyer_po || '',
+      revision: `YPI tech-pack · ${(j.progress && `${j.progress.complete}/${j.progress.of} pages`) || ''}${prep.date ? ` · prepared ${prep.date}` : ''}`,
+      checks: { ...current.checks, 'Tech pack / current revision': 'AVAILABLE' },
+    }));
+  };
   const set = (name, value) => setForm(current => ({ ...current, [name]: value }));
   const pending = Object.values(form.checks).filter(value => value === 'PENDING' || value === 'MISSING').length;
 
@@ -71,7 +89,14 @@ export default function QCFilePad({ onRecord, legacy }) {
 
   return <>
     <CuttingFormTablet label="QC File">
-      <form className="qs-qc-file-pad" onSubmit={submit}>
+      <div className="qs-qcf-wrap">
+      <div className="qs-qcf-tabs" role="tablist">
+        <button type="button" className={tab === 'techpack' ? 'on' : ''} onClick={() => setTab('techpack')}>{lang === 'cn' ? '制单' : lang === 'kh' ? 'ឯកសារបច្ចេកទេស' : 'Tech-pack'}</button>
+        <button type="button" className={tab === 'check' ? 'on' : ''} onClick={() => setTab('check')}>{lang === 'cn' ? 'QC 检查' : lang === 'kh' ? 'ការត្រួតពិនិត្យ QC' : 'QC check'}{form.mo ? ` · ${form.mo}` : ''}</button>
+      </div>
+      <div className="qs-qcf-body">
+      <div style={{ display: tab === 'techpack' ? 'flex' : 'none', flex: 1, minHeight: 0, flexDirection: 'column' }}><TechPackPad lang={lang} setLang={setLang} onPicked={onPicked} /></div>
+      {tab === 'check' && <form className="qs-qc-file-pad" onSubmit={submit}>
         <div className="qs-qc-file-heading"><div><h2>QC file review</h2><p>Record the available approved documents for this order and identify anything missing before production.</p></div><span>{documents.length - pending} of {documents.length} available</span></div>
         <div className="qs-form-grid">
           <label>MO / order<input value={form.mo} onChange={event => set('mo', event.target.value)} required /></label>
@@ -92,7 +117,9 @@ export default function QCFilePad({ onRecord, legacy }) {
         {error && <p className="qs-error" role="alert">{error}</p>}
         {saved && <p className="qs-success" role="status">{saved}</p>}
         <div className="qs-qc-file-submit"><span>{pending ? `${pending} items require review` : 'All listed documents available · management review pending'}</span><button className="qs-primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Submit QC file review'}</button></div>
-      </form>
+      </form>}
+      </div>
+      </div>
     </CuttingFormTablet>
     <details className="qs-legacy-reference"><summary>Existing QC file register</summary><div className="qs-legacy">{legacy}</div></details>
   </>;

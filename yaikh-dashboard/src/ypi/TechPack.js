@@ -536,3 +536,7 @@ const TechPack = () => {
 };
 
 export default TechPack;
+
+// Shared with the YQMS QC File pad (yqms/standard/TechPackPad.js): the same data (M1 /sim/view techpack),
+// the same sheets and the same EN / CN / KH labels, so the pad and the computer always match.
+export const TP = { API, SECTIONS, LANGS, T, tr, FMT, FONT_I18N, RENDER, num };

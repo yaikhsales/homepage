@@ -15,3 +15,51 @@
 .qs-ppm-inline .overflow-y-auto{overflow:visible}
 .qs-ppm-inline .max-h-\[90vh\]{max-height:none}
 @media(max-width:700px){.qs-qc-file-pad{padding:14px;min-height:0}.qs-qc-file-heading,.qs-qc-file-submit{flex-direction:column;align-items:stretch}.qs-qc-file-checks{grid-template-columns:1fr}}
+/* QC File pad: Tech-pack | QC check tabs + the book view (TechPackPad.js) */
+.cutting-form-tablet-screen:has(.qs-qcf-tabs){padding:10px}
+.qs-qcf-tabs{display:flex;gap:6px;margin:0 0 8px;border-bottom:1px solid #e2e8f0}
+.qs-qcf-tabs button{min-height:40px!important;padding:0 16px;font-size:14px;font-weight:800;color:#64748b;border-bottom:3px solid transparent;margin-bottom:-1px;background:none}
+.qs-qcf-tabs button.on{color:#b43b35;border-color:#b43b35}
+.qs-qcf-wrap{display:flex;flex-direction:column;height:100%;min-height:0}
+.qs-qcf-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.qs-qcf-body .qs-qc-file-pad{min-height:0;padding:12px;overflow:auto}
+.tpp-list,.tpp-book{display:flex;flex-direction:column;flex:1;min-height:0;color:#24354b}
+.tpp-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.tpp-search{flex:1;height:40px;border:1px solid #cbd5e1;border-radius:10px;padding:0 12px;font-size:14px}
+.tpp-btn{min-height:40px!important;padding:0 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:13px;font-weight:700;color:#334155;white-space:nowrap}
+.tpp-btn:disabled{opacity:.35}
+.tpp-lang{display:inline-flex;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;flex-shrink:0}
+.tpp-lang button{min-height:40px!important;padding:0 11px;font-size:13px;font-weight:800;background:#fff;color:#475569}
+.tpp-lang button.on{background:#0f172a;color:#fff}
+.tpp-picked{display:flex;align-items:center;gap:12px;border:1px solid #fecaca;background:#fff7f7;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.tpp-picked>div{flex:1;min-width:0}
+.tpp-ref{font-size:20px;font-weight:900;color:#0f172a}
+.tpp-kv{font-size:12.5px;color:#334155;margin-top:2px}
+.tpp-kv span{color:#94a3b8;font-weight:700;margin:0 4px 0 0}
+.tpp-orders{flex:1;min-height:0;overflow:auto;border:1px solid #e2e8f0;border-radius:12px}
+.tpp-order{display:grid;grid-template-columns:10px 92px 1fr auto;align-items:center;gap:8px;width:100%;text-align:left;padding:0 12px;border-bottom:1px solid #f1f5f9;background:#fff;font-size:13px}
+.tpp-order.on{background:#fee2e2}
+.tpp-order i{width:9px;height:9px;border-radius:50%;background:#94a3b8}
+.tpp-order i.green{background:#10b981}.tpp-order i.amber{background:#f59e0b}
+.tpp-order b{font-weight:900;color:#0f172a}
+.tpp-order .sub{color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpp-order .cnt{color:#94a3b8;font-size:11px;font-variant-numeric:tabular-nums}
+.tpp-note{color:#64748b;font-size:13px;padding:6px 2px}
+.tpp-hint{color:#94a3b8;font-size:11px;text-align:center;padding-top:4px}
+.tpp-title{flex:1;min-width:0;font-size:13px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpp-title b{color:#0f172a;font-weight:900}
+.tpp-pages{flex:1;min-height:0;overflow:auto;background:#e2e8f0;border-radius:10px;padding:2px;touch-action:pan-x pan-y pinch-zoom}
+.tpp-sheet-wrap{position:relative;margin:0 auto;cursor:zoom-in}
+.tpp-sheet{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;color:#0f172a;box-shadow:0 4px 18px #0f172a33}
+.tpp-more{background:#fff;margin:12px;border-radius:12px;padding:20px}
+.tpp-more h3{margin:0 0 6px;font-size:17px;font-weight:900}
+.tpp-more p{font-size:13px;color:#64748b;margin:0 0 10px}
+.tpp-more ol{padding-left:22px;list-style:decimal;font-size:14px;line-height:1.9}
+.tpp-more li span{color:#94a3b8}
+.tpp-nav{display:flex;align-items:center;gap:8px;padding-top:8px}
+.tpp-dots{flex:1;display:flex;align-items:center;justify-content:center;gap:6px}
+.tpp-dots button{min-height:0!important;width:10px;height:10px;border-radius:50%;background:#cbd5e1;padding:0}
+.tpp-dots button.on{background:#b43b35;width:22px;border-radius:6px}
+.tpp-count{margin-left:8px;font-size:13px;font-weight:800;color:#334155;font-variant-numeric:tabular-nums}
+.tpp-zoom{display:flex;align-items:center;gap:4px;font-size:12px;color:#475569}
+.tpp-zoom .tpp-btn{width:40px;padding:0}
