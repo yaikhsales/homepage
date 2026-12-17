@@ -49,8 +49,8 @@ const YShop = ({ onBack }) => {
 
   // Sample data for Healthy Stock Products
 
-  const totalLowStock = 37;
-  const totalHealthyStock = 160;
+  const totalLowStock = lowStockProducts.length; // the list itself (the PA counts the same)
+  const totalHealthyStock = healthyStockProducts.length;
   const totalProducts = 197;
 
   // Calculate pagination

@@ -3776,7 +3776,7 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
         }
 
         // ────────────────────────────────────────────────────────────
-        // Accounting PA — new Mongo-grounded Gemini backend.
+        // Accounting PA — own state flow; answers now come from paLiveAnswer (records + M4), not Gemini.
         // Routes to yaikh-com /api/ai-chat/accounting, which reads the
         // PA's collections (PRs, bill claims, salary bills, shipping
         // bills) and calls Gemini 2.5 Flash. Bypasses the legacy
@@ -3815,16 +3815,12 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
                 };
             });
 
-            fetch('/api/ai-chat/accounting', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message, history }),
-            })
-                .then(r => r.json())
+            // M4 method (2026-12-17): the Accounting PA answers from its own records first and the M4 words the rest
+            // (pa-live.js) — salary data never goes to an outside model.
+            paLiveAnswer('accounting', message, priorMessages.filter(m => m.from === 'user' || m.from === 'bot'))
                 .then(data => {
-                    const replyText = data?.ok
-                        ? data.reply
-                        : `(Backend error: ${data?.error || 'unknown'})`;
+                    void history;
+                    const replyText = data?.text || 'I could not read the records just now. Please try again in a moment.';
                     setBotStates(prev => {
                         const bs = prev[botId];
                         const botMsg = { from: 'bot', text: replyText };
