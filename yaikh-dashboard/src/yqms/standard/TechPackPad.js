@@ -25,9 +25,8 @@ const UIX = {
 const siteLang = (l) => (l === "km" ? "kh" : l === "zh" ? "cn" : "en");
 const when = (d) => new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Phnom_Penh" });
 
-/* 12-17 Gamini: the pad lists about 5 orders, all fully complete (11/11) — first 5 by order no */
-const PAD_ORDERS = 5;
-const padOrders = (o) => o.filter((x) => x.count && x.count === x.of).sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true })).slice(0, PAD_ORDERS);
+/* 12-17 Gamini: the pad lists the same 5 complete practice orders as YPI Tech-pack */
+const padOrders = (o) => TP.practiceOrders(o);
 
 export async function loadTechPack(pick, lang) {
   const r = await fetch(`${TP.API}/sim/view`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ module: "ypi", view: "techpack", pick: pick || undefined, lang: lang && lang !== "en" ? lang : undefined }) });

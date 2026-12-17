@@ -451,11 +451,13 @@ const TechPack = () => {
   const o = d.order || {};
   const t = { ...(T[lang] || T.en), L: tr(lang), F: FMT[lang] || FMT.en };
   const options = useMemo(() => {
-    const all = (d.picker && d.picker.options) || [];
+    const all = practiceOrders((d.picker && d.picker.options) || []);
     const s = q.trim().toLowerCase();
     return s ? all.filter((x) => `${x.name} ${x.sub}`.toLowerCase().includes(s)) : all;
   }, [d.picker, q]);
   const selected = (d.picker && d.picker.selected) || pick;
+  // open one of the 5 practice orders, not whatever order the simulator picked
+  useEffect(() => { if (options.length && !q && !options.some((x) => x.id === selected)) setPick(options[0].id); }, [options, selected, q]);
   const ix = SECTIONS.findIndex((s) => s.key === sec);
   const pages = d.pages || [];
   const statusOf = (key) => { const map = { spec: "spec", qty: "order", chart: "measure", measure: "measure", buyer: "sketch", details: "order", instruction: "instruction", packing: "packing", process: "process", thread: "thread" }; const p = pages.find((x) => x.key === map[key]); return p ? p.status : ""; };
@@ -539,4 +541,11 @@ export default TechPack;
 
 // Shared with the YQMS QC File pad (yqms/standard/TechPackPad.js): the same data (M1 /sim/view techpack),
 // the same sheets and the same EN / CN / KH labels, so the pad and the computer always match.
-export const TP = { API, SECTIONS, LANGS, T, tr, FMT, FONT_I18N, RENDER, num };
+/* 12-17 Gamini: Tech-pack (computer + QC pad) lists about 5 practice orders, all fully complete (11/11) — first 5 by order no.
+   The simulator keeps every order (warehouse, cutting, lines and planning use them); only the list is cut. */
+export const PRACTICE_ORDERS = 5;
+export function practiceOrders(o) {
+  return o.filter((x) => x.count && x.count === x.of).sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true })).slice(0, PRACTICE_ORDERS);
+}
+
+export const TP = { API, practiceOrders, SECTIONS, LANGS, T, tr, FMT, FONT_I18N, RENDER, num };
