@@ -128,26 +128,28 @@ export default function YhrAttendance() {
 
   return (
     <div className="fixed inset-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden">
-      <div className="px-6 lg:px-8 py-3 border-b border-slate-100 flex flex-wrap items-center gap-3 bg-white shrink-0">
+      <div className="px-3 md:px-6 lg:px-8 py-2 md:py-3 border-b border-slate-100 flex flex-wrap items-center gap-x-3 gap-y-2 bg-white shrink-0">
         <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white flex items-center justify-center shadow-sm"><Fingerprint size={18} /></div>
         <div>
           <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase leading-tight">My Attendance</h2>
           <div className="text-xs text-slate-400">វត្តមានរបស់ខ្ញុំ · {COMPANY}</div>
         </div>
-        <div className="ml-auto flex items-center gap-2">
-          <span className="text-xs text-slate-500">Viewing as</span>
-          <select value={emp} onChange={(e) => setEmp(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-700 max-w-[260px]" title="Demo: pick whose attendance to see">
+        <div className="w-full md:w-auto md:ml-auto flex items-center gap-2 min-w-0">
+          <span className="text-xs text-slate-500 shrink-0">Viewing as</span>
+          <select value={emp} onChange={(e) => setEmp(e.target.value)} className="flex-1 md:flex-none min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-700 md:max-w-[260px]" title="Demo: pick whose attendance to see">
             {people.map((p) => <option key={p.no} value={p.no}>{p.name_en} · {p.no}</option>)}
           </select>
         </div>
       </div>
 
-      <div className="px-4 lg:px-6 py-2 border-b border-slate-100 bg-white shrink-0 flex flex-wrap items-center gap-2">
-        {[["me", "My attendance", User], ["fix", `Corrections${inbox ? ` (${inbox.length} waiting)` : ""}`, Inbox], ["gp", "Gate pass", DoorOpen]].map(([k, l, Icon]) => (
-          <button key={k} onClick={() => setTab(k)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold ${tab === k ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100"}`}><Icon size={15} />{l}</button>
+      <div className="px-3 md:px-4 lg:px-6 py-2 border-b border-slate-100 bg-white shrink-0 flex flex-wrap items-center gap-2">
+        <div className="w-full md:w-auto grid grid-cols-3 md:flex gap-1 md:gap-2">
+        {[["me", "My attendance", "Mine", User], ["fix", `Corrections${inbox ? ` (${inbox.length} waiting)` : ""}`, `Fixes${inbox ? ` (${inbox.length})` : ""}`, Inbox], ["gp", "Gate pass", "Gate pass", DoorOpen]].map(([k, l, sh, Icon]) => (
+          <button key={k} onClick={() => setTab(k)} className={`flex items-center justify-center md:justify-start gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-sm font-bold whitespace-nowrap ${tab === k ? "bg-indigo-600 text-white" : "text-slate-600 bg-slate-50 md:bg-transparent hover:bg-slate-100"}`}><Icon size={15} className="shrink-0" /><span className="md:hidden">{sh}</span><span className="hidden md:inline">{l}</span></button>
         ))}
+        </div>
         {tab === "me" && (
-          <div className="flex flex-wrap items-center gap-1.5 ml-2">
+          <div className="flex flex-wrap items-center gap-1.5 md:ml-2">
             {[["month", "Month"], ["range", "Date range"], ["day", "One day"]].map(([k, l]) => <button key={k} onClick={() => setMode(k)} className={`px-2.5 py-1 rounded-md border text-xs font-bold ${mode === k ? "bg-slate-800 text-white border-slate-800" : "bg-white text-slate-600 border-slate-200"}`}>{l}</button>)}
             {mode === "month" && <>
               <select value={ym.slice(0, 4)} onChange={(e) => setYm(`${e.target.value}-${ym.slice(5)}`)} className={inp}>{years.map((y) => <option key={y}>{y}</option>)}</select>
@@ -157,14 +159,14 @@ export default function YhrAttendance() {
             {mode === "day" && <input type="date" value={day} max={today} onChange={(e) => setDay(e.target.value)} className={inp} />}
           </div>
         )}
-        <div className="ml-auto flex items-center gap-2">
-          <button onClick={() => navigate("/dashboard/checklist-attendance")} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold border border-slate-200 text-slate-600 hover:bg-slate-50" title="HR-wide attendance checklist (all staff)"><ClipboardList size={15} /> Checklist (all staff)</button>
-          <button onClick={askPa} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold border border-indigo-200 text-indigo-700 hover:bg-indigo-50"><Sparkles size={15} /> Ask HR PA</button>
-          {tab === "me" && <button onClick={() => setPrint(true)} disabled={!data} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-40"><Printer size={15} /> Print</button>}
+        <div className="w-full md:w-auto md:ml-auto flex items-center gap-1.5 md:gap-2">
+          <button onClick={() => navigate("/dashboard/checklist-attendance")} className="flex-1 md:flex-none flex items-center justify-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-sm font-bold border border-slate-200 text-slate-600 hover:bg-slate-50 whitespace-nowrap" title="HR-wide attendance checklist (all staff)"><ClipboardList size={15} /> Checklist<span className="hidden md:inline"> (all staff)</span></button>
+          <button onClick={askPa} className="flex-1 md:flex-none flex items-center justify-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-sm font-bold border border-indigo-200 text-indigo-700 hover:bg-indigo-50 whitespace-nowrap"><Sparkles size={15} /> Ask<span className="hidden md:inline"> HR</span> PA</button>
+          {tab === "me" && <button onClick={() => setPrint(true)} disabled={!data} className="flex-1 md:flex-none flex items-center justify-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-sm font-bold bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-40"><Printer size={15} /> Print</button>}
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto bg-slate-50 px-4 lg:px-6 py-3">
+      <div className="flex-1 overflow-y-auto bg-slate-50 px-2.5 md:px-4 lg:px-6 py-3">
         {err && <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 flex items-center gap-3">{err}<button onClick={load} className="ml-auto px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">Retry</button></div>}
         {tab === "me" && (!data ? !err && <div className="text-center text-slate-400 text-sm py-10">Loading…</div> : <MyDays data={data} onFix={setFixDay} />)}
         {tab === "fix" && <Corrections mine={myFixes} person={data?.person} inbox={inbox} act={act} />}

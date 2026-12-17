@@ -119,37 +119,58 @@ export default function AttendanceHub() {
     setTimeout(() => window.dispatchEvent(new CustomEvent("yai:pa-prefill", { detail: { bot: "hr-bot", text } })), 400);
   };
   const inp = "rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm";
+  const period = (
+    <>
+      {[["day", "Day"], ["week", "Week"], ["month", "Month"]].map(([k, l]) => <button key={k} onClick={() => setMode(k)} className={`px-2.5 py-1 rounded-md border text-xs font-bold ${mode === k ? "bg-slate-800 text-white border-slate-800" : "bg-white text-slate-600 border-slate-200"}`}>{l}</button>)}
+      <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className={`${inp} min-w-0 flex-1 md:flex-none`} />
+      <span className="text-xs text-slate-500 hidden xl:inline">{from === to ? `${DOWS[D(from).getUTCDay()]} ${fmtY(from)}` : `${fmt(from)} – ${fmtY(to)}`}</span>
+    </>
+  );
+  const mobileFilter = tab !== "gp" && (
+    <div className="md:hidden grid grid-cols-2 gap-2">
+      <select value={dept} onChange={(e) => { setDept(e.target.value); setLine(""); }} className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm font-bold min-w-0">
+        <option value="">All {group === "direct" ? "Direct" : "Indirect"} ({depts.reduce((a, d) => a + d.headcount, 0)})</option>
+        {depts.map((d) => <option key={d.name} value={d.name}>{d.name} ({d.headcount})</option>)}
+      </select>
+      <select value={line} disabled={!dept} onChange={(e) => setLine(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm min-w-0 disabled:opacity-50">
+        <option value="">{dept ? "All lines / teams" : "Pick a department"}</option>
+        {(depts.find((d) => d.name === dept)?.lines || []).slice().sort((x, y) => x.localeCompare(y, undefined, { numeric: true })).map((l) => <option key={l} value={l}>{l}</option>)}
+      </select>
+    </div>
+  );
   const TABS = [["direct", "Direct", "ផ្ទាល់", Factory], ["indirect", "Indirect", "ប្រយោល", Briefcase], ["gp", "Gate passes", "លិខិតអនុញ្ញាតចេញ", DoorOpen]];
 
   return (
     <div className="fixed inset-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden">
-      <div className="px-6 lg:px-8 py-3 border-b border-slate-100 flex flex-wrap items-center gap-3 bg-white shrink-0">
+      <div className="px-3 md:px-6 lg:px-8 py-2 md:py-3 border-b border-slate-100 flex items-center gap-3 bg-white shrink-0">
         <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-teal-600 text-white flex items-center justify-center shadow-sm"><Building2 size={18} /></div>
-        <div>
+        <div className="min-w-0">
+          <div className="text-xs text-slate-400 truncate">មជ្ឈមណ្ឌលវត្តមាន<span className="hidden md:inline"> · {COMPANY} · CCTV gate cameras + face scan</span></div>
           <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase leading-tight">Attendance Hub</h2>
-          <div className="text-xs text-slate-400">មជ្ឈមណ្ឌលវត្តមាន · {COMPANY} · CCTV gate cameras + face scan</div>
         </div>
-        <div className="ml-auto flex items-center gap-1.5">
-          {[["day", "Day"], ["week", "Week"], ["month", "Month"]].map(([k, l]) => <button key={k} onClick={() => setMode(k)} className={`px-2.5 py-1 rounded-md border text-xs font-bold ${mode === k ? "bg-slate-800 text-white border-slate-800" : "bg-white text-slate-600 border-slate-200"}`}>{l}</button>)}
-          <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className={inp} />
-          <span className="text-xs text-slate-500 hidden xl:inline">{from === to ? `${DOWS[D(from).getUTCDay()]} ${fmtY(from)}` : `${fmt(from)} – ${fmtY(to)}`}</span>
-        </div>
+        <div className="ml-auto hidden md:flex items-center gap-1.5">{period}</div>
       </div>
 
-      <div className="px-4 lg:px-6 py-2 border-b border-slate-100 bg-white shrink-0 flex flex-wrap items-center gap-2">
-        {TABS.map(([k, en, km, Icon]) => (
-          <button key={k} onClick={() => setTab(k)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold ${tab === k ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100"}`}><Icon size={15} /><span>{en}</span><span className={`text-[11px] font-normal ${tab === k ? "text-indigo-100" : "text-slate-400"}`}>{km}</span></button>
-        ))}
-        <div className="ml-auto flex items-center gap-2">
-          <button onClick={askPa} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold border border-indigo-200 text-indigo-700 hover:bg-indigo-50"><Sparkles size={15} /> Ask HR PA</button>
-          <button onClick={excel} disabled={!v} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold border border-emerald-200 text-emerald-700 hover:bg-emerald-50 disabled:opacity-40"><FileSpreadsheet size={15} /> Excel</button>
-          <button onClick={() => setPrint(true)} disabled={!v} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-40"><Printer size={15} /> PDF</button>
+      <div className="px-3 md:px-4 lg:px-6 py-2 border-b border-slate-100 bg-white shrink-0 flex flex-col md:flex-row md:items-center gap-2">
+        <div className="grid grid-cols-3 md:flex md:items-center gap-1 md:gap-2">
+          {TABS.map(([k, en, km, Icon]) => (
+            <button key={k} onClick={() => setTab(k)} className={`flex items-center justify-center md:justify-start gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-sm font-bold min-w-0 ${tab === k ? "bg-indigo-600 text-white" : "text-slate-600 bg-slate-50 md:bg-transparent hover:bg-slate-100"}`}>
+              <Icon size={15} className="shrink-0 hidden md:block" />
+              <span className="flex flex-col md:flex-row-reverse md:items-center md:gap-1.5 leading-tight min-w-0"><span className={`text-[10px] md:text-[11px] font-normal truncate ${tab === k ? "text-indigo-100" : "text-slate-400"}`}>{km}</span><span className="truncate">{en}</span></span>
+            </button>
+          ))}
+        </div>
+        <div className="md:hidden flex items-center gap-1.5">{period}</div>
+        <div className="grid grid-cols-3 md:flex md:ml-auto md:items-center gap-1.5 md:gap-2">
+          <button onClick={askPa} className="flex items-center justify-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-sm font-bold border border-indigo-200 text-indigo-700 hover:bg-indigo-50 whitespace-nowrap"><Sparkles size={15} /> <span className="md:hidden">Ask PA</span><span className="hidden md:inline">Ask HR PA</span></button>
+          <button onClick={excel} disabled={!v} className="flex items-center justify-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-sm font-bold border border-emerald-200 text-emerald-700 hover:bg-emerald-50 disabled:opacity-40"><FileSpreadsheet size={15} /> Excel</button>
+          <button onClick={() => setPrint(true)} disabled={!v} className="flex items-center justify-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-sm font-bold bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-40"><Printer size={15} /> PDF</button>
         </div>
       </div>
 
       <div className="flex-1 overflow-hidden bg-slate-50 flex">
         {tab !== "gp" && (
-          <div className="w-[210px] shrink-0 border-r border-slate-200 bg-white overflow-y-auto py-2">
+          <div className="hidden md:block w-[210px] shrink-0 border-r border-slate-200 bg-white overflow-y-auto py-2">
             <button onClick={() => { setDept(""); setLine(""); }} className={`w-full text-left px-3 py-1.5 text-sm font-bold ${!dept ? "bg-indigo-50 text-indigo-700" : "text-slate-700 hover:bg-slate-50"}`}>All {group === "direct" ? "Direct" : "Indirect"} <span className="text-xs font-normal text-slate-400">{depts.reduce((a, d) => a + d.headcount, 0)}</span></button>
             {depts.map((d) => {
               const st = deptStats.find((x) => x.k === d.name) || (dept === d.name ? { late: v?.late.length || 0, early: v?.early.length || 0 } : null);
@@ -170,13 +191,13 @@ export default function AttendanceHub() {
             })}
           </div>
         )}
-        <div className="flex-1 overflow-y-auto px-4 py-3 min-w-0">
+        <div className="flex-1 overflow-y-auto px-2.5 md:px-4 py-3 min-w-0">
           {err && <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 flex items-center gap-3">{err}<button onClick={load} className="ml-auto px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">Retry</button></div>}
           {!v && !err && <div className="text-center text-slate-400 text-sm py-10">Loading {mode === "month" ? "the month — first time takes a few seconds" : "…"}</div>}
           {v && tab === "gp" && <PassesTab passes={v.passes} reasons={reasons} navigate={navigate} />}
           {v && tab !== "gp" && (
             <Dashboard v={v} deptStats={deptStats} dept={dept} line={line} mode={mode} from={from} to={to} ym={ym} reasons={reasons}
-              confirmOf={confirmOf} confirm={confirm} busy={busy} navigate={navigate} today={data.today} />
+              confirmOf={confirmOf} confirm={confirm} busy={busy} navigate={navigate} today={data.today} mobileFilter={mobileFilter} />
           )}
         </div>
       </div>
@@ -195,7 +216,7 @@ function Card({ km, en, value, sub, cls = "text-slate-800", icon: Icon }) {
   );
 }
 
-function Dashboard({ v, deptStats, dept, line, mode, from, to, ym, confirmOf, confirm, busy, navigate, today, reasons }) {
+function Dashboard({ v, deptStats, dept, line, mode, from, to, ym, confirmOf, confirm, busy, navigate, today, reasons, mobileFilter }) {
   const max = Math.max(1, ...deptStats.map((d) => Math.max(d.late, d.early, d.ded)));
   const c = dept ? confirmOf(dept) : null;
   const [ask, setAsk] = useState(false);
@@ -206,7 +227,7 @@ function Dashboard({ v, deptStats, dept, line, mode, from, to, ym, confirmOf, co
   const leaveAsk = v.leaves.filter((q) => String(q.status).startsWith("pending"));
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-4 xl:grid-cols-8 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2">
         <Card km="បុគ្គលិក" en="Headcount" value={v.people.length} sub={`${v.present} present person-days`} icon={Users} />
         <Card km="មកយឺត" en="Late at gate" value={v.late.length} sub={`${v.late.reduce((a, e) => a + e.late_min, 0)} min`} cls="text-amber-500" icon={AlarmClock} />
         <Card km="ចេញមុនម៉ោង" en="Left gate early" value={v.early.length} sub={`${v.noPass} without a pass`} cls={v.noPass ? "text-rose-600" : "text-slate-800"} icon={LogOut} />
@@ -216,6 +237,7 @@ function Dashboard({ v, deptStats, dept, line, mode, from, to, ym, confirmOf, co
         <Card km="ម៉ោងកាត់ (អាចមាន)" en="Possible deduction" value={`${v.ded ? h2(v.ded) : 0} h`} sub="possible – HR to confirm" cls="text-violet-600" icon={Clock} />
         <Card km="បានបញ្ជាក់" en="Confirmed (payroll)" value={`${v.conf ? h2(v.conf) : 0} h`} sub={`for ${MONTHS[Number(ym.slice(5)) - 1]} ${ym.slice(0, 4)}`} cls="text-emerald-700" icon={BadgeCheck} />
       </div>
+      {mobileFilter}
 
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_330px] gap-3 items-start">
         <div className="rounded-xl bg-white border border-slate-200 p-3">
@@ -223,7 +245,7 @@ function Dashboard({ v, deptStats, dept, line, mode, from, to, ym, confirmOf, co
             <div className="flex gap-3 text-[10px] text-slate-500"><span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-amber-400" />late</span><span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-rose-400" />left early</span><span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-violet-500" />possible h</span></div></div>
           <div className="space-y-1.5 max-h-[230px] overflow-y-auto pr-1">
             {deptStats.map((d) => (
-              <div key={d.k} className={`grid grid-cols-[130px_1fr_70px] items-center gap-2 text-[11px] ${line && d.k === line ? "font-bold" : ""}`}>
+              <div key={d.k} className={`grid grid-cols-[88px_1fr_74px] md:grid-cols-[130px_1fr_70px] items-center gap-2 text-[11px] ${line && d.k === line ? "font-bold" : ""}`}>
                 <div className="truncate text-slate-700">{d.k} <span className="text-slate-400">{d.hc}</span></div>
                 <div className="space-y-0.5">
                   <div className="h-1.5 rounded-full bg-amber-400" style={{ width: `${(d.late / max) * 100}%`, minWidth: d.late ? 3 : 0 }} />
