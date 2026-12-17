@@ -147,7 +147,9 @@ export const OrgCanvas = forwardRef(function OrgCanvas({ t, focus, fold, byNo, i
     // fit to width, but never so big that the Supervisory band falls below the first screen
     const sup = [...L.bands].reverse().find((b) => ["supervisory", "management", "gm"].includes(b.level));
     const k = Math.min((w.clientWidth - 8) / L.W, sup ? (w.clientHeight - 8) / sup.y1 : 1);
-    return Math.round(Math.max(focus ? 0.6 : 0.3, Math.min(1, k)) * 100) / 100;
+    // phone: never shrink below a readable 0.55 — pan or pinch for the rest
+    const floor = w.clientWidth < 768 ? 0.55 : focus ? 0.6 : 0.3;
+    return Math.round(Math.max(floor, Math.min(1, k)) * 100) / 100;
   };
   useImperativeHandle(ref, () => ({
     zoomIn: () => setScale((x) => Math.min(1.4, +((x || 1) + 0.1).toFixed(2))),
@@ -163,17 +165,35 @@ export const OrgCanvas = forwardRef(function OrgCanvas({ t, focus, fold, byNo, i
   }, [L]);
   const hitP = (id) => { const p = byNo.get(id); return !!p && isHit(p); };
   useLayoutEffect(() => {
-    const w = wrap.current; if (!w || !L || !scale) return;
+    const w = wrap.current; if (!w || !L || !scale || pinch.current) return;
     const first = q && L.all.find((n) => (n.kind === "box" && hitP(n.id)) || ((n.kind === "stack" || n.kind === "group") && n.ids.some(hitP)));
     const c = first || L.all[0];
-    const pad = Math.max(0, 104 - LEFT * scale, (w.clientWidth - L.W * scale) / 2);
+    const pad = Math.max(0, (w.clientWidth < 768 ? 64 : 104) - LEFT * scale, (w.clientWidth - L.W * scale) / 2);
     w.scrollLeft = Math.max(0, c.cx * scale + pad - w.clientWidth / 2);
     w.scrollTop = first ? Math.max(0, first.y * scale - 60) : 0;
   }, [scale, L, q]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const down = (e) => { if (e.target.closest("button")) return; drag.current = { x: e.clientX, y: e.clientY, l: wrap.current.scrollLeft, t: wrap.current.scrollTop }; };
-  const move = (e) => { const d = drag.current; if (!d) return; wrap.current.scrollLeft = d.l - (e.clientX - d.x); wrap.current.scrollTop = d.t - (e.clientY - d.y); };
-  const up = () => { drag.current = null; };
+  // Touch: one finger scrolls natively; two fingers pinch-zoom the chart. Mouse: drag to pan.
+  const pts = useRef(new Map());
+  const pinch = useRef(null);
+  const down = (e) => {
+    if (e.pointerType !== "mouse") {
+      pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.current.size === 2) { const [a, b] = [...pts.current.values()]; pinch.current = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, k: scale || 1 }; }
+      return;
+    }
+    if (e.target.closest("button")) return; drag.current = { x: e.clientX, y: e.clientY, l: wrap.current.scrollLeft, t: wrap.current.scrollTop };
+  };
+  const move = (e) => {
+    if (e.pointerType !== "mouse") {
+      if (!pts.current.has(e.pointerId)) return;
+      pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch.current && pts.current.size === 2) { const [a, b] = [...pts.current.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); setScale(Math.round(Math.min(1.6, Math.max(0.2, pinch.current.k * d / pinch.current.d)) * 100) / 100); }
+      return;
+    }
+    const d = drag.current; if (!d) return; wrap.current.scrollLeft = d.l - (e.clientX - d.x); wrap.current.scrollTop = d.t - (e.clientY - d.y);
+  };
+  const up = (e) => { drag.current = null; if (e && e.pointerType !== "mouse") { pts.current.delete(e.pointerId); if (pts.current.size < 2) pinch.current = null; } };
   if (!L) return null;
 
   const Full = ({ id }) => {
@@ -223,21 +243,22 @@ export const OrgCanvas = forwardRef(function OrgCanvas({ t, focus, fold, byNo, i
   };
   const k = scale || 1;
   // Keep cards clear of the 104px rail, and centre a chart narrower than the view.
-  const padL = Math.max(0, 104 - LEFT * k, (wrapW - L.W * k) / 2);
+  const RAIL = wrapW && wrapW < 768 ? 64 : 104; // phone: narrower level rail
+  const padL = Math.max(0, RAIL - LEFT * k, (wrapW - L.W * k) / 2);
 
   return (
     <div className="relative" style={{ height: height || "calc(100vh - 150px)", minHeight: 360 }}>
       {/* sticky left rail with the level names */}
-      <div className="absolute left-0 top-0 bottom-0 z-20 overflow-hidden pointer-events-none" style={{ width: 104 }}>
+      <div className="absolute left-0 top-0 bottom-0 z-20 overflow-hidden pointer-events-none" style={{ width: RAIL }}>
         {L.bands.map((b) => (
           <div key={b.level} className="absolute left-0 right-0 flex flex-col justify-center px-2 border-r border-b border-slate-200 bg-white" style={{ top: b.y0 * k - scrollTop, height: (b.y1 - b.y0) * k }}>
-            <div className="text-[9px] font-black uppercase tracking-wider text-slate-500 leading-tight">{k < 0.45 ? BAND_SHORT[b.level] : BAND_NAME[b.level]}</div>
+            <div className="text-[9px] font-black uppercase tracking-wider text-slate-500 leading-tight">{k < 0.45 || RAIL < 104 ? BAND_SHORT[b.level] : BAND_NAME[b.level]}</div>
             <div className="text-[9px] text-slate-400 leading-tight">{BAND_KM[b.level]}</div>
           </div>
         ))}
       </div>
       {badge && <div className="absolute bottom-2 right-4 z-20 flex flex-wrap items-center gap-1 text-[11px] text-slate-500 bg-white/90 rounded-full px-2 py-0.5 border border-slate-200">{badge(k)}</div>}
-      <div ref={wrap} className="absolute inset-0 overflow-auto cursor-grab active:cursor-grabbing" onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up}>
+      <div ref={wrap} className="absolute inset-0 overflow-auto cursor-grab active:cursor-grabbing" style={{ touchAction: "pan-x pan-y" }} onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up}>
         <div style={{ width: L.W * k, height: L.H * k, position: "relative", marginLeft: padL }}>
           <div className="absolute left-0 top-0 origin-top-left" style={{ width: L.W, height: L.H, transform: `scale(${k})` }}>
             {L.bands.map((b, i) => <div key={b.level} className={`absolute left-0 right-0 ${i % 2 ? "bg-white" : "bg-slate-100/70"}`} style={{ top: b.y0, height: b.y1 - b.y0 }} />)}

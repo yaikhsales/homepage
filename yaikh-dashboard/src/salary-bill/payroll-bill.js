@@ -291,7 +291,7 @@ export default function PayrollBill() {
         {err && <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{err}</div>}
         {(!bill || !ctx) && !err && <div className="text-center text-slate-400 text-sm py-10">Loading bill…</div>}
         {bill && ctx && tab !== "master" && (
-          <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.max(1, Math.min(groupPays.length, 2))}, minmax(0, 1fr))` }}>
+          <div className="grid gap-3 m-1col" style={{ gridTemplateColumns: `repeat(${Math.max(1, Math.min(groupPays.length, 2))}, minmax(0, 1fr))` }}>
             {groupPays.map((p) => <RequestCard key={p.key} p={p} />)}
             {!groupPays.length && <div className="text-slate-400 text-sm">No {tab} payment in the pay schedule.</div>}
           </div>

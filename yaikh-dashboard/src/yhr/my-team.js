@@ -12,7 +12,7 @@
  */
 import React, { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CalendarX2, X, Search, Minus, Plus, Maximize2, ChevronDown, ChevronUp, Users } from "lucide-react";
+import { CalendarX2, X, Search, Minus, Plus, Maximize2, ChevronDown, ChevronUp, Users, SlidersHorizontal } from "lucide-react";
 import { buildTree, subtree } from "./org-tree";
 import { useWorkforce, useMonthLeave, toUnit, rankOf, titleOf, today, OrgCanvas, PersonPopup, CHIP, LABEL } from "./org-chart-kit";
 import { NAV_BOTTOM } from "../components/ScreenTop";
@@ -60,27 +60,29 @@ export default function MyTeam() {
   const calMembers = members.length > 40 ? members.filter((p) => leaveOf(p.no).length) : members;
   const leave = lv;
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
   return (
     <div className="yai-pa-popup fixed left-0 right-0 bottom-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden" style={{ top: NAV_BOTTOM }}>
-      {/* ONE slim toolbar row */}
-      <div className="h-11 px-3 border-b border-slate-100 bg-white shrink-0 flex items-center gap-2">
-        <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1 w-48 shrink-0">
+      {/* ONE slim toolbar row (phone: search + Filters, then zoom; the rest opens under Filters) */}
+      <div className="md:h-11 px-3 py-1.5 md:py-0 border-b border-slate-100 bg-white shrink-0 flex flex-wrap md:flex-nowrap items-center gap-2">
+        <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1 flex-1 md:flex-none md:w-48 shrink-0 min-w-0">
           <Search size={14} className="text-slate-400" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a person or job title…" className="w-full bg-transparent text-xs outline-none" />
           {q && <button onClick={() => setQ("")} className="text-slate-400" aria-label="Clear search"><X size={12} /></button>}
         </label>
-        <select className="shrink-0 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-xs font-semibold text-slate-600 w-32" title="Unit / branch" defaultValue={UNIT}><option>{UNIT}</option></select>
-        <select value={view} onChange={(e) => pick(e.target.value)} className="shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-1.5 py-1 text-xs font-bold text-indigo-700 w-36" title="Viewing as (demo: whose team)">
+        <button onClick={() => setFiltersOpen((v) => !v)} className={`md:hidden shrink-0 h-10 rounded-lg border px-3 text-xs font-bold flex items-center gap-1.5 ${filtersOpen ? "border-indigo-300 bg-indigo-50 text-indigo-700" : "border-slate-200 text-slate-600"}`} aria-expanded={filtersOpen}><SlidersHorizontal size={14} /> Filters</button>
+        <select className={`${filtersOpen ? "" : "max-md:hidden"} shrink-0 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-xs font-semibold text-slate-600 w-32 max-md:flex-1`} title="Unit / branch" defaultValue={UNIT}><option>{UNIT}</option></select>
+        <select value={view} onChange={(e) => pick(e.target.value)} className={`${filtersOpen ? "" : "max-md:hidden"} shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-1.5 py-1 text-xs font-bold text-indigo-700 w-36 max-md:flex-1`} title="Viewing as (demo: whose team)">
           <option value="my">My team · HR</option>
           <option value="all">Whole company</option>
           {chips.map((d) => <option key={d.id} value={`dept:${d.id}`}>{d.name}</option>)}
           {lineTeams.map((l) => <option key={l} value={`line:${l}`}>Sewing · {l}</option>)}
         </select>
-        <div className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
+        <div className={`${filtersOpen ? "max-md:basis-full" : "max-md:hidden"} flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none]`}>
           <button onClick={() => pick("all")} className={chipCls(view === "all")}>Whole company</button>
           {chips.map((d) => <button key={d.id} onClick={() => pick(`dept:${d.id}`)} className={chipCls(view === `dept:${d.id}` || (view === "my" && d.id === "HR"))}>{d.name}</button>)}
         </div>
-        <div className="shrink-0 flex items-center gap-1">
+        <div className="shrink-0 flex items-center gap-1 max-md:basis-full max-md:justify-end">
           {leafCount > 0 && <button onClick={() => setFoldPref(!fold)} className={`${tb} text-[11px] font-bold px-2 flex items-center gap-1 ${fold ? "" : "bg-indigo-50 text-indigo-700 border-indigo-200"}`} title="Fold or show staff and workers"><Users size={12} /> {fold ? `Show ${leafCount} staff` : "Fold staff"}</button>}
           <button onClick={() => canvas.current?.zoomOut()} className={tb} title="Zoom out"><Minus size={14} /></button>
           <button onClick={() => canvas.current?.fit()} className={`${tb} text-[11px] font-bold px-2 flex items-center gap-1`} title="Fit to width"><Maximize2 size={12} /> Fit</button>

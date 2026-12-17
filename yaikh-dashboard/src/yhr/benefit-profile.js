@@ -89,25 +89,25 @@ export default function BenefitProfile({ onBack }) {
           </div>
         </div>
       </div>
-      <div className="flex-1 min-h-0 flex bg-slate-50/40">
-        <aside className="w-52 shrink-0 border-r border-slate-100 bg-white overflow-y-auto p-2 space-y-1">
+      <div className="flex-1 min-h-0 flex max-md:flex-col bg-slate-50/40">
+        <aside className="w-52 shrink-0 border-r border-slate-100 bg-white overflow-y-auto p-2 space-y-1 max-md:w-full max-md:border-r-0 max-md:border-b max-md:flex max-md:items-center max-md:gap-1 max-md:space-y-0 max-md:overflow-x-auto max-md:overflow-y-hidden">
           {loadErr ? (
             <div className="m-1 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 space-y-2">
               <div>{loadErr}</div>
               <button onClick={retry} className="rounded-lg bg-red-600 text-white px-3 py-1 text-xs font-bold">Retry</button>
             </div>
           ) : (
-            <div className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-slate-400">Departments · {deps ? headcount : "…"}</div>
+            <div className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-slate-400 max-md:hidden">Departments · {deps ? headcount : "…"}</div>
           )}
           {(deps || []).map((g) => (
             <button key={g.dept} onClick={() => { setDept(g.dept); setTeam(""); setOpen(null); setQ(""); setTicked(new Set()); }}
-              className={`w-full flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold ${dept === g.dept && !q ? "bg-blue-600 text-white" : "hover:bg-slate-50 text-slate-700"}`}>
+              className={`w-full max-md:w-auto max-md:shrink-0 max-md:gap-2 flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap ${dept === g.dept && !q ? "bg-blue-600 text-white" : "hover:bg-slate-50 text-slate-700"}`}>
               <span className="truncate">{g.dept}</span>
               <span className={`text-xs rounded-full px-2 ${dept === g.dept && !q ? "bg-white/20" : "bg-slate-100 text-slate-500"}`}>{g.count}</span>
             </button>
           ))}
           {!deps && <p className="text-sm text-slate-400 p-3">Loading…</p>}
-          <button onClick={() => navigate("/dashboard/hr-settings")} className="mt-3 w-full text-left rounded-lg px-3 py-2 text-xs text-blue-700 hover:bg-blue-50">Title defaults: HR Settings → Pay & benefits ›</button>
+          <button onClick={() => navigate("/dashboard/hr-settings")} className="mt-3 w-full text-left rounded-lg px-3 py-2 text-xs text-blue-700 hover:bg-blue-50 max-md:hidden">Title defaults: HR Settings → Pay & benefits ›</button>
         </aside>
 
         <main className="flex-1 min-w-0 overflow-y-auto p-4 lg:p-6">

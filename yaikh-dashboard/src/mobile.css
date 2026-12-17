@@ -1,0 +1,63 @@
+/* ── Phone layout for page bodies (≤ 767px) ─────────────────────────────
+   Desktop is untouched: every rule sits inside the media query.
+   The top bar and the PA sheet have their own mobile rules (AppLayout /
+   TopbarPageControls / pa-docked.css); this file only reflows page bodies.
+   Opt out of a rule with class "m-keep" on the element. */
+@media (max-width: 767px) {
+  /* 1 · Stat-card / KPI grids written as fixed 4–6 columns (no responsive
+     variant) become 2 readable columns. Grids that already say sm:/md:
+     columns were designed for phones and are left alone. */
+  .grid-cols-4:not([class*="sm:grid-cols"]):not([class*="md:grid-cols"]):not(.m-keep),
+  .grid-cols-5:not([class*="sm:grid-cols"]):not([class*="md:grid-cols"]):not(.m-keep),
+  .grid-cols-6:not([class*="sm:grid-cols"]):not([class*="md:grid-cols"]):not(.m-keep) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  /* an odd last card spans the full row instead of leaving a hole */
+  .grid-cols-5:not([class*="sm:grid-cols"]):not([class*="md:grid-cols"]):not(.m-keep) > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* 2 · Wide tables scroll sideways inside their own box (never the page). */
+  main.yai-main :where(div, section):has(> table) {
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 3 · No text under 12px on a phone. */
+  main.yai-main .text-\[8px\],
+  main.yai-main .text-\[9px\],
+  main.yai-main .text-\[10px\] { font-size: 12px !important; line-height: 1.25 !important; }
+
+  /* 4 · Centred modal dialogs open full screen. */
+  .fixed.inset-0.flex.items-center.justify-center:not(.m-keep) { padding: 0 !important; align-items: stretch !important; }
+  .fixed.inset-0.flex.items-center.justify-center:not(.m-keep) > div:first-child {
+    max-width: 100% !important; width: 100% !important;
+    max-height: 100dvh !important; height: 100dvh;
+    border-radius: 0 !important;
+  }
+
+  /* 5 · Tap targets: form controls at least 40px tall. */
+  main.yai-main select,
+  main.yai-main input[type="date"],
+  main.yai-main input[type="month"],
+  main.yai-main input[type="week"],
+  main.yai-main input[type="search"] { min-height: 40px; }
+
+  /* 6 · Horizontal kanban boards: fixed-width columns, swipe sideways. */
+  .m-kanban { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+  .m-kanban > * { flex: 0 0 78%; scroll-snap-align: start; }
+
+  /* 7 · Rows that are one long line on desktop wrap on a phone. */
+  .m-wrap { flex-wrap: wrap !important; row-gap: 6px; }
+  .m-hide { display: none !important; }
+  .m-full { flex-basis: 100% !important; width: 100% !important; min-width: 0 !important; }
+  .m-1col { grid-template-columns: minmax(0, 1fr) !important; }
+
+  /* 8 · YQMS pads (QC File, cutting forms): the phone IS the pad — drop the iPad bezel. */
+  .cutting-form-tablet-view { max-width: none !important; }
+  .cutting-form-tablet-device { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+  .cutting-form-tablet-camera, .cutting-form-tablet-home, .cutting-form-tablet-label { display: none !important; }
+  .cutting-form-tablet-screen { border-radius: 14px !important; padding: 10px !important; }
+  .tpp-nav { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+}

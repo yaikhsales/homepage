@@ -6347,7 +6347,7 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
             <div className="flex-1 flex flex-col overflow-hidden min-h-0">
                 <div
                     ref={scrollContainerRef}
-                    className={`flex-1 overflow-x-scroll overflow-y-hidden scroll-smooth ${isCompactMount ? "px-0 pt-0" : "px-2 sm:px-4 pt-20 sm:pt-24"} custom-scrollbar`}
+                    className={`yai-collective-scroll flex-1 overflow-x-scroll overflow-y-hidden scroll-smooth ${isCompactMount ? "px-0 pt-0" : "px-2 sm:px-4 pt-20 sm:pt-24"} custom-scrollbar`}
                     style={{
                         scrollbarGutter: 'stable',
                         WebkitOverflowScrolling: 'touch',
@@ -6388,7 +6388,9 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
                         padding-bottom: 0;
                     }
                     @media (max-width: 767px) {
-                        .bot-container { width: min(85vw, 320px); }
+                        /* Phone: one PA card per screen, full height, swipe snaps card to card */
+                        .bot-container { width: calc(100vw - 24px); height: 100%; max-height: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+                        .yai-collective-scroll { scroll-snap-type: x mandatory; scroll-padding: 0 12px; }
                     }
                     .phone-frame-wrapper {
                         flex: 1 1 auto;

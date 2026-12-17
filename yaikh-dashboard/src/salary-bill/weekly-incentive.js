@@ -175,7 +175,7 @@ function SectionList({ bySection, lines, special, open }) {
         {Object.entries(DIRECT_TREE).map(([dept, subs]) => (
           <div key={dept} className="mb-3">
             <div className="text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">{dept}</div>
-            <div className="grid grid-cols-2 xl:grid-cols-4 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
               {subs.map(([sub, teams]) => {
                 const rows = bySection.get(sectionKey(dept, sub)) || [];
                 return <Card key={sub} title={sub} sub={teams.length ? `${teams.length} teams` : dept} icon={Factory} n={`${rows.length} people · ${sum(rows, (x) => x.hours)} earned h`} total={sum(rows, (x) => x.amount)} sums={statusSums(rows)} loading={!lines} onClick={() => open(sectionKey(dept, sub))} />;
@@ -189,7 +189,7 @@ function SectionList({ bySection, lines, special, open }) {
           <h2 className="font-black text-slate-800">Special allowances</h2>
           <span className="text-xs text-slate-400">Indirect workforce · last 4 weeks to this Saturday</span>
         </div>
-        <div className="grid grid-cols-2 xl:grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
           {Object.entries(SPECIAL).map(([k, s]) => {
             const rows = (special || []).filter((x) => x.kind === k);
             return <Card key={k} title={s.label} sub={`${s.km} · ${s.note}`} icon={s.icon} n={`${rows.length} entries`} total={sum(rows, (x) => x.amount)} sums={statusSums(rows)} loading={!special} onClick={() => open(`special:${k}`)} />;

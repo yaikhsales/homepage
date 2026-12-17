@@ -104,7 +104,7 @@ export default function Pipeline() {
             return (
               <>
                 <div className="text-xs text-slate-500">Every company from first contact to paying: presentations, demos and the test domain, plan, IEWS invoices, payments and contracts in one timeline.</div>
-                <div className="grid grid-cols-3 xl:grid-cols-6 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
                   {STAGES.map(([k, l, km]) => (
                     <button key={k} onClick={() => setSt(st === k ? "all" : k)} className={`rounded-xl border px-3 py-2 text-left bg-white ${st === k ? "border-indigo-400 ring-2 ring-indigo-100" : "border-slate-200 hover:border-slate-300"}`}>
                       <div className="flex items-center justify-between"><Chip s={k}>{l}</Chip><span className="text-lg font-black text-slate-800">{lists.deal[k] || 0}</span></div>

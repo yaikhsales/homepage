@@ -164,7 +164,7 @@ export default function ResignPayment() {
         {!data && !err && <div className="text-center text-slate-400 text-sm py-10">Loading…</div>}
         {data && year && (
           <>
-            <div className="grid grid-cols-3 xl:grid-cols-6 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
               <Kpi label={`Paid ${ymLabel(stats.curM)}`} value={usd(stats.paidMonth)} sub={`${stats.paidMonthN} people`} tone="text-emerald-600" />
               <Kpi label={`Paid in ${year}`} value={usd(stats.paidYear)} sub={`${stats.paidYearN} people`} tone="text-emerald-700" />
               <Kpi label="Leavers" value={inPeriod.length} sub={period} tone="text-rose-600" />

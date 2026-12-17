@@ -128,7 +128,7 @@ function Board({ d, cos, openFu, onOpen }) {
         <Kpi icon={Globe} label="Test domains live" value={(d.companies || []).filter((c) => c.stage === "test" && ["issued", "active"].includes(c.domain?.status)).length} sub="<company>.yaikh.com" c="text-amber-600" />
         <Kpi icon={Receipt} label="Monthly subscriptions" value={kmoney(mrr)} sub={`${overdue.length} invoices overdue · ${kmoney(overdue.reduce((a, v) => a + v.amount, 0))}`} c="text-emerald-600" />
       </div>
-      <div className="grid grid-cols-5 gap-2 items-start">
+      <div className="grid grid-cols-5 m-kanban m-keep gap-2 items-start">
         {SF_STAGE_META.map((s) => {
           const list = cos.filter((c) => c.stage === s.k);
           return (

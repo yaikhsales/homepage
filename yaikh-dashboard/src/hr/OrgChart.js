@@ -13,7 +13,7 @@
 // Data: {"module":"hr","view":"org-tree"} → tree[], mgmt; people of a node from {"view":"employees", …}.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, ChevronRight, ExternalLink, Users, LayoutGrid, Search, X, Minus, Plus, Maximize2 } from "lucide-react";
+import { ChevronDown, ChevronRight, ExternalLink, Users, LayoutGrid, Search, X, Minus, Plus, Maximize2, SlidersHorizontal } from "lucide-react";
 import { NAV_BOTTOM } from "../components/ScreenTop";
 import { post, num, GROUP, Person, RoleIcon, Chip } from "./hr";
 import { HrViewSelect } from "./hr-bar";
@@ -150,26 +150,28 @@ const OrgChart = () => {
   const togglePeople = (id) => setShowPeople((x) => { const n = new Set(x); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const gm = useMemo(() => (mgmt ? { emp_no: mgmt.emp_no, title: mgmt.title, level: mgmt.level } : null), [mgmt]);
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const chipCls = (on) => `shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border whitespace-nowrap ${on ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"}`;
   const tb = "p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50";
   const small = "shrink-0 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-50 whitespace-nowrap";
 
   return (
     <div className="yai-pa-popup fixed left-0 right-0 bottom-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden" style={{ top: NAV_BOTTOM }}>
-      {/* ONE slim toolbar row */}
-      <div className="h-11 px-3 border-b border-slate-100 bg-white shrink-0 flex items-center gap-2">
+      {/* ONE slim toolbar row (phone: view · search · Filters, then zoom; the rest opens under Filters) */}
+      <div className="md:h-11 px-3 py-1.5 md:py-0 border-b border-slate-100 bg-white shrink-0 flex flex-wrap md:flex-nowrap items-center gap-2">
         <HrViewSelect current="org-chart-master" />
         {mode === "factory" && (
-          <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1 w-44 shrink-0">
+          <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1 flex-1 md:flex-none md:w-44 shrink-0 min-w-0">
             <Search size={14} className="text-slate-400" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a person or job title…" className="w-full bg-transparent text-xs outline-none" />
             {q && <button onClick={() => setQ("")} className="text-slate-400" aria-label="Clear search"><X size={12} /></button>}
           </label>
         )}
-        <select value={mode} onChange={(e) => setMode(e.target.value)} className="shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-1.5 py-1 text-xs font-bold text-indigo-700 w-40" title="Organization">
+        <button onClick={() => setFiltersOpen((v) => !v)} className={`md:hidden shrink-0 h-10 rounded-lg border px-3 text-xs font-bold flex items-center gap-1.5 ${filtersOpen ? "border-indigo-300 bg-indigo-50 text-indigo-700" : "border-slate-200 text-slate-600"}`} aria-expanded={filtersOpen}><SlidersHorizontal size={14} /> Filters</button>
+        <select value={mode} onChange={(e) => setMode(e.target.value)} className={`${filtersOpen ? "max-md:basis-full" : "max-md:hidden"} shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-1.5 py-1 text-xs font-bold text-indigo-700 w-40`} title="Organization">
           {ORGS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
-        <div className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
+        <div className={`${filtersOpen ? "max-md:basis-full" : "max-md:hidden"} flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none]`}>
           {mode === "factory" && <>
             <button onClick={() => pick("all")} className={chipCls(view === "all")}>Whole company</button>
             {chips.map((x) => <button key={x.id} onClick={() => pick(`dept:${x.id}`)} className={chipCls(view === `dept:${x.id}`)}>{x.name}</button>)}
@@ -183,7 +185,7 @@ const OrgChart = () => {
           {(mode === "mgmt" || mode === "dept") && (d.summary || []).map((x) => <span key={x.label} className="shrink-0 text-[11px] text-slate-500 whitespace-nowrap">{x.label} <b className="text-slate-800 tabular-nums">{num(x.value)}</b></span>)}
         </div>
         {mode === "factory" && (
-          <div className="shrink-0 flex items-center gap-1">
+          <div className="shrink-0 flex items-center gap-1 max-md:basis-full max-md:justify-end">
             {leafCount > 0 && <button onClick={() => setFoldPref(!fold)} className={`${tb} text-[11px] font-bold px-2 flex items-center gap-1 ${fold ? "" : "bg-indigo-50 text-indigo-700 border-indigo-200"}`} title="Fold or show staff and workers"><Users size={12} /> {fold ? `Show ${leafCount} staff` : "Fold staff"}</button>}
             <button onClick={() => canvas.current?.zoomOut()} className={tb} title="Zoom out"><Minus size={14} /></button>
             <button onClick={() => canvas.current?.fit()} className={`${tb} text-[11px] font-bold px-2 flex items-center gap-1`} title="Fit to width"><Maximize2 size={12} /> Fit</button>

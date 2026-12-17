@@ -294,7 +294,7 @@ export default function Payroll() {
               const ls = linesOf(r);
               return (
                 <div key={r.dept} className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-                  <div className={`flex items-center gap-3 px-3 py-1.5 text-xs ${isOpen ? "bg-indigo-50/60" : ""}`}>
+                  <div className={`flex m-wrap items-center gap-3 px-3 py-1.5 text-xs ${isOpen ? "bg-indigo-50/60" : ""}`}>
                     <button onClick={() => toggle(r)} className="flex items-center gap-2 min-w-[190px] text-left">
                       {isOpen ? <ChevronDown size={15} className="text-slate-400" /> : <ChevronRight size={15} className="text-slate-400" />}
                       <div><div className="text-[9px] text-slate-400 leading-tight">{r.km}</div><div className="font-black text-slate-800 text-sm leading-tight">{r.dept}</div></div>
@@ -305,7 +305,7 @@ export default function Payroll() {
                     {!isP1 && <span className="w-28 text-rose-600">Ded {money(r.t.total_ded + r.t.advance)}</span>}
                     <span className="w-28 text-indigo-700">Net <b>{money(r.t.net)}</b></span>
                     <span className="w-36 text-slate-400 truncate">bank {r.t.bank_people} · cash {r.t.cash_people}</span>
-                    <span className="flex-1 text-[10px] text-slate-400 truncate">
+                    <span className="flex-1 m-hide text-[10px] text-slate-400 truncate">
                       {r.run?.checked_by && `checked ${r.run.checked_by} ${atLabel(r.run.checked_at)}`}{r.run?.approved_by && ` · approved ${r.run.approved_by} ${atLabel(r.run.approved_at)}`}
                       {r.drift && <span className="text-amber-600 font-bold"> · recalculated net differs ({money(r.live.net)})</span>}
                     </span>
