@@ -36,6 +36,11 @@ body.yai-pa-open .module-body button.fixed.bottom-8.right-8 { display: none !imp
 .module-frame button:has(> svg.lucide-arrow-left) > *:not(svg) { display: none !important; }
 .module-frame button:has(> svg.lucide-arrow-left):hover { background: rgba(255,255,255,0.18) !important; box-shadow: 0 0 0 3px rgba(255,255,255,0.25), 0 0 14px rgba(255,255,255,0.45); }
 .module-frame .min-h-screen { min-height: calc(100vh - 150px) !important; }
+/* phones: the PA lives in the top bar — pages' own floating PA / chat bubbles would duplicate it */
+@media (max-width: 767px) {
+  .module-frame button.fixed[aria-label^="Ask"], .module-frame button.fixed[title^="Ask"],
+  .module-frame button.fixed[aria-label$=" PA"], .module-frame button.fixed.bottom-8.right-8 { display: none !important; }
+}
 `;
 
 const ModuleFrame = ({ children }) => {
