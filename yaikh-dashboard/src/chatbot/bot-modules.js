@@ -1582,50 +1582,33 @@ const PhoneFrame = ({
                         )}
 
                         {/* Header with Bot Name and Avatar */}
-                        <div ref={paHeaderRef} className={`flex-shrink-0 flex items-center justify-between ${notifSlug ? 'px-3' : 'px-4'} pt-12 pb-3 border-b ${KHMER_NEW_YEAR.isActive ? 'border-red-400/50 bg-gradient-to-r from-red-600/10 via-orange-500/10 to-yellow-500/10' : bot.borderColor || 'border-gray-200'} relative z-10`}>
+                        <div ref={paHeaderRef} className={`flex-shrink-0 flex items-center justify-between gap-2 px-3.5 min-h-[96px] pt-3 pb-2.5 border-b ${KHMER_NEW_YEAR.isActive ? 'border-red-400/50 bg-gradient-to-r from-red-600/10 via-orange-500/10 to-yellow-500/10' : bot.borderColor || 'border-gray-200'} relative z-10`}>
                             {/* M4 method header (mac.tl, Gamini 2026-12-17): three round tiles — Chat · Task · PA.
                                 PA (the blue Yai) is home: the landing screen with the chips, highlighted when active.
                                 Tapping Chat or Task again goes back home; each inner screen has "← Back to PA". */}
-                            <div className="flex items-center gap-2 flex-shrink-0">
-                                <button
-                                    onClick={() => {
-                                        setSkillsOpen(false);
-                                        if (notifSlug) { setIsHistoryOpen(false); setIcomOpen((v) => !v); return; }
-                                        setIsHistoryOpen((v) => !v);
-                                    }}
-                                    className={`relative w-[34px] h-[34px] rounded-full flex flex-col items-center justify-center transition ${paView === 'chat' ? 'bg-blue-600 text-white shadow-md' : `bg-white/80 border border-gray-200 hover:bg-blue-50 ${bot.textColor || 'text-gray-600'}`}`}
-                                    title="Chat — team chat and your chats"
-                                    aria-label="Chat"
-                                >
-                                    <MessageCircle size={14} />
-                                    <span className="text-[7px] font-black leading-none mt-px">Chat</span>
-                                    {notifSlug && icomUnread > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-600 text-white text-[8px] font-bold leading-[15px] text-center ring-2 ring-white">{icomUnread > 99 ? '99+' : icomUnread}</span>}
-                                </button>
-                                {notifSlug && (
-                                    <button
-                                        onClick={() => { setIcomOpen(false); setIsHistoryOpen(false); setSkillsOpen((v) => !v); }}
-                                        className={`relative w-[34px] h-[34px] rounded-full flex flex-col items-center justify-center transition ${paView === 'task' ? 'bg-blue-600 text-white shadow-md' : `bg-white/80 border border-gray-200 hover:bg-blue-50 ${bot.textColor || 'text-gray-600'}`}`}
-                                        title="Task — approvals and tasks to finish"
-                                        aria-label="Task"
-                                    >
-                                        <ClipboardCheck size={14} />
-                                        <span className="text-[7px] font-black leading-none mt-px">Task</span>
-                                        {paSkills && paSkills.badge > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-600 text-white text-[8px] font-bold leading-[15px] text-center ring-2 ring-white">{paSkills.badge > 99 ? '99+' : paSkills.badge}</span>}
+                            <div className="flex items-start gap-2.5 flex-shrink-0">
+                                {[
+                                    { key: 'chat', label: 'Chat', Icon: MessageCircle, badge: notifSlug ? icomUnread : 0, show: true, title: 'Chat — team chat and your chats',
+                                      onClick: () => { setSkillsOpen(false); if (notifSlug) { setIsHistoryOpen(false); setIcomOpen((v) => !v); } else setIsHistoryOpen((v) => !v); } },
+                                    { key: 'task', label: 'Task', Icon: ClipboardCheck, badge: paSkills?.badge || 0, show: !!notifSlug, title: 'Task — approvals and tasks to finish',
+                                      onClick: () => { setIcomOpen(false); setIsHistoryOpen(false); setSkillsOpen((v) => !v); } },
+                                ].filter((b) => b.show).map(({ key, label, Icon, badge, title, onClick }) => (
+                                    <button key={key} onClick={onClick} title={title} aria-label={label} className="flex flex-col items-center gap-1 group">
+                                        <span className={`relative w-[46px] h-[46px] rounded-full flex items-center justify-center border-2 transition ${paView === key ? 'border-slate-800 bg-slate-800 text-white shadow-md' : 'border-slate-300 bg-white text-slate-700 group-hover:border-slate-500'}`}>
+                                            <Icon size={22} />
+                                            {badge > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-bold leading-5 text-center ring-2 ring-white">{badge > 99 ? '99+' : badge}</span>}
+                                        </span>
+                                        <span className={`text-[12.5px] font-bold leading-none ${paView === key ? 'text-slate-900' : 'text-slate-600'}`}>{label}</span>
                                     </button>
-                                )}
-                                <button
-                                    onClick={goPaHome}
-                                    className={`relative w-[34px] h-[34px] flex-shrink-0 rounded-full transition-transform hover:scale-105 active:scale-95 ${paView === 'pa' ? 'ring-2 ring-blue-500 ring-offset-2' : 'opacity-80'}`}
-                                    title="PA — home"
-                                    aria-label="PA home"
-                                >
+                                ))}
+                                <button onClick={goPaHome} title="PA — home" aria-label="PA home" className="flex flex-col items-center gap-1 -mt-[5px] transition-transform hover:scale-105 active:scale-95">
                                     <span
-                                        className="block w-[34px] h-[34px] rounded-full overflow-hidden"
+                                        className={`block w-[56px] h-[56px] rounded-full overflow-hidden ${paView === 'pa' ? 'ring-[3px] ring-slate-800 ring-offset-2' : 'opacity-85'}`}
                                         style={{ background: "radial-gradient(circle at 30% 25%, #93c5fd 0%, #3b82f6 55%, #1d4ed8 100%)", boxShadow: "inset -3px -3px 6px rgba(0,0,0,0.30), inset 2px 2px 5px rgba(255,255,255,0.35), 0 3px 8px rgba(59,130,246,0.4)" }}
                                     >
                                         <img src={process.env.PUBLIC_URL + "/assets/modules-image/yai1.png"} alt="PA" className="w-full h-full rounded-full object-cover" />
                                     </span>
-                                    <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-1 rounded bg-white text-[7px] font-black leading-[10px] text-blue-700 shadow-sm">PA</span>
+                                    <span className={`text-[12.5px] font-bold leading-none ${paView === 'pa' ? 'text-slate-900' : 'text-slate-600'}`}>PA</span>
                                 </button>
                             </div>
                             {/* Bot Name - Centered. For Accounting PA, the
@@ -1634,8 +1617,8 @@ const PhoneFrame = ({
                                 Request specialist", not the parent PA. */}
                             {/* One line, truncating — never wraps under the flag
                                 or behind the Yai badge (Gamini 2026-11-11). */}
-                            <div className={notifSlug ? "flex-1 min-w-0 text-center pl-4 pr-2" : "absolute left-1/2 transform -translate-x-1/2"}>
-                                <span className={`block truncate whitespace-nowrap ${notifSlug ? "text-[13px]" : "text-sm"} font-semibold ${bot.textColor || 'text-gray-800'}`}>
+                            <div className="flex-1 min-w-0 text-center px-1">
+                                <span className={`block truncate whitespace-nowrap text-[18px] font-bold ${bot.textColor || 'text-gray-800'}`}>
                                     {botId === 'accounting-bot' && activeTopic
                                         ? `${t(activeTopic)} PA`
                                         : t(bot.name)}
@@ -1647,14 +1630,14 @@ const PhoneFrame = ({
                                 <div className="relative">
                                     <button
                                         onClick={() => setIsLanguageDropdownOpen(!isLanguageDropdownOpen)}
-                                        className={`flex items-center gap-1 px-1.5 py-1.5 rounded-lg hover:bg-black/5 transition ${bot.textColor || 'text-gray-600'}`}
+                                        className={`flex flex-col items-center gap-1 px-1 py-1 rounded-lg hover:bg-black/5 transition ${bot.textColor || 'text-gray-600'}`}
                                         title="Select Language"
                                     >
                                         <img 
                                             key={`flag-${selectedLanguageCode}-${botId}`}
                                             src={flagImage}
                                             alt={selectedLanguage}
-                                            className="w-6 h-6 object-contain rounded-sm"
+                                            className="w-7 h-[22px] object-cover rounded-[3px] shadow-sm"
                                             onError={(e) => {
                                                 // Hide instead of resetting to the same bad URL — the
                                                 // legacy fallback fell back to `languages[0].flagImage`,
@@ -1666,10 +1649,7 @@ const PhoneFrame = ({
                                                 console.warn('Flag image missing:', flagImage);
                                             }}
                                         />
-                                        <ChevronDown 
-                                            size={10} 
-                                            className={`${bot.textColor || 'text-gray-500'} transition-transform ${isLanguageDropdownOpen ? 'rotate-180' : ''}`} 
-                                        />
+                                        <span className="flex items-center gap-0.5 text-[12px] font-bold leading-none text-slate-700">{String(selectedLanguageCode || 'en').toUpperCase()}<ChevronDown size={10} className={`text-slate-500 transition-transform ${isLanguageDropdownOpen ? 'rotate-180' : ''}`} /></span>
                                     </button>
                                     
                                     {/* Language Dropdown */}
@@ -1725,14 +1705,14 @@ const PhoneFrame = ({
                                                 <img
                                                     src={`${process.env.PUBLIC_URL || ''}/${face.image}`}
                                                     alt={face.kh}
-                                                    className={`w-10 h-10 rounded-full object-cover border-2 shadow-md ${bot.borderColor || 'border-gray-200'}`}
+                                                    className={`w-[46px] h-[46px] rounded-full object-cover border-2 shadow-md ${bot.borderColor || 'border-gray-200'}`}
                                                 />
                                             ) : (
-                                                <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${KHMER_NEW_YEAR.isActive ? 'from-red-500 to-yellow-500 shadow-[0_0_10px_rgba(234,179,8,0.4)]' : bot.bgGradient} flex items-center justify-center border-2 border-white/20 shadow-md`}>
+                                                <div className={`w-[46px] h-[46px] rounded-full bg-gradient-to-br ${KHMER_NEW_YEAR.isActive ? 'from-red-500 to-yellow-500 shadow-[0_0_10px_rgba(234,179,8,0.4)]' : bot.bgGradient} flex items-center justify-center border-2 border-white/20 shadow-md`}>
                                                     <bot.icon size={20} className="text-white" />
                                                 </div>
                                             )}
-                                            {face && <span className={`mt-0.5 text-[9px] font-bold leading-none whitespace-nowrap ${bot.textColor || 'text-gray-700'}`}>{face.kh}</span>}
+                                            {face && <span className={`mt-1 text-[12px] font-bold leading-none whitespace-nowrap ${bot.textColor || 'text-gray-700'}`}>{face.kh}</span>}
                                             {KHMER_NEW_YEAR.isActive && <div className="absolute -top-1 -right-1 z-10 text-xs drop-shadow-md cursor-default pointer-events-none">🌸</div>}
                                         </div>
                                     );
@@ -1770,9 +1750,9 @@ const PhoneFrame = ({
                                         // Regular Suggested Actions or Admin PA Module Actions
                                         suggestedActions.length > 0 && (<>
                                             {botId === 'hr-bot' && liveChips?.page && (
-                                                <div className="text-[11px] text-indigo-700/80 font-semibold">📍 {t(liveChips.page.page)}{liveChips.page.month ? ` · ${liveChips.page.month}` : ''} — {t('I read this page and the YHR records')}</div>
+                                                <div className="text-[11px] text-slate-400">{t(liveChips.page.page)}{liveChips.page.month ? ` · ${liveChips.page.month}` : ''}</div>
                                             )}
-                                            <div className={`${notifSlug ? 'flex flex-wrap gap-1.5 mt-4 justify-start' : 'flex flex-col gap-2 mt-8'}`}>
+                                            <div className={`${notifSlug ? 'flex flex-wrap gap-2 mt-2 justify-start' : 'flex flex-col gap-2 mt-8'}`}>
                                                 {suggestedActions.map((action, idx) => {
                                                     // PAs with notifications + topic filtering. Adds HR alongside
                                                     // Accounting — both use the same chip-toggle / pending-items flow.
@@ -1901,7 +1881,7 @@ const PhoneFrame = ({
                                                                 }
                                                                 onSendMessage(action.text);
                                                             }}
-                                                            className={`text-left rounded-full bg-gradient-to-r ${bot.lightAccent || 'from-gray-100 to-gray-200'} ${bot.textColor || 'text-gray-800'} hover:opacity-80 hover:shadow-md transition flex items-center font-medium ${isAccountingFilter || action.live ? 'px-3 py-1.5 gap-1.5 text-xs' : 'px-3.5 py-2 gap-1.5 text-sm'} ${isActiveTopic ? 'ring-2 ring-offset-1 ring-emerald-500 shadow-md' : ''} ${action.page ? 'ring-1 ring-indigo-400' : ''} ${action.alert ? 'text-rose-700' : ''}`}
+                                                            className={`text-left rounded-full bg-gradient-to-r ${bot.lightAccent || 'from-gray-100 to-gray-200'} ${bot.textColor || 'text-gray-800'} hover:opacity-80 hover:shadow-md transition flex items-center font-medium ${isAccountingFilter || action.live ? 'px-4 py-2.5 gap-1.5 text-[15px] leading-tight' : 'px-4 py-2.5 gap-1.5 text-[15px]'} ${isActiveTopic ? 'ring-2 ring-offset-1 ring-emerald-500 shadow-md' : ''} ${action.page ? 'ring-1 ring-indigo-400' : ''} ${action.alert ? 'text-rose-700' : ''}`}
                                                         >
                                                             {action.alert && <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />}
                                                             {action.highlight && !isAccountingFilter && !action.live && <Sparkles size={16} className={`text-${bot.bgGradient.split('-')[1]}-500`} />}
@@ -6303,7 +6283,7 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
                            the viewport per frame — about 3.5 frames in view on
                            any monitor — never narrower than 320px (the slider
                            owns the overflow) and never a cartoonish 500+. */
-                        width: clamp(360px, 32vw, 600px); /* +25% (Gamini 2026-11-11) */
+                        width: clamp(470px, 34vw, 620px); /* M4 header fits: Chat · Task · PA | name | flag · face (Gamini 2026-12-17) */
                         flex: 0 0 auto;
                         display: flex;
                         flex-direction: column;
