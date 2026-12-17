@@ -85,6 +85,8 @@ export const TranslationProvider = ({ children }) => {
                 while (walker.nextNode()) {
                     const node = walker.currentNode;
                     if (['SCRIPT', 'STYLE', 'TEXTAREA'].includes(node.parentElement?.tagName)) continue;
+                    // Screens with their own language switch (e.g. the QC File tech-pack pad) opt out.
+                    if (node.parentElement?.closest('[data-no-i18n]')) continue;
                     const previous = originalText.current.get(node);
                     const current = node.nodeValue || '';
                     const source = previous && current === previous.last ? previous.source : current;
@@ -98,6 +100,7 @@ export const TranslationProvider = ({ children }) => {
                     if (result !== current) node.nodeValue = result;
                 }
                 root.querySelectorAll('[placeholder], [title], [aria-label]').forEach(element => {
+                    if (element.closest('[data-no-i18n]')) return;
                     const entries = originalAttributes.current.get(element) || {};
                     for (const attribute of ['placeholder', 'title', 'aria-label']) {
                         const current = element.getAttribute(attribute);

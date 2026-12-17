@@ -220,6 +220,7 @@ const PREDEFINED_BOTS = [
             { text: 'Customer complaints' },
             { text: 'Third-party audits' },
             { text: 'Call Out — silence' },
+            { text: 'Tech-pack comments' },
         ],
     },
     {

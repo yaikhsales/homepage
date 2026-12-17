@@ -1795,6 +1795,7 @@ const translations = {
     "Customer complaints": "客户投诉",
     "Third-party audits": "第三方审计",
     "Call Out — silence": "Call Out — 静默上报",
+    "Tech-pack comments": "制单批注",
     "WIP by line": "各线在制品",
     "Cutting throughput": "裁剪产量",
     "Finishing throughput": "后整产量",

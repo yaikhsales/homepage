@@ -90,7 +90,7 @@ export default function QCFilePad({ onRecord, legacy }) {
   return <>
     <CuttingFormTablet label="QC File">
       <div className="qs-qcf-wrap">
-      <div className="qs-qcf-tabs" role="tablist">
+      <div className="qs-qcf-tabs" role="tablist" data-no-i18n="">
         <button type="button" className={tab === 'techpack' ? 'on' : ''} onClick={() => setTab('techpack')}>{lang === 'cn' ? '制单' : lang === 'kh' ? 'ឯកសារបច្ចេកទេស' : 'Tech-pack'}</button>
         <button type="button" className={tab === 'check' ? 'on' : ''} onClick={() => setTab('check')}>{lang === 'cn' ? 'QC 检查' : lang === 'kh' ? 'ការត្រួតពិនិត្យ QC' : 'QC check'}{form.mo ? ` · ${form.mo}` : ''}</button>
       </div>

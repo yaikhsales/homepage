@@ -1792,6 +1792,7 @@ const translations = {
     "Customer complaints": "បណ្តឹងអតិថិជន",
     "Third-party audits": "សវនកម្មភាគីទីបី",
     "Call Out — silence": "Call Out — ភាពស្ងៀមស្ងាត់",
+    "Tech-pack comments": "មតិលើឯកសារបច្ចេកទេស",
     "WIP by line": "WIP តាមខ្សែ",
     "Cutting throughput": "ទិន្នផលកាត់",
     "Finishing throughput": "ទិន្នផលបញ្ចប់",
