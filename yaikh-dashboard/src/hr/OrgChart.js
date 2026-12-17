@@ -157,7 +157,7 @@ const OrgChart = () => {
     <div className="yai-pa-popup fixed left-0 right-0 bottom-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden" style={{ top: NAV_BOTTOM }}>
       {/* ONE slim toolbar row */}
       <div className="h-11 px-3 border-b border-slate-100 bg-white shrink-0 flex items-center gap-2">
-        <select value="org-chart-master" onChange={(e) => navigate(HR_NAV.find((n) => n.view === e.target.value).path)} className="shrink-0 rounded-lg border border-slate-800 bg-slate-800 px-1.5 py-1 text-xs font-bold text-white w-40" title="HR view">
+        <select value="org-chart-master" onChange={(e) => navigate(HR_NAV.find((n) => n.view === e.target.value).path)} className="shrink-0 rounded-lg border border-slate-800 bg-slate-800 px-1.5 py-1 text-xs font-bold text-white w-[11.5rem]" title="HR view">
           {HR_NAV.map((n) => <option key={n.view} value={n.view}>{n.title}</option>)}
         </select>
         {mode === "factory" && (

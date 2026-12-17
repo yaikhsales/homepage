@@ -79,7 +79,9 @@ export function layout(t, focus, opts = {}) {
   const make = (id) => {
     const out = []; const groups = new Map();
     for (const k of kidsOf(id)) {
-      if (kidsOf(k).length) { out.push(make(k)); continue; }
+      // folded: a leader whose team is only staff/workers sits in a stack like a leaf (its team count on the card)
+      const leafLeader = opts.fold && lvOf(k) === "leader" && kidsOf(k).every((c) => !kidsOf(c).length && ["staff", "worker"].includes(lvOf(c)));
+      if (kidsOf(k).length && !leafLeader) { out.push(make(k)); continue; }
       const lv = lvOf(k);
       if (!groups.has(lv)) { const g = { kind: "stack", ids: [], level: lv, kids: [] }; groups.set(lv, g); out.push(g); }
       groups.get(lv).ids.push(k);

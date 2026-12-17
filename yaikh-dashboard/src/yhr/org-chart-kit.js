@@ -198,10 +198,12 @@ export const OrgCanvas = forwardRef(function OrgCanvas({ t, focus, fold, byNo, i
   const Small = ({ id }) => {
     const p = byNo.get(id); if (!p) return null;
     const st = statusOf(p);
+    const team = (t.kids.get(id) || []).length;
     return (
       <button onClick={() => onOpen("person", p)} style={{ height: SH }} className={`w-full rounded-lg border bg-white px-1.5 flex items-center gap-1.5 text-left hover:bg-slate-50 ${isHit(p) ? "border-amber-400 ring-2 ring-amber-300" : "border-slate-200"}`} title={`${p.name_en} · ${titleOf(p)} — Payslip · Profile · Leave`}>
         <span className={`w-7 h-7 shrink-0 rounded-full ${colorOf(p.no)} text-white flex items-center justify-center font-black text-[10px]`}>{initials(p.name_en)}</span>
         <span className="min-w-0 flex-1"><b className="block text-[11px] leading-tight text-slate-800 truncate">{p.name_en}</b><span className="block text-[10px] leading-tight text-slate-500 truncate">{titleOf(p)}{p.team ? ` · ${p.team}` : ""}</span></span>
+        {team > 0 && <span className="shrink-0 rounded-full bg-slate-100 px-1.5 text-[10px] font-bold text-slate-600" title={`${team} in this team (folded)`}>+{team}</span>}
         <i className={`w-2 h-2 shrink-0 rounded-full ${DOT[st]}`} title={LABEL[st]} />
       </button>
     );
@@ -232,7 +234,7 @@ export const OrgCanvas = forwardRef(function OrgCanvas({ t, focus, fold, byNo, i
           </div>
         ))}
       </div>
-      {badge && <div className="absolute top-1 right-3 z-20 flex flex-wrap items-center gap-1 text-[11px] text-slate-500 bg-white/90 rounded-full px-2 py-0.5 border border-slate-200">{badge(k)}</div>}
+      {badge && <div className="absolute bottom-2 right-4 z-20 flex flex-wrap items-center gap-1 text-[11px] text-slate-500 bg-white/90 rounded-full px-2 py-0.5 border border-slate-200">{badge(k)}</div>}
       <div ref={wrap} className="absolute inset-0 overflow-auto cursor-grab active:cursor-grabbing" onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up}>
         <div style={{ width: L.W * k, height: L.H * k, position: "relative", marginLeft: padL }}>
           <div className="absolute left-0 top-0 origin-top-left" style={{ width: L.W, height: L.H, transform: `scale(${k})` }}>
