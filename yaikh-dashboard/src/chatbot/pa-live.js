@@ -176,7 +176,8 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
   const lang = langOf(raw) !== "en" ? langOf(raw) : uiLang === "kh" ? "km" : uiLang === "ch" ? "zh" : "en"; // script first, then the PA's language switch
   const page = getPaPageContext();
   const d = await loadPa(slug);
-  if (!topic) topic = Object.keys(d.counts).find((k) => t.includes(k.toLowerCase()) || TOPIC_WORDS[k]?.test(t)) || null;
+  const named = Object.keys(d.counts).find((k) => t.includes(k.toLowerCase())) || null; // the chip's own name, said in full
+  if (!topic) topic = named || Object.keys(d.counts).find((k) => TOPIC_WORDS[k]?.test(t)) || null;
 
   let exact = null;
   const own = (EXTRA[slug]?.answers || []).find(([re]) => re.test(t));
@@ -187,6 +188,10 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
       (pt && d.counts[pt] != null ? `${pt}: ${d.counts[pt]} open\n${list((await items(slug, pt)).map(itemLine), 6)}` : skillsText(d.skills, "tasks"));
     exact = `📍 You are on **${page.page}**${page.month ? ` · ${page.month}` : ""}.\n\n${body}`;
   } else if (own) exact = await own[1](d);
+  else if (named) {
+    const xs = await items(slug, named);
+    exact = `📌 ${named}: ${d.counts[named] ?? xs.length} open\n\n${list(xs.map(itemLine))}`;
+  }
   else if (/to approve|approv|task|pending for me|what do i do/.test(t)) exact = skillsText(d.skills, "tasks");
   else if (/alert|urgent|problem|risk/.test(t)) exact = skillsText(d.skills, "alerts");
   else if (/remind|meeting|deadline|this week|due/.test(t)) exact = skillsText(d.skills, "reminders");
