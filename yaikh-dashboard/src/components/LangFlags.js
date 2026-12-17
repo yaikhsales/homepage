@@ -5,7 +5,7 @@ import { useTranslation } from "../translate/TranslationContext";
    (module titles via TranslationContext) AND the chat: gemini-api.js sends
    `lang` from localStorage('app-language') so Big Brain answers in it.
    Default comes from the browser language (see TranslationContext). */
-const LANG_FLAGS = [
+export const LANG_FLAGS = [
   { code: "en", cc: "gb", label: "EN",     title: "English" },
   { code: "km", cc: "kh", label: "ខ្មែរ",   title: "ភាសាខ្មែរ · Khmer" },
   { code: "zh", cc: "cn", label: "中文",   title: "中文 · Chinese" },

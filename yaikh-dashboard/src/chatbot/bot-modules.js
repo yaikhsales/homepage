@@ -5898,7 +5898,7 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
                 // 0 — inline wins everywhere. Bottom sheet on narrow screens.
                 ...(isCompactMount
                     ? (window.matchMedia && window.matchMedia('(max-width: 767px)').matches
-                        ? { position: 'fixed', left: 0, right: 0, bottom: 0, top: 'auto', height: '85dvh', maxHeight: '100dvh', width: '100%' }
+                        ? { position: 'fixed', left: 0, right: 0, bottom: 0, top: 0, height: '100dvh', maxHeight: '100dvh', width: '100%' } // phones: full-screen sheet
                         : { position: 'fixed', top: 12, right: 12, bottom: 12, width: 'min(460px, calc(100vw - 24px))', height: 'calc(100dvh - 24px)', maxHeight: 'calc(100dvh - 24px)' })
                     : {}),
             }}

@@ -9,6 +9,8 @@ import {
 
 import LangFlags from "./components/LangFlags";
 import TopbarPageControls from "./components/TopbarPageControls";
+import MobileTopBar from "./components/MobileTopBar";
+import useIsMobile from "./hooks/useIsMobile";
 import { openCover, coverButtonLabel } from "./components/ExperienceCover";
 import SectionContainer from "./components/SectionContainer";
 import AppsDeviceShowcase from "./components/AppsDeviceShowcase";
@@ -73,6 +75,7 @@ export const LIVE_DATA_VIEW = {
 
 const AppLayout = () => {
   const { t, language } = useTranslation();
+  const isMobile = useIsMobile();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -919,6 +922,19 @@ const AppLayout = () => {
       `}</style>
       {/* in-flow spacer where the old header row sat, so every page starts under the bar */}
       <div aria-hidden className="h-14 shrink-0" />
+      {isMobile && (
+        <MobileTopBar
+          onTaskAgent={() => { setYaiDataBotOpen(false); setBotModuleContext(null); if (!isHome) navigate("/"); }}
+          onCollective={() => { setYaiVersion("yai1"); setBotModuleContext(null); setYaiDataBotOpen(true); }}
+          onBigBrain={() => { setYaiVersion("yai2"); setYaiDataBotOpen(true); }}
+          onOpenPa={() => {
+            if (activeRoutePa) { setRoutePaOpen(true); persistPaOpen(activeRoutePa, true); }
+            else { setYaiVersion("yai1"); setBotModuleContext(null); setYaiDataBotOpen(true); }
+          }}
+          paLabel={activeRoutePa ? (PA_NAME[activeRoutePa] || "PA") : "Agent Collective"}
+        />
+      )}
+      {!isMobile && (
       <div className="yai-topbar fixed top-0 left-0 right-0 z-[60] h-14 bg-slate-900 text-white flex items-center gap-2 sm:gap-3 px-3 overflow-x-auto shadow-md" style={{ userSelect: "none" }}>
         <button
           onClick={() => { window.location.href = "/"; }}
@@ -1013,6 +1029,7 @@ const AppLayout = () => {
             </button>
         <TopbarPageControls part="tools" />
       </div>
+      )}
 
       {/* Dragon Animation */}
       {showDragon && (
@@ -1039,7 +1056,7 @@ const AppLayout = () => {
             botsFilter={[activeRoutePa]}
           />
           {/* Pin + minimize — float just left of the compact panel */}
-          <div className="fixed right-[432px] bottom-[40vh] z-[210] flex flex-col gap-2">
+          <div className="fixed right-[432px] bottom-[40vh] z-[210] hidden md:flex flex-col gap-2">
             <button
               onClick={() => {
                 if (routePaPinned) { setRoutePaPinned(false); setPinnedBot(null); }

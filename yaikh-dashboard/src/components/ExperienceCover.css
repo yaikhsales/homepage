@@ -117,3 +117,23 @@
 .yai-cover-slide-split.is-light>div:nth-child(2):not(:last-child) .yai-cover-slide-tr{justify-content:center}
 .yai-cover-slide-split.is-light strong{color:#fff}
 .yai-cover-slide-split.is-light>div:last-child{padding-right:clamp(56px,4.5vw,72px)}
+
+/* ── Phones (< 768 px, Gamini 12-17) ─────────────────────────────────────────
+   One compact header: logo + www.yaikh.com on one row, then Khmer, the English
+   title (2 lines), small Chinese; then the slideshow switch, Let's experience and
+   Exit on one row with 44 px taps. Desktop is untouched. */
+@media (max-width:767px){
+  .yai-cover{padding:max(10px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));gap:10px}
+  .yai-cover-head{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:10px;row-gap:4px;align-items:center;padding-right:0;flex-wrap:nowrap}
+  .yai-cover-head>div:not(.yai-cover-tools),.yai-cover-topline{display:contents}
+  .yai-cover-mark{grid-column:1;grid-row:1;width:44px;height:44px;box-shadow:0 0 18px #f3702166}
+  .yai-cover-site{grid-column:2;grid-row:1;font-size:16px}
+  .yai-cover-title-km{grid-column:1 / -1;grid-row:2;font-size:14px;line-height:1.5}
+  .yai-cover-title{grid-column:1 / -1;grid-row:3;font-size:27px;line-height:1.12}
+  .yai-cover-title-zh{grid-column:1 / -1;grid-row:4;font-size:12px;line-height:1.4;color:#c9d3ea;font-weight:600}
+  .yai-cover-tools{grid-column:1 / -1;grid-row:5;margin:6px 0 0;width:100%;display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:8px}
+  .yai-cover-tools .yai-cover-btn{height:44px;font-size:14px}
+  .yai-cover-tools .yai-cover-btn.is-primary{flex:1 1 auto}
+  .yai-cover-switch{height:44px;padding:0 10px;gap:6px;flex-shrink:0}
+  .yai-cover-switch>span:first-child{display:inline;font-size:12px}
+}

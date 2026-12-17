@@ -217,3 +217,11 @@ export default function TopbarPageControls({ part }) {
     </>
   );
 }
+
+// For the phone menu: does this page have a training video, and open it.
+export const pageHasVideo = () => !!(window.__yaiPageTools && window.__yaiPageTools.has && window.__yaiPageTools.has.video);
+export const openPageVideo = () => {
+  const t = window.__yaiPageTools;
+  const el = t && t.refs && t.refs.current && t.refs.current.video;
+  if (el && document.contains(el)) el.click();
+};
