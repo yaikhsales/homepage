@@ -15,7 +15,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronRight, ExternalLink, Users, LayoutGrid, Search, X, Minus, Plus, Maximize2 } from "lucide-react";
 import { NAV_BOTTOM } from "../components/ScreenTop";
-import { post, num, GROUP, Person, RoleIcon, Chip, HR_NAV } from "./hr";
+import { post, num, GROUP, Person, RoleIcon, Chip } from "./hr";
+import { HrViewSelect } from "./hr-bar";
 import { buildTree, subtree } from "../yhr/org-tree";
 import { useWorkforce, useMonthLeave, toUnit, titleOf, OrgCanvas, PersonPopup, CHIP, LABEL } from "../yhr/org-chart-kit";
 import OrgTree, { defaultOpen } from "./OrgTree";
@@ -157,9 +158,7 @@ const OrgChart = () => {
     <div className="yai-pa-popup fixed left-0 right-0 bottom-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden" style={{ top: NAV_BOTTOM }}>
       {/* ONE slim toolbar row */}
       <div className="h-11 px-3 border-b border-slate-100 bg-white shrink-0 flex items-center gap-2">
-        <select value="org-chart-master" onChange={(e) => navigate(HR_NAV.find((n) => n.view === e.target.value).path)} className="shrink-0 rounded-lg border border-slate-800 bg-slate-800 px-1.5 py-1 text-xs font-bold text-white w-[11.5rem]" title="HR view">
-          {HR_NAV.map((n) => <option key={n.view} value={n.view}>{n.title}</option>)}
-        </select>
+        <HrViewSelect current="org-chart-master" />
         {mode === "factory" && (
           <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1 w-44 shrink-0">
             <Search size={14} className="text-slate-400" />

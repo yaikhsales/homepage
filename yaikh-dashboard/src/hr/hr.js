@@ -51,7 +51,7 @@ export const Person = ({ p, big, onClick }) => {
 export const HR_NAV = [
   { view: "headcount", title: "Headcount dashboard", path: "/dashboard/hr/headcount" },
   { view: "org-chart-master", title: "Master organization chart", path: "/dashboard/org-chart-master" },
-  { view: "sections", title: "Section list", path: "/dashboard/hr/sections?structure=yai" },
+  { view: "sections", title: "Section list", path: "/dashboard/hr/sections" },
   { view: "employees", title: "Worker directory", path: "/dashboard/hr/employees" },
 ];
 export const HrNav = ({ current }) => {

@@ -466,7 +466,7 @@ const AppLayout = () => {
                           title: "Section List",
                           icon: "Users",
                           color: "bg-sky-500 text-white",
-                          action: "/dashboard/hr/sections?structure=yai",
+                          action: "/dashboard/hr/sections",
                         },
                         {
                           title: "Worker Directory",
