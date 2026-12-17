@@ -1665,7 +1665,7 @@ const PhoneFrame = ({
                         )}
 
                         {/* Header with Bot Name and Avatar */}
-                        <div ref={paHeaderRef} className={`flex-shrink-0 flex items-center justify-between gap-2 px-3.5 min-h-[96px] pt-3 pb-2.5 border-b ${KHMER_NEW_YEAR.isActive ? 'border-red-400/50 bg-gradient-to-r from-red-600/10 via-orange-500/10 to-yellow-500/10' : bot.borderColor || 'border-gray-200'} relative ${isLanguageDropdownOpen ? 'z-40' : 'z-10'}`}>
+                        <div ref={paHeaderRef} className={`flex-shrink-0 flex items-center justify-between gap-2 max-md:flex-wrap max-md:gap-y-1.5 px-3.5 min-h-[96px] pt-3 pb-2.5 border-b ${KHMER_NEW_YEAR.isActive ? 'border-red-400/50 bg-gradient-to-r from-red-600/10 via-orange-500/10 to-yellow-500/10' : bot.borderColor || 'border-gray-200'} relative ${isLanguageDropdownOpen ? 'z-40' : 'z-10'}`}>
                             {/* M4 method header (mac.tl, Gamini 2026-12-17): three round tiles — Chat · Task · PA.
                                 PA (the blue Yai) is home: the landing screen with the chips, highlighted when active.
                                 Tapping Chat or Task again goes back home; each inner screen has "← Back to PA". */}
@@ -1700,8 +1700,9 @@ const PhoneFrame = ({
                                 Request specialist", not the parent PA. */}
                             {/* One line, truncating — never wraps under the flag
                                 or behind the Yai badge (Gamini 2026-11-11). */}
-                            <div className="flex-1 min-w-0 text-center px-1">
-                                <span className={`block truncate whitespace-nowrap text-[18px] font-bold ${bot.textColor || 'text-gray-800'}`}>
+                            {/* Phones: the name gets its own full-width row under the tiles, so it is never cut. */}
+                            <div className="flex-1 min-w-0 text-center px-1 max-md:order-last max-md:basis-full">
+                                <span className={`block truncate whitespace-nowrap max-md:whitespace-normal max-md:text-[16px] max-md:leading-tight text-[18px] font-bold ${bot.textColor || 'text-gray-800'}`}>
                                     {botId === 'accounting-bot' && activeTopic
                                         ? `${t(activeTopic)} PA`
                                         : t(bot.name)}

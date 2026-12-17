@@ -110,7 +110,9 @@ export default function TechPackPad({ lang: langProp, setLang: setLangProp, onPi
     const b = box.current, s = sheet.current;
     if (!b || !s) return;
     const w = Math.max(A4W, s.scrollWidth), h = Math.max(A4H, s.scrollHeight);
-    const fit = Math.max(0.15, Math.min((b.clientWidth - 8) / w, (b.clientHeight - 8) / h));
+    // phones: fit the page WIDTH (readable at once, scroll down the sheet); pinch / + to zoom in
+    const fitW = (b.clientWidth - 8) / w;
+    const fit = Math.max(0.15, window.innerWidth < 768 ? fitW : Math.min(fitW, (b.clientHeight - 8) / h));
     setSize((p) => (Math.abs(p.fit - fit) < 0.002 && p.w === w && p.h === h ? p : { fit, w, h }));
   }, []);
   useLayoutEffect(() => { measure(); });

@@ -60,4 +60,6 @@
   .cutting-form-tablet-camera, .cutting-form-tablet-home, .cutting-form-tablet-label { display: none !important; }
   .cutting-form-tablet-screen { border-radius: 14px !important; padding: 10px !important; }
   .tpp-nav { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+  /* QC File: the pad takes the phone screen height so the A4 sheet fits the phone WIDTH (pinch / + to zoom in) */
+  .cutting-form-tablet-device:has(.qs-qcf-tabs) { aspect-ratio: auto !important; height: calc(100dvh - 64px) !important; max-height: none !important; min-height: 520px !important; }
 }

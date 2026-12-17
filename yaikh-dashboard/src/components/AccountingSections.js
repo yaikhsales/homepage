@@ -101,11 +101,11 @@ export default function AccountingSections({ onOpen, translate = (t) => t }) {
   useEffect(loadCounts, [loadCounts]);
 
   return (
-    <div className="w-full max-w-[99vw] overflow-x-auto px-2 pb-10">
-      <div className="mx-auto flex w-max items-start gap-3">
+    <div className="w-full max-w-[99vw] overflow-x-auto px-2 max-md:px-3 pb-10">
+      <div className="mx-auto flex w-max items-start gap-3 max-md:w-full max-md:flex-col max-md:items-stretch max-md:gap-4">
         {ACCOUNTING_TOWERS.map((tw) => (
-          <section key={tw.title} className="flex w-[150px] flex-col items-stretch gap-2.5">
-            <h3 className={`flex h-12 items-center gap-2 rounded-xl border px-3 text-left text-[13px] font-semibold leading-tight text-white shadow ${tw.c.tile}`}>
+          <section key={tw.title} className="flex w-[150px] flex-col items-stretch gap-2.5 max-md:grid max-md:w-full max-md:grid-cols-4 max-md:gap-2">
+            <h3 className={`flex h-12 max-md:col-span-4 max-md:h-10 items-center gap-2 rounded-xl border px-3 text-left text-[13px] font-semibold leading-tight text-white shadow ${tw.c.tile}`}>
               <tw.Icon className={`h-4 w-4 shrink-0 ${tw.c.icon}`} aria-hidden="true" />
               <span>{translate(tw.title)}</span>
             </h3>
@@ -116,15 +116,15 @@ export default function AccountingSections({ onOpen, translate = (t) => t }) {
                   key={it.title}
                   type="button"
                   onClick={() => (it.report ? onOpen && onOpen(it.title) : setOpen({ ...it, tower: tw }))}
-                  className={`relative flex min-h-[112px] flex-col items-center justify-center gap-2.5 rounded-xl border px-2 py-3 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:shadow-lg ${tw.c.tile}`}
+                  className={`relative flex min-h-[112px] max-md:min-h-[96px] flex-col items-center justify-center gap-2.5 max-md:gap-1.5 rounded-xl border px-2 max-md:px-1 py-3 max-md:py-2 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:shadow-lg ${tw.c.tile}`}
                 >
                   {n > 0 && (
                     <span className="absolute right-1.5 top-1.5 min-w-[20px] rounded-full bg-red-500 px-1.5 text-[11px] font-bold leading-5 text-white">
                       {n}
                     </span>
                   )}
-                  <it.Icon className={`h-9 w-9 ${tw.c.icon}`} strokeWidth={1.6} aria-hidden="true" />
-                  <span className="text-center text-[13px] font-semibold leading-tight text-white">
+                  <it.Icon className={`h-9 w-9 max-md:h-7 max-md:w-7 ${tw.c.icon}`} strokeWidth={1.6} aria-hidden="true" />
+                  <span className="text-center text-[13px] max-md:text-[12px] font-semibold leading-tight text-white">
                     {translate(it.title)}
                   </span>
                 </button>

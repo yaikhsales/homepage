@@ -168,7 +168,10 @@ export const OrgCanvas = forwardRef(function OrgCanvas({ t, focus, fold, byNo, i
     const w = wrap.current; if (!w || !L || !scale || pinch.current) return;
     const first = q && L.all.find((n) => (n.kind === "box" && hitP(n.id)) || ((n.kind === "stack" || n.kind === "group") && n.ids.some(hitP)));
     const c = first || L.all[0];
-    const pad = Math.max(0, (w.clientWidth < 768 ? 64 : 104) - LEFT * scale, (w.clientWidth - L.W * scale) / 2);
+    const cw = w.clientWidth;
+    const pad = cw < 768
+      ? Math.max(0, 64 - LEFT * scale, (cw - (L.W - LEFT) * scale) / 2 - LEFT * scale)
+      : Math.max(0, 104 - LEFT * scale, (cw - L.W * scale) / 2);
     w.scrollLeft = Math.max(0, c.cx * scale + pad - w.clientWidth / 2);
     w.scrollTop = first ? Math.max(0, first.y * scale - 60) : 0;
   }, [scale, L, q]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -244,7 +247,10 @@ export const OrgCanvas = forwardRef(function OrgCanvas({ t, focus, fold, byNo, i
   const k = scale || 1;
   // Keep cards clear of the 104px rail, and centre a chart narrower than the view.
   const RAIL = wrapW && wrapW < 768 ? 64 : 104; // phone: narrower level rail
-  const padL = Math.max(0, RAIL - LEFT * k, (wrapW - L.W * k) / 2);
+  // phone: centre the boxes themselves on the screen (L.W includes the LEFT label gutter), never under the rail
+  const padL = wrapW && wrapW < 768
+    ? Math.max(0, RAIL - LEFT * k, (wrapW - (L.W - LEFT) * k) / 2 - LEFT * k)
+    : Math.max(0, RAIL - LEFT * k, (wrapW - L.W * k) / 2);
 
   return (
     <div className="relative" style={{ height: height || "calc(100vh - 150px)", minHeight: 360 }}>

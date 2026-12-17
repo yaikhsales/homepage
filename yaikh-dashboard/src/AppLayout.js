@@ -13,6 +13,7 @@ import MobileTopBar from "./components/MobileTopBar";
 import useIsMobile from "./hooks/useIsMobile";
 import { openCover, coverButtonLabel } from "./components/ExperienceCover";
 import SectionContainer from "./components/SectionContainer";
+import PhoneHome from "./components/PhoneHome";
 import AppsDeviceShowcase from "./components/AppsDeviceShowcase";
 import { DASHBOARD_DATA } from "./data/module";
 import YaiDataBot from "./chatbot/YaiDataBot";
@@ -1218,7 +1219,7 @@ const AppLayout = () => {
                 The Yai orb + label and the search box now sit on ONE row, right-
                 aligned at the same height as the FIXED 3-mode nav (which occupies
                 the left side), and the grid starts directly under that band. */}
-            <div className="z-10 flex items-center justify-end gap-3 pr-6" style={{ width: "min(100%, 100vw)", height: 56, marginBottom: 8 }}>
+            <div className="z-10 flex items-center justify-end gap-3 pr-6 max-md:justify-center max-md:pr-0" style={{ width: "min(100%, 100vw)", height: 56, marginBottom: 8 }}>
               <button
                 onClick={() => setGMChatOpen(true)}
                 aria-label="Open My Task Agent"
@@ -1255,6 +1256,12 @@ const AppLayout = () => {
                 />
               </div>
             </div>
+            {isMobile ? (
+              <div className="relative z-10 w-full flex flex-col gap-6">
+                <PhoneHome sections={DASHBOARD_DATA.slice(0, 3)} onModuleClick={handleModuleClick} />
+                <AppsDeviceShowcase onModuleClick={handleModuleClick} />
+              </div>
+            ) : (
             <div className="relative z-10 min-w-[1200px] max-w-[1800px] mx-auto flex flex-col gap-6">
               {/* w-max + mx-auto + the width-fit zoom above: the whole grid always fits the
                   screen (justify-center used to push the first columns off the left edge). */}
@@ -1284,6 +1291,7 @@ const AppLayout = () => {
               </div>
               <AppsDeviceShowcase onModuleClick={handleModuleClick} />
             </div>
+            )}
 
             {/* General AI Agent Button - Right Side Bottom.
                 Branded Yai logo whose color matches the active version —

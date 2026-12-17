@@ -658,7 +658,7 @@ export default function Onboarding() {
 
   const list = tab === "todo" ? todo.filter(match) : (tab === "draft" ? drafts : completed).filter(match);
   const areaSwitch = (
-    <div className="flex rounded-lg bg-slate-100 p-0.5 mr-3 shrink-0">
+    <div className="flex rounded-lg bg-slate-100 p-0.5 mr-3 shrink-0 max-md:mt-2">
       {[["onboarding", "Onboarding", UserPlus], ["contracts", "Contract Management", FileSignature]].map(([id, label, Icon]) => (
         <button key={id} onClick={() => setArea(id)} className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-bold ${area === id ? "bg-white text-blue-600 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>
           <Icon size={15} /> {label}
@@ -669,23 +669,23 @@ export default function Onboarding() {
   if (area === "contracts") {
     return (
       <div className="min-h-full bg-slate-50">
-        <div className="bg-white border-b border-slate-200 px-5 py-2 flex items-center">{areaSwitch}<span className="text-[13px] text-slate-500">Probation · FDC · UDC contracts issued at onboarding — {COMPANY}</span></div>
+        <div className="bg-white border-b border-slate-200 px-5 max-md:px-3 py-2 flex items-center max-md:flex-wrap gap-y-1">{areaSwitch}<span className="text-[13px] text-slate-500">Probation · FDC · UDC contracts issued at onboarding — {COMPANY}</span></div>
         <ContractManagement />
       </div>
     );
   }
   return (
     <div className="min-h-full bg-slate-50">
-      <div className="bg-white border-b border-slate-200 px-5 flex items-center gap-2">
+      <div className="bg-white border-b border-slate-200 px-5 max-md:px-3 flex items-center gap-2 max-md:flex-wrap max-md:gap-y-0">
         {areaSwitch}
         {LIST_TABS.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)} className={`flex items-center gap-1.5 px-3 py-3 text-sm font-semibold border-b-2 -mb-px ${tab === t.id ? "border-blue-600 text-blue-600" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
             <t.icon size={16} /> {t.label} <span className="text-slate-400 font-normal">({counts[t.id]})</span>
           </button>
         ))}
-        <div className="ml-auto flex items-center gap-2 py-2">
-          <div className="relative"><Search size={15} className="absolute left-2.5 top-2.5 text-slate-400" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name / phone…" className="h-9 w-56 rounded-lg border border-slate-300 pl-8 pr-2 text-sm" /></div>
-          <button onClick={newBlank} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 text-white px-3 py-2 text-sm font-semibold hover:bg-blue-700"><UserPlus size={16} /> New employee</button>
+        <div className="ml-auto flex items-center gap-2 py-2 max-md:w-full">
+          <div className="relative max-md:flex-1 max-md:min-w-0"><Search size={15} className="absolute left-2.5 top-2.5 text-slate-400" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name / phone…" className="h-9 w-56 max-md:w-full max-md:h-10 rounded-lg border border-slate-300 pl-8 pr-2 text-sm" /></div>
+          <button onClick={newBlank} className="whitespace-nowrap max-md:min-h-[40px] inline-flex items-center gap-1.5 rounded-lg bg-blue-600 text-white px-3 py-2 text-sm font-semibold hover:bg-blue-700"><UserPlus size={16} /> New employee</button>
         </div>
       </div>
 

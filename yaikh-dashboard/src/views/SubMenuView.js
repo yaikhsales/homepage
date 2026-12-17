@@ -816,6 +816,8 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
     let raf = 0;
     const fit = () => {
       root.style.zoom = "";
+      // Phones lay the tiles out for their own width (mobile.css, PhoneHome, AccountingSections): no zoom.
+      if (window.innerWidth < 768) return;
       const main = root.closest("main") || document.body;
       const cs = getComputedStyle(main);
       const mr = main.getBoundingClientRect();
