@@ -14,6 +14,7 @@ import { useTranslation } from "../../translate/TranslationContext";
 const BOOK = ["spec", "qty", "chart", "measure"]; // the first 4 sheets on the pad; the rest stay on YPI
 const A4W = 794; // A4 at 96 dpi
 const A4H = 1123;
+const WIDEN = 1.25; // the pad sheet may be laid out up to 25% wider than A4 so it fills the pad
 const ZMAX = 4;
 const L3 = [["en", "EN"], ["cn", "中文"], ["kh", "ខ្មែរ"]];
 const UIX = {
@@ -33,11 +34,11 @@ export async function loadTechPack(pick, lang) {
 const api = async (url, opts) => (await fetch(url, opts)).json().catch(() => ({ ok: false }));
 
 /* One sheet at real A4 width, scaled by `scale`. Markers sit in sheet pixels, so they stay on their spot. */
-function Sheet({ sec, d, t, lang, index, total, scale, sheetRef, notes, onMarker }) {
+function Sheet({ sec, d, t, lang, index, total, scale, sheetRef, notes, onMarker, width = A4W }) {
   const R = TP.RENDER[sec.key];
   const o = d.order || {};
   return (
-    <div ref={sheetRef} className="tpp-sheet" style={{ width: A4W, minHeight: A4H, transform: `scale(${scale})` }}>
+    <div ref={sheetRef} className="tpp-sheet" style={{ width, minHeight: A4H, transform: `scale(${scale})` }}>
       <div className="flex items-center gap-2 px-3 pt-2 text-[10px] text-slate-500">
         <span className="font-black tracking-wider text-slate-700">{index + 1}. {sec[lang] || sec.en}</span>
         {lang !== "en" && <span>· {sec.en}</span>}
@@ -66,7 +67,7 @@ export default function TechPackPad({ lang: langProp, setLang: setLangProp, onPi
   const [asc, setAsc] = useState(true);
   const [page, setPage] = useState(0);
   const [zoom, setZoom] = useState(1); // 1 = whole page fits
-  const [size, setSize] = useState({ fit: 0.5, w: A4W, h: A4H });
+  const [size, setSize] = useState({ fit: 0.5, w: A4W, h: A4H, sw: A4W });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notes, setNotes] = useState([]);
@@ -109,11 +110,14 @@ export default function TechPackPad({ lang: langProp, setLang: setLangProp, onPi
   const measure = useCallback(() => {
     const b = box.current, s = sheet.current;
     if (!b || !s) return;
-    const w = Math.max(A4W, s.scrollWidth), h = Math.max(A4H, s.scrollHeight);
+    const phone = window.innerWidth < 768;
+    /* 12-17 Gamini: no grey bands left/right on the pad — lay the sheet out a bit wider (up to 1.25× A4); phones keep A4 */
+    const sw = phone ? A4W : Math.round(Math.min(A4W * WIDEN, Math.max(A4W, ((b.clientWidth - 8) / (b.clientHeight - 8)) * A4H)));
+    const w = Math.max(sw, s.scrollWidth), h = Math.max(A4H, s.scrollHeight);
     // phones: fit the page WIDTH (readable at once, scroll down the sheet); pinch / + to zoom in
     const fitW = (b.clientWidth - 8) / w;
-    const fit = Math.max(0.15, window.innerWidth < 768 ? fitW : Math.min(fitW, (b.clientHeight - 8) / h));
-    setSize((p) => (Math.abs(p.fit - fit) < 0.002 && p.w === w && p.h === h ? p : { fit, w, h }));
+    const fit = Math.max(0.15, phone ? fitW : Math.min(fitW, (b.clientHeight - 8) / h));
+    setSize((p) => (Math.abs(p.fit - fit) < 0.002 && p.w === w && p.h === h && p.sw === sw ? p : { fit, w, h, sw }));
   }, []);
   useLayoutEffect(() => { measure(); });
   useEffect(() => {
@@ -158,7 +162,7 @@ export default function TechPackPad({ lang: langProp, setLang: setLangProp, onPi
     const s = sheet.current;
     if (!s) return { x: 40, y: 40 };
     const r = s.getBoundingClientRect();
-    return { x: Math.round(((cx - r.left) / (r.width || 1)) * A4W), y: Math.round(((cy - r.top) / (r.height || 1)) * s.offsetHeight) };
+    return { x: Math.round(((cx - r.left) / (r.width || 1)) * s.offsetWidth), y: Math.round(((cy - r.top) / (r.height || 1)) * s.offsetHeight) };
   };
   function startDraft(cx, cy, quote) {
     if (page >= total) return;
@@ -286,7 +290,7 @@ export default function TechPackPad({ lang: langProp, setLang: setLangProp, onPi
             {busy && <div className="tpp-note">{u.loading}</div>}
             {page < total ? (
               <div className="tpp-sheet-wrap" style={{ width: size.w * scale, height: size.h * scale }} onClick={onSheetClick} onDoubleClick={onDouble}>
-                <Sheet sec={sections[page]} d={data} t={t} lang={lang} index={TP.SECTIONS.indexOf(sections[page])} total={TP.SECTIONS.length} scale={scale} sheetRef={sheet} notes={onPage} onMarker={(n) => { setDraft(null); setOpenNote(n); }} />
+                <Sheet sec={sections[page]} d={data} t={t} lang={lang} index={TP.SECTIONS.indexOf(sections[page])} total={TP.SECTIONS.length} scale={scale} width={size.sw} sheetRef={sheet} notes={onPage} onMarker={(n) => { setDraft(null); setOpenNote(n); }} />
               </div>
             ) : (
               <div className="tpp-more">
