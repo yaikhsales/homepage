@@ -185,5 +185,5 @@ export async function salesSkills() {
     ...ndas.map((c) => ({ id: `sales-nda-${c.code}`, dept: "sales", type: "deadline", title: `NDA sent, not signed — ${c.name} (${c.owner})`, when: c.nda.date || today, time: null, refs: [c.code], link: "/dashboard/sales" })),
     ...fu.slice(0, 8).map((f, i) => ({ id: `sales-fu-${i}`, dept: "sales", type: "meeting", title: `Follow up ${name(f.client)}${f.notes ? ` — ${f.notes}` : ""} (${f.assigned || "Sales"})`, when: f.due || today, time: null, refs: [], link: "/dashboard/sales" })),
   ];
-  return { ok: true, pa: "sales", as_of: new Date().toISOString(), simulated: true, badge: tasks.length + alerts.filter((a) => a.severity === "red").length, tasks_count: tasks.length, approvals_count: 0, tasks, alerts, reminders, forecasts: [] };
+  return { ok: true, pa: "sales", as_of: new Date().toISOString(), simulated: true, badge: tasks.length + alerts.filter((a) => a.severity === "red").length, tasks_count: tasks.length, approvals_count: tasks.length, tasks, alerts, reminders, forecasts: [] };
 }

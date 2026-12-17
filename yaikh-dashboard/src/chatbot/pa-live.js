@@ -168,11 +168,12 @@ async function askM4(slug, question, facts, history, lang, page) {
 }
 
 /** Answer one message for a department PA. Returns { text, source }. */
-export async function paLiveAnswer(slug, message, history = []) {
+export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
   let raw = String(message || "").trim();
   let topic = null;
   const m = raw.match(/^\[Topic: ([^\]]+)\]\s*/); if (m) { topic = m[1]; raw = raw.slice(m[0].length); }
-  const t = raw.toLowerCase(); const lang = langOf(raw);
+  const t = raw.toLowerCase();
+  const lang = langOf(raw) !== "en" ? langOf(raw) : uiLang === "kh" ? "km" : uiLang === "ch" ? "zh" : "en"; // script first, then the PA's language switch
   const page = getPaPageContext();
   const d = await loadPa(slug);
   if (!topic) topic = Object.keys(d.counts).find((k) => t.includes(k.toLowerCase()) || TOPIC_WORDS[k]?.test(t)) || null;

@@ -530,15 +530,15 @@ const CollectiveChatTask = () => {
     );
     const rows = open ? Object.entries(b).filter(([, x]) => (x[open] || 0) > 0).sort((x, y) => y[1][open] - x[1][open]) : [];
     return (
-        <div className="absolute top-3 right-5 z-50 pointer-events-auto">
-            <div className="flex items-start gap-4">
+        <div className="relative pl-3 ml-1 border-l border-slate-600">
+            <div className="flex items-start gap-3">
                 <Btn k="chat" label="Chat" Icon={MessageCircle} />
                 <Btn k="task" label="Task" Icon={ClipboardCheck} />
             </div>
             {open && (
                 <>
                     <div className="fixed inset-0 z-40" onClick={() => setOpen(null)} />
-                    <div className="absolute right-0 mt-2 z-50 w-[300px] max-h-[60vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-slate-200 p-2">
+                    <div className="absolute left-3 mt-2 z-50 w-[300px] max-h-[60vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-slate-200 p-2">
                         <div className="px-2 py-1.5 text-[13px] font-bold text-slate-800">{open === 'chat' ? 'Team chat — unread' : 'Tasks & alerts'} · {sum(open)}</div>
                         {rows.length === 0 && <div className="px-2 py-3 text-[13px] text-slate-500">Nothing waiting. All clear.</div>}
                         {rows.map(([id, x]) => (
@@ -1665,7 +1665,7 @@ const PhoneFrame = ({
                         )}
 
                         {/* Header with Bot Name and Avatar */}
-                        <div ref={paHeaderRef} className={`flex-shrink-0 flex items-center justify-between gap-2 px-3.5 min-h-[96px] pt-3 pb-2.5 border-b ${KHMER_NEW_YEAR.isActive ? 'border-red-400/50 bg-gradient-to-r from-red-600/10 via-orange-500/10 to-yellow-500/10' : bot.borderColor || 'border-gray-200'} relative z-10`}>
+                        <div ref={paHeaderRef} className={`flex-shrink-0 flex items-center justify-between gap-2 px-3.5 min-h-[96px] pt-3 pb-2.5 border-b ${KHMER_NEW_YEAR.isActive ? 'border-red-400/50 bg-gradient-to-r from-red-600/10 via-orange-500/10 to-yellow-500/10' : bot.borderColor || 'border-gray-200'} relative ${isLanguageDropdownOpen ? 'z-40' : 'z-10'}`}>
                             {/* M4 method header (mac.tl, Gamini 2026-12-17): three round tiles — Chat · Task · PA.
                                 PA (the blue Yai) is home: the landing screen with the chips, highlighted when active.
                                 Tapping Chat or Task again goes back home; each inner screen has "← Back to PA". */}
@@ -3817,7 +3817,7 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
 
             // M4 method (2026-12-17): the Accounting PA answers from its own records first and the M4 words the rest
             // (pa-live.js) — salary data never goes to an outside model.
-            paLiveAnswer('accounting', message, priorMessages.filter(m => m.from === 'user' || m.from === 'bot'))
+            paLiveAnswer('accounting', message, priorMessages.filter(m => m.from === 'user' || m.from === 'bot'), botLanguages[botId]?.code)
                 .then(data => {
                     void history;
                     const replyText = data?.text || 'I could not read the records just now. Please try again in a moment.';
@@ -4220,7 +4220,7 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
             // recognises, FACTS → the M4 for the rest and for Khmer / Chinese. Never the old module menu.
             if (botId === 'hr-bot' && !message.includes('[IMAGE_DATA:')) {
                 let text;
-                try { text = (await hrPaAnswer(message, chatHistoryForGemini || [])).text; }
+                try { text = (await hrPaAnswer(message, chatHistoryForGemini || [], botLanguages[botId]?.code)).text; }
                 catch (e) { text = 'I could not read the HR records just now. Please try again in a moment.'; }
                 streamBotResponse(botId, text);
                 return;
@@ -4229,7 +4229,7 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
             const liveSlug = PA_SLUG_BY_BOT[botId];
             if (liveSlug && PA_NAME[liveSlug] && !message.includes('[IMAGE_DATA:')) {
                 let text;
-                try { text = (await paLiveAnswer(liveSlug, message, chatHistoryForGemini || [])).text; }
+                try { text = (await paLiveAnswer(liveSlug, message, chatHistoryForGemini || [], botLanguages[botId]?.code)).text; }
                 catch (e) { text = 'I could not read the records just now. Please try again in a moment.'; }
                 streamBotResponse(botId, text);
                 return;
@@ -6258,11 +6258,10 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
                             <ClaudeBadge />
                         </button>
                     )}
+                    {/* Agent Collective Chat · Task (mac.tl): every department's team-chat unread and tasks in one place. */}
+                    <CollectiveChatTask />
                 </div>
             )}
-
-            {/* Agent Collective Chat · Task (mac.tl): all departments' team-chat unread and tasks in one place. */}
-            {!isCompactMount && <CollectiveChatTask />}
 
             {/* Yai Data Header — Orange Yai brand + Blue Agent Collective + Green Big Brain */}
             {!isCompactMount && (

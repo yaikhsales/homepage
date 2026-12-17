@@ -310,10 +310,11 @@ const KM_HR = {
   supervisor: "អ្នកគ្រប់គ្រងផ្នែក", pending: "កំពុងរង់ចាំ", approved: "បានអនុម័ត",
 };
 
-export async function hrPaAnswer(message, history = []) {
+export async function hrPaAnswer(message, history = [], uiLang = "en") {
   const raw = String(message || "").trim();
   const t = raw.toLowerCase();
-  const lang = langOf(raw);
+  // The question's own script wins; otherwise the PA's language switch (kh / ch) — Gamini 2026-12-17.
+  const lang = langOf(raw) !== "en" ? langOf(raw) : uiLang === "kh" ? "km" : uiLang === "ch" ? "zh" : "en";
   const page = getPaPageContext();
   const d = await loadLight();
   const ym = monthOf(t, d.today, page.month);
