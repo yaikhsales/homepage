@@ -102,6 +102,8 @@ export function payMethodOf(p, group) {
   return { pay_method: "bank", bank: BANKS[h % BANKS.length], account: `*** ${String(h % 1000).padStart(3, "0")} ${String((h >> 10) % 1000).padStart(3, "0")}` };
 }
 
+/** First month whose late / early deduction uses the Attendance Hub's HR-confirmed hours. Approved / paid months never change. */
+export const CONFIRM_FROM = "2026-12";
 const lastDay = (ym) => new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
 
 export function firstPayment(basic, hire, ym, settings) {
@@ -225,7 +227,9 @@ export function buildLines(ctx, group, period, settings) {
     .map(({ p, dept, team, inp }) => {
       const { bp, person, alw } = inp;
       const sc = ctx.att?.get(p.no);
-      const a0 = sc ? { ...(ctx.adj.get(p.no) || {}), ded_h_confirmed: sc.deduction_h_confirmed ?? null, possible_ded_h: Number(sc.possible_deduction_h) || 0, att: { absent_days: Number(sc.absent) || 0, late_min: Number(sc.late_min) || 0, early_min: Number(sc.early_min) || 0, ot150_h: inp.otOk ? Number(sc.ot_h) || 0 : 0, ot_sun_h: 0, ot_hol_h: 0, ot_night_h: 0 } } : ctx.adj.get(p.no);
+      // HR-confirmed deduction hours apply from Dec 2026 (months not yet approved); older months keep the minutes rule
+      const hrc = ym >= CONFIRM_FROM ? { ded_h_confirmed: sc?.deduction_h_confirmed ?? null, possible_ded_h: Number(sc?.possible_deduction_h) || 0 } : {};
+      const a0 = sc ? { ...(ctx.adj.get(p.no) || {}), ...hrc, att: { absent_days: Number(sc.absent) || 0, late_min: Number(sc.late_min) || 0, early_min: Number(sc.early_min) || 0, ot150_h: inp.otOk ? Number(sc.ot_h) || 0 : 0, ot_sun_h: 0, ot_hol_h: 0, ot_night_h: 0 } } : ctx.adj.get(p.no);
       const inc = ctx.incentive?.get(p.no) || 0;
       const a = inc ? { ...(a0 || {}), incentive_usd: inc } : a0;
       const basic = Number(bp.base_salary_usd || 0);
