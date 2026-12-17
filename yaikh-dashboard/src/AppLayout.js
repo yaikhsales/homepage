@@ -1084,7 +1084,7 @@ const AppLayout = () => {
       {activeRoutePa && !routePaOpen && (
         <button
           onClick={() => { setRoutePaOpen(true); persistPaOpen(activeRoutePa, true); }}
-          className={`fixed bottom-6 right-6 z-50 h-14 pl-4 pr-5 bg-gradient-to-r ${PA_GRADIENT[activeRoutePa] || "from-orange-500 to-amber-500"} text-white rounded-full shadow-2xl hover:scale-105 transition-all duration-300 flex items-center gap-2`}
+          className={`fixed bottom-6 right-6 z-50 h-14 pl-4 pr-5 bg-gradient-to-r ${PA_GRADIENT[activeRoutePa] || "from-orange-500 to-amber-500"} text-white rounded-full shadow-2xl hover:scale-105 transition-all duration-300 hidden md:flex items-center gap-2`}
           aria-label="Open department PA"
           title="Open department PA"
         >

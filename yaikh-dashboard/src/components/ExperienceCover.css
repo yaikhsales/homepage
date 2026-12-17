@@ -124,16 +124,16 @@
    Exit on one row with 44 px taps. Desktop is untouched. */
 @media (max-width:767px){
   .yai-cover{padding:max(10px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));gap:10px}
-  .yai-cover-head{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:10px;row-gap:4px;align-items:center;padding-right:0;flex-wrap:nowrap}
-  .yai-cover-head>div:not(.yai-cover-tools),.yai-cover-topline{display:contents}
+  .yai-cover-head{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;column-gap:8px;row-gap:4px;align-items:center;padding-right:0;flex-wrap:nowrap}
+  .yai-cover-head>div:not(.yai-cover-tools),.yai-cover-topline,.yai-cover-tools{display:contents}
   .yai-cover-mark{grid-column:1;grid-row:1;width:44px;height:44px;box-shadow:0 0 18px #f3702166}
-  .yai-cover-site{grid-column:2;grid-row:1;font-size:16px}
-  .yai-cover-title-km{grid-column:1 / -1;grid-row:2;font-size:14px;line-height:1.5}
-  .yai-cover-title{grid-column:1 / -1;grid-row:3;font-size:27px;line-height:1.12}
-  .yai-cover-title-zh{grid-column:1 / -1;grid-row:4;font-size:12px;line-height:1.4;color:#c9d3ea;font-weight:600}
-  .yai-cover-tools{grid-column:1 / -1;grid-row:5;margin:6px 0 0;width:100%;display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:8px}
-  .yai-cover-tools .yai-cover-btn{height:44px;font-size:14px}
-  .yai-cover-tools .yai-cover-btn.is-primary{flex:1 1 auto}
-  .yai-cover-switch{height:44px;padding:0 10px;gap:6px;flex-shrink:0}
+  .yai-cover-site{grid-column:2;grid-row:1;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .yai-cover-switch{grid-column:3 / 5;grid-row:1;justify-self:end;height:40px;padding:0 10px;gap:6px}
   .yai-cover-switch>span:first-child{display:inline;font-size:12px}
+  .yai-cover-title-km{grid-column:1 / -1;grid-row:2;font-size:14px;line-height:1.5}
+  .yai-cover-title{grid-column:1 / -1;grid-row:3;font-size:min(28px,6.2vw);line-height:1.15}
+  .yai-cover-title-zh{grid-column:1 / -1;grid-row:4;font-size:12px;line-height:1.4;color:#c9d3ea;font-weight:600}
+  .yai-cover-head .yai-cover-btn{grid-row:5;height:44px;font-size:14px;margin-top:6px}
+  .yai-cover-head .yai-cover-btn.is-primary{grid-column:1 / 4}
+  .yai-cover-head .yai-cover-btn:not(.is-primary){grid-column:4}
 }
