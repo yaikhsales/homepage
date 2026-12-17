@@ -22,13 +22,30 @@ export async function loadTechPack(pick, lang) {
   return j;
 }
 
-function Sheet({ sec, d, t, lang, index, total, fit, zoom, onTap }) {
+function Sheet({ sec, d, t, lang, index, total, boxRef, zoom, onTap }) {
   const R = TP.RENDER[sec.key];
-  const scale = fit * zoom;
   const o = d.order || {};
+  const ref = useRef(null);
+  const [dim, setDim] = useState({ fit: 0.6, w: A4W, h: A4H });
+  // Fit the sheet's real size (layout px, so CSS zoom / transforms on the page don't matter) to the pad width.
+  const measure = useCallback(() => {
+    const box = boxRef.current, el = ref.current;
+    if (!box || !el) return;
+    const w = Math.max(A4W, el.scrollWidth), h = Math.max(A4H, el.scrollHeight);
+    const fit = Math.max(0.25, (box.clientWidth - 6) / w);
+    setDim((p) => (Math.abs(p.fit - fit) < 0.002 && p.w === w && p.h === h ? p : { fit, w, h }));
+  }, [boxRef]);
+  useLayoutEffect(() => { measure(); });
+  useEffect(() => {
+    const ro = new ResizeObserver(measure);
+    if (boxRef.current) ro.observe(boxRef.current);
+    if (ref.current) ro.observe(ref.current);
+    return () => ro.disconnect();
+  }, [measure, boxRef]);
+  const scale = dim.fit * zoom;
   return (
-    <div className="tpp-sheet-wrap" style={{ width: A4W * scale, height: A4H * scale }} onClick={onTap}>
-      <div className="tpp-sheet" style={{ width: A4W, minHeight: A4H, transform: `scale(${scale})` }}>
+    <div className="tpp-sheet-wrap" style={{ width: dim.w * scale, height: dim.h * scale }} onClick={onTap}>
+      <div ref={ref} className="tpp-sheet" style={{ width: dim.w, minHeight: A4H, transform: `scale(${scale})` }}>
         <div className="flex items-center gap-2 px-3 pt-2 text-[10px] text-slate-500">
           <span className="font-black tracking-wider text-slate-700">{index + 1}. {sec[lang] || sec.en}</span>
           {lang !== "en" && <span>· {sec.en}</span>}
@@ -49,7 +66,6 @@ export default function TechPackPad({ lang, setLang, onPicked }) {
   const [asc, setAsc] = useState(true);
   const [page, setPage] = useState(0);
   const [zoom, setZoom] = useState(1);
-  const [fit, setFit] = useState(0.6);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const box = useRef(null);
@@ -75,14 +91,6 @@ export default function TechPackPad({ lang, setLang, onPicked }) {
     finally { setBusy(false); }
   }, [pick, lang]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [load]);
-
-  // fit an A4 page to the pad screen width
-  useLayoutEffect(() => {
-    if (!box.current) return undefined;
-    const ro = new ResizeObserver(([e]) => setFit(Math.max(0.3, (e.contentRect.width - 4) / A4W)));
-    ro.observe(box.current);
-    return () => ro.disconnect();
-  }, [mode]);
 
   const go = (n) => { setPage((p) => Math.min(total, Math.max(0, p + n))); setZoom(1); if (box.current) box.current.scrollTo({ top: 0, left: 0 }); };
   const onTouchStart = (e) => { if (e.touches.length === 1) touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
@@ -122,7 +130,7 @@ export default function TechPackPad({ lang, setLang, onPicked }) {
         <div className="tpp-pages" ref={box} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
           {busy && <div className="tpp-note">{u.loading}</div>}
           {page < total ? (
-            <Sheet sec={sections[page]} d={data} t={t} lang={lang} index={TP.SECTIONS.indexOf(sections[page])} total={TP.SECTIONS.length} fit={fit} zoom={zoom} onTap={() => setZoom((z) => (z > 1 ? 1 : 1.8))} />
+            <Sheet sec={sections[page]} d={data} t={t} lang={lang} index={TP.SECTIONS.indexOf(sections[page])} total={TP.SECTIONS.length} boxRef={box} zoom={zoom} onTap={() => setZoom((z) => (z > 1 ? 1 : 1.8))} />
           ) : (
             <div className="tpp-more">
               <h3>{u.more}</h3>

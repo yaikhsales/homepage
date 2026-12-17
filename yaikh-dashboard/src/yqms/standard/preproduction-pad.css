@@ -24,12 +24,13 @@
 .qs-qcf-body{flex:1;min-height:0;display:flex;flex-direction:column}
 .qs-qcf-body .qs-qc-file-pad{min-height:0;padding:12px;overflow:auto}
 .tpp-list,.tpp-book{display:flex;flex-direction:column;flex:1;min-height:0;color:#24354b}
-.tpp-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.tpp-search{flex:1;height:40px;border:1px solid #cbd5e1;border-radius:10px;padding:0 12px;font-size:14px}
+.tpp-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-width:0}
+.tpp-pages{overflow-x:auto}
+.tpp-search{flex:1;min-width:0;width:0;height:40px;border:1px solid #cbd5e1;border-radius:10px;padding:0 12px;font-size:14px}
 .tpp-btn{min-height:40px!important;padding:0 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:13px;font-weight:700;color:#334155;white-space:nowrap}
 .tpp-btn:disabled{opacity:.35}
 .tpp-lang{display:inline-flex;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;flex-shrink:0}
-.tpp-lang button{min-height:40px!important;padding:0 11px;font-size:13px;font-weight:800;background:#fff;color:#475569}
+.tpp-lang button{min-height:40px!important;padding:0 10px;white-space:nowrap;flex-shrink:0;font-size:13px;font-weight:800;background:#fff;color:#475569}
 .tpp-lang button.on{background:#0f172a;color:#fff}
 .tpp-picked{display:flex;align-items:center;gap:12px;border:1px solid #fecaca;background:#fff7f7;border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .tpp-picked>div{flex:1;min-width:0}
