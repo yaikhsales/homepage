@@ -1602,12 +1602,12 @@ const PhoneFrame = ({
                                     </button>
                                 ))}
                                 <button onClick={goPaHome} title="PA — home" aria-label="PA home" className="flex flex-col items-center gap-1 -mt-[5px] transition-transform hover:scale-105 active:scale-95">
-                                    <span
-                                        className={`block w-[56px] h-[56px] rounded-full overflow-hidden ${paView === 'pa' ? 'ring-[3px] ring-slate-800 ring-offset-2' : 'opacity-85'}`}
+                                    <span className={`block rounded-full p-[3px] ${paView === 'pa' ? 'bg-slate-800' : 'bg-transparent opacity-85'}`}><span
+                                        className="block w-[50px] h-[50px] rounded-full overflow-hidden ring-2 ring-white"
                                         style={{ background: "radial-gradient(circle at 30% 25%, #93c5fd 0%, #3b82f6 55%, #1d4ed8 100%)", boxShadow: "inset -3px -3px 6px rgba(0,0,0,0.30), inset 2px 2px 5px rgba(255,255,255,0.35), 0 3px 8px rgba(59,130,246,0.4)" }}
                                     >
                                         <img src={process.env.PUBLIC_URL + "/assets/modules-image/yai1.png"} alt="PA" className="w-full h-full rounded-full object-cover" />
-                                    </span>
+                                    </span></span>
                                     <span className={`text-[12.5px] font-bold leading-none ${paView === 'pa' ? 'text-slate-900' : 'text-slate-600'}`}>PA</span>
                                 </button>
                             </div>
