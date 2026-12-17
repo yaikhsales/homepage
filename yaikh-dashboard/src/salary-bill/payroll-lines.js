@@ -225,7 +225,7 @@ export function buildLines(ctx, group, period, settings) {
     .map(({ p, dept, team, inp }) => {
       const { bp, person, alw } = inp;
       const sc = ctx.att?.get(p.no);
-      const a0 = sc ? { ...(ctx.adj.get(p.no) || {}), att: { absent_days: Number(sc.absent) || 0, late_min: Number(sc.late_min) || 0, early_min: Number(sc.early_min) || 0, ot150_h: inp.otOk ? Number(sc.ot_h) || 0 : 0, ot_sun_h: 0, ot_hol_h: 0, ot_night_h: 0 } } : ctx.adj.get(p.no);
+      const a0 = sc ? { ...(ctx.adj.get(p.no) || {}), ded_h_confirmed: sc.deduction_h_confirmed ?? null, possible_ded_h: Number(sc.possible_deduction_h) || 0, att: { absent_days: Number(sc.absent) || 0, late_min: Number(sc.late_min) || 0, early_min: Number(sc.early_min) || 0, ot150_h: inp.otOk ? Number(sc.ot_h) || 0 : 0, ot_sun_h: 0, ot_hol_h: 0, ot_night_h: 0 } } : ctx.adj.get(p.no);
       const inc = ctx.incentive?.get(p.no) || 0;
       const a = inc ? { ...(a0 || {}), incentive_usd: inc } : a0;
       const basic = Number(bp.base_salary_usd || 0);

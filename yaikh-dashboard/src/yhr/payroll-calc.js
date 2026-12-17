@@ -112,8 +112,13 @@ export function payLine(person, bp, adj, ym, rate = DEFAULT_RATE, period = "fina
   const incentive = r2(Number(a.incentive_usd || 0)); // released / paid incentives (/api/hr-incentives?payroll=)
   const retro = r2(Number(a.retro_hours || 0) * hourly);
   const gross = r2(basicPeriod + otPay + allowTotal + bonus + incentive + retro);
-  const absenceDed = r2(absentDays * daily);
-  const lateDed = r2(((att.late_min + att.early_min) / 60) * hourly);
+  // Scan attendance (Payroll passes a.ded_h_confirmed): late / early-out / not-paid pass time is deducted only
+  // as the hours HR confirmed in the Attendance Hub — those hours already include absent days, so no separate
+  // absence deduction then. Not confirmed yet (null) → no late/early deduction, absent days as before.
+  const scan = a.ded_h_confirmed !== undefined;
+  const confH = scan && a.ded_h_confirmed !== null ? Number(a.ded_h_confirmed) || 0 : null;
+  const absenceDed = confH !== null ? 0 : r2(absentDays * daily);
+  const lateDed = confH !== null ? r2(confH * hourly) : scan ? 0 : r2(((att.late_min + att.early_min) / 60) * hourly);
   const unpaidDed = r2(Number(a.unpaid_hours || 0) * hourly);
   const wageKhr = (gross - absenceDed - lateDed - unpaidDed) * rate;
   const ns = nssfFor(wageKhr / rate, rate, ym);
@@ -131,6 +136,7 @@ export function payLine(person, bp, adj, ym, rate = DEFAULT_RATE, period = "fina
     ot150_h: att.ot150_h, ot_sun_h: att.ot_sun_h, ot_hol_h: att.ot_hol_h, ot_night_h: att.ot_night_h,
     ot150, ot_sun: otSun, ot_hol: otHol, ot_night: otNight, ot_pay: otPay,
     ...allow, allow_total: allowTotal, one_time_bonus: bonus, incentive, retro_hours: Number(a.retro_hours || 0), retro_pay: retro,
+    att_confirm: scan ? (confH !== null ? "confirmed" : "awaiting") : "", ded_h_confirmed: confH, possible_ded_h: scan ? Number(a.possible_ded_h || 0) : null,
     gross, absence_ded: absenceDed, late_ded: lateDed, unpaid_hours: Number(a.unpaid_hours || 0), unpaid_ded: unpaidDed,
     nssf_wage_khr: Math.round(insurable), nssf_emp: nssfEmp, nssf_er: nssfEr, tos, tos_khr: Math.round(taxKhr),
     union_fee_1: Number(a.union_fee_1 || 0), union_fee_2: Number(a.union_fee_2 || 0), union_fee_3: Number(a.union_fee_3 || 0), union_fees: unions,
