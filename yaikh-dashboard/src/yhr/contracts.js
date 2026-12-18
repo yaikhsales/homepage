@@ -262,7 +262,7 @@ export default function ContractManagement() {
   const forced = !!(s || filter);
 
   const Row = (c) => (
-    <div key={c.employee_no} onClick={() => setPerson(c.employee_no)} className="grid grid-cols-[1.4fr_1.2fr_92px_70px_80px_80px_60px_120px_1fr] items-center gap-2 px-4 py-1.5 border-t border-slate-50 text-[13px] hover:bg-blue-50/40 cursor-pointer">
+    <div key={c.employee_no} onClick={() => setPerson(c.employee_no)} className="grid grid-cols-[1.4fr_1.2fr_80px_70px_80px_80px_60px_120px_1fr] items-center gap-2 px-4 py-1.5 border-t border-slate-50 text-[13px] hover:bg-blue-50/40 cursor-pointer">
       <span className="font-semibold text-slate-800 truncate">{c.name_en} <span className="font-normal text-slate-400">{c.employee_no.slice(-4)}</span></span>
       <span className="text-slate-500 truncate">{c.position || "—"}</span>
       <span><WrapButton onClick={() => setWrap(c.employee_no)} /></span>
@@ -319,7 +319,7 @@ export default function ContractManagement() {
         <DayPanel day={day} rows={items.filter((c) => c.end === day)} heads={data.heads} onClose={() => setDay(null)} onDone={load} openPerson={setPerson} />
       ) : (
         <div className="rounded-xl border border-slate-200 bg-white flex-1 min-h-0 overflow-y-auto">
-          <div className="sticky top-0 z-10 grid grid-cols-[1.4fr_1.2fr_92px_70px_80px_80px_60px_120px_1fr] gap-2 px-4 py-2 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
+          <div className="sticky top-0 z-10 grid grid-cols-[1.4fr_1.2fr_80px_70px_80px_80px_60px_120px_1fr] gap-2 px-4 py-2 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
             <span>Employee</span><span>Position</span><span>Profile</span><span>Type</span><span>Start</span><span>End</span><span>Days</span><span>Status</span><span>Approval</span>
           </div>
           {tree.map(([dept, lines]) => {

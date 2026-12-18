@@ -5,8 +5,9 @@
  * timeline · Performance (trend) · Training · Discipline. Salary parts only for HR, the management chain and the
  * person (server decides). Print → A4 PDF. Fits the page area with the PA open; one column on a phone.
  */
-import React, { useEffect, useMemo, useState } from "react";
-import { Award, BadgeCheck, Briefcase, CalendarCheck, ChevronRight, FileSignature, GraduationCap, Lock, Printer, ShieldAlert, TrendingUp, UserRound, Wallet, X } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Award, BadgeCheck, Download, Loader2, Briefcase, CalendarCheck, ChevronRight, FileSignature, GraduationCap, Lock, ShieldAlert, TrendingUp, UserRound, Wallet, X } from "lucide-react";
 import { NAV_BOTTOM } from "../components/ScreenTop";
 
 const api = async (url) => (await fetch(url)).json().catch(() => ({ ok: false }));
@@ -25,13 +26,13 @@ const SECTIONS = [
 const H = ({ id, km, en, icon: Icon, right }) => (
   <div id={`ws-${id}`} className="flex items-end gap-2 border-b-2 border-slate-800 pb-1 mb-2 scroll-mt-24">
     {Icon && <Icon size={16} className="text-blue-700 mb-0.5" />}
-    <div className="leading-tight"><div className="text-[11px] text-slate-500">{km}</div><div className="text-[13px] font-black uppercase tracking-wide text-slate-900">{en}</div></div>
+    <div className="leading-tight"><div className="text-[12px] text-slate-500">{km}</div><div className="text-[13px] font-black uppercase tracking-wide text-slate-900">{en}</div></div>
     {right && <div className="ml-auto">{right}</div>}
   </div>
 );
 const F = ({ km, en, val, wide }) => (
   <div className={`min-w-0 ${wide ? "col-span-2" : ""}`}>
-    <div className="text-[10px] text-slate-400 leading-tight truncate">{km}</div>
+    <div className="text-[11px] text-slate-500 leading-tight truncate">{km}</div>
     <div className="text-[10px] text-slate-500 leading-tight truncate">{en}</div>
     <div className="text-[12px] font-semibold text-slate-800 break-words">{v(val)}</div>
   </div>
@@ -63,15 +64,16 @@ const TABS = [
   ["ភាសា", "Languages", (d) => (d.languages || []).map((e) => [e.language, `R ${e.reading || "—"} · W ${e.writing || "—"}`, `S ${e.speaking || "—"}`]), true],
   ["ប្រព័ន្ធ", "System", (d) => [["ប.ស.ស", "NSSF", d.nssf_no || cap(d.nssf_status)], ["បើកប្រាក់ខែ", "Payroll", cap(d.payroll_status)], ["ពន្ធ", "Tax by", cap(d.tax_by)], ["ច្បាប់ឈប់សម្រាក", "Leave policy", cap(d.leave_policy)]]],
 ];
-function Profile({ data }) {
+function Profile({ data, from = 0, to = TABS.length, cls = "grid-cols-1 md:grid-cols-2 xl:grid-cols-3" }) {
   const d = { ...data.profile.data, documents: data.profile.documents };
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
-      {TABS.map(([km, en, fn, list], i) => {
+    <div className={`grid ${cls} gap-2`}>
+      {TABS.slice(from, to).map(([km, en, fn, list], j) => {
+        const i = from + j;
         const rows = fn(d);
         return (
           <div key={en} className="rounded-lg border border-slate-200 bg-white p-2 break-inside-avoid">
-            <div className="flex items-baseline gap-1.5 mb-1"><span className="text-[10px] font-black text-white bg-slate-800 rounded px-1">{i + 1}</span><span className="text-[10px] text-slate-500">{km}</span><span className="text-[11px] font-bold text-slate-800">{en}</span></div>
+            <div className="flex items-baseline gap-1.5 mb-1"><span className="text-[10px] font-black text-white bg-slate-800 rounded px-1">{i + 1}</span><span className="text-[11px] text-slate-500">{km}</span><span className="text-[12px] font-bold text-slate-800">{en}</span></div>
             {list ? (rows.length ? <div className="space-y-0.5">{rows.map((r, j) => <div key={j} className="grid grid-cols-[86px_1fr] gap-1 text-[11px]"><span className="text-slate-500 truncate">{v(r[0])}</span><span className="text-slate-800 truncate"><b>{v(r[1])}</b> <span className="text-slate-500">{r[2] ? `· ${v(r[2])}` : ""}</span></span></div>)}</div> : <div className="text-[11px] text-slate-400">None recorded</div>)
               : <div className="grid grid-cols-2 gap-x-2 gap-y-1">{rows.map(([k, e, val]) => <F key={e} km={k} en={e} val={val} />)}</div>}
           </div>
@@ -103,7 +105,7 @@ function Contracts({ c }) {
 }
 
 const LV = [["annual", "AL"], ["sick", "SL"], ["special", "SP"], ["maternity", "ML"], ["unpaid", "UL"]];
-function Attendance({ rows, no }) {
+function Attendance({ rows, no, pdf }) {
   const live = rows.filter((r) => !r.before_hire);
   const sum = (k) => live.reduce((s, r) => s + (Number(r[k]) || 0), 0);
   const sumLv = (k) => live.reduce((s, r) => s + (Number(r.leave?.[k]) || 0), 0);
@@ -140,7 +142,7 @@ function Attendance({ rows, no }) {
       </table>
       <div className="flex flex-wrap items-center gap-x-3 px-2 py-1 text-[10px] text-slate-500 border-t border-slate-100">
         <span>AL annual · SL sick · SP special · ML maternity · UL unpaid (days)</span><span>scan = face machines in Yai · imp. = monthly summary imported from the previous system</span>
-        <a href={`/experience/dashboard/my-attendance?emp=${encodeURIComponent(no)}`} className="ws-noprint ml-auto font-bold text-blue-700 hover:underline inline-flex items-center">View in My Attendance <ChevronRight size={12} /></a>
+        {!pdf && <a href={`/experience/dashboard/my-attendance?emp=${encodeURIComponent(no)}`} className="ws-noprint ml-auto font-bold text-blue-700 hover:underline inline-flex items-center">View in My Attendance <ChevronRight size={12} /></a>}
       </div>
     </div>
   );
@@ -219,12 +221,13 @@ function Trend({ pts }) {
     </svg>
   );
 }
-function Performance({ items }) {
-  const pts = items.filter((e) => typeof e.average === "number" && e.average > 0);
+const TrendCard = ({ items }) => <div className="rounded-lg border border-slate-200 bg-white p-1"><div className="text-[10px] text-slate-500 px-1">ការវិវត្តពិន្ទុ · Score trend (1–5)</div><Trend pts={items.filter((e) => typeof e.average === "number" && e.average > 0)} /></div>;
+function Performance({ items, part = "both" }) {
   if (!items.length) return <div className="text-[12px] text-slate-400">No evaluations yet.</div>;
+  if (part === "trend") return <TrendCard items={items} />;
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[minmax(0,420px)_1fr] gap-2 items-start">
-      <div className="rounded-lg border border-slate-200 bg-white p-1"><div className="text-[10px] text-slate-500 px-1">ការវិវត្តពិន្ទុ · Score trend (1–5)</div><Trend pts={pts} /></div>
+    <div className={part === "list" ? "" : "grid grid-cols-1 md:grid-cols-[minmax(0,420px)_1fr] gap-2 items-start"}>
+      {part !== "list" && <TrendCard items={items} />}
       <div className="space-y-1">
         {items.slice().reverse().map((e) => (
           <div key={e.no} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] break-inside-avoid">
@@ -264,23 +267,94 @@ function Discipline({ items }) {
     <div key={d.no} className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-[11px]"><b>{fmt(d.date)}</b> <span className="rounded bg-rose-600 text-white px-1 text-[10px] font-bold uppercase">{d.kind}</span> {d.reason} <span className="text-slate-500">— {d.by}{d.ack ? " · acknowledged" : ""}</span></div>))}</div>;
 }
 
+/* Ctrl+P fallback; the A4 PDF button makes the file itself (makePdf). */
 const PRINT_CSS = `
 @media print {
-  @page { size: A4; margin: 9mm; }
+  @page { size: A4 portrait; margin: 12mm; }
+  html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
   body * { visibility: hidden !important; }
-  .ws-root, .ws-root * { visibility: visible !important; }
-  .ws-root { position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; height: auto !important; z-index: 0 !important; }
-  .ws-scroll { overflow: visible !important; height: auto !important; }
-  .ws-noprint { display: none !important; }
-  .ws-root section { break-inside: auto; }
-  .ws-root table { font-size: 9px; }
-  html, body, #root { height: auto !important; overflow: visible !important; }
+  .ws-root, .ws-root * { visibility: visible !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ws-root { position: absolute !important; top: 0 !important; left: 0 !important; right: auto !important; bottom: auto !important; width: 100% !important; height: auto !important; overflow: visible !important; z-index: 0 !important; }
+  .ws-scroll { overflow: visible !important; height: auto !important; flex: none !important; }
+  .ws-noprint, .ws-pdf-src { display: none !important; }
+  .ws-root .break-inside-avoid, .ws-root tr, .ws-root section > div { break-inside: avoid; }
 }`;
+
+/* The PDF layout: one column, A4 content width; every [data-pdf] block is placed whole on a page. */
+const PDF_W = 720;
+function PdfBody({ data, no }) {
+  const p = data.person;
+  const B = ({ children }) => <div data-pdf="1" className="pb-1">{children}</div>;
+  const S = (id) => SECTIONS.find((x) => x[0] === id);
+  const Hd = ({ id, en }) => { const [, km, e, icon] = S(id); return <H id={`pdf-${id}`} km={km} en={en || e} icon={icon} />; };
+  return (
+    <div className="bg-white text-slate-900 font-sans p-1" style={{ width: PDF_W }}>
+      <B>
+        <div className="flex items-center gap-3 border-b-4 border-slate-900 pb-2">
+          <div className="w-14 h-14 rounded-full bg-blue-600 text-white flex items-center justify-center text-lg font-black">{(p.name_en || "?").split(" ").map((x) => x[0]).slice(0, 2).join("")}</div>
+          <div className="min-w-0">
+            <div className="text-[13px] text-slate-500">{p.name_kh}</div>
+            <div className="text-xl font-black leading-tight">{p.name_en} <span className="text-[12px] font-mono font-normal text-slate-500">{no}</span></div>
+            <div className="text-[12px] text-slate-600">{p.position} · {p.section}{p.line ? ` · ${p.line}` : ""} · {p.worker_class} · since {fmt(p.hire_date)}{p.id_card ? ` · ID ${p.id_card}` : ""}</div>
+          </div>
+          <div className="ml-auto text-right"><div className="text-[11px] text-slate-500">ប្រវត្តិរូបបុគ្គលិក</div><div className="text-[13px] font-black uppercase">Employee wrap sheet</div><div className="text-[10px] text-slate-400">TEST FACTORY CO LTD · demo data</div></div>
+        </div>
+      </B>
+      {[[0, 4], [4, 8], [8, 11], [11, 13]].map(([a, b], i) => <B key={a}>{i === 0 && <Hd id="profile" en="Profile · 13-tab induction" />}<Profile data={data} from={a} to={b} cls="grid-cols-2" /></B>)}
+      <B><Hd id="contracts" /><Contracts c={data.contracts} /></B>
+      <B><Hd id="timeline" en="Salary & promotions timeline" /><Timeline items={data.timeline} canSalary={data.access.salary} /></B>
+      <B><Hd id="attendance" en="Attendance · monthly summary, last 12 months" /><Attendance rows={data.attendance} no={no} pdf /></B>
+      <B><Hd id="salary" /><Salary s={data.salary} /></B>
+      <B><Hd id="performance" en="Performance evaluation" /><Performance items={data.performance} part="trend" /></B>
+      {data.performance.length > 0 && <B><Performance items={data.performance} part="list" /></B>}
+      <B><Hd id="training" en="Training & certificates" /><Training items={data.training} /></B>
+      <B><Hd id="discipline" en="Discipline & warnings" /><Discipline items={data.discipline} /></B>
+    </div>
+  );
+}
+async function makePdf(root, data, no) {
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import("html2canvas"), import("jspdf")]);
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
+  const X = 12, W = 186, TOP = 15, BOT = 283; // 12 mm margins; header + page no. sit in the margins
+  let y = TOP;
+  for (const el of root.querySelectorAll("[data-pdf]")) {
+    const c = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false, windowWidth: PDF_W + 40 });
+    let w = W, h = (c.height * W) / c.width;
+    if (h > BOT - TOP) { const f = (BOT - TOP) / h; w *= f; h *= f; }
+    if (y + h > BOT && y > TOP) { pdf.addPage(); y = TOP; }
+    pdf.addImage(c.toDataURL("image/jpeg", 0.9), "JPEG", X, y, w, h);
+    y += h + 2;
+  }
+  const n = pdf.getNumberOfPages();
+  const p = data.person;
+  for (let i = 1; i <= n; i++) {
+    pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(80);
+    pdf.text("TEST FACTORY CO LTD  ·  Employee wrap sheet", X, 9);
+    pdf.text(`${p.name_en}  ·  ${no}  ·  printed ${fmt(data.today)}`, X + W, 9, { align: "right" });
+    pdf.setDrawColor(40); pdf.setLineWidth(0.3); pdf.line(X, 11, X + W, 11);
+    pdf.text(`Page ${i} / ${n}`, 105, 291, { align: "center" });
+  }
+  return pdf;
+}
 
 export default function WrapSheet({ no, onClose, viewer: initialViewer = "hr" }) {
   const [viewer, setViewer] = useState(initialViewer);
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const pdfRef = useRef(null);
+  useEffect(() => {
+    if (!pdfBusy || !data) return;
+    let live = true;
+    (async () => {
+      await new Promise((r) => setTimeout(r, 150));
+      try { const pdf = await makePdf(pdfRef.current, data, no); if (live) pdf.save(`wrap-sheet-${no}.pdf`); }
+      catch (e) { if (live) setErr("Could not make the PDF — try again."); }
+      if (live) setPdfBusy(false);
+    })();
+    return () => { live = false; };
+  }, [pdfBusy, data, no]);
   useEffect(() => {
     let live = true; setErr("");
     api(`/api/wrap-sheet?no=${encodeURIComponent(no)}&viewer=${encodeURIComponent(viewer)}`).then((j) => { if (!live) return; if (j.ok) setData(j); else setErr(j.error || "Could not load"); });
@@ -294,6 +368,7 @@ export default function WrapSheet({ no, onClose, viewer: initialViewer = "hr" })
   return (
     <div className="ws-root yai-pa-popup fixed left-0 right-0 bottom-0 z-[320] bg-slate-100 flex flex-col text-slate-900 font-sans" style={{ top: NAV_BOTTOM }}>
       <style>{PRINT_CSS}</style>
+      {pdfBusy && data && createPortal(<div className="ws-pdf-src" style={{ position: "fixed", left: -10000, top: 0, zIndex: -1 }} ref={pdfRef}><PdfBody data={data} no={no} /></div>, document.body)}
       {/* header */}
       <div className="bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 shrink-0">
         <div className="w-11 h-11 rounded-full bg-blue-600 text-white flex items-center justify-center font-black shrink-0 overflow-hidden">
@@ -313,7 +388,7 @@ export default function WrapSheet({ no, onClose, viewer: initialViewer = "hr" })
               </select>
             </label>
           )}
-          <button onClick={() => window.print()} className="h-8 flex items-center gap-1.5 rounded-lg bg-slate-900 text-white px-2.5 text-[12px] font-bold"><Printer size={14} /> A4 PDF</button>
+          <button disabled={!data || pdfBusy} onClick={() => setPdfBusy(true)} className="h-8 flex items-center gap-1.5 rounded-lg bg-slate-900 text-white px-2.5 text-[12px] font-bold disabled:opacity-60">{pdfBusy ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} A4 PDF</button>
           {onClose && <button onClick={onClose} className="h-8 w-8 flex items-center justify-center rounded-lg border border-slate-300 bg-white" aria-label="Close"><X size={16} /></button>}
         </div>
       </div>
@@ -321,7 +396,7 @@ export default function WrapSheet({ no, onClose, viewer: initialViewer = "hr" })
       <div className="ws-noprint bg-white border-b border-slate-200 px-2 py-1 flex gap-1 overflow-x-auto shrink-0">
         {SECTIONS.map(([id, km, en, Icon]) => (
           <button key={id} onClick={() => go(id)} className="shrink-0 flex items-center gap-1 rounded-md border border-slate-200 px-2 py-0.5 hover:bg-blue-50">
-            <Icon size={13} className="text-blue-700" /><span className="leading-none text-left"><span className="block text-[9px] text-slate-500">{km}</span><span className="block text-[11px] font-bold">{en}</span></span>
+            <Icon size={13} className="text-blue-700" /><span className="leading-none text-left"><span className="block text-[11px] text-slate-500 leading-tight">{km}</span><span className="block text-[12px] font-bold leading-tight">{en}</span></span>
             {id === "salary" && data && !data.access.salary && <Lock size={11} className="text-slate-400" />}
           </button>
         ))}
@@ -353,7 +428,8 @@ export default function WrapSheet({ no, onClose, viewer: initialViewer = "hr" })
 
 /* Small button used in tables ("Wrap sheet" column). */
 export const WrapButton = ({ onClick }) => (
-  <button onClick={(e) => { e.stopPropagation(); onClick(); }} className="inline-flex items-center gap-1 rounded-md border border-slate-800 bg-white px-1.5 py-0.5 text-[11px] font-bold text-slate-800 hover:bg-slate-800 hover:text-white" title="Open the employee wrap sheet">
-    <UserRound size={12} /> Wrap sheet
+  <button type="button" onClick={(e) => { e.stopPropagation(); onClick(); }} title="Open the employee wrap sheet"
+    className="inline-flex items-center gap-0.5 whitespace-nowrap rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-white hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-1">
+    <UserRound size={10} strokeWidth={3} /> Wrap sheet
   </button>
 );
