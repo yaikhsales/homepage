@@ -93,7 +93,7 @@ export async function GET(req: Request) {
     const items = docs.map((d) => ({
       no: d.no, candidate_no: d.candidate_no || null, employee_no: d.employee_no || null, status: d.status, demo: !!d.demo,
       name_en: d.data?.name_en || "", name_kh: d.data?.name_kh || "", position: d.data?.position || "", department: d.data?.department || "",
-      phone: d.data?.phone || "", photo_id: d.data?.photo_id || null, start_date: d.data?.start_date || "",
+      phone: d.data?.phone || "", photo_id: d.data?.photo_id || null, start_date: d.data?.start_date || "", last_tab: d.data?.last_tab || null,
       missing: missing(d.data || {}).length, docs: Object.keys(d.documents || {}).length,
       updatedAt: (d as { updatedAt?: Date }).updatedAt,
     }));
@@ -190,7 +190,7 @@ export async function POST(req: Request) {
             $set: {
               employee_no: empNo, name_en: String(data.name_en), name_kh: String(data.name_kh || ""), department: deptOf(data.department),
               line: data.section || null, role: data.role || null, cls, position: data.position || null, type, start, end,
-              last_action: "issued", last_action_at: now, renewal: null, demo: !!d.demo,
+              last_action: "issued", last_action_at: now, renewal: null, sign_state: "draft", demo: !!d.demo,
             },
             $push: { history: { action: "issued", type, start, end, at: now, by: "HR", note: `Onboarding ${no}` } } as never,
           },

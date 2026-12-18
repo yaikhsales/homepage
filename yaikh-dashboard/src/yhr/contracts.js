@@ -32,6 +32,7 @@ const fmt = (d) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", {
 const lineSort = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
 
 const Chip = ({ s }) => <span className={`text-[10px] font-bold tracking-wide rounded border px-1.5 py-0.5 whitespace-nowrap ${STATUS_CLS[s] || ""}`}>{String(s).toUpperCase()}</span>;
+const SignTag = ({ s }) => (s === "draft" ? <span className="text-[10px] font-bold rounded border border-amber-300 bg-amber-50 text-amber-700 px-1.5 py-0.5 whitespace-nowrap">DRAFT · TO SIGN</span> : s === "signed" ? <span className="text-[10px] font-bold rounded border border-emerald-200 bg-white text-emerald-700 px-1.5 py-0.5 whitespace-nowrap">SIGNED</span> : null);
 const TypeTag = ({ t }) => <span className="text-[10px] font-bold rounded bg-slate-800 text-white px-1.5 py-0.5">{TYPE_LABEL[t] || t}</span>;
 
 function Steps({ c }) {
@@ -83,7 +84,7 @@ function Calendar({ month, setMonth, counts, today, selected, onPick }) {
   );
 }
 
-function PersonModal({ no, onClose }) {
+function PersonModal({ no, onClose, onChanged }) {
   const [c, setC] = useState(null);
   useEffect(() => { api(`/api/contracts?employee_no=${no}`).then((r) => r.ok && setC(r.item)); }, [no]);
   return (
@@ -99,12 +100,14 @@ function PersonModal({ no, onClose }) {
               <button onClick={onClose} className="ml-auto text-slate-400 hover:text-slate-700"><X size={20} /></button>
             </div>
             <div className="mt-4 grid grid-cols-4 gap-3 text-sm">
-              <div><div className="text-[11px] text-slate-400 font-semibold">Type</div><TypeTag t={c.type} /></div>
+              <div><div className="text-[11px] text-slate-400 font-semibold">Type</div><span className="inline-flex gap-1 flex-wrap"><TypeTag t={c.type} /><SignTag s={c.sign_state} /></span></div>
               <div><div className="text-[11px] text-slate-400 font-semibold">Start</div>{fmt(c.start)}</div>
               <div><div className="text-[11px] text-slate-400 font-semibold">End</div>{c.end ? fmt(c.end) : "Open-ended"}</div>
               <div><div className="text-[11px] text-slate-400 font-semibold">Days left</div>{c.days_left ?? "—"}</div>
             </div>
-            <div className="mt-3 flex items-center gap-2"><Chip s={c.status} /><Steps c={c} /></div>
+            <div className="mt-3 flex items-center gap-2"><Chip s={c.status} /><Steps c={c} />
+              {c.sign_state === "draft" && <button onClick={async () => { const r = await post({ action: "sign", employee_nos: [c.employee_no], by: "HR" }); if (r.ok) { setC({ ...c, sign_state: "signed" }); onChanged && onChanged(); } }} className="ml-auto rounded-lg bg-emerald-600 text-white px-3 py-1.5 text-[13px] font-bold">Mark signed</button>}
+            </div>
             {c.renewal && (
               <div className="mt-3 rounded-lg bg-indigo-50 border border-indigo-100 p-3 text-[13px] text-indigo-900">
                 {c.renewal.decision === "renew" ? `Renew as ${TYPE_LABEL[c.renewal.new_type]}${c.renewal.new_type !== "udc" ? `, ${c.renewal.new_months} months` : ""}` : `Not renew — ${c.renewal.reason}`}
@@ -240,7 +243,7 @@ export default function ContractManagement() {
   const unread = data.notifications.filter((n) => !n.read);
 
   const s = q.trim().toLowerCase();
-  const shown = items.filter((c) => (!filter || c.status === filter) && (!s || [c.name_en, c.name_kh, c.employee_no, c.position].some((x) => String(x || "").toLowerCase().includes(s))));
+  const shown = items.filter((c) => (!filter || (filter === "__draft" ? c.sign_state === "draft" : c.status === filter)) && (!s || [c.name_en, c.name_kh, c.employee_no, c.position].some((x) => String(x || "").toLowerCase().includes(s))));
   const tree = useMemo(() => {
     const d = new Map();
     shown.forEach((c) => {
@@ -259,7 +262,7 @@ export default function ContractManagement() {
     <div key={c.employee_no} onClick={() => setPerson(c.employee_no)} className="grid grid-cols-[1.4fr_1.2fr_70px_80px_80px_60px_120px_1fr] items-center gap-2 px-4 py-1.5 border-t border-slate-50 text-[13px] hover:bg-blue-50/40 cursor-pointer">
       <span className="font-semibold text-slate-800 truncate">{c.name_en} <span className="font-normal text-slate-400">{c.employee_no.slice(-4)}</span></span>
       <span className="text-slate-500 truncate">{c.position || "—"}</span>
-      <TypeTag t={c.type} />
+      <span className="flex items-center gap-1 min-w-0"><TypeTag t={c.type} />{c.sign_state === "draft" && <span className="text-[10px] font-bold text-amber-600" title="Draft — to sign">✎</span>}</span>
       <span className="text-slate-600">{fmt(c.start)}</span>
       <span className="text-slate-600">{c.end ? fmt(c.end) : "open"}</span>
       <span className={`font-bold ${c.days_left !== null && c.days_left <= 30 ? (c.days_left < 0 ? "text-rose-600" : "text-amber-600") : "text-slate-500"}`}>{c.days_left ?? "—"}</span>
@@ -275,6 +278,7 @@ export default function ContractManagement() {
         <div className="flex-1 min-w-0 space-y-2">
           <div className="flex flex-wrap gap-1.5">
             <button onClick={() => setFilter("")} className={`rounded-full border px-3 py-1 text-[13px] font-semibold ${!filter ? "bg-slate-800 border-slate-800 text-white" : "border-slate-300 text-slate-600"}`}>All {items.length}</button>
+            <button onClick={() => setFilter(filter === "__draft" ? "" : "__draft")} className={`rounded-full border px-3 py-1 text-[13px] font-semibold border-amber-300 bg-amber-50 text-amber-700 ${filter === "__draft" ? "ring-2 ring-blue-300" : ""}`}>Draft · to sign {items.filter((c) => c.sign_state === "draft").length}</button>
             {STATUSES.map((st) => (
               <button key={st} onClick={() => setFilter(filter === st ? "" : st)} className={`rounded-full border px-3 py-1 text-[13px] font-semibold ${filter === st ? "ring-2 ring-blue-300" : ""} ${STATUS_CLS[st]}`}>{st} {totals[st] || 0}</button>
             ))}
@@ -346,7 +350,7 @@ export default function ContractManagement() {
           {!items.length && <div className="p-8 text-center text-slate-400"><FileSignature className="mx-auto mb-2" />Loading contracts…</div>}
         </div>
       )}
-      {person && <PersonModal no={person} onClose={() => setPerson(null)} />}
+      {person && <PersonModal no={person} onClose={() => setPerson(null)} onChanged={load} />}
     </div>
   );
 }

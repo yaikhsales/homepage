@@ -220,7 +220,7 @@ function AddressRow({ value = {}, onChange, withLine }) {
 function InductionForm({ start, refs, onClose, onSaved }) {
   const [rec, setRec] = useState(start);
   const [data, setData] = useState(start.data || {});
-  const [tab, setTab] = useState("personal");
+  const [tab, setTab] = useState(() => ((start.data && start.data.last_tab && start.status !== "complete") ? start.data.last_tab : "personal"));
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const [dirty, setDirty] = useState(false);
@@ -255,7 +255,7 @@ function InductionForm({ start, refs, onClose, onSaved }) {
 
   const save = useCallback(async (quiet) => {
     setBusy(true);
-    const r = await api("/api/induction", json({ no: rec.no || undefined, candidate_no: rec.candidate_no || undefined, data }));
+    const r = await api("/api/induction", json({ no: rec.no || undefined, candidate_no: rec.candidate_no || undefined, data: { ...data, last_tab: tab } }));
     setBusy(false);
     if (!r.ok) { setMsg({ bad: true, text: r.error || "Could not save." }); return null; }
     setRec(r.item); setDirty(false);
@@ -668,14 +668,14 @@ export default function Onboarding() {
   );
   if (area === "contracts") {
     return (
-      <div className="min-h-full bg-slate-50">
+      <div className="min-h-screen bg-slate-50">
         <div className="bg-white border-b border-slate-200 px-5 max-md:px-3 py-2 flex items-center max-md:flex-wrap gap-y-1">{areaSwitch}<span className="text-[13px] text-slate-500">Probation · FDC · UDC contracts issued at onboarding — {COMPANY}</span></div>
         <ContractManagement />
       </div>
     );
   }
   return (
-    <div className="min-h-full bg-slate-50">
+    <div className="min-h-screen bg-slate-50">
       <div className="bg-white border-b border-slate-200 px-5 max-md:px-3 flex items-center gap-2 max-md:flex-wrap max-md:gap-y-0">
         {areaSwitch}
         {LIST_TABS.map((t) => (
@@ -720,10 +720,15 @@ export default function Onboarding() {
                   <td className="px-5 py-3 text-slate-700">{r.position || "—"}{r.department ? <div className="text-[12px] text-slate-400">{r.department}</div> : null}</td>
                   <td className="px-5 py-3">
                     {tab === "todo" ? <span className="text-[11px] font-bold rounded border border-amber-200 bg-amber-50 text-amber-700 px-2 py-0.5">{r.stage === "ready" ? "READY TO HIRE" : "ONBOARDING CONFIRM"}</span>
-                      : tab === "draft" ? (r.missing ? <span className="text-[11px] font-bold rounded border border-rose-200 bg-rose-50 text-rose-600 px-2 py-0.5">{r.missing} MISSING · {r.docs} docs</span> : <span className="text-[11px] font-bold rounded border border-emerald-200 bg-emerald-50 text-emerald-700 px-2 py-0.5">READY · {r.docs} docs</span>)
+                      : tab === "draft" ? (
+                        <div className="flex flex-col gap-1 items-start">
+                          {(() => { const i = Math.max(0, FORM_TABS.findIndex((x) => x.id === r.last_tab)); return <span className="text-[11px] font-bold rounded border border-blue-200 bg-blue-50 text-blue-700 px-2 py-0.5">STEP {i + 1} / {FORM_TABS.length} · {FORM_TABS[i].label}</span>; })()}
+                          {r.missing ? <span className="text-[11px] font-bold rounded border border-rose-200 bg-rose-50 text-rose-600 px-2 py-0.5">{r.missing} MISSING · {r.docs} docs</span> : <span className="text-[11px] font-bold rounded border border-emerald-200 bg-emerald-50 text-emerald-700 px-2 py-0.5">READY · {r.docs} docs</span>}
+                        </div>
+                      )
                       : <span className="text-[11px] font-bold rounded border border-emerald-200 bg-emerald-50 text-emerald-700 px-2 py-0.5">ACTIVE STAFF</span>}
                   </td>
-                  <td className="px-5 py-3 font-mono text-[13px] text-slate-600">{tab === "complete" ? r.employee_no : r.no}</td>
+                  <td className="px-5 py-3 font-mono text-[13px] text-slate-600">{tab === "complete" ? r.employee_no : r.no}{tab === "complete" && r.start_date ? <div className="font-sans text-[11px] text-slate-400">starts {new Date(`${r.start_date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</div> : null}</td>
                   <td className="px-5 py-3 text-right">
                     <button onClick={() => (tab === "todo" ? openCandidate(r.no) : openRecord(r.no))} className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 px-3 py-1.5 text-sm font-semibold hover:bg-blue-100">
                       {tab === "todo" ? <><ClipboardCheck size={15} /> Start onboarding</> : tab === "draft" ? <><FileText size={15} /> Continue</> : <><Eye size={15} /> Open</>}

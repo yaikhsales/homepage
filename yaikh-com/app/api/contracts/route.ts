@@ -9,6 +9,7 @@
  *        → head approves (→ back to HR) or sends back (renewal cleared, note kept)
  *   POST { action: "finalise", employee_nos[], by? }
  *        → approved renewals: new contract dates written (history kept); not-renew: closed
+ *   POST { action: "sign", employee_nos[] }  → a draft contract (issued at onboarding) is signed
  *   POST { action: "read", id }  → mark a notification read
  * Demo site (TEST FACTORY CO LTD): open like the other YHR demo APIs.
  */
@@ -70,6 +71,19 @@ export async function POST(req: Request) {
     const nos = Array.isArray(b.employee_nos) ? (b.employee_nos as unknown[]).map(String).filter((x) => EMP.test(x)).slice(0, 300) : [];
     if (!nos.length) return bad("Tick at least one person.");
     const people = await col.find({ employee_no: { $in: nos } }).toArray();
+
+    if (action === "sign") {
+      let n = 0;
+      for (const c of people) {
+        if ((c as { sign_state?: string }).sign_state !== "draft") continue;
+        await col.updateOne({ employee_no: c.employee_no }, {
+          $set: { sign_state: "signed", signed_at: now },
+          $push: { history: { action: "signed", type: c.type, start: c.start, end: c.end, at: now, by: str(b.by, 80) || "HR", note: "Contract signed" } } as never,
+        });
+        n++;
+      }
+      return NextResponse.json({ ok: true, count: n });
+    }
 
     if (action === "hr_submit") {
       const decision = b.decision === "not_renew" ? "not_renew" : "renew";

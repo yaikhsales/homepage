@@ -3,6 +3,7 @@
  *   { employee_no, name_en, name_kh, department, line, role, cls: worker|staff|management,
  *     position, type: probation|fdc|udc|internship, start, end (null = UDC),
  *     last_action: issued|renewed|not_renewed, last_action_at,
+ *     sign_state: draft | signed (issued at onboarding as draft → HR marks signed),
  *     renewal: { state: head|approved, decision: renew|not_renew, new_type, new_months, reason,
  *                hr_by, hr_at, head_no, head_name, head_at, head_note } | null,
  *     history: [{ action, type, start, end, at, by, note }], demo }
