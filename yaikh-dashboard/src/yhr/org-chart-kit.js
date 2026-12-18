@@ -8,6 +8,7 @@
  *    Payslip · Profile · Leave, staff folded to "+N" tiles, fit-to-width, drag to pan, search scroll.
  *  - <PersonPopup>: payslip / profile / person actions.
  */
+import WrapSheet from "./wrap-sheet";
 import React, { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Receipt, UserRound, CalendarX2, X, ChevronRight } from "lucide-react";
 import { layout, BAND_NAME, BAND_KM, BAND_SHORT, BW, BH, SH, SG, SP, LEFT } from "./org-tree";
@@ -292,6 +293,7 @@ export const OrgCanvas = forwardRef(function OrgCanvas({ t, focus, fold, byNo, i
 /** Payslip / profile / person popup. pop = { kind, person } */
 export function PersonPopup({ pop, onClose, statusOf, onOpen }) {
   if (!pop) return null;
+  if (pop.kind === "profile") return <WrapSheet no={pop.person.no} onClose={onClose} />; // the one employee profile (Wrap sheet)
   const p = pop.person;
   const st = statusOf(p);
   return (

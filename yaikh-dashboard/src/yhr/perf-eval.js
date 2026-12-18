@@ -14,6 +14,7 @@
  * (reason Performance → Payroll + Payslip) and the level into the person's ladder.
  * API: /api/hr-perf-evals (+ /api/hr-benefit-people?no= for the current basic, /api/interviews). No in-page back arrow.
  */
+import WrapSheet, { WrapButton } from "./wrap-sheet";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -373,10 +374,13 @@ const proposal = (e, recLabel, levelLabel) => {
 };
 
 function EvalTable({ rows, recLabel, typeLabel, levelLabel, onOpen }) {
+  const [wrap, setWrap] = useState(null);
   if (!rows.length) return <div className="text-xs text-slate-400 p-3">Nothing here.</div>;
   return (
+    <>
+    {wrap && <WrapSheet no={wrap} onClose={() => setWrap(null)} />}
     <table className="w-full text-xs">
-      <thead><tr className="text-left text-[10px] font-black uppercase text-slate-400 bg-slate-50"><th className="px-3 py-2">PE no</th><th>Person</th><th>Department</th><th>Review</th><th>Date</th><th className="text-center">Avg</th><th className="text-center">Rating</th><th>Outcome / proposal</th><th>Status</th></tr></thead>
+      <thead><tr className="text-left text-[10px] font-black uppercase text-slate-400 bg-slate-50"><th className="px-3 py-2">PE no</th><th>Person</th><th>Department</th><th>Review</th><th>Date</th><th className="text-center">Avg</th><th className="text-center">Rating</th><th>Outcome / proposal</th><th>Status</th><th>Profile</th></tr></thead>
       <tbody>
         {rows.map((e) => (
           <tr key={e.no} onClick={() => onOpen(e.no)} className="border-t border-slate-100 hover:bg-indigo-50/40 cursor-pointer">
@@ -389,10 +393,12 @@ function EvalTable({ rows, recLabel, typeLabel, levelLabel, onOpen }) {
             <td className="text-center"><Rating r={e.rating} /></td>
             <td>{proposal(e, recLabel, levelLabel)}</td>
             <td><Chip cls={STATUS[e.status]?.cls}>{STATUS[e.status]?.en || e.status}</Chip>{e.ack && <span className="ml-1 text-emerald-600" title="Acknowledged by the employee">✓</span>}</td>
+            <td className="pr-2">{e.employee_no && <WrapButton onClick={() => setWrap(e.employee_no)} />}</td>
           </tr>
         ))}
       </tbody>
     </table>
+    </>
   );
 }
 

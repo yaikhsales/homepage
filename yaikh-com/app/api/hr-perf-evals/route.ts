@@ -17,6 +17,7 @@
  *   PATCH { no, action: "head_approve" | "hr_approve" | "return" | "resubmit" | "ack", … }
  *        hr_approve: an increase writes { field: "basic", old, new, reason: "Performance" } into hr_benefit_overrides
  *        (Benefit Profile history → Payroll + Payslip); a proposed_level writes workforce_master.level + level_history.
+ *        a proposed_title writes workforce_master.position + title_history (Wrap sheet promotions timeline).
  *        ack { comment? } = the employee acknowledges (once) → ack { at, comment }.
  * Demo site (TEST FACTORY CO LTD): open like the other YHR demo APIs.
  */
@@ -323,6 +324,14 @@ export async function PATCH(req: Request) {
         const from = p?.level || null;
         await wf.updateOne({ no: e.employee_no }, { $set: { level: e.proposed_level, updatedAt: now }, $push: { level_history: { level: e.proposed_level, from, effective, ref: no, at: now } } } as never);
         set.level_applied = { from, to: e.proposed_level, effective, at: now };
+      }
+      if (e.employee_no && e.proposed_title && !(e as { title_applied?: unknown }).title_applied) {
+        // Promotion to a new job title → the person's position + title_history (Wrap sheet timeline; Payroll reads the new title's basic).
+        const wf = db.collection<Person>("workforce_master");
+        const p = await wf.findOne({ no: e.employee_no }, { projection: { position: 1 } });
+        const from = p?.position || e.title || null;
+        await wf.updateOne({ no: e.employee_no }, { $set: { position: e.proposed_title, updatedAt: now }, $push: { title_history: { from, to: e.proposed_title, effective, ref: no, by: by || "HR", at: now } } } as never);
+        set.title_applied = { from, to: e.proposed_title, effective, at: now };
       }
       await col.updateOne({ no }, { $set: set });
       return NextResponse.json({ ok: true, status: "approved", applied: set.applied || null, level_applied: set.level_applied || null });

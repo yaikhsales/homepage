@@ -11,6 +11,7 @@
  * Default lengths: workers 3 months, staff 6, management / executives 12.
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import WrapSheet, { WrapButton } from "./wrap-sheet";
 import { Bell, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronRight as Caret, FileSignature, Search, X, Users } from "lucide-react";
 
 const TYPE_LABEL = { probation: "Probation", fdc: "FDC", udc: "UDC", internship: "Internship" };
@@ -84,7 +85,7 @@ function Calendar({ month, setMonth, counts, today, selected, onPick }) {
   );
 }
 
-function PersonModal({ no, onClose, onChanged }) {
+function PersonModal({ no, onClose, onChanged, onWrap }) {
   const [c, setC] = useState(null);
   useEffect(() => { api(`/api/contracts?employee_no=${no}`).then((r) => r.ok && setC(r.item)); }, [no]);
   return (
@@ -97,6 +98,7 @@ function PersonModal({ no, onClose, onChanged }) {
                 <div className="font-bold text-lg text-slate-900">{c.name_en} <span className="font-normal text-slate-500">· {c.name_kh}</span></div>
                 <div className="text-[13px] text-slate-500">{c.employee_no} · {c.position || "—"} · {c.department}{c.line ? ` · ${c.line}` : ""} · {c.cls}</div>
               </div>
+              {onWrap && <span className="ml-auto shrink-0"><WrapButton onClick={() => onWrap(c.employee_no)} /></span>}
               <button onClick={onClose} className="ml-auto text-slate-400 hover:text-slate-700"><X size={20} /></button>
             </div>
             <div className="mt-4 grid grid-cols-4 gap-3 text-sm">
@@ -231,6 +233,7 @@ export default function ContractManagement() {
   const [day, setDay] = useState(null);
   const [open, setOpen] = useState(() => new Set());
   const [person, setPerson] = useState(null);
+  const [wrap, setWrap] = useState(null);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("");
   const [bell, setBell] = useState(false);
@@ -259,9 +262,10 @@ export default function ContractManagement() {
   const forced = !!(s || filter);
 
   const Row = (c) => (
-    <div key={c.employee_no} onClick={() => setPerson(c.employee_no)} className="grid grid-cols-[1.4fr_1.2fr_70px_80px_80px_60px_120px_1fr] items-center gap-2 px-4 py-1.5 border-t border-slate-50 text-[13px] hover:bg-blue-50/40 cursor-pointer">
+    <div key={c.employee_no} onClick={() => setPerson(c.employee_no)} className="grid grid-cols-[1.4fr_1.2fr_92px_70px_80px_80px_60px_120px_1fr] items-center gap-2 px-4 py-1.5 border-t border-slate-50 text-[13px] hover:bg-blue-50/40 cursor-pointer">
       <span className="font-semibold text-slate-800 truncate">{c.name_en} <span className="font-normal text-slate-400">{c.employee_no.slice(-4)}</span></span>
       <span className="text-slate-500 truncate">{c.position || "—"}</span>
+      <span><WrapButton onClick={() => setWrap(c.employee_no)} /></span>
       <span className="flex items-center gap-1 min-w-0"><TypeTag t={c.type} />{c.sign_state === "draft" && <span className="text-[10px] font-bold text-amber-600" title="Draft — to sign">✎</span>}</span>
       <span className="text-slate-600">{fmt(c.start)}</span>
       <span className="text-slate-600">{c.end ? fmt(c.end) : "open"}</span>
@@ -315,8 +319,8 @@ export default function ContractManagement() {
         <DayPanel day={day} rows={items.filter((c) => c.end === day)} heads={data.heads} onClose={() => setDay(null)} onDone={load} openPerson={setPerson} />
       ) : (
         <div className="rounded-xl border border-slate-200 bg-white flex-1 min-h-0 overflow-y-auto">
-          <div className="sticky top-0 z-10 grid grid-cols-[1.4fr_1.2fr_70px_80px_80px_60px_120px_1fr] gap-2 px-4 py-2 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
-            <span>Employee</span><span>Position</span><span>Type</span><span>Start</span><span>End</span><span>Days</span><span>Status</span><span>Approval</span>
+          <div className="sticky top-0 z-10 grid grid-cols-[1.4fr_1.2fr_92px_70px_80px_80px_60px_120px_1fr] gap-2 px-4 py-2 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
+            <span>Employee</span><span>Position</span><span>Profile</span><span>Type</span><span>Start</span><span>End</span><span>Days</span><span>Status</span><span>Approval</span>
           </div>
           {tree.map(([dept, lines]) => {
             const people = [...lines.values()].flat();
@@ -350,7 +354,8 @@ export default function ContractManagement() {
           {!items.length && <div className="p-8 text-center text-slate-400"><FileSignature className="mx-auto mb-2" />Loading contracts…</div>}
         </div>
       )}
-      {person && <PersonModal no={person} onClose={() => setPerson(null)} onChanged={load} />}
+      {person && <PersonModal no={person} onClose={() => setPerson(null)} onChanged={load} onWrap={(n) => { setPerson(null); setWrap(n); }} />}
+      {wrap && <WrapSheet no={wrap} onClose={() => setWrap(null)} />}
     </div>
   );
 }

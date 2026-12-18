@@ -658,9 +658,9 @@ export default function Onboarding() {
 
   const list = tab === "todo" ? todo.filter(match) : (tab === "draft" ? drafts : completed).filter(match);
   const areaSwitch = (
-    <div className="flex rounded-lg bg-slate-100 p-0.5 mr-3 shrink-0 max-md:mt-2">
+    <div className="flex gap-1 rounded-lg bg-slate-100 p-0.5 mr-3 shrink-0 max-md:mt-2">
       {[["onboarding", "Onboarding", UserPlus], ["contracts", "Contract Management", FileSignature]].map(([id, label, Icon]) => (
-        <button key={id} onClick={() => setArea(id)} className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-bold ${area === id ? "bg-white text-blue-600 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>
+        <button key={id} onClick={() => setArea(id)} style={{ border: "1.5px solid #111" }} className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-bold ${area === id ? "bg-white text-blue-600 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>
           <Icon size={15} /> {label}
         </button>
       ))}
@@ -668,14 +668,14 @@ export default function Onboarding() {
   );
   if (area === "contracts") {
     return (
-      <div className="min-h-screen bg-slate-50">
+      <div className="bg-slate-50" style={{ minHeight: "calc(100vh - 56px)" }}>
         <div className="bg-white border-b border-slate-200 px-5 max-md:px-3 py-2 flex items-center max-md:flex-wrap gap-y-1">{areaSwitch}<span className="text-[13px] text-slate-500">Probation · FDC · UDC contracts issued at onboarding — {COMPANY}</span></div>
         <ContractManagement />
       </div>
     );
   }
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="bg-slate-50" style={{ minHeight: "calc(100vh - 56px)" }}>
       <div className="bg-white border-b border-slate-200 px-5 max-md:px-3 flex items-center gap-2 max-md:flex-wrap max-md:gap-y-0">
         {areaSwitch}
         {LIST_TABS.map((t) => (
