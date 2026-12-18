@@ -699,11 +699,11 @@ export default function Onboarding() {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
               <tr>
-                <th className="text-left px-5 py-3">Employee</th>
-                <th className="text-left px-5 py-3">Position</th>
-                <th className="text-left px-5 py-3">{tab === "todo" ? "Stage" : "Progress"}</th>
-                <th className="text-left px-5 py-3">{tab === "complete" ? "Employee no" : tab === "todo" ? "Candidate" : "Induction"}</th>
-                <th className="text-right px-5 py-3">Action</th>
+                <th className="text-left px-5 max-md:px-2 py-3 max-md:py-2">Employee</th>
+                <th className="text-left px-5 max-md:px-2 py-3 max-md:py-2 max-md:hidden">Position</th>
+                <th className="text-left px-5 max-md:px-2 py-3 max-md:py-2">{tab === "todo" ? "Stage" : "Progress"}</th>
+                <th className="text-left px-5 max-md:px-2 py-3 max-md:py-2 max-md:hidden">{tab === "complete" ? "Employee no" : tab === "todo" ? "Candidate" : "Induction"}</th>
+                <th className="text-right px-5 max-md:px-2 py-3 max-md:py-2">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -711,15 +711,15 @@ export default function Onboarding() {
               {!loading && !list.length && <tr><td colSpan={5} className="px-5 py-8 text-center text-slate-400">Nothing here yet.</td></tr>}
               {list.map((r, i) => (
                 <tr key={r.no} className="border-t border-slate-100 hover:bg-slate-50/60">
-                  <td className="px-5 py-3">
-                    <div className="flex items-center gap-3">
+                  <td className="px-5 max-md:px-2 py-3 max-md:py-2">
+                    <div className="flex items-center gap-3 max-md:gap-2">
                       <Avatar name={r.name_en || r.name_kh} src={r.photo_id ? `/api/join/file?id=${r.photo_id}` : null} idx={i} />
-                      <div><div className="font-bold text-slate-900">{r.name_en || r.name_kh || "—"}</div><div className="text-[12px] text-slate-500">{r.phone || ""}</div></div>
+                      <div className="min-w-0"><div className="font-bold text-slate-900">{r.name_en || r.name_kh || "—"}</div><div className="text-[12px] text-slate-500 max-md:hidden">{r.phone || ""}</div><div className="md:hidden text-[12px] text-slate-500">{r.position || "—"} · <span className="font-mono">{tab === "complete" ? r.employee_no : r.no}</span></div></div>
                     </div>
                   </td>
-                  <td className="px-5 py-3 text-slate-700">{r.position || "—"}{r.department ? <div className="text-[12px] text-slate-400">{r.department}</div> : null}</td>
-                  <td className="px-5 py-3">
-                    {tab === "todo" ? <span className="text-[11px] font-bold rounded border border-amber-200 bg-amber-50 text-amber-700 px-2 py-0.5">{r.stage === "ready" ? "READY TO HIRE" : "ONBOARDING CONFIRM"}</span>
+                  <td className="px-5 max-md:px-2 py-3 max-md:py-2 text-slate-700 max-md:hidden">{r.position || "—"}{r.department ? <div className="text-[12px] text-slate-400">{r.department}</div> : null}</td>
+                  <td className="px-5 max-md:px-2 py-3 max-md:py-2">
+                    {tab === "todo" ? <span className="inline-block text-[11px] font-bold rounded border border-amber-200 bg-amber-50 text-amber-700 px-2 py-0.5 max-md:px-1 max-md:text-[10px]">{r.stage === "ready" ? "READY TO HIRE" : <>ONBOARDING<span className="max-md:hidden"> </span><br className="md:hidden" />CONFIRM</>}</span>
                       : tab === "draft" ? (
                         <div className="flex flex-col gap-1 items-start">
                           {(() => { const i = Math.max(0, FORM_TABS.findIndex((x) => x.id === r.last_tab)); return <span className="text-[11px] font-bold rounded border border-blue-200 bg-blue-50 text-blue-700 px-2 py-0.5">STEP {i + 1} / {FORM_TABS.length} · {FORM_TABS[i].label}</span>; })()}
@@ -728,10 +728,10 @@ export default function Onboarding() {
                       )
                       : <span className="text-[11px] font-bold rounded border border-emerald-200 bg-emerald-50 text-emerald-700 px-2 py-0.5">ACTIVE STAFF</span>}
                   </td>
-                  <td className="px-5 py-3 font-mono text-[13px] text-slate-600">{tab === "complete" ? r.employee_no : r.no}{tab === "complete" && r.start_date ? <div className="font-sans text-[11px] text-slate-400">starts {new Date(`${r.start_date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</div> : null}</td>
-                  <td className="px-5 py-3 text-right">
-                    <button onClick={() => (tab === "todo" ? openCandidate(r.no) : openRecord(r.no))} className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 px-3 py-1.5 text-sm font-semibold hover:bg-blue-100">
-                      {tab === "todo" ? <><ClipboardCheck size={15} /> Start onboarding</> : tab === "draft" ? <><FileText size={15} /> Continue</> : <><Eye size={15} /> Open</>}
+                  <td className="px-5 max-md:px-2 py-3 max-md:py-2 font-mono text-[13px] text-slate-600 max-md:hidden">{tab === "complete" ? r.employee_no : r.no}{tab === "complete" && r.start_date ? <div className="font-sans text-[11px] text-slate-400">starts {new Date(`${r.start_date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</div> : null}</td>
+                  <td className="px-5 max-md:px-2 py-3 max-md:py-2 text-right">
+                    <button onClick={() => (tab === "todo" ? openCandidate(r.no) : openRecord(r.no))} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-blue-200 bg-blue-50 text-blue-700 px-3 max-md:px-2 py-1.5 text-sm font-semibold hover:bg-blue-100">
+                      {tab === "todo" ? <><ClipboardCheck size={15} /> <span className="max-md:hidden">Start onboarding</span><span className="md:hidden">Start</span></> : tab === "draft" ? <><FileText size={15} /> Continue</> : <><Eye size={15} /> Open</>}
                     </button>
                   </td>
                 </tr>

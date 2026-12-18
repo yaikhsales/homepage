@@ -262,40 +262,40 @@ export default function ContractManagement() {
   const forced = !!(s || filter);
 
   const Row = (c) => (
-    <div key={c.employee_no} onClick={() => setPerson(c.employee_no)} className="grid grid-cols-[1.4fr_1.2fr_80px_70px_80px_80px_60px_120px_1fr] items-center gap-2 px-4 py-1.5 border-t border-slate-50 text-[13px] hover:bg-blue-50/40 cursor-pointer">
-      <span className="font-semibold text-slate-800 truncate">{c.name_en} <span className="font-normal text-slate-400">{c.employee_no.slice(-4)}</span></span>
-      <span className="text-slate-500 truncate">{c.position || "—"}</span>
+    <div key={c.employee_no} onClick={() => setPerson(c.employee_no)} className="grid grid-cols-[1.4fr_1.2fr_80px_70px_80px_80px_60px_120px_1fr] max-md:grid-cols-[minmax(0,1fr)_auto_auto_auto] max-md:px-2 items-center gap-2 px-4 py-1.5 border-t border-slate-50 text-[13px] hover:bg-blue-50/40 cursor-pointer">
+      <span className="min-w-0"><span className="block font-semibold text-slate-800 truncate">{c.name_en} <span className="font-normal text-slate-400">{c.employee_no.slice(-4)}</span></span><span className="md:hidden block text-[11px] text-slate-500 truncate">{c.position || "—"} · ends {c.end ? fmt(c.end) : "open"}</span></span>
+      <span className="text-slate-500 truncate max-md:hidden">{c.position || "—"}</span>
       <span><WrapButton onClick={() => setWrap(c.employee_no)} /></span>
       <span className="flex items-center gap-1 min-w-0"><TypeTag t={c.type} />{c.sign_state === "draft" && <span className="text-[10px] font-bold text-amber-600" title="Draft — to sign">✎</span>}</span>
-      <span className="text-slate-600">{fmt(c.start)}</span>
-      <span className="text-slate-600">{c.end ? fmt(c.end) : "open"}</span>
-      <span className={`font-bold ${c.days_left !== null && c.days_left <= 30 ? (c.days_left < 0 ? "text-rose-600" : "text-amber-600") : "text-slate-500"}`}>{c.days_left ?? "—"}</span>
+      <span className="text-slate-600 max-md:hidden">{fmt(c.start)}</span>
+      <span className="text-slate-600 max-md:hidden">{c.end ? fmt(c.end) : "open"}</span>
+      <span className={`max-md:hidden font-bold ${c.days_left !== null && c.days_left <= 30 ? (c.days_left < 0 ? "text-rose-600" : "text-amber-600") : "text-slate-500"}`}>{c.days_left ?? "—"}</span>
       <Chip s={c.status} />
-      <Steps c={c} />
+      <span className="max-md:hidden"><Steps c={c} /></span>
     </div>
   );
 
   return (
-    <div className="p-4 flex flex-col gap-3 h-[calc(100vh-112px)] min-h-0">
-      <div className="flex gap-3 items-start">
+    <div className="p-4 max-md:p-2 flex flex-col gap-3 h-[calc(100vh-112px)] max-md:h-auto min-h-0">
+      <div className="flex max-md:flex-col gap-3 items-start max-md:items-stretch">
         <Calendar month={month} setMonth={setMonth} counts={counts} today={data.today} selected={day} onPick={setDay} />
         <div className="flex-1 min-w-0 space-y-2">
           <div className="flex flex-wrap gap-1.5">
-            <button onClick={() => setFilter("")} className={`rounded-full border px-3 py-1 text-[13px] font-semibold ${!filter ? "bg-slate-800 border-slate-800 text-white" : "border-slate-300 text-slate-600"}`}>All {items.length}</button>
-            <button onClick={() => setFilter(filter === "__draft" ? "" : "__draft")} className={`rounded-full border px-3 py-1 text-[13px] font-semibold border-amber-300 bg-amber-50 text-amber-700 ${filter === "__draft" ? "ring-2 ring-blue-300" : ""}`}>Draft · to sign {items.filter((c) => c.sign_state === "draft").length}</button>
+            <button onClick={() => setFilter("")} className={`rounded-full border px-3 max-md:px-2 py-1 text-[13px] max-md:text-[12px] font-semibold ${!filter ? "bg-slate-800 border-slate-800 text-white" : "border-slate-300 text-slate-600"}`}>All {items.length}</button>
+            <button onClick={() => setFilter(filter === "__draft" ? "" : "__draft")} className={`rounded-full border px-3 max-md:px-2 py-1 text-[13px] max-md:text-[12px] font-semibold border-amber-300 bg-amber-50 text-amber-700 ${filter === "__draft" ? "ring-2 ring-blue-300" : ""}`}>Draft · to sign {items.filter((c) => c.sign_state === "draft").length}</button>
             {STATUSES.map((st) => (
-              <button key={st} onClick={() => setFilter(filter === st ? "" : st)} className={`rounded-full border px-3 py-1 text-[13px] font-semibold ${filter === st ? "ring-2 ring-blue-300" : ""} ${STATUS_CLS[st]}`}>{st} {totals[st] || 0}</button>
+              <button key={st} onClick={() => setFilter(filter === st ? "" : st)} className={`rounded-full border px-3 max-md:px-2 py-1 text-[13px] max-md:text-[12px] font-semibold ${filter === st ? "ring-2 ring-blue-300" : ""} ${STATUS_CLS[st]}`}>{st} {totals[st] || 0}</button>
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <div className="relative"><Search size={15} className="absolute left-2.5 top-2.5 text-slate-400" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name / EMP no…" className="h-9 w-56 rounded-lg border border-slate-300 pl-8 pr-2 text-sm" /></div>
+            <div className="relative max-md:flex-1 max-md:min-w-0"><Search size={15} className="absolute left-2.5 top-2.5 text-slate-400" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name / EMP no…" className="h-9 w-56 max-md:w-full rounded-lg border border-slate-300 pl-8 pr-2 text-sm" /></div>
             <div className="relative ml-auto">
               <button onClick={() => setBell((b) => !b)} className="relative inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13px] font-semibold text-slate-700">
                 <Bell size={16} /> Approvals
                 {unread.length > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] rounded-full bg-rose-600 text-white text-[10px] font-bold leading-[18px] px-1">{unread.length}</span>}
               </button>
               {bell && (
-                <div className="absolute right-0 top-11 z-20 w-80 rounded-xl border border-slate-200 bg-white shadow-xl p-2 max-h-80 overflow-y-auto">
+                <div className="absolute right-0 top-11 z-20 w-80 max-md:w-[calc(100vw-24px)] rounded-xl border border-slate-200 bg-white shadow-xl p-2 max-h-80 overflow-y-auto">
                   {!data.notifications.length && <div className="text-sm text-slate-400 p-3">No approvals.</div>}
                   {data.notifications.map((n) => (
                     <button key={n.id} onClick={async () => { await post({ action: "read", id: n.id }); load(); }} className={`w-full text-left rounded-lg p-2 text-[13px] ${n.read ? "text-slate-400" : "bg-indigo-50 text-slate-800"}`}>
@@ -307,7 +307,7 @@ export default function ContractManagement() {
               )}
             </div>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-3 text-[12px] text-slate-600 grid grid-cols-3 gap-2">
+          <div className="rounded-xl border border-slate-200 bg-white p-3 text-[12px] text-slate-600 grid grid-cols-3 gap-2 max-md:hidden">
             <div><b className="text-slate-800">Default lengths</b><br />Workers {DEFAULT_MONTHS.worker} months · Staff {DEFAULT_MONTHS.staff} · Management / executives {DEFAULT_MONTHS.management}</div>
             <div><b className="text-slate-800">Approval</b><br />HR ✓ → department head ✓ → HR finalise (new dates written)</div>
             <div><b className="text-slate-800">Heads</b><br />{data.heads.filter((h) => h.department !== "Other").map((h) => `${h.department}: ${h.title}`).slice(0, 4).join(" · ")}…</div>
@@ -319,8 +319,8 @@ export default function ContractManagement() {
         <DayPanel day={day} rows={items.filter((c) => c.end === day)} heads={data.heads} onClose={() => setDay(null)} onDone={load} openPerson={setPerson} />
       ) : (
         <div className="rounded-xl border border-slate-200 bg-white flex-1 min-h-0 overflow-y-auto">
-          <div className="sticky top-0 z-10 grid grid-cols-[1.4fr_1.2fr_80px_70px_80px_80px_60px_120px_1fr] gap-2 px-4 py-2 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
-            <span>Employee</span><span>Position</span><span>Profile</span><span>Type</span><span>Start</span><span>End</span><span>Days</span><span>Status</span><span>Approval</span>
+          <div className="sticky top-0 z-10 grid grid-cols-[1.4fr_1.2fr_80px_70px_80px_80px_60px_120px_1fr] max-md:grid-cols-[minmax(0,1fr)_auto_auto_auto] max-md:px-2 gap-2 px-4 py-2 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
+            <span>Employee</span><span className="max-md:hidden">Position</span><span>Profile</span><span>Type</span><span className="max-md:hidden">Start</span><span className="max-md:hidden">End</span><span className="max-md:hidden">Days</span><span>Status</span><span className="max-md:hidden">Approval</span>
           </div>
           {tree.map(([dept, lines]) => {
             const people = [...lines.values()].flat();

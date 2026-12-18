@@ -406,7 +406,7 @@ export default function WrapSheet({ no, onClose, viewer: initialViewer = "hr" })
         {!data && !err && <div className="text-slate-400 text-sm py-10 text-center">Loading the wrap sheet…</div>}
         {data && (
           <>
-            <section><H id="profile" km="ប្រវត្តិរូប (ទម្រង់ ១៣ ផ្នែក)" en={`Profile · 13-tab induction${data.profile.induction_no ? ` · ${data.profile.induction_no}` : ""}`} icon={Briefcase} right={<span className="text-[10px] text-slate-400">{data.profile.source === "workforce" ? "from the workforce record (no induction form)" : data.profile.source === "imported" ? "imported record" : "from onboarding"}</span>} /><Profile data={data} /></section>
+            <section><H id="profile" km="ប្រវត្តិរូប (ទម្រង់ ១៣ ផ្នែក)" en={`Profile · 13-tab induction${data.profile.induction_no ? ` · ${data.profile.induction_no}` : ""}`} icon={Briefcase} right={<span className="text-[10px] text-slate-400 max-md:hidden">{data.profile.source === "workforce" ? "from the workforce record (no induction form)" : data.profile.source === "imported" ? "imported record" : "from onboarding"}</span>} /><Profile data={data} /></section>
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
               <section><H id="contracts" km="កិច្ចសន្យា" en="Contracts" icon={FileSignature} /><Contracts c={data.contracts} /></section>
               <section><H id="timeline" km="ប្រាក់ខែ និងការដំឡើងតំណែង" en="Salary & promotions timeline" icon={TrendingUp} /><Timeline items={data.timeline} canSalary={data.access.salary} /></section>

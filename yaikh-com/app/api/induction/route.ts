@@ -89,7 +89,7 @@ export async function GET(req: Request) {
       const p = await prefill(cand);
       return p ? NextResponse.json({ ok: true, item: { ...p, missing: missing(p.data) } }) : bad("Candidate not found.", 404);
     }
-    const docs = await col.find({}).sort({ updatedAt: -1 }).limit(300).toArray();
+    const docs = await col.find({ imported: { $ne: true } }).sort({ updatedAt: -1 }).limit(300).toArray(); // imported = old-system profiles (Wrap sheet), not onboarding
     const items = docs.map((d) => ({
       no: d.no, candidate_no: d.candidate_no || null, employee_no: d.employee_no || null, status: d.status, demo: !!d.demo,
       name_en: d.data?.name_en || "", name_kh: d.data?.name_kh || "", position: d.data?.position || "", department: d.data?.department || "",
