@@ -72,6 +72,7 @@ export async function GET(req: Request) {
     if (!s || seen.has(s.no)) break;
     seen.add(s.no); const sp = people.find((x) => x.no === s.no);
     chain.push({ no: s.no, name: s.name, position: sp?.position || "" }); cur = sp;
+    if (/general manager|managing director|\bceo\b/i.test(sp?.position || "")) break; // top of the chain
   }
   const vp = people.find((x) => x.no === viewer);
   const isHR = viewer === "hr" || (vp && /^(HR)$/i.test(vp.section || "")) || (vp && /\bHR\b|human resource/i.test(vp.position || ""));
@@ -81,8 +82,12 @@ export async function GET(req: Request) {
     || active.find((x) => x.no !== no && !chain.some((c) => c.no === x.no) && !/HR/i.test(x.section || ""));
 
   // ---- internal reads of the owning modules (same numbers those pages show)
-  const origin = u.origin;
-  const getJson = async (path: string) => { try { const r = await fetch(origin + path, { cache: "no-store" }); return r.ok ? await r.json() : null; } catch { return null; } };
+  // the app calls itself on its own port first (Railway: the public host is not reachable from inside), then the public origin
+  const bases = [`http://127.0.0.1:${process.env.PORT || 3000}`, u.origin];
+  const getJson = async (path: string) => {
+    for (const b of bases) { try { const r = await fetch(b + path, { cache: "no-store", signal: AbortSignal.timeout(8000) }); if (r.ok) return await r.json(); } catch { /* next */ } }
+    return null;
+  };
   const months = lastMonths(today, 12);
   const hire = String(p.hire_date || "");
   const attMonths = months.filter((m) => m >= ymOf(ATT_FROM) && (!hire || m >= ymOf(hire)));
@@ -176,7 +181,7 @@ export async function GET(req: Request) {
 
   // ---- timeline: salary + promotions in one line
   const tl: Doc[] = [];
-  if (hire) tl.push({ date: hire, kind: "hire", en: `Joined as ${(p.title_history?.[0]?.from) || p.position || "staff"}`, amount: canSalary ? basicOn(hire) : null, by: "HR" });
+  if (hire) tl.push({ date: hire, kind: "hire", en: `Joined as ${(p.title_history?.[0]?.to) || p.position || "staff"}`, amount: canSalary ? basicOn(hire) : null, by: "HR" });
   if (floorPaid) for (const m of MIN_HIST) if (hire && m.from > hire) tl.push({ date: m.from, kind: "min_wage", en: "Minimum wage (Prakas)", old: canSalary ? minOn(String(Number(m.from.slice(0, 4)) - 1) + "-06-01") : null, new: canSalary ? m.usd : null, future: m.from > today, by: "MoLVT" });
   for (const h of history) tl.push({ date: h.effective, kind: "raise", en: `${h.reason || "Raise"}`, old: canSalary ? h.old : null, new: canSalary ? h.new : null, by: h.by, ref: h.ref || null, future: String(h.effective) > today });
   for (const l of p.level_history || []) if (l.ref !== "hire") tl.push({ date: l.effective, kind: "level", en: `Level ${l.from || "—"} → ${l.level}`, from: l.from, to: l.level, by: l.by || (String(l.ref || "").startsWith("PE-") ? "HR (evaluation)" : "HR"), ref: l.ref, future: String(l.effective) > today });
