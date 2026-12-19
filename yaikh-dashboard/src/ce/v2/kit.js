@@ -47,7 +47,7 @@ export const Heading = ({ chip, chipTone, km, title, sub, right }) =>
 
 export const Card = ({ title, sub, right, children, className = "", pad = true }) =>
   h("section", { className: "rounded-xl border border-gray-200 bg-white " + (pad ? "p-4 " : "") + className },
-    (title || right) && h("div", { className: "flex flex-wrap items-start justify-between gap-2 mb-3" },
+    (title || right) && h("div", { className: "flex flex-wrap items-start justify-between gap-2 " + (pad ? "mb-3" : "px-4 py-3 border-b border-gray-100") },
       h("div", null, title && h("div", { className: "text-[15px] font-semibold text-gray-900" }, title), sub && h("div", { className: "text-[11px] text-gray-500" }, sub)),
       right || null),
     children);

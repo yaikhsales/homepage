@@ -63,7 +63,7 @@ export const StdTimeLibrary = () => {
           rows: shown,
           cols: [
             { key: "sel", label: h("input", { type: "checkbox", checked: allSel, onChange: () => setRows((rs) => rs.map((r) => (shown.includes(r) ? { ...r, sel: !allSel } : r))) }), render: (r) => h("input", { type: "checkbox", checked: r.sel, onChange: () => toggle(r.id) }) },
-            { key: "code", label: "Op Code", render: (r) => h("span", { className: "rounded-md bg-blue-50 px-2 py-0.5 font-mono text-[12px] font-bold text-blue-700" }, r.code) },
+            { key: "code", label: "Op Code", render: (r) => h("span", { className: "rounded-md bg-blue-50 px-2 py-0.5 whitespace-nowrap font-mono text-[12px] font-bold text-blue-700" }, r.code) },
             { key: "op", label: "Operation", render: (r) => h("span", { className: "font-semibold text-gray-800" }, r.op + (r.part ? " - " + r.part : "")) },
             { key: "cat", label: "Category" }, { key: "dept", label: "Department" },
             { key: "machine", label: "Machine", render: (r) => r.machine || "-" }, { key: "garment", label: "Garment" },
