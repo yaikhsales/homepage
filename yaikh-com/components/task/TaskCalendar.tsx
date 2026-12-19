@@ -397,8 +397,15 @@ export function TaskCalendar({ events, cursorMonth, overrides, onSetStatus, onSe
   const onGo     = (id: string) => setStatus(id, "go");
 
   const upcomingCount = useMemo(() => {
-    const cutoff = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    return events.filter((e) => new Date(e.date) >= cutoff).length;
+    const cutoffIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    // An event counts as upcoming if ANY of its dates are still ahead: a
+    // multi-session workshop stays in the count until its last session is
+    // over, not when its first one passed.
+    return events.filter((e) => {
+      const dates = Array.isArray(e.dates) && e.dates.length ? e.dates : [e.date];
+      if (dates.some((d) => d >= cutoffIso)) return true;
+      return (e.endDate || e.date) >= cutoffIso;
+    }).length;
   }, [events, today]);
 
   const prev = shiftMonth(cursor.y, cursor.m, -1);
