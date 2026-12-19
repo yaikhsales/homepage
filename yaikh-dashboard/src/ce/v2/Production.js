@@ -30,7 +30,7 @@ const seedStyles = () => [
   ["YAIBB37", 1, "BO-7714", "Polo Shirt", "Knit", "60/40 CVC pique", "220 GSM", "S-XXL", 8000, 4, "Approved", 2],
   ["YAICC22", 2, "CB-0412", "Outerwear", "Fleece", "80/20 CVC fleece", "320 GSM", "S-XL", 5000, 2, "Approved", 1],
   ["YAIDD20", 3, "NT-1188", "Trousers", "Knit", "100% Cotton terry", "280 GSM", "S-XXL", 6500, 2, "Sampling", 1],
-  ["YAIAA80", 0, "BS-2655", "Swimwear", "Knit", "78/22 Nylon spandex", "210 GSM", "XS-XL", 9000, 5, "Development", 1],
+  ["YAIAA80", 0, "BS-2655", "Swimwear", "Knit", "78/22 Nylon spandex", "210 GSM", "XS-XL", 9000, 5, "Approved", 2],
   ["YAIBB41", 1, "BO-7790", "Jacket", "Woven", "100% Polyester", "120 GSM", "S-XXL", 3000, 2, "Development", 1],
 ].map(([fsn, b, bsn, garment, fabric, comp, weight, sizes, qty, colors, status, nv], i) => {
   const set = OPSETS[garment];
@@ -214,6 +214,12 @@ export const LineBalancing = () => {
   const maxLoad = Math.max(...stations.map((s) => s.load));
   const bal = (t / (stations.length * maxLoad)) * 100;
   const W = 640, H = 200, P = 34, bw = (W - P - 10) / stations.length;
+  // try every crew size near the current one; keep the best balance efficiency (ties → fewer operators)
+  const autoBalance = () => {
+    let best = null;
+    for (let n = Math.max(8, ops - 8); n <= ops + 8; n++) { const sts = balance(b.ops, t / n), mx = Math.max(...sts.map((x) => x.load)), e = (t / (sts.length * mx)) * 100; if (!best || e > best.e + 0.05) best = { n, e, out: Math.floor((n * mins * (eff / 100)) / t) }; }
+    setOps(best.n); toast("Auto balance: " + best.n + " operators → balance " + best.e.toFixed(1) + "% · " + best.out.toLocaleString() + " pcs/day (was " + bal.toFixed(1) + "%)");
+  };
   const y = (v) => H - 22 - (v / (Math.max(maxLoad, taktSmv) * 1.15)) * (H - 34);
   return h(Shell, { km: "តុល្យភាពខ្សែផលិតកម្ម", title: "Line Balancing", wide: true },
     toastNode,
@@ -221,7 +227,7 @@ export const LineBalancing = () => {
       h("div", { className: "flex flex-wrap items-end gap-3 mb-3" },
         h("label", { className: "text-[12px]" }, h("div", { className: "font-semibold text-gray-600" }, "Operation breakdown"), h(Select, { value: b.id, onChange: (v) => navigate(CE + "/line-balancing/" + v), options: st.breakdowns.map((x) => ({ value: x.id, label: x.style + " · " + x.garment + " (v" + x.version + ")" })) })),
         [["Operators", ops, setOps], ["Working minutes / day", mins, setMins], ["Target efficiency %", eff, setEff]].map(([l, v, set]) => h("label", { key: l, className: "text-[12px] w-36" }, h("div", { className: "font-semibold text-gray-600" }, l), h(Input, { type: "number", value: v, onChange: (e) => set(Math.max(1, Number(e.target.value) || 1)) }))),
-        h("span", { className: "ml-auto flex gap-2" }, h(Btn, { onClick: () => toast("Re-balanced (demo)") }, "⚡ Auto balance"), h(Btn, { tone: "blue", onClick: () => navigate(CE + "/machine-layout") }, "Send to Machine Layout →"))),
+        h("span", { className: "ml-auto flex gap-2" }, h(Btn, { onClick: autoBalance }, "⚡ Auto balance"), h(Btn, { tone: "blue", onClick: () => navigate(CE + "/machine-layout") }, "Send to Machine Layout →"))),
       h("div", { className: "grid grid-cols-2 md:grid-cols-6 gap-2 mb-3" }, [["Total SMV", fmt(t, 3)], ["Target / day", target.toLocaleString() + " pcs"], ["Target / hour", fmt(target / (mins / 60), 0) + " pcs"], ["Takt SMV / station", fmt(taktSmv, 3)], ["Stations", stations.length], ["Balance efficiency", fmt(bal, 1) + "%"]].map(([l, v]) =>
         h("div", { key: l, className: "rounded-xl border border-gray-200 bg-white px-3 py-2" }, h("div", { className: "text-[10px] font-semibold uppercase text-gray-500" }, l), h("div", { className: "text-[18px] font-bold " + (l === "Balance efficiency" ? (bal >= 85 ? "text-emerald-600" : "text-amber-600") : "") }, v)))),
       h(Card, { title: "Station load vs takt", sub: "Each bar is one operator station; the red line is takt. Bars above the line are bottlenecks.", className: "mb-3" },

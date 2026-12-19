@@ -27,7 +27,7 @@ const world = () => {
     const ops = opsOf(st), smv = ceTotalSmv(ops);
     const opers = l.slots.filter((s) => s.worker).length;
     const target = Math.floor((opers * MIN_DAY * EFF_T) / 100 / smv);
-    const hourly = HOURS.map((hr, i) => Math.round((target / 8) * rnd(l.name + hr, 0.8, 1.04) * (i === 0 ? 0.82 : i === 5 ? 0.9 : 1)));
+    const hourly = HOURS.map((hr, i) => Math.round((target / 8) * rnd(l.name + hr, 0.86, 1.1) * (i === 0 ? 0.84 : i === 5 ? 0.92 : 1)));
     const out = hourly.reduce((a, b) => a + b, 0);
     const eff = (out * smv) / (opers * MIN_DAY) * 100;
     const cost = opers * WAGE + LINE_OH, minutes = opers * MIN_DAY * DAYS;
@@ -60,13 +60,14 @@ const Bars = ({ bars, line, unit = "", height = 180, fmtV = (v) => fmt(v, 0) }) 
     h("div", { className: "absolute inset-x-0 flex", style: { top: height + 4 } }, bars.map((b, i) => h("div", { key: i, className: "flex-1 text-center text-[10px] text-gray-500 leading-tight truncate px-0.5" }, b.label, b.sub && h("div", { className: "text-gray-400" }, b.sub)))));
 };
 // line chart: series [{name, color, pts:[numbers]}], x labels
-const Lines = ({ series, xs, height = 170, max, unit = "" }) => {
-  const mx = max || Math.max(...series.flatMap((s) => s.pts)) * 1.1;
-  const X = (i) => 4 + (i / (xs.length - 1)) * 92, Y = (v) => height - 14 - (v / mx) * (height - 24);
+const Lines = ({ series, xs, height = 170, max, min = 0, unit = "" }) => {
+  const vals = series.flatMap((s) => s.pts).filter((v) => v != null);
+  const mx = max || Math.max(...vals) * 1.1, mn = min === "auto" ? Math.min(...vals) * 0.9 : min;
+  const X = (i) => 4 + (i / (xs.length - 1)) * 92, Y = (v) => height - 14 - ((v - mn) / (mx - mn)) * (height - 24);
   return h("div", null,
     h("svg", { viewBox: `0 0 100 ${height}`, preserveAspectRatio: "none", className: "w-full", style: { height } },
-      [0.25, 0.5, 0.75, 1].map((f) => h("line", { key: f, x1: 4, x2: 96, y1: Y(mx * f), y2: Y(mx * f), stroke: "#e5e7eb", strokeWidth: 0.4, vectorEffect: "non-scaling-stroke" })),
-      series.map((s) => h("polyline", { key: s.name, points: s.pts.map((v, i) => X(i) + "," + Y(v)).join(" "), fill: "none", stroke: s.color, strokeWidth: 2, strokeDasharray: s.dash ? "4 3" : undefined, vectorEffect: "non-scaling-stroke" }))),
+      [0.25, 0.5, 0.75, 1].map((f) => h("line", { key: f, x1: 4, x2: 96, y1: Y(mn + (mx - mn) * f), y2: Y(mn + (mx - mn) * f), stroke: "#e5e7eb", strokeWidth: 0.4, vectorEffect: "non-scaling-stroke" })),
+      series.map((s) => h("polyline", { key: s.name, points: s.pts.map((v, i) => (v == null ? null : X(i) + "," + Y(v))).filter(Boolean).join(" "), fill: "none", stroke: s.color, strokeWidth: 2, strokeDasharray: s.dash ? "4 3" : undefined, vectorEffect: "non-scaling-stroke" }))),
     h("div", { className: "flex justify-between px-[4%] text-[10px] text-gray-500" }, xs.map((x, i) => h("span", { key: i }, x))),
     h("div", { className: "mt-1 flex flex-wrap gap-3 text-[11px]" }, series.map((s) => h("span", { key: s.name, className: "inline-flex items-center gap-1" }, h("span", { className: "w-3 h-0.5", style: { background: s.color } }), s.name)), unit && h("span", { className: "text-gray-400" }, unit)));
 };
@@ -118,7 +119,7 @@ export const StyleCostingV2 = () => {
     h(Head, { km: "ការគណនាតម្លៃ FOB តាមម៉ូដ", title: "Style Costing", sub: "FOB per piece built up from fabric, trims, wash, print and CM. CM = the style's SMV × the effective cost per minute of the line that sews it (see CPM)." }),
     h(Kpis, { items: [["Styles costed", rows.length], ["Average FOB", money(rows.reduce((a, r) => a + r.c.fob, 0) / rows.length, 2), "blue"], ["Average CM", money(rows.reduce((a, r) => a + r.c.cm, 0) / rows.length, 2), "green"], ["Below buyer price", rows.filter((r) => r.c.quote < r.c.fob).length, "red", "quote < cost"]] }),
     h(Card, { title: "Cost per piece by style", sub: "stacked FOB build-up (USD)" }, h("div", { className: "space-y-2" }, rows.map((r) => h("div", { key: r.id, className: "flex items-center gap-2 cursor-pointer", onClick: () => setOpen(r) },
-      h("div", { className: "w-20 text-[12px] font-semibold text-blue-700" }, r.id), h("div", { className: "flex-1 flex h-5 rounded overflow-hidden bg-gray-100" }, parts(r.c).map(([k, v, col]) => h("div", { key: k, title: k + " " + money(v, 2), style: { width: (v / 9) * 100 + "%", background: col } }))),
+      h("div", { className: "w-20 text-[12px] font-semibold text-blue-700" }, r.id), h("div", { className: "flex-1 flex h-5 rounded overflow-hidden bg-gray-100" }, parts(r.c).map(([k, v, col]) => h("div", { key: k, title: k + " " + money(v, 2), style: { width: (v / (Math.max(...rows.map((x) => x.c.fob)) * 1.04)) * 100 + "%", background: col } }))),
       h("div", { className: "w-16 text-right text-[12px] font-bold tabular-nums" }, money(r.c.fob, 2))))),
       h("div", { className: "mt-3 flex flex-wrap gap-3 text-[11px]" }, parts(rows[0].c).map(([k, , col]) => h("span", { key: k, className: "inline-flex items-center gap-1" }, h("span", { className: "w-2.5 h-2.5 rounded-sm", style: { background: col } }), k)))),
     h("div", { className: "mt-3" }, h(Card, { title: "Costing sheet", pad: false, right: h(Btn, { small: true, onClick: () => csv("style-costing.csv", [["Style", "Garment", "SMV", "CPM", "Fabric", "Trims", "CM", "FOB", "Buyer price"], ...rows.map((r) => [r.id, r.s.garment, fmt(r.c.smv, 3), fmt(r.c.ecpm, 4), fmt(r.c.fabric, 2), fmt(r.c.trims, 2), fmt(r.c.cm, 2), fmt(r.c.fob, 2), r.c.quote])]) }, "Export CSV") },
@@ -173,7 +174,7 @@ export const CpmV2 = () => {
   return h(Shell, { km: "ថ្លៃដើមក្នុងមួយនាទី", title: "CPM — Cost per Minute" },
     h(Head, { km: "ថ្លៃដើមក្នុងមួយនាទី តាមខ្សែផលិតកម្ម", title: "CPM — Cost per Minute", sub: "Line cost per month ÷ minutes available = CPM at 100%. Divided by the line's real efficiency it is the effective CPM — what each SMV minute really costs (used by Style Costing)." }),
     h(Kpis, { items: [["Factory effective CPM", "$" + fmt(avg, 4), "blue"], ["Best line", w.lines.slice().sort((a, b) => a.ecpm - b.ecpm)[0].name, "green"], ["Wage / operator", money(WAGE) + "/mo"], ["Overhead / line", money(LINE_OH) + "/mo"]] }),
-    h(Card, { title: "Effective CPM trend", sub: "USD per SMV minute, last 6 months" }, h(Lines, { series: w.lines.map((l, i) => ({ name: l.name + " · " + l.style, color: ["#2563eb", "#059669", "#f59e0b", "#db2777"][i], pts: trend(l) })), xs: MONTHS })),
+    h(Card, { title: "Effective CPM trend", sub: "USD per SMV minute, last 6 months" }, h(Lines, { series: w.lines.map((l, i) => ({ name: l.name + " · " + l.style, color: ["#2563eb", "#059669", "#f59e0b", "#db2777"][i], pts: trend(l) })), xs: MONTHS, min: "auto", unit: "USD / min" })),
     h("div", { className: "mt-3" }, h(Card, { title: "CPM by line", pad: false }, h(Table, { rows: w.lines.map((l) => ({ ...l, id: l.name })), onRow: setOpen, cols: [
       { key: "name", label: "Line", render: (l) => h("b", { className: "text-blue-700" }, l.name) }, { key: "style", label: "Style", render: (l) => l.style + " · " + l.garment }, { key: "opers", label: "Operators", right: true },
       { key: "cost", label: "Monthly cost", right: true, render: (l) => money(l.cost) }, { key: "min", label: "Minutes", right: true, render: (l) => l.minutes.toLocaleString() }, { key: "cpm", label: "CPM @100%", right: true, render: (l) => "$" + fmt(l.cpm, 4) },
@@ -274,7 +275,7 @@ export const LearningCurveV2 = () => {
     h(Head, { km: "ការរីកចម្រើនរបស់កម្មករថ្មី", title: "Learning Curve", sub: "New operators' daily efficiency since they joined, against the factory's standard curve (60% by day 8, 80% by day 22). Click a name to show or hide it." }),
     h(Kpis, { items: [["New operators", news.length, null, "last 30 days"], ["On or above curve", news.filter((n) => n.now >= std[Math.min(29, n.days - 1)]).length, "green"], ["Behind curve", news.filter((n) => n.now < std[Math.min(29, n.days - 1)] - 5).length, "red"], ["Avg days to 60%", fmt(news.filter((n) => n.hit).reduce((a, n) => a + n.hit, 0) / Math.max(1, news.filter((n) => n.hit).length), 1), "blue"]] }),
     h(Card, { title: "Efficiency by day since joining", sub: "dashed = standard curve" },
-      h(Lines, { series: [{ name: "Standard", color: "#94a3b8", dash: true, pts: std }, ...news.filter((n) => pick.includes(n.id)).map((n) => ({ name: n.name, color: n.color, pts: [...n.pts, ...Array(30 - n.days).fill(null)].map((v) => (v == null ? n.pts[n.pts.length - 1] : v)) }))], xs, max: 100, unit: "%" })),
+      h(Lines, { series: [{ name: "Standard", color: "#94a3b8", dash: true, pts: std }, ...news.filter((n) => pick.includes(n.id)).map((n) => ({ name: n.name, color: n.color, pts: [...n.pts, ...Array(30 - n.days).fill(null)] }))], xs, max: 100, unit: "%" })),
     h("div", { className: "mt-3" }, h(Card, { title: "New operators", pad: false }, h(Table, { dense: true, rows: news, onRow: (n) => setPick((p) => (p.includes(n.id) ? p.filter((x) => x !== n.id) : [...p, n.id])), cols: [
       { key: "s", label: "", render: (n) => h("span", { className: "inline-block w-3 h-3 rounded-full border", style: { background: pick.includes(n.id) ? n.color : "transparent", borderColor: n.color } }) },
       { key: "name", label: "Operator", render: (n) => h("b", null, n.name) }, { key: "line", label: "Line", render: (n) => n.line + " " + n.st }, { key: "op", label: "Operation" }, { key: "joined", label: "Joined" }, { key: "days", label: "Days", right: true },
@@ -354,11 +355,12 @@ export const LinePlanV2 = () => {
   const w = world();
   const [toast, toastNode] = useToast();
   const plan = w.lines.map((l, i) => {
-    const nextSt = w.prod.styles.filter((s) => s.fsn !== l.style)[(i * 2 + 1) % (w.prod.styles.length - 1)], nops = opsOf(nextSt);
+    const queue = [...w.prod.styles.filter((s) => !w.lines.some((x) => x.style === s.fsn)), ...w.prod.styles.filter((s) => s.status === "Approved")].filter((s) => s.fsn !== l.style);
+    const nextSt = queue[i % queue.length], nops = opsOf(nextSt);
     const nd = need(nops), have = l.slots.filter((s) => s.machine).reduce((a, s) => ({ ...a, [s.mtype]: (a[s.mtype] || 0) + 1 }), {});
     const moves = [...new Set([...Object.keys(nd), ...Object.keys(have)])].map((k) => ({ k, keep: Math.min(nd[k] || 0, have[k] || 0), add: Math.max(0, (nd[k] || 0) - (have[k] || 0)), out: Math.max(0, (have[k] || 0) - (nd[k] || 0)) }));
     const changes = moves.reduce((a, m) => a + m.add + m.out, 0), hrs = +(changes * 0.35 + 1.5).toFixed(1);
-    const remain = Math.max(0, l.st.qty - Math.round(l.target * rnd(l.name + "done", 8, 22))), days = Math.ceil(remain / l.target);
+    const remain = Math.round(l.st.qty * rnd(l.name + "left", 0.22, 0.68)), days = Math.max(1, Math.ceil(remain / l.target));
     return { id: l.name, l, nextSt, moves, changes, hrs, remain, days, date: (() => { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); })(), mech: MECH[i % MECH.length] };
   });
   const [open, setOpen] = useState(null);
