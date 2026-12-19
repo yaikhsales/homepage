@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
 import { useLocation, useNavigate, Outlet } from "react-router-dom";
+import { PageSpinner } from "./lazyPage";
 import {
   Search,
   ChevronRight,
@@ -1315,7 +1316,7 @@ const AppLayout = () => {
             )}
           </>
         ) : (
-          <Outlet />
+          <Suspense fallback={<PageSpinner />}><Outlet /></Suspense>
         )}
       </main>
 

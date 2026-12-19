@@ -1,163 +1,168 @@
-import YQMSHub, { QCWorkspace, QualityMonitoring } from './yqms/YQMSHub';
-import React from "react";
+import React, { Suspense } from "react";
+import lazyPage, { PageSpinner } from "./lazyPage";
 import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import AppLayout from "./AppLayout";
 import { TranslationProvider } from "./translate/TranslationContext";
 
 // Import all view components
-import TrainingGridView from "./views/TrainingGridView";
-import TimelineView from "./views/TimelineView";
-import SubMenuView from "./views/SubMenuView";
-import TableView from "./views/TableView";
 // eslint-disable-next-line no-unused-vars
 import SupportTicketView from "./views/SupportTicketView";
-import SupportTicketManagement from "./support-tickets/support-ticket-management";
-import OrgChart from "./hr/OrgChart";
-import Employees from "./hr/Employees";
-import Employee from "./hr/Employee";
-import Headcount from "./hr/Headcount";
-import Sections from "./hr/Sections";
 // eslint-disable-next-line no-unused-vars
 // eslint-disable-next-line no-unused-vars
 import SystemAnalysisView from "./views/SystemAnalysisView";
-import ManagementDashboard from "./views/ManagementDashboard";
 // eslint-disable-next-line no-unused-vars
 import ShopGridView from "./views/ShopGridView";
-import ImageView from "./views/ImageView";
-import IframeView from "./views/IframeView";
-import VerifyPR from "./accountant/verify-pr";
-import ApprovalPR from "./accountant/approval-pr";
-import PayPR from "./accountant/pay-pr";
-import ChecklistAttendance from "./yhr/checklist-attendance";
-import YHR from "./yhr/index";
-import SpeakUp from "./speak-up/speak-up";
-import FireAlarm from "./fire-alarm/fire-alarm";
-import CCTV from "./cctv/cctv";
-import Recruitment from "./yhr/recruitment";
-import Interview from "./yhr/interview";
-import Onboarding from "./yhr/onboarding";
-import BenefitProfile from "./yhr/benefit-profile";
-import Resign from "./yhr/resign";
-import TrainingRecord from "./yhr/training-record";
-import HrCalendar from "./yhr/hr-calendar";
-import Payroll from "./salary-bill/payroll";
-import PayrollBill from "./salary-bill/payroll-bill";
-import SalesModule from "./sales/SalesModule";
-import VisaWorkPermit from "./yhr/visa-work-permit";
-import Canteen from "./yhr/canteen";
-import NSSF from "./yhr/NSSF";
-import BenefitDeduction from "./yhr/benefit-deduction";
-import PerfEval from "./yhr/perf-eval";
-import IdCardHub from "./yhr/id-card";
-import HrReports from "./yhr/hr-reports";
-import GovAgent from "./yhr/gov-agent";
-import MonthlySalary from "./salary-bill/monthly-salary";
-import MyPayslip from "./yhr/my-payslip";
-import YhrLeave from "./yhr/leave";
-import YhrAttendance from "./yhr/attendance";
-import AttendanceHub from "./yhr/attendance-hub";
-import MyTeam from "./yhr/my-team";
-import WeeklyIncentive from "./salary-bill/weekly-incentive";
-import PermitManagement from "./yhr/permit-management";
-import TaxOnSalary from "./salary-bill/tos-bill";
-import HrSettings from "./yhr/hr-settings";
-import ResignPayment from "./salary-bill/resign-payment";
-import SalaryBill from "./salary-bill/salary-bill";
-import BillClaim from "./bill-claim/bill-claim";
-import ShippingBill from "./shipping-bill/shipping-bill";
-import CE from "./ce/ce";
-import OperationBreakdown from "./ce/OperationBreakdown";
-import LinePlanning from "./ce/LinePlanning";
-import Avma from "./ce/Avma";
-import GarmentAnalysis from "./ce/GarmentAnalysis";
-import IeMaster from "./ce/IeMaster";
-import MachineFloor from "./ce/MachineFloor";
-import ProductionFloor from "./ce/ProductionFloor";
 import ModuleFrame from "./components/ModuleFrame";
-import Cpm from "./ce/Cpm";
-import StyleCosting from "./ce/StyleCosting";
-import CostCentres from "./ce/CostCentres";
-import Certificates from "./csr/Certificates";
-import AuditPlan from "./csr/AuditPlan";
-import Checklist from "./csr/Checklist";
-import DigitalAudit from "./csr/DigitalAudit";
-import AirSensors from "./csr/AirSensors";
-import AirSeries from "./csr/AirSeries";
-import ShowListRequest from "./purchase-request/show-list-request";
-import MasterList from "./purchase-request/master-list";
-import MyConfirmReceived from "./purchase-request/my-confirm-received";
-import PurchaseRequisitionForm from "./purchase-request/purchase-requisition-form";
-import EnergyMeters from "./csr/EnergyMeters";
-import SwitchBoards from "./csr/SwitchBoards";
-import EnergySource from "./csr/EnergySource";
-import WaterMeters from "./csr/WaterMeters";
-import WasteDaily from "./csr/WasteDaily";
-import BoilerAsh from "./csr/BoilerAsh";
-import Chemical from "./csr/Chemical";
-import AirSwitches from "./csr/AirSwitches";
-import SolarDashboard from "./energy/solar-dashboard";
-import RequestWorkerForm from "./temp-worker-request/request-worker-form";
-import RequestWorkerList from "./temp-worker-request/request-worker-list";
-import BillRecord from "./bill-record/bill-record";
-import Water from "./water/index";
-import GatePass from "./gatepass/gatepass";
-import Visitor from "./gatepass/visitor";
-import MeetingRoom from "./meeting-room/meeting-room";
-import CarBooking from "./car-booking/car-booking";
-import FaceScan from "./cctv/face-scan";
-import MyFaceScan from "./cctv/my-face-scan";
-import SystemAnalyze from "./system-analyze/system-analyze";
-import YTMShop from "./ytm-shop/ytm-shop";
-import YTM from "./ytm/ytm";
-import YShop from "./y-shop/y-shop";
-import TrafficLight from "./traffic-light/traffic-light";
-import SOPMap from "./views/SOPMap";
-import FactoryWorkflow from "./views/FactoryWorkflow";
-import PWIP from "./PWIP/pwip";
-import CallOut from "./Call-out/call-out";
-import Training from "./training/training";
-import WelcomePage from "./welcome-page";
-import HappyNewYear from "./happy-new-year";
 import QCFile from "./yqms/qc-file";
 import PreProductionMeeting from "./yqms/PPM/pre-production-meeting";
 import FinCheckDashboard from "./yqms/Fin-check/index";
-import ShippingRequest from "./shipping/ShippingRequest";
-import MoneyClaim from "./money-claim/money-claim";
-import AutoPost from "./autopost/AutoPost";
 
 // FC Module Components
-import MrpView from "./mrp/MrpView";
-import DeptView from "./deptview/DeptView";
-import YwipFlow from "./ywip/YwipFlow";
-import FourDP from "./fourdp/FourDP";
-import LineLive from "./fourdp/LineLive";
-import CutPlan from "./ypi/CutPlan";
-import MaterialPortal from "./ypi/MaterialPortal";
-import TechPack from "./ypi/TechPack";
-import SamplePlan from "./ypi/SamplePlan";
-import Costing from "./ypi/Costing";
-import WarehouseMap from "./fc/WarehouseMap";
-import LocationPlan from "./fc/LocationPlan";
-import Calculator from "./fc/Calculator";
-import SewingStations from "./yqms/SewingStations";
 import CuttingInspection from "./yqms/CuttingInspection";
 import FinalInspection from "./yqms/FinalInspection";
 
 import DecorationQuality from "./yqms/decoration/DecorationQuality";
 import BuyerFinalInspection from "./yqms/BuyerFinalInspection";
-import SupplierEvaluation from "./yqms/SupplierEvaluation";
-import CustomerComplainCap from "./yqms/CustomerComplainCap";
-import YQMSReport from "./yqms/YQMSReport";
 // eslint-disable-next-line no-unused-vars
 import YQMSGlobalDashboard from "./yqms/YQMSGlobalDashboard";
-import HumidityReportList from "./yqms/HumidityReport/show-list";
-import QCRovingDashboard from "./yqms/Fin-check/Dashboard/QCRovingDashboard";
-import CuttingDashboard from "./yqms/Fin-check/Dashboard/CuttingDashboard";
 import CuttingPanel from "./yqms/Cutting-panel";
-import SewingQuality from "./yqms/SewingQuality";
+
+// Route pages load on demand (code-split) — see lazyPage.js
+const YQMSHub = lazyPage(() => import("./yqms/YQMSHub"));
+const QCWorkspace = lazyPage(() => import("./yqms/YQMSHub"), "QCWorkspace");
+const QualityMonitoring = lazyPage(() => import("./yqms/YQMSHub"), "QualityMonitoring");
+const TrainingGridView = lazyPage(() => import("./views/TrainingGridView"));
+const TimelineView = lazyPage(() => import("./views/TimelineView"));
+const SubMenuView = lazyPage(() => import("./views/SubMenuView"));
+const TableView = lazyPage(() => import("./views/TableView"));
+const SupportTicketManagement = lazyPage(() => import("./support-tickets/support-ticket-management"));
+const OrgChart = lazyPage(() => import("./hr/OrgChart"));
+const Employees = lazyPage(() => import("./hr/Employees"));
+const Employee = lazyPage(() => import("./hr/Employee"));
+const Headcount = lazyPage(() => import("./hr/Headcount"));
+const Sections = lazyPage(() => import("./hr/Sections"));
+const ManagementDashboard = lazyPage(() => import("./views/ManagementDashboard"));
+const ImageView = lazyPage(() => import("./views/ImageView"));
+const IframeView = lazyPage(() => import("./views/IframeView"));
+const VerifyPR = lazyPage(() => import("./accountant/verify-pr"));
+const ApprovalPR = lazyPage(() => import("./accountant/approval-pr"));
+const PayPR = lazyPage(() => import("./accountant/pay-pr"));
+const ChecklistAttendance = lazyPage(() => import("./yhr/checklist-attendance"));
+const YHR = lazyPage(() => import("./yhr/index"));
+const SpeakUp = lazyPage(() => import("./speak-up/speak-up"));
+const FireAlarm = lazyPage(() => import("./fire-alarm/fire-alarm"));
+const CCTV = lazyPage(() => import("./cctv/cctv"));
+const Recruitment = lazyPage(() => import("./yhr/recruitment"));
+const Interview = lazyPage(() => import("./yhr/interview"));
+const Onboarding = lazyPage(() => import("./yhr/onboarding"));
+const BenefitProfile = lazyPage(() => import("./yhr/benefit-profile"));
+const Resign = lazyPage(() => import("./yhr/resign"));
+const TrainingRecord = lazyPage(() => import("./yhr/training-record"));
+const HrCalendar = lazyPage(() => import("./yhr/hr-calendar"));
+const Payroll = lazyPage(() => import("./salary-bill/payroll"));
+const PayrollBill = lazyPage(() => import("./salary-bill/payroll-bill"));
+const SalesModule = lazyPage(() => import("./sales/SalesModule"));
+const VisaWorkPermit = lazyPage(() => import("./yhr/visa-work-permit"));
+const Canteen = lazyPage(() => import("./yhr/canteen"));
+const NSSF = lazyPage(() => import("./yhr/NSSF"));
+const BenefitDeduction = lazyPage(() => import("./yhr/benefit-deduction"));
+const PerfEval = lazyPage(() => import("./yhr/perf-eval"));
+const IdCardHub = lazyPage(() => import("./yhr/id-card"));
+const HrReports = lazyPage(() => import("./yhr/hr-reports"));
+const GovAgent = lazyPage(() => import("./yhr/gov-agent"));
+const MonthlySalary = lazyPage(() => import("./salary-bill/monthly-salary"));
+const MyPayslip = lazyPage(() => import("./yhr/my-payslip"));
+const YhrLeave = lazyPage(() => import("./yhr/leave"));
+const YhrAttendance = lazyPage(() => import("./yhr/attendance"));
+const AttendanceHub = lazyPage(() => import("./yhr/attendance-hub"));
+const MyTeam = lazyPage(() => import("./yhr/my-team"));
+const WeeklyIncentive = lazyPage(() => import("./salary-bill/weekly-incentive"));
+const PermitManagement = lazyPage(() => import("./yhr/permit-management"));
+const TaxOnSalary = lazyPage(() => import("./salary-bill/tos-bill"));
+const HrSettings = lazyPage(() => import("./yhr/hr-settings"));
+const ResignPayment = lazyPage(() => import("./salary-bill/resign-payment"));
+const SalaryBill = lazyPage(() => import("./salary-bill/salary-bill"));
+const BillClaim = lazyPage(() => import("./bill-claim/bill-claim"));
+const ShippingBill = lazyPage(() => import("./shipping-bill/shipping-bill"));
+const CE = lazyPage(() => import("./ce/ce"));
+const OperationBreakdown = lazyPage(() => import("./ce/OperationBreakdown"));
+const LinePlanning = lazyPage(() => import("./ce/LinePlanning"));
+const Avma = lazyPage(() => import("./ce/Avma"));
+const GarmentAnalysis = lazyPage(() => import("./ce/GarmentAnalysis"));
+const IeMaster = lazyPage(() => import("./ce/IeMaster"));
+const MachineFloor = lazyPage(() => import("./ce/MachineFloor"));
+const ProductionFloor = lazyPage(() => import("./ce/ProductionFloor"));
+const Cpm = lazyPage(() => import("./ce/Cpm"));
+const StyleCosting = lazyPage(() => import("./ce/StyleCosting"));
+const CostCentres = lazyPage(() => import("./ce/CostCentres"));
+const Certificates = lazyPage(() => import("./csr/Certificates"));
+const AuditPlan = lazyPage(() => import("./csr/AuditPlan"));
+const Checklist = lazyPage(() => import("./csr/Checklist"));
+const DigitalAudit = lazyPage(() => import("./csr/DigitalAudit"));
+const AirSensors = lazyPage(() => import("./csr/AirSensors"));
+const AirSeries = lazyPage(() => import("./csr/AirSeries"));
+const ShowListRequest = lazyPage(() => import("./purchase-request/show-list-request"));
+const MasterList = lazyPage(() => import("./purchase-request/master-list"));
+const MyConfirmReceived = lazyPage(() => import("./purchase-request/my-confirm-received"));
+const PurchaseRequisitionForm = lazyPage(() => import("./purchase-request/purchase-requisition-form"));
+const EnergyMeters = lazyPage(() => import("./csr/EnergyMeters"));
+const SwitchBoards = lazyPage(() => import("./csr/SwitchBoards"));
+const EnergySource = lazyPage(() => import("./csr/EnergySource"));
+const WaterMeters = lazyPage(() => import("./csr/WaterMeters"));
+const WasteDaily = lazyPage(() => import("./csr/WasteDaily"));
+const BoilerAsh = lazyPage(() => import("./csr/BoilerAsh"));
+const Chemical = lazyPage(() => import("./csr/Chemical"));
+const AirSwitches = lazyPage(() => import("./csr/AirSwitches"));
+const SolarDashboard = lazyPage(() => import("./energy/solar-dashboard"));
+const RequestWorkerForm = lazyPage(() => import("./temp-worker-request/request-worker-form"));
+const RequestWorkerList = lazyPage(() => import("./temp-worker-request/request-worker-list"));
+const BillRecord = lazyPage(() => import("./bill-record/bill-record"));
+const Water = lazyPage(() => import("./water/index"));
+const GatePass = lazyPage(() => import("./gatepass/gatepass"));
+const Visitor = lazyPage(() => import("./gatepass/visitor"));
+const MeetingRoom = lazyPage(() => import("./meeting-room/meeting-room"));
+const CarBooking = lazyPage(() => import("./car-booking/car-booking"));
+const FaceScan = lazyPage(() => import("./cctv/face-scan"));
+const MyFaceScan = lazyPage(() => import("./cctv/my-face-scan"));
+const SystemAnalyze = lazyPage(() => import("./system-analyze/system-analyze"));
+const YTMShop = lazyPage(() => import("./ytm-shop/ytm-shop"));
+const YTM = lazyPage(() => import("./ytm/ytm"));
+const YShop = lazyPage(() => import("./y-shop/y-shop"));
+const TrafficLight = lazyPage(() => import("./traffic-light/traffic-light"));
+const SOPMap = lazyPage(() => import("./views/SOPMap"));
+const FactoryWorkflow = lazyPage(() => import("./views/FactoryWorkflow"));
+const PWIP = lazyPage(() => import("./PWIP/pwip"));
+const CallOut = lazyPage(() => import("./Call-out/call-out"));
+const Training = lazyPage(() => import("./training/training"));
+const WelcomePage = lazyPage(() => import("./welcome-page"));
+const HappyNewYear = lazyPage(() => import("./happy-new-year"));
+const ShippingRequest = lazyPage(() => import("./shipping/ShippingRequest"));
+const MoneyClaim = lazyPage(() => import("./money-claim/money-claim"));
+const AutoPost = lazyPage(() => import("./autopost/AutoPost"));
+const MrpView = lazyPage(() => import("./mrp/MrpView"));
+const DeptView = lazyPage(() => import("./deptview/DeptView"));
+const YwipFlow = lazyPage(() => import("./ywip/YwipFlow"));
+const FourDP = lazyPage(() => import("./fourdp/FourDP"));
+const LineLive = lazyPage(() => import("./fourdp/LineLive"));
+const CutPlan = lazyPage(() => import("./ypi/CutPlan"));
+const MaterialPortal = lazyPage(() => import("./ypi/MaterialPortal"));
+const TechPack = lazyPage(() => import("./ypi/TechPack"));
+const SamplePlan = lazyPage(() => import("./ypi/SamplePlan"));
+const Costing = lazyPage(() => import("./ypi/Costing"));
+const WarehouseMap = lazyPage(() => import("./fc/WarehouseMap"));
+const LocationPlan = lazyPage(() => import("./fc/LocationPlan"));
+const Calculator = lazyPage(() => import("./fc/Calculator"));
+const SewingStations = lazyPage(() => import("./yqms/SewingStations"));
+const SupplierEvaluation = lazyPage(() => import("./yqms/SupplierEvaluation"));
+const CustomerComplainCap = lazyPage(() => import("./yqms/CustomerComplainCap"));
+const YQMSReport = lazyPage(() => import("./yqms/YQMSReport"));
+const HumidityReportList = lazyPage(() => import("./yqms/HumidityReport/show-list"));
+const QCRovingDashboard = lazyPage(() => import("./yqms/Fin-check/Dashboard/QCRovingDashboard"));
+const CuttingDashboard = lazyPage(() => import("./yqms/Fin-check/Dashboard/CuttingDashboard"));
+const SewingQuality = lazyPage(() => import("./yqms/SewingQuality"));
+const QualityModule = lazyPage(() => import("./yqms/standard/QualityModule"));
 
 
-import QualityModule from "./yqms/standard/QualityModule";
 
 export default function App() {
   const navigate = useNavigate();
@@ -165,6 +170,7 @@ export default function App() {
 
   return (
     <TranslationProvider>
+      <Suspense fallback={<PageSpinner />}>
       <Routes>
         <Route path="/quality-pad/:moduleKey" element={<QualityModule floor />} />
         <Route path="/welcome" element={<WelcomePage />} />
@@ -721,6 +727,7 @@ export default function App() {
           <Route path=":moduleId" element={<TableView onBack={handleBack} />} />
         </Route>
       </Routes>
+      </Suspense>
     </TranslationProvider>
   );
 }
