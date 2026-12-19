@@ -2,6 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+      /* Loading screen fallback (see #yai-boot in body): main.js failed to load, or nothing mounted after 20 s → Retry.
+         Registered first thing in <head>, before the app's deferred script tag. */
+      (function () {
+        var failed = false;
+        function fail() { failed = true; var b = document.getElementById('yai-boot'); if (b) b.className = 'failed'; }
+        window.addEventListener('error', function (e) {
+          var t = e && e.target;
+          if (t && t.tagName === 'SCRIPT' && /\/static\/js\//.test(t.src || '')) fail();
+        }, true);
+        document.addEventListener('DOMContentLoaded', function () { if (failed) fail(); });
+        setTimeout(fail, 20000);
+      })();
+    </script>
     <link rel="icon" href="%PUBLIC_URL%/logo.jpg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#1e293b" />
@@ -157,16 +171,6 @@
       <div class="err"><p class="km">មិនអាចផ្ទុកបានទេ</p><p class="en">Couldn’t load — tap to retry</p><p class="zh">加载失败，点击重试</p>
         <button type="button" onclick="location.reload()">Retry · ព្យាយាមម្ដងទៀត</button></div>
     </div></div>
-    <script>
-      /* main.js failed to load, or nothing mounted after 20 s → show Retry */
-      (function () {
-        function fail() { var b = document.getElementById('yai-boot'); if (b) b.className = 'failed'; }
-        window.addEventListener('error', function (e) {
-          var t = e && e.target;
-          if (t && t.tagName === 'SCRIPT' && /\/static\/js\//.test(t.src || '')) fail();
-        }, true);
-        setTimeout(fail, 20000);
-      })();
-    </script>
+
   </body>
 </html>
