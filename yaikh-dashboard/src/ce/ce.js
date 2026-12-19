@@ -7,9 +7,9 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Lock } from "lucide-react";
 import { NavCover, useScreenTop } from "../components/ScreenTop";
+import { CeIcon, COL_COLOR } from "./v2/icons";
 
 const h = React.createElement;
-const ICON = (f) => process.env.PUBLIC_URL + "/ce-icon/" + f;
 
 // live: released in the real CE v2 (Open →); otherwise Coming Soon (greyed, demo preview).
 export const CE_COLUMNS = [
@@ -57,7 +57,7 @@ export const CE_COLUMNS = [
 
 const KM = { fontFamily: "'Kantumruy Pro', 'Khmer OS Battambang', sans-serif" };
 
-const Card = ({ m, go }) => {
+const Card = ({ m, go, color }) => {
   const soon = !m.live;
   return h(
     "button",
@@ -73,7 +73,7 @@ const Card = ({ m, go }) => {
       ? h("div", { className: "w-[100px] h-[68px] rounded-lg bg-orange-50 flex flex-col items-center justify-center mb-2" },
           h("span", { className: "text-xl leading-none" }, "⚙️"),
           h("span", { className: "mt-1 text-[9px] font-bold tracking-widest text-orange-600" }, "TAXONOMY"))
-      : h("img", { src: ICON(m.img), alt: "", className: "w-[68px] h-[68px] object-contain mb-2 " + (soon ? "opacity-60" : "") }),
+      : h(CeIcon, { name: m.path, color: soon ? "#94a3b8" : color, size: 68, className: "mb-2" }),
     h("div", { className: "text-[11px] leading-tight " + (soon ? "text-gray-400" : "text-gray-500"), style: KM }, m.km),
     h("div", { className: "mt-0.5 text-[13px] font-semibold leading-tight " + (soon ? "text-gray-500" : "text-gray-900") },
       m.title,
@@ -121,7 +121,7 @@ const CE = () => {
           h("div", { className: "flex flex-col items-center mb-1" },
             h("span", { className: "text-[10px] text-gray-500", style: KM }, c.km),
             h("span", { className: "mt-0.5 rounded-full border px-3 py-0.5 text-[10px] font-bold tracking-widest " + c.chip }, c.label)),
-          c.items.map((m) => h(Card, { key: m.path, m, go }))
+          c.items.map((m) => h(Card, { key: m.path, m, go, color: COL_COLOR[c.key] }))
         )
       )
     ),
