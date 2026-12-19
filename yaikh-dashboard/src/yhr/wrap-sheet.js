@@ -368,7 +368,7 @@ export default function WrapSheet({ no, onClose, viewer: initialViewer = "hr" })
   return (
     <div className="ws-root yai-pa-popup fixed left-0 right-0 bottom-0 z-[320] bg-slate-100 flex flex-col text-slate-900 font-sans" style={{ top: NAV_BOTTOM }}>
       <style>{PRINT_CSS}</style>
-      {pdfBusy && data && createPortal(<div className="ws-pdf-src" style={{ position: "fixed", left: -10000, top: 0, zIndex: -1 }} ref={pdfRef}><PdfBody data={data} no={no} /></div>, document.body)}
+      {pdfBusy && data && !data.denied && createPortal(<div className="ws-pdf-src" style={{ position: "fixed", left: -10000, top: 0, zIndex: -1 }} ref={pdfRef}><PdfBody data={data} no={no} /></div>, document.body)}
       {/* header */}
       <div className="bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 shrink-0">
         <div className="w-11 h-11 rounded-full bg-blue-600 text-white flex items-center justify-center font-black shrink-0 overflow-hidden">
@@ -377,7 +377,7 @@ export default function WrapSheet({ no, onClose, viewer: initialViewer = "hr" })
         <div className="min-w-0">
           <div className="text-[12px] text-slate-500 leading-tight">{p?.name_kh}</div>
           <div className="text-base font-black leading-tight">{p?.name_en || "Loading…"} <span className="text-[11px] font-mono font-normal text-slate-500">{no}</span></div>
-          {p && <div className="text-[11px] text-slate-600 leading-tight">{p.position} · {p.section}{p.line ? ` · ${p.line}` : ""} · {p.worker_class} · since {fmt(p.hire_date)} ({yrs.toFixed(1)} y){p.id_card ? ` · ID ${p.id_card}` : ""}</div>}
+          {p && <div className="text-[11px] text-slate-600 leading-tight">{p.position} · {p.section}{p.line ? ` · ${p.line}` : ""}{p.worker_class ? ` · ${p.worker_class}` : ""} · since {fmt(p.hire_date)} ({yrs.toFixed(1)} y){p.id_card ? ` · ID ${p.id_card}` : ""}</div>}
         </div>
         <div className="text-[10px] uppercase tracking-widest font-black text-slate-400 hidden lg:block">ប្រវត្តិរូបបុគ្គលិក · Wrap sheet</div>
         <div className="ml-auto flex items-center gap-2 ws-noprint">
@@ -388,7 +388,7 @@ export default function WrapSheet({ no, onClose, viewer: initialViewer = "hr" })
               </select>
             </label>
           )}
-          <button disabled={!data || pdfBusy} onClick={() => setPdfBusy(true)} className="h-8 flex items-center gap-1.5 rounded-lg bg-slate-900 text-white px-2.5 text-[12px] font-bold disabled:opacity-60">{pdfBusy ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} A4 PDF</button>
+          <button disabled={!data || data.denied || pdfBusy} onClick={() => setPdfBusy(true)} className="h-8 flex items-center gap-1.5 rounded-lg bg-slate-900 text-white px-2.5 text-[12px] font-bold disabled:opacity-60">{pdfBusy ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} A4 PDF</button>
           {onClose && <button onClick={onClose} className="h-8 w-8 flex items-center justify-center rounded-lg border border-slate-300 bg-white" aria-label="Close"><X size={16} /></button>}
         </div>
       </div>
@@ -397,14 +397,22 @@ export default function WrapSheet({ no, onClose, viewer: initialViewer = "hr" })
         {SECTIONS.map(([id, km, en, Icon]) => (
           <button key={id} onClick={() => go(id)} className="shrink-0 flex items-center gap-1 rounded-md border border-slate-200 px-2 py-0.5 hover:bg-blue-50">
             <Icon size={13} className="text-blue-700" /><span className="leading-none text-left"><span className="block text-[11px] text-slate-500 leading-tight">{km}</span><span className="block text-[12px] font-bold leading-tight">{en}</span></span>
-            {id === "salary" && data && !data.access.salary && <Lock size={11} className="text-slate-400" />}
+            {data && (data.denied || (id === "salary" && !data.access.salary)) && <Lock size={11} className="text-slate-400" />}
           </button>
         ))}
       </div>
       <div className="ws-scroll flex-1 min-h-0 overflow-y-auto px-3 py-2 space-y-3">
         {err && <div className="text-rose-600 text-sm">{err}</div>}
         {!data && !err && <div className="text-slate-400 text-sm py-10 text-center">Loading the wrap sheet…</div>}
-        {data && (
+        {data && data.denied && (
+          <div className="max-w-md mx-auto mt-10 rounded-xl border border-slate-300 bg-white p-5 text-center">
+            <Lock size={28} className="mx-auto text-slate-400" />
+            <div className="mt-2 text-[13px] text-slate-500">មានតែផ្នែកធនធានមនុស្ស និងអ្នកគ្រប់គ្រងរបស់គាត់ទេ ដែលអាចបើកប្រវត្តិរូបនេះបាន</div>
+            <div className="text-[15px] font-black text-slate-800">{data.message}</div>
+            <div className="mt-1 text-[12px] text-slate-500">The wrap sheet holds ID, address and family details. Staff and workers can open their own.</div>
+          </div>
+        )}
+        {data && !data.denied && (
           <>
             <section><H id="profile" km="ប្រវត្តិរូប (ទម្រង់ ១៣ ផ្នែក)" en={`Profile · 13-tab induction${data.profile.induction_no ? ` · ${data.profile.induction_no}` : ""}`} icon={Briefcase} right={<span className="text-[10px] text-slate-400 max-md:hidden">{data.profile.source === "workforce" ? "from the workforce record (no induction form)" : data.profile.source === "imported" ? "imported record" : "from onboarding"}</span>} /><Profile data={data} /></section>
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">

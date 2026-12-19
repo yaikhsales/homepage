@@ -20,6 +20,8 @@
  *               recommendation "warning".
  * Access: salary sections (salary, raise amounts in timeline/performance) only for HR, the person's management
  * chain (supervisor → … → GM) and the person themself. Others get salary: null, access.salary false.
+ * Profile: a plain staff/worker viewer who is not the person, HR or in the chain gets { denied: true } only
+ * ("Only HR and their managers can open this profile"); leaders outside the chain see it without salary.
  * Demo site: the viewer comes from the query (mac.tl must take it from the signed-in user).
  */
 import { NextResponse } from "next/server";
@@ -77,9 +79,23 @@ export async function GET(req: Request) {
   const vp = people.find((x) => x.no === viewer);
   const isHR = viewer === "hr" || (vp && /^(HR)$/i.test(vp.section || "")) || (vp && /\bHR\b|human resource/i.test(vp.position || ""));
   const canSalary = !!(isHR || viewer === no || chain.some((c) => c.no === viewer));
-  const role = viewer === no ? "self" : isHR ? "hr" : chain.some((c) => c.no === viewer) ? "chain" : "other";
-  const colleague = active.find((x) => x.no !== no && x.section === p.section && !chain.some((c) => c.no === x.no) && !/HR/i.test(x.section || ""))
-    || active.find((x) => x.no !== no && !chain.some((c) => c.no === x.no) && !/HR/i.test(x.section || ""));
+  const LEAD = /(supervisor|manager|head|leader|chief|director)/i;
+  const vfull = vp ? await db.collection<Doc>("workforce_master").findOne({ no: viewer }, { projection: { _id: 0, role: 1, level: 1, position: 1 } }) : null;
+  const viewerLeads = !!vfull && (LEAD.test(vfull.position || "") || ["management", "executive", "supervisor"].includes(String(vfull.role || "")) || /^(leader|supervisor)/.test(String(vfull.level || "")));
+  const role = viewer === no ? "self" : isHR ? "hr" : chain.some((c) => c.no === viewer) ? "chain" : viewerLeads ? "leader" : "other";
+
+  // demo viewer choices: HR, self, the chain, a leader outside the chain, a plain colleague
+  const leader = active.find((x) => x.no !== no && LEAD.test(x.position || "") && !chain.some((c) => c.no === x.no) && !/HR/i.test(x.section || "") && x.section !== p.section)
+    || active.find((x) => x.no !== no && LEAD.test(x.position || "") && !chain.some((c) => c.no === x.no) && !/HR/i.test(x.section || ""));
+  const plain = active.find((x) => x.no !== no && x.section === p.section && !LEAD.test(x.position || "") && !chain.some((c) => c.no === x.no))
+    || active.find((x) => x.no !== no && !LEAD.test(x.position || "") && !/HR/i.test(x.section || "") && !chain.some((c) => c.no === x.no));
+  const viewers = [{ key: "hr", en: "HR" }, { key: no, en: `${p.name_en} (self)` }, ...chain.slice(0, 2).map((c) => ({ key: c.no, en: `${c.name} (${c.position || "manager"})` })),
+    ...(leader ? [{ key: leader.no, en: `${leader.name_en} (${leader.position || "leader"}, other dept)` }] : []),
+    ...(plain ? [{ key: plain.no, en: `${plain.name_en} (colleague, ${plain.position || "staff"})` }] : [])];
+  // plain staff / workers open only their OWN sheet (it holds ID, address, family)
+  if (role === "other") return NextResponse.json({ ok: true, denied: true, today,
+    person: { no: p.no, name_en: p.name_en, name_kh: p.name_kh, position: p.position || "", section: p.section, line: p.line, hire_date: p.hire_date },
+    access: { salary: false, profile: false, viewer, role }, viewers, message: "Only HR and their managers can open this profile." });
 
   // ---- internal reads of the owning modules (same numbers those pages show)
   // the app calls itself on its own port first (Railway: the public host is not reachable from inside), then the public origin
@@ -210,7 +226,7 @@ export async function GET(req: Request) {
       level: p.level || null, role: p.role || null, worker_class: p.worker_class || (isDirect ? "Direct" : "Indirect"), nssf_no: p.nssf_no, photo_id: p.photo_id || d.photo_id || null, id_card: d.id_card || p.id_card || null },
     profile, contracts: contract ? { ...contract, state: statusOf(contract as never, today) } : null,
     attendance, salary, timeline: tl, performance, training, discipline: disc,
-    access: { salary: canSalary, viewer, role },
-    chain, viewers: [{ key: "hr", en: "HR" }, { key: no, en: `${p.name_en} (self)` }, ...chain.slice(0, 2).map((c) => ({ key: c.no, en: `${c.name} (${c.position || "manager"})` })), ...(colleague ? [{ key: colleague.no, en: `${colleague.name_en} (colleague)` }] : [])],
+    access: { salary: canSalary, profile: true, viewer, role },
+    chain, viewers,
   });
 }
