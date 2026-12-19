@@ -88,13 +88,7 @@ const CE = lazyPage(() => import("./ce/ce"));
 const OperationBreakdown = lazyPage(() => import("./ce/OperationBreakdown"));
 const LinePlanning = lazyPage(() => import("./ce/LinePlanning"));
 const Avma = lazyPage(() => import("./ce/Avma"));
-const GarmentAnalysis = lazyPage(() => import("./ce/GarmentAnalysis"));
 const IeMaster = lazyPage(() => import("./ce/IeMaster"));
-const MachineFloor = lazyPage(() => import("./ce/MachineFloor"));
-const ProductionFloor = lazyPage(() => import("./ce/ProductionFloor"));
-const Cpm = lazyPage(() => import("./ce/Cpm"));
-const StyleCosting = lazyPage(() => import("./ce/StyleCosting"));
-const CostCentres = lazyPage(() => import("./ce/CostCentres"));
 const CeOpVideoHub = lazyPage(() => import("./ce/v2/OpVideo"), "OpVideoHub");
 const CeAiMotion = lazyPage(() => import("./ce/v2/OpVideo"), "AiMotion");
 const CeWorkHours = lazyPage(() => import("./ce/v2/OpVideo"), "WorkHours");
@@ -106,6 +100,18 @@ const CeGsdCodes = lazyPage(() => import("./ce/v2/StdTime"), "GsdCodes");
 const CeProductDev = lazyPage(() => import("./ce/v2/Production"), "ProductDevelopment");
 const CeBreakdownV2 = lazyPage(() => import("./ce/v2/Production"), "OperationBreakdownV2");
 const CeLineBalancing = lazyPage(() => import("./ce/v2/Production"), "LineBalancing");
+const CeGarmentAnalysis = lazyPage(() => import("./ce/v2/Preview"), "GarmentAnalysisV2");
+const CeStyleCosting = lazyPage(() => import("./ce/v2/Preview"), "StyleCostingV2");
+const CeCostCenters = lazyPage(() => import("./ce/v2/Preview"), "CostCentersV2");
+const CeCpm = lazyPage(() => import("./ce/v2/Preview"), "CpmV2");
+const CeProductivity = lazyPage(() => import("./ce/v2/Preview"), "ProductivityV2");
+const CeTeamPerf = lazyPage(() => import("./ce/v2/Preview"), "TeamPerformanceV2");
+const CeSkillInv = lazyPage(() => import("./ce/v2/Preview"), "SkillInventoryV2");
+const CeLearning = lazyPage(() => import("./ce/v2/Preview"), "LearningCurveV2");
+const CeDowntimes = lazyPage(() => import("./ce/v2/Preview"), "DowntimesV2");
+const CeMachineAlloc = lazyPage(() => import("./ce/v2/Preview"), "MachineAllocationV2");
+const CeMachineReq = lazyPage(() => import("./ce/v2/Preview"), "MachineRequirementV2");
+const CeLinePlan = lazyPage(() => import("./ce/v2/Preview"), "LinePlanV2");
 const CeMachineLayout = lazyPage(() => import("./ce/v2/Machine"), "MachineLayoutV2");
 const CeMachineInventory = lazyPage(() => import("./ce/v2/Machine"), "MachineInventory");
 const Certificates = lazyPage(() => import("./csr/Certificates"));
@@ -341,25 +347,26 @@ export default function App() {
           <Route path="ce/machine-layout" element={<CeMachineLayout />} />
           <Route path="ce/machine-layout/:line/:view" element={<CeMachineLayout />} />
           <Route path="ce/machine-inventory" element={<CeMachineInventory />} />
-          <Route path="ce/line-plan" element={<MachineFloor lens="mechanic" onBack={handleBack} />} />
-          <Route path="ce/machine-requirement" element={<MachineFloor lens="requirement" onBack={handleBack} />} />
+          <Route path="ce/line-plan" element={<CeLinePlan />} />
+          <Route path="ce/machine-requirement" element={<CeMachineReq />} />
+          <Route path="ce/machine-allocation" element={<CeMachineAlloc />} />
           <Route path="ce/standard-time-library" element={<CeStdTimeLibrary />} />
-          <Route path="ce/garment-analysis" element={<GarmentAnalysis onBack={handleBack} />} />
+          <Route path="ce/garment-analysis" element={<CeGarmentAnalysis />} />
           <Route path="ce/product-development" element={<CeProductDev />} />
           <Route path="ce/product-development/:id" element={<CeProductDev />} />
           <Route path="ce/operation-breakdown" element={<CeBreakdownV2 />} />
           <Route path="ce/operation-breakdown/:id" element={<CeBreakdownV2 />} />
           <Route path="ce/line-planning" element={<LinePlanning onBack={handleBack} />} />
-          <Route path="ce/cpm" element={<Cpm onBack={handleBack} />} />
-          <Route path="ce/style-costing" element={<StyleCosting onBack={handleBack} />} />
-          <Route path="ce/cost-centers" element={<CostCentres onBack={handleBack} />} />
+          <Route path="ce/cpm" element={<CeCpm />} />
+          <Route path="ce/style-costing" element={<CeStyleCosting />} />
+          <Route path="ce/cost-centers" element={<CeCostCenters />} />
           <Route path="ce/line-balancing" element={<CeLineBalancing />} />
           <Route path="ce/line-balancing/:id" element={<CeLineBalancing />} />
-          <Route path="ce/productivity" element={<ProductionFloor lens="productivity" onBack={handleBack} />} />
-          <Route path="ce/team-performance" element={<ProductionFloor lens="team" onBack={handleBack} />} />
-          <Route path="ce/skill-inventory" element={<ProductionFloor lens="skill" onBack={handleBack} />} />
-          <Route path="ce/learning-curve" element={<ProductionFloor lens="learning" onBack={handleBack} />} />
-          <Route path="ce/downtimes" element={<ProductionFloor lens="downtime" onBack={handleBack} />} />
+          <Route path="ce/productivity" element={<CeProductivity />} />
+          <Route path="ce/team-performance" element={<CeTeamPerf />} />
+          <Route path="ce/skill-inventory" element={<CeSkillInv />} />
+          <Route path="ce/learning-curve" element={<CeLearning />} />
+          <Route path="ce/downtimes" element={<CeDowntimes />} />
           <Route path="ce/:view" element={<MrpView module="ce" label="CE" onBack={handleBack} />} />
           {/* old CE addresses keep working */}
           <Route path="standard-time" element={<Navigate to="/dashboard/ce/operation-library" replace />} />
