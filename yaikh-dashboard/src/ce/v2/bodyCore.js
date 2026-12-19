@@ -165,8 +165,8 @@ export function analyseFace(S, faces, t) {
     f.ema = f.ema ? Object.fromEntries(EMOTIONS.map((k) => [k, f.ema[k] + (e.p[k] - f.ema[k]) * a])) : e.p;
     const top = EMOTIONS.reduce((b, k) => (f.ema[k] > f.ema[b] ? k : b), "neutral");
     const onWork = (e.look > 0.3 || x.pitch > 15) && Math.abs(x.yaw) < 70;
-    // eyelids drop when looking down at the work and when smiling (squint) — discount both; hysteresis 0.45 / 0.3
-    const lid = e.blink - 0.5 * e.look - 0.35 * e.squint, closed = f.closed ? lid > 0.3 : lid > 0.5;
+    // eyelids drop when looking down at the work and when smiling (squint) — discount both; hysteresis 0.5 / 0.3
+    const lid = e.blink - 0.5 * e.look - 0.7 * e.squint, closed = f.closed ? lid > 0.3 : lid > 0.5;
     f.cur = { emo: top, p: f.ema, onWork, closed, yaw: x.yaw, pitch: x.pitch, blink: e.blink, look: e.look, jaw: e.jaw };
     f.box = x.box; f.lastSeen = t;
     if (dt <= 0) return;
@@ -190,8 +190,9 @@ function matchFaces(S, faces, t) {
   const out = [];
   [...faces].sort((a, b) => b.box.w * b.box.h - a.box.w * a.box.h).slice(0, 3).forEach((x) => {
     const c = { x: x.box.x + x.box.w / 2, y: x.box.y + x.box.h / 2 };
-    let best = null, bd = 0.15;
-    S.faces.forEach((f) => { if (!f.box || t - f.lastSeen > 2 || out.some((o) => o.f === f)) return; const d = Math.hypot(f.box.x + f.box.w / 2 - c.x, f.box.y + f.box.h / 2 - c.y); if (d < bd) { bd = d; best = f; } });
+    // same face = nearest known face within ~1.5 face widths (a face that was hidden comes back with its old id)
+    let best = null, bd = Infinity; const lim = Math.max(0.2, 1.5 * x.box.w);
+    S.faces.forEach((f) => { if (!f.box || out.some((o) => o.f === f)) return; const d = Math.hypot(f.box.x + f.box.w / 2 - c.x, f.box.y + f.box.h / 2 - c.y) + Math.min(3, t - f.lastSeen) * 0.02; if (d < lim && d < bd) { bd = d; best = f; } });
     if (!best) { if (S.faces.length >= 6) return; best = newFace(S.nextId++); S.faces.push(best); }
     out.push({ f: best, x });
   });

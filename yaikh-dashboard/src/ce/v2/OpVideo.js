@@ -448,7 +448,7 @@ const PostureTimeline = ({ workers, len, t, onSeek }) => h("div", { className: "
 const EmotionTrend = ({ bins, len, t, onSeek }) => {
   const W = 600, H = 120, n = Math.max(1, Math.ceil(len)), bw = W / n;
   return h("div", null,
-    h("svg", { viewBox: `0 0 ${W} ${H + 34}`, className: "w-full", preserveAspectRatio: "none" },
+    h("svg", { viewBox: `0 0 ${W} ${H + 34}`, className: "w-full block", style: { height: 150 }, preserveAspectRatio: "none" },
       bins.map((b) => { let y = H; return h("g", { key: b.t, onClick: () => onSeek(b.t), style: { cursor: "pointer" } },
         b.face ? EMOTIONS.map((k) => { const hh = b.p[k] * H * b.face; y -= hh; return h("rect", { key: k, x: b.t * bw, y, width: bw + 0.5, height: hh, fill: EMO_COL[k] }); }) : null,
         h("rect", { x: b.t * bw, y: H + 6, width: bw + 0.5, height: 10, fill: b.face ? (b.on > 0.5 ? "#22c55e" : "#64748b") : "#1e293b" }),

@@ -90,7 +90,7 @@ export default function BodyStage({ kind, src, mirror, speed, onLive, onPassDone
     const W = v.videoWidth || 1280, H = v.videoHeight || 720; if (c.width !== W) c.width = W; if (c.height !== H) c.height = H;
     const g = c.getContext("2d"); g.clearRect(0, 0, W, H);
     const fs = Math.max(12, W / 60); g.font = `600 ${fs}px ui-monospace, Menlo, monospace`;
-    const tag = (txt, x, y, col) => { const tw = g.measureText(txt).width + 10; const ty = Math.max(0, Math.min(H - fs - 8, y)); g.fillStyle = "rgba(15,23,42,.78)"; g.fillRect(x, ty, tw, fs + 8); g.fillStyle = col; g.fillText(txt, x + 5, ty + fs + 1); };
+    const tag = (txt, x0, y, col) => { const tw = g.measureText(txt).width + 10; const x = Math.max(0, Math.min(W - tw, x0)); const ty = Math.max(0, Math.min(H - fs - 8, y)); g.fillStyle = "rgba(15,23,42,.78)"; g.fillRect(x, ty, tw, fs + 8); g.fillStyle = col; g.fillText(txt, x + 5, ty + fs + 1); };
     if (kind === "pose") {
       (last.current || []).forEach((m) => {
         const lm = m.lm; if (!lm) return;
