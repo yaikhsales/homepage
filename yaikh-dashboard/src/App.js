@@ -318,6 +318,7 @@ export default function App() {
           <Route path="ce/avma/:type" element={<Avma onBack={handleBack} />} />
           <Route path="ce/operation-video" element={<Navigate to="/dashboard/ce/avma" replace />} />
           <Route path="ce/ie-master" element={<IeMaster onBack={handleBack} />} />
+          <Route path="ce/settings" element={<IeMaster onBack={handleBack} />} />
           <Route path="ce/machine-layout" element={<MachineFloor lens="machine" onBack={handleBack} />} />
           <Route path="ce/line-plan" element={<MachineFloor lens="mechanic" onBack={handleBack} />} />
           <Route path="ce/machine-requirement" element={<MachineFloor lens="requirement" onBack={handleBack} />} />
