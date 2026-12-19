@@ -17,6 +17,7 @@ import { TaskCalendar, type TaskEvent } from "./TaskCalendar";
 import { TeamTaskList } from "./TeamTaskList";
 import { TaskFilterBar, keyOf, type MonthKey } from "./TaskFilterBar";
 import { YaiEventsPanel } from "./YaiEventsPanel";
+import { ParticipantsPanel } from "./ParticipantsPanel";
 
 const IDLE_MS = 5 * 60_000; // 5 minutes
 
@@ -44,7 +45,7 @@ export function TaskPageInner({ viewer, events: initialEvents, teamOptions }: {
   // Two halves of this page do different jobs: triaging what the scout
   // found, and running our own events. They were stacked on one scroll and
   // got in each other's way, so they are tabs.
-  const [tab, setTab] = useState<"task" | "events">("task");
+  const [tab, setTab] = useState<"task" | "events" | "participants">("task");
 
   const shiftCursor = useCallback((delta: number) => {
     setCursorMonth((mk) => {
@@ -174,6 +175,7 @@ export function TaskPageInner({ viewer, events: initialEvents, teamOptions }: {
           {([
             ["task", "Task"],
             ["events", "Yai events"],
+            ["participants", "Participants"],
           ] as const).map(([value, label]) => (
             <button
               key={value}
@@ -194,7 +196,7 @@ export function TaskPageInner({ viewer, events: initialEvents, teamOptions }: {
           ))}
         </div>
 
-        {tab === "task" ? (
+        {tab === "task" && (
           <>
             <TaskCalendar
               events={filteredEvents}
@@ -221,7 +223,9 @@ export function TaskPageInner({ viewer, events: initialEvents, teamOptions }: {
               onSetAssignee={setAssignee}
             />
           </>
-        ) : (
+        )}
+
+        {tab === "events" && (
           <YaiEventsPanel
             events={events}
             onCreated={addEvent}
@@ -229,6 +233,14 @@ export function TaskPageInner({ viewer, events: initialEvents, teamOptions }: {
             onUpdated={(id, patch) =>
               setEvents((prev) => prev.map((ev) => (ev.id === id ? { ...ev, ...patch } : ev)))
             }
+          />
+        )}
+
+        {tab === "participants" && (
+          <ParticipantsPanel
+            events={events
+              .filter((e) => e.origin === "manual")
+              .map((e) => ({ id: e.id, title: e.title, titleKm: e.titleKm, slug: e.slug }))}
           />
         )}
       </div>

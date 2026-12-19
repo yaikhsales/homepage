@@ -1,0 +1,160 @@
+"use client";
+
+/* Participants tab — a flat list of everyone who has signed up for any of
+ * our events. Separate from the calendar, since what matters here is the
+ * person and their contact, not the day.
+ *
+ * Reads both /api/events (to resolve the event name) and
+ * /api/registrations (the roster). Comments and social links are left as
+ * a TODO — a later tab will grow them in.
+ */
+
+import { useEffect, useMemo, useState } from "react";
+
+type Registration = {
+  id: string;
+  eventId: string;
+  name: string;
+  email?: string;
+  phone?: string;
+  telegram?: string;
+  contactMethod?: string;
+  contactVia?: string[];
+  checkInCode?: string;
+  attendDays?: string[];
+  chosenDate?: string;
+  createdAt?: string;
+};
+
+type EventLite = {
+  id: string;
+  title: string;
+  titleKm?: string;
+  slug?: string;
+};
+
+function longDate(iso: string): string {
+  const d = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+}
+
+export function ParticipantsPanel({ events }: { events: EventLite[] }) {
+  const [regs, setRegs] = useState<Registration[]>([]);
+  const [state, setState] = useState<"loading" | "ok" | "err">("loading");
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    setState("loading");
+    fetch("/api/registrations", { credentials: "same-origin" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.statusText)))
+      .then((d) => {
+        if (d?.ok && Array.isArray(d.registrations)) { setRegs(d.registrations); setState("ok"); }
+        else setState("err");
+      })
+      .catch(() => setState("err"));
+  }, []);
+
+  const eventById = useMemo(() => {
+    const m = new Map<string, EventLite>();
+    for (const e of events) m.set(e.id, e);
+    return m;
+  }, [events]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return regs;
+    return regs.filter((r) =>
+      [r.name, r.email, r.phone, r.telegram, r.checkInCode].some((v) => (v || "").toLowerCase().includes(q))
+    );
+  }, [regs, query]);
+
+  // Sort most recent first — the newly-signed-up person is the one you
+  // most likely want to reach.
+  const rows = useMemo(() => {
+    return [...filtered].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  }, [filtered]);
+
+  return (
+    <section className="rounded-lg border border-[#d9d3c1] bg-[#eceadf] p-4 sm:p-5">
+      <header className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
+        <div>
+          <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-700">
+            Participants · {regs.length}
+          </div>
+          <p className="mt-1 text-[11px] text-gray-500">
+            Everyone who signed up for one of our events. Comments and social links come later.
+          </p>
+        </div>
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search name, email, phone, Telegram, code…"
+          className="w-64 rounded border border-gray-300 bg-white px-3 py-1.5 text-[12px] outline-none focus:border-yai-orange"
+        />
+      </header>
+
+      {state === "loading" && <p className="text-[12px] text-gray-500">Loading…</p>}
+      {state === "err" && <p className="text-[12px] text-rose-600">Could not load participants.</p>}
+
+      {state === "ok" && rows.length === 0 && (
+        <p className="text-[12px] text-gray-500">Nobody yet.</p>
+      )}
+
+      {state === "ok" && rows.length > 0 && (
+        <div className="overflow-x-auto rounded-md border border-gray-200 bg-white">
+          <table className="w-full text-left text-[12px]">
+            <thead>
+              <tr className="border-b border-gray-200 bg-gray-50 text-[10px] uppercase tracking-wider text-gray-500">
+                <th className="py-2 px-3 font-bold">Code</th>
+                <th className="py-2 px-3 font-bold">Name</th>
+                <th className="py-2 px-3 font-bold">Contact</th>
+                <th className="py-2 px-3 font-bold">Event</th>
+                <th className="py-2 px-3 font-bold">Day</th>
+                <th className="py-2 px-3 font-bold">Signed up</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => {
+                const ev = eventById.get(r.eventId);
+                const via = r.contactVia && r.contactVia.length ? r.contactVia : (r.contactMethod ? [r.contactMethod] : []);
+                const detail: Record<string, string> = {
+                  email: r.email || "", phone: r.phone || "", telegram: r.telegram ? `@${r.telegram}` : "",
+                };
+                const days = (r.attendDays && r.attendDays.length ? r.attendDays : r.chosenDate ? [r.chosenDate] : [])
+                  .map(longDate).join(" + ");
+                return (
+                  <tr key={r.id} className="border-b border-gray-100 align-top last:border-0">
+                    <td className="py-2 px-3 font-mono font-bold tracking-wider text-yai-orange">{r.checkInCode || "—"}</td>
+                    <td className="py-2 px-3 font-semibold text-yai-navy">{r.name}</td>
+                    <td className="py-2 px-3 text-gray-700">
+                      {via.length === 0 ? "—" : via.map((v) => (
+                        <div key={v}>
+                          <span className="text-gray-500">{v.charAt(0).toUpperCase() + v.slice(1)}:</span>{" "}
+                          {detail[v] || "—"}
+                        </div>
+                      ))}
+                    </td>
+                    <td className="py-2 px-3 text-gray-700">
+                      {ev ? (
+                        <a href={ev.slug ? `/${ev.slug}` : `/e/${ev.id}`}
+                          className="text-yai-navy underline decoration-gray-300 hover:decoration-yai-orange">
+                          {ev.title}
+                        </a>
+                      ) : <span className="text-gray-400">unknown event</span>}
+                    </td>
+                    <td className="py-2 px-3 text-gray-700">{days || "—"}</td>
+                    <td className="py-2 px-3 text-gray-500 whitespace-nowrap">
+                      {r.createdAt ? new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
