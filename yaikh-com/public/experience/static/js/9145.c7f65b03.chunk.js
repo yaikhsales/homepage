@@ -1,2 +1,0 @@
-/*! For license information please see 9145.c7f65b03.chunk.js.LICENSE.txt */
-"use strict";(self.webpackChunkyaikh_dashboard=self.webpackChunkyaikh_dashboard||[]).push([[9145],{99145:(a,h,e)=>{e.d(h,{A:()=>t});const t=(0,e(99108).A)("printer",[["path",{d:"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2",key:"143wyd"}],["path",{d:"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6",key:"1itne7"}],["rect",{x:"6",y:"14",width:"12",height:"8",rx:"1",key:"1ue0tg"}]])}}]);
