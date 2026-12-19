@@ -237,13 +237,13 @@ export async function cePaAnswer(message, history = [], uiLang = "en") {
       "machine-inventory": () => `${A.inventory(d)}\n\n${A.repair(d)}`, "ai-standing": () => A.attendance(d, page), "ai-feeling": () => A.attendance(d, page),
     }[page.sub] || (() => A.stdSummary(d));
     exact = `📍 You are on **${page.page}**${page.section ? ` · ${page.section}` : ""}.\n\n${own()}`;
-  } else if (/bottleneck|slowest station|over takt|above takt|瓶颈/.test(t)) exact = A.bottleneck(d, named ? { section: named.id } : lbPage);
-  else if (/balanc|efficien|takt|តុល្យភាព|平衡/.test(t)) exact = named ? A.balance(d, { section: named.id }) : page.sub === "line-balancing" ? A.balance(d, page) : A.allBalances(d);
+  } else if (/bottleneck|slowest station|over takt|above takt|កកស្ទះ|ស្ទះ|瓶颈/.test(t)) exact = A.bottleneck(d, named ? { section: named.id } : lbPage);
+  else if (/balanc|efficien|takt|តុល្យភាព|ប្រសិទ្ធភាព|平衡|效率/.test(t)) exact = named ? A.balance(d, { section: named.id }) : page.sub === "line-balancing" ? A.balance(d, page) : A.allBalances(d);
   else if (/pending ai|not studied|no smv|without smv|need.*stud/.test(t)) exact = A.pendingAi(d);
   else if (/older than|stale|re-?study|old stud/.test(t)) exact = A.staleStudies(d);
   else if (/highest smv|longest|slowest op|heaviest op|top smv/.test(t)) exact = A.topSmv(d);
   else if (/gsd|tmu|unverified|verify/.test(t)) exact = A.gsdUnverified(d);
-  else if (/repair|maintenance|broken|ជួសជុល|维修/.test(t)) exact = A.repair(d);
+  else if (/repair|maintenance|broken|ជួសជុល|ខូច|维修/.test(t)) exact = A.repair(d);
   else if (/overdue|service/.test(t)) exact = A.overdue(d);
   else if (/inactive/.test(t)) exact = A.inactive(d);
   else if (/absent|អវត្តមាន|缺勤/.test(t)) exact = A.attendance(d, page, "absent");
