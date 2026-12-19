@@ -12,11 +12,9 @@ Runtime (loaded from jsDelivr at run time, not stored here)
   hand_landmarker.task (float16/1) — Apache 2.0 — Google MediaPipe model storage
     https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
 
-Sample videos (re-encoded to 960 px, audio removed) — Pexels Licence (free to use, no attribution required;
-https://www.pexels.com/license/). Credited here anyway.
-  samples/sewing-line.mp4  — "Factory Worker" by Romit Majumdar
-                             https://www.pexels.com/video/factory-worker-15459705/
-  samples/sewing-feed.mp4 — "A Person Stitching a Cloth Using a Sewing Machine" by Gustavo Fring
-                             https://www.pexels.com/video/a-person-stitching-a-cloth-using-a-sewing-machine-4927683/
+Videos
+  ie/IE17.mp4 … ie/IE21.mp4 — the factory's own IE station recordings (overhead camera, no faces), supplied by
+  GK SMART / Yaikh for this training demo; re-encoded to 720p H.264 with the audio removed. Not for reuse.
+  ie/IE*.study.json — the engine's own saved results on those clips.
 
 Everything runs in the visitor's browser. Uploaded videos and the live camera never leave the device.

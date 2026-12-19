@@ -2,22 +2,19 @@
 // CE Dashboard V2 screens: AI Motion (video library, analysis stage, station time study, GSD, two-handed
 // process chart, action timeline), Video (process videos → working-hours curve, scatter vs SMV, benchmark,
 // PK), AI Standing (scene / station activity) and AI Feeling (pose / falling, emotion, still photo).
-// AI Motion opens on a REAL video analysed live in the browser (LiveStage.js + cvEngine.js: MediaPipe hands +
-// YOLOX-Nano); the ST Ops / IE Mobile items still play the drawn station with generated cycles (kit.js). Written with React.createElement.
+// AI Motion: the factory's own IE station videos (IE17–IE21) analysed live in the browser — LiveStage.js +
+// cvEngine.js (MediaPipe hands + YOLOX-Nano) and the two-handed process chart in TwoHand.js. Written with React.createElement.
 import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Play, Pause, Search, Cloud, Archive, Pencil, Trash2, Video, ImageIcon } from "lucide-react";
 import { h, KM, Shell, Chip, Heading, Card, Btn, Input, Select, Table, Modal, useToast, ST_OPS, IE_TEAM, OPERATORS, hash, rnd, fmt, daysAgo, today } from "./kit";
 import { CeIcon } from "./icons";
+import { TwoHandChart, handTotals, EL, SYM_CH } from "./TwoHand";
 
 const BASE = "/dashboard/ce/operation-video";
 // The real engine (MediaPipe hands + YOLOX-Nano) only loads when a real video is opened.
 const LiveStage = React.lazy(() => import("./LiveStage"));
 const PUB = process.env.PUBLIC_URL || "";
-const SAMPLES = [
-  { id: "sample-line", kind: "sample", file: "Sewing line · Station 05 (sample-line.mp4)", url: PUB + "/cv/samples/sewing-line.mp4", poster: PUB + "/cv/samples/sewing-line.jpg", op: "Join panel · single needle", machine: "SNLS · Juki DDL", part: "Panel · Woven shirt", by: "Sample clip (Pexels licence)" },
-  { id: "sample-hands", kind: "sample", file: "Hands at the needle · feeding (sample-feed.mp4)", url: PUB + "/cv/samples/sewing-feed.mp4", poster: PUB + "/cv/samples/sewing-feed.jpg", op: "Feed & stitch panel", machine: "SNLS", part: "Panel · Woven top", by: "Sample clip (Pexels licence)" },
-];
 
 // ===================================================================================================
 // HUB
@@ -83,242 +80,228 @@ const IE_MOBILE = [
   { id: "m2", code: "", op: "Sleeve hem — line 03", by: IE_TEAM[1], len: 9.8 },
   { id: "m3", code: "", op: "Pocket attach — new style", by: IE_TEAM[0], len: 14.2 },
 ];
-const LIB = ST_OPS.map((o, i) => ({ ...o, id: o.code, file: o.code + " - " + o.op + " (" + (1 + Math.floor(rnd(o.code, 1, 40))) + ".mp4)", len: Math.max(6, (o.smv * 60) / 1.15 * rnd(o.code + "l", 0.92, 1.05)), onServer: i % 7 !== 3 }));
 const TMU = 27.78;
-const GSD_L = [["BF1S", "Pick panel with one hand", "pick"], ["DZ1W", "Align parts to a position", "adjust"], ["TZYW", "Reaching to hanger area", "place"], ["IDLE", "Idle / Delay", "idle"]];
-const GSD_R = [["TZFP", "Adjust panel / smooth", "adjust"], ["DZ2W", "Align parts in two positions", "adjust"], ["YZYJ", "Move panel under presser foot", "sew"], ["BF1S", "Pick panel with one hand", "pick"]];
 const mm = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+// The factory's own IE station videos (overhead camera, no faces). Analysed live by the engine; IE17, IE19 and
+// IE20 also ship a saved study (the engine's own result on that clip, /cv/ie/IE*.study.json).
+const CLIPS = [
+  { id: "IE17", dur: 46.3, mb: 7.4, machine: "Kingtex", saved: false },
+  { id: "IE18", dur: 63.0, mb: 10.4, machine: "Overlock", saved: false },
+  { id: "IE19", dur: 25.7, mb: 4.0, machine: "SNLS · computer", saved: false },
+  { id: "IE20", dur: 21.1, mb: 3.5, machine: "SNLS · computer", saved: false },
+  { id: "IE21", dur: 58.8, mb: 9.1, machine: "Kingtex", saved: false },
+].map((c) => ({ ...c, kind: "clip", file: c.id + ".mp4", url: PUB + "/cv/ie/" + c.id + ".mp4", poster: PUB + "/cv/ie/" + c.id + ".jpg", study: PUB + "/cv/ie/" + c.id + ".study.json", op: "Station study · " + c.id, part: "" }));
+const LS_KEY = "ce-ai-motion-study-";
+const readLocal = (id) => { try { return JSON.parse(localStorage.getItem(LS_KEY + id) || "null"); } catch (e) { return null; } };
+const writeLocal = (id, v) => { try { localStorage.setItem(LS_KEY + id, JSON.stringify(v)); } catch (e) { /* storage full — keep in memory */ } };
 
 export const AiMotion = () => {
   const [toast, toastNode] = useToast();
-  const [tab, setTab] = useState("real");
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(null);
   const [form, setForm] = useState({ op: "", machine: "", part: "", rating: 100, allow: 15 });
-  const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const [loop, setLoop] = useState(true);
   const [opts, setOpts] = useState({ hand: true, yai: true, mirror: false, auto: true, sound: false });
-  const [t, setT] = useState(0);
-  const [cycles, setCycles] = useState([]);
-  const [gsd, setGsd] = useState([]);
-  const [autoGsd, setAutoGsd] = useState(true);
   const [confirmed, setConfirmed] = useState({});
   const [modal, setModal] = useState(null);
-  const [src, setSrc] = useState(null);       // real video source (sample / upload / camera); null = drawn simulation
-  const [liveD, setLiveD] = useState(null);   // live measurements from the engine
+  const [src, setSrc] = useState(null);
+  const [study, setStudy] = useState(null);     // what the panels show: the live run, or a saved study until the engine runs
+  const [tView, setTView] = useState(0);
+  const [done, setDone] = useState(() => Object.fromEntries(CLIPS.map((c) => [c.id, c.saved || !!readLocal(c.id)])));
   const [uploads, setUploads] = useState([]);
-  const seekRef = useRef(null);
-  const fileRef = useRef(null);
-  const stageRef = useRef(null);
-  const last = useRef(0);
-  const simLen = sel ? sel.len || 12 : 12;
-  const len = src ? (liveD && liveD.len) || 1 : simLen;
-  const tNow = src ? (liveD ? liveD.t : 0) : t;
-  const cyc = src ? (liveD ? liveD.cycles : []) : cycles;
-  const seek = (x) => (src ? seekRef.current && seekRef.current(x) : setT(x));
-
-  useEffect(() => {
-    if (!playing) return undefined;
-    let raf;
-    const tick = (now) => {
-      const dt = last.current ? (now - last.current) / 1000 : 0; last.current = now;
-      setT((v) => {
-        const nv = v + dt * speed;
-        if (nv >= simLen) {
-          setCycles((c) => [...c, simLen * rnd((sel ? sel.code || sel.id : "x") + c.length, 0.86, 1.16)]);
-          if (!loop) { setPlaying(false); return simLen; }
-          return nv - simLen;
-        }
-        return nv;
-      });
-      raf = requestAnimationFrame(tick);
-    };
-    last.current = 0; raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, speed, loop, simLen, sel]);
-
-  // the first video opens analysed (three cycles already timed), so a visitor sees a full study at once
-  // the page opens on a REAL sample video; on a computer the engine starts by itself, on a phone after one tap
-  useEffect(() => { loadReal(SAMPLES[0], true); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [extraGsd, setExtraGsd] = useState([]);
+  const seekRef = useRef(null), fileRef = useRef(null), stageRef = useRef(null), liveSeen = useRef(false);
 
   const loadReal = (v, autostart = true) => {
-    setPlaying(false); setLiveD(null); setGsd([]); setAutoGsd(true); setConfirmed({}); setCycles([]);
-    setSel({ ...v, len: 0 }); setSrc({ kind: v.kind, url: v.url, poster: v.poster, name: v.file, autostart });
+    liveSeen.current = false; setStudy(null); setConfirmed({}); setExtraGsd([]); setTView(0);
+    setSel(v); setSrc({ kind: v.kind, url: v.url, poster: v.poster, name: v.file, autostart });
     setForm((f) => ({ ...f, op: v.op, machine: v.machine || "", part: v.part || "" }));
+    if (v.kind === "clip" && (v.saved || readLocal(v.id))) {
+      const local = readLocal(v.id);
+      (local ? Promise.resolve(local) : fetch(v.study).then((r) => (r.ok ? r.json() : null))).then((s) => { if (s && !liveSeen.current) setStudy({ ...s, live: false, saved: false }); }).catch(() => {});
+    }
+  };
+  // opens on IE17 (saved study shown at once); on a computer the engine starts analysing it live straight away
+  useEffect(() => { loadReal(CLIPS[0], true); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const onLive = (d) => { liveSeen.current = true; setStudy(d); setTView(d.t); };
+  const onPassDone = (snap) => {
+    if (!sel || sel.kind !== "clip") return;
+    writeLocal(sel.id, snap); setDone((x) => ({ ...x, [sel.id]: true }));
+    toast(sel.id + " analysed — study saved in this browser");
   };
   const openCamera = () => loadReal({ id: "camera", kind: "camera", url: "camera:" + Date.now(), file: "Live camera", op: "Live station study", machine: "", part: "" });
   const onFile = (e) => {
     const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
-    const v = { id: "up-" + Date.now(), kind: "file", file: f.name, url: URL.createObjectURL(f), op: f.name.replace(/\.[^.]+$/, ""), machine: "", part: "", by: "Your file · stays in this browser" };
-    setUploads((u) => [v, ...u]); setTab("real"); loadReal(v);
+    const v = { id: "up-" + Date.now(), kind: "file", file: f.name, url: URL.createObjectURL(f), op: f.name.replace(/\.[^.]+$/, ""), machine: "", part: "", mb: f.size / 1e6 };
+    setUploads((u) => [v, ...u]); loadReal(v);
   };
+  const seek = (x) => { if (seekRef.current) seekRef.current(x); setTView(x); };
+  const reset = () => { if (sel) { setSrc(null); setTimeout(() => loadReal({ ...sel, saved: false }, true), 0); } };
 
-  const load = (v, play = true) => {
-    setSrc(null); setLiveD(null);
-    setSel(v); setT(0); setCycles([]); setGsd([]); setAutoGsd(false); setConfirmed({}); setPlaying(play);
-    setForm((f) => ({ ...f, op: v.op, machine: v.machine || "", part: v.garment ? v.part + " · " + v.garment : "" }));
-  };
-  const reset = () => { if (src && sel) { setSrc(null); setTimeout(() => loadReal(sel, true), 0); return; } setCycles([]); setGsd([]); setAutoGsd(false); setConfirmed({}); setT(0); };
-
+  const D = study || { len: sel ? sel.dur || 0 : 0, cycles: [], segs: [], lEl: [], rEl: [], t: 0 };
+  const live = !!(study && study.live);
+  const tNow = live ? D.t : tView;
+  const len = D.len || (sel && sel.dur) || 1;
+  const cyc = D.cycles || [];
   const st = useMemo(() => {
-    const cycles = cyc;
-    if (!cycles.length) return null;
-    const avg = cycles.reduce((a, b) => a + b, 0) / cycles.length;
-    const sd = Math.sqrt(cycles.reduce((a, b) => a + (b - avg) ** 2, 0) / cycles.length);
-    const ot = avg / 60, bt = (ot * (Number(form.rating) || 100)) / 100, smv = bt * (1 + (Number(form.allow) || 0) / 100);
-    return { avg, min: Math.min(...cycles), max: Math.max(...cycles), cv: (sd / avg) * 100, ot, bt, smv, pph: 60 / smv };
+    if (!cyc.length) return null;
+    const avg = cyc.reduce((a, b) => a + b, 0) / cyc.length;
+    const sd = Math.sqrt(cyc.reduce((a, b) => a + (b - avg) ** 2, 0) / cyc.length);
+    const rating = Number(form.rating) || 100, allow = Number(form.allow) || 0;
+    const ot = avg / 60, bt = (ot * rating) / 100, smv = bt * (1 + allow / 100);
+    return { avg, min: Math.min(...cyc), max: Math.max(...cyc), cv: (sd / avg) * 100, ot, bt, smv, pph: 60 / smv, rating, allow };
   }, [cyc, form.rating, form.allow]);
 
-  const segs = src ? (liveD ? liveD.segs : []) : sel && cycles.length ? segsFor(len) : [];
+  const segs = D.segs || [];
   const byPh = ["pick", "sew", "adjust", "place"].map((k) => ({ k, s: segs.filter((x) => x.k === k).reduce((a, x) => a + x.to - x.from, 0), parts: segs.filter((x) => x.k === k) }));
-  const hands = (rows, side) => rows.map(([code, desc, k], i) => { const s = k === "idle" ? len * (side === "L" ? 0.26 : 0.17) : ((byPh.find((p) => p.k === k) || { s: 0 }).s * (side === "L" ? 1 : 0.9)) / (i + 1); return { code, desc, s, k }; });
-  const lh = src ? (liveD ? liveD.lh : []) : segs.length ? hands(GSD_L, "L") : [], rh = src ? (liveD ? liveD.rh : []) : segs.length ? hands(GSD_R, "R") : [];
-  const buildGsd = () => [...lh, ...rh].filter((x) => x.k !== "idle").map((x, i) => ({ ...x, id: i, tmu: Math.round(x.s * TMU) }));
-  const gsdRows = gsd.length ? gsd : autoGsd && segs.length ? buildGsd() : [];
-  const lib = (tab === "st" ? LIB : tab === "real" ? [...uploads, ...SAMPLES] : IE_MOBILE).filter((v) => !q || (v.op + " " + (v.code || "") + " " + (v.machine || "")).toLowerCase().includes(q.toLowerCase()));
+  const L = handTotals(D.lEl), R = handTotals(D.rEl);
+  // GSD: the busier hand's value-added elements, per average cycle
+  const elapsed = live ? Math.max(1, D.t) : len;
+  const dom = L.sum - L.idle >= R.sum - R.idle ? L : R;
+  const perCycle = st ? st.avg / elapsed : 0;
+  const gsdRows = [...Object.keys(EL).filter((k) => k !== "idle" && dom.per[k]).map((k) => ({ id: k, code: EL[k].code, desc: EL[k].desc, sym: SYM_CH[EL[k].sym], tmu: Math.round(dom.per[k] * perCycle * TMU) })), ...extraGsd].filter((g) => g.tmu > 0);
+  const gsdTmu = gsdRows.reduce((a, g) => a + g.tmu, 0), gsdStd = (gsdTmu / TMU / 60) * 1.15;
+  const libAll = [...uploads, ...CLIPS];
+  const lib = libAll.filter((v) => !q || (v.id + " " + v.file + " " + (v.machine || "")).toLowerCase().includes(q.toLowerCase()));
+  const totalMb = libAll.reduce((a, v) => a + (v.mb || 0), 0);
   const tile = (label, v) => h("div", { className: "rounded-lg bg-slate-800/80 border border-slate-700 px-2 py-2 text-center" }, h("div", { className: "text-[9px] uppercase tracking-wide text-slate-400 font-semibold" }, label), h("div", { className: "mt-0.5 font-mono font-bold text-[14px] text-orange-400" }, v));
   const dkBtn = (label, on, onClick, tone) => h("button", { type: "button", onClick, className: "rounded-md border px-2 py-1 text-[11px] font-semibold " + (on ? tone || "border-orange-500 bg-orange-500 text-white" : "border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700") }, label);
   const chk = (label, key) => h("label", { className: "inline-flex items-center gap-1 text-[11px] text-slate-200 cursor-pointer" }, h("input", { type: "checkbox", checked: opts[key], onChange: () => setOpts((o) => ({ ...o, [key]: !o[key] })) }), label);
+  const pill = (v) => (v.kind !== "clip" ? h("span", { className: "rounded-full bg-slate-100 text-slate-600 px-1.5 text-[10px] font-semibold" }, "your file")
+    : done[v.id] ? h("span", { className: "rounded-full bg-emerald-100 text-emerald-700 px-1.5 text-[10px] font-semibold" }, "✓ analysed")
+      : h("span", { className: "rounded-full bg-orange-100 text-orange-700 px-1.5 text-[10px] font-semibold" }, "● to analyse"));
+  const curL = D.cur ? D.cur.L : null, curR = D.cur ? D.cur.R : null;
 
   return h(Shell, { km: "ការវិភាគចលនា AI និងការសិក្សាពេលវេលា IE", title: "AI Motion Analysis & IE Time Study", wide: true },
     toastNode,
     h(Heading, {
       chip: "Yai Vision Core", chipTone: "orange", title: "AI Motion Analysis & IE Time Study",
-      sub: "Select a video from the library to run live hand tracking, object detection and SMV calculation directly on this screen.",
+      sub: "Select a video from the library to run live MediaPipe hand tracking, YOLOX object detection and SMV calculation directly on this screen.",
       right: h("div", { className: "flex flex-wrap gap-2" },
         h(Btn, { onClick: () => toast("Screen 2 opens on a second monitor in the factory — not in the training demo") }, "🪟 Pop Out to Screen 2"),
         h(Btn, { onClick: () => toast("Split view: library + stage side by side (shown here)") }, "Split View"),
         h(Btn, { tone: "orange", onClick: () => stageRef.current && stageRef.current.requestFullscreen && stageRef.current.requestFullscreen() }, "⚡ Studio Fullscreen →")),
     }),
     h("div", { className: "grid gap-3 grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)_340px]" },
-      // LEFT — library
-      h("div", { className: "rounded-xl border border-gray-200 bg-white p-3 self-start" },
-        h("div", { className: "flex items-center justify-between mb-2" }, h("div", { className: "text-[12px] font-bold text-gray-800 flex items-center gap-1.5" }, h(Video, { size: 14, className: "text-orange-500" }), "VIDEO LIBRARY"), h(Btn, { tone: "orange", small: true, onClick: () => toast("Add video: in the factory the IE uploads or syncs from the IE phone app") }, "+ Add")),
+      // LEFT — library: only the factory's own clips (+ the visitor's uploads)
+      h("div", { className: "rounded-xl border border-gray-200 bg-white p-3 self-start min-w-0 overflow-hidden" },
+        h("input", { ref: fileRef, type: "file", accept: "video/*", className: "hidden", onChange: onFile }),
+        h("div", { className: "flex items-center justify-between mb-2" }, h("div", { className: "text-[12px] font-bold text-gray-800 flex items-center gap-1.5" }, h(Video, { size: 14, className: "text-orange-500" }), "VIDEO LIBRARY"), h(Btn, { tone: "orange", small: true, onClick: () => fileRef.current && fileRef.current.click() }, "+ Add")),
         h("div", { className: "rounded-lg border border-gray-200 p-2 text-[11px] space-y-1 mb-2" },
-          h("div", { className: "flex justify-between font-semibold" }, "Video Storage", h("span", { className: "text-blue-600" }, "☁ Sync")),
-          h("div", { className: "flex justify-between text-gray-500" }, h("span", null, "Server"), h("span", { className: "text-red-600 font-semibold" }, "1.24 GB")),
-          h("div", { className: "h-1.5 rounded bg-gray-100 overflow-hidden" }, h("div", { className: "h-full bg-red-400", style: { width: "38%" } })),
-          h("div", { className: "flex justify-between text-gray-500" }, h("span", null, "📹 " + (LIB.length + IE_MOBILE.length) + " total"), h("span", null, "☁ " + LIB.filter((v) => v.onServer).length + " server"), h("span", { className: "text-emerald-600" }, "● " + LIB.length + " local"))),
-        h("div", { className: "grid grid-cols-3 gap-1 rounded-lg bg-gray-100 p-1 mb-2" },
-          [["real", "🎥 Real AI", SAMPLES.length + uploads.length], ["mobile", "IE Mobile", IE_MOBILE.length], ["st", "ST Ops", LIB.length]].map(([k, l, n]) => h("button", { key: k, onClick: () => setTab(k), className: "rounded-md py-1 text-[11px] font-semibold " + (tab === k ? "bg-white text-orange-600 shadow-sm" : "text-gray-600") }, l, " ", h("span", { className: "rounded bg-gray-200 px-1 text-[10px] text-gray-600" }, n)))),
-        h("div", { className: "relative mb-2" }, h(Search, { size: 13, className: "absolute left-2 top-2 text-gray-400" }), h(Input, { value: q, onChange: (e) => setQ(e.target.value), placeholder: "Search operation, code, machine...", className: "pl-7 text-[12px]" })),
-        tab === "real" && h("div", { className: "rounded-lg border border-emerald-200 bg-emerald-50 p-2 mb-2 text-[10.5px] text-emerald-800" },
-          h("b", null, "Real AI engine"), " — MediaPipe Hand Landmarker + YOLOX-Nano (ONNX) run in your browser. Play a sample, upload your own clip or open the camera; nothing is uploaded.",
-          h("div", { className: "mt-1.5 flex flex-wrap gap-1" }, h(Btn, { small: true, tone: "orange", onClick: () => fileRef.current && fileRef.current.click() }, "⬆ Upload video"), h(Btn, { small: true, onClick: openCamera }, "📷 Live camera"))),
-        tab === "mobile" && h("div", { className: "flex flex-wrap gap-1 mb-2" }, ["Sync Phone", "Pair Phone", "Install App"].map((b) => h(Btn, { key: b, small: true, onClick: () => toast(b + ": done on the IE's phone in the factory — not in the training demo") }, b))),
-        h("div", { className: "space-y-2 max-h-[620px] overflow-y-auto pr-1" },
+          h("div", { className: "flex justify-between font-semibold" }, "Video Storage", h("span", { className: "text-emerald-600" }, "● Local engine")),
+          h("div", { className: "flex justify-between text-gray-500" }, h("span", null, "Library"), h("span", { className: "font-semibold text-gray-700" }, fmt(totalMb, 1) + " MB")),
+          h("div", { className: "h-1.5 rounded bg-gray-100 overflow-hidden" }, h("div", { className: "h-full bg-orange-400", style: { width: Math.min(100, (totalMb / 100) * 100) + "%" } })),
+          h("div", { className: "flex justify-between text-gray-500" }, h("span", null, "📹 " + libAll.length + " videos"), h("span", { className: "text-emerald-600" }, "✓ " + CLIPS.filter((c) => done[c.id]).length + " analysed"), h("span", { className: "text-orange-600" }, "● " + CLIPS.filter((c) => !done[c.id]).length + " to do"))),
+        h("div", { className: "flex flex-wrap gap-1 mb-2" }, h(Btn, { small: true, tone: "orange", onClick: () => fileRef.current && fileRef.current.click() }, "⬆ Upload video"), h(Btn, { small: true, onClick: openCamera }, "📷 Live camera")),
+        h("div", { className: "relative mb-2" }, h(Search, { size: 13, className: "absolute left-2 top-2 text-gray-400" }), h(Input, { value: q, onChange: (e) => setQ(e.target.value), placeholder: "Search video, machine…", className: "pl-7 text-[12px]" })),
+        h("div", { className: "space-y-2 max-h-[640px] overflow-y-auto overflow-x-hidden pr-1" },
           lib.map((v) => h("div", { key: v.id, className: "rounded-lg border p-2 " + (sel && sel.id === v.id ? "border-orange-300 bg-orange-50/50" : "border-gray-100") },
-            h("div", { className: "text-[12px] font-semibold text-gray-800 leading-tight" }, v.file || v.op),
-            h("div", { className: "text-[10.5px] text-gray-500" }, v.code ? h("span", { className: "text-orange-600 font-semibold" }, v.code) : "by " + v.by, v.machine ? " · " + v.machine : "", v.garment ? " · " + v.garment : ""),
-            v.code && h("div", { className: "mt-0.5 text-[10px] " + (v.onServer ? "text-emerald-600" : "text-gray-400") }, v.onServer ? "● On Server" : "○ Local only"),
-            v.kind && h("div", { className: "mt-0.5 text-[10px] text-emerald-700 font-semibold" }, "● Real video · AI engine"),
-            h("div", { className: "mt-1.5 flex items-center gap-1" },
-              h(Btn, { small: true, onClick: () => (v.kind ? loadReal(v, false) : load(v, false)) }, "Preview"),
-              h(Btn, { small: true, tone: "orange", onClick: () => (v.kind ? loadReal(v, true) : load(v)) }, "⚡ Analyze Mode"),
-              [Cloud, Archive, Pencil, Trash2].map((I, i) => h("button", { key: i, onClick: () => toast("Training demo: the library is read-only"), className: "p-1 text-gray-400 hover:text-gray-700" }, h(I, { size: 12 })))))))),
+            h("div", { className: "flex gap-2 min-w-0" },
+              v.poster ? h("img", { src: v.poster, alt: v.id, className: "w-20 h-12 object-cover rounded shrink-0 bg-slate-200" }) : h("div", { className: "w-20 h-12 rounded shrink-0 bg-slate-200 flex items-center justify-center" }, h(Video, { size: 16, className: "text-slate-400" })),
+              h("div", { className: "min-w-0" },
+                h("div", { className: "text-[12px] font-bold text-gray-800 truncate" }, v.kind === "clip" ? v.id : v.file),
+                h("div", { className: "text-[10.5px] text-gray-500 truncate" }, (v.dur ? mm(v.dur) + " · " : "") + (v.mb ? fmt(v.mb, 1) + " MB" : "") + (v.machine ? " · " + v.machine : "")),
+                h("div", { className: "mt-0.5" }, pill(v)))),
+            h("div", { className: "mt-1.5 flex flex-wrap items-center gap-1" },
+              h(Btn, { small: true, onClick: () => loadReal(v, false) }, "Preview"),
+              h(Btn, { small: true, tone: "orange", onClick: () => loadReal(v, true) }, done[v.id] ? "⚡ Re-analyse" : "⚡ Analyze Mode")))))),
       // CENTER
       h("div", { className: "space-y-3 min-w-0" },
         h("div", { className: "rounded-xl border border-gray-200 bg-white px-3 py-2 flex flex-wrap items-center gap-2 text-[12px]" },
           h(Chip, { tone: "orange" }, "Operation"),
-          h("b", { className: "text-gray-800" }, sel ? sel.op + (sel.code ? " · " + sel.code : "") : "Ready for Motion Analysis — Select a video from library"),
-          h("span", { className: "ml-auto flex gap-1.5" }, h(Chip, { tone: src ? "green" : "gray", dot: true }, src ? (liveD ? "Live AI · " + liveD.fps + " fps" : "Real video") : sel ? (playing ? "Analyzing" : "Paused") : "Awaiting Video"), h(Chip, { tone: "sky" }, "Object AI: " + (opts.yai ? "ON" : "OFF")), h(Chip, { tone: "violet" }, "Hand AI: " + (opts.hand ? "ON" : "OFF")))),
+          h("b", { className: "text-gray-800" }, sel ? sel.file : "Select a video from the library"),
+          h("span", { className: "ml-auto flex flex-wrap gap-1.5" }, h(Chip, { tone: live ? "green" : "gray", dot: true }, live ? "Live AI · " + D.fps + " fps" : study && study.saved ? "Saved study" : "Ready"), h(Chip, { tone: "sky" }, "Object AI: " + (opts.yai ? "ON" : "OFF")), h(Chip, { tone: "violet" }, "Hand AI: " + (opts.hand ? "ON" : "OFF")))),
         h("div", { ref: stageRef, className: "rounded-xl bg-[#0b0f17] border border-slate-800 overflow-hidden" },
           h("div", { className: "flex flex-wrap items-center gap-2 px-3 py-2 border-b border-slate-800" },
-            h("input", { ref: fileRef, type: "file", accept: "video/*", className: "hidden", onChange: onFile }),
             dkBtn("📷 Live camera", src && src.kind === "camera", openCamera),
             dkBtn("Upload video", !src || src.kind !== "camera", () => fileRef.current && fileRef.current.click()),
             chk("Hand tracking", "hand"), chk("YAI AI", "yai"), chk("Mirror", "mirror"),
             dkBtn("🧠 Auto IE", opts.auto, () => setOpts((o) => ({ ...o, auto: !o.auto })), "border-emerald-500 bg-emerald-600/20 text-emerald-200"),
-            dkBtn("🔈 Sound AI", opts.sound, () => setOpts((o) => ({ ...o, sound: !o.sound })), "border-amber-500 bg-amber-600/20 text-amber-200"),
-            h("span", { className: "ml-auto" }, sel && !src && h("button", { onClick: () => setPlaying(!playing), className: "rounded-md px-3 py-1 text-[11px] font-bold text-white " + (playing ? "bg-red-600" : "bg-emerald-600") }, playing ? "Stop capture" : "Start capture"))),
+            h("span", { className: "ml-auto flex gap-1" }, [0.5, 1, 1.5, 2].map((s) => h("button", { key: s, onClick: () => setSpeed(s), className: "rounded px-1.5 py-0.5 text-[11px] " + (speed === s ? "bg-orange-500 text-white" : "bg-slate-800 text-slate-300") }, s + "x")))),
           src ? h(Suspense, { fallback: h("div", { className: "aspect-video bg-black flex items-center justify-center text-slate-400 text-[12px]" }, "Loading the AI stage…") },
-            h(LiveStage, { src, opts, speed, loop, seekRef, onLive: setLiveD })) :
-          h("div", { className: "relative bg-black mx-auto", style: { aspectRatio: "3 / 2", maxHeight: 440 } },
-            sel ? h("div", { className: "absolute inset-0", style: { transform: opts.mirror ? "scaleX(-1)" : undefined } }, h(Station, { t, len, playing, tracking: opts.hand, zone: opts.yai }))
-              : h("div", { className: "absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-[12px]" }, h(Video, { size: 34, className: "mb-2 opacity-60" }), h("b", { className: "text-slate-300" }, "No Video Loaded"), "Click Analyze Mode on any video in the left library to start the AI."),
-            sel && playing && h("span", { className: "absolute top-2 right-2 rounded-full border border-slate-500 bg-black/60 px-2 py-0.5 text-[10px] text-slate-200" }, "● ANALYZING…"),
-            sel && opts.hand && h("span", { className: "absolute bottom-2 left-2 text-[10px] text-amber-300 font-mono" }, "Hand tracking active (GPU)")),
-          sel && !src && h("div", { className: "flex flex-wrap items-center gap-2 px-3 py-2 border-t border-slate-800 text-[11px] text-slate-300" },
-            h("button", { onClick: () => setPlaying(!playing), className: "w-7 h-7 rounded-full bg-orange-500 text-white flex items-center justify-center" }, h(playing ? Pause : Play, { size: 13 })),
-            h("span", { className: "font-mono" }, mm(t), " / ", mm(len)),
-            h("input", { type: "range", min: 0, max: len, step: 0.05, value: t, onChange: (e) => setT(Number(e.target.value)), className: "flex-1 min-w-[120px] accent-blue-500" }),
-            [0.25, 0.5, 1, 1.5, 2].map((s) => h("button", { key: s, onClick: () => setSpeed(s), className: "rounded px-1.5 py-0.5 " + (speed === s ? "bg-orange-500 text-white" : "bg-slate-800") }, s + "x")),
-            h("label", { className: "inline-flex items-center gap-1" }, h("input", { type: "checkbox", checked: loop, onChange: () => setLoop(!loop) }), "Loop"),
-            h("span", { className: "w-full text-slate-500 font-mono" }, Math.round((t / len) * 100) + "% · frame " + Math.round(t * 30) + "/" + Math.round(len * 30) + " · 30 fps")),
+            h(LiveStage, { src, opts, speed, loop: true, seekRef, onLive, onPassDone, onTime: setTView }))
+            : h("div", { className: "aspect-video bg-black flex items-center justify-center text-slate-400 text-[12px]" }, "No video loaded"),
           h("div", { className: "flex flex-wrap justify-between gap-2 px-3 py-1.5 border-t border-slate-800 text-[11px] text-slate-400" },
-            src ? h("span", null, "Active Zones: ", opts.yai ? "Needle zone" : "None", liveD && liveD.labels.length ? " · Objects: " + liveD.labels.join(", ") : "")
-              : h("span", null, "Active Zones: ", sel && opts.yai ? "Needle plate" : "None"),
-            src ? h("span", null, liveD && liveD.inZone ? "⚡ Needle: Active" : "💤 Needle: Idle", " · ", liveD && liveD.hands ? "Tracking: " + (liveD.hands === 2 ? "both hands" : liveD.handSides + " hand") : "No hands in frame", liveD ? " · Action: " + liveD.phase : "")
-              : h("span", null, sel && phaseAt(segsFor(len), t % len) === "sew" ? "⚡ Needle: Active" : "💤 Needle: Idle", " · ", sel && opts.hand ? "Tracking: both hands" : "No hands in frame"))),
+            h("span", null, "Active Zones: ", opts.yai ? (D.zoneAuto === false ? "Needle zone (drawn)" : "Work zone (auto)") : "None", D.allLabels && D.allLabels.length ? " · Objects seen: " + D.allLabels.join(", ") : ""),
+            h("span", null, live && D.inZone ? "⚡ Needle: Active" : "💤 Needle: Idle", " · ", live && D.hands ? "Tracking: " + (D.hands === 2 ? "both hands" : D.handSides + " hand") : "No hands in frame", live ? " · L/H " + curL + " · R/H " + curR : ""))),
+        h(TwoHandChart, { lEl: D.lEl, rEl: D.rEl, t: tNow, onSeek: seek, live, len }),
         segs.length > 0 && h("div", { className: "rounded-xl bg-[#0b0f17] border border-slate-800 p-3 text-slate-200" },
           h("div", { className: "flex flex-wrap items-center gap-2" }, h("b", { className: "text-[13px]" }, "● IE ACTION & MOTION TIMELINE"), h("span", { className: "rounded bg-blue-600/30 text-blue-200 text-[10px] px-1.5" }, segs.length + " SEGMENTS"),
             h("span", { className: "ml-auto flex flex-wrap gap-1" },
-              dkBtn("⚡ Clean & Merge", false, () => toast("Short segments merged (demo)")), dkBtn("✂ Split at " + mm(tNow), false, () => toast("Split at " + mm(tNow) + " (demo)")),
+              dkBtn("✂ Split at " + mm(tNow), false, () => toast("Split at " + mm(tNow) + " (demo)")),
               dkBtn("🧠 Teach AI", false, () => toast("Your corrections teach the model in the factory — not in the demo")), dkBtn("✓ Confirm All", false, () => setConfirmed(Object.fromEntries(segs.map((s, i) => [i, true])))))),
-          h("div", { className: "text-[11px] text-slate-400 mb-2" }, "Step-by-step time interval breakdown — verify if AI detected action matches actual work."),
-          h("div", { className: "flex h-7 rounded overflow-hidden text-[10px] font-bold" }, segs.map((s, i) => h("div", { key: i, onClick: () => seek(s.from), className: "flex items-center justify-center cursor-pointer", style: { width: ((s.to - s.from) / len) * 100 + "%", background: PH_COL[s.k] } }, fmt(s.to - s.from, 2) + "s"))),
+          h("div", { className: "text-[11px] text-slate-400 mb-2" }, "Step-by-step time interval breakdown from the hand tracker — verify if the detected action matches the actual work."),
+          h("div", { className: "relative flex h-7 rounded overflow-hidden text-[10px] font-bold bg-slate-800" }, segs.map((s, i) => h("div", { key: i, onClick: () => seek(s.from), title: PH_LABEL[s.k] + " " + fmt(s.to - s.from, 2) + "s", className: "flex items-center justify-center cursor-pointer overflow-hidden", style: { width: ((s.to - s.from) / len) * 100 + "%", background: PH_COL[s.k] } }, s.to - s.from > len / 25 ? fmt(s.to - s.from, 1) + "s" : "")),
+            h("div", { className: "absolute top-0 bottom-0 w-0.5 bg-yellow-300", style: { left: Math.min(100, (tNow / len) * 100) + "%" } })),
           h("div", { className: "flex justify-between text-[10px] text-slate-500 font-mono mt-0.5" }, h("span", null, "0:00"), h("span", { className: "text-orange-300" }, "● Current: " + mm(tNow)), h("span", null, mm(len))),
           h("div", { className: "mt-3 text-[12px] font-bold" }, "FACTORY SECTION ANALYSIS (4-ACTION) ", h("span", { className: "font-normal text-slate-400" }, "Standard Motion Breakdown")),
-          h("div", { className: "mt-2 grid grid-cols-2 md:grid-cols-4 gap-2" }, byPh.map((p) => h("div", { key: p.k, className: "rounded-lg border border-slate-700 bg-slate-900 p-2" },
+          h("div", { className: "mt-2 grid grid-cols-2 md:grid-cols-4 gap-2" }, byPh.map((p) => h("div", { key: p.k, className: "rounded-lg border border-slate-700 bg-slate-900 p-2 min-w-0" },
             h("div", { className: "flex justify-between text-[10px] font-bold uppercase", style: { color: PH_COL[p.k] } }, PH_LABEL[p.k].split(" / ")[0] + " " + PH_LABEL[p.k].slice(PH_LABEL[p.k].indexOf("(")), h("span", { className: "text-slate-400" }, Math.round((p.s / len) * 100) + "%")),
             h("div", { className: "font-mono text-[18px] font-bold" }, fmt(p.s, 1) + "s"),
-            h("button", { onClick: () => p.parts[0] && seek(p.parts[0].from), className: "text-[10px] text-slate-400" }, "▶ Click to play"),
-            h("div", { className: "mt-1 flex flex-wrap gap-1" }, p.parts.map((x, i) => h("span", { key: i, className: "rounded border border-slate-700 px-1 text-[9.5px] font-mono text-slate-300" }, mm(x.from) + " → " + mm(x.to) + " (" + fmt(x.to - x.from, 2) + "s)")))))),
-          h("div", { className: "mt-2 rounded-lg border border-emerald-700/50 bg-emerald-900/20 p-2 text-[11.5px]" }, h("b", { className: "text-emerald-300" }, "💡 AI DIAGNOSTIC SUGGESTION · ADJUST (调整/对位)"), h("div", null, "Improvement focus “Adjust” — " + fmt(byPh[2].s, 1) + "s (" + Math.round((byPh[2].s / len) * 100) + "% of cycle). Use an edge guide so the panel is aligned once; target −30% adjust time.")),
+            h("button", { onClick: () => p.parts[0] && seek(p.parts[0].from), className: "text-[10px] text-slate-400" }, "▶ Click to play · " + p.parts.length + "×")))),
+          (() => { const w = [...byPh].filter((p) => p.k !== "sew").sort((a, b) => b.s - a.s)[0]; return w && w.s > 0 ? h("div", { className: "mt-2 rounded-lg border border-emerald-700/50 bg-emerald-900/20 p-2 text-[11.5px]" }, h("b", { className: "text-emerald-300" }, "💡 AI DIAGNOSTIC SUGGESTION · " + PH_LABEL[w.k].split(" / ")[0].toUpperCase()), h("div", null, "Biggest non-sewing share: “" + PH_LABEL[w.k] + "” — " + fmt(w.s, 1) + "s (" + Math.round((w.s / len) * 100) + "% of the video). " + (w.k === "pick" ? "Put the next bundle within 30 cm of the left hand." : w.k === "adjust" ? "Use an edge guide so the panel is aligned once." : "Drop finished parts into a chute instead of placing them."))) : null; })(),
           h("div", { className: "mt-2 grid grid-cols-3 gap-2 text-center" },
-            [["TOTAL MEASURED", fmt(len, 1) + "s", "text-white"], ["VALUE-ADDED (VA)", fmt(byPh[1].s + byPh[2].s * 0.5, 1) + "s", "text-emerald-400"], ["WASTE & DELAY (NVA)", fmt(len - byPh[1].s - byPh[2].s * 0.5, 1) + "s", "text-red-400"]].map(([l, v, c]) => h("div", { key: l, className: "rounded-lg bg-slate-900 border border-slate-700 py-2" }, h("div", { className: "text-[9px] text-slate-400 font-bold" }, l), h("div", { className: "font-mono font-bold " + c }, v)))),
-          h("div", { className: "overflow-x-auto" }, h("table", { className: "mt-2 w-full text-[11.5px]" },
-            h("thead", null, h("tr", { className: "text-[10px] text-slate-400 text-left" }, ["TIME INTERVAL (CLICK TO WATCH)", "DUR", "DETECTED ACTION (AI)", "ACTUAL ACTION (IE MATCH)", "STATUS"].map((c) => h("th", { key: c, className: "py-1 pr-2" }, c)))),
-            h("tbody", null, segs.map((s, i) => h("tr", { key: i, className: "border-t border-slate-800" },
-              h("td", { className: "py-1 pr-2" }, h("button", { onClick: () => seek(s.from), className: "rounded border border-orange-700 text-orange-300 px-1.5 font-mono" }, "▸ " + mm(s.from) + " → " + mm(s.to))),
+            [["TOTAL MEASURED", fmt(len, 1) + "s", "text-white"], ["VALUE-ADDED (VA)", fmt(byPh[1].s + byPh[2].s * 0.5, 1) + "s", "text-emerald-400"], ["WASTE & DELAY (NVA)", fmt(Math.max(0, len - byPh[1].s - byPh[2].s * 0.5), 1) + "s", "text-red-400"]].map(([l, v, c]) => h("div", { key: l, className: "rounded-lg bg-slate-900 border border-slate-700 py-2" }, h("div", { className: "text-[9px] text-slate-400 font-bold" }, l), h("div", { className: "font-mono font-bold " + c }, v)))),
+          h("div", { className: "overflow-x-auto max-h-[320px] overflow-y-auto mt-2" }, h("table", { className: "w-full text-[11.5px]" },
+            h("thead", null, h("tr", { className: "text-[10px] text-slate-400 text-left" }, ["TIME INTERVAL (CLICK TO WATCH)", "DUR", "DETECTED ACTION (AI)", "ACTUAL ACTION (IE MATCH)", "STATUS"].map((c) => h("th", { key: c, className: "py-1 pr-2 whitespace-nowrap" }, c)))),
+            h("tbody", null, segs.map((s, i) => h("tr", { key: i, className: "border-t border-slate-800 " + (tNow >= s.from && tNow < s.to ? "bg-yellow-400/10" : "") },
+              h("td", { className: "py-1 pr-2" }, h("button", { onClick: () => seek(s.from), className: "rounded border border-orange-700 text-orange-300 px-1.5 font-mono whitespace-nowrap" }, "▸ " + mm(s.from) + " → " + mm(s.to))),
               h("td", { className: "pr-2 font-mono" }, fmt(s.to - s.from, 2) + "s"),
               h("td", { className: "pr-2" }, h("span", { className: "rounded px-1.5 py-0.5 text-[10.5px] text-white whitespace-nowrap", style: { background: PH_COL[s.k] } }, PH_LABEL[s.k])),
               h("td", { className: "pr-2" }, h("select", { defaultValue: s.k, className: "bg-slate-900 border border-slate-700 rounded px-1 py-0.5" }, Object.keys(PH_LABEL).map((k) => h("option", { key: k, value: k }, PH_LABEL[k])))),
               h("td", null, h("button", { onClick: () => setConfirmed((c) => ({ ...c, [i]: !c[i] })), className: "rounded px-2 py-0.5 text-[10.5px] font-semibold " + (confirmed[i] ? "bg-emerald-600 text-white" : "bg-slate-700") }, confirmed[i] ? "✓ OK" : "Check"))))))))),
-      // RIGHT — station time study
+      // RIGHT — station time study (all live)
       h("div", { className: "rounded-xl bg-[#0b0f17] border border-slate-800 p-3 text-slate-200 space-y-3 self-start min-w-0 lg:col-span-2 xl:col-span-1" },
-        h("div", { className: "flex flex-wrap items-center gap-1.5" }, h("b", { className: "text-[12.5px]" }, h("span", { className: "text-orange-500" }, "● "), "STATION TIME STUDY (SMV / SAM)"), h("span", { className: "rounded bg-orange-500/20 text-orange-300 text-[10px] px-1" }, "Setup"),
+        h("div", { className: "flex flex-wrap items-center gap-1.5" }, h("b", { className: "text-[12.5px]" }, h("span", { className: "text-orange-500" }, "● "), "STATION TIME STUDY (SMV / SAM)"), live && h("span", { className: "rounded bg-emerald-500/20 text-emerald-300 text-[10px] px-1" }, "● LIVE"),
           h("span", { className: "ml-auto flex gap-1" }, dkBtn("🔄 Reset Study", false, reset))),
         h("div", { className: "grid grid-cols-2 gap-2 text-[11px]" },
           [["op", "Operation Name", "e.g. Attach collar", 2], ["machine", "Machine", "SNLS, Bartack…"], ["part", "Part / Garment", "Front, Back, Sleeve…"], ["rating", "Rating %"], ["allow", "Allowance %"]].map(([k, l, ph, span]) => h("label", { key: k, style: { gridColumn: span ? "span 2" : undefined } }, h("div", { className: "text-slate-400 mb-0.5" }, l),
-            h("input", { value: form[k], placeholder: ph, onChange: (e) => setForm((f) => ({ ...f, [k]: e.target.value })), className: "w-full rounded-md bg-slate-900 border border-slate-700 px-2 py-1.5 text-[12px] text-white" })))),
+            h("input", { value: form[k], placeholder: ph, inputMode: k === "rating" || k === "allow" ? "decimal" : undefined, onChange: (e) => setForm((f) => ({ ...f, [k]: e.target.value })), className: "w-full rounded-md bg-slate-900 border border-slate-700 px-2 py-1.5 text-[12px] text-white" })))),
         h("div", { className: "grid grid-cols-2 gap-1.5" },
           tile("SMV / SAM", st ? fmt(st.smv, 3) + " min" : "—"), tile("PIECES / HOUR", st ? fmt(st.pph, 1) + " pcs" : "—"),
           tile("CYCLES DONE", String(cyc.length)), tile("AVG CYCLE", st ? fmt(st.avg, 2) + "s" : "—"),
           tile("MIN / MAX", st ? fmt(st.min, 2) + " / " + fmt(st.max, 2) : "—"), tile("CONSISTENCY (CV)", st ? fmt(st.cv, 1) + "%" : "—"),
           tile("OBSERVED TIME (OT)", st ? fmt(st.ot, 3) + " min" : "—"), tile("BASIC TIME (BT)", st ? fmt(st.bt, 3) + " min" : "—")),
-        src && h("div", { className: "text-[10.5px] text-slate-400" }, liveD ? (liveD.cycles.length ? "Cycles measured from " + (liveD.cycleSource === "zone" ? "needle-zone entries" : "the hands' motion rhythm") + " — " + liveD.cycles.length + " so far" + (liveD.pass > 1 ? " (pass " + liveD.pass + ")" : "") + "." : "Measuring… cycles appear after the hands return to the needle zone twice.") : "Start the AI to measure this station."),
+        st && h("div", { className: "rounded-lg border border-slate-700 bg-slate-900/60 px-2 py-1.5 font-mono text-[10.5px] text-slate-300 leading-relaxed" },
+          "OT = " + fmt(st.avg, 2) + "s ÷ 60 = " + fmt(st.ot, 3) + " min", h("br"),
+          "BT = OT × " + st.rating + "% = " + fmt(st.bt, 3) + " min", h("br"),
+          "SMV = BT × (1 + " + st.allow + "%) = " + fmt(st.smv, 3) + " min", h("br"),
+          "Pieces/h = 60 ÷ SMV = " + fmt(st.pph, 1)),
+        h("div", { className: "text-[10.5px] text-slate-400" }, cyc.length ? "Cycles from the rhythm of the hands' motion (period ≈ " + fmt(D.period, 1) + "s) — " + cyc.length + " measured" + (live ? " so far, updating as the video plays." : " in the saved study.") : live ? "Measuring… the first cycles appear after about 7 s of hand motion." : "Press ▶ on the video to analyse it live."),
         h("div", { className: "flex items-center justify-between rounded-lg border border-slate-700 px-2 py-1.5 text-[11px]" }, h("span", null, h("span", { className: "text-blue-400" }, "● "), "CeSystem Sync Ready"), h("button", { disabled: !st, onClick: () => toast("SMV " + fmt(st.smv, 3) + " min sent to the Standard Time Library (demo)"), className: "rounded bg-emerald-600 px-2 py-0.5 font-semibold text-white disabled:opacity-40" }, "Sync CeSMV")),
         h("div", { className: "rounded-lg border border-slate-700 p-2" },
           h("div", { className: "flex flex-wrap items-center gap-1" }, h("b", { className: "text-[12px]" }, h("span", { className: "text-emerald-400" }, "● "), "GSD STANDARD & EFFICIENCY"),
-            h("span", { className: "ml-auto flex gap-1" },
-              h("button", { disabled: cyc.length < 2, onClick: () => setGsd(buildGsd()), className: "rounded bg-emerald-600 px-2 py-0.5 text-[10.5px] font-semibold text-white disabled:opacity-40" }, "⚡ Build with Yai Ai"),
-              dkBtn("+ Code", false, () => setModal("code")), dkBtn("ƒ Formulas", false, () => setModal("formulas")))),
-          gsdRows.length === 0 ? h("div", { className: "mt-2 text-[11px] text-slate-400" }, "No GSD elements yet. 1. Run the video with Auto IE + YAI AI on and let at least 2 cycles finish. 2. Click ⚡ Build with Yai Ai — or add codes by hand with + Code. 3. Check each TMU against your company GSD code table.")
-            : h("table", { className: "mt-2 w-full text-[11px]" }, h("tbody", null, gsdRows.map((g) => h("tr", { key: g.id, className: "border-t border-slate-800" }, h("td", { className: "py-0.5 font-mono text-sky-300" }, g.code), h("td", null, g.desc), h("td", { className: "text-right font-mono" }, g.tmu + " TMU"))),
-              h("tr", { className: "border-t border-slate-600 font-bold" }, h("td", { colSpan: 2 }, "Σ GSD standard (+15%)"), h("td", { className: "text-right font-mono text-orange-300" }, fmt((gsdRows.reduce((a, g) => a + g.tmu, 0) / TMU / 60) * 1.15, 3) + " min"))))),
+            h("span", { className: "ml-auto flex gap-1" }, dkBtn("+ Code", false, () => setModal("code")), dkBtn("ƒ Formulas", false, () => setModal("formulas")))),
+          gsdRows.length === 0 ? h("div", { className: "mt-2 text-[11px] text-slate-400" }, "GSD elements build themselves from the hand tracker once the first cycles are measured. Add your own with + Code.")
+            : h("table", { className: "mt-2 w-full text-[11px]" }, h("tbody", null,
+              gsdRows.map((g) => h("tr", { key: g.id, className: "border-t border-slate-800" }, h("td", { className: "py-0.5 font-mono text-sky-300" }, g.code), h("td", null, (g.sym ? g.sym + " " : "") + g.desc), h("td", { className: "text-right font-mono whitespace-nowrap" }, g.tmu + " TMU"))),
+              h("tr", { className: "border-t border-slate-600 font-bold" }, h("td", { colSpan: 2 }, "Σ " + gsdTmu + " TMU · GSD SAM (+15%)"), h("td", { className: "text-right font-mono text-orange-300" }, fmt(gsdStd, 3) + " min")))),
+          st && gsdRows.length > 0 && h("div", { className: "mt-1.5 text-[10.5px] text-slate-400" }, "GSD SAM " + fmt(gsdStd, 3) + " vs observed SMV " + fmt(st.smv, 3) + " min → method efficiency " + fmt((gsdStd / st.smv) * 100, 0) + "%. GSD counts the busier hand's value-added elements per cycle; idle / delay is the gap.")),
         h("div", { className: "rounded-lg border border-slate-700 p-2" },
-          h("div", { className: "flex items-center justify-between gap-1" }, h("b", { className: "text-[12px]" }, h("span", { className: "text-indigo-400" }, "● "), "TWO-HANDED PROCESS BREAKDOWN"), h("span", { className: "rounded border border-orange-700 px-1.5 text-[10px] text-orange-300" }, segs.length ? "Total " + fmt(len, 1) + "s · " + fmt(len / 60, 3) + "min · " + Math.round(len * TMU) + " TMU" : "No motion")),
+          h("div", { className: "flex items-center justify-between gap-1" }, h("b", { className: "text-[12px]" }, h("span", { className: "text-indigo-400" }, "● "), "TWO-HANDED PROCESS BREAKDOWN"), h("span", { className: "rounded border border-orange-700 px-1.5 text-[10px] text-orange-300 font-mono" }, fmt(len, 1) + "s · " + Math.round(len * TMU) + " TMU")),
           h("div", { className: "mt-1.5 grid grid-cols-2 gap-2 text-[10.5px]" },
-            [["L/H", lh, "text-sky-300"], ["R/H", rh, "text-emerald-300"]].map(([side, rows, c]) => h("div", { key: side },
-              h("div", { className: "text-slate-400 font-bold mb-0.5" }, side + " DESC"),
-              rows.length ? rows.map((r, i) => h("div", { key: i, className: "leading-tight mb-1" }, h("div", { className: r.k === "idle" ? "text-red-400" : c }, "[" + r.code + "] " + r.desc), h("div", { className: "font-mono text-slate-400" }, fmt(r.s, 1) + "s · " + fmt(r.s / 60, 3) + "min · " + Math.round(r.s * TMU) + " TMU")))
-                : h("div", { className: "text-slate-500" }, "Idle 0.0s · Moving 0.0s"),
-              h("div", { className: "mt-1 border-t border-slate-700 pt-1 font-mono" }, "Σ " + side + " " + fmt(rows.reduce((a, r) => a + r.s, 0), 1) + "s · " + Math.round(rows.reduce((a, r) => a + r.s, 0) * TMU) + " TMU"))))),
+            [["L/H", L, "text-sky-300", curL], ["R/H", R, "text-orange-300", curR]].map(([side, x, c, cur]) => h("div", { key: side, className: "min-w-0" },
+              h("div", { className: "font-bold " + c }, side + (live && cur ? " · " + cur : "")),
+              h("div", { className: "font-mono text-slate-300" }, "Σ " + fmt(x.sum, 1) + "s · " + Math.round(x.sum * TMU) + " TMU"),
+              h("div", { className: "font-mono text-slate-400" }, "idle " + fmt(x.idle, 1) + "s"),
+              h("div", { className: "mt-0.5 h-1.5 rounded bg-slate-700 overflow-hidden" }, h("div", { className: "h-full " + (side === "L/H" ? "bg-sky-400" : "bg-orange-400"), style: { width: fmt(x.util, 0) + "%" } })),
+              h("div", { className: "text-slate-400" }, "utilisation " + fmt(x.util, 0) + "%")))),
+          h("div", { className: "mt-1.5 text-[10.5px] text-slate-500" }, "Full element-by-element chart with symbols is under the video.")),
         h("button", { disabled: !st, onClick: () => setModal("save"), className: "w-full rounded-lg bg-orange-600 py-2 text-[13px] font-bold text-white disabled:opacity-40" }, "Review & Save Study"))),
     h(Modal, { open: modal === "formulas", onClose: () => setModal(null), title: "ƒ Formulas" },
       h("ul", { className: "text-[13px] space-y-1.5 list-disc pl-5" },
         h("li", null, "Observed Time OT = average cycle (s) ÷ 60"), h("li", null, "Basic Time BT = OT × Rating % ÷ 100"),
         h("li", null, "SMV / SAM = BT × (1 + Allowance % ÷ 100)"), h("li", null, "Pieces / hour = 60 ÷ SMV"),
-        h("li", null, "Consistency CV = standard deviation ÷ average × 100 (≤ 10% is a steady operator)"), h("li", null, "1 TMU = 0.036 s (27.78 TMU per second)"))),
-    h(Modal, { open: modal === "code", onClose: () => setModal(null), title: "+ GSD code" }, h(CodeForm, { onAdd: (g) => { setGsd((x) => [...(x.length ? x : gsdRows), { ...g, id: Date.now() }]); setModal(null); } })),
+        h("li", null, "Consistency CV = standard deviation ÷ average × 100 (≤ 10% is a steady operator)"), h("li", null, "1 TMU = 0.036 s (27.78 TMU per second)"),
+        h("li", null, "GSD SAM = Σ element TMU per cycle ÷ 27.78 ÷ 60 × 1.15"))),
+    h(Modal, { open: modal === "code", onClose: () => setModal(null), title: "+ GSD code" }, h(CodeForm, { onAdd: (g) => { setExtraGsd((x) => [...x, { ...g, id: "x" + Date.now() }]); setModal(null); } })),
     h(Modal, { open: modal === "save", onClose: () => setModal(null), title: "Review & Save Study" },
       st && h("div", { className: "text-[13px] space-y-2" },
-        h("div", { className: "grid grid-cols-2 gap-2" }, [["Operation", form.op], ["Machine", form.machine], ["Part / Garment", form.part], ["Cycles", cyc.length], ["Rating / Allowance", form.rating + "% / " + form.allow + "%"], ["SMV", fmt(st.smv, 3) + " min"], ["Pieces / hour", fmt(st.pph, 1)], ["Consistency", fmt(st.cv, 1) + "%"]].map(([l, v]) => h("div", { key: l }, h("div", { className: "text-[11px] text-gray-500" }, l), h("b", null, v)))),
-        st.cv > 10 && h("div", { className: "rounded bg-amber-50 border border-amber-200 p-2 text-amber-800 text-[12px]" }, "Consistency is above 10% — study a few more cycles before you publish the SMV."),
-        h("div", { className: "flex justify-end gap-2 pt-2" }, h(Btn, { onClick: () => setModal(null) }, "Cancel"), h(Btn, { tone: "orange", onClick: () => { setModal(null); toast("Study saved in the training demo (not stored)"); } }, "Save Study")))),
-    h("p", { className: "mt-3 text-[11px] text-gray-500" }, src ? "Training demo — TEST FACTORY CO LTD. Real AI: MediaPipe Hand Landmarker + YOLOX-Nano run on this video inside your browser; every number on the right is measured from it. Sample clips: Pexels licence (see /experience/cv/NOTICE.txt)." : "Training demo — TEST FACTORY CO LTD. ST Ops / IE Mobile items play a drawn simulation with generated cycle times; open 🎥 Real AI for the live engine."));
+        h("div", { className: "grid grid-cols-2 gap-2" }, [["Video", sel ? sel.file : ""], ["Operation", form.op], ["Machine", form.machine], ["Cycles", cyc.length], ["Rating / Allowance", form.rating + "% / " + form.allow + "%"], ["SMV", fmt(st.smv, 3) + " min"], ["Pieces / hour", fmt(st.pph, 1)], ["Consistency", fmt(st.cv, 1) + "%"], ["L/H utilisation", fmt(L.util, 0) + "%"], ["R/H utilisation", fmt(R.util, 0) + "%"]].map(([l, v]) => h("div", { key: l }, h("div", { className: "text-[11px] text-gray-500" }, l), h("b", null, v)))),
+        st.cv > 25 && h("div", { className: "rounded bg-amber-50 border border-amber-200 p-2 text-amber-800 text-[12px]" }, "Consistency is above 25% — study more cycles before you publish the SMV."),
+        h("div", { className: "flex justify-end gap-2 pt-2" }, h(Btn, { onClick: () => setModal(null) }, "Cancel"), h(Btn, { tone: "orange", onClick: () => { setModal(null); toast("Study saved in the training demo (not stored on a server)"); } }, "Save Study")))),
+    h("p", { className: "mt-3 text-[11px] text-gray-500" }, "Training demo — the factory's own station videos (IE17–IE21), analysed live in your browser by MediaPipe Hand Landmarker + YOLOX-Nano. Every number above is measured from the video; nothing is uploaded."),
+    h("div", { className: "h-24" }));
 };
 
 const CodeForm = ({ onAdd }) => {
