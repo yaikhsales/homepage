@@ -95,6 +95,7 @@ export const AiMotion = () => {
   const [t, setT] = useState(0);
   const [cycles, setCycles] = useState([]);
   const [gsd, setGsd] = useState([]);
+  const [autoGsd, setAutoGsd] = useState(true);
   const [confirmed, setConfirmed] = useState({});
   const [modal, setModal] = useState(null);
   const stageRef = useRef(null);
@@ -122,13 +123,13 @@ export const AiMotion = () => {
   }, [playing, speed, loop, len, sel]);
 
   // the first video opens analysed (three cycles already timed), so a visitor sees a full study at once
-  useEffect(() => { const v = LIB[8]; setSel(v); setForm((f) => ({ ...f, op: v.op, machine: v.machine, part: v.part + " · " + v.garment })); setCycles([0, 1, 2].map((i) => v.len * rnd(v.code + i, 0.86, 1.16))); setT(v.len * 0.45); }, []);
+  useEffect(() => { const v = LIB[8]; setSel(v); setForm((f) => ({ ...f, op: v.op, machine: v.machine, part: v.part + " · " + v.garment })); setCycles([0.96, 1.07, 0.99, 1.03].map((f) => v.len * f)); setT(v.len * 0.45); }, []);
 
   const load = (v, play = true) => {
-    setSel(v); setT(0); setCycles([]); setGsd([]); setConfirmed({}); setPlaying(play);
+    setSel(v); setT(0); setCycles([]); setGsd([]); setAutoGsd(false); setConfirmed({}); setPlaying(play);
     setForm((f) => ({ ...f, op: v.op, machine: v.machine || "", part: v.garment ? v.part + " · " + v.garment : "" }));
   };
-  const reset = () => { setCycles([]); setGsd([]); setConfirmed({}); setT(0); };
+  const reset = () => { setCycles([]); setGsd([]); setAutoGsd(false); setConfirmed({}); setT(0); };
 
   const st = useMemo(() => {
     if (!cycles.length) return null;
@@ -142,6 +143,8 @@ export const AiMotion = () => {
   const byPh = ["pick", "sew", "adjust", "place"].map((k) => ({ k, s: segs.filter((x) => x.k === k).reduce((a, x) => a + x.to - x.from, 0), parts: segs.filter((x) => x.k === k) }));
   const hands = (rows, side) => rows.map(([code, desc, k], i) => { const s = k === "idle" ? len * (side === "L" ? 0.26 : 0.17) : ((byPh.find((p) => p.k === k) || { s: 0 }).s * (side === "L" ? 1 : 0.9)) / (i + 1); return { code, desc, s, k }; });
   const lh = segs.length ? hands(GSD_L, "L") : [], rh = segs.length ? hands(GSD_R, "R") : [];
+  const buildGsd = () => [...lh, ...rh].filter((x) => x.k !== "idle").map((x, i) => ({ ...x, id: i, tmu: Math.round(x.s * TMU) }));
+  const gsdRows = gsd.length ? gsd : autoGsd && segs.length ? buildGsd() : [];
   const lib = (tab === "st" ? LIB : IE_MOBILE).filter((v) => !q || (v.op + " " + (v.code || "") + " " + (v.machine || "")).toLowerCase().includes(q.toLowerCase()));
   const tile = (label, v) => h("div", { className: "rounded-lg bg-slate-800/80 border border-slate-700 px-2 py-2 text-center" }, h("div", { className: "text-[9px] uppercase tracking-wide text-slate-400 font-semibold" }, label), h("div", { className: "mt-0.5 font-mono font-bold text-[14px] text-orange-400" }, v));
   const dkBtn = (label, on, onClick, tone) => h("button", { type: "button", onClick, className: "rounded-md border px-2 py-1 text-[11px] font-semibold " + (on ? tone || "border-orange-500 bg-orange-500 text-white" : "border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700") }, label);
@@ -192,7 +195,7 @@ export const AiMotion = () => {
             dkBtn("🧠 Auto IE", opts.auto, () => setOpts((o) => ({ ...o, auto: !o.auto })), "border-emerald-500 bg-emerald-600/20 text-emerald-200"),
             dkBtn("🔈 Sound AI", opts.sound, () => setOpts((o) => ({ ...o, sound: !o.sound })), "border-amber-500 bg-amber-600/20 text-amber-200"),
             h("span", { className: "ml-auto" }, sel && h("button", { onClick: () => setPlaying(!playing), className: "rounded-md px-3 py-1 text-[11px] font-bold text-white " + (playing ? "bg-red-600" : "bg-emerald-600") }, playing ? "Stop capture" : "Start capture"))),
-          h("div", { className: "relative bg-black", style: { aspectRatio: "16 / 9" } },
+          h("div", { className: "relative bg-black mx-auto", style: { aspectRatio: "3 / 2", maxHeight: 440 } },
             sel ? h("div", { className: "absolute inset-0", style: { transform: opts.mirror ? "scaleX(-1)" : undefined } }, h(Station, { t, len, playing, tracking: opts.hand, zone: opts.yai }))
               : h("div", { className: "absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-[12px]" }, h(Video, { size: 34, className: "mb-2 opacity-60" }), h("b", { className: "text-slate-300" }, "No Video Loaded"), "Click Analyze Mode on any video in the left library to start the AI."),
             sel && playing && h("span", { className: "absolute top-2 right-2 rounded-full border border-slate-500 bg-black/60 px-2 py-0.5 text-[10px] text-slate-200" }, "● ANALYZING…"),
@@ -248,11 +251,11 @@ export const AiMotion = () => {
         h("div", { className: "rounded-lg border border-slate-700 p-2" },
           h("div", { className: "flex flex-wrap items-center gap-1" }, h("b", { className: "text-[12px]" }, h("span", { className: "text-emerald-400" }, "● "), "GSD STANDARD & EFFICIENCY"),
             h("span", { className: "ml-auto flex gap-1" },
-              h("button", { disabled: cycles.length < 2, onClick: () => setGsd([...lh, ...rh].filter((x) => x.k !== "idle").map((x, i) => ({ ...x, id: i, tmu: Math.round(x.s * TMU) }))), className: "rounded bg-emerald-600 px-2 py-0.5 text-[10.5px] font-semibold text-white disabled:opacity-40" }, "⚡ Build with Yai Ai"),
+              h("button", { disabled: cycles.length < 2, onClick: () => setGsd(buildGsd()), className: "rounded bg-emerald-600 px-2 py-0.5 text-[10.5px] font-semibold text-white disabled:opacity-40" }, "⚡ Build with Yai Ai"),
               dkBtn("+ Code", false, () => setModal("code")), dkBtn("ƒ Formulas", false, () => setModal("formulas")))),
-          gsd.length === 0 ? h("div", { className: "mt-2 text-[11px] text-slate-400" }, "No GSD elements yet. 1. Run the video with Auto IE + YAI AI on and let at least 2 cycles finish. 2. Click ⚡ Build with Yai Ai — or add codes by hand with + Code. 3. Check each TMU against your company GSD code table.")
-            : h("table", { className: "mt-2 w-full text-[11px]" }, h("tbody", null, gsd.map((g) => h("tr", { key: g.id, className: "border-t border-slate-800" }, h("td", { className: "py-0.5 font-mono text-sky-300" }, g.code), h("td", null, g.desc), h("td", { className: "text-right font-mono" }, g.tmu + " TMU"))),
-              h("tr", { className: "border-t border-slate-600 font-bold" }, h("td", { colSpan: 2 }, "Σ GSD standard (+15%)"), h("td", { className: "text-right font-mono text-orange-300" }, fmt((gsd.reduce((a, g) => a + g.tmu, 0) / TMU / 60) * 1.15, 3) + " min"))))),
+          gsdRows.length === 0 ? h("div", { className: "mt-2 text-[11px] text-slate-400" }, "No GSD elements yet. 1. Run the video with Auto IE + YAI AI on and let at least 2 cycles finish. 2. Click ⚡ Build with Yai Ai — or add codes by hand with + Code. 3. Check each TMU against your company GSD code table.")
+            : h("table", { className: "mt-2 w-full text-[11px]" }, h("tbody", null, gsdRows.map((g) => h("tr", { key: g.id, className: "border-t border-slate-800" }, h("td", { className: "py-0.5 font-mono text-sky-300" }, g.code), h("td", null, g.desc), h("td", { className: "text-right font-mono" }, g.tmu + " TMU"))),
+              h("tr", { className: "border-t border-slate-600 font-bold" }, h("td", { colSpan: 2 }, "Σ GSD standard (+15%)"), h("td", { className: "text-right font-mono text-orange-300" }, fmt((gsdRows.reduce((a, g) => a + g.tmu, 0) / TMU / 60) * 1.15, 3) + " min"))))),
         h("div", { className: "rounded-lg border border-slate-700 p-2" },
           h("div", { className: "flex items-center justify-between gap-1" }, h("b", { className: "text-[12px]" }, h("span", { className: "text-indigo-400" }, "● "), "TWO-HANDED PROCESS BREAKDOWN"), h("span", { className: "rounded border border-orange-700 px-1.5 text-[10px] text-orange-300" }, segs.length ? "Total " + fmt(len, 1) + "s · " + fmt(len / 60, 3) + "min · " + Math.round(len * TMU) + " TMU" : "No motion")),
           h("div", { className: "mt-1.5 grid grid-cols-2 gap-2 text-[10.5px]" },
@@ -267,7 +270,7 @@ export const AiMotion = () => {
         h("li", null, "Observed Time OT = average cycle (s) ÷ 60"), h("li", null, "Basic Time BT = OT × Rating % ÷ 100"),
         h("li", null, "SMV / SAM = BT × (1 + Allowance % ÷ 100)"), h("li", null, "Pieces / hour = 60 ÷ SMV"),
         h("li", null, "Consistency CV = standard deviation ÷ average × 100 (≤ 10% is a steady operator)"), h("li", null, "1 TMU = 0.036 s (27.78 TMU per second)"))),
-    h(Modal, { open: modal === "code", onClose: () => setModal(null), title: "+ GSD code" }, h(CodeForm, { onAdd: (g) => { setGsd((x) => [...x, { ...g, id: Date.now() }]); setModal(null); } })),
+    h(Modal, { open: modal === "code", onClose: () => setModal(null), title: "+ GSD code" }, h(CodeForm, { onAdd: (g) => { setGsd((x) => [...(x.length ? x : gsdRows), { ...g, id: Date.now() }]); setModal(null); } })),
     h(Modal, { open: modal === "save", onClose: () => setModal(null), title: "Review & Save Study" },
       st && h("div", { className: "text-[13px] space-y-2" },
         h("div", { className: "grid grid-cols-2 gap-2" }, [["Operation", form.op], ["Machine", form.machine], ["Part / Garment", form.part], ["Cycles", cycles.length], ["Rating / Allowance", form.rating + "% / " + form.allow + "%"], ["SMV", fmt(st.smv, 3) + " min"], ["Pieces / hour", fmt(st.pph, 1)], ["Consistency", fmt(st.cv, 1) + "%"]].map(([l, v]) => h("div", { key: l }, h("div", { className: "text-[11px] text-gray-500" }, l), h("b", null, v)))),
@@ -411,16 +414,25 @@ const CAMERAS = ["Line 01 · Station 05", "Line 01 · End line QC", "Line 03 · 
 const ACTIVITIES = ["sewing", "cutting", "ironing", "packing", "trimming", "inspecting", "idle", "walking"];
 const STATIONS = Array.from({ length: 8 }, (_, i) => { const s = "D" + i; const sit = Math.round(rnd(s + "s", 180, 380)); const stand = Math.round(rnd(s + "t", 40, 200)); return { id: s, station: ["L01-S05", "L01-QC", "L03-S12", "L03-S18", "CUT-T2", "FIN-I4", "PCK-T1", "SMP-01"][i], cam: CAMERAS[i].label.split(" (")[0], act: ACTIVITIES[i], sit, stand, idle: Math.round(rnd(s + "i", 8, 55)), ergo: ["upright — good", "leaning forward — raise chair 3 cm", "reaching across the table — tray closer", "upright — good", "standing — anti-fatigue mat OK", "standing 6 h — add a rest stool", "upright — good", "twisting to pick — bundle on the left"][i] }; });
 
+// drawn sample "photo" so the still-photo panel opens with a result already shown
+const SamplePhoto = ({ kind }) => h("svg", { viewBox: "0 0 200 140", className: "w-56 rounded bg-slate-200" },
+  h("rect", { x: 0, y: 95, width: 200, height: 45, fill: "#a8a29e" }),
+  kind === "pose"
+    ? h("g", { stroke: "#22c55e", strokeWidth: 3, fill: "none" }, h("circle", { cx: 100, cy: 32, r: 11, fill: "#fcd34d", stroke: "#22c55e" }), h("path", { d: "M100 43 v34 M100 52 l-22 16 M100 52 l22 16 M100 77 l-14 30 M100 77 l14 30" }),
+      h("rect", { x: 66, y: 16, width: 68, height: 98, strokeDasharray: "4 3" }))
+    : h("g", null, h("circle", { cx: 100, cy: 62, r: 34, fill: "#fcd34d" }), h("circle", { cx: 88, cy: 56, r: 3.5, fill: "#334155" }), h("circle", { cx: 112, cy: 56, r: 3.5, fill: "#334155" }),
+      h("path", { d: "M86 76 q14 8 28 0", stroke: "#334155", strokeWidth: 3, fill: "none" }), h("rect", { x: 60, y: 22, width: 80, height: 82, fill: "none", stroke: "#8b5cf6", strokeWidth: 2.5, strokeDasharray: "4 3" })));
+
 const SceneModule = ({ kind }) => {
   const [toast, toastNode] = useToast();
   const [cam, setCam] = useState("");
-  const [running, setRunning] = useState(false);
-  const [frames, setFrames] = useState(0);
+  const [running, setRunning] = useState(true);
+  const [frames, setFrames] = useState(6);
   const [mode, setMode] = useState("pose");
   const [conf, setConf] = useState(kind === "standing" ? 0.25 : 0.35);
   const [photoTab, setPhotoTab] = useState("pose");
-  const [photo, setPhoto] = useState({});
-  const [result, setResult] = useState({});
+  const [photo, setPhoto] = useState({ pose: "sample", emotion: "sample" });
+  const [result, setResult] = useState({ pose: true, emotion: true });
   useEffect(() => { if (!running) return undefined; const id = setInterval(() => setFrames((f) => f + 1), 900); return () => clearInterval(id); }, [running]);
   const camLabel = (CAMERAS.find((c) => c.value === cam) || { label: "sample clip (demo)" }).label.split(" (")[0];
   const detections = running && frames > 0 ? (kind === "standing"
@@ -446,7 +458,7 @@ const SceneModule = ({ kind }) => {
         h("button", { onClick: () => toast("Screen 2 opens on a second monitor in the factory — not in the training demo"), className: "rounded-md border border-slate-600 bg-slate-800 px-2 py-1 text-[11px] font-semibold" }, "🪟 Pop Out Screen 2"),
         h("button", { onClick: () => { setRunning(!running); if (running) setFrames(0); }, className: "rounded-md px-3 py-1 text-[11px] font-bold text-white " + (running ? "bg-red-600" : "bg-emerald-600") }, running ? "■ Stop analysis" : "▶ Start analysis")),
       h("div", { className: "grid md:grid-cols-[2fr_1fr]" },
-        h("div", { className: "relative bg-black", style: { aspectRatio: "16 / 9" } },
+        h("div", { className: "relative bg-black", style: { aspectRatio: "16 / 9", maxHeight: 420 } },
           running ? h("div", { className: "absolute inset-0" }, h(Station, { t: frames * 0.9, len: 10, playing: true, tracking: true, zone: true }),
             h("div", { className: "absolute left-2 top-2 rounded bg-black/60 px-2 py-0.5 text-[10.5px]" }, "● " + camLabel),
             h("div", { className: "absolute border-2 border-emerald-400 rounded", style: { left: "36%", top: "38%", width: "34%", height: "40%" } }, h("span", { className: "absolute -top-4 left-0 text-[10px] bg-emerald-500 text-black px-1" }, kind === "standing" ? "sitting · sewing" : mode === "pose" ? "upright" : "focused")))
@@ -481,7 +493,7 @@ const SceneModule = ({ kind }) => {
             photoTab === "pose" && h("label", { className: "block" }, h("div", { className: "font-semibold text-[12px]" }, "Confidence"), h(Input, { type: "number", step: 0.05, value: conf, onChange: (e) => setConf(e.target.value) }), h("div", { className: "text-[10.5px] text-gray-500" }, "Minimum pose confidence (0.05 – 0.95).")),
             h(Btn, { tone: "orange", disabled: !photo[photoTab], onClick: () => setResult((r) => ({ ...r, [photoTab]: true })) }, photoTab === "pose" ? "Analyze Pose" : "Analyze Emotion")),
           h("div", { className: "rounded-lg border border-gray-200 bg-gray-50 min-h-[180px] flex flex-col items-center justify-center p-2 text-center" },
-            photo[photoTab] ? h("img", { src: photo[photoTab], alt: "", className: "max-h-48 rounded" }) : h(ImageIcon, { size: 28, className: "text-gray-300" }),
+            photo[photoTab] === "sample" ? h(SamplePhoto, { kind: photoTab }) : photo[photoTab] ? h("img", { src: photo[photoTab], alt: "", className: "max-h-48 rounded" }) : h(ImageIcon, { size: 28, className: "text-gray-300" }),
             result[photoTab] && photo[photoTab] ? h("div", { className: "mt-2 text-[12px] text-left w-full" }, (photoTab === "pose" ? [["Person found", "yes (demo)"], ["Posture", "upright"], ["Fall risk", "none"]] : [["Face found", "yes (demo)"], ["Feeling", "focused 68%"], ["Attention", "on task"]]).map(([l, v]) => h("div", { key: l, className: "flex justify-between border-t border-gray-200 py-0.5" }, h("span", { className: "text-gray-500" }, l), h("b", null, v))))
               : h("div", null, h("b", { className: "text-[12.5px] text-gray-700" }, "Photo preview & inspection results"), h("div", { className: "text-[11px] text-gray-500" }, "Pick an image to preview and view the AI analysis here"))))),
     h("p", { className: "mt-3 text-[11px] text-gray-500" }, "Training demo — cameras, stations and readings are made up; no camera is opened."));

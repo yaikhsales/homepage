@@ -133,7 +133,7 @@ export const ST_OPS = [
 ].map(([code, op, mc, garment, part, smv]) => ({ code, op, mc, machine: (MACHINES.find((m) => m.code === mc) || {}).name, garment, part, smv }));
 
 // stable pseudo-random from a string (same screen for every visitor, moves with nothing)
-export const hash = (s) => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0) / 4294967295; };
+export const hash = (s) => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } x ^= x >>> 16; x = Math.imul(x, 2246822507); x ^= x >>> 13; x = Math.imul(x, 3266489909); x ^= x >>> 16; return (x >>> 0) / 4294967295; };
 export const rnd = (seed, lo, hi) => lo + hash(String(seed)) * (hi - lo);
 export const fmt = (v, d = 1) => (v === null || v === undefined || Number.isNaN(v) ? "—" : Number(v).toFixed(d));
 export const today = () => new Date().toISOString().slice(0, 10);
