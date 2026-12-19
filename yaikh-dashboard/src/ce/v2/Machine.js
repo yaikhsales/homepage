@@ -133,7 +133,7 @@ const Attendance = ({ li }) => {
   const isToday = date === today();
   const { rows, log, present, staffed } = lineAttendance(line, date);
   usePaPageContext({ page: "Attendance", section: line.name, date });
-  const station = (s, right) => h("td", { className: "px-2 py-1.5 " + (right ? "text-right" : "") }, s.machine ? h("span", { className: "rounded border px-1.5 py-0.5 text-[10.5px] " + (s.scan ? "border-emerald-200 bg-emerald-50 text-emerald-700" : s.worker ? "border-red-200 bg-red-50 text-red-600" : "border-gray-200 text-gray-400") }, s.mtype + " · " + s.machine.slice(-3)) : h("span", { className: "text-gray-300 text-[11px]" }, "— open —"));
+  const station = (s, right) => h("td", { className: "px-2 py-1.5 " + (right ? "text-right" : "") }, s.machine ? h("span", { className: "rounded border px-1.5 py-0.5 text-[10.5px] whitespace-nowrap " + (s.scan ? "border-emerald-200 bg-emerald-50 text-emerald-700" : s.worker ? "border-red-200 bg-red-50 text-red-600" : "border-gray-200 text-gray-400") }, s.mtype + " · " + s.machine.slice(-3)) : h("span", { className: "text-gray-300 text-[11px]" }, "— open —"));
   const worker = (s, right) => h("td", { className: "px-2 py-1.5 text-[11px] " + (right ? "text-right" : "") }, s.worker ? h("span", { className: s.scan ? "text-gray-800" : "text-gray-400 line-through" }, wName(s.worker)) : "");
   return h(Shell, { km: "វត្តមាន", title: "Attendance — " + line.name.replace("LINE", "Line"), wide: true },
     toastNode,

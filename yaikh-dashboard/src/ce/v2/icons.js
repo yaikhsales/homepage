@@ -16,15 +16,24 @@ const tee = (x, y, s, extra = {}) => h("path", { d: `M${x + 10 * s} ${y} l${-10 
 
 const DRAW = {
   // Operation Video sub-modules: flat blue / orange illustrations in the style of the ym CE v2 hub cards
-  "ai-motion": () => [
-    h("path", { key: "f", d: "M0 38 q16 -9 32 -1 t32 -3 v30 h-64 z", fill: B }), h("path", { key: "f2", d: "M0 48 q18 -7 34 0 t30 -2 v18 h-64 z", fill: BD, opacity: 0.55 }),
-    h("rect", { key: "m", x: 2, y: 1, width: 26, height: 9, rx: 3, fill: B }), h("rect", { key: "m2", x: 9, y: 10, width: 7, height: 11, rx: 1.5, fill: BD }), h("path", { key: "n", d: "M12.5 21 v9", stroke: "#64748b", strokeWidth: 1.6 }), h("rect", { key: "pf", x: 7, y: 29, width: 12, height: 3, rx: 1, fill: "#94a3b8" }),
-    h("path", { key: "s1", d: "M50 64 l-6 -12 l14 -6 l6 4 v14 z", fill: O }), h("path", { key: "s2", d: "M64 22 l-8 2 l2 12 l6 0 z", fill: O }),
-    h("path", { key: "h1", d: "M44 52 l-16 -4 q-12 -2 -16 -6 q-2 -3 2 -4 l14 2 l-10 -6 q-2 -3 2 -3 l14 5 q8 3 14 8 z", fill: "#fff", stroke: BD, strokeWidth: 1.2, strokeLinejoin: "round" }),
-    h("path", { key: "h2", d: "M57 26 q-8 -4 -16 -2 l-8 4 q-2 3 1 3 l8 -2 l-6 6 q-1 3 2 2 l9 -4 q6 0 10 -1 z", fill: "#fff", stroke: BD, strokeWidth: 1.2, strokeLinejoin: "round" }),
-    h("path", { key: "k1", d: "M44 50 L30 45 L16 40 M44 50 L30 41 L18 35 M44 50 L34 38", ...line(O, 1.3) }), h("path", { key: "k2", d: "M56 28 L44 27 L35 29 M56 28 L44 31 L38 34", ...line(O, 1.3) }),
-    ...[[30, 45], [16, 40], [30, 41], [18, 35], [34, 38], [44, 50], [44, 27], [35, 29], [44, 31], [38, 34], [56, 28]].map(([x, y], i) => h("circle", { key: "j" + i, cx: x, cy: y, r: 1.7, fill: B })),
-  ],
+  "ai-motion": () => {
+    const finger = (d, k) => [h("path", { key: k + "o", d, ...line(BD, 6.4) }), h("path", { key: k + "i", d, ...line("#fff", 4.2) })];
+    const bones = (pts, k) => [h("path", { key: k + "b", d: "M" + pts.map((p) => p.join(" ")).join(" L"), ...line(O, 1.2) }), ...pts.map(([x, y], i) => h("circle", { key: k + i, cx: x, cy: y, r: 1.5, fill: B }))];
+    return [
+      h("path", { key: "f", d: "M0 40 q14 -8 30 -2 t34 -4 v30 h-64 z", fill: B }), h("path", { key: "f2", d: "M0 52 q16 -6 32 0 t32 -2 v14 h-64 z", fill: BD, opacity: 0.6 }),
+      h("path", { key: "m", d: "M2 3 h34 a5 5 0 0 1 5 5 v5 h-20 v9 h-9 v-9 h-10 z", fill: B }), h("path", { key: "mh", d: "M6 6 h26", ...line("#93c5fd", 1.6) }),
+      h("rect", { key: "nb", x: 14.5, y: 22, width: 3, height: 8, fill: "#64748b" }), h("rect", { key: "pf", x: 10, y: 30, width: 12, height: 2.6, rx: 1, fill: "#94a3b8" }),
+      h("path", { key: "sl1", d: "M64 42 l-12 2 l2 14 l10 2 z", fill: O }), h("path", { key: "sl2", d: "M64 18 l-10 1 l1 11 l9 1 z", fill: O }),
+      h("ellipse", { key: "p1", cx: 47, cy: 49, rx: 7, ry: 5.5, fill: "#fff", stroke: BD, strokeWidth: 1.1 }),
+      ...finger("M42 46 L26 41", "a"), ...finger("M41 49 L24 47", "b"), ...finger("M42 52 L27 53", "c"), ...finger("M46 44 L38 37", "d"),
+      h("ellipse", { key: "p1i", cx: 47, cy: 49, rx: 5.8, ry: 4.4, fill: "#fff" }),
+      ...bones([[26, 41], [34, 43.5], [47, 49]], "x"), ...bones([[24, 47], [33, 48], [47, 49]], "y"), ...bones([[27, 53], [35, 52.5], [47, 49]], "z"), ...bones([[38, 37], [43, 41], [47, 49]], "w"),
+      h("ellipse", { key: "p2", cx: 50, cy: 25, rx: 6, ry: 4.6, fill: "#fff", stroke: BD, strokeWidth: 1.1 }),
+      ...finger("M46 23 L33 21", "e"), ...finger("M46 27 L34 28", "g"), ...finger("M48 29 L42 34", "t"),
+      h("ellipse", { key: "p2i", cx: 50, cy: 25, rx: 4.8, ry: 3.6, fill: "#fff" }),
+      ...bones([[33, 21], [40, 22], [50, 25]], "u"), ...bones([[34, 28], [41, 27.5], [50, 25]], "v"), ...bones([[42, 34], [50, 25]], "s"),
+    ];
+  },
   "work-video": () => [
     h("rect", { key: "b", x: 25, y: 3, width: 35, height: 25, rx: 3, fill: "#f0fdf4", stroke: G, strokeWidth: 2.2 }),
     h("path", { key: "bc", d: "M30 22 l7 -5 l6 3 l11 -9", ...line(G, 2) }), h("path", { key: "bl", d: "M30 9 h18", stroke: G, strokeWidth: 1.2, strokeDasharray: "2.5 2" }),
@@ -37,17 +46,19 @@ const DRAW = {
   ],
   "ai-standing": () => [
     h("path", { key: "c", d: "M4 16 V4 h12 M48 4 h12 v12 M60 48 v12 h-12 M16 60 H4 V48", ...line(O, 3.2) }),
-    h("path", { key: "l3", d: "M9 49 l23 -8 l23 8 l-23 8 z", fill: "#e2e8f0", stroke: "#94a3b8", strokeWidth: 0.8 }), h("path", { key: "l2", d: "M9 46 l23 -8 l23 8 l-23 8 z", fill: BD }), h("path", { key: "l1", d: "M9 43 l23 -8 l23 8 l-23 8 z", fill: B }),
-    h("path", { key: "o", d: "M24 42 l13 -5 l11 4 l-13 5 z", fill: O }),
-    h("path", { key: "t", d: "M18 3 h24 l-3 13 h-17 z", fill: B }), h("path", { key: "a1", d: "M21 14 q-6 10 4 22 l4 -2 q-6 -10 -2 -18", fill: "#fde4cf", stroke: BD, strokeWidth: 0.9 }),
-    h("path", { key: "a2", d: "M39 14 q6 6 -1 12 l-3 -3 q4 -4 0 -7", fill: "#fde4cf", stroke: BD, strokeWidth: 0.9 }),
-    h("rect", { key: "d", x: 33, y: 20, width: 12, height: 8, rx: 2, fill: O, transform: "rotate(20 39 24)" }), h("rect", { key: "dh", x: 38, y: 26, width: 4, height: 7, rx: 1, fill: "#c2410c", transform: "rotate(20 40 29)" }), h("path", { key: "db", d: "M33 26 l-3 12", stroke: "#475569", strokeWidth: 1.6 }),
+    h("path", { key: "l3", d: "M9 50 l23 -8 l23 8 l-23 8 z", fill: "#e2e8f0", stroke: "#94a3b8", strokeWidth: 0.8 }), h("path", { key: "l2", d: "M9 47 l23 -8 l23 8 l-23 8 z", fill: BD }), h("path", { key: "l1", d: "M9 44 l23 -8 l23 8 l-23 8 z", fill: B }),
+    h("path", { key: "o", d: "M20 44 l12 -4.5 l12 4.5 l-12 4.5 z", fill: O }),
+    h("path", { key: "body", d: "M21 34 q-1 -14 11 -16 q12 2 11 16 z", fill: O }), h("path", { key: "ap", d: "M27 20 h10 l1 14 h-12 z", fill: B }),
+    h("circle", { key: "hd", cx: 32, cy: 12, r: 5.5, fill: "#fde4cf", stroke: BD, strokeWidth: 1 }), h("path", { key: "hr", d: "M26.6 11 q1 -6 5.4 -6 q4.4 0 5.4 6 q-3 -2.6 -5.4 -2.6 q-2.4 0 -5.4 2.6 z", fill: "#1e293b" }),
+    h("path", { key: "a1o", d: "M23 23 q-4 8 2 15", ...line(BD, 5.6) }), h("path", { key: "a1", d: "M23 23 q-4 8 2 15", ...line("#fde4cf", 3.6) }),
+    h("path", { key: "a2o", d: "M41 23 q5 6 2 11", ...line(BD, 5.6) }), h("path", { key: "a2", d: "M41 23 q5 6 2 11", ...line("#fde4cf", 3.6) }),
+    h("rect", { key: "d", x: 39, y: 30, width: 11, height: 6.5, rx: 2, fill: O, stroke: "#c2410c", strokeWidth: 0.8 }), h("rect", { key: "dh", x: 44, y: 35, width: 3.5, height: 6, rx: 1, fill: "#c2410c" }), h("path", { key: "db", d: "M39 33 h-4", stroke: "#475569", strokeWidth: 1.6 }),
   ],
   "ai-feeling": () => {
     const face = (cx, cy, k, parts) => h("g", { key: k }, h("circle", { cx, cy, r: 12.5, fill: "#fff", stroke: B, strokeWidth: 2.4 }), ...parts.map((p, i) => h("path", { key: i, d: p.d, ...(p.fill ? { fill: p.fill } : line(p.c || O, 2)) })));
     return [
       face(16, 16, "happy", [{ d: "M9.5 13 q2.5 -3 5 0", c: B }, { d: "M17.5 13 q2.5 -3 5 0", c: B }, { d: "M10 19 q6 6 12 0" }]),
-      face(48, 16, "sad", [{ d: "M41 12 l5 2", c: B }, { d: "M55 12 l-5 2", c: B }, { d: "M42.5 22 q5.5 -5 11 0" }, { d: "M53 15 q1.6 3 0 4.4 q-1.6 -1.4 0 -4.4 z", fill: "#60a5fa" }]),
+      face(48, 16, "sad", [{ d: "M41 14 l5 -2.4", c: B }, { d: "M55 14 l-5 -2.4", c: B }, { d: "M42.5 16.5 q2 1.6 4 0 M49.5 16.5 q2 1.6 4 0", c: B }, { d: "M42.5 23 q5.5 -5 11 0" }, { d: "M53 15 q1.6 3 0 4.4 q-1.6 -1.4 0 -4.4 z", fill: "#60a5fa" }]),
       face(16, 48, "surprised", [{ d: "M12 44 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0" }, { d: "M20 44 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0" }, { d: "M16 50.5 m-2.6 0 a2.6 3.2 0 1 0 5.2 0 a2.6 3.2 0 1 0 -5.2 0" }]),
       face(48, 48, "angry", [{ d: "M40.5 42 l6 2.5", c: B }, { d: "M55.5 42 l-6 2.5", c: B }, { d: "M43 54 q5 -4.5 10 0" }, { d: "M44 46.5 h0.1 M52 46.5 h0.1", c: O }]),
     ];
