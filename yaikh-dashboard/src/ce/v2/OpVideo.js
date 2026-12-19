@@ -85,10 +85,10 @@ const mm = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart
 // The factory's own IE station videos (overhead camera, no faces). Analysed live by the engine; IE17, IE19 and
 // IE20 also ship a saved study (the engine's own result on that clip, /cv/ie/IE*.study.json).
 const CLIPS = [
-  { id: "IE17", dur: 46.3, mb: 7.4, machine: "Kingtex", saved: false },
+  { id: "IE17", dur: 46.3, mb: 7.4, machine: "Kingtex", saved: true },
   { id: "IE18", dur: 63.0, mb: 10.4, machine: "Overlock", saved: false },
-  { id: "IE19", dur: 25.7, mb: 4.0, machine: "SNLS · computer", saved: false },
-  { id: "IE20", dur: 21.1, mb: 3.5, machine: "SNLS · computer", saved: false },
+  { id: "IE19", dur: 25.7, mb: 4.0, machine: "SNLS · computer", saved: true },
+  { id: "IE20", dur: 21.1, mb: 3.5, machine: "SNLS · computer", saved: true },
   { id: "IE21", dur: 58.8, mb: 9.1, machine: "Kingtex", saved: false },
 ].map((c) => ({ ...c, kind: "clip", file: c.id + ".mp4", url: PUB + "/cv/ie/" + c.id + ".mp4", poster: PUB + "/cv/ie/" + c.id + ".jpg", study: PUB + "/cv/ie/" + c.id + ".study.json", op: "Station study · " + c.id, part: "" }));
 const LS_KEY = "ce-ai-motion-study-";

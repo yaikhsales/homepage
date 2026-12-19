@@ -15,6 +15,6 @@ Runtime (loaded from jsDelivr at run time, not stored here)
 Videos
   ie/IE17.mp4 … ie/IE21.mp4 — the factory's own IE station recordings (overhead camera, no faces), supplied by
   GK SMART / Yaikh for this training demo; re-encoded to 720p H.264 with the audio removed. Not for reuse.
-  ie/IE*.study.json — the engine's own saved results on those clips.
+  ie/IE17, IE19, IE20 .study.json — saved results of this engine (MediaPipe hands + motionCore.js) on those clips.
 
 Everything runs in the visitor's browser. Uploaded videos and the live camera never leave the device.

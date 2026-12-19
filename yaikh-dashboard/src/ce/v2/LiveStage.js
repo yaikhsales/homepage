@@ -11,68 +11,14 @@ import React, { useEffect, useRef, useState } from "react";
 import { Play, Pause } from "lucide-react";
 import { loadEngine, detectObjects, detectHands, HAND_LINKS } from "./cvEngine";
 import { EL } from "./TwoHand";
+import { freshPass, newState, analyse, mergeSegs } from "./motionCore";
 
 const h = React.createElement;
 const mm = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 const BOX_COL = { person: "#22c55e", scissors: "#ef4444", cutter: "#ef4444", "sewing table": "#a855f7", "work bench": "#a855f7", bundle: "#ec4899", garment: "#ec4899", carton: "#f59e0b", machine: "#eab308", phone: "#06b6d4", chair: "#64748b", bottle: "#3b82f6", cup: "#3b82f6", hanger: "#f97316", "ticket / tag": "#14b8a6", spool: "#8b5cf6" };
 const boxCol = (l) => BOX_COL[l] || "#f97316";
 const HAND_COL = { L: "#38bdf8", R: "#fb923c" };
-const MOVE = 0.08;       // hand speed (frame-widths / s) above which a hand counts as moving
-const FAST = 0.5;        // fast motion inside the zone = position / align
-const GRASP_MAX = 1.2;   // s a hand may pause away from the zone after a reach and still be grasping
-const MIN_EL = 0.2;      // s — shorter elements are absorbed into the next one
-const DEF_ZONE = { x: 0.45, y: 0.45, w: 0.24, h: 0.24 };
-const G = 12;            // zone-finder grid
-const PRIO = { guide: 6, hold: 6, position: 5, move: 4, grasp: 3, reach: 3, release: 2, inspect: 2, idle: 0 };
 
-const inRect = (p, z) => p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h;
-const centroid = (lm) => { const ix = [0, 5, 9, 13, 17]; return { x: ix.reduce((a, i) => a + lm[i].x, 0) / 5, y: ix.reduce((a, i) => a + lm[i].y, 0) / 5 }; };
-const pushEl = (list, k, from, to) => {
-  const last = list[list.length - 1];
-  if (last && last.k === k && from - last.to < 0.3) { last.to = to; return; }
-  if (last && last.to - last.from < MIN_EL) {
-    const prev = list[list.length - 2];
-    if (prev && prev.k === k) { list.pop(); prev.to = to; return; }
-    last.k = k; last.to = to; return;
-  }
-  if (list.length < 1500) list.push({ k, from: last ? last.to : from, to });
-};
-const mergeSegs = (segs) => {
-  const out = [];
-  segs.forEach((s) => {
-    const last = out[out.length - 1];
-    if (last && (last.k === s.k || s.to - s.from < 0.35)) last.to = s.to;
-    else if (last && last.to - last.from < 0.35) { last.k = s.k; last.to = s.to; }
-    else out.push({ ...s });
-  });
-  return out;
-};
-
-/** Work cycles from the hands' motion: resample speed to 30 Hz, smooth, autocorrelation period, then peaks ≥ 0.7 period apart. */
-export function motionCycles(sig) {
-  const none = { cycles: [], period: 0, marks: [] };
-  if (sig.length < 30) return none;
-  const t0 = sig[0].t, t1 = sig[sig.length - 1].t, span = t1 - t0; if (span < 7) return none;
-  const N = Math.floor(span * 30), v = new Float32Array(N); let j = 0;
-  for (let i = 0; i < N; i++) {
-    const t = t0 + i / 30; while (j < sig.length - 2 && sig[j + 1].t < t) j++;
-    const a = sig[j], b = sig[j + 1] || a, f = b.t > a.t ? (t - a.t) / (b.t - a.t) : 0;
-    v[i] = a.v + (b.v - a.v) * Math.min(1, Math.max(0, f));
-  }
-  const K = 15, s = new Float32Array(N);
-  for (let i = 0; i < N; i++) { let q = 0, n = 0; for (let k = Math.max(0, i - 7); k <= Math.min(N - 1, i + 7); k++) { q += v[k]; n++; } s[i] = q / n; }
-  let mean = 0; for (let i = 0; i < N; i++) mean += s[i]; mean /= N;
-  const x = new Float32Array(N); let a0 = 0; for (let i = 0; i < N; i++) { x[i] = s[i] - mean; a0 += x[i] * x[i]; }
-  const lo = 75, hi = Math.min(450, Math.floor(N / 2)); if (hi <= lo || !a0) return none;
-  let best = lo, bv = -1;
-  for (let L = lo; L <= hi; L++) { let q = 0; for (let i = 0; i + L < N; i++) q += x[i] * x[i + L]; q /= a0; if (q > bv) { bv = q; best = L; } }
-  const md = Math.floor(best * 0.7), order = Array.from({ length: N }, (_, i) => i).sort((p, q) => s[q] - s[p]), pk = [];
-  for (const i of order) { if (i < 2 || i > N - 3 || s[i] < s[i - 1] || s[i] < s[i + 1]) continue; if (pk.some((p) => Math.abs(p - i) < md)) continue; pk.push(i); }
-  pk.sort((p, q) => p - q);
-  const marks = pk.map((i) => t0 + i / 30), cycles = [];
-  for (let i = 1; i < marks.length; i++) cycles.push(marks[i] - marks[i - 1]);
-  return { cycles, period: best / 30, marks, strength: bv, K };
-}
 
 export default function LiveStage({ src, opts, speed, loop, onLive, onPassDone, onTime, seekRef }) {
   const video = useRef(null), canvas = useRef(null);
@@ -90,13 +36,7 @@ export default function LiveStage({ src, opts, speed, loop, onLive, onPassDone, 
   const isCam = src.kind === "camera";
   const phone = typeof window !== "undefined" && window.innerWidth < 768;
 
-  const freshPass = () => ({
-    segs: [], el: { L: [], R: [] }, cur: { L: "idle", R: "idle" }, sideP: { L: null, R: null }, seen: { L: -9, R: -9 }, inZ: { L: false, R: false },
-    exitT: { L: -9, R: -9 }, dwell: { L: 0, R: 0 }, sig: [], prevC: null, prevN: 0, cyc: { cycles: [], period: 0, marks: [] }, lastCyc: 0, prevT: null, maxT: 0, labels: {},
-  });
-  const resetAll = () => {
-    st.current = { zone: { ...DEF_ZONE }, zoneUser: false, hist: new Float32Array(G * G), histW: 0, lastZone: 0, prevVt: null, pass: 1, objs: [], lastYolo: 0, yoloBusy: false, lastHand: 0, hands: [], fpsT: [], phaseNow: "idle", ...freshPass() };
-  };
+  const resetAll = () => { st.current = newState(); };
   if (!st.current) resetAll();
 
   // ---- engine ----
@@ -157,67 +97,6 @@ export default function LiveStage({ src, opts, speed, loop, onLive, onPassDone, 
     return () => { stop = true; if (handle !== null) { if (useVfc && v.cancelVideoFrameCallback) v.cancelVideoFrameCallback(handle); else cancelAnimationFrame(handle); } };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, src.url]);
-
-  // camera behind / above the operator: the worker's left hand is on the image's left
-  const assignSides = (S, vt) => {
-    const hs = S.hands.map((hd) => ({ ...hd, c: centroid(hd.lm) }));
-    if (hs.length >= 2) { hs.sort((a, b) => a.c.x - b.c.x); hs[0].side = "L"; hs[1].side = "R"; return hs.slice(0, 2); }
-    if (hs.length === 1) {
-      const c = hs[0].c, d = (s) => (S.sideP[s] && vt - S.seen[s] < 2 ? Math.hypot(c.x - S.sideP[s].x, c.y - S.sideP[s].y) : 9);
-      const dl = d("L"), dr = d("R");
-      hs[0].side = dl < 9 || dr < 9 ? (dl <= dr ? "L" : "R") : c.x < 0.5 ? "L" : "R";
-    }
-    return hs;
-  };
-
-  const analyse = (S, vt) => {
-    // a seek back into the part already measured (e.g. a click on a chart row) only replays it — the study is kept
-    if (vt < S.maxT - 0.15) { S.hands = assignSides(S, vt); S.prevT = null; S.prevC = null; return; }
-    const jump = S.prevT !== null && Math.abs(vt - S.prevT) > 0.5;
-    const dt = S.prevT === null || jump ? 0 : Math.min(0.25, Math.max(0, vt - S.prevT)); S.prevT = vt; S.maxT = Math.max(S.maxT, vt);
-    if (jump) S.prevC = null;
-    const hs = assignSides(S, vt); S.hands = hs;
-    // auto work zone: where the hands dwell
-    hs.forEach((hd) => { const gx = Math.min(G - 1, Math.max(0, Math.floor(hd.c.x * G))), gy = Math.min(G - 1, Math.max(0, Math.floor(hd.c.y * G))); S.hist[gy * G + gx] += dt; S.histW += dt; });
-    if (!S.zoneUser && S.histW > 2 && vt - S.lastZone > 1) {
-      S.lastZone = vt; let mi = 0; for (let i = 1; i < G * G; i++) if (S.hist[i] > S.hist[mi]) mi = i;
-      const my = Math.floor(mi / G), mx = mi % G, m = S.hist[mi]; let x0 = mx, x1 = mx, y0 = my, y1 = my;
-      for (let y = Math.max(0, my - 2); y <= Math.min(G - 1, my + 2); y++) for (let x = Math.max(0, mx - 2); x <= Math.min(G - 1, mx + 2); x++) if (S.hist[y * G + x] >= 0.4 * m) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-      let zx = x0 / G - 0.03, zy = y0 / G - 0.03, zw = (x1 + 1 - x0) / G + 0.06, zh = (y1 + 1 - y0) / G + 0.06;
-      if (zw < 0.2) { zx -= (0.2 - zw) / 2; zw = 0.2; } if (zh < 0.2) { zy -= (0.2 - zh) / 2; zh = 0.2; }
-      S.zone = { x: Math.max(0, zx), y: Math.max(0, zy), w: Math.min(1, zw), h: Math.min(1, zh) };
-    }
-    const z = S.zone, zc = { x: z.x + z.w / 2, y: z.y + z.h / 2 };
-    const info = {};
-    hs.forEach((hd) => {
-      const s = hd.side, prev = S.sideP[s], gap = vt - S.seen[s], fresh = prev && gap < 0.35;
-      const sp = fresh && gap > 0 ? Math.hypot(hd.c.x - prev.x, hd.c.y - prev.y) / gap : 0;
-      const dz = Math.hypot(hd.c.x - zc.x, hd.c.y - zc.y), dzp = fresh ? Math.hypot(prev.x - zc.x, prev.y - zc.y) : dz;
-      info[s] = { sp, inZ: inRect(hd.c, z) || inRect(hd.lm[8], z), appr: dzp - dz };
-      hd.moving = sp > MOVE; hd.inZone = info[s].inZ;
-      S.sideP[s] = hd.c; S.seen[s] = vt;
-    });
-    ["L", "R"].forEach((s) => {
-      const i = info[s], other = info[s === "L" ? "R" : "L"]; let k;
-      if (!i) k = vt - S.seen[s] < 0.5 ? S.cur[s] : "idle";
-      else if (i.inZ) k = i.sp > FAST ? "position" : i.sp < 0.03 && other && other.sp > 0.25 ? "hold" : "guide";
-      else if (i.sp >= MOVE) { S.dwell[s] = 0; k = vt - S.exitT[s] < 0.6 ? "release" : i.appr > 0 ? "move" : "reach"; }
-      else { S.dwell[s] += dt; k = (S.cur[s] === "reach" || S.cur[s] === "grasp") && S.dwell[s] < GRASP_MAX ? "grasp" : "idle"; }
-      if (i) { if (S.inZ[s] && !i.inZ) S.exitT[s] = vt; S.inZ[s] = i.inZ; }
-      S.cur[s] = k;
-      if (dt > 0) pushEl(S.el[s], k, vt - dt, vt);
-    });
-    // 4-action phase for the IE action timeline: the more significant hand wins
-    const top = PRIO[S.cur.L] >= PRIO[S.cur.R] ? S.cur.L : S.cur.R; const k = hs.length ? EL[top].ph : "idle"; S.phaseNow = k;
-    if (dt > 0) { const last = S.segs[S.segs.length - 1]; if (last && last.k === k && Math.abs(last.to - (vt - dt)) < 0.3) last.to = vt; else if (S.segs.length < 1200) S.segs.push({ k, from: vt - dt, to: vt }); }
-    // motion signal → cycles
-    if (hs.length) {
-      const c = { x: hs.reduce((a, q) => a + q.c.x, 0) / hs.length, y: hs.reduce((a, q) => a + q.c.y, 0) / hs.length };
-      if (S.prevC && S.prevN === hs.length && dt > 0) S.sig.push({ t: vt, v: Math.min(3, Math.hypot(c.x - S.prevC.x, c.y - S.prevC.y) / dt) });
-      S.prevC = c; S.prevN = hs.length;
-    }
-    if (vt - S.lastCyc > 1) { S.lastCyc = vt; S.cyc = motionCycles(S.sig); }
-  };
 
   const snapshot = (S, vt) => {
     const v = video.current; const len = isCam ? Math.max(1, vt) : v && v.duration ? v.duration : 0;
