@@ -158,7 +158,17 @@ export function YaiEventsPanel({
         ) : (
           <div className="space-y-4">
             {dayEvents.map((e) => {
-              const list = regs.filter((r) => r.eventId === e.id);
+              // Registrants are per-session: someone who signed up for 18 Dec
+              // does not belong on the 25 Dec card, even though both are
+              // sessions of the same workshop.
+              const list = regs.filter((r) => {
+                if (r.eventId !== e.id) return false;
+                if (!selectedDay) return true;
+                const days: string[] = (r.attendDays && r.attendDays.length)
+                  ? r.attendDays
+                  : r.chosenDate ? [r.chosenDate] : [];
+                return days.includes(selectedDay);
+              });
               return (
                 <div key={e.id} className="rounded-lg border border-gray-200 bg-white p-3 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
                   {/* Left: details, QR and who registered. Right: handouts and slides,
