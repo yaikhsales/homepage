@@ -259,7 +259,7 @@ export async function cePaAnswer(message, history = [], uiLang = "en") {
   else if (/standard time|smv|library/.test(t)) exact = A.stdSummary(d);
 
   if (exact && lang === "en") return { text: exact, source: "records" };
-  const facts = exact ? `ANSWER FROM THE RECORDS. Reply in the user's language. Start with the FIRST LINE below as the direct answer (keep its station, codes, names and figures exactly), then give the rest briefly. Translate faithfully; do not add or drop figures.\n${exact}` : factsBlock(d, page);
+  const facts = exact ? `ANSWER FROM THE RECORDS. Reply in the user's language. Every sentence, the first one too, must be in the user's language. Open with the FIRST LINE below, translated, as the direct answer; keep codes, names and numbers unchanged. Then the rest, briefly. Do not add or drop figures.\n${exact}` : factsBlock(d, page);
   const worded = await askM4(raw, facts, history, lang, page);
   if (worded) return { text: worded, source: "m4" };
   return exact
