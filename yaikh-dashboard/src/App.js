@@ -95,6 +95,11 @@ const ProductionFloor = lazyPage(() => import("./ce/ProductionFloor"));
 const Cpm = lazyPage(() => import("./ce/Cpm"));
 const StyleCosting = lazyPage(() => import("./ce/StyleCosting"));
 const CostCentres = lazyPage(() => import("./ce/CostCentres"));
+const CeOpVideoHub = lazyPage(() => import("./ce/v2/OpVideo"), "OpVideoHub");
+const CeAiMotion = lazyPage(() => import("./ce/v2/OpVideo"), "AiMotion");
+const CeWorkHours = lazyPage(() => import("./ce/v2/OpVideo"), "WorkHours");
+const CeAiStanding = lazyPage(() => import("./ce/v2/OpVideo"), "AiStanding");
+const CeAiFeeling = lazyPage(() => import("./ce/v2/OpVideo"), "AiFeeling");
 const Certificates = lazyPage(() => import("./csr/Certificates"));
 const AuditPlan = lazyPage(() => import("./csr/AuditPlan"));
 const Checklist = lazyPage(() => import("./csr/Checklist"));
@@ -316,7 +321,12 @@ export default function App() {
           {/* CE sub-modules read the simulated factory (sim/view, module "ce"); two have custom visuals */}
           <Route path="ce/avma" element={<Avma onBack={handleBack} />} />
           <Route path="ce/avma/:type" element={<Avma onBack={handleBack} />} />
-          <Route path="ce/operation-video" element={<Navigate to="/dashboard/ce/avma" replace />} />
+          <Route path="ce/operation-video" element={<CeOpVideoHub />} />
+          <Route path="ce/operation-video/analysis" element={<CeAiMotion />} />
+          <Route path="ce/operation-video/work-hours" element={<CeWorkHours />} />
+          <Route path="ce/operation-video/work-hours/:id" element={<CeWorkHours />} />
+          <Route path="ce/operation-video/ai-standing" element={<CeAiStanding />} />
+          <Route path="ce/operation-video/ai-feeling" element={<CeAiFeeling />} />
           <Route path="ce/ie-master" element={<IeMaster onBack={handleBack} />} />
           <Route path="ce/settings" element={<IeMaster onBack={handleBack} />} />
           <Route path="ce/machine-layout" element={<MachineFloor lens="machine" onBack={handleBack} />} />
