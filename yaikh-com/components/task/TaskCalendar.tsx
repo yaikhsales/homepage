@@ -349,16 +349,12 @@ export function TaskCalendar({ events, cursorMonth, overrides, onSetStatus, onSe
     : internalCursor;
   const setCursor = setInternalCursor;
 
-  // Today in Phnom Penh, so a session that ran this morning drops off the
-  // calendar once its day is over, not when UTC midnight passes.
-  const todayIso = useMemo(
-    () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Phnom_Penh" }).format(new Date()),
-    []
-  );
   const byDay = useMemo(() => {
     const m = new Map<string, DayEntry[]>();
+    // Past sessions stay on the calendar: the day is a record of what ran,
+    // not only a list of what is next. Upcoming vs past is a per-event
+    // concern, judged separately against today.
     const push = (iso: string, entry: DayEntry) => {
-      if (iso < todayIso) return;  // past sessions vanish — the time is over.
       const arr = m.get(iso) || [];
       arr.push(entry);
       m.set(iso, arr);
