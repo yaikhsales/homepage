@@ -9,6 +9,16 @@ import { RegisterForm } from "./RegisterForm";
 import { FlagKH, FlagGB, FlagCN } from "./flags";
 import { evT, evDateRange, eventDays, EV_LANGS, type EvLang } from "./strings";
 
+export type EventSession = {
+  no?: number;
+  date: string;
+  endDate?: string;
+  mode?: "online" | "onsite";
+  venue?: string;
+  time?: string;
+  join?: { link: string; meetingId?: string; passcode?: string };
+};
+
 export type EventViewData = {
   id: string;
   title: string;
@@ -21,6 +31,7 @@ export type EventViewData = {
   mapUrl: string;
   catering: string[];    // "morning" | "lunch" | "afternoon"
   dates: string[];
+  sessions?: EventSession[];
   files: { id: string; kind: "handout" | "slides"; name: string; size: number; type: string }[];
   slides: { open: boolean; opensOn: string; closesAfter: string };
 };

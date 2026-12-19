@@ -61,6 +61,10 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 }
 
 async function drawCard(ev: EventViewData, name: string, code: string, day: string, link: string): Promise<HTMLCanvasElement> {
+  // If this day is one of our online Teams sessions, the join details get
+  // their own block on the card so the attendee has everything to click
+  // straight from their saved image.
+  const session = ev.sessions?.find((s) => s.date === day);
   try { await document.fonts?.ready; } catch { /* fine */ }
   const logo = await loadImage("/images/yai-logo.jpg");
 
@@ -96,12 +100,25 @@ async function drawCard(ev: EventViewData, name: string, code: string, day: stri
     y += 30;
 
     // Details, one per line so they stay readable on a phone screen.
+    const sessionTime = session?.time || ev.time;
+    const sessionVenue = session?.venue || ev.venue;
     const rows: string[] = [`📅  ${dayLabel(day)}`];
-    if (ev.time) rows.push(`🕘  ${ev.time}`);
-    if (ev.venue) rows.push(`📍  ${ev.venue}`);
+    if (sessionTime) rows.push(`🕘  ${sessionTime}`);
+    if (sessionVenue) rows.push(`📍  ${sessionVenue}`);
     for (const c of ev.catering) rows.push(`${ICON[c] || "•"}  ${CATER[c] || c}`);
     for (const r of rows) y = block(r, 34, 500, "rgba(255,255,255,0.92)", 4, y);
-    if (ev.mapUrl) y = block(`🗺️  ${ev.mapUrl.replace(/^https?:\/\//, "")}`, 26, 500, "#93C5FD", 0, y);
+    if (ev.mapUrl && session?.mode !== "online") {
+      y = block(`🗺️  ${ev.mapUrl.replace(/^https?:\/\//, "")}`, 26, 500, "#93C5FD", 0, y);
+    }
+
+    // Online session: Join link + Meeting ID + Passcode block.
+    if (session?.join?.link) {
+      y += 18;
+      y = block("💻  MICROSOFT TEAMS", 24, 800, "#93C5FD", 8, y);
+      y = block(session.join.link, 22, 600, "#BFDBFE", 4, y);
+      if (session.join.meetingId) y = block(`ID: ${session.join.meetingId}`, 24, 700, "#FFFFFF", 4, y);
+      if (session.join.passcode) y = block(`Passcode: ${session.join.passcode}`, 24, 700, "#FFFFFF", 4, y);
+    }
 
     // Name and the check-in code, the part the door staff look at.
     y += 40;

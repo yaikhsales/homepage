@@ -65,6 +65,25 @@ export default async function EventPage({ params }: { params: { id: string } }) 
             mapUrl,
             catering: provided.map((c) => c.value),
             dates,
+            sessions: Array.isArray(event.sessions)
+              ? (event.sessions as Record<string, unknown>[]).map((s) => ({
+                  no: typeof s.no === "number" ? s.no : undefined,
+                  date: String(s.date || ""),
+                  endDate: typeof s.endDate === "string" ? s.endDate : undefined,
+                  mode: s.mode === "online" || s.mode === "onsite" ? s.mode : undefined,
+                  venue: typeof s.venue === "string" ? s.venue : undefined,
+                  time: typeof s.time === "string" ? s.time : undefined,
+                  join: s.join && typeof s.join === "object"
+                    ? {
+                        link: String((s.join as Record<string, unknown>).link || ""),
+                        meetingId: typeof (s.join as Record<string, unknown>).meetingId === "string"
+                          ? String((s.join as Record<string, unknown>).meetingId) : undefined,
+                        passcode: typeof (s.join as Record<string, unknown>).passcode === "string"
+                          ? String((s.join as Record<string, unknown>).passcode) : undefined,
+                      }
+                    : undefined,
+                }))
+              : undefined,
             files: (Array.isArray(event.files) ? (event.files as EventFile[]) : []).map(publicFile),
             slides: slidesWindow(when.date, when.endDate),
           }}
