@@ -58,6 +58,7 @@ export async function GET() {
         titleKm: r.titleKm || "",
         titleZh: r.titleZh || "",
         files: Array.isArray(r.files) ? (r.files as EventFile[]).map(publicFile) : [],
+        sessions: Array.isArray(r.sessions) ? r.sessions : [],
         title: r.titleEn || r.title,       // prefer EN; fallback to original
         titleOriginal: r.title,            // keep the KM original around
         kind: r.kind,

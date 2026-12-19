@@ -160,6 +160,14 @@ export type TaskEvent = {
   venue?: string;
   time?: string;
   link?: string;
+  sessions?: {
+    no?: number;
+    date: string;
+    endDate?: string;
+    mode?: "online" | "onsite";
+    venue?: string;
+    time?: string;
+  }[];
 };
 
 const MONTH_NAMES = [

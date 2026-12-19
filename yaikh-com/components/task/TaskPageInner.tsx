@@ -240,7 +240,13 @@ export function TaskPageInner({ viewer, events: initialEvents, teamOptions }: {
           <ParticipantsPanel
             events={events
               .filter((e) => e.origin === "manual")
-              .map((e) => ({ id: e.id, title: e.title, titleKm: e.titleKm, slug: e.slug }))}
+              .map((e) => ({
+                id: e.id,
+                title: e.title,
+                titleKm: e.titleKm,
+                slug: e.slug,
+                sessions: e.sessions,
+              }))}
           />
         )}
       </div>

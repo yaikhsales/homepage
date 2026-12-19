@@ -31,6 +31,14 @@ type EventLite = {
   title: string;
   titleKm?: string;
   slug?: string;
+  sessions?: {
+    no?: number;
+    date: string;
+    endDate?: string;
+    mode?: "online" | "onsite";
+    venue?: string;
+    time?: string;
+  }[];
 };
 
 function longDate(iso: string): string {
@@ -69,11 +77,36 @@ export function ParticipantsPanel({ events }: { events: EventLite[] }) {
     );
   }, [regs, query]);
 
-  // Sort most recent first — the newly-signed-up person is the one you
-  // most likely want to reach.
+  // Resolve the mode (online / onsite) for a given registration by looking
+  // up the session whose date matches the day they chose. Falls back to
+  // the session's venue text, then to "—" when nothing fits.
+  const sessionForReg = (r: Registration) => {
+    const ev = eventById.get(r.eventId);
+    if (!ev || !ev.sessions || ev.sessions.length === 0) return undefined;
+    const days = (r.attendDays && r.attendDays.length) ? r.attendDays : r.chosenDate ? [r.chosenDate] : [];
+    const day = days[0];
+    if (!day) return undefined;
+    return ev.sessions.find((s) => {
+      const end = s.endDate || s.date;
+      return day >= s.date && day <= end;
+    });
+  };
+
+  // Sort by the day they signed up to attend (earliest first), then by
+  // event title, then by sign-up time. That groups "who's coming on
+  // 18 Dec" together — the view the user actually works from.
   const rows = useMemo(() => {
-    return [...filtered].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-  }, [filtered]);
+    const dayOf = (r: Registration) =>
+      (r.attendDays && r.attendDays[0]) || r.chosenDate || "9999-12-31";
+    const titleOf = (r: Registration) => eventById.get(r.eventId)?.title || "";
+    return [...filtered].sort((a, b) => {
+      const d = dayOf(a).localeCompare(dayOf(b));
+      if (d !== 0) return d;
+      const t = titleOf(a).localeCompare(titleOf(b));
+      if (t !== 0) return t;
+      return (a.createdAt || "").localeCompare(b.createdAt || "");
+    });
+  }, [filtered, eventById]);
 
   return (
     <section className="rounded-lg border border-[#d9d3c1] bg-[#eceadf] p-4 sm:p-5">
@@ -112,6 +145,7 @@ export function ParticipantsPanel({ events }: { events: EventLite[] }) {
                 <th className="py-2 px-3 font-bold">Contact</th>
                 <th className="py-2 px-3 font-bold">Event</th>
                 <th className="py-2 px-3 font-bold">Day</th>
+                <th className="py-2 px-3 font-bold">Mode</th>
                 <th className="py-2 px-3 font-bold">Signed up</th>
               </tr>
             </thead>
@@ -124,6 +158,8 @@ export function ParticipantsPanel({ events }: { events: EventLite[] }) {
                 };
                 const days = (r.attendDays && r.attendDays.length ? r.attendDays : r.chosenDate ? [r.chosenDate] : [])
                   .map(longDate).join(" + ");
+                const session = sessionForReg(r);
+                const mode = session?.mode;
                 return (
                   <tr key={r.id} className="border-b border-gray-100 align-top last:border-0">
                     <td className="py-2 px-3 font-mono font-bold tracking-wider text-yai-orange">{r.checkInCode || "—"}</td>
@@ -145,6 +181,19 @@ export function ParticipantsPanel({ events }: { events: EventLite[] }) {
                       ) : <span className="text-gray-400">unknown event</span>}
                     </td>
                     <td className="py-2 px-3 text-gray-700">{days || "—"}</td>
+                    <td className="py-2 px-3 whitespace-nowrap">
+                      {mode === "online" ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-700 ring-1 ring-sky-200">
+                          💻 Online
+                        </span>
+                      ) : mode === "onsite" ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 ring-1 ring-emerald-200">
+                          📍 On-site
+                        </span>
+                      ) : (
+                        <span className="text-gray-400">—</span>
+                      )}
+                    </td>
                     <td className="py-2 px-3 text-gray-500 whitespace-nowrap">
                       {r.createdAt ? new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"}
                     </td>
