@@ -1,7 +1,8 @@
 // CE v2 · Standard Time — Standard Time Library ("Multi Motion Analysis"), IE Master Catalog & Taxonomy and
 // the GSD Code Master, laid out like the CE Dashboard V2 screens. Training demo: TEST FACTORY CO LTD,
 // every op, study and code is made up; changes live only in this browser tab (nothing is stored).
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { usePaPageContext } from "../../chatbot/page-context";
 import { useNavigate } from "react-router-dom";
 import { Search, Pencil, Trash2, PlayCircle } from "lucide-react";
 import { h, Shell, Card, Btn, Input, Select, Table, Modal, useToast, ST_OPS, IE_TEAM, MACHINES, rnd, fmt, daysAgo, today } from "./kit";
@@ -29,10 +30,17 @@ const seedLib = () => [
     date: studied ? daysAgo(Math.floor(rnd(o.code + "d", 1, 48))) : null, ai: studied && rnd(o.code + "m", 0, 1) > 0.3, videos: studied ? 1 + Math.floor(rnd(o.code + "v", 0, 4)) : Math.floor(rnd(o.code, 0, 2)), sel: false, idx: i };
 });
 
+// the live demo data, shared with the CE PA (chatbot/CE-PA/ce-pa.js) so its answers match the screen
+let LIB_NOW = null, MASTER_NOW = null, GSD_NOW = null;
+const pagePing = () => { try { window.dispatchEvent(new CustomEvent("yai:pa-page")); } catch (e) { /* old browsers */ } };
+export const ceStd = () => ({ lib: LIB_NOW || (LIB_NOW = seedLib()), master: MASTER_NOW || (MASTER_NOW = seedMaster()), gsd: GSD_NOW || (GSD_NOW = GSD.slice()), cats: CATDEF });
+
 export const StdTimeLibrary = () => {
   const navigate = useNavigate();
   const [toast, toastNode] = useToast();
-  const [rows, setRows] = useState(seedLib);
+  const [rows, setRows] = useState(() => ceStd().lib);
+  useEffect(() => { if (LIB_NOW !== rows) { LIB_NOW = rows; pagePing(); } }, [rows]);
+  usePaPageContext({ page: "Standard Time Library" });
   const [q, setQ] = useState(""), [qq, setQq] = useState("");
   const [cat, setCat] = useState(""), [dept, setDept] = useState("");
   const [modal, setModal] = useState(null);
@@ -166,7 +174,9 @@ const seedMaster = () => Object.fromEntries(Object.entries(MASTER).map(([k, v]) 
 export const IeMasterV2 = () => {
   const navigate = useNavigate();
   const [toast, toastNode] = useToast();
-  const [data, setData] = useState(seedMaster);
+  const [data, setData] = useState(() => ceStd().master);
+  useEffect(() => { if (MASTER_NOW !== data) { MASTER_NOW = data; pagePing(); } }, [data]);
+  usePaPageContext({ page: "IE Master Settings" });
   const [cat, setCat] = useState("parts");
   const [q, setQ] = useState("");
   const [edit, setEdit] = useState(null);
@@ -236,7 +246,9 @@ const GSD = [
 export const GsdCodes = () => {
   const navigate = useNavigate();
   const [toast, toastNode] = useToast();
-  const [codes, setCodes] = useState(GSD);
+  const [codes, setCodes] = useState(() => ceStd().gsd);
+  useEffect(() => { if (GSD_NOW !== codes) { GSD_NOW = codes; pagePing(); } }, [codes]);
+  usePaPageContext({ page: "GSD Code Master" });
   const [flt, setFlt] = useState("all");
   const [cat, setCat] = useState("");
   const [q, setQ] = useState("");

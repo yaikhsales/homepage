@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Search } from "lucide-react";
+import { usePaPageContext } from "../../chatbot/page-context";
 import { h, Shell, Chip, Card, Btn, Input, Select, Table, Modal, useToast, ST_OPS, OPERATORS, IE_TEAM, rnd, fmt, daysAgo, today } from "./kit";
 
 const CE = "/dashboard/ce";
@@ -44,7 +45,9 @@ const seedStyles = () => [
 let STORE = null;
 const subs = new Set();
 const getStore = () => { if (!STORE) { const styles = seedStyles(); STORE = { styles, breakdowns: styles.filter((s) => s.status === "Approved").map((s) => mkBreakdown(s, s.versions[s.versions.length - 1])) }; } return STORE; };
-const setStore = (fn) => { STORE = fn(getStore()); subs.forEach((f) => f()); };
+const setStore = (fn) => { STORE = fn(getStore()); subs.forEach((f) => f()); try { window.dispatchEvent(new CustomEvent("yai:pa-page")); } catch (e) { /* old browsers */ } };
+export const ceProd = () => getStore();
+export { totalSmv as ceTotalSmv };
 const useStore = () => { const [, set] = useState(0); useEffect(() => { const f = () => set((x) => x + 1); subs.add(f); return () => subs.delete(f); }, []); return getStore(); };
 function mkBreakdown(s, ver) { return { id: "OB-" + s.fsn + "-V" + ver.v, style: s.fsn, buyer: s.buyer, bsn: s.bsn, garment: s.garment, qty: s.qty, version: ver.v, approvedBy: ver.by, date: ver.date, ops: ver.ops.map((o) => ({ ...o })) }; }
 const totalSmv = (ops) => ops.reduce((a, o) => a + o.smv, 0);
@@ -55,6 +58,7 @@ const STATUS_TONE = { Approved: "green", Sampling: "amber", Development: "blue",
 export const ProductDevelopment = () => { const { id } = useParams(); return id ? h(StyleDetail, { id }) : h(StyleList); };
 
 const StyleList = () => {
+  usePaPageContext({ page: "Product Development" });
   const navigate = useNavigate();
   const [toast, toastNode] = useToast();
   const st = useStore();
@@ -104,6 +108,7 @@ const StyleDetail = ({ id }) => {
   const [toast, toastNode] = useToast();
   const st = useStore();
   const s = st.styles.find((x) => x.id === id) || st.styles[0];
+  usePaPageContext({ page: "Product Development", section: s.id });
   const [vi, setVi] = useState(s.versions.length - 1);
   const [pick, setPick] = useState("");
   const ver = s.versions[Math.min(vi, s.versions.length - 1)];
@@ -146,6 +151,7 @@ const StyleDetail = ({ id }) => {
 export const OperationBreakdownV2 = () => { const { id } = useParams(); return id ? h(BreakdownDetail, { id }) : h(BreakdownList); };
 
 const BreakdownList = () => {
+  usePaPageContext({ page: "Operation Breakdown" });
   const navigate = useNavigate();
   const st = useStore();
   const [q, setQ] = useState("");
@@ -164,6 +170,7 @@ const BreakdownDetail = ({ id }) => {
   const navigate = useNavigate();
   const st = useStore();
   const b = st.breakdowns.find((x) => x.id === id) || st.breakdowns[0];
+  usePaPageContext({ page: "Operation Breakdown", section: b.id });
   const t = totalSmv(b.ops);
   const secs = ["Preparation", "Assembly", "Finishing"].map((s) => ({ s, ops: b.ops.filter((o) => o.section === s) }));
   const mcs = Object.entries(b.ops.reduce((a, o) => ({ ...a, [o.machine]: (a[o.machine] || 0) + o.smv }), {})).sort((x, y) => y[1] - x[1]);
@@ -181,7 +188,7 @@ const BreakdownDetail = ({ id }) => {
 
 // ===================================================================================================
 // LINE BALANCING
-const balance = (ops, takt) => {
+export const balance = (ops, takt) => {
   const st = []; let cur = null;
   ops.forEach((o) => {
     if (o.smv > takt * 1.25) { const n = Math.max(1, Math.round(o.smv / takt)); for (let i = 0; i < n; i++) st.push({ ops: [o.code + (n > 1 ? " (" + (i + 1) + "/" + n + ")" : "")], names: [o.op], mc: o.machine, load: o.smv / n }); cur = null; return; }
@@ -198,6 +205,7 @@ export const LineBalancing = () => {
   const st = useStore();
   const b = st.breakdowns.find((x) => x.id === id) || st.breakdowns[0];
   const [ops, setOps] = useState(28), [mins, setMins] = useState(480), [eff, setEff] = useState(85);
+  usePaPageContext({ page: "Line Balancing", section: b ? b.id : "", operators: ops, minutes: mins, eff });
   if (!b) return h(Shell, { title: "Line Balancing" }, h("div", { className: "text-[13px]" }, "Approve a Product Development version first."));
   const t = totalSmv(b.ops);
   const target = Math.floor((ops * mins * (eff / 100)) / t);

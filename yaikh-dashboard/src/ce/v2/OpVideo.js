@@ -325,7 +325,7 @@ const WorkHourList = () => {
         cols: [
           { key: "op", label: "Operation", render: (r) => h("div", null, h("b", null, r.code), h("div", { className: "text-[11.5px] text-gray-500" }, r.op + " — " + r.part + " · " + r.garment)) },
           { key: "machine", label: "Machine", render: (r) => h("span", { className: "text-[12px]" }, r.machine) },
-          { key: "v", label: "Videos", right: true, render: (r) => h("div", null, r.videos.length, r.unchecked ? h("div", { className: "text-[10.5px] text-orange-600" }, r.unchecked + " not checked") : null) },
+          { key: "v", label: "Videos", right: true, render: (r) => h("div", { className: "flex flex-col items-end gap-0.5" }, h("b", null, r.videos.length), h("span", { className: "px-1.5 rounded-full text-[10.5px] font-semibold bg-green-100 text-green-700 whitespace-nowrap" }, "✓ " + (r.videos.length - r.unchecked) + " analysed"), r.unchecked ? h("span", { className: "px-1.5 rounded-full text-[10.5px] font-semibold bg-orange-100 text-orange-700 whitespace-nowrap" }, "● " + r.unchecked + " to analyse") : null) },
           { key: "f", label: "Fastest", right: true, render: (r) => fmt(r.fastest, 1) + " s" }, { key: "m", label: "Median", right: true, render: (r) => fmt(r.median, 1) + " s" },
           { key: "b", label: "Benchmark", right: true, render: (r) => (hash(r.code) > 0.5 ? fmt(r.fastest * 1.02, 1) + " s" : "—") },
           { key: "s", label: "SMV", right: true, render: (r) => fmt(r.smvS, 1) + " s" }, { key: "l", label: "Last video", render: (r) => r.last },
@@ -400,7 +400,7 @@ const WorkHourDetail = ({ id }) => {
         cols: [
           { key: "pk", label: "PK", render: (r) => h("input", { type: "checkbox", checked: pk.includes(r.id), onChange: () => togglePk(r.id) }) },
           { key: "d", label: "Recorded", render: (r) => r.date + " " + r.time }, { key: "w", label: "Worker", render: (r) => h("span", null, r.worker, h("span", { className: "text-gray-400 text-[11px]" }, " (by " + r.by + ")")) },
-          { key: "c", label: "Cycle", right: true, render: (r) => h("div", null, h("b", null, fmt(r.cyc, 1) + " s"), !r.checked && h("div", { className: "text-[10px] text-orange-600" }, "video length, not checked")) },
+          { key: "c", label: "Cycle", right: true, render: (r) => h("div", null, h("b", null, fmt(r.cyc, 1) + " s"), r.checked ? h("div", { className: "text-[10px] font-semibold text-green-700 whitespace-nowrap" }, "✓ analysed") : h("div", { className: "text-[10px] font-semibold text-orange-600 whitespace-nowrap" }, "● to analyse · video length")) },
           { key: "t", label: "Timeline", render: (r) => (r.split ? h(TimeBar, { v: r }) : h("span", { className: "text-[11.5px] text-orange-600 font-semibold" }, "Not checked yet: open in AI Motion")) },
           ...["Pick", "Sew", "Adjust", "Place"].map((l, j) => ({ key: l, label: l, right: true, render: (r) => (r.split ? fmt(r.split[j], 1) : "—") })),
           { key: "a", label: "", render: () => h("span", { className: "text-blue-600 text-[12px] font-semibold whitespace-nowrap" }, h("button", { onClick: () => navigate(BASE + "/analysis") }, "Play"), " | ", h("button", { onClick: () => navigate(BASE + "/analysis") }, "AI")) },

@@ -13,6 +13,7 @@ import {
 import { generateGeminiResponse, generateDirectGeminiResponse, generateChatResponse, generatePAOrChat, shouldUseGemini } from './gemini-api';
 import { salesPaAnswer, SALES_PA_STARTERS } from './sales-pa';
 import { hrPaAnswer, hrPaChips } from './HR-PA/hr-pa';
+import { cePaAnswer, cePaChips } from './CE-PA/ce-pa';
 import { paLiveAnswer, paLiveChips, PA_NAME } from './pa-live';
 
 // Bot id → department PA on the guard (/pa/query). Module-level so every handler in this file can use it.
@@ -709,7 +710,7 @@ const PhoneFrame = ({
     useEffect(() => {
         if (!notifSlug || notifSlug === 'sales' || !atHome) return undefined;
         let alive = true;
-        const load = () => (botId === 'hr-bot' ? hrPaChips() : paLiveChips(notifSlug)).then((r) => { if (alive) setLiveChips(r); }).catch(() => {});
+        const load = () => (botId === 'hr-bot' ? hrPaChips() : botId === 'ce-bot' ? cePaChips() : paLiveChips(notifSlug)).then((r) => { if (alive) setLiveChips(r); }).catch(() => {});
         load();
         window.addEventListener('yai:pa-page', load);
         return () => { alive = false; window.removeEventListener('yai:pa-page', load); };
@@ -1510,7 +1511,7 @@ const PhoneFrame = ({
     }
 
     // HR PA: the live, page-aware chips replace the old Attend · Leave · Training · Org · Temp · Speak Up set.
-    if (botId === 'hr-bot' && liveChips) {
+    if ((botId === 'hr-bot' || botId === 'ce-bot') && liveChips) {
         suggestedActions = liveChips.chips.map((c) => ({ text: c.text, label: c.label, live: true, alert: c.alert, page: c.page }));
     } else if (botId === 'sales-bot') {
         // Sales PA chips send their question (answered from the Sales records) — never the topic-filter flow.
@@ -1833,7 +1834,7 @@ const PhoneFrame = ({
                                     ) : (
                                         // Regular Suggested Actions or Admin PA Module Actions
                                         suggestedActions.length > 0 && (<>
-                                            {botId === 'hr-bot' && liveChips?.page && (
+                                            {(botId === 'hr-bot' || botId === 'ce-bot') && liveChips?.page && (
                                                 <div className="text-[11px] text-slate-400">{t(liveChips.page.page)}{liveChips.page.month ? ` · ${liveChips.page.month}` : ''}</div>
                                             )}
                                             <div className={`${notifSlug ? 'flex flex-wrap gap-2 mt-2 justify-start' : 'flex flex-col gap-2 mt-8'}`}>
@@ -4223,6 +4224,15 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
                 let text;
                 try { text = (await hrPaAnswer(message, chatHistoryForGemini || [], botLanguages[botId]?.code)).text; }
                 catch (e) { text = 'I could not read the HR records just now. Please try again in a moment.'; }
+                streamBotResponse(botId, text);
+                return;
+            }
+            // CE PA (same M4 method): the CE v2 demo's own records — Standard Time, GSD, styles, breakdowns, balance,
+            // layout, attendance, machines — exact answers first, FACTS → the M4 for the rest (CE-PA/ce-pa.js).
+            if (botId === 'ce-bot' && !message.includes('[IMAGE_DATA:')) {
+                let text;
+                try { text = (await cePaAnswer(message, chatHistoryForGemini || [], botLanguages[botId]?.code)).text; }
+                catch (e) { text = 'I could not read the CE records just now. Please try again in a moment.'; }
                 streamBotResponse(botId, text);
                 return;
             }

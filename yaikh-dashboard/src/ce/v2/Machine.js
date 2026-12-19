@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Search, Pencil, Trash2, RefreshCw, Clock } from "lucide-react";
+import { usePaPageContext } from "../../chatbot/page-context";
 import { h, Shell, Card, Btn, Input, Select, Table, Modal, useToast, ST_OPS, rnd, today } from "./kit";
 
 const CE = "/dashboard/ce";
@@ -33,7 +34,17 @@ const seed = () => {
 let STORE = null;
 const subs = new Set();
 const get = () => (STORE = STORE || seed());
-const put = (fn) => { STORE = fn(get()); subs.forEach((f) => f()); };
+const put = (fn) => { STORE = fn(get()); subs.forEach((f) => f()); try { window.dispatchEvent(new CustomEvent("yai:pa-page")); } catch (e) { /* old browsers */ } };
+export const ceMachine = () => get();
+export const ceWorkerName = (id) => (WORKERS.find((w) => w.id === id) || {}).name;
+/** A line's gate scans for a day: rows = slots with scan {t, late}; log newest first. Same figures the Attendance page shows. */
+export const lineAttendance = (line, date) => {
+  const scan = (s) => (s.worker && rnd(s.worker + date, 0, 1) > 0.08 ? { t: "07:" + String(Math.floor(rnd(s.worker + date + "t", 12, 59))).padStart(2, "0"), late: rnd(s.worker + date + "l", 0, 1) > 0.9 } : null);
+  const rows = line.slots.map((s) => { const sc = scan(s); return { ...s, scan: sc && sc.late ? { ...sc, t: "08:0" + Math.floor(rnd(s.worker, 1, 9)) } : sc }; });
+  const log = rows.filter((r) => r.scan).map((r) => ({ ...r, t: r.scan.t })).sort((a, b) => (a.t < b.t ? 1 : -1));
+  const staffed = rows.filter((r) => r.worker).length, present = log.length;
+  return { rows, log, staffed, present, absent: staffed - present, late: log.filter((r) => r.scan.late).length };
+};
 const useStore = () => { const [, s] = useState(0); useEffect(() => { const f = () => s((x) => x + 1); subs.add(f); return () => subs.delete(f); }, []); return get(); };
 const wName = (id) => (WORKERS.find((w) => w.id === id) || {}).name;
 
@@ -47,6 +58,7 @@ export const MachineLayoutV2 = () => {
 };
 
 const LayoutExplorer = () => {
+  usePaPageContext({ page: "Machine Layout" });
   const navigate = useNavigate();
   const [toast, toastNode] = useToast();
   const st = useStore();
@@ -70,6 +82,7 @@ const LayoutExplorer = () => {
 const RenameForm = ({ l, onSave }) => { const [v, setV] = useState(l.name); return h("div", { className: "space-y-3" }, h(Input, { value: v, onChange: (e) => setV(e.target.value) }), h("div", { className: "flex justify-end" }, h(Btn, { tone: "blue", onClick: () => onSave(v) }, "Save"))); };
 
 const AssignLine = ({ li }) => {
+  usePaPageContext({ page: "Assign Line", section: "LINE " + (li + 1) });
   const navigate = useNavigate();
   const [toast, toastNode] = useToast();
   const st = useStore();
@@ -118,10 +131,8 @@ const Attendance = ({ li }) => {
   const line = st.lines[li] || st.lines[0];
   const [date, setDate] = useState(today());
   const isToday = date === today();
-  const scan = (s) => (s.worker && rnd(s.worker + date, 0, 1) > 0.08 ? { t: "07:" + String(Math.floor(rnd(s.worker + date + "t", 12, 59))).padStart(2, "0"), late: rnd(s.worker + date + "l", 0, 1) > 0.9 } : null);
-  const rows = line.slots.map((s) => ({ ...s, scan: scan(s) }));
-  const log = rows.filter((r) => r.scan).map((r) => ({ ...r, t: r.late ? "08:0" + Math.floor(rnd(r.worker, 1, 9)) : r.scan.t })).sort((a, b) => (a.t < b.t ? 1 : -1));
-  const present = rows.filter((r) => r.scan).length, staffed = rows.filter((r) => r.worker).length;
+  const { rows, log, present, staffed } = lineAttendance(line, date);
+  usePaPageContext({ page: "Attendance", section: line.name, date });
   const station = (s, right) => h("td", { className: "px-2 py-1.5 " + (right ? "text-right" : "") }, s.machine ? h("span", { className: "rounded border px-1.5 py-0.5 text-[10.5px] " + (s.scan ? "border-emerald-200 bg-emerald-50 text-emerald-700" : s.worker ? "border-red-200 bg-red-50 text-red-600" : "border-gray-200 text-gray-400") }, s.mtype + " · " + s.machine.slice(-3)) : h("span", { className: "text-gray-300 text-[11px]" }, "— open —"));
   const worker = (s, right) => h("td", { className: "px-2 py-1.5 text-[11px] " + (right ? "text-right" : "") }, s.worker ? h("span", { className: s.scan ? "text-gray-800" : "text-gray-400 line-through" }, wName(s.worker)) : "");
   return h(Shell, { km: "វត្តមាន", title: "Attendance — " + line.name.replace("LINE", "Line"), wide: true },
@@ -142,6 +153,7 @@ const Attendance = ({ li }) => {
 // MACHINE INVENTORY
 const ST_TONE = { Active: "bg-emerald-50 text-emerald-700", Inactive: "bg-gray-100 text-gray-500", Maintenance: "bg-amber-50 text-amber-700" };
 export const MachineInventory = () => {
+  usePaPageContext({ page: "Machine Inventory" });
   const [toast, toastNode] = useToast();
   const st = useStore();
   const [q, setQ] = useState(""), [qq, setQq] = useState("");
