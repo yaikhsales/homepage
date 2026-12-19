@@ -184,8 +184,8 @@ const BreakdownDetail = ({ id }) => {
 const balance = (ops, takt) => {
   const st = []; let cur = null;
   ops.forEach((o) => {
-    if (o.smv > takt * 1.1) { const n = Math.ceil(o.smv / takt); for (let i = 0; i < n; i++) st.push({ ops: [o.code + (n > 1 ? " (" + (i + 1) + "/" + n + ")" : "")], names: [o.op], mc: o.machine, load: o.smv / n }); cur = null; return; }
-    if (cur && cur.mc === o.machine && cur.load + o.smv <= takt * 1.05) { cur.ops.push(o.code); cur.names.push(o.op); cur.load += o.smv; return; }
+    if (o.smv > takt * 1.25) { const n = Math.max(1, Math.round(o.smv / takt)); for (let i = 0; i < n; i++) st.push({ ops: [o.code + (n > 1 ? " (" + (i + 1) + "/" + n + ")" : "")], names: [o.op], mc: o.machine, load: o.smv / n }); cur = null; return; }
+    if (cur && cur.mc === o.machine && cur.load + o.smv <= takt * 1.12) { cur.ops.push(o.code); cur.names.push(o.op); cur.load += o.smv; return; }
     cur = { ops: [o.code], names: [o.op], mc: o.machine, load: o.smv }; st.push(cur);
   });
   return st.map((s, i) => ({ ...s, n: i + 1, worker: OPERATORS[i % OPERATORS.length] + (i >= OPERATORS.length ? " B" : "") }));

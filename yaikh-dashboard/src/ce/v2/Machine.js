@@ -19,7 +19,8 @@ const seed = () => {
   const mk = (mc, loc, status = "Active") => { counter[mc] = (counter[mc] || 0) + 1; const m = { id: "TF-" + mc + "-" + String(counter[mc]).padStart(3, "0"), name: typeName(mc) + " · demo model " + (["A", "B", "C"][counter[mc] % 3]), type: mc, location: loc, status, serviced: today() }; machines.push(m); return m; };
   const lines = LINE_STYLES.map(([style, garment, ops], li) => {
     const n = li === 1 ? 32 : 30; const half = n / 2;
-    const seq = []; ops.forEach((c) => { const o = ST_OPS.find((x) => x.code === c); const k = Math.max(1, Math.round(o.smv / 0.25)); for (let i = 0; i < k; i++) seq.push(o); });
+    const os = ops.map((c) => ST_OPS.find((x) => x.code === c)); const tot = os.reduce((x, o) => x + o.smv, 0); const want = n - (li === 3 ? 6 : 2);
+    const seq = []; os.forEach((o) => { const k = Math.max(1, Math.round((o.smv / tot) * want)); for (let i = 0; i < k; i++) seq.push(o); });
     const used = seq.slice(0, n - (li === 3 ? 6 : 2));
     const slots = Array.from({ length: n }, (_, i) => { const o = used[i]; if (!o) return { no: i + 1, machine: null, worker: null, op: null };
       const m = mk(o.mc, "Line " + (li + 1) + " · S" + (i + 1)); return { no: i + 1, machine: m.id, mtype: o.mc, op: o.code + " " + o.op, worker: WORKERS[li * 30 + (i % 30)].id }; });
