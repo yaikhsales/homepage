@@ -1,0 +1,22 @@
+Yaikh demo · CE AI Motion Analysis — third-party files used in the browser engine
+
+Object detection model
+  yolox_nano.onnx — YOLOX-Nano (COCO, 80 classes), Megvii-BaseDetection/YOLOX
+  Source: https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.onnx
+  Licence: Apache License 2.0 (https://github.com/Megvii-BaseDetection/YOLOX/blob/main/LICENSE)
+  Chosen instead of Ultralytics YOLOv8/YOLO11 because those are AGPL-3.0.
+
+Runtime (loaded from jsDelivr at run time, not stored here)
+  onnxruntime-web 1.17.3 — MIT — https://github.com/microsoft/onnxruntime
+  @mediapipe/tasks-vision 0.10.14 — Apache 2.0 — https://github.com/google-ai-edge/mediapipe
+  hand_landmarker.task (float16/1) — Apache 2.0 — Google MediaPipe model storage
+    https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+
+Sample videos (re-encoded to 960 px, audio removed) — Pexels Licence (free to use, no attribution required;
+https://www.pexels.com/license/). Credited here anyway.
+  samples/sewing-line.mp4  — "Factory Worker" by Romit Majumdar
+                             https://www.pexels.com/video/factory-worker-15459705/
+  samples/sewing-hands.mp4 — "Female Hands Using Sewing Machine and Scissors"
+                             https://www.pexels.com/video/female-hands-using-sewing-machine-and-scissors-5815249/
+
+Everything runs in the visitor's browser. Uploaded videos and the live camera never leave the device.
