@@ -60,7 +60,7 @@ export default function BodyStage({ kind, src, mirror, speed, onLive, onPassDone
 
   useEffect(() => {
     if (phase !== "ready") return undefined;
-    const v = video.current; let stop = false, handle = null, lastPush = 0, camStart = 0;
+    const v = video.current; let stop = false, handle = null, lastPush = 0, camStart = 0, lastSig = "";
     const useVfc = typeof v.requestVideoFrameCallback === "function";
     const next = () => { if (stop) return; handle = useVfc ? v.requestVideoFrameCallback(step) : requestAnimationFrame(step); };
     const step = () => {
@@ -77,7 +77,10 @@ export default function BodyStage({ kind, src, mirror, speed, onLive, onPassDone
         R.fpsT.push(now); while (R.fpsT.length && now - R.fpsT[0] > 1000) R.fpsT.shift();
       }
       draw();
-      if (now - lastPush > 250) { lastPush = now; const s = snap(t); s.live = true; s.len = isCam ? Math.max(1, t) : v.duration || 0; s.fps = R.fpsT.length; s.backend = eng.current ? eng.current.backend : ""; s.pass = R.pass; setUi({ t, len: s.len, fps: s.fps }); if (onLiveRef.current) onLiveRef.current(s); }
+      // push at once when a shown label / score changes, so the panel never shows a different value from the overlay
+      const sig = (last.current || []).map((m) => (m.w ? m.w.id + m.r.k + m.r.rula : m.f ? m.f.id + (m.r && m.r.emo) : "")).join("|");
+      if (now - lastPush > 250 || sig !== lastSig) {
+        lastSig = sig; lastPush = now; const s = snap(t); s.live = true; s.len = isCam ? Math.max(1, t) : v.duration || 0; s.fps = R.fpsT.length; s.backend = eng.current ? eng.current.backend : ""; s.pass = R.pass; setUi({ t, len: s.len, fps: s.fps }); if (onLiveRef.current) onLiveRef.current(s); }
       next();
     };
     next();

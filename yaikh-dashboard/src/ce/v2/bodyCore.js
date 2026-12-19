@@ -58,11 +58,18 @@ export function readPose(lm, prev, dt) {
   const hs = prev && prev.hs ? { x: prev.hs.x + (hp.x - prev.hs.x) * a, y: prev.hs.y + (hp.y - prev.hs.y) * a } : { x: hp.x, y: hp.y };
   const speed = prev && prev.hs && dt > 0 ? (Math.abs(hs.x - prev.hs.x) * AR) / torso / dt : 0;
   const walkS = prev ? prev.walkS + (speed - prev.walkS) * (1 - Math.exp(-(dt || 0) / 0.6)) : 0;
+  // walking needs real travel: net hip displacement over the last ≥1 s, in torso lengths per second
+  // (enter above 0.6, stay above 0.35) — swaying or reaching at a table moves the hips back and forth, not away
+  const tt = (prev ? prev.tt || 0 : 0) + (dt || 0);
+  const trail = (prev && prev.trail ? prev.trail.filter((q) => tt - q.t <= 1.5) : []).concat([{ t: tt, x: hs.x * AR, y: hs.y }]);
+  const span = tt - trail[0].t;
+  const net = span >= 0.9 ? Math.hypot(trail[trail.length - 1].x - trail[0].x, trail[trail.length - 1].y - trail[0].y) / torso / span : 0;
+  const walking = base === "standing" && net > (prev && prev.walking ? 0.35 : 0.6) && walkS > 0.2;
   const neck = angBetween(vec(sh, ear), trunkV);
   const bent = trunk > 25 || (base === "standing" && torso < 0.75 * maxTorso);
   let k = base;
   if (trunk > 60 && Math.abs(hp.y - sh.y) < 0.35 * torso) k = "lying";
-  else if (base === "standing" && walkS > 0.3) k = "walking";
+  else if (walking) k = "walking";
   else if (L.reach || R.reach || L.raised || R.raised) k = "reaching";
   else if (bent) k = "bending";
   // RULA-style: A = upper arm + lower arm + wrist(1), B = neck + trunk + legs, grand = round((A+B)/2 − 1)
@@ -76,7 +83,7 @@ export function readPose(lm, prev, dt) {
   const rula = clamp(Math.round((A + B) / 2 - 1), 1, 7);
   const xs = lm.filter((p) => p.v > 0.3).map((p) => p.x), ys = lm.filter((p) => p.v > 0.3).map((p) => p.y);
   const box = xs.length ? { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) } : null;
-  return { k, base, trunk, neck, knee, legRatio, rula, A, B, hs, parts: { upper: Math.max(upS(L.upper), upS(R.upper)), lower: Math.max(loS(L.elbow), loS(R.elbow)), neck: neckS, trunk: trunkS, legs: legS }, hp, sh, torso, maxTorso, walkS, box };
+  return { k, base, trunk, neck, knee, legRatio, rula, A, B, hs, tt, trail, net, walking, parts: { upper: Math.max(upS(L.upper), upS(R.upper)), lower: Math.max(loS(L.elbow), loS(R.elbow)), neck: neckS, trunk: trunkS, legs: legS }, hp, sh, torso, maxTorso, walkS, box };
 }
 
 export const newPoseState = () => ({ workers: [], nextId: 1, prevT: null, maxT: 0, alerts: [], timeline: [], lastBin: -1 });
@@ -106,6 +113,20 @@ export function analysePose(S, people, t) {
 }
 const pushAlert = (S, t, who, text, lvl) => { if (S.alerts.length < 200) S.alerts.push({ t, who, text, lvl }); };
 
+// one shown label and one shown RULA per worker, used by the overlay, the panel, the table and the timeline alike:
+// a new posture must hold ≥1 s (a fall ≥0.5 s) before the label changes; RULA is averaged over ~1 s and the shown
+// score moves only when that average is ≥0.75 away from it
+function steady(w, r, t) {
+  r.rawK = r.k; r.rawRula = r.rula;
+  if (!w.lab || t - w.lastSeen > 2) { w.lab = r.k; w.cand = null; }
+  else if (r.k !== w.lab) { if (w.cand !== r.k) { w.cand = r.k; w.candFrom = t; } if (t - w.candFrom >= (r.k === "lying" ? 0.5 : 1)) { w.lab = r.k; w.cand = null; } }
+  else w.cand = null;
+  const dt = w.lastSeen && t > w.lastSeen ? Math.min(0.25, t - w.lastSeen) : 0;
+  if (w.rE == null || t - w.lastSeen > 2) { w.rE = r.rula; w.rShown = r.rula; }
+  else { w.rE += (r.rula - w.rE) * (1 - Math.exp(-dt / 1)); if (Math.abs(w.rE - w.rShown) >= 0.75) w.rShown = clamp(Math.round(w.rE), 1, 7); }
+  r.k = w.lab; r.rula = w.rShown;
+  return r;
+}
 // match people to tracked workers by the nearest shoulder/hip centre
 function matchOnly(S, people, t) {
   const cand = people.map((lm) => ({ lm, c: mid(mid(lm[11], lm[12]), mid(lm[23], lm[24])) }));
@@ -115,7 +136,7 @@ function matchOnly(S, people, t) {
     let best = null, bd = 0.14;
     free.forEach((w) => { const lc = mid(w.last.sh, w.last.hp), d = Math.hypot(lc.x - c.x, lc.y - c.y); if (d < bd && !out.some((o) => o.w === w)) { bd = d; best = w; } });
     if (!best) { if (S.workers.length >= 8) return; best = newWorker(S.nextId++); S.workers.push(best); }
-    const r = readPose(lm, best.last, best.last ? t - best.lastSeen : 0);
+    const r = steady(best, readPose(lm, best.last, best.last ? t - best.lastSeen : 0), t);
     out.push({ w: best, r, lm });
   });
   return out;
