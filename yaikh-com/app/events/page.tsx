@@ -65,28 +65,28 @@ export default async function EventsPage() {
               return (
                 <li key={id}>
                   <Link href={e.slug ? `/${String(e.slug)}` : `/e/${id}`}
-                    className="block rounded-xl border border-white/15 bg-white/10 px-4 py-3 transition hover:border-white/40 hover:bg-white/15">
-                    {e.titleKm ? (
-                      <p lang="km" className="text-[15px] font-bold leading-snug text-white">{String(e.titleKm)}</p>
-                    ) : null}
-                    <h2 className="text-[15px] font-bold leading-snug text-white/90">
-                      {String(e.titleEn || e.title)}
-                    </h2>
-                    {/* Same one flowing line as the event page. */}
-                    <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-white/80">
-                      <span>📅 {formatDateRange(when)}</span>
-                      {formatTimeRange(when) ? <span>🕘 {formatTimeRange(when)}</span> : null}
-                      {e.venue ? <span>📍 {String(e.venue)}</span> : null}
-                      {cateringItems(e.catering).length > 0 ? (
-                        <span>{cateringItems(e.catering).map((c) => `${c.icon} ${c.label}`).join("  ")}</span>
+                    className="flex items-stretch overflow-hidden rounded-xl border border-white/15 bg-white/10 transition hover:border-white/40 hover:bg-white/15">
+                    <div className="min-w-0 flex-1 px-4 py-3">
+                      {e.titleKm ? (
+                        <p lang="km" className="text-[15px] font-bold leading-snug text-white">{String(e.titleKm)}</p>
                       ) : null}
-                      {/* Khmer always sits above the English. */}
-                      <span className="ml-auto flex flex-col items-start rounded-2xl bg-yai-orange px-5 py-1.5 text-left text-white shadow-lg">
-                        <span lang="km" className="text-[13px] font-bold leading-tight">ចុះឈ្មោះ</span>
-                        <span className="text-[15px] font-bold leading-tight">Register →</span>
-                        <span lang="zh" className="text-[10px] font-semibold leading-tight text-white/90">报名</span>
-                      </span>
-                    </p>
+                      <h2 className="text-[15px] font-bold leading-snug text-white/90">
+                        {String(e.titleEn || e.title)}
+                      </h2>
+                      <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-white/80">
+                        <span>📅 {formatDateRange(when)}</span>
+                        {formatTimeRange(when) ? <span>🕘 {formatTimeRange(when)}</span> : null}
+                        {e.venue ? <span>📍 {String(e.venue)}</span> : null}
+                        {cateringItems(e.catering).length > 0 ? (
+                          <span>{cateringItems(e.catering).map((c) => `${c.icon} ${c.label}`).join("  ")}</span>
+                        ) : null}
+                      </p>
+                    </div>
+                    {/* Full-height Register column. Khmer above English — no Chinese. */}
+                    <span className="flex min-w-[140px] flex-col items-center justify-center bg-yai-orange px-6 text-center text-white shadow-lg sm:min-w-[170px]">
+                      <span lang="km" className="text-[15px] font-bold leading-tight">ចុះឈ្មោះ</span>
+                      <span className="mt-0.5 text-xl font-extrabold leading-tight sm:text-2xl">Register →</span>
+                    </span>
                   </Link>
                 </li>
               );
@@ -94,14 +94,9 @@ export default async function EventsPage() {
           </ul>
         )}
 
-        <div className="mt-6 flex items-center justify-between">
+        <div className="mt-6">
           <Link href="/" className="text-sm font-semibold text-white/60 underline hover:text-white">
             Back to home
-          </Link>
-          {/* Way in to the staff calendar (Task / Yai events). Kept small: the
-              public menu's Events link stays on this public page. */}
-          <Link href="/task" className="text-xs font-semibold text-white/40 hover:text-white">
-            Staff calendar →
           </Link>
         </div>
       </div>
