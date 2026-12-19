@@ -3,13 +3,16 @@
 // process chart, action timeline), Video (process videos → working-hours curve, scatter vs SMV, benchmark,
 // PK), AI Standing (scene / station activity) and AI Feeling (pose / falling, emotion, still photo).
 // AI Motion: the factory's own IE station videos (IE17–IE21) analysed live in the browser — LiveStage.js +
-// cvEngine.js (MediaPipe hands + YOLOX-Nano) and the two-handed process chart in TwoHand.js. Written with React.createElement.
+// cvEngine.js (MediaPipe hands + YOLOX-Nano) and the two-handed process chart in TwoHand.js. AI Standing / AI Feeling:
+// Pexels stock clips analysed live — BodyStage.js + bodyEngine.js (MediaPipe Pose / Face Landmarker) + bodyCore.js.
+// Written with React.createElement.
 import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Play, Pause, Search, Cloud, Archive, Pencil, Trash2, Video, ImageIcon } from "lucide-react";
 import { h, KM, Shell, Chip, Heading, Card, Btn, Input, Select, Table, Modal, useToast, ST_OPS, IE_TEAM, OPERATORS, hash, rnd, fmt, daysAgo, today } from "./kit";
 import { CeIcon } from "./icons";
 import { TwoHandChart, handTotals, EL, SYM_CH } from "./TwoHand";
+import { POSTURES, POSTURE_COL, RISK_BAND, EMOTIONS, EMO_COL, BEND_ALERT_S, RISK_ALERT_S, readPose, readEmotion } from "./bodyCore";
 
 const BASE = "/dashboard/ce/operation-video";
 // The real engine (MediaPipe hands + YOLOX-Nano) only loads when a real video is opened.
@@ -41,37 +44,10 @@ export const OpVideoHub = () => {
 };
 
 // ===================================================================================================
-// shared: the drawn sewing station that "plays" a cycle. phase ∈ pick | adjust | sew | place
+// shared: IE action phase colours and names (pick | adjust | sew | place | idle)
 const PH_COL = { pick: "#6366f1", sew: "#3b82f6", adjust: "#10b981", place: "#14b8a6", idle: "#ef4444" };
 const PH_LABEL = { pick: "Pick / Grasping Material (拿料)", adjust: "Adjust / Fabric Aligning (对位)", sew: "Sew / Sewing Stitch (车缝)", place: "Place / Disposing Output (放料)", idle: "Idle / Delay" };
-const SEG_FR = [["pick", 0.2], ["adjust", 0.4], ["sew", 0.08], ["adjust", 0.2], ["place", 0.12]];
-const segsFor = (len) => { let t = 0; return SEG_FR.map(([k, f]) => { const s = { k, from: t, to: t + f * len }; t += f * len; return s; }); };
-const phaseAt = (segs, t) => (segs.find((s) => t >= s.from && t < s.to) || segs[segs.length - 1]).k;
 
-const Station = ({ t, len, playing, tracking, zone }) => {
-  const segs = segsFor(len);
-  const ph = phaseAt(segs, t % len);
-  const k = (t % len) / len;
-  const wob = Math.sin(t * 6) * 4;
-  const L = { pick: [70 + k * 40, 150], adjust: [150 + wob, 120], sew: [170, 112 + wob / 2], place: [250, 140] }[ph];
-  const R = { pick: [110 + k * 30, 165], adjust: [205 - wob, 125], sew: [215, 118 - wob / 2], place: [290 - k * 20, 150] }[ph];
-  const needle = ph === "sew" && playing ? Math.abs(Math.sin(t * 30)) * 10 : 0;
-  const hand = (x, y, c, key) => h("g", { key }, h("circle", { cx: x, cy: y, r: 13, fill: "#fcd34d", opacity: 0.9 }),
-    tracking && [0, 1, 2, 3, 4].map((i) => h("g", { key: i }, h("line", { x1: x, y1: y, x2: x - 10 + i * 5, y2: y - 16 - (i % 2) * 4, stroke: c, strokeWidth: 1.5 }), h("circle", { cx: x - 10 + i * 5, cy: y - 16 - (i % 2) * 4, r: 2.2, fill: c }))));
-  return h("svg", { viewBox: "0 0 360 240", className: "w-full h-full" },
-    h("rect", { x: 0, y: 0, width: 360, height: 240, fill: "#1f2937" }),
-    h("rect", { x: 20, y: 95, width: 320, height: 110, rx: 6, fill: "#d6d3d1" }),
-    h("rect", { x: 40, y: 130, width: 80, height: 50, rx: 4, fill: "#64748b", opacity: 0.8 }),
-    h("text", { x: 80, y: 160, fill: "#e2e8f0", fontSize: 9, textAnchor: "middle" }, "bundle"),
-    h("rect", { x: 230, y: 120, width: 90, height: 60, rx: 4, fill: "#475569", opacity: 0.8 }),
-    h("text", { x: 275, y: 155, fill: "#e2e8f0", fontSize: 9, textAnchor: "middle" }, "done"),
-    h("path", { d: "M150 40 h80 v30 h-14 v40 h-52 v-40 h-14 z", fill: "#f8fafc", stroke: "#94a3b8" }),
-    h("rect", { x: 186, y: 108 + needle, width: 3, height: 12, fill: "#0f172a" }),
-    h("rect", { x: 135 + (ph === "adjust" || ph === "sew" ? 20 : 0), y: 112, width: 80, height: 22, rx: 3, fill: "#2563eb", opacity: 0.75 }),
-    zone && h("g", null, h("rect", { x: 160, y: 100, width: 60, height: 36, fill: "none", stroke: ph === "sew" ? "#22c55e" : "#64748b", strokeDasharray: "4 3" }),
-      h("text", { x: 160, y: 96, fill: ph === "sew" ? "#22c55e" : "#94a3b8", fontSize: 8 }, "Needle Plate: " + (ph === "sew" ? "ACTIVE" : "idle"))),
-    hand(L[0], L[1], "#38bdf8", "l"), hand(R[0], R[1], "#f472b6", "r"));
-};
 
 // ===================================================================================================
 // AI MOTION
@@ -434,94 +410,238 @@ const WorkHourDetail = ({ id }) => {
 };
 
 // ===================================================================================================
-// AI STANDING / AI FEELING — camera scene analysis (simulated)
-const CAMERAS = ["Line 01 · Station 05", "Line 01 · End line QC", "Line 03 · Station 12", "Line 03 · Station 18", "Cutting · Table 2", "Finishing · Iron 4", "Packing · Table 1", "Sample room"].map((n, i) => ({ value: String(i), label: n + " (10.20.1." + (21 + i) + ")" }));
-const ACTIVITIES = ["sewing", "cutting", "ironing", "packing", "trimming", "inspecting", "idle", "walking"];
-const STATIONS = Array.from({ length: 8 }, (_, i) => { const s = "D" + i; const sit = Math.round(rnd(s + "s", 180, 380)); const stand = Math.round(rnd(s + "t", 40, 200)); return { id: s, station: ["L01-S05", "L01-QC", "L03-S12", "L03-S18", "CUT-T2", "FIN-I4", "PCK-T1", "SMP-01"][i], cam: CAMERAS[i].label.split(" (")[0], act: ACTIVITIES[i], sit, stand, idle: Math.round(rnd(s + "i", 8, 55)), ergo: ["upright — good", "leaning forward — raise chair 3 cm", "reaching across the table — tray closer", "upright — good", "standing — anti-fatigue mat OK", "standing 6 h — add a rest stool", "upright — good", "twisting to pick — bundle on the left"][i] }; });
+// AI STANDING / AI FEELING — real analysis in the browser (BodyStage.js + bodyEngine.js + bodyCore.js):
+// MediaPipe Pose → posture + RULA-style risk per worker; MediaPipe Face Landmarker → emotion, attention, fatigue.
+// Library = free-licence stock clips (Pexels, see /cv/NOTICE.txt) + your own upload or the live camera.
+const BodyStage = React.lazy(() => import("./BodyStage"));
+const PEX = (id, who) => ({ src: "https://www.pexels.com/video/" + id + "/", by: who + " · Pexels" });
+const SCENE_CLIPS = {
+  pose: [
+    { id: "ST01", title: "Cutting tables · standing work", dur: 10.8, mb: 1.4, saved: true, ...PEX(15459709, "Romit Majumdar") },
+    { id: "ST02", title: "Folding & bundling table", dur: 30.0, mb: 3.0, saved: false, ...PEX(31529054, "EqualStock IN") },
+    { id: "ST03", title: "Sewing line · seated + standing", dur: 28.9, mb: 2.1, saved: true, ...PEX(31369298, "EqualStock IN") },
+  ],
+  face: [
+    { id: "FE01", title: "Machine operator at work", dur: 25.9, mb: 2.9, saved: true, ...PEX(31373752, "EqualStock IN") },
+    { id: "FE02", title: "Sewing at the machine", dur: 10.7, mb: 1.0, saved: true, ...PEX(31580814, "EqualStock IN") },
+    { id: "FE03", title: "Finishing table", dur: 11.5, mb: 0.9, saved: false, ...PEX(31657636, "EqualStock IN") },
+  ],
+};
+Object.values(SCENE_CLIPS).forEach((l) => l.forEach((c) => Object.assign(c, { kind: "clip", file: c.id + ".mp4", url: PUB + "/cv/body/" + c.id + ".mp4", poster: PUB + "/cv/body/" + c.id + ".jpg", study: PUB + "/cv/body/" + c.id + ".study.json" })));
+const SLS = (sk, id) => "ce-ai-" + sk + "-study-" + id;
+const readSL = (sk, id) => { try { return JSON.parse(localStorage.getItem(SLS(sk, id)) || "null"); } catch (e) { return null; } };
+const writeSL = (sk, id, v) => { try { localStorage.setItem(SLS(sk, id), JSON.stringify(v)); } catch (e) { /* full */ } };
+const secs = (s) => (s >= 60 ? Math.floor(s / 60) + "m " + String(Math.round(s % 60)).padStart(2, "0") + "s" : fmt(s, 1) + "s");
 
-// drawn sample "photo" so the still-photo panel opens with a result already shown
-const SamplePhoto = ({ kind }) => h("svg", { viewBox: "0 0 200 140", className: "w-56 rounded bg-slate-200" },
-  h("rect", { x: 0, y: 95, width: 200, height: 45, fill: "#a8a29e" }),
-  kind === "pose"
-    ? h("g", { stroke: "#22c55e", strokeWidth: 3, fill: "none" }, h("circle", { cx: 100, cy: 32, r: 11, fill: "#fcd34d", stroke: "#22c55e" }), h("path", { d: "M100 43 v34 M100 52 l-22 16 M100 52 l22 16 M100 77 l-14 30 M100 77 l14 30" }),
-      h("rect", { x: 66, y: 16, width: 68, height: 98, strokeDasharray: "4 3" }))
-    : h("g", null, h("circle", { cx: 100, cy: 62, r: 34, fill: "#fcd34d" }), h("circle", { cx: 88, cy: 56, r: 3.5, fill: "#334155" }), h("circle", { cx: 112, cy: 56, r: 3.5, fill: "#334155" }),
-      h("path", { d: "M86 76 q14 8 28 0", stroke: "#334155", strokeWidth: 3, fill: "none" }), h("rect", { x: 60, y: 22, width: 80, height: 82, fill: "none", stroke: "#8b5cf6", strokeWidth: 2.5, strokeDasharray: "4 3" })));
+const PostureBar = ({ per, total }) => h("div", { className: "flex h-2.5 w-full rounded overflow-hidden bg-slate-800" },
+  POSTURES.filter((k) => per[k] > 0).map((k) => h("div", { key: k, title: k + " " + secs(per[k]), style: { width: (per[k] / (total || 1)) * 100 + "%", background: POSTURE_COL[k] } })));
+
+// per-worker posture timeline (click to watch)
+const PostureTimeline = ({ workers, len, t, onSeek }) => h("div", { className: "space-y-1.5" },
+  workers.map((w) => h("div", { key: w.id, className: "flex items-center gap-2" },
+    h("span", { className: "w-8 text-[11px] font-bold text-slate-300" }, w.id),
+    h("div", { className: "relative flex-1 h-5 rounded bg-slate-800 overflow-hidden" },
+      w.segs.map((s, i) => h("div", { key: i, onClick: () => onSeek(s.from), title: s.k + " " + fmt(s.to - s.from, 1) + "s @ " + mm(s.from), className: "absolute top-0 bottom-0 cursor-pointer", style: { left: (s.from / len) * 100 + "%", width: Math.max(0.3, ((s.to - s.from) / len) * 100) + "%", background: POSTURE_COL[s.k] } })),
+      h("div", { className: "absolute top-0 bottom-0 w-0.5 bg-yellow-300", style: { left: Math.min(100, (t / len) * 100) + "%" } })))));
+
+// emotion trend (stacked shares per second) + attention + eyes-closed strips
+const EmotionTrend = ({ bins, len, t, onSeek }) => {
+  const W = 600, H = 120, n = Math.max(1, Math.ceil(len)), bw = W / n;
+  return h("div", null,
+    h("svg", { viewBox: `0 0 ${W} ${H + 34}`, className: "w-full", preserveAspectRatio: "none" },
+      bins.map((b) => { let y = H; return h("g", { key: b.t, onClick: () => onSeek(b.t), style: { cursor: "pointer" } },
+        b.face ? EMOTIONS.map((k) => { const hh = b.p[k] * H * b.face; y -= hh; return h("rect", { key: k, x: b.t * bw, y, width: bw + 0.5, height: hh, fill: EMO_COL[k] }); }) : null,
+        h("rect", { x: b.t * bw, y: H + 6, width: bw + 0.5, height: 10, fill: b.face ? (b.on > 0.5 ? "#22c55e" : "#64748b") : "#1e293b" }),
+        h("rect", { x: b.t * bw, y: H + 20, width: bw + 0.5, height: 10, fill: b.closed > 0.3 ? "#8b5cf6" : "#1e293b" })); }),
+      h("line", { x1: (t / n) * W, x2: (t / n) * W, y1: 0, y2: H + 30, stroke: "#fde047", strokeWidth: 2 })),
+    h("div", { className: "flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-400 mt-1" },
+      EMOTIONS.map((k) => h("span", { key: k }, h("span", { style: { color: EMO_COL[k] } }, "■ "), k)),
+      h("span", null, h("span", { className: "text-emerald-500" }, "■ "), "on work / ", h("span", { className: "text-slate-500" }, "■ "), "away (middle strip)"),
+      h("span", null, h("span", { className: "text-violet-500" }, "■ "), "eyes closed (bottom strip)")));
+};
 
 const SceneModule = ({ kind }) => {
   const [toast, toastNode] = useToast();
-  const [cam, setCam] = useState("");
-  const [running, setRunning] = useState(true);
-  const [frames, setFrames] = useState(6);
-  const [mode, setMode] = useState("pose");
-  const [conf, setConf] = useState(kind === "standing" ? 0.25 : 0.35);
-  const [photoTab, setPhotoTab] = useState("pose");
-  const [photo, setPhoto] = useState({ pose: "sample", emotion: "sample" });
-  const [result, setResult] = useState({ pose: true, emotion: true });
-  useEffect(() => { if (!running) return undefined; const id = setInterval(() => setFrames((f) => f + 1), 900); return () => clearInterval(id); }, [running]);
-  const camLabel = (CAMERAS.find((c) => c.value === cam) || { label: "sample clip (demo)" }).label.split(" (")[0];
-  const detections = running && frames > 0 ? (kind === "standing"
-    ? [["person · sitting", 0.94], ["sewing machine", 0.91], ["hands at needle zone", 0.88], ["bundle tray", 0.72]].map(([l, c], i) => [l, Math.min(0.99, c + Math.sin(frames + i) * 0.03)])
-    : mode === "pose" ? [["upright posture", 0.93], ["no fall detected", 0.99], ["head tilt 12°", 0.81]].map(([l, c], i) => [l, Math.min(0.99, c + Math.sin(frames + i) * 0.02)])
-      : [["focused", 0.71], ["neutral", 0.22], ["tired", 0.05], ["stressed", 0.02]].map(([l, c], i) => [l, Math.max(0.01, c + Math.sin(frames * 0.7 + i) * 0.05)])) : [];
+  const [mode, setMode] = useState(kind === "standing" ? "pose" : "face");
+  const sk = kind === "standing" ? "pose" : mode;               // which engine the stage runs
+  const clips = SCENE_CLIPS[kind === "standing" ? "pose" : "face"];
+  const [sel, setSel] = useState(null);
+  const [src, setSrc] = useState(null);
+  const [study, setStudy] = useState(null);
+  const [tView, setTView] = useState(0);
+  const [speed, setSpeed] = useState(1);
+  const [mirror, setMirror] = useState(false);
+  const [q, setQ] = useState("");
+  const [uploads, setUploads] = useState([]);
+  const [done, setDone] = useState(() => Object.fromEntries(clips.map((c) => [c.id, c.saved || !!readSL(kind === "standing" ? "pose" : "face", c.id)])));
+  const seekRef = useRef(null), fileRef = useRef(null), liveSeen = useRef(false);
+  const lib = [...uploads, ...clips].filter((v) => !q || (v.id + " " + (v.title || v.file)).toLowerCase().includes(q.toLowerCase()));
+  const totalMb = [...uploads, ...clips].reduce((a, v) => a + (v.mb || 0), 0);
+
+  const open = (v, autostart = true, m = sk) => {
+    liveSeen.current = false; setStudy(null); setTView(0); setSel(v);
+    setSrc({ kind: v.kind, url: v.url, poster: v.poster, autostart, sk: m });
+    const saved = v.kind === "clip" && m === (kind === "standing" ? "pose" : "face") ? readSL(m, v.id) : null;
+    if (saved) setStudy({ ...saved, live: false, saved: true });
+    else if (v.kind === "clip" && v.saved && m === (kind === "standing" ? "pose" : "face")) fetch(v.study).then((r) => (r.ok ? r.json() : null)).then((s) => { if (s && !liveSeen.current) setStudy({ ...s, live: false, saved: true }); }).catch(() => {});
+  };
+  useEffect(() => { open(clips[0], true); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const switchMode = (m) => { setMode(m); if (sel) open(sel, true, m); };
+  const onLive = (d) => { liveSeen.current = true; setStudy(d); setTView(d.t); };
+  const onPassDone = (s) => { if (!sel || sel.kind !== "clip" || src.sk !== (kind === "standing" ? "pose" : "face")) return; writeSL(src.sk, sel.id, s); setDone((x) => ({ ...x, [sel.id]: true })); toast(sel.id + " analysed — result kept in this browser"); };
+  const openCamera = () => open({ id: "camera", kind: "camera", url: "camera:" + Date.now(), file: "Live camera" });
+  const onFile = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return; const v = { id: "up-" + Date.now(), kind: "file", file: f.name, title: f.name, url: URL.createObjectURL(f), mb: f.size / 1e6 }; setUploads((u) => [v, ...u]); open(v); };
+  const seek = (x) => { if (seekRef.current) seekRef.current(x); setTView(x); };
+
+  const D = study;
+  const live = !!(D && D.live);
+  const len = (D && D.len) || (sel && sel.dur) || 1;
+  const tNow = live ? D.t : tView;
+  const pill = (v) => (v.kind !== "clip" ? h("span", { className: "rounded-full bg-slate-100 text-slate-600 px-1.5 text-[10px] font-semibold" }, "your file")
+    : done[v.id] ? h("span", { className: "rounded-full bg-emerald-100 text-emerald-700 px-1.5 text-[10px] font-semibold" }, "✓ analysed")
+      : h("span", { className: "rounded-full bg-orange-100 text-orange-700 px-1.5 text-[10px] font-semibold" }, "● to analyse"));
+  const dkBtn = (label, on, onClick) => h("button", { type: "button", onClick, className: "rounded-md border px-2 py-1 text-[11px] font-semibold " + (on ? "border-orange-500 bg-orange-500 text-white" : "border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700") }, label);
   const title = kind === "standing" ? "AI Standing" : "AI Feeling";
+  const workers = D && D.kind === "pose" ? D.workers : [];
+  const faces = D && D.kind === "face" ? D.faces : [];
+  const alerts = D ? D.alerts || [] : [];
+
+  // ---------- right panel ----------
+  const posePanel = () => h("div", { className: "space-y-2" },
+    workers.length === 0 && h("div", { className: "text-center text-[11.5px] italic text-slate-400 py-6" }, live ? "Looking for people…" : "Press ▶ on the video to analyse it live."),
+    workers.map((w) => { const n = w.now, band = RISK_BAND(n ? n.rula : Math.round(w.avgRisk)); return h("div", { key: w.id, className: "rounded-lg border border-slate-700 p-2" },
+      h("div", { className: "flex items-center gap-2" },
+        h("b", { className: "text-[12px]" }, w.id),
+        n ? h("span", { className: "rounded px-1.5 text-[10.5px] font-bold text-white", style: { background: POSTURE_COL[n.k] } }, n.k) : h("span", { className: "text-[10.5px] text-slate-500" }, "not in view"),
+        h("span", { className: "ml-auto rounded px-1.5 py-0.5 text-[10.5px] font-bold text-black", style: { background: band.col } }, "RULA " + (n ? n.rula : fmt(w.avgRisk, 1)) + " · " + band.label)),
+      n && h("div", { className: "mt-1 grid grid-cols-5 gap-1 text-center text-[9.5px] text-slate-400" }, [["Upper arm", n.parts.upper], ["Lower arm", n.parts.lower], ["Neck", n.parts.neck], ["Trunk", n.parts.trunk], ["Legs", n.parts.legs]].map(([l, v]) => h("div", { key: l, className: "rounded bg-slate-900 py-0.5" }, l, h("div", { className: "font-mono font-bold text-[12px] text-orange-300" }, v)))),
+      n && h("div", { className: "mt-1 text-[10px] text-slate-500 font-mono" }, "trunk " + n.trunk + "° · neck " + n.neck + "°"),
+      h("div", { className: "mt-1.5" }, h(PostureBar, { per: w.per, total: w.seen })),
+      h("div", { className: "mt-1 flex flex-wrap gap-x-2 text-[10px] text-slate-400" }, POSTURES.filter((k) => w.per[k] > 0.2).map((k) => h("span", { key: k }, h("span", { style: { color: POSTURE_COL[k] } }, "■ "), k + " " + secs(w.per[k])))),
+      h("div", { className: "mt-1 text-[10px] text-slate-400" }, "avg RULA " + fmt(w.avgRisk, 1) + " · peak " + w.maxRisk + " · at risk (≥5) " + secs(w.hiRisk))); }));
+  const facePanel = () => h("div", { className: "space-y-2" },
+    faces.length === 0 && h("div", { className: "text-center text-[11.5px] italic text-slate-400 py-6" }, live ? "Looking for a face… (workers looking down at the work often hide it)" : "Press ▶ on the video to analyse it live."),
+    faces.map((f) => { const n = f.now, fat = f.fatigue, top = n ? n.emo : EMOTIONS.reduce((b, k) => (f.emoT[k] > f.emoT[b] ? k : b), "neutral"); return h("div", { key: f.id, className: "rounded-lg border border-slate-700 p-2" },
+      h("div", { className: "flex items-center gap-2" }, h("b", { className: "text-[12px]" }, f.id),
+        h("span", { className: "rounded px-1.5 text-[10.5px] font-bold text-white", style: { background: EMO_COL[top] } }, top),
+        n ? h("span", { className: "text-[10.5px] " + (n.onWork ? "text-emerald-400" : "text-slate-400") }, n.closed ? "eyes closed" : n.onWork ? "● on work" : "○ looking away") : h("span", { className: "text-[10.5px] text-slate-500" }, "not in view"),
+        h("span", { className: "ml-auto rounded px-1.5 py-0.5 text-[10px] font-bold " + (fat.level === "alert" ? "bg-emerald-600 text-white" : fat.level === "watch" ? "bg-amber-400 text-black" : "bg-red-600 text-white") }, "fatigue " + Math.round(fat.idx) + " · " + fat.level)),
+      n && h("div", { className: "mt-1.5 space-y-0.5" }, EMOTIONS.map((k) => h("div", { key: k, className: "flex items-center gap-1.5 text-[10.5px]" }, h("span", { className: "w-14 text-slate-400" }, k), h("div", { className: "flex-1 h-1.5 rounded bg-slate-800" }, h("div", { className: "h-full rounded", style: { width: Math.round(n.p[k] * 100) + "%", background: EMO_COL[k] } })), h("span", { className: "w-8 text-right font-mono" }, Math.round(n.p[k] * 100) + "%")))),
+      h("div", { className: "mt-1.5 grid grid-cols-4 gap-1 text-center text-[9.5px] text-slate-400" }, [["On work", f.onT + f.awayT ? Math.round((f.onT / (f.onT + f.awayT)) * 100) + "%" : "—"], ["PERCLOS", Math.round(fat.perclos * 100) + "%"], ["Blinks/min", fat.blinkRate ? fmt(fat.blinkRate, 0) : "—"], ["Yawns", f.yawns]].map(([l, v]) => h("div", { key: l, className: "rounded bg-slate-900 py-0.5" }, l, h("div", { className: "font-mono font-bold text-[12px] text-orange-300" }, v)))),
+      n && h("div", { className: "mt-1 text-[10px] text-slate-500 font-mono" }, "head yaw " + Math.round(n.yaw) + "° · pitch " + Math.round(n.pitch) + "° · eyes " + Math.round(n.blink * 100) + "% closed")); }),
+    D && D.kind === "face" && h("div", { className: "text-[10.5px] text-slate-500" }, "Face not visible: " + secs(D.noFace || 0)));
 
   return h(Shell, { km: kind === "standing" ? "ឥរិយាបថ AI" : "អារម្មណ៍ AI", title, wide: true },
     toastNode,
-    h("div", { className: "rounded-xl border border-gray-200 bg-white p-3 mb-3 flex flex-wrap items-end gap-3" },
-      h("label", { className: "flex-1 min-w-[220px]" }, h("div", { className: "text-[12px] font-semibold text-gray-700 mb-1" }, "Select Camera"), h(Select, { value: cam, onChange: setCam, className: "w-full", options: [{ value: "", label: "-- Choose a Camera --" }, ...CAMERAS] })),
-      h("div", { className: "text-[12px] text-gray-600 pb-2" }, "Total Cameras: ", h("b", null, CAMERAS.length))),
-    h("div", { className: "text-[10.5px] font-bold uppercase tracking-wide text-orange-600" }, "CE Standard Time · Operation Video"),
-    h("h1", { className: "text-[22px] font-extrabold text-gray-900 mb-3" }, title),
-    h("div", { className: "rounded-xl bg-[#0b0f17] border border-slate-800 overflow-hidden text-slate-200" },
-      h("div", { className: "flex flex-wrap items-center gap-2 px-3 py-2.5 border-b border-slate-800" },
-        h("div", { className: "mr-auto" }, h("div", { className: "font-bold text-[14px]" }, h("span", { className: "text-orange-500" }, "● "), kind === "standing" ? "Live / Video action scene" : "Live / Video pose & feeling"),
-          h("div", { className: "text-[11px] text-slate-400" }, kind === "standing" ? "Real-time scene detection from camera/video. Station labels below come from the station cameras." : "Real-time pose / falling and emotion analysis from camera or video.")),
-        h("span", { className: "rounded-md bg-orange-500 text-white px-2 py-1 text-[11px] font-semibold" }, "Sample media"),
-        kind === "feeling" && h("select", { value: mode, onChange: (e) => setMode(e.target.value), className: "rounded-md bg-slate-900 border border-slate-700 px-2 py-1 text-[11px]" }, h("option", { value: "pose" }, "Pose / Falling"), h("option", { value: "emotion" }, "Feeling / Emotion")),
-        h("label", { className: "text-[11px] inline-flex items-center gap-1" }, "Conf", h("input", { type: "number", step: 0.05, min: 0.05, max: 0.95, value: conf, onChange: (e) => setConf(e.target.value), className: "w-16 rounded bg-slate-900 border border-slate-700 px-1.5 py-0.5" })),
-        h("button", { onClick: () => toast("Screen 2 opens on a second monitor in the factory — not in the training demo"), className: "rounded-md border border-slate-600 bg-slate-800 px-2 py-1 text-[11px] font-semibold" }, "🪟 Pop Out Screen 2"),
-        h("button", { onClick: () => { setRunning(!running); if (running) setFrames(0); }, className: "rounded-md px-3 py-1 text-[11px] font-bold text-white " + (running ? "bg-red-600" : "bg-emerald-600") }, running ? "■ Stop analysis" : "▶ Start analysis")),
-      h("div", { className: "grid md:grid-cols-[2fr_1fr]" },
-        h("div", { className: "relative bg-black", style: { aspectRatio: "16 / 9", maxHeight: 420 } },
-          running ? h("div", { className: "absolute inset-0" }, h(Station, { t: frames * 0.9, len: 10, playing: true, tracking: true, zone: true }),
-            h("div", { className: "absolute left-2 top-2 rounded bg-black/60 px-2 py-0.5 text-[10.5px]" }, "● " + camLabel),
-            h("div", { className: "absolute border-2 border-emerald-400 rounded", style: { left: "36%", top: "38%", width: "34%", height: "40%" } }, h("span", { className: "absolute -top-4 left-0 text-[10px] bg-emerald-500 text-black px-1" }, kind === "standing" ? "sitting · sewing" : mode === "pose" ? "upright" : "focused")))
-            : h("div", { className: "absolute inset-0 flex flex-col items-center justify-center text-[12px] text-slate-400 text-center px-6" }, h(Video, { size: 34, className: "mb-2 opacity-60" }), h("b", { className: "text-slate-200 text-[14px]" }, "Camera Ready (demo)"), "Click ▶ Start analysis to play the sample station clip, or select a camera from the list above.")),
-        h("div", { className: "border-l border-slate-800 p-3 flex flex-col gap-3" },
-          h("div", { className: "flex items-center justify-between text-[11px] font-bold" }, h("span", null, "● LIVE INTELLIGENCE"), h("span", { className: "rounded border border-orange-700 px-1.5 text-orange-300 font-mono" }, kind === "standing" ? "Detect scene" : mode === "pose" ? "Pose / Falling" : "Feeling / Emotion")),
-          h("div", { className: "rounded-lg border border-slate-700 p-2 min-h-[120px]" },
-            detections.length ? detections.map(([l, c]) => h("div", { key: l, className: "mb-1.5" }, h("div", { className: "flex justify-between text-[11.5px]" }, l, h("span", { className: "font-mono" }, fmt(c * 100, 0) + "%")), h("div", { className: "h-1.5 rounded bg-slate-800" }, h("div", { className: "h-full rounded bg-emerald-500", style: { width: c * 100 + "%" } }))))
-              : h("div", { className: "text-center text-[11.5px] italic text-slate-400 py-6" }, "No frame analyzed yet.", h("br"), "Click Start analysis to stream detections.")),
-          h("div", null, h("div", { className: "text-[10px] font-bold text-slate-400 mb-1" }, "STREAM METRICS"),
-            h("div", { className: "grid grid-cols-2 gap-2" }, h("div", { className: "rounded border border-slate-700 p-2" }, h("div", { className: "text-[9px] text-slate-400" }, "FRAMES SENT"), h("b", { className: "text-orange-400 font-mono" }, frames)),
-              h("div", { className: "rounded border border-slate-700 p-2" }, h("div", { className: "text-[9px] text-slate-400" }, "LATENCY"), h("b", { className: "text-emerald-400 font-mono" }, running && frames ? Math.round(120 + Math.sin(frames) * 30) + " ms" : "—"))))))),
-    kind === "standing"
-      ? h(Card, { title: "Station activity", sub: "Live station classification from the station cameras.", className: "mt-3", right: h(Btn, { onClick: () => toast("Refreshed (demo)") }, "Refresh") },
-        h("div", { className: "grid grid-cols-3 gap-2 mb-3" }, [["DATE", today()], ["ACTIVE STATIONS", STATIONS.length], ["ACTIVITY LABELS", ACTIVITIES.length]].map(([l, v]) => h("div", { key: l, className: "rounded-lg border border-gray-200 bg-gray-50 p-2.5" }, h("div", { className: "text-[10px] font-bold text-gray-500" }, l), h("b", { className: "text-[18px] " + (l === "ACTIVE STATIONS" ? "text-orange-600" : "") }, v)))),
-        h("div", { className: "text-[10.5px] font-bold text-gray-500 mb-1" }, "KNOWN ACTIVITIES"),
-        h("div", { className: "flex flex-wrap gap-1 mb-3" }, ACTIVITIES.map((a) => h(Chip, { key: a, tone: a === "idle" ? "red" : "gray" }, a))),
-        h("div", { className: "text-[10.5px] font-bold text-gray-500 mb-1" }, "STATION SUMMARY"),
-        h(Table, { dense: true, rows: STATIONS, cols: [
-          { key: "station", label: "Station" }, { key: "cam", label: "Camera" }, { key: "act", label: "Now", render: (r) => h(Chip, { tone: r.act === "idle" ? "red" : "green" }, r.act) },
-          { key: "sit", label: "Sitting min", right: true }, { key: "stand", label: "Standing min", right: true }, { key: "idle", label: "Idle min", right: true },
-          { key: "ratio", label: "Sit : stand", right: true, render: (r) => Math.round((r.sit / (r.sit + r.stand)) * 100) + " : " + Math.round((r.stand / (r.sit + r.stand)) * 100) }, { key: "ergo", label: "Ergonomics" },
+    h(Heading, { chip: "Yai Vision Core", chipTone: "orange", title,
+      sub: kind === "standing" ? "Live posture of every worker in view — standing, sitting, bending, reaching, walking — with time in each posture and a RULA-style ergonomic risk score, measured by MediaPipe Pose on this screen."
+        : "Live feeling, attention and fatigue from the face — emotion from 52 facial muscle signals, eyes on the work or away, eye closure and yawns — measured by MediaPipe Face Landmarker on this screen." }),
+    h("div", { className: "grid gap-3 grid-cols-1 lg:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)_330px]" },
+      // LEFT — library
+      h("div", { className: "rounded-xl border border-gray-200 bg-white p-3 self-start min-w-0 overflow-hidden" },
+        h("input", { ref: fileRef, type: "file", accept: "video/*", className: "hidden", onChange: onFile }),
+        h("div", { className: "flex items-center justify-between mb-2" }, h("div", { className: "text-[12px] font-bold text-gray-800 flex items-center gap-1.5" }, h(Video, { size: 14, className: "text-orange-500" }), "VIDEO LIBRARY"), h(Btn, { tone: "orange", small: true, onClick: () => fileRef.current && fileRef.current.click() }, "+ Add")),
+        h("div", { className: "rounded-lg border border-gray-200 p-2 text-[11px] space-y-1 mb-2" },
+          h("div", { className: "flex justify-between font-semibold" }, "Video Storage", h("span", { className: "text-emerald-600" }, "● Local engine")),
+          h("div", { className: "flex justify-between text-gray-500" }, h("span", null, "📹 " + (clips.length + uploads.length) + " videos"), h("span", { className: "font-semibold text-gray-700" }, fmt(totalMb, 1) + " MB")),
+          h("div", { className: "flex justify-between text-gray-500" }, h("span", { className: "text-emerald-600" }, "✓ " + clips.filter((c) => done[c.id]).length + " analysed"), h("span", { className: "text-orange-600" }, "● " + clips.filter((c) => !done[c.id]).length + " to do"))),
+        h("div", { className: "flex flex-wrap gap-1 mb-2" }, h(Btn, { small: true, tone: "orange", onClick: () => fileRef.current && fileRef.current.click() }, "⬆ Upload video"), h(Btn, { small: true, onClick: openCamera }, "📷 Live camera")),
+        h("div", { className: "relative mb-2" }, h(Search, { size: 13, className: "absolute left-2 top-2 text-gray-400" }), h(Input, { value: q, onChange: (e) => setQ(e.target.value), placeholder: "Search video…", className: "pl-7 text-[12px]" })),
+        h("div", { className: "space-y-2 max-h-[560px] overflow-y-auto overflow-x-hidden pr-1" },
+          lib.map((v) => h("div", { key: v.id, className: "rounded-lg border p-2 " + (sel && sel.id === v.id ? "border-orange-300 bg-orange-50/50" : "border-gray-100") },
+            h("div", { className: "flex gap-2 min-w-0" },
+              v.poster ? h("img", { src: v.poster, alt: v.id, className: "w-20 h-12 object-cover rounded shrink-0 bg-slate-200" }) : h("div", { className: "w-20 h-12 rounded shrink-0 bg-slate-200 flex items-center justify-center" }, h(Video, { size: 16, className: "text-slate-400" })),
+              h("div", { className: "min-w-0" },
+                h("div", { className: "text-[12px] font-bold text-gray-800 truncate" }, v.kind === "clip" ? v.id + " · " + v.title : v.file),
+                h("div", { className: "text-[10.5px] text-gray-500 truncate" }, (v.dur ? mm(v.dur) + " · " : "") + (v.mb ? fmt(v.mb, 1) + " MB" : "") + (v.by ? " · " + v.by : "")),
+                h("div", { className: "mt-0.5" }, pill(v)))),
+            h("div", { className: "mt-1.5 flex flex-wrap gap-1" },
+              h(Btn, { small: true, onClick: () => open(v, false) }, "Preview"),
+              h(Btn, { small: true, tone: "orange", onClick: () => open(v, true) }, done[v.id] ? "⚡ Re-analyse" : "⚡ Analyze Mode")))))),
+      // CENTER
+      h("div", { className: "space-y-3 min-w-0" },
+        h("div", { className: "rounded-xl bg-[#0b0f17] border border-slate-800 overflow-hidden text-slate-200" },
+          h("div", { className: "flex flex-wrap items-center gap-2 px-3 py-2 border-b border-slate-800" },
+            h("div", { className: "mr-auto min-w-0" }, h("div", { className: "font-bold text-[13px] truncate" }, h("span", { className: "text-orange-500" }, "● "), sel ? (sel.kind === "clip" ? sel.id + " · " + sel.title : sel.file) : "Select a video"),
+              h("div", { className: "text-[10.5px] text-slate-400" }, live ? "Live AI · " + D.fps + " fps · " + (D.backend || "") : D && D.saved ? "Saved study — press ▶ to analyse live" : "Ready")),
+            kind === "feeling" && h("select", { value: mode, onChange: (e) => switchMode(e.target.value), className: "rounded-md bg-slate-900 border border-slate-700 px-2 py-1 text-[11px]" }, h("option", { value: "face" }, "Feeling / Emotion"), h("option", { value: "pose" }, "Pose / Falling")),
+            dkBtn("📷 Live camera", src && src.kind === "camera", openCamera), dkBtn("Upload video", false, () => fileRef.current && fileRef.current.click()), dkBtn("Mirror", mirror, () => setMirror(!mirror)),
+            h("span", { className: "flex gap-1" }, [0.5, 1, 1.5].map((s) => h("button", { key: s, onClick: () => setSpeed(s), className: "rounded px-1.5 py-0.5 text-[11px] " + (speed === s ? "bg-orange-500 text-white" : "bg-slate-800 text-slate-300") }, s + "x")))),
+          src ? h(Suspense, { fallback: h("div", { className: "aspect-video bg-black flex items-center justify-center text-slate-400 text-[12px]" }, "Loading the AI stage…") },
+            h(BodyStage, { key: src.sk + src.url, kind: src.sk, src, mirror, speed, seekRef, onLive, onPassDone }))
+            : h("div", { className: "aspect-video bg-black" })),
+        sk === "pose" ? h("div", { className: "rounded-xl bg-[#0b0f17] border border-slate-800 p-3 text-slate-200" },
+          h("div", { className: "flex flex-wrap items-center gap-2 mb-2" }, h("b", { className: "text-[13px]" }, "● POSTURE TIMELINE"), live && h("span", { className: "rounded bg-emerald-500/20 text-emerald-300 text-[10px] px-1" }, "● LIVE"),
+            h("span", { className: "ml-auto flex flex-wrap gap-2 text-[10px] text-slate-400" }, POSTURES.map((k) => h("span", { key: k }, h("span", { style: { color: POSTURE_COL[k] } }, "■ "), k)))),
+          workers.length ? h(PostureTimeline, { workers, len, t: tNow, onSeek: seek }) : h("div", { className: "text-[11px] text-slate-500" }, "Each worker's posture, second by second, appears here as the video is analysed. Click a block to watch it."),
+          h("div", { className: "mt-1 flex justify-between text-[10px] text-slate-500 font-mono" }, h("span", null, "0:00"), h("span", { className: "text-orange-300" }, "● " + mm(tNow)), h("span", null, mm(len))))
+          : h("div", { className: "rounded-xl bg-[#0b0f17] border border-slate-800 p-3 text-slate-200" },
+            h("div", { className: "flex flex-wrap items-center gap-2 mb-2" }, h("b", { className: "text-[13px]" }, "● FEELING & ATTENTION TREND"), live && h("span", { className: "rounded bg-emerald-500/20 text-emerald-300 text-[10px] px-1" }, "● LIVE"), h("span", { className: "ml-auto text-[10px] text-slate-400" }, "per second · click to watch")),
+            D && D.bins && D.bins.length ? h(EmotionTrend, { bins: D.bins, len, t: tNow, onSeek: seek }) : h("div", { className: "text-[11px] text-slate-500" }, "Emotion shares, attention and eye closure, second by second, appear here as the video is analysed."))),
+      // RIGHT — live intelligence
+      h("div", { className: "rounded-xl bg-[#0b0f17] border border-slate-800 p-3 text-slate-200 space-y-3 self-start min-w-0 lg:col-span-2 xl:col-span-1" },
+        h("div", { className: "flex items-center justify-between text-[11.5px] font-bold" }, h("span", null, "● LIVE INTELLIGENCE"), h("span", { className: "rounded border border-orange-700 px-1.5 text-orange-300 font-mono text-[10px]" }, sk === "pose" ? (kind === "standing" ? "Posture · RULA" : "Pose / Falling") : "Feeling · Attention · Fatigue")),
+        sk === "pose" ? posePanel() : facePanel(),
+        h("div", null, h("div", { className: "text-[10px] font-bold text-slate-400 mb-1" }, "ALERTS"),
+          alerts.length ? h("div", { className: "space-y-1 max-h-40 overflow-y-auto" }, alerts.slice().reverse().map((a, i) => h("button", { key: i, onClick: () => seek(Math.max(0, a.t - 2)), className: "w-full text-left rounded border px-2 py-1 text-[10.5px] " + (a.lvl === "now" ? "border-red-700 bg-red-900/30 text-red-200" : a.lvl === "soon" ? "border-orange-700 bg-orange-900/20 text-orange-200" : "border-amber-700 bg-amber-900/10 text-amber-200") }, h("span", { className: "font-mono" }, mm(a.t)), " · " + a.who + " · " + a.text)))
+            : h("div", { className: "text-[10.5px] text-slate-500" }, sk === "pose" ? "None. Alerts fire for bending longer than " + BEND_ALERT_S + " s, RULA ≥ 5 held longer than " + RISK_ALERT_S + " s, or a possible fall." : "None. Alerts fire for eyes closed longer than 0.5 s and yawns.")))),
+    sk === "pose"
+      ? h(Card, { title: "Station activity", sub: "Per worker, from this video — time in each posture and ergonomic risk.", className: "mt-3" },
+        h(Table, { dense: true, rows: workers.map((w) => ({ ...w, key: w.id })), empty: "Analyse a video to fill this table.", cols: [
+          { key: "id", label: "Worker" },
+          { key: "now", label: "Now", render: (r) => (r.now ? h(Chip, { tone: r.now.k === "lying" ? "red" : r.now.k === "bending" ? "amber" : "green" }, r.now.k) : "—") },
+          { key: "sit", label: "Sitting", right: true, render: (r) => secs(r.per.sitting) }, { key: "stand", label: "Standing", right: true, render: (r) => secs(r.per.standing + r.per.walking) },
+          { key: "bend", label: "Bending", right: true, render: (r) => secs(r.per.bending) }, { key: "reach", label: "Reaching", right: true, render: (r) => secs(r.per.reaching) },
+          { key: "ratio", label: "Sit : stand", right: true, render: (r) => { const s = r.per.sitting, st2 = r.per.standing + r.per.walking + r.per.bending + r.per.reaching; return s + st2 ? Math.round((s / (s + st2)) * 100) + " : " + Math.round((st2 / (s + st2)) * 100) : "—"; } },
+          { key: "risk", label: "Ergonomics", render: (r) => { const b = RISK_BAND(Math.round(r.avgRisk)); return h("span", { className: "font-semibold", style: { color: b.col } }, "RULA " + fmt(r.avgRisk, 1) + " · " + b.label); } },
+          { key: "peak", label: "Peak", right: true, render: (r) => r.maxRisk }, { key: "hi", label: "At risk", right: true, render: (r) => secs(r.hiRisk) },
         ] }))
-      : h(Card, { title: "Still photo analysis", className: "mt-3" },
-        h("div", { className: "flex gap-1 mb-3" }, [["pose", "Pose / Falling"], ["emotion", "Feeling / Emotion"]].map(([k, l]) => h("button", { key: k, onClick: () => setPhotoTab(k), className: "rounded-md px-3 py-1.5 text-[12px] font-semibold " + (photoTab === k ? "bg-orange-500 text-white" : "bg-gray-100 text-gray-700") }, l))),
-        h("div", { className: "grid gap-3 md:grid-cols-2 rounded-lg border border-gray-200 p-3" },
-          h("div", { className: "space-y-2 text-[13px]" },
-            h("div", null, photoTab === "pose" ? "One-shot pose / falling check from a still photo." : "One-shot emotion / feeling from a face photo."),
-            h("label", { className: "block" }, h("div", { className: "font-semibold text-[12px]" }, "Select Photo"),
-              h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", className: "block w-full text-[12px] mt-1", onChange: (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => setPhoto((p) => ({ ...p, [photoTab]: r.result })); r.readAsDataURL(f); } }),
-              h("div", { className: "text-[10.5px] text-gray-500" }, "JPEG, PNG, or WebP. Max 10MB. Stays in your browser — nothing is uploaded.")),
-            photoTab === "pose" && h("label", { className: "block" }, h("div", { className: "font-semibold text-[12px]" }, "Confidence"), h(Input, { type: "number", step: 0.05, value: conf, onChange: (e) => setConf(e.target.value) }), h("div", { className: "text-[10.5px] text-gray-500" }, "Minimum pose confidence (0.05 – 0.95).")),
-            h(Btn, { tone: "orange", disabled: !photo[photoTab], onClick: () => setResult((r) => ({ ...r, [photoTab]: true })) }, photoTab === "pose" ? "Analyze Pose" : "Analyze Emotion")),
-          h("div", { className: "rounded-lg border border-gray-200 bg-gray-50 min-h-[180px] flex flex-col items-center justify-center p-2 text-center" },
-            photo[photoTab] === "sample" ? h(SamplePhoto, { kind: photoTab }) : photo[photoTab] ? h("img", { src: photo[photoTab], alt: "", className: "max-h-48 rounded" }) : h(ImageIcon, { size: 28, className: "text-gray-300" }),
-            result[photoTab] && photo[photoTab] ? h("div", { className: "mt-2 text-[12px] text-left w-full" }, (photoTab === "pose" ? [["Person found", "yes (demo)"], ["Posture", "upright"], ["Fall risk", "none"]] : [["Face found", "yes (demo)"], ["Feeling", "focused 68%"], ["Attention", "on task"]]).map(([l, v]) => h("div", { key: l, className: "flex justify-between border-t border-gray-200 py-0.5" }, h("span", { className: "text-gray-500" }, l), h("b", null, v))))
-              : h("div", null, h("b", { className: "text-[12.5px] text-gray-700" }, "Photo preview & inspection results"), h("div", { className: "text-[11px] text-gray-500" }, "Pick an image to preview and view the AI analysis here"))))),
-    h("p", { className: "mt-3 text-[11px] text-gray-500" }, "Training demo — cameras, stations and readings are made up; no camera is opened."));
+      : h(Card, { title: "Feeling summary", sub: "Per face, from this video.", className: "mt-3" },
+        h(Table, { dense: true, rows: faces.map((f) => ({ ...f, key: f.id })), empty: "Analyse a video to fill this table.", cols: [
+          { key: "id", label: "Face" }, { key: "seen", label: "Seen", right: true, render: (r) => secs(r.seen) },
+          ...EMOTIONS.map((k) => ({ key: k, label: k[0].toUpperCase() + k.slice(1), right: true, render: (r) => (r.seen ? Math.round((r.emoT[k] / r.seen) * 100) + "%" : "—") })),
+          { key: "on", label: "On work", right: true, render: (r) => (r.onT + r.awayT ? Math.round((r.onT / (r.onT + r.awayT)) * 100) + "%" : "—") },
+          { key: "fat", label: "Fatigue", render: (r) => r.fatigue.level + " (" + Math.round(r.fatigue.idx) + ")" },
+        ] })),
+    h(StillPhoto, { kind }),
+    h("p", { className: "mt-3 text-[11px] text-gray-500" }, "Training demo — stock clips from Pexels (free licence; credits in /experience/cv/NOTICE.txt), analysed live in your browser; nothing is uploaded. ",
+      kind === "feeling" ? "Emotion and fatigue are machine estimates from facial muscle movement, not facts about a person — in a factory, face analysis needs the workers' informed consent and is for welfare, not discipline." : "RULA-style scores are a screening aid from 2-D video, not a full ergonomic assessment."),
+    h("div", { className: "h-24" }));
+};
+
+// one-shot analysis of a still photo, with the same engines (Pose for posture / fall, Face for feeling)
+const StillPhoto = ({ kind }) => {
+  const [tab, setTab] = useState(kind === "standing" ? "pose" : "face");
+  const [img, setImg] = useState(null);
+  const [res, setRes] = useState(null);
+  const [busy, setBusy] = useState("");
+  const imgRef = useRef(null);
+  const run = async () => {
+    setBusy("Loading engine…"); setRes(null);
+    try {
+      const { loadBody, detectPose, detectFace } = await import("./bodyEngine");
+      const eng = await loadBody(tab, (p, txt) => setBusy(txt));
+      const ts = performance.now() + 1e6;
+      if (tab === "pose") { const people = detectPose(eng, imgRef.current, ts); setRes({ tab, people: people.map((lm, i) => ({ id: "P" + (i + 1), r: readPose(lm, null, 0) })) }); }
+      else { const fs2 = detectFace(eng, imgRef.current, ts); setRes({ tab, faces: fs2.map((x, i) => ({ id: "F" + (i + 1), e: readEmotion(x.bs), x })) }); }
+      setBusy("");
+    } catch (e) { setBusy("⚠ " + (e.message || e)); }
+  };
+  return h(Card, { title: "Still photo analysis", className: "mt-3" },
+    h("div", { className: "flex gap-1 mb-3" }, [["pose", "Pose / Posture"], ["face", "Feeling / Emotion"]].map(([k, l]) => h("button", { key: k, onClick: () => { setTab(k); setRes(null); }, className: "rounded-md px-3 py-1.5 text-[12px] font-semibold " + (tab === k ? "bg-orange-500 text-white" : "bg-gray-100 text-gray-700") }, l))),
+    h("div", { className: "grid gap-3 md:grid-cols-2 rounded-lg border border-gray-200 p-3" },
+      h("div", { className: "space-y-2 text-[13px]" },
+        h("div", null, tab === "pose" ? "One-shot posture, fall and RULA-style check from a still photo." : "One-shot emotion, attention and eye state from a face photo."),
+        h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", className: "block w-full text-[12px]", onChange: (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; setRes(null); setImg(URL.createObjectURL(f)); } }),
+        h("div", { className: "text-[10.5px] text-gray-500" }, "JPEG, PNG or WebP. Stays in your browser — nothing is uploaded."),
+        h(Btn, { tone: "orange", disabled: !img || !!busy && !busy.startsWith("⚠"), onClick: run }, tab === "pose" ? "Analyze Pose" : "Analyze Emotion"),
+        busy && h("div", { className: "text-[11px] text-gray-500" }, busy)),
+      h("div", { className: "rounded-lg border border-gray-200 bg-gray-50 min-h-[180px] flex flex-col items-center justify-center p-2 text-center" },
+        img ? h("img", { ref: imgRef, src: img, alt: "", className: "max-h-56 rounded" }) : h(ImageIcon, { size: 28, className: "text-gray-300" }),
+        res && h("div", { className: "mt-2 text-[12px] text-left w-full" },
+          res.tab === "pose" ? (res.people.length ? res.people.map((p) => h("div", { key: p.id, className: "flex justify-between border-t border-gray-200 py-0.5" }, h("span", null, p.id + " · " + p.r.k + (p.r.k === "lying" ? " (possible fall)" : "")), h("b", { style: { color: RISK_BAND(p.r.rula).col } }, "RULA " + p.r.rula + " · " + RISK_BAND(p.r.rula).label))) : h("div", null, "No person found."))
+            : (res.faces.length ? res.faces.map((f) => { const top = EMOTIONS.reduce((b, k) => (f.e.p[k] > f.e.p[b] ? k : b), "neutral"); return h("div", { key: f.id, className: "flex justify-between border-t border-gray-200 py-0.5" }, h("span", null, f.id + " · " + top + " " + Math.round(f.e.p[top] * 100) + "%"), h("b", null, (f.e.look > 0.3 || f.x.pitch > 15 ? "on work" : "looking up / away") + " · eyes " + Math.round(f.e.blink * 100) + "% closed")); }) : h("div", null, "No face found."))),
+        !img && h("div", null, h("b", { className: "text-[12.5px] text-gray-700" }, "Photo preview & inspection results"), h("div", { className: "text-[11px] text-gray-500" }, "Pick an image to preview and run the AI here")))));
 };
 export const AiStanding = () => h(SceneModule, { kind: "standing" });
 export const AiFeeling = () => h(SceneModule, { kind: "feeling" });
