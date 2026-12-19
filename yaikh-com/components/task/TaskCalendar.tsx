@@ -349,31 +349,43 @@ export function TaskCalendar({ events, cursorMonth, overrides, onSetStatus, onSe
     : internalCursor;
   const setCursor = setInternalCursor;
 
+  // Today in Phnom Penh, so a session that ran this morning drops off the
+  // calendar once its day is over, not when UTC midnight passes.
+  const todayIso = useMemo(
+    () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Phnom_Penh" }).format(new Date()),
+    []
+  );
   const byDay = useMemo(() => {
     const m = new Map<string, DayEntry[]>();
+    const push = (iso: string, entry: DayEntry) => {
+      if (iso < todayIso) return;  // past sessions vanish — the time is over.
+      const arr = m.get(iso) || [];
+      arr.push(entry);
+      m.set(iso, arr);
+    };
     for (const e of events) {
       // Hide events the viewer explicitly ignored — they vanish from both
       // calendar tabs and the follow-up tab on the deadline cell.
       if ((overrides?.[e.id]?.status ?? e.status) === "skip") continue;
-      const arr = m.get(e.date) || [];
-      arr.push({ event: e, isDeadline: false });
-      m.set(e.date, arr);
-      // A multi-day event belongs on every day it runs, not just the first.
-      if (e.endDate && e.endDate > e.date) {
-        const d = new Date(`${e.date}T00:00:00`);
-        for (let i = 0; i < 31; i++) {
-          d.setDate(d.getDate() + 1);
-          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-          if (iso > e.endDate) break;
-          const more = m.get(iso) || [];
-          more.push({ event: e, isDeadline: false });
-          m.set(iso, more);
+      // Our own multi-session events carry a dates[] — one entry per session,
+      // not necessarily contiguous (e.g. 18–19 Dec + 26 Dec + 15 Jan + 22 Jan).
+      if (Array.isArray(e.dates) && e.dates.length > 1) {
+        for (const iso of e.dates) push(iso, { event: e, isDeadline: false });
+      } else {
+        push(e.date, { event: e, isDeadline: false });
+        // A multi-day event belongs on every day it runs, not just the first.
+        if (e.endDate && e.endDate > e.date) {
+          const d = new Date(`${e.date}T00:00:00`);
+          for (let i = 0; i < 31; i++) {
+            d.setDate(d.getDate() + 1);
+            const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+            if (iso > e.endDate) break;
+            push(iso, { event: e, isDeadline: false });
+          }
         }
       }
       if (e.deadline && e.deadline !== e.date) {
-        const darr = m.get(e.deadline) || [];
-        darr.push({ event: e, isDeadline: true });
-        m.set(e.deadline, darr);
+        push(e.deadline, { event: e, isDeadline: true });
       }
     }
     return m;
