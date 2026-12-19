@@ -37,7 +37,7 @@ export async function GET() {
     const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
     const rows = await db
       .collection("task_events")
-      .find({ date: { $gte: iso } })
+      .find({ $or: [{ date: { $gte: iso } }, { endDate: { $gte: iso } }] })
       .sort({ date: 1 })
       .limit(500)
       .toArray();
