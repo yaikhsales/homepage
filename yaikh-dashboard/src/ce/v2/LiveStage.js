@@ -15,7 +15,7 @@ import { freshPass, newState, analyse, mergeSegs } from "./motionCore";
 
 const h = React.createElement;
 const mm = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
-const BOX_COL = { person: "#22c55e", scissors: "#ef4444", cutter: "#ef4444", "sewing table": "#a855f7", "work bench": "#a855f7", bundle: "#ec4899", garment: "#ec4899", carton: "#f59e0b", machine: "#eab308", phone: "#06b6d4", chair: "#64748b", bottle: "#3b82f6", cup: "#3b82f6", hanger: "#f97316", "ticket / tag": "#14b8a6", spool: "#8b5cf6" };
+const BOX_COL = { person: "#22c55e", fabric: "#ec4899", scissors: "#ef4444", cutter: "#ef4444", "sewing table": "#a855f7", "work bench": "#a855f7", bundle: "#ec4899", garment: "#ec4899", carton: "#f59e0b", machine: "#eab308", phone: "#06b6d4", chair: "#64748b", bottle: "#3b82f6", cup: "#3b82f6", hanger: "#f97316", "ticket / tag": "#14b8a6", spool: "#8b5cf6" };
 const boxCol = (l) => BOX_COL[l] || "#f97316";
 const HAND_COL = { L: "#38bdf8", R: "#fb923c" };
 
@@ -79,13 +79,14 @@ export default function LiveStage({ src, opts, speed, loop, onLive, onPassDone, 
       if (isCam && !S.camStart) S.camStart = now;
       const vt = isCam ? (now - S.camStart) / 1000 : v.currentTime;
       if (v.readyState >= 2 && !v.paused && !v.ended) {
-        if (o.hand && now - S.lastHand >= (phone ? 66 : 0)) { try { S.hands = detectHands(eng.current, v, now); } catch (e) { S.hands = []; } S.lastHand = now; }
+        let fresh = !o.hand;
+        if (o.hand && now - S.lastHand >= (phone ? 66 : 0)) { try { S.hands = detectHands(eng.current, v, now); } catch (e) { S.hands = []; } S.lastHand = now; fresh = true; }
         else if (!o.hand) S.hands = [];
         if (o.yai && !S.yoloBusy && now - S.lastYolo > (phone ? 800 : 280)) {
           S.yoloBusy = true; S.lastYolo = now;
           detectObjects(eng.current, v).then((b) => { S.objs = b; b.forEach((x) => { S.labels[x.label] = 1; }); }).catch(() => {}).finally(() => { S.yoloBusy = false; });
         } else if (!o.yai) S.objs = [];
-        analyse(S, vt);
+        if (fresh) analyse(S, vt); // on a phone hands are found every other frame — measure only on those
         S.fpsT.push(now); while (S.fpsT.length && now - S.fpsT[0] > 1000) S.fpsT.shift();
       }
       S.prevVt = vt;

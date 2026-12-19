@@ -21,6 +21,9 @@ const FACTORY = {
   book: "ticket / tag", clock: "clock", laptop: "laptop", tv: "monitor", keyboard: "keyboard", remote: "remote",
   microwave: "machine", oven: "machine", toaster: "machine", sink: "sink", refrigerator: "cabinet", "hair drier": "iron",
   "teddy bear": "garment", umbrella: "hanger", toothbrush: "brush", vase: "spool", bowl: "tray", mouse: "mouse",
+  // COCO has no sewing machine or fabric: on a sewing floor a "vehicle" is the machine head and an "animal" a fabric pile
+  airplane: "machine", car: "machine", truck: "machine", bus: "machine", train: "machine", motorcycle: "machine", bicycle: "machine", boat: "machine",
+  cat: "fabric", dog: "fabric", bird: "fabric", horse: "fabric", sheep: "fabric", cow: "fabric", bear: "fabric", kite: "fabric", bed: "fabric", couch: "fabric",
 };
 export const labelOf = (i) => FACTORY[COCO[i]] || COCO[i];
 
