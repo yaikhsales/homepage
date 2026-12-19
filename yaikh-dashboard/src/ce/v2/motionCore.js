@@ -33,35 +33,46 @@ export const mergeSegs = (segs) => {
   return out;
 };
 
-/** Work cycles from the hands' motion: resample speed to 30 Hz, smooth, autocorrelation period, then peaks ≥ 0.7 period apart. */
-const HARM = 0.8;   // shortest autocorrelation peak at ≥ 80% of the best = the period (not a multiple of it)
+const HARM = 0.8;   // shortest autocorrelation peak at ≥ 80% of the best = the period, not a multiple of it
+/** Work cycles from the hands' motion. Three signals per frame — how far the hands are from the work zone, how
+ * high they are in the picture, and how fast they move — are resampled to 30 Hz and smoothed over ~1 s. Their
+ * averaged autocorrelation gives the period (first strong peak after the first zero crossing, so not a multiple
+ * of it); the cycle marks are the moments the hands are farthest from the zone (reaching out to pick / dispose),
+ * at least 0.7 period apart. */
 export function motionCycles(sig) {
   const none = { cycles: [], period: 0, marks: [] };
   if (sig.length < 30) return none;
-  const t0 = sig[0].t, t1 = sig[sig.length - 1].t, span = t1 - t0; if (span < 7) return none;
-  const N = Math.floor(span * 30), v = new Float32Array(N); let j = 0;
-  for (let i = 0; i < N; i++) {
-    const t = t0 + i / 30; while (j < sig.length - 2 && sig[j + 1].t < t) j++;
-    const a = sig[j], b = sig[j + 1] || a, f = b.t > a.t ? (t - a.t) / (b.t - a.t) : 0;
-    v[i] = a.v + (b.v - a.v) * Math.min(1, Math.max(0, f));
-  }
-  const K = 15, s = new Float32Array(N);
-  for (let i = 0; i < N; i++) { let q = 0, n = 0; for (let k = Math.max(0, i - 7); k <= Math.min(N - 1, i + 7); k++) { q += v[k]; n++; } s[i] = q / n; }
-  let mean = 0; for (let i = 0; i < N; i++) mean += s[i]; mean /= N;
-  const x = new Float32Array(N); let a0 = 0; for (let i = 0; i < N; i++) { x[i] = s[i] - mean; a0 += x[i] * x[i]; }
-  const lo = 75, hi = Math.min(450, Math.floor(N / 2)); if (hi <= lo || !a0) return none;
-  let best = lo, bv = -1;
+  const t0 = sig[0].t, span = sig[sig.length - 1].t - t0; if (span < 7) return none;
+  const N = Math.floor(span * 30), W = 15;
+  const prep = (key) => {
+    const v = new Float32Array(N); let j = 0;
+    for (let i = 0; i < N; i++) {
+      const t = t0 + i / 30; while (j < sig.length - 2 && sig[j + 1].t < t) j++;
+      const a = sig[j], b = sig[j + 1] || a, f = b.t > a.t ? (t - a.t) / (b.t - a.t) : 0;
+      v[i] = a[key] + (b[key] - a[key]) * Math.min(1, Math.max(0, f));
+    }
+    const s = new Float32Array(N);
+    for (let i = 0; i < N; i++) { let q = 0, n = 0; for (let k = Math.max(0, i - W); k <= Math.min(N - 1, i + W); k++) { q += v[k]; n++; } s[i] = q / n; }
+    let m = 0; for (let i = 0; i < N; i++) m += s[i]; m /= N;
+    const x = new Float32Array(N); let a0 = 0; for (let i = 0; i < N; i++) { x[i] = s[i] - m; a0 += x[i] * x[i]; }
+    return { s, x, a0 };
+  };
+  const P = ["zd", "y", "sp"].map(prep).filter((p) => p.a0 > 0); if (!P.length) return none;
+  const hi = Math.min(450, Math.floor(N / 2)); if (hi <= 60) return none;
   const ac = new Float32Array(hi + 2);
-  for (let L = lo - 1; L <= hi + 1; L++) { let q = 0; for (let i = 0; i + L < N; i++) q += x[i] * x[i + L]; ac[L] = q / a0; }
+  P.forEach(({ x, a0 }) => { for (let L = 1; L <= hi + 1; L++) { let q = 0; for (let i = 0; i + L < N; i++) q += x[i] * x[i + L]; ac[L] += q / a0 / P.length; } });
+  let z = 1; while (z < hi && ac[z] > 0) z++;
+  const lo = Math.max(60, z); if (lo >= hi) return none;
+  let best = lo, bv = -9;
   for (let L = lo; L <= hi; L++) if (ac[L] > bv) { bv = ac[L]; best = L; }
-  // a multiple of the true period also correlates well — take the shortest lag that is nearly as strong
-  for (let L = lo; L < best; L++) if (ac[L] >= ac[L - 1] && ac[L] >= ac[L + 1] && ac[L] >= HARM * bv) { best = L; break; }
+  for (let L = lo + 1; L < best; L++) if (ac[L] >= ac[L - 1] && ac[L] >= ac[L + 1] && ac[L] >= HARM * bv) { best = L; break; }
+  const s = new Float32Array(N); P.forEach(({ x, a0 }) => { const sd = Math.sqrt(a0 / N); for (let i = 0; i < N; i++) s[i] += x[i] / sd; });
   const md = Math.floor(best * 0.7), order = Array.from({ length: N }, (_, i) => i).sort((p, q) => s[q] - s[p]), pk = [];
   for (const i of order) { if (i < 2 || i > N - 3 || s[i] < s[i - 1] || s[i] < s[i + 1]) continue; if (pk.some((p) => Math.abs(p - i) < md)) continue; pk.push(i); }
   pk.sort((p, q) => p - q);
   const marks = pk.map((i) => t0 + i / 30), cycles = [];
   for (let i = 1; i < marks.length; i++) cycles.push(marks[i] - marks[i - 1]);
-  return { cycles, period: best / 30, marks, strength: bv, K };
+  return { cycles, period: best / 30, marks, strength: bv };
 }
 
 export const freshPass = () => ({
@@ -122,11 +133,10 @@ export const analyse = (S, vt) => {
   // 4-action phase for the IE action timeline: the more significant hand wins
   const top = PRIO[S.cur.L] >= PRIO[S.cur.R] ? S.cur.L : S.cur.R; const k = hs.length ? EL_PH[top] : "idle"; S.phaseNow = k;
   if (dt > 0) { const last = S.segs[S.segs.length - 1]; if (last && last.k === k && Math.abs(last.to - (vt - dt)) < 0.3) last.to = vt; else if (S.segs.length < 1200) S.segs.push({ k, from: vt - dt, to: vt }); }
-  // motion signal → cycles
-  if (hs.length) {
-    const c = { x: hs.reduce((a, q) => a + q.c.x, 0) / hs.length, y: hs.reduce((a, q) => a + q.c.y, 0) / hs.length };
-    if (S.prevC && dt > 0) S.sig.push({ t: vt, v: Math.min(3, Math.hypot(c.x - S.prevC.x, c.y - S.prevC.y) / dt) });
-    S.prevC = c; S.prevN = hs.length;
+  // motion signals → cycles (see motionCycles); only frames with a hand in view
+  if (dt > 0 && hs.length) {
+    const zd = hs.reduce((q, hd) => q + Math.hypot(hd.c.x - zc.x, hd.c.y - zc.y), 0) / hs.length, y = hs.reduce((q, hd) => q + hd.c.y, 0) / hs.length;
+    S.sig.push({ t: vt, zd, y, sp: Math.min(2, (info.L ? info.L.sp : 0) + (info.R ? info.R.sp : 0)) });
   }
   if (vt - S.lastCyc > 1) { S.lastCyc = vt; S.cyc = motionCycles(S.sig); }
 };
