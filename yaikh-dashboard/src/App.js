@@ -100,6 +100,9 @@ const CeAiMotion = lazyPage(() => import("./ce/v2/OpVideo"), "AiMotion");
 const CeWorkHours = lazyPage(() => import("./ce/v2/OpVideo"), "WorkHours");
 const CeAiStanding = lazyPage(() => import("./ce/v2/OpVideo"), "AiStanding");
 const CeAiFeeling = lazyPage(() => import("./ce/v2/OpVideo"), "AiFeeling");
+const CeStdTimeLibrary = lazyPage(() => import("./ce/v2/StdTime"), "StdTimeLibrary");
+const CeIeMasterV2 = lazyPage(() => import("./ce/v2/StdTime"), "IeMasterV2");
+const CeGsdCodes = lazyPage(() => import("./ce/v2/StdTime"), "GsdCodes");
 const Certificates = lazyPage(() => import("./csr/Certificates"));
 const AuditPlan = lazyPage(() => import("./csr/AuditPlan"));
 const Checklist = lazyPage(() => import("./csr/Checklist"));
@@ -328,11 +331,12 @@ export default function App() {
           <Route path="ce/operation-video/ai-standing" element={<CeAiStanding />} />
           <Route path="ce/operation-video/ai-feeling" element={<CeAiFeeling />} />
           <Route path="ce/ie-master" element={<IeMaster onBack={handleBack} />} />
-          <Route path="ce/settings" element={<IeMaster onBack={handleBack} />} />
+          <Route path="ce/settings" element={<CeIeMasterV2 />} />
+          <Route path="ce/settings/gsd-codes" element={<CeGsdCodes />} />
           <Route path="ce/machine-layout" element={<MachineFloor lens="machine" onBack={handleBack} />} />
           <Route path="ce/line-plan" element={<MachineFloor lens="mechanic" onBack={handleBack} />} />
           <Route path="ce/machine-requirement" element={<MachineFloor lens="requirement" onBack={handleBack} />} />
-          <Route path="ce/standard-time-library" element={<Navigate to="/dashboard/ce/operation-library" replace />} />
+          <Route path="ce/standard-time-library" element={<CeStdTimeLibrary />} />
           <Route path="ce/garment-analysis" element={<GarmentAnalysis onBack={handleBack} />} />
           <Route path="ce/operation-breakdown" element={<OperationBreakdown onBack={handleBack} />} />
           <Route path="ce/line-planning" element={<LinePlanning onBack={handleBack} />} />
