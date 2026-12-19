@@ -92,7 +92,7 @@ export default function LiveStage({ src, opts, speed, loop, onLive, onPassDone, 
 
   const freshPass = () => ({
     segs: [], el: { L: [], R: [] }, cur: { L: "idle", R: "idle" }, sideP: { L: null, R: null }, seen: { L: -9, R: -9 }, inZ: { L: false, R: false },
-    exitT: { L: -9, R: -9 }, dwell: { L: 0, R: 0 }, sig: [], prevC: null, prevN: 0, cyc: { cycles: [], period: 0, marks: [] }, lastCyc: 0, prevT: null, labels: {},
+    exitT: { L: -9, R: -9 }, dwell: { L: 0, R: 0 }, sig: [], prevC: null, prevN: 0, cyc: { cycles: [], period: 0, marks: [] }, lastCyc: 0, prevT: null, maxT: 0, labels: {},
   });
   const resetAll = () => {
     st.current = { zone: { ...DEF_ZONE }, zoneUser: false, hist: new Float32Array(G * G), histW: 0, lastZone: 0, prevVt: null, pass: 1, objs: [], lastYolo: 0, yoloBusy: false, lastHand: 0, hands: [], fpsT: [], phaseNow: "idle", ...freshPass() };
@@ -139,7 +139,6 @@ export default function LiveStage({ src, opts, speed, loop, onLive, onPassDone, 
       if (isCam && !S.camStart) S.camStart = now;
       const vt = isCam ? (now - S.camStart) / 1000 : v.currentTime;
       if (v.readyState >= 2 && !v.paused && !v.ended) {
-        if (S.prevVt !== null && vt + 0.25 < S.prevVt) passEnd(S); // looped → that pass is complete
         if (o.hand && now - S.lastHand >= (phone ? 66 : 0)) { try { S.hands = detectHands(eng.current, v, now); } catch (e) { S.hands = []; } S.lastHand = now; }
         else if (!o.hand) S.hands = [];
         if (o.yai && !S.yoloBusy && now - S.lastYolo > (phone ? 800 : 280)) {
@@ -172,7 +171,11 @@ export default function LiveStage({ src, opts, speed, loop, onLive, onPassDone, 
   };
 
   const analyse = (S, vt) => {
-    const dt = S.prevT === null ? 0 : Math.min(0.25, Math.max(0, vt - S.prevT)); S.prevT = vt;
+    // a seek back into the part already measured (e.g. a click on a chart row) only replays it — the study is kept
+    if (vt < S.maxT - 0.15) { S.hands = assignSides(S, vt); S.prevT = null; S.prevC = null; return; }
+    const jump = S.prevT !== null && Math.abs(vt - S.prevT) > 0.5;
+    const dt = S.prevT === null || jump ? 0 : Math.min(0.25, Math.max(0, vt - S.prevT)); S.prevT = vt; S.maxT = Math.max(S.maxT, vt);
+    if (jump) S.prevC = null;
     const hs = assignSides(S, vt); S.hands = hs;
     // auto work zone: where the hands dwell
     hs.forEach((hd) => { const gx = Math.min(G - 1, Math.max(0, Math.floor(hd.c.x * G))), gy = Math.min(G - 1, Math.max(0, Math.floor(hd.c.y * G))); S.hist[gy * G + gx] += dt; S.histW += dt; });
@@ -227,9 +230,9 @@ export default function LiveStage({ src, opts, speed, loop, onLive, onPassDone, 
     };
   };
   const passEnd = (S) => {
-    const snap = snapshot(S, S.prevVt || 0); snap.complete = true; snap.live = false; snap.t = 0;
-    window.ceLastStudy = snap;
-    if (onPassRef.current) onPassRef.current(snap);
+    const v = video.current; const snap = snapshot(S, (v && v.duration) || S.maxT || 0); snap.complete = true; snap.live = false; snap.t = 0;
+    const covered = S.segs.reduce((q, x) => q + x.to - x.from, 0);
+    if (covered >= 0.8 * snap.len) { window.ceLastStudy = snap; if (onPassRef.current) onPassRef.current(snap); }
     Object.assign(S, freshPass(), { pass: S.pass + 1 });
   };
   const push = (S, vt) => {
@@ -278,7 +281,7 @@ export default function LiveStage({ src, opts, speed, loop, onLive, onPassDone, 
   const up = () => { if (drag.current) { drag.current = null; setZoneDraw(false); } };
 
   const toggle = () => { const v = video.current; if (!v) return; if (phase !== "ready") { start(); return; } if (v.paused || v.ended) { v.play(); setPlaying(true); } else { v.pause(); setPlaying(false); } };
-  const ended = () => { const v = video.current; if (!v) return; if (loop) { v.currentTime = 0; v.play(); } else { passEnd(st.current); setPlaying(false); } };
+  const ended = () => { const v = video.current; if (!v) return; if (phase === "ready") passEnd(st.current); if (loop) { v.currentTime = 0; v.play(); } else setPlaying(false); };
   const meta = () => { const v = video.current; if (v && v.videoWidth) setAspect(v.videoWidth / v.videoHeight); setUi((u) => ({ ...u, len: (v && v.duration) || 0, frames: Math.round(((v && v.duration) || 0) * 30) })); draw(st.current); };
   const timeUpd = () => { const v = video.current; if (v && phase !== "ready") { setUi((u) => ({ ...u, t: v.currentTime })); if (onTime) onTime(v.currentTime); } };
 
