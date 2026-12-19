@@ -360,7 +360,7 @@ export const LinePlanV2 = () => {
     const nd = need(nops), have = l.slots.filter((s) => s.machine).reduce((a, s) => ({ ...a, [s.mtype]: (a[s.mtype] || 0) + 1 }), {});
     const moves = [...new Set([...Object.keys(nd), ...Object.keys(have)])].map((k) => ({ k, keep: Math.min(nd[k] || 0, have[k] || 0), add: Math.max(0, (nd[k] || 0) - (have[k] || 0)), out: Math.max(0, (have[k] || 0) - (nd[k] || 0)) }));
     const changes = moves.reduce((a, m) => a + m.add + m.out, 0), hrs = +(changes * 0.35 + 1.5).toFixed(1);
-    const remain = Math.round(l.st.qty * rnd(l.name + "left", 0.22, 0.68)), days = Math.max(1, Math.ceil(remain / l.target));
+    const remain = Math.round(l.st.qty * [0.34, 0.62, 0.18, 0.81][i % 4]), days = Math.max(1, Math.ceil(remain / l.out));
     return { id: l.name, l, nextSt, moves, changes, hrs, remain, days, date: (() => { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); })(), mech: MECH[i % MECH.length] };
   });
   const [open, setOpen] = useState(null);
