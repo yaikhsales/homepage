@@ -19,7 +19,7 @@ const GSD = {
 const PHASES = ["pick", "adjust", "sew", "place", "idle"];
 const MOVE = 0.06;      // hand speed (frame-widths / s) above which a hand counts as moving
 const FAST = 0.55;      // fast motion inside the zone = adjust, slow = sew
-const MIN_CYCLE = 1.2;  // s
+const MIN_CYCLE = 2.0;  // s — shorter gaps are hand jitter at the zone edge, not a new cycle
 const DEF_ZONE = { x: 0.33, y: 0.3, w: 0.34, h: 0.42 };
 
 const inRect = (p, z) => p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h;
@@ -153,7 +153,7 @@ export default function LiveStage({ src, opts, speed, loop, onLive, seekRef, onE
     // cycles: debounced needle-zone entries
     if (anyIn !== S.inZone) {
       if (!S.pend || S.pend.v !== anyIn) S.pend = { v: anyIn, t: vt };
-      else if (vt - S.pend.t >= 0.25) {
+      else if (vt - S.pend.t >= 0.4) {
         S.inZone = anyIn; S.pend = null;
         if (anyIn) { const te = vt; if (S.lastEntry !== null && te - S.lastEntry >= MIN_CYCLE) S.cycles.push(te - S.lastEntry); if (S.lastEntry === null || te - S.lastEntry >= MIN_CYCLE) S.lastEntry = te; }
       }

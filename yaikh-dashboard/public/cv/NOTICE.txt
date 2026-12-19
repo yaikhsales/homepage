@@ -16,7 +16,7 @@ Sample videos (re-encoded to 960 px, audio removed) — Pexels Licence (free to 
 https://www.pexels.com/license/). Credited here anyway.
   samples/sewing-line.mp4  — "Factory Worker" by Romit Majumdar
                              https://www.pexels.com/video/factory-worker-15459705/
-  samples/sewing-hands.mp4 — "Female Hands Using Sewing Machine and Scissors"
-                             https://www.pexels.com/video/female-hands-using-sewing-machine-and-scissors-5815249/
+  samples/sewing-feed.mp4 — "A Person Stitching a Cloth Using a Sewing Machine" by Gustavo Fring
+                             https://www.pexels.com/video/a-person-stitching-a-cloth-using-a-sewing-machine-4927683/
 
 Everything runs in the visitor's browser. Uploaded videos and the live camera never leave the device.

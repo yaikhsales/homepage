@@ -16,7 +16,7 @@ const LiveStage = React.lazy(() => import("./LiveStage"));
 const PUB = process.env.PUBLIC_URL || "";
 const SAMPLES = [
   { id: "sample-line", kind: "sample", file: "Sewing line · Station 05 (sample-line.mp4)", url: PUB + "/cv/samples/sewing-line.mp4", poster: PUB + "/cv/samples/sewing-line.jpg", op: "Join panel · single needle", machine: "SNLS · Juki DDL", part: "Panel · Woven shirt", by: "Sample clip (Pexels licence)" },
-  { id: "sample-hands", kind: "sample", file: "Hands at needle · close-up (sample-hands.mp4)", url: PUB + "/cv/samples/sewing-hands.mp4", poster: PUB + "/cv/samples/sewing-hands.jpg", op: "Topstitch trim · close-up", machine: "SNLS", part: "Trim · Dress", by: "Sample clip (Pexels licence)" },
+  { id: "sample-hands", kind: "sample", file: "Hands at the needle · feeding (sample-feed.mp4)", url: PUB + "/cv/samples/sewing-feed.mp4", poster: PUB + "/cv/samples/sewing-feed.jpg", op: "Feed & stitch panel", machine: "SNLS", part: "Panel · Woven top", by: "Sample clip (Pexels licence)" },
 ];
 
 // ===================================================================================================
