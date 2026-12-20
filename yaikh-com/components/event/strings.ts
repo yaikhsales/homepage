@@ -44,6 +44,7 @@ const S = {
   cardSaved: { en: "Your attendance card is saved — show it at the door.", km: "កាតចូលរួមរបស់អ្នកត្រូវបានរក្សាទុក — សូមបង្ហាញវានៅច្រកចូល។", zh: "出席卡已保存 — 入场时请出示。" },
   home: { en: "Back to home", km: "ត្រឡប់ទៅទំព័រដើម", zh: "返回首页" },
   map: { en: "map ↗", km: "ផែនទី ↗", zh: "地图 ↗" },
+  online: { en: "Online · Teams", km: "អនឡាញ · Teams", zh: "线上 · Teams" },
   attend: { en: "I will attend — pick one day", km: "ខ្ញុំនឹងចូលរួមថ្ងៃ — ជ្រើសរើសតែមួយថ្ងៃ", zh: "我将参加 — 只选一天" },
   tickDay: {
     en: "Tick the day you will attend.",

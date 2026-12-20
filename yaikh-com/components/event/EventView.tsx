@@ -118,6 +118,11 @@ export function EventView({ ev }: { ev: EventViewData }) {
               )}
             </span>
           )}
+          {ev.sessions?.some((s) => s.mode === "online") && (
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span aria-hidden="true">💻</span>{evT(lang, "online")}
+            </span>
+          )}
           {ev.catering.map((c) => (
             <span key={c} className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <span aria-hidden="true">{ICON[c]}</span>

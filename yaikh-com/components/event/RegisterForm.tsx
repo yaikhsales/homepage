@@ -119,6 +119,10 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
           <div className="flex flex-wrap gap-2">
             {days.map((d) => {
               const on = attend === d;
+              const s = ev.sessions?.find((x) => d >= x.date && d <= (x.endDate || x.date));
+              const where = s?.mode === "online"
+                ? `💻 ${evT(lang, "online")}`
+                : s ? `📍 ${(s.venue || ev.venue || "").split("·")[0].trim()}` : "";
               return (
                 <label key={d}
                   className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
@@ -126,7 +130,10 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
                   }`}>
                   <input type="radio" name="rg-day" className="h-4 w-4 accent-yai-orange" checked={on} disabled={saving}
                     onChange={() => setAttend(d)} />
-                  {evDayShort(lang, d)}
+                  <span>{evDayShort(lang, d)}</span>
+                  {where && (
+                    <span className={`text-xs font-normal ${on ? "text-yai-blue-deep/70" : "text-white/70"}`}>{where}</span>
+                  )}
                 </label>
               );
             })}
