@@ -130,16 +130,27 @@ export function EventView({ ev }: { ev: EventViewData }) {
 
       <RegisterForm
         ev={ev}
-        days={
+        days={(() => {
           // Prefer the explicit session list (18, 19, 25 Dec, 15, 22 Jan)
           // over filling every day in the date→endDate range — a workshop
           // with gaps between sessions should not offer the gap days.
-          ev.sessions && ev.sessions.length
-            ? ev.sessions.map((s) => s.date)
-            : ev.dates && ev.dates.length > 1
-            ? ev.dates
-            : eventDays(ev.date, ev.endDate)
-        }
+          const all =
+            ev.sessions && ev.sessions.length
+              ? ev.sessions.map((s) => s.date)
+              : ev.dates && ev.dates.length > 1
+              ? ev.dates
+              : eventDays(ev.date, ev.endDate);
+          // Nobody can sign up for a session that already ran, so drop
+          // days in the past (Phnom Penh clock).
+          const today = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Phnom_Penh",
+          }).format(new Date());
+          const upcoming = all.filter((d) => d >= today);
+          // If every session is past, keep the original list so the form
+          // still renders rather than vanishing silently — the page body
+          // will say the event is closed.
+          return upcoming.length > 0 ? upcoming : all;
+        })()}
         lang={lang}
       />
 
