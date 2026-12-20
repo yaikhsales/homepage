@@ -15,6 +15,10 @@ import { salesPaAnswer, SALES_PA_STARTERS } from './sales-pa';
 import { hrPaAnswer, hrPaChips } from './HR-PA/hr-pa';
 import { cePaAnswer, cePaChips } from './CE-PA/ce-pa';
 import { paLiveAnswer, paLiveChips, PA_NAME } from './pa-live';
+import StillThinking from './StillThinking';
+// A short "busy" reply gets a Retry button (Gamini 2026-12-21: a PA must never leave you stuck).
+const BUSY_RE = /Yai Mac is busy|ម៉ាស៊ីន Yai|Yai Mac 正忙|could not read|not reachable|unavailable right now|heavy load/i;
+const retryIfBusy = (text, message) => (BUSY_RE.test(String(text || '')) ? { retry: message } : {});
 
 // Bot id → department PA on the guard (/pa/query). Module-level so every handler in this file can use it.
 const PA_SLUG_BY_BOT = {
@@ -2025,6 +2029,12 @@ const PhoneFrame = ({
                                                             />
                                                         </div>
                                                     )}
+                                                    {msg.from === 'bot' && msg.retry && !msg.isStreaming && (
+                                                        <button
+                                                            onClick={() => onSendMessage(msg.retry)}
+                                                            className={`mt-2 px-3 py-1.5 rounded-lg bg-gradient-to-r ${bot.bgGradient} text-white text-xs font-semibold hover:opacity-90 shadow`}
+                                                        >↻ Retry</button>
+                                                    )}
                                                     {msg.type === 'button' && msg.buttonText && (
                                                         <button
                                                             onClick={() => {
@@ -2389,6 +2399,7 @@ const PhoneFrame = ({
                                                     <div className={`w-2 h-2 bg-gradient-to-r ${bot.bgGradient} rounded-full animate-bounce`} style={{ animationDelay: '150ms' }}></div>
                                                     <div className={`w-2 h-2 bg-gradient-to-r ${bot.bgGradient} rounded-full animate-bounce`} style={{ animationDelay: '300ms' }}></div>
                                                 </div>
+                                                <StillThinking />
                                             </div>
                                         </div>
                                     )}
@@ -3062,6 +3073,29 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
         });
         return states;
     });
+
+    // Watchdog (Gamini 2026-12-21: never stuck): a PA still "typing" after 65 s stops, says so, and offers Retry.
+    const typingSince = useRef({});
+    useEffect(() => {
+        const id = setInterval(() => {
+            const now = Date.now();
+            setBotStates(prev => {
+                let changed = false; const next = { ...prev };
+                Object.entries(prev).forEach(([bid, st]) => {
+                    if (!st?.isTyping) { delete typingSince.current[bid]; return; }
+                    if (!typingSince.current[bid]) { typingSince.current[bid] = now; return; }
+                    if (now - typingSince.current[bid] < 65000) return;
+                    delete typingSince.current[bid];
+                    const lastUser = [...(st.messages || [])].reverse().find(m => m.from === 'user');
+                    const msgs = [...(st.messages || []), { from: 'bot', text: 'No answer came back in time — the Yai Mac may be busy. Tap Retry to ask again.', retry: lastUser ? String(lastUser.text || '') : undefined }];
+                    next[bid] = { ...st, isTyping: false, messages: msgs };
+                    changed = true;
+                });
+                return changed ? next : prev;
+            });
+        }, 5000);
+        return () => clearInterval(id);
+    }, []);
 
     // Save chat history whenever it changes
     useEffect(() => {
@@ -4224,7 +4258,7 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
                 let text;
                 try { text = (await hrPaAnswer(message, chatHistoryForGemini || [], botLanguages[botId]?.code)).text; }
                 catch (e) { text = 'I could not read the HR records just now. Please try again in a moment.'; }
-                streamBotResponse(botId, text);
+                streamBotResponse(botId, text, retryIfBusy(text, message));
                 return;
             }
             // CE PA (same M4 method): the CE v2 demo's own records — Standard Time, GSD, styles, breakdowns, balance,
@@ -4233,7 +4267,7 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
                 let text;
                 try { text = (await cePaAnswer(message, chatHistoryForGemini || [], botLanguages[botId]?.code)).text; }
                 catch (e) { text = 'I could not read the CE records just now. Please try again in a moment.'; }
-                streamBotResponse(botId, text);
+                streamBotResponse(botId, text, retryIfBusy(text, message));
                 return;
             }
             // Every other department PA, same M4 method: its own records first, FACTS → the M4 for the rest (pa-live.js).
@@ -4242,7 +4276,7 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
                 let text;
                 try { text = (await paLiveAnswer(liveSlug, message, chatHistoryForGemini || [], botLanguages[botId]?.code)).text; }
                 catch (e) { text = 'I could not read the records just now. Please try again in a moment.'; }
-                streamBotResponse(botId, text);
+                streamBotResponse(botId, text, retryIfBusy(text, message));
                 return;
             }
 

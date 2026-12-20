@@ -28,7 +28,7 @@ const getGeminiApiKey = () => {
 const M1_LLM_URL   = process.env.REACT_APP_M1_LLM_URL   || "/api/m1";
 const M1_LLM_TOKEN = "";   // sent by the proxy, never by the browser
 const M1_LLM_MODEL = process.env.REACT_APP_M1_LLM_MODEL || "";  // server chooses when empty
-const M1_LLM_TIMEOUT_MS = 12000;   // fall through to Gemini after this
+const M1_LLM_TIMEOUT_MS = 58000;   // the M4 (Gemma) can take 5–50 s; the server answers within 55 s (2026-12-21)
 const M1_COOLDOWN_MS    = 60000;   // if M1 fails, skip it for 60s
 const PA_QUERY_TIMEOUT_MS = 58000; // pa/query waits for the M4 (proxy budget 55 s)
 
@@ -55,7 +55,7 @@ const isClaude = (src) => src === "claude" || src === "claude-haiku-4-5";
 // (Gamini: runtime Claude is for real clients only). These are the guard's real answer sources; requiring
 // "claude" here made every PA chat say "unavailable". Only an empty or failed answer is masked now.
 const ANSWER_SOURCES = new Set(["claude", "claude-haiku-4-5", "qwen", "direct", "direct+qwen", "qwen+claude",
-  "claude-backup", "qwen-fallback", "records-only"]);
+  "claude-backup", "qwen-fallback", "records-only", "busy"]);
 // "m4/…" = answered on the Mac mini M4 (Gemma 4 12B or Apple on-device), since 2026-12-16.
 const isAnswerSource = (src) => !src || ANSWER_SOURCES.has(String(src)) || String(src).startsWith("m4/");
 

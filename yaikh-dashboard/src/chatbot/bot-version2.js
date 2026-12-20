@@ -23,6 +23,7 @@ import { KHMER_NEW_YEAR } from "../thems";
 import { useKhmerTTS } from "./useKhmerTTS";
 import BigBrainPAChats, { PA_LABEL, postToPA } from "./BigBrainPAChats";
 import { Volume2, VolumeX } from "lucide-react";
+import StillThinking from "./StillThinking";
 
 // Visitor name is captured on first open and persisted; no default value.
 
@@ -2635,6 +2636,7 @@ ANSWER RULES
                         style={{ animationDelay: "300ms" }}
                       ></div>
                     </div>
+                    <StillThinking className="text-white/70" />
                   </div>
                 </div>
               )}

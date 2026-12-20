@@ -1,33 +1,34 @@
-/* /api/m1/<path> — same-origin proxy to the M1 guard (llm.ggmt.sg).
+/* /api/m1/<path> — the demo's same-origin AI route (name kept from the M1 days so the bundle needs no change).
  *
- * Why this exists: the /experience bundle used to call the guard directly,
- * which meant REACT_APP_M1_LLM_TOKEN was compiled into public JavaScript —
- * anyone reading the bundle could call the M1. The browser now calls this
- * route instead; the bearer token stays on the server.
+ * 2026-12-21 (Gamini: "either way PAs and Big Brain must work"; llm.ggmt.sg / the M1 guard is retired):
+ *  • Chat and PA answers with FACTS → the M4 (Apple + Gemma) via AI_LLM_URL (lib/ai-host.ts).
+ *  • Big Brain (boss/query, boss/chart), sim/view, pa/skills, v1/chat/claude and PA questions without FACTS →
+ *    the M4's demo service on mac.tl.yaikh.com (DEMO_AI_BASE, e.g. https://mac.tl.yaikh.com/api/yaikh-demo),
+ *    which reads ONLY the demo factory db — never a mac.tl unit or Yai Training.
+ *  • Never stuck: every answer route retries once and then replies with a short, honest answer
+ *    (figures from FACTS when the page sent them, or "the Yai Mac is busy"), in km / en / zh, inside 60 s.
+ *    There is no fallback to the M1 any more.
  *
  * Env (server-only):
- *   M1_LLM_URL    e.g. https://llm.ggmt.sg
- *   M1_LLM_TOKEN  bearer token for the guard
+ *   AI_LLM_URL / AI_LLM_TOKEN   the M4 ask endpoint (chat + FACTS answers)
+ *   DEMO_AI_BASE                the M4 demo service base URL (unset → those routes use the fallbacks below)
+ *   DEMO_AI_TOKEN               bearer for DEMO_AI_BASE (falls back to AI_LLM_TOKEN, the same YAIKH_AI_TOKEN)
  *
- * Since 2026-12-16 v1/chat/completions goes to the M4 first when
- * AI_LLM_URL / AI_LLM_TOKEN are set, with the M1 as backup — see lib/ai-host.ts.
- * Everything else stays on the M1.
- *
- * Only the guard routes the app actually uses are forwarded; anything else
- * gets a 404 so this cannot be used as an open relay.
+ * Only the routes the app uses are accepted; anything else is a 404, so this is not an open relay.
  */
 
 import { NextResponse } from "next/server";
-import { askM4, m4Configured, type AiMessage } from "@/lib/ai-host";
+import { askM4, langOf, m4Configured, type AiMessage } from "@/lib/ai-host";
 import { paQueryOnM4 } from "@/lib/ai-chat";
+import { localSkills, localTaskAction } from "@/lib/pa-skills-local";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const M1_URL = (process.env.M1_LLM_URL || "").replace(/\/$/, "");
-const M1_TOKEN = process.env.M1_LLM_TOKEN || "";
-const TIMEOUT_MS = Number(process.env.M1_LLM_TIMEOUT_MS || 20000);
+const DEMO_BASE = (process.env.DEMO_AI_BASE || "").replace(/\/$/, "");
+const DEMO_TOKEN = process.env.DEMO_AI_TOKEN || process.env.AI_LLM_TOKEN || "";
+const BUDGET_MS = 55000; // whole request, inside the 60 s function limit
 
 const ALLOWED = new Set([
   "pa/query",
@@ -35,8 +36,8 @@ const ALLOWED = new Set([
   "boss/chart",
   "v1/chat/claude",
   "v1/chat/completions",
-  "sim/view", // read-only screens over the simulated factory (MRP sub-modules)
-  "pa/skills", // read-only: each PA's alerts, reminders and forecasts ("all" for Big Brain)
+  "sim/view", // read-only screens over the simulated factory
+  "pa/skills", // read-only: each PA's tasks, alerts, reminders and forecasts ("all" for Big Brain)
 ]);
 
 const PA_NAME: Record<string, string> = {
@@ -44,6 +45,41 @@ const PA_NAME: Record<string, string> = {
   qa: "QA PA", production: "Production PA", ce: "CE PA", ytm: "YTM PA", "4dp": "4DP PA", ypi: "YPI PA", social: "Social PA",
 };
 const LANG_NAME: Record<string, string> = { km: "Khmer", zh: "Chinese", en: "English" };
+type Lang = "km" | "zh" | "en";
+
+const BUSY: Record<Lang, string> = {
+  en: "The Yai Mac is busy right now, so I could not finish this answer. Please send it again in a moment.",
+  km: "ម៉ាស៊ីន Yai កំពុងរវល់ពេលនេះ ខ្ញុំមិនទាន់អាចបញ្ចប់ចម្លើយនេះបានទេ។ សូមផ្ញើម្តងទៀតបន្តិចទៀត។",
+  zh: "Yai Mac 现在很忙，这个回答没能完成。请稍后再发一次。",
+};
+const FIGURES: Record<Lang, string> = {
+  en: "The Yai Mac is busy, so here are the figures from the records as they are:",
+  km: "ម៉ាស៊ីន Yai កំពុងរវល់ — នេះជាតួលេខពីកំណត់ត្រា (ជាភាសាអង់គ្លេស)៖",
+  zh: "Yai Mac 正忙 — 以下是记录中的原始数据（英文）：",
+};
+const NO_CHART: Record<Lang, string> = {
+  en: "I could not draw that chart right now — the Yai Mac is busy. Please ask again in a moment.",
+  km: "ខ្ញុំមិនអាចគូសតារាងនោះបានទេពេលនេះ — ម៉ាស៊ីន Yai កំពុងរវល់។ សូមសួរម្តងទៀតបន្តិចទៀត។",
+  zh: "现在画不了这张图 — Yai Mac 正忙。请稍后再问。",
+};
+
+const pickLang = (text: string, hint?: string): Lang => {
+  const h = String(hint || "").toLowerCase();
+  if (h === "km" || h === "kh") return "km";
+  if (h === "zh" || h === "ch") return "zh";
+  return langOf(text);
+};
+const left = (t0: number) => BUDGET_MS - (Date.now() - t0);
+
+/** The figures a PA page sent, without the instruction header, short enough to read in a chat bubble. */
+function figuresFromFacts(facts: string): string {
+  const lines = String(facts)
+    .split("\n")
+    .filter((l) => !/^ANSWER FROM THE RECORDS/i.test(l.trim()))
+    .join("\n")
+    .trim();
+  return lines.length > 1800 ? `${lines.slice(0, 1800)}\n…` : lines;
+}
 
 /** System + history + "FACTS … QUESTION" — the same prompt shape mac.tl sends to its M4 worker. */
 function factsMessages(q: { pa?: string; question?: string; facts?: string; lang?: string; page?: { page?: string; month?: string | null }; history?: { from?: string; text?: string }[] }): AiMessage[] {
@@ -63,121 +99,140 @@ function factsMessages(q: { pa?: string; question?: string; facts?: string; lang
   ];
 }
 
-export async function POST(req: Request, { params }: { params: { path: string[] } }) {
-  const path = (params.path || []).join("/");
+/** Big Brain without its data service: the M4 answers what it can and never makes up a figure. */
+function bigBrainMessages(question: string, history: { from?: string; text?: string }[], lang: Lang): AiMessage[] {
+  const sys =
+    "You are Big Brain, the boss-level assistant of the Yai platform, shown on the demo factory TEST FACTORY CO LTD " +
+    "(a simulated garment factory in Cambodia; all people and figures are fake demo data). Departments each have a PA: " +
+    "HR, Accounting, Admin, Sales, CSR, Shipping, MRP, QA, Production, CE, YTM, 4DP, YPI and Social.\n" +
+    "RULES: you have NO live figures right now. Never write a number, date, order code, name or amount as if it were a record. " +
+    "Answer questions about how Yai works, what each department and PA does, and where to look. For a figure, say which " +
+    "department PA or page has it (e.g. 'open the HR PA — Attendance') in one line. Short: 2–6 lines. " +
+    `Reply in ${LANG_NAME[lang]}.`;
+  return [
+    { role: "system", content: sys },
+    ...history.slice(-6).map((h) => ({ role: (h.from === "user" ? "user" : "assistant") as "user" | "assistant", content: String(h.text || "").slice(0, 600) })),
+    { role: "user", content: question.slice(0, 1200) },
+  ];
+}
 
-  if (!ALLOWED.has(path)) {
-    return NextResponse.json({ ok: false, error: "Unknown route." }, { status: 404 });
-  }
-  const body = await req.text();
-
-  // Generic chat: the M4 first, the M1 as backup. Reply in the OpenAI shape the chat expects.
-  if (path === "v1/chat/completions" && m4Configured()) {
-    let messages: AiMessage[] = [];
+/** POST to the M4 demo service; one retry on a failed or slow call. null = not set or no good answer. */
+async function demoCall(path: string, body: string, t0: number, firstMs = 30000): Promise<{ text: string; type: string } | null> {
+  if (!DEMO_BASE) return null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ms = Math.min(attempt === 0 ? firstMs : 15000, left(t0) - 3000);
+    if (ms < 3000) return null;
     try {
-      const parsed = JSON.parse(body) as { messages?: AiMessage[] };
-      messages = (parsed.messages || []).filter((m) => m && typeof m.content === "string");
-    } catch {}
-    const a = messages.length ? await askM4(messages, 30000) : null;
-    if (a) {
-      return NextResponse.json(
-        { choices: [{ message: { role: "assistant", content: a.text } }], model: a.model, source: a.source },
-        { headers: { "x-yai-host": "m4" } }
-      );
-    }
-  }
-
-  // M4 method (mac.tl, 2026-12-17): the PA sends a FACTS block built from its module's own records and the page
-  // the person is on; the M4 only words the answer from those facts. No FACTS → the older paths below.
-  if (path === "pa/query" && m4Configured()) {
-    try {
-      const q = JSON.parse(body) as { pa?: string; question?: string; facts?: string; lang?: string; page?: { page?: string; month?: string | null }; history?: { from?: string; text?: string }[] };
-      if (q.facts && q.question && q.pa) {
-        const a = await askM4(factsMessages(q), 55000);
-        if (a) return NextResponse.json({ answer: a.text, model: a.model, source: a.source }, { headers: { "x-yai-host": "m4" } });
-        return NextResponse.json({ ok: false, error: "The Yai Mac is busy." }, { status: 503 });
-      }
-    } catch (err) {
-      console.error("[api/m1/pa/query] facts path failed:", err instanceof Error ? err.message : String(err));
-    }
-  }
-
-  // PA questions: the M4 answers from the PA's own Mongo data; the M1 (pa_docs retrieval) is the backup.
-  if (path === "pa/query" && m4Configured()) {
-    try {
-      const q = JSON.parse(body) as { pa?: string; question?: string; history?: { from?: string; text?: string }[] };
-      const history = (q.history || []).map((h) => ({ role: h.from === "user" ? "user" : "model", text: String(h.text || "") }) as const);
-      const a = q.pa && q.question ? await paQueryOnM4(String(q.pa).toLowerCase(), String(q.question), history) : null;
-      if (a) return NextResponse.json({ answer: a.text, model: a.model, source: a.source }, { headers: { "x-yai-host": "m4" } });
-    } catch (err) {
-      console.error("[api/m1/pa/query] M4 path failed:", err instanceof Error ? err.message : String(err));
-    }
-  }
-
-  if (!M1_URL || !M1_TOKEN) {
-    console.error("[api/m1] M1_LLM_URL / M1_LLM_TOKEN are not set");
-    return NextResponse.json(
-      { ok: false, error: "The assistant is unavailable right now. Please try again in a moment." },
-      { status: 503 }
-    );
-  }
-
-  // One silent retry on a failed read. The screens that draw the simulated
-  // factory (YWIP, FC, HR, 4DP …) render whatever comes back, so a single
-  // blip — a guard restart, a dropped tunnel — used to paint a page of zeros
-  // in front of whoever was watching. Reads are idempotent, so trying again
-  // after a short pause costs nothing and removes almost all of them.
-  // Anything that generates an answer is NOT retried: it is slow, it costs
-  // model time, and a second identical question is not free.
-  const RETRYABLE = path === "sim/view" || path === "pa/skills";
-
-  const ctl = new AbortController();
-  // Big Brain's boss/query runs entirely on the local Qwen model (route, answer per PA, merge), which takes
-  // longer than a single PA answer; give it up to 55 s inside the 60 s function limit. pa/query is local Qwen
-  // only since 2026-10-07 (no Claude per question), so it gets the same room.
-  const slow = path === "boss/query" || path === "boss/chart" || path === "pa/query";
-  const timer = setTimeout(() => ctl.abort(), slow ? Math.max(TIMEOUT_MS, 55000) : TIMEOUT_MS);
-  try {
-    const call = () =>
-      fetch(`${M1_URL}/${path}`, {
+      const r = await fetch(`${DEMO_BASE}/${path}`, {
         method: "POST",
-        signal: ctl.signal,
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${M1_TOKEN}`,
-        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(ms),
+        headers: { "Content-Type": "application/json", ...(DEMO_TOKEN ? { Authorization: `Bearer ${DEMO_TOKEN}` } : {}) },
         body,
       });
-
-    let upstream = await call();
-    let text = await upstream.text();
-
-    if (!upstream.ok && RETRYABLE) {
-      console.error(`[api/m1/${path}] upstream ${upstream.status}, retrying once: ${text.slice(0, 200)}`);
-      await new Promise((r) => setTimeout(r, 1200));
-      upstream = await call();
-      text = await upstream.text();
+      const text = await r.text();
+      if (r.ok) return { text, type: r.headers.get("content-type") || "application/json" };
+      console.error(`[api/m1/${path}] demo service ${r.status} (try ${attempt + 1}): ${text.slice(0, 200)}`);
+    } catch (err) {
+      console.error(`[api/m1/${path}] demo service failed (try ${attempt + 1}):`, err instanceof Error ? err.message : String(err));
     }
-
-    if (!upstream.ok) {
-      // Upstream detail is for us, not for the visitor.
-      console.error(`[api/m1/${path}] upstream ${upstream.status}: ${text.slice(0, 300)}`);
-      return NextResponse.json(
-        { ok: false, error: "The assistant is unavailable right now. Please try again in a moment." },
-        { status: 503 }
-      );
-    }
-    return new NextResponse(text, {
-      status: 200,
-      headers: { "Content-Type": upstream.headers.get("content-type") || "application/json" },
-    });
-  } catch (err) {
-    console.error(`[api/m1/${path}]`, err instanceof Error ? err.message : String(err));
-    return NextResponse.json(
-      { ok: false, error: "The assistant is unavailable right now. Please try again in a moment." },
-      { status: 503 }
-    );
-  } finally {
-    clearTimeout(timer);
+    if (attempt === 0) await new Promise((res) => setTimeout(res, 800));
   }
+  return null;
+}
+
+/** The M4 ask, with one shorter retry inside what is left of the budget. */
+async function askM4Twice(messages: AiMessage[], t0: number, firstMs: number) {
+  const a = await askM4(messages, Math.min(firstMs, left(t0) - 2000));
+  if (a) return a;
+  const ms = Math.min(15000, left(t0) - 2000);
+  return ms >= 4000 ? askM4(messages, ms) : null;
+}
+
+const json = (v: unknown, status = 200, host = "m4") => NextResponse.json(v, { status, headers: { "x-yai-host": host } });
+const passThrough = (r: { text: string; type: string }) =>
+  new NextResponse(r.text, { status: 200, headers: { "Content-Type": r.type, "x-yai-host": "m4-demo" } });
+
+export async function POST(req: Request, { params }: { params: { path: string[] } }) {
+  const t0 = Date.now();
+  const path = (params.path || []).join("/");
+  if (!ALLOWED.has(path)) return NextResponse.json({ ok: false, error: "Unknown route." }, { status: 404 });
+  const body = await req.text();
+  let q: Record<string, any> = {};
+  try { q = JSON.parse(body || "{}"); } catch { q = {}; }
+
+  // ── Generic chat (Agent Collective, My Task Agent, Yai chats): the M4, retried once, never an empty reply.
+  if (path === "v1/chat/completions") {
+    const messages: AiMessage[] = (Array.isArray(q.messages) ? q.messages : []).filter((m: AiMessage) => m && typeof m.content === "string");
+    const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content || "";
+    const a = messages.length && m4Configured() ? await askM4Twice(messages, t0, 35000) : null;
+    const text = a ? a.text : BUSY[pickLang(lastUser)];
+    return json({ choices: [{ message: { role: "assistant", content: text } }], model: a?.model || "none", source: a ? a.source : "busy" });
+  }
+
+  // ── PA question with the page's FACTS: the M4 words it; if it can't, show the figures themselves.
+  if (path === "pa/query" && q.facts && q.question && q.pa) {
+    const lang = pickLang(String(q.question), q.lang);
+    const a = m4Configured() ? await askM4Twice(factsMessages(q), t0, 40000) : null;
+    if (a) return json({ answer: a.text, model: a.model, source: a.source });
+    const figs = figuresFromFacts(String(q.facts));
+    return json({ answer: figs ? `${FIGURES[lang]}\n\n${figs}` : BUSY[lang], model: "records", source: "records-only" });
+  }
+
+  // ── PA question without FACTS: the demo service, then the M4 over the PA's own Mongo data, then a short reply.
+  if (path === "pa/query") {
+    const lang = pickLang(String(q.question || ""), q.lang);
+    const d = await demoCall(path, body, t0, 30000);
+    if (d) return passThrough(d);
+    if (q.pa && q.question && m4Configured() && left(t0) > 8000) {
+      try {
+        const history = (Array.isArray(q.history) ? q.history : []).map((h: { from?: string; text?: string }) => ({ role: h.from === "user" ? "user" : "model", text: String(h.text || "") }) as const);
+        const a = await paQueryOnM4(String(q.pa).toLowerCase(), String(q.question), history, Math.min(40000, left(t0) - 3000));
+        if (a) return json({ answer: a.text, model: a.model, source: a.source });
+      } catch (err) {
+        console.error("[api/m1/pa/query] M4 path failed:", err instanceof Error ? err.message : String(err));
+      }
+    }
+    return json({ answer: BUSY[lang], model: "none", source: "records-only" });
+  }
+
+  // ── Big Brain: the demo service (PAs + data), else the M4 without figures, else a short reply. Always 200.
+  if (path === "boss/query") {
+    const question = String(q.question || "");
+    const lang = pickLang(question, q.lang);
+    const d = await demoCall(path, body, t0, 35000);
+    if (d) return passThrough(d);
+    const a = question && m4Configured() ? await askM4Twice(bigBrainMessages(question, Array.isArray(q.history) ? q.history : [], lang), t0, 30000) : null;
+    return json({ routed_to: [], answer: a ? a.text : BUSY[lang], pa_answers: [], source: a ? a.source : "busy" });
+  }
+
+  // ── The old Claude-bubble route (kept for any caller): the demo service, else the M4, as {reply, bubbles}.
+  if (path === "v1/chat/claude") {
+    const message = String(q.message || "");
+    const lang = pickLang(message, q.lang);
+    const d = await demoCall(path, body, t0, 30000);
+    if (d) return passThrough(d);
+    const a = message && m4Configured() ? await askM4Twice(bigBrainMessages(message, Array.isArray(q.history) ? q.history : [], lang), t0, 30000) : null;
+    const reply = a ? a.text : BUSY[lang];
+    return json({ reply, bubbles: reply.split(/\n\n+/).filter(Boolean), source: a ? a.source : "busy" });
+  }
+
+  // ── Charts: the demo service draws them from the demo factory; otherwise a clear "no chart" the UI can show.
+  if (path === "boss/chart") {
+    const d = await demoCall(path, body, t0, 35000);
+    if (d) return passThrough(d);
+    const lang = pickLang(String(q.request || ""), q.lang);
+    return json({ ok: false, error: NO_CHART[lang], answer: NO_CHART[lang], source: "busy" }, 200, "none");
+  }
+
+  // ── Read-only data (sim/view screens, pa/skills): the demo service first. pa/skills then falls back to the demo's
+  //    own pa_tasks records, so a PA's Task view always lists its work; sim/view gets a clear 503 for its screen.
+  const d = await demoCall(path, body, t0, path === "sim/view" ? 20000 : 15000);
+  if (d) return passThrough(d);
+  if (path === "pa/skills" && !q.task_id) return json(await localSkills(String(q.pa || "all")), 200, "records");
+  if (path === "pa/skills" && q.task_id) return json(await localTaskAction(String(q.task_id), String(q.action || ""), q.by), 200, "records");
+  return NextResponse.json(
+    { ok: false, error: "This data is not available right now. Please try again in a moment." },
+    { status: 503, headers: { "x-yai-host": DEMO_BASE ? "m4-demo-down" : "m4-demo-unset" } }
+  );
 }

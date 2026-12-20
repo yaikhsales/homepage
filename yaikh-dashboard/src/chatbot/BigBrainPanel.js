@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { generateBossResponse, generateBossOrChat, getSkills } from "./gemini-api";
+import StillThinking from "./StillThinking";
 
 /* Compact green Big Brain panel — drives the dashboard pages (Management
  * Dashboard / System Analysis / SOP) as a pop-up, not a full-screen takeover.
@@ -244,7 +245,7 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
             ))}
             {isTyping && (
               <div className="flex justify-start">
-                <div className="bg-slate-800 text-slate-400 text-sm px-3 py-2 rounded-2xl rounded-bl-sm">{t.thinking}</div>
+                <div className="bg-slate-800 text-slate-400 text-sm px-3 py-2 rounded-2xl rounded-bl-sm">{t.thinking}<StillThinking /></div>
               </div>
             )}
           </>

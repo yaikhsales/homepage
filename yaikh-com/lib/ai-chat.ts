@@ -215,7 +215,7 @@ async function askCompletions(
   };
 }
 
-async function askPaOnM4(cfg: PaConfig, block: string, req: ChatRequest) {
+async function askPaOnM4(cfg: PaConfig, block: string, req: ChatRequest, budgetMs?: number) {
   return askM4([
     { role: "system", content: `${cfg.systemPrompt}\n\n${DATA_HONESTY_GUARD}\n\n${block}` },
     ...(req.history || []).slice(-6).map((m) => ({
@@ -223,16 +223,16 @@ async function askPaOnM4(cfg: PaConfig, block: string, req: ChatRequest) {
       content: m.text,
     })),
     { role: "user", content: req.message },
-  ]);
+  ], budgetMs);
 }
 
 /** For the /api/m1/pa/query proxy: answer a PA question on the M4 from that
  * PA's Mongo data. null = unknown PA or the M4 did not answer (use the M1). */
-export async function paQueryOnM4(paSlug: string, question: string, history: ChatMessage[]) {
+export async function paQueryOnM4(paSlug: string, question: string, history: ChatMessage[], budgetMs?: number) {
   const cfg = getPaConfig(paSlug);
   if (!cfg || !m4Configured()) return null;
   const { block } = await buildMongoContext(cfg);
-  return askPaOnM4(cfg, block, { paSlug, message: question, history });
+  return askPaOnM4(cfg, block, { paSlug, message: question, history }, budgetMs);
 }
 
 export async function runChat(req: ChatRequest): Promise<ChatResult> {
