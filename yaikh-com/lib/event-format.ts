@@ -1,7 +1,10 @@
 /* Shared wording for an event's when, so the public page, the public list
  * and the internal panel all say it the same way. */
 
-type When = { date: string; endDate?: string; startTime?: string; endTime?: string; time?: string };
+type When = {
+  date: string; endDate?: string; startTime?: string; endTime?: string; time?: string;
+  dates?: string[]; sessions?: { date: string; endDate?: string }[];
+};
 
 const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MON = ["January", "February", "March", "April", "May", "June", "July",
@@ -34,8 +37,34 @@ export function formatTimeRange(e: When): string {
 
 /** True when `iso` falls on one of the event's days. */
 export function runsOn(e: When, iso: string): boolean {
+  // A workshop with gaps between sessions runs only on its session days,
+  // not every day from the first to the last.
+  if (e.sessions && e.sessions.length) {
+    return e.sessions.some((s) => iso >= s.date && iso <= (s.endDate || s.date));
+  }
+  if (e.dates && e.dates.length > 1) return e.dates.includes(iso);
   const end = e.endDate && e.endDate > e.date ? e.endDate : e.date;
   return iso >= e.date && iso <= end;
+}
+
+/** Every day the event runs, in order. */
+export function sessionDays(e: When): string[] {
+  if (e.sessions && e.sessions.length) {
+    const out: string[] = [];
+    for (const s of e.sessions) {
+      const d = new Date(`${s.date}T00:00:00Z`);
+      const end = s.endDate || s.date;
+      for (let i = 0; i < 31; i++) {
+        const iso = d.toISOString().slice(0, 10);
+        if (iso > end) break;
+        out.push(iso);
+        d.setUTCDate(d.getUTCDate() + 1);
+      }
+    }
+    return out.sort();
+  }
+  if (e.dates && e.dates.length > 1) return [...e.dates].sort();
+  return [e.date];
 }
 
 /* What the event provides. Order is the order of the day. Emoji rather than

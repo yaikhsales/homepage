@@ -15,7 +15,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { TaskCalendar, type TaskEvent } from "./TaskCalendar";
 import { AddEventCard } from "./AddEventCard";
 import { EventFiles } from "./EventFiles";
-import { formatDateRange, formatTimeRange, runsOn, cateringItems } from "@/lib/event-format";
+import { formatDateRange, formatTimeRange, runsOn, sessionDays, cateringItems } from "@/lib/event-format";
 
 type Registration = {
   id: string;
@@ -87,9 +87,10 @@ export function YaiEventsPanel({
     if (picked || selectedDay) return;
     const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Phnom_Penh" });
     const next = ours
-      .filter((e) => (e.endDate || e.date) >= today)
-      .sort((a, b) => a.date.localeCompare(b.date))[0];
-    if (next) setSelectedDay(next.date >= today ? next.date : today);
+      .flatMap((e) => sessionDays(e))
+      .filter((d) => d >= today)
+      .sort()[0];
+    if (next) setSelectedDay(next);
   }, [ours, picked, selectedDay]);
 
   const load = useCallback(() => {
