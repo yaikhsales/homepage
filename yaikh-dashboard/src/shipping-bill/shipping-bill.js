@@ -72,7 +72,7 @@ const ShippingBill = ({ onBack }) => {
     const categoryLabel = (key) => CATEGORIES.find((c) => c.key === key)?.title || key;
 
     const totalSubmittedMTD  = items.filter(b => b.status === 'Submitted').reduce((s, b) => s + (b.amount || 0), 0);
-    const totalPendingMTD    = items.filter(b => b.status === 'Manager Approved' || b.status === 'Accounting Verified').reduce((s, b) => s + (b.amount || 0), 0);
+    const totalPendingMTD    = items.filter(b => b.status === 'Manager Approved' || b.status === 'Accounting Verified' || b.status === 'Finance Approved').reduce((s, b) => s + (b.amount || 0), 0);
     const totalPaidMTD       = items.filter(b => b.status === 'Reimbursed').reduce((s, b) => s + (b.amount || 0), 0);
     const totalAllMTD        = items.reduce((s, b) => s + (b.amount || 0), 0);
 
@@ -121,10 +121,10 @@ const ShippingBill = ({ onBack }) => {
                     {/* KPI strip */}
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         {[
-                            { label: 'Submitted MTD',    value: totalSubmittedMTD, color: 'text-amber-700',  ring: 'ring-amber-200',  icon: Receipt },
-                            { label: 'Pending Approval', value: totalPendingMTD,   color: 'text-blue-700',   ring: 'ring-blue-200',   icon: Hourglass },
-                            { label: 'Paid MTD',         value: totalPaidMTD,      color: 'text-green-700',  ring: 'ring-green-200',  icon: BadgeDollarSign },
-                            { label: 'Total Bills MTD',  value: totalAllMTD,       color: 'text-slate-700',  ring: 'ring-slate-200',  icon: Container },
+                            { label: 'Submitted',    value: totalSubmittedMTD, color: 'text-amber-700',  ring: 'ring-amber-200',  icon: Receipt },
+                            { label: 'Pending approval / pay', value: totalPendingMTD,   color: 'text-blue-700',   ring: 'ring-blue-200',   icon: Hourglass },
+                            { label: 'Paid',         value: totalPaidMTD,      color: 'text-green-700',  ring: 'ring-green-200',  icon: BadgeDollarSign },
+                            { label: 'Total bills',  value: totalAllMTD,       color: 'text-slate-700',  ring: 'ring-slate-200',  icon: Container },
                         ].map((kpi) => {
                             const Icon = kpi.icon;
                             return (

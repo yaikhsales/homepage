@@ -74,7 +74,6 @@ const SalaryBill = ({ onBack }) => {
     const totalSubmitted  = visibleItems.filter(b => b.status === 'Submitted' || b.status === 'Accounting Review').reduce((s, b) => s + (b.net || 0), 0);
     const totalPending    = visibleItems.filter(b => b.status === 'Accounting Verified' || b.status === 'Finance Approved').reduce((s, b) => s + (b.net || 0), 0);
     const totalPaid       = visibleItems.filter(b => b.status === 'Paid').reduce((s, b) => s + (b.net || 0), 0);
-    const totalHeadcount  = visibleItems.reduce((s, b) => s + (b.headcount || 0), 0);
 
     return (
         <div className="fixed inset-0 bg-gray-100 flex flex-col overflow-hidden z-[100]">
@@ -123,8 +122,8 @@ const SalaryBill = ({ onBack }) => {
                         {[
                             { label: 'Submitted / Review',  value: `$${totalSubmitted.toFixed(2)}`, color: 'text-amber-700', ring: 'ring-amber-200', icon: Receipt },
                             { label: 'Pending Pay',         value: `$${totalPending.toFixed(2)}`,  color: 'text-blue-700',  ring: 'ring-blue-200',  icon: Hourglass },
-                            { label: 'Paid MTD',            value: `$${totalPaid.toFixed(2)}`,     color: 'text-green-700', ring: 'ring-green-200', icon: BadgeDollarSign },
-                            { label: 'Total Headcount',     value: totalHeadcount.toString(),       color: 'text-slate-700', ring: 'ring-slate-200', icon: Users },
+                            { label: 'Paid',            value: `$${totalPaid.toFixed(2)}`,     color: 'text-green-700', ring: 'ring-green-200', icon: BadgeDollarSign },
+                            { label: 'Salary bills',        value: visibleItems.length.toString(),       color: 'text-slate-700', ring: 'ring-slate-200', icon: Users },
                         ].map((kpi) => {
                             const Icon = kpi.icon;
                             return (

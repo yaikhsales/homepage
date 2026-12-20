@@ -60,7 +60,7 @@ const purchaseRequests = [
     totalAmount: 2400, currency: "USD",
     quotations: [
       { supplier: "Riverside Print House", amount: 2400 },
-      { supplier: "TexLink Promo Co.",     amount: 2620 },
+      { supplier: "Riverside Promo Co. (demo)",     amount: 2620 },
     ],
     selectedQuote: 0,
     status: "submitted",
@@ -97,7 +97,7 @@ const purchaseRequests = [
     quotations: [
       { supplier: "Juki Cambodia",     amount: 900 },
       { supplier: "Brother Industrial", amount: 940 },
-      { supplier: "Singer Wholesale",   amount: 990 },
+      { supplier: "Sew Parts Wholesale (demo)",   amount: 990 },
     ],
     selectedQuote: 0,
     status: "manager_approved",
@@ -116,7 +116,7 @@ const purchaseRequests = [
     totalAmount: 1320, currency: "USD",
     quotations: [
       { supplier: "Yaikh in-house",        amount: 1320 },
-      { supplier: "TexLink Garment Group", amount: 1380 },
+      { supplier: "Riverside Garment Group (demo)", amount: 1380 },
       { supplier: "Cambodian Apparel",     amount: 1410 },
     ],
     selectedQuote: 0,
@@ -131,17 +131,17 @@ const purchaseRequests = [
   {
     prNo: "PR-2026-006",
     requester: { userId: "u_pich", name: "Ms. Pich", dept: "Merchandising" },
-    items: [{ name: "Fabric sample swatches (DHL inbound)", qty: 1, unitPrice: 480, currency: "USD" }],
+    items: [{ name: "Fabric sample swatches (SwiftCourier inbound)", qty: 1, unitPrice: 480, currency: "USD" }],
     totalAmount: 480, currency: "USD",
     quotations: [
-      { supplier: "Far East Textile Co.", amount: 480 },
+      { supplier: "Golden Loom Textile (demo)", amount: 480 },
     ],
     selectedQuote: 0,
     status: "rejected",
     approvals: [
       { level: "supervisor", userId: "u_lim", at: "2026-06-13T09:00Z", decision: "rejected", reason: "Use Bill Claim — supplier samples should go via reimbursement, not PR" },
     ],
-    description: "Sample swatches from Far East Textile for upcoming H&M brief",
+    description: "Sample swatches from Golden Loom Textile for upcoming Bluewave Retail (demo) brief",
     date: "2026-06-13",
   },
   {
@@ -152,7 +152,7 @@ const purchaseRequests = [
     quotations: [
       { supplier: "SokKim Logistics Supply", amount: 1700 },
       { supplier: "Khmer Marine Outfit",     amount: 1780 },
-      { supplier: "Bolloré Supply Chain",    amount: 1820 },
+      { supplier: "Mekong Supply Chain (demo)",    amount: 1820 },
     ],
     selectedQuote: 0,
     status: "submitted",
@@ -166,9 +166,9 @@ const purchaseRequests = [
     items: [{ name: "Polyester thread cones × 200", qty: 200, unitPrice: 6.2, currency: "USD" }],
     totalAmount: 1240, currency: "USD",
     quotations: [
-      { supplier: "A&E Thread Vietnam",   amount: 1240 },
-      { supplier: "Coats Thread Cambodia", amount: 1280 },
-      { supplier: "Madeira Thread",        amount: 1340 },
+      { supplier: "Saigon Thread Co. (demo)",   amount: 1240 },
+      { supplier: "Delta Thread Supply (demo)", amount: 1280 },
+      { supplier: "Premium Thread Co. (demo)",        amount: 1340 },
     ],
     selectedQuote: 0,
     status: "supervisor_approved",
@@ -176,7 +176,7 @@ const purchaseRequests = [
       { level: "supervisor", userId: "u_pich", at: "2026-06-11T08:30Z", decision: "approved" },
       { level: "manager",    userId: null,     at: null, decision: null },
     ],
-    description: "Thread restock for current Uniqlo run",
+    description: "Thread restock for current Nordic Basics (demo) run",
     date: "2026-06-11",
   },
 ];
