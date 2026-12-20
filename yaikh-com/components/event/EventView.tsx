@@ -128,7 +128,20 @@ export function EventView({ ev }: { ev: EventViewData }) {
 
       </div>
 
-      <RegisterForm ev={ev} days={eventDays(ev.date, ev.endDate)} lang={lang} />
+      <RegisterForm
+        ev={ev}
+        days={
+          // Prefer the explicit session list (18, 19, 25 Dec, 15, 22 Jan)
+          // over filling every day in the date→endDate range — a workshop
+          // with gaps between sessions should not offer the gap days.
+          ev.sessions && ev.sessions.length
+            ? ev.sessions.map((s) => s.date)
+            : ev.dates && ev.dates.length > 1
+            ? ev.dates
+            : eventDays(ev.date, ev.endDate)
+        }
+        lang={lang}
+      />
 
       {/* Handouts and slides come after the sign-up, so the form is the first thing to act on. */}
       {(handouts.length > 0 || slideFiles.length > 0) && (
