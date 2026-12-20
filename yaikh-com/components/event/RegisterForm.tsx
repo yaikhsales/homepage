@@ -116,28 +116,45 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
       {multiDay && (
         <fieldset className="mb-4">
           <legend className="mb-2 text-sm font-semibold text-white">{t("attend")}</legend>
-          <div className="flex flex-wrap gap-2">
-            {days.map((d) => {
-              const on = attend === d;
-              const s = ev.sessions?.find((x) => d >= x.date && d <= (x.endDate || x.date));
-              const where = s?.mode === "online"
-                ? `💻 ${evT(lang, "online")}`
-                : s ? `📍 ${(s.venue || ev.venue || "").split("·")[0].trim()}` : "";
-              return (
-                <label key={d}
-                  className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
-                    on ? "border-white bg-white text-yai-blue-deep" : "border-white/30 bg-white/5 text-white hover:bg-white/15"
-                  }`}>
-                  <input type="radio" name="rg-day" className="h-4 w-4 accent-yai-orange" checked={on} disabled={saving}
-                    onChange={() => setAttend(d)} />
-                  <span>{evDayShort(lang, d)}</span>
-                  {where && (
-                    <span className={`text-xs font-normal ${on ? "text-yai-blue-deep/70" : "text-white/70"}`}>{where}</span>
-                  )}
-                </label>
-              );
-            })}
-          </div>
+          {Array.from(new Set(days.map((d) => d.slice(0, 4)))).map((year) => (
+            <div key={year} className="mb-3 last:mb-0">
+              <div className="mb-1.5 flex items-center gap-2 text-xs font-bold tracking-widest text-white/60">
+                <span>{year}</span>
+                <span className="h-px flex-1 bg-white/20" />
+              </div>
+              <div className="flex flex-col gap-2">
+                {days.filter((d) => d.startsWith(year)).map((d) => {
+                  const on = attend === d;
+                  const s = ev.sessions?.find((x) => d >= x.date && d <= (x.endDate || x.date));
+                  const online = s?.mode === "online";
+                  const place = online
+                    ? evT(lang, "online")
+                    : (s?.venue || ev.venue || "").split("·")[0].trim();
+                  const time = s?.time || ev.time;
+                  return (
+                    <label key={d}
+                      className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-sm transition ${
+                        on ? "border-white bg-white text-yai-blue-deep" : "border-white/30 bg-white/5 text-white hover:bg-white/15"
+                      }`}>
+                      <input type="radio" name="rg-day" className="h-4 w-4 shrink-0 accent-yai-orange" checked={on} disabled={saving}
+                        onChange={() => setAttend(d)} />
+                      <span className="w-28 shrink-0 font-semibold">{evDayShort(lang, d, false)}</span>
+                      {time && <span className={`hidden sm:inline text-xs ${on ? "text-yai-blue-deep/60" : "text-white/60"}`}>🕘 {time}</span>}
+                      {place && (
+                        <span className={`ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          online
+                            ? (on ? "bg-sky-100 text-sky-800" : "bg-sky-400/20 text-sky-100")
+                            : (on ? "bg-amber-100 text-amber-800" : "bg-amber-400/20 text-amber-100")
+                        }`}>
+                          <span aria-hidden="true">{online ? "💻" : "📍"}</span>{place}
+                        </span>
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </fieldset>
       )}
 

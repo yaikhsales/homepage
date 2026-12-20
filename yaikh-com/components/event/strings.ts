@@ -104,14 +104,15 @@ export function evDateRange(lang: EvLang, date: string, endDate?: string): strin
 
 const MON_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** One day, short: "Fri 18 Dec 26" · "សុក្រ 18 ធ្នូ 26" · "12月18日（周五）". */
-export function evDayShort(lang: EvLang, iso: string): string {
+/** One day, short: "Fri 18 Dec 26" · "សុក្រ 18 ធ្នូ 26" · "12月18日（周五）".
+ *  withYear=false drops the "26" when a year heading already says it. */
+export function evDayShort(lang: EvLang, iso: string, withYear = true): string {
   const p = parts(iso);
   if (!p) return iso;
-  const yy = String(p.y).slice(2);
+  const yy = withYear ? String(p.y).slice(2) : "";
   if (lang === "zh") return `${p.m + 1}月${p.day}日（${WD.zh[p.w]}）`;
-  if (lang === "km") return `${WD.km[p.w]} ${p.day} ${MON.km[p.m]} ${yy}`;
-  return `${WD.en[p.w]} ${p.day} ${MON_SHORT[p.m]} ${yy}`;
+  if (lang === "km") return `${WD.km[p.w]} ${p.day} ${MON.km[p.m]} ${yy}`.trim();
+  return `${WD.en[p.w]} ${p.day} ${MON_SHORT[p.m]} ${yy}`.trim();
 }
 
 /** Every day an event runs, first to last (at most 31). */
