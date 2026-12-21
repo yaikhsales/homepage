@@ -53,20 +53,25 @@ export default function AttendanceReview() {
   const counts = useMemo(() => ({ pending: filtered.filter((x) => x.status === "pending").length, approved: filtered.filter((x) => x.status === "approved").length, rejected: filtered.filter((x) => x.status === "rejected").length }), [filtered]);
   const shown = filtered.filter((x) => x.status === status);
 
+  // Optimistic: the row moves to Approved / Rejected at once; the server call runs behind it (rolled back on failure).
   const decide = async (x, decision) => {
+    const to = decision === "approve" ? "approved" : "rejected";
+    const patch = (st) => setData((d) => d && ({ ...d, items: d.items.map((i) => (i.id === x.id ? { ...i, status: st, by: st === "pending" ? null : "HR (demo)" } : i)), counts: { ...d.counts, [x.type]: { ...d.counts[x.type], pending: d.counts[x.type].pending + (st === "pending" ? 1 : -1), [to]: d.counts[x.type][to] + (st === "pending" ? -1 : 1) } } }));
+    patch(to);
     setBusy(x.id);
     let ok = true;
-    if (x.type === "missed") {
-      // HR decides: a request still with the supervisor is passed on, then recorded by HR.
-      const steps = decision === "approve" && x.raw_status === "pending_supervisor" ? ["approve", "approve"] : [decision];
-      for (const a of steps) {
-        const r = await fetch("/api/hr-attendance", json("PATCH", { no: x.id, action: a, note: a === "reject" ? "Rejected in the Attendance Review Center — no evidence" : "", by: "HR (demo)" })).then((y) => y.json()).catch(() => ({ ok: false }));
-        if (!r.ok) { ok = false; alert(r.error || "Failed"); break; }
+    try {
+      if (x.type === "missed") {
+        const steps = decision === "approve" && x.raw_status === "pending_supervisor" ? ["approve", "approve"] : [decision];
+        for (const a of steps) {
+          const r = await fetch("/api/hr-attendance", json("PATCH", { no: x.id, action: a, note: a === "reject" ? "Rejected in the Attendance Review Center — no evidence" : "", by: "HR (demo)" })).then((y) => y.json());
+          if (!r.ok) throw new Error(r.error || "Failed");
+        }
+      } else {
+        const r = await fetch("/api/hr-attendance", json("POST", { action: "review", employee_no: x.employee_no, date: x.date, kind: x.kind, decision, by: "HR (demo)" })).then((y) => y.json());
+        if (!r.ok) throw new Error(r.error || "Failed");
       }
-    } else {
-      const r = await fetch("/api/hr-attendance", json("POST", { action: "review", employee_no: x.employee_no, date: x.date, kind: x.kind, decision, by: "HR (demo)" })).then((y) => y.json()).catch(() => ({ ok: false }));
-      if (!r.ok) { ok = false; alert(r.error || "Failed"); }
-    }
+    } catch (e) { ok = false; patch("pending"); alert(e.message || "Failed"); }
     setBusy("");
     if (ok) load();
   };

@@ -32,7 +32,7 @@ import { LEAVES, BALANCES, LEAVE_TYPES, annualEntitlement, supervisorFor } from 
 import { loadOrg, type Org } from "@/lib/hr-org";
 import { PASSES, CONFIRMS, seedPasses, matchGate, isPaidReason, toMin as gpMin } from "@/lib/hr-gatepass";
 import {
-  DAYS_COL, FIXES_COL, ATT_FROM, FALLBACK_SHIFTS, shiftFor, machinesFor, makeDay, measure, totals, addDays, toMin,
+  DAYS_COL, FIXES_COL, ATT_FROM, GRACE, FALLBACK_SHIFTS, shiftFor, machinesFor, makeDay, measure, totals, addDays, toMin,
   type Shift, type Machine, type Person, type Leave,
 } from "@/lib/hr-attendance";
 
@@ -140,6 +140,58 @@ async function applyFix(db: Db, f: { employee_no: string; date: string; which: s
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const shiftHours = (sh: { start: string; end: string }) => { let e = toMin(sh.end); const st = toMin(sh.start); if (e <= st) e += 1440; return Math.max(0, (e - st - 60) / 60); };
 
+/* ---------------- One day's face scans → actual and paid hours (one rule for the daily report, hub and payroll) ----------------
+ * Scans: morning IN, LUNCH OUT, LUNCH IN, evening OUT (+ OT IN / OUT). Deterministic per person + date.
+ * ACTUAL = real scanned time: (lunch out − in) + (out − lunch in).
+ * PAID   = time inside the shift: from the shift start (a late in within GRACE min counts from the start; later = the
+ *          real in) to the evening out (capped at the shift end), minus the lunch actually taken (at least the break;
+ *          a long lunch or leaving early for lunch is not paid); capped at the regular hours. Paid leave / holiday = regular
+ *          hours, unpaid leave / absent = 0, a missing scan = 0 until the correction is approved. OT is separate. */
+function shiftOfDay(d: Record<string, unknown>, shifts: Shift[]): Shift {
+  const s = d.shift as Shift; const full = shifts.find((x) => x.id === s?.id) || FALLBACK_SHIFTS.find((x) => x.id === s?.id);
+  return { ...(full || {}), ...s, breaks: full?.breaks || FALLBACK_SHIFTS.find((x) => x.id === s?.id)?.breaks || [] } as Shift;
+}
+function regHours(sh: Shift) { const st = toMin(sh.start); let e = toMin(sh.end); if (e <= st) e += 1440; const br = (sh.breaks || []).reduce((a, b) => a + Math.max(0, toMin(b.to) - toMin(b.from)), 0); return Math.max(0, (e - st - br) / 60); }
+function scanDay(d: Record<string, unknown>, sh: Shift) {
+  const r = hseed(`cam:${d.employee_no}:${d.date}`);
+  const st = String(d.status); const lv = d.leave as { type: string; half_day: string | null } | null;
+  const S = toMin(sh.start); const E = toMin(sh.end); const reg = regHours(sh);
+  let lunch_out: string | null = null, lunch_in: string | null = null, evening_out: string | null = (d.out as string) || null, ot_in: string | null = null, ot_out: string | null = null;
+  const br = (sh.breaks || [])[0]; const bf = br ? toMin(br.from) : 0; const bt = br ? toMin(br.to) : 0;
+  const inM = d.in ? toMin(String(d.in)) : null;
+  if (inM != null && br) {
+    let lo = bf + Math.floor(r() * 7); let li = bt - 3 - Math.floor(r() * 12);
+    const x = r();
+    if (x < 0.13) li = bt + 3 + Math.floor(r() * 22); // came back late from lunch
+    else if (x < 0.18) lo = bf - 2 - Math.floor(r() * 9); // left for lunch early
+    const outM = d.out ? toMin(String(d.out)) : E;
+    if (inM < bf && outM > bt) { lunch_out = hm(lo); lunch_in = hm(li); }
+  }
+  const ot = Number(d.ot_h) || 0;
+  if (ot > 0 && d.out) { evening_out = hm(E + Math.floor(r() * 3)); ot_in = hm(E + 4 + Math.floor(r() * 6)); ot_out = String(d.out); }
+  const eo = evening_out ? toMin(evening_out) : null;
+  let actual = 0, paid = 0, lunch_over = 0;
+  if (inM != null && eo != null) {
+    actual = lunch_out && lunch_in ? (toMin(lunch_out) - inM) + (eo - toMin(lunch_in)) : eo - inM - (br && inM < bf && eo > bt ? bt - bf : 0);
+    if (st === "present" || st === "late") {
+      const late = inM - S;
+      const startP = late > 0 && late <= GRACE ? S : Math.max(inM, S);
+      const endP = Math.min(eo, E);
+      let m = endP - startP;
+      if (br && startP < bf && endP > bt) {
+        const lo2 = lunch_out ? Math.min(toMin(lunch_out), bf) : bf; const li2 = lunch_in ? Math.max(toMin(lunch_in), bt) : bt;
+        lunch_over = (li2 - lo2) - (bt - bf);
+        m -= li2 - lo2;
+      }
+      paid = Math.min(reg, Math.max(0, m / 60));
+    }
+  }
+  if ((st === "present" || st === "late") && lv?.half_day && PAID_LEAVE.has(lv.type)) paid = Math.min(reg, paid + reg / 2);
+  else if (st === "leave" && lv && PAID_LEAVE.has(lv.type)) paid = reg;
+  else if (st === "holiday") paid = reg;
+  return { r, lunch_out, lunch_in, evening_out, ot_in, ot_out, actual_h: r2(Math.max(0, actual) / 60), paid_h: r2(paid), ot_h: r2(ot), lunch_over_min: Math.max(0, lunch_over), reg };
+}
+
 /** Per person over [from,to]: attendance, gate events matched to passes, leave, and the POSSIBLE deduction hours (HR to confirm). */
 async function hubCompute(db: Db, org: Org, from: string, to: string, ctx: { shifts: Shift[]; machines: Machine[] }) {
   const today = todayPP();
@@ -160,13 +212,16 @@ async function hubCompute(db: Db, org: Org, from: string, to: string, ctx: { shi
   const late: Record<string, unknown>[] = []; const early: Record<string, unknown>[] = []; const absent: Record<string, unknown>[] = [];
   for (const d of days) {
     const p = org.byNo.get(String(d.employee_no)); if (!p) continue;
-    const r = rows.get(p.no) || { days: 0, present: 0, late: 0, late_min: 0, early: 0, early_min: 0, early_no_pass: 0, absent: 0, leave: 0, ot_h: 0, worked_h: 0, late_h: 0, early_h: 0, pass_h: 0, absent_h: 0, possible_h: 0, passes: 0 };
+    const r = rows.get(p.no) || { days: 0, present: 0, late: 0, late_min: 0, early: 0, early_min: 0, early_no_pass: 0, absent: 0, leave: 0, ot_h: 0, worked_h: 0, late_h: 0, early_h: 0, pass_h: 0, absent_h: 0, lunch_h: 0, paid_h: 0, possible_h: 0, passes: 0 };
     rows.set(p.no, r);
     const st = String(d.status); const num = (k: string) => Number(r[k]) || 0;
     if (["present", "late", "absent", "leave"].includes(st)) r.days = num("days") + 1;
     if (st === "present" || st === "late") r.present = num("present") + 1;
     if (st === "leave") r.leave = num("leave") + 1;
     r.ot_h = num("ot_h") + (Number(d.ot_h) || 0); r.worked_h = num("worked_h") + (Number(d.worked_h) || 0);
+    const sd = scanDay(d, shiftOfDay(d, ctx.shifts));
+    r.paid_h = num("paid_h") + sd.paid_h;
+    if (sd.lunch_over_min > 0) r.lunch_h = num("lunch_h") + sd.lunch_over_min / 60; // long lunch → possible deduction (= the paid-hours rule)
     const gps = passBy.get(`${p.no}|${d.date}`) || [];
     const ok = gps.filter((g) => g.status === "approved");
     r.passes = num("passes") + ok.length;
@@ -193,12 +248,13 @@ async function hubCompute(db: Db, org: Org, from: string, to: string, ctx: { shi
   const out = org.people.map((p) => {
     const r = rows.get(p.no) || {};
     const n = (k: string) => r2(Number(r[k]) || 0);
-    const possible = r2(n("late_h") + n("early_h") + n("pass_h") + n("absent_h"));
+    const possible = r2(n("late_h") + n("early_h") + n("pass_h") + n("absent_h") + n("lunch_h"));
     const conf = yms.reduce((a, ym) => (confirmed.has(`${ym}|${p.no}`) ? (a ?? 0) + (confirmed.get(`${ym}|${p.no}`) as number) : a), null as number | null);
     return { no: p.no, name: p.name_en, name_kh: p.name_kh, dept: p.dept, group: p.group, line: p.line, title: p.title, level: p.level,
       days: n("days"), present: n("present"), late: n("late"), late_min: n("late_min"), early: n("early"), early_min: n("early_min"), early_no_pass: n("early_no_pass"),
       absent: n("absent"), leave: n("leave"), ot_h: n("ot_h"), worked_h: n("worked_h"), passes: n("passes"),
-      deduction: { late_h: n("late_h"), early_h: n("early_h"), pass_h: n("pass_h"), absent_h: n("absent_h"), possible_h: possible, confirmed_h: conf == null ? null : r2(conf) } };
+      paid_h: n("paid_h"),
+      deduction: { late_h: n("late_h"), early_h: n("early_h"), pass_h: n("pass_h"), absent_h: n("absent_h"), lunch_h: n("lunch_h"), possible_h: possible, confirmed_h: conf == null ? null : r2(conf) } };
   });
   return { people: out, late, early, absent, passes, leaves, confirms, days };
 }
@@ -221,11 +277,6 @@ async function dailyReport(db: Db, from: string, to: string) {
   const people = org.people as unknown as Person[];
   const start = mondayOf(from) < from ? mondayOf(from) : from;
   const days = await daysFor(db, people, start, to, ctx);
-    const shiftOf = (d: Record<string, unknown>) => {
-    const s = d.shift as Shift; const full = ctx.shifts.find((x) => x.id === s?.id) || FALLBACK_SHIFTS.find((x) => x.id === s?.id);
-    return { ...(full || {}), ...s, breaks: full?.breaks || [] } as Shift;
-  };
-  const regH = (sh: Shift) => { const st = toMin(sh.start); let e = toMin(sh.end); if (e <= st) e += 1440; const br = (sh.breaks || []).reduce((a, b) => a + Math.max(0, toMin(b.to) - toMin(b.from)), 0); return Math.max(0, (e - st - br) / 60); };
   const weekSum = new Map<string, number>();
   const sorted = [...days].sort((a, b) => String(a.date).localeCompare(String(b.date)));
   const rows: Record<string, unknown>[] = [];
@@ -233,28 +284,18 @@ async function dailyReport(db: Db, from: string, to: string) {
   for (const d of sorted) {
     const no = String(d.employee_no); const date = String(d.date);
     const wk = `${no}|${mondayOf(date)}`;
-    const worked = Number(d.worked_h) || 0; const ot = Number(d.ot_h) || 0;
-    weekSum.set(wk, r2((weekSum.get(wk) || 0) + worked + ot)); // weekly = every hour scanned (regular + OT)
+    const sh = shiftOfDay(d, ctx.shifts);
+    const sd = scanDay(d, sh); const r = sd.r;
+    const total = r2(sd.paid_h + sd.ot_h);
+    weekSum.set(wk, r2((weekSum.get(wk) || 0) + total)); // weekly = paid regular + OT, Monday → this day
     if (date < from) continue;
-    const sh = shiftOf(d); const r = hseed(`cam:${no}:${date}`);
     const st = String(d.status); const lv = d.leave as { type: string; half_day: string | null } | null;
-    let lunch_out: string | null = null, lunch_in: string | null = null, evening_out: string | null = (d.out as string) || null, ot_in: string | null = null, ot_out: string | null = null;
-    const br = (sh.breaks || [])[0];
-    if (d.in && br) {
-      const lo = toMin(br.from) + Math.floor(r() * 7); const li = toMin(br.to) - 3 - Math.floor(r() * 12);
-      const inM = toMin(String(d.in)); const outM = d.out ? toMin(String(d.out)) : toMin(sh.end);
-      if (inM < toMin(br.from) && outM > toMin(br.to)) { lunch_out = hm(lo); lunch_in = hm(li); }
-    }
-    if (ot > 0 && d.out) { evening_out = hm(toMin(sh.end) + Math.floor(r() * 3)); ot_in = hm(toMin(sh.end) + 4 + Math.floor(r() * 6)); ot_out = String(d.out); }
-    let paid = 0;
-    if (st === "present" || st === "late") paid = worked + (lv?.half_day && PAID_LEAVE.has(lv.type) ? regH(sh) / 2 : 0);
-    else if (st === "leave" && lv && PAID_LEAVE.has(lv.type)) paid = regH(sh);
-    else if (st === "holiday") paid = regH(sh);
+    const { lunch_out, lunch_in, evening_out, ot_in, ot_out } = sd;
     rows.push({
       no, date, status: st, today: !!d.today, leave_type: lv?.type || null, half_day: lv?.half_day || null, holiday: d.holiday || null,
       shift: { id: sh.id, start: sh.start, end: sh.end }, in: d.in || null, lunch_out, lunch_in, out: evening_out, ot_in, ot_out,
-      worked_h: r2(worked), paid_h: r2(paid), ot_h: r2(ot), total_h: r2(worked + ot), week: weekOfMonth(date), week_h: weekSum.get(wk) || 0,
-      late_min: Number(d.late_min) || 0, early_min: Number(d.early_min) || 0, missing: d.missing || null, corrected: !!d.corrected,
+      worked_h: sd.actual_h, paid_h: sd.paid_h, ot_h: sd.ot_h, total_h: total, week: weekOfMonth(date), week_h: weekSum.get(wk) || 0,
+      late_min: Number(d.late_min) || 0, early_min: Number(d.early_min) || 0, lunch_over_min: sd.lunch_over_min, missing: d.missing || null, corrected: !!d.corrected,
     });
     const cam = (x: unknown, fb: string) => String(x || fb);
     const ev = (time: string | null, kind: string, dir: "IN" | "OUT", camera: string) => { if (time) logs.push({ date, time, no, kind, dir, camera, confidence: Math.round((93 + r() * 6.8) * 10) / 10, late: kind === "Morning in" && Number(d.late_min) > 0 }); };
@@ -351,11 +392,12 @@ async function seedReviews(db: Db, org: Org, from: string, to: string, ctx: { sh
 }
 
 async function reviewList(db: Db, kind: string, from: string, to: string) {
-  const org = await loadOrg(db); const ctx = await context(db);
   await rv_index(db);
-  // Seeding walks every day of the range; once per range per 10 min is enough (decisions are read fresh below).
-  const key = `${from}|${to}`; const at = SEEDED.get(key) || 0;
-  if (Date.now() - at > 600_000) { await seedReviews(db, org, from, to, ctx); SEEDED.set(key, Date.now()); }
+  const org = await orgCached(db);
+  const ctx = await ctxCached(db);
+  // Seeding walks every day of the range (slow) → never in the request: it runs in the background once per range
+  // (idempotent; decisions already stored stay). The list below reads what is stored, on date indexes (fast).
+  kickSeed(db, org, ctx, from, to);
   const ppl = (no: string) => { const p = org.byNo.get(no); return p ? { name: p.name_en, name_kh: p.name_kh || null, dept: p.dept, group: p.group, line: p.line || null, title: p.title } : { name: no }; };
   const shiftH = (no: string) => { const p = org.byNo.get(no) as unknown as Person; const sh = shiftFor(p, ctx.shifts); return Math.max(0, (toMin(sh.end) - toMin(sh.start) - (sh.breaks || []).reduce((a, b) => a + toMin(b.to) - toMin(b.from), 0)) / 60); };
   const [fixes, revs] = await Promise.all([
@@ -372,8 +414,42 @@ async function reviewList(db: Db, kind: string, from: string, to: string) {
   return { items: kind === "approval" ? approval : missed, counts: { missed: count(missed), approval: count(approval) }, departments: org.departments.filter((x) => used.has(x.name)).map((x) => ({ name: x.name, lines: (lines[x.name] || []).sort() })) };
 }
 const SEEDED = new Map<string, number>();
+const SEEDING = new Set<string>();
+function kickSeed(db: Db, org: Org, ctx: { shifts: Shift[]; machines: Machine[] }, from: string, to: string) {
+  const key = `${from}|${to}`;
+  if (SEEDING.has(key) || Date.now() - (SEEDED.get(key) || 0) < 3600_000) return;
+  SEEDING.add(key);
+  seedReviews(db, org, from, to, ctx).then(() => SEEDED.set(key, Date.now())).catch(() => undefined).finally(() => SEEDING.delete(key));
+}
+let ORG_C: { at: number; org: Org } | null = null;
+async function orgCached(db: Db) { if (!ORG_C || Date.now() - ORG_C.at > 600_000) ORG_C = { at: Date.now(), org: await loadOrg(db) }; return ORG_C.org; }
+let CTX_C: { at: number; ctx: { shifts: Shift[]; machines: Machine[] } } | null = null;
+async function ctxCached(db: Db) { if (!CTX_C || Date.now() - CTX_C.at > 600_000) CTX_C = { at: Date.now(), ctx: await context(db) }; return CTX_C.ctx; }
+/** Warm-up (first request after a deploy): org + the default 14-day review set, in the background. */
+let warmed = false;
+function warmUp(db: Db) {
+  if (warmed) return; warmed = true;
+  (async () => { await rv_index(db); const org = await orgCached(db); const ctx = await ctxCached(db); const t = todayPP(); kickSeed(db, org, ctx, addDaysIso(t, -13), t); await dailyCached(db, t, t); })().catch(() => { warmed = false; });
+}
 let rvIndexed = false;
-async function rv_index(db: Db) { if (rvIndexed) return; await db.collection(REVIEWS_COL).createIndex({ employee_no: 1, date: 1, kind: 1 }, { unique: true }).catch(() => undefined); rvIndexed = true; }
+async function rv_index(db: Db) {
+  if (rvIndexed) return;
+  await Promise.all([
+    db.collection(REVIEWS_COL).createIndex({ employee_no: 1, date: 1, kind: 1 }, { unique: true }),
+    db.collection(REVIEWS_COL).createIndex({ date: -1 }),
+    db.collection(FIXES_COL).createIndex({ date: -1 }),
+  ]).catch(() => undefined);
+  rvIndexed = true;
+}
+const DAILY_CACHE = new Map<string, { at: number; rep: Awaited<ReturnType<typeof dailyReport>> }>();
+async function dailyCached(db: Db, from: string, to: string) {
+  const k = `${from}|${to}`; const hit = DAILY_CACHE.get(k);
+  if (hit && Date.now() - hit.at < 300_000) return hit.rep;
+  const rep = await dailyReport(db, from, to);
+  DAILY_CACHE.set(k, { at: Date.now(), rep });
+  if (DAILY_CACHE.size > 40) DAILY_CACHE.delete(DAILY_CACHE.keys().next().value as string);
+  return rep;
+}
 
 const PAYROLL_CACHE = new Map<string, { at: number; body: Record<string, unknown> }>();
 const PAYROLL_TTL = 60_000;
@@ -383,6 +459,7 @@ export async function GET(req: Request) {
     const sp = new URL(req.url).searchParams;
     const db = await getDb();
     await ensureIndex(db);
+    warmUp(db);
     const today = todayPP();
     const wf = db.collection<Person>("workforce_master");
 
@@ -430,7 +507,7 @@ export async function GET(req: Request) {
       if (to > today) to = today;
       if (from > to) from = to;
       if (Date.parse(to) - Date.parse(from) > 31 * 864e5) return bad("pick at most a month");
-      const rep = await dailyReport(db, from, to);
+      const rep = await dailyCached(db, from, to);
       if (sp.get("logs")) return NextResponse.json({ ok: true, today, from, to, people: rep.people, departments: rep.departments, logs: rep.logs.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`)) });
       return NextResponse.json({ ok: true, today, from, to, people: rep.people, departments: rep.departments, rows: rep.rows, leave: rep.leave });
     }
@@ -449,7 +526,7 @@ export async function GET(req: Request) {
       const org = await loadOrg(db);
       const hub = await hubCompute(db, org, `${payroll}-01`, monthEnd(payroll), ctx);
       const ded = new Map(hub.people.map((x) => [x.no, x]));
-      const items = people.map((p) => { const t = totals(by.get(p.no) || []); const h = ded.get(p.no); return { employee_no: p.no, name_en: p.name_en, department: h?.dept || p.section || "Other", group: h?.group || null, line: p.line || null, workdays: t.workdays, present: t.present + t.late, late: t.late, absent: t.absent, leave: t.leave, worked_h: t.worked_h, late_min: t.late_min, early_min: t.early_min, ot_h: t.ot_h, missing: t.missing, early_no_pass: h?.early_no_pass || 0, possible_deduction_h: h?.deduction.possible_h || 0, deduction_h_confirmed: h?.deduction.confirmed_h ?? null }; });
+      const items = people.map((p) => { const t = totals(by.get(p.no) || []); const h = ded.get(p.no); return { employee_no: p.no, name_en: p.name_en, department: h?.dept || p.section || "Other", group: h?.group || null, line: p.line || null, workdays: t.workdays, present: t.present + t.late, late: t.late, absent: t.absent, leave: t.leave, worked_h: t.worked_h, late_min: t.late_min, early_min: t.early_min, ot_h: t.ot_h, missing: t.missing, early_no_pass: h?.early_no_pass || 0, paid_h: h?.paid_h ?? null, possible_deduction_h: h?.deduction.possible_h || 0, deduction_h_confirmed: h?.deduction.confirmed_h ?? null }; });
       const body = { ok: true, month: payroll, through: monthEnd(payroll) < today ? monthEnd(payroll) : today, items };
       PAYROLL_CACHE.set(payroll, { at: Date.now(), body });
       return NextResponse.json(body);
@@ -496,7 +573,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  PAYROLL_CACHE.clear(); // a confirm / fix / decision changes the month's figures
+  PAYROLL_CACHE.clear(); DAILY_CACHE.clear(); // a confirm / fix / decision changes the month's figures
   try {
     const b = await req.json().catch(() => ({}));
     if (b.action === "review") {
@@ -560,7 +637,7 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  PAYROLL_CACHE.clear();
+  PAYROLL_CACHE.clear(); DAILY_CACHE.clear();
   try {
     const b = await req.json().catch(() => ({}));
     const no = str(b.no, 20); const action = str(b.action, 10); const note = str(b.note, 300);
