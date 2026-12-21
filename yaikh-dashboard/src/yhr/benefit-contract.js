@@ -13,19 +13,19 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Check, X, CircleDot, Search, Settings2, Users, Wallet, CalendarClock, Hourglass, ArrowRight, RotateCcw, Info } from "lucide-react";
 import { contractKind, KIND_LABEL, KIND_TONE } from "./EmployeeMaster";
+import { useTranslation } from "../translate/TranslationContext";
+import { tb, fmtDate } from "./benefit-i18n";
 
 const KINDS = ["probation", "intern", "fdc", "udc"];
 const POLICY_KEY = "yaikh-benefit-policy-v1";
 const PRODUCTION = new Set(["Sewing", "Cutting", "Finishing", "Packing", "Packing & Finishing", "QC", "Warehouse", "Maintenance", "Production"]);
 const SPECIALISED = /mechanic|technician|electrician|engineer|qc|quality|marker|pattern|sample/i;
 const NSSF = { floor: 600000, ceiling: 1500000, pensionEe: 0.02, pensionEr: 0.02, risk: 0.008, health: 0.026 };
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const usd = (n) => `$${Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const usd0 = (n) => `$${Math.round(Number(n || 0)).toLocaleString()}`;
 const D = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}T00:00:00Z`) : null);
 const addMonths = (dt, m) => { const x = new Date(dt); x.setUTCMonth(x.getUTCMonth() + m); return x; };
-const fmt = (dt) => (dt ? `${dt.getUTCDate()} ${MONTHS[dt.getUTCMonth()]} ${dt.getUTCFullYear()}` : "—");
 const todayPP = () => { const t = new Date(Date.now() + 7 * 3600e3); return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate())); };
 const monthsBetween = (a, b) => Math.max(0, (b - a) / (30.44 * 864e5));
 const seniorityBonus = (years) => (years >= 1 ? Math.min(Math.floor(years) + 1, 11) : 0);
@@ -54,62 +54,65 @@ function noticeFor(kind, months) {
 }
 
 /* The benefit matrix: one row per benefit, a [status, detail] per contract type. status: yes | no | partial. */
-function buildMatrix(P) {
-  const allow = `${usd(P.transport)} + ${usd(P.transportTemp)} / month`;
+function buildMatrix(P, L) {
+  const x = (en, vars) => tb(L, en, vars);
+  const c = (st, en, vars) => [st, x(en, vars)];
+  const law = (a) => x("Labour Law Art. {a}", { a });
+  const mw = { a: usd0(P.minWage), b: usd0(P.minWage2027) };
+  const allow = ["{a} + {b} / month", { a: usd(P.transport), b: usd(P.transportTemp) }];
+  const att = ["{a} / month, no unauthorised absence", { a: usd(P.attendance) }];
+  const meal = ["Factory canteen · OT meal {a} per OT day", { a: usd(P.otMeal) }];
+  const sen = "$2 / month in year 2, +$1 a year, max $11";
+  const ot = "150% working days · 200% night, rest day, holiday";
+  const al = "1.5 days / month (18 / year) + 1 day per 3 years";
+  const mat = "90 days · employer 50% after 1 year · NSSF 70%";
+  const nssf = "Pension 2% employee + 2% employer · risk 0.8% + health 2.6% employer";
+  const ppe = "Uniform, mask, gloves, scissors guard";
+  const med = "Factory infirmary & nurse, first aid";
+  const nurse = ["2 × 30 min breaks · nursing room · child allowance {a} / month", { a: usd0(P.child) }];
   return [
-    { key: "wage", label: "Minimum wage", law: "Prakas 214/25 · 226/26", cells: {
-      probation: ["yes", `${usd0(P.minWageProbation)} / month (probation rate) · ${usd0(P.minWage2027)} from 1 Jan 2027`],
-      intern: ["partial", `Stipend ${usd0(P.internStipend)} / month (demo policy, not a wage)`],
-      fdc: ["yes", `${usd0(P.minWage)} / month · ${usd0(P.minWage2027)} from 1 Jan 2027`],
-      udc: ["yes", `${usd0(P.minWage)} / month · ${usd0(P.minWage2027)} from 1 Jan 2027`] } },
-    { key: "attendance", label: "Attendance bonus", law: "Garment sector Prakas", cells: {
-      probation: ["yes", `${usd(P.attendance)} / month, no unauthorised absence`], intern: ["no", "Not paid to interns"],
-      fdc: ["yes", `${usd(P.attendance)} / month, no unauthorised absence`], udc: ["yes", `${usd(P.attendance)} / month, no unauthorised absence`] } },
-    { key: "seniority", label: "Seniority bonus", law: "Garment sector Prakas", cells: {
-      probation: ["no", "Starts in the 2nd year of service"], intern: ["no", "Not paid to interns"],
-      fdc: ["yes", "$2 / month in year 2, +$1 a year, max $11"], udc: ["yes", "$2 / month in year 2, +$1 a year, max $11"] } },
-    { key: "indemnity", label: "Seniority indemnity", law: "Prakas 443/18", cells: {
-      probation: ["no", "UDC only"], intern: ["no", "UDC only"], fdc: ["no", "FDC gets the completion indemnity instead"],
-      udc: ["yes", `${P.siDays} days' wages a year · ${P.siDays / 2} days in June + ${P.siDays / 2} days in December`] } },
-    { key: "fdc_end", label: "FDC completion indemnity", law: "Labour Law Art. 73", cells: {
-      probation: ["no", "—"], intern: ["no", "—"], fdc: ["yes", `≥ ${P.fdcPct}% of total wages paid over the contract`], udc: ["no", "Paid out when FDC turned into UDC"] } },
-    { key: "transport", label: "Transport & accommodation", law: "Garment sector Prakas", cells: {
-      probation: ["yes", allow], intern: ["partial", "Company bus / dorm if available (policy)"], fdc: ["yes", allow], udc: ["yes", allow] } },
-    { key: "meal", label: "Meal / OT meal", law: "Garment sector Prakas", cells: {
-      probation: ["yes", `Factory canteen · OT meal ${usd(P.otMeal)} per OT day`], intern: ["partial", "Factory canteen only"],
-      fdc: ["yes", `Factory canteen · OT meal ${usd(P.otMeal)} per OT day`], udc: ["yes", `Factory canteen · OT meal ${usd(P.otMeal)} per OT day`] } },
-    { key: "ot", label: "Overtime pay", law: "Labour Law Art. 139", cells: {
-      probation: ["yes", "150% working days · 200% night, rest day, holiday"], intern: ["no", "No overtime for interns"],
-      fdc: ["yes", "150% working days · 200% night, rest day, holiday"], udc: ["yes", "150% working days · 200% night, rest day, holiday"] } },
-    { key: "al", label: "Annual leave", law: "Labour Law Art. 166–167", cells: {
-      probation: ["partial", "Accrues 1.5 days / month; taken after probation"], intern: ["no", "N/A · Internship · No AL entitlement"],
-      fdc: ["yes", "1.5 days / month (18 / year) + 1 day per 3 years"], udc: ["yes", "1.5 days / month (18 / year) + 1 day per 3 years"] } },
-    { key: "holidays", label: "Public holidays", law: "Labour Law Art. 161", cells: {
-      probation: ["yes", "Paid days off"], intern: ["yes", "Days off"], fdc: ["yes", "Paid days off · 200% if worked"], udc: ["yes", "Paid days off · 200% if worked"] } },
-    { key: "sick", label: "Sick leave", law: "Labour Law Art. 71–72", cells: {
-      probation: ["yes", "With medical certificate"], intern: ["partial", "With medical certificate, unpaid"],
-      fdc: ["yes", "With medical certificate"], udc: ["yes", "With medical certificate"] } },
-    { key: "special", label: "Special leave", law: "Labour Law Art. 171", cells: {
-      probation: ["yes", "Up to 7 days (family events)"], intern: ["partial", "Unpaid, by approval"], fdc: ["yes", "Up to 7 days (family events)"], udc: ["yes", "Up to 7 days (family events)"] } },
-    { key: "maternity", label: "Maternity leave", law: "Labour Law Art. 182–183 · NSSF", cells: {
-      probation: ["partial", "90 days · NSSF 70% if 9 months' contributions"], intern: ["no", "Not covered"],
-      fdc: ["yes", "90 days · employer 50% after 1 year · NSSF 70%"], udc: ["yes", "90 days · employer 50% after 1 year · NSSF 70%"] } },
-    { key: "nursing", label: "Breastfeeding & childcare", law: "Labour Law Art. 184–186", cells: {
-      probation: ["yes", "2 × 30 min paid breaks a day · nursing room"], intern: ["yes", "2 × 30 min breaks · nursing room"],
-      fdc: ["yes", `2 × 30 min breaks · nursing room · child allowance ${usd0(P.child)} / month`], udc: ["yes", `2 × 30 min breaks · nursing room · child allowance ${usd0(P.child)} / month`] } },
-    { key: "nssf", label: "NSSF", law: "Prakas 234/26", cells: {
-      probation: ["yes", "Pension 2% employee + 2% employer · risk 0.8% + health 2.6% employer"], intern: ["partial", "Occupational risk 0.8% + health 2.6% (employer)"],
-      fdc: ["yes", "Pension 2% employee + 2% employer · risk 0.8% + health 2.6% employer"], udc: ["yes", "Pension 2% employee + 2% employer · risk 0.8% + health 2.6% employer"] } },
-    { key: "ppe", label: "Uniform & PPE", law: "Labour Law Art. 229", cells: {
-      probation: ["yes", "Uniform, mask, gloves, scissors guard"], intern: ["yes", "Uniform & PPE"], fdc: ["yes", "Uniform, mask, gloves, scissors guard"], udc: ["yes", "Uniform, mask, gloves, scissors guard"] } },
-    { key: "medical", label: "Medical / infirmary", law: "Labour Law Art. 242", cells: {
-      probation: ["yes", "Factory infirmary & nurse, first aid"], intern: ["yes", "Factory infirmary & nurse"], fdc: ["yes", "Factory infirmary & nurse, first aid"], udc: ["yes", "Factory infirmary & nurse, first aid"] } },
-    { key: "notice", label: "Notice period", law: "Labour Law Art. 75", cells: {
-      probation: ["no", "None during probation"], intern: ["partial", "Per internship agreement"],
-      fdc: ["partial", "10 days (> 6 months) · 15 days (> 1 year) before end"], udc: ["yes", "7 days → 3 months by length of service"] } },
-    { key: "probation", label: "Probation period", law: "Labour Law Art. 68", cells: {
-      probation: ["partial", "Max 1 month workers · 2 months specialised · 3 months staff"], intern: ["no", "No probation"],
-      fdc: ["yes", "Completed"], udc: ["yes", "Completed"] } },
+    { key: "wage", label: "Minimum wage", law: x("Prakas 214/25 · 226/26"), cells: {
+      probation: c("yes", "{a} / month (probation rate) · {b} from 1 Jan 2027", { a: usd0(P.minWageProbation), b: usd0(P.minWage2027) }),
+      intern: c("partial", "Stipend {a} / month (demo policy, not a wage)", { a: usd0(P.internStipend) }),
+      fdc: c("yes", "{a} / month · {b} from 1 Jan 2027", mw), udc: c("yes", "{a} / month · {b} from 1 Jan 2027", mw) } },
+    { key: "attendance", label: "Attendance bonus", law: x("Garment sector Prakas"), cells: {
+      probation: c("yes", ...att), intern: c("no", "Not paid to interns"), fdc: c("yes", ...att), udc: c("yes", ...att) } },
+    { key: "seniority", label: "Seniority bonus", law: x("Garment sector Prakas"), cells: {
+      probation: c("no", "Starts in the 2nd year of service"), intern: c("no", "Not paid to interns"), fdc: c("yes", sen), udc: c("yes", sen) } },
+    { key: "indemnity", label: "Seniority indemnity", law: x("Prakas 443/18"), cells: {
+      probation: c("no", "UDC only"), intern: c("no", "UDC only"), fdc: c("no", "FDC gets the completion indemnity instead"),
+      udc: c("yes", "{a} days' wages a year · {b} days in June + {b} days in December", { a: P.siDays, b: P.siDays / 2 }) } },
+    { key: "fdc_end", label: "FDC completion indemnity", law: law(73), cells: {
+      probation: c("no", "—"), intern: c("no", "—"), fdc: c("yes", "≥ {a}% of total wages paid over the contract", { a: P.fdcPct }), udc: c("no", "Paid out when FDC turned into UDC") } },
+    { key: "transport", label: "Transport & accommodation", law: x("Garment sector Prakas"), cells: {
+      probation: c("yes", ...allow), intern: c("partial", "Company bus / dorm if available (policy)"), fdc: c("yes", ...allow), udc: c("yes", ...allow) } },
+    { key: "meal", label: "Meal / OT meal", law: x("Garment sector Prakas"), cells: {
+      probation: c("yes", ...meal), intern: c("partial", "Factory canteen only"), fdc: c("yes", ...meal), udc: c("yes", ...meal) } },
+    { key: "ot", label: "Overtime pay", law: law(139), cells: {
+      probation: c("yes", ot), intern: c("no", "No overtime for interns"), fdc: c("yes", ot), udc: c("yes", ot) } },
+    { key: "al", label: "Annual leave", law: law("166–167"), cells: {
+      probation: c("partial", "Accrues 1.5 days / month; taken after probation"), intern: c("no", "N/A · Internship · No AL entitlement"), fdc: c("yes", al), udc: c("yes", al) } },
+    { key: "holidays", label: "Public holidays", law: law(161), cells: {
+      probation: c("yes", "Paid days off"), intern: c("yes", "Days off"), fdc: c("yes", "Paid days off · 200% if worked"), udc: c("yes", "Paid days off · 200% if worked") } },
+    { key: "sick", label: "Sick leave", law: law("71–72"), cells: {
+      probation: c("yes", "With medical certificate"), intern: c("partial", "With medical certificate, unpaid"), fdc: c("yes", "With medical certificate"), udc: c("yes", "With medical certificate") } },
+    { key: "special", label: "Special leave", law: law(171), cells: {
+      probation: c("yes", "Up to 7 days (family events)"), intern: c("partial", "Unpaid, by approval"), fdc: c("yes", "Up to 7 days (family events)"), udc: c("yes", "Up to 7 days (family events)") } },
+    { key: "maternity", label: "Maternity leave", law: x("Labour Law Art. {a} · NSSF", { a: "182–183" }), cells: {
+      probation: c("partial", "90 days · NSSF 70% if 9 months' contributions"), intern: c("no", "Not covered"), fdc: c("yes", mat), udc: c("yes", mat) } },
+    { key: "nursing", label: "Breastfeeding & childcare", law: law("184–186"), cells: {
+      probation: c("yes", "2 × 30 min paid breaks a day · nursing room"), intern: c("yes", "2 × 30 min breaks · nursing room"), fdc: c("yes", ...nurse), udc: c("yes", ...nurse) } },
+    { key: "nssf", label: "NSSF", law: x("Prakas 234/26"), cells: {
+      probation: c("yes", nssf), intern: c("partial", "Occupational risk 0.8% + health 2.6% (employer)"), fdc: c("yes", nssf), udc: c("yes", nssf) } },
+    { key: "ppe", label: "Uniform & PPE", law: law(229), cells: {
+      probation: c("yes", ppe), intern: c("yes", "Uniform & PPE"), fdc: c("yes", ppe), udc: c("yes", ppe) } },
+    { key: "medical", label: "Medical / infirmary", law: law(242), cells: {
+      probation: c("yes", med), intern: c("yes", "Factory infirmary & nurse"), fdc: c("yes", med), udc: c("yes", med) } },
+    { key: "notice", label: "Notice period", law: law(75), cells: {
+      probation: c("no", "None during probation"), intern: c("partial", "Per internship agreement"),
+      fdc: c("partial", "10 days (> 6 months) · 15 days (> 1 year) before end"), udc: c("yes", "7 days → 3 months by length of service") } },
+    { key: "probation", label: "Probation period", law: law(68), cells: {
+      probation: c("partial", "Max 1 month workers · 2 months specialised · 3 months staff"), intern: c("no", "No probation"), fdc: c("yes", "Completed"), udc: c("yes", "Completed") } },
   ];
 }
 
@@ -130,11 +133,11 @@ function personValues(p, kind, basic, P, today, bal) {
   const dayWage = basic / 26;
   // Seniority indemnity: UDC, 7.5 days in June and in December, pro rata for service inside the half-year.
   const y = today.getUTCFullYear(), m = today.getUTCMonth();
-  const half = m < 6 ? { end: new Date(Date.UTC(y, 5, 30)), start: new Date(Date.UTC(y, 0, 1)), label: `June ${y}` } : { end: new Date(Date.UTC(y, 11, 31)), start: new Date(Date.UTC(y, 6, 1)), label: `December ${y}` };
+  const half = m < 6 ? { end: new Date(Date.UTC(y, 5, 30)), start: new Date(Date.UTC(y, 0, 1)), label: "June {a}", year: y } : { end: new Date(Date.UTC(y, 11, 31)), start: new Date(Date.UTC(y, 6, 1)), label: "December {a}", year: y };
   let si = null;
   if (kind === "udc" && hire && hire <= half.end) {
     const served = Math.min(6, monthsBetween(hire > half.start ? hire : half.start, half.end));
-    si = { when: half.label, amount: dayWage * (P.siDays / 2) * (served / 6), days: (P.siDays / 2) * (served / 6) };
+    si = { when: half.label, year: half.year, amount: dayWage * (P.siDays / 2) * (served / 6), days: (P.siDays / 2) * (served / 6) };
   }
   const fdcAccrued = kind === "fdc" ? (basic + allowances + senBonus) * months * (P.fdcPct / 100) : 0;
   const probEnd = hire ? addMonths(hire, probationMonths(p)) : null;
@@ -155,6 +158,7 @@ function Cell({ s, text }) {
 }
 
 export default function BenefitContract({ tab, side }) {
+  const { language: L } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const params = new URLSearchParams(location.search);
@@ -173,8 +177,8 @@ export default function BenefitContract({ tab, side }) {
       get("/api/hr-pay-profiles").catch(() => ({})),
       get(`/api/hr-leave?register=${today.getUTCFullYear()}`).catch(() => ({ balances: [] })),
     ]).then(([wf, dir, ind, pay, leave]) => {
-      const basic = new Map();
-      for (const g of [...(dir.departments || []), ...(ind.departments || [])]) for (const p of g.people || []) basic.set(p.no, p.basic);
+      const basic = new Map(), group = new Map();
+      for (const [gk, src] of [["direct", dir], ["indirect", ind]]) for (const g of src.departments || []) for (const p of g.people || []) { basic.set(p.no, p.basic); group.set(p.no, gk); }
       const cat = Object.fromEntries((pay.allowances || []).map((a) => [a.key, a.amount]));
       const base = { ...DEFAULT_POLICY, minWage: dir.minWage || DEFAULT_POLICY.minWage };
       if (cat.attendance != null) base.attendance = cat.attendance;
@@ -183,18 +187,18 @@ export default function BenefitContract({ tab, side }) {
       if (cat.ot_meal != null) base.otMeal = cat.ot_meal;
       if (cat.child) base.child = cat.child;
       if (cat.seniority_indemnity) base.siDays = cat.seniority_indemnity;
-      setData({ people: wf.items || [], basic, base, balances: new Map((leave.balances || []).map((b) => [b.no, b])) });
+      setData({ people: wf.items || [], basic, group, base, balances: new Map((leave.balances || []).map((b) => [b.no, b])) });
     }).catch((e) => setErr(e?.message || "Could not load the benefit data."));
   };
   useEffect(load, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const P = useMemo(() => ({ ...(data?.base || DEFAULT_POLICY), ...overrides }), [data, overrides]);
-  const matrix = useMemo(() => buildMatrix(P), [P]);
-  const rows = useMemo(() => (data ? data.people.map((p) => {
+  const matrix = useMemo(() => buildMatrix(P, L), [P, L]);
+  const rows = useMemo(() => (data ? data.people.filter((p) => side === "all" || (data.group.get(p.no) || "direct") === side).map((p) => {
     const kind = contractKind(p);
     const basic = data.basic.get(p.no) || (kind === "probation" ? P.minWageProbation : P.minWage);
     return { p, kind, basic, v: personValues(p, kind, basic, P, today, data.balances.get(p.no)) };
-  }) : []), [data, P, today]);
+  }) : []), [data, P, today, side]);
 
   const summary = useMemo(() => {
     const count = Object.fromEntries(KINDS.map((k) => [k, 0]));
@@ -204,12 +208,12 @@ export default function BenefitContract({ tab, side }) {
     for (const r of rows) {
       count[r.kind] += 1;
       cost += r.v.monthlyCost;
-      if (r.v.si) { siTotal += r.v.si.amount; siPeople += 1; siWhen = r.v.si.when; }
+      if (r.v.si) { siTotal += r.v.si.amount; siPeople += 1; siWhen = tb(L, r.v.si.when, { a: r.v.si.year }); }
       if (r.kind === "probation" && r.v.probEnd && r.v.probEnd >= today && r.v.probEnd <= in30) probEnding.push(r);
     }
     probEnding.sort((a, b) => a.v.probEnd - b.v.probEnd);
     return { count, cost, siTotal, siPeople, siWhen, probEnding };
-  }, [rows, today]);
+  }, [rows, today, L]);
 
   const openPerson = (no) => navigate(`${location.pathname}?${new URLSearchParams({ ...(params.get("group") ? { group: params.get("group") } : {}), tab: "employee", emp: no })}`, { replace: true });
 
@@ -218,11 +222,11 @@ export default function BenefitContract({ tab, side }) {
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto bg-slate-50 px-2.5 md:px-4 lg:px-6 py-3 space-y-3">
-      <Summary summary={summary} onPerson={openPerson} />
+      <Summary summary={summary} onPerson={openPerson} L={L} />
       {tab === "contract" ? (
-        <Matrix matrix={matrix} count={summary.count} side={side} onEdit={() => setEditing(true)} edited={Object.keys(overrides).length > 0} />
+        <Matrix L={L} matrix={matrix} count={summary.count} side={side} onEdit={() => setEditing(true)} edited={Object.keys(overrides).length > 0} />
       ) : (
-        <EmployeeBenefits rows={rows} matrix={matrix} P={P} selected={params.get("emp")} onPick={openPerson} today={today} />
+        <EmployeeBenefits L={L} rows={rows} matrix={matrix} P={P} selected={params.get("emp")} onPick={openPerson} today={today} />
       )}
       {editing && <PolicyEditor P={P} base={data.base} overrides={overrides} onClose={() => setEditing(false)}
         onSave={(o) => { setOverrides(o); try { localStorage.setItem(POLICY_KEY, JSON.stringify(o)); } catch {} setEditing(false); }} />}
@@ -230,7 +234,7 @@ export default function BenefitContract({ tab, side }) {
   );
 }
 
-function Summary({ summary, onPerson }) {
+function Summary({ summary, onPerson, L }) {
   const { count, cost, siTotal, siPeople, siWhen, probEnding } = summary;
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
@@ -253,14 +257,14 @@ function Summary({ summary, onPerson }) {
       <div className="rounded-xl border border-slate-200 bg-white p-3">
         <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400"><CalendarClock size={13} /><span>Next seniority indemnity payout</span></div>
         <div className="mt-1 text-2xl font-black text-emerald-700">{usd0(siTotal)}</div>
-        <div className="text-[11px] text-slate-500">{siWhen} · {siPeople} <span>UDC staff</span></div>
+        <div className="text-[11px] text-slate-500">{tb(L, "{a} · {b} UDC staff", { a: siWhen, b: siPeople })}</div>
       </div>
       <div className="rounded-xl border border-slate-200 bg-white p-3">
         <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400"><Hourglass size={13} /><span>Probation ending in 30 days</span></div>
         <div className="mt-1 text-2xl font-black text-amber-600">{probEnding.length}</div>
         <div className="flex flex-wrap gap-1 mt-0.5">
           {probEnding.slice(0, 4).map((r) => (
-            <button key={r.p.no} onClick={() => onPerson(r.p.no)} className="text-[11px] rounded-full border border-amber-200 bg-amber-50 text-amber-800 px-2 py-0.5 hover:bg-amber-100">{r.p.name_en} · {fmt(r.v.probEnd)}</button>
+            <button key={r.p.no} onClick={() => onPerson(r.p.no)} className="text-[11px] rounded-full border border-amber-200 bg-amber-50 text-amber-800 px-2 py-0.5 hover:bg-amber-100">{r.p.name_en} · {fmtDate(L, r.v.probEnd)}</button>
           ))}
           {probEnding.length > 4 && <span className="text-[11px] text-slate-400">+{probEnding.length - 4}</span>}
         </div>
@@ -269,13 +273,13 @@ function Summary({ summary, onPerson }) {
   );
 }
 
-function Matrix({ matrix, count, side, onEdit, edited }) {
+function Matrix({ L, matrix, count, side, onEdit, edited }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
       <div className="px-3 md:px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center gap-2">
         <h3 className="text-base font-black text-slate-800">Benefits by contract type</h3>
         <span className="text-[11px] rounded-full bg-slate-100 text-slate-500 px-2 py-0.5 font-semibold">Demo / illustrative · Cambodian Labour Law & garment sector practice</span>
-        {side === "indirect" && <span className="text-[11px] text-slate-500">Office staff: same law rows; supervisors and managers get position / phone allowances instead of attendance & transport.</span>}
+        {side === "indirect" && <span className="text-[11px] text-slate-500">{tb(L, "Office staff: same law rows; supervisors and managers get position / phone allowances instead of attendance & transport.")}</span>}
         <div className="ml-auto flex items-center gap-3 text-[11px] text-slate-500">
           <span className="flex items-center gap-1"><Check size={12} className="text-emerald-600" /><span>Eligible</span></span>
           <span className="flex items-center gap-1"><CircleDot size={12} className="text-amber-600" /><span>Partial</span></span>
@@ -311,15 +315,15 @@ function Matrix({ matrix, count, side, onEdit, edited }) {
       <div className="px-3 md:px-4 py-2.5 border-t border-slate-100 bg-indigo-50/40 text-[12px] text-slate-600 flex items-start gap-2">
         <Info size={14} className="text-indigo-500 mt-0.5 shrink-0" />
         <div>
-          <span className="font-bold">After probation:</span> <span>annual leave can be taken, the probation wage rises to the regular minimum wage, notice periods apply, and service counts from the first day for the seniority bonus and indemnity.</span>{" "}
-          <span className="font-bold">FDC → UDC:</span> <span>after 2 years (or renewals beyond 2 years) the contract becomes UDC; the completion indemnity is paid and the seniority indemnity starts.</span>
+          <span className="font-bold">After probation:</span> <span>{tb(L, "annual leave can be taken, the probation wage rises to the regular minimum wage, notice periods apply, and service counts from the first day for the seniority bonus and indemnity.")}</span>{" "}
+          <span className="font-bold">FDC → UDC:</span> <span>{tb(L, "after 2 years (or renewals beyond 2 years) the contract becomes UDC; the completion indemnity is paid and the seniority indemnity starts.")}</span>
         </div>
       </div>
     </div>
   );
 }
 
-function EmployeeBenefits({ rows, matrix, P, selected, onPick, today }) {
+function EmployeeBenefits({ L, rows, matrix, P, selected, onPick, today }) {
   const [q, setQ] = useState("");
   const [kindF, setKindF] = useState("");
   const list = useMemo(() => {
@@ -355,31 +359,33 @@ function EmployeeBenefits({ rows, matrix, P, selected, onPick, today }) {
           {list.length === 0 && <div className="text-center text-sm text-slate-400 py-8">No one found.</div>}
         </div>
       </div>
-      <div className="flex-1 min-w-0">{cur ? <PersonBenefits r={cur} matrix={matrix} P={P} today={today} /> : null}</div>
+      <div className="flex-1 min-w-0">{cur ? <PersonBenefits L={L} r={cur} matrix={matrix} P={P} today={today} /> : null}</div>
     </div>
   );
 }
 
-function PersonBenefits({ r, matrix, P, today }) {
+function PersonBenefits({ L, r, matrix, P, today }) {
+  const x = (en, vars) => tb(L, en, vars);
   const { p, kind, basic, v } = r;
   const [target, setTarget] = useState(kind === "udc" ? "fdc" : "udc");
   useEffect(() => { setTarget(kind === "udc" ? "fdc" : "udc"); }, [kind, p.no]);
   const hire = D(p.hire_date);
-  const tenure = hire && hire <= today ? `${Math.floor(v.months / 12)}y ${Math.floor(v.months % 12)}m` : "Starts soon";
+  const tenure = hire && hire <= today ? x("{a}y {b}m", { a: Math.floor(v.months / 12), b: Math.floor(v.months % 12) }) : x("Starts soon");
   const female = String(p.sex).toUpperCase() === "F";
+  const pm = (n) => x("{a} / month", { a: usd(n) });
   const items = [
-    ["Basic wage", basic < (kind === "probation" ? P.minWageProbation : P.minWage) && kind !== "intern" ? "Below minimum — raised to the minimum in payroll" : "At or above the minimum wage", kind === "intern" ? `${usd(P.internStipend)} stipend` : `${usd(basic)} / month`, true],
-    ["Attendance bonus", kind === "intern" ? "Not paid to interns" : v.allowances ? "If no unauthorised absence" : "Staff package (position / phone instead)", v.allowances ? `${usd(P.attendance)} / month` : "—", !!v.allowances],
-    ["Transport & accommodation", v.allowances ? "Garment sector Prakas" : "—", v.allowances ? `${usd(P.transport + P.transportTemp)} / month` : "—", !!v.allowances],
-    ["Seniority bonus", kind === "fdc" || kind === "udc" ? `${Math.floor(v.years)} completed years of service` : "Starts in the 2nd year of service", v.senBonus ? `${usd(v.senBonus)} / month` : "—", !!v.senBonus],
-    ["Annual leave", kind === "intern" ? "N/A · Internship · No AL entitlement" : v.al ? `Accrued ${v.al.accrued} · taken ${v.al.taken}` : "1.5 days / month", kind === "intern" ? "N/A" : v.al ? `${v.al.available} days available` : "—", kind !== "intern"],
-    ["Seniority indemnity", kind === "udc" ? `Next payout ${v.si?.when || "—"} · ${(v.si?.days || 0).toFixed(1)} days` : "UDC only", v.si ? usd(v.si.amount) : "—", kind === "udc"],
-    ["FDC completion indemnity", kind === "fdc" ? `${P.fdcPct}% of wages paid so far` : "FDC only", kind === "fdc" ? `${usd(v.fdcAccrued)} accrued` : "—", kind === "fdc"],
-    ["NSSF — employee", kind === "intern" ? "No pension contribution" : `Pension 2% of ${usd(v.nssfBase)}`, kind === "intern" ? "—" : `${usd(v.nssf.ee)} / month`, kind !== "intern"],
-    ["NSSF — employer", kind === "intern" ? "Occupational risk 0.8% + health 2.6%" : "Pension 2% + risk 0.8% + health 2.6%", `${usd(v.nssf.erPension + v.nssf.risk + v.nssf.health)} / month`, true],
-    ...(female ? [["Maternity leave", v.months >= 12 ? "90 days · employer 50% · NSSF 70%" : v.months >= 9 ? "90 days · NSSF 70% (employer 50% after 1 year)" : "90 days · after 9 months' contributions for NSSF 70%", "90 days", kind !== "intern"]] : []),
-    ["Notice period", "Labour Law Art. 75", v.notice, kind === "udc" || kind === "fdc"],
-    ...(kind === "probation" ? [["Probation ends", `${probationMonths(p)} month(s) for this job`, fmt(v.probEnd), true]] : []),
+    ["Basic wage", x(basic < (kind === "probation" ? P.minWageProbation : P.minWage) && kind !== "intern" ? "Below minimum — raised to the minimum in payroll" : "At or above the minimum wage"), kind === "intern" ? x("{a} stipend", { a: usd(P.internStipend) }) : pm(basic), true],
+    ["Attendance bonus", x(kind === "intern" ? "Not paid to interns" : v.allowances ? "If no unauthorised absence" : "Staff package (position / phone instead)"), v.allowances ? pm(P.attendance) : "—", !!v.allowances],
+    ["Transport & accommodation", v.allowances ? x("Garment sector Prakas") : "—", v.allowances ? pm(P.transport + P.transportTemp) : "—", !!v.allowances],
+    ["Seniority bonus", kind === "fdc" || kind === "udc" ? x("{a} completed years of service", { a: Math.floor(v.years) }) : x("Starts in the 2nd year of service"), v.senBonus ? pm(v.senBonus) : "—", !!v.senBonus],
+    ["Annual leave", kind === "intern" ? x("N/A · Internship · No AL entitlement") : v.al ? x("Accrued {a} · taken {b}", { a: v.al.accrued, b: v.al.taken }) : x("1.5 days / month"), kind === "intern" ? x("N/A") : v.al ? x("{a} days available", { a: v.al.available }) : "—", kind !== "intern"],
+    ["Seniority indemnity", kind === "udc" ? x("Next payout {a} · {b} days", { a: v.si ? x(v.si.when, { a: v.si.year }) : "—", b: (v.si?.days || 0).toFixed(1) }) : x("UDC only"), v.si ? usd(v.si.amount) : "—", kind === "udc"],
+    ["FDC completion indemnity", kind === "fdc" ? x("{a}% of wages paid so far", { a: P.fdcPct }) : x("FDC only"), kind === "fdc" ? x("{a} accrued", { a: usd(v.fdcAccrued) }) : "—", kind === "fdc"],
+    ["NSSF — employee", kind === "intern" ? x("No pension contribution") : x("Pension 2% of {a}", { a: usd(v.nssfBase) }), kind === "intern" ? "—" : pm(v.nssf.ee), kind !== "intern"],
+    ["NSSF — employer", x(kind === "intern" ? "Occupational risk 0.8% + health 2.6%" : "Pension 2% + risk 0.8% + health 2.6%"), pm(v.nssf.erPension + v.nssf.risk + v.nssf.health), true],
+    ...(female ? [["Maternity leave", x(v.months >= 12 ? "90 days · employer 50% · NSSF 70%" : v.months >= 9 ? "90 days · NSSF 70% (employer 50% after 1 year)" : "90 days · after 9 months' contributions for NSSF 70%"), x("90 days"), kind !== "intern"]] : []),
+    ["Notice period", x("Labour Law Art. {a}", { a: 75 }), x(v.notice), kind === "udc" || kind === "fdc"],
+    ...(kind === "probation" ? [["Probation ends", x("{a} month(s) for this job", { a: probationMonths(p) }), fmtDate(L, v.probEnd), true]] : []),
   ];
   const diff = matrix.filter((row) => row.cells[kind][0] !== row.cells[target][0]);
   const rank = { no: 0, partial: 1, yes: 2 };
@@ -394,7 +400,7 @@ function PersonBenefits({ r, matrix, P, today }) {
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2 text-xs">
           <span className={`rounded-full border px-2.5 py-0.5 font-black ${KIND_TONE[kind]}`}>{KIND_LABEL[kind]}</span>
-          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-600"><span>Joined</span> {fmt(hire)}</span>
+          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-600"><span>Joined</span> {fmtDate(L, hire)}</span>
           <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-600"><span>Tenure</span> {tenure}</span>
           <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 font-bold text-indigo-700"><span>Benefit cost</span> {usd(v.monthlyCost)} / <span>month</span></span>
         </div>

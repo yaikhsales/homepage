@@ -80,7 +80,7 @@ const YHR = ({ onBack }) => {
   const [showAttendantSubMenu, setShowAttendantSubMenu] = useState(false);
   const [showFWCMSSubMenu, setShowFWCMSSubMenu] = useState(false);
   // Back from Benefits Direct/Indirect returns to this Benefit sub-menu: the YHR history entry remembers it.
-  const [showBenefitSubMenu, setShowBenefitSubMenu] = useState(() => window.history.state?.usr?.yhrSub === "benefit");
+  const [showBenefitSubMenu, setShowBenefitSubMenu] = useState(false); // sub-menu retired 2026-12-21
   const openBenefitGroup = (g) => {
     navigate(window.location.pathname.replace(/^\/experience/, ""), { replace: true, state: { yhrSub: "benefit" } });
     navigate(`/dashboard/benefit-profile?group=${g}`);
@@ -390,8 +390,8 @@ const YHR = ({ onBack }) => {
                               // FWCMS is now an agent page (Gamini 12-16).
                               navigate("/dashboard/gov-agent/fwcms");
                             } else if (module.title === "Benefit Profile") {
-                              // Two choices: Benefits Direct / Benefits Indirect (Gamini 12-16).
-                              setShowBenefitSubMenu(true);
+                              // One combined page with an All / Direct / Indirect filter (Gamini 2026-12-21; the two-tile sub-menu is gone).
+                              navigate("/dashboard/benefit-profile");
                             }
                           } else {
                             // Navigate to respective module pages
@@ -664,7 +664,7 @@ const YHR = ({ onBack }) => {
                 <span>{t("back")} </span>
               </button>
               <h2 className="text-xl font-bold text-gray-800">
-                {t("benefit_profile")}
+                Benefit Profile
               </h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

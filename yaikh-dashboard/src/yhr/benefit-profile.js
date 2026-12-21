@@ -30,7 +30,8 @@ const initials = (n) => String(n || "?").split(/\s+/).map((x) => x[0]).slice(0, 
 export default function BenefitProfile({ onBack }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const side = new URLSearchParams(location.search).get("group") === "indirect" ? "indirect" : "direct";
+  // One page (Gamini 2026-12-21): All / Direct / Indirect filter; old ?group=direct|indirect links preset it.
+  const side = ["direct", "indirect"].includes(new URLSearchParams(location.search).get("group")) ? new URLSearchParams(location.search).get("group") : "all";
   // Tabs (Gamini 2026-12-21): By contract type (default) · Employee benefits · People & packages (the per-person pay editor below).
   const tab = ["contract", "employee", "people"].includes(new URLSearchParams(location.search).get("tab")) ? new URLSearchParams(location.search).get("tab") : "contract";
   const setTab = (t) => { const sp = new URLSearchParams(location.search); sp.set("tab", t); if (t !== "employee") sp.delete("emp"); navigate(`${location.pathname}?${sp}`, { replace: true }); };
@@ -45,14 +46,16 @@ export default function BenefitProfile({ onBack }) {
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [selectedDocument, setSelectedDocument] = useState(null);
 
-  const load = useCallback(() => fetch(`/api/hr-benefit-people?group=${side}`).then((r) => r.json()).then((d) => {
+  const load = useCallback(() => (side === "all"
+    ? Promise.all(["direct", "indirect"].map((g) => fetch(`/api/hr-benefit-people?group=${g}`).then((r) => r.json()))).then(([a, b]) => (a?.ok && b?.ok ? { ok: true, departments: [...a.departments, ...b.departments] } : (a?.ok ? b : a)))
+    : fetch(`/api/hr-benefit-people?group=${side}`).then((r) => r.json())).then((d) => {
     if (!d?.ok) throw new Error(d?.error || "The server did not answer.");
     setLoadErr("");
     setDeps(d.departments);
     setDept((cur) => (d.departments.some((g) => g.dept === cur) ? cur : d.departments[0]?.dept || ""));
   }).catch((e) => { setLoadErr(e?.message && !/JSON|fetch/i.test(e.message) ? e.message : "Could not load the people list."); setDeps((cur) => cur || []); }), [side]);
   const retry = () => { setLoadErr(""); setDeps(null); load(); };
-  const switchSide = (g) => { setDeps(null); setOpen(null); setQ(""); setTeam(""); setTicked(new Set()); navigate(`${location.pathname}?group=${g}&tab=${tab}`, { replace: true }); };
+  const switchSide = (g) => { setDeps(null); setOpen(null); setQ(""); setTeam(""); setTicked(new Set()); navigate(`${location.pathname}?${g === "all" ? "" : `group=${g}&`}tab=${tab}`, { replace: true }); };
   useEffect(() => { load(); }, [load]);
 
   const handleBack = () => (onBack ? onBack() : navigate(-1));
@@ -71,7 +74,7 @@ export default function BenefitProfile({ onBack }) {
         <div className="flex items-center gap-4">
           <button onClick={handleBack} className="p-2 hover:bg-slate-50 rounded-full text-slate-400 hover:text-slate-600 border border-slate-100 shadow-sm"><ArrowLeft size={20} /></button>
           <div>
-            <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase">{side === "direct" ? "Benefits Direct" : "Benefits Indirect"}</h2>
+            <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase">{side === "all" ? "Benefit Profile" : side === "direct" ? "Benefits Direct" : "Benefits Indirect"}</h2>
             <div className="text-xs text-slate-400">{COMPANY}</div>
           </div>
         </div>
@@ -82,13 +85,13 @@ export default function BenefitProfile({ onBack }) {
       </div>
 
       <div className="px-4 lg:px-6 py-2 border-b border-slate-100 bg-white shrink-0 flex flex-wrap items-center gap-3">
-        <h2 className="text-lg font-black text-slate-800 tracking-tight">{side === "direct" ? "Benefits Direct" : "Benefits Indirect"}</h2>
-        <span className="text-xs text-slate-400">{side === "direct" ? "Production departments" : "Office / corporate office"} · Direct or Indirect is set per department in HR Settings</span>
+        <h2 className="text-lg font-black text-slate-800 tracking-tight">{side === "all" ? "Benefit Profile" : side === "direct" ? "Benefits Direct" : "Benefits Indirect"}</h2>
+        <span className="text-xs text-slate-400">{side === "all" ? "All staff" : side === "direct" ? "Production departments" : "Office / corporate office"} · Direct or Indirect is set per department in HR Settings</span>
         <div className="ml-auto flex items-center gap-2">
             <button onClick={() => navigate("/dashboard/hr-benefit-deduction")} className="px-3 py-1.5 rounded-lg text-sm font-bold border border-indigo-200 text-indigo-700 hover:bg-indigo-50" title="This month's one-off bonuses, retro pay, advances, union fees and other deductions">Benefit &amp; Deduction Entry</button>
             <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden text-sm font-bold">
-            {[["direct", "Direct · production"], ["indirect", "Indirect · office"]].map(([g, l]) => (
-              <button key={g} onClick={() => g !== side && switchSide(g)} className={`px-3 py-1.5 ${side === g ? (g === "direct" ? "bg-orange-500 text-white" : "bg-teal-600 text-white") : "bg-white text-slate-500 hover:bg-slate-50"}`}>{l}</button>
+            {[["all", "All"], ["direct", "Direct · production"], ["indirect", "Indirect · office"]].map(([g, l]) => (
+              <button key={g} onClick={() => g !== side && switchSide(g)} className={`px-3 py-1.5 ${side === g ? (g === "all" ? "bg-indigo-600 text-white" : g === "direct" ? "bg-orange-500 text-white" : "bg-teal-600 text-white") : "bg-white text-slate-500 hover:bg-slate-50"}`}>{l}</button>
             ))}
           </div>
         </div>
@@ -126,7 +129,7 @@ export default function BenefitProfile({ onBack }) {
           ) : (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-base font-black text-slate-800 mr-1">{q ? `Search all ${side} departments` : dept}</h3>
+                <h3 className="text-base font-black text-slate-800 mr-1">{q ? (side === "all" ? "Search all departments" : `Search all ${side} departments`) : dept}</h3>
                 {!q && group?.km && <span className="text-xs text-slate-400 mr-1">{group.km} · {group.zh}</span>}
                 {!q && (group?.teams || []).length > 0 && ["", ...group.teams].map((t) => (
                   <button key={t || "all"} onClick={() => { setTeam(t); setTicked(new Set()); }} className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${team === t ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-slate-300 text-slate-600"}`}>{t || "All teams"}</button>

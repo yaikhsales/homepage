@@ -1,71 +1,506 @@
 {
-"By contract type": ["តាមប្រភេទកិច្ចសន្យា", "按合同类型", "Theo loại hợp đồng", "Ayon sa uri ng kontrata", "Mengikut jenis kontrak"],
-"Employee benefits": ["អត្ថប្រយោជន៍បុគ្គលិក", "员工福利", "Phúc lợi nhân viên", "Mga benepisyo ng empleyado", "Faedah pekerja"],
-"People & packages": ["បុគ្គលិក និងកញ្ចប់ប្រាក់ឈ្នួល", "人员与薪酬包", "Nhân sự & gói lương", "Mga tao at pakete", "Pekerja & pakej"],
-"Benefits by contract type": ["អត្ថប្រយោជន៍តាមប្រភេទកិច្ចសន្យា", "按合同类型的福利", "Phúc lợi theo loại hợp đồng", "Mga benepisyo ayon sa uri ng kontrata", "Faedah mengikut jenis kontrak"],
-"Demo / illustrative · Cambodian Labour Law & garment sector practice": ["សាកល្បង / ឧទាហរណ៍ · ច្បាប់ការងារកម្ពុជា និងការអនុវត្តវិស័យកាត់ដេរ", "演示 / 示例 · 柬埔寨劳动法与制衣业惯例", "Minh họa · Luật Lao động Campuchia & thực tiễn ngành may", "Demo / halimbawa · Batas Paggawa ng Cambodia at kasanayan sa garment", "Demo / contoh · Undang-undang Buruh Kemboja & amalan sektor pakaian"],
-"Eligible": ["មានសិទ្ធិ", "享有", "Được hưởng", "Karapat-dapat", "Layak"],
-"Partial": ["ផ្នែកខ្លះ", "部分", "Một phần", "Bahagya", "Sebahagian"],
-"Not eligible": ["គ្មានសិទ្ធិ", "不享有", "Không được hưởng", "Hindi karapat-dapat", "Tidak layak"],
-"Edit policy": ["កែគោលការណ៍", "编辑政策", "Sửa chính sách", "I-edit ang patakaran", "Sunting dasar"],
-"Benefit": ["អត្ថប្រយោជន៍", "福利", "Phúc lợi", "Benepisyo", "Faedah"],
-"Minimum wage": ["ប្រាក់ឈ្នួលអប្បបរមា", "最低工资", "Lương tối thiểu", "Minimum na sahod", "Gaji minimum"],
-"Attendance bonus": ["ប្រាក់រង្វាន់វត្តមាន", "全勤奖", "Thưởng chuyên cần", "Bonus sa pagdalo", "Bonus kehadiran"],
-"Seniority bonus": ["ប្រាក់អតីតភាពការងារ", "工龄奖", "Thưởng thâm niên", "Bonus sa seniority", "Bonus kekananan"],
-"Seniority indemnity": ["ប្រាក់បំណាច់អតីតភាព", "工龄补偿金", "Trợ cấp thâm niên", "Indemnity sa seniority", "Pampasan kekananan"],
-"FDC completion indemnity": ["ប្រាក់បំណាច់បញ្ចប់កិច្ចសន្យា FDC", "定期合同期满补偿", "Trợ cấp kết thúc HĐ FDC", "Indemnity sa pagtatapos ng FDC", "Pampasan tamat FDC"],
-"Transport & accommodation": ["ប្រាក់ធ្វើដំណើរ និងស្នាក់នៅ", "交通与住宿补贴", "Đi lại & chỗ ở", "Transportasyon at tirahan", "Pengangkutan & penginapan"],
-"Meal / OT meal": ["អាហារ / អាហារថែមម៉ោង", "餐补 / 加班餐", "Bữa ăn / bữa ăn tăng ca", "Pagkain / OT meal", "Makan / makan lebih masa"],
-"Overtime pay": ["ប្រាក់ថែមម៉ោង", "加班费", "Lương tăng ca", "Bayad sa overtime", "Bayaran lebih masa"],
-"Annual leave": ["ច្បាប់ឈប់សម្រាកប្រចាំឆ្នាំ", "年假", "Nghỉ phép năm", "Taunang leave", "Cuti tahunan"],
-"Public holidays": ["ថ្ងៃបុណ្យសាធារណៈ", "公共假日", "Ngày lễ", "Mga pista opisyal", "Cuti umum"],
-"Sick leave": ["ច្បាប់ឈឺ", "病假", "Nghỉ ốm", "Sick leave", "Cuti sakit"],
-"Special leave": ["ច្បាប់ពិសេស", "特别假", "Nghỉ đặc biệt", "Espesyal na leave", "Cuti khas"],
-"Maternity leave": ["ច្បាប់សម្រាកលំហែមាតុភាព", "产假", "Nghỉ thai sản", "Maternity leave", "Cuti bersalin"],
-"Breastfeeding & childcare": ["ការបំបៅដោះ និងថែទាំកូន", "哺乳与托儿", "Cho con bú & chăm sóc trẻ", "Pagpapasuso at pag-aalaga ng bata", "Penyusuan & penjagaan anak"],
-"NSSF": ["ប.ស.ស", "国家社会保障基金", "NSSF", "NSSF", "NSSF"],
-"Uniform & PPE": ["ឯកសណ្ឋាន និងឧបករណ៍ការពារ", "工服与防护用品", "Đồng phục & BHLĐ", "Uniporme at PPE", "Pakaian seragam & PPE"],
-"Medical / infirmary": ["សុខាភិបាល / បន្ទប់ពេទ្យ", "医疗 / 医务室", "Y tế / phòng y tế", "Medikal / klinika", "Perubatan / klinik"],
-"Notice period": ["រយៈពេលជូនដំណឹងមុន", "通知期", "Thời hạn báo trước", "Panahon ng abiso", "Tempoh notis"],
-"Probation period": ["រយៈពេលសាកល្បង", "试用期", "Thời gian thử việc", "Panahon ng probation", "Tempoh percubaan"],
-"Headcount by contract type": ["ចំនួនបុគ្គលិកតាមប្រភេទកិច្ចសន្យា", "按合同类型人数", "Số người theo loại HĐ", "Bilang ayon sa uri ng kontrata", "Bilangan mengikut jenis kontrak"],
-"Benefit cost per month": ["ចំណាយអត្ថប្រយោជន៍ប្រចាំខែ", "每月福利成本", "Chi phí phúc lợi mỗi tháng", "Gastos sa benepisyo bawat buwan", "Kos faedah sebulan"],
-"Estimate": ["ការប៉ាន់ស្មាន", "估算", "Ước tính", "Tantiya", "Anggaran"],
-"allowances, seniority, NSSF employer, indemnity accrual": ["ប្រាក់ឧបត្ថម្ភ អតីតភាព ប.ស.ស ផ្នែកនិយោជក ប្រាក់បំណាច់", "津贴、工龄、雇主社保、补偿计提", "phụ cấp, thâm niên, NSSF chủ, trích trợ cấp", "allowance, seniority, NSSF ng employer, indemnity", "elaun, kekananan, NSSF majikan, akruan pampasan"],
-"Next seniority indemnity payout": ["ការបើកប្រាក់បំណាច់អតីតភាពលើកក្រោយ", "下次工龄补偿发放", "Lần chi trợ cấp thâm niên tới", "Susunod na bayad ng seniority indemnity", "Bayaran pampasan kekananan seterusnya"],
-"UDC staff": ["បុគ្គលិក UDC", "无固定期限员工", "nhân viên UDC", "UDC na kawani", "kakitangan UDC"],
-"Probation ending in 30 days": ["សាកល្បងបញ្ចប់ក្នុង ៣០ ថ្ងៃ", "30天内试用期结束", "Hết thử việc trong 30 ngày", "Matatapos ang probation sa 30 araw", "Percubaan tamat dalam 30 hari"],
-"After probation:": ["ក្រោយសាកល្បង៖", "试用期后：", "Sau thử việc:", "Pagkatapos ng probation:", "Selepas percubaan:"],
-"Entitlements today": ["សិទ្ធិទទួលបានថ្ងៃនេះ", "今日应享权益", "Quyền lợi hôm nay", "Mga karapatan ngayon", "Kelayakan hari ini"],
-"If the contract type changes": ["ប្រសិនបើប្រភេទកិច្ចសន្យាផ្លាស់ប្តូរ", "如果合同类型变更", "Nếu đổi loại hợp đồng", "Kung magbago ang uri ng kontrata", "Jika jenis kontrak berubah"],
-"Gains": ["ទទួលបាន", "增加", "Được thêm", "Makukuha", "Dapat"],
-"Loses": ["បាត់បង់", "失去", "Mất", "Mawawala", "Hilang"],
-"Benefit cost": ["ចំណាយអត្ថប្រយោជន៍", "福利成本", "Chi phí phúc lợi", "Gastos sa benepisyo", "Kos faedah"],
-"Joined": ["ចូលធ្វើការ", "入职", "Vào làm", "Sumali", "Mula kerja"],
-"Tenure": ["អតីតភាព", "工龄", "Thâm niên", "Tagal ng serbisyo", "Tempoh khidmat"],
-"month": ["ខែ", "月", "tháng", "buwan", "bulan"],
-"Basic wage": ["ប្រាក់ឈ្នួលគោល", "基本工资", "Lương cơ bản", "Batayang sahod", "Gaji pokok"],
-"NSSF — employee": ["ប.ស.ស — បុគ្គលិក", "社保 — 员工", "NSSF — người lao động", "NSSF — empleyado", "NSSF — pekerja"],
-"NSSF — employer": ["ប.ស.ស — និយោជក", "社保 — 雇主", "NSSF — người sử dụng LĐ", "NSSF — employer", "NSSF — majikan"],
-"Probation ends": ["សាកល្បងបញ្ចប់", "试用期结束", "Hết thử việc", "Matatapos ang probation", "Percubaan tamat"],
-"Search name or ID…": ["ស្វែងរកឈ្មោះ ឬលេខ…", "搜索姓名或编号…", "Tìm tên hoặc mã…", "Hanapin ang pangalan o ID…", "Cari nama atau ID…"],
-"No change in benefits.": ["គ្មានការផ្លាស់ប្តូរអត្ថប្រយោជន៍។", "福利无变化。", "Không thay đổi phúc lợi.", "Walang pagbabago sa benepisyo.", "Tiada perubahan faedah."],
-"Demo — saved in this browser only": ["សាកល្បង — រក្សាទុកតែក្នុងកម្មវិធីរុករកនេះ", "演示 — 仅保存在此浏览器", "Demo — chỉ lưu trên trình duyệt này", "Demo — naka-save lang sa browser na ito", "Demo — disimpan dalam pelayar ini sahaja"],
-"Reset to defaults": ["កំណត់ឡើងវិញ", "恢复默认", "Khôi phục mặc định", "I-reset sa default", "Tetapkan semula"],
-"Default": ["លំនាំដើម", "默认", "Mặc định", "Default", "Lalai"],
-"Benefits ›": ["អត្ថប្រយោជន៍ ›", "福利 ›", "Phúc lợi ›", "Mga benepisyo ›", "Faedah ›"],
-"Not paid to interns": ["មិនផ្តល់ឱ្យកម្មសិក្សាការី", "实习生不享有", "Không áp dụng cho thực tập sinh", "Hindi binabayaran sa intern", "Tidak dibayar kepada pelatih"],
-"Starts in the 2nd year of service": ["ចាប់ពីឆ្នាំទី ២ នៃការងារ", "工作第2年起", "Từ năm làm việc thứ 2", "Magsisimula sa ika-2 taon", "Bermula tahun ke-2"],
-"UDC only": ["សម្រាប់ UDC ប៉ុណ្ណោះ", "仅限无固定期限合同", "Chỉ UDC", "UDC lamang", "UDC sahaja"],
-"FDC only": ["សម្រាប់ FDC ប៉ុណ្ណោះ", "仅限定期合同", "Chỉ FDC", "FDC lamang", "FDC sahaja"],
-"No overtime for interns": ["កម្មសិក្សាការីមិនធ្វើការថែមម៉ោង", "实习生不加班", "Thực tập sinh không tăng ca", "Walang overtime ang intern", "Tiada lebih masa untuk pelatih"],
-"N/A · Internship · No AL entitlement": ["មិនមាន · កម្មសិក្សា · គ្មានសិទ្ធិច្បាប់ប្រចាំឆ្នាំ", "不适用 · 实习 · 无年假", "Không áp dụng · Thực tập · Không có phép năm", "N/A · Internship · Walang AL", "T/B · Latihan industri · Tiada cuti tahunan"],
-"With medical certificate": ["មានវិញ្ញាបនបត្រពេទ្យ", "需医疗证明", "Có giấy chứng nhận y tế", "May medical certificate", "Dengan sijil perubatan"],
-"Up to 7 days (family events)": ["រហូតដល់ ៧ ថ្ងៃ (ព្រឹត្តិការណ៍គ្រួសារ)", "最多7天（家事）", "Tối đa 7 ngày (việc gia đình)", "Hanggang 7 araw (pampamilya)", "Sehingga 7 hari (hal keluarga)"],
-"Not covered": ["មិនគ្របដណ្តប់", "不涵盖", "Không áp dụng", "Hindi sakop", "Tidak dilindungi"],
-"Completed": ["បានបញ្ចប់", "已完成", "Đã hoàn thành", "Natapos", "Selesai"],
-"No probation": ["គ្មានការសាកល្បង", "无试用期", "Không thử việc", "Walang probation", "Tiada percubaan"],
-"None during probation": ["គ្មានក្នុងអំឡុងសាកល្បង", "试用期内无", "Không có trong thử việc", "Wala sa probation", "Tiada semasa percubaan"],
-"Per internship agreement": ["តាមកិច្ចព្រមព្រៀងកម្មសិក្សា", "按实习协议", "Theo thỏa thuận thực tập", "Ayon sa kasunduan sa internship", "Mengikut perjanjian latihan"],
-"Paid days off": ["ថ្ងៃឈប់មានប្រាក់ឈ្នួល", "带薪休息", "Nghỉ có lương", "Bayad na day off", "Cuti bergaji"]
+"By contract type": [
+"តាមប្រភេទកិច្ចសន្យា",
+"按合同类型",
+"Theo loại hợp đồng",
+"Ayon sa uri ng kontrata",
+"Mengikut jenis kontrak"
+],
+"Employee benefits": [
+"អត្ថប្រយោជន៍បុគ្គលិក",
+"员工福利",
+"Phúc lợi nhân viên",
+"Mga benepisyo ng empleyado",
+"Faedah pekerja"
+],
+"People & packages": [
+"បុគ្គលិក និងកញ្ចប់ប្រាក់ឈ្នួល",
+"人员与薪酬包",
+"Nhân sự & gói lương",
+"Mga tao at pakete",
+"Pekerja & pakej"
+],
+"Benefits by contract type": [
+"អត្ថប្រយោជន៍តាមប្រភេទកិច្ចសន្យា",
+"按合同类型的福利",
+"Phúc lợi theo loại hợp đồng",
+"Mga benepisyo ayon sa uri ng kontrata",
+"Faedah mengikut jenis kontrak"
+],
+"Demo / illustrative · Cambodian Labour Law & garment sector practice": [
+"សាកល្បង / ឧទាហរណ៍ · ច្បាប់ការងារកម្ពុជា និងការអនុវត្តវិស័យកាត់ដេរ",
+"演示 / 示例 · 柬埔寨劳动法与制衣业惯例",
+"Minh họa · Luật Lao động Campuchia & thực tiễn ngành may",
+"Demo / halimbawa · Batas Paggawa ng Cambodia at kasanayan sa garment",
+"Demo / contoh · Undang-undang Buruh Kemboja & amalan sektor pakaian"
+],
+"Eligible": [
+"មានសិទ្ធិ",
+"享有",
+"Được hưởng",
+"Karapat-dapat",
+"Layak"
+],
+"Partial": [
+"ផ្នែកខ្លះ",
+"部分",
+"Một phần",
+"Bahagya",
+"Sebahagian"
+],
+"Not eligible": [
+"គ្មានសិទ្ធិ",
+"不享有",
+"Không được hưởng",
+"Hindi karapat-dapat",
+"Tidak layak"
+],
+"Edit policy": [
+"កែគោលការណ៍",
+"编辑政策",
+"Sửa chính sách",
+"I-edit ang patakaran",
+"Sunting dasar"
+],
+"Benefit": [
+"អត្ថប្រយោជន៍",
+"福利",
+"Phúc lợi",
+"Benepisyo",
+"Faedah"
+],
+"Minimum wage": [
+"ប្រាក់ឈ្នួលអប្បបរមា",
+"最低工资",
+"Lương tối thiểu",
+"Minimum na sahod",
+"Gaji minimum"
+],
+"Attendance bonus": [
+"ប្រាក់រង្វាន់វត្តមាន",
+"全勤奖",
+"Thưởng chuyên cần",
+"Bonus sa pagdalo",
+"Bonus kehadiran"
+],
+"Seniority bonus": [
+"ប្រាក់អតីតភាពការងារ",
+"工龄奖",
+"Thưởng thâm niên",
+"Bonus sa seniority",
+"Bonus kekananan"
+],
+"Seniority indemnity": [
+"ប្រាក់បំណាច់អតីតភាព",
+"工龄补偿金",
+"Trợ cấp thâm niên",
+"Indemnity sa seniority",
+"Pampasan kekananan"
+],
+"FDC completion indemnity": [
+"ប្រាក់បំណាច់បញ្ចប់កិច្ចសន្យា FDC",
+"定期合同期满补偿",
+"Trợ cấp kết thúc HĐ FDC",
+"Indemnity sa pagtatapos ng FDC",
+"Pampasan tamat FDC"
+],
+"Transport & accommodation": [
+"ប្រាក់ធ្វើដំណើរ និងស្នាក់នៅ",
+"交通与住宿补贴",
+"Đi lại & chỗ ở",
+"Transportasyon at tirahan",
+"Pengangkutan & penginapan"
+],
+"Meal / OT meal": [
+"អាហារ / អាហារថែមម៉ោង",
+"餐补 / 加班餐",
+"Bữa ăn / bữa ăn tăng ca",
+"Pagkain / OT meal",
+"Makan / makan lebih masa"
+],
+"Overtime pay": [
+"ប្រាក់ថែមម៉ោង",
+"加班费",
+"Lương tăng ca",
+"Bayad sa overtime",
+"Bayaran lebih masa"
+],
+"Annual leave": [
+"ច្បាប់ឈប់សម្រាកប្រចាំឆ្នាំ",
+"年假",
+"Nghỉ phép năm",
+"Taunang leave",
+"Cuti tahunan"
+],
+"Public holidays": [
+"ថ្ងៃបុណ្យសាធារណៈ",
+"公共假日",
+"Ngày lễ",
+"Mga pista opisyal",
+"Cuti umum"
+],
+"Sick leave": [
+"ច្បាប់ឈឺ",
+"病假",
+"Nghỉ ốm",
+"Sick leave",
+"Cuti sakit"
+],
+"Special leave": [
+"ច្បាប់ពិសេស",
+"特别假",
+"Nghỉ đặc biệt",
+"Espesyal na leave",
+"Cuti khas"
+],
+"Maternity leave": [
+"ច្បាប់សម្រាកលំហែមាតុភាព",
+"产假",
+"Nghỉ thai sản",
+"Maternity leave",
+"Cuti bersalin"
+],
+"Breastfeeding & childcare": [
+"ការបំបៅដោះ និងថែទាំកូន",
+"哺乳与托儿",
+"Cho con bú & chăm sóc trẻ",
+"Pagpapasuso at pag-aalaga ng bata",
+"Penyusuan & penjagaan anak"
+],
+"NSSF": [
+"ប.ស.ស",
+"国家社会保障基金",
+"NSSF",
+"NSSF",
+"NSSF"
+],
+"Uniform & PPE": [
+"ឯកសណ្ឋាន និងឧបករណ៍ការពារ",
+"工服与防护用品",
+"Đồng phục & BHLĐ",
+"Uniporme at PPE",
+"Pakaian seragam & PPE"
+],
+"Medical / infirmary": [
+"សុខាភិបាល / បន្ទប់ពេទ្យ",
+"医疗 / 医务室",
+"Y tế / phòng y tế",
+"Medikal / klinika",
+"Perubatan / klinik"
+],
+"Notice period": [
+"រយៈពេលជូនដំណឹងមុន",
+"通知期",
+"Thời hạn báo trước",
+"Panahon ng abiso",
+"Tempoh notis"
+],
+"Probation period": [
+"រយៈពេលសាកល្បង",
+"试用期",
+"Thời gian thử việc",
+"Panahon ng probation",
+"Tempoh percubaan"
+],
+"Headcount by contract type": [
+"ចំនួនបុគ្គលិកតាមប្រភេទកិច្ចសន្យា",
+"按合同类型人数",
+"Số người theo loại HĐ",
+"Bilang ayon sa uri ng kontrata",
+"Bilangan mengikut jenis kontrak"
+],
+"Benefit cost per month": [
+"ចំណាយអត្ថប្រយោជន៍ប្រចាំខែ",
+"每月福利成本",
+"Chi phí phúc lợi mỗi tháng",
+"Gastos sa benepisyo bawat buwan",
+"Kos faedah sebulan"
+],
+"Estimate": [
+"ការប៉ាន់ស្មាន",
+"估算",
+"Ước tính",
+"Tantiya",
+"Anggaran"
+],
+"allowances, seniority, NSSF employer, indemnity accrual": [
+"ប្រាក់ឧបត្ថម្ភ អតីតភាព ប.ស.ស ផ្នែកនិយោជក ប្រាក់បំណាច់",
+"津贴、工龄、雇主社保、补偿计提",
+"phụ cấp, thâm niên, NSSF chủ, trích trợ cấp",
+"allowance, seniority, NSSF ng employer, indemnity",
+"elaun, kekananan, NSSF majikan, akruan pampasan"
+],
+"Next seniority indemnity payout": [
+"ការបើកប្រាក់បំណាច់អតីតភាពលើកក្រោយ",
+"下次工龄补偿发放",
+"Lần chi trợ cấp thâm niên tới",
+"Susunod na bayad ng seniority indemnity",
+"Bayaran pampasan kekananan seterusnya"
+],
+"UDC staff": [
+"បុគ្គលិក UDC",
+"无固定期限员工",
+"nhân viên UDC",
+"UDC na kawani",
+"kakitangan UDC"
+],
+"Probation ending in 30 days": [
+"សាកល្បងបញ្ចប់ក្នុង ៣០ ថ្ងៃ",
+"30天内试用期结束",
+"Hết thử việc trong 30 ngày",
+"Matatapos ang probation sa 30 araw",
+"Percubaan tamat dalam 30 hari"
+],
+"After probation:": [
+"ក្រោយសាកល្បង៖",
+"试用期后：",
+"Sau thử việc:",
+"Pagkatapos ng probation:",
+"Selepas percubaan:"
+],
+"Entitlements today": [
+"សិទ្ធិទទួលបានថ្ងៃនេះ",
+"今日应享权益",
+"Quyền lợi hôm nay",
+"Mga karapatan ngayon",
+"Kelayakan hari ini"
+],
+"If the contract type changes": [
+"ប្រសិនបើប្រភេទកិច្ចសន្យាផ្លាស់ប្តូរ",
+"如果合同类型变更",
+"Nếu đổi loại hợp đồng",
+"Kung magbago ang uri ng kontrata",
+"Jika jenis kontrak berubah"
+],
+"Gains": [
+"ទទួលបាន",
+"增加",
+"Được thêm",
+"Makukuha",
+"Dapat"
+],
+"Loses": [
+"បាត់បង់",
+"失去",
+"Mất",
+"Mawawala",
+"Hilang"
+],
+"Benefit cost": [
+"ចំណាយអត្ថប្រយោជន៍",
+"福利成本",
+"Chi phí phúc lợi",
+"Gastos sa benepisyo",
+"Kos faedah"
+],
+"Joined": [
+"ចូលធ្វើការ",
+"入职",
+"Vào làm",
+"Sumali",
+"Mula kerja"
+],
+"Tenure": [
+"អតីតភាព",
+"工龄",
+"Thâm niên",
+"Tagal ng serbisyo",
+"Tempoh khidmat"
+],
+"month": [
+"ខែ",
+"月",
+"tháng",
+"buwan",
+"bulan"
+],
+"Basic wage": [
+"ប្រាក់ឈ្នួលគោល",
+"基本工资",
+"Lương cơ bản",
+"Batayang sahod",
+"Gaji pokok"
+],
+"NSSF — employee": [
+"ប.ស.ស — បុគ្គលិក",
+"社保 — 员工",
+"NSSF — người lao động",
+"NSSF — empleyado",
+"NSSF — pekerja"
+],
+"NSSF — employer": [
+"ប.ស.ស — និយោជក",
+"社保 — 雇主",
+"NSSF — người sử dụng LĐ",
+"NSSF — employer",
+"NSSF — majikan"
+],
+"Probation ends": [
+"សាកល្បងបញ្ចប់",
+"试用期结束",
+"Hết thử việc",
+"Matatapos ang probation",
+"Percubaan tamat"
+],
+"Search name or ID…": [
+"ស្វែងរកឈ្មោះ ឬលេខ…",
+"搜索姓名或编号…",
+"Tìm tên hoặc mã…",
+"Hanapin ang pangalan o ID…",
+"Cari nama atau ID…"
+],
+"No change in benefits.": [
+"គ្មានការផ្លាស់ប្តូរអត្ថប្រយោជន៍។",
+"福利无变化。",
+"Không thay đổi phúc lợi.",
+"Walang pagbabago sa benepisyo.",
+"Tiada perubahan faedah."
+],
+"Demo — saved in this browser only": [
+"សាកល្បង — រក្សាទុកតែក្នុងកម្មវិធីរុករកនេះ",
+"演示 — 仅保存在此浏览器",
+"Demo — chỉ lưu trên trình duyệt này",
+"Demo — naka-save lang sa browser na ito",
+"Demo — disimpan dalam pelayar ini sahaja"
+],
+"Reset to defaults": [
+"កំណត់ឡើងវិញ",
+"恢复默认",
+"Khôi phục mặc định",
+"I-reset sa default",
+"Tetapkan semula"
+],
+"Default": [
+"លំនាំដើម",
+"默认",
+"Mặc định",
+"Default",
+"Lalai"
+],
+"Benefits ›": [
+"អត្ថប្រយោជន៍ ›",
+"福利 ›",
+"Phúc lợi ›",
+"Mga benepisyo ›",
+"Faedah ›"
+],
+"Not paid to interns": [
+"មិនផ្តល់ឱ្យកម្មសិក្សាការី",
+"实习生不享有",
+"Không áp dụng cho thực tập sinh",
+"Hindi binabayaran sa intern",
+"Tidak dibayar kepada pelatih"
+],
+"Starts in the 2nd year of service": [
+"ចាប់ពីឆ្នាំទី ២ នៃការងារ",
+"工作第2年起",
+"Từ năm làm việc thứ 2",
+"Magsisimula sa ika-2 taon",
+"Bermula tahun ke-2"
+],
+"UDC only": [
+"សម្រាប់ UDC ប៉ុណ្ណោះ",
+"仅限无固定期限合同",
+"Chỉ UDC",
+"UDC lamang",
+"UDC sahaja"
+],
+"FDC only": [
+"សម្រាប់ FDC ប៉ុណ្ណោះ",
+"仅限定期合同",
+"Chỉ FDC",
+"FDC lamang",
+"FDC sahaja"
+],
+"No overtime for interns": [
+"កម្មសិក្សាការីមិនធ្វើការថែមម៉ោង",
+"实习生不加班",
+"Thực tập sinh không tăng ca",
+"Walang overtime ang intern",
+"Tiada lebih masa untuk pelatih"
+],
+"N/A · Internship · No AL entitlement": [
+"មិនមាន · កម្មសិក្សា · គ្មានសិទ្ធិច្បាប់ប្រចាំឆ្នាំ",
+"不适用 · 实习 · 无年假",
+"Không áp dụng · Thực tập · Không có phép năm",
+"N/A · Internship · Walang AL",
+"T/B · Latihan industri · Tiada cuti tahunan"
+],
+"With medical certificate": [
+"មានវិញ្ញាបនបត្រពេទ្យ",
+"需医疗证明",
+"Có giấy chứng nhận y tế",
+"May medical certificate",
+"Dengan sijil perubatan"
+],
+"Up to 7 days (family events)": [
+"រហូតដល់ ៧ ថ្ងៃ (ព្រឹត្តិការណ៍គ្រួសារ)",
+"最多7天（家事）",
+"Tối đa 7 ngày (việc gia đình)",
+"Hanggang 7 araw (pampamilya)",
+"Sehingga 7 hari (hal keluarga)"
+],
+"Not covered": [
+"មិនគ្របដណ្តប់",
+"不涵盖",
+"Không áp dụng",
+"Hindi sakop",
+"Tidak dilindungi"
+],
+"Completed": [
+"បានបញ្ចប់",
+"已完成",
+"Đã hoàn thành",
+"Natapos",
+"Selesai"
+],
+"No probation": [
+"គ្មានការសាកល្បង",
+"无试用期",
+"Không thử việc",
+"Walang probation",
+"Tiada percubaan"
+],
+"None during probation": [
+"គ្មានក្នុងអំឡុងសាកល្បង",
+"试用期内无",
+"Không có trong thử việc",
+"Wala sa probation",
+"Tiada semasa percubaan"
+],
+"Per internship agreement": [
+"តាមកិច្ចព្រមព្រៀងកម្មសិក្សា",
+"按实习协议",
+"Theo thỏa thuận thực tập",
+"Ayon sa kasunduan sa internship",
+"Mengikut perjanjian latihan"
+],
+"Paid days off": [
+"ថ្ងៃឈប់មានប្រាក់ឈ្នួល",
+"带薪休息",
+"Nghỉ có lương",
+"Bayad na day off",
+"Cuti bergaji"
+],
+"All staff": [
+"បុគ្គលិកទាំងអស់",
+"全体员工",
+"Tất cả nhân viên",
+"Lahat ng kawani",
+"Semua kakitangan"
+],
+"Search all departments": [
+"ស្វែងរកគ្រប់ផ្នែក",
+"搜索所有部门",
+"Tìm tất cả bộ phận",
+"Hanapin sa lahat ng departamento",
+"Cari semua jabatan"
+],
+"Benefit Profile": [
+"ប្រវត្តិរូបអត្ថប្រយោជន៍",
+"福利档案",
+"Hồ sơ phúc lợi",
+"Profile ng benepisyo",
+"Profil faedah"
+]
 }
