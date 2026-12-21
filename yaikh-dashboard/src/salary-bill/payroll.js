@@ -231,7 +231,7 @@ function Payroll({ batch, onManage }) {
   const act = async (key, body) => {
     setBusy(key);
     try {
-      const d = await fetch(API_RUNS, json({ ym, group, period, by: signer, ...body })).then((r) => r.json());
+      const d = await fetch(API_RUNS, json({ ym, group, period, by: signer, batch_id: batchDoc?.batch_id || undefined, ...body })).then((r) => r.json());
       if (!d.ok) alert(d.error || "Could not save");
       setFrozen((f) => { const c = { ...f }; if (body.dept) delete c[body.dept]; return c; });
       await loadInfo(ym);
@@ -247,7 +247,7 @@ function Payroll({ batch, onManage }) {
   }, [rows, batchDoc, batch, groupDoc, pay]);
   const bulk = async (kind) => {
     setBusy(kind);
-    const post = (body) => fetch(API_RUNS, json({ ym, group, period, by: signer, ...body })).then((r) => r.json()).catch(() => ({ ok: false, error: "Network problem — try again." }));
+    const post = (body) => fetch(API_RUNS, json({ ym, group, period, by: signer, batch_id: batchDoc?.batch_id || undefined, ...body })).then((r) => r.json()).catch(() => ({ ok: false, error: "Network problem — try again." }));
     try {
       let res = [];
       if (kind === "hr") res = await Promise.all(rows.filter((r) => r.status === "draft").map((r) => post({ action: "check", dept: r.dept, lines: r.lines, totals: r.live })));

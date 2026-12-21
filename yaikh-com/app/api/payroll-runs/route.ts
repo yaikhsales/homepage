@@ -19,7 +19,10 @@
  *   GET ?feed=1                     → { ok, today, settings, months[{ ym, rows[batch rows] }] }  (Jan 2026 → now)
  *       row: { id, ym, group, period, dept, identity, people, net, gross, steps{prepared,hr,gm,paid}, deletable, hist, flagged }
  *   POST generate       { ym, group, period, dept?, scope, rate, people, totals, depts[], flagged[], bypass } → batch doc
- *   POST delete_batch   { ym, group, period, dept? } — only before GM approval / Accounting; drops checked runs too
+ *   POST delete_batch   { ym, group, period, dept? } — removes the batch and ONLY the dept runs / group sign-off it created
+ *                       (tagged created_by_batch at insert); runs that existed before are left as they are (unlinked).
+ *                       Refused once a run or sign-off of its own is approved, or the payment is with Accounting.
+ *   check / approve / approve_group accept batch_id: a doc INSERTED by that call is tagged created_by_batch.
  *   POST mark_paid      { ym, group, period, dept? } — after GM approval (demo)
  *   POST import_history — seeds Jan–Oct 2026 paid history batches (demo, idempotent; real runs never touched)
  */
@@ -94,8 +97,8 @@ async function feed(db: Awaited<ReturnType<typeof getDb>>) {
   const today = todayPP();
   const runsC = db.collection(RUNS);
   const [runs, groups, batches, bills] = await Promise.all([
-    runsC.find({ kind: "dept" }, { projection: { _id: 0, ym: 1, group: 1, period: 1, dept: 1, status: 1, "totals.people": 1, "totals.net": 1, "totals.gross": 1 } }).toArray(),
-    runsC.find({ kind: "group" }, { projection: { _id: 0, ym: 1, group: 1, period: 1, status: 1, approved_at: 1, approved_by: 1 } }).toArray(),
+    runsC.find({ kind: "dept" }, { projection: { _id: 0, ym: 1, group: 1, period: 1, dept: 1, status: 1, created_by_batch: 1, "totals.people": 1, "totals.net": 1, "totals.gross": 1 } }).toArray(),
+    runsC.find({ kind: "group" }, { projection: { _id: 0, ym: 1, group: 1, period: 1, status: 1, approved_at: 1, approved_by: 1, created_by_batch: 1 } }).toArray(),
     runsC.find({ kind: BATCH }, { projection: { _id: 0 } }).toArray(),
     db.collection(BILLS).find({}, { projection: { _id: 0, ym: 1, payments: 1 } }).toArray(),
   ]);
@@ -127,10 +130,11 @@ async function feed(db: Awaited<ReturnType<typeof getDb>>) {
     const net = b?.totals?.net != null ? Number(b.totals.net) : sum("net");
     const gross = b?.totals?.gross != null ? Number(b.totals.gross) : sum("gross");
     const locked = !!acct && acct !== "Rejected";
-    const deletable = !hist && !gm && !locked && !rs.some((r) => r.status === "approved");
+    const own = b?.batch_id || "";
+    const deletable = !!b && !hist && !b.paid_at && !locked && !(own && rs.some((r) => r.created_by_batch === own && r.status === "approved")) && !(own && gdoc?.created_by_batch === own);
     return {
       id: k, ym, group, period, dept, identity: b?.identity || identityOf(group, dept), scope: b?.scope || group, people, net, gross, hist,
-      steps: { prepared: true, hr, gm, paid }, acct, locked, deletable, flagged: (b?.flagged || []).length, bypass: !!b?.bypass, rate: b?.rate || null,
+      steps: { prepared: true, hr, gm, paid }, batch_id: own || null, acct, locked, deletable, flagged: (b?.flagged || []).length, bypass: !!b?.bypass, rate: b?.rate || null,
       generated_by: b?.generated_by || null, generated_at: b?.generated_at || null, paid_at: b?.paid_at || null, gm_by: gdoc?.approved_by || null, gm_at: gdoc?.approved_at || null,
       depts: rs.length, drafts: Math.max(0, (want.length || rs.length) - rs.length),
     };
@@ -241,7 +245,7 @@ export async function POST(req: Request) {
       const dept = str(b.dept, 60);
       const key = { kind: BATCH, ym, group, period, dept };
       const gdoc = await runs.findOne({ kind: "group", ym, group, period });
-      const scopeRuns = await runs.find({ kind: "dept", ym, group, period, ...(dept ? { dept } : {}) }, { projection: { _id: 0, dept: 1, status: 1 } }).toArray();
+      const scopeRuns = await runs.find({ kind: "dept", ym, group, period, ...(dept ? { dept } : {}) }, { projection: { _id: 0, dept: 1, status: 1, created_by_batch: 1 } }).toArray();
       const cur = await runs.findOne(key);
       if (action === "generate") {
         if (locked) return bad(`This payment is already ${billStatus}.`, 409);
@@ -253,16 +257,21 @@ export async function POST(req: Request) {
         const flagged = Array.isArray(b.flagged) ? b.flagged.map((d: unknown) => str(d, 20)).filter(Boolean).slice(0, 600) : [];
         const rate = Math.min(10000, Math.max(1000, Number(b.rate) || 4100));
         await runs.updateOne(key, { $set: { ...key, scope: str(b.scope, 60) || group, identity: identityOf(group, dept), people: totals.people || 0, totals, depts, flagged, bypass: !!b.bypass, rate, status: "prepared", generated_by: by, generated_at: at, updatedAt: now },
-          $push: { history: { action: cur ? "regenerate" : "generate", by, at } } as never, $setOnInsert: { createdAt: now } }, { upsert: true });
-        return NextResponse.json({ ok: true, identity: identityOf(group, dept), regenerated: !!cur });
+          $push: { history: { action: cur ? "regenerate" : "generate", by, at } } as never, $setOnInsert: { createdAt: now, batch_id: `B-${ym}-${group}-${period}${dept ? `-${identityOf(group, dept).slice(4)}` : ""}-${now.getTime().toString(36)}` } }, { upsert: true });
+        const saved = await runs.findOne(key, { projection: { _id: 0, batch_id: 1 } });
+        return NextResponse.json({ ok: true, identity: identityOf(group, dept), batch_id: saved?.batch_id || null, regenerated: !!cur });
       }
       if (action === "delete_batch") {
-        if (cur?.hist) return bad("History batches cannot be deleted.", 409);
+        if (!cur) return bad("No batch to delete here.", 404);
+        if (cur.hist) return bad("History batches cannot be deleted.", 409);
+        if (cur.paid_at) return bad("A paid batch cannot be deleted.", 409);
         if (locked) return bad(`Already ${billStatus}.`, 409);
-        if ((!dept && gdoc) || scopeRuns.some((r) => r.status === "approved")) return bad("Approved payroll cannot be deleted — unapprove it in Review first.", 409);
-        await runs.deleteMany({ kind: "dept", ym, group, period, status: { $in: ["checked", "draft"] }, ...(dept ? { dept } : {}) });
+        const own = String(cur.batch_id || "");
+        // only what THIS batch created; runs that existed before it (any status) stay exactly as they are
+        if (own && (scopeRuns.some((r) => r.created_by_batch === own && r.status === "approved") || gdoc?.created_by_batch === own)) return bad("This batch's approvals must be undone in Review first.", 409);
+        const removed = own ? (await runs.deleteMany({ kind: "dept", ym, group, period, created_by_batch: own, status: { $ne: "approved" }, ...(dept ? { dept } : {}) })).deletedCount : 0;
         await runs.deleteOne(key);
-        return NextResponse.json({ ok: true });
+        return NextResponse.json({ ok: true, removed_runs: removed, kept_runs: scopeRuns.length - removed });
       }
       const gmOk = dept ? scopeRuns.some((r) => r.status === "approved") : !!gdoc;
       if (!gmOk) return bad("GM approval comes first.", 409);
@@ -281,7 +290,8 @@ export async function POST(req: Request) {
       if (!depts.length) return bad("depts[] required");
       const ok = await runs.countDocuments({ kind: "dept", ym, group, period, dept: { $in: depts }, status: "approved" });
       if (ok !== depts.length) return bad(`${depts.length - ok} department(s) are not approved yet.`, 409);
-      await runs.updateOne(key, { $set: { ...key, status: "approved", depts, approved_by: by, approved_at: at, updatedAt: now } }, { upsert: true });
+      const bid = str(b.batch_id, 80);
+      await runs.updateOne(key, { $set: { ...key, status: "approved", depts, approved_by: by, approved_at: at, updatedAt: now }, ...(bid ? { $setOnInsert: { created_by_batch: bid } } : {}) }, { upsert: true });
       return NextResponse.json({ ok: true });
     }
 
@@ -306,7 +316,8 @@ export async function POST(req: Request) {
         set.status = "approved"; set.approved_by = by; set.approved_at = at;
         if (status === "draft") { set.checked_by = by; set.checked_at = at; }
       }
-      await runs.updateOne(key, { $set: set, $push: { history: hist } as never, $setOnInsert: { createdAt: now } }, { upsert: true });
+      const bid = str(b.batch_id, 80);
+      await runs.updateOne(key, { $set: set, $push: { history: hist } as never, $setOnInsert: { createdAt: now, ...(bid ? { created_by_batch: bid } : {}) } }, { upsert: true });
       return NextResponse.json({ ok: true });
     }
     if (action === "unapprove") {

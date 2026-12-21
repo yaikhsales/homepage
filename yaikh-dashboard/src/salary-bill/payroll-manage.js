@@ -263,7 +263,7 @@ export default function PayrollManage({ onBack }) {
                     </div>
                     <div className="col-span-2 md:col-span-1 flex justify-end gap-2">
                       <button onClick={() => review(r)} className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-black text-slate-700 hover:bg-slate-50"><Eye size={13} /> Review</button>
-                      <button disabled={!r.deletable || !!busy} onClick={() => setConfirmDel(r)} title={r.deletable ? "Delete this draft batch" : "Only drafts before GM approval can be deleted"}
+                      <button disabled={!r.deletable || !!busy} onClick={() => setConfirmDel(r)} title={r.deletable ? "Delete this draft batch" : "Paid, history or GM-approved batches cannot be deleted"}
                         className={`flex items-center gap-1 rounded-lg border px-3 py-1.5 text-[11px] font-black ${r.deletable ? "border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100" : "border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed"}`}><Trash2 size={13} /> Delete</button>
                     </div>
                   </div>
@@ -288,7 +288,7 @@ export default function PayrollManage({ onBack }) {
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40" onClick={() => setConfirmDel(null)}>
           <div className="w-[420px] rounded-2xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="text-base font-black text-slate-800">Delete {confirmDel.identity}?</div>
-            <div className="mt-1 text-sm text-slate-500">{PERIOD_NAME[confirmDel.period]} · {ymLabel(confirmDel.ym)} · {confirmDel.people} staff · {money(confirmDel.net)}. The draft and any HR checks are removed; you can generate it again.</div>
+            <div className="mt-1 text-sm text-slate-500">{PERIOD_NAME[confirmDel.period]} · {ymLabel(confirmDel.ym)} · {confirmDel.people} staff · {money(confirmDel.net)}. Only what this batch created is removed (its own HR checks); departments checked or approved before it stay as they are. You can generate it again.</div>
             <div className="mt-4 flex justify-end gap-2">
               <button onClick={() => setConfirmDel(null)} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold">Cancel</button>
               <button disabled={!!busy} onClick={() => del(confirmDel)} className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-bold text-white hover:bg-rose-700">Delete draft</button>
