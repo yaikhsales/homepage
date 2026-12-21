@@ -12,6 +12,12 @@
  *                                  hours, OT, and the annual-leave card (accrued, taken, deductions, available). Same days as
  *                                  the hub, so the hub's late / on-leave counts match. No flexi columns.
  *   GET ?logs=1&from=&to=        → the raw face-scan events behind it (time, person, camera, IN/OUT, match confidence).
+ *   GET ?review=missed|approval&from=&to= → Attendance Review Center (HR, before payroll):
+ *       missed   = missed-scan correction requests (hr_attendance_fixes; approve → the day gets the time, worked / paid hours)
+ *       approval = late arrivals > 15 min and early exits without a pass (Mongo hr_attendance_reviews
+ *                  { employee_no, date, kind: late|early, status: pending|approved|rejected, reason, evidence, by, at });
+ *                  approved = excused → not in the possible deduction; rejected / pending → counted.
+ *   POST  { action: "review", employee_no, date, kind, decision: approve|reject, note } → decide an attendance approval item
  *   POST  { action: "confirm"|"unconfirm", ym, dept, by } → HR confirms a department's possible deduction hours (Mongo
  *         hr_attendance_confirms); ?payroll= then gives deduction_h_confirmed (null until confirmed)
  *   POST  { employee_no, date, kind: missing_in|missing_out|wrong_time, which?: in|out, time: "HH:MM", reason, attachment? }
@@ -142,6 +148,7 @@ async function hubCompute(db: Db, org: Org, from: string, to: string, ctx: { shi
   await seedPasses(db, org, days.filter((d) => !d.today), today);
   await matchGate(db, today);
   const passes = await db.collection(PASSES).find({ date: { $gte: from, $lte: to } }, { projection: { _id: 0 } }).toArray();
+  const excused = new Set((await db.collection(REVIEWS_COL).find({ date: { $gte: from, $lte: to }, status: "approved" }, { projection: { _id: 0, employee_no: 1, date: 1, kind: 1 } }).toArray()).map((x) => `${x.employee_no}|${x.date}|${x.kind}`));
   const passBy = new Map<string, Record<string, unknown>[]>();
   for (const g of passes) { const k = `${g.employee_no}|${g.date}`; if (!passBy.has(k)) passBy.set(k, []); passBy.get(k)!.push(g); }
   const leaves = await db.collection(LEAVES).find({ from: { $lte: to }, to: { $gte: from }, status: { $nin: ["cancelled"] } }, { projection: { _id: 0, chain: 0 } }).sort({ from: 1 }).toArray();
@@ -165,7 +172,7 @@ async function hubCompute(db: Db, org: Org, from: string, to: string, ctx: { shi
     r.passes = num("passes") + ok.length;
     const who = { no: p.no, name: p.name_en, name_kh: p.name_kh, dept: p.dept, group: p.group, line: p.line, title: p.title, date: d.date };
     if (Number(d.late_min) > 0) {
-      r.late = num("late") + 1; r.late_min = num("late_min") + Number(d.late_min); r.late_h = num("late_h") + Number(d.late_min) / 60;
+      r.late = num("late") + 1; r.late_min = num("late_min") + Number(d.late_min); if (!excused.has(`${p.no}|${d.date}|late`)) r.late_h = num("late_h") + Number(d.late_min) / 60;
       late.push({ ...who, in: d.in, shift_start: (d.shift as Shift)?.start, late_min: d.late_min, source: d.in_machine === "HR correction" ? "HR correction" : `CCTV · ${d.in_machine || "Main gate 1"}` });
     }
     if (Number(d.early_min) > 0 && d.out) {
@@ -173,7 +180,7 @@ async function hubCompute(db: Db, org: Org, from: string, to: string, ctx: { shi
       const paid = !!g && isPaidReason(String(g.reason));
       r.early = num("early") + 1; r.early_min = num("early_min") + Number(d.early_min);
       if (!g) r.early_no_pass = num("early_no_pass") + 1;
-      if (!paid) r.early_h = num("early_h") + Number(d.early_min) / 60;
+      if (!paid && !excused.has(`${p.no}|${d.date}|early`)) r.early_h = num("early_h") + Number(d.early_min) / 60;
       early.push({ ...who, out: d.out, shift_end: (d.shift as Shift)?.end, early_min: d.early_min, source: `CCTV · ${d.out_machine || "Main gate 2"}`, pass_no: g?.no || null, reason: g?.reason || null, paid, flag: !g });
     }
     for (const g of ok) if (g.returning && !isPaidReason(String(g.reason)) && (g.gate as Record<string, string> | null)?.out_at) {
@@ -281,6 +288,90 @@ async function dailyReport(db: Db, from: string, to: string) {
   return { people: ppl, rows, logs, leave, departments: org.departments.filter((x) => used.has(x.name)).map((x) => ({ name: x.name, km: x.km, zh: x.zh, group: x.group, lines: (lines[x.name] || []).sort() })) };
 }
 
+
+/* ---------------- Attendance Review Center ---------------- */
+const REVIEWS_COL = "hr_attendance_reviews";
+const MISS_REASONS = ["Forgot to scan at the gate", "Camera offline at the gate", "Face not recognised (mask / helmet)", "Field work at the subcontractor", "Went out with the delivery truck", "Scanner queue too long at shift change"];
+const MISS_EVIDENCE = ["Line leader confirmed on the line sheet", "Gate guard logbook", "Photo of the signed job card", "Delivery note signed out", "Supervisor message in the group", "CCTV clip checked by security"];
+const LATE_REASONS = ["Moto broke down on the way", "Heavy rain, road flooded", "Took child to the clinic", "Factory bus came late", "Traffic accident on Route 4", "No reason given"];
+const EARLY_REASONS = ["Felt sick, went home", "Family emergency", "Called to the bank", "Left with the supervisor's OK (no pass written)", "No reason given"];
+
+/** Seed once per day-item: older items get decided (most approved, some rejected); the last 2 days stay pending. */
+async function seedReviews(db: Db, org: Org, from: string, to: string, ctx: { shifts: Shift[]; machines: Machine[] }) {
+  const today = todayPP(); const recent = addDaysIso(today, -7);
+  const people = org.people as unknown as Person[];
+  const days = (await daysFor(db, people, from, to, ctx)).filter((d) => !d.today);
+  const fx = db.collection(FIXES_COL);
+  const have = new Set((await fx.find({ date: { $gte: from, $lte: to } }, { projection: { _id: 0, employee_no: 1, date: 1, which: 1 } }).toArray()).map((x) => `${x.employee_no}|${x.date}|${x.which}`));
+  const hrName = org.people.find((p) => p.dept === "HR" || /hr/i.test(String(p.section)))?.name_en || "HR officer";
+  let pend = 0;
+  for (const d of days.filter((x) => x.missing && !x.corrected).sort((a, b) => String(b.date).localeCompare(String(a.date)))) {
+    const p = org.byNo.get(String(d.employee_no)); if (!p) continue;
+    const which = d.missing === "in" ? "in" : "out";
+    if (have.has(`${p.no}|${d.date}|${which}`)) continue;
+    const r = hseed(`rev:${p.no}:${d.date}`);
+    const sh = d.shift as { start: string; end: string };
+    const time = which === "in" ? addMin(sh.start, -3 - Math.floor(r() * 10)) : addMin(sh.end, Math.floor(r() * 6));
+    let status = "approved";
+    if (String(d.date) >= recent && pend < 7) { status = pend % 2 ? "pending_hr" : "pending_supervisor"; pend++; }
+    else if (r() < 0.15) status = "rejected";
+    const at = `${addDays(String(d.date), 1)}T08:2${Math.floor(r() * 10)}:00+07:00`;
+    const chain: Record<string, unknown>[] = [{ step: "employee", role: "Employee", by: p.name_en, at, action: "applied" }];
+    if (status === "pending_hr" || status === "approved") chain.push({ step: "supervisor", role: "Supervisor / head", by: "Line supervisor", at: at.replace("T08", "T10"), action: "approved" });
+    if (status === "approved") chain.push({ step: "hr", role: "HR", by: hrName, at: at.replace("T08", "T14"), action: "recorded" });
+    if (status === "rejected") chain.push({ step: "hr", role: "HR", by: hrName, at: at.replace("T08", "T14"), action: "rejected", note: "No evidence on the line sheet" });
+    const no = await nextNo(db, String(d.date).slice(0, 4));
+    await fx.insertOne({ no, employee_no: p.no, name_en: p.name_en, department: p.section || "Other", line: p.line || null, date: d.date, kind: which === "in" ? "missing_in" : "missing_out", which, time, was: null, reason: MISS_REASONS[Math.floor(r() * MISS_REASONS.length)], evidence: MISS_EVIDENCE[Math.floor(r() * MISS_EVIDENCE.length)], attachment: null, status, chain, supervisor: null, demo: true, review_seed: true, createdAt: new Date(at), updatedAt: new Date(at) }).catch(() => undefined);
+    if (status === "approved") await applyFix(db, { employee_no: p.no, date: String(d.date), which, time, no });
+  }
+  // attendance approval items
+  const rv = db.collection(REVIEWS_COL);
+  const seen = new Set((await rv.find({ date: { $gte: from, $lte: to } }, { projection: { _id: 0, employee_no: 1, date: 1, kind: 1 } }).toArray()).map((x) => `${x.employee_no}|${x.date}|${x.kind}`));
+  const passes = await db.collection(PASSES).find({ date: { $gte: from, $lte: to }, status: "approved" }, { projection: { _id: 0, employee_no: 1, date: 1 } }).toArray();
+  const passed = new Set(passes.map((g) => `${g.employee_no}|${g.date}`));
+  const docs: Record<string, unknown>[] = [];
+  let apend = 0;
+  for (const d of [...days].sort((a, b) => String(b.date).localeCompare(String(a.date)))) {
+    const p = org.byNo.get(String(d.employee_no)); if (!p) continue;
+    const items: [string, number][] = [];
+    if (Number(d.late_min) > 15) items.push(["late", Number(d.late_min)]);
+    if (Number(d.early_min) > 0 && d.out && !passed.has(`${p.no}|${d.date}`)) items.push(["early", Number(d.early_min)]);
+    for (const [kind, min] of items) {
+      if (seen.has(`${p.no}|${d.date}|${kind}`)) continue;
+      const r = hseed(`apr:${p.no}:${d.date}:${kind}`);
+      const reasons = kind === "late" ? LATE_REASONS : EARLY_REASONS;
+      const reason = reasons[Math.floor(r() * reasons.length)];
+      const pending = String(d.date) >= recent && apend < 8;
+      if (pending) apend++;
+      const status = pending ? "pending" : reason === "No reason given" || r() < 0.2 ? "rejected" : "approved";
+      docs.push({ employee_no: p.no, date: d.date, kind, minutes: min, time: kind === "late" ? d.in : d.out, reason, evidence: reason === "No reason given" ? null : MISS_EVIDENCE[Math.floor(r() * MISS_EVIDENCE.length)], status, by: pending ? null : hrName, at: pending ? null : new Date(`${addDays(String(d.date), 1)}T15:00:00+07:00`), demo: true });
+    }
+  }
+  if (docs.length) await rv.insertMany(docs, { ordered: false }).catch(() => undefined);
+}
+
+async function reviewList(db: Db, kind: string, from: string, to: string) {
+  const org = await loadOrg(db); const ctx = await context(db);
+  await rv_index(db);
+  await seedReviews(db, org, from, to, ctx);
+  const ppl = (no: string) => { const p = org.byNo.get(no); return p ? { name: p.name_en, name_kh: p.name_kh || null, dept: p.dept, group: p.group, line: p.line || null, title: p.title } : { name: no }; };
+  const shiftH = (no: string) => { const p = org.byNo.get(no) as unknown as Person; const sh = shiftFor(p, ctx.shifts); return Math.max(0, (toMin(sh.end) - toMin(sh.start) - (sh.breaks || []).reduce((a, b) => a + toMin(b.to) - toMin(b.from), 0)) / 60); };
+  const [fixes, revs] = await Promise.all([
+    db.collection(FIXES_COL).find({ date: { $gte: from, $lte: to } }, { projection: { _id: 0 } }).sort({ date: -1 }).limit(3000).toArray(),
+    db.collection(REVIEWS_COL).find({ date: { $gte: from, $lte: to } }, { projection: { _id: 0 } }).sort({ date: -1 }).limit(3000).toArray(),
+  ]);
+  const st = (s: string) => (String(s).startsWith("pending") ? "pending" : s === "approved" ? "approved" : s === "rejected" ? "rejected" : "other");
+  const missed = fixes.filter((f) => org.byNo.has(String(f.employee_no))).map((f) => ({ id: f.no, type: "missed", employee_no: f.employee_no, ...ppl(String(f.employee_no)), date: f.date, period: f.which === "in" ? "morning" : "evening", missing: f.which === "in" ? "IN" : "OUT", time: f.time, hours: r2(shiftH(String(f.employee_no))), reason: f.reason, evidence: f.evidence || (f.attachment ? `Attachment: ${f.attachment.name}` : null), status: st(String(f.status)), raw_status: f.status }));
+  const approval = revs.filter((x) => org.byNo.has(String(x.employee_no))).map((x) => ({ id: `${x.employee_no}|${x.date}|${x.kind}`, type: "approval", employee_no: x.employee_no, ...ppl(String(x.employee_no)), date: x.date, kind: x.kind, period: x.kind === "late" ? "morning" : "evening", missing: null, time: x.time, minutes: x.minutes, hours: r2(Number(x.minutes) / 60), reason: x.reason, evidence: x.evidence, status: st(String(x.status)), by: x.by || null }));
+  const count = (xs: { status: string }[]) => ({ pending: xs.filter((x) => x.status === "pending").length, approved: xs.filter((x) => x.status === "approved").length, rejected: xs.filter((x) => x.status === "rejected").length });
+  const lines: Record<string, string[]> = {};
+  for (const p of org.people) if (p.line) { lines[p.dept] ||= []; if (!lines[p.dept].includes(p.line)) lines[p.dept].push(p.line); }
+  const used = new Set(org.people.map((p) => p.dept));
+  return { items: kind === "approval" ? approval : missed, counts: { missed: count(missed), approval: count(approval) }, departments: org.departments.filter((x) => used.has(x.name)).map((x) => ({ name: x.name, lines: (lines[x.name] || []).sort() })) };
+}
+let rvIndexed = false;
+async function rv_index(db: Db) { if (rvIndexed) return; await db.collection(REVIEWS_COL).createIndex({ employee_no: 1, date: 1, kind: 1 }, { unique: true }).catch(() => undefined); rvIndexed = true; }
+
 const PAYROLL_CACHE = new Map<string, { at: number; body: Record<string, unknown> }>();
 const PAYROLL_TTL = 60_000;
 
@@ -317,6 +408,16 @@ export async function GET(req: Request) {
         people: h.people, late: h.late, early: h.early, absent: h.absent, passes: h.passes, leaves: h.leaves, confirms: h.confirms,
         rules: "Possible deduction = late minutes + early-out minutes without a pass or with a not-paid reason + time out on a not-paid returning pass + absent days × shift hours. HR confirms before payroll uses it.",
       });
+    }
+
+    const review = sp.get("review");
+    if (review) {
+      let from = sp.get("from") || addDaysIso(today, -13); let to = sp.get("to") || today;
+      if (!DAY.test(from) || !DAY.test(to)) return bad("from/to must be YYYY-MM-DD");
+      if (to < from) [from, to] = [to, from];
+      if (Date.parse(to) - Date.parse(from) > 31 * 864e5) return bad("pick at most a month");
+      const out = await reviewList(db, review, from, to);
+      return NextResponse.json({ ok: true, today, from, to, ...out });
     }
 
     if (sp.get("daily") || sp.get("logs")) {
@@ -395,6 +496,15 @@ export async function POST(req: Request) {
   PAYROLL_CACHE.clear(); // a confirm / fix / decision changes the month's figures
   try {
     const b = await req.json().catch(() => ({}));
+    if (b.action === "review") {
+      const employee_no = str(b.employee_no, 20); const date = str(b.date, 10); const kind = str(b.kind, 10);
+      if (!EMP.test(employee_no) || !DAY.test(date) || !["late", "early"].includes(kind)) return bad("bad review item");
+      if (!["approve", "reject"].includes(b.decision)) return bad("decision must be approve or reject");
+      const db = await getDb();
+      const res = await db.collection(REVIEWS_COL).updateOne({ employee_no, date, kind }, { $set: { status: b.decision === "approve" ? "approved" : "rejected", by: str(b.by, 80) || "HR", note: str(b.note, 300) || null, at: new Date() } });
+      if (!res.matchedCount) return bad("not found", 404);
+      return NextResponse.json({ ok: true });
+    }
     if (b.action === "confirm" || b.action === "unconfirm") {
       // HR confirms a department's possible deduction hours for a month → payroll reads deduction_h_confirmed.
       const ym = str(b.ym, 7); const dept = str(b.dept, 60); const by = str(b.by, 80) || "HR";

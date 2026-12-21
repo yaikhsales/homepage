@@ -45,8 +45,10 @@ export default function AttendanceHub() {
   const [sp, setSp] = useSearchParams();
   const view = sp.get("view");
   // Gamini 2026-12-21: the Attendance app opens on the AI CAM daily report; ?view=hub opens the KPI hub (Direct / Indirect / Gate passes).
-  const [tab, setTabState] = useState(view === "hub" ? "direct" : view === "gp" ? "gp" : view === "indirect" ? "indirect" : "daily");
-  const setTab = (k) => { setTabState(k); const n = new URLSearchParams(sp); n.set("view", k === "daily" ? "daily" : k === "direct" ? "hub" : k); setSp(n, { replace: true }); };
+  // Tabs (Gamini 2026-12-21): Daily report first · All staff (Direct + Indirect in one, with a toggle) · Gate passes.
+  const [tab, setTabState] = useState(["hub", "direct", "indirect", "staff"].includes(view) ? "staff" : view === "gp" ? "gp" : "daily");
+  const setTab = (k) => { setTabState(k); const n = new URLSearchParams(sp); n.set("view", k === "staff" ? "hub" : k); setSp(n, { replace: true }); };
+  const [grp, setGrp] = useState(view === "indirect" ? "indirect" : view === "direct" ? "direct" : "all");
   const [mode, setMode] = useState("day");
   const [date, setDate] = useState(ppToday());
   const [data, setData] = useState(null);
@@ -64,11 +66,11 @@ export default function AttendanceHub() {
   }, [from, to]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { fetch("/api/hr-gate-pass").then((r) => r.json()).then((j) => j?.ok && setReasons(j.reasons)).catch(() => {}); }, []);
-  useEffect(() => { setDept(""); setLine(""); }, [tab]);
+  useEffect(() => { setDept(""); setLine(""); }, [tab, grp]);
 
-  const group = tab === "indirect" ? "indirect" : "direct";
+  const group = grp;
   const byNo = useMemo(() => new Map((data?.people || []).map((p) => [p.no, p])), [data]);
-  const inScope = useCallback((p) => p && (tab === "gp" || p.group === group) && (!dept || p.dept === dept) && (!line || p.line === line), [tab, group, dept, line]);
+  const inScope = useCallback((p) => p && (tab === "gp" || group === "all" || p.group === group) && (!dept || p.dept === dept) && (!line || p.line === line), [tab, group, dept, line]);
   const v = useMemo(() => {
     if (!data) return null;
     const people = data.people.filter(inScope);
@@ -84,14 +86,14 @@ export default function AttendanceHub() {
   }, [data, inScope, byNo]);
   usePaPageContext(v ? {
     page: "Attendance Hub", group: tab, section: [dept, line].filter(Boolean).join(" · ") || undefined, month: from.slice(0, 7),
-    summary: `${tab === "gp" ? "Gate passes" : tab === "direct" ? "Direct" : "Indirect"} · ${from}${to !== from ? ` to ${to}` : ""}${dept ? ` · ${dept}` : ""}${line ? ` · ${line}` : ""}: headcount ${v.people.length}, ${v.late.length} late at the gate (${v.late.reduce((a, e) => a + e.late_min, 0)} min), ${v.early.length} left early (${v.noPass} without a gate pass), ${v.absent.length} absent, ${v.leaves.length} leave requests, ${v.passes.length} gate passes, possible deduction ${h2(v.ded)} h (HR to confirm), confirmed ${h2(v.conf)} h.`,
+    summary: `${tab === "gp" ? "Gate passes" : group === "all" ? "All staff" : group === "direct" ? "Direct" : "Indirect"} · ${from}${to !== from ? ` to ${to}` : ""}${dept ? ` · ${dept}` : ""}${line ? ` · ${line}` : ""}: headcount ${v.people.length}, ${v.late.length} late at the gate (${v.late.reduce((a, e) => a + e.late_min, 0)} min), ${v.early.length} left early (${v.noPass} without a gate pass), ${v.absent.length} absent, ${v.leaves.length} leave requests, ${v.passes.length} gate passes, possible deduction ${h2(v.ded)} h (HR to confirm), confirmed ${h2(v.conf)} h.`,
   } : null);
-  const depts = (data?.departments || []).filter((d) => d.group === group);
+  const depts = (data?.departments || []).filter((d) => group === "all" || d.group === group);
   const deptStats = useMemo(() => {
     if (!data) return [];
     const keyOf = (p) => (dept ? p.line || "—" : p.dept);
     const m = new Map();
-    for (const p of data.people.filter((x) => x.group === group && (!dept || x.dept === dept))) {
+    for (const p of data.people.filter((x) => (group === "all" || x.group === group) && (!dept || x.dept === dept))) {
       const k = keyOf(p); const r = m.get(k) || { k, hc: 0, late: 0, early: 0, noPass: 0, absent: 0, leave: 0, ded: 0 };
       r.hc++; r.late += p.late; r.early += p.early; r.noPass += p.early_no_pass; r.absent += p.absent; r.leave += p.leave; r.ded += p.deduction.possible_h;
       m.set(k, r);
@@ -134,7 +136,7 @@ export default function AttendanceHub() {
   const mobileFilter = tab !== "gp" && (
     <div className="md:hidden grid grid-cols-2 gap-2">
       <select value={dept} onChange={(e) => { setDept(e.target.value); setLine(""); }} className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm font-bold min-w-0">
-        <option value="">All {group === "direct" ? "Direct" : "Indirect"} ({depts.reduce((a, d) => a + d.headcount, 0)})</option>
+        <option value="">All {group === "all" ? "staff" : group === "direct" ? "Direct" : "Indirect"} ({depts.reduce((a, d) => a + d.headcount, 0)})</option>
         {depts.map((d) => <option key={d.name} value={d.name}>{d.name} ({d.headcount})</option>)}
       </select>
       <select value={line} disabled={!dept} onChange={(e) => setLine(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm min-w-0 disabled:opacity-50">
@@ -143,7 +145,8 @@ export default function AttendanceHub() {
       </select>
     </div>
   );
-  const TABS = [["direct", "Direct", "ផ្ទាល់", Factory], ["indirect", "Indirect", "ប្រយោល", Briefcase], ["gp", "Gate passes", "លិខិតអនុញ្ញាតចេញ", DoorOpen], ["daily", "Daily report", "របាយការណ៍ប្រចាំថ្ងៃ", ScanFace]];
+  const TABS = [["daily", "Daily report", "របាយការណ៍ប្រចាំថ្ងៃ", ScanFace], ["staff", "All staff", "បុគ្គលិកទាំងអស់", Users], ["gp", "Gate passes", "លិខិតអនុញ្ញាតចេញ", DoorOpen]];
+  const GROUPS = [["all", "All", Users], ["direct", "Direct", Factory], ["indirect", "Indirect", Briefcase]];
 
   return (
     <div className="fixed inset-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden">
@@ -157,7 +160,7 @@ export default function AttendanceHub() {
       </div>
 
       <div className="px-3 md:px-4 lg:px-6 py-2 border-b border-slate-100 bg-white shrink-0 flex flex-col md:flex-row md:items-center gap-2">
-        <div className="grid grid-cols-4 md:flex md:items-center gap-1 md:gap-2">
+        <div className="grid grid-cols-3 md:flex md:items-center gap-1 md:gap-2">
           {TABS.map(([k, en, km, Icon]) => (
             <button key={k} onClick={() => setTab(k)} className={`flex items-center justify-center md:justify-start gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-sm font-bold min-w-0 ${tab === k ? "bg-indigo-600 text-white" : "text-slate-600 bg-slate-50 md:bg-transparent hover:bg-slate-100"}`}>
               <Icon size={15} className="shrink-0 hidden md:block" />
@@ -165,6 +168,11 @@ export default function AttendanceHub() {
             </button>
           ))}
         </div>
+        {tab === "staff" && (
+          <div className="flex items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 self-start md:self-auto">
+            {GROUPS.map(([k, l, Icon]) => <button key={k} onClick={() => setGrp(k)} className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold ${grp === k ? "bg-white text-indigo-700 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}><Icon size={13} /><span>{l}</span></button>)}
+          </div>
+        )}
         {tab !== "daily" && <div className="md:hidden flex items-center gap-1.5">{period}</div>}
         {tab !== "daily" && <div className="grid grid-cols-3 md:flex md:ml-auto md:items-center gap-1.5 md:gap-2">
           <button onClick={askPa} className="flex items-center justify-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-sm font-bold border border-indigo-200 text-indigo-700 hover:bg-indigo-50 whitespace-nowrap"><Sparkles size={15} /> <span className="md:hidden">Ask PA</span><span className="hidden md:inline">Ask HR PA</span></button>
@@ -174,12 +182,12 @@ export default function AttendanceHub() {
       </div>
 
       {tab === "daily" ? (
-        <div className="flex-1 overflow-hidden bg-slate-50 flex flex-col min-h-0"><AttendanceDaily initialView={view === "logs" ? "logs" : "daily"} onBack={() => setTab("direct")} /></div>
+        <div className="flex-1 overflow-hidden bg-slate-50 flex flex-col min-h-0"><AttendanceDaily initialView={view === "logs" || view === "review" ? view : "daily"} onBack={() => setTab("staff")} /></div>
       ) : (
       <div className="flex-1 overflow-hidden bg-slate-50 flex">
         {tab !== "gp" && (
           <div className="hidden md:block w-[210px] shrink-0 border-r border-slate-200 bg-white overflow-y-auto py-2">
-            <button onClick={() => { setDept(""); setLine(""); }} className={`w-full text-left px-3 py-1.5 text-sm font-bold ${!dept ? "bg-indigo-50 text-indigo-700" : "text-slate-700 hover:bg-slate-50"}`}>All {group === "direct" ? "Direct" : "Indirect"} <span className="text-xs font-normal text-slate-400">{depts.reduce((a, d) => a + d.headcount, 0)}</span></button>
+            <button onClick={() => { setDept(""); setLine(""); }} className={`w-full text-left px-3 py-1.5 text-sm font-bold ${!dept ? "bg-indigo-50 text-indigo-700" : "text-slate-700 hover:bg-slate-50"}`}>All {group === "all" ? "staff" : group === "direct" ? "Direct" : "Indirect"} <span className="text-xs font-normal text-slate-400">{depts.reduce((a, d) => a + d.headcount, 0)}</span></button>
             {depts.map((d) => {
               const st = deptStats.find((x) => x.k === d.name) || (dept === d.name ? { late: v?.late.length || 0, early: v?.early.length || 0 } : null);
               return (
@@ -210,7 +218,7 @@ export default function AttendanceHub() {
         </div>
       </div>
       )}
-      {print && v && createPortal(<PrintHub v={v} tab={tab} dept={dept} line={line} from={from} to={to} deptStats={deptStats} onClose={() => setPrint(false)} />, document.body)}
+      {print && v && createPortal(<PrintHub v={v} tab={tab} grp={grp} dept={dept} line={line} from={from} to={to} deptStats={deptStats} onClose={() => setPrint(false)} />, document.body)}
     </div>
   );
 }
@@ -422,9 +430,9 @@ function PassesTab({ passes, reasons, navigate }) {
   );
 }
 
-function PrintHub({ v, tab, dept, line, from, to, deptStats, onClose }) {
+function PrintHub({ v, tab, grp, dept, line, from, to, deptStats, onClose }) {
   const printed = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
-  const title = tab === "gp" ? "Gate passes" : `${tab === "direct" ? "Direct" : "Indirect"}${dept ? ` · ${dept}` : ""}${line ? ` · ${line}` : ""}`;
+  const title = tab === "gp" ? "Gate passes" : `${grp === "all" ? "All staff" : grp === "direct" ? "Direct" : "Indirect"}${dept ? ` · ${dept}` : ""}${line ? ` · ${line}` : ""}`;
   const cell = "border border-slate-300 px-1";
   return (
     <div className="hub-print-root fixed inset-0 z-[200] bg-slate-900/50 overflow-auto">

@@ -7,8 +7,9 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as XLSX from "xlsx";
-import { ChevronLeft, ChevronDown, Filter, History, ListChecks, ScanFace, Search, UserRound, ClipboardList, Camera, FileSpreadsheet, Printer, FileText } from "lucide-react";
+import { ChevronLeft, ChevronDown, Filter, History, ListChecks, ScanFace, Search, UserRound, ClipboardList, ClipboardCheck, Camera, FileSpreadsheet, Printer, FileText } from "lucide-react";
 import { contractKind } from "./EmployeeMaster";
+import AttendanceReview from "./attendance-review";
 
 const COMPANY_CODE = "TFC";
 const ppToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
@@ -124,6 +125,7 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
   const [wf, setWf] = useState(() => new Map());
 
   const load = useCallback(() => {
+    if (view === "review") return;
     setData(null); setErr("");
     const kind = view === "logs" ? "logs" : "daily";
     fetch(`/api/hr-attendance?${kind}=1&from=${applied.from}&to=${applied.to}`).then((r) => r.json())
@@ -198,7 +200,7 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
   };
 
   const inp = "h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-300";
-  const TABS = [["daily", "Employee daily attendance", UserRound], ["logs", "Attendance logs", History]];
+  const TABS = [["daily", "Employee daily attendance", UserRound], ["logs", "Attendance logs", History], ["review", "Attendance review", ClipboardCheck]];
 
   return (
     <div className="flex flex-col h-full min-h-0">
@@ -210,6 +212,7 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
         ))}
       </div>
 
+      {view === "review" ? <div className="flex-1 min-h-0"><AttendanceReview /></div> : (<>
       <div className="p-2.5 md:p-3 shrink-0">
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm px-3 py-2.5 flex flex-wrap items-end gap-2">
           <div className="flex items-center gap-2 mr-auto self-center min-w-0">
@@ -369,6 +372,7 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
           </div>
         </div>
       </div>
+      </>)}
     </div>
   );
 }

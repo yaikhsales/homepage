@@ -271,5 +271,117 @@
 "Ảnh bị ẩn trong bản demo",
 "Nakatago ang snapshot sa demo",
 "Gambar disembunyikan dalam demo"
+],
+"All staff": [
+"បុគ្គលិកទាំងអស់",
+"全体员工",
+"Toàn bộ nhân viên",
+"Lahat ng staff",
+"Semua kakitangan"
+],
+"Attendance review": [
+"ពិនិត្យវត្តមាន",
+"考勤审核",
+"Duyệt chấm công",
+"Pagsusuri ng attendance",
+"Semakan kehadiran"
+],
+"Attendance Review Center": [
+"មជ្ឈមណ្ឌលពិនិត្យវត្តមាន",
+"考勤审核中心",
+"Trung tâm duyệt chấm công",
+"Attendance Review Center",
+"Pusat Semakan Kehadiran"
+],
+"Review missed scans and check employee attendance approval before payroll": [
+"ពិនិត្យការស្កេនដែលខកខាន និងអនុម័តវត្តមានបុគ្គលិក មុនបើកប្រាក់ខែ",
+"发薪前审核漏打卡并确认员工考勤",
+"Duyệt các lần quét bị thiếu và phê duyệt chấm công trước khi tính lương",
+"Suriin ang mga hindi na-scan at aprubahan ang attendance bago ang payroll",
+"Semak imbasan tertinggal dan kelulusan kehadiran sebelum gaji"
+],
+"Review type": [
+"ប្រភេទពិនិត្យ",
+"审核类型",
+"Loại duyệt",
+"Uri ng pagsusuri",
+"Jenis semakan"
+],
+"Missed hours": [
+"ម៉ោងខកខាន",
+"漏打卡工时",
+"Giờ bị thiếu",
+"Nawalang oras",
+"Jam tertinggal"
+],
+"Attendance approval": [
+"អនុម័តវត្តមាន",
+"考勤审批",
+"Phê duyệt chấm công",
+"Pag-apruba ng attendance",
+"Kelulusan kehadiran"
+],
+"Period": [
+"រយៈពេល",
+"时段",
+"Ca",
+"Panahon",
+"Tempoh"
+],
+"Missing scan": [
+"ការស្កេនខកខាន",
+"漏打卡",
+"Lượt quét thiếu",
+"Kulang na scan",
+"Imbasan tertinggal"
+],
+"Hours affected": [
+"ម៉ោងរងផលប៉ះពាល់",
+"受影响工时",
+"Số giờ ảnh hưởng",
+"Apektadong oras",
+"Jam terjejas"
+],
+"Reason given": [
+"មូលហេតុដែលបានផ្ដល់",
+"员工说明",
+"Lý do",
+"Ibinigay na dahilan",
+"Sebab diberi"
+],
+"Decision": [
+"សេចក្តីសម្រេច",
+"决定",
+"Quyết định",
+"Desisyon",
+"Keputusan"
+],
+"Decided by": [
+"សម្រេចដោយ",
+"决定人",
+"Người quyết định",
+"Nagpasya",
+"Diputuskan oleh"
+],
+"Employee, ID, reason…": [
+"បុគ្គលិក លេខ មូលហេតុ…",
+"员工、工号、原因…",
+"Nhân viên, mã, lý do…",
+"Empleyado, ID, dahilan…",
+"Pekerja, ID, sebab…"
+],
+"No pending requests": [
+"គ្មានសំណើរង់ចាំ",
+"没有待处理的申请",
+"Không có yêu cầu đang chờ",
+"Walang nakabinbing request",
+"Tiada permohonan tertunda"
+],
+"Item": [
+"ធាតុ",
+"项目",
+"Mục",
+"Item",
+"Item"
 ]
 }
