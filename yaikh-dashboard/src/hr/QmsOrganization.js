@@ -1,5 +1,6 @@
 import React from "react";
 import { Bot, Users } from "lucide-react";
+import { useTranslation } from "../translate/TranslationContext";
 
 export const QMS_AREAS = [
   {title: "Sample Room Quality Leader", detail: "Sample-room quality coverage; checker allocation to confirm."},
@@ -13,9 +14,15 @@ export const QMS_AREAS = [
   {title: "Loading Quality Leader", detail: "1 quality leader; loading quality and final hand-off. Checker allocation to confirm."}
 ];
 function Role({title, detail}) { return <div className="rounded-lg border border-sky-500/40 bg-slate-800 p-3"><h4 className="flex items-start gap-2 text-sm font-bold text-white"><Users size={16} className="mt-0.5 shrink-0 text-sky-300" />{title}</h4><p className="mt-1 text-sm text-slate-300">{detail}</p></div>; }
+const INTRO = {
+  en: "Planning structure for a factory of about 1,000 workers and five brands. These are standard staffing ranges, not a confirmed employee roster.",
+  km: "រចនាសម្ព័ន្ធផែនការសម្រាប់រោងចក្រដែលមានកម្មករប្រហែល 1,000 នាក់ និងម៉ាកចំនួនប្រាំ។ ទាំងនេះជាជួរបុគ្គលិកស្តង់ដារ មិនមែនជាបញ្ជីបុគ្គលិកដែលបានបញ្ជាក់ទេ។",
+  zh: "约 1,000 名工人、五个品牌的工厂规划结构。以下为标准人员配置范围，并非已确认的员工名册。",
+};
 export default function QmsOrganization() {
+  const { language } = useTranslation();
   return <section aria-label="YQMS department structure" className="mt-4 rounded-xl border border-sky-500/40 bg-slate-900/70 p-4">
-    <h3 className="text-lg font-black text-white">YQMS · Quality Department</h3><p className="mt-1 text-sm text-slate-300">Planning structure for a factory of about 1,000 workers and five brands. These are staffing ranges supplied by Gamini, not a confirmed employee roster.</p>
+    <h3 className="text-lg font-black text-white">YQMS · Quality Department</h3><p className="mt-1 text-sm text-slate-300">{INTRO[language] || INTRO.en}</p>
     <div className="mx-auto mt-4 max-w-2xl"><Role title="Quality Manager" detail="Owns the whole quality department, quality standards, staffing and escalation. Quality release requires the designated authorized human approver." /><div className="mx-auto h-5 w-0 border-l-2 border-slate-500" /><Role title="Senior Quality Supervisors · 1–2" detail="One senior supervisor is responsible for internal quality. An optional second supervisor’s remit and area split remain to be assigned. Coordinate area leaders, audits and follow-up." /></div>
     <div className="mt-4 border-t-2 border-slate-600 pt-4"><h4 className="mb-3 font-bold text-white">Area quality leaders → quality teams</h4><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{QMS_AREAS.map(area => <Role key={area.title} title={area.title} detail={area.detail} />)}</div></div>
     <div className="mt-4 grid gap-3 md:grid-cols-2"><Role title="QA · Quality Auditors · about 10 total" detail="Assigned under area quality leaders, especially warehouse, cutting, sewing and packing. Allocations vary: some supervisors have one auditor, some two. These are shared allocations from the department total, not ten auditors per area." /><Role title="QO · Brand Quality Coordinators · 5 total" detail="One QO represents each of the five brands and follows final quality, mainly in warehouse and packaging. Each QO has 1–2 support workers (5–10 support workers total). QOs work with the relevant area leaders; exact reporting assignments remain to be confirmed. QO support workers are separate from line checkers unless an assignment explicitly combines them." /></div>

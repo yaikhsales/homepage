@@ -26,6 +26,7 @@ import { useTranslation } from "./translate/TranslationContext";
 import { ThemeBackground } from "./thems";
 
 import GMChat from "./chatbot/GMChat";
+import MyTasksPanel from "./components/MyTasksPanel";
 import GeneralAIAgent from "./general-ag";
 import KhmerNewYearSplash from "./components/KhmerNewYearSplash";
 import ExperienceCover from "./components/ExperienceCover";
@@ -144,6 +145,7 @@ const AppLayout = () => {
   }, [isHome]);
 
   const [isGMChatOpen, setGMChatOpen] = useState(false);
+  const [myTasksOpen, setMyTasksOpen] = useState(false);
   const [isDropdownOpen, setDropdownOpen] = useState(false);
   const [isYaiDataBotOpen, setYaiDataBotOpen] = useState(false);
 
@@ -980,7 +982,7 @@ const AppLayout = () => {
       <div aria-hidden className="h-14 shrink-0" />
       {isMobile && (
         <MobileTopBar
-          onTaskAgent={() => { setYaiDataBotOpen(false); setBotModuleContext(null); if (!isHome) navigate("/"); }}
+          onTaskAgent={() => { setYaiDataBotOpen(false); setBotModuleContext(null); setMyTasksOpen(true); }}
           onCollective={() => { setYaiVersion("yai1"); setBotModuleContext(null); setYaiDataBotOpen(true); }}
           onBigBrain={() => { setYaiVersion("yai2"); setYaiDataBotOpen(true); }}
           onOpenPa={() => {
@@ -1019,10 +1021,10 @@ const AppLayout = () => {
               onClick={() => {
                 setYaiDataBotOpen(false);
                 setBotModuleContext(null);
-                if (!isHome) navigate("/");
+                setMyTasksOpen(true);
               }}
-              title={isHome ? "My Task Agent — where you are now" : "Go to My Task Agent"}
-              className={`shrink-0 flex items-center gap-2 ${isHome ? "cursor-default" : "cursor-pointer hover:scale-105 transition-transform"}`}
+              title="My Task Agent — my tasks & approvals"
+              className="shrink-0 flex items-center gap-2 cursor-pointer hover:scale-105 transition-transform"
             >
               <div
                 className="yai-agent-avatar w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0 ring-2 ring-orange-400/70 ring-offset-1 ring-offset-slate-900"
@@ -1177,6 +1179,7 @@ const AppLayout = () => {
         />
       )}
       {isGMChatOpen && <GMChat onClose={() => setGMChatOpen(false)} />}
+      {myTasksOpen && <MyTasksPanel onClose={() => setMyTasksOpen(false)} />}
       <main
         className={`yai-main flex-1 relative ${isHome ? "p-4 md:p-6" : "p-0"} overflow-x-auto`}
       >
@@ -1276,7 +1279,7 @@ const AppLayout = () => {
                 the left side), and the grid starts directly under that band. */}
             <div className="z-10 flex items-center justify-end gap-3 pr-6 max-md:justify-center max-md:pr-0" style={{ width: "min(100%, 100vw)", height: 56, marginBottom: 8 }}>
               <button
-                onClick={() => setGMChatOpen(true)}
+                onClick={() => setMyTasksOpen(true)}
                 aria-label="Open My Task Agent"
                 className="flex items-center gap-2 transition-transform hover:scale-105 active:scale-95"
               >
