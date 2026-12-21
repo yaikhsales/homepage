@@ -146,8 +146,7 @@ const FaceScan = lazyPage(() => import("./cctv/face-scan"));
 const MyFaceScan = lazyPage(() => import("./cctv/my-face-scan"));
 const SystemAnalyze = lazyPage(() => import("./system-analyze/system-analyze"));
 const YTMShop = lazyPage(() => import("./ytm-shop/ytm-shop"));
-const YTM = lazyPage(() => import("./ytm/ytm"));
-const YTMPage = lazyPage(() => import("./ytm/YtmPages"));
+const YTM = lazyPage(() => import("./ytm/YtmApp"));
 const YShop = lazyPage(() => import("./y-shop/y-shop"));
 const TrafficLight = lazyPage(() => import("./traffic-light/traffic-light"));
 const SOPMap = lazyPage(() => import("./views/SOPMap"));
@@ -208,8 +207,7 @@ export default function App() {
           <Route path="waste/analytics" element={<WasteDaily onBack={handleBack} />} />
           <Route path="waste/boiler" element={<BoilerAsh onBack={handleBack} />} />
           <Route path="ytm-shop" element={<ModuleFrame><YTMShop onBack={handleBack} /></ModuleFrame>} />
-          <Route path="ytm" element={<ModuleFrame><YTM onBack={handleBack} /></ModuleFrame>} />
-          <Route path="ytm/:view" element={<ModuleFrame><YTMPage /></ModuleFrame>} />
+          <Route path="ytm/*" element={<ModuleFrame><YTM /></ModuleFrame>} />
           <Route path="y-shop" element={<ModuleFrame><YShop onBack={handleBack} /></ModuleFrame>} />
           <Route
             path="traffic-light"

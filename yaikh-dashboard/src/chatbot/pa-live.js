@@ -30,7 +30,14 @@ const TOPIC_WORDS = {
 
 /* ---------------- data ---------------- */
 const cache = new Map();
+// The YTM demo keeps its machines in this browser: its PA counts / items come from there, so they match the pages.
+const ytmLocal = () => import("../ytm/ytmStore");
 async function loadPa(slug) {
+  const v = await loadPaServer(slug);
+  if (slug !== "ytm") return v;
+  try { const y = await ytmLocal(); return { ...v, counts: { ...v.counts, ...y.ytmCounts() } }; } catch (e) { return v; }
+}
+async function loadPaServer(slug) {
   const hit = cache.get(slug);
   if (hit && Date.now() - hit.at < 45e3) return hit.v;
   const [counts, skills] = await Promise.all([get(`/api/notifications/${slug}`), post("/api/m1/pa/skills", { pa: slug })]);
@@ -47,7 +54,9 @@ async function loadPa(slug) {
   cache.set(slug, { at: Date.now(), v });
   return v;
 }
-const items = async (slug, topic) => { const d = await get(`/api/notifications/${slug}/items?topic=${encodeURIComponent(topic)}`); return d?.ok ? d.items || [] : []; };
+const items = async (slug, topic) => {
+  if (slug === "ytm") { try { const y = await ytmLocal(); if (y.ytmCounts()[topic] !== undefined) return y.ytmItems(topic); } catch (e) { /* fall back to the server */ } }
+  const d = await get(`/api/notifications/${slug}/items?topic=${encodeURIComponent(topic)}`); return d?.ok ? d.items || [] : []; };
 const itemLine = (x) => `• ${[x.no || x.title, clip(x.description || x.note || x.purpose || x.cycle || x.summary || x.subject || x.text, 80), x.amount != null ? `$${Number(x.amount).toLocaleString("en-US")}` : x.net != null ? `$${Number(x.net).toLocaleString("en-US")}` : "", x.status].filter(Boolean).join(" · ")}`;
 
 /* ---------------- PA-specific extras ---------------- */
