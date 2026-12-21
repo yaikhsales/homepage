@@ -572,5 +572,40 @@
 "Nhân viên gửi từ Đơn nghỉ việc của tôi",
 "Ipinadala ng kawani mula sa Aking pagbibitiw",
 "Dihantar oleh kakitangan dari Peletakan jawatan saya"
+],
+"Hire": [
+"ជ្រើសរើស",
+"招聘",
+"Tuyển dụng",
+"Pag-hire",
+"Pengambilan"
+],
+"Onboard": [
+"ចូលធ្វើការ",
+"入职",
+"Hội nhập",
+"Onboarding",
+"Kemasukan"
+],
+"Daily work": [
+"ការងារប្រចាំថ្ងៃ",
+"日常工作",
+"Công việc hằng ngày",
+"Araw-araw na trabaho",
+"Kerja harian"
+],
+"Develop": [
+"អភិវឌ្ឍ",
+"发展",
+"Phát triển",
+"Pag-unlad",
+"Pembangunan"
+],
+"Compliance": [
+"អនុលោមភាព",
+"合规",
+"Tuân thủ",
+"Pagsunod",
+"Pematuhan"
 ]
 }

@@ -154,7 +154,7 @@ const YHR = ({ onBack }) => {
       onClick: () => navigate("/dashboard/my-resignation") },
   ];
 
-  // HR flow first (Recruitment → … → Resign), then the government systems.
+  // Step by step along the employee lifecycle (Gamini 12-21): Hire → Onboard → Daily work → Develop → Compliance.
   const yhrModules = [
     {
       title: "Recruitment",
@@ -167,17 +167,16 @@ const YHR = ({ onBack }) => {
       color: "bg-gradient-to-br from-purple-500 to-purple-600",
       shadow: "shadow-purple-200",
     },
+    // ID Card Hub: request → HR prints → issued.
     {
-      title: "Benefit Profile",
-      color: "bg-gradient-to-br from-indigo-500 to-indigo-600",
-      shadow: "shadow-indigo-200",
-      hasSubMenu: true,
+      title: "ID Card",
+      color: "bg-gradient-to-br from-cyan-500 to-cyan-600",
+      shadow: "shadow-cyan-200",
     },
-    // Performance Evaluation (TexLink gap, mac.tl keys): an increase flows into Benefit Profile → Payroll.
     {
-      title: "Performance Evaluation",
-      color: "bg-gradient-to-br from-violet-500 to-violet-600",
-      shadow: "shadow-violet-200",
+      title: "NSSF",
+      color: "bg-gradient-to-br from-teal-500 to-teal-600",
+      shadow: "shadow-teal-200",
     },
     // Attendance Hub (Gamini 12-17): HR / management — department by department, late / early at the CCTV gate,
     // leave, gate passes, possible deduction hours for HR to confirm.
@@ -186,17 +185,11 @@ const YHR = ({ onBack }) => {
       color: "bg-gradient-to-br from-teal-600 to-emerald-600",
       shadow: "shadow-teal-200",
     },
-    // The whole factory's training record (Gamini 12-16); materials live in the Training module.
+    // OT Management (Gamini 12-21): OT requests, actuals from the face scan, cost by line, Labour Law alerts.
     {
-      title: "Training Record",
-      color: "bg-gradient-to-br from-amber-500 to-amber-600",
-      shadow: "shadow-amber-200",
-    },
-    // ID Card Hub: request → HR prints → issued.
-    {
-      title: "ID Card",
-      color: "bg-gradient-to-br from-cyan-500 to-cyan-600",
-      shadow: "shadow-cyan-200",
+      title: "OT Management",
+      color: "bg-gradient-to-br from-fuchsia-500 to-purple-700",
+      shadow: "shadow-fuchsia-200",
     },
     // Leave Management (Gamini 12-21) takes Resign's slot; Resign moved under Settings.
     {
@@ -204,10 +197,28 @@ const YHR = ({ onBack }) => {
       color: "bg-gradient-to-br from-rose-500 to-rose-600",
       shadow: "shadow-rose-200",
     },
+    // The whole factory's training record (Gamini 12-16); materials live in the Training module.
     {
-      title: "LACMS",
-      color: "bg-gradient-to-br from-sky-500 to-sky-600",
-      shadow: "shadow-sky-200",
+      title: "Training Record",
+      color: "bg-gradient-to-br from-amber-500 to-amber-600",
+      shadow: "shadow-amber-200",
+    },
+    // Performance Evaluation (TexLink gap, mac.tl keys): an increase flows into Benefit Profile → Payroll.
+    {
+      title: "Performance Evaluation",
+      color: "bg-gradient-to-br from-violet-500 to-violet-600",
+      shadow: "shadow-violet-200",
+    },
+    {
+      title: "Benefit Profile",
+      color: "bg-gradient-to-br from-indigo-500 to-indigo-600",
+      shadow: "shadow-indigo-200",
+      hasSubMenu: true,
+    },
+    {
+      title: "Visa and Work Permit",
+      color: "bg-gradient-to-br from-red-500 to-red-600",
+      shadow: "shadow-red-200",
     },
     {
       title: "FWCMS",
@@ -216,20 +227,9 @@ const YHR = ({ onBack }) => {
       hasSubMenu: true,
     },
     {
-      title: "NSSF",
-      color: "bg-gradient-to-br from-teal-500 to-teal-600",
-      shadow: "shadow-teal-200",
-    },
-    {
-      title: "Visa and Work Permit",
-      color: "bg-gradient-to-br from-red-500 to-red-600",
-      shadow: "shadow-red-200",
-    },
-    // OT Management (Gamini 12-21): OT requests, actuals from the face scan, cost by line, Labour Law alerts.
-    {
-      title: "OT Management",
-      color: "bg-gradient-to-br from-fuchsia-500 to-purple-700",
-      shadow: "shadow-fuchsia-200",
+      title: "LACMS",
+      color: "bg-gradient-to-br from-sky-500 to-sky-600",
+      shadow: "shadow-sky-200",
     },
   ];
 
@@ -376,6 +376,11 @@ const YHR = ({ onBack }) => {
                 <h2 className="text-2xl font-bold text-black mb-6">
                   {t("yhr")}
                 </h2>
+                <div className="-mt-4 mb-4 flex flex-wrap items-center gap-1 text-[11px] font-semibold text-slate-500">
+                  {["Hire", "Onboard", "Daily work", "Develop", "Compliance"].map((w, i) => (
+                    <React.Fragment key={w}>{i > 0 && <span className="text-slate-300">→</span>}<span className="px-2 py-0.5 rounded-full bg-slate-100">{w}</span></React.Fragment>
+                  ))}
+                </div>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-4 auto-rows-fr">
                   {yhrModules.map((module, idx) => {
                     const Icon = YHR_ICONS[module.title];
@@ -453,6 +458,7 @@ const YHR = ({ onBack }) => {
                       >
                         {/* Subtle overlay for depth */}
                         <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <span className="absolute top-2 left-2 z-20 min-w-[22px] h-[22px] px-1 rounded-full bg-white/90 text-slate-800 text-[11px] font-black flex items-center justify-center shadow">{idx + 1}</span>
 
                         {/* Icon Container */}
                         <div className="relative z-10 flex items-center justify-center w-14 h-14 bg-white/15 rounded-2xl backdrop-blur-sm ring-1 ring-white/25 shadow-inner">
