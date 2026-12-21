@@ -1,10 +1,9 @@
 /* One factory, three buildings (2026-12-21): the demo factory's old F1–F4 units are Buildings A–C, as in YTM —
- * A = L01–L03, B = L04–L05, C = L06–L07 (F3 and F4 merge into C). The M4 demo service is moving to A/B/C; until it
- * has, its answers are relabelled here and A/B/C requests are sent as the legacy F codes it still accepts. */
+ * A = L01–L03, B = L04–L05, C = L06–L07 (F3 and F4 merge into C). The M4 demo service answers in A/B/C since 3187e55;
+ * this relabels any old F code still in an answer, and the fallback snapshot is packed the same way. */
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const B: Record<string, string> = { "1": "A", "2": "B", "3": "C", "4": "C" };
-const LEGACY: Record<string, string> = { A: "F1", B: "F2", C: "F3" };
 const rng = (a: string, b: string) => (B[a] === B[b] ? B[a] : `${B[a]}–${B[b]}`);
 
 export function remapText(s: string): string {
@@ -44,10 +43,4 @@ export function remapBuildings<T>(v: T): T {
     return typeof x === "string" ? remapText(x) : x;
   };
   return walk(v);
-}
-
-/** A/B/C → the legacy F code the M4 still accepts (C → F3; the M4 merges F4 into C once it has moved). */
-export function legacyFactoryBody(body: string, q: Json): string {
-  const f = String(q?.factory || "");
-  return LEGACY[f] ? JSON.stringify({ ...q, factory: LEGACY[f] }) : body;
 }
