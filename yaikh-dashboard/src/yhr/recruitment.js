@@ -834,6 +834,21 @@ function Details({ cand, iv, onClose }) {
 function Applicants({ tab, rows, move, ivOf, onBook, onDetail, decide }) {
   const navigate = useNavigate();
   const [cat, setCat] = useState("");
+  const [hiring, setHiring] = useState(null);
+  // Confirm → activate as staff (EMP no) and go straight to Employee Profile with that person open.
+  const hire = async (r) => {
+    if (hiring) return;
+    setHiring(r.no);
+    try {
+      const res = await fetch("/api/induction", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "quick_hire", candidate_no: r.no }) });
+      const j = await res.json();
+      if (!res.ok || !j.ok || !j.employee_no) throw new Error(j.error || "Not saved");
+      navigate(`/dashboard/onboarding?emp=${encodeURIComponent(j.employee_no)}`);
+    } catch (e) {
+      setHiring(null);
+      window.alert(`Could not add ${r.name_en || r.no} to Employee Profile: ${e.message}`);
+    }
+  };
   const positions = useMemo(() => Array.from(new Set(rows.map((r) => r.position).filter(Boolean))).sort(), [rows]);
   const shown = tab === "talent" && cat ? rows.filter((r) => r.position === cat) : rows;
 
@@ -869,7 +884,7 @@ function Applicants({ tab, rows, move, ivOf, onBook, onDetail, decide }) {
         return {
           main: [
             btn("Onboarding form", blue, ClipboardCheck, () => navigate(`/dashboard/onboarding?candidate=${r.no}`)),
-            btn("Confirm", green, ClipboardCheck, () => move(r, "ready")),
+            btn(hiring === r.no ? "Adding…" : "Confirm", green, ClipboardCheck, () => hire(r)),
           ],
           menu: [toPool, toArchive],
         };
@@ -877,7 +892,7 @@ function Applicants({ tab, rows, move, ivOf, onBook, onDetail, decide }) {
         return {
           main: [
             btn("Onboarding form", blue, ClipboardCheck, () => navigate(`/dashboard/onboarding?candidate=${r.no}`)),
-            btn("Hired", green, BadgeCheck, () => move(r, "hired")),
+            btn(hiring === r.no ? "Adding…" : "Hired", green, BadgeCheck, () => hire(r)),
           ],
           menu: [toArchive],
         };

@@ -2126,5 +2126,292 @@
 "Lịch phỏng vấn",
 "Iskedyul ng Interbyu",
 "Jadual Temu Duga"
+],
+"Employee Information": [
+"ព័ត៌មានបុគ្គលិក",
+"员工信息",
+"Thông tin nhân viên",
+"Impormasyon ng Empleyado",
+"Maklumat Pekerja"
+],
+"MASTER PERSONNEL DATABASE": [
+"មូលដ្ឋានទិន្នន័យបុគ្គលិកមេ",
+"人事主数据库",
+"CƠ SỞ DỮ LIỆU NHÂN SỰ CHÍNH",
+"MASTER NA DATABASE NG TAUHAN",
+"PANGKALAN DATA KAKITANGAN INDUK"
+],
+"Active Staff": [
+"បុគ្គលិកកំពុងធ្វើការ",
+"在职员工",
+"Nhân viên đang làm",
+"Aktibong Kawani",
+"Kakitangan Aktif"
+],
+"Former Staff": [
+"អតីតបុគ្គលិក",
+"离职员工",
+"Nhân viên cũ",
+"Dating Kawani",
+"Bekas Kakitangan"
+],
+"FORMER STAFF": [
+"អតីតបុគ្គលិក",
+"离职员工",
+"NHÂN VIÊN CŨ",
+"DATING KAWANI",
+"BEKAS KAKITANGAN"
+],
+"ONBOARDING": [
+"កំពុងចូលបម្រើការងារ",
+"入职中",
+"ĐANG TIẾP NHẬN",
+"ONBOARDING",
+"PENGAMBILAN MASUK"
+],
+"New hires": [
+"បុគ្គលិកថ្មី",
+"新员工",
+"Nhân viên mới",
+"Mga bagong hire",
+"Pekerja baharu"
+],
+"Continue onboarding": [
+"បន្តការចូលបម្រើការងារ",
+"继续入职",
+"Tiếp tục tiếp nhận",
+"Ituloy ang onboarding",
+"Teruskan pengambilan"
+],
+"Ready to hire": [
+"រួចរាល់ជ្រើសរើស",
+"可录用",
+"Sẵn sàng tuyển",
+"Handa nang i-hire",
+"Sedia diambil"
+],
+"Collected at induction": [
+"ប្រមូលពេលចូលបម្រើការងារ",
+"入职时收集",
+"Thu thập khi tiếp nhận",
+"Kinokolekta sa induction",
+"Dikumpul semasa induksi"
+],
+"Needs attention": [
+"ត្រូវការការយកចិត្តទុកដាក់",
+"需要关注",
+"Cần chú ý",
+"Kailangang pansinin",
+"Perlu perhatian"
+],
+"DEPARTMENT": [
+"នាយកដ្ឋាន",
+"部门",
+"PHÒNG BAN",
+"DEPARTAMENTO",
+"JABATAN"
+],
+"SECTION NAME": [
+"ឈ្មោះផ្នែក",
+"工段名称",
+"TÊN BỘ PHẬN",
+"PANGALAN NG SEKSYON",
+"NAMA SEKSYEN"
+],
+"POSITION": [
+"តួនាទី",
+"职位",
+"CHỨC VỤ",
+"POSISYON",
+"JAWATAN"
+],
+"ORIGIN": [
+"ប្រភពដើម",
+"来源",
+"NGUỒN GỐC",
+"PINAGMULAN",
+"ASAL"
+],
+"SEARCH EMPLOYEE": [
+"ស្វែងរកបុគ្គលិក",
+"搜索员工",
+"TÌM NHÂN VIÊN",
+"HANAPIN ANG EMPLEYADO",
+"CARI PEKERJA"
+],
+"All Positions": [
+"តួនាទីទាំងអស់",
+"全部职位",
+"Tất cả chức vụ",
+"Lahat ng Posisyon",
+"Semua Jawatan"
+],
+"All Origin": [
+"ប្រភពទាំងអស់",
+"全部来源",
+"Tất cả nguồn gốc",
+"Lahat ng Pinagmulan",
+"Semua Asal"
+],
+"Apply": [
+"អនុវត្ត",
+"应用",
+"Áp dụng",
+"Ilapat",
+"Guna"
+],
+"Employee & Status": [
+"បុគ្គលិក និងស្ថានភាព",
+"员工与状态",
+"Nhân viên & Trạng thái",
+"Empleyado at Katayuan",
+"Pekerja & Status"
+],
+"Emp ID": [
+"លេខបុគ្គលិក",
+"工号",
+"Mã NV",
+"Emp ID",
+"ID Pekerja"
+],
+"Role & Structure": [
+"តួនាទី និងរចនាសម្ព័ន្ធ",
+"角色与架构",
+"Vai trò & Cơ cấu",
+"Tungkulin at Istruktura",
+"Peranan & Struktur"
+],
+"Worker Type": [
+"ប្រភេទកម្មករ",
+"工人类型",
+"Loại công nhân",
+"Uri ng Manggagawa",
+"Jenis Pekerja"
+],
+"Enrollment": [
+"ការចូលធ្វើការ",
+"入职",
+"Ngày vào làm",
+"Pagpasok",
+"Kemasukan"
+],
+"Contract Period": [
+"រយៈពេលកិច្ចសន្យា",
+"合同期限",
+"Thời hạn hợp đồng",
+"Panahon ng Kontrata",
+"Tempoh Kontrak"
+],
+"Updated At": [
+"កែប្រែនៅ",
+"更新时间",
+"Cập nhật lúc",
+"Na-update",
+"Dikemas kini"
+],
+"Personal details": [
+"ព័ត៌មានផ្ទាល់ខ្លួន",
+"个人信息",
+"Thông tin cá nhân",
+"Personal na detalye",
+"Butiran peribadi"
+],
+"Documents (masked)": [
+"ឯកសារ (លាក់លេខ)",
+"证件（已隐藏）",
+"Giấy tờ (đã ẩn)",
+"Mga Dokumento (nakatago)",
+"Dokumen (disembunyikan)"
+],
+"Document numbers are hidden in the demo.": [
+"លេខឯកសារត្រូវបានលាក់ក្នុងការបង្ហាញ។",
+"演示中证件号码已隐藏。",
+"Số giấy tờ được ẩn trong bản demo.",
+"Nakatago ang mga numero ng dokumento sa demo.",
+"Nombor dokumen disembunyikan dalam demo."
+],
+"Leave balance": [
+"សមតុល្យច្បាប់ឈប់សម្រាក",
+"假期余额",
+"Số ngày phép còn lại",
+"Natitirang leave",
+"Baki cuti"
+],
+"Training & discipline": [
+"បណ្តុះបណ្តាល និងវិន័យ",
+"培训与纪律",
+"Đào tạo & Kỷ luật",
+"Pagsasanay at Disiplina",
+"Latihan & Disiplin"
+],
+"Attendance · this month": [
+"វត្តមាន · ខែនេះ",
+"考勤 · 本月",
+"Chấm công · tháng này",
+"Attendance · ngayong buwan",
+"Kehadiran · bulan ini"
+],
+"Payslips": [
+"បង្កាន់ដៃប្រាក់ខែ",
+"工资单",
+"Phiếu lương",
+"Mga Payslip",
+"Slip gaji"
+],
+"Export CSV": [
+"នាំចេញ CSV",
+"导出 CSV",
+"Xuất CSV",
+"I-export ang CSV",
+"Eksport CSV"
+],
+"Print list": [
+"បោះពុម្ពបញ្ជី",
+"打印列表",
+"In danh sách",
+"I-print ang listahan",
+"Cetak senarai"
+],
+"Add employee": [
+"បន្ថែមបុគ្គលិក",
+"添加员工",
+"Thêm nhân viên",
+"Magdagdag ng empleyado",
+"Tambah pekerja"
+],
+"Bulk update section": [
+"កែផ្នែកជាក្រុម",
+"批量更新工段",
+"Cập nhật bộ phận hàng loạt",
+"Maramihang update ng seksyon",
+"Kemas kini seksyen pukal"
+],
+"Contract ending ≤ 30 days": [
+"កិច្ចសន្យាផុតកំណត់ ≤ 30 ថ្ងៃ",
+"合同 ≤30 天到期",
+"Hợp đồng hết hạn ≤ 30 ngày",
+"Kontratang matatapos ≤ 30 araw",
+"Kontrak tamat ≤ 30 hari"
+],
+"Probation ending ≤ 14 days": [
+"សាកល្បងផុតកំណត់ ≤ 14 ថ្ងៃ",
+"试用期 ≤14 天结束",
+"Thử việc kết thúc ≤ 14 ngày",
+"Probation na matatapos ≤ 14 araw",
+"Percubaan tamat ≤ 14 hari"
+],
+"Missing documents": [
+"ខ្វះឯកសារ",
+"缺少证件",
+"Thiếu giấy tờ",
+"Kulang na dokumento",
+"Dokumen tidak lengkap"
+],
+"Visa / work permit expiring ≤ 30 days": [
+"ទិដ្ឋាការ / ប័ណ្ណការងារផុតកំណត់ ≤ 30 ថ្ងៃ",
+"签证/工作许可 ≤30 天到期",
+"Visa / giấy phép LĐ hết hạn ≤ 30 ngày",
+"Visa / work permit na mag-e-expire ≤ 30 araw",
+"Visa / permit kerja tamat ≤ 30 hari"
 ]
 }

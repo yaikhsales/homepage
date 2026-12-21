@@ -15,6 +15,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ContractManagement from "./contracts";
+import EmployeeMaster from "./EmployeeMaster";
 import {
   AlertTriangle,
   Briefcase,
@@ -104,12 +105,6 @@ const FORM_TABS = [
   { id: "documents", label: "Documents", icon: FileText },
   { id: "languages", label: "Language", icon: Languages, list: true },
   { id: "system", label: "System Info", icon: ListChecks },
-];
-
-const LIST_TABS = [
-  { id: "todo", label: "Ready to onboard", icon: ClipboardCheck },
-  { id: "draft", label: "In progress", icon: FileText },
-  { id: "complete", label: "Completed", icon: CheckCircle2 },
 ];
 
 const AVATAR_TONES = ["bg-sky-500", "bg-violet-500", "bg-emerald-500", "bg-amber-500", "bg-rose-500", "bg-indigo-500", "bg-teal-500"];
@@ -274,8 +269,9 @@ function InductionForm({ start, refs, onClose, onSaved }) {
     if (!r.ok) { setMsg({ bad: true, text: r.error || "Could not complete." }); if (r.missing?.[0]) setTab(r.missing[0].tab); return; }
     setRec((x) => ({ ...x, status: "complete", employee_no: r.employee_no }));
     setData((d) => ({ ...d, emp_status: "Active Staff" }));
-    setMsg({ text: `Profile activated — ${r.employee_no} is now Active Staff.` });
+    setMsg({ text: `Profile activated — ${r.employee_no} is now Active Staff. Opening Employee Profile…` });
     onSaved && onSaved();
+    setTimeout(() => onClose(r.employee_no), 900);
   };
 
   const discard = async () => {
@@ -589,11 +585,14 @@ function InductionForm({ start, refs, onClose, onSaved }) {
 export default function Onboarding() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [area, setArea] = useState(() => (new URLSearchParams(window.location.search).get("view") === "contracts" ? "contracts" : "onboarding"));
-  const [tab, setTab] = useState("todo");
+  const [area, setArea] = useState(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const v = sp.get("view");
+    return v === "contracts" ? "contracts" : "profile";
+  });
+  const empParam = new URLSearchParams(location.search).get("emp");
   const [rows, setRows] = useState([]);
   const [cands, setCands] = useState([]);
-  const [q, setQ] = useState("");
   const [open, setOpen] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refs, setRefs] = useState({ titles: [], shifts: [], grades: [], skills: [], people: [], depts: [] });
@@ -640,9 +639,6 @@ export default function Onboarding() {
   const todo = useMemo(() => cands.filter((c) => !byCand.has(c.no)), [cands, byCand]);
   const drafts = rows.filter((r) => r.status === "draft");
   const completed = rows.filter((r) => r.status === "complete");
-  const counts = { todo: todo.length, draft: drafts.length, complete: completed.length };
-  const s = q.trim().toLowerCase();
-  const match = (x) => !s || [x.name_en, x.name_kh, x.phone, x.position, x.no, x.employee_no].some((y) => String(y || "").toLowerCase().includes(s));
 
   if (open) {
     return (
@@ -651,15 +647,18 @@ export default function Onboarding() {
         start={open}
         refs={refs}
         onSaved={load}
-        onClose={() => { setOpen(null); if (location.search) navigate("/dashboard/onboarding", { replace: true }); load(); }}
+        onClose={(emp) => {
+          setOpen(null); load();
+          if (typeof emp === "string" && emp) { setArea("profile"); navigate(`/dashboard/onboarding?emp=${encodeURIComponent(emp)}`, { replace: true }); }
+          else { setArea("profile"); navigate("/dashboard/onboarding?view=onboarding", { replace: true }); }
+        }}
       />
     );
   }
 
-  const list = tab === "todo" ? todo.filter(match) : (tab === "draft" ? drafts : completed).filter(match);
   const areaSwitch = (
-    <div className="flex gap-1 rounded-lg bg-slate-100 p-0.5 mr-3 shrink-0 max-md:mt-2">
-      {[["onboarding", "Employee Profile", UserPlus], ["contracts", "Contract Management", FileSignature]].map(([id, label, Icon]) => (
+    <div className="flex gap-1 rounded-lg bg-slate-100 p-0.5 shrink-0">
+      {[["profile", "Employee Profile", Users], ["contracts", "Contract Management", FileSignature]].map(([id, label, Icon]) => (
         <button key={id} onClick={() => setArea(id)} style={{ border: "1.5px solid #111" }} className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-bold ${area === id ? "bg-white text-blue-600 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>
           <Icon size={15} /> {label}
         </button>
@@ -669,77 +668,24 @@ export default function Onboarding() {
   if (area === "contracts") {
     return (
       <div className="bg-slate-50" style={{ minHeight: "calc(100vh - 56px)" }}>
-        <div className="bg-white border-b border-slate-200 px-5 max-md:px-3 py-2 flex items-center max-md:flex-wrap gap-y-1">{areaSwitch}<span className="text-[13px] text-slate-500">Probation · FDC · UDC contracts issued at onboarding — {COMPANY}</span></div>
+        <div className="bg-white border-b border-slate-200 px-5 max-md:px-3 py-2 flex items-center max-md:flex-wrap gap-3 gap-y-1">{areaSwitch}<span className="text-[13px] text-slate-500">Probation · FDC · UDC contracts issued at onboarding — {COMPANY}</span></div>
         <ContractManagement />
       </div>
     );
   }
+  // Employee Profile = master personnel list; onboarding (ready / in progress / new hires) lives inside it as status pills.
+  const view = new URLSearchParams(location.search).get("view");
   return (
-    <div className="bg-slate-50" style={{ minHeight: "calc(100vh - 56px)" }}>
-      <div className="bg-white border-b border-slate-200 px-5 max-md:px-3 flex items-center gap-2 max-md:flex-wrap max-md:gap-y-0">
-        {areaSwitch}
-        {LIST_TABS.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)} className={`flex items-center gap-1.5 px-3 py-3 text-sm font-semibold border-b-2 -mb-px ${tab === t.id ? "border-blue-600 text-blue-600" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
-            <t.icon size={16} /> {t.label} <span className="text-slate-400 font-normal">({counts[t.id]})</span>
-          </button>
-        ))}
-        <div className="ml-auto flex items-center gap-2 py-2 max-md:w-full">
-          <div className="relative max-md:flex-1 max-md:min-w-0"><Search size={15} className="absolute left-2.5 top-2.5 text-slate-400" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name / phone…" className="h-9 w-56 max-md:w-full max-md:h-10 rounded-lg border border-slate-300 pl-8 pr-2 text-sm" /></div>
-          <button onClick={newBlank} className="whitespace-nowrap max-md:min-h-[40px] inline-flex items-center gap-1.5 rounded-lg bg-blue-600 text-white px-3 py-2 text-sm font-semibold hover:bg-blue-700"><UserPlus size={16} /> New employee</button>
-        </div>
-      </div>
-
-      <div className="p-5">
-        <div className="text-[12px] text-slate-500 mb-3">
-          {tab === "todo" && "Passed the interview (Recruitment › Onboarding Confirm / Ready to Hire). Start their induction — the JOIN details are filled in already."}
-          {tab === "draft" && "Inductions started but not activated yet."}
-          {tab === "complete" && "Activated profiles — now Active Staff in the workforce list."}
-        </div>
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
-              <tr>
-                <th className="text-left px-5 max-md:px-2 py-3 max-md:py-2">Employee</th>
-                <th className="text-left px-5 max-md:px-2 py-3 max-md:py-2 max-md:hidden">Position</th>
-                <th className="text-left px-5 max-md:px-2 py-3 max-md:py-2">{tab === "todo" ? "Stage" : "Progress"}</th>
-                <th className="text-left px-5 max-md:px-2 py-3 max-md:py-2 max-md:hidden">{tab === "complete" ? "Employee no" : tab === "todo" ? "Candidate" : "Induction"}</th>
-                <th className="text-right px-5 max-md:px-2 py-3 max-md:py-2">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading && <tr><td colSpan={5} className="px-5 py-8 text-center text-slate-400">Loading…</td></tr>}
-              {!loading && !list.length && <tr><td colSpan={5} className="px-5 py-8 text-center text-slate-400">Nothing here yet.</td></tr>}
-              {list.map((r, i) => (
-                <tr key={r.no} className="border-t border-slate-100 hover:bg-slate-50/60">
-                  <td className="px-5 max-md:px-2 py-3 max-md:py-2">
-                    <div className="flex items-center gap-3 max-md:gap-2">
-                      <Avatar name={r.name_en || r.name_kh} src={r.photo_id ? `/api/join/file?id=${r.photo_id}` : null} idx={i} />
-                      <div className="min-w-0"><div className="font-bold text-slate-900">{r.name_en || r.name_kh || "—"}</div><div className="text-[12px] text-slate-500 max-md:hidden">{r.phone || ""}</div><div className="md:hidden text-[12px] text-slate-500">{r.position || "—"} · <span className="font-mono">{tab === "complete" ? r.employee_no : r.no}</span></div></div>
-                    </div>
-                  </td>
-                  <td className="px-5 max-md:px-2 py-3 max-md:py-2 text-slate-700 max-md:hidden">{r.position || "—"}{r.department ? <div className="text-[12px] text-slate-400">{r.department}</div> : null}</td>
-                  <td className="px-5 max-md:px-2 py-3 max-md:py-2">
-                    {tab === "todo" ? <span className="inline-block text-[11px] font-bold rounded border border-amber-200 bg-amber-50 text-amber-700 px-2 py-0.5 max-md:px-1 max-md:text-[10px]">{r.stage === "ready" ? "READY TO HIRE" : <>ONBOARDING<span className="max-md:hidden"> </span><br className="md:hidden" />CONFIRM</>}</span>
-                      : tab === "draft" ? (
-                        <div className="flex flex-col gap-1 items-start">
-                          {(() => { const i = Math.max(0, FORM_TABS.findIndex((x) => x.id === r.last_tab)); return <span className="text-[11px] font-bold rounded border border-blue-200 bg-blue-50 text-blue-700 px-2 py-0.5">STEP {i + 1} / {FORM_TABS.length} · {FORM_TABS[i].label}</span>; })()}
-                          {r.missing ? <span className="text-[11px] font-bold rounded border border-rose-200 bg-rose-50 text-rose-600 px-2 py-0.5">{r.missing} MISSING · {r.docs} docs</span> : <span className="text-[11px] font-bold rounded border border-emerald-200 bg-emerald-50 text-emerald-700 px-2 py-0.5">READY · {r.docs} docs</span>}
-                        </div>
-                      )
-                      : <span className="text-[11px] font-bold rounded border border-emerald-200 bg-emerald-50 text-emerald-700 px-2 py-0.5">ACTIVE STAFF</span>}
-                  </td>
-                  <td className="px-5 max-md:px-2 py-3 max-md:py-2 font-mono text-[13px] text-slate-600 max-md:hidden">{tab === "complete" ? r.employee_no : r.no}{tab === "complete" && r.start_date ? <div className="font-sans text-[11px] text-slate-400">starts {new Date(`${r.start_date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</div> : null}</td>
-                  <td className="px-5 max-md:px-2 py-3 max-md:py-2 text-right">
-                    <button onClick={() => (tab === "todo" ? openCandidate(r.no) : openRecord(r.no))} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-blue-200 bg-blue-50 text-blue-700 px-3 max-md:px-2 py-1.5 text-sm font-semibold hover:bg-blue-100">
-                      {tab === "todo" ? <><ClipboardCheck size={15} /> <span className="max-md:hidden">Start onboarding</span><span className="md:hidden">Start</span></> : tab === "draft" ? <><FileText size={15} /> Continue</> : <><Eye size={15} /> Open</>}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+    <EmployeeMaster
+      key={location.search || "list"}
+      areaSwitch={areaSwitch}
+      highlight={empParam}
+      initialTab={view === "onboarding" ? "onboarding" : view === "new" ? "new" : "active"}
+      onb={{ todo, drafts, completed, loading }}
+      steps={FORM_TABS}
+      onStart={openCandidate}
+      onContinue={openRecord}
+      onAddEmployee={newBlank}
+    />
   );
 }

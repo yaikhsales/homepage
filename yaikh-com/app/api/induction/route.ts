@@ -8,6 +8,7 @@
  *   POST { no, action: "complete" }                 → checks required fields, then creates /
  *        updates the workforce_master record (EMP no), a benefit_profiles snapshot, puts
  *        the person on the chosen shift and skills, and moves the candidate to "hired".
+ *   POST { candidate_no, action: "quick_hire" }     → Recruitment "Confirm": build from JOIN + demo defaults, then complete
  *   DELETE ?no=IND-…          → discard a draft
  *
  * Demo site (TEST FACTORY CO LTD): open like the other YHR demo APIs.
@@ -110,6 +111,48 @@ export async function POST(req: Request) {
     const db = await getDb();
     const col = db.collection<Doc>(INDUCTIONS);
     const now = new Date();
+
+    // Recruitment → Onboarding Confirm → "Confirm": one click activates the candidate as staff.
+    // Builds the induction from JOIN, fills what the short path skips (demo defaults), then
+    // runs the same "complete" step as the full form.
+    if (b.action === "quick_hire") {
+      const cand = String(b.candidate_no || "");
+      if (!CAN.test(cand)) return bad("Bad candidate number.");
+      let d = await col.findOne({ candidate_no: cand });
+      if (d?.status === "complete") return NextResponse.json({ ok: true, no: d.no, employee_no: d.employee_no, already: true });
+      const base = d ? { data: d.data || {} } : await prefill(cand);
+      if (!base) return bad("Candidate not found.", 404);
+      const data: Record<string, unknown> = { ...(base.data || {}) };
+      const pos = String(data.position || "");
+      const prod = /sew|cut|pack|finish|press|iron|qc|quality|mechanic|warehouse|helper|operator/i.test(pos);
+      const deptGuess = /sew/i.test(pos) ? "Sewing" : /cut/i.test(pos) ? "Cutting" : /pack|finish|press|iron/i.test(pos) ? "Finishing"
+        : /qc|quality/i.test(pos) ? "QC" : /mechanic|mainten/i.test(pos) ? "Maintenance" : /warehouse|store/i.test(pos) ? "Warehouse"
+        : /hr|admin|clerk/i.test(pos) ? "Admin" : /merch/i.test(pos) ? "Merchandising" : "Admin";
+      const seed = [...cand].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+      const fill = (k: string, v: unknown) => { if (data[k] === undefined || data[k] === null || String(data[k]).trim() === "") data[k] = v; };
+      fill("name_en", "New Staff");
+      fill("sex", "F");
+      fill("dob", "1998-01-01");
+      fill("phone", `+855 12 000 ${String(1000 + (seed % 8999))}`);
+      fill("id_card", `DEMO${String(100000000 + (seed % 899999999))}`); // fake, shown masked only
+      fill("start_date", now.toISOString().slice(0, 10));
+      fill("department", deptGuess);
+      fill("position", "Operator");
+      fill("contract_type", "probation");
+      fill("basic_salary", prod ? 210 : 260);
+      fill("role", prod ? "officer" : "officer");
+      if (!data.shift_id) data.shift_id = prod ? "day" : "office";
+      data.emp_status = "Filling Forms";
+      if (d) {
+        await col.updateOne({ no: d.no }, { $set: { data, updatedAt: now } });
+      } else {
+        const c = await db.collection("candidates").findOne({ no: cand }, { projection: { demo: 1 } });
+        const no = await nextNo(db, INDUCTIONS, "IND");
+        await col.insertOne({ no, candidate_no: cand, employee_no: null, status: "draft", demo: c ? !!c.demo : true, data, documents: {}, quick: true, createdAt: now, updatedAt: now } as Doc);
+      }
+      d = await col.findOne({ candidate_no: cand });
+      b = { action: "complete", no: d?.no };
+    }
 
     if (b.action === "complete") {
       const no = String(b.no || "");
