@@ -148,9 +148,10 @@ const YHR = ({ onBack }) => {
     // Demo: everyone can open Settings ("for the demo, we show all").
     { title: "Settings", icon: Settings, color: "from-slate-600 to-slate-700", shadow: "shadow-slate-300",
       onClick: () => navigate("/dashboard/hr-settings") },
-    // Resign sits under Settings (Gamini 12-21): its own tile right below, opening Settings › Resign.
+    // Resign (Gamini 12-21): the employee's own resignation request (self-service), right below Settings.
+    // HR decides in Settings › Resign → Resignation requests.
     { title: "Resign", icon: DoorOpen, color: "from-rose-600 to-red-700", shadow: "shadow-rose-200",
-      onClick: () => navigate("/dashboard/hr-resign") },
+      onClick: () => navigate("/dashboard/my-resignation") },
   ];
 
   // HR flow first (Recruitment → … → Resign), then the government systems.

@@ -54,8 +54,8 @@ function ResignSettings() {
           <div key={l} className="rounded-xl bg-white border border-slate-200 p-4"><div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{l}</div><div className="text-2xl font-black text-slate-800 mt-1">{v}</div></div>
         ))}
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {[["?tab=dashboard", "Dashboard", "KPIs, insights, charts", LayoutDashboard], ["?tab=list", "Master list", "Every departure, search & export", List], ["?tab=dept", "By department", "Department → line → people who left", Building2]].map(([q, l, s, Icon]) => (
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        {[["?tab=dashboard", "Dashboard", "KPIs, insights, charts", LayoutDashboard], ["?tab=list", "Master list", "Every departure, search & export", List], ["?tab=dept", "By department", "Department → line → people who left", Building2], ["?tab=requests", "Resignation requests", "Sent by staff from My Resignation", UserMinus]].map(([q, l, s, Icon]) => (
           <button key={q} onClick={() => go(q)} className="text-left rounded-xl bg-white border border-slate-200 p-4 hover:border-indigo-300 hover:shadow-md transition flex items-center gap-3">
             <Icon size={22} className="text-indigo-600 shrink-0" />
             <div><div className="font-bold">{l}</div><div className="text-xs text-slate-500">{s}</div></div>

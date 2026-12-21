@@ -1,58 +1,576 @@
 {
-"OT Management": ["ការគ្រប់គ្រងម៉ោងបន្ថែម", "加班管理", "Quản lý tăng ca", "Pamamahala ng OT", "Pengurusan kerja lebih masa"],
-"OT requests": ["សំណើម៉ោងបន្ថែម", "加班申请", "Yêu cầu tăng ca", "Mga kahilingan sa OT", "Permohonan OT"],
-"OT actuals": ["ម៉ោងបន្ថែមជាក់ស្តែង", "实际加班", "Tăng ca thực tế", "Aktwal na OT", "OT sebenar"],
-"By department / line": ["តាមផ្នែក / ខ្សែ", "按部门 / 产线", "Theo bộ phận / chuyền", "Ayon sa departamento / linya", "Mengikut jabatan / talian"],
-"Compliance alerts": ["ការជូនដំណឹងអនុលោមភាព", "合规警报", "Cảnh báo tuân thủ", "Mga alerto sa pagsunod", "Amaran pematuhan"],
-"OT hours this week": ["ម៉ោងបន្ថែមសប្តាហ៍នេះ", "本周加班时数", "Giờ tăng ca tuần này", "Oras ng OT ngayong linggo", "Jam OT minggu ini"],
-"OT hours this month": ["ម៉ោងបន្ថែមខែនេះ", "本月加班时数", "Giờ tăng ca tháng này", "Oras ng OT ngayong buwan", "Jam OT bulan ini"],
-"Staff on OT today": ["បុគ្គលិកធ្វើម៉ោងបន្ថែមថ្ងៃនេះ", "今日加班人数", "Nhân viên tăng ca hôm nay", "Kawani na nag-OT ngayon", "Kakitangan OT hari ini"],
-"Pending OT requests": ["សំណើម៉ោងបន្ថែមរង់ចាំ", "待批加班申请", "Yêu cầu tăng ca chờ duyệt", "Nakabinbing kahilingan sa OT", "Permohonan OT belum diluluskan"],
-"OT cost this month": ["ថ្លៃម៉ោងបន្ថែមខែនេះ", "本月加班费用", "Chi phí tăng ca tháng này", "Gastos sa OT ngayong buwan", "Kos OT bulan ini"],
-"Staff near the cap": ["បុគ្គលិកជិតដល់កម្រិត", "接近上限的员工", "Nhân viên gần mức trần", "Kawani na malapit sa limitasyon", "Kakitangan hampir had"],
-"Plan OT for a line": ["គ្រោងម៉ោងបន្ថែមសម្រាប់ខ្សែ", "为产线安排加班", "Lên kế hoạch tăng ca cho chuyền", "Magplano ng OT para sa linya", "Rancang OT untuk talian"],
-"Planned OT window": ["ពេលវេលាម៉ោងបន្ថែមគ្រោងទុក", "计划加班时段", "Khung giờ tăng ca dự kiến", "Nakaplanong oras ng OT", "Tempoh OT dirancang"],
-"Planned window": ["ពេលវេលាគ្រោងទុក", "计划时段", "Khung giờ dự kiến", "Nakaplanong oras", "Tempoh dirancang"],
-"Planned": ["គ្រោងទុក", "计划", "Dự kiến", "Nakaplano", "Dirancang"],
-"Actual": ["ជាក់ស្តែង", "实际", "Thực tế", "Aktwal", "Sebenar"],
-"Variance": ["ភាពខុសគ្នា", "差异", "Chênh lệch", "Pagkakaiba", "Varians"],
-"Rate": ["អត្រា", "费率", "Mức", "Rate", "Kadar"],
-"Cost": ["ថ្លៃ", "费用", "Chi phí", "Gastos", "Kos"],
-"Request": ["សំណើ", "申请", "Yêu cầu", "Kahilingan", "Permohonan"],
-"Requested by": ["ស្នើដោយ", "申请人", "Người yêu cầu", "Hiniling ni", "Dipohon oleh"],
-"Reason": ["មូលហេតុ", "原因", "Lý do", "Dahilan", "Sebab"],
-"Hours": ["ម៉ោង", "时数", "Giờ", "Oras", "Jam"],
-"OT in": ["ចូលម៉ោងបន្ថែម", "加班入", "Vào tăng ca", "OT pasok", "OT masuk"],
-"OT out": ["ចេញម៉ោងបន្ថែម", "加班出", "Ra tăng ca", "OT labas", "OT keluar"],
-"Actual OT": ["ម៉ោងបន្ថែមជាក់ស្តែង", "实际加班", "Tăng ca thực tế", "Aktwal na OT", "OT sebenar"],
-"Planned OT": ["ម៉ោងបន្ថែមគ្រោងទុក", "计划加班", "Tăng ca dự kiến", "Nakaplanong OT", "OT dirancang"],
-"OT cost": ["ថ្លៃម៉ោងបន្ថែម", "加班费用", "Chi phí tăng ca", "Gastos sa OT", "Kos OT"],
-"no request": ["គ្មានសំណើ", "无申请", "không có yêu cầu", "walang kahilingan", "tiada permohonan"],
-"OT hours by department": ["ម៉ោងបន្ថែមតាមផ្នែក", "各部门加班时数", "Giờ tăng ca theo bộ phận", "Oras ng OT ayon sa departamento", "Jam OT mengikut jabatan"],
-"Top OT staff": ["បុគ្គលិកម៉ោងបន្ថែមច្រើនបំផុត", "加班最多的员工", "Nhân viên tăng ca nhiều nhất", "Nangungunang kawani sa OT", "Kakitangan OT tertinggi"],
-"Line / section": ["ខ្សែ / ផ្នែក", "产线 / 工段", "Chuyền / tổ", "Linya / seksyon", "Talian / seksyen"],
-"Staff on OT": ["បុគ្គលិកធ្វើម៉ោងបន្ថែម", "加班人数", "Nhân viên tăng ca", "Kawani sa OT", "Kakitangan OT"],
-"OT person-days": ["ថ្ងៃ-មនុស្សម៉ោងបន្ថែម", "加班人日", "Ngày-người tăng ca", "OT person-days", "Hari-orang OT"],
-"OT hours": ["ម៉ោងបន្ថែម", "加班时数", "Giờ tăng ca", "Oras ng OT", "Jam OT"],
-"Avg per person": ["មធ្យមក្នុងម្នាក់", "人均", "Trung bình mỗi người", "Karaniwan bawat tao", "Purata seorang"],
-"Over 2 h a day": ["លើស ២ ម៉ោងក្នុងមួយថ្ងៃ", "每天超过 2 小时", "Quá 2 giờ mỗi ngày", "Higit 2 oras bawat araw", "Lebih 2 jam sehari"],
-"OT without an approved request": ["ម៉ោងបន្ថែមគ្មានសំណើអនុម័ត", "无批准申请的加班", "Tăng ca không có yêu cầu được duyệt", "OT na walang aprubadong kahilingan", "OT tanpa permohonan diluluskan"],
-"Heavy OT days in a row": ["ម៉ោងបន្ថែមច្រើនជាប់ៗគ្នា", "连续高强度加班", "Tăng ca nhiều ngày liên tiếp", "Sunod-sunod na mabigat na OT", "OT berat berturut-turut"],
-"Alert": ["ការជូនដំណឹង", "警报", "Cảnh báo", "Alerto", "Amaran"],
-"Detail": ["ព័ត៌មានលម្អិត", "详情", "Chi tiết", "Detalye", "Butiran"],
-"OT from": ["ម៉ោងបន្ថែមពី", "加班开始", "Tăng ca từ", "OT mula", "OT dari"],
-"OT to": ["ម៉ោងបន្ថែមដល់", "加班结束", "Tăng ca đến", "OT hanggang", "OT hingga"],
-"Shipment deadline": ["ថ្ងៃផុតកំណត់ដឹកជញ្ជូន", "出货期限", "Hạn giao hàng", "Deadline ng kargamento", "Tarikh akhir penghantaran"],
-"Rework": ["កែឡើងវិញ", "返工", "Làm lại", "Rework", "Kerja semula"],
-"Line balancing": ["តុល្យភាពខ្សែ", "产线平衡", "Cân bằng chuyền", "Pagbabalanse ng linya", "Pengimbangan talian"],
-"Urgent sample": ["គំរូបន្ទាន់", "急样", "Mẫu gấp", "Agarang sample", "Sampel segera"],
-"Inventory count": ["រាប់សារពើភ័ណ្ឌ", "盘点", "Kiểm kê", "Pagbilang ng imbentaryo", "Kiraan inventori"],
-"Machine breakdown catch-up": ["តាមទាន់ការខូចម៉ាស៊ីន", "设备故障补产", "Bù sản lượng do hỏng máy", "Paghabol dahil sa sirang makina", "Kejar kerosakan mesin"],
-"All lines": ["ខ្សែទាំងអស់", "所有产线", "Tất cả chuyền", "Lahat ng linya", "Semua talian"],
-"Section / line": ["ផ្នែក / ខ្សែ", "工段 / 产线", "Tổ / chuyền", "Seksyon / linya", "Seksyen / talian"],
-"Loading OT records…": ["កំពុងផ្ទុកកំណត់ត្រាម៉ោងបន្ថែម…", "正在加载加班记录…", "Đang tải dữ liệu tăng ca…", "Nilo-load ang mga talaan ng OT…", "Memuatkan rekod OT…"],
-"Cambodian Labour Law:": ["ច្បាប់ការងារកម្ពុជា៖", "柬埔寨劳动法：", "Luật Lao động Campuchia:", "Batas Paggawa ng Cambodia:", "Undang-undang Buruh Kemboja:"],
-"No compliance alerts for these filters.": ["គ្មានការជូនដំណឹងសម្រាប់តម្រងនេះទេ។", "此筛选条件下无合规警报。", "Không có cảnh báo cho bộ lọc này.", "Walang alerto para sa mga filter na ito.", "Tiada amaran untuk penapis ini."],
-"No OT worked for these filters.": ["គ្មានម៉ោងបន្ថែមសម្រាប់តម្រងនេះទេ។", "此筛选条件下无加班。", "Không có tăng ca cho bộ lọc này.", "Walang OT para sa mga filter na ito.", "Tiada OT untuk penapis ini."],
-"Open in OT Management": ["បើកក្នុងការគ្រប់គ្រងម៉ោងបន្ថែម", "在加班管理中打开", "Mở trong Quản lý tăng ca", "Buksan sa Pamamahala ng OT", "Buka dalam Pengurusan OT"]
+"OT Management": [
+"ការគ្រប់គ្រងម៉ោងបន្ថែម",
+"加班管理",
+"Quản lý tăng ca",
+"Pamamahala ng OT",
+"Pengurusan kerja lebih masa"
+],
+"OT requests": [
+"សំណើម៉ោងបន្ថែម",
+"加班申请",
+"Yêu cầu tăng ca",
+"Mga kahilingan sa OT",
+"Permohonan OT"
+],
+"OT actuals": [
+"ម៉ោងបន្ថែមជាក់ស្តែង",
+"实际加班",
+"Tăng ca thực tế",
+"Aktwal na OT",
+"OT sebenar"
+],
+"By department / line": [
+"តាមផ្នែក / ខ្សែ",
+"按部门 / 产线",
+"Theo bộ phận / chuyền",
+"Ayon sa departamento / linya",
+"Mengikut jabatan / talian"
+],
+"Compliance alerts": [
+"ការជូនដំណឹងអនុលោមភាព",
+"合规警报",
+"Cảnh báo tuân thủ",
+"Mga alerto sa pagsunod",
+"Amaran pematuhan"
+],
+"OT hours this week": [
+"ម៉ោងបន្ថែមសប្តាហ៍នេះ",
+"本周加班时数",
+"Giờ tăng ca tuần này",
+"Oras ng OT ngayong linggo",
+"Jam OT minggu ini"
+],
+"OT hours this month": [
+"ម៉ោងបន្ថែមខែនេះ",
+"本月加班时数",
+"Giờ tăng ca tháng này",
+"Oras ng OT ngayong buwan",
+"Jam OT bulan ini"
+],
+"Staff on OT today": [
+"បុគ្គលិកធ្វើម៉ោងបន្ថែមថ្ងៃនេះ",
+"今日加班人数",
+"Nhân viên tăng ca hôm nay",
+"Kawani na nag-OT ngayon",
+"Kakitangan OT hari ini"
+],
+"Pending OT requests": [
+"សំណើម៉ោងបន្ថែមរង់ចាំ",
+"待批加班申请",
+"Yêu cầu tăng ca chờ duyệt",
+"Nakabinbing kahilingan sa OT",
+"Permohonan OT belum diluluskan"
+],
+"OT cost this month": [
+"ថ្លៃម៉ោងបន្ថែមខែនេះ",
+"本月加班费用",
+"Chi phí tăng ca tháng này",
+"Gastos sa OT ngayong buwan",
+"Kos OT bulan ini"
+],
+"Staff near the cap": [
+"បុគ្គលិកជិតដល់កម្រិត",
+"接近上限的员工",
+"Nhân viên gần mức trần",
+"Kawani na malapit sa limitasyon",
+"Kakitangan hampir had"
+],
+"Plan OT for a line": [
+"គ្រោងម៉ោងបន្ថែមសម្រាប់ខ្សែ",
+"为产线安排加班",
+"Lên kế hoạch tăng ca cho chuyền",
+"Magplano ng OT para sa linya",
+"Rancang OT untuk talian"
+],
+"Planned OT window": [
+"ពេលវេលាម៉ោងបន្ថែមគ្រោងទុក",
+"计划加班时段",
+"Khung giờ tăng ca dự kiến",
+"Nakaplanong oras ng OT",
+"Tempoh OT dirancang"
+],
+"Planned window": [
+"ពេលវេលាគ្រោងទុក",
+"计划时段",
+"Khung giờ dự kiến",
+"Nakaplanong oras",
+"Tempoh dirancang"
+],
+"Planned": [
+"គ្រោងទុក",
+"计划",
+"Dự kiến",
+"Nakaplano",
+"Dirancang"
+],
+"Actual": [
+"ជាក់ស្តែង",
+"实际",
+"Thực tế",
+"Aktwal",
+"Sebenar"
+],
+"Variance": [
+"ភាពខុសគ្នា",
+"差异",
+"Chênh lệch",
+"Pagkakaiba",
+"Varians"
+],
+"Rate": [
+"អត្រា",
+"费率",
+"Mức",
+"Rate",
+"Kadar"
+],
+"Cost": [
+"ថ្លៃ",
+"费用",
+"Chi phí",
+"Gastos",
+"Kos"
+],
+"Request": [
+"សំណើ",
+"申请",
+"Yêu cầu",
+"Kahilingan",
+"Permohonan"
+],
+"Requested by": [
+"ស្នើដោយ",
+"申请人",
+"Người yêu cầu",
+"Hiniling ni",
+"Dipohon oleh"
+],
+"Reason": [
+"មូលហេតុ",
+"原因",
+"Lý do",
+"Dahilan",
+"Sebab"
+],
+"Hours": [
+"ម៉ោង",
+"时数",
+"Giờ",
+"Oras",
+"Jam"
+],
+"OT in": [
+"ចូលម៉ោងបន្ថែម",
+"加班入",
+"Vào tăng ca",
+"OT pasok",
+"OT masuk"
+],
+"OT out": [
+"ចេញម៉ោងបន្ថែម",
+"加班出",
+"Ra tăng ca",
+"OT labas",
+"OT keluar"
+],
+"Actual OT": [
+"ម៉ោងបន្ថែមជាក់ស្តែង",
+"实际加班",
+"Tăng ca thực tế",
+"Aktwal na OT",
+"OT sebenar"
+],
+"Planned OT": [
+"ម៉ោងបន្ថែមគ្រោងទុក",
+"计划加班",
+"Tăng ca dự kiến",
+"Nakaplanong OT",
+"OT dirancang"
+],
+"OT cost": [
+"ថ្លៃម៉ោងបន្ថែម",
+"加班费用",
+"Chi phí tăng ca",
+"Gastos sa OT",
+"Kos OT"
+],
+"no request": [
+"គ្មានសំណើ",
+"无申请",
+"không có yêu cầu",
+"walang kahilingan",
+"tiada permohonan"
+],
+"OT hours by department": [
+"ម៉ោងបន្ថែមតាមផ្នែក",
+"各部门加班时数",
+"Giờ tăng ca theo bộ phận",
+"Oras ng OT ayon sa departamento",
+"Jam OT mengikut jabatan"
+],
+"Top OT staff": [
+"បុគ្គលិកម៉ោងបន្ថែមច្រើនបំផុត",
+"加班最多的员工",
+"Nhân viên tăng ca nhiều nhất",
+"Nangungunang kawani sa OT",
+"Kakitangan OT tertinggi"
+],
+"Line / section": [
+"ខ្សែ / ផ្នែក",
+"产线 / 工段",
+"Chuyền / tổ",
+"Linya / seksyon",
+"Talian / seksyen"
+],
+"Staff on OT": [
+"បុគ្គលិកធ្វើម៉ោងបន្ថែម",
+"加班人数",
+"Nhân viên tăng ca",
+"Kawani sa OT",
+"Kakitangan OT"
+],
+"OT person-days": [
+"ថ្ងៃ-មនុស្សម៉ោងបន្ថែម",
+"加班人日",
+"Ngày-người tăng ca",
+"OT person-days",
+"Hari-orang OT"
+],
+"OT hours": [
+"ម៉ោងបន្ថែម",
+"加班时数",
+"Giờ tăng ca",
+"Oras ng OT",
+"Jam OT"
+],
+"Avg per person": [
+"មធ្យមក្នុងម្នាក់",
+"人均",
+"Trung bình mỗi người",
+"Karaniwan bawat tao",
+"Purata seorang"
+],
+"Over 2 h a day": [
+"លើស ២ ម៉ោងក្នុងមួយថ្ងៃ",
+"每天超过 2 小时",
+"Quá 2 giờ mỗi ngày",
+"Higit 2 oras bawat araw",
+"Lebih 2 jam sehari"
+],
+"OT without an approved request": [
+"ម៉ោងបន្ថែមគ្មានសំណើអនុម័ត",
+"无批准申请的加班",
+"Tăng ca không có yêu cầu được duyệt",
+"OT na walang aprubadong kahilingan",
+"OT tanpa permohonan diluluskan"
+],
+"Heavy OT days in a row": [
+"ម៉ោងបន្ថែមច្រើនជាប់ៗគ្នា",
+"连续高强度加班",
+"Tăng ca nhiều ngày liên tiếp",
+"Sunod-sunod na mabigat na OT",
+"OT berat berturut-turut"
+],
+"Alert": [
+"ការជូនដំណឹង",
+"警报",
+"Cảnh báo",
+"Alerto",
+"Amaran"
+],
+"Detail": [
+"ព័ត៌មានលម្អិត",
+"详情",
+"Chi tiết",
+"Detalye",
+"Butiran"
+],
+"OT from": [
+"ម៉ោងបន្ថែមពី",
+"加班开始",
+"Tăng ca từ",
+"OT mula",
+"OT dari"
+],
+"OT to": [
+"ម៉ោងបន្ថែមដល់",
+"加班结束",
+"Tăng ca đến",
+"OT hanggang",
+"OT hingga"
+],
+"Shipment deadline": [
+"ថ្ងៃផុតកំណត់ដឹកជញ្ជូន",
+"出货期限",
+"Hạn giao hàng",
+"Deadline ng kargamento",
+"Tarikh akhir penghantaran"
+],
+"Rework": [
+"កែឡើងវិញ",
+"返工",
+"Làm lại",
+"Rework",
+"Kerja semula"
+],
+"Line balancing": [
+"តុល្យភាពខ្សែ",
+"产线平衡",
+"Cân bằng chuyền",
+"Pagbabalanse ng linya",
+"Pengimbangan talian"
+],
+"Urgent sample": [
+"គំរូបន្ទាន់",
+"急样",
+"Mẫu gấp",
+"Agarang sample",
+"Sampel segera"
+],
+"Inventory count": [
+"រាប់សារពើភ័ណ្ឌ",
+"盘点",
+"Kiểm kê",
+"Pagbilang ng imbentaryo",
+"Kiraan inventori"
+],
+"Machine breakdown catch-up": [
+"តាមទាន់ការខូចម៉ាស៊ីន",
+"设备故障补产",
+"Bù sản lượng do hỏng máy",
+"Paghabol dahil sa sirang makina",
+"Kejar kerosakan mesin"
+],
+"All lines": [
+"ខ្សែទាំងអស់",
+"所有产线",
+"Tất cả chuyền",
+"Lahat ng linya",
+"Semua talian"
+],
+"Section / line": [
+"ផ្នែក / ខ្សែ",
+"工段 / 产线",
+"Tổ / chuyền",
+"Seksyon / linya",
+"Seksyen / talian"
+],
+"Loading OT records…": [
+"កំពុងផ្ទុកកំណត់ត្រាម៉ោងបន្ថែម…",
+"正在加载加班记录…",
+"Đang tải dữ liệu tăng ca…",
+"Nilo-load ang mga talaan ng OT…",
+"Memuatkan rekod OT…"
+],
+"Cambodian Labour Law:": [
+"ច្បាប់ការងារកម្ពុជា៖",
+"柬埔寨劳动法：",
+"Luật Lao động Campuchia:",
+"Batas Paggawa ng Cambodia:",
+"Undang-undang Buruh Kemboja:"
+],
+"No compliance alerts for these filters.": [
+"គ្មានការជូនដំណឹងសម្រាប់តម្រងនេះទេ។",
+"此筛选条件下无合规警报。",
+"Không có cảnh báo cho bộ lọc này.",
+"Walang alerto para sa mga filter na ito.",
+"Tiada amaran untuk penapis ini."
+],
+"No OT worked for these filters.": [
+"គ្មានម៉ោងបន្ថែមសម្រាប់តម្រងនេះទេ។",
+"此筛选条件下无加班。",
+"Không có tăng ca cho bộ lọc này.",
+"Walang OT para sa mga filter na ito.",
+"Tiada OT untuk penapis ini."
+],
+"Open in OT Management": [
+"បើកក្នុងការគ្រប់គ្រងម៉ោងបន្ថែម",
+"在加班管理中打开",
+"Mở trong Quản lý tăng ca",
+"Buksan sa Pamamahala ng OT",
+"Buka dalam Pengurusan OT"
+],
+"My Resignation": [
+"ការលាឈប់របស់ខ្ញុំ",
+"我的辞职",
+"Đơn nghỉ việc của tôi",
+"Aking pagbibitiw",
+"Peletakan jawatan saya"
+],
+"Submit a resignation request": [
+"ដាក់សំណើលាឈប់",
+"提交辞职申请",
+"Gửi đơn xin nghỉ việc",
+"Magsumite ng kahilingan sa pagbibitiw",
+"Hantar permohonan letak jawatan"
+],
+"Submit resignation": [
+"ដាក់ពាក្យលាឈប់",
+"提交辞职",
+"Gửi đơn nghỉ việc",
+"Isumite ang pagbibitiw",
+"Hantar peletakan jawatan"
+],
+"Notice period:": [
+"រយៈពេលជូនដំណឹង៖",
+"通知期：",
+"Thời gian báo trước:",
+"Panahon ng abiso:",
+"Tempoh notis:"
+],
+"Notice date": [
+"ថ្ងៃជូនដំណឹង",
+"通知日期",
+"Ngày báo trước",
+"Petsa ng abiso",
+"Tarikh notis"
+],
+"Last working day": [
+"ថ្ងៃធ្វើការចុងក្រោយ",
+"最后工作日",
+"Ngày làm việc cuối cùng",
+"Huling araw ng trabaho",
+"Hari bekerja terakhir"
+],
+"Handover note": [
+"កំណត់ចំណាំប្រគល់ការងារ",
+"交接说明",
+"Ghi chú bàn giao",
+"Tala sa paglilipat",
+"Nota serahan"
+],
+"Resignation letter (optional)": [
+"លិខិតលាឈប់ (ស្រេចចិត្ត)",
+"辞职信（可选）",
+"Đơn xin nghỉ (không bắt buộc)",
+"Sulat ng pagbibitiw (opsyonal)",
+"Surat letak jawatan (pilihan)"
+],
+"Note (optional)": [
+"កំណត់ចំណាំ (ស្រេចចិត្ត)",
+"备注（可选）",
+"Ghi chú (không bắt buộc)",
+"Tala (opsyonal)",
+"Nota (pilihan)"
+],
+"Viewing as": [
+"មើលជា",
+"查看身份",
+"Xem với tư cách",
+"Tinitingnan bilang",
+"Melihat sebagai"
+],
+"Final settlement preview": [
+"ការទូទាត់ចុងក្រោយ (ប៉ាន់ស្មាន)",
+"最终结算预览",
+"Xem trước quyết toán cuối",
+"Paunang tingin sa huling bayad",
+"Pratonton penyelesaian akhir"
+],
+"Last month's pay (pro-rata)": [
+"ប្រាក់ខែចុងក្រោយ (តាមសមាមាត្រ)",
+"最后一个月工资（按比例）",
+"Lương tháng cuối (theo tỷ lệ)",
+"Huling buwang sahod (pro-rata)",
+"Gaji bulan akhir (pro-rata)"
+],
+"Remaining annual leave paid out": [
+"ទូទាត់ច្បាប់ឈប់សម្រាកប្រចាំឆ្នាំនៅសល់",
+"剩余年假折现",
+"Thanh toán phép năm còn lại",
+"Bayad sa natitirang annual leave",
+"Bayaran baki cuti tahunan"
+],
+"Seniority indemnity": [
+"ប្រាក់បំណាច់អតីតភាព",
+"工龄补偿",
+"Trợ cấp thâm niên",
+"Seniority indemnity",
+"Pampasan kekananan"
+],
+"Estimated total (before tax / NSSF)": [
+"សរុបប៉ាន់ស្មាន (មុនពន្ធ / ប.ស.ស)",
+"估计合计（税前 / NSSF前）",
+"Tổng ước tính (trước thuế / NSSF)",
+"Tinatayang kabuuan (bago buwis / NSSF)",
+"Anggaran jumlah (sebelum cukai / NSSF)"
+],
+"Earlier requests": [
+"សំណើមុនៗ",
+"以往申请",
+"Các yêu cầu trước",
+"Mga naunang kahilingan",
+"Permohonan terdahulu"
+],
+"Cancel request": [
+"បោះបង់សំណើ",
+"撤回申请",
+"Hủy yêu cầu",
+"Kanselahin ang kahilingan",
+"Batal permohonan"
+],
+"Demo: decide as supervisor / HR": [
+"សាកល្បង៖ សម្រេចជាប្រធាន / HR",
+"演示：以主管 / HR 身份审批",
+"Demo: quyết định với tư cách quản lý / HR",
+"Demo: magpasya bilang superbisor / HR",
+"Demo: putuskan sebagai penyelia / HR"
+],
+"Resignation requests": [
+"សំណើលាឈប់",
+"辞职申请",
+"Đơn xin nghỉ việc",
+"Mga kahilingan sa pagbibitiw",
+"Permohonan letak jawatan"
+],
+"Waiting supervisor": [
+"រង់ចាំប្រធាន",
+"待主管审批",
+"Chờ quản lý",
+"Naghihintay sa superbisor",
+"Menunggu penyelia"
+],
+"Waiting HR": [
+"រង់ចាំ HR",
+"待人事审批",
+"Chờ HR",
+"Naghihintay sa HR",
+"Menunggu HR"
+],
+"Submitted": [
+"បានដាក់",
+"已提交",
+"Đã gửi",
+"Naisumite",
+"Dihantar"
+],
+"Supervisor": [
+"ប្រធាន",
+"主管",
+"Quản lý",
+"Superbisor",
+"Penyelia"
+],
+"Supervisor approve": [
+"ប្រធានអនុម័ត",
+"主管批准",
+"Quản lý duyệt",
+"Aprubahan ng superbisor",
+"Penyelia lulus"
+],
+"HR approve": [
+"HR អនុម័ត",
+"人事批准",
+"HR duyệt",
+"Aprubahan ng HR",
+"HR lulus"
+],
+"Sent by staff from My Resignation": [
+"ផ្ញើដោយបុគ្គលិកពីការលាឈប់របស់ខ្ញុំ",
+"员工通过“我的辞职”提交",
+"Nhân viên gửi từ Đơn nghỉ việc của tôi",
+"Ipinadala ng kawani mula sa Aking pagbibitiw",
+"Dihantar oleh kakitangan dari Peletakan jawatan saya"
+]
 }

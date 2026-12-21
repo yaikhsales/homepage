@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import VideoViewer from "../components/VideoViewer";
 import DocumentViewer from "../components/DocumentViewer";
+import ResignRequests, { useResignRequests } from "./resign-requests";
 
 const COMPANY = "TEST FACTORY CO LTD";
 const json = (method, body) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -75,7 +76,9 @@ export default function Resign({ onBack }) {
   const [err, setErr] = useState("");
   // Resign lives under HR Settings (Gamini 12-21): Settings › Resign opens a tab here via ?tab=dashboard|list|dept (&add=1).
   const qs = new URLSearchParams(window.location.search);
-  const [tab, setTab] = useState(() => (["dashboard", "list", "dept"].includes(qs.get("tab")) ? qs.get("tab") : "dashboard"));
+  const [tab, setTab] = useState(() => (["dashboard", "list", "dept", "requests"].includes(qs.get("tab")) ? qs.get("tab") : "dashboard"));
+  const rq = useResignRequests();
+  const rqPending = (rq.items || []).filter((i) => String(i.status).startsWith("pending")).length;
   const [period, setPeriod] = useState(365);
   const [open, setOpen] = useState(null);
   const [adding, setAdding] = useState(() => qs.get("add") === "1");
@@ -222,7 +225,7 @@ export default function Resign({ onBack }) {
       </div>
 
       <div className="px-4 lg:px-6 py-2 border-b border-slate-100 bg-white shrink-0 flex flex-wrap items-center gap-2">
-        {[["dashboard", "Dashboard"], ["list", `Master list (${items.length})`], ["dept", "By department"]].map(([k, l]) => (
+        {[["dashboard", "Dashboard"], ["list", `Master list (${items.length})`], ["dept", "By department"], ["requests", `Resignation requests${rqPending ? ` (${rqPending})` : ""}`]].map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} className={`px-3 py-1.5 rounded-lg text-sm font-bold ${tab === k ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100"}`}>{l}</button>
         ))}
         {tab !== "list" && (
@@ -240,6 +243,7 @@ export default function Resign({ onBack }) {
         {err && <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 flex items-center gap-3">{err}<button onClick={() => { setErr(""); load(); }} className="ml-auto px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">Retry</button></div>}
         {!data && !err && <div className="text-center text-slate-400 text-sm py-10">Loading…</div>}
 
+        {tab === "requests" && <ResignRequests items={rq.items} load={rq.load} reasonLabel={reasonLabel} onApproved={load} />}
         {data && tab === "dashboard" && (
           <div className="space-y-3">
             <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">

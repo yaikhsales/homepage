@@ -25,6 +25,7 @@ import { icomView, visitorId } from "@/lib/demo-icom";
 import { remapBuildings } from "@/lib/buildings";
 import { getDb } from "@/lib/mongo";
 import { complianceFacts, withComplianceAlerts, COMPLIANCE_Q } from "@/lib/compliance-facts";
+import { withResignTasks } from "@/lib/resign-requests";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -313,7 +314,7 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     // F1–F4 → Buildings A–C (one factory): a safety net for any old F code in an M4 answer
     try {
       const v = remapBuildings(JSON.parse(d.text));
-      return json(path === "pa/skills" && !q.task_id ? await withComplianceAlerts(v, String(q.pa || "all").toLowerCase()) : v, 200, "m4-demo");
+      return json(path === "pa/skills" && !q.task_id ? await withResignTasks(await withComplianceAlerts(v, String(q.pa || "all").toLowerCase()), String(q.pa || "all").toLowerCase()) : v, 200, "m4-demo");
     } catch { /* not JSON: pass it on */ }
   }
   if (d) return passThrough(d);
@@ -325,7 +326,7 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
   if (path === "pa/skills" && !q.task_id) {
     const pa = String(q.pa || "all").toLowerCase();
     const local = await localSkills(pa, `http://127.0.0.1:${process.env.PORT || 3000}`);
-    if (local.tasks?.length) return json(await withComplianceAlerts(local, pa), 200, "records");
+    if (local.tasks?.length) return json(await withResignTasks(await withComplianceAlerts(local, pa), pa), 200, "records");
     const snap = snapSkills(pa);
     if (snap) {
       const done = await decidedIds(visitorId(req));
@@ -335,9 +336,9 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
         snap.approvals_count = snap.tasks.filter((t: { kind?: string }) => t.kind === "approval").length;
         snap.badge = Math.min(snap.badge || 0, snap.tasks_count);
       }
-      return json(await withComplianceAlerts(snap, pa), 200, "snapshot");
+      return json(await withResignTasks(await withComplianceAlerts(snap, pa), pa), 200, "snapshot");
     }
-    return json(await withComplianceAlerts(local, pa), 200, "records");
+    return json(await withResignTasks(await withComplianceAlerts(local, pa), pa), 200, "records");
   }
   if (path === "pa/skills" && q.task_id) {
     const r = await localTaskAction(String(q.task_id), String(q.action || ""), q.by);
