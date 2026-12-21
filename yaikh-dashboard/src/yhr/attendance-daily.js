@@ -19,7 +19,7 @@ const dd = (n) => `${Math.round(Number(n) * 10) / 10}d`;
 const LEAVE_EN = { annual: "Annual leave", sick: "Sick leave", special: "Special leave", maternity: "Maternity leave", unpaid: "Unpaid leave" };
 const SEX = (s) => { const x = String(s || "").toLowerCase(); return x.startsWith("f") ? "F" : x.startsWith("m") ? "M" : "—"; };
 
-function Dropdown({ label, icon: Icon, items, dark }) {
+function Dropdown({ label, icon: Icon, items, dark, left }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   useEffect(() => { const off = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false); document.addEventListener("mousedown", off); return () => document.removeEventListener("mousedown", off); }, []);
@@ -29,7 +29,7 @@ function Dropdown({ label, icon: Icon, items, dark }) {
         {Icon && <Icon size={14} />}<span>{label}</span><ChevronDown size={13} />
       </button>
       {open && (
-        <div className="absolute right-0 mt-1 w-52 rounded-xl border border-slate-200 bg-white shadow-xl z-30 py-1">
+        <div className={`absolute ${left ? "left-0" : "right-0"} mt-1 w-52 rounded-xl border border-slate-200 bg-white shadow-xl z-30 py-1`}>
           {items.map((it) => (
             <button key={it.label} onClick={() => { setOpen(false); it.onClick(); }} className="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-indigo-50 flex items-center gap-2">
               {it.icon && <it.icon size={14} className="text-slate-400" />}<span>{it.label}</span>
@@ -220,7 +220,7 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
             <select value={form.per} onChange={(e) => setForm({ ...form, per: Number(e.target.value) })} className={inp}>{[25, 50, 100, 200].map((n) => <option key={n} value={n}>{n}</option>)}</select>
           </Field>
           <button onClick={apply} className="h-9 flex items-center gap-1.5 px-4 rounded-lg bg-indigo-600 text-white text-xs font-black uppercase tracking-wide hover:bg-indigo-700"><Filter size={13} />Apply</button>
-          <Dropdown label="History" icon={History} items={[
+          <Dropdown left label="History" icon={History} items={[
             { label: "Today", onClick: () => reset({ from: today, to: today }) },
             { label: "Yesterday", onClick: () => reset({ from: addDays(today, -1), to: addDays(today, -1) }) },
             { label: "Last 7 days", onClick: () => reset({ from: addDays(today, -6), to: today }) },
