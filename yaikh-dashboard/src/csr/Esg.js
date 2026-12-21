@@ -85,7 +85,10 @@ const Esg = ({ onBack }) => {
   const area = AREAS.find((a) => a.k === tab);
   return (
     <Screen onBack={onBack} heading="ESG" sub="Environment · Social · Governance — energy, air, water, waste and chemicals in one place. Figures come from the simulated factory's meters, sensors and stores.">
-      <div className="text-[12px] text-slate-400 -mt-1 mb-3">Environment · Social · Governance — Energy · Air · Water · Waste · Chemical</div>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 mb-3">
+        <span className="text-2xl font-black text-white tracking-tight">ESG</span>
+        <span className="text-[12px] text-slate-400">Environment · Social · Governance — Energy · Air · Water · Waste · Chemical</span>
+      </div>
       <div className="grid gap-3 mb-4 grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
         {AREAS.map((a) => <AreaCard key={a.k} a={a} on={a.k === tab} onPick={() => pick(a.k)} />)}
       </div>
