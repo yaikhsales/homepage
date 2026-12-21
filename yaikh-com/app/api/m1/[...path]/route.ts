@@ -154,12 +154,25 @@ async function demoCall(path: string, body: string, t0: number, firstMs = 30000,
   return null;
 }
 
+/** A small model sometimes echoes the prompt: drop FACTS / PAGE / QUESTION / RULES lines and label prefixes. */
+function cleanAnswer(t: string): string {
+  return String(t || "")
+    .split("\n")
+    .filter((l) => !/^\s*(FACTS|PAGE|QUESTION|RULES|ON SCREEN|OPEN ITEMS PER TOPIC|ANSWER FROM THE RECORDS)\b[^:]*:?\s*$/i.test(l))
+    .map((l) => l.replace(/^\s*(FACTS|PAGE|QUESTION|RULES|ANSWER)\s*(\([^)]*\))?:\s*/i, ""))
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 /** The M4 ask, with one shorter retry inside what is left of the budget. */
 async function askM4Twice(messages: AiMessage[], t0: number, firstMs: number) {
-  const a = await askM4(messages, Math.min(firstMs, left(t0) - 2000));
-  if (a) return a;
+  const first = await askM4(messages, Math.min(firstMs, left(t0) - 2000));
   const ms = Math.min(15000, left(t0) - 2000);
-  return ms >= 4000 ? askM4(messages, ms) : null;
+  const a = first || (ms >= 4000 ? await askM4(messages, ms) : null);
+  if (!a) return null;
+  const text = cleanAnswer(a.text);
+  return text ? { ...a, text } : null;
 }
 
 const json = (v: unknown, status = 200, host = "m4") => NextResponse.json(v, { status, headers: { "x-yai-host": host } });
@@ -225,7 +238,7 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     // km/zh: one M4 try of 15 s (so the person has an answer in ~25 s), English: the M4 with one retry.
     if (m4Configured()) {
       if (lang === "en") a = await askM4Twice(factsMessages(q), t0, 35000);
-      else if (left(t0) > 8000) a = await askM4(factsMessages(q), left(t0) - 3000);
+      else if (left(t0) > 8000) { a = await askM4(factsMessages(q), left(t0) - 3000); if (a) a = { ...a, text: cleanAnswer(a.text) }; }
     }
     if (a) return json({ answer: a.text, model: a.model, source: a.source });
     // Never a raw data dump: English gets the records answer only when the page sent one; km/zh get a short line.
