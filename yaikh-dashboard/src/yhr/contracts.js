@@ -251,13 +251,15 @@ export default function ContractManagement() {
     // UDC has no end date: no days left, nothing expiring.
     return { ...c, kind, end: null, days_left: null, status: ["Expiring soon", "Expired"].includes(c.status) ? "Active" : c.status };
   }), [data.items, wf]);
-  const ofKind = items;
+  const [kindF, setKindF] = useState("");
+  const kindTotals = useMemo(() => { const m = {}; items.forEach((c) => (m[c.kind] = (m[c.kind] || 0) + 1)); return m; }, [items]);
+  const ofKind = kindF ? items.filter((c) => c.kind === kindF) : items;
   const counts = useMemo(() => { const m = {}; items.forEach((c) => c.end && c.last_action !== "not_renewed" && (m[c.end] = (m[c.end] || 0) + 1)); return m; }, [items]);
   const totals = useMemo(() => { const m = {}; ofKind.forEach((c) => (m[c.status] = (m[c.status] || 0) + 1)); return m; }, [ofKind]);
   const unread = data.notifications.filter((n) => !n.read);
 
   const s = q.trim().toLowerCase();
-  const shown = items.filter((c) => (!filter || (filter === "__draft" ? c.sign_state === "draft" : c.status === filter)) && (!s || [c.name_en, c.name_kh, c.employee_no, c.position].some((x) => String(x || "").toLowerCase().includes(s))));
+  const shown = items.filter((c) => (!kindF || c.kind === kindF) && (!filter || (filter === "__draft" ? c.sign_state === "draft" : c.status === filter)) && (!s || [c.name_en, c.name_kh, c.employee_no, c.position].some((x) => String(x || "").toLowerCase().includes(s))));
   const tree = useMemo(() => {
     const d = new Map();
     shown.forEach((c) => {
@@ -270,7 +272,7 @@ export default function ContractManagement() {
     return [...d.entries()].sort((a, b) => ((DEPT_ORDER.indexOf(a[0]) + 99) % 99) - ((DEPT_ORDER.indexOf(b[0]) + 99) % 99));
   }, [shown]);
   const tog = (k) => setOpen((o) => { const n = new Set(o); n.has(k) ? n.delete(k) : n.add(k); return n; });
-  const forced = !!(s || filter);
+  const forced = !!(s || filter || kindF);
 
   const Row = (c) => (
     <div key={c.employee_no} onClick={() => setPerson(c.employee_no)} className="grid grid-cols-[1.4fr_1.2fr_80px_70px_80px_80px_60px_120px_1fr] max-md:grid-cols-[minmax(0,1fr)_auto_auto_auto] max-md:px-2 items-center gap-2 px-4 py-1.5 border-t border-slate-50 text-[13px] hover:bg-blue-50/40 cursor-pointer">
@@ -291,6 +293,13 @@ export default function ContractManagement() {
       <div className="flex max-md:flex-col gap-3 items-start max-md:items-stretch">
         <Calendar month={month} setMonth={setMonth} counts={counts} today={data.today} selected={day} onPick={setDay} />
         <div className="flex-1 min-w-0 space-y-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-bold tracking-wider text-slate-400 mr-1">CONTRACT TYPE</span>
+            {["udc", "fdc", "intern", "probation"].map((k) => (
+              <button key={k} onClick={() => setKindF(kindF === k ? "" : k)} className={`rounded-full border px-3 max-md:px-2 py-1 text-[13px] max-md:text-[12px] font-bold ${KIND_TONE[k]} ${kindF === k ? "ring-2 ring-blue-400" : ""}`}>{KIND_LABEL[k]} <span className="font-semibold opacity-80">({kindTotals[k] || 0})</span></button>
+            ))}
+            {kindF && <button onClick={() => setKindF("")} className="text-[12px] font-semibold text-slate-500 underline ml-1">clear</button>}
+          </div>
           <div className="text-[12px] text-slate-500">
             <span className="font-bold text-slate-700">Contracts issued at onboarding: {items.length}</span>
           </div>
