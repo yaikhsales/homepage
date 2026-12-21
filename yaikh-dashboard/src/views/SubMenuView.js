@@ -504,6 +504,9 @@ const renderCard = (
                 navigate("/dashboard/show-list-request");
               } else if (card.title === "Master List") {
                 navigate("/dashboard/master-list");
+              } else if (card.title === "Purchaser Workspace") {
+                // the purchaser's work = open PRs with their 3 quotations
+                navigate("/dashboard/show-list-request");
               } else if (card.title === "My Confirm Received") {
                 navigate("/dashboard/my-confirm-received");
               } else if (card.title === "Temperature Humidity Sensor") {

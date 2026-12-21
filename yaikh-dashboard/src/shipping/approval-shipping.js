@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Plus, Video, FileText } from 'lucide-react';
+import { Video, FileText } from 'lucide-react';
 import ShippingFormModal from './ShippingFormModal';
 import VideoViewer from '../components/VideoViewer';
 import DocumentViewer from '../components/DocumentViewer';
@@ -10,6 +10,8 @@ const ApprovalShipping = ({ onBack }) => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [selectedDocument, setSelectedDocument] = useState(null);
+  const [detail, setDetail] = useState(null);
+  const [rejected, setRejected] = useState({});
 
   const CE_VIDEO_PATH = "/assets/short-video-training/ce.mp4";
   const CE_REPORT_PATH = "/assets/report-training/ce-shipping-request-audit.html";
@@ -18,11 +20,10 @@ const ApprovalShipping = ({ onBack }) => {
     {
       code: '255',
       gmStatus: 'Approved',
-      gmUser: 'CHUI TATMINGSUNNY',
+      gmUser: 'TAN WEI MING',
       gmDate: '2026-04-08 07:34:16',
       accStatus: 'Pending',
-      requestedBy: 'UY SARIN',
-      avatar: 'https://ym.yaikh.com/storage/profiles/66a364656d77aaa47d0a92a6/hoRySkN00IOaLwBCochzKmK3NVefo85uTVdCCoNi.jpg',
+      requestedBy: 'CHEA SOPHEAP',
       payFor: '1. Forwarder Handling Charge',
       amount: '4,018.14 USD',
       total: '4,018.14 USD',
@@ -31,11 +32,10 @@ const ApprovalShipping = ({ onBack }) => {
     {
       code: '255-b', // Duplicate code from image
       gmStatus: 'Approved',
-      gmUser: 'CHUI TATMINGSUNNY',
+      gmUser: 'TAN WEI MING',
       gmDate: '2026-04-08 07:34:17',
       accStatus: 'Pending',
-      requestedBy: 'UY SARIN',
-      avatar: 'https://ym.yaikh.com/storage/profiles/66a364656d77aaa47d0a92a6/hoRySkN00IOaLwBCochzKmK3NVefo85uTVdCCoNi.jpg',
+      requestedBy: 'CHEA SOPHEAP',
       payFor: '1. Forwarder Handling Charge',
       amount: '678.06 USD',
       total: '678.06 USD',
@@ -44,13 +44,12 @@ const ApprovalShipping = ({ onBack }) => {
     {
       code: '254',
       gmStatus: 'Approved',
-      gmUser: 'CHUI TATMINGSUNNY',
+      gmUser: 'TAN WEI MING',
       gmDate: '2026-04-07 08:22:47',
       accStatus: 'Approved',
-      accUser: 'Ry Likeang',
+      accUser: 'Keo Malis',
       accDate: '2026-04-08 10:24:16',
-      requestedBy: 'UY SARIN',
-      avatar: 'https://ym.yaikh.com/storage/profiles/66a364656d77aaa47d0a92a6/hoRySkN00IOaLwBCochzKmK3NVefo85uTVdCCoNi.jpg',
+      requestedBy: 'CHEA SOPHEAP',
       payFor: '1. Forwarder Handling Charge',
       amount: '1,929.45 USD',
       total: '1,929.45 USD',
@@ -59,11 +58,10 @@ const ApprovalShipping = ({ onBack }) => {
     {
       code: '253',
       gmStatus: 'Approved',
-      gmUser: 'CHUI TATMINGSUNNY',
+      gmUser: 'TAN WEI MING',
       gmDate: '2026-04-06 09:12:00',
       accStatus: 'Pending',
-      requestedBy: 'UY SARIN',
-      avatar: 'https://ym.yaikh.com/storage/profiles/66a364656d77aaa47d0a92a6/hoRySkN00IOaLwBCochzKmK3NVefo85uTVdCCoNi.jpg',
+      requestedBy: 'CHEA SOPHEAP',
       payFor: '1. Port Authority Fees',
       amount: '350.00 USD',
       total: '350.00 USD',
@@ -73,8 +71,7 @@ const ApprovalShipping = ({ onBack }) => {
       code: '252',
       gmStatus: 'Pending',
       accStatus: 'Pending',
-      requestedBy: 'UY SARIN',
-      avatar: 'https://ym.yaikh.com/storage/profiles/66a364656d77aaa47d0a92a6/hoRySkN00IOaLwBCochzKmK3NVefo85uTVdCCoNi.jpg',
+      requestedBy: 'CHEA SOPHEAP',
       payFor: '1. Trucking and Local Transport',
       amount: '890.50 USD',
       total: '890.50 USD',
@@ -83,13 +80,12 @@ const ApprovalShipping = ({ onBack }) => {
     {
       code: '251',
       gmStatus: 'Approved',
-      gmUser: 'CHUI TATMINGSUNNY',
+      gmUser: 'TAN WEI MING',
       gmDate: '2026-04-04 14:05:33',
       accStatus: 'Approved',
-      accUser: 'Ry Likeang',
+      accUser: 'Keo Malis',
       accDate: '2026-04-04 15:30:10',
-      requestedBy: 'UY SARIN',
-      avatar: 'https://ym.yaikh.com/storage/profiles/66a364656d77aaa47d0a92a6/hoRySkN00IOaLwBCochzKmK3NVefo85uTVdCCoNi.jpg',
+      requestedBy: 'CHEA SOPHEAP',
       payFor: '1. Customs Clearance Fee',
       amount: '1,450.00 USD',
       total: '1,450.00 USD',
@@ -98,11 +94,10 @@ const ApprovalShipping = ({ onBack }) => {
     {
       code: '250',
       gmStatus: 'Approved',
-      gmUser: 'CHUI TATMINGSUNNY',
+      gmUser: 'TAN WEI MING',
       gmDate: '2026-04-02 11:22:15',
       accStatus: 'Pending',
-      requestedBy: 'UY SARIN',
-      avatar: 'https://ym.yaikh.com/storage/profiles/66a364656d77aaa47d0a92a6/hoRySkN00IOaLwBCochzKmK3NVefo85uTVdCCoNi.jpg',
+      requestedBy: 'CHEA SOPHEAP',
       payFor: '1. Cargo Insurance',
       amount: '225.00 USD',
       total: '225.00 USD',
@@ -111,19 +106,28 @@ const ApprovalShipping = ({ onBack }) => {
     {
       code: '249',
       gmStatus: 'Approved',
-      gmUser: 'CHUI TATMINGSUNNY',
+      gmUser: 'TAN WEI MING',
       gmDate: '2026-03-31 08:45:00',
       accStatus: 'Approved',
-      accUser: 'Ry Likeang',
+      accUser: 'Keo Malis',
       accDate: '2026-03-31 09:12:44',
-      requestedBy: 'UY SARIN',
-      avatar: 'https://ym.yaikh.com/storage/profiles/66a364656d77aaa47d0a92a6/hoRySkN00IOaLwBCochzKmK3NVefo85uTVdCCoNi.jpg',
+      requestedBy: 'CHEA SOPHEAP',
       payFor: '1. Ocean Freight Charges',
       amount: '6,780.00 USD',
       total: '6,780.00 USD',
       date: '03-30-2026',
     }
   ];
+
+
+  // Demo only: the request sheet opens in a print window (Save as PDF from there).
+  const printRequest = (row) => {
+    const w = window.open('', '_blank');
+    if (!w) return;
+    const esc = (v) => String(v ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    w.document.write(`<!doctype html><html><head><title>Shipping Request ${esc(row.code)}</title><style>body{font:14px Arial;margin:40px;color:#111}h1{font-size:20px;margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:16px}td{border:1px solid #ccc;padding:8px}td:first-child{width:35%;font-weight:bold;background:#f5f5f5}</style></head><body><h1>TEST FACTORY CO., LTD.</h1><div>Shipping Request No. ${esc(row.code)} · demo data</div><table><tr><td>Requested by</td><td>${esc(row.requestedBy)}</td></tr><tr><td>Pay for</td><td>${esc(row.payFor)}</td></tr><tr><td>Amount</td><td>${esc(row.amount)}</td></tr><tr><td>Total</td><td>${esc(row.total)}</td></tr><tr><td>Date</td><td>${esc(row.date)}</td></tr><tr><td>GM</td><td>${esc(row.gmStatus)} ${esc(row.gmUser)} ${esc(row.gmDate)}</td></tr><tr><td>Accounting</td><td>${esc(rejected[row.code] ? 'Rejected' : row.accStatus)} ${esc(row.accUser)} ${esc(row.accDate)}</td></tr></table><script>setTimeout(()=>print(),300)<\/script></body></html>`);
+    w.document.close();
+  };
 
   const handleBack = () => {
     if (onBack) onBack();
@@ -197,7 +201,11 @@ const ApprovalShipping = ({ onBack }) => {
                     <tr key={row.code} className={`border-b-4 border-white ${index % 2 === 0 ? 'bg-[#f3f4f6]' : 'bg-white'}`}>
                         <td className="py-6 px-4 font-bold text-slate-700">{row.code}</td>
                         <td className="py-6 px-4">
-                            <button className="bg-[#64748b] text-white px-5 py-2 rounded-md font-semibold text-[11px]">Reject</button>
+                            {rejected[row.code] ? (
+                                <span className="bg-slate-200 text-slate-600 px-4 py-1.5 rounded-full font-bold text-[11px]">Rejected</span>
+                            ) : (
+                                <button onClick={() => { if (window.confirm(`Reject request ${row.code}? (demo only, not saved)`)) setRejected((r) => ({ ...r, [row.code]: true })); }} className="bg-[#64748b] text-white px-5 py-2 rounded-md font-semibold text-[11px]">Reject</button>
+                            )}
                         </td>
                         <td className="py-6 px-4">
                             <div className="flex flex-col items-center gap-1">
@@ -233,7 +241,7 @@ const ApprovalShipping = ({ onBack }) => {
                         </td>
                         <td className="py-6 px-4">
                             <div className="flex flex-col items-center gap-1.5">
-                                <img src={row.avatar} alt="Avatar" className="w-12 h-12 rounded bg-slate-200 object-cover" />
+                                <span className="w-12 h-12 rounded bg-blue-100 text-blue-700 font-black text-sm flex items-center justify-center">{row.requestedBy.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>
                                 <span className="font-bold text-[11px] text-slate-900">{row.requestedBy}</span>
                             </div>
                         </td>
@@ -250,13 +258,13 @@ const ApprovalShipping = ({ onBack }) => {
                             {row.date}
                         </td>
                         <td className="py-6 px-4">
-                            <button className="bg-[#dc2626] text-white px-4 py-2 rounded-md font-bold text-[11px]">PDF</button>
+                            <button onClick={() => printRequest(row)} className="bg-[#dc2626] text-white px-4 py-2 rounded-md font-bold text-[11px]">PDF</button>
                         </td>
                         <td className="py-6 px-4">
                             <div className="flex flex-col gap-1.5 items-center justify-center">
-                                <button className="bg-[#22c55e] text-white px-5 py-1.5 rounded text-[11px] font-bold w-20 shadow-sm transition hover:scale-105">Detail</button>
-                                <button className="bg-[#3b82f6] text-white px-5 py-1.5 rounded text-[11px] font-bold w-20 shadow-sm transition hover:scale-105">View</button>
-                                <button className="bg-[#ef4444] text-white px-5 py-1.5 rounded text-[11px] font-bold w-20 shadow-sm transition hover:scale-105">PDF</button>
+                                <button onClick={() => setDetail(row)} className="bg-[#22c55e] text-white px-5 py-1.5 rounded text-[11px] font-bold w-20 shadow-sm transition hover:scale-105">Detail</button>
+                                <button onClick={() => setDetail(row)} className="bg-[#3b82f6] text-white px-5 py-1.5 rounded text-[11px] font-bold w-20 shadow-sm transition hover:scale-105">View</button>
+                                <button onClick={() => printRequest(row)} className="bg-[#ef4444] text-white px-5 py-1.5 rounded text-[11px] font-bold w-20 shadow-sm transition hover:scale-105">PDF</button>
                             </div>
                         </td>
                     </tr>
@@ -267,28 +275,38 @@ const ApprovalShipping = ({ onBack }) => {
 
           <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-6 px-4 shrink-0 text-xs font-bold text-slate-500">
             <div>
-              Showing 1 to 10 of 261 results
-            </div>
-            <div className="flex items-center gap-1">
-              <button className="px-3 py-1.5 border border-slate-200 bg-white rounded text-slate-500 hover:bg-slate-50 transition-colors"><ChevronLeft size={16}/></button>
-              <button className="px-3 py-1.5 border border-blue-600 bg-blue-600 rounded text-white font-black shadow-sm">1</button>
-              <button className="px-3 py-1.5 border border-slate-200 bg-white rounded text-slate-500 hover:bg-slate-50 transition-colors">2</button>
-              <button className="px-3 py-1.5 border border-slate-200 bg-white rounded text-slate-500 hover:bg-slate-50 transition-colors">3</button>
-              <button className="px-3 py-1.5 border border-slate-200 bg-white rounded text-slate-500 hover:bg-slate-50 transition-colors">4</button>
-              <button className="px-3 py-1.5 border border-slate-200 bg-white rounded text-slate-500 hover:bg-slate-50 transition-colors">5</button>
-              <button className="px-3 py-1.5 border border-slate-200 bg-white rounded text-slate-500 hover:bg-slate-50 transition-colors">6</button>
-              <button className="px-3 py-1.5 border border-slate-200 bg-white rounded text-slate-500 hover:bg-slate-50 transition-colors">7</button>
-              <button className="px-3 py-1.5 border border-slate-200 bg-white rounded text-slate-500 hover:bg-slate-50 transition-colors">8</button>
-              <button className="px-3 py-1.5 border border-slate-200 bg-white rounded text-slate-500 hover:bg-slate-50 transition-colors">9</button>
-              <button className="px-3 py-1.5 border border-slate-200 bg-white rounded text-slate-500 hover:bg-slate-50 transition-colors">10</button>
-              <button className="px-3 py-1.5 border border-slate-200 bg-white rounded text-slate-500 hover:bg-slate-50 transition-colors">...</button>
-              <button className="px-3 py-1.5 border border-slate-200 bg-white rounded text-slate-500 hover:bg-slate-50 transition-colors">26</button>
-              <button className="px-3 py-1.5 border border-slate-200 bg-white rounded text-slate-500 hover:bg-slate-50 transition-colors">27</button>
-              <button className="px-3 py-1.5 border border-slate-200 bg-white rounded text-slate-500 hover:bg-slate-50 transition-colors"><ChevronRight size={16}/></button>
+              Showing 1 to {requests.length} of {requests.length} results
             </div>
           </div>
         </div>
       </div>
+
+
+      {detail && (
+        <div className="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4" onClick={() => setDetail(null)}>
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 text-sm" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-black text-[#1e3a8a]">Shipping Request {detail.code}</h3>
+              <button onClick={() => setDetail(null)} className="text-slate-400 hover:text-slate-700 text-xl leading-none">×</button>
+            </div>
+            {[
+              ['Requested by', detail.requestedBy],
+              ['Pay for', detail.payFor],
+              ['Amount', detail.amount],
+              ['Total', detail.total],
+              ['Date', detail.date],
+              ['GM', `${detail.gmStatus}${detail.gmUser ? ` · ${detail.gmUser}` : ''}${detail.gmDate ? ` · ${detail.gmDate}` : ''}`],
+              ['Accounting', `${rejected[detail.code] ? 'Rejected' : detail.accStatus}${detail.accUser ? ` · ${detail.accUser}` : ''}${detail.accDate ? ` · ${detail.accDate}` : ''}`],
+            ].map(([k, v]) => (
+              <div key={k} className="flex border-b border-slate-100 py-2"><span className="w-32 font-bold text-slate-500">{k}</span><span className="flex-1 text-slate-800">{v}</span></div>
+            ))}
+            <div className="flex justify-end gap-2 mt-5">
+              <button onClick={() => printRequest(detail)} className="bg-[#ef4444] text-white px-4 py-2 rounded font-bold text-xs">PDF</button>
+              <button onClick={() => setDetail(null)} className="bg-slate-100 text-slate-700 px-4 py-2 rounded font-bold text-xs">Close</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {showAddModal && <ShippingFormModal onClose={() => setShowAddModal(false)} />}
 

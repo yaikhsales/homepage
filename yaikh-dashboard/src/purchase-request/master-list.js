@@ -27,7 +27,7 @@ const MasterList = ({ onBack }) => {
   const sampleRequests = [
     {
       code: 1939,
-      name: "Hoth Tongiang",
+      name: "Chan Sophal",
       department: "Admin",
       topic: "For repair",
       progress: {
@@ -40,7 +40,7 @@ const MasterList = ({ onBack }) => {
     },
     {
       code: 1938,
-      name: "ZHAOWEI",
+      name: "Wang Lei",
       department: "Cutting",
       topic: "剪样费",
       progress: {
@@ -53,7 +53,7 @@ const MasterList = ({ onBack }) => {
     },
     {
       code: 1937,
-      name: "solum sida",
+      name: "Keo Vanna",
       department: "Admin",
       topic: "New Purchase",
       progress: {
@@ -66,7 +66,7 @@ const MasterList = ({ onBack }) => {
     },
     {
       code: 1936,
-      name: "von kanda",
+      name: "Meas Rotha",
       department: "Admin",
       topic: "Pick up luggage at airport",
       progress: {
@@ -79,7 +79,7 @@ const MasterList = ({ onBack }) => {
     },
     {
       code: 1935,
-      name: "von kanda",
+      name: "Meas Rotha",
       department: "Admin",
       topic: "Deal on 20/12/2005",
       progress: {
@@ -92,7 +92,7 @@ const MasterList = ({ onBack }) => {
     },
     {
       code: 1934,
-      name: "LIU MIMINYU",
+      name: "Li Na",
       department: "HPM",
       topic: "维修材料/生产物料/设备采购/动力采购/开关机油",
       progress: {
@@ -105,7 +105,7 @@ const MasterList = ({ onBack }) => {
     },
     {
       code: 1933,
-      name: "LIU MIMINYU",
+      name: "Li Na",
       department: "HPM",
       topic: "维修材料/生产物料/设备采购/动力采购/开关机油",
       progress: {
@@ -118,7 +118,7 @@ const MasterList = ({ onBack }) => {
     },
     {
       code: 1932,
-      name: "vonn socheata",
+      name: "Nhem Sreyleak",
       department: "CSK",
       topic: "M&R Wastewater testing",
       progress: {
@@ -131,7 +131,7 @@ const MasterList = ({ onBack }) => {
     },
     {
       code: 1931,
-      name: "solum sida",
+      name: "Keo Vanna",
       department: "Admin",
       topic: "New Purchase",
       progress: {
@@ -144,7 +144,7 @@ const MasterList = ({ onBack }) => {
     },
     {
       code: 1930,
-      name: "LIU MIMINYU",
+      name: "Li Na",
       department: "HPM",
       topic: "维修材料/生产物料/设备采购/动力采购/开关机油",
       progress: {
@@ -157,7 +157,7 @@ const MasterList = ({ onBack }) => {
     },
     {
       code: 1929,
-      name: "ZHAOWEI",
+      name: "Wang Lei",
       department: "Cutting",
       topic: "Regular Purchase",
       progress: {
@@ -174,12 +174,12 @@ const MasterList = ({ onBack }) => {
   const generateMoreRequests = () => {
     const moreRequests = [];
     const names = [
-      "Hoth Tongiang",
-      "ZHAOWEI",
-      "solum sida",
-      "von kanda",
-      "LIU MIMINYU",
-      "vonn socheata",
+      "Chan Sophal",
+      "Wang Lei",
+      "Keo Vanna",
+      "Meas Rotha",
+      "Li Na",
+      "Nhem Sreyleak",
     ];
     const departments = ["Admin", "Cutting", "HPM", "CSK"];
     const topics = [

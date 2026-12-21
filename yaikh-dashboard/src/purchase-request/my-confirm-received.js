@@ -49,7 +49,7 @@ const MyConfirmReceived = ({ onBack }) => {
         {
             id: 1,
             code: 1939,
-            requestedBy: 'Hoth Tongiang',
+            requestedBy: 'Chan Sophal',
             department: 'Admin',
             topic: 'For repair',
             requestDate: '10-12-20'
@@ -57,7 +57,7 @@ const MyConfirmReceived = ({ onBack }) => {
         {
             id: 2,
             code: 1938,
-            requestedBy: 'ZHAOWEI',
+            requestedBy: 'Wang Lei',
             department: 'Cutting',
             topic: '剪样费',
             requestDate: '10-12-20'

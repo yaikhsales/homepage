@@ -205,7 +205,7 @@ const PurchaseRequisitionForm = ({ onBack }) => {
 
           <div className="text-center">
             <h1 className="text-2xl md:text-3xl font-bold text-gray-800 mb-2">
-              TexLink Technologies
+              TEST FACTORY CO., LTD.
             </h1>
             <h2 className="text-xl md:text-2xl font-semibold text-gray-700">
               {t("purchaseRequisitionForm")}
