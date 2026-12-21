@@ -502,5 +502,26 @@
 "Hồ sơ phúc lợi",
 "Profile ng benepisyo",
 "Profil faedah"
+],
+"Direct or Indirect is set per department in HR Settings": [
+"ផ្ទាល់ ឬប្រយោល កំណត់តាមផ្នែកនីមួយៗ ក្នុងការកំណត់ធនធានមនុស្ស",
+"直接或间接按部门在人事设置中设定",
+"Trực tiếp hay gián tiếp được đặt theo bộ phận trong Cài đặt nhân sự",
+"Ang Direct o Indirect ay itinatakda bawat departamento sa HR Settings",
+"Langsung atau tidak langsung ditetapkan mengikut jabatan dalam Tetapan HR"
+],
+"Production departments": [
+"ផ្នែកផលិតកម្ម",
+"生产部门",
+"Bộ phận sản xuất",
+"Mga departamento ng produksyon",
+"Jabatan pengeluaran"
+],
+"Office / corporate office": [
+"ការិយាល័យ / ការិយាល័យកណ្តាល",
+"办公室 / 总部",
+"Văn phòng / văn phòng công ty",
+"Opisina / corporate office",
+"Pejabat / pejabat korporat"
 ]
 }
