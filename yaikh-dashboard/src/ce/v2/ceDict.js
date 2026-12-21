@@ -924,6 +924,27 @@ MACHINE|ម៉ាស៊ីន|机器|MÁY|MAKINA|MESIN
 MASTER|មេ|主数据|GỐC|MASTER|INDUK
 TAXONOMY|ចំណាត់ថ្នាក់|分类|PHÂN LOẠI|TAXONOMY|TAKSONOMI
 Motion video capture & review|ការថត និងពិនិត្យវីដេអូចលនា|动作视频采集与审核|Quay & xem lại video chuyển động|Pagkuha at review ng video|Rakaman & semakan video gerakan
+Blouse|អាវស្ត្រី|女衬衫|Áo kiểu|Blusa|Blaus
+Bound seam|ថ្នេរព័ទ្ធ|包边缝|Đường may viền bọc|Bound seam|Kelim berbalut
+Grasp panel|ចាប់បន្ទះ|抓取裁片|Cầm chi tiết|Hawakan ang panel|Genggam panel
+Hold panel|កាន់បន្ទះ|握住裁片|Giữ chi tiết|Hawak ang panel|Pegang panel
+Guide fabric at needle (sewing)|នាំក្រណាត់នៅម្ជុល (ដេរ)|在针位引导面料（缝制）|Dẫn vải tại kim (may)|Gabayan ang tela sa karayom|Pandu fabrik di jarum (jahit)
+Inspect / check seam|ពិនិត្យថ្នេរ|检查缝线|Kiểm tra đường may|Suriin ang tahi|Periksa kelim
+Neck|ក|领口|Cổ|Leeg|Leher
+4-Thread Overlock|អូវើឡុក ៤ ខ្សែ|四线包缝|Vắt sổ 4 chỉ|4-Thread Overlock|Obras 4 benang
+5-Thread Safety Stitch|ថ្នេរសុវត្ថិភាព ៥ ខ្សែ|五线安全缝|Vắt sổ an toàn 5 chỉ|5-Thread Safety Stitch|Jahitan keselamatan 5 benang
+Knit - Single Jersey|Knit - Single Jersey|针织 - 单面平纹|Dệt kim - Single Jersey|Knit - Single Jersey|Kait - Single Jersey
+Knit - 1x1 Rib|Knit - រីប 1x1|针织 - 1x1 罗纹|Dệt kim - Bo 1x1|Knit - 1x1 Rib|Kait - Rib 1x1
+Knit - Interlock|Knit - Interlock|针织 - 双面布|Dệt kim - Interlock|Knit - Interlock|Kait - Interlock
+Knit - Fleece|Knit - ក្រណាត់រោម|针织 - 摇粒绒|Dệt kim - Nỉ|Knit - Fleece|Kait - Bulu
+Woven - Twill|Woven - Twill|梭织 - 斜纹|Dệt thoi - Twill|Woven - Twill|Tenun - Twill
+Woven - Denim|Woven - ដេនីម|梭织 - 牛仔|Dệt thoi - Denim|Woven - Denim|Tenun - Denim
+Woven - Poplin|Woven - Poplin|梭织 - 府绸|Dệt thoi - Poplin|Woven - Poplin|Tenun - Poplin
+front print|ការបោះពុម្ពខាងមុខ|前片印花|in thân trước|print sa harap|cetakan depan
+garment wash|ការលាងសម្លៀកបំពាក់|成衣洗水|giặt thành phẩm|laba ng damit|basuhan pakaian
+ticket / tag|ផ្លាក / ស្លាក|票签 / 吊牌|vé / thẻ|ticket / tag|tiket / tag
+(demo).|(សាកល្បង)។|（演示）。|(demo).|(demo).|(demo).
+& ironing|និងអ៊ុត|与熨烫|& ủi|at plantsa|& seterika
 `;
 
 // lower-cased English → [km, zh, vi, tl, ms]

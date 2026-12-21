@@ -22,8 +22,12 @@ export const ceTranslate = (lang, text) => {
   const lead0 = text.slice(0, text.indexOf(t)), trail0 = text.slice(text.indexOf(t) + t.length);
   const whole = pick(t);
   if (whole) return lead0 + whole + trail0;
+  const eg = t.match(/^e\.g\.\s+(.*)$/);
+  if (eg) return lead0 + ["ឧ.", "例如", "VD:", "hal.", "cth."][col] + " " + eg[1] + trail0;
   const lead = (t.match(LEAD) || [""])[0];
   const rest = t.slice(lead.length);
+  const restHit = lead && pick(rest);
+  if (restHit) return lead0 + lead + restHit + trail0;
   const trail = (rest.match(TRAIL) || [""])[0];
   const core = rest.slice(0, rest.length - trail.length);
   if (!core || core === t) return text;
