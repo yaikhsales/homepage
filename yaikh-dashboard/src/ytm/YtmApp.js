@@ -33,9 +33,12 @@ function TopNav({ lang, setLang }) {
   const label = (r) => r[2];
   return (
     <div ref={ref} className="mx-2 md:mx-4 mt-2 rounded-2xl bg-[#162337] border border-[#31425b] text-white shadow-[0_10px_30px_#0004]">
-      <div className="flex items-center gap-2 px-3 md:px-5 h-12">
+      {/* ONE line: brand · tabs · bell · user (Gamini 2026-12-21) */}
+      <div className="flex items-center gap-3 px-3 md:px-5 h-12">
         <Link to={BASE} className="flex items-center gap-2 shrink-0"><span className="rounded-md bg-orange-500 px-1.5 py-0.5 text-[12px] font-black tracking-wider">YTM</span><span className="hidden md:inline text-[12.5px] text-slate-300">{FACTORY}</span></Link>
-        <div className="flex-1" />
+        <nav className="flex-1 min-w-0 flex self-stretch overflow-x-auto gap-0.5 [scrollbar-width:none]">
+          {NAV.map((r) => { const Ico = r[1]; return <NavLink key={r[0]} to={BASE + r[0]} end={r[0] === ""} className={({ isActive }) => "flex items-center gap-1.5 whitespace-nowrap px-3 text-[13px] font-semibold border-b-[3px] " + (isActive ? "border-[#f58b40] text-white" : "border-transparent text-[#9eb4d0] hover:text-white")} style={lang === "km" ? KM : undefined}><Ico size={15} />{label(r)}</NavLink>; })}
+        </nav>
         <div className="relative">
           <button onClick={() => { setBell((b) => !b); setMe(false); }} className="relative p-2 rounded-md hover:bg-[#1e2c41]" aria-label="Notifications"><Bell size={18} />{unseen > 0 && <span className="absolute -top-0.5 -right-0.5 rounded-full bg-red-500 text-[10px] font-bold px-1.5">{unseen}</span>}</button>
           {bell && <div className="absolute right-0 mt-1 w-[300px] max-w-[88vw] rounded-xl bg-white text-slate-800 shadow-2xl border border-slate-200 z-[250]">
@@ -53,9 +56,6 @@ function TopNav({ lang, setLang }) {
           </div>}
         </div>
       </div>
-      <nav className="flex overflow-x-auto px-2 md:px-4 gap-0.5 border-t border-[#31425b] [scrollbar-width:none]">
-        {NAV.map((r) => { const Ico = r[1]; return <NavLink key={r[0]} to={BASE + r[0]} end={r[0] === ""} className={({ isActive }) => "flex items-center gap-1.5 whitespace-nowrap px-3 py-2.5 text-[13px] font-semibold border-b-[3px] " + (isActive ? "border-[#f58b40] text-white" : "border-transparent text-[#9eb4d0] hover:text-white")} style={lang === "km" ? KM : undefined}><Ico size={15} />{label(r)}</NavLink>; })}
-      </nav>
       <Modal open={profile} onClose={() => setProfile(false)} title="Profile" width={460}><div className="flex items-center gap-3 mb-3"><span className="inline-flex w-14 h-14 rounded-full bg-gradient-to-br from-orange-400 to-pink-500 text-white font-bold items-center justify-center">DU</span><div><div className="font-bold">{ME.name}</div><div className="text-[12.5px] text-slate-500">{ME.role}</div></div></div><Kv rows={[["Employee ID", ME.id], ["Company", FACTORY], ["Role", "Admin (demo)"], ["Language", (LANGS.find((x) => x[0] === lang) || LANGS[0])[1]]]} /></Modal>
       <Modal open={reset} onClose={() => setReset(false)} title="Reset demo data?" width={440} foot={<><Btn onClick={() => setReset(false)}>Cancel</Btn><Btn tone="red" onClick={() => { resetYtm(); setReset(false); nav(BASE); }}>Reset</Btn></>}><div className="text-[13.5px] text-slate-700">Puts every machine, repair, maintenance record and setting back to the starting demo data. Only this browser is affected.</div></Modal>
     </div>

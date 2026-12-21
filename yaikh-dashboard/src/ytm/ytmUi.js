@@ -28,9 +28,12 @@ export const Crumbs = ({ items }) => (
 export const Page = ({ crumbs = [], title, km, right, children, wide = true }) => { const lang = useContext(LangCtx); const swap = lang === "km" && km; return (
   <div className={(wide ? "" : "max-w-none mx-auto ") + "px-3 md:px-6 pb-16"}>
     <div className="px-1 pt-4 pb-3 flex flex-wrap items-center justify-between gap-2">
-      <div className="min-w-0">
-        <Crumbs items={crumbs} />
-        {title && <div className="mt-1.5">{km && <div className="text-[12.5px] text-slate-300 leading-none" style={KM}>{swap ? title : km}</div>}<h1 className="text-[20px] md:text-[24px] font-bold text-white leading-tight" style={swap ? KM : undefined}>{swap ? km : title}</h1></div>}
+      {/* One line: crumbs · title · Khmer (Gamini 2026-12-21) */}
+      <div className="min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <Crumbs items={crumbs.length && crumbs[crumbs.length - 1][0] === title ? crumbs.slice(0, -1) : crumbs} />
+        {title && <ChevronRight size={13} className="text-slate-400 self-center -mx-1.5" />}
+        {title && <h1 className="text-[18px] md:text-[20px] font-bold text-white leading-tight" style={swap ? KM : undefined}>{swap ? km : title}</h1>}
+        {title && km && <span className="text-[12.5px] text-slate-300" style={swap ? undefined : KM}>{swap ? title : km}</span>}
       </div>
       {right}
     </div>
