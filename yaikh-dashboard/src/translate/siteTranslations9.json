@@ -2448,5 +2448,54 @@
 "Mã nhân viên",
 "Employee ID",
 "ID Pekerja"
+],
+"CONTRACT TYPE": [
+"ប្រភេទកិច្ចសន្យា",
+"合同类型",
+"LOẠI HỢP ĐỒNG",
+"URI NG KONTRATA",
+"JENIS KONTRAK"
+],
+"All Contracts": [
+"កិច្ចសន្យាទាំងអស់",
+"全部合同",
+"Tất cả hợp đồng",
+"Lahat ng Kontrata",
+"Semua Kontrak"
+],
+"UDC": [
+"UDC មិនកំណត់",
+"无固定期限",
+"UDC không thời hạn",
+"UDC walang takdang",
+"UDC tanpa had"
+],
+"FDC": [
+"FDC មានកំណត់",
+"固定期限",
+"FDC có thời hạn",
+"FDC may takdang",
+"FDC tempoh tetap"
+],
+"Intern": [
+"កម្មសិក្សា",
+"实习",
+"Thực tập",
+"Intern",
+"Pelatih"
+],
+"no end": [
+"គ្មានថ្ងៃបញ្ចប់",
+"无结束日期",
+"không kết thúc",
+"walang katapusan",
+"tiada tarikh tamat"
+],
+"No end": [
+"គ្មានថ្ងៃបញ្ចប់",
+"无结束日期",
+"Không kết thúc",
+"Walang katapusan",
+"Tiada tarikh tamat"
 ]
 }

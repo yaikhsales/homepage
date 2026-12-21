@@ -15,7 +15,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ContractManagement from "./contracts";
-import EmployeeMaster from "./EmployeeMaster";
+import EmployeeMaster, { contractKind } from "./EmployeeMaster";
 import {
   AlertTriangle,
   Briefcase,
@@ -633,7 +633,7 @@ function profileData(p, ind) {
   const h = fnv(p.no);
   const prod = PROD_DEPTS.includes(p.section);
   const role = { manager: "management", management: "management", supervisor: "supervisor", leader: "leader", line_leader: "leader" }[String(p.role || p.skill_grade || "")] || "officer";
-  const ct = { fixed: "fdc", undefined: "udc", udc: "udc", probation: "probation", internship: "internship" }[String(p.contract_type || "")] || "fdc";
+  const ct = { udc: "udc", fdc: "fdc", intern: "internship" }[contractKind(p)] || "udc";
   const surname = String(p.name_en || "").split(/\s+/)[0] || "Sok";
   const base = {
     name_en: p.name_en || "", name_kh: p.name_kh || "", sex: p.sex || "", dob: p.dob || "",

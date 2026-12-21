@@ -50,17 +50,36 @@ function levelOf(p) {
 const shiftOf = (p) => (PRODUCTION.has(p.section) ? { label: "SHIFT A (7AM–4PM)", tone: "border-violet-300 text-violet-700" } : { label: "OFFICE (8AM–5PM)", tone: "border-blue-300 text-blue-700" });
 const workerType = (p) => p.worker_class || (["Sewing", "Cutting", "Finishing", "Packing"].includes(p.section) ? "Direct" : "Indirect");
 
-function contractOf(p) {
+/* Contract type shown in the demo: UDC · FDC · Intern.
+ * Cambodian labour law: an FDC can run at most 2 years, then the worker is on UDC; probation sits
+ * inside the first contract (shown as FDC); most staff are on UDC after that. A few office juniors hired in the last year are interns. */
+export function contractKind(p) {
   const start = d(p.hire_date);
   const t = String(p.contract_type || "").toLowerCase();
-  if (!start || isNaN(start)) return { start: null, end: null, label: "—" };
-  if (t === "probation") return { start, end: addMonths(start, 2), label: "PROBATION" };
-  if (t === "fixed" || t === "fdc") {
-    let end = addMonths(start, 24);
-    while (end < TODAY) end = addMonths(end, 24); // renewed FDC
-    return { start, end, label: "FDC" };
+  const office = !PRODUCTION.has(p.section) && p.section !== "Security";
+  const months = start && !isNaN(start) ? daysBetween(start, TODAY) / 30.44 : 0;
+  if (t === "internship" || (office && months < 12 && /clerk|assistant|merch|admin|officer|staff/i.test(`${p.position || ""} ${p.role || ""}`) && !/manager|supervisor|head/i.test(p.position || "") && hash(`intern${p.no}`) % 2 === 0)) return "intern";
+  if (t === "undefined" || t === "udc") return "udc";
+  if ((t === "fixed" || t === "fdc") && months > 24) return "udc";
+  // Most production staff move to UDC once probation and the first contract year pass.
+  if ((t === "fixed" || t === "fdc") && months > 6 && hash(`fdc${p.no}`) % 4 !== 0) return "udc";
+  if (t === "fixed" || t === "fdc" || t === "probation") return "fdc";
+  return "udc";
+}
+const KIND_LABEL = { udc: "UDC", fdc: "FDC", intern: "Intern" };
+const KIND_TONE = { udc: "bg-emerald-50 text-emerald-700 border-emerald-200", fdc: "bg-blue-50 text-blue-700 border-blue-200", intern: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200" };
+
+function contractOf(p) {
+  const start = d(p.hire_date);
+  if (!start || isNaN(start)) return { start: null, end: null, label: "—", kind: "" };
+  const kind = contractKind(p);
+  if (kind === "intern") return { start, end: addMonths(start, 6), label: "Intern", kind };
+  if (kind === "fdc") {
+    let end = addMonths(start, String(p.contract_type) === "probation" ? 12 : 24);
+    if (end < TODAY) end = addMonths(TODAY, 3 + (hash(p.no) % 9));
+    return { start, end, label: "FDC", kind };
   }
-  return { start, end: null, label: "UNDEFINED (UDC)" };
+  return { start, end: null, label: "UDC", kind };
 }
 function tenure(p) {
   const s = d(p.hire_date);
@@ -209,7 +228,7 @@ function Drawer({ p, edit, onClose, onSave, sections, lines }) {
               <Row k="Level" v={p.level.label} /><Row k="Worker type" v={p.wtype} /><Row k="Shift" v={p.shift.label} />
             </Card>
             <Card icon={FileText} title="Contract" tone="text-violet-600">
-              <Row k="Type" v={p.contract.label} /><Row k="Start" v={fmt(p.contract.start)} /><Row k="End" v={p.contract.end ? fmt(p.contract.end) : "No end (UDC)"} />
+              <Row k="Type" v={p.contract.label} /><Row k="Start" v={fmt(p.contract.start)} /><Row k="End" v={p.contract.end ? fmt(p.contract.end) : "No end"} />
               <Row k="Tenure" v={p.tenure} />{p.last_day && <Row k="Last day" v={fmt(d(p.last_day))} />}
               {!p.former && <button onClick={() => navigate("/dashboard/onboarding?view=contracts")} className="mt-2 text-[13px] font-bold text-blue-600 hover:underline">Contract Management ›</button>}
             </Card>
@@ -253,7 +272,7 @@ export default function EmployeeMaster({ areaSwitch, onAddEmployee, highlight, i
   const [former, setFormer] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState(initialTab === "former" ? "former" : "active");
-  const blank = { dept: "", section: "", pos: "", origin: "", q: "" };
+  const blank = { dept: "", section: "", pos: "", origin: "", kind: "", q: "" };
   const [draft, setDraft] = useState(blank);
   const [f, setF] = useState(blank);
   const [page, setPage] = useState(0);
@@ -324,19 +343,19 @@ export default function EmployeeMaster({ areaSwitch, onAddEmployee, highlight, i
   const filtered = useMemo(() => {
     const q = f.q.trim().toLowerCase();
     return people.filter((p) => (!f.dept || p.dept === f.dept) && (!f.section || p.sectionName === f.section) && (!f.pos || p.pos === f.pos)
-      && (!f.origin || p.origin === f.origin)
+      && (!f.origin || p.origin === f.origin) && (!f.kind || p.contract.kind === f.kind)
       && (!q || [p.name_en, p.name_kh, p.no].some((x) => String(x || "").toLowerCase().includes(q))))
       .filter((p) => !focus || focus.has(p.no));
   }, [people, f, focus]);
 
   const attention = useMemo(() => {
     const list = active.map(enrich);
-    const contractEnd = list.filter((p) => p.contract.label === "FDC" && p.contract.end && daysBetween(TODAY, p.contract.end) <= 30);
-    const probation = list.filter((p) => p.contract.label === "PROBATION" && p.contract.end && daysBetween(TODAY, p.contract.end) <= 14);
+    const contractEnd = list.filter((p) => p.contract.kind !== "udc" && p.contract.end && daysBetween(TODAY, p.contract.end) <= 30);
+    const probation = list.filter((p) => String(p.contract_type) === "probation" && p.contract.start && daysBetween(TODAY, addMonths(p.contract.start, 2)) <= 14 && daysBetween(TODAY, addMonths(p.contract.start, 2)) >= -7);
     const missingDocs = list.filter((p) => !p.nssf_no && p.contract.start && p.contract.start < TODAY && daysBetween(p.contract.start, TODAY) > 30);
     const permit = list.filter((p) => p.permitEnd && daysBetween(TODAY, p.permitEnd) <= 30);
     return [
-      { label: "Contract ending ≤ 30 days", sub: "Fixed-duration contracts to renew or close", list: contractEnd, icon: FileText, tone: "text-violet-600" },
+      { label: "Contract ending ≤ 30 days", sub: "FDC / intern contracts to renew, convert to UDC or close", list: contractEnd, icon: FileText, tone: "text-violet-600" },
       { label: "Probation ending ≤ 14 days", sub: "Confirm or extend probation", list: probation, icon: ListChecks, tone: "text-amber-600" },
       { label: "Missing documents", sub: "No NSSF card on file after 30 days", list: missingDocs, icon: AlertTriangle, tone: "text-rose-600" },
       { label: "Visa / work permit expiring ≤ 30 days", sub: "Foreign staff — renew with the permit office", list: permit, icon: ShieldAlert, tone: "text-sky-600" },
@@ -355,14 +374,14 @@ export default function EmployeeMaster({ areaSwitch, onAddEmployee, highlight, i
 
   const exportCsv = () => {
     const rows = (sel.size ? filtered.filter((p) => sel.has(p.no)) : filtered);
-    const head = ["Emp ID", "Name", "Name (Khmer)", "Sex", "Department", "Section", "Position", "Level", "Worker type", "Origin", "Enrolment", "Contract", "Contract end", "ID (masked)", "NSSF (masked)"];
+    const head = ["Emp ID", "Name", "Name (Khmer)", "Sex", "Department", "Section", "Position", "Level", "Worker type", "Origin", "Enrolment", "Contract", "Contract end"];
     const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const csv = [head, ...rows.map((p) => [p.no, p.name_en, p.name_kh, p.sex, p.dept, p.sectionName, p.pos, p.level.label, p.wtype, p.origin, fmt(p.contract.start), p.contract.label, p.contract.end ? fmt(p.contract.end) : "", maskedId(p.no), maskedNssf(p.no, p.nssf_no)])].map((r) => r.map(esc).join(",")).join("\n");
+    const csv = [head, ...rows.map((p) => [p.no, p.name_en, p.name_kh, p.sex, p.dept, p.sectionName, p.pos, p.level.label, p.wtype, p.origin, fmt(p.contract.start), p.contract.label, p.contract.end ? fmt(p.contract.end) : ""])].map((r) => r.map(esc).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
     a.download = `employee-master-${tab}.csv`;
     a.click();
-    say(`Exported ${rows.length} rows (documents masked).`);
+    say(`Exported ${rows.length} rows.`);
   };
   const saveEdit = (no, form) => {
     const next = { ...edits, [no]: form };
@@ -412,11 +431,18 @@ export default function EmployeeMaster({ areaSwitch, onAddEmployee, highlight, i
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white border border-slate-200 p-4 grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] items-end">
+          <div className="rounded-2xl bg-white border border-slate-200 p-4 grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(6,minmax(0,1fr))_auto] items-end">
             <Sel label="DEPARTMENT" value={draft.dept} onChange={(v) => setDraft({ ...draft, dept: v })} options={opts.dept} all="All Departments" />
             <Sel label="SECTION NAME" value={draft.section} onChange={(v) => setDraft({ ...draft, section: v })} options={opts.section} all="All Sections" />
             <Sel label="POSITION" value={draft.pos} onChange={(v) => setDraft({ ...draft, pos: v })} options={opts.pos} all="All Positions" />
             <Sel label="ORIGIN" value={draft.origin} onChange={(v) => setDraft({ ...draft, origin: v })} options={["Local", "Foreign"]} all="All Origin" />
+            <label className="block min-w-0">
+              <span className="block text-[11px] font-bold tracking-wider text-slate-500 mb-1.5">CONTRACT TYPE</span>
+              <select value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value })} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800">
+                <option value="">All Contracts</option>
+                <option value="udc">UDC</option><option value="fdc">FDC</option><option value="intern">Intern</option>
+              </select>
+            </label>
             <label className="block min-w-0">
               <span className="block text-[11px] font-bold tracking-wider text-slate-500 mb-1.5">SEARCH EMPLOYEE</span>
               <div className="relative"><Search size={16} className="absolute left-3 top-3.5 text-slate-400" />
@@ -436,18 +462,18 @@ export default function EmployeeMaster({ areaSwitch, onAddEmployee, highlight, i
           )}
 
           <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto">
-            <table className="w-full text-sm min-w-[1250px]">
+            <table className="w-full text-sm min-w-[1050px]">
               <thead className="text-[11px] font-bold uppercase tracking-wider text-white bg-blue-600">
                 <tr>
                   <th className="px-3 py-3 w-10"><input type="checkbox" checked={allOnPage} onChange={togglePage} aria-label="Select page" /></th>
-                  {["Employee & Status", "Emp ID", "Role & Structure", "Sex", "Documents", "Worker Type", "Enrollment", "Contract Period", "Updated At", ""].map((hd, k) => (
+                  {["Employee & Status", "Emp ID", "Role & Structure", "Sex", "Enrollment", "Contract Period", "Updated At", ""].map((hd, k) => (
                     <th key={k} className="text-left px-3 py-3 whitespace-nowrap">{hd}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {(loading || (tab === "onboarding" && onb.loading)) && <tr><td colSpan={11} className="px-5 py-10 text-center text-slate-500">Loading staff…</td></tr>}
-                {!loading && view.length === 0 && <tr><td colSpan={11} className="px-5 py-10 text-center text-slate-500">No staff match these filters.</td></tr>}
+                {(loading || (tab === "onboarding" && onb.loading)) && <tr><td colSpan={9} className="px-5 py-10 text-center text-slate-500">Loading staff…</td></tr>}
+                {!loading && view.length === 0 && <tr><td colSpan={9} className="px-5 py-10 text-center text-slate-500">No staff match these filters.</td></tr>}
                 {view.map((p) => (
                   <tr key={p.no} className={`border-t border-slate-100 hover:bg-blue-50/40 ${p.no === highlight ? "bg-amber-50 ring-2 ring-inset ring-amber-300" : sel.has(p.no) ? "bg-blue-50/60" : ""}`}>
                     <td className="px-3 py-3"><input type="checkbox" checked={sel.has(p.no)} onChange={() => toggle(p.no)} aria-label={`Select ${p.no}`} /></td>
@@ -480,21 +506,15 @@ export default function EmployeeMaster({ areaSwitch, onAddEmployee, highlight, i
                       <span className={`mt-1 inline-block text-[10px] font-bold rounded border px-1.5 py-0.5 ${p.level.tone}`}>{p.level.label}</span>
                     </td>
                     <td className="px-3 py-3 font-semibold text-slate-700">{p.sex === "F" ? "Female" : "Male"}</td>
-                    <td className="px-3 py-3 font-mono text-[12px] text-slate-700 whitespace-nowrap">
-                      {p.kind === "ready" ? <div className="font-sans text-slate-400">Collected at induction</div>
-                        : p.kind === "draft" ? <div className={`font-sans text-[11px] font-bold ${p.missing ? "text-rose-600" : "text-emerald-600"}`}>{p.missing ? `${p.missing} missing` : "Complete"} · {p.docs || 0} docs</div>
-                        : <><div><span className="text-slate-400">ID:</span> {maskedId(p.no)}</div>
-                          <div><span className="text-slate-400">NSSF:</span> {maskedNssf(p.no, p.nssf_no)}</div></>}
-                    </td>
-                    <td className="px-3 py-3 font-semibold text-slate-700">{p.wtype}</td>
-                    <td className="px-3 py-3 whitespace-nowrap">
+<td className="px-3 py-3 whitespace-nowrap">
                       <div className="font-bold text-slate-800 text-[13px]">{fmt(p.contract.start)}</div>
                       <div className="text-[11px] font-bold text-slate-400">{p.tenure}</div>
                       <span className={`mt-1 inline-block text-[10px] font-extrabold rounded border px-1.5 py-0.5 ${p.shift.tone}`}>{p.shift.label}</span>
                     </td>
                     <td className="px-3 py-3 whitespace-nowrap">
+                      {p.contract.kind && <span className={`inline-block text-[10px] font-extrabold rounded border px-1.5 py-0.5 mb-1 ${KIND_TONE[p.contract.kind]}`}>{KIND_LABEL[p.contract.kind]}</span>}
                       <div className="font-bold text-slate-800 text-[13px]">{fmt(p.contract.start)}</div>
-                      <div className="text-[11px] font-bold text-slate-400">→ {p.former ? `LEFT ${fmt(d(p.last_day))}` : p.contract.end ? fmt(p.contract.end) : "UNDEFINED (UDC)"}</div>
+                      <div className="text-[11px] font-bold text-slate-400">→ {p.former ? `LEFT ${fmt(d(p.last_day))}` : p.contract.end ? fmt(p.contract.end) : "no end"}</div>
                     </td>
                     <td className="px-3 py-3 text-[12px] font-semibold text-slate-600 whitespace-nowrap">{fmt(p.updated)}</td>
                     <td className="px-3 py-3 whitespace-nowrap text-right">
