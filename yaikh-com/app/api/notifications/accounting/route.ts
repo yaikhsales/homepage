@@ -34,9 +34,9 @@ export async function GET() {
       db.collection("purchase_requests").countDocuments({
         status: { $in: ["draft", "submitted", "supervisor_approved", "manager_approved"] },
       }),
-      // Bill claims sitting in the Accounting verify queue
+      // Bill claims still open at any step (Submitted → Accounting Verified → Finance Approved)
       db.collection("bill_claims").countDocuments({
-        status: { $in: ["Manager Approved"] },
+        status: { $nin: ["Reimbursed", "Paid", "Closed", "Rejected"] },
       }),
       // Salary batches the accounting team still needs to act on
       db.collection("salary_bills").countDocuments({

@@ -46,11 +46,13 @@ const TOPICS: Record<string, TopicConfig> = {
   },
   "Bill Claim": {
     collection: "bill_claims",
-    filter: { status: { $in: ["Manager Approved"] } },
+    // open claims at any step (same rule as Shipping Bill); the bills move Submitted → Accounting Verified → Finance Approved → Reimbursed
+    filter: { status: { $nin: ["Reimbursed", "Paid", "Closed", "Rejected"] } },
     nextStatusMap: {
-      "Submitted":            "Manager Approved",
+      "Submitted":            "Accounting Verified",
       "Manager Approved":     "Accounting Verified",
-      "Accounting Verified":  "Reimbursed",
+      "Accounting Verified":  "Finance Approved",
+      "Finance Approved":     "Reimbursed",
     },
   },
   "Salary Bill": {
@@ -67,9 +69,10 @@ const TOPICS: Record<string, TopicConfig> = {
     collection: "shipping_bills",
     filter: { status: { $nin: ["Reimbursed", "Paid", "Closed", "Rejected"] } },
     nextStatusMap: {
-      "Submitted":            "Manager Approved",
+      "Submitted":            "Accounting Verified",
       "Manager Approved":     "Accounting Verified",
-      "Accounting Verified":  "Reimbursed",
+      "Accounting Verified":  "Finance Approved",
+      "Finance Approved":     "Reimbursed",
     },
   },
   "IEWS": {
