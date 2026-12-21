@@ -93,6 +93,7 @@ function monthOf(t, today, fallback) {
   return `${y}-${String(m + 1).padStart(2, "0")}`;
 }
 export const langOf = (s) => (/[ក-៿]/.test(s) ? "km" : /[一-鿿]/.test(s) ? "zh" : "en");
+const BUSY_LINE = { km: "ម៉ាស៊ីន Yai កំពុងរវល់ពេលនេះ។ សូមចុច Retry ឬសួរម្តងទៀតបន្តិចទៀត។", zh: "Yai Mac 现在很忙。请点击 Retry 或稍后再问。", en: "The Yai Mac is busy right now. Please tap Retry or ask again in a moment." };
 
 /* ---------------- answers ---------------- */
 function leaveToday(d) {
@@ -387,6 +388,7 @@ export async function hrPaAnswer(message, history = [], uiLang = "en") {
   const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully; keep the Khmer words as given):\n${kmWords(exact)}` : kmWords(await factsBlock(d, page, t));
   const worded = await askM4(raw, facts, history, lang, page);
   if (worded) return { text: worded, source: "m4" };
+  if (lang !== "en") return { text: BUSY_LINE[lang] || BUSY_LINE.en, source: "busy" };
   return exact
     ? { text: `${exact}\n\n_(The Yai Mac is busy — figures shown in English.)_`, source: "records" }
     : { text: "The Yai Mac is busy right now. Try a chip, or ask about leave, payroll, visas, training, permits, incentives, resign payments, TOS or the HR Calendar.", source: "none" };

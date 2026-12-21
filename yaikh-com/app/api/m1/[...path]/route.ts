@@ -200,17 +200,22 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     // Khmer / Chinese: the demo service's exact-records path first (it words km/zh well), then the M4 on a shorter
     // budget; English: the M4 first. Either way a figures-only answer inside the 55 s budget, never a bare "busy".
     let a: { text: string; model: string; source: string } | null = null;
-    if (lang !== "en") {
-      const d = await demoCall(path, body, t0, 10000, 1);
+    if (lang !== "en" && String(q.pa).toLowerCase() !== "sales") {
+      // The M4 demo service's km/zh path (translate → records → headline in that language) is capped at 46 s.
+      const d = await demoCall(path, body, t0, 48000, 1);
       if (d) {
         try { const j = JSON.parse(d.text); if (typeof j?.answer === "string" && j.answer.trim() && !/busy|offline/i.test(j.source || "")) return passThrough(d); } catch { /* next */ }
       }
     }
     // km/zh: one M4 try of 15 s (so the person has an answer in ~25 s), English: the M4 with one retry.
-    if (m4Configured()) a = lang === "en" ? await askM4Twice(factsMessages(q), t0, 35000) : await askM4(factsMessages(q), Math.min(15000, left(t0) - 2000));
+    if (m4Configured()) {
+      if (lang === "en") a = await askM4Twice(factsMessages(q), t0, 35000);
+      else if (left(t0) > 8000) a = await askM4(factsMessages(q), left(t0) - 3000);
+    }
     if (a) return json({ answer: a.text, model: a.model, source: a.source });
-    const figs = figuresFromFacts(String(q.facts));
-    return json({ answer: figs ? `${FIGURES[lang]}\n\n${figs}` : BUSY[lang], model: "records", source: "records-only" });
+    // Never a raw data dump: English gets the records answer only when the page sent one; km/zh get a short line.
+    const exactPart = /ANSWER FROM THE RECORDS/i.test(String(q.facts)) ? figuresFromFacts(String(q.facts).split(/\n\n(?=[A-Z ]+:)/)[0]) : "";
+    return json({ answer: lang === "en" && exactPart ? exactPart : BUSY[lang], model: "records", source: exactPart ? "records-only" : "busy" });
   }
 
   // ── PA question without FACTS: the demo service, then the M4 over the PA's own Mongo data, then a short reply.

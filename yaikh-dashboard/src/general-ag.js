@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
+import { paLiveAnswer } from "./chatbot/pa-live";
 import {
   X,
   Send,
@@ -868,16 +869,13 @@ RESPONSE FORMATTING RULES:
                   role: m.from === "user" ? "user" : "model",
                   text: m.text,
                 }));
-                responsePromise = fetch("/api/ai-chat/accounting", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    message: `[Topic: ${accountingTopic}] ${userMessage}`,
-                    history: historyForBackend,
-                  }),
-                })
-                  .then((r) => r.json())
-                  .then((d) => (d?.ok ? d.reply : `(Backend error: ${d?.error || "unknown"})`));
+                // 2026-12-21: the same Accounting PA as the PA card (records first, M4 for the rest, local greeting).
+                void historyForBackend;
+                let uiLang = "en";
+                try { uiLang = (localStorage.getItem("app-language") || "en").toLowerCase(); } catch { /* en */ }
+                responsePromise = paLiveAnswer("accounting", `[Topic: ${accountingTopic}] ${userMessage}`,
+                  chatHistoryForGemini.slice(-10).map((m) => ({ from: m.from, text: m.text })), uiLang)
+                  .then((d) => d?.text || "I could not read the records just now. Please try again in a moment.");
               } else {
                 // Non-accounting module — fall back to legacy direct Gemini call
                 let botName = "Yai";

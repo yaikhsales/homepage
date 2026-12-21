@@ -15,6 +15,7 @@ const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "ap
 const list = (xs, n = 8) => (xs.length ? xs.slice(0, n).join("\n") + (xs.length > n ? `\n• … and ${xs.length - n} more` : "") : "• none");
 const clip = (s, n = 90) => { const t = String(s || "").replace(/\s+/g, " ").trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 export const langOf = (s) => (/[ក-៿]/.test(s) ? "km" : /[一-鿿]/.test(s) ? "zh" : "en");
+const BUSY_LINE = { km: "ម៉ាស៊ីន Yai កំពុងរវល់ពេលនេះ។ សូមចុច Retry ឬសួរម្តងទៀតបន្តិចទៀត។", zh: "Yai Mac 现在很忙。请点击 Retry 或稍后再问。", en: "The Yai Mac is busy right now. Please tap Retry or ask again in a moment." };
 
 export const PA_NAME = {
   accounting: "Accounting PA", admin: "Admin PA", csr: "CSR PA", shipping: "Shipping PA", mrp: "MRP PA", qa: "QA PA",
@@ -141,6 +142,13 @@ export async function paLiveChips(slug) {
 }
 
 /* ---------------- answers ---------------- */
+/** One chip topic: its open count, the items, and the money total when the items carry amounts. */
+async function topicAnswer(slug, topic, d) {
+  const xs = await items(slug, topic);
+  const money = xs.map((x) => Number(x.amount ?? x.net ?? x.total ?? NaN)).filter((n) => Number.isFinite(n));
+  const total = money.length ? `\n\n💵 Total: $${money.reduce((a, b) => a + b, 0).toLocaleString("en-US", { maximumFractionDigits: 2 })} (${money.length} items)` : "";
+  return `📌 ${topic}: ${d.counts[topic] ?? xs.length} open\n\n${list(xs.map(itemLine), 10)}${total}`;
+}
 const LAST_TOPIC = new Map(); // slug → the topic the conversation is on
 function skillsText(s, what) {
   if (!s) return "No tasks or alerts right now.";
@@ -157,6 +165,7 @@ async function factsBlock(slug, d, page, topic) {
   const parts = [
     `PA: ${PA_NAME[slug] || slug}. COMPANY: TEST FACTORY CO LTD (demo, fake data). PAGE: ${page.page}${page.month ? ` · ${page.month}` : ""}.`,
     page.summary ? `ON SCREEN: ${page.summary}` : "",
+    Array.isArray(page.rows) && page.rows.length ? `ROWS ON SCREEN (${page.rows.length}):\n${page.rows.slice(0, 25).map((r) => `• ${typeof r === "string" ? r : Object.values(r).filter((v) => v != null && typeof v !== "object").join(" · ")}`).join("\n")}` : "",
     `OPEN ITEMS PER TOPIC: ${Object.entries(d.counts).map(([k, n]) => `${k} ${n}`).join(" · ") || "none"}`,
     skillsText(d.skills),
   ];
@@ -220,31 +229,28 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
     exact = `📍 You are on **${page.page}**${page.month ? ` · ${page.month}` : ""}.\n\n${body}`;
   } else if (own) exact = await own[1](d);
   else if (named || fuzzy) {
-    const named_ = named || fuzzy;
-    const xs = await items(slug, named_);
-    exact = `📌 ${named_}: ${d.counts[named_] ?? xs.length} open\n\n${list(xs.map(itemLine))}`;
+    exact = await topicAnswer(slug, named || fuzzy, d);
   }
   else if (false) {
     const xs = await items(slug, named);
     exact = `📌 ${named}: ${d.counts[named] ?? xs.length} open\n\n${list(xs.map(itemLine))}`;
   }
   else if (followUp && topic) {
-    const xs = await items(slug, topic);
-    exact = `📌 ${topic}: ${d.counts[topic] ?? xs.length} open\n\n${list(xs.map(itemLine))}`;
+    exact = await topicAnswer(slug, topic, d);
   }
   else if (/\btasks?\b|to approve|my approvals?|pending for me|what do i do/.test(t)) exact = skillsText(d.skills, "tasks");
   else if (/alert|urgent|problem|risk/.test(t)) exact = skillsText(d.skills, "alerts");
   else if (/remind|meeting|deadline|this week|due/.test(t)) exact = skillsText(d.skills, "reminders");
   else if (/forecast|trend|next week|predict/.test(t)) exact = skillsText(d.skills, "forecasts");
   else if (topic) {
-    const xs = await items(slug, topic);
-    exact = `📌 ${topic}: ${d.counts[topic] ?? xs.length} open\n\n${list(xs.map(itemLine))}`;
+    exact = await topicAnswer(slug, topic, d);
   } else if (/\b(summary|overview|everything)\b|^status\b/.test(t)) exact = skillsText(d.skills);
 
   if (exact && lang === "en") return { text: exact, source: "records" };
   const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully, keep codes):\n${exact}` : await factsBlock(slug, d, page, topic);
   const worded = await askM4(slug, raw, facts, history, lang, page);
   if (worded) return { text: worded, source: "m4" };
+  if (lang !== "en") return { text: BUSY_LINE[lang] || BUSY_LINE.en, source: "busy" };
   return exact
     ? { text: `${exact}\n\n_(The Yai Mac is busy — shown in English.)_`, source: "records" }
     : { text: `The Yai Mac is busy right now. Here is what is open:\n\n${skillsText(d.skills, "tasks")}`, source: "records" };

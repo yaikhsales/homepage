@@ -47,6 +47,8 @@ export async function salesPaAnswerAny(message, uiLang = "en") {
     const j = r.ok ? await r.json() : null;
     if (typeof j?.answer === "string" && j.answer.trim()) return j.answer.trim();
   } catch (e) { /* records below */ }
+  if (lang === "km") return "ម៉ាស៊ីន Yai កំពុងរវល់ពេលនេះ។ សូមចុច Retry ឬសួរម្តងទៀតបន្តិចទៀត។";
+  if (lang === "zh") return "Yai Mac 现在很忙。请点击 Retry 或稍后再问。";
   return exact;
 }
 

@@ -22,7 +22,7 @@
 
 import { getDb } from "@/lib/mongo";
 import { getPaConfig, type PaConfig } from "@/lib/pa-mapping";
-import { askM4, m4Configured } from "@/lib/ai-host";
+import { askM4, m4Configured, langOf } from "@/lib/ai-host";
 
 /* Demo-data honesty: some retrieval rows are static sample facts frozen on
  * 2026-09-06 (machine downtime, day plans, YTD costs…). The PAs must never
@@ -244,12 +244,14 @@ export async function runChat(req: ChatRequest): Promise<ChatResult> {
   requireM1();
   const { block, stats } = await buildMongoContext(cfg);
 
-  // 2026-12-16: the M4 (Gemma 4 12B / Apple) answers first, from the PA's
-  // own Mongo data; the M1 route below is the backup.
-  if (m4Configured()) {
-    const a = await askPaOnM4(cfg, block, req);
-    if (a) return { ok: true, reply: a.text, model: a.model, source: a.source, contextStats: stats };
-    if (!M1_URL || !M1_TOKEN) throw new AssistantUnavailableError("The M4 did not answer and no M1 is set.");
+  // 2026-12-21: the M4 only (the M1 is retired) — one try, a shorter retry, then a short reply in the asker's
+  // language. Never an error: the chat box must stay usable.
+  const a = (await askPaOnM4(cfg, block, req, 30000)) || (await askPaOnM4(cfg, block, req, 15000));
+  if (a) return { ok: true, reply: a.text, model: a.model, source: a.source, contextStats: stats };
+  if (!M1_URL || !M1_TOKEN || /m1-guard|llm\.ggmt\.sg/.test(M1_URL)) {
+    const l = langOf(req.message);
+    const busy = l === "km" ? "ម៉ាស៊ីន Yai កំពុងរវល់ពេលនេះ។ សូមផ្ញើសំណួរម្តងទៀតបន្តិចទៀត។" : l === "zh" ? "Yai Mac 现在很忙，请稍后再问一次。" : "The Yai Mac is busy right now. Please ask again in a moment.";
+    return { ok: true, reply: busy, model: "none", source: "busy", contextStats: stats };
   }
 
   const grounded = await askPaQuery(req.paSlug, req);

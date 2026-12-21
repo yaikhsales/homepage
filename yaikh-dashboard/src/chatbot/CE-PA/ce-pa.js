@@ -16,6 +16,7 @@ const list = (xs, n = 8) => (xs.length ? xs.slice(0, n).join("\n") + (xs.length 
 const today = () => new Date().toISOString().slice(0, 10);
 const daysAgo = (d) => Math.round((Date.now() - Date.parse(`${d}T00:00:00Z`)) / 864e5);
 export const langOf = (s) => (/[ក-៿]/.test(s) ? "km" : /[一-鿿]/.test(s) ? "zh" : "en");
+const BUSY_LINE = { km: "ម៉ាស៊ីន Yai កំពុងរវល់ពេលនេះ។ សូមចុច Retry ឬសួរម្តងទៀតបន្តិចទៀត។", zh: "Yai Mac 现在很忙。请点击 Retry 或稍后再问。", en: "The Yai Mac is busy right now. Please tap Retry or ask again in a moment." };
 
 /* ---------------- which CE screen ---------------- */
 const SUB = [
@@ -262,6 +263,7 @@ export async function cePaAnswer(message, history = [], uiLang = "en") {
   const facts = exact ? `ANSWER FROM THE RECORDS. Reply in the user's language. Every sentence, the first one too, must be in the user's language. Open with the FIRST LINE below, translated, as the direct answer; keep codes, names and numbers unchanged. Then the rest, briefly. Do not add or drop figures.\n${exact}` : factsBlock(d, page);
   const worded = await askM4(raw, facts, history, lang, page);
   if (worded) return { text: worded, source: "m4" };
+  if (lang !== "en") return { text: BUSY_LINE[lang] || BUSY_LINE.en, source: "busy" };
   return exact
     ? { text: `${exact}\n\n_(The Yai Mac is busy — figures shown in English.)_`, source: "records" }
     : { text: "The Yai Mac is busy right now. Try a chip, or ask about ops pending AI, SMV, GSD codes, styles, breakdowns, the bottleneck, line balance, machines under repair or attendance.", source: "none" };
