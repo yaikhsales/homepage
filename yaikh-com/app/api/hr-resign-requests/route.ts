@@ -70,8 +70,11 @@ export async function POST(req: Request) {
     const all = (await wf.find({ status: "active", section: p.section }, { projection: PROJ }).toArray()) as Person[];
     const gm = (await wf.find({ status: "active", position: /general manager/i }, { projection: PROJ }).limit(1).toArray()) as Person[];
     const year = today.slice(0, 4);
-    const last = await db.collection(COL).find({ no: new RegExp(`^RQ-${year}-`) }).sort({ no: -1 }).limit(1).toArray();
-    const no = `RQ-${year}-${String(last.length ? Number(String(last[0].no).split("-")[2]) + 1 : 1).padStart(3, "0")}`;
+    const nextNo = async () => {
+      const last = await db.collection(COL).find({ no: new RegExp(`^RQ-${year}-`) }).sort({ no: -1 }).limit(1).toArray();
+      return `RQ-${year}-${String(last.length ? Number(String(last[0].no).split("-")[2]) + 1 : 1).padStart(3, "0")}`;
+    };
+    const no = await nextNo();
     const now = new Date();
     const letter = b.letter && typeof b.letter === "object" && str(b.letter.name, 120) ? { name: str(b.letter.name, 120), size: Number(b.letter.size) || 0 } : null;
     const item = {
@@ -83,7 +86,12 @@ export async function POST(req: Request) {
       chain: [{ step: "employee", role: "Employee", by: p.name_en, at: now.toISOString(), action: "submitted" }],
       demo: true, createdAt: now, updatedAt: now,
     };
-    await db.collection(COL).insertOne({ ...item });
+    for (let tries = 0; ; tries += 1) { // two people sending at the same moment can pick the same number: take the next one
+      try { await db.collection(COL).insertOne({ ...item }); break; } catch (e) {
+        if (tries >= 4 || (e as { code?: number })?.code !== 11000) throw e;
+        item.no = await nextNo();
+      }
+    }
     return NextResponse.json({ ok: true, item });
   } catch (e) {
     return fail(e);
