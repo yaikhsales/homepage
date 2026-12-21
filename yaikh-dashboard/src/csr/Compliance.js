@@ -42,10 +42,10 @@ const call = async (method, body, url = API) => {
   if (!j.ok) throw new Error(j.error || "save failed");
   return j;
 };
-const create = async (kind, fields) => {
+const create = async (kind, fields, okMsg = "Saved") => {
   const tmp = { ...fields, kind, id: `tmp-${Date.now()}` };
   set({ items: [...S.items, tmp] });
-  try { const j = await call("POST", { ...fields, kind }); set({ items: S.items.map((x) => (x.id === tmp.id ? j.item : x)) }); toast("Saved"); }
+  try { const j = await call("POST", { ...fields, kind }); set({ items: S.items.map((x) => (x.id === tmp.id ? j.item : x)) }); toast(okMsg); }
   catch { set({ items: S.items.filter((x) => x.id !== tmp.id) }); toast("Could not save — try again"); }
 };
 const update = async (id, fields) => {
@@ -116,6 +116,25 @@ const figures = (items, t) => {
 
 // ───────────────────────────── field and column specs per kind ─────────────────────────────
 const BUILDINGS = ["All", "Building A", "Building B", "Building C"];
+// Create VIP Visit Request (Factory Visit): places, demo people per place, generic customers and their office people.
+// All names and e-mails are fake demo data (@testfactory.demo / *.demo).
+const VISIT_TYPES = ["Buyer visit", "Social audit", "Technical visit", "Government inspection", "VIP / management visit", "Auditor follow-up"];
+const VISIT_SUBJECTS = ["Factory tour", "Pre-production meeting", "Quality review", "Capacity check", "Social compliance audit", "CAP follow-up", "New style development"];
+const VISIT_LOCATIONS = ["Building A", "Building B", "Building C", "L01", "L02", "L03", "L04", "L05", "L06", "L07", "Warehouse", "Cutting", "Finishing", "Office", "Canteen"];
+const P = (n) => `${n}@testfactory.demo`;
+const LOCATION_PEOPLE = {
+  "Building A": [P("lim.sreypov"), P("sok.dara")], "Building B": [P("heng.rathana"), P("sok.dara")], "Building C": [P("mao.vannak"), P("sok.dara")],
+  L01: [P("ly.kanha"), P("line01.leader")], L02: [P("ly.kanha"), P("line02.leader")], L03: [P("ly.kanha"), P("line03.leader")],
+  L04: [P("heng.rathana"), P("line04.leader")], L05: [P("heng.rathana"), P("line05.leader")], L06: [P("mao.vannak"), P("line06.leader")], L07: [P("mao.vannak"), P("line07.leader")],
+  Warehouse: [P("chan.bopha"), P("ros.sophea")], Cutting: [P("phan.vichea")], Finishing: [P("seng.malis")], Office: [P("keo.kanha"), P("chea.sreymom")], Canteen: [P("chea.sreymom"), P("touch.thida")],
+};
+const CUSTOMERS = ["Brand A (EU)", "Brand B (US)", "Buying Office C", "Brand D (JP)", "Retailer E (UK)"];
+const CUSTOMER_PEOPLE = {
+  "Brand A (EU)": ["qa.lead@brand-a.demo", "merchandiser@brand-a.demo"], "Brand B (US)": ["compliance@brand-b.demo", "sourcing@brand-b.demo"],
+  "Buying Office C": ["office@buying-c.demo", "qc@buying-c.demo"], "Brand D (JP)": ["technical@brand-d.demo"], "Retailer E (UK)": ["ethical.trade@retailer-e.demo"],
+};
+const HQ_PEOPLE = ["hq.compliance@testfactory.demo", "agent.office@testfactory.demo"];
+const SPECIAL_DEFAULTS = ["Lunch for 4 guests in the canteen meeting room", "Airport pick-up and drop-off", "Show the new cutting room and fabric inspection", "Translator (Khmer–English) during the tour", "PPE and visitor badges ready at the gate"];
 const OWNERS = ["Keo Kanha (GM office)", "Chea Sreymom (HR)", "Lim Sreypov (Factory)", "Ly Kanha (Production)", "Touch Thida (Safety)", "Sok Dara (Facility)", "Ros Sophea (Chemical store)", "Pich Dalin (Accounting)"];
 const SCHEMES = ["amfori BSCI", "WRAP", "C-TPAT", "Higg FEM", "Higg FSLM", "ISO 14001", "OEKO-TEX", "SLCP", "Internal"];
 const FIELDS = {
@@ -162,9 +181,14 @@ const FIELDS = {
     { k: "inspector", label: "Inspector" }, { k: "checklist", label: "Checklist items (one per line)", type: "list", wide: true },
   ],
   visit: [
-    { k: "visitor_org", label: "Visitor / organisation", req: true }, { k: "type", label: "Visit type", type: "select", options: ["Buyer", "Government", "Auditor", "Other"] },
+    { k: "visitor_org", label: "Visitor / organisation", req: true }, { k: "type", label: "Visit type", type: "select", options: ["Buyer", "Government", "Auditor", "Other", ...VISIT_TYPES] },
     { k: "purpose", label: "Purpose", wide: true, req: true }, { k: "host", label: "Host", type: "select", options: OWNERS }, { k: "date", label: "Date", type: "date", req: true },
+    { k: "time", label: "Visiting Time", type: "time" }, { k: "end_date", label: "End Date", type: "date" },
+    { k: "rehearsal_date", label: "Rehearsal Date", type: "date" }, { k: "rehearsal_time", label: "Rehearsal Time", type: "time" },
     { k: "status", label: "Status", type: "select", options: ["Upcoming", "Done", "Cancelled"] }, { k: "report", label: "Visit report", type: "select", options: ["Not needed", "Missing", "Uploaded"] },
+    { k: "locations", label: "Visit Location (one per line)", type: "list" }, { k: "participants", label: "Requested Factory Participants (one per line)", type: "list" },
+    { k: "office_participants", label: "Office Participants (one per line)", type: "list" }, { k: "buyer_names", label: "Buyer's Name and Title", type: "textarea" },
+    { k: "special_request", label: "Special Request", type: "textarea", wide: true },
   ],
   event: [
     { k: "title", label: "Reminder", req: true, wide: true }, { k: "date", label: "Date", type: "date", req: true },
@@ -226,7 +250,7 @@ const Field = ({ f, value, onChange, ro, programs }) => {
     input = <select className={cls} value={value ?? ""} onChange={(e) => onChange(e.target.value)}>{(opts || []).map((o) => <option key={o} value={o}>{o || "—"}</option>)}{value && !(opts || []).includes(value) && <option value={value}>{value}</option>}</select>;
   } else if (f.type === "textarea") input = <textarea rows={2} className={cls} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />;
   else if (f.type === "list") input = <textarea rows={3} className={cls} value={(value || []).join("\n")} onChange={(e) => onChange(e.target.value.split("\n"))} />;
-  else input = <input type={f.type === "date" ? "date" : f.type === "number" ? "number" : "text"} className={cls} value={value ?? ""} onChange={(e) => onChange(f.type === "number" ? e.target.value : e.target.value)} />;
+  else input = <input type={f.type === "date" ? "date" : f.type === "time" ? "time" : f.type === "number" ? "number" : "text"} className={cls} value={value ?? ""} onChange={(e) => onChange(f.type === "number" ? e.target.value : e.target.value)} />;
   return (
     <label className={`block ${f.wide ? "sm:col-span-2" : ""}`}>
       <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{f.label}{f.req && !ro ? " *" : ""}</span>
@@ -270,7 +294,7 @@ const ConfirmDelete = ({ rec, kind, onClose }) => (
 );
 
 // ───────────────────────────── generic CRUD table ─────────────────────────────
-const CrudTable = ({ kind, rows, cols, title, sub, chips, chip, setChip, extraActions, programs, addLabel }) => {
+const CrudTable = ({ kind, rows, cols, title, sub, chips, chip, setChip, extraActions, programs, addLabel, onAdd }) => {
   const [q, setQ] = useState("");
   const [modal, setModal] = useState(null); // {mode, rec}
   const [del, setDel] = useState(null);
@@ -287,7 +311,7 @@ const CrudTable = ({ kind, rows, cols, title, sub, chips, chip, setChip, extraAc
           <button key={k} onClick={() => setChip(chip === k ? "" : k)} className={`rounded-full border px-2.5 py-1 text-[12px] font-bold ${TONE[tone || "grey"]} ${chip === k ? "ring-2 ring-indigo-400" : ""}`}><span>{l}</span> <span className="tabular-nums opacity-80">{n}</span></button>
         ))}</div>}
         <label className="relative"><Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…" className="w-48 rounded-lg border border-slate-200 py-1.5 pl-8 pr-2 text-[13px] focus:border-indigo-400 focus:outline-none" /></label>
-        <Btn kind="primary" onClick={() => setModal({ mode: "add" })}><Plus size={14} />{addLabel || "Add"}</Btn>
+        <Btn kind="primary" onClick={() => (onAdd ? onAdd() : setModal({ mode: "add" }))}><Plus size={14} />{addLabel || "Add"}</Btn>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-[13px]">
@@ -513,19 +537,135 @@ const Inspections = ({ items, t, category, title, sub }) => {
   );
 };
 
-const VisitDetails = ({ items }) => {
+const VisitDetails = ({ items, t }) => {
   const [chip, setChip] = useState("");
+  const [req, setReq] = useState(false);
   const rows = items.filter((x) => x.kind === "visit").sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  return <CrudTable kind="visit" title="Visit Details" sub="Buyer, government and auditor visits — the report is flagged when it is missing" addLabel="Add visit"
+  return <>{req && <VipVisitRequest t={t} items={items} onClose={() => setReq(false)} />}<CrudTable kind="visit" onAdd={() => setReq(true)} title="Visit Details" sub="Buyer, government and auditor visits — the report is flagged when it is missing" addLabel="Add visit"
     chips={[["Upcoming", "Upcoming", rows.filter((r) => r.status === "Upcoming").length, "sky"], ["Missing", "Report missing", rows.filter((r) => r.report === "Missing").length, "red"], ["Done", "Done", rows.filter((r) => r.status === "Done").length, "green"]]}
     chip={chip} setChip={setChip} rows={rows.filter((r) => !chip || (chip === "Missing" ? r.report === "Missing" : r.status === chip))}
     extraActions={(r) => (r.report === "Missing" ? <IconBtn Icon={ClipboardCheck} title="Mark report uploaded" tone="indigo" onClick={() => update(r.id, { report: "Uploaded" })} /> : null)}
     cols={[
-      { k: "date", label: "Date", render: (r) => <span className="whitespace-nowrap font-semibold tabular-nums">{fmt(r.date)}</span> },
-      { k: "visitor_org", label: "Visitor", render: (r) => <div><div className="font-bold">{r.visitor_org}</div><div className="text-[11px] text-slate-500">{r.purpose}</div></div> },
+      { k: "date", label: "Date", render: (r) => <div className="whitespace-nowrap"><div className="font-semibold tabular-nums">{fmt(r.date)}{r.end_date && r.end_date !== r.date ? <span> – {fmtShort(r.end_date)}</span> : null}</div>{r.time && <div className="text-[11px] text-slate-500 tabular-nums">{r.time}{r.rehearsal_date ? <> · <span>Rehearsal</span> {fmtShort(r.rehearsal_date)} {r.rehearsal_time}</> : null}</div>}</div> },
+      { k: "visitor_org", label: "Visitor", render: (r) => <div><div className="font-bold">{r.visitor_org}</div><div className="text-[11px] text-slate-500">{r.purpose}</div>{Array.isArray(r.locations) && r.locations.length ? <div className="mt-0.5 text-[11px] text-slate-400">{r.locations.join(" · ")}</div> : null}</div> },
       { k: "type", label: "Type", render: (r) => <Pill s={r.type} tone="violet" /> }, { k: "host", label: "Host" },
       { k: "status", label: "Status", render: (r) => <Pill s={r.status} /> }, { k: "report", label: "Report", render: (r) => <Pill s={r.report} tone={r.report === "Not needed" ? "grey" : undefined} /> },
-    ]} />;
+    ]} /></>;
+};
+
+// ── Create VIP Visit Request (the "Add visit" action) ──
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ReqLabel = ({ children, req }) => <span className="mb-1 block text-[12px] font-bold text-slate-700">{children}{req && <span className="text-rose-600">*</span>}</span>;
+const inCls = "w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 focus:border-indigo-400 focus:outline-none";
+// One value: type or pick from the list
+const ComboOne = ({ id, value, onChange, options, placeholder }) => (
+  <><input list={id} className={inCls} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} /><datalist id={id}>{options.map((o) => <option key={o} value={o} />)}</datalist></>
+);
+// Several values as chips: type (Enter adds) or pick from the list; email=true checks the address
+const Chips = ({ values, onChange, options = [], email, placeholder, id }) => {
+  const [q, setQ] = useState("");
+  const [bad, setBad] = useState("");
+  const add = (raw) => {
+    const v = String(raw || "").trim().replace(/[,;]$/, "");
+    if (!v) return;
+    if (email && !EMAIL_RE.test(v)) { setBad(v); return; }
+    if (!email) { const hit = options.find((o) => o.toLowerCase() === v.toLowerCase()); if (!hit) { setBad(v); return; } if (!values.includes(hit)) onChange([...values, hit]); }
+    else if (!values.includes(v.toLowerCase())) onChange([...values, v.toLowerCase()]);
+    setQ(""); setBad("");
+  };
+  const left = options.filter((o) => !values.includes(o) && (!q || o.toLowerCase().includes(q.toLowerCase())));
+  return (
+    <div>
+      <div className="flex min-h-[38px] flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-white px-1.5 py-1 focus-within:border-indigo-400">
+        {values.map((v) => <span key={v} className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[12px] font-semibold text-indigo-700">{v}<button type="button" aria-label="Remove" onClick={() => onChange(values.filter((x) => x !== v))} className="text-indigo-400 hover:text-rose-600"><X size={12} /></button></span>)}
+        <input list={id} value={q} placeholder={values.length ? "" : placeholder} onChange={(e) => { const v = e.target.value; if (!email && options.includes(v)) { add(v); return; } setQ(v); setBad(""); }}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === "," || e.key === ";") { e.preventDefault(); add(q); } else if (e.key === "Backspace" && !q && values.length) onChange(values.slice(0, -1)); }}
+          onBlur={() => q && add(q)} className="min-w-[8rem] flex-1 border-0 bg-transparent px-1 py-0.5 text-[13px] text-slate-900 focus:outline-none" />
+        {!email && <datalist id={id}>{left.map((o) => <option key={o} value={o} />)}</datalist>}
+      </div>
+      {bad && <div className="mt-1 text-[11px] font-semibold text-rose-600">{email ? <><span>Not a valid e-mail</span>: {bad}</> : <><span>Pick from the list</span>: {bad}</>}</div>}
+    </div>
+  );
+};
+const Suggest = ({ title, list, values, onAdd }) => {
+  const left = list.filter((x) => !values.includes(x));
+  if (!left.length) return null;
+  return (
+    <div className="mt-1.5"><div className="text-[11px] font-bold text-slate-500">{title}</div>
+      <div className="mt-1 flex flex-wrap gap-1">{left.map((x) => <button type="button" key={x} onClick={() => onAdd(x)} className="rounded-full border border-dashed border-slate-300 px-2 py-0.5 text-[11px] text-slate-600 hover:border-indigo-400 hover:text-indigo-700">+ {x}</button>)}</div>
+    </div>
+  );
+};
+const hourBefore = (d, tm) => {
+  if (!d || !tm) return [d, tm];
+  const [h, m] = tm.split(":").map(Number);
+  let mins = h * 60 + m - 60; let date = d;
+  if (mins < 0) { mins += 1440; date = addDays(d, -1); }
+  return [date, `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`];
+};
+const VipVisitRequest = ({ t, items, onClose }) => {
+  const d0 = addDays(t || new Date().toISOString().slice(0, 10), 7);
+  const [v, setV] = useState({ locations: [], participants: [], customer: "", office: [], date: d0, time: "09:00", rdate: d0, rtime: "08:00", special: "", buyers: "", type: "", subject: "", multi: false, end: "" });
+  const [rTouched, setRTouched] = useState(false);
+  const [err, setErr] = useState("");
+  const setF = (k, x) => setV((o) => {
+    const n = { ...o, [k]: x };
+    if ((k === "date" || k === "time") && !rTouched) { const [rd, rt] = hourBefore(n.date, n.time); n.rdate = rd; n.rtime = rt; }
+    if (k === "date" && n.end && n.end < x) n.end = x;
+    return n;
+  });
+  const locSuggest = [...new Set(v.locations.flatMap((l) => LOCATION_PEOPLE[l] || []))];
+  const custSuggest = [...(CUSTOMER_PEOPLE[v.customer] || []), ...HQ_PEOPLE];
+  const prevSpecial = [...new Set([...items.filter((x) => x.kind === "visit" && x.special_request).map((x) => x.special_request), ...SPECIAL_DEFAULTS])];
+  const submit = () => {
+    const need = [[!v.locations.length, "Visit Location"], [!v.participants.length, "Requested Factory Participants"], [!v.customer.trim(), "Customer From"],
+      [!v.date, "Visiting Date"], [!v.time, "Visiting Time"], [!v.rdate, "Rehearsal Date"], [!v.rtime, "Rehearsal Time"], [!v.type.trim(), "Type of Visit"],
+      [v.multi && !v.end, "End Date"]].find(([miss]) => miss);
+    if (need) { setErr(need[1]); return; }
+    if (v.multi && v.end < v.date) { setErr("End Date"); return; }
+    if (`${v.rdate}T${v.rtime}` > `${v.date}T${v.time}`) { setErr("Rehearsal Date"); return; }
+    const host = OWNERS.find((o) => v.participants.some((p) => p.startsWith(o.split(" (")[0].toLowerCase().replace(/\s+/g, ".")))) || OWNERS[0];
+    create("visit", {
+      visitor_org: v.customer.trim(), type: v.type.trim(), purpose: (v.subject || v.type).trim(), host, date: v.date, time: v.time, end_date: v.multi ? v.end : "",
+      rehearsal_date: v.rdate, rehearsal_time: v.rtime, locations: v.locations, participants: v.participants, office_participants: v.office,
+      special_request: v.special.trim(), buyer_names: v.buyers.trim(), status: "Upcoming", report: "Not needed", source: "vip-request",
+    }, "Visit request submitted");
+    onClose();
+  };
+  return (
+    <Modal title="Create VIP Visit Request" onClose={onClose} wide foot={<><Btn onClick={onClose}>Cancel</Btn><Btn kind="primary" onClick={submit}>Submit Request</Btn></>}>
+      <div className="grid grid-cols-1 gap-x-5 gap-y-3.5 sm:grid-cols-2">
+        <div><ReqLabel req>Visit Location</ReqLabel>
+          <Chips id="vv-loc" values={v.locations} onChange={(x) => setF("locations", x)} options={VISIT_LOCATIONS} placeholder="Type or select" /></div>
+        <div><ReqLabel req>Requested Factory Participants</ReqLabel>
+          <Chips id="vv-fp" email values={v.participants} onChange={(x) => setF("participants", x)} placeholder="Type e-mail and press Enter" />
+          <Suggest title="Suggestions by location" list={locSuggest} values={v.participants} onAdd={(x) => setF("participants", [...v.participants, x])} />
+          {!v.locations.length && <div className="mt-1 text-[11px] text-slate-400">Pick a location to see suggestions</div>}</div>
+        <div><ReqLabel req>Customer From</ReqLabel>
+          <ComboOne id="vv-cust" value={v.customer} onChange={(x) => setF("customer", x)} options={CUSTOMERS} placeholder="Type or select" /></div>
+        <div><ReqLabel>Office Participants</ReqLabel>
+          <Chips id="vv-op" email values={v.office} onChange={(x) => setF("office", x)} placeholder="Type e-mail and press Enter" />
+          <Suggest title="Suggestions by customer" list={custSuggest} values={v.office} onAdd={(x) => setF("office", [...v.office, x])} /></div>
+        <p className="text-[12px] font-semibold text-rose-600 sm:col-span-2">Please mention only the start visit date and visit time; if there is more detail, write it in Special Request</p>
+        <div className="grid grid-cols-2 gap-2"><label><ReqLabel req>Visiting Date</ReqLabel><input type="date" className={inCls} value={v.date} min={t} onChange={(e) => setF("date", e.target.value)} /></label>
+          <label><ReqLabel req>Visiting Time</ReqLabel><input type="time" className={inCls} value={v.time} onChange={(e) => setF("time", e.target.value)} /></label></div>
+        <div className="grid grid-cols-2 gap-2"><label><ReqLabel req>Rehearsal Date</ReqLabel><input type="date" className={inCls} value={v.rdate} onChange={(e) => { setRTouched(true); setF("rdate", e.target.value); }} /></label>
+          <label><ReqLabel req>Rehearsal Time</ReqLabel><input type="time" className={inCls} value={v.rtime} onChange={(e) => { setRTouched(true); setF("rtime", e.target.value); }} /></label></div>
+        <div><ReqLabel>Special Request</ReqLabel><textarea rows={3} className={inCls} value={v.special} onChange={(e) => setF("special", e.target.value)} placeholder="Lunch, transport, translator…" />
+          <Suggest title="Previous requests" list={prevSpecial.slice(0, 5)} values={[v.special]} onAdd={(x) => setF("special", v.special ? `${v.special}\n${x}` : x)} /></div>
+        <label><ReqLabel>Buyer's Name and Title</ReqLabel><textarea rows={3} className={inCls} value={v.buyers} onChange={(e) => setF("buyers", e.target.value)} placeholder="e.g. Ms A. Example — Head of Sourcing" /></label>
+        <div><ReqLabel req>Type of Visit</ReqLabel><ComboOne id="vv-type" value={v.type} onChange={(x) => setF("type", x)} options={VISIT_TYPES} placeholder="Type or select" /></div>
+        <div><ReqLabel>Subject</ReqLabel><ComboOne id="vv-subj" value={v.subject} onChange={(x) => setF("subject", x)} options={VISIT_SUBJECTS} placeholder="Type or select" /></div>
+        <div className="sm:col-span-2 flex flex-wrap items-end gap-3">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] font-bold text-slate-700">
+            <button type="button" role="switch" aria-checked={v.multi} onClick={() => setF("multi", !v.multi)} className={`relative h-5 w-9 rounded-full transition ${v.multi ? "bg-indigo-600" : "bg-slate-300"}`}><span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition ${v.multi ? "left-[18px]" : "left-0.5"}`} /></button>
+            <span>End Date</span><span className="text-[11px] font-normal text-slate-500">(visit over several days)</span></label>
+          {v.multi && <label className="w-48"><ReqLabel req>End Date</ReqLabel><input type="date" className={inCls} value={v.end} min={v.date} onChange={(e) => setF("end", e.target.value)} /></label>}
+        </div>
+      </div>
+      {err && <div className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-[13px] font-semibold text-rose-700"><span>Fill in</span>: <span>{err}</span></div>}
+    </Modal>
+  );
 };
 
 // Compliance Calendar: a month of renewals (certificate expiries), audits, inspections due, visits and reminders
@@ -535,7 +675,12 @@ const calItems = (items) => items.flatMap((x) => {
   if (x.kind === "certificate" && x.expires) return [{ date: x.expires, kind: x.kind, rec: x, label: x.name }];
   if (x.kind === "audit" && x.date && x.status !== "Cancelled") return [{ date: x.date, kind: x.kind, rec: x, label: x.title }];
   if (x.kind === "inspection" && x.next) return [{ date: x.next, kind: x.kind, rec: x, label: x.name }];
-  if (x.kind === "visit" && x.date && x.status !== "Cancelled") return [{ date: x.date, kind: x.kind, rec: x, label: x.visitor_org }];
+  if (x.kind === "visit" && x.date && x.status !== "Cancelled") {
+    const out = [{ date: x.date, kind: x.kind, rec: x, label: `${x.visitor_org}${x.time ? ` ${x.time}` : ""}` }];
+    if (x.end_date && x.end_date > x.date) for (let d = addDays(x.date, 1), i = 0; d <= x.end_date && i < 14; d = addDays(d, 1), i++) out.push({ date: d, kind: x.kind, rec: x, label: `${x.visitor_org} (cont.)` });
+    if (x.rehearsal_date) out.push({ date: x.rehearsal_date, kind: x.kind, rec: x, label: `Rehearsal · ${x.visitor_org}${x.rehearsal_time ? ` ${x.rehearsal_time}` : ""}` });
+    return out;
+  }
   if (x.kind === "event" && x.date) return [{ date: x.date, kind: x.kind, rec: x, label: x.title }];
   return [];
 });

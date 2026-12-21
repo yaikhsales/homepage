@@ -866,5 +866,236 @@
 "Kiểm tra trong",
 "Mga inspeksyon sa",
 "Pemeriksaan pada"
+],
+"Create VIP Visit Request": [
+"បង្កើតសំណើទស្សនកិច្ច VIP",
+"创建 VIP 来访申请",
+"Tạo yêu cầu thăm VIP",
+"Gumawa ng VIP Visit Request",
+"Cipta Permohonan Lawatan VIP"
+],
+"Office Participants": [
+"អ្នកចូលរួមពីការិយាល័យ",
+"办公室参与人员",
+"Người tham gia từ văn phòng",
+"Mga Kalahok mula sa Opisina",
+"Peserta Pejabat"
+],
+"Suggestions by location": [
+"ការណែនាំតាមទីតាំង",
+"按地点推荐",
+"Gợi ý theo địa điểm",
+"Mga mungkahi ayon sa lokasyon",
+"Cadangan mengikut lokasi"
+],
+"Suggestions by customer": [
+"ការណែនាំតាមអតិថិជន",
+"按客户推荐",
+"Gợi ý theo khách hàng",
+"Mga mungkahi ayon sa customer",
+"Cadangan mengikut pelanggan"
+],
+"Please mention only the start visit date and visit time; if there is more detail, write it in Special Request": [
+"សូមបញ្ជាក់តែថ្ងៃចាប់ផ្តើមទស្សនកិច្ច និងម៉ោងទស្សនកិច្ចប៉ុណ្ណោះ; បើមានព័ត៌មានលម្អិតបន្ថែម សូមសរសេរក្នុងសំណើពិសេស",
+"请只填写来访开始日期和时间；如有更多细节，请写在特别要求中",
+"Chỉ ghi ngày bắt đầu và giờ thăm; nếu có thêm chi tiết, hãy ghi vào Yêu cầu đặc biệt",
+"Ilagay lamang ang petsa ng simula at oras ng pagbisita; kung may iba pang detalye, isulat ito sa Special Request",
+"Sila nyatakan hanya tarikh mula dan masa lawatan; jika ada butiran lanjut, tulis dalam Permintaan Khas"
+],
+"Subject": [
+"ប្រធានបទ",
+"主题",
+"Chủ đề",
+"Paksa",
+"Subjek"
+],
+"(visit over several days)": [
+"(ទស្សនកិច្ចច្រើនថ្ងៃ)",
+"（多天来访）",
+"(chuyến thăm nhiều ngày)",
+"(pagbisita nang ilang araw)",
+"(lawatan beberapa hari)"
+],
+"Type or select": [
+"វាយ ឬជ្រើសរើស",
+"输入或选择",
+"Nhập hoặc chọn",
+"I-type o pumili",
+"Taip atau pilih"
+],
+"Type e-mail and press Enter": [
+"វាយអ៊ីមែល ហើយចុច Enter",
+"输入邮箱后按回车",
+"Nhập e-mail rồi nhấn Enter",
+"I-type ang e-mail at pindutin ang Enter",
+"Taip e-mel dan tekan Enter"
+],
+"Pick a location to see suggestions": [
+"ជ្រើសទីតាំង ដើម្បីមើលការណែនាំ",
+"选择地点以查看推荐",
+"Chọn địa điểm để xem gợi ý",
+"Pumili ng lokasyon para makita ang mga mungkahi",
+"Pilih lokasi untuk melihat cadangan"
+],
+"Previous requests": [
+"សំណើមុនៗ",
+"以往要求",
+"Yêu cầu trước đây",
+"Mga naunang kahilingan",
+"Permintaan terdahulu"
+],
+"Not a valid e-mail": [
+"អ៊ីមែលមិនត្រឹមត្រូវ",
+"邮箱无效",
+"E-mail không hợp lệ",
+"Hindi wastong e-mail",
+"E-mel tidak sah"
+],
+"Pick from the list": [
+"ជ្រើសពីបញ្ជី",
+"请从列表中选择",
+"Chọn từ danh sách",
+"Pumili mula sa listahan",
+"Pilih daripada senarai"
+],
+"Fill in": [
+"សូមបំពេញ",
+"请填写",
+"Vui lòng điền",
+"Punan",
+"Sila isi"
+],
+"Visit request submitted": [
+"បានដាក់សំណើទស្សនកិច្ច",
+"来访申请已提交",
+"Đã gửi yêu cầu thăm",
+"Naipadala ang visit request",
+"Permohonan lawatan dihantar"
+],
+"Rehearsal": [
+"ការហាត់សម",
+"彩排",
+"Diễn tập",
+"Rehearsal",
+"Raptai"
+],
+"Social audit": [
+"សវនកម្មសង្គម",
+"社会责任审核",
+"Đánh giá xã hội",
+"Social audit",
+"Audit sosial"
+],
+"Technical visit": [
+"ទស្សនកិច្ចបច្ចេកទេស",
+"技术来访",
+"Chuyến thăm kỹ thuật",
+"Teknikal na pagbisita",
+"Lawatan teknikal"
+],
+"Government inspection": [
+"ការត្រួតពិនិត្យរបស់រដ្ឋាភិបាល",
+"政府检查",
+"Thanh tra của chính phủ",
+"Inspeksyon ng gobyerno",
+"Pemeriksaan kerajaan"
+],
+"VIP / management visit": [
+"ទស្សនកិច្ច VIP / ថ្នាក់គ្រប់គ្រង",
+"VIP / 管理层来访",
+"Chuyến thăm VIP / ban quản lý",
+"VIP / pagbisita ng pamunuan",
+"Lawatan VIP / pengurusan"
+],
+"Auditor follow-up": [
+"ការតាមដានរបស់សវនករ",
+"审核员跟进",
+"Kiểm toán viên theo dõi",
+"Follow-up ng auditor",
+"Susulan juruaudit"
+],
+"Factory tour": [
+"ដំណើរទស្សនារោងចក្រ",
+"参观工厂",
+"Tham quan nhà máy",
+"Paglilibot sa pabrika",
+"Lawatan kilang"
+],
+"Pre-production meeting": [
+"កិច្ចប្រជុំមុនផលិតកម្ម",
+"产前会议",
+"Họp trước sản xuất",
+"Pre-production meeting",
+"Mesyuarat pra-pengeluaran"
+],
+"Quality review": [
+"ការពិនិត្យគុណភាព",
+"质量评审",
+"Rà soát chất lượng",
+"Pagsusuri ng kalidad",
+"Semakan kualiti"
+],
+"Capacity check": [
+"ការពិនិត្យសមត្ថភាពផលិត",
+"产能核查",
+"Kiểm tra năng lực",
+"Pagsusuri ng kapasidad",
+"Semakan kapasiti"
+],
+"Social compliance audit": [
+"សវនកម្មអនុលោមភាពសង្គម",
+"社会合规审核",
+"Đánh giá tuân thủ xã hội",
+"Social compliance audit",
+"Audit pematuhan sosial"
+],
+"CAP follow-up": [
+"ការតាមដាន CAP",
+"CAP 跟进",
+"Theo dõi CAP",
+"Follow-up ng CAP",
+"Susulan CAP"
+],
+"New style development": [
+"ការអភិវឌ្ឍម៉ូដថ្មី",
+"新款开发",
+"Phát triển mẫu mới",
+"Pagbuo ng bagong istilo",
+"Pembangunan gaya baharu"
+],
+"Canteen": [
+"អាហារដ្ឋាន",
+"食堂",
+"Căng tin",
+"Kantina",
+"Kantin"
+],
+"Lunch, transport, translator…": [
+"អាហារថ្ងៃត្រង់ ការដឹកជញ្ជូន អ្នកបកប្រែ…",
+"午餐、交通、翻译…",
+"Bữa trưa, đưa đón, phiên dịch…",
+"Tanghalian, transportasyon, tagasalin…",
+"Makan tengah hari, pengangkutan, penterjemah…"
+],
+"Visit Location (one per line)": [
+"ទីតាំងទស្សនកិច្ច (មួយបន្ទាត់មួយ)",
+"来访地点（每行一个）",
+"Địa điểm thăm (mỗi dòng một)",
+"Lokasyon ng Pagbisita (isa bawat linya)",
+"Lokasi Lawatan (satu setiap baris)"
+],
+"Requested Factory Participants (one per line)": [
+"អ្នកចូលរួមពីរោងចក្រដែលស្នើ (មួយបន្ទាត់មួយ)",
+"申请的工厂参与人员（每行一个）",
+"Người tham gia nhà máy được yêu cầu (mỗi dòng một)",
+"Hinihinging Kalahok ng Pabrika (isa bawat linya)",
+"Peserta Kilang Diminta (satu setiap baris)"
+],
+"Office Participants (one per line)": [
+"អ្នកចូលរួមពីការិយាល័យ (មួយបន្ទាត់មួយ)",
+"办公室参与人员（每行一个）",
+"Người tham gia từ văn phòng (mỗi dòng một)",
+"Mga Kalahok mula sa Opisina (isa bawat linya)",
+"Peserta Pejabat (satu setiap baris)"
 ]
 }
