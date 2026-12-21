@@ -18,9 +18,8 @@ import { useTranslation } from "../translate/TranslationContext";
 import { useYtmI18n } from "./ytmI18n";
 
 const NAV = [
-  ["", LayoutGrid, "Dashboard", "ផ្ទាំងគ្រប់គ្រង", "仪表板"], ["/dashboard-analytics", BarChart3, "Dashboard Analytics", "ផ្ទាំងវិភាគ", "仪表板分析"],
+  ["", LayoutGrid, "Dashboard", "ផ្ទាំងគ្រប់គ្រង", "仪表板"], ["/tpm-management", ShieldCheck, "TPM Management", "ការគ្រប់គ្រង TPM", "TPM 管理"], ["/dashboard-analytics", BarChart3, "Dashboard Analytics", "ផ្ទាំងវិភាគ", "仪表板分析"],
   ["/reporter", Megaphone, "Reporter", "អ្នករាយការណ៍", "报告人"], ["/mechanic", Wrench, "Mechanic", "ជាងជួសជុល", "机修工"],
-  ["/tpm-management", ShieldCheck, "TPM Management", "ការគ្រប់គ្រង TPM", "TPM 管理"],
   ["/requests", ClipboardList, "Requests", "សំណើ", "申请"], ["/report", FileText, "Reports", "របាយការណ៍", "报告"],
   ["/pc-transfers", Laptop, "PC Transfers", "ផ្ទេរកុំព្យូទ័រ", "电脑调拨"], ["/administration", Settings2, "Administration", "រដ្ឋបាល", "管理"],
 ];
