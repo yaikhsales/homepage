@@ -59,8 +59,13 @@ function translateCore(language, core) {
   if (m) { const t = lookup(language, m[1]); if (t) return `${t} ${m[2]}`; }
   m = core.match(/^([\d.,%$]+)\s+(.+)$/);
   if (m) { const t = lookup(language, m[2]); if (t) return `${m[1]} ${t}`; }
-  if (/\s(·|—|\||\/)\s/.test(core)) {
-    const parts = core.split(/(\s(?:·|—|\||\/)\s)/);
+  // Trailing / leading codes stay as written: "Line L01", "Supervisor L01–L02", "YAIBB44 polo shirt".
+  m = core.match(/^(.+?)\s+([A-Z]{1,6}[-\w–]*\d[-\w–/]*)$/);
+  if (m) { const t = translateCore(language, m[1]); if (t !== m[1]) return `${t} ${m[2]}`; }
+  m = core.match(/^([A-Z]{1,6}[-\w–]*\d[-\w–/]*)\s+(.+)$/);
+  if (m) { const t = translateCore(language, m[2]); if (t !== m[2]) return `${m[1]} ${t}`; }
+  if (/\s(·|—|–|\||\/)\s|,\s/.test(core)) {
+    const parts = core.split(/(\s(?:·|—|–|\||\/)\s|,\s)/);
     let hit = false;
     const out = parts.map((p, i) => {
       if (i % 2) return p;

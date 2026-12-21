@@ -228,7 +228,7 @@ const MoneyClaim = ({ onBack }) => {
                     <td className="py-6 px-2">
                     <div className="flex flex-col items-center justify-center gap-1.5">
                         <img 
-                            src={`/${row.image}`} 
+                            src={`${process.env.PUBLIC_URL}/${row.image}`} 
                             alt={row.name} 
                             className="w-11 h-12 object-cover" 
                             onError={(e) => { e.target.src = '/logo.jpg'; }} 
