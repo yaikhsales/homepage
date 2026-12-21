@@ -22,6 +22,7 @@ import { askM4, langOf, m4Configured, type AiMessage } from "@/lib/ai-host";
 import { localSkills, localTaskAction } from "@/lib/pa-skills-local";
 import { simView, snapSkills, snapChart, forecastChart, bigBrainFacts, chartCatalog, chartByKey } from "@/lib/demo-snapshot";
 import { icomView, visitorId } from "@/lib/demo-icom";
+import { remapBuildings, legacyFactoryBody } from "@/lib/buildings";
 import { getDb } from "@/lib/mongo";
 
 export const dynamic = "force-dynamic";
@@ -302,7 +303,11 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
 
   // ── Read-only data (sim/view screens, pa/skills): the demo service first. pa/skills then falls back to the demo's
   //    own pa_tasks records, so a PA's Task view always lists its work; sim/view gets a clear 503 for its screen.
-  const d = await demoCall(path, body, t0, q.view === "post" ? 40000 : 9000, 1); // screens: the snapshot answers fast if the M4 is slow
+  const d = await demoCall(path, path === "sim/view" ? legacyFactoryBody(body, q) : body, t0, q.view === "post" ? 40000 : 9000, 1); // screens: the snapshot answers fast if the M4 is slow
+  if (d && (path === "sim/view" || path === "pa/skills")) {
+    // F1–F4 → Buildings A–C (one factory), whatever the M4 still sends
+    try { return json(remapBuildings(JSON.parse(d.text)), 200, "m4-demo"); } catch { /* not JSON: pass it on */ }
+  }
   if (d) return passThrough(d);
   if (path === "sim/view") {
     const vid = visitorId(req);

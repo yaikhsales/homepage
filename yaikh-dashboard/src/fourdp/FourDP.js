@@ -16,8 +16,8 @@ const API = (process.env.REACT_APP_M1_LLM_URL || "/api/m1").replace(/\/$/, "");
 
 const TOPICS = [
   { id: "master-plan", label: "Master Plan", hint: "Orders handed to each factory", icon: LayoutDashboard, monthly: true, factory: "" },
-  { id: "unit-plan", label: "Unit Plan", hint: "Factory plan, by department", icon: Building, monthly: true, factory: "F1" },
-  { id: "line-plan-ta", label: "Section Plan", hint: "One order: cutting, sewing, finishing by lot", icon: ClipboardCheck, monthly: true, factory: "F1", noAll: true, orders: true },
+  { id: "unit-plan", label: "Unit Plan", hint: "Factory plan, by department", icon: Building, monthly: true, factory: "A" },
+  { id: "line-plan-ta", label: "Section Plan", hint: "One order: cutting, sewing, finishing by lot", icon: ClipboardCheck, monthly: true, factory: "A", noAll: true, orders: true },
   { id: "line-plan", label: "Line Plan", hint: "Sewing lines — click one for live", icon: Layers, monthly: true, factory: "" },
   { id: "mrp-tv", label: "MRP TV", hint: "Deliveries on the way", icon: MonitorPlay, wall: true },
   { id: "tec-tv", label: "TEC TV", hint: "Technical readiness", icon: MonitorPlay, wall: true },
@@ -391,7 +391,7 @@ const FourDP = () => {
   const fac = factory === null || (factory === "" && topic.noAll) ? (topic.factory || "") : factory;
   const factoryPick = topic.factory !== undefined && data && data.factories ? (
     <select value={fac} onChange={(e) => { setFactory(e.target.value); setOrder(""); }} aria-label="Factory" className="w-full bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm font-bold normal-case tracking-normal text-emerald-300 outline-none cursor-pointer hover:border-emerald-400">
-      {!topic.noAll && <option value="">All factories</option>}
+      {!topic.noAll && <option value="">All buildings</option>}
       {data.factories.map((F) => <option key={F.id} value={F.id}>{F.name} — {F.focus}</option>)}
     </select>
   ) : null;

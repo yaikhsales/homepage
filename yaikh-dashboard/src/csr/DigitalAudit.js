@@ -2,7 +2,7 @@
 //   • Question bank: like the real one — left, the tree of standards (WRAP · amfori BSCI · Higg FEM · ILO ·
 //     GMP) → sections, each with its compliance % bar (Green ÷ total); right, the question cards with
 //     source, legal reference, explanation, Green / Red status, red reason, attachments x/7, evidence files;
-//     factory F1–F4 / all and a Green / Red filter
+//     building A–C / all and a Green / Red filter
 //   • Findings & CAP: the corrective action plan for the findings of the latest audit of every programme —
 //     severity (zero tolerance / major / minor), root cause, action, owner role, target date, closure,
 //     overdue flags; follow-up audits
@@ -54,7 +54,7 @@ const Question = ({ q, onFinding }) => (
 );
 
 const QuestionBank = ({ goFinding }) => {
-  const [factory, setFactory] = useState("F1");
+  const [factory, setFactory] = useState("A");
   const [status, setStatus] = useState("");
   const [sel, setSel] = useState({ standard: "", section: "" });
   const body = useMemo(() => ({ view: "question-bank", factory, standard: sel.standard || undefined, section: sel.section || undefined, status: status || undefined }), [factory, sel, status]);
@@ -64,7 +64,7 @@ const QuestionBank = ({ goFinding }) => {
     <>
       {error && <div className="mb-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-200 px-3 py-2 text-sm flex items-center gap-2">{error}<button onClick={reload} className="rounded border border-amber-400/50 px-2 py-0.5 text-xs font-bold hover:bg-amber-500/10">Retry</button></div>}
       <div className="flex flex-wrap items-center gap-2 mb-3">
-        <div className="inline-flex rounded-lg border border-slate-700 overflow-hidden text-xs">{((d.filters || {}).factory || ["F1", "F2", "F3", "F4", "all"]).map((k) => <button key={k} onClick={() => setFactory(k)} className={`px-2.5 py-1 font-bold ${factory === k ? "bg-white text-slate-900" : "bg-slate-800 text-slate-300 hover:bg-slate-700"}`}>{k === "all" ? "All factories" : "Digital Audit " + k}</button>)}</div>
+        <div className="inline-flex rounded-lg border border-slate-700 overflow-hidden text-xs">{((d.filters || {}).factory || ["A", "B", "C", "all"]).map((k) => <button key={k} onClick={() => setFactory(k)} className={`px-2.5 py-1 font-bold ${factory === k ? "bg-white text-slate-900" : "bg-slate-800 text-slate-300 hover:bg-slate-700"}`}>{k === "all" ? "All buildings" : "Building " + String(k).replace(/^Bldg /, "")}</button>)}</div>
         <div className="inline-flex rounded-lg border border-slate-700 overflow-hidden text-xs">{[["", "All"], ["green", "Green"], ["red", "Red"]].map(([k, l]) => <button key={k} onClick={() => setStatus(k)} className={`px-2.5 py-1 font-bold ${status === k ? (k === "red" ? "bg-rose-400 text-slate-900" : k === "green" ? "bg-emerald-400 text-slate-900" : "bg-white text-slate-900") : "bg-slate-800 text-slate-300 hover:bg-slate-700"}`}>{l}</button>)}</div>
         <span className="ml-auto"><Info text={d.subtitle} /></span>
       </div>
@@ -123,7 +123,7 @@ const Findings = ({ focus }) => {
 const DigitalAudit = ({ onBack }) => {
   const [tab, setTab] = useState("bank");
   const [focus, setFocus] = useState("");
-  const head = useView({ view: "question-bank", factory: "F1" });
+  const head = useView({ view: "question-bank", factory: "A" });
   return (
     <Screen onBack={onBack} heading="Digital Audit" summary={tab === "bank" ? head.d.summary : undefined} loading={head.loading} error={head.error} onReload={head.reload}>
       <div className="flex flex-wrap items-center gap-2 mb-3">

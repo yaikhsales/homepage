@@ -6,7 +6,7 @@
 //   • the Factory Manager has ~30 direct reports, so his row is laid out as wrapped rows GROUPED by kind
 //     (Sewing / Sections / Assistants) with a spine-and-bus connector per group, so it fits a screen
 //   • every box: a role-colour header strip (Operations vs Administrative, the GM amber), a generic
-//     silhouette avatar (no photo, no name), the title ("Supervisor · L01–L02"), the location (F1–F4), the
+//     silhouette avatar (no photo, no name), the title ("Supervisor · L01–L02"), the location (Bldg A–C), the
 //     YAI ID and the team size; elbow connectors; click a box to collapse / expand its branch (the leaders
 //     are collapsed by default so the chart stays readable); Line / section buttons on supervisor and leader
 //     boxes jump to the section-by-section ID chart
