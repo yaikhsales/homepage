@@ -14,6 +14,8 @@ import * as K from "./YtmMechanic";
 import * as R from "./YtmReports";
 import * as A from "./YtmAdmin";
 import { usePaPageContext } from "../chatbot/page-context";
+import { useTranslation } from "../translate/TranslationContext";
+import { useYtmI18n } from "./ytmI18n";
 
 const NAV = [
   ["", LayoutGrid, "Dashboard", "ផ្ទាំងគ្រប់គ្រង", "仪表板"], ["/dashboard-analytics", BarChart3, "Dashboard Analytics", "ផ្ទាំងវិភាគ", "仪表板分析"],
@@ -21,29 +23,28 @@ const NAV = [
   ["/requests", ClipboardList, "Requests", "សំណើ", "申请"], ["/report", FileText, "Reports", "របាយការណ៍", "报告"],
   ["/pc-transfers", Laptop, "PC Transfers", "ផ្ទេរកុំព្យូទ័រ", "电脑调拨"], ["/administration", Settings2, "Administration", "រដ្ឋបាល", "管理"],
 ];
-const LANGS = [["en", "EN"], ["km", "ខ្មែរ"], ["zh", "中文"]];
+const LANGS = [["en", "English"], ["km", "ខ្មែរ"], ["zh", "中文"], ["vi", "Tiếng Việt"], ["tl", "Tagalog"], ["ms", "Bahasa Melayu"]];
 
 function TopNav({ lang, setLang }) {
   const s = useYtm(); const nav = useNavigate(); const [bell, setBell] = useState(false); const [me, setMe] = useState(false); const [reset, setReset] = useState(false); const [profile, setProfile] = useState(false);
   const unseen = s.notifications.filter((n) => !n.seen).length;
   const ref = useRef(null);
   useEffect(() => { const h = (e) => { if (ref.current && !ref.current.contains(e.target)) { setBell(false); setMe(false); } }; document.addEventListener("mousedown", h); return () => document.removeEventListener("mousedown", h); }, []);
-  const label = (r) => (lang === "km" ? r[3] : lang === "zh" ? r[4] : r[2]);
+  const label = (r) => r[2];
   return (
-    <div ref={ref} className="bg-slate-900 text-white shadow-md">
+    <div ref={ref} className="mx-2 md:mx-4 mt-2 rounded-2xl bg-[#162337] border border-[#31425b] text-white shadow-[0_10px_30px_#0004]">
       <div className="flex items-center gap-2 px-3 md:px-5 h-12">
         <Link to={BASE} className="flex items-center gap-2 shrink-0"><span className="rounded-md bg-orange-500 px-1.5 py-0.5 text-[12px] font-black tracking-wider">YTM</span><span className="hidden md:inline text-[12.5px] text-slate-300">{FACTORY}</span></Link>
         <div className="flex-1" />
-        <select value={lang} onChange={(e) => setLang(e.target.value)} aria-label="Language" className="rounded-md bg-slate-800 border border-slate-700 text-[12.5px] px-2 py-1">{LANGS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         <div className="relative">
-          <button onClick={() => { setBell((b) => !b); setMe(false); }} className="relative p-2 rounded-md hover:bg-slate-800" aria-label="Notifications"><Bell size={18} />{unseen > 0 && <span className="absolute -top-0.5 -right-0.5 rounded-full bg-red-500 text-[10px] font-bold px-1.5">{unseen}</span>}</button>
+          <button onClick={() => { setBell((b) => !b); setMe(false); }} className="relative p-2 rounded-md hover:bg-[#1e2c41]" aria-label="Notifications"><Bell size={18} />{unseen > 0 && <span className="absolute -top-0.5 -right-0.5 rounded-full bg-red-500 text-[10px] font-bold px-1.5">{unseen}</span>}</button>
           {bell && <div className="absolute right-0 mt-1 w-[300px] max-w-[88vw] rounded-xl bg-white text-slate-800 shadow-2xl border border-slate-200 z-[250]">
             <div className="flex items-center justify-between px-3 py-2 border-b"><b className="text-[13px]">Notifications</b><button className="text-[12px] text-orange-600" onClick={markSeen}>Mark all read</button></div>
             <div className="max-h-80 overflow-y-auto">{s.notifications.slice(0, 8).map((n) => <button key={n.id} onClick={() => { setBell(false); markSeen(); nav(BASE + (n.link === "/" ? "" : n.link)); }} className={"w-full text-left px-3 py-2 text-[12.5px] border-b border-slate-100 hover:bg-orange-50 " + (n.seen ? "" : "bg-orange-50/60")}><div>{n.text}</div><div className="text-[11px] text-slate-400">{fmtT(n.at)}</div></button>)}</div>
             <Link to={BASE + "/notifications"} onClick={() => setBell(false)} className="block text-center text-[12.5px] py-2 text-orange-600 font-semibold">See all</Link></div>}
         </div>
         <div className="relative">
-          <button onClick={() => { setMe((b) => !b); setBell(false); }} className="flex items-center gap-1.5 p-1.5 rounded-md hover:bg-slate-800" aria-label="Account menu"><UserCircle2 size={20} /><span className="hidden sm:inline text-[12.5px]">{ME.name}</span></button>
+          <button onClick={() => { setMe((b) => !b); setBell(false); }} className="flex items-center gap-1.5 p-1.5 rounded-md hover:bg-[#1e2c41]" aria-label="Account menu"><UserCircle2 size={20} /><span className="hidden sm:inline text-[12.5px]">{ME.name}</span></button>
           {me && <div className="absolute right-0 mt-1 w-56 rounded-xl bg-white text-slate-800 shadow-2xl border border-slate-200 z-[250] py-1 text-[13px]">
             <button className="w-full text-left px-3 py-2 hover:bg-slate-50" onClick={() => { setMe(false); setProfile(true); }}>Profile</button>
             <Link className="block px-3 py-2 hover:bg-slate-50" to={BASE + "/settings"} onClick={() => setMe(false)}>Settings — SOP files</Link>
@@ -52,10 +53,10 @@ function TopNav({ lang, setLang }) {
           </div>}
         </div>
       </div>
-      <nav className="flex overflow-x-auto px-2 md:px-4 gap-0.5 border-t border-slate-800 [scrollbar-width:none]">
-        {NAV.map((r) => { const Ico = r[1]; return <NavLink key={r[0]} to={BASE + r[0]} end={r[0] === ""} className={({ isActive }) => "flex items-center gap-1.5 whitespace-nowrap px-3 py-2.5 text-[13px] font-semibold border-b-[3px] " + (isActive ? "border-orange-500 text-white" : "border-transparent text-slate-300 hover:text-white")} style={lang === "km" ? KM : undefined}><Ico size={15} />{label(r)}</NavLink>; })}
+      <nav className="flex overflow-x-auto px-2 md:px-4 gap-0.5 border-t border-[#31425b] [scrollbar-width:none]">
+        {NAV.map((r) => { const Ico = r[1]; return <NavLink key={r[0]} to={BASE + r[0]} end={r[0] === ""} className={({ isActive }) => "flex items-center gap-1.5 whitespace-nowrap px-3 py-2.5 text-[13px] font-semibold border-b-[3px] " + (isActive ? "border-[#f58b40] text-white" : "border-transparent text-[#9eb4d0] hover:text-white")} style={lang === "km" ? KM : undefined}><Ico size={15} />{label(r)}</NavLink>; })}
       </nav>
-      <Modal open={profile} onClose={() => setProfile(false)} title="Profile" width={460}><div className="flex items-center gap-3 mb-3"><span className="inline-flex w-14 h-14 rounded-full bg-gradient-to-br from-orange-400 to-pink-500 text-white font-bold items-center justify-center">DU</span><div><div className="font-bold">{ME.name}</div><div className="text-[12.5px] text-slate-500">{ME.role}</div></div></div><Kv rows={[["Employee ID", ME.id], ["Company", FACTORY], ["Role", "Admin (demo)"], ["Language", LANGS.find((x) => x[0] === lang)[1]]]} /></Modal>
+      <Modal open={profile} onClose={() => setProfile(false)} title="Profile" width={460}><div className="flex items-center gap-3 mb-3"><span className="inline-flex w-14 h-14 rounded-full bg-gradient-to-br from-orange-400 to-pink-500 text-white font-bold items-center justify-center">DU</span><div><div className="font-bold">{ME.name}</div><div className="text-[12.5px] text-slate-500">{ME.role}</div></div></div><Kv rows={[["Employee ID", ME.id], ["Company", FACTORY], ["Role", "Admin (demo)"], ["Language", (LANGS.find((x) => x[0] === lang) || LANGS[0])[1]]]} /></Modal>
       <Modal open={reset} onClose={() => setReset(false)} title="Reset demo data?" width={440} foot={<><Btn onClick={() => setReset(false)}>Cancel</Btn><Btn tone="red" onClick={() => { resetYtm(); setReset(false); nav(BASE); }}>Reset</Btn></>}><div className="text-[13.5px] text-slate-700">Puts every machine, repair, maintenance record and setting back to the starting demo data. Only this browser is affected.</div></Modal>
     </div>
   );
@@ -118,7 +119,7 @@ function PcImport() {
   const onFile = async (file) => { const wb = XLSX.read(await file.arrayBuffer()); const js = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" }); setRows(js.map((r) => { const b = blank(); COLS.forEach(([k, l]) => { if (r[l] !== undefined && r[l] !== "") b[k] = String(r[l]); }); return b; })); };
   const saveAll = () => { const ok = rows.filter((r) => r.model); act((st) => { ok.forEach((r) => { const code = r.sub; const n = st.it.filter((x) => x.code === code).length + 1; const no = `TF-${code}-${String(n).padStart(5, "0")}`; st.it.push({ no, cat: code.startsWith("PC") ? "PC" : code.split("-")[0], code, km: "", en: { "PC-LP": "Laptop", "PC-DS": "Desktop", "PC-DS-MINI": "Mini desktop", IPAD: "iPad / tablet", SCN: "Barcode scanner" }[code] || code, brand: r.brand, model: r.model, desk: "", dept: "IT", user: "", ip: "", condition: "Good", status: "In stock", since: r.pay, accessories: "—", issues: [] }); }); }); toast(ok.length + " devices saved to IT stock"); setTimeout(() => nav(BASE + "/pc-transfers"), 900); };
   return <Page crumbs={[["PC & Laptop Transfer", "/pc-transfers"], ["Import PCs"]]} title="Import PCs" km="នាំចូលកុំព្យូទ័រ" right={<div className="flex flex-wrap gap-2"><Btn onClick={() => exportRows("pc-template", [blank()], COLS.map(([k, l]) => ({ key: k, label: l })))}><Download size={14} /> PC Template</Btn><label className="inline-flex"><span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[13px] font-semibold cursor-pointer hover:bg-slate-50"><Upload size={14} /> Import Excel</span><input type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} /></label><Btn onClick={() => setRows((r) => [...r, blank()])}><Plus size={14} /> Add Row</Btn><Btn tone="orange" disabled={!rows.some((r) => r.model)} onClick={saveAll}>Save All</Btn></div>}>
-    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white"><table className="text-[12.5px] min-w-[1500px] w-full"><thead><tr className="bg-slate-900 text-white text-left">{["#", ...COLS.map((c) => c[1]), "Serial (Auto)", "PC Machine No (Auto)", ""].map((h) => <th key={h} className="px-2 py-2 whitespace-nowrap">{h}</th>)}</tr></thead>
+    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white"><table className="text-[12.5px] min-w-[1500px] w-full"><thead><tr className="bg-[#2469df] text-white text-left">{["#", ...COLS.map((c) => c[1]), "Serial (Auto)", "PC Machine No (Auto)", ""].map((h) => <th key={h} className="px-2 py-2 whitespace-nowrap">{h}</th>)}</tr></thead>
       <tbody>{rows.map((r, i) => <tr key={i} className="border-t border-slate-100"><td className="px-2">{i + 1}</td>{COLS.map(([k]) => <td key={k} className="px-1 py-1">{k === "sub" ? <Sel value={r.sub} onChange={(v) => set(i, k, v)} options={["PC-LP", "PC-DS", "PC-DS-MINI", "IPAD", "SCN"]} /> : k === "owner" ? <Sel value={r.owner} onChange={(v) => set(i, k, v)} options={["Buy", "Rent", "Lend"]} /> : <Input value={r[k]} type={k === "pay" ? "date" : "text"} onChange={(e) => set(i, k, e.target.value)} className="!py-1 !px-2 min-w-[110px]" />}</td>)}<td className="px-2 text-slate-400">auto</td><td className="px-2 text-slate-400">auto</td><td><button onClick={() => setRows((x) => x.filter((_, j) => j !== i))} className="text-red-600 px-2">×</button></td></tr>)}</tbody></table></div>
     <div className="text-[12px] text-slate-500 mt-2">Fill at least the Model No. Codes like TF-PC-LP-00023 are given on save.</div>{toastNode}
   </Page>;
@@ -140,7 +141,7 @@ function Plans() {
   const done = s.plans.filter((p) => p.status === "Completed"); const gain = done.length ? Math.round(done.reduce((a, p) => a + (p.after - p.before), 0) / done.length) : 0;
   return <Page crumbs={[["Assisted Automation Methods"]]} title="Assisted Automation Methods" km="ឧបករណ៍ជំនួយ" right={<div className="flex flex-wrap gap-2"><Btn tone="orange" onClick={() => setEdit({ id: "PP-" + Date.now().toString().slice(-5), title: "", by: ME.name, before: 0, after: 0, gain: "", status: "Draft", target: new Date(today0() + 30 * 864e5).toISOString().slice(0, 10), likes: 0, type: "Template", line: "Line 1", desc: "" })}><Plus size={14} /> Prepared New Plan – Before Production Complete</Btn><Btn tone="red" onClick={() => setEdit({ id: "PP-" + Date.now().toString().slice(-5), title: "", by: ME.name, before: 0, after: 0, gain: "", status: "Have Problem", target: new Date(today0() + 14 * 864e5).toISOString().slice(0, 10), likes: 0, type: "Jig", line: "Line 1", desc: "" })}><AlertTriangle size={14} /> Report Problem (Issues)</Btn></div>}>
     <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-3"><Stat label="Total Topics" value={s.plans.length} /><Stat label="Have Problem" value={s.plans.filter((p) => p.status === "Have Problem").length} tone="red" /><Stat label="Draft" value={s.plans.filter((p) => p.status === "Draft").length} /><Stat label="In Progress" value={s.plans.filter((p) => ["In Progress", "Planning"].includes(p.status)).length} tone="blue" /><Stat label={"Completed (" + gain + "% Gain)"} value={done.length} tone="green" /></div>
-    <div className="flex flex-wrap gap-2 mb-3">{tabs.map((t) => <button key={t} onClick={() => setTab(t)} className={"rounded-lg px-3 py-1.5 text-[13px] font-semibold border " + (tab === t ? "bg-slate-900 text-white" : "bg-white border-slate-300")}>{t}</button>)}</div>
+    <div className="flex flex-wrap gap-2 mb-3">{tabs.map((t) => <button key={t} onClick={() => setTab(t)} className={"rounded-lg px-3 py-1.5 text-[13px] font-semibold border " + (tab === t ? "bg-[#2469df] text-white border-[#2469df]" : "bg-white border-slate-300")}>{t}</button>)}</div>
     <DataTable name="pre-production-plans" rows={rows} onRow={(p) => setEdit({ ...p })} cols={[{ key: "n", label: "No", value: (p) => s.plans.indexOf(p) + 1 }, { key: "id", label: "Plan No", render: (p) => <Mono v={p.id} /> }, { key: "title", label: "Plan Title / Idea" }, { key: "by", label: "Planned By" }, { key: "before", label: "Before Use %", right: true }, { key: "after", label: "After Use %", right: true }, { key: "gain", label: "Benefit / Gain" }, { key: "m", label: "Media", value: (p) => (p.media ? "📎 " + p.media : "—") }, { key: "target", label: "Target Date" }, { key: "status", label: "Status", render: (p) => <Badge v={p.status} /> },
       { key: "o", label: "Option", csv: () => "", render: (p) => <span className="flex gap-1 items-center"><button title="Like" onClick={(e) => { e.stopPropagation(); upsert("plans", { id: p.id, likes: p.likes + 1 }); }} className="p-1 rounded hover:bg-emerald-50 text-emerald-600 flex items-center gap-0.5"><ThumbsUp size={13} />{p.likes}</button><button title="Unlike" onClick={(e) => { e.stopPropagation(); upsert("plans", { id: p.id, likes: Math.max(0, p.likes - 1) }); }} className="p-1 rounded hover:bg-red-50 text-red-500"><ThumbsDown size={13} /></button>{p.status !== "Completed" && <Btn className="!px-2 !py-0.5" tone="green" onClick={(e) => { e.stopPropagation(); setRes({ ...p }); }}>Upload Result</Btn>}</span> }]} />
     <Modal open={!!edit} onClose={() => setEdit(null)} title={edit && s.plans.some((p) => p.id === edit.id) ? "Plan " + edit.id : "New plan"} foot={<><Btn onClick={() => setEdit(null)}>Cancel</Btn><Btn tone="orange" disabled={!edit?.title} onClick={() => { upsert("plans", { ...edit, before: Number(edit.before), after: Number(edit.after) }); toast("Plan saved"); setEdit(null); }}>Save</Btn></>}>
@@ -180,15 +181,14 @@ function PaContext() {
 const OLD = { "system-setup": "/administration", transfers: "/mechanic/scan-transfer", "setup-repair": "/mechanic/repair", "routine-maintenance": "/mechanic/maintenance", analysis: "/dashboard-analytics" };
 
 export default function YtmApp() {
-  const [lang, setLangS] = useState(() => { try { return localStorage.getItem("ytm-lang") || "en"; } catch (e) { return "en"; } });
-  const setLang = (v) => { setLangS(v); try { localStorage.setItem("ytm-lang", v); } catch (e) { /* private mode */ } };
+  const { language: lang } = useTranslation(); const setLang = () => {};
   const { pathname } = useLocation();
-  const tv = /\/building-layout/.test(pathname);
+  const i18nRef = useYtmI18n(lang);
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   const r = (path, el) => <Route key={path} path={path} element={el} />;
   return (
     <LangCtx.Provider value={lang}>
-      <div className={"min-h-[calc(100vh-56px)] " + (tv ? "bg-black" : "bg-slate-100")}>
+      <div ref={i18nRef} data-ytm-i18n className="min-h-[calc(100vh-56px)] pb-6">
         <TopNav lang={lang} setLang={setLang} />
         <PaContext />
         <Routes>
@@ -198,6 +198,7 @@ export default function YtmApp() {
           {r("building-layout", <M.BuildingLayout />)}
           {r("building-layout-machine", <M.BuildingLayoutMachine />)}
           {r("machine-layout", <M.MachineLayout />)}
+          {r("building-floor-plan", <M.BuildingFloorPlan />)}
           {r("machine-temporary-in-line", <M.TempLine />)}
           {r("machine-stock-take", <M.StockTake />)}
           {r("pre-production-plans", <Plans />)}
@@ -255,6 +256,7 @@ export default function YtmApp() {
           {r("administration/building", <A.Buildings />)}
           {r("administration/sewing-line", <A.SewingLines />)}
           {r("administration/location", <A.Locations />)}
+          {r("administration/blocks-bins", <A.BlocksBins />)}
           {r("administration/role-permission", <A.Roles />)}
           {r("administration/users", <A.Users />)}
           {r("administration/building-permission", <A.BuildingPermissions />)}

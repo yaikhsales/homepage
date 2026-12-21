@@ -18,34 +18,43 @@ export const fmtD = (t) => (t ? new Date(t).toLocaleDateString("en-GB", { day: "
 
 // ---------- page frame ----------
 export const Crumbs = ({ items }) => (
-  <div className="flex items-center gap-1.5 text-[12.5px] text-slate-500 flex-wrap">
-    <Link to={BASE} className="inline-flex items-center gap-1 hover:text-orange-600"><Home size={13} /> Home</Link>
+  <div className="flex items-center gap-1.5 text-[12.5px] text-slate-300 flex-wrap">
+    <Link to={BASE} className="inline-flex items-center gap-1 hover:text-orange-300"><Home size={13} /> Home</Link>
     {items.map(([label, to], i) => (
-      <React.Fragment key={i}><ChevronRight size={13} />{to ? <Link to={BASE + to} className="hover:text-orange-600">{label}</Link> : <span className="text-slate-800 font-medium">{label}</span>}</React.Fragment>
+      <React.Fragment key={i}><ChevronRight size={13} />{to ? <Link to={BASE + to} className="hover:text-orange-300">{label}</Link> : <span className="text-white font-medium">{label}</span>}</React.Fragment>
     ))}
   </div>
 );
 export const Page = ({ crumbs = [], title, km, right, children, wide = true }) => { const lang = useContext(LangCtx); const swap = lang === "km" && km; return (
   <div className={(wide ? "" : "max-w-[1100px] mx-auto ") + "px-3 md:px-6 pb-16"}>
-    <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 mt-3 mb-4 flex flex-wrap items-center justify-between gap-2">
+    <div className="px-1 pt-4 pb-3 flex flex-wrap items-center justify-between gap-2">
       <div className="min-w-0">
         <Crumbs items={crumbs} />
-        {title && <div className="mt-1.5">{km && <div className="text-[12px] text-slate-500 leading-none" style={KM}>{swap ? title : km}</div>}<h1 className="text-[18px] md:text-[20px] font-bold text-slate-900 leading-tight" style={swap ? KM : undefined}>{swap ? km : title}</h1></div>}
+        {title && <div className="mt-1.5">{km && <div className="text-[12.5px] text-slate-300 leading-none" style={KM}>{swap ? title : km}</div>}<h1 className="text-[20px] md:text-[24px] font-bold text-white leading-tight" style={swap ? KM : undefined}>{swap ? km : title}</h1></div>}
       </div>
       {right}
     </div>
-    {children}
+    <div className="rounded-[15px] bg-[#eef3fb] border border-[#dfe8f5] shadow-[0_10px_30px_#0003] p-3 md:p-4 text-slate-800">{children}</div>
   </div>
 ); };
 
 // ---------- tiles ----------
+/** Demo hub colours by section: orange setup, blue machine location, green setup & repair, purple routine
+ *  maintenance, indigo data / reports. */
+export const ACCENT = { setup: "#f58b40", location: "#2f80ed", repair: "#10b981", maint: "#9b51e0", data: "#5b5bd6" };
+export const accentOf = (to = "") =>
+  /administration|pc-transfers|pre-production|import|invoice|sale|evaluation|request/.test(to) ? ACCENT.setup
+    : /maintenance|stock-take|check-stock|oil/.test(to) ? ACCENT.maint
+      : /repair|scan-repair|needle|problem/.test(to) ? ACCENT.repair
+        : /report|analytics|performance|usage|status|ticket|master|working-hour|it-asset/.test(to) ? ACCENT.data
+          : ACCENT.location;
 export const Tile = ({ to, icon, title, km, onClick, badge, tone = "white" }) => {
   const lang = useContext(LangCtx); if (lang === "km" && km) [title, km] = [km, title];
   const body = (
-    <div className={"group relative h-full rounded-xl border border-slate-200 " + (tone === "grey" ? "bg-slate-50" : "bg-white") + " shadow-sm hover:shadow-md hover:border-orange-300 transition p-4 flex items-center gap-4 min-h-[110px]"}>
+    <div className={"group relative h-full rounded-[15px] border border-[#dfe8f5] bg-white shadow-[0_10px_30px_#0002] hover:-translate-y-0.5 hover:border-[#518efb] transition p-4 pt-5 flex items-center gap-4 min-h-[112px] overflow-hidden"}><span className="absolute inset-x-0 top-0 h-1.5" style={{ background: accentOf(to) }} />
       <div className="shrink-0 w-14 h-14 md:w-16 md:h-16 flex items-center justify-center"><Icon name={icon} size={56} /></div>
       <div className="min-w-0">
-        <div className="text-[15px] md:text-[17px] font-semibold text-slate-900 leading-snug break-words group-hover:text-orange-600">{title}</div>
+        <div className="text-[15px] md:text-[17px] font-semibold text-[#243650] leading-snug break-words group-hover:text-[#2469df]">{title}</div>
         {km && <div className="text-[12.5px] text-slate-500 mt-0.5 leading-snug" style={KM}>{km}</div>}
       </div>
       {badge ? <span className="absolute top-2 right-2 rounded-full bg-red-500 text-white text-[11px] font-bold px-2 py-0.5">{badge}</span> : null}
@@ -70,13 +79,13 @@ const TONE = {
 export const Badge = ({ v }) => <span className={"inline-block rounded-md px-2 py-0.5 text-[11.5px] font-semibold whitespace-nowrap " + (TONE[v] || "bg-slate-100 text-slate-700")}>{v}</span>;
 export const Mono = ({ v }) => <span className="font-mono text-[12px] font-semibold text-blue-700 whitespace-nowrap">{v}</span>;
 export const Card = ({ title, right, children, className = "", pad = true }) => (
-  <section className={"rounded-xl border border-slate-200 bg-white shadow-sm " + className}>
-    {(title || right) && <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-100"><div className="text-[14.5px] font-bold text-slate-800 uppercase tracking-wide">{title}</div>{right}</div>}
+  <section className={"rounded-[15px] border border-[#dfe8f5] bg-white shadow-[0_10px_30px_#0002] overflow-hidden " + className}>
+    {(title || right) && <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[#e6edf8] bg-gradient-to-r from-[#eaf1ff] to-white"><div className="text-[14px] font-bold text-[#1e3a6e] uppercase tracking-wide border-l-4 border-[#2469df] pl-2">{title}</div>{right}</div>}
     <div className={pad ? "p-4" : ""}>{children}</div>
   </section>
 );
 export const Btn = ({ tone = "white", children, className = "", ...p }) => {
-  const t = { white: "bg-white border-slate-300 text-slate-700 hover:bg-slate-50", navy: "bg-slate-900 border-slate-900 text-white hover:bg-slate-800", orange: "bg-orange-500 border-orange-500 text-white hover:bg-orange-600", green: "bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700", red: "bg-red-600 border-red-600 text-white hover:bg-red-700", blue: "bg-blue-600 border-blue-600 text-white hover:bg-blue-700" }[tone];
+  const t = { white: "bg-white border-slate-300 text-slate-700 hover:bg-slate-50", navy: "bg-[#2469df] border-[#2469df] text-white hover:bg-[#1d57bd]", orange: "bg-orange-500 border-orange-500 text-white hover:bg-orange-600", green: "bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700", red: "bg-red-600 border-red-600 text-white hover:bg-red-700", blue: "bg-blue-600 border-blue-600 text-white hover:bg-blue-700" }[tone];
   return <button type="button" {...p} className={"inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap disabled:opacity-50 " + t + " " + className}>{children}</button>;
 };
 export const Field = ({ label, children, req }) => <label className="block"><span className="block text-[12px] font-semibold text-slate-600 mb-1">{label}{req && <span className="text-red-500"> *</span>}</span>{children}</label>;
@@ -105,7 +114,7 @@ export const useToast = () => {
 export const Kv = ({ rows }) => <div className="divide-y divide-slate-100">{rows.filter(Boolean).map(([k, v]) => <div key={k} className="py-1.5 flex justify-between gap-4 text-[13px]"><span className="text-slate-500">{k}</span><span className="font-medium text-right text-slate-800">{v ?? "—"}</span></div>)}</div>;
 export const Stat = ({ label, value, sub, tone = "slate" }) => {
   const c = { slate: "text-slate-900", red: "text-red-600", amber: "text-amber-600", green: "text-emerald-600", blue: "text-blue-600", orange: "text-orange-600" }[tone];
-  return <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"><div className="text-[11.5px] uppercase tracking-wide text-slate-500 font-semibold">{label}</div><div className={"text-[24px] font-extrabold leading-tight " + c}>{value}</div>{sub && <div className="text-[11.5px] text-slate-500">{sub}</div>}</div>;
+  return <div className="rounded-[15px] border border-[#dfe8f5] bg-white px-4 py-3 shadow-sm border-t-4" style={{ borderTopColor: { slate: "#2469df", red: "#ef4444", amber: "#f59e0b", green: "#10b981", blue: "#2f80ed", orange: "#f58b40" }[tone] }}><div className="text-[11.5px] uppercase tracking-wide text-slate-500 font-semibold">{label}</div><div className={"text-[24px] font-extrabold leading-tight " + c}>{value}</div>{sub && <div className="text-[11.5px] text-slate-500">{sub}</div>}</div>;
 };
 export const Empty = ({ children = "No records found." }) => <div className="py-8 text-center text-slate-400 text-[13px]">{children}</div>;
 
@@ -148,9 +157,9 @@ export function DataTable({ cols, rows, name = "ytm-export", onRow, filters = nu
           {showCols && <div className="absolute right-0 top-10 z-30 w-60 max-h-72 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-xl p-2">{cols.map((c) => <label key={c.key} className="flex items-center gap-2 px-2 py-1 text-[12.5px] hover:bg-slate-50 rounded"><input type="checkbox" checked={!hidden.has(c.key)} onChange={() => setHidden((s) => { const n = new Set(s); n.has(c.key) ? n.delete(c.key) : n.add(c.key); return n; })} />{c.label}</label>)}</div>}
         </div>
       </div>
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-[#dfe8f5] bg-white shadow-sm">
         <table className="w-full text-left text-[12.5px]">
-          <thead><tr className="bg-slate-800 text-white text-[11px] uppercase tracking-wide">{vis.map((c) => <th key={c.key} onClick={() => setSort((s) => (s && s.key === c.key ? { key: c.key, dir: -s.dir } : { key: c.key, dir: 1 }))} className={"px-3 py-2.5 font-semibold whitespace-nowrap cursor-pointer select-none " + (c.right ? "text-right" : "")}>{c.label}{sort && sort.key === c.key ? (sort.dir > 0 ? " ▲" : " ▼") : ""}</th>)}</tr></thead>
+          <thead><tr className="bg-gradient-to-r from-[#2469df] to-[#3b82f6] text-white text-[11px] uppercase tracking-wide">{vis.map((c) => <th key={c.key} onClick={() => setSort((s) => (s && s.key === c.key ? { key: c.key, dir: -s.dir } : { key: c.key, dir: 1 }))} className={"px-3 py-2.5 font-semibold whitespace-nowrap cursor-pointer select-none " + (c.right ? "text-right" : "")}>{c.label}{sort && sort.key === c.key ? (sort.dir > 0 ? " ▲" : " ▼") : ""}</th>)}</tr></thead>
           <tbody>
             {cur.length === 0 ? <tr><td colSpan={vis.length} className="px-3 py-10 text-center text-slate-400">{empty || "No records found."}</td></tr>
               : cur.map((r, i) => <tr key={r.id || r.no || i} onClick={onRow ? () => onRow(r) : undefined} className={"border-t border-slate-100 " + (i % 2 ? "bg-slate-50/50 " : "") + (onRow ? "cursor-pointer hover:bg-orange-50" : "")}>{vis.map((c) => <td key={c.key} className={(dense ? "px-3 py-1.5 " : "px-3 py-2 ") + "align-middle whitespace-nowrap " + (c.right ? "text-right tabular-nums" : "")}>{c.render ? c.render(r) : cell(c, r)}</td>)}</tr>)}
@@ -158,11 +167,11 @@ export function DataTable({ cols, rows, name = "ytm-export", onRow, filters = nu
         </table>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 mt-2 text-[12px] text-slate-500">
-        <span>Showing {filtered.length ? page * size + 1 : 0} to {Math.min(filtered.length, page * size + size)} of {filtered.length} results</span>
+        <span>{`Showing ${filtered.length ? page * size + 1 : 0} to ${Math.min(filtered.length, page * size + size)} of ${filtered.length} results`}</span>
         <div className="flex items-center gap-1">
-          <select value={size} onChange={(e) => setSize(Number(e.target.value))} className="rounded border border-slate-300 px-1 py-1 mr-2">{[15, 25, 50, 100].map((n) => <option key={n} value={n}>{n} / page</option>)}</select>
+          <select value={size} onChange={(e) => setSize(Number(e.target.value))} className="rounded border border-slate-300 px-1 py-1 mr-2">{[15, 25, 50, 100].map((n) => <option key={n} value={n}>{`${n} / page`}</option>)}</select>
           <Btn className="!px-2 !py-1" disabled={page === 0} onClick={() => setPage(page - 1)}>« Prev</Btn>
-          <span className="px-2">{page + 1} / {pages}</span>
+          <span className="px-2">{`${page + 1} / ${pages}`}</span>
           <Btn className="!px-2 !py-1" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next »</Btn>
         </div>
       </div>

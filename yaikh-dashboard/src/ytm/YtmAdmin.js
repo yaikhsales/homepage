@@ -4,7 +4,9 @@
 import React, { useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 import { Plus, Pencil, Trash2, Upload, Download, RefreshCw } from "lucide-react";
-import { useYtm, act, upsert, mins, today0 } from "./ytmStore";
+import { useYtm, act, upsert, mins, today0, binFill } from "./ytmStore";
+import { LocationMap } from "./ytmLayout";
+import { blocksOf, isBinBlock, binPrefix } from "./ytmSeed";
 import { SUB, SUBTYPES, TYPES, PROBLEMS, SOLUTIONS, BUILDINGS, BUILDING, BRANDS, SUPPLIERS, MOTORS, MECHANICS, STATIONS, st } from "./ytmSeed";
 import { Page, Tile, TileGrid, Card, Badge, Btn, Field, Input, Sel, Modal, DataTable, useToast, KM, exportRows } from "./ytmUi";
 
@@ -13,7 +15,7 @@ export const ADMIN_TILES = [
   ["/administration/maintenance-checklist", "calendar", "Maintenance Checklists", "របៀបថែទាំ តាមប្រភេទម៉ាស៊ីន"], ["/administration/brands", "tag", "Brands", "ឈ្មោះប្រេនដែលមានទាំងអស់"],
   ["/administration/supplier", "factory", "Suppliers", "តារាងឈ្មោះ អ្នកផ្គត់ផ្គង់"], ["/administration/motor-type", "motor", "Motor Types", "តារាងឈ្មោះប្រភេទម៉ូទ័រ"],
   ["/administration/building", "buildingMove", "Building", "តារាងឈ្មោះរបស់អគារ"], ["/administration/sewing-line", "line", "Sewing Line", "តារាងឈ្មោះរបស់ក្រុមដេរ"],
-  ["/administration/location", "pin", "Location", "តារាងឈ្មោះទីតាំង"], ["/administration/role-permission", "shield", "Roles & Permissions", "បញ្ជីឈ្មោះសិទ្ធ និងការអនុញ្ញាត"],
+  ["/administration/location", "pin", "Location", "តារាងឈ្មោះទីតាំង"], ["/administration/blocks-bins", "floorMap", "Blocks & Bins", "ប្លុក និងធុងដាក់ម៉ាស៊ីន"], ["/administration/role-permission", "shield", "Roles & Permissions", "បញ្ជីឈ្មោះសិទ្ធ និងការអនុញ្ញាត"],
   ["/administration/users", "users", "Users", "កំណត់ត្រារបស់អ្នកប្រើប្រាស់"], ["/administration/building-permission", "buildingMove", "Building & Permissions", "អគារ និងការអនុញ្ញាត"],
   ["/administration/line-permission", "line", "Line & Permissions", "ក្រុមដេរ និងការអនុញ្ញាត"], ["/administration/mechanical-team-leader-structure", "tree", "Mechanical Team Leader Structure", "រចនាសម្ព័ន្ធ ប្រធានក្រុមជាង"],
   ["/administration/machine-data-import", "upload", "Machine Data Import", "នាំចូលទិន្នន័យម៉ាស៊ីន"], ["/administration/alert-alarm-repair", "alarm", "Long-Downtime Machine Alert Setup", "កំណត់សំឡេងរោទ៍ម៉ាស៊ីនខូចយូរ"],
@@ -97,9 +99,9 @@ export function TeamStructure() {
   const lead = (s.adm_team || {}); const leaderOf = (m) => lead[m.id] || (m.role.startsWith("Mechanic Leader") ? MECHANICS[0].id : (MECHANICS.find((x) => x.role.startsWith("Mechanic Leader") && x.building === m.building) || MECHANICS[0]).id);
   const leaders = MECHANICS.filter((m) => m.role.startsWith("Mechanic Leader"));
   return <A title="Mechanical Team Leader Structure" km="រចនាសម្ព័ន្ធ ប្រធានក្រុមជាង">
-    <div className="flex gap-2 mb-3">{["Structure", "List"].map((v) => <button key={v} onClick={() => setView(v)} className={"rounded-lg px-3 py-1.5 text-[13px] font-semibold border " + (view === v ? "bg-slate-900 text-white" : "bg-white border-slate-300")}>{v}</button>)}</div>
+    <div className="flex gap-2 mb-3">{["Structure", "List"].map((v) => <button key={v} onClick={() => setView(v)} className={"rounded-lg px-3 py-1.5 text-[13px] font-semibold border " + (view === v ? "bg-[#2469df] text-white border-[#2469df]" : "bg-white border-slate-300")}>{v}</button>)}</div>
     {view === "Structure" ? <Card><div className="flex flex-col items-center gap-4 overflow-x-auto">
-      <div className="rounded-xl bg-slate-900 text-white px-4 py-2 text-center"><div className="font-bold">{MECHANICS[0].name}</div><div className="text-[11px] opacity-80">{MECHANICS[0].role} · {MECHANICS[0].id}</div></div>
+      <div className="rounded-xl bg-[#2469df] text-white px-4 py-2 text-center"><div className="font-bold">{MECHANICS[0].name}</div><div className="text-[11px] opacity-80">{MECHANICS[0].role} · {MECHANICS[0].id}</div></div>
       <div className="flex flex-wrap justify-center gap-4">{leaders.map((l) => <div key={l.id} className="rounded-xl border border-slate-200 p-3 min-w-[220px]"><div className="rounded-lg bg-orange-500 text-white px-3 py-1.5 text-center"><div className="font-bold text-[13px]">{l.name}</div><div className="text-[11px]">{l.role}</div></div>
         <div className="mt-2 space-y-1">{MECHANICS.filter((m) => !m.role.startsWith("Mechanic Leader") && m.role !== "Mechanic Supervisor" && leaderOf(m) === l.id).map((m) => <button key={m.id} onClick={() => setSel(m)} className="w-full text-left rounded-md bg-slate-50 px-2 py-1 text-[12.5px] hover:bg-orange-50">{m.name} <span className="text-slate-400">{m.id}</span></button>)}</div></div>)}</div></div></Card>
       : <DataTable name="team-structure" rows={MECHANICS.map((m) => ({ ...m, lead: (MECHANICS.find((x) => x.id === leaderOf(m)) || {}).name }))} onRow={setSel} cols={[{ key: "id", label: "Employee ID" }, { key: "name", label: "Name" }, { key: "role", label: "Role" }, { key: "building", label: "Building" }, { key: "lead", label: "Leader" }]} />}
@@ -138,3 +140,34 @@ export function UserActivity() {
 }
 export const Departments = () => { const s = useYtm(); return <A title="Departments & Accessories" km="ផ្នែក និងគ្រឿងបន្លាស់"><MasterTable coll="departments" seed={s.departments} name="departments" addLabel="Add Department" fields={[{ key: "name", label: "Department Name", req: true }, { key: "code", label: "Code" }]} cols={[{ key: "name", label: "Department Name" }, { key: "code", label: "Code" }, { key: "assets", label: "Assigned Assets", right: true, value: (r) => s.it.filter((x) => x.dept === r.name).length }]} /></A>; };
 export const PlanTypes = () => { const s = useYtm(); return <A title="Pre-Production Plan Types" km="ប្រភេទផែនការមុនផលិតកម្ម"><MasterTable coll="planTypes" seed={s.planTypes} name="plan-types" addLabel="Add Plan Type" fields={[{ key: "type", label: "Type", req: true }, { key: "names", label: "Names" }, { key: "desc", label: "Description" }]} cols={[{ key: "type", label: "Type" }, { key: "names", label: "Names" }, { key: "desc", label: "Description" }, { key: "p", label: "Plans", right: true, value: (r) => s.plans.filter((p) => p.type === r.type).length }]} /></A>; };
+
+// ---------- Blocks & Bins: split warehouses, rooms and spare areas into bins with a capacity ----------
+export function BlocksBins() {
+  const s = useYtm(); const [b, setB] = useState("WH"); const [edit, setEdit] = useState(null); const [toast, toastNode] = useToast();
+  const blocks = blocksOf(b).filter((l) => isBinBlock(b, l));
+  const rows = s.bins.filter((x) => x.building === b).map((x) => ({ ...x, fill: binFill(s, x) }));
+  const save = () => {
+    const e = { ...edit, cap: Math.max(1, Number(edit.cap) || 1), bin: String(edit.bin).trim().toUpperCase() };
+    if (!e.bin) return;
+    act((st) => {
+      const i = st.bins.findIndex((x) => x.id === e.id);
+      if (i >= 0) { const old = st.bins[i]; st.machines.forEach((m) => { if (m.building === old.building && m.line === old.block && m.station === old.bin) m.station = e.bin; }); st.bins[i] = { ...old, bin: e.bin, cap: e.cap }; }
+      else st.bins.push({ id: b + "|" + e.block + "|" + e.bin, building: b, block: e.block, bin: e.bin, cap: e.cap });
+    });
+    toast("Bin saved"); setEdit(null);
+  };
+  const del = (r) => { if (r.fill) { toast("Move the " + r.fill + " machine(s) out of " + r.bin + " first"); return; } act((st) => { st.bins = st.bins.filter((x) => x.id !== r.id); }); toast("Bin removed"); };
+  const next = (block) => { const pre = binPrefix(b, block); const n = s.bins.filter((x) => x.building === b && x.block === block).length + 1; return pre + n; };
+  return <A title="Blocks & Bins" km="ប្លុក និងធុងដាក់ម៉ាស៊ីន">
+    <Card className="mb-3"><div className="text-[13px] text-slate-600">Split a warehouse block, room or spare area into bins (A1, A2, A3 …) and set how many machines each bin holds. Moves, stock take and the layout pop-up use these bins.</div></Card>
+    <div className="flex flex-wrap gap-2 mb-3 items-center"><Sel className="!w-56" value={b} onChange={setB} options={BUILDINGS.map((x) => ({ value: x.id, label: x.en }))} />{blocks.map((l) => <Btn key={l} tone="orange" onClick={() => setEdit({ block: l, bin: next(l), cap: 10 })}><Plus size={14} /> Add bin to {l}</Btn>)}</div>
+    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+      <DataTable name={"bins-" + b} rows={rows} search={false} cols={[{ key: "block", label: "Block" }, { key: "bin", label: "Bin" }, { key: "cap", label: "Capacity", right: true }, { key: "fill", label: "Machines now", right: true }, { key: "pct", label: "Fill", value: (r) => Math.round((r.fill / r.cap) * 100) + "%" },
+        { key: "_a", label: "Actions", csv: () => "", render: (r) => <span className="flex gap-1"><button onClick={() => setEdit({ ...r })} className="p-1 rounded hover:bg-blue-50 text-blue-600" title="Edit"><Pencil size={14} /></button><button onClick={() => del(r)} className="p-1 rounded hover:bg-red-50 text-red-600" title="Delete"><Trash2 size={14} /></button></span> }]} />
+      <Card title="Layout preview"><LocationMap building={b} /></Card>
+    </div>
+    <Modal open={!!edit} onClose={() => setEdit(null)} title={edit && edit.id ? "Edit bin " + edit.bin : "Add bin to " + (edit || {}).block} foot={<><Btn onClick={() => setEdit(null)}>Cancel</Btn><Btn tone="orange" onClick={save}>Save</Btn></>}>
+      {edit && <div className="grid grid-cols-1 sm:grid-cols-3 gap-3"><Field label="Block"><Input value={edit.block} disabled /></Field><Field label="Bin code" req><Input value={edit.bin} onChange={(e) => setEdit({ ...edit, bin: e.target.value })} /></Field><Field label="Capacity (machines)" req><Input type="number" min="1" value={edit.cap} onChange={(e) => setEdit({ ...edit, cap: e.target.value })} /></Field></div>}
+    </Modal>{toastNode}
+  </A>;
+}

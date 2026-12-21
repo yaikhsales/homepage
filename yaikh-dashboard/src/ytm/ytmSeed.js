@@ -104,6 +104,13 @@ export const BUILDINGS = [
   { id: "D", name: "អគារ D - D 区", en: "Building D", area: "Cutting · Heat transfer · Packing · Sample", lines: ["Cutting", "Heat Transfer", "Packing", "Sample Room", "QA Room", "Utility"] },
   { id: "SC", name: "ឃ្លាំងអេតចាយ 报废仓库", en: "Scrap Warehouse", area: "Scrap", lines: ["Scrap"] },
 ];
+/** Bin-based blocks: every non-sewing area is split into bins (A1, A2 … each holding a set number of machines) so
+ *  a person can walk straight to the bin. Sewing lines keep their line + station. A–C also get a "Spare Area". */
+export const EXTRA_BLOCKS = { A: ["Spare Area"], B: ["Spare Area"], C: ["Spare Area"] };
+export const blocksOf = (b) => [...((BUILDING[b] || {}).lines || []), ...(EXTRA_BLOCKS[b] || [])];
+export const isBinBlock = (b, line) => !["A", "B", "C"].includes(b) || (EXTRA_BLOCKS[b] || []).includes(line);
+export const BIN_PREFIX = { "Machine Warehouse A": "A", "Machine Warehouse B": "B", "Machine Warehouse C": "C", Cutting: "CT", "Heat Transfer": "HT", Packing: "PK", "Sample Room": "SR", "QA Room": "QA", Utility: "UT", Scrap: "S" };
+export const binPrefix = (b, line) => (line === "Spare Area" ? b + "S" : BIN_PREFIX[line] || line.slice(0, 2).toUpperCase());
 export const STATIONS = 34; // a sewing line has two rows of 17 stations (R01–R34) along the conveyor
 export const st = (n) => "R" + pad(n, 2);
 export const BUILDING = Object.fromEntries(BUILDINGS.map((b) => [b.id, b]));
@@ -180,10 +187,22 @@ export function buildSeed(now = Date.now()) {
     ["Heat Transfer", ["CGHT-AP", "CGHT-AP", "CGHT-AP", "CGHT-AP", "CGFM"]], ["Packing", ["PGMD", "PGMD", "PGCD", "PGBM", "IGIT", "IGIT", "IGIT", "IGIT", "SATF", "SATF", "WETR"]],
     ["Sample Room", ["SGLS-1N", "SGLS-1N", "SGOL-4T", "SGOL-4T", "SGCS-CB", "SGOT-4N6T", "SAWT", "SAWT"]], ["QA Room", ["QAFI", "QAFI", "SATF"]],
     ["Utility", ["NPCR", "NPCR", "NPGR", "NPAC", "NPAC", "NPAC", "NPDM", "NPDM", "WGWM", "POCB"]]].forEach(([line, subs]) =>
-    subs.forEach((sub, k) => mk(sub, "D", line, st(k + 1))));
-  // warehouse stock (remain) and scrap
-  for (let k = 0; k < 72; k++) mk(wpick(sgW).code, "WH", BUILDING.WH.lines[k % 3], "." + pad(Math.floor(k / 3) + 1, 2));
-  for (let k = 0; k < 6; k++) mk(wpick(sgW).code, "SC", "Scrap", "." + pad(k + 1, 2), { active: "Inactive" });
+    subs.forEach((sub) => mk(sub, "D", line, "")));
+  // warehouse stock (remain), spare areas in A–C, scrap
+  [["Machine Warehouse A", 30], ["Machine Warehouse B", 26], ["Machine Warehouse C", 16]].forEach(([line, n]) => { for (let k = 0; k < n; k++) mk(wpick(sgW).code, "WH", line, ""); });
+  ["A", "B", "C"].forEach((b) => { for (let k = 0; k < 4 + ri(0, 3); k++) mk(wpick(sgW).code, b, "Spare Area", "", { usage: "Remain" }); });
+  for (let k = 0; k < 6; k++) mk(wpick(sgW).code, "SC", "Scrap", "", { active: "Inactive" });
+  // bins: [building, block, bins, capacity] — machines of each block fill its bins in order
+  const BIN_PLAN = [["WH", "Machine Warehouse A", 4, 10], ["WH", "Machine Warehouse B", 4, 10], ["WH", "Machine Warehouse C", 4, 10],
+    ["A", "Spare Area", 3, 8], ["B", "Spare Area", 3, 8], ["C", "Spare Area", 3, 8],
+    ["D", "Cutting", 3, 6], ["D", "Heat Transfer", 2, 6], ["D", "Packing", 3, 6], ["D", "Sample Room", 2, 6], ["D", "QA Room", 1, 6], ["D", "Utility", 3, 6], ["SC", "Scrap", 2, 10]];
+  const bins = [];
+  BIN_PLAN.forEach(([b, line, n, cap]) => {
+    const codes = Array.from({ length: n }, (_, i) => binPrefix(b, line) + (i + 1));
+    codes.forEach((code) => bins.push({ id: b + "|" + line + "|" + code, building: b, block: line, bin: code, cap }));
+    const ms = machines.filter((m) => m.building === b && m.line === line);
+    ms.forEach((m, i) => { m.station = codes[Math.min(n - 1, Math.floor((i * n) / ms.length))]; });
+  });
   // a few machines with no PM due yet (new) and a few PM today
   const onLine = machines.filter((m) => m.usage === "In Used" && SUB[m.sub].powered);
   for (let k = 0; k < 7; k++) { const m = onLine[ri(0, onLine.length - 1)]; m.lastPm = isoDay(today0 - m.pmDays * DAY); }
@@ -327,5 +346,5 @@ export function buildSeed(now = Date.now()) {
     { id: 4, at: now - 22 * 3600000, text: "Stock take completed — Building B Line 14", link: "/report/machine-stock-take" },
   ].map((n) => ({ ...n, seen: false }));
 
-  return { v: 3, day: dayKey(new Date(now)), seededAt: now, machines, repairs, maint, oil, needles, stockTakes, temps, moves, factoryOut, factoryIn, invoices, sales, payments, requests, it, plans, evals, checklists, users, roles, alarms, lang, sessions, planTypes, importMethods, assetTypes, sops, notifications, departments: DEPTS.map((d, i) => ({ id: i + 1, name: d, code: d.replace(/[^A-Z]/g, "").slice(0, 3) || d.slice(0, 3).toUpperCase(), assets: it.filter((x) => x.dept === d).length, status: "Active" })) };
+  return { v: 4, day: dayKey(new Date(now)), seededAt: now, bins, machines, repairs, maint, oil, needles, stockTakes, temps, moves, factoryOut, factoryIn, invoices, sales, payments, requests, it, plans, evals, checklists, users, roles, alarms, lang, sessions, planTypes, importMethods, assetTypes, sops, notifications, departments: DEPTS.map((d, i) => ({ id: i + 1, name: d, code: d.replace(/[^A-Z]/g, "").slice(0, 3) || d.slice(0, 3).toUpperCase(), assets: it.filter((x) => x.dept === d).length, status: "Active" })) };
 }

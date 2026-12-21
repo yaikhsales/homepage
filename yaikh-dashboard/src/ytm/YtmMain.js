@@ -4,8 +4,9 @@
 import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Repeat, CheckCircle2, Play, Wrench } from "lucide-react";
-import { useYtm, useTick, mins, nextPm, pmState, placeOf, placeEn, acceptRepair, completeRepair, completePm, moveMachine, assignTemp, setTempStatus, removeTemp, startStockTake, scanStock, finishStockTake, reportOil, fixOil, reportProblem, ME, today0 } from "./ytmStore";
-import { SUB, PROB, PROBLEMS, BUILDINGS, BUILDING, MECHANICS, REPORTERS, TYPES, STATIONS, st, SOLUTIONS, CONDITIONS, lineBuilding } from "./ytmSeed";
+import { useYtm, useTick, mins, nextPm, pmState, placeOf, placeEn, acceptRepair, completeRepair, completePm, moveMachine, assignTemp, setTempStatus, removeTemp, startStockTake, scanStock, finishStockTake, reportOil, fixOil, reportProblem, ME, today0, slotsOf } from "./ytmStore";
+import { SUB, PROB, PROBLEMS, BUILDINGS, BUILDING, MECHANICS, REPORTERS, TYPES, STATIONS, st, SOLUTIONS, CONDITIONS, lineBuilding, blocksOf, isBinBlock } from "./ytmSeed";
+import { LocationMap, BinCount, ShowOnLayout, FloorPlan } from "./ytmLayout";
 import { Page, Tile, TileGrid, Card, Badge, Mono, Btn, Field, Input, Sel, Modal, Kv, Stat, Empty, DataTable, MachineScan, useToast, KM, fmtT, fmtD } from "./ytmUi";
 
 const subKm = (m) => <div className="leading-tight"><div className="font-semibold">{m.sub}</div><div className="text-[11px] text-slate-500" style={KM}>{SUB[m.sub].km}</div></div>;
@@ -100,13 +101,17 @@ function OilFix({ row, onClose, onDone }) {
 // ---------- Line Layouts (table of every station) ----------
 export function LineLayout() {
   const s = useYtm(); const [b, setB] = useState(""); const [line, setLine] = useState(""); const [mv, setMv] = useState(null);
-  const lines = b ? BUILDING[b].lines : [];
+  const lines = b ? blocksOf(b) : [];
   const rows = useMemo(() => {
     const out = [];
-    BUILDINGS.filter((x) => (!b || x.id === b) && x.id !== "SC").forEach((bd) => bd.lines.filter((l) => !line || l === line).forEach((l) => {
+    BUILDINGS.filter((x) => (!b || x.id === b) && x.id !== "SC").forEach((bd) => blocksOf(bd.id).filter((l) => !line || l === line).forEach((l) => {
       const ms = s.machines.filter((m) => m.building === bd.id && m.line === l);
-      const slots = bd.id === "WH" ? ms.map((m) => m.station) : ["A", "B", "C"].includes(bd.id) ? Array.from({ length: STATIONS }, (_, i) => st(i + 1)) : Array.from({ length: Math.max(ms.length, 6) }, (_, i) => st(i + 1));
-      slots.forEach((loc) => { const m = ms.find((x) => x.station === loc); out.push({ id: bd.id + l + loc, building: bd.name, bid: bd.id, line: l, loc, machine: m ? m.no : "-", m }); });
+      if (isBinBlock(bd.id, l)) {
+        // a bin holds several machines: one row per machine, an empty bin still shows once
+        s.bins.filter((x) => x.building === bd.id && x.block === l).forEach((bin) => { const inBin = ms.filter((m) => m.station === bin.bin); (inBin.length ? inBin : [null]).forEach((m, k) => out.push({ id: bd.id + l + bin.bin + k, building: bd.name, bid: bd.id, line: l, loc: bin.bin + " (" + inBin.length + "/" + bin.cap + ")", bin: bin.bin, machine: m ? m.no : "-", m })); });
+        return;
+      }
+      Array.from({ length: STATIONS }, (_, i) => st(i + 1)).forEach((loc) => { const m = ms.find((x) => x.station === loc); out.push({ id: bd.id + l + loc, building: bd.name, bid: bd.id, line: l, loc, machine: m ? m.no : "-", m }); });
     }));
     return out;
   }, [s, b, line]);
@@ -128,8 +133,8 @@ function TransferModal({ slot, onClose }) {
   const m = slot.m;
   const wh = s.machines.filter((x) => x.building === "WH");
   return <Modal open onClose={onClose} title={`Transfer — ${slot.line} ${slot.loc}`} width={560} foot={<><Btn onClick={onClose}>Cancel</Btn>
-    {m && <Btn onClick={() => { moveMachine(m.no, "WH", "Machine Warehouse A", ".9" + Math.floor(Math.random() * 9), "Return to warehouse"); toast("Machine sent back to the warehouse"); setTimeout(onClose, 600); }}>Send to warehouse</Btn>}
-    <Btn tone="orange" disabled={!no} onClick={() => { moveMachine(no, slot.bid, slot.line, slot.loc, "Line set-up"); toast(no + " placed at " + slot.line + " " + slot.loc); setTimeout(onClose, 600); }}>Place machine here</Btn></>}>
+    {m && <Btn onClick={() => { moveMachine(m.no, "WH", "Machine Warehouse A", "", "Return to warehouse"); toast("Machine sent back to the warehouse"); setTimeout(onClose, 600); }}>Send to warehouse</Btn>}
+    <Btn tone="orange" disabled={!no} onClick={() => { moveMachine(no, slot.bid, slot.line, slot.bin || slot.loc, "Line set-up"); toast(no + " placed at " + slot.line + " " + slot.loc); setTimeout(onClose, 600); }}>Place machine here</Btn></>}>
     <Kv rows={[["Building", slot.building], ["Line / location", slot.line + " " + slot.loc], ["Machine now", m ? m.no + " · " + SUB[m.sub].en : "— empty —"]]} />
     <div className="mt-3"><Field label="Machine to place here (from the warehouse)"><Sel value={no} onChange={setNo} placeholder="-- Choose machine --" options={wh.map((x) => ({ value: x.no, label: `${x.no} · ${SUB[x.sub].en}` }))} /></Field></div>{toastNode}
   </Modal>;
@@ -137,23 +142,24 @@ function TransferModal({ slot, onClose }) {
 
 // ---------- Building Layouts (TV board: clock, totals, each line's stations) ----------
 function Clock() { const now = useTick(1000); const d = new Date(now); return <div><div className="text-[34px] md:text-[54px] font-light text-lime-400 leading-none">{d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" })}</div><div className="text-[34px] md:text-[54px] font-light text-lime-400 leading-tight">{d.toLocaleTimeString("en-US")}</div></div>; }
-const TvSwitch = ({ at }) => <div className="flex flex-wrap gap-2 mb-3">{[["/building-layout-machine", "Repair board"], ["/building-layout", "Stations board"], ["/machine-layout", "Machine Layout"]].map(([to, l]) => <Link key={to} to={"/dashboard/ytm" + to} className={"rounded-full px-3 py-1 text-[12.5px] font-semibold border " + (at === to ? "bg-orange-500 border-orange-500 text-white" : "border-slate-600 text-slate-300 hover:text-white")}>{l}</Link>)}</div>;
+const TvSwitch = ({ at }) => <div className="flex flex-wrap gap-2 mb-3">{[["/building-layout-machine", "Repair board"], ["/building-layout", "Stations board"], ["/building-floor-plan", "Floor plan (bins)"], ["/machine-layout", "Machine Layout"]].map(([to, l]) => <Link key={to} to={"/dashboard/ytm" + to} className={"rounded-full px-3 py-1 text-[12.5px] font-semibold border " + (at === to ? "bg-orange-500 border-orange-500 text-white" : "border-slate-600 text-slate-300 hover:text-white")}>{l}</Link>)}</div>;
 export function BuildingLayout() {
   const s = useYtm(); const [sp, setSp] = useSearchParams(); const b = sp.get("b") || "A"; const bd = BUILDING[b];
   const ms = s.machines.filter((m) => m.building === b); const tot = ms.length || 1;
   const cnt = (f) => ms.filter(f).length; const pc = (n) => ` ${n} Units (${Math.round((n / tot) * 100)}%)`;
   return (
-    <div className="bg-black text-white min-h-[calc(100vh-56px)] p-4 md:p-6">
+    <div className="bg-[#0b1324] text-white rounded-2xl min-h-[calc(100vh-120px)] mx-2 md:mx-4 my-3 border border-[#31425b] p-4 md:p-6">
       <TvSwitch at="/building-layout" />
       <div className="flex flex-wrap items-start justify-between gap-4"><div><div className="text-[22px] md:text-[30px] text-lime-400 font-semibold" style={KM}>{bd.name}</div><Clock /></div>
-        <Sel className="!w-64 !bg-slate-900 !text-white !border-slate-700" value={b} onChange={(v) => setSp({ b: v })} options={BUILDINGS.map((x) => ({ value: x.id, label: x.name + " · " + x.en }))} /></div>
+        <Sel className="!w-64 !bg-[#162337] !text-white !border-[#41536d]" value={b} onChange={(v) => setSp({ b: v })} options={BUILDINGS.map((x) => ({ value: x.id, label: x.name + " · " + x.en }))} /></div>
       <div className="grid grid-cols-2 max-w-md gap-x-6 text-[15px] md:text-[18px] my-3">
         <span className="text-lime-400">Total Machine:</span><span>{ms.length} Units</span><span className="text-pink-300">Not In Used:</span><span>{pc(cnt((m) => m.usage !== "In Used"))}</span>
         <span className="text-red-500">Waiting Repair:</span><span>{pc(cnt((m) => m.state === "Waiting Repair"))}</span><span className="text-yellow-300">Under Repair:</span><span>{pc(cnt((m) => m.state === "Repairing"))}</span></div>
-      <div className="flex gap-3 overflow-x-auto pb-3">{bd.lines.map((l) => {
-        const lm = ms.filter((m) => m.line === l); const slots = b === "WH" || b === "SC" ? lm.map((m) => m.station) : Array.from({ length: ["A", "B", "C"].includes(b) ? STATIONS : Math.max(lm.length, 6) }, (_, i) => st(i + 1));
+      <div className="flex gap-3 overflow-x-auto pb-3">{blocksOf(b).map((l) => {
+        const lm = ms.filter((m) => m.line === l); const bin = isBinBlock(b, l);
+        const slots = bin ? lm.map((m) => m.no) : Array.from({ length: STATIONS }, (_, i) => st(i + 1));
         return <div key={l} className="min-w-[210px] rounded-lg bg-slate-800/80 border border-slate-700 p-3"><div className="text-center text-sky-300 font-semibold mb-2">{l}</div>
-          {slots.map((loc) => { const m = lm.find((x) => x.station === loc); const c = !m ? "text-slate-400" : m.state === "Waiting Repair" ? "text-red-400 font-bold" : m.state === "Repairing" ? "text-yellow-300 font-bold" : "text-white"; return <div key={loc} className={"text-[12.5px] font-mono " + c}>{loc.replace(/^R/, "")}: {m ? m.sub : "-"}</div>; })}</div>; })}</div>
+          {slots.map((loc) => { const m = bin ? lm.find((x) => x.no === loc) : lm.find((x) => x.station === loc); if (bin) loc = m.station; const c = !m ? "text-slate-400" : m.state === "Waiting Repair" ? "text-red-400 font-bold" : m.state === "Repairing" ? "text-yellow-300 font-bold" : "text-white"; return <div key={m ? m.no : loc} className={"text-[12.5px] font-mono " + c}>{loc.replace(/^R/, "")}: {m ? m.sub : "-"}</div>; })}</div>; })}</div>
     </div>
   );
 }
@@ -166,7 +172,7 @@ export function BuildingLayoutMachine() {
     <div className="text-[18px] font-bold">{r.sub}</div><div className="text-[12px] opacity-90" style={KM}>{SUB[r.sub].km} {SUB[r.sub].zh} {r.machine}</div>
     <div className="text-center text-[20px] font-semibold mt-2">({mins(now - (r.status === "Repairing" ? r.arrivedAt : r.reportedAt))} min) {r.status === "Repairing" ? r.mechanicId : r.reporterId}</div><div className="text-center text-[20px] font-bold">{m ? m.line + " " + m.station : ""}</div></button>; };
   return (
-    <div className="bg-black text-white min-h-[calc(100vh-56px)] p-4 md:p-6">
+    <div className="bg-[#0b1324] text-white rounded-2xl min-h-[calc(100vh-120px)] mx-2 md:mx-4 my-3 border border-[#31425b] p-4 md:p-6">
       <TvSwitch at="/building-layout-machine" />
       <Clock />
       <div className="grid grid-cols-2 max-w-md gap-x-6 text-[16px] md:text-[20px] my-3"><span className="text-lime-400">Total Machine:</span><span className="text-lime-400">{used} Units</span><span className="text-red-500">Waiting Repair:</span><span className="text-red-500">{open.filter((r) => r.status === "Waiting Repair").length} Units</span><span className="text-yellow-300">Under Repair:</span><span className="text-yellow-300">{open.filter((r) => r.status === "Repairing").length} Units</span></div>
@@ -214,7 +220,7 @@ export function MachineInfoModal({ m, onClose }) {
   if (!m) return null;
   const hist = s.repairs.filter((r) => r.machine === m.no).slice(-6).reverse();
   const open = s.repairs.find((r) => r.machine === m.no && r.status !== "Completed");
-  return <Modal open onClose={onClose} title={m.no} width={640} foot={<><Btn onClick={() => nav("/dashboard/ytm/mechanic/machines/info?m=" + m.no)}>Full machine info</Btn><Btn onClick={onClose}>Close</Btn></>}>
+  return <Modal open onClose={onClose} title={m.no} width={640} foot={<><ShowOnLayout no={m.no} className="!py-1.5 !px-3" /><Btn onClick={() => nav("/dashboard/ytm/mechanic/machines/info?m=" + m.no)}>Full machine info</Btn><Btn onClick={onClose}>Close</Btn></>}>
     <Kv rows={[["Machine", SUB[m.sub].en], ["ខ្មែរ", <span style={KM}>{SUB[m.sub].km}</span>], ["Brand / model", m.brand + " · " + m.model], ["Serial No", m.serial], ["Location", placeOf(m)], ["Status", <Badge v={m.state} />], ["Owned", m.owned + (m.owned === "Rent" ? ` · $${m.rate}/day` : "")], ["Last PM / next PM", m.lastPm + " → " + nextPm(m).toISOString().slice(0, 10)]]} />
     {!open && SUB[m.sub].powered && <div className="mt-3 flex flex-wrap gap-2 items-end"><div className="flex-1 min-w-[220px]"><Field label="Report a problem on this machine"><Sel value={prob} onChange={setProb} placeholder="-- Choose problem --" options={PROBLEMS.filter((p) => (!p.oil || SUB[m.sub].oil) && (m.type === "SG" ? !p.cut : !p.sew && (!p.cut || m.type === "CG"))).map((p) => ({ value: p.code, label: p.name }))} /></Field></div><Btn tone="red" disabled={!prob} onClick={() => { reportProblem(m.no, prob, ME.name); toast("Reported — the machine shows Waiting Repair on the dashboard"); setProb(""); }}>Report</Btn></div>}
     <div className="mt-4 text-[12px] font-bold text-slate-600 uppercase">Recent repairs</div>
@@ -228,25 +234,37 @@ export function MachineToBuilding() {
   const s = useYtm(); const [type, setType] = useState("SG"); const [b, setB] = useState(""); const [view, setView] = useState(null); const [scan, setScan] = useState(null);
   const [to, setTo] = useState({ b: "", line: "", stn: "" }); const [toast, toastNode] = useToast();
   const ms = s.machines.filter((m) => !type || m.type === type);
-  const target = to.b && to.line ? (["A", "B", "C"].includes(to.b) ? Array.from({ length: STATIONS }, (_, i) => st(i + 1)) : Array.from({ length: 12 }, (_, i) => (to.b === "WH" || to.b === "SC" ? "." : "R") + String(i + 1).padStart(2, "0"))) : [];
+  const target = slotsOf(to.b, to.line); const binPick = to.b && to.line && isBinBlock(to.b, to.line);
   return (
     <Page crumbs={[["Mechanic", "/mechanic"], ["Machine To Building"]]} title="Move Machine to Building" km="ផ្លាស់ទីម៉ាស៊ីនទៅអគារដោយប្រើស្កេន" right={<span className="rounded-lg bg-emerald-100 text-emerald-800 font-bold px-3 py-1 text-[13px]">Total {type || "all"}: {ms.length} units</span>}>
       <Card title="Scan a machine to move it">
         <MachineScan onFound={(m) => { setScan(m); setTo({ b: "", line: "", stn: "" }); }} cta="Search" />
         {scan && <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4"><Kv rows={[["Machine", <Mono v={scan.no} />], ["Name", SUB[scan.sub].en], ["Now at", placeOf(scan)], ["Status", <Badge v={scan.state} />]]} />
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 content-start"><Field label="To building" req><Sel value={to.b} onChange={(v) => setTo({ b: v, line: "", stn: "" })} placeholder="Choose" options={BUILDINGS.map((x) => ({ value: x.id, label: x.en }))} /></Field>
-            <Field label="Line" req><Sel value={to.line} onChange={(v) => setTo((x) => ({ ...x, line: v, stn: "" }))} placeholder="Choose" options={to.b ? BUILDING[to.b].lines : []} /></Field>
-            <Field label="Location" req><Sel value={to.stn} onChange={(v) => setTo((x) => ({ ...x, stn: v }))} placeholder="Choose" options={target} /></Field>
+            <Field label="Line / block" req><Sel value={to.line} onChange={(v) => setTo((x) => ({ ...x, line: v, stn: "" }))} placeholder="Choose" options={to.b ? blocksOf(to.b) : []} /></Field>
+            <Field label={binPick ? "Bin" : "Location"} req><Sel value={to.stn} onChange={(v) => setTo((x) => ({ ...x, stn: v }))} placeholder="Choose" options={target} /></Field>
+            {binPick && <div className="sm:col-span-3"><div className="text-[12px] text-slate-500 mb-1">Tap a bin on the layout:</div><LocationMap building={to.b} pickBlock={to.line} picked={to.stn} onPick={(v) => setTo((x) => ({ ...x, stn: v }))} /></div>}
             <div className="sm:col-span-3"><Btn tone="orange" disabled={!to.stn} onClick={() => { moveMachine(scan.no, to.b, to.line, to.stn, "Scan transfer"); toast(scan.no + " moved to " + BUILDING[to.b].en + " " + to.line + " " + to.stn); setScan(null); }}>Transfer</Btn></div></div></div>}
       </Card>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 my-4"><Sel value={b} onChange={setB} placeholder="Choose Building" options={BUILDINGS.map((x) => ({ value: x.id, label: x.name }))} /><Sel value={type} onChange={setType} placeholder="All types" options={TYPES.map((t) => ({ value: t.code, label: `${t.km} ${t.zh} ${t.en} (${t.code})` }))} /></div>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">{BUILDINGS.filter((x) => !b || x.id === b).map((x) => <div key={x.id} className="rounded-xl border border-slate-200 bg-white p-4 flex items-center gap-4 shadow-sm">
         <svg viewBox="0 0 48 48" width="52" height="52"><rect x="6" y="10" width="22" height="34" fill="#5eead4" stroke="#0f766e" strokeWidth="2" /><rect x="28" y="20" width="14" height="24" fill="#99f6e4" stroke="#0f766e" strokeWidth="2" /><path d="M11 16h4M19 16h4M11 23h4M19 23h4M11 30h4M19 30h4M32 26h6M32 33h6" stroke="#0f766e" strokeWidth="2" /></svg>
         <div className="flex-1"><div className="font-semibold" style={KM}>{x.name}</div><div className="text-[13px]">Total Machine: <b className="text-emerald-600">{ms.filter((m) => m.building === x.id).length}</b></div></div><Btn tone="blue" onClick={() => setView(x)}>View</Btn></div>)}</div>
-      <Modal open={!!view} onClose={() => setView(null)} title={view ? view.en + " — machines" : ""} width={900}>{view && <DataTable name={"building-" + view.id} rows={ms.filter((m) => m.building === view.id)} cols={[{ key: "no", label: "Machine No", render: (m) => <Mono v={m.no} /> }, { key: "sub", label: "Subtype" }, { key: "en", label: "Name", value: (m) => SUB[m.sub].en }, { key: "line", label: "Line" }, { key: "station", label: "Location" }, { key: "state", label: "Status", render: (m) => <Badge v={m.state} /> }]} />}</Modal>
+      <BuildingView view={view} rows={view ? ms.filter((m) => m.building === view.id) : []} onClose={() => setView(null)} />
       {toastNode}
     </Page>
   );
+}
+
+// the building pop-up: its floor plan on top (bins and lines), the machine table below with "Show on layout"
+function BuildingView({ view, rows, onClose }) {
+  const [hl, setHl] = useState(null); const top = React.useRef(null);
+  if (!view) return null;
+  return <Modal open onClose={() => { setHl(null); onClose(); }} title={view.en + " — layout & machines"} width={1000}>
+    <div ref={top}><LocationMap building={view.id} highlight={hl} /></div>
+    <div className="mt-4"><DataTable name={"building-" + view.id} rows={rows} cols={[{ key: "no", label: "Machine No", render: (m) => <Mono v={m.no} /> }, { key: "sub", label: "Subtype" }, { key: "en", label: "Name", value: (m) => SUB[m.sub].en }, { key: "line", label: "Line / block" }, { key: "station", label: "Location" }, { key: "state", label: "Status", render: (m) => <Badge v={m.state} /> },
+      { key: "map", label: "Layout", csv: () => "", render: (m) => <Btn className="!px-2 !py-0.5" tone="blue" onClick={() => { setHl(m.no); top.current && top.current.scrollIntoView({ behavior: "smooth" }); }}>Show on layout</Btn> }]} /></div>
+  </Modal>;
 }
 
 // ---------- Scan Maintenance ----------
@@ -291,21 +309,22 @@ export function TempLine() {
 
 // ---------- Machine Stock Take ----------
 export function StockTake() {
-  const s = useYtm(); const [f, setF] = useState({ date: new Date(today0() + 12 * 3600000).toISOString().slice(0, 10), building: "", line: "", type: "" }); const [cur, setCur] = useState(null); const [msg, setMsg] = useState("");
+  const s = useYtm(); const [f, setF] = useState({ date: new Date(today0() + 12 * 3600000).toISOString().slice(0, 10), building: "", line: "", type: "" }); const [cur, setCur] = useState(null); const [msg, setMsg] = useState(""); const [binF, setBinF] = useState("");
   const live = cur && s.stockTakes.find((x) => x.id === cur);
   return (
     <Page crumbs={[["Machine Stock Take"]]} title="Machine Stock Take" km="រាប់ស្តុកម៉ាស៊ីន">
       {!live ? <Card title="Session details"><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <Field label="Date"><Input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
         <Field label="Building" req><Sel value={f.building} onChange={(v) => setF({ ...f, building: v, line: "" })} placeholder="-- Select Building --" options={BUILDINGS.map((b) => ({ value: b.id, label: b.name }))} /></Field>
-        <Field label="Line"><Sel value={f.line} onChange={(v) => setF({ ...f, line: v })} placeholder="-- Select Line --" options={f.building ? BUILDING[f.building].lines : []} /></Field>
+        <Field label="Line"><Sel value={f.line} onChange={(v) => setF({ ...f, line: v })} placeholder="-- Select Line --" options={f.building ? blocksOf(f.building) : []} /></Field>
         <Field label="Machine Type"><Sel value={f.type} onChange={(v) => setF({ ...f, type: v })} placeholder="-- Select Machine Type --" options={TYPES.map((t) => ({ value: t.code, label: t.en + " (" + t.code + ")" }))} /></Field></div>
         <Btn tone="blue" className="mt-4 w-full" disabled={!f.building} onClick={() => { const x = startStockTake(f); setCur(x.id); setMsg(""); }}>▶ Start Session</Btn></Card>
         : <Card title={`Counting — ${BUILDING[live.building].en}${live.line ? " · " + live.line : ""}${live.type ? " · " + live.type : ""}`} right={<Btn tone="green" onClick={() => { finishStockTake(live.id); setCur(null); }}>Finish session</Btn>}>
           <div className="grid grid-cols-3 gap-2 mb-3"><Stat label="Expected" value={live.expected.length} /><Stat label="Scanned" value={live.scanned.length} tone="green" /><Stat label="Missing" value={live.expected.length - live.scanned.length} tone="red" /></div>
           <MachineScan cta="Count" filter={(m) => live.expected.includes(m.no)} onFound={(m) => { const r = scanStock(live.id, m.no); setMsg(r === "ok" ? "✓ " + m.no + " counted" : r === "again" ? m.no + " was already counted" : m.no + " does not belong to this area"); }} />
           {msg && <div className="mt-2 text-[13px] font-semibold text-emerald-700">{msg}</div>}
-          <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-1.5 max-h-72 overflow-y-auto">{live.expected.map((no) => <button key={no} onClick={() => scanStock(live.id, no)} className={"rounded-md border px-2 py-1 font-mono text-[11.5px] " + (live.scanned.includes(no) ? "bg-emerald-100 border-emerald-300 text-emerald-800" : "bg-white border-slate-200")}>{live.scanned.includes(no) ? "✓ " : ""}{no}</button>)}</div>
+          <div className="mt-3"><BinCount session={live} bin={binF} onPickBin={setBinF} /></div>
+          <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-1.5 max-h-72 overflow-y-auto">{live.expected.filter((no) => { if (!binF) return true; const m = s.machines.find((x) => x.no === no); return m && m.line + " · " + m.station === binF; }).map((no) => <button key={no} onClick={() => scanStock(live.id, no)} className={"rounded-md border px-2 py-1 font-mono text-[11.5px] " + (live.scanned.includes(no) ? "bg-emerald-100 border-emerald-300 text-emerald-800" : "bg-white border-slate-200")}>{live.scanned.includes(no) ? "✓ " : ""}{no}</button>)}</div>
         </Card>}
       <div className="mt-4"><DataTable name="stock-take-sessions" rows={s.stockTakes} cols={[{ key: "id", label: "Session", render: (r) => <Mono v={r.id} /> }, { key: "date", label: "Date" }, { key: "building", label: "Building", value: (r) => BUILDING[r.building].en }, { key: "line", label: "Line" }, { key: "type", label: "Type" }, { key: "by", label: "By" }, { key: "exp", label: "Expected", right: true, value: (r) => r.expected.length }, { key: "sc", label: "Scanned", right: true, value: (r) => r.scanned.length }, { key: "mi", label: "Missing", right: true, value: (r) => r.expected.length - r.scanned.length }, { key: "status", label: "Status", render: (r) => <Badge v={r.status} /> }]} onRow={(r) => r.status !== "Completed" && setCur(r.id)} /></div>
     </Page>
@@ -346,3 +365,8 @@ export function ReportProblem() {
 export const fmtDay = fmtD;
 export const placeText = placeEn;
 export const lb = lineBuilding;
+
+// ---------- Building floor plan (blocks & bins) ----------
+export function BuildingFloorPlan() {
+  return <Page crumbs={[["Building Layouts", "/building-layout-machine"], ["Floor plan"]]} title="Building Floor Plan" km="ប្លង់ទីតាំងម៉ាស៊ីនក្នុងអគារ" right={<div className="flex gap-2"><Link to="/dashboard/ytm/building-layout-machine"><Btn>Repair board</Btn></Link><Link to="/dashboard/ytm/building-layout"><Btn>Stations board</Btn></Link><Link to="/dashboard/ytm/machine-layout"><Btn>Machine Layout</Btn></Link></div>}><FloorPlan /></Page>;
+}

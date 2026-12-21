@@ -2,10 +2,10 @@
 // Every action (report a problem, accept, complete, move a machine, PM, stock take, oil leak, PC transfer …)
 // changes this state, so the dashboard, layouts, reports and the YTM PA all show the same numbers.
 import { useEffect, useReducer } from "react";
-import { buildSeed, dayKey, SUB, PROB, BUILDING, MECHANICS, REPORTERS, DEMO_USER, lineBuilding } from "./ytmSeed";
+import { buildSeed, dayKey, SUB, PROB, BUILDING, MECHANICS, REPORTERS, DEMO_USER, lineBuilding, isBinBlock, STATIONS, st } from "./ytmSeed";
 
 const KEY = "ytm-demo-state";
-const VER = 3;
+const VER = 4;
 let state = null;
 const subs = new Set();
 
@@ -117,14 +117,25 @@ export function completeRepair(id, f) {
     if (r.problem === "SM4") s.needles.unshift({ id: stamp("BN"), machine: r.machine, line: r.line, station: r.station, at: r.reportedAt, pieces: "All pieces found", reporter: r.reporter, mechanic: r.mechanic, qc: REPORTERS[0].name });
   });
 }
+/** First bin of a block with room left (the last bin when all are full). */
+export const autoBin = (s, b, line) => { const bs = s.bins.filter((x) => x.building === b && x.block === line); const free = bs.find((x) => binFill(s, x) < x.cap); return (free || bs[bs.length - 1] || {}).bin || ""; };
+/** Put a machine somewhere: a bin-based block with no bin given takes the first bin with room. */
+export function placeMachine(s, m, building, line, station) {
+  const stn = isBinBlock(building, line) && !s.bins.some((x) => x.building === building && x.block === line && x.bin === station) ? autoBin(s, building, line) : station;
+  Object.assign(m, { building, line, station: stn, usage: building === "WH" || line === "Spare Area" ? "Remain" : building === "SC" ? "Scrap" : "In Used", active: building === "SC" ? "Inactive" : "Active" });
+  return stn;
+}
 export function moveMachine(no, building, line, station, reason = "Transfer", by = ME.name) {
   return act((s) => {
     const m = s.machines.find((x) => x.no === no); if (!m) return;
-    s.moves.unshift({ id: stamp("MV"), machine: no, sub: m.sub, from: (BUILDING[m.building] || {}).en + " · " + m.line + " " + m.station, to: (BUILDING[building] || {}).en + " · " + line + " " + station, by, at: Date.now(), reason });
-    // whoever sits on the target station goes back to the warehouse
-    const other = s.machines.find((x) => x !== m && x.building === building && x.line === line && x.station === station && building !== "WH");
-    if (other) { other.building = "WH"; other.line = "Machine Warehouse A"; other.station = ".99"; other.usage = "Remain"; }
-    Object.assign(m, { building, line, station, usage: building === "WH" ? "Remain" : building === "SC" ? "Scrap" : "In Used", active: building === "SC" ? "Inactive" : "Active" });
+    const from = (BUILDING[m.building] || {}).en + " · " + m.line + " " + m.station;
+    // a line station holds one machine: whoever sits there goes back to the warehouse (bins hold several)
+    if (!isBinBlock(building, line)) {
+      const other = s.machines.find((x) => x !== m && x.building === building && x.line === line && x.station === station);
+      if (other) placeMachine(s, other, "WH", "Machine Warehouse A", "");
+    }
+    const stn = placeMachine(s, m, building, line, station);
+    s.moves.unshift({ id: stamp("MV"), machine: no, sub: m.sub, from, to: (BUILDING[building] || {}).en + " · " + line + " " + stn, by, at: Date.now(), reason });
   });
 }
 export function completePm(no, f) {
@@ -162,3 +173,13 @@ export const upsert = (coll, row, key = "id") => act((s) => { const i = s[coll].
 export const removeRow = (coll, val, key = "id") => act((s) => { s[coll] = s[coll].filter((x) => x[key] !== val); });
 export const reporterNames = () => REPORTERS.map((r) => r.name);
 
+
+// ---------- locations: blocks and bins ----------
+/** The places a machine can stand in one block: its bins (bin-based blocks) or the line stations R01–R34. */
+export const slotsOf = (b, line) => {
+  if (!b || !line) return [];
+  if (isBinBlock(b, line)) return getYtm().bins.filter((x) => x.building === b && x.block === line).map((x) => x.bin);
+  return Array.from({ length: STATIONS }, (_, i) => st(i + 1));
+};
+export const binOf = (b, line, code) => getYtm().bins.find((x) => x.building === b && x.block === line && x.bin === code) || null;
+export const binFill = (s, bin) => s.machines.filter((m) => m.building === bin.building && m.line === bin.block && m.station === bin.bin).length;

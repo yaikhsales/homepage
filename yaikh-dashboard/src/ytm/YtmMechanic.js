@@ -4,8 +4,9 @@ import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { Printer, Plus } from "lucide-react";
-import { useYtm, useTick, mins, nextPm, pmState, placeOf, moveMachine, upsert, act, reportProblem, ME, today0 } from "./ytmStore";
-import { SUB, PROB, PROBLEMS, BUILDINGS, BUILDING, MECHANICS, TYPES, SUPPLIERS, FACTORIES, STATIONS, st } from "./ytmSeed";
+import { useYtm, useTick, mins, nextPm, pmState, placeOf, moveMachine, upsert, act, reportProblem, ME, today0, placeMachine, slotsOf } from "./ytmStore";
+import { SUB, PROB, PROBLEMS, BUILDINGS, BUILDING, MECHANICS, TYPES, SUPPLIERS, FACTORIES, blocksOf } from "./ytmSeed";
+import { ShowOnLayout } from "./ytmLayout";
 import { Page, Tile, TileGrid, Card, Badge, Mono, Btn, Field, Input, Sel, Modal, Kv, Stat, DataTable, MachineScan, useToast, KM, fmtT } from "./ytmUi";
 import { RepairWindow, MachineInfoModal } from "./YtmMain";
 
@@ -30,6 +31,7 @@ const mcCols = [
   { key: "motor", label: "Motor Type" }, { key: "owned", label: "Owned Type", render: (m) => <Badge v={m.owned} /> }, { key: "asset", label: "Asset No" }, { key: "payDate", label: "Payment Date" },
   { key: "serial", label: "Serial No" }, { key: "active", label: "Machine Status", render: (m) => <Badge v={m.active} /> }, { key: "next", label: "Next Maintenance", value: (m) => (SUB[m.sub].powered ? nextPm(m).toISOString().slice(0, 10) : "—") },
   { key: "building", label: "Building", value: (m) => BUILDING[m.building].en }, { key: "loc", label: "Location", value: (m) => m.line + " " + m.station },
+  { key: "map", label: "Layout", csv: () => "", render: (m) => <ShowOnLayout no={m.no} /> },
 ];
 
 // ---------- Machines List ----------
@@ -51,7 +53,7 @@ export function MachineInfo() {
   return <Page crumbs={[["Mechanic", "/mechanic"], ["Machine Info"]]} title="Machine Info" km="ពិនិត្យមើលព័ត៌មានលំអិតរបស់ម៉ាស៊ីន">
     <Card title="Scan or type a machine number"><MachineScan onFound={setM} /></Card>
     {mm && <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
-      <Card title="Machine"><div className="flex justify-center mb-3"><div className="p-2 bg-white border rounded-lg text-center"><QRCodeSVG value={mm.no} size={120} /><div className="font-mono text-[11px] mt-1">{mm.no}</div></div></div>
+      <Card title="Machine" right={<ShowOnLayout no={mm.no} />}><div className="flex justify-center mb-3"><div className="p-2 bg-white border rounded-lg text-center"><QRCodeSVG value={mm.no} size={120} /><div className="font-mono text-[11px] mt-1">{mm.no}</div></div></div>
         <Kv rows={[["Name", SUB[mm.sub].en], ["ខ្មែរ / 中文", <span style={KM}>{SUB[mm.sub].km} · {SUB[mm.sub].zh}</span>], ["Brand / model", mm.brand + " · " + mm.model], ["Serial No", mm.serial], ["Motor", mm.motor], ["Owned", mm.owned + (mm.owned === "Rent" ? " · $" + mm.rate + "/day" : "")], ["Supplier", mm.supplier], ["Asset No", mm.asset], ["Entry date", mm.entry], ["Location", placeOf(mm)], ["Status", <Badge v={mm.state} />], ["Machine status", <Badge v={mm.active} />]]} /></Card>
       <Card title="Repair history" className="lg:col-span-2"><DataTable name={"repairs-" + mm.no} pageSize={8} rows={s.repairs.filter((r) => r.machine === mm.no).slice().reverse()} cols={[{ key: "id", label: "Ticket" }, { key: "t", label: "Reported", value: (r) => fmtT(r.reportedAt) }, { key: "p", label: "Problem", value: (r) => PROB[r.problem]?.en }, { key: "mechanic", label: "Mechanic" }, { key: "d", label: "Downtime (min)", right: true, value: (r) => (r.completedAt ? mins(r.completedAt - r.reportedAt) : "open") }, { key: "status", label: "Status", render: (r) => <Badge v={r.status} /> }]} />
         <div className="mt-4 text-[12px] font-bold uppercase text-slate-600">Maintenance history</div>
@@ -67,7 +69,7 @@ export function MaintenanceSchedule() {
   const rows = base.filter((m) => (tab === "This Month" ? ["Today", "This Week", "This Month"].includes(pmState(m)) : tab === "This Week" ? ["Today", "This Week"].includes(pmState(m)) : pmState(m) === tab)).sort((x, y) => nextPm(x) - nextPm(y));
   const tabs = [["Late", "Not Yet Complete"], ["Today", "Today"], ["This Week", "This Week"], ["This Month", "This Month"]];
   return <Page crumbs={[["Mechanic", "/mechanic"], ["Schedule Maintenances"]]} title="Schedule Maintenances" km="កំណត់ត្រាត្រូវថែទាំម៉ាស៊ីន">
-    <div className="flex flex-wrap gap-2 mb-3">{tabs.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={"rounded-lg px-3 py-1.5 text-[13px] font-semibold border " + (tab === k ? "bg-slate-900 text-white border-slate-900" : "bg-white border-slate-300")}>{l} <span className={"ml-1 rounded-full px-1.5 text-[11px] " + (k === "Late" ? "bg-red-500 text-white" : "bg-slate-200 text-slate-700")}>{cnt(k)}</span></button>)}</div>
+    <div className="flex flex-wrap gap-2 mb-3">{tabs.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={"rounded-lg px-3 py-1.5 text-[13px] font-semibold border " + (tab === k ? "bg-[#2469df] text-white border-[#2469df]" : "bg-white border-slate-300")}>{l} <span className={"ml-1 rounded-full px-1.5 text-[11px] " + (k === "Late" ? "bg-red-500 text-white" : "bg-slate-200 text-slate-700")}>{cnt(k)}</span></button>)}</div>
     <DataTable name={"pm-schedule-" + tab} rows={rows} filters={<><Sel className="!w-44" value={b} onChange={(v) => { setB(v); setLine(""); }} placeholder="All buildings" options={BUILDINGS.map((x) => ({ value: x.id, label: x.en }))} /><Sel className="!w-36" value={line} onChange={setLine} placeholder="All lines" options={b ? BUILDING[b].lines : []} /></>}
       cols={[{ key: "no", label: "Machine No", render: (m) => <Mono v={m.no} /> }, { key: "brand", label: "Brand" }, { key: "model", label: "Model No" }, { key: "type", label: "Type" }, { key: "sub", label: "Subtype" }, { key: "payDate", label: "Payment Date" }, { key: "owned", label: "Owned Type" }, { key: "serial", label: "Serial No" }, { key: "f", label: "Maintenance Freq.", value: (m) => m.pmDays + " days" }, { key: "checklist", label: "Checklist No" }, { key: "sch", label: "Schedule", value: (m) => nextPm(m).toISOString().slice(0, 10) }, { key: "st", label: "Status", render: (m) => <Badge v={pmState(m)} />, value: (m) => pmState(m) }, { key: "loc", label: "Location", value: (m) => m.line + " " + m.station },
         { key: "go", label: "", csv: () => "", render: (m) => <Link className="text-orange-600 font-semibold text-[12px] whitespace-nowrap" to={"/dashboard/ytm/mechanic/scan-maintenance?m=" + m.no}>Do PM →</Link> }]} />
@@ -117,14 +119,14 @@ export function RepairHistories() {
 
 // ---------- transfers ----------
 function FactoryForm({ kind, onDone }) {
-  const s = useYtm(); const [list, setList] = useState([]); const [f, setF] = useState({ type: kind === "out" ? "Return To Owner" : "", to: "", b: "WH", truck: "", invoice: "", date: new Date(today0() + 12 * 3600000).toISOString().slice(0, 10), ret: "", remark: "", cond: "Good" }); const [toast, toastNode] = useToast();
+  const [list, setList] = useState([]); const [f, setF] = useState({ type: kind === "out" ? "Return To Owner" : "", to: "", b: "WH", truck: "", invoice: "", date: new Date(today0() + 12 * 3600000).toISOString().slice(0, 10), ret: "", remark: "", cond: "Good" }); const [toast, toastNode] = useToast();
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e && e.target ? e.target.value : e }));
   const ok = list.length && f.invoice && (kind === "out" ? f.to && f.type : f.to);
   const save = () => act((st) => {
     list.forEach((no, i) => {
       const m = st.machines.find((x) => x.no === no);
-      if (kind === "out") { st.factoryOut.unshift({ id: "TO-" + Date.now() + i, machine: no, sub: m.sub, owned: m.owned, kind: f.type, to: f.to, truck: f.truck, invoice: f.invoice, date: f.date, returnDate: f.ret, remark: f.remark }); Object.assign(m, { building: "SC", line: "Scrap", station: ".out", usage: "Scrap", active: "Inactive", state: "Normal" }); }
-      else { st.factoryIn.unshift({ id: "RI-" + Date.now() + i, machine: no, sub: m.sub, owned: m.owned, from: f.to, building: f.b, condition: f.cond, truck: f.truck, invoice: f.invoice, date: f.date, remark: f.remark }); Object.assign(m, { building: f.b, line: BUILDING[f.b].lines[0], station: ".in", usage: f.b === "WH" ? "Remain" : "In Used", active: "Active" }); }
+      if (kind === "out") { st.factoryOut.unshift({ id: "TO-" + Date.now() + i, machine: no, sub: m.sub, owned: m.owned, kind: f.type, to: f.to, truck: f.truck, invoice: f.invoice, date: f.date, returnDate: f.ret, remark: f.remark }); placeMachine(st, m, "SC", "Scrap", ""); m.state = "Normal"; }
+      else { st.factoryIn.unshift({ id: "RI-" + Date.now() + i, machine: no, sub: m.sub, owned: m.owned, from: f.to, building: f.b, condition: f.cond, truck: f.truck, invoice: f.invoice, date: f.date, remark: f.remark }); placeMachine(st, m, f.b, ["A", "B", "C"].includes(f.b) ? "Spare Area" : BUILDING[f.b].lines[0], ""); }
     });
   });
   return <Card title={kind === "out" ? "Transfer machines out" : "Receive machines in"}>
@@ -151,13 +153,13 @@ export function ReceiveIn() {
     <div className="mt-4"><DataTable name="receive-in" rows={s.factoryIn} cols={[{ key: "n", label: "No", value: (r) => s.factoryIn.indexOf(r) + 1 }, { key: "owned", label: "Owned Type", render: (r) => <Badge v={r.owned} /> }, { key: "machine", label: "Machine No", render: (r) => <Mono v={r.machine} /> }, { key: "type", label: "Type", value: (r) => SUB[r.sub].type }, { key: "sub", label: "Subtype" }, { key: "from", label: "From Factory" }, { key: "condition", label: "Condition", render: (r) => <Badge v={r.condition === "Good" ? "Good" : "Fair"} /> }, { key: "invoice", label: "Invoice No" }, { key: "date", label: "To Date" }]} /></div></Page>;
 }
 export function ScanTransfer() {
-  const s = useYtm(); const [m, setM] = useState(null); const [to, setTo] = useState({ b: "", line: "", stn: "" }); const [toast, toastNode] = useToast();
-  const slots = to.b && to.line ? (["A", "B", "C"].includes(to.b) ? Array.from({ length: STATIONS }, (_, i) => st(i + 1)) : Array.from({ length: 12 }, (_, i) => (["WH", "SC"].includes(to.b) ? "." : "R") + String(i + 1).padStart(2, "0"))) : [];
+  const [m, setM] = useState(null); const [to, setTo] = useState({ b: "", line: "", stn: "" }); const [toast, toastNode] = useToast();
+  const slots = slotsOf(to.b, to.line);
   return <Page crumbs={[["Mechanic", "/mechanic"], ["Scan Transfer"]]} title="Scan Transfer" km="ផ្លាស់ប្ដូរទីតាំងម៉ាស៊ីនដោយប្រើស្កេន">
     <Card title="Scan the machine, then choose where it goes"><MachineScan onFound={(x) => { setM(x); setTo({ b: "", line: "", stn: "" }); }} />
       {m && <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mt-3 items-end"><div className="text-[13px]"><Mono v={m.no} /><div className="text-slate-500">now {placeOf(m)}</div></div>
         <Field label="Building"><Sel value={to.b} onChange={(v) => setTo({ b: v, line: "", stn: "" })} placeholder="Choose" options={BUILDINGS.map((x) => ({ value: x.id, label: x.en }))} /></Field>
-        <Field label="Line"><Sel value={to.line} onChange={(v) => setTo((x) => ({ ...x, line: v }))} placeholder="Choose" options={to.b ? BUILDING[to.b].lines : []} /></Field>
+        <Field label="Line / block"><Sel value={to.line} onChange={(v) => setTo((x) => ({ ...x, line: v, stn: "" }))} placeholder="Choose" options={to.b ? blocksOf(to.b) : []} /></Field>
         <Field label="Location"><Sel value={to.stn} onChange={(v) => setTo((x) => ({ ...x, stn: v }))} placeholder="Choose" options={slots} /></Field>
         <Btn tone="orange" className="md:col-span-4" disabled={!to.stn} onClick={() => { moveMachine(m.no, to.b, to.line, to.stn, "Scan transfer"); toast("Transfer saved"); setM(null); }}>Transfer</Btn></div>}</Card>
     <div className="mt-4"><MovesTable /></div>{toastNode}
@@ -232,14 +234,14 @@ export function Evaluation() {
 export function MachineSale() {
   const s = useYtm(); const [list, setList] = useState([]); const [f, setF] = useState({ invoice: "", buyer: SUPPLIERS[0].name, date: new Date(today0() + 12 * 3600000).toISOString().slice(0, 10), unit: "50", status: "Unpaid", note: "" }); const [tab, setTab] = useState("new"); const [toast, toastNode] = useToast();
   return <Page crumbs={[["Mechanic", "/mechanic"], ["Machine Sale"]]} title="Machine Sale" km="លក់ម៉ាស៊ីន">
-    <div className="flex gap-2 mb-3">{[["new", "Process Machine Sale"], ["hist", "Sales Records & History"]].map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={"rounded-lg px-3 py-1.5 text-[13px] font-semibold border " + (tab === k ? "bg-slate-900 text-white" : "bg-white border-slate-300")}>{l}</button>)}</div>
+    <div className="flex gap-2 mb-3">{[["new", "Process Machine Sale"], ["hist", "Sales Records & History"]].map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={"rounded-lg px-3 py-1.5 text-[13px] font-semibold border " + (tab === k ? "bg-[#2469df] text-white border-[#2469df]" : "bg-white border-slate-300")}>{l}</button>)}</div>
     {tab === "new" ? <Card title="Process Machine Sale"><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
       <Field label="Invoice No" req><Input value={f.invoice} onChange={(e) => setF({ ...f, invoice: e.target.value })} /></Field><Field label="Buyer / Supplier" req><Sel value={f.buyer} onChange={(v) => setF({ ...f, buyer: v })} options={SUPPLIERS.map((x) => x.name)} /></Field>
       <Field label="Sale Date" req><Input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field><Field label="Default Unit Price ($)"><Input type="number" value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })} /></Field>
       <Field label="Payment Status" req><Sel value={f.status} onChange={(v) => setF({ ...f, status: v })} options={["Unpaid", "Paid", "Partial"]} /></Field><Field label="Sale Note / Remarks"><Input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="Optional sale contract, invoice description" /></Field></div>
       <div className="mt-3"><MachineScan cta="Apply" label="Machine No / Asset No..." filter={(m) => m.usage === "Scrap" || m.building === "WH"} onFound={(m) => setList((x) => (x.includes(m.no) ? x : [...x, m.no]))} /></div>
       <div className="flex flex-wrap gap-1.5 my-3">{list.map((no) => <span key={no} className="rounded bg-slate-100 px-2 py-1 font-mono text-[12px]">{no} <button className="text-red-600" onClick={() => setList((x) => x.filter((y) => y !== no))}>×</button></span>)}</div>
-      <div className="flex gap-2"><Btn tone="orange" disabled={!f.invoice || !list.length} onClick={() => { act((st) => { st.sales.unshift({ id: "MS-" + Date.now(), invoice: f.invoice, buyer: f.buyer, date: f.date, machines: list, unit: Number(f.unit), status: f.status, note: f.note }); list.forEach((no) => { const m = st.machines.find((x) => x.no === no); Object.assign(m, { building: "SC", line: "Scrap", station: ".sold", usage: "Scrap", active: "Inactive" }); }); }); toast("Sale saved — " + list.length + " machine(s)"); setList([]); setTab("hist"); }}>Save sale</Btn><Btn onClick={() => window.print()}><Printer size={14} /> Sales Invoice / Print</Btn></div></Card>
+      <div className="flex gap-2"><Btn tone="orange" disabled={!f.invoice || !list.length} onClick={() => { act((st) => { st.sales.unshift({ id: "MS-" + Date.now(), invoice: f.invoice, buyer: f.buyer, date: f.date, machines: list, unit: Number(f.unit), status: f.status, note: f.note }); list.forEach((no) => { const m = st.machines.find((x) => x.no === no); placeMachine(st, m, "SC", "Scrap", ""); }); }); toast("Sale saved — " + list.length + " machine(s)"); setList([]); setTab("hist"); }}>Save sale</Btn><Btn onClick={() => window.print()}><Printer size={14} /> Sales Invoice / Print</Btn></div></Card>
       : <DataTable name="machine-sales" rows={s.sales} cols={[{ key: "invoice", label: "Invoice No" }, { key: "buyer", label: "Buyer" }, { key: "date", label: "Sale Date" }, { key: "m", label: "Machines", value: (r) => r.machines.join(", ") }, { key: "unit", label: "Unit Price", right: true, value: (r) => "$" + r.unit }, { key: "tot", label: "Total", right: true, value: (r) => "$" + r.unit * r.machines.length }, { key: "status", label: "Payment", render: (r) => <Badge v={r.status} /> }, { key: "note", label: "Note" }]} />}
     {toastNode}
   </Page>;
