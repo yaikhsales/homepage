@@ -41,6 +41,8 @@ import {
   Save,
   Eye,
   ClipboardCheck,
+  ClipboardList,
+  FolderOpen,
 } from "lucide-react";
 
 const COMPANY = "TEST FACTORY CO LTD";
@@ -97,12 +99,12 @@ const FORM_TABS = [
   { id: "contract", label: "Contract", icon: FileSignature },
   { id: "custom", label: "Custom Field", icon: Settings2 },
   { id: "education", label: "Education", icon: GraduationCap, list: true },
-  { id: "training", label: "Training", icon: BookOpen, list: true },
+  { id: "training", label: "Training", icon: ClipboardList, list: true }, // not BookOpen/FileText: the top bar hides "training"/"document" buttons with those icons
   { id: "experience", label: "Experiences", icon: History, list: true },
   { id: "family", label: "Family", icon: Users, list: true },
   { id: "contacts", label: "Contact", icon: Phone, list: true },
   { id: "awards", label: "Award", icon: Medal, list: true },
-  { id: "documents", label: "Documents", icon: FileText },
+  { id: "documents", label: "Documents", icon: FolderOpen },
   { id: "languages", label: "Language", icon: Languages, list: true },
   { id: "system", label: "System Info", icon: ListChecks },
 ];
