@@ -19,7 +19,6 @@
 
 import { NextResponse } from "next/server";
 import { askM4, langOf, m4Configured, type AiMessage } from "@/lib/ai-host";
-import { paQueryOnM4 } from "@/lib/ai-chat";
 import { localSkills, localTaskAction } from "@/lib/pa-skills-local";
 import { simView, snapSkills, snapChart, forecastChart, bigBrainFacts, chartCatalog, chartByKey } from "@/lib/demo-snapshot";
 import { icomView, visitorId } from "@/lib/demo-icom";
@@ -251,15 +250,7 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     const lang = pickLang(String(q.question || ""), q.lang);
     const d = await demoCall(path, body, t0, 30000);
     if (d) return passThrough(d);
-    if (q.pa && q.question && m4Configured() && left(t0) > 8000) {
-      try {
-        const history = (Array.isArray(q.history) ? q.history : []).map((h: { from?: string; text?: string }) => ({ role: h.from === "user" ? "user" : "model", text: String(h.text || "") }) as const);
-        const a = await paQueryOnM4(String(q.pa).toLowerCase(), String(q.question), history, Math.min(40000, left(t0) - 3000));
-        if (a) return json({ answer: a.text, model: a.model, source: a.source });
-      } catch (err) {
-        console.error("[api/m1/pa/query] M4 path failed:", err instanceof Error ? err.message : String(err));
-      }
-    }
+    // No bare-chat fallback: without the demo records a model invents figures (e.g. "Material 1…5"). Busy line instead.
     return json({ answer: BUSY[lang], model: "none", source: "records-only" });
   }
 
