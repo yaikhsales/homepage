@@ -155,31 +155,33 @@ function regHours(sh: Shift) { const st = toMin(sh.start); let e = toMin(sh.end)
 function scanDay(d: Record<string, unknown>, sh: Shift) {
   const r = hseed(`cam:${d.employee_no}:${d.date}`);
   const st = String(d.status); const lv = d.leave as { type: string; half_day: string | null } | null;
-  const S = toMin(sh.start); const E = toMin(sh.end); const reg = regHours(sh);
+  const S = toMin(sh.start); const N = (m: number) => (m < S - 360 ? m + 1440 : m); // night shift: times after midnight
+  const E = N(toMin(sh.end)) <= S ? N(toMin(sh.end)) + 1440 : N(toMin(sh.end)); const reg = regHours(sh);
+  const T = (t: string) => N(toMin(t));
   let lunch_out: string | null = null, lunch_in: string | null = null, evening_out: string | null = (d.out as string) || null, ot_in: string | null = null, ot_out: string | null = null;
-  const br = (sh.breaks || [])[0]; const bf = br ? toMin(br.from) : 0; const bt = br ? toMin(br.to) : 0;
-  const inM = d.in ? toMin(String(d.in)) : null;
+  const br = (sh.breaks || [])[0]; const bf = br ? T(br.from) : 0; const bt = br ? (T(br.to) < bf ? T(br.to) + 1440 : T(br.to)) : 0;
+  const inM = d.in ? T(String(d.in)) : null;
   if (inM != null && br) {
     let lo = bf + Math.floor(r() * 7); let li = bt - 3 - Math.floor(r() * 12);
     const x = r();
     if (x < 0.13) li = bt + 3 + Math.floor(r() * 22); // came back late from lunch
     else if (x < 0.18) lo = bf - 2 - Math.floor(r() * 9); // left for lunch early
-    const outM = d.out ? toMin(String(d.out)) : E;
+    const outM = d.out ? T(String(d.out)) : E;
     if (inM < bf && outM > bt) { lunch_out = hm(lo); lunch_in = hm(li); }
   }
   const ot = Number(d.ot_h) || 0;
   if (ot > 0 && d.out) { evening_out = hm(E + Math.floor(r() * 3)); ot_in = hm(E + 4 + Math.floor(r() * 6)); ot_out = String(d.out); }
-  const eo = evening_out ? toMin(evening_out) : null;
+  const eo = evening_out ? T(evening_out) : null;
   let actual = 0, paid = 0, lunch_over = 0;
   if (inM != null && eo != null) {
-    actual = lunch_out && lunch_in ? (toMin(lunch_out) - inM) + (eo - toMin(lunch_in)) : eo - inM - (br && inM < bf && eo > bt ? bt - bf : 0);
+    actual = lunch_out && lunch_in ? (T(lunch_out) - inM) + (eo - T(lunch_in)) : eo - inM - (br && inM < bf && eo > bt ? bt - bf : 0);
     if (st === "present" || st === "late") {
       const late = inM - S;
       const startP = late > 0 && late <= GRACE ? S : Math.max(inM, S);
       const endP = Math.min(eo, E);
       let m = endP - startP;
       if (br && startP < bf && endP > bt) {
-        const lo2 = lunch_out ? Math.min(toMin(lunch_out), bf) : bf; const li2 = lunch_in ? Math.max(toMin(lunch_in), bt) : bt;
+        const lo2 = lunch_out ? Math.min(T(lunch_out), bf) : bf; const li2 = lunch_in ? Math.max(T(lunch_in), bt) : bt;
         lunch_over = (li2 - lo2) - (bt - bf);
         m -= li2 - lo2;
       }
