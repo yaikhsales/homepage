@@ -280,6 +280,16 @@ export default function ContractManagement() {
       const p = { no: x.employee_no, section: x.department, position: x.position, hire_date: x.join_date, contract_type: "fixed" };
       list.push(leftRow({ employee_no: x.employee_no, name_en: x.name_en, name_kh: x.name_kh, department: x.department || "Other", line: x.line || null, position: x.position || gradeTitle(p), cls: "worker", kind: contractKind(p), start: x.join_date, last_action: "left", sign_state: "signed" }, x));
     });
+    // Still working, resignation in progress, no contract record here yet: show them Active with the Resigning badge.
+    const pend = new Map();
+    rsg.items.filter((x) => x.last_day && x.last_day >= todayPP).forEach((x) => pend.set(x.employee_no, { x, label: `Resigning · last day ${fmt(x.last_day)}` }));
+    reqBy.forEach((x, no) => !pend.has(no) && pend.set(no, { x, label: "Resign requested" }));
+    pend.forEach(({ x, label }, no) => {
+      if (have.has(no)) return;
+      const p = wf.get(no) || { no, section: x.department, position: x.position, hire_date: x.join_date, contract_type: "fixed" };
+      const kind = contractKind(p);
+      list.push({ employee_no: no, name_en: x.name_en, name_kh: x.name_kh, department: x.department || p.section || "Other", line: x.line || p.line || null, position: x.position || p.position || gradeTitle(p), cls: "worker", kind, start: x.join_date || p.hire_date, end: null, days_left: null, status: "Active", sign_state: "signed", resigning: label, resignLink: true });
+    });
     return list;
   }, [data.items, wf, rsg, todayPP]); // eslint-disable-line react-hooks/exhaustive-deps
   const [kindF, setKindF] = useState("");
@@ -306,10 +316,10 @@ export default function ContractManagement() {
   const forced = !!(s || filter || kindF);
 
   const Row = (c) => (
-    <div key={c.employee_no} onClick={() => (c.resigned ? navigate(`/dashboard/onboarding?view=resign&emp=${c.employee_no}`) : setPerson(c.employee_no))} className="grid grid-cols-[1.4fr_1.2fr_80px_70px_80px_80px_60px_120px_1fr] max-md:grid-cols-[minmax(0,1fr)_auto_auto_auto] max-md:px-2 items-center gap-2 px-4 py-1.5 border-t border-slate-50 text-[13px] hover:bg-blue-50/40 cursor-pointer">
+    <div key={c.employee_no} onClick={() => (c.resigned || c.resignLink ? navigate(`/dashboard/onboarding?view=resign&emp=${c.employee_no}`) : setPerson(c.employee_no))} className="grid grid-cols-[1.4fr_1.2fr_80px_70px_80px_80px_60px_120px_1fr] max-md:grid-cols-[minmax(0,1fr)_auto_auto_auto] max-md:px-2 items-center gap-2 px-4 py-1.5 border-t border-slate-50 text-[13px] hover:bg-blue-50/40 cursor-pointer">
       <span className="min-w-0"><span className="block font-semibold text-slate-800 truncate">{c.name_en} <span className="font-normal text-slate-400">{c.employee_no.slice(-4)}</span></span><span className="md:hidden block text-[11px] text-slate-500 truncate">{c.position || "—"} · ends {c.end ? fmt(c.end) : "open"}</span></span>
       <span className="text-slate-500 truncate max-md:hidden">{c.position || "—"}</span>
-      <span>{!c.resigned && <WrapButton onClick={() => setWrap(c.employee_no)} />}</span>
+      <span>{!c.resigned && !c.resignLink && <WrapButton onClick={() => setWrap(c.employee_no)} />}</span>
       <span className="flex items-center gap-1 min-w-0"><span className={`text-[10px] font-extrabold rounded border px-1.5 py-0.5 ${KIND_TONE[c.kind] || "bg-slate-800 text-white"}`}>{KIND_LABEL[c.kind] || TYPE_LABEL[c.kind] || c.kind}</span>{c.sign_state === "draft" && <span className="text-[10px] font-bold text-amber-600" title="Draft — to sign">✎</span>}</span>
       <span className="text-slate-600 max-md:hidden">{fmt(c.start)}</span>
       <span className="text-slate-600 max-md:hidden">{c.end ? fmt(c.end) : "open"}</span>
