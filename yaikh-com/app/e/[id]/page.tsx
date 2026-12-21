@@ -51,7 +51,7 @@ export default async function EventPage({ params }: { params: { id: string } }) 
 
   return (
     <main className="relative min-h-screen overflow-hidden mesh-hero grain text-white px-4 py-5 sm:px-6 sm:py-16">
-      <div className="relative mx-auto grid max-w-5xl gap-5 lg:grid-cols-2 lg:gap-12">
+      <div className="relative mx-auto grid max-w-5xl gap-5 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-6">
         <EventView
           ev={{
             id: String(event._id),

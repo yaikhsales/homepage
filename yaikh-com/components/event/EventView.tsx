@@ -67,7 +67,7 @@ export function EventView({ ev }: { ev: EventViewData }) {
 
   return (
     <>
-      <div>
+      <div className="lg:col-start-1 lg:row-start-1">
         <div className="flex items-start gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/yai-logo.jpg" alt="Yai"
@@ -140,6 +140,7 @@ export function EventView({ ev }: { ev: EventViewData }) {
 
       </div>
 
+      <div className="lg:col-start-2 lg:row-start-1 lg:row-span-2">
       <RegisterForm
         ev={ev}
         days={(() => {
@@ -165,18 +166,20 @@ export function EventView({ ev }: { ev: EventViewData }) {
         })()}
         lang={lang}
       />
+      </div>
 
-      {/* Handouts and slides come after the sign-up, so the form is the first thing to act on. */}
+      {/* On a computer the handouts sit under the title, beside the form; on a
+          phone they come after Submit, so the form is the first thing to act on. */}
       {(handouts.length > 0 || slideFiles.length > 0) && (
-        <div className="lg:col-span-2">
+        <div className="lg:col-start-1 lg:row-start-2">
         {handouts.length > 0 && (
-          <div className="flex gap-2 overflow-x-auto">
+          <div className="grid grid-cols-3 gap-3">
             {handouts.map((f) => (
               <a key={f.id} href={`/api/events/${ev.id}/files/${f.id}`} target="_blank" rel="noopener noreferrer"
-                className="block shrink-0" title={f.name}>
+                className="block" title={f.name}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/api/events/${ev.id}/files/${f.id}`} alt={evT(lang, "handouts")}
-                  className="h-40 w-auto rounded-md border border-white/20 bg-white shadow-lg sm:h-52" />
+                  className="w-full rounded-md border border-white bg-white shadow-lg transition hover:scale-[1.02]" />
               </a>
             ))}
           </div>
