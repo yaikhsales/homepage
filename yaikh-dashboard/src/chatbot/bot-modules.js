@@ -2709,6 +2709,14 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
         : PREDEFINED_BOTS;
     const [isDropdownOpen, setDropdownOpen] = useState(false);
     const [isClosing, setIsClosing] = useState(false);
+    // A single-PA panel (botsFilter) steps aside when Big Brain opens, so it never covers Big Brain
+    // or its button. Big Brain itself (currentVersion yai2, no filter) ignores the event.
+    useEffect(() => {
+        if (!botsFilter || currentVersion === 'yai2' || !onClose) return undefined;
+        const off = () => onClose();
+        window.addEventListener('yai:big-brain-open', off);
+        return () => window.removeEventListener('yai:big-brain-open', off);
+    }, [botsFilter, currentVersion, onClose]);
 
     // Auto-open the Yai Agents dropdown ~700ms after mount so the user
     // sees "Agent Collective" + "Big Brain" reveal themselves on every

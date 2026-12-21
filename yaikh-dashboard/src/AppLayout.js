@@ -216,7 +216,10 @@ const AppLayout = () => {
   // Big Brain or hides its button. Not remembered as "closed" — the PA comes back on the
   // next department entry.
   useEffect(() => {
-    if ((isYaiDataBotOpen && yaiVersion === "yai2") || bigBrainOpen) setRoutePaOpen(false);
+    if (!((isYaiDataBotOpen && yaiVersion === "yai2") || bigBrainOpen)) return;
+    setRoutePaOpen(false);
+    // pages that host their own single-PA panel (sub-menu hubs, Speak Up, …) close it on this event
+    try { window.dispatchEvent(new CustomEvent("yai:big-brain-open")); } catch (e) { /* old browsers */ }
   }, [isYaiDataBotOpen, yaiVersion, bigBrainOpen]);
 
   // Handle initial dragon animation on page load - DISABLED
