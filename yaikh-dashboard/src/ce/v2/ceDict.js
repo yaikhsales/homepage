@@ -970,6 +970,35 @@ Absent today|អវត្តមានថ្ងៃនេះ|今日缺勤|Vắng h
 Late today|យឺតថ្ងៃនេះ|今日迟到|Trễ hôm nay|Huli ngayon|Lewat hari ini
 Late|យឺត|迟到|Trễ|Huli|Lewat
 Attendance today|វត្តមានថ្ងៃនេះ|今日考勤|Chấm công hôm nay|Attendance ngayon|Kehadiran hari ini
+BACK|ត្រឡប់ក្រោយ|返回|QUAY LẠI|BUMALIK|KEMBALI
+No Process Standard video yet.|មិនទាន់មានវីដេអូស្តង់ដារដំណើរការនៅឡើយ។|还没有工序标准视频。|Chưa có video chuẩn công đoạn.|Wala pang Process Standard video.|Belum ada video piawai proses.
+Each dot is one video (one cycle). Dashed line = SMV. Star = benchmark. Click a dot for Play, Benchmark, Delete, AI analysis or PK.|ចំណុចនីមួយៗ = វីដេអូមួយ (វដ្តមួយ)។ បន្ទាត់ដាច់ៗ = SMV។ ផ្កាយ = គំរូល្អបំផុត។ ចុចចំណុច ដើម្បីចាក់ កំណត់គំរូ លុប វិភាគ AI ឬ PK។|每个点是一个视频（一个周期）。虚线 = SMV，星号 = 标杆。点击圆点可播放、设为标杆、删除、AI 分析或 PK。|Mỗi chấm là một video (một chu kỳ). Nét đứt = SMV. Ngôi sao = chuẩn mực. Bấm chấm để Phát, Chuẩn mực, Xóa, Phân tích AI hoặc PK.|Bawat tuldok ay isang video (isang cycle). Putol-putol na linya = SMV. Bituin = benchmark. I-click ang tuldok para sa Play, Benchmark, Delete, AI o PK.|Setiap titik ialah satu video (satu kitaran). Garis putus = SMV. Bintang = penanda aras. Klik titik untuk Main, Penanda aras, Padam, analisis AI atau PK.
+Remove PK|ដក PK|移除 PK|Bỏ PK|Alisin sa PK|Buang PK
+Restore deleted|ស្ដារវីដេអូដែលបានលុប|恢复已删除|Khôi phục đã xóa|Ibalik ang binura|Pulihkan yang dipadam
+Tick two PK boxes to compare two cycles side by side.|ធីកប្រអប់ PK ពីរ ដើម្បីប្រៀបធៀបវដ្តពីរ ចំហៀងគ្នា។|勾选两个 PK 框，并排对比两个周期。|Chọn hai ô PK để so sánh hai chu kỳ cạnh nhau.|Lagyan ng tsek ang dalawang PK box para ikumpara ang dalawang cycle.|Tandakan dua kotak PK untuk membanding dua kitaran bersebelahan.
+Open PK Compare|បើកការប្រៀបធៀប PK|打开 PK 对比|Mở so sánh PK|Buksan ang PK Compare|Buka Banding PK
+Loading the analysed videos…|កំពុងផ្ទុកវីដេអូដែលបានវិភាគ…|正在加载已分析的视频…|Đang tải các video đã phân tích…|Nilo-load ang mga nasuring video…|Memuatkan video yang dianalisis…
+Cycle Time (s)|ពេលវដ្ត (វិនាទី)|周期时间（秒）|Thời gian chu kỳ (giây)|Cycle Time (s)|Masa Kitaran (s)
+Work Hour Video · PK Compare|វីដេអូម៉ោងធ្វើការ · ប្រៀបធៀប PK|工时视频 · PK 对比|Video giờ làm · So sánh PK|Work Hour Video · PK Compare|Video Waktu Kerja · Banding PK
+One-click Play|ចាក់ទាំងពីរ ចុចម្ដង|一键播放|Phát một chạm|One-click Play|Main satu klik
+Restart|ចាប់ផ្ដើមឡើងវិញ|重新开始|Bắt đầu lại|Simulan muli|Mula semula
+Difference|ភាពខុសគ្នា|差异|Chênh lệch|Pagkakaiba|Perbezaan
+Click any box to jump both videos to that moment.|ចុចប្រអប់ណាមួយ ដើម្បីរំលងវីដេអូទាំងពីរទៅពេលនោះ។|点击任一方块，两段视频同时跳到该时刻。|Bấm vào ô bất kỳ để hai video cùng nhảy tới thời điểm đó.|I-click ang anumang box para tumalon ang dalawang video sa sandaling iyon.|Klik mana-mana kotak untuk melompatkan kedua-dua video ke saat itu.
+Faster a cycle by|លឿនជាងក្នុងមួយវដ្ត|每周期快|Nhanh hơn mỗi chu kỳ|Mas mabilis bawat cycle nang|Lebih pantas setiap kitaran sebanyak
+Use the fastest|ប្រើវីដេអូលឿនបំផុត|使用最快的|Dùng video nhanh nhất|Gamitin ang pinakamabilis|Guna yang terpantas
+Edit worker|កែកម្មករ|编辑员工|Sửa công nhân|I-edit ang worker|Sunting pekerja
+1 IE Mobile video is not linked to an operation yet, so it is not shown here. Link it to an operation in|វីដេអូ IE Mobile ១ មិនទាន់ភ្ជាប់នឹងប្រតិបត្តិការទេ ដូច្នេះមិនបង្ហាញនៅទីនេះ។ ភ្ជាប់វានឹងប្រតិបត្តិការនៅក្នុង|1 个 IE Mobile 视频尚未关联工序，因此不在此显示。请在以下位置关联工序：|1 video IE Mobile chưa gắn với công đoạn nên chưa hiện ở đây. Gắn nó với công đoạn trong|1 IE Mobile video ang hindi pa naka-link sa operasyon kaya hindi ito makikita rito. I-link ito sa|1 video IE Mobile belum dipautkan kepada operasi, jadi tidak dipaparkan di sini. Pautkan kepada operasi dalam
+Every video is one work cycle the AI Motion engine (MediaPipe hand tracking) found in the station clips; cycle time = one Pick-to-Place rhythm. SMV = the standard video's mean cycle + 15% allowance.|វីដេអូនីមួយៗ = វដ្តការងារមួយ ដែលម៉ាស៊ីន AI Motion (ការតាមដានដៃ MediaPipe) រកឃើញក្នុងឃ្លីបស្ថានីយ៍។ ពេលវដ្ត = ចង្វាក់មួយពី យក ដល់ ដាក់។ SMV = មធ្យមវដ្តនៃវីដេអូស្តង់ដារ + ១៥% អនុញ្ញាត។|每个视频是 AI Motion 引擎（MediaPipe 手部追踪）在工位视频中找到的一个工作周期；周期时间 = 一次“拿料到放料”节奏。SMV = 标准视频的平均周期 + 15% 宽放。|Mỗi video là một chu kỳ làm việc mà AI Motion (theo dõi tay MediaPipe) tìm thấy trong clip trạm; thời gian chu kỳ = một nhịp Lấy-đến-Đặt. SMV = chu kỳ trung bình của video chuẩn + 15% dư.|Bawat video ay isang work cycle na nakita ng AI Motion (MediaPipe hand tracking) sa station clip; cycle time = isang Pick-to-Place na ritmo. SMV = mean cycle ng standard video + 15% allowance.|Setiap video ialah satu kitaran kerja yang dikesan enjin AI Motion (penjejakan tangan MediaPipe) dalam klip stesen; masa kitaran = satu rentak Ambil-ke-Letak. SMV = purata kitaran video piawai + 15% elaun.
+not analysed yet in this browser — open it in|មិនទាន់វិភាគក្នុងកម្មវិធីរុករកនេះ — បើកវានៅក្នុង|尚未在此浏览器中分析 — 请在以下位置打开：|chưa được phân tích trong trình duyệt này — mở nó trong|hindi pa nasusuri sa browser na ito — buksan sa|belum dianalisis dalam pelayar ini — buka dalam
+and its cycles appear here.|ហើយវដ្តរបស់វានឹងបង្ហាញនៅទីនេះ។|其周期就会显示在这里。|và các chu kỳ sẽ hiện ở đây.|at lalabas dito ang mga cycle nito.|dan kitarannya akan muncul di sini.
+Benchmark cleared|បានសម្អាតគំរូល្អបំផុត|已清除标杆|Đã xóa chuẩn mực|Na-clear ang benchmark|Penanda aras dikosongkan
+Deleted videos restored|បានស្ដារវីដេអូដែលបានលុប|已恢复删除的视频|Đã khôi phục video đã xóa|Naibalik ang mga binurang video|Video yang dipadam dipulihkan
+Video deleted from this process (demo)|បានលុបវីដេអូពីដំណើរការនេះ (សាកល្បង)|已从此工序删除视频（演示）|Đã xóa video khỏi công đoạn này (demo)|Binura ang video sa prosesong ito (demo)|Video dipadam daripada proses ini (demo)
+studied in AI Motion from|បានសិក្សាក្នុង AI Motion ពី|在 AI Motion 中研究自|được nghiên cứu trong AI Motion từ|pinag-aralan sa AI Motion mula sa|dikaji dalam AI Motion daripada
+cycles, mean|វដ្ត មធ្យម|个周期，平均|chu kỳ, trung bình|cycle, mean|kitaran, purata
++ 15% allowance.|+ ១៥% អនុញ្ញាត។|+ 15% 宽放。|+ 15% dư.|+ 15% allowance.|+ 15% elaun.
+Polo|ប៉ូឡូ|Polo 衫|Polo|Polo|Polo
+Tick one more video (PK) to compare|ធីកវីដេអូមួយទៀត (PK) ដើម្បីប្រៀបធៀប|再勾选一个视频（PK）即可对比|Chọn thêm một video (PK) để so sánh|Mag-tsek pa ng isang video (PK) para ikumpara|Tandakan satu lagi video (PK) untuk membanding
 `;
 
 // lower-cased English → [km, zh, vi, tl, ms]

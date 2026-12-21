@@ -93,7 +93,7 @@ const Avma = lazyPage(() => import("./ce/Avma"));
 const IeMaster = lazyPage(() => import("./ce/IeMaster"));
 const CeOpVideoHub = lazyPage(() => import("./ce/v2/OpVideo"), "OpVideoHub");
 const CeAiMotion = lazyPage(() => import("./ce/v2/OpVideo"), "AiMotion");
-const CeWorkHours = lazyPage(() => import("./ce/v2/OpVideo"), "WorkHours");
+const CeWorkHours = lazyPage(() => import("./ce/v2/WorkHour"), "WorkHours");
 const CeAiStanding = lazyPage(() => import("./ce/v2/OpVideo"), "AiStanding");
 const CeAiFeeling = lazyPage(() => import("./ce/v2/OpVideo"), "AiFeeling");
 const CeStdTimeLibrary = lazyPage(() => import("./ce/v2/StdTime"), "StdTimeLibrary");
@@ -342,6 +342,7 @@ export default function App() {
           <Route path="ce/operation-video/analysis" element={<CeAiMotion />} />
           <Route path="ce/operation-video/work-hours" element={<CeWorkHours />} />
           <Route path="ce/operation-video/work-hours/:id" element={<CeWorkHours />} />
+          <Route path="ce/operation-video/work-hours/:id/pk" element={<CeWorkHours />} />
           <Route path="ce/operation-video/ai-standing" element={<CeAiStanding />} />
           <Route path="ce/operation-video/ai-feeling" element={<CeAiFeeling />} />
           <Route path="ce/ie-master" element={<IeMaster onBack={handleBack} />} />
