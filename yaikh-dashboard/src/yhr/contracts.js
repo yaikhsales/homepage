@@ -251,7 +251,6 @@ export default function ContractManagement() {
     // UDC has no end date: no days left, nothing expiring.
     return { ...c, kind, end: null, days_left: null, status: ["Expiring soon", "Expired"].includes(c.status) ? "Active" : c.status };
   }), [data.items, wf]);
-  const staffTotals = useMemo(() => { const m = {}; wf.forEach((p) => { const k = contractKind(p); m[k] = (m[k] || 0) + 1; }); return m; }, [wf]);
   const ofKind = items;
   const counts = useMemo(() => { const m = {}; items.forEach((c) => c.end && c.last_action !== "not_renewed" && (m[c.end] = (m[c.end] || 0) + 1)); return m; }, [items]);
   const totals = useMemo(() => { const m = {}; ofKind.forEach((c) => (m[c.status] = (m[c.status] || 0) + 1)); return m; }, [ofKind]);
@@ -294,7 +293,6 @@ export default function ContractManagement() {
         <div className="flex-1 min-w-0 space-y-2">
           <div className="text-[12px] text-slate-500">
             <span className="font-bold text-slate-700">Contracts issued at onboarding: {items.length}</span>
-            {wf.size > 0 && <> · All active staff ({wf.size}) in Employee Information: {["udc", "fdc", "intern", "probation"].map((k) => `${KIND_LABEL[k]} ${staffTotals[k] || 0}`).join(" · ")}</>}
           </div>
           <div className="flex flex-wrap gap-1.5">
             <button onClick={() => setFilter("")} className={`rounded-full border px-3 max-md:px-2 py-1 text-[13px] max-md:text-[12px] font-semibold ${!filter ? "bg-slate-800 border-slate-800 text-white" : "border-slate-300 text-slate-600"}`}>All {ofKind.length}</button>
