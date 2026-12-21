@@ -12,6 +12,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import WrapSheet, { WrapButton } from "./wrap-sheet";
+import { contractKind, KIND_LABEL, KIND_TONE } from "./EmployeeMaster";
 import { Bell, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronRight as Caret, FileSignature, Search, X, Users } from "lucide-react";
 
 const TYPE_LABEL = { probation: "Probation", fdc: "FDC", udc: "UDC", internship: "Internship" };
@@ -239,14 +240,23 @@ export default function ContractManagement() {
   const [bell, setBell] = useState(false);
   const load = useCallback(() => api("/api/contracts").then((r) => r.ok && setData(r)), []);
   useEffect(() => { load(); }, [load]);
+  // Contract type = the same rule as Employee Information's badges (one source: the workforce record).
+  const [wf, setWf] = useState(() => new Map());
+  const [kindF, setKindF] = useState("");
+  useEffect(() => { api("/api/workforce-master?status=active").then((r) => setWf(new Map((r.items || []).map((p) => [p.no, p])))); }, []);
 
-  const items = data.items;
+  const items = useMemo(() => data.items.map((c) => {
+    const p = wf.get(c.employee_no);
+    const kind = p ? contractKind(p) : ({ internship: "intern" }[c.type] || c.type);
+    return { ...c, kind, end: kind === "udc" ? null : c.end };
+  }), [data.items, wf]);
+  const kindTotals = useMemo(() => { const m = {}; items.forEach((c) => (m[c.kind] = (m[c.kind] || 0) + 1)); return m; }, [items]);
   const counts = useMemo(() => { const m = {}; items.forEach((c) => c.end && c.last_action !== "not_renewed" && (m[c.end] = (m[c.end] || 0) + 1)); return m; }, [items]);
   const totals = useMemo(() => { const m = {}; items.forEach((c) => (m[c.status] = (m[c.status] || 0) + 1)); return m; }, [items]);
   const unread = data.notifications.filter((n) => !n.read);
 
   const s = q.trim().toLowerCase();
-  const shown = items.filter((c) => (!filter || (filter === "__draft" ? c.sign_state === "draft" : c.status === filter)) && (!s || [c.name_en, c.name_kh, c.employee_no, c.position].some((x) => String(x || "").toLowerCase().includes(s))));
+  const shown = items.filter((c) => (!kindF || c.kind === kindF) && (!filter || (filter === "__draft" ? c.sign_state === "draft" : c.status === filter)) && (!s || [c.name_en, c.name_kh, c.employee_no, c.position].some((x) => String(x || "").toLowerCase().includes(s))));
   const tree = useMemo(() => {
     const d = new Map();
     shown.forEach((c) => {
@@ -259,14 +269,14 @@ export default function ContractManagement() {
     return [...d.entries()].sort((a, b) => ((DEPT_ORDER.indexOf(a[0]) + 99) % 99) - ((DEPT_ORDER.indexOf(b[0]) + 99) % 99));
   }, [shown]);
   const tog = (k) => setOpen((o) => { const n = new Set(o); n.has(k) ? n.delete(k) : n.add(k); return n; });
-  const forced = !!(s || filter);
+  const forced = !!(s || filter || kindF);
 
   const Row = (c) => (
     <div key={c.employee_no} onClick={() => setPerson(c.employee_no)} className="grid grid-cols-[1.4fr_1.2fr_80px_70px_80px_80px_60px_120px_1fr] max-md:grid-cols-[minmax(0,1fr)_auto_auto_auto] max-md:px-2 items-center gap-2 px-4 py-1.5 border-t border-slate-50 text-[13px] hover:bg-blue-50/40 cursor-pointer">
       <span className="min-w-0"><span className="block font-semibold text-slate-800 truncate">{c.name_en} <span className="font-normal text-slate-400">{c.employee_no.slice(-4)}</span></span><span className="md:hidden block text-[11px] text-slate-500 truncate">{c.position || "—"} · ends {c.end ? fmt(c.end) : "open"}</span></span>
       <span className="text-slate-500 truncate max-md:hidden">{c.position || "—"}</span>
       <span><WrapButton onClick={() => setWrap(c.employee_no)} /></span>
-      <span className="flex items-center gap-1 min-w-0"><TypeTag t={c.type} />{c.sign_state === "draft" && <span className="text-[10px] font-bold text-amber-600" title="Draft — to sign">✎</span>}</span>
+      <span className="flex items-center gap-1 min-w-0"><span className={`text-[10px] font-extrabold rounded border px-1.5 py-0.5 ${KIND_TONE[c.kind] || "bg-slate-800 text-white"}`}>{KIND_LABEL[c.kind] || TYPE_LABEL[c.kind] || c.kind}</span>{c.sign_state === "draft" && <span className="text-[10px] font-bold text-amber-600" title="Draft — to sign">✎</span>}</span>
       <span className="text-slate-600 max-md:hidden">{fmt(c.start)}</span>
       <span className="text-slate-600 max-md:hidden">{c.end ? fmt(c.end) : "open"}</span>
       <span className={`max-md:hidden font-bold ${c.days_left !== null && c.days_left <= 30 ? (c.days_left < 0 ? "text-rose-600" : "text-amber-600") : "text-slate-500"}`}>{c.days_left ?? "—"}</span>
@@ -280,6 +290,13 @@ export default function ContractManagement() {
       <div className="flex max-md:flex-col gap-3 items-start max-md:items-stretch">
         <Calendar month={month} setMonth={setMonth} counts={counts} today={data.today} selected={day} onPick={setDay} />
         <div className="flex-1 min-w-0 space-y-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-bold tracking-wider text-slate-400 mr-1">CONTRACT TYPE</span>
+            {["udc", "fdc", "intern", "probation"].map((k) => (
+              <button key={k} onClick={() => setKindF(kindF === k ? "" : k)} className={`rounded-full border px-3 max-md:px-2 py-1 text-[13px] max-md:text-[12px] font-bold ${KIND_TONE[k]} ${kindF === k ? "ring-2 ring-blue-400" : ""}`}>{KIND_LABEL[k]} <span className="font-semibold opacity-80">({kindTotals[k] || 0})</span></button>
+            ))}
+            {kindF && <button onClick={() => setKindF("")} className="text-[12px] font-semibold text-slate-500 underline ml-1">clear</button>}
+          </div>
           <div className="flex flex-wrap gap-1.5">
             <button onClick={() => setFilter("")} className={`rounded-full border px-3 max-md:px-2 py-1 text-[13px] max-md:text-[12px] font-semibold ${!filter ? "bg-slate-800 border-slate-800 text-white" : "border-slate-300 text-slate-600"}`}>All {items.length}</button>
             <button onClick={() => setFilter(filter === "__draft" ? "" : "__draft")} className={`rounded-full border px-3 max-md:px-2 py-1 text-[13px] max-md:text-[12px] font-semibold border-amber-300 bg-amber-50 text-amber-700 ${filter === "__draft" ? "ring-2 ring-blue-300" : ""}`}>Draft · to sign {items.filter((c) => c.sign_state === "draft").length}</button>

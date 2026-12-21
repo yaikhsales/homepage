@@ -59,21 +59,23 @@ export function contractKind(p) {
   const office = !PRODUCTION.has(p.section) && p.section !== "Security";
   const months = start && !isNaN(start) ? daysBetween(start, TODAY) / 30.44 : 0;
   if (t === "internship" || (office && months < 12 && /clerk|assistant|merch|admin|officer|staff/i.test(`${p.position || ""} ${p.role || ""}`) && !/manager|supervisor|head/i.test(p.position || "") && hash(`intern${p.no}`) % 2 === 0)) return "intern";
+  if (t === "probation") return "probation";
   if (t === "undefined" || t === "udc") return "udc";
   if ((t === "fixed" || t === "fdc") && months > 24) return "udc";
   // Most production staff move to UDC once probation and the first contract year pass.
   if ((t === "fixed" || t === "fdc") && months > 6 && hash(`fdc${p.no}`) % 4 !== 0) return "udc";
-  if (t === "fixed" || t === "fdc" || t === "probation") return "fdc";
+  if (t === "fixed" || t === "fdc") return "fdc";
   return "udc";
 }
-const KIND_LABEL = { udc: "UDC", fdc: "FDC", intern: "Intern" };
-const KIND_TONE = { udc: "bg-emerald-50 text-emerald-700 border-emerald-200", fdc: "bg-blue-50 text-blue-700 border-blue-200", intern: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200" };
+export const KIND_LABEL = { udc: "UDC", fdc: "FDC", intern: "Intern", probation: "Probation" };
+export const KIND_TONE = { udc: "bg-emerald-50 text-emerald-700 border-emerald-200", fdc: "bg-blue-50 text-blue-700 border-blue-200", intern: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200", probation: "bg-amber-50 text-amber-700 border-amber-200" };
 
 function contractOf(p) {
   const start = d(p.hire_date);
   if (!start || isNaN(start)) return { start: null, end: null, label: "—", kind: "" };
   const kind = contractKind(p);
   if (kind === "intern") return { start, end: addMonths(start, 6), label: "Intern", kind };
+  if (kind === "probation") return { start, end: addMonths(start, 2), label: "Probation", kind };
   if (kind === "fdc") {
     let end = addMonths(start, String(p.contract_type) === "probation" ? 12 : 24);
     if (end < TODAY) end = addMonths(TODAY, 3 + (hash(p.no) % 9));
@@ -440,7 +442,7 @@ export default function EmployeeMaster({ areaSwitch, onAddEmployee, highlight, i
               <span className="block text-[11px] font-bold tracking-wider text-slate-500 mb-1.5">CONTRACT TYPE</span>
               <select value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value })} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800">
                 <option value="">All Contracts</option>
-                <option value="udc">UDC</option><option value="fdc">FDC</option><option value="intern">Intern</option>
+                <option value="udc">UDC</option><option value="fdc">FDC</option><option value="intern">Intern</option><option value="probation">Probation</option>
               </select>
             </label>
             <label className="block min-w-0">
