@@ -21,6 +21,9 @@ import { NextResponse } from "next/server";
 import { askM4, langOf, m4Configured, type AiMessage } from "@/lib/ai-host";
 import { paQueryOnM4 } from "@/lib/ai-chat";
 import { localSkills, localTaskAction } from "@/lib/pa-skills-local";
+import { simView, snapSkills, snapChart, forecastChart, bigBrainFacts, chartCatalog, chartByKey } from "@/lib/demo-snapshot";
+import { icomView, visitorId } from "@/lib/demo-icom";
+import { getDb } from "@/lib/mongo";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -89,8 +92,11 @@ function factsMessages(q: { pa?: string; question?: string; facts?: string; lang
     `You are the ${pa} of TEST FACTORY CO LTD, a demo garment factory in Cambodia (all people and figures are fake demo data). ` +
     `The person is on the page "${String(q.page?.page || "dashboard").slice(0, 60)}".\n` +
     `RULES: answer ONLY from FACTS. Use the figures exactly as written — never round, change or invent numbers, names or dates. ` +
+    `Never calculate new totals: no multiplying a daily figure into a month, no projecting, no adding lists that may overlap — ` +
+    `if FACTS give the period asked, quote it; if not, quote the figure FACTS have and its period. When FACTS show one count ` +
+    `for a thing (e.g. a chip "Repair queue 3"), give that count. ` +
     `If FACTS do not cover the question, say so in one line and name the page that has it. Short: 2–8 lines, bullets welcome. ` +
-    `Reply in ${lang}${lang === "Khmer" ? " (keep names, codes and $ amounts as written)" : ""}.`;
+    `Reply ONLY in ${lang}${lang === "English" ? "" : ` — every word in ${lang}, including machine, process and department terms; keep only names, order codes, numbers and $ amounts as written`}.`;
   const history: AiMessage[] = (q.history || []).slice(-6).map((h) => ({ role: h.from === "user" ? "user" : "assistant", content: String(h.text || "").slice(0, 600) }));
   return [
     { role: "system", content: sys },
@@ -100,15 +106,19 @@ function factsMessages(q: { pa?: string; question?: string; facts?: string; lang
 }
 
 /** Big Brain without its data service: the M4 answers what it can and never makes up a figure. */
-function bigBrainMessages(question: string, history: { from?: string; text?: string }[], lang: Lang): AiMessage[] {
+function bigBrainMessages(question: string, history: { from?: string; text?: string }[], lang: Lang, facts = bigBrainFacts()): AiMessage[] {
   const sys =
     "You are Big Brain, the boss-level assistant of the Yai platform, shown on the demo factory TEST FACTORY CO LTD " +
     "(a simulated garment factory in Cambodia; all people and figures are fake demo data). Departments each have a PA: " +
     "HR, Accounting, Admin, Sales, CSR, Shipping, MRP, QA, Production, CE, YTM, 4DP, YPI and Social.\n" +
-    "RULES: you have NO live figures right now. Never write a number, date, order code, name or amount as if it were a record. " +
-    "Answer questions about how Yai works, what each department and PA does, and where to look. For a figure, say which " +
-    "department PA or page has it (e.g. 'open the HR PA — Attendance') in one line. Short: 2–6 lines. " +
-    `Reply in ${LANG_NAME[lang]}.`;
+    (facts
+      ? "RULES: answer from FACTS below. Use the figures, codes and dates exactly as written — never invent or round. " +
+        "If FACTS do not cover it, say which department PA has it in one line. "
+      : "RULES: you have NO live figures right now. Never write a number, date, order code, name or amount as if it were a record. " +
+        "For a figure, say which department PA or page has it (e.g. 'open the HR PA — Attendance') in one line. ") +
+    "Short: 2–8 lines, bullets welcome. " +
+    `Reply ONLY in ${LANG_NAME[lang]}${lang === "en" ? "" : ` — translate every word, including machine, process and department terms, into ${LANG_NAME[lang]}; keep only order codes, numbers and $ amounts as written`}.` +
+    (facts ? `\n\nFACTS:\n${facts}` : "");
   return [
     { role: "system", content: sys },
     ...history.slice(-6).map((h) => ({ role: (h.from === "user" ? "user" : "assistant") as "user" | "assistant", content: String(h.text || "").slice(0, 600) })),
@@ -117,9 +127,9 @@ function bigBrainMessages(question: string, history: { from?: string; text?: str
 }
 
 /** POST to the M4 demo service; one retry on a failed or slow call. null = not set or no good answer. */
-async function demoCall(path: string, body: string, t0: number, firstMs = 30000): Promise<{ text: string; type: string } | null> {
+async function demoCall(path: string, body: string, t0: number, firstMs = 30000, tries = 2): Promise<{ text: string; type: string } | null> {
   if (!DEMO_BASE) return null;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < tries; attempt++) {
     const ms = Math.min(attempt === 0 ? firstMs : 15000, left(t0) - 3000);
     if (ms < 3000) return null;
     try {
@@ -133,10 +143,11 @@ async function demoCall(path: string, body: string, t0: number, firstMs = 30000)
       const text = await r.text();
       if (r.ok) return { text, type: r.headers.get("content-type") || "application/json" };
       console.error(`[api/m1/${path}] demo service ${r.status} (try ${attempt + 1}): ${text.slice(0, 200)}`);
+      if (r.status === 503 && /offline/i.test(text)) return null; // the Yai Mac is offline: go straight to the fallback
     } catch (err) {
       console.error(`[api/m1/${path}] demo service failed (try ${attempt + 1}):`, err instanceof Error ? err.message : String(err));
     }
-    if (attempt === 0) await new Promise((res) => setTimeout(res, 800));
+    if (attempt + 1 < tries) await new Promise((res) => setTimeout(res, 800));
   }
   return null;
 }
@@ -152,6 +163,17 @@ async function askM4Twice(messages: AiMessage[], t0: number, firstMs: number) {
 const json = (v: unknown, status = 200, host = "m4") => NextResponse.json(v, { status, headers: { "x-yai-host": host } });
 const passThrough = (r: { text: string; type: string }) =>
   new NextResponse(r.text, { status: 200, headers: { "Content-Type": r.type, "x-yai-host": "m4-demo" } });
+
+/** Snapshot tasks this visitor already approved / rejected / marked done (last 2 days). */
+async function decidedIds(vid: string): Promise<Set<string>> {
+  try {
+    const db = await getDb();
+    const rows = await db.collection("pa_snapshot_decisions").find({ vid, at: { $gte: new Date(Date.now() - 2 * 864e5) } }).project({ id: 1 }).toArray();
+    return new Set(rows.map((r) => String(r.id)));
+  } catch {
+    return new Set();
+  }
+}
 
 export async function POST(req: Request, { params }: { params: { path: string[] } }) {
   const t0 = Date.now();
@@ -200,9 +222,9 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
   if (path === "boss/query") {
     const question = String(q.question || "");
     const lang = pickLang(question, q.lang);
-    const d = await demoCall(path, body, t0, 35000);
+    const d = await demoCall(path, body, t0, 25000, 1);
     if (d) return passThrough(d);
-    const a = question && m4Configured() ? await askM4Twice(bigBrainMessages(question, Array.isArray(q.history) ? q.history : [], lang), t0, 30000) : null;
+    const a = question && m4Configured() ? await askM4Twice(bigBrainMessages(question, Array.isArray(q.history) ? q.history : [], lang), t0, 25000) : null;
     return json({ routed_to: [], answer: a ? a.text : BUSY[lang], pa_answers: [], source: a ? a.source : "busy" });
   }
 
@@ -219,9 +241,17 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
 
   // ── Charts: the demo service draws them from the demo factory; otherwise a clear "no chart" the UI can show.
   if (path === "boss/chart") {
-    const d = await demoCall(path, body, t0, 35000);
-    if (d) return passThrough(d);
+    const d = await demoCall(path, body, t0, 30000, 1);
+    if (d) {
+      let okChart = true;
+      try { const j = JSON.parse(d.text); okChart = !!(j && j.ok !== false && (q.catalog ? Array.isArray(j.charts) && j.charts.length : true)); } catch { okChart = false; }
+      if (okChart) return passThrough(d);
+    }
     const lang = pickLang(String(q.request || ""), q.lang);
+    if (q.catalog) { const cat = chartCatalog(); if (cat) return json(cat, 200, "snapshot"); }
+    if (q.key) { const k = chartByKey(String(q.key)); if (k) return json(k, 200, "snapshot"); }
+    const c = snapChart(String(q.request || q.question || "")) || forecastChart(String(q.request || q.question || ""));
+    if (c) return json(c, 200, "snapshot");
     return json({ ok: false, error: NO_CHART[lang], answer: NO_CHART[lang], source: "busy" }, 200, "none");
   }
 
@@ -229,8 +259,39 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
   //    own pa_tasks records, so a PA's Task view always lists its work; sim/view gets a clear 503 for its screen.
   const d = await demoCall(path, body, t0, path === "sim/view" ? 20000 : 15000);
   if (d) return passThrough(d);
-  if (path === "pa/skills" && !q.task_id) return json(await localSkills(String(q.pa || "all")), 200, "records");
-  if (path === "pa/skills" && q.task_id) return json(await localTaskAction(String(q.task_id), String(q.action || ""), q.by), 200, "records");
+  if (path === "sim/view") {
+    const vid = visitorId(req);
+    const v = String(q.module || "") === "icom" ? await icomView(q, vid) : simView(q);
+    if (v) return json(v, 200, "snapshot");
+  }
+  if (path === "pa/skills" && !q.task_id) {
+    const pa = String(q.pa || "all").toLowerCase();
+    const local = await localSkills(pa, `http://127.0.0.1:${process.env.PORT || 3000}`);
+    if (local.tasks?.length) return json(local, 200, "records");
+    const snap = snapSkills(pa);
+    if (snap) {
+      const done = await decidedIds(visitorId(req));
+      if (done.size) {
+        snap.tasks = (snap.tasks || []).filter((t: { id?: string }) => !done.has(String(t.id)));
+        snap.tasks_count = snap.tasks.length;
+        snap.approvals_count = snap.tasks.filter((t: { kind?: string }) => t.kind === "approval").length;
+        snap.badge = Math.min(snap.badge || 0, snap.tasks_count);
+      }
+      return json(snap, 200, "snapshot");
+    }
+    return json(local, 200, "records");
+  }
+  if (path === "pa/skills" && q.task_id) {
+    const r = await localTaskAction(String(q.task_id), String(q.action || ""), q.by);
+    if (r.ok) return json(r, 200, "records");
+    try {
+      const db = await getDb();
+      await db.collection("pa_snapshot_decisions").insertOne({ vid: visitorId(req), id: String(q.task_id), action: String(q.action || ""), at: new Date() });
+      return json({ ok: true, action: String(q.action || "") }, 200, "snapshot");
+    } catch {
+      return json(r, 200, "records");
+    }
+  }
   return NextResponse.json(
     { ok: false, error: "This data is not available right now. Please try again in a moment." },
     { status: 503, headers: { "x-yai-host": DEMO_BASE ? "m4-demo-down" : "m4-demo-unset" } }

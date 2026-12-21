@@ -33,6 +33,15 @@ async function loadPa(slug) {
   if (hit && Date.now() - hit.at < 45e3) return hit.v;
   const [counts, skills] = await Promise.all([get(`/api/notifications/${slug}`), post("/api/m1/pa/skills", { pa: slug })]);
   const v = { counts: counts?.ok ? counts.counts || {} : {}, skills: skills?.ok ? skills : null };
+  if (slug === "admin") {
+    // Admin's own lists, so every Admin chip carries a live count (cars waiting, fire-alarm events open, CCTV open).
+    const [cars, fire, cctv] = await Promise.all([get("/api/car-bookings"), get("/api/fire-alarm-events"), get("/api/cctv-incidents")]);
+    v.extra = {
+      cars: (cars?.items || []).filter((x) => x.status === "pending").length,
+      fire: (fire?.items || []).filter((x) => x.status !== "closed").length,
+      cctv: (cctv?.items || []).filter((x) => x.status === "open").length,
+    };
+  }
   cache.set(slug, { at: Date.now(), v });
   return v;
 }
@@ -59,12 +68,12 @@ const EXTRA = {
     chips: (d) => {
       const bm = belowMin().length;
       return [
-        { text: "My shop orders", label: `My shop orders${d.counts["Y Shop orders"] != null ? ` ${d.counts["Y Shop orders"]}` : ""}` },
+        { text: "My shop orders", label: `My shop orders${d.counts["Y Shop orders"] ? ` ${d.counts["Y Shop orders"]}` : ""}` },
         { text: "Below minimum stock", label: `Below minimum ${bm}`, alert: bm > 0 },
-        { text: "Stock", label: "Stock" },
-        { text: "Car bookings", label: "Cars", after: true },
-        { text: "Fire alarm", label: "Fire alarm", after: true },
-        { text: "CCTV incidents", label: "CCTV", after: true },
+        { text: "Stock", label: `Stock ${[...lowStockProducts, ...healthyStockProducts].length}` },
+        { text: "Car bookings", label: `Cars${d.extra ? ` ${d.extra.cars}` : ""}`, alert: (d.extra?.cars || 0) > 0, after: true },
+        { text: "Fire alarm", label: `Fire alarm${d.extra ? ` ${d.extra.fire}` : ""}`, alert: (d.extra?.fire || 0) > 0, after: true },
+        { text: "CCTV incidents", label: `CCTV${d.extra ? ` ${d.extra.cctv}` : ""}`, alert: (d.extra?.cctv || 0) > 0, after: true },
       ];
     },
     answers: [
@@ -132,7 +141,7 @@ export async function paLiveChips(slug) {
 
 /* ---------------- answers ---------------- */
 function skillsText(s, what) {
-  if (!s) return "The task feed is not reachable right now.";
+  if (!s) return "No tasks or alerts right now.";
   const tasks = s.tasks || []; const alerts = s.alerts || []; const rem = s.reminders || []; const fc = s.forecasts || [];
   const parts = [];
   if (!what || what === "tasks") parts.push(`✅ Tasks & approvals: ${tasks.length}\n${list(tasks.map((t) => `• ${clip(t.title, 110)}${t.due ? ` · due ${t.due}` : ""}${t.priority === "high" ? " · ⚠️ high" : ""}`), 6)}`);
@@ -177,7 +186,13 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
   const page = getPaPageContext();
   const d = await loadPa(slug);
   const named = Object.keys(d.counts).find((k) => t.includes(k.toLowerCase())) || null; // the chip's own name, said in full
-  if (!topic) topic = named || Object.keys(d.counts).find((k) => TOPIC_WORDS[k]?.test(t)) || null;
+  // a chip's topic named in other words ("samples waiting for buyer approval" → "Sample & buyer approval status")
+  const STOP = new Set(["the", "and", "for", "are", "how", "many", "what", "which", "with", "today", "this", "that", "from", "waiting", "open", "show", "list", "latest"]);
+  const stem = (w) => w.replace(/(ies)$/, "y").replace(/(es|s)$/, "");
+  const sig = (x) => new Set(String(x).toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w)).map(stem));
+  const qWords = sig(t);
+  const fuzzy = Object.keys(d.counts).map((k) => [k, [...sig(k)].filter((w) => qWords.has(w)).length]).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+  if (!topic) topic = named || fuzzy || Object.keys(d.counts).find((k) => TOPIC_WORDS[k]?.test(t)) || null;
 
   let exact = null;
   const own = (EXTRA[slug]?.answers || []).find(([re]) => re.test(t));
@@ -188,18 +203,23 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
       (pt && d.counts[pt] != null ? `${pt}: ${d.counts[pt]} open\n${list((await items(slug, pt)).map(itemLine), 6)}` : skillsText(d.skills, "tasks"));
     exact = `📍 You are on **${page.page}**${page.month ? ` · ${page.month}` : ""}.\n\n${body}`;
   } else if (own) exact = await own[1](d);
-  else if (named) {
+  else if (named || fuzzy) {
+    const named_ = named || fuzzy;
+    const xs = await items(slug, named_);
+    exact = `📌 ${named_}: ${d.counts[named_] ?? xs.length} open\n\n${list(xs.map(itemLine))}`;
+  }
+  else if (false) {
     const xs = await items(slug, named);
     exact = `📌 ${named}: ${d.counts[named] ?? xs.length} open\n\n${list(xs.map(itemLine))}`;
   }
-  else if (/to approve|approv|task|pending for me|what do i do/.test(t)) exact = skillsText(d.skills, "tasks");
+  else if (/\btasks?\b|to approve|my approvals?|pending for me|what do i do/.test(t)) exact = skillsText(d.skills, "tasks");
   else if (/alert|urgent|problem|risk/.test(t)) exact = skillsText(d.skills, "alerts");
   else if (/remind|meeting|deadline|this week|due/.test(t)) exact = skillsText(d.skills, "reminders");
   else if (/forecast|trend|next week|predict/.test(t)) exact = skillsText(d.skills, "forecasts");
   else if (topic) {
     const xs = await items(slug, topic);
     exact = `📌 ${topic}: ${d.counts[topic] ?? xs.length} open\n\n${list(xs.map(itemLine))}`;
-  } else if (/summary|overview|status|today|everything/.test(t)) exact = skillsText(d.skills);
+  } else if (/\b(summary|overview|everything)\b|^status\b/.test(t)) exact = skillsText(d.skills);
 
   if (exact && lang === "en") return { text: exact, source: "records" };
   const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully, keep codes):\n${exact}` : await factsBlock(slug, d, page, topic);

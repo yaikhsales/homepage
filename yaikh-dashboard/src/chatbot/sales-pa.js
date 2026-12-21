@@ -29,6 +29,27 @@ export const SALES_PA_STARTERS = [
   { text: "Top clients 2026" },
 ];
 
+const isGreeting = (txt) => /^👋 I'm the Sales PA/.test(txt);
+
+/** Khmer / Chinese, and English questions the records do not recognise: the Sales records as FACTS, worded by the
+ *  M4 (/api/m1/pa/query) in the asked language. Falls back to the English records answer. */
+export async function salesPaAnswerAny(message, uiLang = "en") {
+  const raw = String(message || "");
+  const lang = /[\u1780-\u17FF]/.test(raw) ? "km" : /[\u4E00-\u9FFF]/.test(raw) ? "zh" : uiLang === "kh" ? "km" : uiLang === "ch" ? "zh" : "en";
+  const exact = await salesPaAnswer(raw);
+  if (lang === "en" && !isGreeting(exact)) return exact;
+  const base = await Promise.all(["summary", "how many live contracts", "contracts expiring", "follow-ups", "unpaid subscriptions", "meetings this week", "pipeline", "top clients"].map((q) => salesPaAnswer(q).catch(() => "")));
+  const facts = (isGreeting(exact) ? base : [`ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully, keep codes):\n${exact}`, ...base]).filter(Boolean).join("\n\n").slice(0, 9000);
+  try {
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 58000);
+    const r = await fetch("/api/m1/pa/query", { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pa: "sales", question: raw, lang, facts, page: { page: "Sales" } }) });
+    clearTimeout(timer);
+    const j = r.ok ? await r.json() : null;
+    if (typeof j?.answer === "string" && j.answer.trim()) return j.answer.trim();
+  } catch (e) { /* records below */ }
+  return exact;
+}
+
 export async function salesPaAnswer(message) {
   const d = await load();
   const t = String(message || "").toLowerCase();
@@ -56,6 +77,12 @@ export async function salesPaAnswer(message) {
     const rows = sf.companies.filter((c) => c.stage === "test" && c.domain).map((c) => ({ c, left: c.domain.test_to ? days(today, c.domain.test_to) : null }))
       .sort((a, b) => (a.left ?? 999) - (b.left ?? 999));
     return `🌐 Test demos (stage 4): ${rows.length}\n\n` + rows.map(({ c, left }) => `• ${c.domain.domain} · ${c.domain.status}${left == null ? " · not issued yet" : left < 0 ? ` · ended ${-left} days ago` : ` · ${left} days left`} · ${c.domain.users_invited} users`).join("\n");
+  }
+  if (sf && /(live|active|running|signed|current|how many).*contract|contract.*(live|active|running|signed)/.test(t) && !/expir|renew/.test(t)) {
+    const live = sf.contracts.filter((c) => !["draft", "expired", "terminated", "cancelled"].includes(c.status) && (!c.end || c.end >= today));
+    const by = {}; live.forEach((c) => { by[c.status || "active"] = (by[c.status || "active"] || 0) + 1; });
+    return `📄 Live contracts: ${live.length}${Object.keys(by).length > 1 ? ` (${Object.entries(by).map(([k, n]) => `${k} ${n}`).join(" · ")})` : ""}\n\n` +
+      live.slice(0, 12).map((c) => `• ${c.no} · ${sfName(c.company)}${c.end ? ` · ends ${c.end}` : ""}`).join("\n");
   }
   if (sf && /contract.*(expir|renew)|expir.*contract|renewal|mou/.test(t)) {
     const end = (x) => x.end || x.expiry;

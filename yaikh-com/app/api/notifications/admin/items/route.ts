@@ -2,6 +2,7 @@
 
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongo";
+import { adminSnapshotItems } from "@/lib/demo-snapshot";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -79,6 +80,10 @@ export async function GET(req: Request) {
       .limit(50)
       .toArray();
 
+    if (!items.length) {
+      const snap = adminSnapshotItems(topic);
+      if (snap) return NextResponse.json({ ok: true, topic, collection: cfg.collection, nextStatusMap: cfg.nextStatusMap, items: snap, source: "snapshot" });
+    }
     return NextResponse.json({
       ok: true,
       topic,

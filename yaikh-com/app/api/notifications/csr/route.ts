@@ -12,12 +12,14 @@
  */
 
 import { NextResponse } from "next/server";
+import { snapSkills } from "@/lib/demo-snapshot";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const M1_URL = (process.env.M1_LLM_URL || "").replace(/\/$/, "");
-const M1_TOKEN = process.env.M1_LLM_TOKEN || "";
+// 2026-12-21: the M1 is retired — the CSR skills come from the M4 demo service (DEMO_AI_BASE), else the demo snapshot.
+const M1_URL = (process.env.DEMO_AI_BASE || "").replace(/\/$/, "");
+const M1_TOKEN = process.env.DEMO_AI_TOKEN || process.env.AI_LLM_TOKEN || "";
 const TIMEOUT_MS = Number(process.env.M1_LLM_TIMEOUT_MS || 20000);
 
 type Item = { link?: string; refs?: unknown; count?: number };
@@ -26,7 +28,9 @@ type Skills = { ok?: boolean; alerts?: Item[]; reminders?: Item[]; tasks?: Item[
 const linksTo = (x: Item, topic: string) => typeof x.link === "string" && x.link.includes(`/csr/${topic}`);
 
 export async function GET() {
+  const snap = snapSkills("csr") as Skills | null;
   if (!M1_URL || !M1_TOKEN) {
+    if (snap) return NextResponse.json({ ok: true, counts: countsOf(snap), source: "snapshot" });
     return NextResponse.json({ ok: false, error: "The CSR counts are unavailable right now." }, { status: 503 });
   }
   const ctl = new AbortController();
@@ -41,9 +45,22 @@ export async function GET() {
     });
     if (!upstream.ok) {
       console.error(`[api/notifications/csr] upstream ${upstream.status}`);
+      if (snap) return NextResponse.json({ ok: true, counts: countsOf(snap), source: "snapshot" });
       return NextResponse.json({ ok: false, error: "The CSR counts are unavailable right now." }, { status: 503 });
     }
     const s = (await upstream.json()) as Skills;
+    return NextResponse.json({ ok: true, counts: countsOf(s), source: "m4-demo/pa/skills" });
+  } catch (err) {
+    console.error("[api/notifications/csr]", err instanceof Error ? err.message : String(err));
+    if (snap) return NextResponse.json({ ok: true, counts: countsOf(snap), source: "snapshot" });
+    return NextResponse.json({ ok: false, error: "The CSR counts are unavailable right now." }, { status: 503 });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function countsOf(s: Skills): Record<string, number> {
+  {
     const alerts = s.alerts || [], reminders = s.reminders || [], tasks = s.tasks || [], forecasts = s.forecasts || [];
     const all = [...alerts, ...reminders, ...tasks, ...forecasts];
 
@@ -58,11 +75,6 @@ export async function GET() {
       "Compliance audits":      [...tasks, ...reminders].filter((x) => linksTo(x, "digital-audit") || linksTo(x, "audit")).length,
       "Environmental alerts":   alerts.length,
     };
-    return NextResponse.json({ ok: true, counts, source: "m1/pa/skills" });
-  } catch (err) {
-    console.error("[api/notifications/csr]", err instanceof Error ? err.message : String(err));
-    return NextResponse.json({ ok: false, error: "The CSR counts are unavailable right now." }, { status: 503 });
-  } finally {
-    clearTimeout(timer);
+    return counts;
   }
 }

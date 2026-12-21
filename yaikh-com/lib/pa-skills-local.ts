@@ -14,7 +14,26 @@ const ymd = (d?: Date | string) => {
   return Number.isNaN(x.getTime()) ? null : x.toISOString().slice(0, 10);
 };
 
-export async function localSkills(paRaw: string) {
+/** Accounting / HR / Admin / CSR keep their work in their own collections: read it through their own
+ * /api/notifications routes (counts per topic, then the open items) and turn it into pa_tasks-shaped rows. */
+async function staticRows(pa: string, origin: string): Promise<T[]> {
+  const get = async (u: string) => {
+    try { const r = await fetch(u, { cache: "no-store", signal: AbortSignal.timeout(8000) }); return r.ok ? await r.json() : null; } catch { return null; }
+  };
+  const c = await get(`${origin}/api/notifications/${pa}`);
+  const topics = Object.entries((c?.counts || {}) as Record<string, number>).filter(([, n]) => Number(n) > 0).map(([k]) => k);
+  const lists = await Promise.all(topics.map((t) => get(`${origin}/api/notifications/${pa}/items?topic=${encodeURIComponent(t)}`)));
+  const out: T[] = [];
+  lists.forEach((l, i) => (l?.items || []).slice(0, 10).forEach((x: Record<string, any>, j: number) => out.push({
+    _id: x._id || `${pa}-${i}-${j}`, pa, pill: topics[i], item_id: x.no || x.title || "",
+    summary: String(x.description || x.note || x.purpose || x.summary || x.subject || "").slice(0, 120),
+    origin_pa: x.dept || pa, requester: x.requester?.name || x.requester || "", status: x.status || "pending",
+    created_at: x.created_at || x.date, deadline: x.deadline || x.due || x.date,
+  })));
+  return out;
+}
+
+export async function localSkills(paRaw: string, origin = "") {
   const pa = String(paRaw || "all").toLowerCase();
   const now = Date.now();
   const empty = { ok: true, pa, as_of: new Date().toISOString(), simulated: true, source: "records", badge: 0, tasks: [], tasks_count: 0, approvals_count: 0, alerts: [], reminders: [], forecasts: [] };
@@ -31,6 +50,7 @@ export async function localSkills(paRaw: string) {
     console.error("[pa-skills-local]", err instanceof Error ? err.message : String(err));
     return empty;
   }
+  if (!rows.length && origin && ["accounting", "hr", "admin", "csr"].includes(pa)) rows = await staticRows(pa, origin);
   if (!rows.length) return empty;
 
   const link = (p?: string) => `/dashboard/${p || pa}`;

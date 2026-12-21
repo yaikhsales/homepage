@@ -11,11 +11,12 @@ import {
     Menu, Trash2, ChevronRight, ChevronDown, Volume2
 } from 'lucide-react';
 import { generateGeminiResponse, generateDirectGeminiResponse, generateChatResponse, generatePAOrChat, shouldUseGemini } from './gemini-api';
-import { salesPaAnswer, SALES_PA_STARTERS } from './sales-pa';
+import { salesPaAnswer, salesPaAnswerAny, SALES_PA_STARTERS } from './sales-pa';
 import { hrPaAnswer, hrPaChips } from './HR-PA/hr-pa';
 import { cePaAnswer, cePaChips } from './CE-PA/ce-pa';
 import { paLiveAnswer, paLiveChips, PA_NAME } from './pa-live';
 import StillThinking from './StillThinking';
+import PaGreeting from './PaGreeting';
 // A short "busy" reply gets a Retry button (Gamini 2026-12-21: a PA must never leave you stuck).
 const BUSY_RE = /Yai Mac is busy|ម៉ាស៊ីន Yai|Yai Mac 正忙|could not read|not reachable|unavailable right now|heavy load/i;
 const retryIfBusy = (text, message) => (BUSY_RE.test(String(text || '')) ? { retry: message } : {});
@@ -1812,9 +1813,19 @@ const PhoneFrame = ({
                         {/* Content Area */}
                         <div className="pa-conversation flex-1 overflow-y-auto overflow-x-hidden px-6 py-8 min-h-0">
                             {!hasMessages ? (
-                                // Welcome Screen — greeting removed, land straight on topic pills.
-                                <div className="space-y-6 pt-8">
-                                    <div />
+                                // Welcome Screen — the PA's own greeting (name, role, live summary), then its chips (2026-12-21).
+                                <div className="space-y-4 pt-4">
+                                    {(notifSlug || PA_SLUG_BY_BOT[botId] || botId === 'sales-bot') ? (
+                                        <PaGreeting
+                                            slug={botId === 'sales-bot' ? 'sales' : (PA_SLUG_BY_BOT[botId] || notifSlug)}
+                                            name={bot?.name || 'PA'}
+                                            langCode={currentLanguageCode}
+                                            counts={{ ...(liveChips?.counts || {}), ...(notifCounts || {}) }}
+                                            chips={liveChips?.chips}
+                                            skills={paSkills}
+                                            t={t}
+                                        />
+                                    ) : <div />}
                                     {/* Legacy module-box flow disabled for the new 13-agent set —
                                         all bots now render their own `suggestedActions` uniformly. */}
                                     {false ? (
@@ -2505,7 +2516,15 @@ const PhoneFrame = ({
                 <div ref={measurePaOverlay} style={{ top: paOverlayBox.top, left: paOverlayBox.left, width: paOverlayBox.width, height: paOverlayBox.height }} className="absolute z-30 overflow-y-auto bg-white px-3 pb-4 rounded-b-3xl">
                     <div className="sticky top-0 z-10 -mx-3 mb-2 px-3 py-2 bg-white/95 backdrop-blur border-b border-gray-100"><button onClick={() => setSkillsOpen(false)} className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900">← Back to PA</button></div>
                     {paSkills ? (
-                        <PaSkills data={paSkills} loading={paSkillsLoading} onRefresh={reloadPaSkills} onTaskAction={paSkillsAct} onOpenLink={(l) => { setSkillsOpen(false); if (onClose) onClose(); navigateTo(l); }} />
+                        <>
+                            {paSkills.offline && (
+                                <div className="mb-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 flex items-center justify-between gap-2">
+                                    <span>The department feed did not answer in time.</span>
+                                    <button onClick={reloadPaSkills} className="shrink-0 rounded-lg bg-amber-600 px-2.5 py-1 font-semibold text-white hover:bg-amber-700">↻ Retry</button>
+                                </div>
+                            )}
+                            <PaSkills data={paSkills} loading={paSkillsLoading} onRefresh={reloadPaSkills} onTaskAction={paSkillsAct} onOpenLink={(l) => { setSkillsOpen(false); if (onClose) onClose(); navigateTo(l); }} />
+                        </>
                     ) : (
                         <div className="text-xs text-gray-400 text-center pt-10">Loading the department feed…</div>
                     )}
@@ -3927,8 +3946,9 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
             }
         }
         
-        // Handle Admin PA module selection
-        if (botId === 'admin-bot') {
+        // Handle Admin PA module selection — retired 2026-12-21: the Admin PA answers free text itself (pa-live.js,
+        // M4 method); the old "Selected: … module. Choose an action below" picker no longer catches questions.
+        if (botId === 'admin-bot' && !PA_SLUG_BY_BOT[botId]) {
             const messageLower = message.toLowerCase().trim();
             
             // Only allow module switching if explicitly requested
@@ -4248,7 +4268,7 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
 
             // Sales PA: every answer is computed from the Sales module's own records.
             if (botId === 'sales-bot') {
-                try { botResponse = await salesPaAnswer(message); hasPredefinedResponse = true; }
+                try { botResponse = await salesPaAnswerAny(message, botLanguages[botId]?.code); hasPredefinedResponse = true; }
                 catch (e) { botResponse = 'I could not read the Sales records just now. Please try again in a moment.'; hasPredefinedResponse = true; }
             }
 

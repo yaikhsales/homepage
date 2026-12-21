@@ -9,6 +9,8 @@ import { salesSkills } from "./sales-pa";
 
 const API = (process.env.REACT_APP_M1_LLM_URL || "/api/m1").replace(/\/$/, "");
 
+const OFFLINE = (pa) => ({ ok: true, pa, offline: true, badge: 0, tasks: [], tasks_count: 0, approvals_count: 0, alerts: [], reminders: [], forecasts: [] });
+
 export const usePaSkills = (pa) => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -18,10 +20,13 @@ export const usePaSkills = (pa) => {
     try {
       // Sales has no feed on the M1: its Task view is built from the Sales records (sales-pa.js).
       if (pa === "sales") { setData(await salesSkills()); return; }
-      const r = await fetch(`${API}/pa/skills`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pa }) });
+      // 2026-12-21: never a permanent "Loading…" — 12 s cap, then an empty feed marked offline (the view offers Retry).
+      const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 12000);
+      const r = await fetch(`${API}/pa/skills`, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pa }) });
+      clearTimeout(timer);
       const j = await r.json();
-      setData(r.ok && j && j.ok ? j : null);
-    } catch (e) { setData(null); }
+      setData(r.ok && j && j.ok ? j : OFFLINE(pa));
+    } catch (e) { setData((prev) => (prev && !prev.offline ? prev : OFFLINE(pa))); }
     finally { setLoading(false); }
   }, [pa]);
   useEffect(() => { load(); const t = setInterval(load, 60000); return () => clearInterval(t); }, [load]);
