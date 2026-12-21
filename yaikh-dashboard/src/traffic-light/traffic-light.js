@@ -21,10 +21,10 @@ const TrafficLight = ({ onBack }) => {
         console.log('Refreshing data...');
     };
 
-    // Generate data for Lines 1-30
+    // Generate data for Lines 1-7 (the demo factory's 7 sewing lines)
     const generateLineData = (prefix) => {
         const data = {};
-        for (let i = 1; i <= 30; i++) {
+        for (let i = 1; i <= 7; i++) {
             data[`Line ${i}`] = [
                 `${prefix}${i}-1 YAIAA80-1`,
                 `${prefix}${i}-2 YAIAA80-1`,

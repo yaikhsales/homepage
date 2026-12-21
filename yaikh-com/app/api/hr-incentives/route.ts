@@ -237,7 +237,7 @@ async function seedSpecial() {
     const st = stat(date, i);
     docs.push(await special("driver", { no: p.no, name: p.name_en, date, route: trips[i][0], km: trips[i][1], passenger: trips[i][2] }, R, st.s, "Admin Supervisor (demo)", { ...st.extra, demo: true }));
   }
-  const works = [["holiday", 6, "Boiler service on the public holiday"], ["offpeak", 3, "Rewire Sewing Line 12 after shift"], ["offpeak", 4, "Compressor repair at night"], ["holiday", 8, "Generator check, Sunday"], ["offpeak", 2.5, "Replace lights, Cutting"], ["holiday", 5, "Steam iron line overhaul"], ["offpeak", 3, "Emergency pump repair"], ["offpeak", 4, "Install new sewing machines, Line 21"]] as const;
+  const works = [["holiday", 6, "Boiler service on the public holiday"], ["offpeak", 3, "Rewire Sewing Line 5 after shift"], ["offpeak", 4, "Compressor repair at night"], ["holiday", 8, "Generator check, Sunday"], ["offpeak", 2.5, "Replace lights, Cutting"], ["holiday", 5, "Steam iron line overhaul"], ["offpeak", 3, "Emergency pump repair"], ["offpeak", 4, "Install new sewing machines, Line 7"]] as const;
   for (let i = 0; i < works.length && fixers.length; i++) {
     const p = fixers[(i * 3) % fixers.length], date = addDays(start, 1 + i * 3);
     if (date > now) break;

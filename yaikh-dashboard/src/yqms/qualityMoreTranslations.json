@@ -2953,12 +2953,12 @@
     "Resulta ng depekto",
     "Hasil kecacatan"
   ],
-  "Defect spike detected Line 12": [
-    "ខ្សែបន្ទាត់ 12 បានរកឃើញកំហុសឆ្គង",
-    "检测到缺陷尖峰 第 12 行",
-    "Phát hiện lỗi tăng đột biến Dòng 12",
-    "May nakitang spike ng depekto sa Linya 12",
-    "Pancang kecacatan dikesan Talian 12"
+  "Defect spike detected Line 5": [
+    "ខ្សែបន្ទាត់ 5 បានរកឃើញកំហុសឆ្គង",
+    "检测到缺陷尖峰 第 5 行",
+    "Phát hiện lỗi tăng đột biến Dòng 5",
+    "May nakitang spike ng depekto sa Linya 5",
+    "Pancang kecacatan dikesan Talian 5"
   ],
   "Defective-piece acceptance limit exceeded.": [
     "លើសកម្រិតនៃការទទួលយកដុំដែលមានបញ្ហា។",
@@ -5760,12 +5760,12 @@
     "Linya 06",
     "Talian 06"
   ],
-  "Line 27 · hold rack": [
-    "ជួរទី 27 · កាន់ rack",
-    "27号线·保持架",
-    "Dòng 27 · giá giữ hàng",
-    "Linya 27 · hawakan ang rack",
-    "Baris 27 · pegang rak"
+  "Line 06 · hold rack": [
+    "ជួរទី 06 · កាន់ rack",
+    "06号线·保持架",
+    "Dòng 06 · giá giữ hàng",
+    "Linya 06 · hawakan ang rack",
+    "Baris 06 · pegang rak"
   ],
   "Line ID / Style": [
     "លេខសម្គាល់បន្ទាត់ / រចនាប័ទ្ម",

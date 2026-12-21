@@ -35,7 +35,7 @@ const CallOut = () => {
     });
     const generateLineData = () => {
         const data = {};
-        for (let i = 1; i <= 30; i++) data[`Line ${i}`] = pattern(i, 3);
+        for (let i = 1; i <= 7; i++) data[`Line ${i}`] = pattern(i, 3); // 7 sewing lines (L01–L07), as in HR
         return data;
     };
     const worst = (items) => (items.some(x => x.status === 'red') ? 'red' : items.some(x => x.status === 'orange') ? 'orange' : 'green');

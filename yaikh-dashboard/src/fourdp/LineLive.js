@@ -29,7 +29,7 @@ const LineLive = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [topRef, topPad] = useScreenTop();
-  const n = Math.min(32, Math.max(1, parseInt(String(line || "L01").replace(/\D/g, ""), 10) || 1));
+  const n = Math.min(7, Math.max(1, parseInt(String(line || "L01").replace(/\D/g, ""), 10) || 1));
   const id = `L${String(n).padStart(2, "0")}`;
 
   const load = useCallback(async () => {
@@ -51,7 +51,7 @@ const LineLive = () => {
 
   const st = (d && d.stations) || [];
   const bad = withSteps(st).filter((x) => x.status === "red" || x.status === "orange");
-  const go = (k) => navigate(`/dashboard/4dp/line/L${String(((n - 1 + k + 32) % 32) + 1).padStart(2, "0")}`);
+  const go = (k) => navigate(`/dashboard/4dp/line/L${String(((n - 1 + k + 7) % 7) + 1).padStart(2, "0")}`);
 
   return (
     <div ref={topRef} style={{ paddingTop: topPad }} className="yai-pa-aware min-h-screen bg-slate-900 text-slate-200 px-4 md:px-6 pb-6 font-sans">

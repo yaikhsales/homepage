@@ -247,7 +247,7 @@ const YQMSGlobalDashboard = ({ onBack }) => {
                 },
                 {
                   type: "Warning",
-                  msg: "Defect spike detected Line 12",
+                  msg: "Defect spike detected Line 5",
                   time: "14m ago",
                   color: "bg-amber-500",
                 },

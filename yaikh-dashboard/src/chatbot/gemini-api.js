@@ -71,7 +71,7 @@ const SKILLS_STUB = (pa = "all") => ({
   alerts: [
     { id: "4dp-ypi-YAIAA7", dept: "4dp", label: "YAIAA7 — sample rejected, cutting may slip 7 days", count: 1, severity: "red", refs: ["YAIAA7"], link: "/dashboard/4dp/master-plan" },
     { id: "qa-aql-YAIBB2", dept: "qa", label: "YAIBB2 — AQL 2.5 fail on final, 1 lot held", count: 1, severity: "red", refs: ["YAIBB2"], link: "/dashboard/yqms/dashboard" },
-    { id: "ytm-pm-L12", dept: "ytm", label: "Line 12 — PM overdue 2 days", count: 1, severity: "amber", refs: ["L12"], link: "/dashboard/ytm" },
+    { id: "ytm-pm-L05", dept: "ytm", label: "Line 5 — PM overdue 2 days", count: 1, severity: "amber", refs: ["L05"], link: "/dashboard/ytm" },
   ],
   reminders: [
     { id: "4dp-ppm-YAIAA3", dept: "4dp", type: "meeting", title: "PP meeting — YAIAA3", when: STUB_TODAY(), time: "morning", from: null, refs: ["YAIAA3"], link: "/dashboard/4dp/line-plan-ta" },

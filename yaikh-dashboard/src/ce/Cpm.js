@@ -1,5 +1,5 @@
 // CE · CPM — cost per minute, Gamini's meaning: the month's factory cost ÷ the earned minutes.
-// TOP: a strip like YWIP's, numbers only — warehouse → fabric wh → accessory wh → cutting → L01…L32 →
+// TOP: a strip like YWIP's, numbers only — warehouse → fabric wh → accessory wh → cutting → L01…L07 →
 // finishing → packing, overhead apart — each section's CPM for the period against its plan, red only when
 // over plan. A now / week / month toggle. The big running CPM against plan, budget, cost to date, earned
 // minutes vs plan, efficiency, the projected month. A stock-style chart of the last 12 months (weekly
