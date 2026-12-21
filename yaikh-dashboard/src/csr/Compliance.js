@@ -497,11 +497,11 @@ const Inspections = ({ items, t, category, title, sub }) => {
       <CrudTable kind="inspection" title={title} sub={sub} addLabel="Add inspection plan"
         chips={[["Overdue", "Overdue", n("Overdue"), "red"], ["Due soon", "Due in 7 days", n("Due soon"), "amber"], ["On schedule", "On schedule", n("On schedule"), "green"]]} chip={chip} setChip={setChip}
         rows={all.filter((r) => !chip || st(r) === chip)}
-        extraActions={(r) => <button onClick={() => setDoing(r)} className="inline-flex h-7 items-center gap-1 rounded-lg bg-emerald-600 px-2 text-[12px] font-bold text-white hover:bg-emerald-700"><ListChecks size={13} />Do inspection</button>}
+        extraActions={(r) => <button onClick={() => setDoing(r)} className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-lg bg-emerald-600 px-2 text-[12px] font-bold text-white hover:bg-emerald-700"><ListChecks size={13} />Do inspection</button>}
         cols={[
           { k: "name", label: "Inspection plan", render: (r) => <div><div className="font-bold">{r.name}</div><div className="text-[11px] text-slate-500">{(r.checklist || []).length} checklist items · {r.inspector || "—"}</div></div> },
           ...(category ? [] : [{ k: "category", label: "Category", render: (r) => <Pill s={r.category} tone="violet" /> }]),
-          { k: "area", label: "Building" }, { k: "frequency", label: "Frequency" },
+          { k: "area", label: "Building", cls: "whitespace-nowrap" }, { k: "frequency", label: "Frequency" },
           { k: "last", label: "Last done", render: (r) => <span className="whitespace-nowrap tabular-nums">{fmt(r.last)}</span> },
           { k: "next", label: "Next due", render: (r) => <span className={`whitespace-nowrap font-bold tabular-nums ${inspOverdue(r, t) ? "text-rose-600" : ""}`}>{fmt(r.next)}</span> },
           { k: "result", label: "Result", render: (r) => <Pill s={r.result} /> },
@@ -669,14 +669,14 @@ const Overview = ({ F, t, go }) => {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi title="Audits in the next 60 days" n={F.in60.length} onClick={() => go("audit-schedule")}
           lines={F.next ? <><span>Next:</span> {F.next.title} · {fmtShort(F.next.date)}</> : <span>No audit planned</span>}
-          chip={F.next ? `Next audit in ${nextIn} days` : null} chipTone={nextIn !== null && nextIn <= 30 ? "red" : "amber"} />
+          chip={F.next ? <><span>Next audit in</span> <span>{nextIn}</span> <span>days</span></> : null} chipTone={nextIn !== null && nextIn <= 30 ? "red" : "amber"} />
         <Kpi title="Open findings (CAP)" n={F.openF.length} onClick={() => go("audit-program")}
           lines={<><span className="tabular-nums">{F.findLate.length}</span> <span>overdue</span> · <span className="tabular-nums">{F.findAwait.length}</span> <span>awaiting verification</span></>}
           chip={F.openF.length ? "Follow up corrective actions" : "No open findings"} chipTone={F.findLate.length ? "red" : F.openF.length ? "amber" : "green"} />
         <Kpi title="Certificates needing action" n={F.needAction.length} onClick={() => go("certificates")}
           lines={<><span className="tabular-nums">{F.expired.length}</span> <span>expired</span> · <span className="tabular-nums">{F.expiring.length}</span> <span>expiring in 90 days</span></>}
           chip={F.expired.length ? "Renew expired permit" : F.expiring.length ? "Plan renewals" : "All certificates valid"} chipTone={F.expired.length ? "red" : F.expiring.length ? "amber" : "green"} />
-        <Kpi title={`Inspections in ${MONTH[+t.slice(5, 7) - 1]}`} n={F.doneMonth.length} onClick={() => go("inspection-dashboard")}
+        <Kpi title={<><span>Inspections in</span> <span>{MONTH[+t.slice(5, 7) - 1]}</span></>} n={F.doneMonth.length} onClick={() => go("inspection-dashboard")}
           lines={<><span className="tabular-nums">{F.inspLate.length}</span> <span>plans overdue</span> · <span className="tabular-nums">{F.failedMonth}</span> <span>failed items this month</span></>}
           chip={F.inspLate.length ? "Overdue inspections" : "No overdue inspections"} chipTone={F.inspLate.length ? "red" : "green"} />
       </div>
