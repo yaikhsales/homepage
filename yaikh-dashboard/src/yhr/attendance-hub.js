@@ -182,7 +182,7 @@ export default function AttendanceHub() {
       </div>
 
       {tab === "daily" ? (
-        <div className="flex-1 overflow-hidden bg-slate-50 flex flex-col min-h-0"><AttendanceDaily initialView={view === "logs" || view === "review" ? view : "daily"} onBack={() => setTab("staff")} /></div>
+        <div className="flex-1 overflow-hidden bg-slate-50 flex flex-col min-h-0"><AttendanceDaily initialView={view === "logs" || view === "review" ? view : "daily"} /></div>
       ) : (
       <div className="flex-1 overflow-hidden bg-slate-50 flex">
         {tab !== "gp" && (

@@ -213,11 +213,13 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
         ))}
       </div>
 
+      {/* Logs and Review are sub-tabs of the Daily report: the top-bar Back returns to the Daily report first
+          (then to YHR). Hidden; the top-bar arrow drives it (Gamini 2026-12-21). */}
+      {view !== "daily" && <button type="button" data-yai-back="1" aria-hidden="true" tabIndex={-1} onClick={() => setView("daily")} className="hidden">Back</button>}
       {view === "review" ? <div className="flex-1 min-h-0"><AttendanceReview /></div> : (<>
       <div className="p-2.5 md:p-3 shrink-0">
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm px-3 py-2.5 flex flex-wrap items-end gap-2">
           <div className="flex items-center gap-2 mr-auto self-center min-w-0">
-            {onBack && <button onClick={onBack} className="h-8 flex items-center gap-1 px-2.5 rounded-md bg-slate-900 text-white text-xs font-bold"><ChevronLeft size={14} />Back</button>}
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shrink-0"><ScanFace size={17} /></div>
             <div className="min-w-0">
               <div className="text-[13px] md:text-sm font-black text-slate-800 uppercase tracking-tight leading-tight">AI CAM face detection record daily report</div>
