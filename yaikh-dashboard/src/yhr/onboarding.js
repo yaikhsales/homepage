@@ -676,9 +676,10 @@ function EmployeeProfileForm({ emp, tab, mode, refs }) {
       }
       if (!p) { if (live) setState({ missing: true }); return; }
       const ind = p.induction_no ? (await api(`/api/induction?no=${encodeURIComponent(p.induction_no)}`)).item : null;
-      let saved = {};
-      try { saved = JSON.parse(localStorage.getItem(PROFILE_LS(emp)) || "{}"); } catch { saved = {}; }
-      if (live) setState({ p, data: { ...profileData(p, ind), ...saved }, documents: (ind && ind.documents) || {} });
+      // Saved edits live on the workforce record (profile); replaced document numbers stay in this browser only.
+      let docs = {};
+      try { docs = JSON.parse(localStorage.getItem(PROFILE_LS(emp)) || "{}"); } catch { docs = {}; }
+      if (live) setState({ p, data: { ...profileData(p, ind), ...(p.profile || {}), ...docs }, documents: (ind && ind.documents) || {} });
     })();
     return () => { live = false; };
   }, [emp]);
@@ -687,13 +688,23 @@ function EmployeeProfileForm({ emp, tab, mode, refs }) {
   const back = () => navigate("/dashboard/onboarding");
   if (!state) return <div className="p-10 text-center text-slate-500">Loading employee…</div>;
   if (state.missing) return <div className="p-10 text-center text-slate-500">Employee {emp} not found. <button className="text-blue-600 font-bold" onClick={back}>Back to list</button></div>;
-  const save = (data) => {
-    localStorage.setItem(PROFILE_LS(emp), JSON.stringify(data));
+  const save = async (data) => {
+    if (state.p.former) return;
+    const docs = {};
+    const profile = {};
+    Object.entries(data).forEach(([k, x]) => { if (DOC_KEYS.includes(k)) docs[k] = x; else profile[k] = x; });
+    const code = Object.keys(NAT_NAME).find((c) => NAT_NAME[c] === data.nationality) || data.nationality;
+    const r = await fetch("/api/workforce-master", {
+      method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ no: emp, set: { name_en: data.name_en, name_kh: data.name_kh, sex: data.sex, dob: data.dob, phone: data.phone, email: data.email, position: data.position, section: data.department, line: data.section, nationality: code, profile } }),
+    }).then((x) => x.json()).catch(() => ({ ok: false }));
+    if (!r.ok) { window.alert(`Could not save: ${r.error || "network error"}`); return; }
+    localStorage.setItem(PROFILE_LS(emp), JSON.stringify(docs));
     let edits = {};
     try { edits = JSON.parse(localStorage.getItem(LIST_EDITS) || "{}"); } catch { edits = {}; }
-    edits[emp] = { position: data.position, section: data.department, line: data.section, phone: data.phone, name_en: data.name_en, updatedAt: new Date().toISOString() };
+    delete edits[emp];
     localStorage.setItem(LIST_EDITS, JSON.stringify(edits));
-    setState((st) => ({ ...st, data, savedAt: Date.now() }));
+    setState((st) => ({ ...st, p: { ...st.p, ...r.item }, data, savedAt: Date.now() }));
     go("view");
   };
   return (

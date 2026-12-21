@@ -248,11 +248,15 @@ export default function ContractManagement() {
   const items = useMemo(() => data.items.map((c) => {
     const p = wf.get(c.employee_no);
     const kind = p ? contractKind(p) : ({ internship: "intern" }[c.type] || c.type);
-    return { ...c, kind, end: kind === "udc" ? null : c.end };
+    if (kind !== "udc") return { ...c, kind };
+    // UDC has no end date: no days left, nothing expiring.
+    return { ...c, kind, end: null, days_left: null, status: ["Expiring soon", "Expired"].includes(c.status) ? "Active" : c.status };
   }), [data.items, wf]);
   const kindTotals = useMemo(() => { const m = {}; items.forEach((c) => (m[c.kind] = (m[c.kind] || 0) + 1)); return m; }, [items]);
+  const staffTotals = useMemo(() => { const m = {}; wf.forEach((p) => { const k = contractKind(p); m[k] = (m[k] || 0) + 1; }); return m; }, [wf]);
+  const ofKind = kindF ? items.filter((c) => c.kind === kindF) : items;
   const counts = useMemo(() => { const m = {}; items.forEach((c) => c.end && c.last_action !== "not_renewed" && (m[c.end] = (m[c.end] || 0) + 1)); return m; }, [items]);
-  const totals = useMemo(() => { const m = {}; items.forEach((c) => (m[c.status] = (m[c.status] || 0) + 1)); return m; }, [items]);
+  const totals = useMemo(() => { const m = {}; ofKind.forEach((c) => (m[c.status] = (m[c.status] || 0) + 1)); return m; }, [ofKind]);
   const unread = data.notifications.filter((n) => !n.read);
 
   const s = q.trim().toLowerCase();
@@ -297,9 +301,13 @@ export default function ContractManagement() {
             ))}
             {kindF && <button onClick={() => setKindF("")} className="text-[12px] font-semibold text-slate-500 underline ml-1">clear</button>}
           </div>
+          <div className="text-[12px] text-slate-500">
+            <span className="font-bold text-slate-700">Contracts issued at onboarding: {items.length}</span>
+            {wf.size > 0 && <> · All active staff ({wf.size}) in Employee Information: {["udc", "fdc", "intern", "probation"].map((k) => `${KIND_LABEL[k]} ${staffTotals[k] || 0}`).join(" · ")}</>}
+          </div>
           <div className="flex flex-wrap gap-1.5">
-            <button onClick={() => setFilter("")} className={`rounded-full border px-3 max-md:px-2 py-1 text-[13px] max-md:text-[12px] font-semibold ${!filter ? "bg-slate-800 border-slate-800 text-white" : "border-slate-300 text-slate-600"}`}>All {items.length}</button>
-            <button onClick={() => setFilter(filter === "__draft" ? "" : "__draft")} className={`rounded-full border px-3 max-md:px-2 py-1 text-[13px] max-md:text-[12px] font-semibold border-amber-300 bg-amber-50 text-amber-700 ${filter === "__draft" ? "ring-2 ring-blue-300" : ""}`}>Draft · to sign {items.filter((c) => c.sign_state === "draft").length}</button>
+            <button onClick={() => setFilter("")} className={`rounded-full border px-3 max-md:px-2 py-1 text-[13px] max-md:text-[12px] font-semibold ${!filter ? "bg-slate-800 border-slate-800 text-white" : "border-slate-300 text-slate-600"}`}>All {ofKind.length}</button>
+            <button onClick={() => setFilter(filter === "__draft" ? "" : "__draft")} className={`rounded-full border px-3 max-md:px-2 py-1 text-[13px] max-md:text-[12px] font-semibold border-amber-300 bg-amber-50 text-amber-700 ${filter === "__draft" ? "ring-2 ring-blue-300" : ""}`}>Draft · to sign {ofKind.filter((c) => c.sign_state === "draft").length}</button>
             {STATUSES.map((st) => (
               <button key={st} onClick={() => setFilter(filter === st ? "" : st)} className={`rounded-full border px-3 max-md:px-2 py-1 text-[13px] max-md:text-[12px] font-semibold ${filter === st ? "ring-2 ring-blue-300" : ""} ${STATUS_CLS[st]}`}>{st} {totals[st] || 0}</button>
             ))}
