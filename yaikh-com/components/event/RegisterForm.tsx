@@ -21,9 +21,9 @@ const FIELD =
   "placeholder-yai-blue-deep/40 focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent " +
   "disabled:opacity-60";
 const CHANNELS = [
-  { value: "email", type: "email", max: 200, ph: "emailPh" },
-  { value: "phone", type: "tel", max: 40, ph: "phonePh" },
-  { value: "telegram", type: "text", max: 80, ph: "telegramPh" },
+  { value: "email", type: "email", max: 200, ph: "emailPh", hint: "emailHint" },
+  { value: "phone", type: "tel", max: 40, ph: "phonePh", hint: "phoneHint" },
+  { value: "telegram", type: "text", max: 80, ph: "telegramPh", hint: "telegramHint" },
 ] as const;
 type Channel = (typeof CHANNELS)[number]["value"];
 
@@ -177,8 +177,11 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
           <label className="sr-only" htmlFor={`rg-${c.value}`}>{t(c.value)}</label>
           <input id={`rg-${c.value}`} type={c.type} required maxLength={c.max}
             value={detail[c.value]} disabled={saving} placeholder={t(c.ph)}
+            aria-describedby={`rg-${c.value}-hint`}
+            inputMode={c.value === "phone" ? "tel" : c.value === "email" ? "email" : undefined}
             onChange={(e) => setDetail((d) => ({ ...d, [c.value]: e.target.value }))}
             className={FIELD} />
+          <p id={`rg-${c.value}-hint`} className="mt-1 px-1 text-xs text-white/70">{t(c.hint)}</p>
         </div>
       ))}
 

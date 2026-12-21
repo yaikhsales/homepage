@@ -27,6 +27,18 @@ function clean(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
+/** "012 345 678" / "85512345678" / "0085512345678" → "+85512345678".
+ *  Numbers with another country code keep it; Cambodia is the default. */
+function toE164(raw: string): string {
+  if (!raw) return "";
+  let d = raw.replace(/[^\d+]/g, "");
+  if (d.startsWith("00")) d = `+${d.slice(2)}`;
+  if (d.startsWith("+")) return `+${d.slice(1).replace(/\D/g, "")}`;
+  if (d.startsWith("855")) return `+${d}`;
+  if (d.startsWith("0")) return `+855${d.slice(1)}`;
+  return `+855${d}`;
+}
+
 export async function POST(request: Request, { params }: { params: { id: string } }) {
   if (!ObjectId.isValid(params.id)) {
     return NextResponse.json({ ok: false, error: "Unknown event." }, { status: 404 });
@@ -47,8 +59,11 @@ export async function POST(request: Request, { params }: { params: { id: string 
 
   const name = clean(body.name, 120);
   const email = clean(body.email, 200).toLowerCase();
-  const phone = clean(body.phone, 40);
-  const telegram = clean(body.telegram, 80).replace(/^@/, "");
+  const phone = toE164(clean(body.phone, 40));
+  const tgRaw = clean(body.telegram, 80);
+  // A Telegram contact may be a phone number; keep it in the same +855
+  // form as the phone field so a later Telegram lookup can use either.
+  const telegram = /^[+\d][\d\s\-().]*$/.test(tgRaw) ? toE164(tgRaw) : tgRaw.replace(/^@/, "");
   const chosenDate = clean(body.chosenDate, 10);
   const note = clean(body.note, 500);
 

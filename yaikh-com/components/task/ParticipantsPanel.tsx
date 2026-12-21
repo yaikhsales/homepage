@@ -154,7 +154,7 @@ export function ParticipantsPanel({ events }: { events: EventLite[] }) {
                 const ev = eventById.get(r.eventId);
                 const via = r.contactVia && r.contactVia.length ? r.contactVia : (r.contactMethod ? [r.contactMethod] : []);
                 const detail: Record<string, string> = {
-                  email: r.email || "", phone: r.phone || "", telegram: r.telegram ? `@${r.telegram}` : "",
+                  email: r.email || "", phone: r.phone || "", telegram: r.telegram ? (r.telegram.startsWith("+") ? r.telegram : `@${r.telegram}`) : "",
                 };
                 const days = (r.attendDays && r.attendDays.length ? r.attendDays : r.chosenDate ? [r.chosenDate] : [])
                   .map(longDate).join(" + ");

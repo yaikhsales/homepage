@@ -17,8 +17,19 @@ const S = {
   phone: { en: "Phone", km: "ទូរស័ព្ទ", zh: "电话" },
   telegram: { en: "Telegram", km: "តេឡេក្រាម", zh: "Telegram" },
   emailPh: { en: "Email", km: "អ៊ីមែល", zh: "电子邮件" },
-  phonePh: { en: "Phone number", km: "លេខទូរស័ព្ទ", zh: "电话号码" },
-  telegramPh: { en: "Telegram @username", km: "តេឡេក្រាម @username", zh: "Telegram @用户名" },
+  phonePh: { en: "+855 12 345 678", km: "+855 12 345 678", zh: "+855 12 345 678" },
+  telegramPh: { en: "@yourname or +855 12 345 678", km: "@yourname ឬ +855 12 345 678", zh: "@yourname 或 +855 12 345 678" },
+  emailHint: { en: "Example: yourname@gmail.com", km: "ឧទាហរណ៍៖ yourname@gmail.com", zh: "例如：yourname@gmail.com" },
+  phoneHint: {
+    en: "Example: +855 12 345 678 — start with +855, drop the first 0",
+    km: "ឧទាហរណ៍៖ +855 12 345 678 — ចាប់ផ្ដើមដោយ +855 ហើយដកលេខ 0 ខាងមុខចេញ",
+    zh: "例如：+855 12 345 678 — 以 +855 开头，去掉开头的 0",
+  },
+  telegramHint: {
+    en: "Example: @yourname or +855 12 345 678",
+    km: "ឧទាហរណ៍៖ @yourname ឬ +855 12 345 678",
+    zh: "例如：@yourname 或 +855 12 345 678",
+  },
   submit: { en: "Submit", km: "ដាក់ស្នើ", zh: "提交" },
   submitting: { en: "Submitting…", km: "កំពុងដាក់ស្នើ…", zh: "提交中…" },
   tickOne: {

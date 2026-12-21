@@ -285,7 +285,7 @@ export function YaiEventsPanel({
                               {list.map((r) => {
                                 const via = r.contactVia && r.contactVia.length ? r.contactVia : [r.contactMethod];
                                 const detail: Record<string, string> = {
-                                  email: r.email, phone: r.phone, telegram: r.telegram ? `@${r.telegram}` : "",
+                                  email: r.email, phone: r.phone, telegram: r.telegram ? (r.telegram.startsWith("+") ? r.telegram : `@${r.telegram}`) : "",
                                 };
                                 return (
                                   <tr key={r.id} className="border-b border-gray-100 align-top last:border-0">
