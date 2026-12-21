@@ -1289,6 +1289,14 @@ R/H hold|ដៃស្តាំ កាន់|右手 握持|Tay phải giữ|Kanan
 R/H inspect|ដៃស្តាំ ពិនិត្យ|右手 检查|Tay phải kiểm tra|Kanan suri|T/Kn periksa
 R/H release|ដៃស្តាំ លែង|右手 放开|Tay phải thả|Kanan bitaw|T/Kn lepas
 on|នៅ|于|vào|noong|pada
+L/H|ដៃឆ្វេង|左手|Tay trái|Kaliwa|T/K
+R/H|ដៃស្តាំ|右手|Tay phải|Kanan|T/Kn
+reach|លាត|伸手|với|abot|capai
+grasp|ចាប់|抓取|cầm|hawak|pegang
+move|ផ្លាស់ទី|移动|di chuyển|galaw|gerak
+guide|ណែនាំក្រណាត់|导布|dẫn vải|gabay|pandu
+release|លែង|放开|thả|bitaw|lepas
+computer|កុំព្យូទ័រ|电脑车|máy vi tính|computer|komputer
 `;
 
 // lower-cased English → [km, zh, vi, tl, ms]
