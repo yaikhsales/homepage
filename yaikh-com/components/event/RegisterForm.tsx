@@ -43,13 +43,15 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ code: string; day: string; name: string; recovered: boolean } | null>(null);
-  // A partly matching earlier sign-up: ask before handing back its card.
-  const [ask, setAsk] = useState<{ matched: string[]; differs: string[] } | null>(null);
+  // New sign-up, or getting back the card of an earlier one.
+  const [mode, setMode] = useState<"new" | "recover">("new");
+  // A new sign-up that looks like an earlier one: ask once before saving.
+  const [ask, setAsk] = useState(false);
 
   const toggle = (c: Channel) =>
     setVia((v) => (v.includes(c) ? v.filter((x) => x !== c) : [...v, c]));
 
-  const submit = async (e: React.FormEvent | null, confirm?: "same" | "new") => {
+  const submit = async (e: React.FormEvent | null, confirm?: "new") => {
     e?.preventDefault();
     if (saving) return;
     if (multiDay && !attend) {
@@ -74,15 +76,20 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
           contactVia: via,
           attendDays: attend ? [attend] : [],
           website,
+          mode,
           ...(confirm ? { confirm } : {}),
         }),
       });
       const data = await res.json();
-      if (data?.needConfirm) {
-        setAsk({ matched: data.matched || [], differs: data.differs || [] });
+      if (data?.maybeRegistered) {
+        setAsk(true);
         return;
       }
-      setAsk(null);
+      setAsk(false);
+      if (data?.notFound) {
+        setError(t("notFound"));
+        return;
+      }
       if (!res.ok || !data?.ok) {
         // Server messages are English; in another language show our own wording.
         setError(lang === "en" && data?.error ? data.error : t("failed"));
@@ -119,7 +126,21 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
 
   return (
     <form onSubmit={submit} className="rounded-2xl border border-white bg-white/10 p-6 backdrop-blur-md sm:p-8">
-      <h2 className="mb-4 text-lg font-bold text-white">{t("register")}</h2>
+      <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-white p-1">
+        {([
+          ["new", t("modeNew")],
+          ["recover", t("modeRecover")],
+        ] as const).map(([v, label]) => (
+          <button key={v} type="button" disabled={saving} aria-pressed={mode === v}
+            onClick={() => { setMode(v); setError(null); }}
+            className={`rounded-lg px-3 py-2.5 text-base font-bold transition ${
+              mode === v ? "bg-white text-yai-blue-deep" : "text-white hover:bg-white/15"
+            }`}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {mode === "recover" && <p className="mb-4 text-sm text-white/85">{t("recoverHelp")}</p>}
 
       <div className="mb-4">
         <label className="sr-only" htmlFor="rg-name">{t("name")}</label>
@@ -218,7 +239,7 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
 
       <button type="submit" disabled={saving}
         className="mt-3 w-full rounded-lg bg-white py-3 font-bold text-yai-blue transition hover:bg-white/95 disabled:opacity-50">
-        {saving ? t("submitting") : t("submit")}
+        {saving ? t("submitting") : mode === "recover" ? t("modeRecover") : t("submit")}
       </button>
 
       {/* On the page body: the form's backdrop blur would otherwise trap a
@@ -226,20 +247,17 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
       {ask && createPortal(
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-md rounded-2xl border border-white bg-[#1E2A6B] p-6 text-white shadow-2xl">
-            <p className="text-xl font-bold">{t("confirmTitle")}</p>
-            <p className="mt-3 text-[15px] text-white/90">
-              {t("confirmSameAs")} <b>{ask.matched.map((k) => t(k as "name")).join(", ")}</b>
-              {ask.differs.length > 0 && <>, {t("confirmButDiff")} <b>{ask.differs.map((k) => t(k as "name")).join(", ")}</b></>}.
-            </p>
-            <p className="mt-2 text-[15px] text-white/90">{t("confirmAsk")}</p>
+            <p className="text-xl font-bold">{t("dupTitle")}</p>
+            <p className="mt-3 text-[15px] text-white/90">{t("dupBody")}</p>
             <div className="mt-5 flex flex-col gap-2">
-              <button type="button" disabled={saving} onClick={() => submit(null, "same")}
+              <button type="button" disabled={saving}
+                onClick={() => { setAsk(false); setMode("recover"); setError(null); }}
                 className="rounded-full bg-yai-orange px-5 py-3 text-base font-bold text-white disabled:opacity-50">
-                {t("confirmSame")}
+                {t("dupYes")}
               </button>
               <button type="button" disabled={saving} onClick={() => submit(null, "new")}
                 className="rounded-full border border-white px-5 py-3 text-base font-bold text-white disabled:opacity-50">
-                {t("confirmNew")}
+                {t("dupNo")}
               </button>
             </div>
           </div>

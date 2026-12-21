@@ -139,24 +139,25 @@ export async function POST(request: Request, { params }: { params: { id: string 
       .project({ name: 1, email: 1, phone: 1, telegram: 1, checkInCode: 1 })
       .toArray();
     const m = matchRegistration(name, { email, phone, telegram }, sameDay);
-    const confirm = clean(body.confirm, 10); // "" | "same" | "new"
-    if (m.kind === "partial" && confirm !== "same" && confirm !== "new") {
-      return NextResponse.json({ ok: false, needConfirm: true, matched: m.matched, differs: m.differs });
-    }
-    const best = m.kind === "none" ? null : { reg: m.reg };
-    const exact = m.kind === "exact";
-    if (best && (exact || confirm === "same") && typeof best.reg.checkInCode === "string" && best.reg.checkInCode) {
-      await regs.updateOne({ _id: best.reg._id }, { $set: { recoveredAt: new Date() } });
-      if (email) {
-        void sendEventConfirmation({
-          regId: String(best.reg._id), to: email, name: String(best.reg.name || name),
-          code: best.reg.checkInCode, day: date, event: event as Record<string, string>,
-        }).catch(() => {});
+    const mode = clean(body.mode, 10) === "recover" ? "recover" : "new";
+
+    if (mode === "recover") {
+      // The card goes back only when the name and a contact both match.
+      const reg = m.kind === "exact" || (m.kind === "partial" && m.matched.includes("name")) ? m.reg : null;
+      if (!reg || typeof reg.checkInCode !== "string" || !reg.checkInCode) {
+        return NextResponse.json({ ok: false, notFound: true }, { status: 404 });
       }
+      await regs.updateOne({ _id: reg._id }, { $set: { recoveredAt: new Date() } });
       return NextResponse.json({
         ok: true, registered: true, recovered: true, attendDays: [date],
-        checkInCode: best.reg.checkInCode, name: String(best.reg.name || name),
+        checkInCode: reg.checkInCode, name: String(reg.name || name),
       });
+    }
+
+    // A new sign-up that shares a contact with one already on this day asks
+    // once ("are you sure?"); "no" saves it — one phone may sign up two people.
+    if (m.kind !== "none" && clean(body.confirm, 10) !== "new") {
+      return NextResponse.json({ ok: false, maybeRegistered: true });
     }
 
     // Check-in code: four letters, unique within this event. No I or O,

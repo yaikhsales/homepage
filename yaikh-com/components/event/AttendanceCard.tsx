@@ -133,7 +133,6 @@ async function drawCard(ev: EventViewData, name: string, code: string, day: stri
     if (join?.link) {
       y += 28;
       const platform = sessionPlatform(join.link);
-      const idUrl = platform === "Teams" ? "microsoft.com/microsoft-teams/join-a-meeting" : platform === "Zoom" ? "zoom.us/join" : "";
       const GAP = 36, BOX = 28;
       const colW = (W - PAD * 2 - BOX * 2 - GAP) / 2;
       const x1 = PAD + BOX, x2 = x1 + colW + GAP;
@@ -145,24 +144,25 @@ async function drawCard(ev: EventViewData, name: string, code: string, day: stri
         }
         return yy;
       };
-      const steps = (key: "joinByLinkSteps" | "joinByIdSteps"): [string, number, number, string, number][] =>
-        (["km", "en", "zh"] as EvLang[]).map((l, i) => [
-          evT(l, key).replace("{url}", evT(l, "pageBelow")), i === 1 ? 24 : 22, 500,
-          i === 1 ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.72)", 8,
-        ]);
+      const tri = (key: "joinByLink" | "joinById"): [string, number, number, string, number][] =>
+        (["km", "en", "zh"] as EvLang[]).map((l, i) => [evT(l, key).replace(/^[①②] /, i ? "" : evT(l, key).slice(0, 2)), i === 1 ? 30 : 26, 800, "#93C5FD", 4]);
+      const how = (["km", "en", "zh"] as EvLang[]).map((l): [string, number, number, string, number] =>
+        [evT(l, "joinByIdSteps").replace("{platform}", platform || "Teams"), 22, 500, "rgba(255,255,255,0.85)", 4]);
+      const row = (str: string, size: number, weight: number, color: string, gap: number): [string, number, number, string, number] =>
+        [str, size, weight, color, gap];
       const top = y + BOX;
       const left = col(x1, top, [
-        [`${evT("km", "joinByLink")} · ${evT("en", "joinByLink").replace("① ", "")}`, 30, 800, "#93C5FD", 12],
-        ...steps("joinByLinkSteps"),
-        [join.link, 24, 600, "#BFDBFE", 0],
+        ...tri("joinByLink"),
+        row("", 4, 500, "#fff", 8),
+        row(join.link, 24, 600, "#BFDBFE", 0),
       ]);
       const right = join.meetingId || join.passcode ? col(x2, top, [
-        [`${evT("km", "joinById")}`, 26, 800, "#93C5FD", 2],
-        [evT("en", "joinById").replace("② ", ""), 24, 700, "#93C5FD", 12],
-        ...steps("joinByIdSteps"),
-        ...(idUrl ? [[idUrl, fit(idUrl, colW, 24, 700, 14), 700, "#BFDBFE", 14] as [string, number, number, string, number]] : []),
-        ...(join.meetingId ? [["Meeting ID", 22, 700, "rgba(255,255,255,0.7)", 0] as [string, number, number, string, number], [join.meetingId, fit(join.meetingId, colW, 46, 900, 24), 900, "#FFFFFF", 10] as [string, number, number, string, number]] : []),
-        ...(join.passcode ? [["Passcode · លេខសម្ងាត់ · 密码", 22, 700, "rgba(255,255,255,0.7)", 0] as [string, number, number, string, number], [join.passcode, fit(join.passcode, colW, 46, 900, 24), 900, "#FFFFFF", 0] as [string, number, number, string, number]] : []),
+        ...tri("joinById"),
+        row("", 4, 500, "#fff", 8),
+        ...how,
+        row("", 4, 500, "#fff", 8),
+        ...(join.meetingId ? [row("Meeting ID", 22, 700, "rgba(255,255,255,0.7)", 0), row(join.meetingId, fit(join.meetingId, colW, 46, 900, 24), 900, "#FFFFFF", 10)] : []),
+        ...(join.passcode ? [row("Passcode · លេខសម្ងាត់ · 密码", 22, 700, "rgba(255,255,255,0.7)", 0), row(join.passcode, fit(join.passcode, colW, 46, 900, 24), 900, "#FFFFFF", 0)] : []),
       ]) : top;
       const bottom = Math.max(left, right) + BOX;
       if (paint) {
@@ -235,7 +235,6 @@ export function AttendanceCard({ ev, name, code, day, lang, recovered = false }:
   const fileName = `yai-attendance-${code}.png`;
   const join = sessionOn(ev, day)?.join;
   const platform = sessionPlatform(join?.link);
-  const idUrl = platform === "Teams" ? "microsoft.com/microsoft-teams/join-a-meeting" : platform === "Zoom" ? "zoom.us/join" : "";
 
   const save = (href: string) => {
     const a = document.createElement("a");
@@ -277,7 +276,6 @@ export function AttendanceCard({ ev, name, code, day, lang, recovered = false }:
         <div className="mx-auto mt-4 grid max-w-sm gap-3 text-left">
           <div className="rounded-xl border border-white bg-white/10 p-4">
             <p className="text-base font-bold text-sky-200">{t("joinByLink")}</p>
-            <p className="mt-1 text-sm text-white/85">{t("joinByLinkSteps")}</p>
             <a href={join.link} target="_blank" rel="noopener noreferrer"
               className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#5059C9] px-5 py-3 text-lg font-bold text-white shadow-lg hover:brightness-110">
               💻 {t("joinMeeting")}{platform ? ` · ${platform}` : ""}
@@ -286,13 +284,7 @@ export function AttendanceCard({ ev, name, code, day, lang, recovered = false }:
           {(join.meetingId || join.passcode) && (
             <div className="rounded-xl border border-white bg-white/10 p-4">
               <p className="text-base font-bold text-sky-200">{t("joinById")}</p>
-              <p className="mt-1 text-sm text-white/85">
-                {t("joinByIdSteps").split("{url}")[0]}
-                {idUrl ? (
-                  <a href={`https://www.${idUrl}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline">{idUrl}</a>
-                ) : "the meeting website"}
-                {t("joinByIdSteps").split("{url}")[1]}
-              </p>
+              <p className="mt-1 text-sm text-white/85">{t("joinByIdSteps").replace("{platform}", platform || "Teams")}</p>
               {join.meetingId && (
                 <p className="mt-3 text-white"><span className="text-sm text-white/70">{t("meetingId")}</span><br />
                   <span className="select-all text-2xl font-extrabold tracking-wide">{join.meetingId}</span></p>
