@@ -154,7 +154,7 @@ async function drawCard(ev: EventViewData, name: string, code: string, day: stri
       const left = col(x1, top, [
         ...tri("joinByLink"),
         row("", 4, 500, "#fff", 8),
-        row(join.link, 24, 600, "#BFDBFE", 0),
+        row(join.link, 29, 700, "#BFDBFE", 0),
       ]);
       const right = join.meetingId || join.passcode ? col(x2, top, [
         ...tri("joinById"),
