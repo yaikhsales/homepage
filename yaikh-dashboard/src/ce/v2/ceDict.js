@@ -1255,6 +1255,40 @@ Station & SMV study|ការសិក្សាស្ថានីយ៍ និ�
 Recent studies|ការសិក្សាថ្មីៗ|最近的研究|Nghiên cứu gần đây|Mga bagong study|Kajian terkini
 No studies yet.|មិនទាន់មានការសិក្សា។|暂无研究。|Chưa có nghiên cứu.|Wala pang study.|Belum ada kajian.
 Build with Yai Ai|បង្កើតជាមួយ Yai Ai|用 Yai Ai 生成|Tạo với Yai Ai|Build with Yai Ai|Bina dengan Yai Ai
+of the video).|នៃវីដេអូ)។|占视频时长)。|của video).|ng video).|daripada video).
+measured so far, updating as the video plays.|បានវាស់រហូតមកដល់ពេលនេះ ធ្វើបច្ចុប្បន្នភាពពេលវីដេអូចាក់។|个已测得，视频播放时持续更新。|đã đo đến giờ, cập nhật khi video phát.|nasukat na, nag-a-update habang tumutugtog ang video.|diukur setakat ini, dikemas kini semasa video dimainkan.
+measured in the saved study.|បានវាស់ក្នុងការសិក្សាដែលបានរក្សាទុក។|个已在保存的研究中测得。|đã đo trong nghiên cứu đã lưu.|nasukat sa naka-save na study.|diukur dalam kajian tersimpan.
+GSD counts the busier hand's value-added elements per cycle; idle / delay is the gap.|GSD រាប់ធាតុបន្ថែមតម្លៃរបស់ដៃដែលរវល់ជាងក្នុងមួយវដ្ត · ទំនេរ / ពន្យារ គឺជាគម្លាត។|GSD 统计每个周期中较忙那只手的增值要素；空闲 / 延迟即为差距。|GSD tính các thao tác tạo giá trị của tay bận hơn mỗi chu kỳ; rảnh / trễ là phần chênh.|Binibilang ng GSD ang value-added na galaw ng mas abalang kamay bawat cycle; ang idle / delay ang agwat.|GSD mengira elemen nilai tambah tangan yang lebih sibuk setiap kitaran; melahu / lewat ialah jurangnya.
+Pick / Grasping Material (拿料)|យក / ចាប់វត្ថុធាតុ|拿料 / 抓取物料|Lấy / Cầm vật liệu|Kuha / Paghawak ng materyal|Ambil / Pegang bahan
+Adjust / Fabric Aligning (对位)|តម្រឹម / តម្រឹមក្រណាត់|对位 / 布片对齐|Chỉnh / Căn vải|Ayos / Pag-align ng tela|Laras / Jajar fabrik
+Sew / Sewing Stitch (车缝)|ដេរ / ថ្នេរដេរ|车缝 / 缝纫线迹|May / Đường may|Tahi / Pananahi|Jahit / Jahitan
+Place / Disposing Output (放料)|ដាក់ / ដាក់ផលិតផលចេញ|放料 / 放置成品|Đặt / Đưa thành phẩm ra|Lapag / Paglalagay ng output|Letak / Keluarkan hasil
+by|ដោយ|由|bởi|ni|oleh
+machine|ម៉ាស៊ីន|机器|máy|makina|mesin
+person|មនុស្ស|人|người|tao|orang
+fabric|ក្រណាត់|面料|vải|tela|fabrik
+carton|ប្រអប់|纸箱|thùng|karton|karton
+scissors|កន្ត្រៃ|剪刀|kéo|gunting|gunting
+bottle|ដប|瓶子|chai|bote|botol
+cup|ពែង|杯子|cốc|tasa|cawan
+chair|កៅអី|椅子|ghế|upuan|kerusi
+cell phone|ទូរស័ព្ទ|手机|điện thoại|cellphone|telefon
+handbag|កាបូប|手提包|túi xách|bag|beg tangan
+L/H reach|ដៃឆ្វេង លាត|左手 伸手|Tay trái với|Kaliwa abot|T/K capai
+L/H grasp|ដៃឆ្វេង ចាប់|左手 抓取|Tay trái cầm|Kaliwa hawak|T/K pegang
+L/H move|ដៃឆ្វេង ផ្លាស់ទី|左手 移动|Tay trái di chuyển|Kaliwa galaw|T/K gerak
+L/H guide|ដៃឆ្វេង ណែនាំក្រណាត់|左手 导布|Tay trái dẫn vải|Kaliwa gabay|T/K pandu
+L/H hold|ដៃឆ្វេង កាន់|左手 握持|Tay trái giữ|Kaliwa hawak|T/K tahan
+L/H inspect|ដៃឆ្វេង ពិនិត្យ|左手 检查|Tay trái kiểm tra|Kaliwa suri|T/K periksa
+L/H release|ដៃឆ្វេង លែង|左手 放开|Tay trái thả|Kaliwa bitaw|T/K lepas
+R/H reach|ដៃស្តាំ លាត|右手 伸手|Tay phải với|Kanan abot|T/Kn capai
+R/H grasp|ដៃស្តាំ ចាប់|右手 抓取|Tay phải cầm|Kanan hawak|T/Kn pegang
+R/H move|ដៃស្តាំ ផ្លាស់ទី|右手 移动|Tay phải di chuyển|Kanan galaw|T/Kn gerak
+R/H guide|ដៃស្តាំ ណែនាំក្រណាត់|右手 导布|Tay phải dẫn vải|Kanan gabay|T/Kn pandu
+R/H hold|ដៃស្តាំ កាន់|右手 握持|Tay phải giữ|Kanan hawak|T/Kn tahan
+R/H inspect|ដៃស្តាំ ពិនិត្យ|右手 检查|Tay phải kiểm tra|Kanan suri|T/Kn periksa
+R/H release|ដៃស្តាំ លែង|右手 放开|Tay phải thả|Kanan bitaw|T/Kn lepas
+on|នៅ|于|vào|noong|pada
 `;
 
 // lower-cased English → [km, zh, vi, tl, ms]

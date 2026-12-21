@@ -1,0 +1,1948 @@
+{
+"Quality overview": [
+"ទិដ្ឋភាពគុណភាព",
+"质量概览",
+"Tổng quan chất lượng",
+"Pangkalahatang kalidad",
+"Gambaran kualiti"
+],
+"Pre Production": [
+"មុនផលិតកម្ម",
+"生产前",
+"Tiền sản xuất",
+"Bago ang Produksyon",
+"Pra Pengeluaran"
+],
+"Inspector evidence on A4 portrait pads → QC leader desktop review → supervisor / manager disposition → controlled downstream release. Employee reporting lines come from the YHR QC / QA organisation. Buyer plans and current SOPs govern sampling and acceptance.": [
+"ភស្តុតាងអ្នកត្រួតពិនិត្យលើបន្ទះ A4 → ប្រធាន QC ពិនិត្យលើកុំព្យូទ័រ → អ្នកគ្រប់គ្រង / ប្រធាន សម្រេច → ការបញ្ចេញបន្តដោយមានការគ្រប់គ្រង។ ខ្សែរាយការណ៍បុគ្គលិកមកពីរចនាសម្ព័ន្ធ QC / QA ក្នុង YHR។ ផែនការអ្នកទិញ និង SOP បច្ចុប្បន្នកំណត់ការយកគំរូ និងការទទួលយក។",
+"检验员在 A4 竖版平板上记录证据 → QC 组长电脑审核 → 主管 / 经理处置 → 受控放行至下道工序。员工汇报关系来自 YHR QC / QA 组织架构。抽样与验收按买家计划和现行 SOP 执行。",
+"Bằng chứng của kiểm tra viên trên máy tính bảng A4 → trưởng QC duyệt trên máy tính → giám sát / quản lý quyết định → cho chuyển công đoạn có kiểm soát. Tuyến báo cáo lấy từ sơ đồ QC / QA trong YHR. Kế hoạch người mua và SOP hiện hành quy định lấy mẫu và chấp nhận.",
+"Inspector evidence on A4 portrait pads → QC leader desktop review → supervisor / manager disposition → controlled downstream release. Employee reporting lines come from the YHR QC / QA organisation. Buyer plans and current SOPs govern sampling and acceptance.",
+"Inspector evidence on A4 portrait pads → QC leader desktop review → supervisor / manager disposition → controlled downstream release. Employee reporting lines come from the YHR QC / QA organisation. Buyer plans and current SOPs govern sampling and acceptance."
+],
+"Washing": [
+"បោកគក់",
+"水洗",
+"Giặt",
+"Paglalaba",
+"Basuhan"
+],
+"SCC · HT / print / embroidery": [
+"SCC · HT / បោះពុម្ព / ប៉ាក់",
+"SCC · 烫画 / 印花 / 刺绣",
+"SCC · Ép nhiệt / in / thêu",
+"SCC · HT / print / burda",
+"SCC · HT / cetak / sulaman"
+],
+"Bundles · sewing · QC1": [
+"បាច់ · ដេរ · QC1",
+"扎包 · 缝制 · QC1",
+"Bó hàng · may · QC1",
+"Bundle · pananahi · QC1",
+"Berkas · jahitan · QC1"
+],
+"QC2 · repair · grading": [
+"QC2 · ជួសជុល · ចាត់ថ្នាក់",
+"QC2 · 返修 · 分级",
+"QC2 · sửa · phân loại",
+"QC2 · pagkumpuni · grading",
+"QC2 · baiki · penggredan"
+],
+"Ironing · humidity · packing": [
+"អ៊ុត · សំណើម · វេចខ្ចប់",
+"熨烫 · 湿度 · 包装",
+"Ủi · độ ẩm · đóng gói",
+"Pamamalantsa · halumigmig · pag-iimpake",
+"Seterika · kelembapan · pembungkusan"
+],
+"QAssure · final · buyer": [
+"QAssure · ចុងក្រោយ · អ្នកទិញ",
+"QAssure · 终检 · 买家",
+"QAssure · cuối · người mua",
+"QAssure · final · buyer",
+"QAssure · akhir · pembeli"
+],
+"issues the tech pack in Khmer, English, Chinese": [
+"ចេញឯកសារបច្ចេកទេសជាខ្មែរ អង់គ្លេស ចិន",
+"发布高棉语、英语、中文版工艺包",
+"phát hành tech pack bằng tiếng Khmer, Anh, Trung",
+"naglalabas ng tech pack sa Khmer, English, Chinese",
+"mengeluarkan tech pack dalam bahasa Khmer, Inggeris, Cina"
+],
+"sends the PP sample — the bulk reference": [
+"ផ្ញើគំរូ PP — ឯកសារយោងសម្រាប់ផលិតច្រើន",
+"寄出产前样 — 大货参照",
+"gửi mẫu PP — mẫu chuẩn cho hàng loạt",
+"nagpapadala ng PP sample — sanggunian sa bulk",
+"menghantar sampel PP — rujukan pukal"
+],
+"checks 5 pcs per size made from bulk fabric": [
+"ពិនិត្យ ៥ ដើមក្នុងមួយទំហំ ធ្វើពីក្រណាត់ផលិតច្រើន",
+"每个尺码检查 5 件大货面料成衣",
+"kiểm 5 chiếc mỗi cỡ may từ vải hàng loạt",
+"sinusuri ang 5 pcs bawat size mula sa bulk fabric",
+"memeriksa 5 helai setiap saiz daripada fabrik pukal"
+],
+"Raise material purchase order": [
+"ចេញបញ្ជាទិញវត្ថុធាតុ",
+"下达物料采购单",
+"Lập đơn mua vật tư",
+"Gumawa ng purchase order ng materyal",
+"Keluarkan pesanan belian bahan"
+],
+"Merchandising / warehouse clerk": [
+"ស្មៀនផ្នែកលក់ / ឃ្លាំង",
+"跟单 / 仓库文员",
+"Nhân viên theo đơn / kho",
+"Merchandising / clerk ng bodega",
+"Kerani pemasaran / gudang"
+],
+"registers the MPO per fabric and colour": [
+"ចុះឈ្មោះ MPO តាមក្រណាត់ និងពណ៌",
+"按面料和颜色登记 MPO",
+"đăng ký MPO theo vải và màu",
+"nirerehistro ang MPO bawat tela at kulay",
+"mendaftar MPO mengikut fabrik dan warna"
+],
+"Unload containers and count rolls": [
+"ទម្លាក់កុងតឺន័រ និងរាប់ដុំក្រណាត់",
+"卸柜并清点布卷",
+"Dỡ container và đếm cuộn",
+"Magbaba ng container at magbilang ng rolyo",
+"Punggah kontena dan kira gulungan"
+],
+"Warehouse team": [
+"ក្រុមឃ្លាំង",
+"仓库团队",
+"Đội kho",
+"Koponan ng bodega",
+"Pasukan gudang"
+],
+"unloads, checks container, invoice, lots and rolls": [
+"ទម្លាក់ ពិនិត្យកុងតឺន័រ វិក្កយបត្រ ឡូត៍ និងដុំក្រណាត់",
+"卸货，核对货柜、发票、批次和布卷",
+"dỡ hàng, kiểm container, hóa đơn, lô và cuộn",
+"nagbababa, sinusuri ang container, invoice, lote at rolyo",
+"memunggah, memeriksa kontena, invois, lot dan gulungan"
+],
+"Record GRN and print roll barcodes": [
+"កត់ត្រា GRN និងបោះពុម្ពបាកូដដុំក្រណាត់",
+"登记 GRN 并打印布卷条码",
+"Ghi GRN và in mã vạch cuộn",
+"Itala ang GRN at i-print ang barcode ng rolyo",
+"Rekod GRN dan cetak kod bar gulungan"
+],
+"Warehouse clerk": [
+"ស្មៀនឃ្លាំង",
+"仓库文员",
+"Nhân viên kho",
+"Clerk ng bodega",
+"Kerani gudang"
+],
+"records the GRN and prints a barcode per roll": [
+"កត់ត្រា GRN និងបោះពុម្ពបាកូដមួយដុំមួយ",
+"登记 GRN，每卷打印一个条码",
+"ghi GRN và in mã vạch cho từng cuộn",
+"itinatala ang GRN at nagpi-print ng barcode bawat rolyo",
+"merekod GRN dan mencetak kod bar setiap gulungan"
+],
+"Inspect each roll with the 4-point system": [
+"ត្រួតពិនិត្យដុំនីមួយៗតាមប្រព័ន្ធ ៤ ពិន្ទុ",
+"按四分制检验每卷布",
+"Kiểm từng cuộn theo hệ 4 điểm",
+"Inspeksiyunin ang bawat rolyo sa 4-point system",
+"Periksa setiap gulungan dengan sistem 4 mata"
+],
+"Run fabric lab tests": [
+"ធ្វើតេស្តក្រណាត់ក្នុងមន្ទីរពិសោធន៍",
+"进行面料实验室测试",
+"Thử nghiệm vải tại phòng lab",
+"Magsagawa ng lab test ng tela",
+"Jalankan ujian makmal fabrik"
+],
+"QA lab technician": [
+"អ្នកបច្ចេកទេសមន្ទីរពិសោធន៍ QA",
+"QA 实验室技术员",
+"Kỹ thuật viên lab QA",
+"QA lab technician",
+"Juruteknik makmal QA"
+],
+"shrinkage, density, colour separation, crocking": [
+"ការរួញ ដង់ស៊ីតេ ការបែកពណ៌ ការជ្រាបពណ៌",
+"缩率、密度、色差、摩擦色牢度",
+"độ co, mật độ, tách màu, phai màu khi chà",
+"pag-urong, densidad, paghiwalay ng kulay, crocking",
+"pengecutan, ketumpatan, pemisahan warna, crocking"
+],
+"Decide the lot and evaluate the supplier": [
+"សម្រេចឡូត៍ និងវាយតម្លៃអ្នកផ្គត់ផ្គង់",
+"判定批次并评估供应商",
+"Quyết định lô và đánh giá nhà cung cấp",
+"Pagpasyahan ang lote at suriin ang supplier",
+"Putuskan lot dan nilai pembekal"
+],
+"QA leader": [
+"ប្រធាន QA",
+"QA 组长",
+"Trưởng QA",
+"QA leader",
+"Ketua QA"
+],
+"releases or rejects the lot; rates the supplier": [
+"បញ្ចេញ ឬបដិសេធឡូត៍ · វាយតម្លៃអ្នកផ្គត់ផ្គង់",
+"放行或拒收批次；为供应商评分",
+"cho dùng hoặc loại lô; chấm điểm nhà cung cấp",
+"inilalabas o tinatanggihan ang lote; nire-rate ang supplier",
+"melepaskan atau menolak lot; menilai pembekal"
+],
+"Store and move rolls in bins": [
+"រក្សាទុក និងផ្លាស់ទីដុំក្រណាត់ក្នុងធុង",
+"布卷入库位并移库",
+"Lưu và chuyển cuộn trong ô",
+"Itago at ilipat ang rolyo sa bin",
+"Simpan dan alih gulungan dalam tong"
+],
+"puts rolls in bins, scans every transfer": [
+"ដាក់ដុំក្រណាត់ក្នុងធុង ស្កេនរាល់ការផ្ទេរ",
+"布卷放入库位，每次移库扫码",
+"đưa cuộn vào ô, quét mỗi lần chuyển",
+"inilalagay ang rolyo sa bin, ini-scan ang bawat lipat",
+"memasukkan gulungan ke tong, mengimbas setiap pindahan"
+],
+"Relax fabric before cutting": [
+"សម្រាកក្រណាត់មុនកាត់",
+"裁剪前松布",
+"Xả vải trước khi cắt",
+"I-relax ang tela bago gupitin",
+"Rehatkan fabrik sebelum dipotong"
+],
+"Warehouse / relax area team": [
+"ក្រុមឃ្លាំង / តំបន់សម្រាកក្រណាត់",
+"仓库 / 松布区团队",
+"Đội kho / khu xả vải",
+"Koponan ng bodega / relax area",
+"Pasukan gudang / kawasan rehat fabrik"
+],
+"relax bins: In relaxation / Relaxed / Time-out": [
+"ធុងសម្រាក៖ កំពុងសម្រាក / បានសម្រាក / ហួសពេល",
+"松布库位：松布中 / 已松布 / 超时",
+"ô xả vải: Đang xả / Đã xả / Quá giờ",
+"relax bin: Nagre-relax / Na-relax / Time-out",
+"tong rehat: Sedang direhatkan / Sudah / Tamat masa"
+],
+"Plan fabric need, marker and spreading": [
+"គ្រោងតម្រូវការក្រណាត់ ម៉ាកឃ័រ និងការក្រាល",
+"计划用布量、唛架和拉布",
+"Lập kế hoạch nhu cầu vải, sơ đồ và trải vải",
+"Planuhin ang kailangang tela, marker at spreading",
+"Rancang keperluan fabrik, penanda dan bentangan"
+],
+"Cutting planner": [
+"អ្នករៀបផែនការកាត់",
+"裁剪计划员",
+"Người lập kế hoạch cắt",
+"Cutting planner",
+"Perancang potongan"
+],
+"need qty, marker ratio, spreading plan": [
+"បរិមាណត្រូវការ សមាមាត្រម៉ាកឃ័រ ផែនការក្រាល",
+"需求量、唛架配比、拉布计划",
+"số lượng cần, tỷ lệ sơ đồ, kế hoạch trải",
+"kailangang dami, marker ratio, spreading plan",
+"kuantiti diperlukan, nisbah penanda, pelan bentangan"
+],
+"Issue relaxed rolls to cutting": [
+"ចេញដុំក្រណាត់ដែលបានសម្រាកទៅផ្នែកកាត់",
+"向裁剪发放已松布卷",
+"Cấp cuộn đã xả cho tổ cắt",
+"Ibigay ang na-relax na rolyo sa cutting",
+"Keluarkan gulungan yang direhatkan ke bahagian potong"
+],
+"issues relaxed rolls on a DN barcode": [
+"ចេញដុំក្រណាត់តាមបាកូដ DN",
+"凭 DN 条码发放已松布卷",
+"cấp cuộn đã xả theo mã vạch DN",
+"naglalabas ng na-relax na rolyo sa DN barcode",
+"mengeluarkan gulungan dengan kod bar DN"
+],
+"Spread and record inline cutting check": [
+"ក្រាល និងកត់ត្រាការត្រួតពិនិត្យកាត់ក្នុងខ្សែ",
+"拉布并记录裁剪在线检查",
+"Trải vải và ghi kiểm tra cắt trên chuyền",
+"Mag-spread at itala ang inline cutting check",
+"Bentang dan rekod semakan potongan sebaris"
+],
+"scans the spread, checks table, K value, lots": [
+"ស្កេនការក្រាល ពិនិត្យតុ តម្លៃ K ឡូត៍",
+"扫描拉布，检查台面、K 值、批次",
+"quét lớp trải, kiểm bàn, giá trị K, lô",
+"ini-scan ang spread, sinusuri ang mesa, K value, lote",
+"mengimbas bentangan, memeriksa meja, nilai K, lot"
+],
+"Inspect cut panels to AQL": [
+"ត្រួតពិនិត្យបន្ទះកាត់តាម AQL",
+"按 AQL 检验裁片",
+"Kiểm chi tiết cắt theo AQL",
+"Inspeksiyunin ang cut panel ayon sa AQL",
+"Periksa panel potongan mengikut AQL"
+],
+"Cutting QC inspector": [
+"អ្នកត្រួតពិនិត្យ QC ផ្នែកកាត់",
+"裁剪 QC 检验员",
+"Kiểm tra viên QC cắt",
+"Cutting QC inspector",
+"Pemeriksa QC potongan"
+],
+"AQL 1.0 on panels, top / middle / bottom layers": [
+"AQL 1.0 លើបន្ទះ ស្រទាប់ លើ / កណ្តាល / ក្រោម",
+"裁片 AQL 1.0，上 / 中 / 下层",
+"AQL 1.0 trên chi tiết, lớp trên / giữa / dưới",
+"AQL 1.0 sa panel, itaas / gitna / ibaba",
+"AQL 1.0 pada panel, lapisan atas / tengah / bawah"
+],
+"Leader reviews cutting reports": [
+"ប្រធានពិនិត្យរបាយការណ៍កាត់",
+"组长审核裁剪报告",
+"Trưởng nhóm duyệt báo cáo cắt",
+"Sinusuri ng leader ang cutting report",
+"Ketua menyemak laporan potongan"
+],
+"decides each cutting report with comments": [
+"សម្រេចរបាយការណ៍កាត់នីមួយៗ ជាមួយមតិ",
+"逐份判定裁剪报告并备注",
+"quyết định từng báo cáo cắt kèm nhận xét",
+"pinagpapasyahan ang bawat cutting report na may komento",
+"memutuskan setiap laporan potongan dengan ulasan"
+],
+"Approve first output for HT and fusing": [
+"អនុម័តផលិតផលដំបូងសម្រាប់ HT និងបិទកាវ",
+"批准烫画和粘衬首件",
+"Duyệt sản phẩm đầu cho ép nhiệt và ép keo",
+"Aprubahan ang first output para sa HT at fusing",
+"Luluskan keluaran pertama untuk HT dan pelekatan"
+],
+"SCC QC + machine operator": [
+"SCC QC + អ្នកបើកម៉ាស៊ីន",
+"SCC QC + 机台操作员",
+"SCC QC + công nhân vận hành máy",
+"SCC QC + machine operator",
+"SCC QC + pengendali mesin"
+],
+"first piece at standard temp, time, pressure": [
+"បន្ទះដំបូងតាមសីតុណ្ហភាព ពេល សម្ពាធស្តង់ដារ",
+"首件按标准温度、时间、压力",
+"chiếc đầu theo nhiệt độ, thời gian, áp lực chuẩn",
+"unang piraso sa standard na temp, oras, presyon",
+"kepingan pertama pada suhu, masa, tekanan piawai"
+],
+"Calibrate machines and test daily": [
+"ក្រិតម៉ាស៊ីន និងតេស្តរាល់ថ្ងៃ",
+"每日校准机器并测试",
+"Hiệu chỉnh máy và thử hằng ngày",
+"I-calibrate ang makina at mag-test araw-araw",
+"Tentukur mesin dan uji setiap hari"
+],
+"SCC QC": [
+"SCC QC",
+"SCC QC",
+"SCC QC",
+"SCC QC",
+"SCC QC"
+],
+"hourly calibration, stretch & wash tests": [
+"ក្រិតរៀងរាល់ម៉ោង តេស្តលាត និងបោក",
+"每小时校准、拉伸与水洗测试",
+"hiệu chỉnh hằng giờ, thử kéo giãn & giặt",
+"oras-oras na calibration, stretch at wash test",
+"tentukuran setiap jam, ujian regangan & basuhan"
+],
+"Inspect HT, embroidery/printing and kangaroo pockets": [
+"ត្រួតពិនិត្យ HT ប៉ាក់/បោះពុម្ព និងហោប៉ៅកង់ហ្គូរូ",
+"检验烫画、刺绣/印花和袋鼠兜",
+"Kiểm ép nhiệt, thêu/in và túi kangaroo",
+"Inspeksiyunin ang HT, burda/print at kangaroo pocket",
+"Periksa HT, sulaman/cetakan dan poket kanggaru"
+],
+"AQL on HT, embroidery, print, kangaroo pocket": [
+"AQL លើ HT ប៉ាក់ បោះពុម្ព ហោប៉ៅកង់ហ្គូរូ",
+"烫画、刺绣、印花、袋鼠兜 AQL",
+"AQL ép nhiệt, thêu, in, túi kangaroo",
+"AQL sa HT, burda, print, kangaroo pocket",
+"AQL pada HT, sulaman, cetakan, poket kanggaru"
+],
+"Register bundles and print QR cards": [
+"ចុះឈ្មោះបាច់ និងបោះពុម្ពកាត QR",
+"登记扎包并打印二维码卡",
+"Đăng ký bó và in thẻ QR",
+"Irehistro ang bundle at i-print ang QR card",
+"Daftar berkas dan cetak kad QR"
+],
+"Bundle registration clerk": [
+"ស្មៀនចុះឈ្មោះបាច់",
+"扎包登记员",
+"Nhân viên đăng ký bó",
+"Clerk ng pagrehistro ng bundle",
+"Kerani pendaftaran berkas"
+],
+"prints a QR card per bundle; blocks over-plan cut": [
+"បោះពុម្ពកាត QR មួយបាច់មួយ · រារាំងការកាត់លើសផែនការ",
+"每扎打印一张二维码卡；拦截超计划裁剪",
+"in thẻ QR cho từng bó; chặn cắt vượt kế hoạch",
+"nagpi-print ng QR card bawat bundle; hinaharang ang sobrang gupit",
+"mencetak kad QR setiap berkas; menyekat potongan melebihi pelan"
+],
+"First output sewing approval gate": [
+"ច្រកអនុម័តផលិតផលដេរដំបូង",
+"缝制首件批准关卡",
+"Cổng duyệt sản phẩm may đầu tiên",
+"Gate ng pag-apruba ng first output sa pananahi",
+"Pintu kelulusan keluaran jahitan pertama"
+],
+"QC inspector + line leader + sewing supervisor; Quality Manager / authorized Sewing Quality Leader approves": [
+"អ្នកត្រួតពិនិត្យ QC + ប្រធានខ្សែ + អ្នកគ្រប់គ្រងដេរ · ប្រធានគុណភាព / ប្រធានគុណភាពដេរដែលមានសិទ្ធិ អនុម័ត",
+"QC 检验员 + 线长 + 缝制主管；质量经理 / 授权缝制质量组长批准",
+"Kiểm tra viên QC + chuyền trưởng + giám sát may; Quản lý chất lượng / Trưởng chất lượng may được ủy quyền duyệt",
+"QC inspector + line leader + sewing supervisor; Quality Manager / authorized Sewing Quality Leader approves",
+"QC inspector + line leader + sewing supervisor; Quality Manager / authorized Sewing Quality Leader approves"
+],
+"trial 10–20 pieces; check machines, skill and quality before bulk": [
+"សាកល្បង ១០–២០ ដើម · ពិនិត្យម៉ាស៊ីន ជំនាញ និងគុណភាពមុនផលិតច្រើន",
+"试做 10–20 件；大货前检查机器、技能和质量",
+"thử 10–20 chiếc; kiểm máy, tay nghề và chất lượng trước hàng loạt",
+"subok na 10–20 piraso; suriin ang makina, kasanayan at kalidad bago ang bulk",
+"cubaan 10–20 helai; periksa mesin, kemahiran dan kualiti sebelum pukal"
+],
+"Roving and pairing checks on operators": [
+"ការត្រួតពិនិត្យដើរ និងផ្គូផ្គងលើកម្មករ",
+"对操作员巡检与配对检查",
+"Kiểm tra lưu động và ghép cặp công nhân",
+"Roving at pairing check sa mga operator",
+"Semakan bergerak dan berpasangan ke atas operator"
+],
+"Roving QC inspector": [
+"អ្នកត្រួតពិនិត្យ QC ដើរ",
+"巡检 QC 检验员",
+"Kiểm tra viên QC lưu động",
+"Roving QC inspector",
+"Pemeriksa QC bergerak"
+],
+"scans operator QR; SPI, measurement, quality": [
+"ស្កេន QR កម្មករ · SPI ការវាស់ គុណភាព",
+"扫描操作员二维码；针距、尺寸、质量",
+"quét QR công nhân; SPI, đo, chất lượng",
+"ini-scan ang QR ng operator; SPI, sukat, kalidad",
+"mengimbas QR operator; SPI, ukuran, kualiti"
+],
+"Check machines for oil stains": [
+"ពិនិត្យម៉ាស៊ីនរកស្នាមប្រេង",
+"检查机器油污",
+"Kiểm máy có vết dầu",
+"Suriin ang makina para sa mantsa ng langis",
+"Periksa mesin untuk kesan minyak"
+],
+"scans machine QR, photos oil stains": [
+"ស្កេន QR ម៉ាស៊ីន ថតស្នាមប្រេង",
+"扫描机器二维码，拍摄油污",
+"quét QR máy, chụp vết dầu",
+"ini-scan ang QR ng makina, kinukunan ang mantsa ng langis",
+"mengimbas QR mesin, mengambil foto kesan minyak"
+],
+"100% end-line garment check": [
+"ពិនិត្យសម្លៀកបំពាក់ចុងខ្សែ ១០០%",
+"100% 终线成衣检查",
+"Kiểm 100% sản phẩm cuối chuyền",
+"100% end-line na pagsusuri ng damit",
+"Semakan pakaian hujung barisan 100%"
+],
+"checks each unique sewn garment; repairs return for reinspection": [
+"ពិនិត្យសម្លៀកបំពាក់ដេររួចនីមួយៗ · ការជួសជុលត្រឡប់មកពិនិត្យឡើងវិញ",
+"逐件检查缝制成衣；返修件回检",
+"kiểm từng sản phẩm may; hàng sửa quay lại kiểm lại",
+"sinusuri ang bawat natahing damit; bumabalik ang naayos para muling suriin",
+"memeriksa setiap pakaian dijahit; baikan kembali untuk semakan semula"
+],
+"QA random inspection of QC work": [
+"QA ត្រួតពិនិត្យចៃដន្យលើការងារ QC",
+"QA 抽查 QC 工作",
+"QA kiểm ngẫu nhiên công việc QC",
+"QA random inspection ng gawa ng QC",
+"Pemeriksaan rawak QA ke atas kerja QC"
+],
+"re-checks QC's passed goods, grades accuracy": [
+"ពិនិត្យឡើងវិញទំនិញ QC បានឲ្យជាប់ វាយតម្លៃភាពត្រឹមត្រូវ",
+"复查 QC 已通过货品，评定准确度",
+"kiểm lại hàng QC đã đạt, chấm độ chính xác",
+"sinusuri muli ang pumasang produkto ng QC, nire-rate ang katumpakan",
+"menyemak semula barang lulus QC, menilai ketepatan"
+],
+"Subcontract QC1 and output": [
+"QC1 និងទិន្នផលម៉ៅការបន្ត",
+"外发 QC1 与产出",
+"QC1 và sản lượng gia công",
+"Subcontract QC1 at output",
+"QC1 dan keluaran subkontrak"
+],
+"Sub-con QC / QA": [
+"QC / QA ម៉ៅការបន្ត",
+"外发 QC / QA",
+"QC / QA gia công",
+"Sub-con QC / QA",
+"QC / QA subkontrak"
+],
+"checks subcontract output with a QA sample": [
+"ពិនិត្យទិន្នផលម៉ៅការបន្តដោយគំរូ QA",
+"用 QA 抽样检查外发产出",
+"kiểm hàng gia công bằng mẫu QA",
+"sinusuri ang output ng subcontract gamit ang QA sample",
+"memeriksa keluaran subkontrak dengan sampel QA"
+],
+"Scan bundles through washing": [
+"ស្កេនបាច់ឆ្លងកាត់ការបោកគក់",
+"扫描扎包过水洗",
+"Quét bó qua công đoạn giặt",
+"I-scan ang bundle sa paglalaba",
+"Imbas berkas melalui basuhan"
+],
+"Washing operator": [
+"កម្មករបោកគក់",
+"水洗操作员",
+"Công nhân giặt",
+"Washing operator",
+"Pengendali basuhan"
+],
+"scans bundle QR in and out of washing": [
+"ស្កេន QR បាច់ចូល និងចេញពីការបោកគក់",
+"水洗进出扫描扎包二维码",
+"quét QR bó vào và ra khỏi giặt",
+"ini-scan ang QR ng bundle papasok at palabas ng paglalaba",
+"mengimbas QR berkas masuk dan keluar basuhan"
+],
+"Inspect before and after wash": [
+"ត្រួតពិនិត្យមុន និងក្រោយបោក",
+"洗前洗后检验",
+"Kiểm trước và sau giặt",
+"Inspeksiyunin bago at pagkatapos labhan",
+"Periksa sebelum dan selepas basuhan"
+],
+"before / after wash vs DT specs, hand feel, pilling": [
+"មុន / ក្រោយបោក ធៀបលក្ខណៈ DT អារម្មណ៍ដៃ ការឡើងរោម",
+"洗前 / 洗后对照 DT 规格、手感、起球",
+"trước / sau giặt so với thông số DT, cảm giác tay, xù lông",
+"bago / pagkatapos labhan vs DT specs, pakiramdam, pilling",
+"sebelum / selepas basuhan berbanding spesifikasi DT, rasa tangan, pilling"
+],
+"Lab-test washed garments": [
+"តេស្តសម្លៀកបំពាក់ក្រោយបោកក្នុងមន្ទីរពិសោធន៍",
+"水洗成衣实验室测试",
+"Thử lab sản phẩm sau giặt",
+"I-lab test ang nilabhang damit",
+"Uji makmal pakaian dibasuh"
+],
+"Lab technician / verify clerk": [
+"អ្នកបច្ចេកទេសមន្ទីរពិសោធន៍ / ស្មៀនផ្ទៀងផ្ទាត់",
+"实验室技术员 / 核验文员",
+"Kỹ thuật viên lab / nhân viên xác minh",
+"Lab technician / verify clerk",
+"Juruteknik makmal / kerani pengesahan"
+],
+"lab-tests washed garments vs brand max shrinkage": [
+"តេស្តសម្លៀកបំពាក់ក្រោយបោក ធៀបការរួញអតិបរមារបស់ម៉ាក",
+"按品牌最大缩率测试水洗成衣",
+"thử sản phẩm sau giặt so với độ co tối đa của nhãn hàng",
+"lab test ng nilabhang damit vs max shrinkage ng brand",
+"menguji pakaian dibasuh berbanding pengecutan maksimum jenama"
+],
+"Inspect garments at QC2": [
+"ត្រួតពិនិត្យសម្លៀកបំពាក់នៅ QC2",
+"在 QC2 检验成衣",
+"Kiểm sản phẩm tại QC2",
+"Inspeksiyunin ang damit sa QC2",
+"Periksa pakaian di QC2"
+],
+"QC2 inspector": [
+"អ្នកត្រួតពិនិត្យ QC2",
+"QC2 检验员",
+"Kiểm tra viên QC2",
+"QC2 inspector",
+"Pemeriksa QC2"
+],
+"inspects each garment; prints a defect card": [
+"ត្រួតពិនិត្យសម្លៀកបំពាក់នីមួយៗ · បោះពុម្ពកាតកំហុស",
+"逐件检验；打印疵点卡",
+"kiểm từng sản phẩm; in thẻ lỗi",
+"inspeksiyon sa bawat damit; nagpi-print ng defect card",
+"memeriksa setiap pakaian; mencetak kad kecacatan"
+],
+"Repair and re-inspect rejects": [
+"ជួសជុល និងពិនិត្យឡើងវិញរបស់ដែលមិនជាប់",
+"返修并复检不合格品",
+"Sửa và kiểm lại hàng lỗi",
+"Ayusin at muling suriin ang reject",
+"Baiki dan periksa semula yang ditolak"
+],
+"Repair team + QC2": [
+"ក្រុមជួសជុល + QC2",
+"返修组 + QC2",
+"Đội sửa + QC2",
+"Repair team + QC2",
+"Pasukan pembaikan + QC2"
+],
+"repairs on the defect card, back to QC2": [
+"ជួសជុលតាមកាតកំហុស ត្រឡប់ទៅ QC2",
+"按疵点卡返修，退回 QC2",
+"sửa theo thẻ lỗi, quay lại QC2",
+"inaayos ayon sa defect card, balik sa QC2",
+"membaiki mengikut kad kecacatan, kembali ke QC2"
+],
+"Grade unrepairable garments": [
+"ចាត់ថ្នាក់សម្លៀកបំពាក់ដែលជួសជុលមិនបាន",
+"对无法返修的成衣分级",
+"Phân loại sản phẩm không sửa được",
+"I-grade ang damit na hindi maayos",
+"Gred pakaian yang tidak boleh dibaiki"
+],
+"QC2 leader": [
+"ប្រធាន QC2",
+"QC2 组长",
+"Trưởng QC2",
+"QC2 leader",
+"Ketua QC2"
+],
+"confirms B-grade stock; records B/C grade": [
+"បញ្ជាក់ស្តុកថ្នាក់ B · កត់ត្រាថ្នាក់ B/C",
+"确认 B 级库存；记录 B/C 级",
+"xác nhận hàng loại B; ghi loại B/C",
+"kinukumpirma ang B-grade stock; itinatala ang B/C grade",
+"mengesahkan stok gred B; merekod gred B/C"
+],
+"Scan through OPA": [
+"ស្កេនឆ្លងកាត់ OPA",
+"扫描过 OPA",
+"Quét qua OPA",
+"I-scan sa OPA",
+"Imbas melalui OPA"
+],
+"OPA operator": [
+"កម្មករ OPA",
+"OPA 操作员",
+"Công nhân OPA",
+"OPA operator",
+"Pengendali OPA"
+],
+"scans bundles through OPA": [
+"ស្កេនបាច់ឆ្លងកាត់ OPA",
+"扎包过 OPA 扫描",
+"quét bó qua OPA",
+"ini-scan ang bundle sa OPA",
+"mengimbas berkas melalui OPA"
+],
+"Scan through ironing": [
+"ស្កេនឆ្លងកាត់ការអ៊ុត",
+"扫描过熨烫",
+"Quét qua công đoạn ủi",
+"I-scan sa pamamalantsa",
+"Imbas melalui seterika"
+],
+"Ironing operator": [
+"កម្មករអ៊ុត",
+"熨烫操作员",
+"Công nhân ủi",
+"Ironing operator",
+"Pengendali seterika"
+],
+"scans bundles through ironing": [
+"ស្កេនបាច់ឆ្លងកាត់ការអ៊ុត",
+"扎包过熨烫扫描",
+"quét bó qua ủi",
+"ini-scan ang bundle sa pamamalantsa",
+"mengimbas berkas melalui seterika"
+],
+"Inspect after ironing": [
+"ត្រួតពិនិត្យក្រោយអ៊ុត",
+"熨烫后检验",
+"Kiểm sau khi ủi",
+"Inspeksiyon pagkatapos mamalantsa",
+"Periksa selepas diseterika"
+],
+"AQL sample after ironing, measures to spec": [
+"គំរូ AQL ក្រោយអ៊ុត វាស់តាមលក្ខណៈ",
+"熨烫后 AQL 抽样，按规格测量",
+"mẫu AQL sau ủi, đo theo thông số",
+"AQL sample pagkatapos mamalantsa, sinusukat ayon sa spec",
+"sampel AQL selepas seterika, diukur mengikut spesifikasi"
+],
+"Check garment moisture": [
+"ពិនិត្យសំណើមសម្លៀកបំពាក់",
+"检查成衣湿度",
+"Kiểm độ ẩm sản phẩm",
+"Suriin ang halumigmig ng damit",
+"Periksa kelembapan pakaian"
+],
+"Aquaboy % RH top / middle / bottom; leader approves": [
+"Aquaboy % RH លើ / កណ្តាល / ក្រោម · ប្រធានអនុម័ត",
+"Aquaboy % RH 上 / 中 / 下；组长批准",
+"Aquaboy % RH trên / giữa / dưới; trưởng nhóm duyệt",
+"Aquaboy % RH itaas / gitna / ibaba; aprubado ng leader",
+"Aquaboy % RH atas / tengah / bawah; ketua meluluskan"
+],
+"Scan through packing": [
+"ស្កេនឆ្លងកាត់ការវេចខ្ចប់",
+"扫描过包装",
+"Quét qua đóng gói",
+"I-scan sa pag-iimpake",
+"Imbas melalui pembungkusan"
+],
+"Packing team": [
+"ក្រុមវេចខ្ចប់",
+"包装组",
+"Đội đóng gói",
+"Packing team",
+"Pasukan pembungkusan"
+],
+"scans into packing, loads the packing list": [
+"ស្កេនចូលការវេចខ្ចប់ ផ្ទុកបញ្ជីវេចខ្ចប់",
+"扫描入包装，导入装箱单",
+"quét vào đóng gói, tải packing list",
+"ini-scan papasok sa packing, nilo-load ang packing list",
+"mengimbas masuk pembungkusan, memuatkan senarai pembungkusan"
+],
+"Interim, pre-final and final inspection": [
+"ការត្រួតពិនិត្យកណ្តាល មុនចុងក្រោយ និងចុងក្រោយ",
+"中期、尾期前和最终检验",
+"Kiểm giữa kỳ, trước cuối và cuối",
+"Interim, pre-final at final inspection",
+"Pemeriksaan interim, pra-akhir dan akhir"
+],
+"interim, pre-final, final on the AQL sample": [
+"កណ្តាល មុនចុងក្រោយ ចុងក្រោយ លើគំរូ AQL",
+"按 AQL 抽样进行中期、尾期前、最终检验",
+"giữa kỳ, trước cuối, cuối trên mẫu AQL",
+"interim, pre-final, final sa AQL sample",
+"interim, pra-akhir, akhir pada sampel AQL"
+],
+"Leader decision on QA reports": [
+"ការសម្រេចរបស់ប្រធានលើរបាយការណ៍ QA",
+"组长判定 QA 报告",
+"Trưởng nhóm quyết định báo cáo QA",
+"Desisyon ng leader sa QA report",
+"Keputusan ketua atas laporan QA"
+],
+"Approved / Rejected / Pending; rejects re-inspected": [
+"អនុម័ត / បដិសេធ / រង់ចាំ · របស់មិនជាប់ពិនិត្យឡើងវិញ",
+"批准 / 拒收 / 待定；拒收品复检",
+"Đạt / Loại / Chờ; hàng loại được kiểm lại",
+"Aprubado / Tinanggihan / Nakabinbin; muling sinusuri ang reject",
+"Lulus / Ditolak / Belum; yang ditolak diperiksa semula"
+],
+"Record 3rd-party and buyer inspections": [
+"កត់ត្រាការត្រួតពិនិត្យភាគីទីបី និងអ្នកទិញ",
+"记录第三方和买家检验",
+"Ghi kết quả kiểm bên thứ ba và người mua",
+"Itala ang 3rd-party at buyer inspection",
+"Rekod pemeriksaan pihak ketiga dan pembeli"
+],
+"records 3rd-party and buyer results vs ours": [
+"កត់ត្រាលទ្ធផលភាគីទីបី និងអ្នកទិញ ធៀបនឹងយើង",
+"记录第三方及买家结果并与我方对比",
+"ghi kết quả bên thứ ba và người mua so với của mình",
+"itinatala ang resulta ng 3rd-party at buyer vs atin",
+"merekod keputusan pihak ketiga dan pembeli berbanding kita"
+],
+"Monitor dashboards and QMS TV": [
+"តាមដានផ្ទាំងព័ត៌មាន និង QMS TV",
+"监控看板和 QMS 电视",
+"Theo dõi bảng điều khiển và QMS TV",
+"Bantayan ang dashboard at QMS TV",
+"Pantau papan pemuka dan QMS TV"
+],
+"QA manager / leaders": [
+"ប្រធាន QA / ប្រធានក្រុម",
+"QA 经理 / 组长",
+"Quản lý QA / trưởng nhóm",
+"QA manager / leaders",
+"Pengurus QA / ketua"
+],
+"DM #1–#18 + QMS TV; acts on worst lines": [
+"DM #1–#18 + QMS TV · ដោះស្រាយខ្សែអាក្រក់បំផុត",
+"DM #1–#18 + QMS 电视；针对最差产线采取行动",
+"DM #1–#18 + QMS TV; xử lý chuyền kém nhất",
+"DM #1–#18 + QMS TV; inaaksyunan ang pinakamahinang linya",
+"DM #1–#18 + QMS TV; bertindak atas barisan paling teruk"
+],
+"Audit, train and test": [
+"សវនកម្ម បណ្តុះបណ្តាល និងតេស្ត",
+"审核、培训与考核",
+"Đánh giá, đào tạo và kiểm tra",
+"Audit, pagsasanay at pagsusulit",
+"Audit, latih dan uji"
+],
+"QA manager / auditor / trainer": [
+"ប្រធាន QA / សវនករ / គ្រូបង្ហាត់",
+"QA 经理 / 审核员 / 培训师",
+"Quản lý QA / đánh giá viên / người đào tạo",
+"QA manager / auditor / trainer",
+"Pengurus QA / juruaudit / jurulatih"
+],
+"audits, training and exams for QC staff": [
+"សវនកម្ម បណ្តុះបណ្តាល និងប្រឡងសម្រាប់បុគ្គលិក QC",
+"QC 人员的审核、培训与考试",
+"đánh giá, đào tạo và thi cho nhân viên QC",
+"audit, pagsasanay at pagsusulit para sa QC staff",
+"audit, latihan dan peperiksaan untuk kakitangan QC"
+],
+"takes the approved goods into export": [
+"យកទំនិញដែលបានអនុម័តទៅនាំចេញ",
+"将已批准货物转入出口",
+"đưa hàng đã duyệt vào xuất khẩu",
+"dinadala ang aprubadong produkto sa export",
+"membawa barang diluluskan ke eksport"
+],
+"Click any box to see every role involved, what each one does, and where it goes next.": [
+"ចុចប្រអប់ណាមួយ ដើម្បីមើលតួនាទីពាក់ព័ន្ធ អ្វីដែលម្នាក់ៗធ្វើ និងទៅណាបន្ទាប់។",
+"点击任一方框，查看涉及的所有岗位、各自职责以及下一步去向。",
+"Bấm vào ô bất kỳ để xem mọi vai trò liên quan, mỗi người làm gì và bước tiếp theo.",
+"I-click ang anumang kahon para makita ang bawat tungkulin, ginagawa nila, at saan ito susunod.",
+"Klik mana-mana kotak untuk melihat setiap peranan, tugas masing-masing dan ke mana seterusnya."
+],
+"CSV": [
+"CSV",
+"CSV",
+"CSV",
+"CSV",
+"CSV"
+],
+"Updated through": [
+"ធ្វើបច្ចុប្បន្នភាពដល់",
+"更新至",
+"Cập nhật đến",
+"Na-update hanggang",
+"Dikemas kini hingga"
+],
+"Both checks passed": [
+"ឆ្លងកាត់ការត្រួតពិនិត្យទាំងពីរ",
+"两项检查均通过",
+"Đạt cả hai kiểm tra",
+"Pumasa sa dalawang check",
+"Lulus kedua-dua semakan"
+],
+"Recorded sample pieces": [
+"ចំនួនដើមគំរូដែលបានកត់ត្រា",
+"已记录样品件数",
+"Số mẫu đã ghi",
+"Naitalang sample na piraso",
+"Kepingan sampel direkod"
+],
+"Distinct order references": [
+"លេខយោងការបញ្ជាទិញខុសៗគ្នា",
+"不同订单编号",
+"Mã đơn hàng khác nhau",
+"Magkakaibang order reference",
+"Rujukan pesanan berbeza"
+],
+"Poor shape": [
+"រាងមិនល្អ",
+"版型不良",
+"Dáng không đẹp",
+"Pangit na hugis",
+"Bentuk kurang baik"
+],
+"Seam puckering": [
+"ថ្នេររួញ",
+"缝口起皱",
+"Đường may nhăn",
+"Kulubot na tahi",
+"Jahitan berkedut"
+],
+"Poor pressing": [
+"អ៊ុតមិនល្អ",
+"熨烫不良",
+"Ủi không đạt",
+"Hindi maayos na plantsa",
+"Seterika kurang baik"
+],
+"Oil stain": [
+"ស្នាមប្រេង",
+"油污",
+"Vết dầu",
+"Mantsa ng langis",
+"Kesan minyak"
+],
+"Skipped stitches": [
+"ថ្នេររំលង",
+"跳针",
+"Bỏ mũi",
+"Laktaw na tahi",
+"Jahitan langkau"
+],
+"Dirty mark / Dirt stain": [
+"ស្នាមប្រឡាក់ / ស្នាមកខ្វក់",
+"脏污 / 污渍",
+"Vết bẩn",
+"Dumi / mantsa",
+"Kesan kotor"
+],
+"Uneven seam": [
+"ថ្នេរមិនស្មើ",
+"缝线不均匀",
+"Đường may không đều",
+"Hindi pantay na tahi",
+"Jahitan tidak sekata"
+],
+"Hoodie": [
+"អាវមានមួក",
+"连帽衫",
+"Áo hoodie",
+"Hoodie",
+"Hoodie"
+],
+"Long-Sleeve Top": [
+"អាវដៃវែង",
+"长袖上衣",
+"Áo dài tay",
+"Long-sleeve na pang-itaas",
+"Baju lengan panjang"
+],
+"Sweatshirt": [
+"អាវកីឡាដៃវែង",
+"卫衣",
+"Áo nỉ",
+"Sweatshirt",
+"Baju sejuk"
+],
+"Hoodie With Zipper": [
+"អាវមានមួកមានរ៉ូត",
+"拉链连帽衫",
+"Áo hoodie có khóa kéo",
+"Hoodie na may zipper",
+"Hoodie berzip"
+],
+"Rates describe inspection samples, not unique total production.": [
+"អត្រាបង្ហាញពីគំរូត្រួតពិនិត្យ មិនមែនផលិតកម្មសរុបទេ។",
+"比率反映的是检验样本，而非实际总产量。",
+"Tỷ lệ mô tả mẫu kiểm tra, không phải tổng sản lượng.",
+"Inilalarawan ng rate ang inspection sample, hindi ang kabuuang produksyon.",
+"Kadar menggambarkan sampel pemeriksaan, bukan jumlah pengeluaran."
+],
+"Report pass requires both defect and measurement checks to pass.": [
+"របាយការណ៍ជាប់ ទាល់តែការត្រួតពិនិត្យកំហុស និងការវាស់ ជាប់ទាំងពីរ។",
+"报告合格需要疵点和尺寸检查均通过。",
+"Báo cáo đạt khi cả kiểm lỗi và kiểm đo đều đạt.",
+"Pasado ang report kapag pumasa ang defect at measurement check.",
+"Laporan lulus jika semakan kecacatan dan ukuran kedua-duanya lulus."
+],
+"Photo credits": [
+"ប្រភពរូបថត",
+"图片来源",
+"Nguồn ảnh",
+"Pinagmulan ng larawan",
+"Kredit foto"
+],
+"Public demo": [
+"ការបង្ហាញសាធារណៈ",
+"公开演示",
+"Bản demo công khai",
+"Pampublikong demo",
+"Demo awam"
+],
+"View factory reports · sign in to Yai": [
+"មើលរបាយការណ៍រោងចក្រ · ចូល Yai",
+"查看工厂报告 · 登录 Yai",
+"Xem báo cáo nhà máy · đăng nhập Yai",
+"Tingnan ang ulat ng pabrika · mag-sign in sa Yai",
+"Lihat laporan kilang · log masuk Yai"
+],
+"Training reports remain available below. Enter your existing Yai factory access code to load your factory’s saved reports.": [
+"របាយការណ៍បណ្តុះបណ្តាលនៅខាងក្រោម។ បញ្ចូលលេខកូដចូលរោងចក្រ Yai ដើម្បីផ្ទុករបាយការណ៍ដែលបានរក្សាទុករបស់រោងចក្រអ្នក។",
+"培训报告仍在下方。输入您现有的 Yai 工厂访问码，即可加载工厂已保存的报告。",
+"Báo cáo đào tạo vẫn ở bên dưới. Nhập mã truy cập nhà máy Yai để tải báo cáo đã lưu.",
+"Nasa ibaba pa rin ang training report. Ilagay ang Yai factory access code para i-load ang naka-save na ulat.",
+"Laporan latihan masih di bawah. Masukkan kod akses kilang Yai untuk memuatkan laporan tersimpan."
+],
+"Yai factory access code": [
+"លេខកូដចូលរោងចក្រ Yai",
+"Yai 工厂访问码",
+"Mã truy cập nhà máy Yai",
+"Yai factory access code",
+"Kod akses kilang Yai"
+],
+"Sign in and load factory reports": [
+"ចូល និងផ្ទុករបាយការណ៍រោងចក្រ",
+"登录并加载工厂报告",
+"Đăng nhập và tải báo cáo nhà máy",
+"Mag-sign in at i-load ang ulat",
+"Log masuk dan muatkan laporan kilang"
+],
+"Existing QC file register": [
+"បញ្ជីឯកសារ QC ដែលមាន",
+"现有 QC 文件登记册",
+"Sổ hồ sơ QC hiện có",
+"Kasalukuyang QC file register",
+"Daftar fail QC sedia ada"
+],
+"Styles": [
+"ម៉ូដ",
+"款式",
+"Mã hàng",
+"Mga style",
+"Gaya"
+],
+"Files": [
+"ឯកសារ",
+"文件",
+"Tệp",
+"Mga file",
+"Fail"
+],
+"YQMS · MEETING STUDIO": [
+"YQMS · ស្ទូឌីយោប្រជុំ",
+"YQMS · 会议工作室",
+"YQMS · PHÒNG HỌP",
+"YQMS · MEETING STUDIO",
+"YQMS · STUDIO MESYUARAT"
+],
+"Schedule, record and transcribe": [
+"កំណត់ពេល ថត និងសរសេរចេញ",
+"排期、录制与转录",
+"Lên lịch, ghi âm và chép lời",
+"Iskedyul, i-record at i-transcribe",
+"Jadual, rakam dan transkrip"
+],
+"Three quality meetings feed the same Dashboard, Report, Modify and DR workflow.": [
+"កិច្ចប្រជុំគុណភាពបីផ្តល់ទិន្នន័យដល់ផ្ទាំង របាយការណ៍ កែប្រែ និងលំហូរ DR ដូចគ្នា។",
+"三类质量会议汇入同一套看板、报告、修改和 DR 流程。",
+"Ba cuộc họp chất lượng cùng đưa vào quy trình Bảng điều khiển, Báo cáo, Sửa và DR.",
+"Tatlong quality meeting ang pumapasok sa iisang Dashboard, Report, Modify at DR workflow.",
+"Tiga mesyuarat kualiti menyalurkan aliran Papan Pemuka, Laporan, Ubah dan DR yang sama."
+],
+"Public demo · examples are illustrative": [
+"ការបង្ហាញសាធារណៈ · ឧទាហរណ៍សម្រាប់បង្ហាញប៉ុណ្ណោះ",
+"公开演示 · 示例仅供说明",
+"Demo công khai · ví dụ minh họa",
+"Pampublikong demo · halimbawa lamang",
+"Demo awam · contoh ilustrasi"
+],
+"Agree references, materials, risks and the production gate.": [
+"ឯកភាពលើឯកសារយោង វត្ថុធាតុ ហានិភ័យ និងច្រកផលិតកម្ម។",
+"确认参照、物料、风险及生产关卡。",
+"Thống nhất mẫu chuẩn, vật tư, rủi ro và cổng sản xuất.",
+"Pagkasunduan ang reference, materyal, panganib at production gate.",
+"Setuju rujukan, bahan, risiko dan pintu pengeluaran."
+],
+"Transcripts": [
+"អត្ថបទប្រតិចារិក",
+"转录稿",
+"Bản ghi",
+"Mga transcript",
+"Transkrip"
+],
+"Schedule": [
+"កាលវិភាគ",
+"排期",
+"Lịch",
+"Iskedyul",
+"Jadual"
+],
+"Order / MO": [
+"ការបញ្ជាទិញ / MO",
+"订单 / MO",
+"Đơn hàng / MO",
+"Order / MO",
+"Pesanan / MO"
+],
+"Attendees / roles": [
+"អ្នកចូលរួម / តួនាទី",
+"参会人 / 角色",
+"Người tham dự / vai trò",
+"Dadalo / tungkulin",
+"Hadirin / peranan"
+],
+"Teams / Zoom meeting link (optional)": [
+"តំណប្រជុំ Teams / Zoom (ស្រេចចិត្ត)",
+"Teams / Zoom 会议链接（可选）",
+"Liên kết họp Teams / Zoom (tùy chọn)",
+"Teams / Zoom meeting link (opsyonal)",
+"Pautan mesyuarat Teams / Zoom (pilihan)"
+],
+"Save schedule and open room": [
+"រក្សាកាលវិភាគ និងបើកបន្ទប់",
+"保存排期并打开会议室",
+"Lưu lịch và mở phòng",
+"I-save ang iskedyul at buksan ang room",
+"Simpan jadual dan buka bilik"
+],
+"QA, production, technical, merchandising…": [
+"QA ផលិតកម្ម បច្ចេកទេស ផ្នែកលក់…",
+"QA、生产、技术、跟单…",
+"QA, sản xuất, kỹ thuật, theo đơn…",
+"QA, produksyon, teknikal, merchandising…",
+"QA, pengeluaran, teknikal, pemasaran…"
+],
+"Topics and controlled references for this meeting": [
+"ប្រធានបទ និងឯកសារយោងគ្រប់គ្រងសម្រាប់កិច្ចប្រជុំនេះ",
+"本次会议议题及受控参照",
+"Chủ đề và tài liệu kiểm soát cho cuộc họp này",
+"Mga paksa at kontroladong reference para sa meeting",
+"Topik dan rujukan terkawal untuk mesyuarat ini"
+],
+"QA cutting audit": [
+"សវនកម្មកាត់ QA",
+"QA 裁剪审核",
+"Đánh giá cắt QA",
+"QA cutting audit",
+"Audit potongan QA"
+],
+"Independently sample numbered cut output before transfer to sewing. The 20-piece sample and ±2 mm measurements shown here are demo settings; use the effective buyer plan.": [
+"យកគំរូដោយឯករាជ្យពីបន្ទះកាត់ដែលមានលេខ មុនផ្ទេរទៅដេរ។ គំរូ ២០ ដើម និងការវាស់ ±2 mm នៅទីនេះជាការកំណត់សាកល្បង · ប្រើផែនការអ្នកទិញដែលមានសុពលភាព។",
+"在转交缝制前，独立抽检已编号的裁片。此处 20 件抽样和 ±2 mm 尺寸为演示设置；请按现行买家计划执行。",
+"Lấy mẫu độc lập chi tiết cắt đã đánh số trước khi chuyển sang may. Mẫu 20 chiếc và đo ±2 mm ở đây là cài đặt demo; hãy dùng kế hoạch người mua hiện hành.",
+"Kumuha ng sariling sample ng may-numerong cut output bago ilipat sa pananahi. Demo setting ang 20 piraso at ±2 mm dito; gamitin ang buyer plan.",
+"Ambil sampel bebas keluaran potongan bernombor sebelum dipindah ke jahitan. Sampel 20 helai dan ukuran ±2 mm di sini ialah tetapan demo; guna pelan pembeli berkuat kuasa."
+],
+"QA auditor / YHR ID": [
+"សវនករ QA / លេខ YHR",
+"QA 审核员 / YHR 工号",
+"Đánh giá viên QA / mã YHR",
+"QA auditor / YHR ID",
+"Juruaudit QA / ID YHR"
+],
+"First-output inspection reference": [
+"លេខយោងការត្រួតពិនិត្យផលិតផលដំបូង",
+"首件检验编号",
+"Mã kiểm tra sản phẩm đầu",
+"Reference ng first-output inspection",
+"Rujukan pemeriksaan keluaran pertama"
+],
+"Audit sample checked": [
+"គំរូសវនកម្មដែលបានពិនិត្យ",
+"已审核样本数",
+"Mẫu đánh giá đã kiểm",
+"Nasuring audit sample",
+"Sampel audit diperiksa"
+],
+"Independent audit checks": [
+"ការត្រួតពិនិត្យសវនកម្មឯករាជ្យ",
+"独立审核检查项",
+"Mục kiểm tra đánh giá độc lập",
+"Independent audit check",
+"Semakan audit bebas"
+],
+"First-output approval and current pattern revision": [
+"ការអនុម័តផលិតផលដំបូង និងកំណែលំនាំបច្ចុប្បន្ន",
+"首件批准及当前纸样版本",
+"Duyệt sản phẩm đầu và phiên bản rập hiện hành",
+"Pag-apruba ng first output at kasalukuyang pattern revision",
+"Kelulusan keluaran pertama dan semakan corak semasa"
+],
+"Sample covers top, middle and bottom plies": [
+"គំរូគ្របដណ្តប់ស្រទាប់ លើ កណ្តាល និងក្រោម",
+"抽样覆盖上、中、下层",
+"Mẫu gồm lớp trên, giữa và dưới",
+"Saklaw ng sample ang itaas, gitna at ibabang ply",
+"Sampel meliputi lapisan atas, tengah dan bawah"
+],
+"Fabric lot, shade and size traceability": [
+"ការតាមដានឡូត៍ក្រណាត់ ពណ៌ និងទំហំ",
+"面料批次、色差和尺码可追溯",
+"Truy xuất lô vải, ánh màu và cỡ",
+"Traceability ng lote, shade at size ng tela",
+"Kebolehkesanan lot fabrik, rona dan saiz"
+],
+"Panel shape, dimensions and grain direction": [
+"រាងបន្ទះ វិមាត្រ និងទិសសរសៃក្រណាត់",
+"裁片形状、尺寸及布纹方向",
+"Hình dáng chi tiết, kích thước và hướng canh sợi",
+"Hugis, sukat at grain direction ng panel",
+"Bentuk panel, dimensi dan arah ira"
+],
+"Notches, drill marks and cut edges": [
+"ស្នាមកាត់សម្គាល់ ស្នាមខួង និងគែមកាត់",
+"剪口、钻孔标记和裁边",
+"Bấm dấu, lỗ khoan và mép cắt",
+"Notch, drill mark at gilid ng gupit",
+"Takuk, tanda gerudi dan tepi potongan"
+],
+"Numbering, bundle identity and panel count": [
+"ការដាក់លេខ អត្តសញ្ញាណបាច់ និងចំនួនបន្ទះ",
+"编号、扎包标识及裁片数量",
+"Đánh số, mã bó và số chi tiết",
+"Pagnumero, ID ng bundle at bilang ng panel",
+"Penomboran, identiti berkas dan bilangan panel"
+],
+"Defective panels contained for correction": [
+"បន្ទះមានកំហុសត្រូវបានរក្សាទុកដើម្បីកែ",
+"不良裁片已隔离待纠正",
+"Chi tiết lỗi được cách ly để sửa",
+"Nakahiwalay ang depektibong panel para ayusin",
+"Panel rosak diasingkan untuk pembetulan"
+],
+"Representative measurements · mm": [
+"ការវាស់តំណាង · mm",
+"代表性尺寸 · mm",
+"Số đo đại diện · mm",
+"Kinatawang sukat · mm",
+"Ukuran wakil · mm"
+],
+"Finding / containment / reinspection evidence": [
+"ការរកឃើញ / ការទប់ស្កាត់ / ភស្តុតាងពិនិត្យឡើងវិញ",
+"发现 / 隔离 / 复检证据",
+"Phát hiện / cách ly / bằng chứng kiểm lại",
+"Natuklasan / containment / ebidensya ng reinspection",
+"Penemuan / pembendungan / bukti pemeriksaan semula"
+],
+"Submit QA audit": [
+"ដាក់ស្នើសវនកម្ម QA",
+"提交 QA 审核",
+"Gửi đánh giá QA",
+"Isumite ang QA audit",
+"Hantar audit QA"
+],
+"Record ID / approved first output": [
+"លេខកំណត់ត្រា / ផលិតផលដំបូងដែលបានអនុម័ត",
+"记录编号 / 已批准首件",
+"Mã hồ sơ / sản phẩm đầu đã duyệt",
+"Record ID / aprubadong first output",
+"ID rekod / keluaran pertama diluluskan"
+],
+"of 10,000 pcs": [
+"ក្នុងចំណោម 10,000 ដើម",
+"共 10,000 件",
+"trên 10.000 chiếc",
+"sa 10,000 pcs",
+"daripada 10,000 helai"
+],
+"rejected · hold for correction": [
+"បដិសេធ · រក្សាទុកដើម្បីកែ",
+"不合格 · 暂扣待纠正",
+"bị loại · giữ lại để sửa",
+"tinanggihan · hold para ayusin",
+"ditolak · tahan untuk pembetulan"
+],
+"planned interval": [
+"ចន្លោះពេលគ្រោងទុក",
+"计划间隔",
+"khoảng thời gian dự kiến",
+"planong interval",
+"selang dirancang"
+],
+"width mm": [
+"ទទឹង mm",
+"宽 mm",
+"rộng mm",
+"lapad mm",
+"lebar mm"
+],
+"height mm": [
+"កម្ពស់ mm",
+"高 mm",
+"cao mm",
+"taas mm",
+"tinggi mm"
+],
+"placement mm": [
+"ទីតាំង mm",
+"位置 mm",
+"vị trí mm",
+"placement mm",
+"kedudukan mm"
+],
+"Ink film": [
+"ស្រទាប់ទឹកថ្នាំ",
+"墨层",
+"Lớp mực",
+"Ink film",
+"Filem dakwat"
+],
+"Dryer dwell": [
+"រយៈពេលក្នុងម៉ាស៊ីនសម្ងួត",
+"烘干停留时间",
+"Thời gian sấy",
+"Dryer dwell",
+"Tempoh pengering"
+],
+"Machine speed": [
+"ល្បឿនម៉ាស៊ីន",
+"机器速度",
+"Tốc độ máy",
+"Bilis ng makina",
+"Kelajuan mesin"
+],
+"Program stitches": [
+"ចំនួនថ្នេរក្នុងកម្មវិធី",
+"程序针数",
+"Số mũi theo chương trình",
+"Program stitches",
+"Jahitan program"
+],
+"+ Defect event": [
+"+ ព្រឹត្តិការណ៍កំហុស",
+"+ 疵点事件",
+"+ Sự cố lỗi",
+"+ Defect event",
+"+ Peristiwa kecacatan"
+],
+"DEMO: Hold affected pieces; correct shoulder join and reinspect.": [
+"សាកល្បង៖ រក្សាដើមដែលរងផលប៉ះពាល់ · កែការភ្ជាប់ស្មា ហើយពិនិត្យឡើងវិញ។",
+"演示：暂扣受影响件；纠正合肩后复检。",
+"DEMO: Giữ hàng bị ảnh hưởng; sửa đường nối vai và kiểm lại.",
+"DEMO: I-hold ang apektadong piraso; ayusin ang shoulder join at muling suriin.",
+"DEMO: Tahan kepingan terjejas; betulkan sambungan bahu dan periksa semula."
+],
+"Reference": [
+"ឯកសារយោង",
+"参照",
+"Tham chiếu",
+"Reference",
+"Rujukan"
+],
+"e.g. side seam": [
+"ឧ. ថ្នេរចំហៀង",
+"例如 侧缝",
+"vd. đường sườn",
+"hal. side seam",
+"cth. jahitan sisi"
+],
+"e.g. skipped stitch, open seam": [
+"ឧ. ថ្នេររំលង ថ្នេរបើក",
+"例如 跳针、开缝",
+"vd. bỏ mũi, hở đường may",
+"hal. laktaw na tahi, bukas na tahi",
+"cth. jahitan langkau, jahitan terbuka"
+],
+"e.g. left side seam": [
+"ឧ. ថ្នេរចំហៀងឆ្វេង",
+"例如 左侧缝",
+"vd. đường sườn trái",
+"hal. kaliwang side seam",
+"cth. jahitan sisi kiri"
+],
+"e.g. open seam, skipped stitch": [
+"ឧ. ថ្នេរបើក ថ្នេររំលង",
+"例如 开缝、跳针",
+"vd. hở đường may, bỏ mũi",
+"hal. bukas na tahi, laktaw na tahi",
+"cth. jahitan terbuka, jahitan langkau"
+],
+"e.g. sleeve attach": [
+"ឧ. ការភ្ជាប់ដៃអាវ",
+"例如 上袖",
+"vd. tra tay",
+"hal. pagkabit ng manggas",
+"cth. pasang lengan"
+],
+"DEMO: Passed end-line QC and handed to finishing.": [
+"សាកល្បង៖ ជាប់ QC ចុងខ្សែ ហើយប្រគល់ទៅផ្នែកបញ្ចប់។",
+"演示：终线 QC 通过并移交后整。",
+"DEMO: Đạt QC cuối chuyền và chuyển sang hoàn thiện.",
+"DEMO: Pumasa sa end-line QC at ibinigay sa finishing.",
+"DEMO: Lulus QC hujung barisan dan diserahkan ke kemasan."
+],
+"Finishing": [
+"បញ្ចប់",
+"后整",
+"Hoàn thiện",
+"Finishing",
+"Kemasan"
+],
+"ground check": [
+"ពិនិត្យដី",
+"接地检查",
+"kiểm tra tiếp đất",
+"ground check",
+"semakan bumi"
+],
+"Inspection reference and findings": [
+"លេខយោងការត្រួតពិនិត្យ និងការរកឃើញ",
+"检验编号及发现",
+"Mã kiểm tra và phát hiện",
+"Reference ng inspeksyon at natuklasan",
+"Rujukan pemeriksaan dan penemuan"
+],
+"Inspection photos / evidence PDF · up to 8 MB each": [
+"រូបថតត្រួតពិនិត្យ / PDF ភស្តុតាង · រហូតដល់ 8 MB ក្នុងមួយ",
+"检验照片 / 证据 PDF · 每个最大 8 MB",
+"Ảnh kiểm tra / PDF bằng chứng · tối đa 8 MB mỗi tệp",
+"Larawan ng inspeksyon / ebidensyang PDF · hanggang 8 MB bawat isa",
+"Foto pemeriksaan / PDF bukti · sehingga 8 MB setiap satu"
+],
+"Ironing": [
+"អ៊ុត",
+"熨烫",
+"Ủi",
+"Pamamalantsa",
+"Seterika"
+],
+"Humidity": [
+"សំណើម",
+"湿度",
+"Độ ẩm",
+"Halumigmig",
+"Kelembapan"
+],
+"Fabrication": [
+"ការផលិត",
+"面料",
+"Chất liệu",
+"Fabrication",
+"Fabrikasi"
+],
+"INSPECTION": [
+"ការត្រួតពិនិត្យ",
+"检验",
+"KIỂM TRA",
+"INSPEKSYON",
+"PEMERIKSAAN"
+],
+"General Information": [
+"ព័ត៌មានទូទៅ",
+"基本信息",
+"Thông tin chung",
+"Pangkalahatang impormasyon",
+"Maklumat am"
+],
+"Buyer Style #": [
+"លេខម៉ូដអ្នកទិញ",
+"买家款号",
+"Mã hàng người mua",
+"Buyer Style #",
+"No. gaya pembeli"
+],
+"Aquaboy Reading Spec": [
+"លក្ខណៈអាន Aquaboy",
+"Aquaboy 读数标准",
+"Tiêu chuẩn số đo Aquaboy",
+"Aquaboy reading spec",
+"Spesifikasi bacaan Aquaboy"
+],
+"Add New Record": [
+"បន្ថែមកំណត់ត្រាថ្មី",
+"新增记录",
+"Thêm bản ghi mới",
+"Magdagdag ng bagong record",
+"Tambah rekod baharu"
+],
+"Workmanship": [
+"គុណភាពការងារ",
+"做工",
+"Tay nghề",
+"Pagkakagawa",
+"Mutu kerja"
+],
+"Labelling": [
+"ការដាក់ស្លាក",
+"标签",
+"Dán nhãn",
+"Paglalagay ng label",
+"Pelabelan"
+],
+"Packing": [
+"វេចខ្ចប់",
+"包装",
+"Đóng gói",
+"Pag-iimpake",
+"Pembungkusan"
+],
+"Target: 600 Cartons / Shift": [
+"គោលដៅ៖ 600 ប្រអប់ / វេន",
+"目标：600 箱 / 班",
+"Mục tiêu: 600 thùng / ca",
+"Target: 600 karton / shift",
+"Sasaran: 600 karton / syif"
+],
+"Pass": [
+"ជាប់",
+"合格",
+"Đạt",
+"Pasado",
+"Lulus"
+],
+"Approved sample observation / N/A reason": [
+"ការសង្កេតគំរូដែលបានអនុម័ត / មូលហេតុ N/A",
+"批准样观察 / 不适用原因",
+"Quan sát mẫu duyệt / lý do N/A",
+"Obserbasyon sa aprubadong sample / dahilan ng N/A",
+"Pemerhatian sampel diluluskan / sebab T/B"
+],
+"Approved sample evidence reference": [
+"លេខយោងភស្តុតាងគំរូដែលបានអនុម័ត",
+"批准样证据编号",
+"Mã bằng chứng mẫu duyệt",
+"Ebidensya ng aprubadong sample",
+"Rujukan bukti sampel diluluskan"
+],
+"Lab tests observation / N/A reason": [
+"ការសង្កេតតេស្តមន្ទីរពិសោធន៍ / មូលហេតុ N/A",
+"实验室测试观察 / 不适用原因",
+"Quan sát thử nghiệm lab / lý do N/A",
+"Obserbasyon sa lab test / dahilan ng N/A",
+"Pemerhatian ujian makmal / sebab T/B"
+],
+"Lab tests evidence reference": [
+"លេខយោងភស្តុតាងតេស្តមន្ទីរពិសោធន៍",
+"实验室测试证据编号",
+"Mã bằng chứng thử nghiệm lab",
+"Ebidensya ng lab test",
+"Rujukan bukti ujian makmal"
+],
+"Carton / packing observation / N/A reason": [
+"ការសង្កេតប្រអប់ / វេចខ្ចប់ / មូលហេតុ N/A",
+"纸箱 / 包装观察 / 不适用原因",
+"Quan sát thùng / đóng gói / lý do N/A",
+"Obserbasyon sa karton / packing / dahilan ng N/A",
+"Pemerhatian karton / pembungkusan / sebab T/B"
+],
+"Carton / packing evidence reference": [
+"លេខយោងភស្តុតាងប្រអប់ / វេចខ្ចប់",
+"纸箱 / 包装证据编号",
+"Mã bằng chứng thùng / đóng gói",
+"Ebidensya ng karton / packing",
+"Rujukan bukti karton / pembungkusan"
+],
+"Drop test observation / N/A reason": [
+"ការសង្កេតតេស្តទម្លាក់ / មូលហេតុ N/A",
+"跌落测试观察 / 不适用原因",
+"Quan sát thử rơi / lý do N/A",
+"Obserbasyon sa drop test / dahilan ng N/A",
+"Pemerhatian ujian jatuh / sebab T/B"
+],
+"Drop test evidence reference": [
+"លេខយោងភស្តុតាងតេស្តទម្លាក់",
+"跌落测试证据编号",
+"Mã bằng chứng thử rơi",
+"Ebidensya ng drop test",
+"Rujukan bukti ujian jatuh"
+],
+"Price / barcode observation / N/A reason": [
+"ការសង្កេតតម្លៃ / បាកូដ / មូលហេតុ N/A",
+"价格 / 条码观察 / 不适用原因",
+"Quan sát giá / mã vạch / lý do N/A",
+"Obserbasyon sa presyo / barcode / dahilan ng N/A",
+"Pemerhatian harga / kod bar / sebab T/B"
+],
+"Price / barcode evidence reference": [
+"លេខយោងភស្តុតាងតម្លៃ / បាកូដ",
+"价格 / 条码证据编号",
+"Mã bằng chứng giá / mã vạch",
+"Ebidensya ng presyo / barcode",
+"Rujukan bukti harga / kod bar"
+],
+"Hang tags observation / N/A reason": [
+"ការសង្កេតស្លាកព្យួរ / មូលហេតុ N/A",
+"吊牌观察 / 不适用原因",
+"Quan sát thẻ treo / lý do N/A",
+"Obserbasyon sa hang tag / dahilan ng N/A",
+"Pemerhatian tag gantung / sebab T/B"
+],
+"Hang tags evidence reference": [
+"លេខយោងភស្តុតាងស្លាកព្យួរ",
+"吊牌证据编号",
+"Mã bằng chứng thẻ treo",
+"Ebidensya ng hang tag",
+"Rujukan bukti tag gantung"
+],
+"Labels observation / N/A reason": [
+"ការសង្កេតស្លាក / មូលហេតុ N/A",
+"标签观察 / 不适用原因",
+"Quan sát nhãn / lý do N/A",
+"Obserbasyon sa label / dahilan ng N/A",
+"Pemerhatian label / sebab T/B"
+],
+"Labels evidence reference": [
+"លេខយោងភស្តុតាងស្លាក",
+"标签证据编号",
+"Mã bằng chứng nhãn",
+"Ebidensya ng label",
+"Rujukan bukti label"
+],
+"Composition": [
+"សមាសធាតុ",
+"成分",
+"Thành phần",
+"Komposisyon",
+"Komposisi"
+],
+"Composition observation / N/A reason": [
+"ការសង្កេតសមាសធាតុ / មូលហេតុ N/A",
+"成分观察 / 不适用原因",
+"Quan sát thành phần / lý do N/A",
+"Obserbasyon sa komposisyon / dahilan ng N/A",
+"Pemerhatian komposisi / sebab T/B"
+],
+"Composition evidence reference": [
+"លេខយោងភស្តុតាងសមាសធាតុ",
+"成分证据编号",
+"Mã bằng chứng thành phần",
+"Ebidensya ng komposisyon",
+"Rujukan bukti komposisi"
+],
+"Metal detection observation / N/A reason": [
+"ការសង្កេតការរាវរកលោហៈ / មូលហេតុ N/A",
+"验针观察 / 不适用原因",
+"Quan sát dò kim loại / lý do N/A",
+"Obserbasyon sa metal detection / dahilan ng N/A",
+"Pemerhatian pengesanan logam / sebab T/B"
+],
+"Metal detection evidence reference": [
+"លេខយោងភស្តុតាងការរាវរកលោហៈ",
+"验针证据编号",
+"Mã bằng chứng dò kim loại",
+"Ebidensya ng metal detection",
+"Rujukan bukti pengesanan logam"
+],
+"Record at least 5 planned measurement readings.": [
+"កត់ត្រាការវាស់ដែលបានគ្រោងយ៉ាងហោចណាស់ ៥ ដង។",
+"请至少记录 5 个计划测量读数。",
+"Ghi ít nhất 5 số đo theo kế hoạch.",
+"Magtala ng hindi bababa sa 5 nakaplanong sukat.",
+"Rekod sekurang-kurangnya 5 bacaan ukuran dirancang."
+],
+"stations ·": [
+"ស្ថានីយ៍ ·",
+"个工位 ·",
+"trạm ·",
+"istasyon ·",
+"stesen ·"
+],
+"click a station or a bubble": [
+"ចុចស្ថានីយ៍ ឬពពុះ",
+"点击工位或气泡",
+"bấm vào trạm hoặc bong bóng",
+"i-click ang istasyon o bubble",
+"klik stesen atau gelembung"
+],
+"panning": [
+"កំពុងរំកិល",
+"平移中",
+"đang kéo",
+"nagpa-pan",
+"menggerak"
+],
+"bundles": [
+"បាច់",
+"扎",
+"bó",
+"bundle",
+"berkas"
+],
+"deliveries": [
+"ការដឹកជញ្ជូន",
+"送货",
+"lần giao",
+"delivery",
+"penghantaran"
+],
+"trips": [
+"ជើងដឹក",
+"趟",
+"chuyến",
+"biyahe",
+"perjalanan"
+],
+"stuck": [
+"ជាប់គាំង",
+"卡住",
+"bị kẹt",
+"naipit",
+"tersekat"
+],
+"column reads from the bottom up · bubble = one order's activity at the station · it pulses when it changes colour and slides to the next station when that lot moves on · refreshes every": [
+"ជួរឈរអានពីក្រោមឡើងលើ · ពពុះ = សកម្មភាពមួយការបញ្ជាទិញនៅស្ថានីយ៍ · វាភ្លឹបភ្លែតពេលប្តូរពណ៌ ហើយរំកិលទៅស្ថានីយ៍បន្ទាប់ពេលឡូត៍នោះបន្ត · ធ្វើឱ្យស្រស់រៀងរាល់",
+"列从下往上读 · 气泡 = 一个订单在该工位的活动 · 变色时闪动，该批次前进时滑向下一工位 · 刷新间隔",
+"cột đọc từ dưới lên · bong bóng = hoạt động của một đơn tại trạm · nhấp nháy khi đổi màu và trượt sang trạm kế khi lô đó đi tiếp · làm mới mỗi",
+"binabasa ang column mula ibaba pataas · bubble = aktibidad ng isang order sa istasyon · kumikislap kapag nagbago ng kulay at lumilipat kapag umusad ang lote · nagre-refresh bawat",
+"lajur dibaca dari bawah ke atas · gelembung = aktiviti satu pesanan di stesen · berdenyut apabila bertukar warna dan meluncur ke stesen seterusnya apabila lot bergerak · segar semula setiap"
+],
+"watch": [
+"តាមដាន",
+"关注",
+"theo dõi",
+"bantayan",
+"pantau"
+],
+"mini-map": [
+"ផែនទីតូច",
+"小地图",
+"bản đồ nhỏ",
+"mini-map",
+"peta mini"
+],
+"refreshes every 30 s ·": [
+"ធ្វើឱ្យស្រស់រៀងរាល់ 30 វិ ·",
+"每 30 秒刷新 ·",
+"làm mới mỗi 30 giây ·",
+"nagre-refresh bawat 30 s ·",
+"segar semula setiap 30 s ·"
+],
+"simulated factory — invented data, no real company or person": [
+"រោងចក្រក្លែងធ្វើ — ទិន្នន័យប្រឌិត គ្មានក្រុមហ៊ុន ឬមនុស្សពិត",
+"模拟工厂 — 虚构数据，不涉及真实公司或个人",
+"nhà máy mô phỏng — dữ liệu giả, không có công ty hay người thật",
+"simulated na pabrika — gawa-gawang data, walang totoong kumpanya o tao",
+"kilang simulasi — data rekaan, tiada syarikat atau orang sebenar"
+],
+"REPORT LIBRARY": [
+"បណ្ណាល័យរបាយការណ៍",
+"报告库",
+"THƯ VIỆN BÁO CÁO",
+"REPORT LIBRARY",
+"PERPUSTAKAAN LAPORAN"
+],
+"report tower": [
+"ប៉មរបាយការណ៍",
+"报告塔",
+"tháp báo cáo",
+"report tower",
+"menara laporan"
+],
+"Open module": [
+"បើកម៉ូឌុល",
+"打开模块",
+"Mở mô-đun",
+"Buksan ang module",
+"Buka modul"
+],
+"All YQMS inspection reports": [
+"របាយការណ៍ត្រួតពិនិត្យ YQMS ទាំងអស់",
+"全部 YQMS 检验报告",
+"Tất cả báo cáo kiểm tra YQMS",
+"Lahat ng YQMS inspection report",
+"Semua laporan pemeriksaan YQMS"
+],
+"Select the subject to open its saved reports. Original floor entries and amendment history stay attached to each inspection.": [
+"ជ្រើសប្រធានបទ ដើម្បីបើករបាយការណ៍ដែលបានរក្សាទុក។ ការបញ្ចូលដើមពីរោងចក្រ និងប្រវត្តិកែប្រែ នៅភ្ជាប់ជាមួយការត្រួតពិនិត្យនីមួយៗ។",
+"选择主题以打开其已保存报告。车间原始记录和修改历史均附在每次检验上。",
+"Chọn chủ đề để mở báo cáo đã lưu. Dữ liệu gốc từ xưởng và lịch sử sửa đổi luôn gắn với từng lần kiểm.",
+"Piliin ang paksa para buksan ang naka-save na ulat. Nakakabit sa bawat inspeksyon ang orihinal na entry at kasaysayan ng pagbabago.",
+"Pilih subjek untuk membuka laporan tersimpan. Entri asal lantai dan sejarah pindaan kekal pada setiap pemeriksaan."
+],
+"loaded reports": [
+"របាយការណ៍បានផ្ទុក",
+"份已加载报告",
+"báo cáo đã tải",
+"na-load na ulat",
+"laporan dimuatkan"
+],
+"Report subject": [
+"ប្រធានបទរបាយការណ៍",
+"报告主题",
+"Chủ đề báo cáo",
+"Paksa ng ulat",
+"Subjek laporan"
+],
+"Includes clearly labelled demonstration / training records. Factory records require the factory sign-in session.": [
+"រួមមានកំណត់ត្រាសាកល្បង / បណ្តុះបណ្តាលដែលមានស្លាកច្បាស់។ កំណត់ត្រារោងចក្រទាមទារការចូលរបស់រោងចក្រ។",
+"包含明确标注的演示 / 培训记录。工厂记录需要工厂登录会话。",
+"Bao gồm bản ghi demo / đào tạo được ghi rõ. Hồ sơ nhà máy cần phiên đăng nhập nhà máy.",
+"Kasama ang malinaw na may-label na demo / training record. Kailangan ng factory sign-in para sa factory record.",
+"Termasuk rekod demo / latihan berlabel jelas. Rekod kilang memerlukan sesi log masuk kilang."
+],
+"Final inspection reports": [
+"របាយការណ៍ត្រួតពិនិត្យចុងក្រោយ",
+"最终检验报告",
+"Báo cáo kiểm tra cuối",
+"Final inspection report",
+"Laporan pemeriksaan akhir"
+],
+"Select a saved floor inspection to view its full report, evidence, measurements, packing scope and management decision.": [
+"ជ្រើសការត្រួតពិនិត្យដែលបានរក្សាទុក ដើម្បីមើលរបាយការណ៍ពេញ ភស្តុតាង ការវាស់ វិសាលភាពវេចខ្ចប់ និងការសម្រេចរបស់ថ្នាក់គ្រប់គ្រង។",
+"选择已保存的车间检验，查看完整报告、证据、尺寸、包装范围和管理决定。",
+"Chọn một lần kiểm đã lưu để xem báo cáo đầy đủ, bằng chứng, số đo, phạm vi đóng gói và quyết định quản lý.",
+"Pumili ng naka-save na inspeksyon para makita ang buong ulat, ebidensya, sukat, saklaw ng packing at desisyon ng management.",
+"Pilih pemeriksaan tersimpan untuk melihat laporan penuh, bukti, ukuran, skop pembungkusan dan keputusan pengurusan."
+],
+"Print / save report PDF": [
+"បោះពុម្ព / រក្សាទុក PDF របាយការណ៍",
+"打印 / 保存报告 PDF",
+"In / lưu PDF báo cáo",
+"I-print / i-save ang PDF ng ulat",
+"Cetak / simpan PDF laporan"
+],
+"INSPECTION REPORT": [
+"របាយការណ៍ត្រួតពិនិត្យ",
+"检验报告",
+"BÁO CÁO KIỂM TRA",
+"ULAT NG INSPEKSYON",
+"LAPORAN PEMERIKSAAN"
+],
+"Applicant:": [
+"អ្នកស្នើសុំ៖",
+"申请人：",
+"Người yêu cầu:",
+"Aplikante:",
+"Pemohon:"
+],
+"Report number:": [
+"លេខរបាយការណ៍៖",
+"报告编号：",
+"Số báo cáo:",
+"Numero ng ulat:",
+"Nombor laporan:"
+],
+"Report date:": [
+"កាលបរិច្ឆេទរបាយការណ៍៖",
+"报告日期：",
+"Ngày báo cáo:",
+"Petsa ng ulat:",
+"Tarikh laporan:"
+],
+"Product and unit packing photos appear here when attached from the floor pad.": [
+"រូបថតផលិតផល និងការវេចខ្ចប់ បង្ហាញនៅទីនេះ ពេលភ្ជាប់ពីបន្ទះរោងចក្រ។",
+"从车间平板附上后，产品和单件包装照片会显示在此。",
+"Ảnh sản phẩm và đóng gói hiện ở đây khi được đính kèm từ máy tính bảng xưởng.",
+"Lalabas dito ang larawan ng produkto at packing kapag ikinabit mula sa floor pad.",
+"Foto produk dan pembungkusan unit dipaparkan di sini apabila dilampirkan dari pad lantai."
+],
+"Inspection place": [
+"ទីកន្លែងត្រួតពិនិត្យ",
+"检验地点",
+"Nơi kiểm tra",
+"Lugar ng inspeksyon",
+"Tempat pemeriksaan"
+],
+"Inspection conclusion": [
+"សេចក្តីសន្និដ្ឋានការត្រួតពិនិត្យ",
+"检验结论",
+"Kết luận kiểm tra",
+"Konklusyon ng inspeksyon",
+"Kesimpulan pemeriksaan"
+],
+"Inspection result": [
+"លទ្ធផលត្រួតពិនិត្យ",
+"检验结果",
+"Kết quả kiểm tra",
+"Resulta ng inspeksyon",
+"Keputusan pemeriksaan"
+],
+"Management disposition": [
+"ការសម្រេចរបស់ថ្នាក់គ្រប់គ្រង",
+"管理处置",
+"Quyết định quản lý",
+"Disposisyon ng management",
+"Keputusan pengurusan"
+],
+"Checked / defective pieces": [
+"ដើមដែលបានពិនិត្យ / មានកំហុស",
+"已检 / 不良件数",
+"Số chiếc đã kiểm / lỗi",
+"Nasuri / depektibong piraso",
+"Kepingan diperiksa / rosak"
+],
+"Report scope": [
+"វិសាលភាពរបាយការណ៍",
+"报告范围",
+"Phạm vi báo cáo",
+"Saklaw ng ulat",
+"Skop laporan"
+],
+"PO lines ·": [
+"បន្ទាត់ PO ·",
+"PO 行 ·",
+"dòng PO ·",
+"PO line ·",
+"baris PO ·"
+],
+"Fictional training data; no production approval is implied.": [
+"ទិន្នន័យបណ្តុះបណ្តាលប្រឌិត · មិនមានន័យថាអនុម័តផលិតកម្មទេ។",
+"虚构培训数据；不代表任何生产批准。",
+"Dữ liệu đào tạo giả; không ngụ ý phê duyệt sản xuất.",
+"Gawa-gawang training data; walang ipinahihiwatig na production approval.",
+"Data latihan rekaan; tiada kelulusan pengeluaran dimaksudkan."
+],
+"Broken stitches": [
+"ថ្នេរដាច់",
+"断线",
+"Đứt chỉ",
+"Putol na tahi",
+"Jahitan putus"
+],
+"Untrimmed thread": [
+"អំបោះមិនកាត់",
+"线头未剪",
+"Chỉ chưa cắt",
+"Hindi naputol na sinulid",
+"Benang tidak dipotong"
+],
+"Example management reviewer (fictional)": [
+"អ្នកពិនិត្យថ្នាក់គ្រប់គ្រងគំរូ (ប្រឌិត)",
+"示例管理审核人（虚构）",
+"Người duyệt quản lý mẫu (giả)",
+"Halimbawang management reviewer (kathang-isip)",
+"Contoh penyemak pengurusan (rekaan)"
+],
+"Right": [
+"ស្តាំ",
+"右",
+"Phải",
+"Kanan",
+"Kanan"
+],
+"Results": [
+"លទ្ធផល",
+"条结果",
+"Kết quả",
+"Resulta",
+"Keputusan"
+],
+"Incorrect size labels on batch 402": [
+"ស្លាកទំហំខុសលើបាច់ 402",
+"402 批次尺码标签错误",
+"Nhãn cỡ sai ở lô 402",
+"Maling size label sa batch 402",
+"Label saiz salah pada kelompok 402"
+],
+"China": [
+"ចិន",
+"中国",
+"Trung Quốc",
+"China",
+"China"
+],
+"Vietnam": [
+"វៀតណាម",
+"越南",
+"Việt Nam",
+"Vietnam",
+"Vietnam"
+],
+"Japan": [
+"ជប៉ុន",
+"日本",
+"Nhật Bản",
+"Japan",
+"Jepun"
+],
+"Yarn": [
+"អំបោះ",
+"纱线",
+"Sợi",
+"Sinulid",
+"Benang"
+],
+"Italy": [
+"អ៊ីតាលី",
+"意大利",
+"Ý",
+"Italya",
+"Itali"
+],
+"Score": [
+"ពិន្ទុ",
+"评分",
+"Điểm",
+"Iskor",
+"Skor"
+],
+"Thinking": [
+"កំពុងគិត",
+"思考中",
+"Đang nghĩ",
+"Nag-iisip",
+"Berfikir"
+],
+"Fast": [
+"លឿន",
+"快速",
+"Nhanh",
+"Mabilis",
+"Pantas"
+]
+}

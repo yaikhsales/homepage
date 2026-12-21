@@ -162,7 +162,7 @@ const BreakdownList = () => {
       h("div", { className: "flex justify-between items-center" }, h("b", { className: "text-blue-700" }, b.style), h(Chip, { tone: "green" }, "v" + b.version + " approved")),
       h("div", { className: "text-[12.5px] text-gray-600 mt-0.5" }, b.buyer + " · " + b.bsn), h("div", { className: "text-[12px] text-gray-500" }, b.garment + " · " + b.qty.toLocaleString() + " pcs"),
       h("div", { className: "mt-3 grid grid-cols-3 gap-2 text-center" }, [["Ops", b.ops.length], ["Total SMV", fmt(t, 2)], ["Machines", new Set(b.ops.map((o) => o.mc)).size]].map(([l, v]) => h("div", { key: l, className: "rounded-lg bg-gray-50 py-1.5" }, h("div", { className: "text-[10px] text-gray-500 uppercase font-semibold" }, l), h("b", null, v)))),
-      h("div", { className: "mt-2 text-[11px] text-gray-400" }, "Approved by " + b.approvedBy + " · " + b.date)); })),
+      h("div", { className: "mt-2 text-[11px] text-gray-400" }, h("span", null, "Approved by"), " " + b.approvedBy + " · " + b.date)); })),
     h("p", { className: "mt-3 text-[11px] text-gray-500" }, "A breakdown is made automatically when a Product Development operation version is approved."));
 };
 

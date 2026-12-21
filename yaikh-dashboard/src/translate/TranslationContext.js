@@ -27,7 +27,8 @@ export const TranslationProvider = ({ children }) => {
         return () => { current = false; };
     }, [onQualityPage, qualityModule]);
     // Every other demo screen (not CE, not YTM, not YQMS): the site dictionary localizes rendered text.
-    const onSitePage = !onQualityPage && !/\/dashboard\/(?:ce|ytm)(?:\/|$)/.test(pathname);
+    // YQMS pages too: the YQMS localizer runs first, the site dictionary fills what it leaves in English.
+    const onSitePage = !/\/dashboard\/(?:ce|ytm)(?:\/|$)/.test(pathname);
     const [siteModule, setSiteModule] = useState(null);
     useEffect(() => {
         if (siteModule) return;
@@ -143,7 +144,7 @@ export const TranslationProvider = ({ children }) => {
         if (!onSitePage || !siteModule) return;
         const tr = (v) => siteModule.translateSiteText(language, v);
         const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'NOSCRIPT', 'svg', 'SVG']);
-        const skip = (el) => !el || SKIP_TAGS.has(el.tagName) || el.closest('[data-no-i18n], [contenteditable="true"], .z-\\[200\\], [data-yqms-i18n], .yai-topbar');
+        const skip = (el) => !el || SKIP_TAGS.has(el.tagName) || el.closest('[data-no-i18n], [contenteditable="true"], .z-\\[200\\], .yai-topbar');
         let frame = 0;
         let touched = language !== 'en';
         const localize = () => {

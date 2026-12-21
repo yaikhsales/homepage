@@ -274,7 +274,7 @@ const WorkHourDetail = ({ id }) => {
           { key: "o", label: "OP", render: (r) => r.op },
           { key: "w", label: "Worker", render: (r) => edit === r.id
             ? h("input", { autoFocus: true, defaultValue: r.worker, className: "rounded border border-gray-300 px-1.5 py-0.5 text-[12px] w-36", onBlur: (e) => saveWorker(r.id, e.target.value.trim() || r.worker), onKeyDown: (e) => { if (e.key === "Enter") e.target.blur(); } })
-            : h("span", { className: "whitespace-nowrap" }, r.worker, h("span", { className: "text-gray-400 text-[11px]" }, " (by " + r.by + ")"), h("button", { onClick: () => setEdit(r.id), className: "ml-1 text-gray-400 hover:text-blue-600", title: "Edit worker" }, "✎")) },
+            : h("span", { className: "whitespace-nowrap" }, r.worker, h("span", { className: "text-gray-400 text-[11px]" }, " (", h("span", null, "by"), " " + r.by + ")"), h("button", { onClick: () => setEdit(r.id), className: "ml-1 text-gray-400 hover:text-blue-600", title: "Edit worker" }, "✎")) },
           { key: "c", label: "Cycle", right: true, render: (r) => h("b", { className: "tabular-nums" }, fmt(r.cyc, 1) + " s") },
           { key: "t", label: "Timeline", render: (r) => h(TimeBar, { v: r }) },
           ...PHASES.map((k, j) => ({ key: k, label: PH_NAME[k], right: true, render: (r) => fmt(r.split[j], 1) })),

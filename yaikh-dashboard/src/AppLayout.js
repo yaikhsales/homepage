@@ -1002,7 +1002,7 @@ const AppLayout = () => {
           aria-label="Back to yaikh.com homepage"
           className="shrink-0 px-3 sm:px-4 py-1.5 rounded-full bg-yai-orange text-white text-sm font-semibold hover:bg-yai-orange/90 transition shadow-md"
         >
-          Home
+          {({ km: "ទំព័រដើម", zh: "首页", vi: "Trang chủ", tl: "Home", ms: "Utama" })[language] || "Home"}
         </button>
         <TopbarPageControls part="back" />
         {!yqmsTopbar && <div className="shrink-0"><LangFlags /></div>}

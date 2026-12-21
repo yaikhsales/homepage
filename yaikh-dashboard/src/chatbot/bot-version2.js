@@ -2691,7 +2691,7 @@ ANSWER RULES
               {!input.trim() && (
                 <>
                   <span className="text-xs text-white/50 mr-2">
-                    {isTyping ? "Thinking" : "Fast"}
+                    {isTyping ? t("Thinking") : t("Fast")}
                   </span>
                   <button
                     type="button"
