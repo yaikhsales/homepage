@@ -166,6 +166,19 @@ const json = (v: unknown, status = 200, host = "m4") => NextResponse.json(v, { s
 const passThrough = (r: { text: string; type: string }) =>
   new NextResponse(r.text, { status: 200, headers: { "Content-Type": r.type, "x-yai-host": "m4-demo" } });
 
+/** A short factory headline in the asked language, from the PAs' own feeds (no raw data dump). */
+function factoryHeadline(lang: Lang): string {
+  const all = snapSkills("all");
+  if (!all) return "";
+  const tasks = all.tasks_count ?? (all.tasks || []).length;
+  const appr = all.approvals_count ?? 0;
+  const alerts = (all.alerts || []).length;
+  const red = (all.alerts || []).filter((x: { severity?: string }) => x.severity === "red").length;
+  if (lang === "km") return `ម៉ាស៊ីន Yai កំពុងរវល់ ដូច្នេះនេះជាសេចក្តីសង្ខេបខ្លី៖ កិច្ចការបើកចំហ ${tasks} (ត្រូវអនុម័ត ${appr}) · ការជូនដំណឹង ${alerts} (ក្រហម ${red})។ សូមសួរម្តងទៀតបន្តិចទៀតសម្រាប់ព័ត៌មានលម្អិត។`;
+  if (lang === "zh") return `Yai Mac 正忙，先给您简要概况：未完成任务 ${tasks} 项（待审批 ${appr} 项）· 预警 ${alerts} 条（红色 ${red} 条）。稍后再问可获取详情。`;
+  return `The Yai Mac is busy, so here is the short version: ${tasks} open tasks (${appr} approvals) · ${alerts} alerts (${red} red). Ask again in a moment for the details.`;
+}
+
 /** Snapshot tasks this visitor already approved / rejected / marked done (last 2 days). */
 async function decidedIds(vid: string): Promise<Set<string>> {
   try {
@@ -202,9 +215,11 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     let a: { text: string; model: string; source: string } | null = null;
     if (lang !== "en" && String(q.pa).toLowerCase() !== "sales") {
       // The M4 demo service's km/zh path (translate → records → headline in that language) is capped at 46 s.
-      const d = await demoCall(path, body, t0, 48000, 1);
+      const d = await demoCall(path, body, t0, 24000, 1);
       if (d) {
-        try { const j = JSON.parse(d.text); if (typeof j?.answer === "string" && j.answer.trim() && !/busy|offline/i.test(j.source || "")) return passThrough(d); } catch { /* next */ }
+        // only an answer actually written in the asked language (the demo service still answers some km in English)
+        const script = lang === "km" ? /[\u1780-\u17FF]/ : /[\u4E00-\u9FFF]/;
+        try { const j = JSON.parse(d.text); if (typeof j?.answer === "string" && script.test(j.answer) && !/busy|offline/i.test(j.source || "")) return passThrough(d); } catch { /* next */ }
       }
     }
     // km/zh: one M4 try of 15 s (so the person has an answer in ~25 s), English: the M4 with one retry.
@@ -251,8 +266,7 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
       if (d) return passThrough(d);
     }
     if (!a && !m4First && question && m4Configured()) a = await askM4Twice(msgs(), t0, 25000);
-    const figs = bigBrainFacts().split("\n").slice(0, 8).join("\n");
-    return json({ routed_to: [], answer: a ? a.text : figs ? `${FIGURES[lang]}\n\n${figs}` : BUSY[lang], pa_answers: [], source: a ? a.source : "records-only" });
+    return json({ routed_to: [], answer: a ? a.text : factoryHeadline(lang) || BUSY[lang], pa_answers: [], source: a ? a.source : "records-only" });
   }
 
   // ── The old Claude-bubble route (kept for any caller): the demo service, else the M4, as {reply, bubbles}.
