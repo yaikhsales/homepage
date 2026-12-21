@@ -142,7 +142,7 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
                         💻{online ? <TeamsIcon /> : <img src="/cgti-icon.png" alt="" className="h-7 w-7 rounded-full" />}
                       </span>
                       <span className="font-semibold">{evDayShort(lang, d, false)}</span>
-                      {time && <span className="font-medium">🕘 {time}</span>}
+                      {time && <span className="font-medium">{time}</span>}
                       {place && <span className="sr-only">{place}</span>}
                     </label>
                   );
