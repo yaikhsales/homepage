@@ -54,24 +54,24 @@ const CallOut = () => {
 
     const packingData = Object.fromEntries('ABCDEFGHIJ'.split('').map((a, i) => [a, pattern(70 + i, 2)]));
 
-    const renderEmptyColumn = (maxItems = 3) => {
+    // Row-label column (was an empty 150px spacer): Khmer above English, sticky on scroll.
+    const renderEmptyColumn = (maxItems = 3, unitKm = 'ខ្សែ', unitEn = 'Line') => {
+        const Lbl = ({ km, en }) => (
+            <span className="leading-tight text-center"><span className="block text-[10px] text-gray-400">{km}</span><span className="block text-xs font-semibold text-white">{en}</span></span>
+        );
         return (
-            <div key="empty" className="flex flex-col border-r border-gray-600 w-[150px] max-w-[150px] flex-shrink-0 box-border">
-                {/* Icon Row */}
+            <div key="labels" className="sticky left-0 z-10 flex flex-col border-r border-gray-600 w-[96px] max-w-[96px] flex-shrink-0 box-border bg-gray-800">
                 <div className="bg-gray-800 border-b border-gray-600 p-1 text-center min-h-[80px] flex items-center justify-center">
-                    <div className="w-10 h-10"></div>
+                    <Lbl km="ស្ថានភាព" en="Status" />
                 </div>
-                {/* Line Header Row */}
                 <div className="bg-gray-800 border-b border-gray-600 p-2 text-center min-h-[40px] flex items-center justify-center">
-                    <span className="text-white font-semibold text-sm whitespace-nowrap"></span>
+                    <Lbl km={unitKm} en={unitEn} />
                 </div>
-                {/* Data Rows */}
                 <div className="flex-1 bg-gray-900">
                     {Array.from({ length: maxItems }).map((_, idx) => (
-                        <div 
-                            key={idx}
-                            className="p-2 border-b border-gray-700 text-xs text-white text-center min-h-[40px] flex items-center justify-center"
-                        ></div>
+                        <div key={idx} className="p-1 border-b border-gray-700 text-center min-h-[40px] flex items-center justify-center">
+                            <Lbl km={`ម៉ូដ ${idx + 1}`} en={`Style ${idx + 1}`} />
+                        </div>
                     ))}
                 </div>
             </div>
@@ -205,7 +205,7 @@ const CallOut = () => {
                     <div className="text-white font-bold text-base mb-2 px-1">Finishing </div>
                     <div className="bg-gray-800 border border-gray-700 overflow-hidden">
                         <div className="flex overflow-x-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800">
-                            {renderEmptyColumn(Math.max(...Object.values(finishingInputData).map(items => items.length)))}
+                            {renderEmptyColumn(Math.max(...Object.values(finishingInputData).map(items => items.length)), 'តំបន់', 'Area')}
                             {Object.entries(finishingInputData).map(([area, items]) => {
                                 return renderGridColumn(area, items, worst(items));
                             })}
@@ -218,7 +218,7 @@ const CallOut = () => {
                     <div className="text-white font-bold text-base mb-2 px-1">{t('packing')}</div>
                     <div className="bg-gray-800 border border-gray-700 overflow-hidden">
                         <div className="flex overflow-x-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800">
-                            {renderEmptyColumn(Math.max(...Object.values(packingData).map(items => items.length)))}
+                            {renderEmptyColumn(Math.max(...Object.values(packingData).map(items => items.length)), 'តំបន់', 'Area')}
                             {Object.entries(packingData).map(([area, items]) => {
                                 return renderGridColumn(area, items, worst(items));
                             })}
