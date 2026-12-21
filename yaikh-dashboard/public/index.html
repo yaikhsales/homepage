@@ -4,16 +4,41 @@
     <meta charset="utf-8" />
     <script>
       /* Loading screen fallback (see #yai-boot in body): main.js failed to load, or nothing mounted after 20 s → Retry.
-         Registered first thing in <head>, before the app's deferred script tag. */
+         Registered first thing in <head>, before the app's deferred script tag.
+         Deploy race (audit 12-21): a new deploy can delete the old hashed chunks while a page still points at them;
+         the server then answers the .js with index.html ("Unexpected token '<'") or a lazy chunk 404s (ChunkLoadError).
+         We reload once on our own (fresh index.html → new hashes); if that already happened in the last 60 s,
+         show "tap to retry" — the boot screen before React mounts, a small bar after. */
       (function () {
-        var failed = false;
-        function fail() { failed = true; var b = document.getElementById('yai-boot'); if (b) b.className = 'failed'; }
+        var failed = false, KEY = 'yai-chunk-reload';
+        function bar() {
+          if (document.getElementById('yai-retry-bar')) return;
+          var d = document.createElement('div'); d.id = 'yai-retry-bar';
+          d.setAttribute('style', 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2147483647;background:#1e293b;color:#fff;padding:10px 14px;border-radius:999px;box-shadow:0 8px 24px #0006;font:600 14px Inter,system-ui,sans-serif;display:flex;gap:10px;align-items:center');
+          d.innerHTML = '<span>ទំព័រថ្មីបានដាក់ឱ្យប្រើ · A new version is live</span><button type="button" style="border:0;border-radius:999px;background:#f37021;color:#fff;font-weight:700;padding:8px 16px;cursor:pointer">Tap to retry</button>';
+          d.querySelector('button').onclick = function () { location.reload(); };
+          (document.body || document.documentElement).appendChild(d);
+        }
+        window.__yaiRetryBar = bar;
+        function fail() { failed = true; var b = document.getElementById('yai-boot'); if (b) b.className = 'failed'; else if (document.body) bar(); }
+        function staleBuild() {
+          var last = 0; try { last = +sessionStorage.getItem(KEY) || 0; } catch (e) {}
+          if (Date.now() - last > 60000) { try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) {} location.reload(); return; }
+          fail();
+        }
         window.addEventListener('error', function (e) {
           var t = e && e.target;
-          if (t && t.tagName === 'SCRIPT' && /\/static\/js\//.test(t.src || '')) fail();
+          if (t && t.tagName === 'SCRIPT' && /\/static\/js\//.test(t.src || '')) return staleBuild();
+          if (t && t.tagName === 'LINK' && /\/static\/css\//.test(t.href || '')) return staleBuild();
+          // the hashed file came back as HTML (index.html fallback) → parse error inside our own bundle
+          if (e && /\/static\/js\//.test(e.filename || '') && /Unexpected token '<'|expected expression, got '<'/.test(e.message || '')) staleBuild();
         }, true);
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e && e.reason, m = String((r && (r.name + ' ' + r.message)) || r || '');
+          if (/ChunkLoadError|Loading (CSS )?chunk [\w-]+ failed|Failed to fetch dynamically imported module/.test(m)) staleBuild();
+        });
         document.addEventListener('DOMContentLoaded', function () { if (failed) fail(); });
-        setTimeout(fail, 20000);
+        setTimeout(function () { if (document.getElementById('yai-boot')) fail(); }, 20000);
       })();
     </script>
     <link rel="icon" href="%PUBLIC_URL%/logo.jpg" />

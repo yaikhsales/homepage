@@ -573,35 +573,35 @@ const AppLayout = () => {
                                           {
                                             title: "CCF",
                                             image:
-                                              "https://www.ccfdg.gov.kh/wp-content/uploads/2020/12/logo-moc.png",
+                                              process.env.PUBLIC_URL + "/egov/ccf.png",
                                             url: "https://www.ccfdg.gov.kh/en/about-ccf/",
                                             color: "bg-yellow-400 text-black",
                                           },
                                           {
                                             title: "MISTI",
                                             image:
-                                              "https://www.misti.gov.kh/assets/img/misti-logo.png",
+                                              process.env.PUBLIC_URL + "/egov/misti.png",
                                             url: "https://www.misti.gov.kh/",
                                             color: "bg-green-500 text-white",
                                           },
                                           {
                                             title: "OWSO",
                                             image:
-                                              "https://www.owso.gov.kh/wp-content/uploads/2019/07/logo.png",
+                                              process.env.PUBLIC_URL + "/egov/owso.png",
                                             url: "https://www.owso.gov.kh/en/",
                                             color: "bg-orange-500 text-white",
                                           },
                                           {
                                             title: "E-Filing",
                                             image:
-                                              "https://efiling.acar.gov.kh/media/logos/logo.png",
+                                              process.env.PUBLIC_URL + "/egov/gdt.png",
                                             url: "https://www.tax.gov.kh/km/e-service",
                                             color: "bg-blue-500 text-white",
                                           },
                                           {
                                             title: "NSSF",
                                             image:
-                                              "https://account.nssf.gov.kh/images/nssf-logo.png",
+                                              process.env.PUBLIC_URL + "/egov/nssf.png",
                                             url: "https://www.nssf.gov.kh/",
                                             color: "bg-purple-500 text-white",
                                           },

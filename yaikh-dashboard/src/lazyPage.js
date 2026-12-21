@@ -27,8 +27,23 @@ export default function lazyPage(factory, pick) {
     .then((m) => (pick ? { default: m[pick] } : m))
     .catch((err) => {
       if (reloadOnceForChunk(err)) return new Promise(() => {}); // wait for the reload
+      // already reloaded once and the chunk is still missing: never a blank page — show "tap to retry"
+      if (isChunkError(err)) return { default: ChunkRetry };
       throw err;
     }));
+}
+
+function ChunkRetry() {
+  return (
+    <div role="alert" style={{ minHeight: "40vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, color: "#334155", textAlign: "center" }}>
+      <p style={{ margin: 0, fontWeight: 700 }}>ទំព័រនេះមិនអាចផ្ទុកបានទេ</p>
+      <p style={{ margin: 0 }}>A new version of the demo is live — this page needs a reload.</p>
+      <button type="button" onClick={() => { try { sessionStorage.removeItem(FLAG); } catch (e) { /* ignore */ } window.location.reload(); }}
+        style={{ minHeight: 44, padding: "0 22px", border: 0, borderRadius: 999, background: "#f37021", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+        Tap to retry · ព្យាយាមម្ដងទៀត
+      </button>
+    </div>
+  );
 }
 
 // Small spinner shown while a page's code arrives (Suspense fallback)

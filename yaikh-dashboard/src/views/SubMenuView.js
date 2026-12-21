@@ -688,7 +688,8 @@ const renderCard = (
                   <img
                     src={
                       finalImageToUse.startsWith("http://") ||
-                        finalImageToUse.startsWith("https://")
+                        finalImageToUse.startsWith("https://") ||
+                        finalImageToUse.startsWith("/")
                         ? finalImageToUse
                         : `/${finalImageToUse}`
                     }
