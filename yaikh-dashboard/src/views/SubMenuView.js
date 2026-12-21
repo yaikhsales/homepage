@@ -371,7 +371,9 @@ const renderCard = (
   translateModuleTitle = (title) => title,
   onSubModuleBotClick = null,
 ) => {
-  const subIconImage = getSubIconImage(card.title);
+  // MRP and YPI hubs draw every card as a line icon: a title-match picture there ("Packing Lists" →
+  // packing.png, "Sample Development Plan" → the sample stamp) came out 115px beside 48px icons.
+  const subIconImage = moduleId === "mrp" || moduleId === "ypi" ? null : getSubIconImage(card.title);
   // For E-Government, use the image URL directly from card.image (external URL)
   // If card.image is provided and starts with modules-image, assets/fc, assets/yqms, or is an external URL, use it directly
   // Otherwise, use subIconImage or card.image
@@ -1035,7 +1037,7 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
       ) : isGroupedStructure ? (
         // Grouped layout (for YQMS and FC) - Column layout (very compact, no big spaces)
         <div className="w-full max-w-[99vw] px-0.5">
-          <div className="flex gap-0 justify-center items-start">
+          <div className="flex gap-0 items-start overflow-x-auto" style={{ justifyContent: "safe center" }}>
             {(cards.groups || []).map((group, groupIdx) => {
               // Determine if First Output (sub-modules in 2 columns) - only for YQMS
               const isFirstOutput =
@@ -1059,7 +1061,7 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
                     className={`text-center ${isProminentModule ? "mb-3" : "mb-0.5"}`}
                   >
                     <h3
-                      className={`${isProminentModule ? "text-base px-6 py-2" : "text-sm px-3 py-1"} font-bold text-white uppercase tracking-tight drop-shadow-lg whitespace-nowrap ${theme === "normal" ? "bg-slate-700/80" : "bg-slate-700/60"} backdrop-blur-sm rounded-full border border-slate-500/50 inline-block`}
+                      className={`${isProminentModule ? "text-sm px-4 py-1.5" : "text-sm px-3 py-1"} font-bold text-white uppercase tracking-tight drop-shadow-lg max-w-[94%] leading-tight ${theme === "normal" ? "bg-slate-700/80" : "bg-slate-700/60"} backdrop-blur-sm rounded-full border border-slate-500/50 inline-block`}
                     >
                       {group.label}
                     </h3>

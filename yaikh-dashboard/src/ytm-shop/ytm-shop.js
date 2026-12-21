@@ -393,16 +393,16 @@ const YShop = ({ onBack }) => {
       </div>
 
       <div className="flex gap-2 mb-2">
-        <div className="flex-1 bg-green-50 rounded-md p-2 text-center border border-green-100">
-          <div className="text-xs text-gray-600 mb-1">Stock In</div>
+        <div className="flex-1 min-w-0 bg-green-50 rounded-md px-1 py-2 text-center border border-green-100">
+          <div className="text-[11px] leading-tight text-gray-600 mb-1">Stock In</div>
           <div className="font-bold text-green-600">{product.stockIn || 0}</div>
         </div>
-        <div className="flex-1 bg-red-50 rounded-md p-2 text-center border border-red-100">
-          <div className="text-xs text-gray-600 mb-1">Stock Out</div>
+        <div className="flex-1 min-w-0 bg-red-50 rounded-md px-1 py-2 text-center border border-red-100">
+          <div className="text-[11px] leading-tight text-gray-600 mb-1">Stock Out</div>
           <div className="font-bold text-red-600">{product.stockOut || 0}</div>
         </div>
-        <div className="flex-1 bg-yellow-50 rounded-md p-2 text-center border border-yellow-100">
-          <div className="text-xs text-gray-600 mb-1">Pending</div>
+        <div className="flex-1 min-w-0 bg-yellow-50 rounded-md px-1 py-2 text-center border border-yellow-100">
+          <div className="text-[11px] leading-tight text-gray-600 mb-1">Pending</div>
           <div className="font-bold text-yellow-600">
             {product.pending || 0}
           </div>

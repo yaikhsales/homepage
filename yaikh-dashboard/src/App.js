@@ -31,7 +31,6 @@ import CuttingPanel from "./yqms/Cutting-panel";
 const YQMSHub = lazyPage(() => import("./yqms/YQMSHub"));
 const QCWorkspace = lazyPage(() => import("./yqms/YQMSHub"), "QCWorkspace");
 const QualityMonitoring = lazyPage(() => import("./yqms/YQMSHub"), "QualityMonitoring");
-const TrainingGridView = lazyPage(() => import("./views/TrainingGridView"));
 const TimelineView = lazyPage(() => import("./views/TimelineView"));
 const SubMenuView = lazyPage(() => import("./views/SubMenuView"));
 const NotFound = lazyPage(() => import("./components/NotFound"));
@@ -203,7 +202,7 @@ export default function App() {
           <Route index element={<Navigate to="/" replace />} />
           <Route
             path="training"
-            element={<ModuleFrame><TrainingGridView onBack={handleBack} /></ModuleFrame>}
+            element={<Navigate to="/dashboard/submenu/training" replace />}
           />
           <Route path="sensors" element={<AirSensors onBack={handleBack} />} />
           <Route path="waste/analytics" element={<WasteDaily onBack={handleBack} />} />

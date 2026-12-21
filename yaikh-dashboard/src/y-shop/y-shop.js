@@ -135,16 +135,16 @@ const YShop = ({ onBack }) => {
       </div>
 
       <div className="flex gap-2 mb-2">
-        <div className="flex-1 bg-green-50 rounded-md p-2 text-center border border-green-100">
-          <div className="text-xs text-gray-600 mb-1">Stock In</div>
+        <div className="flex-1 min-w-0 bg-green-50 rounded-md px-1 py-2 text-center border border-green-100">
+          <div className="text-[11px] leading-tight text-gray-600 mb-1">Stock In</div>
           <div className="font-bold text-green-600">{product.stockIn || 0}</div>
         </div>
-        <div className="flex-1 bg-red-50 rounded-md p-2 text-center border border-red-100">
-          <div className="text-xs text-gray-600 mb-1">Stock Out</div>
+        <div className="flex-1 min-w-0 bg-red-50 rounded-md px-1 py-2 text-center border border-red-100">
+          <div className="text-[11px] leading-tight text-gray-600 mb-1">Stock Out</div>
           <div className="font-bold text-red-600">{product.stockOut || 0}</div>
         </div>
-        <div className="flex-1 bg-yellow-50 rounded-md p-2 text-center border border-yellow-100">
-          <div className="text-xs text-gray-600 mb-1">Pending</div>
+        <div className="flex-1 min-w-0 bg-yellow-50 rounded-md px-1 py-2 text-center border border-yellow-100">
+          <div className="text-[11px] leading-tight text-gray-600 mb-1">Pending</div>
           <div className="font-bold text-yellow-600">
             {product.pending || 0}
           </div>
@@ -389,7 +389,7 @@ const YShop = ({ onBack }) => {
                 </div> */}
 
         {/* Two Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 600px), 1fr))" }}>
           {/* Low Stock Products */}
           <div className="flex flex-col">
             <div className="bg-red-600 text-white rounded-lg px-6 py-4 mb-4 shadow-sm">
@@ -406,7 +406,7 @@ const YShop = ({ onBack }) => {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 flex-1">
+            <div className="grid gap-4 flex-1 content-start" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 190px), 1fr))" }}>
               {displayedLowStock.map((product) =>
                 renderProductCard(product, true),
               )}
@@ -438,7 +438,7 @@ const YShop = ({ onBack }) => {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 flex-1">
+            <div className="grid gap-4 flex-1 content-start" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 190px), 1fr))" }}>
               {displayedHealthyStock.map((product) =>
                 renderProductCard(product, false),
               )}
