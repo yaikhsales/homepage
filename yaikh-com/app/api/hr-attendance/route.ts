@@ -353,7 +353,9 @@ async function seedReviews(db: Db, org: Org, from: string, to: string, ctx: { sh
 async function reviewList(db: Db, kind: string, from: string, to: string) {
   const org = await loadOrg(db); const ctx = await context(db);
   await rv_index(db);
-  await seedReviews(db, org, from, to, ctx);
+  // Seeding walks every day of the range; once per range per 10 min is enough (decisions are read fresh below).
+  const key = `${from}|${to}`; const at = SEEDED.get(key) || 0;
+  if (Date.now() - at > 600_000) { await seedReviews(db, org, from, to, ctx); SEEDED.set(key, Date.now()); }
   const ppl = (no: string) => { const p = org.byNo.get(no); return p ? { name: p.name_en, name_kh: p.name_kh || null, dept: p.dept, group: p.group, line: p.line || null, title: p.title } : { name: no }; };
   const shiftH = (no: string) => { const p = org.byNo.get(no) as unknown as Person; const sh = shiftFor(p, ctx.shifts); return Math.max(0, (toMin(sh.end) - toMin(sh.start) - (sh.breaks || []).reduce((a, b) => a + toMin(b.to) - toMin(b.from), 0)) / 60); };
   const [fixes, revs] = await Promise.all([
@@ -369,6 +371,7 @@ async function reviewList(db: Db, kind: string, from: string, to: string) {
   const used = new Set(org.people.map((p) => p.dept));
   return { items: kind === "approval" ? approval : missed, counts: { missed: count(missed), approval: count(approval) }, departments: org.departments.filter((x) => used.has(x.name)).map((x) => ({ name: x.name, lines: (lines[x.name] || []).sort() })) };
 }
+const SEEDED = new Map<string, number>();
 let rvIndexed = false;
 async function rv_index(db: Db) { if (rvIndexed) return; await db.collection(REVIEWS_COL).createIndex({ employee_no: 1, date: 1, kind: 1 }, { unique: true }).catch(() => undefined); rvIndexed = true; }
 
