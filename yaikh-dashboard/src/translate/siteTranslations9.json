@@ -1972,5 +1972,131 @@
 "Đạt:",
 "Pasado:",
 "Lulus:"
+],
+"Yai / PA does it": [
+"Yai / PA ធ្វើ",
+"由 Yai / PA 完成",
+"Yai / PA làm",
+"Yai / PA ang gumagawa",
+"Yai / PA melakukannya"
+],
+"a person does it": [
+"មនុស្សធ្វើ",
+"由人工完成",
+"một người làm",
+"tao ang gumagawa",
+"orang melakukannya"
+],
+"QC process · steps": [
+"ដំណើរការ QC · ជំហាន",
+"QC 流程 · 步骤",
+"Quy trình QC · các bước",
+"Proseso ng QC · mga hakbang",
+"Proses QC · langkah"
+],
+"Finishing & Packing": [
+"បញ្ចប់ និងវេចខ្ចប់",
+"后整与包装",
+"Hoàn thiện & Đóng gói",
+"Finishing at Pag-iimpake",
+"Kemasan & Pembungkusan"
+],
+"Finishing & packing": [
+"បញ្ចប់ និងវេចខ្ចប់",
+"后整与包装",
+"Hoàn thiện & đóng gói",
+"Finishing at pag-iimpake",
+"Kemasan & pembungkusan"
+],
+"Reporting & Compliance": [
+"របាយការណ៍ និងអនុលោមភាព",
+"报告与合规",
+"Báo cáo & Tuân thủ",
+"Pag-uulat at Pagsunod",
+"Pelaporan & Pematuhan"
+],
+"Quality Management · QMS": [
+"ការគ្រប់គ្រងគុណភាព · QMS",
+"质量管理 · QMS",
+"Quản lý chất lượng · QMS",
+"Pamamahala ng Kalidad · QMS",
+"Pengurusan Kualiti · QMS"
+],
+"YPI · Tech & samples": [
+"YPI · បច្ចេកទេស និងគំរូ",
+"YPI · 技术与样衣",
+"YPI · Kỹ thuật & mẫu",
+"YPI · Tech at sample",
+"YPI · Teknikal & sampel"
+],
+"FC · Warehouse": [
+"FC · ឃ្លាំង",
+"FC · 仓库",
+"FC · Kho",
+"FC · Bodega",
+"FC · Gudang"
+],
+"QA · QMS": [
+"QA · QMS",
+"QA · 质量管理",
+"QA · QMS",
+"QA · QMS",
+"QA · QMS"
+],
+"Shipping & E-government": [
+"ការដឹកជញ្ជូន និងរដ្ឋាភិបាលអេឡិចត្រូនិក",
+"运输与电子政务",
+"Vận chuyển & Chính phủ điện tử",
+"Pagpapadala at E-government",
+"Penghantaran & E-kerajaan"
+],
+"Inspection & lab": [
+"ការត្រួតពិនិត្យ និងមន្ទីរពិសោធន៍",
+"检验与实验室",
+"Kiểm tra & phòng lab",
+"Inspeksyon at lab",
+"Pemeriksaan & makmal"
+],
+"Relax & issue": [
+"សម្រាក និងចេញ",
+"松布与发放",
+"Xả vải & cấp phát",
+"Relax at pag-isyu",
+"Rehat & keluaran"
+],
+"Cutting & cut panels": [
+"ការកាត់ និងបន្ទះកាត់",
+"裁剪与裁片",
+"Cắt & chi tiết cắt",
+"Pagputol at cut panel",
+"Potongan & panel potongan"
+],
+"Dashboards & audits": [
+"ផ្ទាំងគ្រប់គ្រង និងសវនកម្ម",
+"仪表板与审核",
+"Bảng điều khiển & đánh giá",
+"Dashboard at audit",
+"Papan pemuka & audit"
+],
+"Pilot run": [
+"ការផលិតសាកល្បង",
+"试产",
+"Chạy thử",
+"Pilot run",
+"Larian rintis"
+],
+"with work today": [
+"មានការងារថ្ងៃនេះ",
+"今日有工作",
+"có việc hôm nay",
+"may trabaho ngayon",
+"ada kerja hari ini"
+],
+"rolls": [
+"ដុំក្រណាត់",
+"卷",
+"cuộn",
+"rolyo",
+"gulungan"
 ]
 }
