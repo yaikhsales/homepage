@@ -69,6 +69,7 @@ const paFace = (botId, activeTopic) => {
     return img ? { image: img, kh: f[1] } : null;
 };
 import { useTranslation } from '../translate/TranslationContext';
+import { ceTranslate } from '../ce/v2/ceI18n';
 import { useNavigate, useLocation } from 'react-router-dom';
 import PaSkills, { usePaSkills } from './PaSkills';
 import Icom, { useIcomUnread, ICOM_DEPT, ICOM_READY } from './Icom';
@@ -809,6 +810,8 @@ const PhoneFrame = ({
     
     // Get current language info - use local state for reactivity
     const selectedLanguageCode = currentLanguageCode;
+    // chip / page labels in the PA's language: the site dictionary first, then the CE phrase list (counts kept)
+    const paLabel = (s) => { const a = t(s); if (a !== s) return a; return ceTranslate(currentLanguageCode === 'kh' ? 'km' : currentLanguageCode === 'ch' ? 'zh' : 'en', s); };
     const selectedLanguageObj = languages.find(lang => lang.code === selectedLanguageCode) || languages[0];
     const selectedLanguage = currentLanguageName || selectedLanguageObj.name;
     
@@ -1823,7 +1826,7 @@ const PhoneFrame = ({
                                             counts={{ ...(liveChips?.counts || {}), ...(notifCounts || {}) }}
                                             chips={liveChips?.chips}
                                             skills={paSkills}
-                                            t={t}
+                                            t={paLabel}
                                         />
                                     ) : <div />}
                                     {/* Legacy module-box flow disabled for the new 13-agent set —
@@ -1850,7 +1853,7 @@ const PhoneFrame = ({
                                         // Regular Suggested Actions or Admin PA Module Actions
                                         suggestedActions.length > 0 && (<>
                                             {(botId === 'hr-bot' || botId === 'ce-bot') && liveChips?.page && (
-                                                <div className="text-[11px] text-slate-400">{t(liveChips.page.page)}{liveChips.page.month ? ` · ${liveChips.page.month}` : ''}</div>
+                                                <div className="text-[11px] text-slate-400">{paLabel(liveChips.page.page)}{liveChips.page.month ? ` · ${liveChips.page.month}` : ''}</div>
                                             )}
                                             <div className={`${notifSlug ? 'flex flex-wrap gap-2 mt-2 justify-start' : 'flex flex-col gap-2 mt-8'}`}>
                                                 {suggestedActions.map((action, idx) => {
@@ -1889,7 +1892,7 @@ const PhoneFrame = ({
                                                         'Compliance audits':      'Audits',
                                                         'Environmental alerts':   'Alerts',
                                                     };
-                                                    const chipLabel = action.live ? t(action.label || action.text) : t(isAccountingFilter ? (SHORT_LABEL[action.text] || action.text) : action.text);
+                                                    const chipLabel = paLabel(action.live ? (action.label || action.text) : (isAccountingFilter ? (SHORT_LABEL[action.text] || action.text) : action.text));
                                                     return (
                                                         <button
                                                             key={idx}
@@ -2698,7 +2701,7 @@ const PendingItemsModal = ({ topic, onClose, onAction }) => {
 };
 
 const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 'yai1', botsFilter = null, initialTopic = null }) => {
-    const { t } = useTranslation();
+    const { t, language: siteLanguage } = useTranslation();
     // When BotModules is mounted from a sub-menu (e.g. Purchase Request),
     // botsFilter scopes the horizontal scroll to a single PA so the user
     // doesn't see the full constellation. initialTopic pre-sets the
@@ -2759,6 +2762,21 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
         return languagesState;
     });
     
+    // The PAs follow the top-bar language flag (Gamini 2026-12-21: one language on the page, PA included).
+    // The PA speaks en / kh / ch; VI, TL and MS fall back to English. The PA's own picker still works until the
+    // flag changes again.
+    useEffect(() => {
+        const code = siteLanguage === 'km' ? 'kh' : siteLanguage === 'zh' ? 'ch' : 'en';
+        const name = code === 'kh' ? 'Khmer' : code === 'ch' ? 'Chinese' : 'English';
+        setBotLanguages(prev => {
+            const next = {};
+            let changed = false;
+            Object.keys(prev).forEach(id => { next[id] = { code, name }; if (prev[id].code !== code) changed = true; });
+            return changed ? next : prev;
+        });
+        try { PREDEFINED_BOTS.forEach(bot => localStorage.setItem(`bot-language-${bot.id}`, code)); } catch (e) { /* private mode */ }
+    }, [siteLanguage]); // eslint-disable-line react-hooks/exhaustive-deps
+
     // Function to update bot language
     // When language changes, all future API calls will use the new language code
     // The API endpoint (https://dev.yaikh.com/api/ai-agent) will translate responses based on the language parameter

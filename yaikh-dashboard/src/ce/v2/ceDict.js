@@ -945,6 +945,31 @@ garment wash|ការលាងសម្លៀកបំពាក់|成衣洗水
 ticket / tag|ផ្លាក / ស្លាក|票签 / 吊牌|vé / thẻ|ticket / tag|tiket / tag
 (demo).|(សាកល្បង)។|（演示）。|(demo).|(demo).|(demo).
 & ironing|និងអ៊ុត|与熨烫|& ủi|at plantsa|& seterika
+Summarize this page|សង្ខេបទំព័រនេះ|总结本页|Tóm tắt trang này|Ibuod ang pahinang ito|Ringkaskan halaman ini
+Ops pending AI|ប្រតិបត្តិការរង់ចាំ AI|待 AI 工序|Công đoạn chờ AI|Ops na naghihintay sa AI|Operasi menunggu AI
+Bottleneck station|ស្ថានីយកកស្ទះ|瓶颈工位|Trạm nút thắt|Bottleneck na istasyon|Stesen kesesakan
+Bottleneck S|កកស្ទះ ស្ថានីយ|瓶颈 工位|Nút thắt trạm|Bottleneck S|Kesesakan S
+Balance|តុល្យភាព|平衡|Cân bằng|Balance|Imbangan
+Stations over takt|ស្ថានីយលើស takt|超节拍工位|Trạm vượt takt|Istasyon lampas takt|Stesen melebihi takt
+Over takt|លើស takt|超节拍|Vượt takt|Lampas takt|Melebihi takt
+Machines under repair|ម៉ាស៊ីនកំពុងជួសជុល|维修中机器|Máy đang sửa|Makinang inaayos|Mesin dalam pembaikan
+Under repair|កំពុងជួសជុល|维修中|Đang sửa|Inaayos|Dalam pembaikan
+Service overdue|ហួសពេលថែទាំ|保养逾期|Quá hạn bảo trì|Lampas sa serbisyo|Servis tertunggak
+Inactive machines|ម៉ាស៊ីនអសកម្ម|停用机器|Máy ngừng|Hindi aktibong makina|Mesin tidak aktif
+Unverified GSD codes|កូដ GSD មិនទាន់ផ្ទៀងផ្ទាត់|未核实 GSD 代码|Mã GSD chưa xác minh|Hindi verified na GSD code|Kod GSD belum disahkan
+GSD unverified|GSD មិនទាន់ផ្ទៀងផ្ទាត់|GSD 未核实|GSD chưa xác minh|GSD hindi verified|GSD belum disahkan
+Highest SMV operations|ប្រតិបត្តិការ SMV ខ្ពស់បំផុត|SMV 最高工序|Công đoạn SMV cao nhất|Pinakamataas na SMV|Operasi SMV tertinggi
+Highest SMV ops|ប្រតិបត្តិការ SMV ខ្ពស់បំផុត|SMV 最高工序|Công đoạn SMV cao nhất|Pinakamataas na SMV|Operasi SMV tertinggi
+Studies older than 30 days|ការសិក្សាចាស់ជាង ៣០ ថ្ងៃ|超过 30 天的研究|Nghiên cứu quá 30 ngày|Pag-aaral na higit 30 araw|Kajian lebih 30 hari
+Studies >30d|ការសិក្សា >៣០ថ្ងៃ|研究 >30天|Nghiên cứu >30 ngày|Pag-aaral >30d|Kajian >30h
+Styles in development|ម៉ូដកំពុងអភិវឌ្ឍ|开发中款式|Mã hàng đang phát triển|Style na dine-develop|Gaya dalam pembangunan
+Versions to approve|កំណែត្រូវអនុម័ត|待批准版本|Phiên bản chờ duyệt|Bersyong aaprubahan|Versi untuk diluluskan
+Breakdowns|ការបំបែក|工序分解|Bảng phân tích|Mga breakdown|Pecahan
+Empty stations|ស្ថានីយទំនេរ|空工位|Trạm trống|Bakanteng istasyon|Stesen kosong
+Absent today|អវត្តមានថ្ងៃនេះ|今日缺勤|Vắng hôm nay|Liban ngayon|Tidak hadir hari ini
+Late today|យឺតថ្ងៃនេះ|今日迟到|Trễ hôm nay|Huli ngayon|Lewat hari ini
+Late|យឺត|迟到|Trễ|Huli|Lewat
+Attendance today|វត្តមានថ្ងៃនេះ|今日考勤|Chấm công hôm nay|Attendance ngayon|Kehadiran hari ini
 `;
 
 // lower-cased English → [km, zh, vi, tl, ms]
