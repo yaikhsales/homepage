@@ -647,7 +647,9 @@ const YShop = ({ onBack }) => {
                 </div> */}
 
         {/* Two Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Columns and cards size from the space left on screen, so opening the PA panel (which narrows
+            the page by ~484 px) stacks the two lists instead of squeezing the cards. */}
+        <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 600px), 1fr))" }}>
           {/* Low Stock Products */}
           <div className="flex flex-col">
             <div className="bg-red-600 text-white rounded-lg px-6 py-4 mb-4 shadow-sm">
@@ -664,7 +666,7 @@ const YShop = ({ onBack }) => {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 flex-1">
+            <div className="grid gap-4 flex-1 content-start" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 190px), 1fr))" }}>
               {displayedLowStock.map((product) =>
                 renderProductCard(product, true),
               )}
@@ -696,7 +698,7 @@ const YShop = ({ onBack }) => {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 flex-1">
+            <div className="grid gap-4 flex-1 content-start" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 190px), 1fr))" }}>
               {displayedHealthyStock.map((product) =>
                 renderProductCard(product, false),
               )}

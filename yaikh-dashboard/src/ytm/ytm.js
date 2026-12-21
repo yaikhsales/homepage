@@ -63,9 +63,16 @@ const YTM = ({ onBack }) => {
     return map[title] || null;
   };
 
+  // Each card opens a real working page (/dashboard/ytm/<view>, YtmPages.js) — no more screenshots.
+  const PAGE_OF = {
+    "System Setup": "system-setup", "Machine Layout": "machine-layout", Transfers: "transfers",
+    "Setup and Repair": "setup-repair", "Routine Maintenance": "routine-maintenance", Analysis: "analysis", Report: "report",
+  };
   const handleSubModuleClick = (module) => {
     if (module.subModules && module.subModules.length > 0) {
       setSelectedModule(module);
+    } else if (PAGE_OF[module.title]) {
+      navigate("/dashboard/ytm/" + PAGE_OF[module.title]);
     } else {
       const imageName = getYTMDashboardImage(module.title);
       if (imageName) {
@@ -79,6 +86,7 @@ const YTM = ({ onBack }) => {
   };
 
   const handleNestedSubModuleClick = (nestedModule) => {
+    if (PAGE_OF[nestedModule.title]) return navigate("/dashboard/ytm/" + PAGE_OF[nestedModule.title]);
     const imageName = getYTMDashboardImage(nestedModule.title);
     if (imageName) {
       setSelectedImage(`/assets/ytm/${imageName}`);

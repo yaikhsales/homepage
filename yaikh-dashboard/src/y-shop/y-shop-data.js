@@ -4,8 +4,7 @@ export const lowStockProducts = [
   {
     id: 1,
     name: "Tape seal 8 roll",
-    image:
-      "https://ym.yaikh.com/storage/inventory/M4qIcVk6vONbje8SrRElnDbiQYKAHOs8kJbYoFLZ.jpg",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/tape-seal.svg`,
     department: "Office",
     inStock: 5.0,
     unit: "box",
@@ -20,8 +19,7 @@ export const lowStockProducts = [
   {
     id: 1,
     name: "Paper clip 1013",
-    image:
-      "https://ym.yaikh.com/storage/inventory/55Z9DBrmd0IFkBMrEd8jxOWDg3jCQeVm5vVd1Z6p.jpg",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/paper-clip.svg`,
     department: "Office",
     inStock: 5.0,
     unit: "box",
@@ -37,8 +35,7 @@ export const lowStockProducts = [
   {
     id: 2,
     name: "LAMINATING Film A4",
-    image:
-      "https://ym.yaikh.com/storage/shop_images/rEnCM6paslFJhBXb8HXrUhiNTSmyY828XO28yYcp.jpg",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/laminating-film.svg`,
     department: "Office",
     inStock: 0.0,
     unit: "packet",
@@ -52,9 +49,8 @@ export const lowStockProducts = [
   },
   {
     id: 3,
-    name: "Airpods bluetooth",
-    image:
-      "https://ym.yaikh.com/storage/inventory/inFAT8uV9DJ9Xf9oWjanOewMckJrxelbojBZFond.jpg",
+    name: "Bluetooth earbuds",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/bluetooth-earbuds.svg`,
     department: "Office",
     inStock: 1.0,
     unit: "pcs",
@@ -69,8 +65,7 @@ export const lowStockProducts = [
   {
     id: 4,
     name: "Whiteboard",
-    image:
-      "https://ym.yaikh.com/storage/inventory/g77K8arosko0xigMhI6ZFa0SupjCF9bkUSsDR3S4.jpg",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/whiteboard.svg`,
     department: "Office",
     inStock: 0.0,
     unit: "pcs",
@@ -85,8 +80,7 @@ export const lowStockProducts = [
   {
     id: 5,
     name: "C/A",
-    image:
-      "https://ym.yaikh.com/storage/inventory/1v1pHlIUZY3Nhn8eCVWjGIYAB3tltP3ncK85Npqk.jpg",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/calculator.svg`,
     department: "Office",
     inStock: 18.0,
     unit: "pcs",
@@ -101,8 +95,7 @@ export const lowStockProducts = [
   {
     id: 6,
     name: "A4 paper (flay blue)",
-    image:
-      "https://ym.yaikh.com/storage/inventory/lutQmPFpato5szvAA02LnRzR3I3rnZdfbdftxSMm.jpg",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/a4-paper-blue.svg`,
     department: "Office",
     inStock: 12.0,
     unit: "box",
@@ -117,8 +110,7 @@ export const lowStockProducts = [
   {
     id: 7,
     name: "A4 paper (pink)",
-    image:
-      "https://ym.yaikh.com/storage/inventory/TbjqOzbrYdWyoAr7ZR08PE4oxsI2vqMJgpX7nhvH.jpg",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/a4-paper-pink.svg`,
     department: "Office",
     inStock: 14.0,
     unit: "box",
@@ -133,8 +125,7 @@ export const lowStockProducts = [
   {
     id: 8,
     name: "Basket A4",
-    image:
-      "https://ym.yaikh.com/storage/inventory/dmZiCXxRQQjWemTFOoywdv0koD9wZAREFuErg6hf.jpg",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/basket-a4.svg`,
     department: "Office",
     inStock: 0.0,
     unit: "pcs",
@@ -152,8 +143,7 @@ export const healthyStockProducts = [
   {
     id: 1,
     name: 'Scissors 12"',
-    image:
-      "https://ym.yaikh.com/storage/inventory/RE2Jieur1A8BmaLmYdVxpkXQyoT65XBK9hxxQEyo.jpg",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/scissors.svg`,
     department: "Office",
     inStock: 15,
     unit: "pcs",
@@ -166,8 +156,7 @@ export const healthyStockProducts = [
   {
     id: 2,
     name: "Whiteboard eraser",
-    image:
-      "https://ym.yaikh.com/storage/inventory/O0Rv4gmS7mNdlwiKKWeBifnv7YNie0804PmFOWsh.jpg",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/whiteboard-eraser.svg`,
     department: "Office",
     inStock: 18,
     unit: "pcs",
@@ -180,8 +169,7 @@ export const healthyStockProducts = [
   {
     id: 3,
     name: "Punch small",
-    image:
-      "https://ym.yaikh.com/storage/inventory/69kKVm3Qz0XHsLAlP3jJEK06JgOU3R6CXVoIRsFd.jpg",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/punch.svg`,
     department: "Office",
     inStock: 10,
     unit: "pcs",
@@ -194,8 +182,7 @@ export const healthyStockProducts = [
   {
     id: 4,
     name: "Straight ruler 50 cm",
-    image:
-      "https://ym.yaikh.com/storage/shop_images/lnqHS29CuM0aq77M6zn1QQysBXR7bu780zSF5Pv0.jpg",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/ruler.svg`,
     department: "Office",
     inStock: 8,
     unit: "pcs",
@@ -208,8 +195,7 @@ export const healthyStockProducts = [
   {
     id: 5,
     name: "A3 envelope cowhide",
-    image:
-      "https://ym.yaikh.com/storage/inventory/zcyozI6Ay5zCMno6uFCnlpwb9RYpVI8msHHZ7zUh.jpg",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/envelope.svg`,
     department: "Office",
     inStock: 500,
     unit: "pcs",
@@ -222,8 +208,7 @@ export const healthyStockProducts = [
   {
     id: 6,
     name: "Out-of-office strips",
-    image:
-      "https://ym.yaikh.com/storage/inventory/IFEeyLTXDEOAAgTqN6HqNjoB82XLdh30tf4A12ei.jpg",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/out-of-office-strips.svg`,
     department: "Office",
     inStock: 439,
     unit: "pcs",
@@ -236,8 +221,7 @@ export const healthyStockProducts = [
   {
     id: 7,
     name: "A4 File Dividers",
-    image:
-      "https://ym.yaikh.com/storage/inventory/694NwrKqVaS17Elgmja0Fs1U2hOwT7fnoxyD4pzi.jpg",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/file-dividers.svg`,
     department: "Office",
     inStock: 15.0,
     unit: "packet",
@@ -250,8 +234,7 @@ export const healthyStockProducts = [
   {
     id: 8,
     name: "Label rope id carde",
-    image:
-      "https://ym.yaikh.com/storage/inventory/aFTegiQKnBdFS9j6Lnhv4pM9xrXPgz25mKItKE7o.jpg",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/id-card-lanyard.svg`,
     department: "Office",
     inStock: 900.0,
     unit: "pcs",
@@ -264,8 +247,7 @@ export const healthyStockProducts = [
   {
     id: 9,
     name: "Phone stand",
-    image:
-      "https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?w=400&h=400&fit=crop",
+    image: `${process.env.PUBLIC_URL}/IMG/y-shop/phone-stand.svg`,
     department: "Office",
     inStock: 10.0,
     unit: "pcs",
