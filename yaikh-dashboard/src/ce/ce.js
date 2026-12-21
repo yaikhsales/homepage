@@ -7,7 +7,6 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Lock } from "lucide-react";
 import { NavCover, useScreenTop } from "../components/ScreenTop";
-import { CeIcon, COL_COLOR } from "./v2/icons";
 
 const h = React.createElement;
 
@@ -57,31 +56,33 @@ export const CE_COLUMNS = [
 
 const KM = { fontFamily: "'Kantumruy Pro', 'Khmer OS Battambang', sans-serif" };
 
-const Card = ({ m, go, color }) => {
+// the real CE v2 card, class for class (ym.yaikh.com/cesystem/v2-dashboard): white card, gray-200 border,
+// rounded-lg, shadow; the ym illustration 160×112; Coming Soon = the same card at 60% opacity (colours kept).
+// Demo extras: a small Khmer line above each title; Coming Soon cards still open their demo preview.
+const IMG = (process.env.PUBLIC_URL || "") + "/ce-icon/";
+const Card = ({ m, go }) => {
   const soon = !m.live;
-  return h(
-    "button",
-    {
-      type: "button",
-      onClick: () => go(m.path),
-      title: soon ? "Coming Soon in the CE module — open the demo preview" : m.title,
-      className:
-        "group w-full rounded-lg border px-3 pt-4 pb-3 flex flex-col items-center text-center transition-shadow " +
-        (m.master ? "bg-white border-orange-300 hover:shadow-md" : soon ? "bg-gray-50 border-gray-200 hover:shadow-sm" : "bg-white border-gray-200 shadow-sm hover:shadow-md"),
+  if (m.master)
+    return h("button", { type: "button", onClick: () => go(m.path), className: "block w-full bg-white border border-orange-200 rounded-lg shadow hover:bg-orange-50/40 hover:shadow-md transition-all duration-200 group ring-1 ring-orange-500/20" },
+      h("div", { className: "p-5 flex flex-col items-center text-center" },
+        h("div", { className: "w-40 h-28 flex flex-col items-center justify-center mb-4 bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg border border-orange-100" },
+          h("span", { className: "text-4xl" }, "⚙️"), h("span", { className: "text-[10px] font-mono text-orange-600 font-bold mt-1" }, "TAXONOMY")),
+        h("div", { className: "text-[11px] text-gray-500 leading-tight mb-0.5", style: KM }, m.km),
+        h("h5", { className: "text-sm font-bold tracking-tight text-gray-900 flex items-center gap-1.5" }, h("span", null, m.title), h("span", { className: "px-1.5 py-px rounded text-[9px] font-extrabold bg-orange-100 text-orange-700" }, "MASTER")),
+        h("p", { className: "mt-1 text-xs text-gray-500" }, m.sub),
+        h("span", { className: "mt-3 inline-flex items-center text-xs font-bold text-orange-600 group-hover:underline" }, "Configure →")));
+  return h("button", {
+      type: "button", onClick: () => go(m.path), title: soon ? "Coming Soon in CE v2 — open the demo preview" : m.title,
+      className: "block w-full bg-white border border-gray-200 rounded-lg shadow hover:bg-gray-50 hover:shadow-md transition-all duration-200 group" + (soon ? " opacity-60" : ""),
     },
-    m.master
-      ? h("div", { className: "w-[100px] h-[68px] rounded-lg bg-orange-50 flex flex-col items-center justify-center mb-2" },
-          h("span", { className: "text-xl leading-none" }, "⚙️"),
-          h("span", { className: "mt-1 text-[9px] font-bold tracking-widest text-orange-600" }, "TAXONOMY"))
-      : h(CeIcon, { name: m.path, color: soon ? "#94a3b8" : color, size: 68, className: "mb-2" }),
-    h("div", { className: "text-[11px] leading-tight " + (soon ? "text-gray-400" : "text-gray-500"), style: KM }, m.km),
-    h("div", { className: "mt-0.5 text-[13px] font-semibold leading-tight " + (soon ? "text-gray-500" : "text-gray-900") },
-      m.title,
-      m.master && h("span", { className: "ml-1.5 align-middle rounded px-1 py-px text-[8px] font-bold tracking-wide bg-amber-100 text-amber-700 border border-amber-200" }, "MASTER")),
-    h("div", { className: "mt-1 text-[11px] leading-snug " + (soon ? "text-gray-400" : "text-gray-600") }, m.sub),
-    h("div", { className: "mt-2 text-[11px] font-semibold " + (m.master ? "text-orange-600" : soon ? "text-gray-400" : "text-blue-600") },
-      m.master ? "Configure →" : soon ? h("span", { className: "inline-flex items-center gap-1" }, h(Lock, { size: 10 }), "Coming Soon") : "Open →")
-  );
+    h("div", { className: "p-5 flex flex-col items-center text-center" },
+      h("img", { src: IMG + m.img, alt: "", className: "w-40 h-28 object-contain mb-4", loading: "lazy" }),
+      h("div", { className: "text-[11px] text-gray-500 leading-tight mb-0.5", style: KM }, m.km),
+      h("h5", { className: "text-sm font-semibold tracking-tight text-gray-900" }, m.title),
+      h("p", { className: "mt-1 text-xs text-gray-500" }, m.sub),
+      soon
+        ? h("span", { className: "mt-3 inline-flex items-center gap-1 text-xs font-medium text-gray-400" }, h(Lock, { size: 12 }), "Coming Soon")
+        : h("span", { className: "mt-3 inline-flex items-center text-xs font-medium text-blue-600 group-hover:underline" }, "Open →")));
 };
 
 const CE = () => {
@@ -92,40 +93,32 @@ const CE = () => {
   const [cols, setCols] = useState(4);
   useEffect(() => {
     const el = topRef.current; if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => { const w = el.clientWidth; setCols(w >= 860 ? 4 : w >= 470 ? 2 : 1); });
+    const ro = new ResizeObserver(() => { const w = el.clientWidth; setCols(w >= 1024 ? 4 : w >= 640 ? 2 : 1); });
     ro.observe(el);
     return () => ro.disconnect();
   }, [topRef]);
 
   return h(
     "div",
-    { ref: topRef, style: { paddingTop: topPad, fontFamily: "Poppins, Inter, system-ui, sans-serif" }, className: "yai-pa-aware min-h-screen bg-gray-100 text-gray-900 pb-10" },
+    { ref: topRef, style: { paddingTop: topPad, fontFamily: "Poppins, Inter, system-ui, sans-serif" }, className: "yai-pa-aware min-h-screen bg-gray-100 text-gray-900" },
     h("style", null, "body.yai-pa-open .yai-pa-aware { padding-right: 484px; } @media (max-width: 767px) { body.yai-pa-open .yai-pa-aware { padding-right: 0; } }"),
     h(NavCover),
-    h(
-      "div",
-      { className: "bg-white border-b border-gray-200 px-4 md:px-8 py-3" },
-      h("div", { className: "max-w-[960px] mx-auto flex flex-wrap items-center gap-2" },
+    h("header", { className: "bg-white shadow" },
+      h("div", { className: "max-w-[95rem] mx-auto py-4 px-4 sm:px-6 lg:px-8 flex flex-wrap items-center gap-3" },
         h("div", null,
           h("div", { className: "text-[11px] text-gray-500 leading-none", style: KM }, "ផ្ទាំងគ្រប់គ្រង CE ជំនាន់ទី ២"),
-          h("h1", { className: "text-lg font-bold text-gray-800 leading-tight" }, "CE Dashboard V2")),
-        h("button", { type: "button", onClick: () => go("settings"), className: "ml-1 rounded-md border border-orange-200 bg-orange-50 px-2 py-1 text-[11px] font-semibold text-orange-700 hover:bg-orange-100" }, "⚙️ IE Master Settings"))
-    ),
-    h(
-      "div",
-      { className: "max-w-[960px] mx-auto px-4 md:px-6 mt-6 grid gap-4", style: { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` } },
-      CE_COLUMNS.map((c) =>
-        h(
-          "section",
-          { key: c.key, className: "flex flex-col gap-3" },
-          h("div", { className: "flex flex-col items-center mb-1" },
-            h("span", { className: "text-[10px] text-gray-500", style: KM }, c.km),
-            h("span", { className: "mt-0.5 rounded-full border px-3 py-0.5 text-[10px] font-bold tracking-widest " + c.chip }, c.label)),
-          c.items.map((m) => h(Card, { key: m.path, m, go, color: COL_COLOR[c.key] }))
-        )
-      )
-    ),
-    h("p", { className: "max-w-[960px] mx-auto px-4 md:px-6 mt-5 text-[11px] text-gray-500" }, "Demo for training — TEST FACTORY CO LTD, made-up styles and people. Greyed cards are Coming Soon in the CE module; the demo shows a preview.")
+          h("h2", { className: "font-semibold text-xl text-gray-800 leading-tight" }, "CE Dashboard V2")),
+        h("button", { type: "button", onClick: () => go("settings"), className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-orange-300 bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-bold transition shadow-sm" }, h("span", null, "⚙️ IE Master Settings")))),
+    h("div", { className: "py-10" },
+      h("div", { className: "max-w-[95rem] mx-auto px-4 sm:px-6 lg:px-8" },
+        h("div", { className: "grid gap-6 items-start", style: { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` } },
+          CE_COLUMNS.map((c) =>
+            h("div", { key: c.key, className: "flex flex-col gap-4" },
+              h("div", { className: "text-center" },
+                h("div", { className: "text-[10px] text-gray-500 mb-1", style: KM }, c.km),
+                h("span", { className: "inline-block text-xs font-bold uppercase tracking-widest rounded-full px-4 py-1.5 border " + c.chip }, c.label)),
+              c.items.map((m) => h(Card, { key: m.path, m, go }))))),
+        h("p", { className: "mt-6 text-[11px] text-gray-500" }, "Demo for training — TEST FACTORY CO LTD, made-up styles and people. Faded cards are Coming Soon in CE v2; the demo still opens a preview.")))
   );
 };
 
