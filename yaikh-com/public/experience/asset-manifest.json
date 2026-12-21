@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/experience/static/css/main.0193f5b8.css",
-    "main.js": "/experience/static/js/main.d27ccc9a.js",
+    "main.js": "/experience/static/js/main.c023f465.js",
     "static/css/627.331f1e75.chunk.css": "/experience/static/css/627.331f1e75.chunk.css",
     "static/js/627.f3a8e69d.chunk.js": "/experience/static/js/627.f3a8e69d.chunk.js",
     "static/js/5509.e68983f4.chunk.js": "/experience/static/js/5509.e68983f4.chunk.js",
@@ -97,14 +97,14 @@
     "static/js/7539.54591ea7.chunk.js": "/experience/static/js/7539.54591ea7.chunk.js",
     "static/js/2542.aa824f4b.chunk.js": "/experience/static/js/2542.aa824f4b.chunk.js",
     "static/js/3944.a275d234.chunk.js": "/experience/static/js/3944.a275d234.chunk.js",
-    "static/js/8438.3bcb6acb.chunk.js": "/experience/static/js/8438.3bcb6acb.chunk.js",
+    "static/js/8438.4819d61b.chunk.js": "/experience/static/js/8438.4819d61b.chunk.js",
     "static/js/7398.c33d64d5.chunk.js": "/experience/static/js/7398.c33d64d5.chunk.js",
     "static/js/8096.8bbf62eb.chunk.js": "/experience/static/js/8096.8bbf62eb.chunk.js",
     "static/js/3258.2edf92a6.chunk.js": "/experience/static/js/3258.2edf92a6.chunk.js",
     "static/js/4004.7dd305b6.chunk.js": "/experience/static/js/4004.7dd305b6.chunk.js",
     "static/js/6173.f9c9806e.chunk.js": "/experience/static/js/6173.f9c9806e.chunk.js",
     "static/js/4126.f6171e91.chunk.js": "/experience/static/js/4126.f6171e91.chunk.js",
-    "static/js/2594.c43b290e.chunk.js": "/experience/static/js/2594.c43b290e.chunk.js",
+    "static/js/2594.503bf475.chunk.js": "/experience/static/js/2594.503bf475.chunk.js",
     "static/js/3872.f952fd57.chunk.js": "/experience/static/js/3872.f952fd57.chunk.js",
     "static/js/5537.36486724.chunk.js": "/experience/static/js/5537.36486724.chunk.js",
     "static/js/4840.f1ef63ed.chunk.js": "/experience/static/js/4840.f1ef63ed.chunk.js",
@@ -161,6 +161,6 @@
   },
   "entrypoints": [
     "static/css/main.0193f5b8.css",
-    "static/js/main.d27ccc9a.js"
+    "static/js/main.c023f465.js"
   ]
 }
