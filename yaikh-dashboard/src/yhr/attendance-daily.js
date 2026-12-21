@@ -1,0 +1,353 @@
+/* YHR → Attendance Hub → AI CAM face-detection daily report (Gamini 2026-12-21), demo TEST FACTORY CO LTD — fake people only.
+ * Two tabs: "Employee daily attendance" (one row per person per day) and "Attendance logs" (the raw face-scan events).
+ * Same days as the hub (/api/hr-attendance), so the hub's late / on-leave / absent counts match this report.
+ * Columns follow the platform's daily report, WITHOUT the flexi columns (Gamini: drop Flexi balance / Flexi time taken).
+ * Contract type uses the same rule as Employee Information (contractKind) → interns have no annual-leave entitlement.
+ * Snapshots are placeholders only — no face photos in the demo.
+ */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import * as XLSX from "xlsx";
+import { ChevronLeft, ChevronDown, Filter, History, ListChecks, ScanFace, Search, UserRound, ClipboardList, Camera, FileSpreadsheet, Printer, FileText } from "lucide-react";
+import { contractKind } from "./EmployeeMaster";
+
+const COMPANY_CODE = "TFC";
+const ppToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+const addDays = (s, n) => new Date(Date.parse(`${s}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+const hhmm = (h) => { if (!h) return "00:00"; const m = Math.round(Number(h) * 60); return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+const dShort = (s) => { const d = new Date(`${s}T00:00:00Z`); return `${String(d.getUTCDate()).padStart(2, "0")} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const dd = (n) => `${Math.round(Number(n) * 10) / 10}d`;
+const LEAVE_EN = { annual: "Annual leave", sick: "Sick leave", special: "Special leave", maternity: "Maternity leave", unpaid: "Unpaid leave" };
+const SEX = (s) => { const x = String(s || "").toLowerCase(); return x.startsWith("f") ? "F" : x.startsWith("m") ? "M" : "—"; };
+
+function Dropdown({ label, icon: Icon, items, dark }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => { const off = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false); document.addEventListener("mousedown", off); return () => document.removeEventListener("mousedown", off); }, []);
+  return (
+    <div ref={ref} className="relative">
+      <button onClick={() => setOpen((o) => !o)} className={`h-9 flex items-center gap-1.5 px-3 rounded-lg text-xs font-black uppercase tracking-wide border ${dark ? "bg-slate-900 text-white border-slate-900 hover:bg-slate-800" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}`}>
+        {Icon && <Icon size={14} />}<span>{label}</span><ChevronDown size={13} />
+      </button>
+      {open && (
+        <div className="absolute right-0 mt-1 w-52 rounded-xl border border-slate-200 bg-white shadow-xl z-30 py-1">
+          {items.map((it) => (
+            <button key={it.label} onClick={() => { setOpen(false); it.onClick(); }} className="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-indigo-50 flex items-center gap-2">
+              {it.icon && <it.icon size={14} className="text-slate-400" />}<span>{it.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const Field = ({ label, children, className = "" }) => (
+  <label className={`flex flex-col gap-1 min-w-0 ${className}`}>
+    <span className="text-[10px] font-black tracking-wider text-slate-500 uppercase text-center">{label}</span>
+    {children}
+  </label>
+);
+
+function EmployeeCard({ p, kind, date, multi }) {
+  return (
+    <div className="rounded-lg border border-slate-200 bg-slate-50/60 px-2.5 py-1.5 min-w-0">
+      <div className="text-[12px] font-black text-slate-800 uppercase truncate">{p?.name || "—"}</div>
+      {p?.name_kh && <div className="text-[11px] text-slate-500 truncate leading-tight">{p.name_kh}</div>}
+      <div className="text-[10px] font-mono text-slate-500 truncate">{p?.no}</div>
+      <div className="flex items-center gap-1 text-[10px] font-bold text-slate-500 uppercase truncate">
+        <span>{SEX(p?.sex)}</span><span className="text-slate-300">|</span><span>{COMPANY_CODE}</span><span className="text-slate-300">|</span>
+        <span className="truncate">{p?.line || p?.dept}</span>
+        {kind === "intern" && <span className="ml-1 px-1 rounded bg-fuchsia-100 text-fuchsia-700 normal-case">Intern</span>}
+      </div>
+      {multi && <div className="text-[10px] text-indigo-600 font-bold mt-0.5">{dShort(date)}</div>}
+    </div>
+  );
+}
+
+function T({ v, tone = "text-slate-700", sub }) {
+  return (
+    <div className="flex flex-col items-center">
+      <span className={`font-mono text-[12px] ${v ? tone : "text-slate-300"}`}>{v || "-"}</span>
+      {sub && <span className="text-[9px] font-bold text-amber-600">{sub}</span>}
+    </div>
+  );
+}
+
+function LeaveCard({ al, kind }) {
+  if (kind === "intern") return (
+    <div className="text-center">
+      <div className="text-[13px] font-black text-slate-700">N/A</div>
+      <div className="text-[9px] font-black text-slate-400 uppercase leading-tight">Internship</div>
+      <div className="text-[9px] font-black text-slate-400 uppercase leading-tight">No AL entitlement</div>
+    </div>
+  );
+  if (!al) return <div className="text-center text-slate-300">-</div>;
+  const row = (l, v, c) => <div className="flex justify-between gap-2"><span className="text-slate-500">{l}</span><span className={`font-bold ${c}`}>{v}</span></div>;
+  return (
+    <div className="text-[10px] leading-snug min-w-[130px]">
+      {row("Accrued to date", dd(al.accrued), "text-indigo-700")}
+      {row("Leave taken", dd(al.taken), "text-rose-600")}
+      {al.deductions > 0 && row("Deductions", dd(al.deductions), "text-amber-600")}
+      <div className={`mt-0.5 flex justify-between gap-2 rounded px-1 ${al.available > 0 ? "bg-emerald-50" : "bg-rose-50"}`}>
+        <span className="font-bold text-slate-700">Available</span>
+        <span className={`text-[12px] font-black ${al.available > 0 ? "text-emerald-600" : "text-rose-600"}`}>{dd(al.available)}</span>
+      </div>
+    </div>
+  );
+}
+
+function StatusSpan({ r }) {
+  let cls = "bg-slate-50 text-slate-500 border-slate-200", text = "";
+  if (r.status === "leave") { cls = "bg-violet-50 text-violet-700 border-violet-200"; text = `On leave · ${LEAVE_EN[r.leave_type] || r.leave_type || ""}`; }
+  else if (r.status === "holiday") { cls = "bg-sky-50 text-sky-700 border-sky-200"; text = `Public holiday${r.holiday ? ` · ${r.holiday}` : ""}`; }
+  else if (r.status === "dayoff") text = "Day off";
+  else if (r.status === "absent" && r.today) { cls = "bg-amber-50 text-amber-700 border-amber-200"; text = "Not scanned in yet"; }
+  else if (r.status === "absent") { cls = "bg-rose-50 text-rose-700 border-rose-200"; text = "Absent · no face scan"; }
+  return <span className={`inline-flex px-3 py-1 rounded-full border text-[11px] font-black uppercase tracking-wide ${cls}`}>{text}</span>;
+}
+
+const th = "px-2 py-2 text-[10px] font-black uppercase tracking-wider text-white text-center border-r border-white/15";
+
+export default function AttendanceDaily({ initialView = "daily", onBack }) {
+  const today = ppToday();
+  const [view, setView] = useState(initialView);
+  const [form, setForm] = useState({ from: today, to: today, dept: "", line: "", q: "", per: 50 });
+  const [applied, setApplied] = useState(form);
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState("");
+  const [wf, setWf] = useState(() => new Map());
+
+  const load = useCallback(() => {
+    setData(null); setErr("");
+    const kind = view === "logs" ? "logs" : "daily";
+    fetch(`/api/hr-attendance?${kind}=1&from=${applied.from}&to=${applied.to}`).then((r) => r.json())
+      .then((j) => { if (!j?.ok) throw new Error(j?.error || "Could not load."); setData({ ...j, kind }); })
+      .catch((e) => setErr(e.message || "Could not load."));
+  }, [view, applied.from, applied.to]);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => { fetch("/api/workforce-master?status=active").then((r) => r.json()).then((r) => setWf(new Map((r.items || []).map((p) => [p.no, p])))).catch(() => {}); }, []);
+  useEffect(() => { setPage(1); }, [applied, view]);
+
+  const byNo = useMemo(() => new Map((data?.people || []).map((p) => [p.no, p])), [data]);
+  const kindOf = useCallback((no) => { const p = wf.get(no); return p ? contractKind(p) : ""; }, [wf]);
+  const depts = data?.departments || [];
+  const lines = (depts.find((d) => d.name === form.dept)?.lines || []).slice().sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+  const keep = useCallback((no) => {
+    const p = byNo.get(no); if (!p) return false;
+    if (applied.dept && p.dept !== applied.dept) return false;
+    if (applied.line && p.line !== applied.line) return false;
+    const s = applied.q.trim().toLowerCase();
+    return !s || [p.name, p.name_kh, p.no].some((x) => String(x || "").toLowerCase().includes(s));
+  }, [byNo, applied]);
+
+  const list = useMemo(() => {
+    if (!data) return [];
+    if (data.kind === "logs") return (data.logs || []).filter((e) => keep(e.no));
+    const order = new Map((data.people || []).map((p, i) => [p.no, i]));
+    return (data.rows || []).filter((r) => keep(r.no) && r.status !== "dayoff").sort((a, b) => a.date.localeCompare(b.date) || (order.get(a.no) - order.get(b.no)));
+  }, [data, keep]);
+  const per = Number(applied.per) || 50;
+  const pages = Math.max(1, Math.ceil(list.length / per));
+  const shown = list.slice((page - 1) * per, page * per);
+  const multi = applied.from !== applied.to;
+  const peopleCount = useMemo(() => new Set(list.map((r) => r.no)).size, [list]);
+
+  const apply = () => setApplied({ ...form });
+  const reset = (patch) => { const f = { ...form, ...patch }; setForm(f); setApplied(f); };
+
+  const exportXlsx = () => {
+    if (!data) return;
+    const wb = XLSX.utils.book_new();
+    if (data.kind === "logs") {
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(list.map((e) => { const p = byNo.get(e.no) || {}; return { Date: e.date, Time: e.time, "Employee no": e.no, Name: p.name, Department: p.dept, Line: p.line || "", Event: e.kind, Direction: e.dir, Camera: e.camera, "Match %": e.confidence }; })), "Face-scan logs");
+    } else {
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(list.map((r) => { const p = byNo.get(r.no) || {}; const al = data.leave?.[r.no]; const intern = kindOf(r.no) === "intern"; return { Date: r.date, "Employee no": r.no, Name: p.name, Department: p.dept, Line: p.line || "", Status: r.status, "Morning in": r.in || "", "Lunch out": r.lunch_out || "", "Lunch in": r.lunch_in || "", "Evening out": r.out || "", "OT in": r.ot_in || "", "OT out": r.ot_out || "", "Actual work hrs": hhmm(r.worked_h), "Paid hrs": hhmm(r.paid_h), [`Week ${r.week} hrs`]: hhmm(r.week_h), "AL accrued": intern ? "N/A" : al?.accrued, "AL taken": intern ? "N/A" : al?.taken, "AL deductions": intern ? "N/A" : al?.deductions, "AL available": intern ? "N/A" : al?.available, "Total hours": hhmm(r.total_h), "Total OT": hhmm(r.ot_h) }; })), "Daily report");
+    }
+    XLSX.writeFile(wb, `ai-cam-${data.kind}-${applied.from}${multi ? `_${applied.to}` : ""}.xlsx`);
+  };
+  const exportCsv = () => {
+    if (!data) return;
+    const ws = data.kind === "logs"
+      ? XLSX.utils.json_to_sheet(list.map((e) => ({ date: e.date, time: e.time, employee_no: e.no, name: byNo.get(e.no)?.name, event: e.kind, dir: e.dir, camera: e.camera, match: e.confidence })))
+      : XLSX.utils.json_to_sheet(list.map((r) => ({ date: r.date, employee_no: r.no, name: byNo.get(r.no)?.name, in: r.in, lunch_out: r.lunch_out, lunch_in: r.lunch_in, out: r.out, ot_in: r.ot_in, ot_out: r.ot_out, worked_h: r.worked_h, paid_h: r.paid_h, ot_h: r.ot_h })));
+    const blob = new Blob([XLSX.utils.sheet_to_csv(ws)], { type: "text/csv" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `ai-cam-${data.kind}-${applied.from}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+
+  const inp = "h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-300";
+  const TABS = [["daily", "Employee daily attendance", UserRound], ["logs", "Attendance logs", History]];
+
+  return (
+    <div className="flex flex-col h-full min-h-0">
+      <div className="flex items-center gap-1 border-b border-slate-200 bg-white px-3 shrink-0">
+        {TABS.map(([k, l, Icon]) => (
+          <button key={k} onClick={() => setView(k)} className={`flex items-center gap-1.5 px-3 py-2.5 text-[13px] font-bold border-b-2 -mb-px ${view === k ? "border-rose-500 text-rose-600" : "border-transparent text-slate-500 hover:text-slate-700"}`}>
+            <Icon size={14} /><span>{l}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="p-2.5 md:p-3 shrink-0">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm px-3 py-2.5 flex flex-wrap items-end gap-2">
+          <div className="flex items-center gap-2 mr-auto self-center min-w-0">
+            {onBack && <button onClick={onBack} className="h-8 flex items-center gap-1 px-2.5 rounded-md bg-slate-900 text-white text-xs font-bold"><ChevronLeft size={14} />Back</button>}
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shrink-0"><ScanFace size={17} /></div>
+            <div className="min-w-0">
+              <div className="text-[13px] md:text-sm font-black text-slate-800 uppercase tracking-tight leading-tight">AI CAM face detection record daily report</div>
+              <div className="text-[11px] text-slate-400 leading-tight">{view === "logs" ? "Raw face-scan events · CCTV gate and canteen cameras" : "Morning · evening · OT scans, hours and annual leave"}</div>
+            </div>
+          </div>
+          <Field label="From date" className="w-[132px]"><input type="date" value={form.from} max={today} onChange={(e) => e.target.value && setForm({ ...form, from: e.target.value })} className={inp} /></Field>
+          <Field label="To date" className="w-[132px]"><input type="date" value={form.to} max={today} onChange={(e) => e.target.value && setForm({ ...form, to: e.target.value })} className={inp} /></Field>
+          <Field label="Department" className="w-[150px]">
+            <select value={form.dept} onChange={(e) => setForm({ ...form, dept: e.target.value, line: "" })} className={inp}>
+              <option value="">All Departments</option>
+              {depts.map((d) => <option key={d.name} value={d.name}>{d.name}</option>)}
+            </select>
+          </Field>
+          <Field label="Section" className="w-[130px]">
+            <select value={form.line} disabled={!lines.length} onChange={(e) => setForm({ ...form, line: e.target.value })} className={`${inp} disabled:opacity-50`}>
+              <option value="">All Sections</option>
+              {lines.map((l) => <option key={l} value={l}>{l}</option>)}
+            </select>
+          </Field>
+          <Field label="Search employee" className="w-[170px]">
+            <div className="relative"><Search size={14} className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" /><input value={form.q} onChange={(e) => setForm({ ...form, q: e.target.value })} onKeyDown={(e) => e.key === "Enter" && apply()} placeholder="Name or ID…" className={`${inp} pl-7`} /></div>
+          </Field>
+          <Field label="Per page" className="w-[72px]">
+            <select value={form.per} onChange={(e) => setForm({ ...form, per: Number(e.target.value) })} className={inp}>{[25, 50, 100, 200].map((n) => <option key={n} value={n}>{n}</option>)}</select>
+          </Field>
+          <button onClick={apply} className="h-9 flex items-center gap-1.5 px-4 rounded-lg bg-indigo-600 text-white text-xs font-black uppercase tracking-wide hover:bg-indigo-700"><Filter size={13} />Apply</button>
+          <Dropdown label="History" icon={History} items={[
+            { label: "Today", onClick: () => reset({ from: today, to: today }) },
+            { label: "Yesterday", onClick: () => reset({ from: addDays(today, -1), to: addDays(today, -1) }) },
+            { label: "Last 7 days", onClick: () => reset({ from: addDays(today, -6), to: today }) },
+            { label: "This month", onClick: () => reset({ from: `${today.slice(0, 7)}-01`, to: today }) },
+          ]} />
+          <Dropdown dark label="Actions" icon={ListChecks} items={[
+            { label: "Export Excel", icon: FileSpreadsheet, onClick: exportXlsx },
+            { label: "Export CSV", icon: FileText, onClick: exportCsv },
+            { label: "Print / PDF", icon: Printer, onClick: () => window.print() },
+          ]} />
+        </div>
+      </div>
+
+      <div className="flex-1 min-h-0 px-2.5 md:px-3 pb-2 flex flex-col">
+        <div className="flex-1 min-h-0 overflow-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+          {err && <div className="m-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 flex items-center gap-3">{err}<button onClick={load} className="ml-auto px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">Retry</button></div>}
+          {!data && !err && <div className="text-center text-slate-400 text-sm py-16">Loading face-scan records…</div>}
+          {data && data.kind === "daily" && (
+            <table className="w-full min-w-[1280px] border-collapse text-sm">
+              <thead className="sticky top-0 z-10">
+                <tr className="bg-indigo-600">
+                  <th rowSpan={2} className={`${th} w-10`}>#</th>
+                  <th rowSpan={2} className={`${th} text-left w-[220px]`}>Employee</th>
+                  <th colSpan={2} className={`${th} bg-indigo-700`}>Morning</th>
+                  <th colSpan={2} className={`${th} bg-violet-700`}>Evening</th>
+                  <th colSpan={2} className={`${th} bg-fuchsia-700`}>OT</th>
+                  <th rowSpan={2} className={th}>Actual work hrs</th>
+                  <th rowSpan={2} className={th}>Paid hrs</th>
+                  <th rowSpan={2} className={th}>Weekly hours</th>
+                  <th rowSpan={2} className={th}>Annual leave</th>
+                  <th rowSpan={2} className={th}>Total hours</th>
+                  <th rowSpan={2} className={`${th} border-r-0`}>Total OT</th>
+                </tr>
+                <tr className="bg-indigo-500">
+                  <th className={th}>In</th><th className={th}>Lunch out</th>
+                  <th className={th}>Lunch in</th><th className={th}>Out</th>
+                  <th className={th}>In</th><th className={th}>Out</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((r, i) => {
+                  const p = byNo.get(r.no); const kind = kindOf(r.no);
+                  const scans = r.status === "present" || r.status === "late";
+                  return (
+                    <tr key={`${r.no}|${r.date}`} className="border-t border-slate-100 hover:bg-indigo-50/30 align-middle">
+                      <td className="px-2 py-2 text-center text-[12px] font-bold text-slate-500">{(page - 1) * per + i + 1}</td>
+                      <td className="px-2 py-1.5"><EmployeeCard p={p} kind={kind} date={r.date} multi={multi} /></td>
+                      {scans ? (
+                        <>
+                          <td className="px-2 text-center bg-indigo-50/20"><T v={r.in} tone={r.late_min ? "text-amber-600 font-bold" : "text-slate-700"} sub={r.late_min ? `+${r.late_min}m late` : r.missing === "in" ? "missing" : ""} /></td>
+                          <td className="px-2 text-center bg-indigo-50/20"><T v={r.lunch_out} /></td>
+                          <td className="px-2 text-center bg-violet-50/20"><T v={r.lunch_in} /></td>
+                          <td className="px-2 text-center bg-violet-50/20"><T v={r.out} tone={r.early_min ? "text-rose-600 font-bold" : "text-slate-700"} sub={r.early_min ? `-${r.early_min}m early` : r.missing === "out" ? "missing" : ""} /></td>
+                          <td className="px-2 text-center bg-fuchsia-50/20"><T v={r.ot_in} tone="text-fuchsia-700" /></td>
+                          <td className="px-2 text-center bg-fuchsia-50/20"><T v={r.ot_out} tone="text-fuchsia-700" /></td>
+                        </>
+                      ) : (
+                        <td colSpan={6} className="px-2 text-center"><StatusSpan r={r} /></td>
+                      )}
+                      <td className="px-2 text-center font-mono text-[12px] font-bold text-slate-700">{r.worked_h ? hhmm(r.worked_h) : "-"}</td>
+                      <td className="px-2 text-center font-mono text-[12px] font-bold text-emerald-700">{r.paid_h ? hhmm(r.paid_h) : "-"}</td>
+                      <td className="px-2 text-center">
+                        <div className="text-[9px] font-black text-indigo-600 uppercase">Week {r.week}</div>
+                        <div className="font-mono text-[13px] font-black text-slate-800">{hhmm(r.week_h)}</div>
+                        <div className="text-[9px] text-slate-400">/ 48:00</div>
+                      </td>
+                      <td className="px-2 py-1.5"><LeaveCard al={data.leave?.[r.no]} kind={kind} /></td>
+                      <td className="px-2 text-center font-mono text-[13px] font-black text-slate-800">{r.total_h ? hhmm(r.total_h) : "-"}</td>
+                      <td className="px-2 text-center font-mono text-[13px] font-black text-fuchsia-700">{r.ot_h ? hhmm(r.ot_h) : "-"}</td>
+                    </tr>
+                  );
+                })}
+                {!shown.length && <tr><td colSpan={14} className="text-center text-slate-400 py-12">No records for these filters.</td></tr>}
+              </tbody>
+            </table>
+          )}
+          {data && data.kind === "logs" && (
+            <table className="w-full min-w-[1000px] border-collapse text-sm">
+              <thead className="sticky top-0 z-10">
+                <tr className="bg-indigo-600">
+                  <th className={`${th} w-10`}>#</th>
+                  <th className={th}>Date</th>
+                  <th className={th}>Time</th>
+                  <th className={`${th} text-left`}>Employee</th>
+                  <th className={th}>Event</th>
+                  <th className={th}>Direction</th>
+                  <th className={th}>Camera</th>
+                  <th className={th}>Match</th>
+                  <th className={`${th} border-r-0`}>Snapshot</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((e, i) => {
+                  const p = byNo.get(e.no);
+                  return (
+                    <tr key={`${e.no}|${e.date}|${e.time}|${e.kind}`} className="border-t border-slate-100 hover:bg-indigo-50/30">
+                      <td className="px-2 py-1.5 text-center text-[12px] font-bold text-slate-500">{(page - 1) * per + i + 1}</td>
+                      <td className="px-2 text-center text-[12px] text-slate-600 whitespace-nowrap">{dShort(e.date)}</td>
+                      <td className="px-2 text-center font-mono text-[13px] font-black text-slate-800">{e.time}</td>
+                      <td className="px-2 py-1">
+                        <div className="text-[12px] font-black text-slate-800 uppercase">{p?.name || e.no}</div>
+                        <div className="text-[10px] text-slate-500"><span className="font-mono">{e.no}</span> · {p?.line || p?.dept}</div>
+                      </td>
+                      <td className="px-2 text-center text-[12px] font-bold text-slate-700">{e.kind}{e.late && <span className="ml-1 text-[10px] px-1 rounded bg-amber-100 text-amber-700">Late</span>}</td>
+                      <td className="px-2 text-center"><span className={`inline-flex px-2 py-0.5 rounded-md text-[11px] font-black ${e.dir === "IN" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-orange-50 text-orange-700 border border-orange-200"}`}>{e.dir}</span></td>
+                      <td className="px-2 text-center text-[12px] text-slate-600"><span className="inline-flex items-center gap-1"><Camera size={12} className="text-slate-400" />{e.camera}</span></td>
+                      <td className="px-2 text-center"><span className={`font-mono text-[12px] font-bold ${e.confidence >= 97 ? "text-emerald-600" : "text-indigo-600"}`}>{e.confidence}%</span></td>
+                      <td className="px-2 py-1 text-center"><div className="mx-auto w-9 h-9 rounded-lg bg-gradient-to-br from-slate-100 to-slate-200 border border-slate-200 flex items-center justify-center text-slate-400" title="Snapshot hidden in the demo"><ScanFace size={18} /></div></td>
+                    </tr>
+                  );
+                })}
+                {!shown.length && <tr><td colSpan={9} className="text-center text-slate-400 py-12">No face-scan events for these filters.</td></tr>}
+              </tbody>
+            </table>
+          )}
+        </div>
+        <div className="flex items-center gap-2 pt-2 text-[12px] text-slate-500 shrink-0">
+          <ClipboardList size={14} className="text-slate-400" />
+          <span>Showing {list.length ? (page - 1) * per + 1 : 0} to {Math.min(page * per, list.length)} of {list.length} {data?.kind === "logs" ? "scans" : multi ? "records" : "employees"}</span>
+          {data?.kind === "daily" && multi && <span className="text-slate-400">· {peopleCount} employees</span>}
+          <div className="ml-auto flex items-center gap-1">
+            <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="px-2.5 py-1 rounded-md border border-slate-200 bg-white disabled:opacity-40">‹ Prev</button>
+            <span className="px-2 font-bold text-slate-700">{page} / {pages}</span>
+            <button disabled={page >= pages} onClick={() => setPage(page + 1)} className="px-2.5 py-1 rounded-md border border-slate-200 bg-white disabled:opacity-40">Next ›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

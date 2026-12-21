@@ -1,0 +1,275 @@
+{
+"Daily report": [
+"របាយការណ៍ប្រចាំថ្ងៃ",
+"日报",
+"Báo cáo ngày",
+"Pang-araw-araw na ulat",
+"Laporan harian"
+],
+"Employee daily attendance": [
+"វត្តមានប្រចាំថ្ងៃរបស់បុគ្គលិក",
+"员工每日考勤",
+"Chấm công hằng ngày",
+"Pang-araw-araw na attendance ng empleyado",
+"Kehadiran harian pekerja"
+],
+"Attendance logs": [
+"កំណត់ត្រាវត្តមាន",
+"考勤记录",
+"Nhật ký chấm công",
+"Mga log ng attendance",
+"Log kehadiran"
+],
+"AI CAM face detection record daily report": [
+"របាយការណ៍ប្រចាំថ្ងៃ កំណត់ត្រាស្កេនមុខ AI CAM",
+"AI 摄像头人脸识别每日记录报告",
+"Báo cáo ngày nhận diện khuôn mặt AI CAM",
+"Pang-araw-araw na ulat ng AI CAM face detection",
+"Laporan harian rekod pengesanan wajah AI CAM"
+],
+"Raw face-scan events · CCTV gate and canteen cameras": [
+"ព្រឹត្តិការណ៍ស្កេនមុខ · កាមេរ៉ាច្រកទ្វារ និងអាហារដ្ឋាន",
+"原始人脸扫描记录 · 门口与食堂摄像头",
+"Sự kiện quét mặt · camera cổng và căng-tin",
+"Mga raw face-scan · camera sa gate at canteen",
+"Imbasan wajah mentah · kamera pintu pagar dan kantin"
+],
+"Morning · evening · OT scans, hours and annual leave": [
+"ស្កេនព្រឹក · ល្ងាច · ថែមម៉ោង ម៉ោងធ្វើការ និងច្បាប់ប្រចាំឆ្នាំ",
+"早上 · 晚上 · 加班打卡、工时与年假",
+"Quét sáng · chiều · tăng ca, giờ công và phép năm",
+"Scan sa umaga · gabi · OT, oras at annual leave",
+"Imbasan pagi · petang · OT, jam dan cuti tahunan"
+],
+"Name or ID…": [
+"ឈ្មោះ ឬ លេខសម្គាល់…",
+"姓名或工号…",
+"Tên hoặc mã…",
+"Pangalan o ID…",
+"Nama atau ID…"
+],
+"Per page": [
+"ក្នុងមួយទំព័រ",
+"每页",
+"Mỗi trang",
+"Bawat pahina",
+"Setiap halaman"
+],
+"Yesterday": [
+"ម្សិលមិញ",
+"昨天",
+"Hôm qua",
+"Kahapon",
+"Semalam"
+],
+"Last 7 days": [
+"៧ថ្ងៃចុងក្រោយ",
+"最近7天",
+"7 ngày qua",
+"Huling 7 araw",
+"7 hari lepas"
+],
+"Morning": [
+"ពេលព្រឹក",
+"上午",
+"Buổi sáng",
+"Umaga",
+"Pagi"
+],
+"Evening": [
+"ពេលល្ងាច",
+"下午",
+"Buổi chiều",
+"Hapon",
+"Petang"
+],
+"OT": [
+"ថែមម៉ោង",
+"加班",
+"Tăng ca",
+"OT",
+"OT"
+],
+"Lunch out": [
+"ចេញអាហារថ្ងៃត្រង់",
+"午餐出",
+"Ra ăn trưa",
+"Labas sa tanghalian",
+"Keluar makan tengah hari"
+],
+"Lunch in": [
+"ចូលវិញក្រោយអាហារ",
+"午餐回",
+"Vào sau ăn trưa",
+"Balik mula tanghalian",
+"Masuk selepas makan"
+],
+"Actual work hrs": [
+"ម៉ោងធ្វើការជាក់ស្តែង",
+"实际工时",
+"Giờ làm thực tế",
+"Aktwal na oras ng trabaho",
+"Jam kerja sebenar"
+],
+"Paid hrs": [
+"ម៉ោងបង់ប្រាក់",
+"计薪工时",
+"Giờ được trả lương",
+"Bayad na oras",
+"Jam berbayar"
+],
+"Weekly hours": [
+"ម៉ោងប្រចាំសប្តាហ៍",
+"周工时",
+"Giờ trong tuần",
+"Oras sa linggo",
+"Jam mingguan"
+],
+"Annual leave": [
+"ច្បាប់ប្រចាំឆ្នាំ",
+"年假",
+"Phép năm",
+"Annual leave",
+"Cuti tahunan"
+],
+"Total hours": [
+"ម៉ោងសរុប",
+"总工时",
+"Tổng giờ",
+"Kabuuang oras",
+"Jumlah jam"
+],
+"Total OT": [
+"ថែមម៉ោងសរុប",
+"加班合计",
+"Tổng tăng ca",
+"Kabuuang OT",
+"Jumlah OT"
+],
+"Leave taken": [
+"ច្បាប់បានយក",
+"已休",
+"Đã nghỉ",
+"Nagamit na leave",
+"Cuti diambil"
+],
+"Available": [
+"នៅសល់",
+"可用",
+"Còn lại",
+"Natitira",
+"Baki"
+],
+"No AL entitlement": [
+"គ្មានសិទ្ធិច្បាប់ប្រចាំឆ្នាំ",
+"无年假资格",
+"Không có phép năm",
+"Walang annual leave",
+"Tiada hak cuti tahunan"
+],
+"Not scanned in yet": [
+"មិនទាន់ស្កេនចូល",
+"尚未打卡",
+"Chưa quét vào",
+"Hindi pa nag-scan",
+"Belum imbas masuk"
+],
+"Absent · no face scan": [
+"អវត្តមាន · គ្មានការស្កេនមុខ",
+"缺勤 · 无人脸记录",
+"Vắng · không quét mặt",
+"Absent · walang face scan",
+"Tidak hadir · tiada imbasan wajah"
+],
+"Day off": [
+"ថ្ងៃសម្រាក",
+"休息日",
+"Ngày nghỉ",
+"Day off",
+"Hari cuti"
+],
+"Event": [
+"ព្រឹត្តិការណ៍",
+"事件",
+"Sự kiện",
+"Kaganapan",
+"Peristiwa"
+],
+"Match": [
+"ភាពត្រូវគ្នា",
+"匹配度",
+"Độ khớp",
+"Tugma",
+"Padanan"
+],
+"Snapshot": [
+"រូបថត",
+"抓拍",
+"Ảnh chụp",
+"Snapshot",
+"Gambar"
+],
+"Morning in": [
+"ចូលពេលព្រឹក",
+"上午进",
+"Vào buổi sáng",
+"Pasok sa umaga",
+"Masuk pagi"
+],
+"Evening out": [
+"ចេញពេលល្ងាច",
+"下午出",
+"Ra buổi chiều",
+"Labas sa hapon",
+"Keluar petang"
+],
+"OT in": [
+"ចូលថែមម៉ោង",
+"加班进",
+"Vào tăng ca",
+"Pasok sa OT",
+"Masuk OT"
+],
+"OT out": [
+"ចេញថែមម៉ោង",
+"加班出",
+"Ra tăng ca",
+"Labas sa OT",
+"Keluar OT"
+],
+"Canteen camera": [
+"កាមេរ៉ាអាហារដ្ឋាន",
+"食堂摄像头",
+"Camera căng-tin",
+"Camera sa canteen",
+"Kamera kantin"
+],
+"Loading face-scan records…": [
+"កំពុងផ្ទុកកំណត់ត្រាស្កេនមុខ…",
+"正在加载人脸记录…",
+"Đang tải dữ liệu quét mặt…",
+"Nilo-load ang mga face-scan…",
+"Memuatkan rekod imbasan wajah…"
+],
+"No records for these filters.": [
+"គ្មានកំណត់ត្រាសម្រាប់តម្រងនេះ។",
+"没有符合条件的记录。",
+"Không có dữ liệu cho bộ lọc này.",
+"Walang record para sa filter na ito.",
+"Tiada rekod untuk penapis ini."
+],
+"No face-scan events for these filters.": [
+"គ្មានការស្កេនមុខសម្រាប់តម្រងនេះ។",
+"没有符合条件的人脸记录。",
+"Không có lượt quét mặt cho bộ lọc này.",
+"Walang face-scan para sa filter na ito.",
+"Tiada imbasan wajah untuk penapis ini."
+],
+"Snapshot hidden in the demo": [
+"រូបថតត្រូវបានលាក់ក្នុងសាកល្បង",
+"演示中隐藏抓拍",
+"Ảnh bị ẩn trong bản demo",
+"Nakatago ang snapshot sa demo",
+"Gambar disembunyikan dalam demo"
+]
+}

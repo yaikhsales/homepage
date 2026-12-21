@@ -7,6 +7,11 @@
  *                                     late, absent, leave, worked_h, late_min, early_min, ot_h, missing }] } — every active person
  *   GET ?hub=1&from=&to=         → Attendance Hub: departments (direct/indirect), people with possible deduction hours,
  *                                  late / early (CCTV gate, matched to gate passes) / absent events, passes, leave, confirms
+ *   GET ?daily=1&from=&to=       → AI CAM face-detection daily report: one row per person per day with the face-scan
+ *                                  times (morning in, lunch out, lunch in, evening out, OT in, OT out), actual / paid / weekly
+ *                                  hours, OT, and the annual-leave card (accrued, taken, deductions, available). Same days as
+ *                                  the hub, so the hub's late / on-leave counts match. No flexi columns.
+ *   GET ?logs=1&from=&to=        → the raw face-scan events behind it (time, person, camera, IN/OUT, match confidence).
  *   POST  { action: "confirm"|"unconfirm", ym, dept, by } → HR confirms a department's possible deduction hours (Mongo
  *         hr_attendance_confirms); ?payroll= then gives deduction_h_confirmed (null until confirmed)
  *   POST  { employee_no, date, kind: missing_in|missing_out|wrong_time, which?: in|out, time: "HH:MM", reason, attachment? }
@@ -17,7 +22,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongo";
 import { todayPP } from "@/lib/contracts";
 import { HR_HOLIDAYS } from "@/lib/hr-holidays";
-import { LEAVES, supervisorFor } from "@/lib/hr-leave";
+import { LEAVES, BALANCES, LEAVE_TYPES, annualEntitlement, supervisorFor } from "@/lib/hr-leave";
 import { loadOrg, type Org } from "@/lib/hr-org";
 import { PASSES, CONFIRMS, seedPasses, matchGate, isPaidReason, toMin as gpMin } from "@/lib/hr-gatepass";
 import {
@@ -190,6 +195,93 @@ async function hubCompute(db: Db, org: Org, from: string, to: string, ctx: { shi
   return { people: out, late, early, absent, passes, leaves, confirms, days };
 }
 
+
+/* ---------------- AI CAM daily report + face-scan logs ---------------- */
+function hseed(seed: string) {
+  let h = 2166136261;
+  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+}
+const hm = (m: number) => { const x = ((Math.round(m) % 1440) + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`; };
+const mondayOf = (s: string) => addDaysIso(s, -((new Date(`${s}T00:00:00Z`).getUTCDay() + 6) % 7));
+const weekOfMonth = (s: string) => { const first = `${s.slice(0, 8)}01`; const off = (new Date(`${first}T00:00:00Z`).getUTCDay() + 6) % 7; return Math.ceil((Number(s.slice(8, 10)) + off) / 7); };
+const PAID_LEAVE = new Set(LEAVE_TYPES.filter((t) => t.paid).map((t) => t.key));
+
+async function dailyReport(db: Db, from: string, to: string) {
+  const org = await loadOrg(db);
+  const ctx = await context(db);
+  const people = org.people as unknown as Person[];
+  const start = mondayOf(from) < from ? mondayOf(from) : from;
+  const days = await daysFor(db, people, start, to, ctx);
+  const now = nowPP(); const today = todayPP();
+  const shiftOf = (d: Record<string, unknown>) => {
+    const s = d.shift as Shift; const full = ctx.shifts.find((x) => x.id === s?.id) || FALLBACK_SHIFTS.find((x) => x.id === s?.id);
+    return { ...(full || {}), ...s, breaks: full?.breaks || [] } as Shift;
+  };
+  const regH = (sh: Shift) => { const st = toMin(sh.start); let e = toMin(sh.end); if (e <= st) e += 1440; const br = (sh.breaks || []).reduce((a, b) => a + Math.max(0, toMin(b.to) - toMin(b.from)), 0); return Math.max(0, (e - st - br) / 60); };
+  const weekSum = new Map<string, number>();
+  const sorted = [...days].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const rows: Record<string, unknown>[] = [];
+  const logs: Record<string, unknown>[] = [];
+  for (const d of sorted) {
+    const no = String(d.employee_no); const date = String(d.date);
+    const wk = `${no}|${mondayOf(date)}`;
+    const worked = Number(d.worked_h) || 0; const ot = Number(d.ot_h) || 0;
+    weekSum.set(wk, r2((weekSum.get(wk) || 0) + worked));
+    if (date < from) continue;
+    const sh = shiftOf(d); const r = hseed(`cam:${no}:${date}`);
+    const st = String(d.status); const lv = d.leave as { type: string; half_day: string | null } | null;
+    let lunch_out: string | null = null, lunch_in: string | null = null, evening_out: string | null = (d.out as string) || null, ot_in: string | null = null, ot_out: string | null = null;
+    const br = (sh.breaks || [])[0];
+    if (d.in && br) {
+      const lo = toMin(br.from) + Math.floor(r() * 7); const li = toMin(br.to) - 3 - Math.floor(r() * 12);
+      const inM = toMin(String(d.in)); const outM = d.out ? toMin(String(d.out)) : null;
+      const reached = date < today || now >= lo;
+      if (inM < toMin(br.from) && (outM == null ? reached : outM > toMin(br.to))) { lunch_out = hm(lo); if (date < today || now >= li) lunch_in = hm(li); }
+    }
+    if (ot > 0 && d.out) { evening_out = hm(toMin(sh.end) + Math.floor(r() * 3)); ot_in = hm(toMin(sh.end) + 4 + Math.floor(r() * 6)); ot_out = String(d.out); }
+    let paid = 0;
+    if (st === "present" || st === "late") paid = worked + (lv?.half_day && PAID_LEAVE.has(lv.type) ? regH(sh) / 2 : 0);
+    else if (st === "leave" && lv && PAID_LEAVE.has(lv.type)) paid = regH(sh);
+    else if (st === "holiday") paid = regH(sh);
+    rows.push({
+      no, date, status: st, today: !!d.today, leave_type: lv?.type || null, half_day: lv?.half_day || null, holiday: d.holiday || null,
+      shift: { id: sh.id, start: sh.start, end: sh.end }, in: d.in || null, lunch_out, lunch_in, out: evening_out, ot_in, ot_out,
+      worked_h: r2(worked), paid_h: r2(paid), ot_h: r2(ot), total_h: r2(worked + ot), week: weekOfMonth(date), week_h: weekSum.get(wk) || 0,
+      late_min: Number(d.late_min) || 0, early_min: Number(d.early_min) || 0, missing: d.missing || null, corrected: !!d.corrected,
+    });
+    const cam = (x: unknown, fb: string) => String(x || fb);
+    const ev = (time: string | null, kind: string, dir: "IN" | "OUT", camera: string) => { if (time) logs.push({ date, time, no, kind, dir, camera, confidence: Math.round((93 + r() * 6.8) * 10) / 10, late: kind === "Morning in" && Number(d.late_min) > 0 }); };
+    ev(d.in as string | null, "Morning in", "IN", d.in_machine === "HR correction" ? "HR correction" : cam(d.in_machine, "Main gate 1"));
+    ev(lunch_out, "Lunch out", "OUT", "Canteen camera");
+    ev(lunch_in, "Lunch in", "IN", "Canteen camera");
+    ev(evening_out, "Evening out", "OUT", cam(d.out_machine, "Main gate 2"));
+    ev(ot_in, "OT in", "IN", cam(d.out_machine, "Main gate 2"));
+    ev(ot_out, "OT out", "OUT", cam(d.out_machine, "Main gate 2"));
+  }
+  // Annual leave card, as of `to`: accrued (1.5 d / month, Art. 166), taken (opening + approved annual), deductions (approved special leave, Prakas 267/2001).
+  const year = Number(to.slice(0, 4));
+  const nos = people.map((p) => p.no);
+  const [lvs, bals] = await Promise.all([
+    db.collection(LEAVES).find({ employee_no: { $in: nos }, status: "approved", type: { $in: ["annual", "special"] }, from: { $gte: `${year}-01-01`, $lte: to } }, { projection: { _id: 0, employee_no: 1, type: 1, days: 1 } }).toArray(),
+    db.collection(BALANCES).find({ employee_no: { $in: nos }, year }, { projection: { _id: 0, employee_no: 1, opening_annual_used: 1 } }).toArray(),
+  ]);
+  const opening = new Map(bals.map((b) => [String(b.employee_no), Number(b.opening_annual_used) || 0]));
+  const leave: Record<string, { accrued: number; taken: number; deductions: number; available: number }> = {};
+  for (const p of org.people) {
+    const mine = lvs.filter((l) => l.employee_no === p.no);
+    const taken = (opening.get(p.no) || 0) + mine.filter((l) => l.type === "annual").reduce((a, l) => a + (Number(l.days) || 0), 0);
+    const deductions = mine.filter((l) => l.type === "special").reduce((a, l) => a + (Number(l.days) || 0), 0);
+    const accrued = annualEntitlement(p.hire_date, year, to).accrued;
+    leave[p.no] = { accrued, taken, deductions, available: r2(accrued - taken - deductions) };
+  }
+  const ppl = org.people.map((p) => ({ no: p.no, name: p.name_en, name_kh: p.name_kh || null, sex: p.sex || null, dept: p.dept, group: p.group, section: p.section || null, line: p.line || null, title: p.title, hire_date: p.hire_date || null }));
+  const lines: Record<string, string[]> = {};
+  for (const p of org.people) if (p.line) { lines[p.dept] ||= []; if (!lines[p.dept].includes(p.line)) lines[p.dept].push(p.line); }
+  const used = new Set(org.people.map((p) => p.dept));
+  return { people: ppl, rows, logs, leave, departments: org.departments.filter((x) => used.has(x.name)).map((x) => ({ name: x.name, km: x.km, zh: x.zh, group: x.group, lines: (lines[x.name] || []).sort() })) };
+}
+
 const PAYROLL_CACHE = new Map<string, { at: number; body: Record<string, unknown> }>();
 const PAYROLL_TTL = 60_000;
 
@@ -226,6 +318,18 @@ export async function GET(req: Request) {
         people: h.people, late: h.late, early: h.early, absent: h.absent, passes: h.passes, leaves: h.leaves, confirms: h.confirms,
         rules: "Possible deduction = late minutes + early-out minutes without a pass or with a not-paid reason + time out on a not-paid returning pass + absent days × shift hours. HR confirms before payroll uses it.",
       });
+    }
+
+    if (sp.get("daily") || sp.get("logs")) {
+      let from = sp.get("from") || today; let to = sp.get("to") || from;
+      if (!DAY.test(from) || !DAY.test(to)) return bad("from/to must be YYYY-MM-DD");
+      if (to < from) [from, to] = [to, from];
+      if (to > today) to = today;
+      if (from > to) from = to;
+      if (Date.parse(to) - Date.parse(from) > 31 * 864e5) return bad("pick at most a month");
+      const rep = await dailyReport(db, from, to);
+      if (sp.get("logs")) return NextResponse.json({ ok: true, today, from, to, people: rep.people, departments: rep.departments, logs: rep.logs.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`)) });
+      return NextResponse.json({ ok: true, today, from, to, people: rep.people, departments: rep.departments, rows: rep.rows, leave: rep.leave });
     }
 
     const payroll = sp.get("payroll");

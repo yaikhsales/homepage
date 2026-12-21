@@ -10,11 +10,12 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import * as XLSX from "xlsx";
-import { Building2, Factory, Briefcase, DoorOpen, FileSpreadsheet, Printer, Sparkles, AlarmClock, LogOut, UserX, CalendarX2, Clock, Users, BadgeCheck, AlertTriangle, ShieldCheck } from "lucide-react";
+import { Building2, ScanFace, Factory, Briefcase, DoorOpen, FileSpreadsheet, Printer, Sparkles, AlarmClock, LogOut, UserX, CalendarX2, Clock, Users, BadgeCheck, AlertTriangle, ShieldCheck } from "lucide-react";
 import { PassSteps, GateLine, GP_STATUS, reasonLabel } from "./gate-pass";
 import { usePaPageContext } from "../chatbot/page-context";
+import AttendanceDaily from "./attendance-daily";
 
 const COMPANY = "TEST FACTORY CO LTD";
 const COMPANY_KH = "ក្រុមហ៊ុន តេស្ត ហ្វាក់ទ័រី ឯ.ក";
@@ -41,7 +42,10 @@ function rangeOf(mode, date) {
 
 export default function AttendanceHub() {
   const navigate = useNavigate();
-  const [tab, setTab] = useState("direct");
+  const [sp, setSp] = useSearchParams();
+  const view = sp.get("view");
+  const [tab, setTabState] = useState(view === "daily" || view === "logs" ? "daily" : "direct");
+  const setTab = (k) => { setTabState(k); const n = new URLSearchParams(sp); if (k === "daily") n.set("view", "daily"); else n.delete("view"); setSp(n, { replace: true }); };
   const [mode, setMode] = useState("day");
   const [date, setDate] = useState(ppToday());
   const [data, setData] = useState(null);
@@ -138,7 +142,7 @@ export default function AttendanceHub() {
       </select>
     </div>
   );
-  const TABS = [["direct", "Direct", "ផ្ទាល់", Factory], ["indirect", "Indirect", "ប្រយោល", Briefcase], ["gp", "Gate passes", "លិខិតអនុញ្ញាតចេញ", DoorOpen]];
+  const TABS = [["direct", "Direct", "ផ្ទាល់", Factory], ["indirect", "Indirect", "ប្រយោល", Briefcase], ["gp", "Gate passes", "លិខិតអនុញ្ញាតចេញ", DoorOpen], ["daily", "Daily report", "របាយការណ៍ប្រចាំថ្ងៃ", ScanFace]];
 
   return (
     <div className="fixed inset-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden">
@@ -148,11 +152,11 @@ export default function AttendanceHub() {
           <div className="text-xs text-slate-400 truncate">មជ្ឈមណ្ឌលវត្តមាន<span className="hidden md:inline"> · {COMPANY} · CCTV gate cameras + face scan</span></div>
           <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase leading-tight">Attendance Hub</h2>
         </div>
-        <div className="ml-auto hidden md:flex items-center gap-1.5">{period}</div>
+        {tab !== "daily" && <div className="ml-auto hidden md:flex items-center gap-1.5">{period}</div>}
       </div>
 
       <div className="px-3 md:px-4 lg:px-6 py-2 border-b border-slate-100 bg-white shrink-0 flex flex-col md:flex-row md:items-center gap-2">
-        <div className="grid grid-cols-3 md:flex md:items-center gap-1 md:gap-2">
+        <div className="grid grid-cols-4 md:flex md:items-center gap-1 md:gap-2">
           {TABS.map(([k, en, km, Icon]) => (
             <button key={k} onClick={() => setTab(k)} className={`flex items-center justify-center md:justify-start gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-sm font-bold min-w-0 ${tab === k ? "bg-indigo-600 text-white" : "text-slate-600 bg-slate-50 md:bg-transparent hover:bg-slate-100"}`}>
               <Icon size={15} className="shrink-0 hidden md:block" />
@@ -160,14 +164,17 @@ export default function AttendanceHub() {
             </button>
           ))}
         </div>
-        <div className="md:hidden flex items-center gap-1.5">{period}</div>
-        <div className="grid grid-cols-3 md:flex md:ml-auto md:items-center gap-1.5 md:gap-2">
+        {tab !== "daily" && <div className="md:hidden flex items-center gap-1.5">{period}</div>}
+        {tab !== "daily" && <div className="grid grid-cols-3 md:flex md:ml-auto md:items-center gap-1.5 md:gap-2">
           <button onClick={askPa} className="flex items-center justify-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-sm font-bold border border-indigo-200 text-indigo-700 hover:bg-indigo-50 whitespace-nowrap"><Sparkles size={15} /> <span className="md:hidden">Ask PA</span><span className="hidden md:inline">Ask HR PA</span></button>
           <button onClick={excel} disabled={!v} className="flex items-center justify-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-sm font-bold border border-emerald-200 text-emerald-700 hover:bg-emerald-50 disabled:opacity-40"><FileSpreadsheet size={15} /> Excel</button>
           <button onClick={() => setPrint(true)} disabled={!v} className="flex items-center justify-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-sm font-bold bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-40"><Printer size={15} /> PDF</button>
-        </div>
+        </div>}
       </div>
 
+      {tab === "daily" ? (
+        <div className="flex-1 overflow-hidden bg-slate-50 flex flex-col min-h-0"><AttendanceDaily initialView={view === "logs" ? "logs" : "daily"} onBack={() => setTab("direct")} /></div>
+      ) : (
       <div className="flex-1 overflow-hidden bg-slate-50 flex">
         {tab !== "gp" && (
           <div className="hidden md:block w-[210px] shrink-0 border-r border-slate-200 bg-white overflow-y-auto py-2">
@@ -201,6 +208,7 @@ export default function AttendanceHub() {
           )}
         </div>
       </div>
+      )}
       {print && v && createPortal(<PrintHub v={v} tab={tab} dept={dept} line={line} from={from} to={to} deptStats={deptStats} onClose={() => setPrint(false)} />, document.body)}
     </div>
   );
