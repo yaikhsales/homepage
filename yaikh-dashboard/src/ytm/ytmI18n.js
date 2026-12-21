@@ -3,7 +3,7 @@
 // the rendered English text is swapped in place and remembered, so switching back restores it. Machine codes,
 // names and numbers are never touched. One line per phrase: English|ខ្មែរ|中文|Tiếng Việt|Tagalog|Bahasa Melayu
 import { useEffect, useRef } from "react";
-import { SUBTYPES, TYPES } from "./ytmSeed";
+import { SUBTYPES, TYPES, BUILDINGS } from "./ytmSeed";
 
 const RAW = `
 Dashboard|ផ្ទាំងគ្រប់គ្រង|仪表板|Bảng điều khiển|Dashboard|Papan pemuka
@@ -725,6 +725,13 @@ RAW.split("\n").forEach((l) => { const p = l.split("|"); if (p.length === 6) DIC
 // machine names and types from the master data (Khmer and Chinese are part of it)
 SUBTYPES.forEach((x) => { if (!DICT.has(x.en)) DICT.set(x.en, [x.en, x.km, x.zh, x.en, x.en, x.en]); });
 TYPES.forEach((x) => { if (!DICT.has(x.en)) DICT.set(x.en, [x.en, x.km, x.zh, x.en, x.en, x.en]); });
+// Khmer names shown under codes (subtypes, buildings) also follow the language
+SUBTYPES.forEach((x) => { if (x.km && !DICT.has(x.km)) DICT.set(x.km, [x.km, x.km, x.zh, x.en, x.en, x.en]); });
+const BZH = { WH: "机器仓库", A: "A 栋", B: "B 栋", C: "C 栋", D: "D 栋", SC: "报废仓库" };
+const BVI = { WH: "Kho máy", A: "Tòa nhà A", B: "Tòa nhà B", C: "Tòa nhà C", D: "Tòa nhà D", SC: "Kho phế liệu" };
+const BTL = { WH: "Bodega ng makina", A: "Gusali A", B: "Gusali B", C: "Gusali C", D: "Gusali D", SC: "Bodega ng scrap" };
+const BMS = { WH: "Gudang mesin", A: "Bangunan A", B: "Bangunan B", C: "Bangunan C", D: "Bangunan D", SC: "Gudang skrap" };
+BUILDINGS.forEach((b) => { if (!DICT.has(b.name)) DICT.set(b.name, [b.name, b.name.replace(/\s*[\u4e00-\u9fff][\u4e00-\u9fff\s]*$/, "").trim(), BZH[b.id], BVI[b.id], BTL[b.id], BMS[b.id]]); });
 const W = (k) => (DICT.get(k) || []);
 // text with numbers in it
 const PATTERNS = [
@@ -747,6 +754,7 @@ const PATTERNS = [
   [/^View Issues (\d+)$/, ["មើលបញ្ហា $1", "查看问题 $1", "Xem sự cố $1", "Tingnan ang isyu $1", "Lihat isu $1"]],
   [/^(.+) — layout & machines$/, ["$1 — ប្លង់ និងម៉ាស៊ីន", "$1 — 布局与机器", "$1 — sơ đồ & máy", "$1 — layout at makina", "$1 — susun atur & mesin"]],
   [/^Edit bin (.+)$/, ["កែធុង $1", "编辑货位 $1", "Sửa ô $1", "I-edit ang bin $1", "Sunting tong $1"]],
+  [/^(.+) · (Line \d+|Machine Warehouse [A-C]|Spare Area|Cutting|Heat Transfer|Packing|Sample Room|QA Room|Utility|Scrap)(?: (\S+))?$/, ["$1 · $2 $3", "$1 · $2 $3", "$1 · $2 $3", "$1 · $2 $3", "$1 · $2 $3"]],
   [/^Total: (\d+)$/, ["សរុប៖ $1", "合计：$1", "Tổng: $1", "Kabuuan: $1", "Jumlah: $1"]],
 ];
 export function ytmTr(lang, text) {
@@ -754,7 +762,7 @@ export function ytmTr(lang, text) {
   const k = text.trim(); if (!k) return text;
   const hit = W(k)[i];
   let out = hit && hit !== k ? hit : null;
-  if (!out) for (const [re, t] of PATTERNS) { const mm = k.match(re); if (mm) { out = t[i - 1].replace(/\$(\d)/g, (_, d) => { const g = mm[+d] || ""; return W(g)[i] || g; }); break; } }
+  if (!out) for (const [re, t] of PATTERNS) { const mm = k.match(re); if (mm) { out = t[i - 1].replace(/\$(\d)/g, (_, d) => { const g = mm[+d] || ""; return g ? ytmTr(lang, g) : g; }).trim(); break; } }
   if (!out) return text;
   return text.replace(k, out);
 }

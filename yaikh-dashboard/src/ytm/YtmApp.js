@@ -189,6 +189,8 @@ export default function YtmApp() {
   return (
     <LangCtx.Provider value={lang}>
       <div ref={i18nRef} data-ytm-i18n className="min-h-[calc(100vh-56px)] pb-6 bg-[#0f172a] rounded-2xl">
+        {/* keyed by language: a language switch draws fresh text, so no word is left from the last language */}
+        <React.Fragment key={lang}>
         <TopNav lang={lang} setLang={setLang} />
         <PaContext />
         <Routes>
@@ -276,6 +278,7 @@ export default function YtmApp() {
           {Object.entries(OLD).map(([k, v]) => <Route key={k} path={k} element={<Navigate to={BASE + v} replace />} />)}
           {r("*", <NotFound />)}
         </Routes>
+        </React.Fragment>
       </div>
     </LangCtx.Provider>
   );

@@ -35,6 +35,11 @@ export const getYtm = () => (state = state || load());
 const emit = () => { state = { ...state }; persist(); subs.forEach((f) => f()); try { window.dispatchEvent(new CustomEvent("ytm:changed")); } catch (e) { /* noop */ } };
 export const act = (fn) => { getYtm(); const r = fn(state); emit(); return r; };
 export const resetYtm = () => { state = buildSeed(Date.now()); emit(); };
+// another tab of the demo changed the state: follow it (same version only — an older page never overwrites this one)
+if (typeof window !== "undefined") window.addEventListener("storage", (e) => {
+  if (e.key !== KEY || !e.newValue) return;
+  try { const s = JSON.parse(e.newValue); if (s && s.v === VER && s.day === dayKey()) { state = s; subs.forEach((f) => f()); } } catch (err) { /* ignore */ }
+});
 export function useYtm() {
   const [, bump] = useReducer((x) => x + 1, 0);
   useEffect(() => { subs.add(bump); return () => { subs.delete(bump); }; }, []);
