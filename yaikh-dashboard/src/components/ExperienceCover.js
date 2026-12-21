@@ -312,6 +312,11 @@ export default function ExperienceCover() {
     }
 
     if (forced === "0") return;
+    // A deep link (any page below /dashboard) opens that page directly; the cover only
+    // greets visitors who land on the experience root or the dashboard home (or ?cover=1).
+    const path = window.location.pathname.replace(/\/+$/, "");
+    const deep = /\/dashboard\/./.test(path);
+    if (deep && forced !== "1") return;
     let seen = false;
     try { seen = sessionStorage.getItem(SEEN_KEY) === "1"; } catch { /* private window */ }
     if (forced === "1" || !seen) setVisible(true);

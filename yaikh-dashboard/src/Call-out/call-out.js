@@ -27,7 +27,8 @@ const CallOut = () => {
 
     // Demo call-out board (simulated factory — invented orders). Each cell = one call-out:
     // ok (green), query (orange), defect / stop (red). The column takes its worst cell.
-    const ORDERS = ['YAIAA59', 'YAIBB37', 'YAICC22', 'YAIDD20', 'YAIAA80', 'YAIBB41'];
+    // Same orders as YQMS → QC File / YPI tech-packs (YAIAA46–51), so the modules match.
+    const ORDERS = ['YAIAA46', 'YAIAA47', 'YAIAA48', 'YAIAA49', 'YAIAA50', 'YAIAA51'];
     const pattern = (seed, n) => Array.from({ length: n }, (_, k) => {
         const v = (seed * 37 + k * 11) % 23;
         return { order: `${ORDERS[(seed + k) % ORDERS.length]}-${1 + ((seed + k) % 3)}`, status: v < 3 ? 'red' : v < 8 ? 'orange' : 'green' };

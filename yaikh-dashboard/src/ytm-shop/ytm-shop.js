@@ -35,7 +35,7 @@ const YShop = ({ onBack }) => {
       id: 1,
       name: "កាំបិតអោបក្រោម",
       image:
-        "https://ym.yaikh.com/storage/inventory/Hqeq5bvpvjAKEHwxG1yV5pBZTwHrkp6G7L86gmgv.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/lower-looper-knife.svg`,
       department: "Office",
       inStock: 5.0,
       unit: "pcs",
@@ -51,7 +51,7 @@ const YShop = ({ onBack }) => {
       id: 2,
       name: "កាំបិតផុងក្រោម",
       image:
-        "https://ym.yaikh.com/storage/inventory/M1jAgUq9bLJOGQBtfKRQoVAMOEOMfiNVoMEz408P.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/lower-trim-knife.svg`,
       department: "Office",
       inStock: 5.0,
       unit: "pcs",
@@ -67,7 +67,7 @@ const YShop = ({ onBack }) => {
       id: 3,
       name: "កន្ត្រៃតូច",
       image:
-        "https://ym.yaikh.com/storage/inventory/73MWH4fmb53856Fvd27wcgsFl5kGiQ6x0ak6TDgy.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/small-scissors.svg`,
       department: "Office",
       inStock: 0.0,
       unit: "pcs",
@@ -84,7 +84,7 @@ const YShop = ({ onBack }) => {
       id: 4,
       name: "ដីសហុយ",
       image:
-        "https://ym.yaikh.com/storage/inventory/zOl0fQIYT1aqtPAajEEDjk7jrUcmB3oxhmOCCaEG.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/chalk-powder.svg`,
       department: "Office",
       inStock: 1.0,
       unit: "pcs",
@@ -100,7 +100,7 @@ const YShop = ({ onBack }) => {
       id: 5,
       name: "សោគាស៊ាប់",
       image:
-        "https://ym.yaikh.com/storage/inventory/2esCddVnCG0LnJ6uh10G0SDl9Lx8ImZ9jalEmwOy.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/key.svg`,
       department: "Office",
       inStock: 0.0,
       unit: "pcs",
@@ -116,7 +116,7 @@ const YShop = ({ onBack }) => {
       id: 6,
       name: "ជើងទាកង់ពុម្ពម្ចុល១",
       image:
-        "https://ym.yaikh.com/storage/inventory/nWJNIoNIoZ1UJArDzBsRQ2KITeJ89aRARA3frkxZ.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/presser-foot.svg`,
       department: "Office",
       inStock: 18.0,
       unit: "pcs",
@@ -132,7 +132,7 @@ const YShop = ({ onBack }) => {
       id: 7,
       name: "កាំបិតអោបលើ",
       image:
-        "https://ym.yaikh.com/storage/inventory/qsurADt3H0Y76PH0SmwiesfBHfbqkXqh3bnOiGj1.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/upper-looper-knife.svg`,
       department: "Office",
       inStock: 12.0,
       unit: "pcs",
@@ -148,7 +148,7 @@ const YShop = ({ onBack }) => {
       id: 8,
       name: "ឌុយបី",
       image:
-        "https://ym.yaikh.com/storage/inventory/K4Twog7BbppKSaxaCGh9YEovy1AAovwf9n5tuuSc.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/socket-3pin.svg`,
       department: "Office",
       inStock: 14.0,
       unit: "pcs",
@@ -164,7 +164,7 @@ const YShop = ({ onBack }) => {
       id: 9,
       name: "ដីសទៀន",
       image:
-        "https://ym.yaikh.com/storage/inventory/c6rbg0eRz9M9uCuvOdopNOMdVZmYK6dnFa6Vug6N.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/tailor-chalk.svg`,
       department: "Office",
       inStock: 0.0,
       unit: "pcs",
@@ -184,7 +184,7 @@ const YShop = ({ onBack }) => {
       id: 1,
       name: "ទ្រនាបអោប",
       image:
-        "https://ym.yaikh.com/storage/inventory/DmMyxb1Jb60a8XeSioGw7KbE4YRETTy6OYVK4QUQ.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/throat-plate.svg`,
       department: "Office",
       inStock: 15,
       unit: "pcs",
@@ -198,7 +198,7 @@ const YShop = ({ onBack }) => {
       id: 2,
       name: "កាំបិតព្រួញម្ជុល២",
       image:
-        "https://ym.yaikh.com/storage/inventory/9hGYAe334arxysnaZpqlJ5kOBCnL3zYzYYXkr6fq.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/needle-knife.svg`,
       department: "Office",
       inStock: 18,
       unit: "pcs",
@@ -212,7 +212,7 @@ const YShop = ({ onBack }) => {
       id: 3,
       name: "កាំបិតផុងលើ",
       image:
-        "https://ym.yaikh.com/storage/inventory/Nwm2QNQSsZjxVb1MfkbWYNiyGUMS1FDzB4LrgZOH.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/upper-trim-knife.svg`,
       department: "Office",
       inStock: 10,
       unit: "pcs",
@@ -226,7 +226,7 @@ const YShop = ({ onBack }) => {
       id: 4,
       name: "ឈ្នាន់ម៉ាស៊ីន",
       image:
-        "https://ym.yaikh.com/storage/inventory/OLDMBFEOf4FucaoFPqLNip0bt7Z8tcQtB8IGbU0M.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/machine-pedal.svg`,
       department: "Office",
       inStock: 8,
       unit: "pcs",
@@ -240,7 +240,7 @@ const YShop = ({ onBack }) => {
       id: 5,
       name: "ឆ្នាំងអ៊ុត",
       image:
-        "https://ym.yaikh.com/storage/inventory/RkyotRVvDZ2IEnFfw1rCqbHCTZLigWPCtdXLcbKR.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/steam-iron.svg`,
       department: "Office",
       inStock: 500,
       unit: "pcs",
@@ -254,7 +254,7 @@ const YShop = ({ onBack }) => {
       id: 6,
       name: "Compact cylinder",
       image:
-        "https://ym.yaikh.com/storage/inventory/5g43iA5MRuz2aQR0Cr6CVCyZhEVlpRqu3BxEEc64.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/compact-cylinder.svg`,
       department: "Office",
       inStock: 439,
       unit: "pcs",
@@ -268,7 +268,7 @@ const YShop = ({ onBack }) => {
       id: 7,
       name: "ឈើកាវអោបលើធំ",
       image:
-        "https://ym.yaikh.com/storage/inventory/Bbp4ZajnBxPwjvK4AocRIWk6U0mAbzwJvKUuFo2M.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/glue-stick.svg`,
       department: "Office",
       inStock: 15.0,
       unit: "pcs",
@@ -282,7 +282,7 @@ const YShop = ({ onBack }) => {
       id: 8,
       name: "Spot life spray",
       image:
-        "https://ym.yaikh.com/storage/inventory/XiRtyVhL8Ea5uwLhVN0d0pz80Hz4lXzZhrXxtiig.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/spot-spray.svg`,
       department: "Office",
       inStock: 900.0,
       unit: "bottle",
@@ -296,7 +296,7 @@ const YShop = ({ onBack }) => {
       id: 9,
       name: "ជ័របិទជើងទារ 1.mm",
       image:
-        "https://ym.yaikh.com/storage/inventory/v21fjWe89O8Bhy2RKNO6lhTSy0DwmujY93HP0fqD.jpg",
+        `${process.env.PUBLIC_URL}/IMG/ytm-shop/adhesive-tape.svg`,
       department: "Office",
       inStock: 10.0,
       unit: "pcs",
