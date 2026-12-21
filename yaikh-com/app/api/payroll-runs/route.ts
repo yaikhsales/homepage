@@ -52,17 +52,25 @@ async function seedHistory(db: Awaited<ReturnType<typeof getDb>>, force = false)
   if (!force && Date.now() - histSeeded < 3600_000) return 0;
   histSeeded = Date.now();
   const runs = db.collection(RUNS);
-  const settings = await loadSettings(db);
-  const nov = await runs.find({ kind: "dept", ym: "2026-11" }, { projection: { _id: 0, group: 1, period: 1, totals: 1 } }).toArray();
+  const yms = Array.from({ length: 10 }, (_, i) => `2026-${String(i + 1).padStart(2, "0")}`);
+  // one round of reads (settings, Nov sizes, what already exists), then one bulk upsert of what is missing
+  const [settings, nov, haveRuns, haveHist] = await Promise.all([
+    loadSettings(db),
+    runs.find({ kind: "dept", ym: "2026-11" }, { projection: { _id: 0, group: 1, period: 1, totals: 1 } }).toArray(),
+    runs.find({ kind: "dept", ym: { $in: yms } }, { projection: { _id: 0, ym: 1, group: 1, period: 1 } }).toArray(),
+    runs.find({ kind: BATCH, ym: { $in: yms }, dept: "" }, { projection: { _id: 0, ym: 1, group: 1, period: 1 } }).toArray(),
+  ]);
   const base: Record<string, { people: number; gross: number; net: number }> = {};
   nov.forEach((r) => { const k = payKey(r.group, r.period); base[k] ||= { people: 0, gross: 0, net: 0 }; base[k].people += Number(r.totals?.people) || 0; base[k].gross += Number(r.totals?.gross) || 0; base[k].net += Number(r.totals?.net) || 0; });
   const fallback: Record<string, { people: number; gross: number; net: number }> = { "direct:p1": { people: 270, gross: 27000, net: 27000 }, "direct:p2": { people: 270, gross: 86000, net: 58000 }, "indirect:m": { people: 90, gross: 61000, net: 55000 } };
+  const has = new Set([...haveRuns, ...haveHist].map((r) => `${r.ym}|${r.group}|${r.period}`));
+  const ops: Document[] = [];
   let n = 0;
   for (let m = 1; m <= 10; m++) {
     const ym = `2026-${String(m).padStart(2, "0")}`;
     for (const p of paymentsOf(settings, ym)) {
       const key = { kind: BATCH, ym, group: p.group, period: p.period, dept: "" };
-      if (await runs.countDocuments({ kind: "dept", ym, group: p.group, period: p.period }, { limit: 1 })) continue;
+      if (has.has(`${ym}|${p.group}|${p.period}`)) continue;
       const b = base[p.key]?.people ? base[p.key] : fallback[p.key] || fallback["indirect:m"];
       const jit = 1 + (((hashStr(`${ym}${p.key}`) % 41) - 20) / 1000);
       const grow = 0.86 + 0.014 * (m - 1);
@@ -71,17 +79,17 @@ async function seedHistory(db: Awaited<ReturnType<typeof getDb>>, force = false)
       const gross = Math.round(per(b.gross) * people * jit * 100) / 100;
       const net = Math.round(per(b.net) * people * jit * 100) / 100;
       const due = String(p.due || `${ym}-25`);
-      const res = await runs.updateOne(key, { $setOnInsert: { ...key, hist: true, scope: p.group, identity: identityOf(p.group, ""), people, totals: { people, gross, net }, status: "paid",
-        generated_by: "Payroll clerk (history)", generated_at: `${addDays(due, -4)}T09:00:00.000Z`, checked_at: `${addDays(due, -3)}T10:00:00.000Z`, approved_at: `${addDays(due, -2)}T15:00:00.000Z`, paid_at: `${due}T08:00:00.000Z`, createdAt: new Date() } }, { upsert: true });
-      if (res.upsertedCount) n += 1;
+      ops.push({ updateOne: { filter: key, upsert: true, update: { $setOnInsert: { ...key, hist: true, scope: p.group, identity: identityOf(p.group, ""), people, totals: { people, gross, net }, status: "paid",
+        generated_by: "Payroll clerk (history)", generated_at: `${addDays(due, -4)}T09:00:00.000Z`, checked_at: `${addDays(due, -3)}T10:00:00.000Z`, approved_at: `${addDays(due, -2)}T15:00:00.000Z`, paid_at: `${due}T08:00:00.000Z`, createdAt: new Date() } } } });
     }
   }
+  if (ops.length) n = (await runs.bulkWrite(ops as never, { ordered: false })).upsertedCount;
   return n;
 }
 function addDays(d: string, n: number) { const t = new Date(`${d.slice(0, 10)}T00:00:00Z`); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
 
 async function feed(db: Awaited<ReturnType<typeof getDb>>) {
-  await seedHistory(db);
+  await seedHistory(db).catch(() => 0);
   const settings = await loadSettings(db);
   const today = todayPP();
   const runsC = db.collection(RUNS);

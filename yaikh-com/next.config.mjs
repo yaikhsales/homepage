@@ -20,6 +20,8 @@ const nextConfig = {
   // yai-plan portal).
   experimental: {
     serverComponentsExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
+    // instrumentation.ts warms the first API routes at server start (Payroll Management feed, attendance payroll)
+    instrumentationHook: true,
   },
   // pptxgenjs is used client-side by the SlideShow export helper. Its
   // ES bundle contains `import 'node:fs'` / `import 'node:https'` from
