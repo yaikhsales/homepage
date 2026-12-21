@@ -8,7 +8,7 @@
  *       → { ok, today, items (requests overlapping the range, not cancelled/rejected unless asked),
  *            headcount: { total, byDept }, departments, holidays, types }        — leave calendar / My Team
  *   GET ?inbox=supervisor|hr|all  → { ok, items } waiting for that step (oldest first)
- *   GET ?register=YYYY             → { ok, today, year, items (all requests touching the year), balances (every active
+ *   GET ?register=YYYY             → { ok, today, year, items (all requests touching the year + every pending one), balances (every active
  *                                     person: annual accrued/taken/deductions/pending/available, sick/special/maternity/unpaid used) } — Leave Management
  *   GET ?unpaid=YYYY-MM           → { ok, month, working_days, items: [{ employee_no, name_en, department,
  *                                     unpaid_days, dates, requests }] }                    — for payroll
@@ -129,7 +129,7 @@ export async function GET(req: Request) {
       const year = /^\d{4}$/.test(register) ? Number(register) : Number(today.slice(0, 4));
       const asOf = today < `${year}-12-31` ? today : `${year}-12-31`;
       const [items, bals, people] = await Promise.all([
-        col.find({ from: { $lte: `${year}-12-31` }, to: { $gte: `${year}-01-01` } }, { projection: { _id: 0 } }).sort({ from: -1 }).limit(8000).toArray(),
+        col.find({ $or: [{ from: { $lte: `${year}-12-31` }, to: { $gte: `${year}-01-01` } }, { status: { $in: ["pending_supervisor", "pending_hr"] } }] }, { projection: { _id: 0 } }).sort({ from: -1 }).limit(8000).toArray(),
         db.collection(BALANCES).find({ year }, { projection: { _id: 0 } }).toArray(),
         db.collection<Person>("workforce_master").find({ status: "active" }, { projection: PROJ }).toArray(),
       ]);
