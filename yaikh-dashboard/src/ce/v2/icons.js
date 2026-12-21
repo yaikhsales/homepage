@@ -8,61 +8,80 @@ const INK = "#334155";
 const S = { fill: "none", stroke: INK, strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round" };
 const soft = (c) => ({ fill: c, fillOpacity: 0.18, stroke: "none" });
 const solid = (c) => ({ fill: c, stroke: "none" });
-const B = "#2563eb", BD = "#1e40af", O = "#f97316", G = "#16a34a";
+// ym CE v2 card-art palette
+const K = "#262626", YB = "#4088f0", YP = "#a048f0", YY = "#f8c818", YL = "#f8e070", YR = "#f86068", YG = "#585858", YD = "#404040", SK = "#f0b880";
 const line = (c, w = 2.4) => ({ fill: "none", stroke: c, strokeWidth: w, strokeLinecap: "round", strokeLinejoin: "round" });
 
 // a T-shirt outline used by several garment icons
 const tee = (x, y, s, extra = {}) => h("path", { d: `M${x + 10 * s} ${y} l${-10 * s} ${6 * s} l${4 * s} ${8 * s} l${5 * s} ${-2 * s} v${20 * s} h${22 * s} v${-20 * s} l${5 * s} ${2 * s} l${4 * s} ${-8 * s} l${-10 * s} ${-6 * s} q${-6 * s} ${6 * s} ${-12 * s} 0 z`, ...S, ...extra });
 
 const DRAW = {
-  // Operation Video sub-modules: flat blue / orange illustrations in the style of the ym CE v2 hub cards
+  // Operation Video sub-modules: flat, dark-outlined illustrations in the palette of ym's own CE v2 card art
+  // (/ce-icon/*.png: blue #4088f0, purple #a048f0, gold #f8c818, yellow #f8e070, red #f86068, dark frames).
   "ai-motion": () => {
-    const finger = (d, k) => [h("path", { key: k + "o", d, ...line(BD, 6.4) }), h("path", { key: k + "i", d, ...line("#fff", 4.2) })];
-    const bones = (pts, k) => [h("path", { key: k + "b", d: "M" + pts.map((p) => p.join(" ")).join(" L"), ...line(O, 1.2) }), ...pts.map(([x, y], i) => h("circle", { key: k + i, cx: x, cy: y, r: 1.5, fill: B }))];
+    const tips = [[26.2, 15.5], [30.2, 13.5], [34.2, 14.5], [38.1, 17.5], [17.6, 23.6]];
     return [
-      h("path", { key: "f", d: "M0 40 q14 -8 30 -2 t34 -4 v30 h-64 z", fill: B }), h("path", { key: "f2", d: "M0 52 q16 -6 32 0 t32 -2 v14 h-64 z", fill: BD, opacity: 0.6 }),
-      h("path", { key: "m", d: "M2 3 h34 a5 5 0 0 1 5 5 v5 h-20 v9 h-9 v-9 h-10 z", fill: B }), h("path", { key: "mh", d: "M6 6 h26", ...line("#93c5fd", 1.6) }),
-      h("rect", { key: "nb", x: 14.5, y: 22, width: 3, height: 8, fill: "#64748b" }), h("rect", { key: "pf", x: 10, y: 30, width: 12, height: 2.6, rx: 1, fill: "#94a3b8" }),
-      h("path", { key: "sl1", d: "M64 42 l-12 2 l2 14 l10 2 z", fill: O }), h("path", { key: "sl2", d: "M64 18 l-10 1 l1 11 l9 1 z", fill: O }),
-      h("ellipse", { key: "p1", cx: 47, cy: 49, rx: 7, ry: 5.5, fill: "#fff", stroke: BD, strokeWidth: 1.1 }),
-      ...finger("M42 46 L26 41", "a"), ...finger("M41 49 L24 47", "b"), ...finger("M42 52 L27 53", "c"), ...finger("M46 44 L38 37", "d"),
-      h("ellipse", { key: "p1i", cx: 47, cy: 49, rx: 5.8, ry: 4.4, fill: "#fff" }),
-      ...bones([[26, 41], [34, 43.5], [47, 49]], "x"), ...bones([[24, 47], [33, 48], [47, 49]], "y"), ...bones([[27, 53], [35, 52.5], [47, 49]], "z"), ...bones([[38, 37], [43, 41], [47, 49]], "w"),
-      h("ellipse", { key: "p2", cx: 50, cy: 25, rx: 6, ry: 4.6, fill: "#fff", stroke: BD, strokeWidth: 1.1 }),
-      ...finger("M46 23 L33 21", "e"), ...finger("M46 27 L34 28", "g"), ...finger("M48 29 L42 34", "t"),
-      h("ellipse", { key: "p2i", cx: 50, cy: 25, rx: 4.8, ry: 3.6, fill: "#fff" }),
-      ...bones([[33, 21], [40, 22], [50, 25]], "u"), ...bones([[34, 28], [41, 27.5], [50, 25]], "v"), ...bones([[42, 34], [50, 25]], "s"),
+      h("rect", { key: "fr", x: 4, y: 5, width: 56, height: 40, rx: 4, fill: YG, stroke: K, strokeWidth: 2 }),
+      h("rect", { key: "sc", x: 8, y: 9, width: 48, height: 32, rx: 1.5, fill: YB, stroke: K, strokeWidth: 1.4 }),
+      h("path", { key: "st", d: "M27 45 h10 l2 8 h-14 z", fill: YD, stroke: K, strokeWidth: 1.6, strokeLinejoin: "round" }),
+      h("rect", { key: "bs", x: 18, y: 53, width: 28, height: 5, rx: 2.5, fill: YG, stroke: K, strokeWidth: 1.6 }),
+      h("rect", { key: "th", x: 15.5, y: 25.4, width: 12, height: 4, rx: 2, fill: SK, stroke: K, strokeWidth: 1.4, transform: "rotate(35 21.5 27.4)" }),
+      ...[[24.5, 14, 13], [28.5, 12, 15], [32.5, 13, 14], [36.5, 16, 11]].map(([x, y, hh], i) => h("rect", { key: "fg" + i, x, y, width: 3.4, height: hh, rx: 1.7, fill: SK, stroke: K, strokeWidth: 1.4 })),
+      h("rect", { key: "pm", x: 23.5, y: 24, width: 17, height: 14, rx: 5, fill: SK, stroke: K, strokeWidth: 1.4 }),
+      ...tips.map(([x, y], i) => h("path", { key: "ln" + i, d: `M32 31 L${x} ${y}`, stroke: YY, strokeWidth: 1.4, strokeLinecap: "round" })),
+      ...[[32, 31], ...tips].map(([x, y], i) => h("circle", { key: "dt" + i, cx: x, cy: y, r: 1.9, fill: YP, stroke: "#fff", strokeWidth: 0.8 })),
+      h("circle", { key: "rec", cx: 51, cy: 14, r: 2.6, fill: YR, stroke: K, strokeWidth: 1 }),
+      h("rect", { key: "g1", x: 11, y: 35, width: 9, height: 3, rx: 1, fill: YY }), h("rect", { key: "g2", x: 44, y: 35, width: 9, height: 3, rx: 1, fill: YY }),
     ];
   },
+  // two clips: green = already analysed (✓), orange = being analysed (play + progress) — as Gamini asked
   "work-video": () => [
-    h("rect", { key: "b", x: 25, y: 3, width: 35, height: 25, rx: 3, fill: "#f0fdf4", stroke: G, strokeWidth: 2.2 }),
-    h("path", { key: "bc", d: "M30 22 l7 -5 l6 3 l11 -9", ...line(G, 2) }), h("path", { key: "bl", d: "M30 9 h18", stroke: G, strokeWidth: 1.2, strokeDasharray: "2.5 2" }),
-    h("circle", { key: "ok", cx: 57, cy: 6, r: 6, fill: G, stroke: "#fff", strokeWidth: 1.5 }), h("path", { key: "okc", d: "M54 6.2 l2.2 2.2 l4 -4.4", ...line("#fff", 1.8) }),
-    h("rect", { key: "f", x: 3, y: 20, width: 37, height: 28, rx: 3.5, fill: O }), h("rect", { key: "fi", x: 6, y: 23, width: 31, height: 18, rx: 2, fill: "#fff7ed" }),
-    h("circle", { key: "p", cx: 21.5, cy: 32, r: 6.5, fill: O }), h("path", { key: "pt", d: "M19.5 28.8 l5.5 3.2 l-5.5 3.2 z", fill: "#fff" }),
-    h("rect", { key: "pr", x: 6, y: 43.5, width: 31, height: 2, rx: 1, fill: "#fed7aa" }), h("rect", { key: "pr2", x: 6, y: 43.5, width: 13, height: 2, rx: 1, fill: "#fff" }),
-    h("circle", { key: "sp", cx: 39, cy: 21, r: 6, fill: "#fff", stroke: O, strokeWidth: 1.5 }), h("path", { key: "spa", d: "M39 17.2 a3.8 3.8 0 1 1 -3.6 2.6", ...line(O, 1.8) }), h("path", { key: "spb", d: "M34.6 17.8 l0.8 2.2 l2.2 -0.6", ...line(O, 1.4) }),
-    ...[[4, 9, "#8b5cf6"], [15, 13, B], [30, 8, G], [40, 13, B], [55, 4, "#06b6d4"]].map(([x, w, c], i) => h("rect", { key: "t" + i, x, y: 54, width: w, height: 5, rx: 1.5, fill: "none", stroke: c, strokeWidth: 1.6 })),
+    h("rect", { key: "gc", x: 22, y: 4, width: 38, height: 28, rx: 3.5, fill: "#22c55e", stroke: K, strokeWidth: 2 }),
+    h("rect", { key: "gs", x: 25.5, y: 7.5, width: 31, height: 17, rx: 1.5, fill: "#dcfce7", stroke: K, strokeWidth: 1.2 }),
+    h("path", { key: "gl", d: "M28 21 l6 -4 l5 2.5 l8 -6 l6 3", fill: "none", stroke: "#15803d", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" }),
+    h("circle", { key: "ok", cx: 54, cy: 28, r: 5.5, fill: "#16a34a", stroke: K, strokeWidth: 1.6 }), h("path", { key: "okc", d: "M51.3 28.2 l2 2 l3.8 -4", fill: "none", stroke: "#fff", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round" }),
+    h("rect", { key: "oc", x: 4, y: 22, width: 38, height: 29, rx: 3.5, fill: "#f97316", stroke: K, strokeWidth: 2 }),
+    h("rect", { key: "os", x: 7.5, y: 25.5, width: 31, height: 17, rx: 1.5, fill: "#ffedd5", stroke: K, strokeWidth: 1.2 }),
+    h("circle", { key: "pl", cx: 23, cy: 34, r: 6, fill: YY, stroke: K, strokeWidth: 1.6 }), h("path", { key: "plt", d: "M21 30.8 l5.2 3.2 l-5.2 3.2 z", fill: K }),
+    h("rect", { key: "pb", x: 7.5, y: 45.5, width: 31, height: 3, rx: 1.5, fill: "#fed7aa", stroke: K, strokeWidth: 1 }), h("rect", { key: "pf", x: 7.5, y: 45.5, width: 14, height: 3, rx: 1.5, fill: "#fff", stroke: K, strokeWidth: 1 }),
+    h("rect", { key: "t1", x: 46, y: 40, width: 14, height: 4.5, rx: 1.2, fill: YY, stroke: K, strokeWidth: 1.2 }),
+    h("rect", { key: "t2", x: 46, y: 47, width: 9, height: 4.5, rx: 1.2, fill: YP, stroke: K, strokeWidth: 1.2 }),
+    h("rect", { key: "t3", x: 46, y: 54, width: 12, height: 4.5, rx: 1.2, fill: YB, stroke: K, strokeWidth: 1.2 }),
+    h("path", { key: "mk", d: "M50 38 v22", stroke: YR, strokeWidth: 1.6, strokeLinecap: "round" }),
   ],
-  "ai-standing": () => [
-    h("path", { key: "c", d: "M4 16 V4 h12 M48 4 h12 v12 M60 48 v12 h-12 M16 60 H4 V48", ...line(O, 3.2) }),
-    h("path", { key: "l3", d: "M9 50 l23 -8 l23 8 l-23 8 z", fill: "#e2e8f0", stroke: "#94a3b8", strokeWidth: 0.8 }), h("path", { key: "l2", d: "M9 47 l23 -8 l23 8 l-23 8 z", fill: BD }), h("path", { key: "l1", d: "M9 44 l23 -8 l23 8 l-23 8 z", fill: B }),
-    h("path", { key: "o", d: "M20 44 l12 -4.5 l12 4.5 l-12 4.5 z", fill: O }),
-    h("path", { key: "body", d: "M21 34 q-1 -14 11 -16 q12 2 11 16 z", fill: O }), h("path", { key: "ap", d: "M27 20 h10 l1 14 h-12 z", fill: B }),
-    h("circle", { key: "hd", cx: 32, cy: 12, r: 5.5, fill: "#fde4cf", stroke: BD, strokeWidth: 1 }), h("path", { key: "hr", d: "M26.6 11 q1 -6 5.4 -6 q4.4 0 5.4 6 q-3 -2.6 -5.4 -2.6 q-2.4 0 -5.4 2.6 z", fill: "#1e293b" }),
-    h("path", { key: "a1o", d: "M23 23 q-4 8 2 15", ...line(BD, 5.6) }), h("path", { key: "a1", d: "M23 23 q-4 8 2 15", ...line("#fde4cf", 3.6) }),
-    h("path", { key: "a2o", d: "M41 23 q5 6 2 11", ...line(BD, 5.6) }), h("path", { key: "a2", d: "M41 23 q5 6 2 11", ...line("#fde4cf", 3.6) }),
-    h("rect", { key: "d", x: 39, y: 30, width: 11, height: 6.5, rx: 2, fill: O, stroke: "#c2410c", strokeWidth: 0.8 }), h("rect", { key: "dh", x: 44, y: 35, width: 3.5, height: 6, rx: 1, fill: "#c2410c" }), h("path", { key: "db", d: "M39 33 h-4", stroke: "#475569", strokeWidth: 1.6 }),
-  ],
-  "ai-feeling": () => {
-    const face = (cx, cy, k, parts) => h("g", { key: k }, h("circle", { cx, cy, r: 12.5, fill: "#fff", stroke: B, strokeWidth: 2.4 }), ...parts.map((p, i) => h("path", { key: i, d: p.d, ...(p.fill ? { fill: p.fill } : line(p.c || O, 2)) })));
+  "ai-standing": () => {
+    const jt = [[22, 12], [22, 19.5], [31, 25], [38, 29.5], [22, 34], [20.5, 44.5], [19.5, 54]];
     return [
-      face(16, 16, "happy", [{ d: "M9.5 13 q2.5 -3 5 0", c: B }, { d: "M17.5 13 q2.5 -3 5 0", c: B }, { d: "M10 19 q6 6 12 0" }]),
-      face(48, 16, "sad", [{ d: "M41 14 l5 -2.4", c: B }, { d: "M55 14 l-5 -2.4", c: B }, { d: "M42.5 16.5 q2 1.6 4 0 M49.5 16.5 q2 1.6 4 0", c: B }, { d: "M42.5 23 q5.5 -5 11 0" }, { d: "M53 15 q1.6 3 0 4.4 q-1.6 -1.4 0 -4.4 z", fill: "#60a5fa" }]),
-      face(16, 48, "surprised", [{ d: "M12 44 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0" }, { d: "M20 44 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0" }, { d: "M16 50.5 m-2.6 0 a2.6 3.2 0 1 0 5.2 0 a2.6 3.2 0 1 0 -5.2 0" }]),
-      face(48, 48, "angry", [{ d: "M40.5 42 l6 2.5", c: B }, { d: "M55.5 42 l-6 2.5", c: B }, { d: "M43 54 q5 -4.5 10 0" }, { d: "M44 46.5 h0.1 M52 46.5 h0.1", c: O }]),
+      h("ellipse", { key: "fl", cx: 32, cy: 58.5, rx: 27, ry: 3.5, fill: "#e8e8f0" }),
+      h("path", { key: "cn", d: "M4 15 V5 h10 M50 5 h10 v10 M60 49 v10 h-10 M14 59 H4 V49", fill: "none", stroke: YR, strokeWidth: 2.6, strokeLinecap: "round", strokeLinejoin: "round" }),
+      h("rect", { key: "lg1", x: 55, y: 37, width: 3, height: 20, fill: YD, stroke: K, strokeWidth: 1.2 }),
+      h("path", { key: "mc", d: "M40 33 v-10 h15 v4.5 h-4.5 v5.5 z", fill: "#e8e8f0", stroke: K, strokeWidth: 1.5, strokeLinejoin: "round" }), h("circle", { key: "mw", cx: 51, cy: 25, r: 1.4, fill: YR }),
+      h("rect", { key: "tb", x: 36, y: 33, width: 24, height: 4.5, rx: 1, fill: YG, stroke: K, strokeWidth: 1.6 }),
+      h("rect", { key: "l1", x: 17, y: 34, width: 5, height: 21, rx: 1.5, fill: YD, stroke: K, strokeWidth: 1.4 }), h("rect", { key: "l2", x: 22, y: 34, width: 5, height: 21, rx: 1.5, fill: YD, stroke: K, strokeWidth: 1.4 }),
+      h("path", { key: "sh", d: "M15 56 h7 M22.5 56 h7", stroke: K, strokeWidth: 2.6, strokeLinecap: "round" }),
+      h("path", { key: "ao", d: "M26 21 L31 25 L38 29.5", fill: "none", stroke: K, strokeWidth: 5, strokeLinecap: "round", strokeLinejoin: "round" }),
+      h("path", { key: "ai", d: "M26 21 L31 25 L38 29.5", fill: "none", stroke: SK, strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round" }),
+      h("rect", { key: "tr", x: 15.5, y: 18, width: 13, height: 18, rx: 4.5, fill: YB, stroke: K, strokeWidth: 1.6 }),
+      h("circle", { key: "hd", cx: 22, cy: 12, r: 5.2, fill: SK, stroke: K, strokeWidth: 1.5 }),
+      h("path", { key: "hr", d: "M16.8 11.2 q0.6 -6 5.2 -6 q4.6 0 5.2 6 q-2.6 -2.4 -5.2 -2.4 q-2.6 0 -5.2 2.4 z", fill: K }),
+      h("path", { key: "sk", d: "M22 12 L22 19.5 L31 25 L38 29.5 M22 19.5 L22 34 L20.5 44.5 L19.5 54", fill: "none", stroke: YY, strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" }),
+      ...jt.map(([x, y], i) => h("circle", { key: "j" + i, cx: x, cy: y, r: 1.8, fill: YP, stroke: "#fff", strokeWidth: 0.8 })),
+      h("path", { key: "ang", d: "M22 28 a6 6 0 0 1 4.6 2.2", fill: "none", stroke: YY, strokeWidth: 1.4 }),
     ];
   },
+  "ai-feeling": () => [
+    h("path", { key: "cn", d: "M5 21 V13 h8 M39 13 h8 v8 M47 49 v8 h-8 M13 57 H5 V49", fill: "none", stroke: YR, strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round" }),
+    h("circle", { key: "fc", cx: 26, cy: 35, r: 17, fill: YL, stroke: K, strokeWidth: 2 }),
+    h("ellipse", { key: "e1", cx: 20, cy: 31, rx: 2, ry: 2.7, fill: K }), h("ellipse", { key: "e2", cx: 32, cy: 31, rx: 2, ry: 2.7, fill: K }),
+    h("path", { key: "b1", d: "M16.5 25.5 q3 -2 6 0 M29.5 25.5 q3 -2 6 0", fill: "none", stroke: K, strokeWidth: 1.5, strokeLinecap: "round" }),
+    h("circle", { key: "c1", cx: 16, cy: 38, r: 2.6, fill: YR, opacity: 0.6 }), h("circle", { key: "c2", cx: 36, cy: 38, r: 2.6, fill: YR, opacity: 0.6 }),
+    h("path", { key: "mo", d: "M18.5 40 q7.5 7 15 0", fill: "none", stroke: K, strokeWidth: 2, strokeLinecap: "round" }),
+    ...[[14, 24], [38, 24], [26, 19.5], [26, 51], [15, 45], [37, 45], [26, 36]].map(([x, y], i) => h("circle", { key: "m" + i, cx: x, cy: y, r: 1.3, fill: YP, stroke: "#fff", strokeWidth: 0.6 })),
+    h("rect", { key: "r1", x: 50, y: 28, width: 4, height: 29, rx: 1, fill: YB, stroke: K, strokeWidth: 1.2 }),
+    h("rect", { key: "r2", x: 55, y: 38, width: 4, height: 19, rx: 1, fill: YP, stroke: K, strokeWidth: 1.2 }),
+    h("rect", { key: "r3", x: 60, y: 47, width: 3.4, height: 10, rx: 1, fill: YR, stroke: K, strokeWidth: 1.2 }),
+    h("path", { key: "hb", d: "M49 9 c0 -3.4 4.4 -4 5 -1 c0.6 -3 5 -2.4 5 1 c0 3 -5 6 -5 6 s-5 -3 -5 -6 z", fill: YR, stroke: K, strokeWidth: 1.3 }),
+  ],
   // ---------------- Standard Time
   "operation-video": (c) => [h("rect", { key: 1, x: 6, y: 10, width: 52, height: 34, rx: 4, ...soft(c) }), h("rect", { key: 2, x: 6, y: 10, width: 52, height: 34, rx: 4, ...S }), h("path", { key: 3, d: "M27 19 l12 8 l-12 8 z", ...solid(c) }), h("path", { key: 4, d: "M24 52 h16 M32 44 v8", ...S }), h("path", { key: 5, d: "M12 39 h14", ...line(c, 3) })],
   "standard-time": (c) => [h("circle", { key: 1, cx: 32, cy: 36, r: 20, ...soft(c) }), h("circle", { key: 2, cx: 32, cy: 36, r: 20, ...S }), h("path", { key: 3, d: "M28 8 h8 M32 8 v8 M48 18 l4 -4", ...S }), h("path", { key: 4, d: "M32 36 V24 M32 36 l9 6", ...line(c, 3) }), h("circle", { key: 5, cx: 32, cy: 36, r: 2.5, ...solid(INK) })],

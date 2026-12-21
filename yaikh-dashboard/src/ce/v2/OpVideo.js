@@ -35,7 +35,7 @@ export const OpVideoHub = () => {
     h("div", { className: "rounded-2xl border-2 border-dashed border-gray-200 bg-white p-4 md:p-6 grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" },
       MODULES.map((m) => h("button", { key: m.path, type: "button", onClick: () => navigate(BASE + "/" + m.path), className: "text-left rounded-xl border border-gray-200 bg-white hover:shadow-md transition-shadow p-4 flex flex-col" },
         h("div", { className: "flex items-center justify-between" }, h(Chip, { tone: m.tone }, m.tag), h("span", { className: "text-[11px] font-semibold text-blue-600" }, "Open →")),
-        h("div", { className: "my-4 mx-auto" }, h(CeIcon, { name: m.icon, color: m.color, size: 104 })),
+        h("div", { className: "my-4 mx-auto w-40 h-28 flex items-center justify-center" }, h(CeIcon, { name: m.icon, color: m.color, size: 112 })),
         h("div", { className: "border-t border-gray-100 pt-3 text-center" },
           h("div", { className: "text-[11px] text-gray-500", style: KM }, m.km),
           h("div", { className: "text-[17px] font-bold text-gray-900" }, m.title),
