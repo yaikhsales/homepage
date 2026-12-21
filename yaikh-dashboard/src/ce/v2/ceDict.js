@@ -970,6 +970,16 @@ Absent today|អវត្តមានថ្ងៃនេះ|今日缺勤|Vắng h
 Late today|យឺតថ្ងៃនេះ|今日迟到|Trễ hôm nay|Huli ngayon|Lewat hari ini
 Late|យឺត|迟到|Trễ|Huli|Lewat
 Attendance today|វត្តមានថ្ងៃនេះ|今日考勤|Chấm công hôm nay|Attendance ngayon|Kehadiran hari ini
+On leave|ឈប់សម្រាក|休假|Nghỉ phép|Naka-leave|Bercuti
+Leave to approve|ច្បាប់ត្រូវអនុម័ត|待批请假|Phép chờ duyệt|Leave na aaprubahan|Cuti untuk diluluskan
+Left early|ចេញមុនម៉ោង|早退|Về sớm|Maagang umalis|Keluar awal
+Gate pass to approve|ប័ណ្ណចេញចូលត្រូវអនុម័ត|待批出门证|Giấy ra cổng chờ duyệt|Gate pass na aaprubahan|Pas pintu untuk diluluskan
+Visas ≤30d|ទិដ្ឋាការ ≤៣០ថ្ងៃ|签证 ≤30天|Visa ≤30 ngày|Visa ≤30 araw|Visa ≤30 hari
+Training gaps|ចន្លោះខ្វះបណ្តុះបណ្តាល|培训缺口|Thiếu đào tạo|Kakulangan sa training|Jurang latihan
+OT permit missing|ខ្វះលិខិតអនុញ្ញាតថែមម៉ោង|缺加班许可|Thiếu phép tăng ca|Kulang na OT permit|Permit OT tiada
+Resign pending|លាឈប់កំពុងរង់ចាំ|待处理离职|Nghỉ việc chờ xử lý|Resign na nakabinbin|Peletakan jawatan tertunda
+Fire drill|សមយុទ្ធអគ្គិភ័យ|消防演习|Diễn tập PCCC|Fire drill|Latihan kebakaran
+Payroll|បើកប្រាក់ខែ|工资|Bảng lương|Payroll|Gaji
 BACK|ត្រឡប់ក្រោយ|返回|QUAY LẠI|BUMALIK|KEMBALI
 No Process Standard video yet.|មិនទាន់មានវីដេអូស្តង់ដារដំណើរការនៅឡើយ។|还没有工序标准视频。|Chưa có video chuẩn công đoạn.|Wala pang Process Standard video.|Belum ada video piawai proses.
 Each dot is one video (one cycle). Dashed line = SMV. Star = benchmark. Click a dot for Play, Benchmark, Delete, AI analysis or PK.|ចំណុចនីមួយៗ = វីដេអូមួយ (វដ្តមួយ)។ បន្ទាត់ដាច់ៗ = SMV។ ផ្កាយ = គំរូល្អបំផុត។ ចុចចំណុច ដើម្បីចាក់ កំណត់គំរូ លុប វិភាគ AI ឬ PK។|每个点是一个视频（一个周期）。虚线 = SMV，星号 = 标杆。点击圆点可播放、设为标杆、删除、AI 分析或 PK。|Mỗi chấm là một video (một chu kỳ). Nét đứt = SMV. Ngôi sao = chuẩn mực. Bấm chấm để Phát, Chuẩn mực, Xóa, Phân tích AI hoặc PK.|Bawat tuldok ay isang video (isang cycle). Putol-putol na linya = SMV. Bituin = benchmark. I-click ang tuldok para sa Play, Benchmark, Delete, AI o PK.|Setiap titik ialah satu video (satu kitaran). Garis putus = SMV. Bintang = penanda aras. Klik titik untuk Main, Penanda aras, Padam, analisis AI atau PK.

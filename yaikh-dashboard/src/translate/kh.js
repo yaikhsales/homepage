@@ -139,7 +139,7 @@ const translations = {
 
     // Sub-modules - YHR
     recruitment: "ការជ្រើសរើស",
-    interview: "ការស meeting",
+    interview: "ការសម្ភាសន៍",
     onboarding: "ការចូលធ្វើការ",
     attendant: "អ្នកចូលរួម",
     benefitProfile: "ប្រូហ្វាលអត្ថប្រយោជន៍",
