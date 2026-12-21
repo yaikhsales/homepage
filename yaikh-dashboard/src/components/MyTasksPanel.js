@@ -3,6 +3,7 @@
 // 12 s cap per department, Retry on a department that did not answer. Approve / Reject are demo only:
 // kept in this browser (localStorage), never sent anywhere. The ask box goes to Big Brain (/boss/query).
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { X, RefreshCw, Send, ChevronDown, ChevronRight, CheckCircle2, RotateCcw } from "lucide-react";
 import { useTranslation } from "../translate/TranslationContext";
@@ -100,6 +101,8 @@ export default function MyTasksPanel({ onClose }) {
   }, []);
   const loadAll = useCallback(() => { DEPTS.forEach((d) => loadOne(d.pa)); }, [loadOne]);
   useEffect(() => { loadAll(); }, [loadAll]);
+  // A page's own PA panel (sub-menu hubs, Speak Up, …) closes on this event, so it never sits over this panel.
+  useEffect(() => { try { window.dispatchEvent(new CustomEvent("yai:big-brain-open")); } catch (e) { /* old browsers */ } }, []);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, asking]);
   useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
 
@@ -147,8 +150,8 @@ export default function MyTasksPanel({ onClose }) {
     } finally { setAsking(false); }
   };
 
-  return (
-    <div className="fixed inset-0 z-[9990] flex justify-end" role="dialog" aria-label={tr("title", lang)}>
+  return createPortal(
+    <div className="fixed inset-0 flex justify-end" style={{ zIndex: 2147483000 }} role="dialog" aria-label={tr("title", lang)}>
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative h-full w-full max-w-[460px] bg-[#0f172a] text-white shadow-2xl flex flex-col border-l border-white/10">
         <div className="flex items-center gap-3 px-4 py-3 border-b border-white/10">
@@ -249,5 +252,5 @@ export default function MyTasksPanel({ onClose }) {
         </div>
       </div>
     </div>
-  );
+  , document.body);
 }
