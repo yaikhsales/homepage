@@ -54,6 +54,7 @@ export async function POST(req: Request) {
     if (!EMP.test(employee_no)) return bad("Pick who is resigning.");
     if (!REASON_KEYS.includes(reason)) return bad("Pick a reason.");
     if (!DAY.test(notice_date) || !DAY.test(last_day)) return bad("Give the notice date and the last working day.");
+    if (b.declared !== true) return bad("Tick the declaration first.");
     const today = todayPP();
     if (notice_date < today) return bad("The notice date cannot be in the past.");
     if (last_day < notice_date) return bad("The last working day must be after the notice date.");
@@ -76,6 +77,7 @@ export async function POST(req: Request) {
     const item = {
       no, employee_no, name_en: p.name_en || "", name_kh: p.name_kh || "", department: p.section || "Other", line: p.line || null, position: p.position || "",
       join_date: p.hire_date || null, reason, note, handover, notice_date, last_day, notice_days, letter,
+      declared: b.declared === true, signature: b.signature === "on_file" ? "on_file" : "none",
       tenure_days: tenureDays(p.hire_date, last_day), status: "pending_supervisor",
       supervisor: supervisorFor(p as never, [...all, ...gm] as never),
       chain: [{ step: "employee", role: "Employee", by: p.name_en, at: now.toISOString(), action: "submitted" }],
