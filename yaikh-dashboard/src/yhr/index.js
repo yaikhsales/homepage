@@ -34,6 +34,7 @@ import {
   BanknoteArrowUp,
   GraduationCap,
   ReceiptText,
+  ClockPlus,
 } from "lucide-react";
 import GeneralAIAgent from "../general-ag";
 import BotModules from "../chatbot/bot-modules";
@@ -59,6 +60,7 @@ const YHR_ICONS = {
   FWCMS: Globe,                      // foreign worker records
   NSSF: ShieldPlus,                  // social security cover
   "Visa and Work Permit": BookUser,  // passport
+  "OT Management": ClockPlus,        // overtime requests, actuals, cost, Labour Law checks
   Canteen: CookingPot,
 };
 
@@ -218,6 +220,12 @@ const YHR = ({ onBack }) => {
       title: "Visa and Work Permit",
       color: "bg-gradient-to-br from-red-500 to-red-600",
       shadow: "shadow-red-200",
+    },
+    // OT Management (Gamini 12-21): OT requests, actuals from the face scan, cost by line, Labour Law alerts.
+    {
+      title: "OT Management",
+      color: "bg-gradient-to-br from-fuchsia-500 to-purple-700",
+      shadow: "shadow-fuchsia-200",
     },
   ];
 
@@ -396,6 +404,7 @@ const YHR = ({ onBack }) => {
                               "Visa and Work Permit":
                                 "/dashboard/visa-work-permit",
                               "Leave Management": "/dashboard/hr-leave-management",
+                              "OT Management": "/dashboard/hr-ot-management",
                             };
 
                             // Government portals open their agents (Gamini 12-16).

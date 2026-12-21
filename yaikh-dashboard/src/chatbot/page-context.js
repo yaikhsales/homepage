@@ -6,7 +6,7 @@ import { useEffect } from "react";
 let current = null;
 
 const ROUTE_LABEL = {
-  yhr: "YHR home", "my-team": "My Team", "my-payslip": "Payslip", "hr-leave": "Leave", "hr-leave-management": "Leave Management", "my-attendance": "My Attendance",
+  yhr: "YHR home", "my-team": "My Team", "my-payslip": "Payslip", "hr-leave": "Leave", "hr-leave-management": "Leave Management", "hr-ot-management": "OT Management", "my-attendance": "My Attendance",
   "hr-calendar": "HR Calendar", "hr-settings": "HR Settings", "hr-training": "Training Record", training: "Training Record",
   "hr-perf-eval": "Performance Evaluation", "hr-idcards": "ID Card", "hr-reports": "HR Reports", "hr-resign": "Resign",
   "visa-work-permit": "Visa & Work Permit", nssf: "NSSF", "benefit-profile": "Benefit Profile", "hr-benefit-deduction": "Benefit & Deduction Entry",

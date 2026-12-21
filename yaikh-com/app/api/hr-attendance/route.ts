@@ -29,7 +29,8 @@ import { getDb } from "@/lib/mongo";
 import { todayPP } from "@/lib/contracts";
 import { HR_HOLIDAYS } from "@/lib/hr-holidays";
 import { LEAVES, BALANCES, LEAVE_TYPES, annualEntitlement, supervisorFor } from "@/lib/hr-leave";
-import { loadOrg, type Org } from "@/lib/hr-org";
+import { loadOrg, upChain, type Org } from "@/lib/hr-org";
+import { defaultProfile } from "@/lib/hr-pay";
 import { PASSES, CONFIRMS, seedPasses, matchGate, isPaidReason, toMin as gpMin } from "@/lib/hr-gatepass";
 import {
   DAYS_COL, FIXES_COL, ATT_FROM, GRACE, FALLBACK_SHIFTS, shiftFor, machinesFor, makeDay, measure, totals, addDays, toMin,
@@ -431,7 +432,7 @@ async function ctxCached(db: Db) { if (!CTX_C || Date.now() - CTX_C.at > 600_000
 let warmed = false;
 function warmUp(db: Db) {
   if (warmed) return; warmed = true;
-  (async () => { await rv_index(db); const org = await orgCached(db); const ctx = await ctxCached(db); const t = todayPP(); kickSeed(db, org, ctx, addDaysIso(t, -13), t); await dailyCached(db, t, t); })().catch(() => { warmed = false; });
+  (async () => { await rv_index(db); const org = await orgCached(db); const ctx = await ctxCached(db); const t = todayPP(); kickSeed(db, org, ctx, addDaysIso(t, -13), t); await dailyCached(db, t, t); await otView(db, `${t.slice(0, 7)}-01`, addDaysIso(t, 2)); })().catch(() => { warmed = false; });
 }
 let rvIndexed = false;
 async function rv_index(db: Db) {
@@ -451,6 +452,156 @@ async function dailyCached(db: Db, from: string, to: string) {
   DAILY_CACHE.set(k, { at: Date.now(), rep });
   if (DAILY_CACHE.size > 40) DAILY_CACHE.delete(DAILY_CACHE.keys().next().value as string);
   return rep;
+}
+
+/* ---------------- OT Management (Gamini 2026-12-21) ----------------
+ * Actual OT = the same face-scan days as the Daily report (d.ot_h, OT in / out from scanDay), so hours match the report and
+ * the payroll month (?payroll= sums the same ot_h). Cost = ot_h × basic ÷ 208 × rate; rate 150% on working days,
+ * 200% on the night shift, the weekly rest day (Sunday) and public holidays (Labour Law Art. 139, Prakas 112/25).
+ * Requests live in Mongo hr_ot_requests { no, employee_no, date, start, end, planned_h, reason, requested_by, status,
+ * decided_by, decided_at, note, demo }; each date is seeded once from the actual OT (most approved, a few rejected or
+ * missing, the last day or two pending) plus planned line OT for the next 2 days. Demo cap: 2 h a day. */
+const OT_COL = "hr_ot_requests";
+const OT_SEEDED = "hr_ot_seeded";
+const OT_CAP = 2;
+const OT_REASONS = ["Shipment deadline", "Rework", "Line balancing", "Urgent sample", "Inventory count", "Machine breakdown catch-up"];
+type OtAct = { no: string; date: string; ot_in: string | null; ot_out: string | null; ot_h: number; rate: number; rate_why: string; cost: number; shift: string };
+let otIndexed = false;
+async function otIndex(db: Db) {
+  if (otIndexed) return;
+  await Promise.all([
+    db.collection(OT_COL).createIndex({ employee_no: 1, date: 1 }, { unique: true }),
+    db.collection(OT_COL).createIndex({ date: 1, status: 1 }),
+    db.collection(OT_SEEDED).createIndex({ date: 1 }, { unique: true }),
+  ]).catch(() => undefined);
+  otIndexed = true;
+}
+let BASIC_C: { at: number; m: Map<string, number> } | null = null;
+async function basicMap(db: Db, org: Org) {
+  if (BASIC_C && Date.now() - BASIC_C.at < 600_000) return BASIC_C.m;
+  const today = todayPP();
+  const bp = await db.collection("benefit_profiles").find({ effective_from: { $lte: today } }, { projection: { _id: 0, employee_no: 1, base_salary_usd: 1, effective_from: 1 } }).sort({ effective_from: 1 }).toArray();
+  const m = new Map<string, number>();
+  for (const p of org.people) m.set(p.no, defaultProfile(p.titleKey, p.level).basic);
+  for (const b of bp) if (Number(b.base_salary_usd) > 0) m.set(String(b.employee_no), Number(b.base_salary_usd));
+  BASIC_C = { at: Date.now(), m };
+  return m;
+}
+const OT_CACHE = new Map<string, { at: number; rows: OtAct[] }>();
+async function otActuals(db: Db, from: string, to: string): Promise<OtAct[]> {
+  const today = todayPP(); if (to > today) to = today;
+  if (from > to) return [];
+  const k = `${from}|${to}`; const hit = OT_CACHE.get(k);
+  if (hit && Date.now() - hit.at < 300_000) return hit.rows;
+  const org = await orgCached(db); const ctx = await ctxCached(db);
+  const days = await daysFor(db, org.people as unknown as Person[], from, to, ctx);
+  const basic = await basicMap(db, org);
+  const rows: OtAct[] = [];
+  for (const d of days) {
+    const ot = Number(d.ot_h) || 0; if (ot <= 0) continue;
+    const sh = shiftOfDay(d, ctx.shifts); const sd = scanDay(d, sh);
+    const date = String(d.date); const dow = new Date(`${date}T00:00:00Z`).getUTCDay();
+    const why = HOLI.has(date) || d.holiday ? "holiday" : dow === 0 ? "rest day" : sh.night ? "night" : "normal";
+    const rate = why === "normal" ? 1.5 : 2;
+    const hourly = (basic.get(String(d.employee_no)) || 210) / 208;
+    rows.push({ no: String(d.employee_no), date, ot_in: sd.ot_in, ot_out: sd.ot_out, ot_h: r2(ot), rate, rate_why: why, cost: r2(ot * hourly * rate), shift: String(sh.id || "") });
+  }
+  rows.sort((a, b) => a.date.localeCompare(b.date) || a.no.localeCompare(b.no));
+  OT_CACHE.set(k, { at: Date.now(), rows });
+  if (OT_CACHE.size > 20) OT_CACHE.delete(OT_CACHE.keys().next().value as string);
+  return rows;
+}
+const otNo = (emp: string, date: string) => `OT-${date.slice(2).replace(/-/g, "")}-${emp.replace(/\D/g, "").slice(-6)}`;
+const otAdd = (t: string, n: number) => hm(toMin(t) + n);
+/** Seed the requests behind each date once (idempotent per date). */
+async function otSeed(db: Db, org: Org, dates: string[], acts: OtAct[]) {
+  const done = new Set((await db.collection(OT_SEEDED).find({ date: { $in: dates } }, { projection: { _id: 0, date: 1 } }).toArray()).map((x) => String(x.date)));
+  const todo = dates.filter((d) => !done.has(d)); if (!todo.length) return;
+  const today = todayPP(); const ctx = await ctxCached(db);
+  const docs: Record<string, unknown>[] = []; const now = new Date();
+  const boss = (p: (typeof org.people)[number]) => { const u = upChain(org, p)[0]; return u ? { no: u.no, name: u.name_en, title: u.title } : { no: "", name: "Line supervisor", title: "Supervisor" }; };
+  for (const date of todo) {
+    if (date > today) {
+      // Planned OT for the coming days: 2–3 sewing lines ask for the evening, all pending.
+      const r = hseed(`otplan:${date}`);
+      const lines = [...new Set(org.people.filter((p) => p.line).map((p) => String(p.line)))].sort();
+      const pick = lines.filter(() => r() < 0.4).slice(0, 3);
+      for (const ln of pick.length ? pick : lines.slice(0, 2)) {
+        const hrs = r() < 0.2 ? 3 : r() < 0.6 ? 2 : 1.5; const reason = OT_REASONS[Math.floor(r() * 3)];
+        for (const p of org.people.filter((x) => x.line === ln)) {
+          if (r() > 0.7) continue;
+          const sh = shiftFor(p as unknown as Person, ctx.shifts); const start = otAdd(sh.end, 5);
+          docs.push({ no: otNo(p.no, date), employee_no: p.no, date, start, end: otAdd(start, hrs * 60), planned_h: hrs, reason, requested_by: boss(p), status: "pending", demo: true, createdAt: now });
+        }
+      }
+      continue;
+    }
+    for (const a of acts.filter((x) => x.date === date)) {
+      const p = org.byNo.get(a.no); if (!p) continue;
+      const r = hseed(`otreq:${a.no}:${date}`); const x = r();
+      if (x < 0.05) continue; // worked OT with no request → compliance alert
+      const planned = x < 0.12 ? Math.max(0.5, a.ot_h - 0.5) : x < 0.2 ? a.ot_h + 0.5 : a.ot_h;
+      const start = a.ot_in || "16:05";
+      const recent = date >= addDaysIso(today, -1);
+      const status = recent ? (r() < 0.3 ? "pending" : "approved") : r() < 0.04 ? "rejected" : "approved";
+      const reason = OT_REASONS[Math.floor(r() * OT_REASONS.length)];
+      docs.push({
+        no: otNo(a.no, date), employee_no: a.no, date, start, end: otAdd(start, planned * 60), planned_h: planned, reason, requested_by: boss(p), status,
+        decided_by: status === "pending" ? null : "HR officer", decided_at: status === "pending" ? null : new Date(`${date}T09:30:00+07:00`),
+        note: status === "rejected" ? "Not needed — line on target" : null, demo: true, createdAt: new Date(`${date}T08:15:00+07:00`),
+      });
+    }
+  }
+  if (docs.length) await db.collection(OT_COL).insertMany(docs, { ordered: false }).catch(() => undefined);
+  await db.collection(OT_SEEDED).insertMany(todo.map((date) => ({ date, at: now })), { ordered: false }).catch(() => undefined);
+}
+const datesIn = (from: string, to: string) => { const o: string[] = []; for (let d = from; d <= to; d = addDaysIso(d, 1)) o.push(d); return o; };
+async function otView(db: Db, from: string, to: string) {
+  await otIndex(db);
+  const today = todayPP(); const ms = `${today.slice(0, 7)}-01`; const plan2 = addDaysIso(today, 2);
+  const org = await orgCached(db);
+  const lo = from < ms ? from : ms; const hiAct = to < today ? to : today;
+  const acts = await otActuals(db, lo, today);
+  await otSeed(db, org, datesIn(lo, to > plan2 ? to : plan2), acts);
+  const reqs = await db.collection(OT_COL).find({ date: { $gte: from, $lte: to } }, { projection: { _id: 0 } }).toArray();
+  const allReq = new Map((await db.collection(OT_COL).find({ date: { $gte: lo, $lte: hiAct } }, { projection: { _id: 0, employee_no: 1, date: 1, status: 1, planned_h: 1, start: 1, end: 1 } }).toArray()).map((x) => [`${x.employee_no}|${x.date}`, x]));
+  // KPIs (fixed to today, whatever the range)
+  const mon = mondayOf(today);
+  const sum = (l: OtAct[]) => r2(l.reduce((a, x) => a + x.ot_h, 0));
+  const month = acts.filter((a) => a.date >= ms && a.date <= today);
+  const workdays = new Set(month.map((a) => a.date)).size || 1;
+  const perPerson = new Map<string, number>(); month.forEach((a) => perPerson.set(a.no, (perPerson.get(a.no) || 0) + a.ot_h));
+  const nearCap = [...perPerson.values()].filter((h) => h >= 0.8 * OT_CAP * workdays).length;
+  const pendingAll = await db.collection(OT_COL).countDocuments({ status: "pending" });
+  const kpi = {
+    week_h: sum(acts.filter((a) => a.date >= mon && a.date <= today)), month_h: sum(month), today_staff: acts.filter((a) => a.date === today).length,
+    pending: pendingAll, month_cost: r2(month.reduce((a, x) => a + x.cost, 0)), near_cap: nearCap, cap_month_h: OT_CAP * workdays, workdays,
+  };
+  // Alerts over the range
+  const inRange = acts.filter((a) => a.date >= from && a.date <= to);
+  const alerts: Record<string, unknown>[] = [];
+  for (const a of inRange) {
+    const rq = allReq.get(`${a.no}|${a.date}`);
+    if (a.ot_h > OT_CAP) alerts.push({ kind: "over_cap", no: a.no, date: a.date, hours: a.ot_h, detail: `Worked ${a.ot_h} h OT (cap ${OT_CAP} h a day)` });
+    if (!rq || rq.status !== "approved") alerts.push({ kind: "no_request", no: a.no, date: a.date, hours: a.ot_h, detail: rq ? `Request ${rq.status}, OT worked anyway` : "No OT request on file" });
+  }
+  for (const q of reqs) if (q.status !== "rejected" && Number(q.planned_h) > OT_CAP) alerts.push({ kind: "over_cap", no: q.employee_no, date: q.date, hours: q.planned_h, detail: `Planned ${q.planned_h} h (${q.status}) — over the ${OT_CAP} h daily cap` });
+  const byP = new Map<string, OtAct[]>(); inRange.forEach((a) => { if (!byP.has(a.no)) byP.set(a.no, []); byP.get(a.no)!.push(a); });
+  for (const [no, l] of byP) {
+    let run: OtAct[] = [];
+    const flush = () => { if (run.length >= 3) alerts.push({ kind: "streak", no, date: run[0].date, to: run[run.length - 1].date, hours: sum(run), detail: `${run.length} days in a row with ${OT_CAP} h+ OT` }); run = []; };
+    for (const a of l) { if (a.ot_h >= OT_CAP && (!run.length || addDaysIso(run[run.length - 1].date, 1) === a.date || (addDaysIso(run[run.length - 1].date, 2) === a.date && new Date(`${addDaysIso(run[run.length - 1].date, 1)}T00:00:00Z`).getUTCDay() === 0))) run.push(a); else { flush(); if (a.ot_h >= OT_CAP) run.push(a); } }
+    flush();
+  }
+  const used = new Set(org.people.map((p) => p.dept));
+  return {
+    today, from, to, kpi, cap_h: OT_CAP,
+    people: org.people.map((p) => ({ no: p.no, name: p.name_en, name_kh: p.name_kh || null, dept: p.dept, group: p.group, section: p.section || null, line: p.line || null, title: p.title })),
+    departments: org.departments.filter((d) => used.has(d.name)).map((d) => ({ name: d.name, km: d.km, zh: d.zh })),
+    requests: reqs.sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(a.employee_no).localeCompare(String(b.employee_no))),
+    actuals: inRange.map((a) => { const rq = allReq.get(`${a.no}|${a.date}`); return { ...a, planned_h: rq?.planned_h ?? null, req_status: rq?.status || null, planned_window: rq ? `${rq.start}–${rq.end}` : null }; }),
+    alerts,
+  };
 }
 
 const PAYROLL_CACHE = new Map<string, { at: number; body: Record<string, unknown> }>();
@@ -490,6 +641,14 @@ export async function GET(req: Request) {
         people: h.people, late: h.late, early: h.early, absent: h.absent, passes: h.passes, leaves: h.leaves, confirms: h.confirms,
         rules: "Possible deduction = late minutes + early-out minutes without a pass or with a not-paid reason + time out on a not-paid returning pass + absent days × shift hours. HR confirms before payroll uses it.",
       });
+    }
+
+    if (sp.get("ot")) {
+      let from = sp.get("from") || `${today.slice(0, 7)}-01`; let to = sp.get("to") || addDaysIso(today, 2);
+      if (!DAY.test(from) || !DAY.test(to)) return bad("from/to must be YYYY-MM-DD");
+      if (to < from) [from, to] = [to, from];
+      if (Date.parse(to) - Date.parse(from) > 45 * 864e5) return bad("pick at most about 6 weeks");
+      return NextResponse.json({ ok: true, ...(await otView(db, from, to)) });
     }
 
     const review = sp.get("review");
@@ -575,9 +734,10 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  PAYROLL_CACHE.clear(); DAILY_CACHE.clear(); // a confirm / fix / decision changes the month's figures
   try {
     const b = await req.json().catch(() => ({}));
+    if (b.action === "ot_decide" || b.action === "ot_plan") return await otPost(b);
+    PAYROLL_CACHE.clear(); DAILY_CACHE.clear(); // a confirm / fix / decision changes the month's figures
     if (b.action === "review") {
       const employee_no = str(b.employee_no, 20); const date = str(b.date, 10); const kind = str(b.kind, 10);
       if (!EMP.test(employee_no) || !DAY.test(date) || !["late", "early"].includes(kind)) return bad("bad review item");
@@ -636,6 +796,39 @@ export async function POST(req: Request) {
   } catch (e) {
     return fail(e);
   }
+}
+
+/** OT Management writes: decide pending requests (bulk), or plan OT for a line (creates pending requests). */
+async function otPost(b: Record<string, unknown>) {
+  const db = await getDb(); await otIndex(db);
+  const by = str(b.by, 80) || "HR officer";
+  if (b.action === "ot_decide") {
+    const nos = (Array.isArray(b.nos) ? b.nos : []).map((x) => str(x, 24)).filter((x) => /^OT-\d{6}-\d{1,6}$/.test(x)).slice(0, 500);
+    if (!nos.length) return bad("pick at least one request");
+    if (!["approve", "reject"].includes(String(b.decision))) return bad("decision must be approve or reject");
+    const status = b.decision === "approve" ? "approved" : "rejected";
+    const res = await db.collection(OT_COL).updateMany({ no: { $in: nos }, status: "pending" }, { $set: { status, decided_by: by, decided_at: new Date(), note: str(b.note, 300) || null } });
+    return NextResponse.json({ ok: true, updated: res.modifiedCount, status });
+  }
+  const line = str(b.line, 30); const date = str(b.date, 10); const start = str(b.start, 5); const end = str(b.end, 5); const reason = str(b.reason, 200) || "Shipment deadline";
+  if (!line || !DAY.test(date)) return bad("pick the line and the date");
+  if (!HM.test(start) || !HM.test(end)) return bad("OT window must be HH:MM – HH:MM");
+  let mins = toMin(end) - toMin(start); if (mins <= 0) mins += 1440;
+  if (mins < 30 || mins > 360) return bad("OT window must be 30 min to 6 h");
+  if (date < todayPP()) return bad("plan OT for today or a later day");
+  const org = await orgCached(db);
+  const want = new Set((Array.isArray(b.employee_nos) ? b.employee_nos : []).map((x) => str(x, 20)));
+  const staff = org.people.filter((p) => p.line === line && (!want.size || want.has(p.no)));
+  if (!staff.length) return bad("no staff picked on that line");
+  const have = new Set((await db.collection(OT_COL).find({ date, employee_no: { $in: staff.map((p) => p.no) }, status: { $ne: "rejected" } }, { projection: { _id: 0, employee_no: 1 } }).toArray()).map((x) => String(x.employee_no)));
+  const u = staff[0] ? upChain(org, staff[0])[0] : null;
+  const now = new Date(); const planned_h = r2(mins / 60);
+  const docs = staff.filter((p) => !have.has(p.no)).map((p) => ({ no: otNo(p.no, date), employee_no: p.no, date, start, end, planned_h, reason, requested_by: u ? { no: u.no, name: u.name_en, title: u.title } : { no: "", name: by, title: "HR" }, status: "pending", demo: true, planned_by: by, createdAt: now }));
+  if (docs.length) {
+    // a rejected request for the same person and day is re-opened with the new plan (no deletes)
+    await db.collection(OT_COL).bulkWrite(docs.map((d) => ({ updateOne: { filter: { employee_no: d.employee_no, date }, update: { $set: d, $unset: { decided_by: "", decided_at: "", note: "" } }, upsert: true } })), { ordered: false });
+  }
+  return NextResponse.json({ ok: true, created: docs.length, skipped: staff.length - docs.length, items: docs });
 }
 
 export async function PATCH(req: Request) {

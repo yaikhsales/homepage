@@ -5,6 +5,7 @@
  * Contract type uses the same rule as Employee Information (contractKind) → interns have no annual-leave entitlement.
  * Snapshots are placeholders only — no face photos in the demo.
  */
+import { Link } from "react-router-dom";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as XLSX from "xlsx";
 import { ChevronLeft, ChevronDown, Filter, History, ListChecks, ScanFace, Search, UserRound, ClipboardList, ClipboardCheck, Camera, FileSpreadsheet, Printer, FileText } from "lucide-react";
@@ -313,7 +314,7 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
                       </td>
                       <td className="px-2 py-1.5"><LeaveCard al={data.leave?.[r.no]} kind={kind} /></td>
                       <td className="px-2 text-center font-mono text-[13px] font-black text-slate-800">{r.total_h ? hhmm(r.total_h) : "-"}</td>
-                      <td className="px-2 text-center font-mono text-[13px] font-black text-fuchsia-700">{r.ot_h ? hhmm(r.ot_h) : "-"}</td>
+                      <td className="px-2 text-center font-mono text-[13px] font-black text-fuchsia-700">{r.ot_h ? <Link to={`/dashboard/hr-ot-management?tab=actuals&emp=${r.no}`} title="Open in OT Management" className="hover:underline">{hhmm(r.ot_h)}</Link> : "-"}</td>
                     </tr>
                   );
                 })}
