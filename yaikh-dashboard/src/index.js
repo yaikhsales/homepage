@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import './index.css';
+import './styles/yai-skin.css';
 import './hooks/useIsMobile'; // sets <html data-device> before the first paint
 import './mobile.css';
 import App from './App';

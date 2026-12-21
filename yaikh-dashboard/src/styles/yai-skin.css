@@ -1,0 +1,50 @@
+/* Demo colour setting (same as the YQMS hub): dark navy page, white rounded cards with a soft shadow,
+   dark titles, grey subtitles, coloured accents. `.yai-skin` turns the shared dark data screens
+   (MrpView: MRP / FC / YPI / 4DP lists; DeptView: HR / Admin / Accounting / CSR lists) into that look. */
+
+.yai-skin :is(.bg-slate-800\/40, .bg-slate-800\/60, .bg-slate-900\/60) {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  --tw-ring-color: rgba(226, 232, 240, 1) !important;
+  box-shadow: 0 6px 18px -6px rgba(2, 6, 23, 0.35);
+  color: #1e293b;
+}
+.yai-skin :is(.bg-slate-800\/40, .bg-slate-800\/60, .bg-slate-900\/60) :is(.text-white, .text-slate-100, .text-slate-200) { color: #0f172a !important; }
+.yai-skin :is(.bg-slate-800\/40, .bg-slate-800\/60, .bg-slate-900\/60) :is(.text-slate-300, .text-slate-400) { color: #475569 !important; }
+.yai-skin :is(.bg-slate-800\/40, .bg-slate-800\/60, .bg-slate-900\/60) .text-slate-500 { color: #64748b !important; }
+
+/* Table header: demo blue → indigo band with white labels. */
+.yai-skin thead tr {
+  background: linear-gradient(90deg, #2563eb, #4f46e5) !important;
+}
+.yai-skin thead th { color: #ffffff !important; }
+.yai-skin tbody tr { border-color: #e2e8f0 !important; }
+.yai-skin tbody tr:nth-child(even) { background: #f8fafc; }
+.yai-skin tbody tr:hover { background: #eff6ff !important; }
+.yai-skin :is(.border-slate-700, .border-slate-700\/70) { border-color: #e2e8f0 !important; }
+
+/* Status chips on white: keep the tint, darken the text. */
+.yai-skin :is(.bg-slate-800\/40, .bg-slate-800\/60, .bg-slate-900\/60) .text-emerald-300 { color: #047857 !important; }
+.yai-skin :is(.bg-slate-800\/40, .bg-slate-800\/60, .bg-slate-900\/60) .text-amber-300,
+.yai-skin :is(.bg-slate-800\/40, .bg-slate-800\/60, .bg-slate-900\/60) .text-amber-200 { color: #b45309 !important; }
+.yai-skin :is(.bg-slate-800\/40, .bg-slate-800\/60, .bg-slate-900\/60) :is(.text-rose-300, .text-red-300) { color: #be123c !important; }
+.yai-skin :is(.bg-slate-800\/40, .bg-slate-800\/60, .bg-slate-900\/60) :is(.text-sky-300, .text-blue-300, .text-cyan-300) { color: #0369a1 !important; }
+.yai-skin :is(.bg-slate-800\/40, .bg-slate-800\/60, .bg-slate-900\/60) :is(.text-violet-300, .text-purple-300, .text-indigo-300) { color: #6d28d9 !important; }
+
+/* Pickers, steps and hover states inside the white cards. */
+.yai-skin :is(.bg-slate-800\/40, .bg-slate-800\/60, .bg-slate-900\/60) :is(.hover\:bg-slate-700\/60:hover, .hover\:bg-slate-700\/40:hover) { background: #f1f5f9 !important; }
+.yai-skin :is(.bg-slate-800\/40, .bg-slate-800\/60, .bg-slate-900\/60) .bg-slate-700 { background: #e2e8f0 !important; }
+.yai-skin :is(.bg-slate-800\/40, .bg-slate-800\/60, .bg-slate-900\/60) .bg-slate-600 { background: #cbd5e1 !important; }
+.yai-skin :is(.bg-slate-800\/40, .bg-slate-800\/60, .bg-slate-900\/60) .border-slate-500 { border-color: #cbd5e1 !important; }
+
+/* Page title row on the navy page stays white; the controls get demo accents. */
+.yai-skin > * :is(input)::placeholder { color: #94a3b8; }
+
+/* Light screens (white / grey page background) sit as a white rounded panel on the navy page. */
+main.yai-main.yai-navy { background: #0f172a; }
+main.yai-main.yai-navy > .yai-light-panel {
+  background: #f8fafc;
+  margin: 12px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px -10px rgba(2, 6, 23, 0.6);
+}

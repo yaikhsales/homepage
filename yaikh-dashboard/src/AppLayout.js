@@ -86,6 +86,35 @@ const AppLayout = () => {
   // both standalone (V2 dev :3002) and embedded under yaikh-com. The
   // constellation renders when pathname is exactly "/".
   const isHome = location.pathname === "/";
+  // Demo colour setting: the page around every screen is navy. A screen drawn on a light page becomes a
+  // white rounded panel on that navy page (YQMS hub look); dark screens are left as they are.
+  useEffect(() => {
+    if (isHome) return undefined;
+    const main = document.querySelector("main.yai-main");
+    if (!main) return undefined;
+    const isLight = (el) => {
+      for (let e = el, i = 0; e && i < 6; e = e.firstElementChild, i++) {
+        if (/fixed/.test(String(e.className || ""))) return false;
+        const m = getComputedStyle(e).backgroundColor.match(/rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)/);
+        if (!m || (m[4] !== undefined && Number(m[4]) < 0.5)) continue;
+        return (Number(m[1]) + Number(m[2]) + Number(m[3])) / 3 > 140;
+      }
+      return true; // nothing painted: the page shows the light body
+    };
+    const tag = () => {
+      main.classList.add("yai-navy");
+      const first = main.firstElementChild;
+      if (!first) return;
+      [...main.children].forEach((c) => { if (c !== first) c.classList.remove("yai-light-panel"); });
+      if (isLight(first)) first.classList.add("yai-light-panel");
+      else first.classList.remove("yai-light-panel");
+    };
+    tag();
+    const t = setTimeout(tag, 1200);
+    const observer = new MutationObserver(() => window.requestAnimationFrame(tag));
+    observer.observe(main, { childList: true });
+    return () => { clearTimeout(t); observer.disconnect(); main.classList.remove("yai-navy"); };
+  }, [isHome, location.pathname]);
   // YQMS module screens keep their own language strip, so the bar shows no flags/cover there (as the old header did)
   const yqmsTopbar = /^\/dashboard\/yqms\/[^/]+/.test(location.pathname) || /^\/quality-pad\//.test(location.pathname);
   // The module grid (all department columns) is zoomed down to the screen width so

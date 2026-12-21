@@ -26,6 +26,15 @@ export const TranslationProvider = ({ children }) => {
         import('../yqms/qualityTranslations').then(module => { if (current) setQualityModule(module); });
         return () => { current = false; };
     }, [onQualityPage, qualityModule]);
+    // Every other demo screen (not CE, not YTM, not YQMS): the site dictionary localizes rendered text.
+    const onSitePage = !onQualityPage && !/\/dashboard\/(?:ce|ytm)(?:\/|$)/.test(pathname);
+    const [siteModule, setSiteModule] = useState(null);
+    useEffect(() => {
+        if (siteModule) return;
+        let current = true;
+        import('./siteText').then(module => { if (current) setSiteModule(module); });
+        return () => { current = false; };
+    }, [siteModule]);
     const qualityTranslations = qualityModule?.qualityTranslations || {};
     const translateQualityText = qualityModule?.translateQualityText || ((_, value) => value);
     // Keep the selected factory language across dashboard pages.
@@ -59,7 +68,10 @@ export const TranslationProvider = ({ children }) => {
             const translated = translateQualityText(language, key);
             if (translated !== key) return translated;
         }
-        return currentTranslations[key] || engTranslations[key] || key;
+        if (currentTranslations[key]) return currentTranslations[key];
+        const english = engTranslations[key] || key;
+        if (language !== 'en' && siteModule && typeof english === 'string') return siteModule.translateSiteText(language, english);
+        return english;
     };
 
     const changeLanguage = (langCode) => {
@@ -121,6 +133,63 @@ export const TranslationProvider = ({ children }) => {
         schedule();
         return () => { observer.disconnect(); if (frame) window.cancelAnimationFrame(frame); };
     }, [language, onQualityPage, qualityModule, translateQualityText]);
+
+    // Site-wide localizer: same idea as the YQMS one above, over the whole page except CE, YTM, the PA
+    // panels, inputs and anything marked data-no-i18n. Remembers the English source of each text node so
+    // switching back (or to another language) re-renders from English; React updates are picked up as new source.
+    const siteText = useRef(new WeakMap());
+    const siteAttrs = useRef(new WeakMap());
+    useEffect(() => {
+        if (!onSitePage || !siteModule) return;
+        const tr = (v) => siteModule.translateSiteText(language, v);
+        const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'NOSCRIPT', 'svg', 'SVG']);
+        const skip = (el) => !el || SKIP_TAGS.has(el.tagName) || el.closest('[data-no-i18n], [contenteditable="true"], .z-\\[200\\], [data-yqms-i18n], .yai-topbar');
+        let frame = 0;
+        let touched = language !== 'en';
+        const localize = () => {
+            frame = 0;
+            if (!touched) return;
+            document.documentElement.lang = language;
+            const root = document.getElementById('root') || document.body;
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            while (walker.nextNode()) {
+                const node = walker.currentNode;
+                const current = node.nodeValue || '';
+                if (!current.trim()) continue;
+                const previous = siteText.current.get(node);
+                if (!previous && !/[A-Za-z]/.test(current)) continue;
+                if (skip(node.parentElement)) continue;
+                const source = previous && current === previous.last ? previous.source : current;
+                if (node.parentElement?.tagName === 'OPTION' && !node.parentElement.hasAttribute('value')) {
+                    node.parentElement.setAttribute('value', source.trim());
+                }
+                const result = tr(source);
+                siteText.current.set(node, { source, last: result });
+                if (result !== current) node.nodeValue = result;
+            }
+            (root.parentElement || document.body).querySelectorAll('[placeholder], [title], [aria-label]').forEach(element => {
+                if (skip(element)) return;
+                const entries = siteAttrs.current.get(element) || {};
+                for (const attribute of ['placeholder', 'title', 'aria-label']) {
+                    const current = element.getAttribute(attribute);
+                    if (current === null) continue;
+                    const previous = entries[attribute];
+                    const source = previous && current === previous.last ? previous.source : current;
+                    const result = tr(source);
+                    entries[attribute] = { source, last: result };
+                    if (result !== current) element.setAttribute(attribute, result);
+                }
+                siteAttrs.current.set(element, entries);
+            });
+        };
+        const schedule = () => { if (!frame) frame = window.requestAnimationFrame(localize); };
+        const observer = new MutationObserver(schedule);
+        observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label'] });
+        // Switching back to English still needs one pass to restore the English sources.
+        touched = true;
+        schedule();
+        return () => { observer.disconnect(); if (frame) window.cancelAnimationFrame(frame); };
+    }, [language, onSitePage, siteModule]);
 
     // Get language name based on code
     const getLanguageName = (code) => {

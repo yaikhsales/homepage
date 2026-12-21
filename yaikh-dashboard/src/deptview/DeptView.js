@@ -171,7 +171,7 @@ const DeptView = ({ onBack, module, label, view: fixedView }) => {
   if (soon)
     return h(
       "div",
-      { ref: topRef, className: "min-h-screen bg-slate-900 text-white", style: { paddingTop: topPad } },
+      { ref: topRef, className: "yai-skin min-h-screen bg-slate-900 text-white", style: { paddingTop: topPad } },
       h(NavCover),
       h(
         "div",
@@ -193,7 +193,7 @@ const DeptView = ({ onBack, module, label, view: fixedView }) => {
 
   return h(
     "div",
-    { ref: topRef, className: "min-h-screen bg-slate-900 text-white", style: { paddingTop: topPad } },
+    { ref: topRef, className: "yai-skin min-h-screen bg-slate-900 text-white", style: { paddingTop: topPad } },
     h(NavCover),
     h(
       "div",
