@@ -56,6 +56,7 @@ const S = {
   home: { en: "Back to home", km: "ត្រឡប់ទៅទំព័រដើម", zh: "返回首页" },
   map: { en: "map ↗", km: "ផែនទី ↗", zh: "地图 ↗" },
   online: { en: "Online · Teams", km: "អនឡាញ · Teams", zh: "线上 · Teams" },
+  onlineWord: { en: "Online", km: "អនឡាញ", zh: "线上" },
   attend: { en: "I will attend — pick one day", km: "ខ្ញុំនឹងចូលរួមថ្ងៃ — ជ្រើសរើសតែមួយថ្ងៃ", zh: "我将参加 — 只选一天" },
   tickDay: {
     en: "Tick the day you will attend.",

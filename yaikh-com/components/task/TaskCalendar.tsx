@@ -166,7 +166,11 @@ export type TaskEvent = {
     endDate?: string;
     mode?: "online" | "onsite";
     venue?: string;
+    mapUrl?: string;
     time?: string;
+    startTime?: string;
+    endTime?: string;
+    join?: { link: string; meetingId?: string; passcode?: string };
   }[];
 };
 

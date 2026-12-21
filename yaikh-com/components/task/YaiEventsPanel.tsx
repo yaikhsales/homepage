@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { TaskCalendar, type TaskEvent } from "./TaskCalendar";
 import { AddEventCard } from "./AddEventCard";
 import { EventFiles } from "./EventFiles";
+import { SessionsEditor, draftsFrom, toPayload, blankSession, type SessionDraft } from "./SessionsEditor";
 import { formatDateRange, formatTimeRange, runsOn, sessionDays, cateringItems } from "@/lib/event-format";
 
 type Registration = {
@@ -76,6 +77,27 @@ export function YaiEventsPanel({
       onUpdated?.(kmEdit.id, { [field]: d[field] });
       setKmEdit(null);
     } catch { setKmError({ id: kmEdit.id, msg: "Network error." }); } finally { setKmBusy(false); }
+  };
+
+  // Editing the sessions (days, on-site / online, join links) of one event.
+  const [sesEdit, setSesEdit] = useState<{ id: string; rows: SessionDraft[] } | null>(null);
+  const [sesBusy, setSesBusy] = useState(false);
+  const [sesError, setSesError] = useState<string | null>(null);
+  const saveSessions = async () => {
+    if (!sesEdit) return;
+    setSesBusy(true); setSesError(null);
+    try {
+      const res = await fetch(`/api/events/${sesEdit.id}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+        body: JSON.stringify({ sessions: toPayload(sesEdit.rows) }),
+      });
+      const d = await res.json();
+      if (!res.ok || !d?.ok) { setSesError(d?.error || "Could not save."); return; }
+      const patch = { ...d } as Record<string, unknown>;
+      delete patch.ok;
+      onUpdated?.(sesEdit.id, patch as Partial<TaskEvent>);
+      setSesEdit(null);
+    } catch { setSesError("Network error."); } finally { setSesBusy(false); }
   };
 
   const ours = useMemo(() => events.filter((e) => e.origin === "manual"), [events]);
@@ -240,6 +262,47 @@ export function YaiEventsPanel({
                         className="text-[11px] font-semibold text-yai-blue underline">
                         View on map ↗
                       </a>
+                    )}
+                    {e.sessions && e.sessions.length > 0 && sesEdit?.id !== e.id && (
+                      <ul className="mt-1 space-y-0.5 text-[11px] text-gray-600">
+                        {e.sessions.map((s) => (
+                          <li key={s.date}>
+                            {s.mode === "online" ? "💻" : "📍"} {s.date} · {s.time} · {s.venue}
+                            {s.join?.link && <span className="text-gray-400"> · link ✓{s.join.meetingId ? " · ID ✓" : ""}{s.join.passcode ? " · passcode ✓" : ""}</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {sesEdit?.id === e.id ? (
+                      <div className="mt-2 rounded-md bg-[#f6f4ee] p-2">
+                        <SessionsEditor rows={sesEdit.rows} disabled={sesBusy}
+                          onChange={(rows) => setSesEdit({ id: e.id, rows })} />
+                        {sesError && <p className="mt-2 text-[11px] font-semibold text-rose-600">{sesError}</p>}
+                        <div className="mt-2 flex gap-2">
+                          <button type="button" disabled={sesBusy} onClick={saveSessions}
+                            className="rounded-full bg-yai-navy px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white disabled:opacity-50">
+                            {sesBusy ? "Saving…" : "Save sessions"}
+                          </button>
+                          <button type="button" disabled={sesBusy} onClick={() => { setSesEdit(null); setSesError(null); }}
+                            className="rounded-full border border-gray-300 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-gray-600">
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button type="button"
+                        onClick={() => {
+                          const rows = draftsFrom(e.sessions, e.mapUrl || "");
+                          setSesError(null);
+                          setSesEdit({ id: e.id, rows: rows.length ? rows : [{
+                            ...blankSession(), date: e.date,
+                            startTime: e.startTime || "09:00", endTime: e.endTime || "12:00",
+                            venue: e.venue || "", mapUrl: e.mapUrl || "",
+                          }] });
+                        }}
+                        className="mt-1 block rounded border border-gray-300 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-600 hover:border-yai-orange hover:text-yai-navy">
+                        Edit sessions · on-site / online
+                      </button>
                     )}
                   </div>
 

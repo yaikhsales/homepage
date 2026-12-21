@@ -72,6 +72,7 @@ export default async function EventPage({ params }: { params: { id: string } }) 
                   endDate: typeof s.endDate === "string" ? s.endDate : undefined,
                   mode: s.mode === "online" || s.mode === "onsite" ? s.mode : undefined,
                   venue: typeof s.venue === "string" ? s.venue : undefined,
+                  mapUrl: typeof s.mapUrl === "string" ? s.mapUrl : undefined,
                   time: typeof s.time === "string" ? s.time : undefined,
                   join: s.join && typeof s.join === "object"
                     ? {

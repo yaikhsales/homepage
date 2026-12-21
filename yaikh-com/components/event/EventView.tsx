@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from "react";
 import { RegisterForm } from "./RegisterForm";
+import { sessionPlatform } from "@/lib/event-sessions";
 import { FlagKH, FlagGB, FlagCN } from "./flags";
 import { evT, evDateRange, eventDays, EV_LANGS, type EvLang } from "./strings";
 
@@ -15,6 +16,7 @@ export type EventSession = {
   endDate?: string;
   mode?: "online" | "onsite";
   venue?: string;
+  mapUrl?: string;
   time?: string;
   join?: { link: string; meetingId?: string; passcode?: string };
 };
@@ -118,11 +120,16 @@ export function EventView({ ev }: { ev: EventViewData }) {
               )}
             </span>
           )}
-          {ev.sessions?.some((s) => s.mode === "online") && (
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <span aria-hidden="true">💻</span>{evT(lang, "online")}
-            </span>
-          )}
+          {(() => {
+            const o = ev.sessions?.find((s) => s.mode === "online");
+            if (!o) return null;
+            const platform = sessionPlatform(o.join?.link);
+            return (
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span aria-hidden="true">💻</span>{evT(lang, "onlineWord")}{platform ? ` · ${platform}` : ""}
+              </span>
+            );
+          })()}
           {ev.catering.map((c) => (
             <span key={c} className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <span aria-hidden="true">{ICON[c]}</span>

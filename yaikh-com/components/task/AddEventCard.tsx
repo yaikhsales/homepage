@@ -15,6 +15,7 @@
 import { useMemo, useState } from "react";
 import type { TaskEvent } from "./TaskCalendar";
 import { CATERING } from "@/lib/event-format";
+import { SessionsEditor, blankSession, toPayload, type SessionDraft } from "./SessionsEditor";
 
 const KINDS: { value: string; label: string }[] = [
   { value: "workshop", label: "Workshop" },
@@ -42,7 +43,8 @@ export function AddEventCard({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [span, setSpan] = useState<"one" | "several">("one");
+  const [span, setSpan] = useState<"one" | "several" | "sessions">("one");
+  const [sessions, setSessions] = useState<SessionDraft[]>([blankSession()]);
   const [date, setDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [startTime, setStartTime] = useState("09:00");
@@ -63,7 +65,7 @@ export function AddEventCard({
   }, [events]);
 
   const reset = () => {
-    setSpan("one"); setDate(""); setEndDate(""); setStartTime("09:00"); setEndTime("17:00");
+    setSpan("one"); setSessions([blankSession()]); setDate(""); setEndDate(""); setStartTime("09:00"); setEndTime("17:00");
     setVenue(""); setMapUrl(""); setCatering([]); setTitleKm(""); setKind("workshop"); setTitle(""); setSource(""); setError(null);
   };
 
@@ -74,7 +76,7 @@ export function AddEventCard({
       setError("The end date must be after the start date.");
       return;
     }
-    if (startTime && endTime && endTime <= startTime) {
+    if (span !== "sessions" && startTime && endTime && endTime <= startTime) {
       setError("The end time must be after the start time.");
       return;
     }
@@ -85,7 +87,16 @@ export function AddEventCard({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({
+        body: JSON.stringify(span === "sessions" ? {
+          // The server works out the dates, venue and times from the sessions.
+          date: sessions.map((x) => x.date).filter(Boolean).sort()[0] || "",
+          sessions: toPayload(sessions),
+          catering,
+          titleKm,
+          kind,
+          title,
+          source,
+        } : {
           date,
           endDate: span === "several" ? endDate : date,
           startTime,
@@ -153,6 +164,7 @@ export function AddEventCard({
           {([
             ["one", "One day"],
             ["several", "Several days"],
+            ["sessions", "Sessions (on-site / online)"],
           ] as const).map(([value, label]) => (
             <button
               key={value}
@@ -169,7 +181,14 @@ export function AddEventCard({
           ))}
         </div>
 
+        {span === "sessions" && (
+          <div className="mb-3">
+            <SessionsEditor rows={sessions} onChange={setSessions} disabled={saving} />
+          </div>
+        )}
+
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          {span !== "sessions" && (<>
           <div>
             <label className={LABEL} htmlFor="ev-date">{span === "one" ? "Date" : "From"}</label>
             <input id="ev-date" type="date" required value={date} disabled={saving}
@@ -209,6 +228,7 @@ export function AddEventCard({
             <input id="ev-map" type="url" maxLength={500} placeholder="https://maps.app.goo.gl/..."
               value={mapUrl} disabled={saving} onChange={(e) => setMapUrl(e.target.value)} className={FIELD} />
           </div>
+          </>)}
 
           <div className="lg:col-span-4">
             <label className={LABEL} htmlFor="ev-title">Title</label>

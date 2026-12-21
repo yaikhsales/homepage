@@ -11,6 +11,7 @@
  *
  * Requires a valid yai_session cookie — same gate as the /task page.
  */
+import { parseSessions, deriveFromSessions, type EventSessionDoc } from "@/lib/event-sessions";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { verifySession, COOKIE_NAME } from "@/lib/auth";
@@ -131,6 +132,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Say who is organising it." }, { status: 400 });
   }
 
+  // Sessions (each a day on-site or online) replace the plain date range
+  // when given; the event-level fields are then derived from them.
+  let sessionDocs: EventSessionDoc[] | null = null;
+  if (Array.isArray(body.sessions) && body.sessions.length) {
+    const parsed = parseSessions(body.sessions);
+    if ("error" in parsed) return NextResponse.json({ ok: false, error: parsed.error }, { status: 400 });
+    sessionDocs = parsed.sessions;
+  }
+
   // An event runs on one day, or across a from–to range of days. It is one
   // event either way; registrants sign up for it rather than choosing a day.
   const endInput = clean(body.endDate, 10) || date;
@@ -175,6 +185,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "The link must start with http:// or https://" }, { status: 400 });
   }
 
+  const derived = sessionDocs ? deriveFromSessions(sessionDocs) : null;
   const doc = {
     date,
     endDate,
@@ -182,6 +193,7 @@ export async function POST(request: Request) {
     startTime,
     endTime,
     mapUrl: mapInput,
+    ...(derived && sessionDocs ? { ...derived, sessions: sessionDocs } : {}),
     catering,
     // Khmer title, checked by whoever saved it (Gemini draft, editable).
     titleKm: /[\u1780-\u17FF]/.test(clean(body.titleKm, 300)) ? clean(body.titleKm, 300) : "",
@@ -193,8 +205,8 @@ export async function POST(request: Request) {
     // Ours by definition, so it starts as a commitment rather than a
     // proposal the team still has to triage.
     status: "go" as const,
-    venue: clean(body.venue, 200),
-    time,
+    venue: derived ? derived.venue : clean(body.venue, 200),
+    time: derived ? derived.time : time,
     link,
     origin: "manual" as const,
     createdBy: viewer,
@@ -216,6 +228,7 @@ export async function POST(request: Request) {
         startTime: doc.startTime,
         endTime: doc.endTime,
         mapUrl: doc.mapUrl,
+        sessions: sessionDocs || [],
         catering: doc.catering,
         titleKm: doc.titleKm,
         eventNo,

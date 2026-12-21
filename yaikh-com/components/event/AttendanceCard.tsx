@@ -12,6 +12,7 @@
  * save) with a Save button underneath.
  */
 
+import { sessionPlatform } from "@/lib/event-sessions";
 import { useEffect, useRef, useState } from "react";
 import { evT, type EvLang } from "./strings";
 import type { EventViewData } from "./EventView";
@@ -107,14 +108,17 @@ async function drawCard(ev: EventViewData, name: string, code: string, day: stri
     if (sessionVenue) rows.push(`📍  ${sessionVenue}`);
     for (const c of ev.catering) rows.push(`${ICON[c] || "•"}  ${CATER[c] || c}`);
     for (const r of rows) y = block(r, 34, 500, "rgba(255,255,255,0.92)", 4, y);
-    if (ev.mapUrl && session?.mode !== "online") {
-      y = block(`🗺️  ${ev.mapUrl.replace(/^https?:\/\//, "")}`, 26, 500, "#93C5FD", 0, y);
+    const mapUrl = session?.mapUrl || (session?.mode !== "online" ? ev.mapUrl : "");
+    if (mapUrl) {
+      y = block(`🗺️  ${mapUrl.replace(/^https?:\/\//, "")}`, 26, 500, "#93C5FD", 0, y);
     }
 
     // Online session: Join link + Meeting ID + Passcode block.
     if (session?.join?.link) {
       y += 18;
-      y = block("💻  MICROSOFT TEAMS", 24, 800, "#93C5FD", 8, y);
+      const platform = sessionPlatform(session.join.link);
+      const heading = platform === "Teams" ? "MICROSOFT TEAMS" : platform ? platform.toUpperCase() : "JOIN ONLINE";
+      y = block(`💻  ${heading}`, 24, 800, "#93C5FD", 8, y);
       y = block(session.join.link, 22, 600, "#BFDBFE", 4, y);
       if (session.join.meetingId) y = block(`ID: ${session.join.meetingId}`, 24, 700, "#FFFFFF", 4, y);
       if (session.join.passcode) y = block(`Passcode: ${session.join.passcode}`, 24, 700, "#FFFFFF", 4, y);

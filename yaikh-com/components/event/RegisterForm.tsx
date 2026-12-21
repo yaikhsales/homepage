@@ -14,6 +14,7 @@
 import { useState } from "react";
 import { evT, evDayShort, type EvLang } from "./strings";
 import { AttendanceCard } from "./AttendanceCard";
+import { sessionPlatform } from "@/lib/event-sessions";
 import type { EventViewData } from "./EventView";
 
 const FIELD =
@@ -127,9 +128,12 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
                   const on = attend === d;
                   const s = ev.sessions?.find((x) => d >= x.date && d <= (x.endDate || x.date));
                   const online = s?.mode === "online";
+                  const platform = sessionPlatform(s?.join?.link);
+                  const venueName = (s?.venue || ev.venue || "").split("·")[0].trim();
                   const place = online
-                    ? evT(lang, "online")
-                    : (s?.venue || ev.venue || "").split("·")[0].trim();
+                    ? `${evT(lang, "onlineWord")}${platform ? ` · ${platform}` : ""}`
+                    : venueName;
+                  const isCgti = /\bCGTI\b/i.test(s?.venue || ev.venue || "");
                   const time = s?.time || ev.time;
                   return (
                     <label key={d}
@@ -139,7 +143,11 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
                       <input type="radio" name="rg-day" className="sr-only" checked={on} disabled={saving}
                         onChange={() => setAttend(d)} />
                       <span className="flex shrink-0 items-center gap-1.5 text-2xl leading-none" aria-hidden="true">
-                        💻{online ? <TeamsIcon /> : <img src="/cgti-icon.png" alt="" className="h-7 w-7 rounded-full" />}
+                        {online ? (
+                          <>💻{platform === "Teams" && <TeamsIcon />}</>
+                        ) : isCgti ? (
+                          <>💻<img src="/cgti-icon.png" alt="" className="h-7 w-7 rounded-full" /></>
+                        ) : "📍"}
                       </span>
                       <span className="font-semibold">{evDayShort(lang, d, false)}</span>
                       {time && <span className="font-medium">{time}</span>}
@@ -160,10 +168,10 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
             const on = via.includes(c.value);
             return (
               <label key={c.value}
-                className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
+                className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-4 py-3 text-lg font-semibold transition ${
                   on ? "border-white bg-white text-yai-blue-deep" : "border-white bg-white/5 text-white hover:bg-white/15"
                 }`}>
-                <input type="checkbox" className="h-4 w-4 accent-yai-orange" checked={on}
+                <input type="checkbox" className="h-6 w-6 accent-yai-orange" checked={on}
                   disabled={saving} onChange={() => toggle(c.value)} />
                 {t(c.value)}
               </label>
