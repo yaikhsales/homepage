@@ -8,7 +8,9 @@
 // A header that also holds other controls (tabs, filters, search…) is kept; only its back arrow, title, logo
 // and camera / document buttons are hidden.
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
+import { learn, upTarget } from "./navUp";
+import { openCover } from "./ExperienceCover";
 import { ArrowLeft, Video } from "lucide-react";
 
 const YHR_CHILDREN = ["hr-leave", "hr-leave-management", "hr-ot-management", "my-resignation", "my-attendance", "attendance-hub", "checklist-attendance", "recruitment", "interview", "onboarding", "benefit-profile", "payroll", "payroll-bill", "visa-work-permit", "canteen", "nssf",
@@ -24,7 +26,7 @@ export function parentOf(pathname) {
   const segs = m[1].split("/");
   const [a, b] = segs;
   if (a === "submenu") return b === "yqms-workspace" ? "/dashboard/submenu/yqms" : "/";
-  if (a === "yqms") return b === "aquaboy" && segs[2] ? "/dashboard/yqms/aquaboy" : "/dashboard/submenu/yqms";
+  if (a === "yqms") return b === "aquaboy" && segs[2] ? "/dashboard/yqms/aquaboy" : "/dashboard/submenu/yqms-workspace"; // QC File → QC Work space → YQMS
   if (a === "hr-resign") return "/dashboard/hr-settings?tab=resign"; // Resign lives under HR Settings (Gamini 12-21)
   if (YHR_CHILDREN.includes(a)) return a === "hr" && b === "employee" ? "/dashboard/hr/employees" : "/dashboard/yhr";
   if (PR_CHILDREN.includes(a)) return null; // reached from the Purchase Request sub-menu: the page's own back knows it
@@ -175,27 +177,71 @@ export default function TopbarPageControls({ part }) {
     return () => window.removeEventListener("yai-page-tools", on);
   }, [part]);
 
+  // ── Back = ONE level up, every press (Gamini 2026-12-21): function page → module hub → agent cluster → Cover.
+  // Never the browser's previous page (PA jumps, ?view= switches, redirects and double clicks made it stall or loop).
+  const navType = useNavigationType();
+  const locRef = useRef(location);
+  locRef.current = location;
+  const prevLoc = useRef(null);
+  useEffect(() => {
+    if (part !== "back") return;
+    const prev = prevLoc.current;
+    if (prev && navType === "PUSH" && !window.__yaiUpNav) learn(prev.pathname, prev.search, location.pathname);
+    window.__yaiUpNav = false;
+    prevLoc.current = { pathname: location.pathname, search: location.search };
+  }, [location.pathname, location.search, navType, part]);
+  const routeUp = useCallback(() => {
+    const { pathname: p, search: q } = locRef.current;
+    const to = upTarget(p, q);
+    if (to === "cover") { openCover(); return; }
+    window.__yaiUpNav = true;
+    navigate(to);
+  }, [navigate]);
+  const lastUp = useRef(0);
+  const pressUp = useCallback(() => {
+    const now = Date.now();
+    if (now - lastUp.current < 700) return; // a double click is one press
+    lastUp.current = now;
+    // 1) a sub-view inside the page (sub-menu, tab detail, drawer) closes first — if its button really does something
+    const main = document.querySelector("main.yai-main");
+    const header = refs.current.back;
+    const subBacks = main ? Array.from(main.querySelectorAll("button[data-yai-back]")).filter((b) => b !== header && isRendered(b) && !b.disabled) : [];
+    if (subBacks.length) {
+      const btn = subBacks[subBacks.length - 1];
+      const before = window.location.href;
+      window.__yaiInPageBack = true;
+      btn.click();
+      window.__yaiInPageBack = false;
+      setTimeout(() => {
+        const stuck = window.location.href === before && document.contains(btn) && isRendered(btn);
+        if (stuck) routeUp(); // the in-page back did nothing: go up a level instead of stalling
+      }, 350);
+      return;
+    }
+    routeUp();
+  }, [routeUp]);
+  // Every other "back" on the site (in-page back buttons, onBack props, the ← key) calls navigate(-1) /
+  // history.back(): route those through the same one-level-up rule.
+  useEffect(() => {
+    if (part !== "back") return undefined;
+    window.__yaiUp = routeUp;
+    window.__yaiUpPress = pressUp;
+    if (!window.__yaiHistPatched) {
+      const h = window.history;
+      const go = h.go.bind(h);
+      h.go = (d) => (d === -1 && window.__yaiUp ? window.__yaiUp() : go(d));
+      h.back = () => (window.__yaiUp ? window.__yaiUp() : go(-1));
+      window.__yaiHistPatched = true;
+    }
+    return undefined;
+  }, [part, routeUp, pressUp]);
+
   const isHome = pathname === "/" || pathname === "/dashboard" || pathname === "/dashboard/";
   const iconBtn = "shrink-0 w-9 h-9 rounded-full border border-white/25 bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition";
 
   if (part === "back") {
-    if (isHome) return null;
-    const goUp = () => {
-      // 1) a sub-view inside the page (sub-menu, tab detail, person drawer) steps back one level first
-      const main = document.querySelector("main.yai-main");
-      const header = refs.current.back;
-      const subBacks = main ? Array.from(main.querySelectorAll("button[data-yai-back]")).filter((b) => b !== header && isRendered(b)) : [];
-      if (subBacks.length) return subBacks[subBacks.length - 1].click();
-      // 2) the previous page, when there is one in this tab
-      if (location.key && location.key !== "default" && window.history.length > 1) return navigate(-1);
-      // 3) opened directly: up to the module home
-      const parent = parentOf(pathname);
-      if (parent) return navigate(parent);
-      if (header && document.contains(header)) return header.click();
-      return navigate("/");
-    };
     return (
-      <button onClick={goUp} className={iconBtn} title="Back" aria-label="Back">
+      <button onClick={pressUp} className={iconBtn} title="Back" aria-label="Back">
         <ArrowLeft size={18} />
       </button>
     );

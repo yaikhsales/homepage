@@ -279,7 +279,8 @@ const AppLayout = () => {
         }
         // If on a module page (not home page), navigate back
         else if (location.pathname !== "/") {
-          navigate(-1);
+          // one level up, the same rule as the top-bar arrow (Gamini 2026-12-21)
+          if (window.__yaiUpPress) window.__yaiUpPress(); else navigate(-1);
         }
       }
     };
