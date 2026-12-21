@@ -61,11 +61,15 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
+function sessionOn(ev: EventViewData, day: string) {
+  return ev.sessions?.find((s) => day >= s.date && day <= (s.endDate || s.date));
+}
+
 async function drawCard(ev: EventViewData, name: string, code: string, day: string, link: string): Promise<HTMLCanvasElement> {
   // If this day is one of our online Teams sessions, the join details get
   // their own block on the card so the attendee has everything to click
   // straight from their saved image.
-  const session = ev.sessions?.find((s) => s.date === day);
+  const session = sessionOn(ev, day);
   try { await document.fonts?.ready; } catch { /* fine */ }
   const logo = await loadImage("/images/yai-logo.jpg");
 
@@ -106,7 +110,10 @@ async function drawCard(ev: EventViewData, name: string, code: string, day: stri
     const rows: string[] = [`📅  ${dayLabel(day)}`];
     if (sessionTime) rows.push(`🕘  ${sessionTime}`);
     if (sessionVenue) rows.push(`📍  ${sessionVenue}`);
-    for (const c of ev.catering) rows.push(`${ICON[c] || "•"}  ${CATER[c] || c}`);
+    // Coffee and lunch are served at the venue, not to someone joining online.
+    if (session?.mode !== "online") {
+      for (const c of ev.catering) rows.push(`${ICON[c] || "•"}  ${CATER[c] || c}`);
+    }
     for (const r of rows) y = block(r, 34, 500, "rgba(255,255,255,0.92)", 4, y);
     const mapUrl = session?.mapUrl || (session?.mode !== "online" ? ev.mapUrl : "");
     if (mapUrl) {
@@ -115,13 +122,13 @@ async function drawCard(ev: EventViewData, name: string, code: string, day: stri
 
     // Online session: Join link + Meeting ID + Passcode block.
     if (session?.join?.link) {
-      y += 18;
+      y += 24;
       const platform = sessionPlatform(session.join.link);
       const heading = platform === "Teams" ? "MICROSOFT TEAMS" : platform ? platform.toUpperCase() : "JOIN ONLINE";
-      y = block(`💻  ${heading}`, 24, 800, "#93C5FD", 8, y);
-      y = block(session.join.link, 22, 600, "#BFDBFE", 4, y);
-      if (session.join.meetingId) y = block(`ID: ${session.join.meetingId}`, 24, 700, "#FFFFFF", 4, y);
-      if (session.join.passcode) y = block(`Passcode: ${session.join.passcode}`, 24, 700, "#FFFFFF", 4, y);
+      y = block(`💻  ${heading}`, 40, 800, "#93C5FD", 10, y);
+      y = block(session.join.link, 30, 600, "#BFDBFE", 12, y);
+      if (session.join.meetingId) y = block(`ID: ${session.join.meetingId}`, 48, 800, "#FFFFFF", 6, y);
+      if (session.join.passcode) y = block(`Passcode: ${session.join.passcode}`, 48, 800, "#FFFFFF", 6, y);
     }
 
     // Name and the check-in code, the part the door staff look at.
@@ -171,6 +178,8 @@ export function AttendanceCard({ ev, name, code, day, lang }: {
   const [url, setUrl] = useState<string | null>(null);
   const saved = useRef(false);
   const fileName = `yai-attendance-${code}.png`;
+  const join = sessionOn(ev, day)?.join;
+  const platform = sessionPlatform(join?.link);
 
   const save = (href: string) => {
     const a = document.createElement("a");
@@ -205,6 +214,23 @@ export function AttendanceCard({ ev, name, code, day, lang }: {
         <img src={url} alt={`${t("card")} ${code}`} className="mx-auto mt-4 w-full max-w-sm rounded-xl shadow-2xl" />
       ) : (
         <p className="mt-4 text-white/60">…</p>
+      )}
+      {join && (
+        // The card is a picture, so its link cannot be tapped; this one can.
+        <div className="mx-auto mt-4 max-w-sm rounded-xl border border-white bg-white/10 p-4 text-left">
+          <a href={join.link} target="_blank" rel="noopener noreferrer"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#5059C9] px-5 py-3 text-lg font-bold text-white shadow-lg hover:brightness-110">
+            💻 {t("joinMeeting")}{platform ? ` · ${platform}` : ""}
+          </a>
+          {join.meetingId && (
+            <p className="mt-3 text-white"><span className="text-sm text-white/70">{t("meetingId")}</span><br />
+              <span className="select-all text-2xl font-extrabold tracking-wide">{join.meetingId}</span></p>
+          )}
+          {join.passcode && (
+            <p className="mt-2 text-white"><span className="text-sm text-white/70">{t("passcode")}</span><br />
+              <span className="select-all text-2xl font-extrabold tracking-wide">{join.passcode}</span></p>
+          )}
+        </div>
       )}
       <button type="button" disabled={!url} onClick={() => url && save(url)}
         className="mt-4 rounded-full bg-yai-orange px-6 py-2.5 text-[15px] font-bold text-white shadow-lg disabled:opacity-50">

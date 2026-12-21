@@ -56,6 +56,9 @@ const S = {
   home: { en: "Back to home", km: "ត្រឡប់ទៅទំព័រដើម", zh: "返回首页" },
   map: { en: "map ↗", km: "ផែនទី ↗", zh: "地图 ↗" },
   online: { en: "Online · Teams", km: "អនឡាញ · Teams", zh: "线上 · Teams" },
+  joinMeeting: { en: "Join the meeting", km: "ចូលរួមកិច្ចប្រជុំ", zh: "加入会议" },
+  meetingId: { en: "Meeting ID", km: "លេខសម្គាល់កិច្ចប្រជុំ", zh: "会议 ID" },
+  passcode: { en: "Passcode", km: "លេខសម្ងាត់", zh: "密码" },
   onlineWord: { en: "Online", km: "អនឡាញ", zh: "线上" },
   attend: { en: "I will attend — pick one day", km: "ខ្ញុំនឹងចូលរួមថ្ងៃ — ជ្រើសរើសតែមួយថ្ងៃ", zh: "我将参加 — 只选一天" },
   tickDay: {
