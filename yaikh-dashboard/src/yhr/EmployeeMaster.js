@@ -252,6 +252,7 @@ function Drawer({ p, edit, onClose, onSave, sections, lines }) {
                 <Card icon={Wallet} title="Payslips" tone="text-orange-600">
                   <div className="text-sm text-slate-600">{fresh ? "First payslip after the first pay run." : "Monthly payslips from Payroll."}</div>
                   <button onClick={() => navigate("/dashboard/my-payslip")} className="mt-2 text-[13px] font-bold text-blue-600 hover:underline">Payslip history ›</button>
+                  <button onClick={() => navigate(`/dashboard/benefit-profile?tab=employee&emp=${encodeURIComponent(p.no)}`)} className="mt-2 ml-3 text-[13px] font-bold text-indigo-600 hover:underline">Benefits ›</button>
                 </Card>
                 <Card icon={GraduationCap} title="Training & discipline" tone="text-rose-600">
                   <Row k="Induction" v="Completed" /><Row k="Courses this year" v={fresh ? 1 : 1 + (h % 3)} /><Row k="Warnings" v={!fresh && (h >> 7) % 7 === 0 ? 1 : 0} />

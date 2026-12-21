@@ -16,6 +16,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, FileText, Video, Search, TrendingUp, RotateCcw, Pencil, History, X } from "lucide-react";
 import VideoViewer from "../components/VideoViewer";
 import DocumentViewer from "../components/DocumentViewer";
+import BenefitContract from "./benefit-contract";
 
 const COMPANY = "TEST FACTORY CO LTD";
 const REASONS = ["Annual increment", "Performance", "Promotion", "Correction"];
@@ -30,6 +31,9 @@ export default function BenefitProfile({ onBack }) {
   const navigate = useNavigate();
   const location = useLocation();
   const side = new URLSearchParams(location.search).get("group") === "indirect" ? "indirect" : "direct";
+  // Tabs (Gamini 2026-12-21): By contract type (default) · Employee benefits · People & packages (the per-person pay editor below).
+  const tab = ["contract", "employee", "people"].includes(new URLSearchParams(location.search).get("tab")) ? new URLSearchParams(location.search).get("tab") : "contract";
+  const setTab = (t) => { const sp = new URLSearchParams(location.search); sp.set("tab", t); if (t !== "employee") sp.delete("emp"); navigate(`${location.pathname}?${sp}`, { replace: true }); };
   const [team, setTeam] = useState("");
   const [loadErr, setLoadErr] = useState("");
   const [deps, setDeps] = useState(null);
@@ -48,7 +52,7 @@ export default function BenefitProfile({ onBack }) {
     setDept((cur) => (d.departments.some((g) => g.dept === cur) ? cur : d.departments[0]?.dept || ""));
   }).catch((e) => { setLoadErr(e?.message && !/JSON|fetch/i.test(e.message) ? e.message : "Could not load the people list."); setDeps((cur) => cur || []); }), [side]);
   const retry = () => { setLoadErr(""); setDeps(null); load(); };
-  const switchSide = (g) => { setDeps(null); setOpen(null); setQ(""); setTeam(""); setTicked(new Set()); navigate(`${location.pathname}?group=${g}`, { replace: true }); };
+  const switchSide = (g) => { setDeps(null); setOpen(null); setQ(""); setTeam(""); setTicked(new Set()); navigate(`${location.pathname}?group=${g}&tab=${tab}`, { replace: true }); };
   useEffect(() => { load(); }, [load]);
 
   const handleBack = () => (onBack ? onBack() : navigate(-1));
@@ -89,7 +93,13 @@ export default function BenefitProfile({ onBack }) {
           </div>
         </div>
       </div>
-      <div className="flex-1 min-h-0 flex max-md:flex-col bg-slate-50/40">
+      <div className="px-3 md:px-4 lg:px-6 py-2 border-b border-slate-100 bg-white shrink-0 flex items-center gap-1 md:gap-2 overflow-x-auto">
+        {[["contract", "By contract type"], ["employee", "Employee benefits"], ["people", "People & packages"]].map(([k, l]) => (
+          <button key={k} onClick={() => setTab(k)} className={`shrink-0 px-3 py-1.5 rounded-lg text-sm font-bold whitespace-nowrap ${tab === k ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100"}`}>{l}</button>
+        ))}
+      </div>
+      {tab !== "people" && <BenefitContract tab={tab} side={side} />}
+      <div className={`flex-1 min-h-0 flex max-md:flex-col bg-slate-50/40 ${tab !== "people" ? "hidden" : ""}`}>
         <aside className="w-52 shrink-0 border-r border-slate-100 bg-white overflow-y-auto p-2 space-y-1 max-md:w-full max-md:border-r-0 max-md:border-b max-md:flex max-md:items-center max-md:gap-1 max-md:space-y-0 max-md:overflow-x-auto max-md:overflow-y-hidden">
           {loadErr ? (
             <div className="m-1 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 space-y-2">
