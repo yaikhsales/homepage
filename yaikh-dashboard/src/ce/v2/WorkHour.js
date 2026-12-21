@@ -9,7 +9,7 @@
 // worker names are kept in this browser (localStorage). Written with React.createElement.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { h, Shell, Heading, Card, Btn, Input, Select, Table, Modal, useToast, fmt, daysAgo } from "./kit";
+import { h, Shell, Heading, Card, Btn, Input, Select, Table, Modal, useToast, fmt, daysAgo, hash, ST_OPS } from "./kit";
 import { PHASES, PH_COL, cyclesFromStudy } from "./workHourCore";
 
 const BASE = "/dashboard/ce/operation-video";
@@ -19,16 +19,16 @@ const PH_NAME = { pick: "Pick", sew: "Sew", adjust: "Adjust", place: "Place" };
 // ---------------------------------------------------------------------------------------------------
 // the factory's own station clips (overhead camera, no faces) and who was filmed (made-up names)
 const CLIP = {
-  IE17: { worker: "Chan Sophea", by: "IE Dara", day: 5, start: [8, 41] },
-  IE21: { worker: "Keo Dalin", by: "IE Sreyleak", day: 1, start: [14, 12] },
-  IE19: { worker: "Lim Rachana", by: "IE Vuthy", day: 6, start: [9, 26] },
-  IE20: { worker: "Sok Pisey", by: "IE Vuthy", day: 2, start: [15, 48] },
+  IE17: { worker: "Chan Sophea", by: "IE Dara" },
+  IE21: { worker: "Keo Dalin", by: "IE Sreyleak" },
+  IE19: { worker: "Lim Rachana", by: "IE Vuthy" },
+  IE20: { worker: "Sok Pisey", by: "IE Vuthy" },
 };
 // operations with the same name and machine are one process
 const PROCS = [
-  { id: "TF-OP-0058", code: "TF-OP-0058 · TF-OP-0059", op: "Topstitch – Front Piece – Single Needle Lockstitch (SNLS) – 10–12 Stitches", machine: "Single Needle Lockstitch (SNLS)", garment: "Polo", clips: ["IE19", "IE20"], std: "IE19" },
-  { id: "TF-OP-0061", code: "TF-OP-0061", op: "Hem – Sleeve – Cylinder-bed Coverstitch (Kingtex) – 3 Needle", machine: "Cylinder-bed Coverstitch (Kingtex)", garment: "T-Shirt", clips: ["IE17"], std: "IE17" },
-  { id: "TF-OP-0064", code: "TF-OP-0064 · TF-OP-0065", op: "Topstitch – Neck Binding – Cylinder-bed Coverstitch (Kingtex) – 2 Needle", machine: "Cylinder-bed Coverstitch (Kingtex)", garment: "T-Shirt", clips: ["IE21"], std: "IE21" },
+  { id: "TF-OP-0058", code: "TF-OP-0058 · TF-OP-0059", op: "Topstitch – Front Piece – Single Needle Lockstitch (SNLS) – 10–12 Stitches", machine: "Single Needle Lockstitch (SNLS)", garment: "Polo", clips: ["IE19", "IE20"], std: "IE19", workers: ["Lim Rachana", "Sok Pisey", "Phan Sreymom", "Touch Vanna"] },
+  { id: "TF-OP-0061", code: "TF-OP-0061", op: "Hem – Sleeve – Cylinder-bed Coverstitch (Kingtex) – 3 Needle", machine: "Cylinder-bed Coverstitch (Kingtex)", garment: "T-Shirt", clips: ["IE17"], std: "IE17", lib: "OP-0007", workers: ["Chan Sophea", "Nhem Kunthea", "Ouk Sokha"] },
+  { id: "TF-OP-0064", code: "TF-OP-0064 · TF-OP-0065", op: "Topstitch – Neck Binding – Cylinder-bed Coverstitch (Kingtex) – 2 Needle", machine: "Cylinder-bed Coverstitch (Kingtex)", garment: "T-Shirt", clips: ["IE21"], std: "IE21", lib: "OP-0003", workers: ["Keo Dalin", "Prak Sothy", "Yim Chenda", "Sam Bopha"] },
 ];
 const ALLOW = 0.15; // personal + fatigue allowance on the standard video's mean cycle → SMV
 
@@ -60,23 +60,35 @@ const clock = (mins) => Math.floor(mins / 60) + ":" + String(Math.floor(mins % 6
 // a process with its videos (cycles), each with a recorded date / time from the clip's filming time
 const buildProc = (p, clips, rev) => {
   const del = ls.get("deleted", []), names = ls.get("workers", {});
+  // every measured cycle gets its own recorded day (last 7 days) and time (07:00–17:00), like a week of
+  // IE Mobile recordings: the slower cycles land early morning or just after lunch, the faster ones mid-shift
+  const all = [];
+  p.clips.forEach((cid) => { const c = clips[cid]; if (c) c.cycles.forEach((cy) => all.push({ cy, cid })); });
+  const order = all.slice().sort((a, b) => a.cy.cyc - b.cy.cyc);
+  const SLOW = [[7.05, 8.4], [13.0, 13.9]], FAST = [[8.6, 11.6], [14.1, 16.8]];
   const videos = [];
-  p.clips.forEach((cid) => {
-    const c = clips[cid]; const meta = CLIP[cid]; if (!c) return;
-    c.cycles.forEach((cy) => {
-      if (del.includes(cy.id)) return;
-      const m = meta.start[0] * 60 + meta.start[1] + cy.from / 60;
-      videos.push({ ...cy, url: PUB + "/cv/ie/" + cid + ".mp4", poster: PUB + "/cv/ie/" + cid + ".jpg", date: daysAgo(meta.day), time: clock(m), hr: m / 60,
-        worker: names[cy.id] || meta.worker, by: meta.by, op: p.id });
-    });
+  order.forEach(({ cy, cid }, i) => {
+    if (del.includes(cy.id)) return;
+    const r = (k) => hash(cy.id + k);
+    const slow = i >= order.length * 0.6, mid = !slow && i >= order.length * 0.3;
+    const win = (slow ? SLOW : mid ? [[8.2, 9.4], [12.9, 14.6], [16.0, 16.9]] : FAST);
+    const w = win[Math.floor(r("w") * win.length)];
+    const hr = w[0] + r("h") * (w[1] - w[0]);
+    const day = (Math.floor(r("d") * 7) + i) % 7;
+    const ws = p.workers || [CLIP[cid].worker];
+    videos.push({ ...cy, url: PUB + "/cv/ie/" + cid + ".mp4", poster: PUB + "/cv/ie/" + cid + ".jpg", date: daysAgo(day), time: clock(hr * 60), hr,
+      worker: names[cy.id] || (cid === p.std && cy.n === 1 ? CLIP[cid].worker : ws[Math.floor(r("p") * ws.length)]), by: CLIP[cid].by, op: p.id });
   });
+  videos.sort((a, b) => (b.date + b.time.padStart(5, "0")).localeCompare(a.date + a.time.padStart(5, "0")));
   const std = clips[p.std] && clips[p.std].cycles.length ? clips[p.std].cycles : null;
-  const smvS = std ? (std.reduce((q, c) => q + c.cyc, 0) / std.length) * (1 + ALLOW) : null;
+  const libOp = p.lib ? ST_OPS.find((o) => o.code === p.lib && o.smv != null) : null;
+  const smvS = libOp ? libOp.smv * 60 : std ? (std.reduce((q, c) => q + c.cyc, 0) / std.length) * (1 + ALLOW) : null;
+  const smvSrc = libOp ? { lib: true, code: libOp.code, op: libOp.op, machine: libOp.machine } : { lib: false };
   const cs = videos.map((v) => v.cyc).sort((a, b) => a - b);
   const benchId = ls.get("bench-" + p.id, null);
   const bench = videos.find((v) => v.id === benchId) || null;
   const pending = p.clips.filter((cid) => !clips[cid] || !clips[cid].cycles.length);
-  return { ...p, videos, smvS, fastest: cs[0], median: cs.length ? cs[Math.floor(cs.length / 2)] : null, bench, pending, rev,
+  return { ...p, videos, smvS, smvSrc, fastest: cs[0], median: cs.length ? cs[Math.floor(cs.length / 2)] : null, bench, pending, rev,
     last: videos.map((v) => v.date + " " + v.time).sort().pop() || "—" };
 };
 
@@ -125,12 +137,12 @@ const WorkHourList = () => {
         ],
         rows,
       })),
-    h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Every video is one work cycle the AI Motion engine (MediaPipe hand tracking) found in the station clips; cycle time = one Pick-to-Place rhythm. SMV = the standard video's mean cycle + 15% allowance."));
+    h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Every video is one work cycle the AI Motion engine (MediaPipe hand tracking) found in the station clips; cycle time = one Pick-to-Place rhythm. SMV = the Standard Time Library value when the operation is in it, otherwise the standard video's mean cycle + 15% allowance."));
 };
 
 // ---------------------------------------------------------------------------------------------------
 // one cycle played from its clip: starts at the cycle's start and stops at its end
-const CyclePlayer = ({ v, tag, color, playRef, onTime, height = 300 }) => {
+const CyclePlayer = ({ v, tag, color, playRef, onTime, height = 300, autoPlay = false }) => {
   const ref = useRef(null);
   const [t, setT] = useState(0);
   useEffect(() => {
@@ -142,11 +154,14 @@ const CyclePlayer = ({ v, tag, color, playRef, onTime, height = 300 }) => {
       if (el.currentTime < v.from - 0.3) toStart();
       setT(x); if (onTime) onTime(x);
     };
-    el.addEventListener("loadedmetadata", toStart); el.addEventListener("timeupdate", tick); el.addEventListener("seeked", tick);
+    let started = false;
+    const go = () => { if (!autoPlay || started) return; started = true; el.muted = true; toStart(); const pr = el.play(); if (pr && pr.catch) pr.catch(() => { /* blocked: the user presses play */ }); };
+    el.addEventListener("loadedmetadata", toStart); el.addEventListener("timeupdate", tick); el.addEventListener("seeked", tick); el.addEventListener("canplay", go);
     if (el.readyState >= 1) toStart();
+    if (el.readyState >= 3) go();
     let raf = 0; const loop = () => { if (!el.paused) tick(); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
     if (playRef) playRef.current = { play: () => { el.currentTime = v.from; return el.play(); }, seek: (x) => { el.currentTime = v.from + x; }, pause: () => el.pause(), el };
-    return () => { cancelAnimationFrame(raf); el.removeEventListener("loadedmetadata", toStart); el.removeEventListener("timeupdate", tick); el.removeEventListener("seeked", tick); };
+    return () => { cancelAnimationFrame(raf); el.removeEventListener("loadedmetadata", toStart); el.removeEventListener("timeupdate", tick); el.removeEventListener("seeked", tick); el.removeEventListener("canplay", go); };
   }, [v.id]); // eslint-disable-line react-hooks/exhaustive-deps
   return h("div", { className: "relative rounded-xl overflow-hidden bg-black" },
     h("video", { ref, src: v.url, poster: v.poster, muted: true, playsInline: true, controls: true, preload: "auto", className: "w-full block object-contain bg-black", style: { height } }),
@@ -155,7 +170,7 @@ const CyclePlayer = ({ v, tag, color, playRef, onTime, height = 300 }) => {
 };
 
 const PlayModal = ({ v, onClose }) => !v ? null : h(Modal, { open: true, onClose, title: v.op + " · " + v.worker + " · " + fmt(v.cyc, 1) + " s", width: 720 },
-  h(CyclePlayer, { v, height: 360 }),
+  h(CyclePlayer, { v, height: 360, autoPlay: true }),
   h("div", { className: "mt-3" }, h(Lanes, { rows: [{ v, color: "#2563eb", tag: "▶" }], t: null })),
   h("p", { className: "mt-2 text-[11px] text-gray-500" }, v.clip + " · " + fmt(v.from, 1) + "–" + fmt(v.to, 1) + " s of the clip · recorded " + v.date + " " + v.time));
 
@@ -215,7 +230,9 @@ const WorkHourDetail = ({ id }) => {
           : h("div", { className: "text-[13px] text-gray-600" }, "No benchmark video yet. Click a dot in the scatter plot, then ", h("b", null, "Set as benchmark"), ".",
             p.videos.length ? h("div", { className: "mt-2" }, h(Btn, { onClick: () => setBench(p.videos.slice().sort((a, b) => a.cyc - b.cyc)[0]) }, h("span", null, "Use the fastest"), h("span", null, "(" + fmt(p.fastest, 1) + " s)"))) : null)),
       h(Card, { title: "Process Standard Video", right: h("span", { className: "text-[10.5px] text-gray-400" }, "the video the current SMV was studied from") },
-        stdV.length ? h("div", { className: "text-[13px] text-gray-700" }, "SMV ", h("b", null, fmt(p.smvS, 1) + " s"), " (" + fmt(p.smvS / 60, 3) + " min) — ", h("span", null, "studied in AI Motion from"), " " + p.std + " · " + CLIP[p.std].worker + ": " + stdV.length + " ", h("span", null, "cycles, mean"), " " + fmt(p.smvS / (1 + ALLOW), 1) + " s ", h("span", null, "+ 15% allowance."),
+        stdV.length ? h("div", { className: "text-[13px] text-gray-700" }, "SMV ", h("b", null, fmt(p.smvS, 1) + " s"), " (" + fmt(p.smvS / 60, 3) + " min) — ",
+          p.smvSrc.lib ? h("span", null, h("span", { className: "rounded bg-emerald-50 px-1.5 text-[11px] font-semibold text-emerald-700" }, "Standard Time Library"), " " + p.smvSrc.code + " · " + p.smvSrc.op + " · " + (p.smvSrc.machine || ""))
+            : h("span", null, h("span", { className: "rounded bg-violet-50 px-1.5 text-[11px] font-semibold text-violet-700" }, "AI Motion study"), " ", h("span", null, "studied in AI Motion from"), " " + p.std + ": " + stdV.length + " ", h("span", null, "cycles, mean"), " " + fmt(p.smvS / (1 + ALLOW), 1) + " s ", h("span", null, "+ 15% allowance.")),
           h("div", { className: "mt-2 flex gap-1.5" }, h(Btn, { small: true, tone: "blue", onClick: () => setPlay(p.videos.find((v) => v.clip === p.std) || null) }, "▶ Play"), h("button", { onClick: () => navigate(BASE + "/analysis"), className: "text-[13px] font-semibold text-orange-600" }, "Study it in AI Motion ›")))
           : h("div", { className: "text-[13px] text-gray-600" }, "No Process Standard video yet.", h("button", { onClick: () => navigate(BASE + "/analysis"), className: "ml-2 text-[13px] font-semibold text-orange-600" }, "Study it in AI Motion ›")))),
     p.pending.length ? h("div", { className: "mb-3 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-[12.5px] text-orange-800" }, p.pending.join(", ") + " not analysed yet in this browser — open it in ", h("a", { onClick: () => navigate(BASE + "/analysis"), className: "underline font-semibold cursor-pointer" }, "AI Motion"), " and its cycles appear here.") : null,
