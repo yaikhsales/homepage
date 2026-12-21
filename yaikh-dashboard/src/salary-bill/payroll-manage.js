@@ -9,7 +9,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, Banknote, CalendarDays, ChevronDown, ChevronUp, FileSpreadsheet, ShieldCheck, AlertTriangle, Trash2, Eye, X, Upload, CheckCircle2, Loader2, History,
+  Banknote, CalendarDays, ChevronDown, ChevronUp, ShieldCheck, AlertTriangle, Trash2, Eye, X, Upload, CheckCircle2, Loader2, History,
 } from "lucide-react";
 import { API_RUNS, COMPANY, loadMonth, buildLines, totalsOf, ymLabel, money, atLabel, SIGNERS } from "./payroll-lines";
 
@@ -69,7 +69,9 @@ export default function PayrollManage({ onBack }) {
   useEffect(() => {
     fetch("/api/hr-departments").then((r) => r.json()).then((d) => setDepts(((d?.ok && d.items) || []).map((x) => ({ name: x.name, group: x.group === "direct" ? "direct" : "indirect" })))).catch(() => {});
   }, []);
-  useEffect(() => { if (!toast) return undefined; const t = setTimeout(() => setToast(null), 9000); return () => clearTimeout(t); }, [toast]);
+  useEffect(() => { if (!toast) return undefined; const t = setTimeout(() => setToast(null), 15000); return () => clearTimeout(t); }, [toast]);
+  // warm the month's inputs (staff, pay profiles, attendance …; memoised 90 s) so Generate takes ~1 s
+  useEffect(() => { if (/^\d{4}-\d{2}$/.test(ym)) loadMonth(ym).catch(() => {}); }, [ym]);
 
   const settings = feed?.settings;
   const scopeOpts = useMemo(() => [
@@ -159,14 +161,13 @@ export default function PayrollManage({ onBack }) {
       <div className="flex-1 overflow-y-auto px-3 md:px-6 py-4 space-y-4">
         {/* header */}
         <div className="flex flex-wrap items-center gap-3">
-          {onBack && <button onClick={onBack} className="flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20"><ArrowLeft size={14} /> Back</button>}
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow"><Banknote size={22} /></div>
           <div className="min-w-0">
             <h1 className="text-xl md:text-2xl font-black text-white leading-tight">Payroll Management</h1>
             <div className="text-xs text-indigo-200">Generate and manage monthly salary records for your workforce · {COMPANY}</div>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <button onClick={() => setShowImport(true)} className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow hover:bg-slate-50"><FileSpreadsheet size={15} className="text-emerald-600" /> Import Historical</button>
+            <button onClick={() => setShowImport(true)} className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow hover:bg-slate-50"><Upload size={15} className="text-emerald-600" /> Import Historical</button>
             <button onClick={() => setShowHub(true)} className="relative flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow hover:bg-slate-50"><ShieldCheck size={15} className="text-indigo-600" /> Approval Hub
               {waiting.length > 0 && <span className="ml-1 rounded-full bg-amber-500 px-1.5 text-[10px] text-white">{waiting.length}</span>}
             </button>

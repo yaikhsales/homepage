@@ -9,7 +9,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import PayrollManage, { StepDots, PERIOD_NAME } from "./payroll-manage";
 import { slipFromLine } from "../yhr/payslip-viewer";
-import { ArrowLeft, ChevronDown, ChevronRight, FileSpreadsheet, Lock, Printer, Settings2, Sparkles, X, CheckCircle2, Users, Wallet, Receipt, AlertTriangle } from "lucide-react";
+import { Banknote, ChevronDown, ChevronRight, FileSpreadsheet, Lock, Printer, Settings2, Sparkles, X, CheckCircle2, Users, Wallet, Receipt, AlertTriangle } from "lucide-react";
 import {
   API_RUNS, COMPANY, loadMonth, buildLines, totalsOf, byDept, PERIOD_LABEL, PERIOD_KM, GROUP_LABEL, GROUP_KM, ymLabel, dLabel, atLabel,
   money, money0, SIGNERS, monthsAround, DIRECT_TREE, placeOf, headcountCheck, ALW_LABEL,
@@ -300,7 +300,7 @@ function Payroll({ batch, onManage }) {
     <div className="fixed inset-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden">
       {batch && (
         <div className="px-4 lg:px-6 py-2.5 bg-[#0b1530] text-white flex flex-wrap items-center gap-3 shrink-0">
-          <button onClick={onManage} className="flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold hover:bg-white/20"><ArrowLeft size={14} /> Payroll Management</button>
+          <button onClick={onManage} className="flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold hover:bg-white/20"><Banknote size={14} /> Payroll Management</button>
           <div className="min-w-0">
             <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-200">Review batch · {ym && ymLabel(ym)}</div>
             <div className="text-lg font-black leading-tight">{batchDoc?.identity || `TFC-${(batch.dept || group).toUpperCase().replace(/&/g, "AND").replace(/[^A-Z0-9]+/g, "-")}`} <span className="text-sm font-bold text-indigo-200">· {PERIOD_NAME[period] || PERIOD_LABEL[period]}</span></div>
