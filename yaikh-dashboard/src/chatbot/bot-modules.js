@@ -810,8 +810,8 @@ const PhoneFrame = ({
     
     // Get current language info - use local state for reactivity
     const selectedLanguageCode = currentLanguageCode;
-    // chip / page labels in the PA's language: the site dictionary first, then the CE phrase list (counts kept)
-    const paLabel = (s) => { const a = t(s); if (a !== s) return a; return ceTranslate(currentLanguageCode === 'kh' ? 'km' : currentLanguageCode === 'ch' ? 'zh' : 'en', s); };
+    // chip / page labels in the PA's language: the factory phrase list first (Balance = line balance, not money), then the site dictionary
+    const paLabel = (s) => { const c = ceTranslate(currentLanguageCode === 'kh' ? 'km' : currentLanguageCode === 'ch' ? 'zh' : 'en', s); return c !== s ? c : t(s); };
     const selectedLanguageObj = languages.find(lang => lang.code === selectedLanguageCode) || languages[0];
     const selectedLanguage = currentLanguageName || selectedLanguageObj.name;
     
