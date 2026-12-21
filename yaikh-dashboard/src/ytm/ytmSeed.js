@@ -98,9 +98,9 @@ export const CONDITIONS = ["Good", "Fair", "Poor"];
 // ---------- buildings, lines, stations ----------
 export const BUILDINGS = [
   { id: "WH", name: "ឃ្លាំងម៉ាស៊ីន 衣车仓库", en: "Machine Warehouse", area: "Warehouse", lines: ["Machine Warehouse A", "Machine Warehouse B", "Machine Warehouse C"] },
-  { id: "A", name: "អគារ A - A 区", en: "Building A", area: "Sewing", lines: Array.from({ length: 10 }, (_, i) => "Line " + (i + 1)) },
-  { id: "B", name: "អគារ B - B 区", en: "Building B", area: "Sewing", lines: Array.from({ length: 10 }, (_, i) => "Line " + (i + 11)) },
-  { id: "C", name: "អគារ C - C 区", en: "Building C", area: "Sewing", lines: Array.from({ length: 10 }, (_, i) => "Line " + (i + 21)) },
+  { id: "A", name: "អគារ A - A 区", en: "Building A", area: "Sewing", lines: ["Line 1", "Line 2", "Line 3"] },
+  { id: "B", name: "អគារ B - B 区", en: "Building B", area: "Sewing", lines: ["Line 4", "Line 5"] },
+  { id: "C", name: "អគារ C - C 区", en: "Building C", area: "Sewing", lines: ["Line 6", "Line 7"] },
   { id: "D", name: "អគារ D - D 区", en: "Building D", area: "Cutting · Heat transfer · Packing · Sample", lines: ["Cutting", "Heat Transfer", "Packing", "Sample Room", "QA Room", "Utility"] },
   { id: "SC", name: "ឃ្លាំងអេតចាយ 报废仓库", en: "Scrap Warehouse", area: "Scrap", lines: ["Scrap"] },
 ];
@@ -130,7 +130,7 @@ MECHANICS.forEach((m) => { if (m.building === "All") m.lines = ["All lines"]; el
 const REP = ["Srey Leakhena", "Chea Sreypov", "Dy Sokunthea", "Mean Chanthy", "Phal Sreymom", "Kong Rachana", "Tep Sophorn", "Ung Malika", "Sao Kunthea", "Long Sreyneang",
   "Meas Davy", "Yous Lina", "Chhay Sopheak", "Rin Chanmony", "Pov Sreyroth", "Kao Vanny", "Thy Somaly", "Hak Pisey", "Nuon Sreyka", "Oum Raksa",
   "Bun Kanika", "Soy Sreylin", "Huot Chenda", "Sim Nita", "Loch Bopha", "Nhim Sokleng", "Vy Channary", "Khiev Rotha", "Eng Sreyda", "Moeun Tola"];
-export const REPORTERS = REP.map((name, i) => ({ id: "TF" + (5100 + i * 7), name, role: i % 5 === 0 ? "QC Inspector" : "Line Leader", line: "Line " + ((i % 30) + 1) }));
+export const REPORTERS = REP.map((name, i) => ({ id: "TF" + (5100 + i * 7), name, role: i % 5 === 0 ? "QC Inspector" : "Line Leader", line: "Line " + ((i % 7) + 1) }));
 export const DEMO_USER = { id: "TF0001", name: "Demo User", role: "Factory Manager" };
 
 export const SUPPLIERS = [
@@ -162,7 +162,7 @@ export function buildSeed(now = Date.now()) {
     const r = R(); const owned = r < 0.76 ? "Buy" : r < 0.95 ? "Rent" : "Lend";
     const entry = isoDay(today0 - ri(owned === "Buy" ? 300 : 20, owned === "Buy" ? 2400 : 400) * DAY);
     // last PM inside its interval for ~94 % of machines; ~6 % are late by 1–12 days
-    const late = s.powered && R() < 0.06;
+    const late = s.powered && R() < 0.045;
     const lastPm = isoDay(today0 - (late ? s.pmDays + ri(1, 12) : ri(0, s.pmDays - 1)) * DAY);
     const m = {
       no: `TF-${sub}-${pad(seq[sub], 5)}`, sub, type: s.type, brand, model, serial: (brand.slice(0, 2) + pad(ri(100000, 999999), 6)).toUpperCase(),
@@ -174,9 +174,9 @@ export function buildSeed(now = Date.now()) {
     };
     machines.push(m); return m;
   };
-  // sewing lines: 10–13 machines each, two rows of stations, a typical knit line recipe
+  // 7 sewing lines (L01–L07, ~23 sewers each): 23–30 machines each, two rows of stations, a typical knit line recipe
   BUILDINGS.filter((b) => ["A", "B", "C"].includes(b.id)).forEach((b) => b.lines.forEach((line) => {
-    const n = ri(10, 13); const used = new Set();
+    const n = ri(23, 30); const used = new Set();
     for (let k = 0; k < n; k++) {
       let stn; do { stn = ri(1, STATIONS); } while (used.has(stn)); used.add(stn);
       mk(wpick(sgW).code, b.id, line, st(stn));
@@ -189,7 +189,7 @@ export function buildSeed(now = Date.now()) {
     ["Utility", ["NPCR", "NPCR", "NPGR", "NPAC", "NPAC", "NPAC", "NPDM", "NPDM", "WGWM", "POCB"]]].forEach(([line, subs]) =>
     subs.forEach((sub) => mk(sub, "D", line, "")));
   // warehouse stock (remain), spare areas in A–C, scrap
-  [["Machine Warehouse A", 30], ["Machine Warehouse B", 26], ["Machine Warehouse C", 16]].forEach(([line, n]) => { for (let k = 0; k < n; k++) mk(wpick(sgW).code, "WH", line, ""); });
+  [["Machine Warehouse A", 34], ["Machine Warehouse B", 28], ["Machine Warehouse C", 22]].forEach(([line, n]) => { for (let k = 0; k < n; k++) mk(wpick(sgW).code, "WH", line, ""); });
   ["A", "B", "C"].forEach((b) => { for (let k = 0; k < 4 + ri(0, 3); k++) mk(wpick(sgW).code, b, "Spare Area", "", { usage: "Remain" }); });
   for (let k = 0; k < 6; k++) mk(wpick(sgW).code, "SC", "Scrap", "", { active: "Inactive" });
   // bins: [building, block, bins, capacity] — machines of each block fill its bins in order
@@ -235,7 +235,7 @@ export function buildSeed(now = Date.now()) {
   }
   repairs.forEach((r) => { r.reporterId = (REPORTERS.find((x) => x.name === r.reporter) || {}).id; });
   // live tickets: 2 waiting, 2 being repaired (timers run from these times)
-  const live = [[sewing[17], "SM2", 3], [sewing[88], "SM3", 9], [sewing[140], "SM7", 7, true], [sewing[201], "SM4", 14, true]];
+  const live = [[sewing[17], "SM2", 3], [sewing[61], "SM3", 9], [sewing[104], "SM7", 7, true], [sewing[150], "SM4", 14, true]];
   live.forEach(([m, pc, mins, started], i) => {
     const t = now - mins * 60000; const mech = lineMechs(m.line)[0];
     repairs.push({ id: "RT-" + dayKey().replace(/-/g, "").slice(2) + "-" + pad(++rn, 4), machine: m.no, sub: m.sub, problem: pc, solution: "", reporter: REPORTERS[(i * 7) % 30].name, reporterId: REPORTERS[(i * 7) % 30].id,
@@ -271,7 +271,7 @@ export function buildSeed(now = Date.now()) {
   const needles = repairs.filter((r) => r.problem === "SM4").slice(-40).map((r, i) => ({ id: "BN-" + pad(i + 1, 4), machine: r.machine, line: r.line, station: r.station, at: r.reportedAt, pieces: R() < 0.95 ? "All pieces found" : "1 piece missing — garments held & metal-detected", reporter: r.reporter, mechanic: r.mechanic, qc: pick(REPORTERS.filter((x) => x.role === "QC Inspector")).name })).reverse();
 
   // ---------- stock-take sessions ----------
-  const stockTakes = [["A", "Line 3", "SG", 6], ["B", "Line 14", "SG", 13], ["WH", "", "SG", 20], ["D", "Cutting", "CG", 34]].map(([b, line, type, ago], i) => {
+  const stockTakes = [["A", "Line 3", "SG", 6], ["B", "Line 4", "SG", 13], ["WH", "", "SG", 20], ["D", "Cutting", "CG", 34]].map(([b, line, type, ago], i) => {
     const exp = machines.filter((m) => m.building === b && (!line || m.line === line) && m.type === type);
     const missing = exp.filter(() => R() < 0.04).map((m) => m.no);
     return { id: "STK-" + pad(i + 1, 4), date: isoDay(today0 - ago * DAY), building: b, line, type, by: pick(mechs).name, expected: exp.map((m) => m.no), scanned: exp.map((m) => m.no).filter((x) => !missing.includes(x)), status: "Completed" };
@@ -279,7 +279,7 @@ export function buildSeed(now = Date.now()) {
 
   // ---------- temporary line assignments ----------
   const temps = Array.from({ length: 7 }, (_, i) => {
-    const m = machines.filter((x) => x.building === "WH")[i * 3]; const tl = "Line " + ri(1, 30);
+    const m = machines.filter((x) => x.building === "WH")[i * 3]; const tl = "Line " + ri(1, 7);
     return { id: "TMP-" + pad(i + 1, 4), machine: m.no, sub: m.sub, remain: machines.filter((x) => x.building === "WH" && x.sub === m.sub).length, building: lineBuilding(tl), line: tl, by: pick(mechs).name, at: today0 - ri(0, 9) * DAY, status: i < 2 ? "Pending" : i < 5 ? "Assigned" : "Returned" };
   });
 
@@ -319,11 +319,11 @@ export function buildSeed(now = Date.now()) {
 
   // ---------- assisted automation methods (ideas / plans) ----------
   const plans = [
-    ["Auto hemming template for sleeve hem", 62, 86, "Saves 0.08 SAM per piece on Line 12", "Completed"], ["Folder attachment for neck binding", 55, 80, "One less operator on Line 3 binding", "In Progress"],
+    ["Auto hemming template for sleeve hem", 62, 86, "Saves 0.08 SAM per piece on Line 5", "Completed"], ["Folder attachment for neck binding", 55, 80, "One less operator on Line 3 binding", "In Progress"],
     ["Pocket setter template (jogger side pocket)", 48, 75, "Even quality, 20 % faster", "In Progress"], ["Elastic auto-joiner on waistband", 50, 82, "Removes manual elastic joint", "Planning"],
     ["Laser-cut template for placket", 0, 0, "Needs template cutter time", "Have Problem"], ["Magnetic seam guide for overlock", 70, 84, "Fewer re-works on side seam", "Completed"],
     ["Auto thread trimmer retrofit (old lockstitch)", 60, 78, "Cuts trimming time", "Draft"], ["Puller on flat-seamer for leggings", 58, 81, "Straighter seams, less fatigue", "Planning"],
-  ].map(([title, before, after, gain, status], i) => ({ id: "PP-" + pad(i + 1, 4), title, by: pick([...MECHANICS.slice(0, 5).map((m) => m.name), "IE Dara", "IE Vuthy"]), before, after, gain, status, target: isoDay(today0 + ri(-30, 60) * DAY), likes: ri(0, 14), type: pick(["Template", "Attachment", "Machine upgrade", "Jig"]), line: "Line " + ri(1, 30), desc: "Idea logged by the mechanic team; before vs after use % measured on one style." }));
+  ].map(([title, before, after, gain, status], i) => ({ id: "PP-" + pad(i + 1, 4), title, by: pick([...MECHANICS.slice(0, 5).map((m) => m.name), "IE Dara", "IE Vuthy"]), before, after, gain, status, target: isoDay(today0 + ri(-30, 60) * DAY), likes: ri(0, 14), type: pick(["Template", "Attachment", "Machine upgrade", "Jig"]), line: "Line " + ri(1, 7), desc: "Idea logged by the mechanic team; before vs after use % measured on one style." }));
 
   // ---------- mechanic evaluations ----------
   const evals = mechs.map((m, i) => ({ id: "EV-" + pad(i + 1, 4), mechanicId: m.id, mechanic: m.name, line: m.lines.slice(0, 2).join(" ") || m.building, period: dayKey().slice(0, 7), progress: ri(60, 100), score: ri(68, 97), status: i % 4 === 0 ? "Draft" : "Submitted" }));
@@ -343,8 +343,8 @@ export function buildSeed(now = Date.now()) {
     { id: 1, at: now - 3 * 60000, text: "Waiting Repair — machine reported on a sewing line", link: "/" },
     { id: 2, at: now - 26 * 60000, text: "Oil leak reported — check the dashboard list", link: "/" },
     { id: 3, at: now - 4 * 3600000, text: "Machine request waiting for your review", link: "/requests/review" },
-    { id: 4, at: now - 22 * 3600000, text: "Stock take completed — Building B Line 14", link: "/report/machine-stock-take" },
+    { id: 4, at: now - 22 * 3600000, text: "Stock take completed — Building B Line 4", link: "/report/machine-stock-take" },
   ].map((n) => ({ ...n, seen: false }));
 
-  return { v: 4, day: dayKey(new Date(now)), seededAt: now, bins, machines, repairs, maint, oil, needles, stockTakes, temps, moves, factoryOut, factoryIn, invoices, sales, payments, requests, it, plans, evals, checklists, users, roles, alarms, lang, sessions, planTypes, importMethods, assetTypes, sops, notifications, departments: DEPTS.map((d, i) => ({ id: i + 1, name: d, code: d.replace(/[^A-Z]/g, "").slice(0, 3) || d.slice(0, 3).toUpperCase(), assets: it.filter((x) => x.dept === d).length, status: "Active" })) };
+  return { v: 5, day: dayKey(new Date(now)), seededAt: now, bins, machines, repairs, maint, oil, needles, stockTakes, temps, moves, factoryOut, factoryIn, invoices, sales, payments, requests, it, plans, evals, checklists, users, roles, alarms, lang, sessions, planTypes, importMethods, assetTypes, sops, notifications, departments: DEPTS.map((d, i) => ({ id: i + 1, name: d, code: d.replace(/[^A-Z]/g, "").slice(0, 3) || d.slice(0, 3).toUpperCase(), assets: it.filter((x) => x.dept === d).length, status: "Active" })) };
 }

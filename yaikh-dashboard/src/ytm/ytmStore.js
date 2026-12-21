@@ -5,7 +5,7 @@ import { useEffect, useReducer } from "react";
 import { buildSeed, dayKey, SUB, PROB, BUILDING, MECHANICS, REPORTERS, DEMO_USER, lineBuilding, isBinBlock, STATIONS, st } from "./ytmSeed";
 
 const KEY = "ytm-demo-state";
-const VER = 4;
+const VER = 5;
 let state = null;
 const subs = new Set();
 

@@ -743,6 +743,8 @@ const PATTERNS = [
   [/^Completed \((\d+)% Gain\)$/, ["បានបញ្ចប់ ($1% ចំណេញ)", "已完成（收益 $1%）", "Hoàn thành (lợi $1%)", "Tapos ($1% gain)", "Selesai ($1% faedah)"]],
   [/^Open tickets \((\d+)\)$/, ["សំបុត្របើក ($1)", "未结维修单（$1）", "Phiếu mở ($1)", "Bukas na tiket ($1)", "Tiket terbuka ($1)"]],
   [/^View Issues (\d+)$/, ["មើលបញ្ហា $1", "查看问题 $1", "Xem sự cố $1", "Tingnan ang isyu $1", "Lihat isu $1"]],
+  [/^(.+) — layout & machines$/, ["$1 — ប្លង់ និងម៉ាស៊ីន", "$1 — 布局与机器", "$1 — sơ đồ & máy", "$1 — layout at makina", "$1 — susun atur & mesin"]],
+  [/^Edit bin (.+)$/, ["កែធុង $1", "编辑货位 $1", "Sửa ô $1", "I-edit ang bin $1", "Sunting tong $1"]],
   [/^Total: (\d+)$/, ["សរុប៖ $1", "合计：$1", "Tổng: $1", "Kabuuan: $1", "Jumlah: $1"]],
 ];
 export function ytmTr(lang, text) {
@@ -750,7 +752,7 @@ export function ytmTr(lang, text) {
   const k = text.trim(); if (!k) return text;
   const hit = W(k)[i];
   let out = hit && hit !== k ? hit : null;
-  if (!out) for (const [re, t] of PATTERNS) { if (re.test(k)) { out = k.replace(re, t[i - 1]); break; } }
+  if (!out) for (const [re, t] of PATTERNS) { const mm = k.match(re); if (mm) { out = t[i - 1].replace(/\$(\d)/g, (_, d) => { const g = mm[+d] || ""; return W(g)[i] || g; }); break; } }
   if (!out) return text;
   return text.replace(k, out);
 }

@@ -188,7 +188,7 @@ export default function YtmApp() {
   const r = (path, el) => <Route key={path} path={path} element={el} />;
   return (
     <LangCtx.Provider value={lang}>
-      <div ref={i18nRef} data-ytm-i18n className="min-h-[calc(100vh-56px)] pb-6">
+      <div ref={i18nRef} data-ytm-i18n className="min-h-[calc(100vh-56px)] pb-6 bg-[#0f172a] rounded-2xl">
         <TopNav lang={lang} setLang={setLang} />
         <PaContext />
         <Routes>
