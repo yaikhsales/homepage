@@ -7,6 +7,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Hand, PersonStanding, Smile, Video } from "lucide-react";
 import StationStudy from "./StationStudy";
 import { NavCover, useScreenTop } from "../components/ScreenTop";
+import { useCeI18n } from "./v2/ceI18n";
 
 const h = React.createElement;
 
@@ -30,6 +31,7 @@ const Picture = ({ m }) =>
 const Hub = ({ onBack }) => {
   const navigate = useNavigate();
   const [topRef, topPad] = useScreenTop();
+  useCeI18n(topRef);
   const back = () => (onBack ? onBack() : navigate(-1));
   return h(
     "div",

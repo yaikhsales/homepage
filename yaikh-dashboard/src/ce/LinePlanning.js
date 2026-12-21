@@ -18,6 +18,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, RefreshCw, Save, CheckCircle2, Lightbulb, Wand2, Ruler } from "lucide-react";
 import { NavCover, useScreenTop } from "../components/ScreenTop";
+import { useCeI18n } from "./v2/ceI18n";
 
 const API = (process.env.REACT_APP_M1_LLM_URL || "/api/m1").replace(/\/$/, "");
 
@@ -38,6 +39,7 @@ const fixtureTone = (f) => FIXTURE_TONE[f.kind] || (String(f.key).startsWith("tr
 
 const LinePlanning = ({ onBack }) => {
   const [topRef, topPad] = useScreenTop();
+  useCeI18n(topRef);
   const [order, setOrder] = useState("YAIAA6");
   const [line, setLine] = useState("L01");
   const [workers, setWorkers] = useState(34);

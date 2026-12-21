@@ -16511,5 +16511,159 @@
 "Thêm biểu đồ",
 "Iba pang chart",
 "Lagi carta"
+],
+"PA chats": [
+"ការជជែកជាមួយ PA",
+"PA 对话",
+"Trò chuyện PA",
+"Mga PA chat",
+"Sembang PA"
+],
+"Reset the conversation? This clears your name, factory setup, and chat history — Yai will greet you again from scratch.": [
+"កំណត់ការសន្ទនាឡើងវិញ? វានឹងលុបឈ្មោះ ការកំណត់រោងចក្រ និងប្រវត្តិជជែក — Yai នឹងស្វាគមន៍អ្នកម្តងទៀតពីដំបូង។",
+"重置对话？这会清除你的姓名、工厂设置和聊天记录 — Yai 会重新向你问好。",
+"Đặt lại cuộc trò chuyện? Tên, thiết lập nhà máy và lịch sử chat sẽ bị xóa — Yai sẽ chào bạn lại từ đầu.",
+"I-reset ang usapan? Mabubura ang pangalan, factory setup at chat history — babatiin ka ulit ni Yai.",
+"Set semula perbualan? Nama, tetapan kilang dan sejarah sembang akan dipadam — Yai akan menyapa anda semula."
+],
+"Reset conversation": [
+"កំណត់ការសន្ទនាឡើងវិញ",
+"重置对话",
+"Đặt lại cuộc trò chuyện",
+"I-reset ang usapan",
+"Set semula perbualan"
+],
+"Text size": [
+"ទំហំអក្សរ",
+"字号",
+"Cỡ chữ",
+"Laki ng text",
+"Saiz teks"
+],
+"Unpin (auto-close on click outside)": [
+"ដកខ្ទាស់ (បិទស្វ័យប្រវត្តិពេលចុចខាងក្រៅ)",
+"取消固定（点击外部自动关闭）",
+"Bỏ ghim (tự đóng khi bấm ra ngoài)",
+"I-unpin (sasara kapag nag-click sa labas)",
+"Nyahsemat (tutup sendiri bila klik di luar)"
+],
+"Pin (keep open)": [
+"ខ្ទាស់ (ទុកបើក)",
+"固定（保持打开）",
+"Ghim (giữ mở)",
+"I-pin (panatilihing bukas)",
+"Semat (kekal terbuka)"
+],
+"Default": [
+"លំនាំដើម",
+"默认",
+"Mặc định",
+"Default",
+"Lalai"
+],
+"Chats clear on refresh — for your privacy. Want to keep one? Ask Yai about emailing you the transcript (from ecom@yaikh.com).": [
+"ការជជែកត្រូវលុបពេលផ្ទុកឡើងវិញ — ដើម្បីឯកជនភាព។ ចង់រក្សាទុក? សុំ Yai ផ្ញើប្រតិចារិកតាមអ៊ីមែល (ពី ecom@yaikh.com)។",
+"刷新后对话会清除 — 保护你的隐私。想保留？请 Yai 把记录发到你的邮箱（来自 ecom@yaikh.com）。",
+"Chat sẽ xóa khi tải lại — để bảo mật. Muốn giữ? Nhờ Yai gửi email bản ghi (từ ecom@yaikh.com).",
+"Nabubura ang chat sa refresh — para sa privacy. Gusto mong itago? Hilingin kay Yai na i-email ang transcript (mula sa ecom@yaikh.com).",
+"Sembang dipadam bila muat semula — untuk privasi. Mahu simpan? Minta Yai e-mel transkrip (dari ecom@yaikh.com)."
+],
+"Chats clear on refresh — ask Yai to email you a transcript.": [
+"ការជជែកត្រូវលុបពេលផ្ទុកឡើងវិញ — សុំ Yai ផ្ញើប្រតិចារិកតាមអ៊ីមែល។",
+"刷新后对话会清除 — 可请 Yai 把记录发到你的邮箱。",
+"Chat sẽ xóa khi tải lại — nhờ Yai gửi email bản ghi.",
+"Nabubura ang chat sa refresh — hilingin kay Yai na i-email ang transcript.",
+"Sembang dipadam bila muat semula — minta Yai e-mel transkrip."
+],
+"Start a new chat with Yai": [
+"ចាប់ផ្តើមជជែកថ្មីជាមួយ Yai",
+"与 Yai 开始新对话",
+"Bắt đầu chat mới với Yai",
+"Magsimula ng bagong chat kay Yai",
+"Mula sembang baharu dengan Yai"
+],
+"All PAs": [
+"PA ទាំងអស់",
+"全部 PA",
+"Tất cả PA",
+"Lahat ng PA",
+"Semua PA"
+],
+"answers to you, the GM": [
+"រាយការណ៍មកអ្នក ជាអ្នកគ្រប់គ្រងទូទៅ",
+"向你（总经理）汇报",
+"báo cáo cho bạn, Tổng giám đốc",
+"nag-uulat sa iyo, ang GM",
+"melapor kepada anda, GM"
+],
+"is replying…": [
+"កំពុងឆ្លើយ…",
+"正在回复…",
+"đang trả lời…",
+"ay sumasagot…",
+"sedang membalas…"
+],
+"No messages with": [
+"មិនទាន់មានសារជាមួយ",
+"还没有与",
+"Chưa có tin nhắn với",
+"Wala pang mensahe kay",
+"Tiada mesej dengan"
+],
+"yet — type below to start.": [
+"ទេ — វាយខាងក្រោមដើម្បីចាប់ផ្តើម។",
+"的消息 — 在下方输入开始。",
+"— gõ bên dưới để bắt đầu.",
+"— mag-type sa ibaba para magsimula.",
+"lagi — taip di bawah untuk mula."
+],
+"Shift+Enter for new line": [
+"Shift+Enter ដើម្បីចុះបន្ទាត់",
+"Shift+Enter 换行",
+"Shift+Enter để xuống dòng",
+"Shift+Enter para sa bagong linya",
+"Shift+Enter untuk baris baharu"
+],
+"Every PA answers to Big Brain, the GM. Tap a PA to ask — the reply comes back here.": [
+"PA នីមួយៗរាយការណ៍ទៅ Big Brain (អ្នកគ្រប់គ្រងទូទៅ)។ ចុច PA ដើម្បីសួរ — ចម្លើយនឹងត្រឡប់មកទីនេះ។",
+"每个 PA 都向 Big Brain（总经理）汇报。点击 PA 提问 — 回复会回到这里。",
+"Mỗi PA báo cáo cho Big Brain (Tổng giám đốc). Bấm một PA để hỏi — câu trả lời sẽ về đây.",
+"Bawat PA ay nag-uulat kay Big Brain, ang GM. I-tap ang PA para magtanong — dito babalik ang sagot.",
+"Setiap PA melapor kepada Big Brain, GM. Ketik PA untuk bertanya — jawapan kembali di sini."
+],
+"You": [
+"អ្នក",
+"你",
+"Bạn",
+"Ikaw",
+"Anda"
+],
+"Industrial engineering": [
+"វិស្វកម្មឧស្សាហកម្ម",
+"工业工程",
+"Kỹ thuật công nghiệp",
+"Industrial engineering",
+"Kejuruteraan industri"
+],
+"Product development": [
+"ការអភិវឌ្ឍផលិតផល",
+"产品开发",
+"Phát triển sản phẩm",
+"Product development",
+"Pembangunan produk"
+],
+"Social media": [
+"បណ្តាញសង្គម",
+"社交媒体",
+"Mạng xã hội",
+"Social media",
+"Media sosial"
+],
+"Fabric control": [
+"ការគ្រប់គ្រងក្រណាត់",
+"面料管控",
+"Kiểm soát vải",
+"Fabric control",
+"Kawalan fabrik"
 ]
 }

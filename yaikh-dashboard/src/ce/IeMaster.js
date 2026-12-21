@@ -6,6 +6,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, RefreshCw, ChevronRight, Play, Trophy } from "lucide-react";
 import { NavCover, useScreenTop } from "../components/ScreenTop";
+import { useCeI18n } from "./v2/ceI18n";
 import { Seam } from "./seams";
 
 const h = React.createElement;
@@ -31,6 +32,7 @@ const Table = (cols, rows, key) =>
 const IeMaster = ({ onBack }) => {
   const navigate = useNavigate();
   const [topRef, topPad] = useScreenTop();
+  useCeI18n(topRef);
   const [sel, setSel] = useState({ type: "", category: "", operation: "" });
   const [data, setData] = useState(null);
   const [error, setError] = useState("");

@@ -1003,6 +1003,258 @@ Every video is one work cycle the AI Motion engine (MediaPipe hand tracking) fou
 AI Motion study|ការសិក្សា AI Motion|AI Motion 研究|Nghiên cứu AI Motion|AI Motion study|Kajian AI Motion
 Standard Time Library (from AI Motion study)|បណ្ណាល័យពេលស្តង់ដារ (ពីការសិក្សា AI Motion)|标准工时库（来自 AI Motion 研究）|Thư viện Thời gian Chuẩn (từ nghiên cứu AI Motion)|Standard Time Library (mula sa AI Motion study)|Pustaka Masa Piawai (daripada kajian AI Motion)
 Every video is one work cycle the AI Motion engine (MediaPipe hand tracking) found in the station clips; cycle time = one Pick-to-Place rhythm. SMV = the standard video's mean cycle + 15% allowance (the same value is in the Standard Time Library).|វីដេអូនីមួយៗ = វដ្តការងារមួយ ដែលម៉ាស៊ីន AI Motion (ការតាមដានដៃ MediaPipe) រកឃើញក្នុងឃ្លីបស្ថានីយ៍។ ពេលវដ្ត = ចង្វាក់មួយពី យក ដល់ ដាក់។ SMV = មធ្យមវដ្តនៃវីដេអូស្តង់ដារ + ១៥% (តម្លៃដូចគ្នានៅក្នុងបណ្ណាល័យពេលស្តង់ដារ)។|每个视频是 AI Motion 引擎（MediaPipe 手部追踪）在工位视频中找到的一个工作周期；周期时间 = 一次“拿料到放料”节奏。SMV = 标准视频平均周期 + 15% 宽放（标准工时库中为同一数值）。|Mỗi video là một chu kỳ làm việc mà AI Motion (theo dõi tay MediaPipe) tìm thấy trong clip trạm; thời gian chu kỳ = một nhịp Lấy-đến-Đặt. SMV = chu kỳ trung bình của video chuẩn + 15% (cùng giá trị trong Thư viện Thời gian Chuẩn).|Bawat video ay isang work cycle na nakita ng AI Motion (MediaPipe hand tracking) sa station clip; cycle time = isang Pick-to-Place na ritmo. SMV = mean cycle ng standard video + 15% allowance (pareho ang value sa Standard Time Library).|Setiap video ialah satu kitaran kerja yang dikesan enjin AI Motion (penjejakan tangan MediaPipe) dalam klip stesen; masa kitaran = satu rentak Ambil-ke-Letak. SMV = purata kitaran video piawai + 15% elaun (nilai yang sama dalam Pustaka Masa Piawai).
+Live AI|AI ផ្ទាល់|实时 AI|AI trực tiếp|Live AI|AI Langsung
+# fps|# fps|# fps|# fps|# fps|# fps
+fps analysed|fps បានវិភាគ|fps 已分析|fps đã phân tích|fps nasuri|fps dianalisis
+# fps analysed|# fps បានវិភាគ|# fps 已分析|# fps đã phân tích|# fps nasuri|# fps dianalisis
+Analyse on Browser|វិភាគលើកម្មវិធីរុករក|在浏览器中分析|Phân tích trên trình duyệt|Suriin sa Browser|Analisis dalam Pelayar
+frame #/#|ស៊ុម #/#|帧 #/#|khung #/#|frame #/#|bingkai #/#
+pass #|ជុំ #|第 # 遍|lượt #|pass #|laluan #
+live camera|កាមេរ៉ាផ្ទាល់|实时摄像头|camera trực tiếp|live camera|kamera langsung
+Saved study|ការសិក្សាបានរក្សាទុក|已保存的研究|Nghiên cứu đã lưu|Na-save na study|Kajian disimpan
+Ready|រួចរាល់|就绪|Sẵn sàng|Handa|Sedia
+Object AI|AI វត្ថុ|物体 AI|AI vật thể|Object AI|AI Objek
+Hand AI|AI ដៃ|手部 AI|AI tay|Hand AI|AI Tangan
+ON|បើក|开|BẬT|ON|HIDUP
+OFF|បិទ|关|TẮT|OFF|MATI
+Hand tracking active|ការតាមដានដៃកំពុងដំណើរការ|手部追踪中|Đang theo dõi tay|Aktibo ang hand tracking|Penjejakan tangan aktif
+Objects seen|វត្ថុដែលឃើញ|识别到的物体|Vật thể thấy|Nakitang bagay|Objek dilihat
+Tracking|កំពុងតាមដាន|追踪|Đang theo dõi|Tracking|Menjejak
+R hand|ដៃស្តាំ|右手|tay phải|kanang kamay|tangan kanan
+L hand|ដៃឆ្វេង|左手|tay trái|kaliwang kamay|tangan kiri
+both hands|ដៃទាំងពីរ|双手|hai tay|dalawang kamay|kedua-dua tangan
+No hands in frame|គ្មានដៃក្នុងស៊ុម|画面中无手|Không có tay trong khung|Walang kamay sa frame|Tiada tangan dalam bingkai
+Needle: Active|ម្ជុល ៖ កំពុងដំណើរការ|针：工作中|Kim: Hoạt động|Karayom: Aktibo|Jarum: Aktif
+Needle: Idle|ម្ជុល ៖ ទំនេរ|针：空闲|Kim: Rảnh|Karayom: Idle|Jarum: Melahu
+Needle zone (drawn)|តំបន់ម្ជុល (គូរ)|针区（手绘）|Vùng kim (vẽ)|Needle zone (iginuhit)|Zon jarum (dilukis)
+Work zone (auto)|តំបន់ការងារ (ស្វ័យប្រវត្តិ)|工作区（自动）|Vùng làm việc (tự động)|Work zone (auto)|Zon kerja (auto)
+L/H idle|ដៃឆ្វេង ទំនេរ|左手 空闲|Tay trái rảnh|L/H idle|T/K melahu
+R/H position|ដៃស្តាំ ដាក់ទីតាំង|右手 定位|Tay phải định vị|R/H position|T/K kedudukan
+L/H position|ដៃឆ្វេង ដាក់ទីតាំង|左手 定位|Tay trái định vị|L/H position|T/K kedudukan
+R/H idle|ដៃស្តាំ ទំនេរ|右手 空闲|Tay phải rảnh|R/H idle|T/K melahu
+idle|ទំនេរ|空闲|rảnh|idle|melahu
+position|ដាក់ទីតាំង|定位|định vị|posisyon|kedudukan
+idle #s|ទំនេរ #វិ|空闲 #秒|rảnh #s|idle #s|melahu #s
+ROWS|ជួរ|行|HÀNG|ROWS|BARIS
+SEGMENTS|ផ្នែក|段|ĐOẠN|SEGMENTS|SEGMEN
+Total #s|សរុប #វិ|合计 #秒|Tổng #s|Kabuuan #s|Jumlah #s
+D Delay|D ពន្យារ|D 延迟|D Trễ|D Delay|D Kelewatan
+TIME|ពេល|时间|THỜI GIAN|ORAS|MASA
+[IDLE]|[ទំនេរ]|[空闲]|[RẢNH]|[IDLE]|[MELAHU]
+IDLE|ទំនេរ|空闲|RẢNH|IDLE|MELAHU
+util #%|ប្រើ #%|利用率 #%|sử dụng #%|util #%|guna #%
+utilisation #%|អត្រាប្រើ #%|利用率 #%|tỷ lệ sử dụng #%|utilisation #%|penggunaan #%
+AI DIAGNOSTIC SUGGESTION|សំណើវិនិច្ឆ័យ AI|AI 诊断建议|GỢI Ý CHẨN ĐOÁN AI|AI DIAGNOSTIC SUGGESTION|CADANGAN DIAGNOSTIK AI
+PLACE|ដាក់|放置|ĐẶT|PLACE|LETAK
+PICK|យក|拿取|LẤY|PICK|AMBIL
+ADJUST|កែតម្រូវ|调整|CHỈNH|ADJUST|LARAS
+DUR|រយៈពេល|时长|T.GIAN|DUR|TEMPOH
+MIN / MAX|អប្បបរមា / អតិបរមា|最小 / 最大|MIN / MAX|MIN / MAX|MIN / MAKS
+happy|រីករាយ|开心|vui|masaya|gembira
+neutral|ធម្មតា|平静|bình thường|neutral|neutral
+tired|អស់កម្លាំង|疲惫|mệt|pagod|letih
+stressed|តានតឹង|紧张|căng thẳng|stressed|tertekan
+angry|ខឹង|生气|giận|galit|marah
+sad|ក្រៀមក្រំ|难过|buồn|malungkot|sedih
+surprised|ភ្ញាក់ផ្អើល|惊讶|ngạc nhiên|nagulat|terkejut
+Happy|រីករាយ|开心|Vui|Masaya|Gembira
+Neutral|ធម្មតា|平静|Bình thường|Neutral|Neutral
+Tired|អស់កម្លាំង|疲惫|Mệt|Pagod|Letih
+Stressed|តានតឹង|紧张|Căng thẳng|Stressed|Tertekan
+Angry|ខឹង|生气|Giận|Galit|Marah
+on work /|កំពុងធ្វើការ /|专注工作 /|đang làm /|nasa trabaho /|sedang bekerja /
+on work|កំពុងធ្វើការ|专注工作|đang làm|nasa trabaho|sedang bekerja
+away (middle strip)|ងាកចេញ (ឆ្នូតកណ្តាល)|离开（中间条）|rời mắt (dải giữa)|away (gitnang strip)|beralih (jalur tengah)
+looking away|មើលចេញ|看向别处|nhìn chỗ khác|nakatingin sa iba|memandang ke lain
+looking up / away|មើលឡើង / ចេញ|抬头 / 看向别处|nhìn lên / đi chỗ khác|nakatingala / sa iba|memandang atas / ke lain
+eyes closed|បិទភ្នែក|闭眼|nhắm mắt|nakapikit|mata tertutup
+not in view|មិននៅក្នុងទិដ្ឋភាព|不在画面中|không trong khung|wala sa view|tiada dalam pandangan
+fatigue #|អស់កម្លាំង #|疲劳 #|mệt mỏi #|pagod #|keletihan #
+alert|ភ្ញាក់រលឹក|清醒|tỉnh táo|alerto|berjaga
+watch|តាមដាន|留意|theo dõi|bantayan|awasi
+alert (#)|ការជូនដំណឹង (#)|警报 (#)|cảnh báo (#)|alerto (#)|amaran (#)
+head yaw #°|ក្បាលងាក #°|头部偏转 #°|đầu xoay #°|head yaw #°|kepala pusing #°
+pitch #°|ក្បាលងើប #°|俯仰 #°|cúi/ngẩng #°|pitch #°|dongak #°
+eyes #% closed|ភ្នែកបិទ #%|闭眼 #%|mắt nhắm #%|#% nakapikit|mata tertutup #%
+Face not visible|មិនឃើញមុខ|看不到面部|Không thấy mặt|Hindi makita ang mukha|Wajah tidak kelihatan
+Face not visible: #s|មិនឃើញមុខ ៖ #វិ|看不到面部：#秒|Không thấy mặt: #s|Hindi makita ang mukha: #s|Wajah tidak kelihatan: #s
+ALERTS|ការជូនដំណឹង|警报|CẢNH BÁO|MGA ALERTO|AMARAN
+walking|កំពុងដើរ|行走|đang đi|naglalakad|berjalan
+lying|កំពុងដេក|躺卧|đang nằm|nakahiga|berbaring
+standing|កំពុងឈរ|站立|đứng|nakatayo|berdiri
+sitting|កំពុងអង្គុយ|坐着|ngồi|nakaupo|duduk
+bending|កំពុងឱន|弯腰|cúi người|nakayuko|membongkok
+standing #s|ឈរ #វិ|站立 #秒|đứng #s|nakatayo #s|berdiri #s
+sitting #s|អង្គុយ #វិ|坐着 #秒|ngồi #s|nakaupo #s|duduk #s
+walking #s|ដើរ #វិ|行走 #秒|đi #s|naglalakad #s|berjalan #s
+bending #s|ឱន #វិ|弯腰 #秒|cúi #s|nakayuko #s|membongkok #s
+Investigate|ស៊ើបអង្កេត|需调查|Cần điều tra|Imbestigahan|Siasat
+Acceptable|អាចទទួលយកបាន|可接受|Chấp nhận được|Katanggap-tanggap|Boleh diterima
+Change soon|ត្រូវផ្លាស់ប្តូរឆាប់ៗ|尽快改进|Sớm thay đổi|Baguhin agad|Ubah segera
+Change now|ត្រូវផ្លាស់ប្តូរឥឡូវ|立即改进|Thay đổi ngay|Baguhin ngayon|Ubah sekarang
+trunk #°|ដងខ្លួន #°|躯干 #°|thân #°|katawan #°|badan #°
+neck #°|ក #°|颈部 #°|cổ #°|leeg #°|leher #°
+avg RULA #|RULA មធ្យម #|平均 RULA #|RULA TB #|avg RULA #|purata RULA #
+peak #|ខ្ពស់បំផុត #|峰值 #|đỉnh #|peak #|puncak #
+at risk (≥#) #s|មានហានិភ័យ (≥#) #វិ|高风险 (≥#) #秒|rủi ro (≥#) #s|nasa panganib (≥#) #s|berisiko (≥#) #s
+None. Alerts fire for bending longer than # s, RULA ≥ # held longer than # s, or a possible fall.|គ្មាន។ ការជូនដំណឹងកើតឡើងពេលឱនលើស # វិ RULA ≥ # លើស # វិ ឬអាចដួល។|无。弯腰超过 # 秒、RULA ≥ # 持续超过 # 秒或可能跌倒时会发出警报。|Không có. Cảnh báo khi cúi quá # giây, RULA ≥ # kéo dài quá # giây, hoặc có thể ngã.|Wala. May alerto kapag nakayuko nang higit # s, RULA ≥ # nang higit # s, o posibleng pagbagsak.|Tiada. Amaran apabila membongkok lebih # s, RULA ≥ # lebih # s, atau mungkin jatuh.
+None. Alerts fire for eyes closed longer than # s and yawns.|គ្មាន។ ការជូនដំណឹងកើតឡើងពេលបិទភ្នែកលើស # វិ និងស្ងាប។|无。闭眼超过 # 秒或打哈欠时会发出警报。|Không có. Cảnh báo khi nhắm mắt quá # giây và ngáp.|Wala. May alerto kapag nakapikit nang higit # s at humihikab.|Tiada. Amaran apabila mata tertutup lebih # s dan menguap.
+Saved study — press ▶ to analyse live|ការសិក្សាបានរក្សាទុក — ចុច ▶ ដើម្បីវិភាគផ្ទាល់|已保存的研究 — 按 ▶ 实时分析|Nghiên cứu đã lưu — bấm ▶ để phân tích trực tiếp|Na-save — pindutin ang ▶ para suriin|Kajian disimpan — tekan ▶ untuk analisis langsung
+No face found.|រកមិនឃើញមុខ។|未找到面部。|Không tìm thấy mặt.|Walang nakitang mukha.|Tiada wajah ditemui.
+# machines placed|ម៉ាស៊ីន # បានដាក់|已放置 # 台机器|# máy đã đặt|# makinang nailagay|# mesin diletak
+# lines|# ខ្សែ|# 条产线|# chuyền|# linya|# talian
+# operators|កម្មករ #|# 名操作工|# công nhân|# operator|# operator
+SMV #|SMV #|SMV #|SMV #|SMV #|SMV #
+machines by type|ម៉ាស៊ីនតាមប្រភេទ|按类型的机器|máy theo loại|makina ayon sa uri|mesin ikut jenis
+Showing # configured items|បង្ហាញធាតុដែលបានកំណត់ #|显示 # 个已配置项|Hiển thị # mục đã cấu hình|Ipinapakita ang # item|Memaparkan # item
+Standard Time|ពេលវេលាស្តង់ដារ|标准工时|Thời gian chuẩn|Standard Time|Masa Piawai
+Quality|គុណភាព|质量|Chất lượng|Kalidad|Kualiti
+Sewing LINE #|ខ្សែដេរ #|车缝 # 线|Chuyền may #|Sewing LINE #|Talian Jahitan #
+LINE #|ខ្សែ #|# 线|CHUYỀN #|LINYA #|TALIAN #
+Line #|ខ្សែ #|# 线|Chuyền #|Linya #|Talian #
+Jan|មករា|1月|Th1|Ene|Jan
+Feb|កុម្ភៈ|2月|Th2|Peb|Feb
+Mar|មីនា|3月|Th3|Mar|Mac
+Apr|មេសា|4月|Th4|Abr|Apr
+May|ឧសភា|5月|Th5|May|Mei
+Jun|មិថុនា|6月|Th6|Hun|Jun
+Jul|កក្កដា|7月|Th7|Hul|Jul
+Aug|សីហា|8月|Th8|Ago|Ogo
+Sep|កញ្ញា|9月|Th9|Set|Sep
+Oct|តុលា|10月|Th10|Okt|Okt
+Nov|វិច្ឆិកា|11月|Th11|Nob|Nov
+Dec|ធ្នូ|12月|Th12|Dis|Dis
+CPM @#%|CPM @#%|CPM @#%|CPM @#%|CPM @#%|CPM @#%
+Front|មុខ|前片|Thân trước|Harap|Depan
+Sleeve|ដៃអាវ|袖子|Tay áo|Manggas|Lengan
+Hem|ជាយ|下摆|Lai|Laylayan|Kelim
+Label|ស្លាក|标签|Nhãn|Label|Label
+Collar|កអាវ|领子|Cổ áo|Kuwelyo|Kolar
+Pocket|ហោប៉ៅ|口袋|Túi|Bulsa|Poket
+Hood|មួក|帽子|Mũ|Hood|Hud
+Cuff|ចុងដៃ|袖口|Măng sét|Cuff|Kaf
+Placket|បន្ទះឡាន|门襟|Nẹp|Placket|Plaket
+Waistband|ខ្សែចង្កេះ|腰头|Cạp quần|Waistband|Ikat pinggang
+Neck|ក|领口|Cổ|Leeg|Leher
+(demo)|(សាកល្បង)|(演示)|(demo)|(demo)|(demo)
+v# approved|កំណែ # បានអនុម័ត|v# 已批准|v# đã duyệt|v# aprubado|v# diluluskan
+# ops|ប្រតិបត្តិការ #|# 道工序|# công đoạn|# ops|# operasi
+Knit|ក្រណាត់ត្បាញ|针织|Dệt kim|Knit|Kait
+Woven|ក្រណាត់តម្បាញ|梭织|Dệt thoi|Woven|Tenunan
+Fleece|ក្រណាត់រោម|抓绒|Nỉ|Fleece|Bulu
+round-neck T-shirt|អាវយឺតកមូល|圆领 T 恤|áo thun cổ tròn|round-neck T-shirt|kemeja-T leher bulat
+stacked FOB build-up (USD)|ការបូកសរុប FOB ជាជង់ (USD)|FOB 叠加构成（USD）|cấu thành FOB xếp chồng (USD)|stacked FOB build-up (USD)|binaan FOB bertindan (USD)
+Approved by|អនុម័តដោយ|批准人|Duyệt bởi|Inaprubahan ni|Diluluskan oleh
+target # pcs/h (red line)|គោលដៅ # ដុំ/ម៉ោង (បន្ទាត់ក្រហម)|目标 # 件/时（红线）|mục tiêu # cái/giờ (đường đỏ)|target # pcs/h (pulang linya)|sasaran # helai/j (garis merah)
+hourly output|ទិន្នផលប្រចាំម៉ោង|每小时产量|sản lượng theo giờ|output bawat oras|output sejam
+of # target|នៃគោលដៅ #|/ 目标 #|của mục tiêu #|ng # target|daripada sasaran #
+sorted, #% target (red line)|តម្រៀប គោលដៅ #% (បន្ទាត់ក្រហម)|已排序，目标 #%（红线）|đã sắp xếp, mục tiêu #% (đường đỏ)|naka-sort, #% target (pulang linya)|diisih, sasaran #% (garis merah)
+Skill matrix|តារាងជំនាញ|技能矩阵|Ma trận kỹ năng|Skill matrix|Matriks kemahiran
+day #|ថ្ងៃទី #|第 # 天|ngày #|araw #|hari #
+#% of minutes|#% នៃនាទី|占分钟 #%|#% số phút|#% ng minuto|#% daripada minit
+Thread break|ខ្សែអំបោះដាច់|断线|Đứt chỉ|Putol na sinulid|Benang putus
+Needle break|ម្ជុលបាក់|断针|Gãy kim|Sirang karayom|Jarum patah
+Machine breakdown|ម៉ាស៊ីនខូច|机器故障|Hỏng máy|Sira ng makina|Kerosakan mesin
+Waiting for work|រង់ចាំការងារ|待料|Chờ việc|Naghihintay ng trabaho|Menunggu kerja
+ST Video Library & Motion Analysis|បណ្ណាល័យវីដេអូ ST និងការវិភាគចលនា|ST 视频库与动作分析|Thư viện video ST & Phân tích chuyển động|ST Video Library at Motion Analysis|Pustaka Video ST & Analisis Gerakan
+Open|បើក|打开|Mở|Buksan|Buka
+IE Master data is unavailable right now. Please try again in a moment.|ទិន្នន័យ IE Master មិនមានពេលនេះទេ។ សូមសាកល្បងម្តងទៀតបន្តិចទៀត។|IE Master 数据暂不可用，请稍后重试。|Dữ liệu IE Master chưa có. Vui lòng thử lại sau.|Hindi available ang IE Master data. Subukan muli mamaya.|Data IE Master tiada sekarang. Cuba lagi sebentar.
+IE Master|IE Master|IE 主数据|IE Master|IE Master|IE Master
+Refresh|ផ្ទុកឡើងវិញ|刷新|Làm mới|I-refresh|Muat semula
+Categories|ប្រភេទ|类别|Danh mục|Mga Kategorya|Kategori
+Loading…|កំពុងផ្ទុក…|加载中…|Đang tải…|Naglo-load…|Memuatkan…
+No operations.|គ្មានប្រតិបត្តិការ។|没有工序。|Không có công đoạn.|Walang operasyon.|Tiada operasi.
+Pick a category.|ជ្រើសប្រភេទ។|请选择类别。|Chọn danh mục.|Pumili ng kategorya.|Pilih kategori.
+Pick a garment type.|ជ្រើសប្រភេទសម្លៀកបំពាក់។|请选择服装类型。|Chọn loại hàng may.|Pumili ng uri ng damit.|Pilih jenis pakaian.
+Garment type → category → operation.|ប្រភេទសម្លៀកបំពាក់ → ប្រភេទ → ប្រតិបត្តិការ។|服装类型 → 类别 → 工序。|Loại hàng → danh mục → công đoạn.|Uri ng damit → kategorya → operasyon.|Jenis pakaian → kategori → operasi.
+Pick an operation to see its standard video, who has done it and the defect history.|ជ្រើសប្រតិបត្តិការដើម្បីមើលវីដេអូស្តង់ដារ អ្នកដែលធ្លាប់ធ្វើ និងប្រវត្តិកំហុស។|选择工序以查看标准视频、做过的人和疵点历史。|Chọn công đoạn để xem video chuẩn, ai đã làm và lịch sử lỗi.|Pumili ng operasyon para makita ang standard video, sino ang gumawa at defect history.|Pilih operasi untuk lihat video piawai, siapa pernah buat dan sejarah kecacatan.
+Simulated factory data — operator codes only, no real person.|ទិន្នន័យរោងចក្រក្លែងធ្វើ — មានតែកូដកម្មករ គ្មានមនុស្សពិត។|模拟工厂数据 — 仅操作工代码，无真实人员。|Dữ liệu mô phỏng — chỉ mã công nhân, không có người thật.|Simulated na data — operator code lang, walang totoong tao.|Data kilang simulasi — kod operator sahaja, tiada orang sebenar.
+Simulated factory data — no real customer, supplier or person.|ទិន្នន័យរោងចក្រក្លែងធ្វើ — គ្មានអតិថិជន អ្នកផ្គត់ផ្គង់ ឬមនុស្សពិត។|模拟工厂数据 — 无真实客户、供应商或人员。|Dữ liệu mô phỏng — không có khách hàng, NCC hay người thật.|Simulated na data — walang totoong customer, supplier o tao.|Data kilang simulasi — tiada pelanggan, pembekal atau orang sebenar.
+garment type|ប្រភេទសម្លៀកបំពាក់|服装类型|loại hàng may|uri ng damit|jenis pakaian
+category|ប្រភេទ|类别|danh mục|kategorya|kategori
+operation|ប្រតិបត្តិការ|工序|công đoạn|operasyon|operasi
+Garment kinds|ប្រភេទសម្លៀកបំពាក់|服装种类|Các loại hàng may|Mga uri ng damit|Jenis pakaian
+Garment types|ប្រភេទសម្លៀកបំពាក់|服装类型|Loại hàng may|Mga uri ng damit|Jenis pakaian
+Specifications|លក្ខណៈបច្ចេកទេស|规格|Thông số|Mga Espesipikasyon|Spesifikasi
+# ops · SAM # · # videos|ប្រតិបត្តិការ # · SAM # · វីដេអូ #|# 道工序 · SAM # · # 个视频|# công đoạn · SAM # · # video|# ops · SAM # · # video|# operasi · SAM # · # video
+# videos|វីដេអូ #|# 个视频|# video|# video|# video
+Standard video|វីដេអូស្តង់ដារ|标准视频|Video chuẩn|Standard video|Video piawai
+No standard video yet.|មិនទាន់មានវីដេអូស្តង់ដារ។|暂无标准视频。|Chưa có video chuẩn.|Wala pang standard video.|Belum ada video piawai.
+Who has done it|អ្នកដែលធ្លាប់ធ្វើ|做过的人|Ai đã làm|Sino ang gumawa|Siapa pernah buat
+best efficiency|ប្រសិទ្ធភាពល្អបំផុត|最佳效率|hiệu suất cao nhất|pinakamahusay na efficiency|kecekapan terbaik
+grade #|ថ្នាក់ #|等级 #|bậc #|grade #|gred #
+Nobody recorded on this operation yet.|មិនទាន់មានអ្នកកត់ត្រាលើប្រតិបត្តិការនេះ។|此工序暂无人员记录。|Chưa ai được ghi nhận cho công đoạn này.|Wala pang naitala sa operasyong ito.|Belum ada yang direkod untuk operasi ini.
+Quality defect history|ប្រវត្តិកំហុសគុណភាព|质量疵点历史|Lịch sử lỗi chất lượng|Kasaysayan ng depekto|Sejarah kecacatan kualiti
+Defect|កំហុស|疵点|Lỗi|Depekto|Kecacatan
+Found at|រកឃើញនៅ|发现于|Phát hiện tại|Nakita sa|Ditemui di
+No defects recorded on this operation.|គ្មានកំហុសកត់ត្រាលើប្រតិបត្តិការនេះ។|此工序无疵点记录。|Không có lỗi ghi nhận cho công đoạn này.|Walang naitalang depekto sa operasyong ito.|Tiada kecacatan direkod untuk operasi ini.
+Method improvements|ការកែលម្អវិធីសាស្ត្រ|方法改进|Cải tiến phương pháp|Pagpapabuti ng paraan|Penambahbaikan kaedah
+Change|ការផ្លាស់ប្តូរ|变更|Thay đổi|Pagbabago|Perubahan
+SMV before|SMV មុន|改前 SMV|SMV trước|SMV bago|SMV sebelum
+SMV after|SMV ក្រោយ|改后 SMV|SMV sau|SMV pagkatapos|SMV selepas
+Operator|កម្មករ|操作工|Công nhân|Operator|Operator
+Station|ស្ថានីយ៍|工位|Trạm|Istasyon|Stesen
+Grade|ថ្នាក់|等级|Bậc|Grade|Gred
+Efficiency %|ប្រសិទ្ធភាព %|效率 %|Hiệu suất %|Efficiency %|Kecekapan %
+Pieces 30d|ដុំ ៣០ថ្ងៃ|30 天件数|Số cái 30 ngày|Piraso 30d|Helai 30h
+Days 30d|ថ្ងៃ ៣០ថ្ងៃ|30 天天数|Số ngày 30 ngày|Araw 30d|Hari 30h
+Last run|ដំណើរការចុងក្រោយ|最近一次|Lần chạy cuối|Huling run|Larian terakhir
+30 days|៣០ ថ្ងៃ|30 天|30 ngày|30 araw|30 hari
+IE Production Line Plan — construct the line layout|ផែនការខ្សែផលិតកម្ម IE — រៀបចំប្លង់ខ្សែ|IE 生产线计划 — 搭建产线布局|Kế hoạch chuyền IE — dựng bố trí chuyền|IE Production Line Plan — buuin ang line layout|Pelan Talian Pengeluaran IE — bina susun atur talian
+Order / style|ការបញ្ជាទិញ / ម៉ូដ|订单 / 款式|Đơn / mã hàng|Order / style|Pesanan / gaya
+How many workers?|កម្មករប៉ុន្មាននាក់?|需要多少工人？|Bao nhiêu công nhân?|Ilang manggagawa?|Berapa pekerja?
+Divide the work|បែងចែកការងារ|分配工作|Chia công việc|Hatiin ang trabaho|Bahagikan kerja
+Save draft|រក្សាទុកសេចក្តីព្រាង|保存草稿|Lưu nháp|I-save ang draft|Simpan draf
+Confirm|បញ្ជាក់|确认|Xác nhận|Kumpirmahin|Sahkan
+Workstations|ស្ថានីយ៍ការងារ|工位|Trạm làm việc|Mga Workstation|Stesen kerja
+drag onto the line|អូសទៅលើខ្សែ|拖到产线上|kéo vào chuyền|i-drag sa linya|seret ke talian
+Enter the worker count to divide the work.|បញ្ចូលចំនួនកម្មករដើម្បីបែងចែកការងារ។|输入工人数以分配工作。|Nhập số công nhân để chia việc.|Ilagay ang bilang ng manggagawa.|Masukkan bilangan pekerja untuk bahagikan kerja.
+Machine palette|ផ្ទាំងម៉ាស៊ីន|机器面板|Bảng máy|Machine palette|Palet mesin
+Scale view|ទិដ្ឋភាពតាមមាត្រដ្ឋាន|比例视图|Xem theo tỷ lệ|Scale view|Paparan skala
+Fill from the suggestion|បំពេញពីសំណើ|按建议填充|Điền theo gợi ý|Punan mula sa mungkahi|Isi daripada cadangan
+Not on the line yet:|មិនទាន់នៅលើខ្សែ ៖|尚未上线：|Chưa lên chuyền:|Wala pa sa linya:|Belum di talian:
+Reload|ផ្ទុកឡើងវិញ|重新加载|Tải lại|I-reload|Muat semula
+The line-planning view did not answer — try again in a moment.|ទិដ្ឋភាពផែនការខ្សែមិនឆ្លើយតប — សាកម្តងទៀតបន្តិចទៀត។|产线计划视图无响应 — 请稍后重试。|Màn hình kế hoạch chuyền không phản hồi — thử lại sau.|Hindi sumagot ang line-planning — subukan muli.|Paparan perancangan talian tidak menjawab — cuba lagi.
+Confirmed — sent to the 4DP line plan and the mechanic line plan.|បានបញ្ជាក់ — បានផ្ញើទៅផែនការខ្សែ 4DP និងផែនការខ្សែជាងម៉ាស៊ីន។|已确认 — 已发送至 4DP 产线计划和机修产线计划。|Đã xác nhận — gửi sang kế hoạch chuyền 4DP và kế hoạch cơ khí.|Kumpirmado — ipinadala sa 4DP at mechanic line plan.|Disahkan — dihantar ke pelan talian 4DP dan mekanik.
+Draft saved.|បានរក្សាទុកសេចក្តីព្រាង។|草稿已保存。|Đã lưu nháp.|Na-save ang draft.|Draf disimpan.
+Not saved.|មិនបានរក្សាទុក។|未保存。|Chưa lưu.|Hindi na-save.|Tidak disimpan.
+Saving is unavailable right now — the layout stays on this screen.|ការរក្សាទុកមិនអាចប្រើបានពេលនេះ — ប្លង់នៅលើអេក្រង់នេះ។|暂时无法保存 — 布局保留在此页面。|Hiện không lưu được — bố trí vẫn ở màn hình này.|Hindi makapag-save — nananatili ang layout dito.|Simpanan tiada sekarang — susun atur kekal di skrin ini.
+pick an order|ជ្រើសការបញ្ជាទិញ|选择订单|chọn đơn|pumili ng order|pilih pesanan
+Drag to move it along the line|អូសដើម្បីផ្លាស់ទីតាមខ្សែ|拖动以沿产线移动|Kéo để di chuyển dọc chuyền|I-drag para ilipat sa linya|Seret untuk alih sepanjang talian
+off-line|ក្រៅខ្សែ|线外|ngoài chuyền|off-line|luar talian
+LED light needed|ត្រូវការពន្លឺ LED|需要 LED 灯|Cần đèn LED|Kailangan ng LED|Lampu LED diperlukan
+Total SAM|SAM សរុប|总 SAM|Tổng SAM|Kabuuang SAM|Jumlah SAM
+Placed|បានដាក់|已放置|Đã đặt|Nailagay|Diletak
+Sewing operators (direct)|កម្មករដេរ (ផ្ទាល់)|车缝操作工（直接）|Công nhân may (trực tiếp)|Sewing operators (direkta)|Operator jahitan (langsung)
+# workers|កម្មករ #|# 名工人|# công nhân|# manggagawa|# pekerja
+Quality, compliance|គុណភាព អនុលោមភាព|质量、合规|Chất lượng, tuân thủ|Kalidad, compliance|Kualiti, pematuhan
+No checks on this study.|គ្មានការពិនិត្យលើការសិក្សានេះ។|此研究无检查项。|Không có kiểm tra trong nghiên cứu này.|Walang check sa study na ito.|Tiada semakan untuk kajian ini.
+Sitting vs standing|អង្គុយ ធៀប ឈរ|坐 vs 站|Ngồi so với đứng|Nakaupo vs nakatayo|Duduk vs berdiri
+Posture & ergonomics|ឥរិយាបថ និងអ៊ែហ្គោណូមិក|姿势与人体工学|Tư thế & công thái học|Postura at ergonomics|Postur & ergonomik
+Posture score|ពិន្ទុឥរិយាបថ|姿势评分|Điểm tư thế|Posture score|Skor postur
+Ergonomic risk|ហានិភ័យអ៊ែហ្គោណូមិក|人体工学风险|Rủi ro công thái học|Ergonomic risk|Risiko ergonomik
+Attention by hour band|ការយកចិត្តទុកដាក់តាមម៉ោង|按时段的专注度|Mức tập trung theo khung giờ|Atensyon bawat oras|Perhatian ikut jalur jam
+No hourly data on this line.|គ្មានទិន្នន័យប្រចាំម៉ោងលើខ្សែនេះ។|此产线无小时数据。|Không có dữ liệu theo giờ cho chuyền này.|Walang hourly data sa linyang ito.|Tiada data sejam untuk talian ini.
+Attention, fatigue & mood|ការយកចិត្តទុកដាក់ ភាពនឿយហត់ និងអារម្មណ៍|专注、疲劳与情绪|Tập trung, mệt mỏi & tâm trạng|Atensyon, pagod at mood|Perhatian, keletihan & mood
+Attention|ការយកចិត្តទុកដាក់|专注度|Tập trung|Atensyon|Perhatian
+AVMA data is unavailable right now. Please try again in a moment.|ទិន្នន័យ AVMA មិនមានពេលនេះទេ។ សូមសាកម្តងទៀត។|AVMA 数据暂不可用，请稍后重试。|Dữ liệu AVMA chưa có. Vui lòng thử lại sau.|Hindi available ang AVMA data. Subukan muli.|Data AVMA tiada sekarang. Cuba lagi.
+Station Time Study — SMV / SAM|ការសិក្សាពេលវេលាស្ថានីយ៍ — SMV / SAM|工位工时研究 — SMV / SAM|Nghiên cứu thời gian trạm — SMV / SAM|Station Time Study — SMV / SAM|Kajian Masa Stesen — SMV / SAM
+Element model|គំរូធាតុ|元素模型|Mô hình thao tác|Element model|Model elemen
+In-page split|បំបែកក្នុងទំព័រ|页内拆分|Chia trong trang|In-page split|Pecahan dalam halaman
+Teach mode|របៀបបង្រៀន|教学模式|Chế độ dạy|Teach mode|Mod ajar
+Line balance|តុល្យភាពខ្សែ|产线平衡|Cân bằng chuyền|Line balance|Imbangan talian
+Camera|កាមេរ៉ា|摄像头|Camera|Camera|Kamera
+Back cam|កាមេរ៉ាក្រោយ|后置摄像头|Camera sau|Back cam|Kamera belakang
+Mirror L/R|ឆ្លុះឆ្វេង/ស្តាំ|左右镜像|Lật trái/phải|Mirror L/R|Cermin K/K
+Custom zones|តំបន់ផ្ទាល់ខ្លួន|自定义区域|Vùng tùy chỉnh|Custom zones|Zon tersuai
+Recorded study|ការសិក្សាដែលបានថត|已录制的研究|Nghiên cứu đã quay|Na-record na study|Kajian dirakam
+people in frame|មនុស្សក្នុងស៊ុម|画面中人数|người trong khung|tao sa frame|orang dalam bingkai
+studied|បានសិក្សា|已研究|đã nghiên cứu|napag-aralan|telah dikaji
+not studied|មិនទាន់សិក្សា|未研究|chưa nghiên cứu|hindi pa napag-aralan|belum dikaji
+Station & SMV study|ការសិក្សាស្ថានីយ៍ និង SMV|工位与 SMV 研究|Nghiên cứu trạm & SMV|Station at SMV study|Kajian stesen & SMV
+Recent studies|ការសិក្សាថ្មីៗ|最近的研究|Nghiên cứu gần đây|Mga bagong study|Kajian terkini
+No studies yet.|មិនទាន់មានការសិក្សា។|暂无研究。|Chưa có nghiên cứu.|Wala pang study.|Belum ada kajian.
+Build with Yai Ai|បង្កើតជាមួយ Yai Ai|用 Yai Ai 生成|Tạo với Yai Ai|Build with Yai Ai|Bina dengan Yai Ai
 `;
 
 // lower-cased English → [km, zh, vi, tl, ms]

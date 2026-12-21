@@ -13,7 +13,7 @@ const KH_ONLY = /^[\u1780-\u17FF\u200B\s·.,:()0-9–\-/]+$/;
 const LEAD = /^[\s\d.,:;%×+\-−–—·•●○★☆⚡✓✎⚙⚖⬆⬇↺▶▦⏱ƒ❚\u2190-\u2BFF\uFE0F\u{1F000}-\u{1FAFF}#@"“'‘]*/u;
 const TRAIL = /[\s\d.,:;%×\-−–—·•→›…!?"”'’)]*$/u;
 
-export const ceTranslate = (lang, text) => {
+const base = (lang, text) => {
   if (!text || lang === "en" || !(lang in CE_LANG_COL)) return text;
   const col = CE_LANG_COL[lang];
   const pick = (k) => { const v = CE_DICT.get(k.toLowerCase()); return v && v[col] ? v[col] : null; };
@@ -35,6 +35,51 @@ export const ceTranslate = (lang, text) => {
   if (!v) return text;
   const caps = core === core.toUpperCase() && /[A-Z]/.test(core) && !KH.test(v) && !/[\u4e00-\u9fff]/.test(v);
   return lead0 + lead + (caps ? v.toUpperCase() : v) + trail + trail0;
+};
+
+// Fallback for text built from pieces ("Live AI · 20 fps · GPU", "trunk 5° · neck 18°", "Object AI: ON"):
+// try each " · " / " — " part on its own, numbers as "#" templates ("standing #s"), "Label: value" and a
+// trailing "(…)" note.
+const NUM = /\d+(?:[.,]\d+)*/g;
+const tmpl = (col, s) => {
+  const nums = s.match(NUM);
+  if (!nums) return null;
+  const v = CE_DICT.get(s.replace(NUM, "#").toLowerCase());
+  if (!v || !v[col]) return null;
+  let i = 0;
+  return v[col].replace(/#/g, () => (i < nums.length ? nums[i++] : "#"));
+};
+const seg = (lang, col, s) => {
+  const r = base(lang, s);
+  if (r !== s) return r;
+  const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  const core = m[2];
+  if (!core || !/[A-Za-z]{2}/.test(core)) return s;
+  const tp = tmpl(col, core);
+  if (tp) return m[1] + tp + m[3];
+  const c = core.match(/^([^:]{2,40}):\s*(.+)$/);
+  if (c) {
+    const a = base(lang, c[1]);
+    const b0 = base(lang, c[2]);
+    const b = b0 !== c[2] ? b0 : tmpl(col, c[2]) || c[2];
+    if (a !== c[1] || b !== c[2]) return m[1] + a + ": " + b + m[3];
+  }
+  const p = core.match(/^(.*?)\s*(\([^()]*\))$/);
+  if (p && p[1]) {
+    const a = base(lang, p[1]);
+    const a2 = a !== p[1] ? a : tmpl(col, p[1]);
+    if (a2 && a2 !== p[1]) return m[1] + a2 + " " + p[2] + m[3];
+  }
+  return s;
+};
+export const ceTranslate = (lang, text) => {
+  const out = base(lang, text);
+  if (out !== text || !text || lang === "en" || !(lang in CE_LANG_COL)) return out;
+  if (KH.test(text) || /[\u4e00-\u9fff]/.test(text)) return text;
+  const col = CE_LANG_COL[lang];
+  const parts = text.split(/(\s+[·—–|]\s+|^[·—–]\s+)/);
+  if (parts.length === 1) return seg(lang, col, text);
+  return parts.map((x, i) => (i % 2 ? x : seg(lang, col, x))).join("");
 };
 
 // call once per CE page with the ref of its root element

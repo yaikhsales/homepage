@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from '../translate/TranslationContext';
 import LangFlags from "../components/LangFlags";
+import { translateSiteText } from "../translate/siteText";
 import {
   X,
   Send,
@@ -351,6 +352,9 @@ const BotVersion2 = ({
     try { return (localStorage.getItem("app-language") || "en").toLowerCase().slice(0, 2); }
     catch { return "en"; }
   })();
+  // Big Brain lives inside the .z-[200] shell, which the site-wide localizer skips, so its own
+  // chrome (PA chats panel, buttons) translates here from the same dictionary.
+  const tx = (s) => translateSiteText(chatLang, s);
   const PLACEHOLDERS = {
     en: { demo: "Watch — Yai will hand over to you in a moment…", live: "Ask about the website… (Shift+Enter for new line)" },
     km: { demo: "សូមមើល — Yai នឹងប្រគល់ឲ្យលោកក្នុងពេលបន្តិចទៀត…", live: "សួរអំពីវេបសាយ… (Shift+Enter ដើម្បីចុះបន្ទាត់ថ្មី)" },
@@ -2248,13 +2252,13 @@ ANSWER RULES
           {/* Compact header: title + small icon buttons (Gamini 2026-10-06 —
               the PA list gets the space). */}
           <div className="relative flex items-center gap-1 px-3 py-2.5 border-b border-white/10">
-            <h2 className="text-base font-semibold flex-1">PA chats</h2>
-            <button onClick={handleNewChat} title="New chat" className="p-1.5 rounded-full hover:bg-white/10 transition">
+            <h2 className="text-base font-semibold flex-1">{tx("PA chats")}</h2>
+            <button onClick={handleNewChat} title={tx("New chat")} className="p-1.5 rounded-full hover:bg-white/10 transition">
               <Plus size={16} className="text-emerald-300" />
             </button>
             <button
               onClick={() => {
-                if (window.confirm("Reset the conversation? This clears your name, factory setup, and chat history — Yai will greet you again from scratch.")) {
+                if (window.confirm(tx("Reset the conversation? This clears your name, factory setup, and chat history — Yai will greet you again from scratch."))) {
                   try {
                     localStorage.removeItem("yai_visitor_name");
                     localStorage.removeItem("yai_factory_config");
@@ -2263,27 +2267,27 @@ ANSWER RULES
                   window.location.reload();
                 }
               }}
-              title="Reset conversation"
+              title={tx("Reset conversation")}
               className="p-1.5 rounded-full hover:bg-white/10 transition"
             >
               <RefreshCw size={15} className="text-orange-300" />
             </button>
-            <button onClick={() => setFontPopover((v) => !v)} title="Text size" className={`px-1.5 py-1 rounded-full transition text-xs font-bold ${fontPopover ? "bg-white/15 text-white" : "hover:bg-white/10 text-white/70"}`}>
+            <button onClick={() => setFontPopover((v) => !v)} title={tx("Text size")} className={`px-1.5 py-1 rounded-full transition text-xs font-bold ${fontPopover ? "bg-white/15 text-white" : "hover:bg-white/10 text-white/70"}`}>
               Aa
             </button>
             <button
               onClick={() => setIsHistoryPinned((p) => !p)}
-              title={isHistoryPinned ? "Unpin (auto-close on click outside)" : "Pin (keep open)"}
+              title={tx(isHistoryPinned ? "Unpin (auto-close on click outside)" : "Pin (keep open)")}
               className={`p-1.5 rounded-full transition ${isHistoryPinned ? "bg-yai-blue/30" : "hover:bg-white/10"}`}
             >
               <span style={{ fontSize: "13px", lineHeight: 1 }}>{isHistoryPinned ? "📌" : "📍"}</span>
             </button>
-            <button onClick={() => setIsHistoryOpen(false)} title="Close" className="p-1.5 rounded-full hover:bg-white/10 transition">
+            <button onClick={() => setIsHistoryOpen(false)} title={tx("Close")} className="p-1.5 rounded-full hover:bg-white/10 transition">
               <X size={16} className="text-white/70" />
             </button>
             {fontPopover && (
               <div className="absolute right-2 top-full mt-1 z-10 w-56 rounded-xl bg-[#1e293b] border border-white/15 shadow-xl p-3">
-                <div className="text-center text-[11px] text-white/60 mb-1.5">{chatFontSize === 15 ? "Default" : `${chatFontSize}px`}</div>
+                <div className="text-center text-[11px] text-white/60 mb-1.5">{chatFontSize === 15 ? tx("Default") : `${chatFontSize}px`}</div>
                 <div className="flex items-center gap-2">
                   <span className="text-white/70" style={{ fontSize: 11 }}>A</span>
                   <input type="range" min={12} max={24} step={1} value={chatFontSize}
@@ -2298,13 +2302,13 @@ ANSWER RULES
           {/* The 14 department PAs — direct threads with each (Gamini
               2026-10-06: the history list becomes Big Brain's PA chats). */}
           <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
-            <BigBrainPAChats fontSize={chatFontSize} onThreadChange={setPaThreadOpen} openRequest={paOpenReq} />
+            <BigBrainPAChats lang={chatLang} fontSize={chatFontSize} onThreadChange={setPaThreadOpen} openRequest={paOpenReq} />
           </div>
           {/* Privacy note — one muted line at the bottom of the PA list (hidden
               in a PA thread so its composer lines up with the main one). */}
           {!paThreadOpen && (
-            <div className="px-3 py-1.5 border-t border-white/10 text-[10px] text-white/40 truncate" title="Chats clear on refresh — for your privacy. Want to keep one? Ask Yai about emailing you the transcript (from ecom@yaikh.com).">
-              🔒 Chats clear on refresh — ask Yai to email you a transcript.
+            <div className="px-3 py-1.5 border-t border-white/10 text-[10px] text-white/40 truncate" title={tx("Chats clear on refresh — for your privacy. Want to keep one? Ask Yai about emailing you the transcript (from ecom@yaikh.com).")}>
+              🔒 {tx("Chats clear on refresh — ask Yai to email you a transcript.")}
             </div>
           )}
         </div>
@@ -2387,7 +2391,10 @@ ANSWER RULES
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden w-full h-full min-h-0 flex-shrink relative z-20 pt-4">
+      {/* While the PA chats panel is open on a wide screen, the chat column moves right of it
+          instead of sliding underneath (the panel is 320px, w-80). */}
+      <div className="flex-1 flex flex-col overflow-hidden w-full h-full min-h-0 flex-shrink relative z-20 pt-4"
+        style={{ paddingLeft: isHistoryOpen && typeof window !== "undefined" && window.innerWidth >= 768 ? 320 : 0, transition: "padding-left 300ms ease-in-out" }}>
         {/* Header with Bot Name and Avatar */}
         <div className={`flex-shrink-0 flex flex-col px-4 sm:px-6 py-3 pt-16 sm:pt-20 border-b ${KHMER_NEW_YEAR.isActive ? 'border-red-500/30 bg-gradient-to-b from-red-900/40 via-orange-900/20 to-[#0f172a]/80' : 'border-white/10 bg-[#0f172a]/80'} backdrop-blur-sm w-full h-auto relative z-30`}>
           <style>{`
@@ -2477,10 +2484,10 @@ ANSWER RULES
             <button
               onClick={handleNewChat}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 font-semibold text-sm transition"
-              title="Start a new chat with Yai"
+              title={tx("Start a new chat with Yai")}
             >
               <Plus size={16} />
-              New Chat
+              {tx("New Chat")}
             </button>
           </div>
         </div>

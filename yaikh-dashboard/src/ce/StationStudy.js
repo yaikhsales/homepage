@@ -10,6 +10,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, RefreshCw, Camera, Upload, Play, Repeat, Video, Monitor, Columns, GraduationCap, Scale, ChevronDown } from "lucide-react";
 import { NavCover, useScreenTop } from "../components/ScreenTop";
+import { useCeI18n } from "./v2/ceI18n";
 
 const h = React.createElement;
 const API = (process.env.REACT_APP_M1_LLM_URL || "/api/m1").replace(/\/$/, "");
@@ -86,6 +87,7 @@ const Feeling = (s) => {
 const StationStudy = ({ type, onBack }) => {
   const navigate = useNavigate();
   const [topRef, topPad] = useScreenTop();
+  useCeI18n(topRef);
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
