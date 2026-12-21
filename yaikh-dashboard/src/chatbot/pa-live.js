@@ -108,12 +108,87 @@ const EXTRA = {
   },
 };
 
+
+/* CSR · Compliance Module records (/api/compliance — the same records and rules as the Compliance page). */
+const cDay = (s) => Date.parse(`${s}T00:00:00Z`) / 864e5;
+const cDays = (t, s) => Math.round(cDay(s) - cDay(t));
+let compCache = null;
+async function compliance() {
+  if (compCache && Date.now() - compCache.at < 30e3) return compCache.v;
+  const r = await get("/api/compliance");
+  const items = r?.ok ? r.items || [] : [];
+  const t = r?.today || new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  const k = (kind) => items.filter((x) => x.kind === kind);
+  const certs = k("certificate").filter((c) => c.expires);
+  const v = {
+    t, ok: !!r?.ok,
+    expired: certs.filter((c) => cDays(t, c.expires) < 0),
+    expiring: certs.filter((c) => cDays(t, c.expires) >= 0 && cDays(t, c.expires) <= 90).sort((a, b) => a.expires.localeCompare(b.expires)),
+    upcoming: k("audit").filter((a) => a.date && !["Completed", "Cancelled"].includes(a.status) && cDays(t, a.date) >= 0).sort((a, b) => a.date.localeCompare(b.date)),
+    progLate: k("program").filter((p) => p.next_audit && cDays(t, p.next_audit) < 0),
+    openF: k("finding").filter((f) => f.status !== "Closed").sort((a, b) => (a.due || "").localeCompare(b.due || "")),
+    insp: k("inspection"),
+    gaps: k("legal").filter((l) => l.evaluation === "Gap"), notEval: k("legal").filter((l) => l.evaluation === "Not evaluated"),
+    visits: k("visit"),
+  };
+  v.lateF = v.openF.filter((f) => f.due && cDays(t, f.due) < 0);
+  v.inspLate = v.insp.filter((i) => i.next && cDays(t, i.next) < 0);
+  v.doneMonth = v.insp.filter((i) => (i.last || "").slice(0, 7) === t.slice(0, 7));
+  v.failedMonth = v.doneMonth.filter((i) => Number(i.failed_items) > 0);
+  compCache = { at: Date.now(), v };
+  return v;
+}
+const CMP = "🛡️ Compliance records";
+const compAnswers = [
+  [/\bcap\b|corrective|finding/, async () => {
+    const c = await compliance();
+    return `${CMP} — open findings (CAP): ${c.openF.length} · overdue ${c.lateF.length}\n\n${list(c.openF.map((f) => `• ${f.ref} · ${clip(f.finding, 70)} · ${f.severity} · ${f.owner} · due ${f.due}${cDays(c.t, f.due) < 0 ? ` (⚠️ ${-cDays(c.t, f.due)} days overdue)` : ""} · ${f.status}`), 10)}\n\nCompliance › Audit Program.`;
+  }],
+  [/inspect/, async () => {
+    const c = await compliance();
+    return `${CMP} — inspections this month: ${c.doneMonth.length} done · ${c.failedMonth.length} failed · ${c.inspLate.length} plans overdue\n\nFailed this month:\n${list(c.failedMonth.map((i) => `• ${i.name} · ${i.failed_items} failed items · ${i.last} · ${i.inspector || "—"}`))}\n\nOverdue:\n${list(c.inspLate.map((i) => `• ${i.name} · ${i.category} · due ${i.next} (${-cDays(c.t, i.next)} days late)`))}\n\nCompliance › Inspection Dashboard.`;
+  }],
+  [/certif|permit|licen[cs]e|expir|renew/, async () => {
+    const c = await compliance();
+    return `${CMP} — certificates needing action: ${c.expired.length + c.expiring.length} (${c.expired.length} expired · ${c.expiring.length} expiring within 90 days)\n\n${list([...c.expired, ...c.expiring].map((x) => `• ${x.name} · ${x.issuer} · expires ${x.expires} (${cDays(c.t, x.expires) < 0 ? `⚠️ expired ${-cDays(c.t, x.expires)} days ago` : `in ${cDays(c.t, x.expires)} days`})`), 10)}\n\nRenew on Compliance › Compliance Certificates.`;
+  }],
+  [/visit/, async () => {
+    const c = await compliance();
+    const up = c.visits.filter((v) => v.status === "Upcoming").sort((a, b) => a.date.localeCompare(b.date)); const miss = c.visits.filter((v) => v.report === "Missing");
+    return `${CMP} — factory visits: ${up.length} upcoming · ${miss.length} reports missing\n\n${list(up.map((v) => `• ${v.date} · ${v.visitor_org} (${v.type}) · ${clip(v.purpose, 60)} · host ${v.host}`))}${miss.length ? `\n\nReport missing:\n${list(miss.map((v) => `• ${v.date} · ${v.visitor_org} · ${clip(v.purpose, 60)}`))}` : ""}`;
+  }],
+  [/legal|\blaw\b|gap|requirement/, async () => {
+    const c = await compliance();
+    return `${CMP} — legal register: ${c.gaps.length} gaps · ${c.notEval.length} not evaluated\n\n${list([...c.gaps.map((l) => `• GAP · ${clip(l.requirement, 70)} · ${clip(l.gap, 60)} · ${l.owner}`), ...c.notEval.map((l) => `• not evaluated · ${clip(l.requirement, 70)} · ${l.owner}`)])}`;
+  }],
+  [/audit/, async () => {
+    const c = await compliance();
+    const n60 = c.upcoming.filter((a) => cDays(c.t, a.date) <= 60).length;
+    return `${CMP} — audits in the next 60 days: ${n60}${c.upcoming[0] ? ` · next: ${c.upcoming[0].title} on ${c.upcoming[0].date} (in ${cDays(c.t, c.upcoming[0].date)} days)` : ""}\n\nUpcoming:\n${list(c.upcoming.map((a) => `• ${a.date} · ${a.title} · ${a.scheme} · ${a.auditor} · ${a.status}`), 6)}\n\nProgrammes with an overdue audit: ${c.progLate.length}\n${list(c.progLate.map((p) => `• ${p.name} · next audit was ${p.next_audit} · ${p.owner}`))}`;
+  }],
+  [/complian/, async () => {
+    const c = await compliance();
+    return `${CMP} — overview (${c.t})\n• Audits in the next 60 days: ${c.upcoming.filter((a) => cDays(c.t, a.date) <= 60).length}${c.upcoming[0] ? ` · next ${c.upcoming[0].title} in ${cDays(c.t, c.upcoming[0].date)} days` : ""}\n• Open findings (CAP): ${c.openF.length} · ${c.lateF.length} overdue\n• Certificates needing action: ${c.expired.length + c.expiring.length} · ${c.expired.length} expired\n• Inspections this month: ${c.doneMonth.length} done · ${c.inspLate.length} overdue · ${c.failedMonth.length} failed\n• Legal gaps: ${c.gaps.length} · visit reports missing: ${c.visits.filter((v) => v.report === "Missing").length}`;
+  }],
+];
+
+EXTRA.csr = {
+  chips: () => [
+    { text: "Compliance overview", label: "Compliance overview" },
+    { text: "Which certificates expire soon?", label: "Certificates to renew" },
+    { text: "When is the next audit?", label: "Next audit" },
+    { text: "Which CAP findings are overdue?", label: "Overdue CAPs" },
+    { text: "Which inspections failed this month?", label: "Inspections this month" },
+  ],
+  answers: compAnswers,
+};
+
 /* Page → that page's chips first (the route key after /dashboard/). */
 const PAGE_CHIPS = {
   accounting: { "salary-bill": ["Salary Bill"], "bill-claim": ["Bill Claim"], "shipping-bill": ["Shipping Bill"], "purchase-requisition-form": ["My requests"], "approval-pr": ["To approve"], "verify-pr": ["To approve"], "pay-pr": ["To approve"], accounting: [] },
   admin: { "y-shop": ["Below minimum stock", "Stock", "My shop orders"], ticket: ["Open support tickets"], "meeting-room": ["Meeting room bookings"], "car-booking": ["Car bookings"], "fire-alarm": ["Fire alarm"], cctv: ["CCTV incidents"], gatepass: ["Gate passes today"], admin: [] },
   qa: { yqms: ["On-site tests (4-pt / AQL)", "Customer complaints"], submenu: ["On-site tests (4-pt / AQL)"], "call-out": ["Call Out — silence"], "quality-pad": ["Material quality reports"] },
-  csr: { csr: [], energy: ["Energy consumption"], air: ["Air temperature today"], water: ["Water usage log"], chemical: ["Environmental alerts"], "compliance-certificate": ["Compliance audits"], "audit-plan": ["Compliance audits"] },
+  csr: { csr: [], energy: ["Energy consumption"], air: ["Air temperature today"], water: ["Water usage log"], chemical: ["Environmental alerts"], "compliance-certificate": ["Compliance audits"], "audit-plan": ["Compliance audits"], compliance: ["Compliance overview", "Which certificates expire soon?", "When is the next audit?", "Which CAP findings are overdue?", "Which inspections failed this month?"] },
   shipping: { shipping: ["Delivery schedule", "Customs clearance"], "shipping-bill": ["Container plan"] },
   mrp: { mrp: ["Material plan", "Stock alerts"] },
   ce: { ce: ["Standard time updates", "Productivity by line"], "standard-time": ["Standard time updates"], productivity: ["Productivity by line"], "machine-allocation": ["Machine allocation"], "skill-inventory": ["Skill inventory"], "cost-centers": ["Cost center summary"] },
@@ -209,7 +284,9 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
     [/អនុម័ត|审批|批准/, "approval"], [/សវនកម្ម|审核|审计/, "audits"], [/ថាមពល|能源|电/, "energy"], [/ទឹក|水/, "water"], [/ខ្យល់|空气/, "air"],
     [/កុងតឺន័រ|集装箱/, "container"], [/គយ|海关/, "customs"], [/ដឹកជញ្ជូន|交货|交付/, "delivery"], [/ស្តុក|库存/, "stock"], [/ថែទាំ|保养/, "maintenance"],
     [/គ្រឿងបន្លាស់|备件/, "spare parts"], [/ក្រណាត់|面料/, "fabric"], [/តេស្ត|测试/, "tests"], [/វត្តមាន|考勤/, "attendance"], [/បណ្តុះបណ្តាល|培训/, "training"],
-    [/ប្រាក់ខែ|工资/, "salary"], [/វិក្កយបត្រ|账单/, "bill"], [/ច្រកចេញចូល|出门证/, "gate passes"], [/បន្ទប់ប្រជុំ|会议室/, "meeting room"]];
+    [/ប្រាក់ខែ|工资/, "salary"], [/វិញ្ញាបនបត្រ|លិខិតអនុញ្ញាត|证书|许可证/, "certificate"], [/ផុតកំណត់|到期|过期/, "expire"],
+    [/ការត្រួតពិនិត្យ|ត្រួតពិនិត្យ|检查/, "inspection"], [/ការរកឃើញ|កែតម្រូវ|纠正|发现/, "cap finding"], [/មកទស្សនា|ទស្សនកិច្ច|来访|访问/, "visit"],
+    [/អនុលោមភាព|合规/, "compliance"], [/ច្បាប់|法规|法律/, "legal"], [/វិក្កយបត្រ|账单/, "bill"], [/ច្រកចេញចូល|出门证/, "gate passes"], [/បន្ទប់ប្រជុំ|会议室/, "meeting room"]];
   const tx = lang === "en" ? t : `${t} ${KM_ZH.filter(([re]) => re.test(raw)).map(([, w]) => w).join(" ")}`;
   const qWords = sig(tx);
   const fuzzy = Object.keys(d.counts).map((k) => [k, [...sig(k)].filter((w) => qWords.has(w)).length]).filter(([k, n]) => n >= (lang === "en" ? 2 : 1)).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
@@ -220,7 +297,7 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
   if (topic) LAST_TOPIC.set(slug, topic);
 
   let exact = null;
-  const own = (EXTRA[slug]?.answers || []).find(([re]) => re.test(t));
+  const own = (EXTRA[slug]?.answers || []).find(([re]) => re.test(tx)); // km / zh carry the English words they name
   if (/what page|which page|this page|summari[sz]e|ទំព័រនេះ|这个页面/.test(t)) {
     const pt = PAGE_CHIPS[slug]?.[page.key]?.[0];
     const ownPage = pt && (EXTRA[slug]?.answers || []).find(([re]) => re.test(pt.toLowerCase()));

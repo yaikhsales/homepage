@@ -24,6 +24,7 @@ import { simView, snapSkills, snapChart, forecastChart, bigBrainFacts, chartCata
 import { icomView, visitorId } from "@/lib/demo-icom";
 import { remapBuildings } from "@/lib/buildings";
 import { getDb } from "@/lib/mongo";
+import { complianceFacts, withComplianceAlerts, COMPLIANCE_Q } from "@/lib/compliance-facts";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -226,7 +227,7 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     // Khmer / Chinese: the demo service's exact-records path first (it words km/zh well), then the M4 on a shorter
     // budget; English: the M4 first. Either way a figures-only answer inside the 55 s budget, never a bare "busy".
     let a: { text: string; model: string; source: string } | null = null;
-    if (lang !== "en" && String(q.pa).toLowerCase() !== "sales") {
+    if (lang !== "en" && String(q.pa).toLowerCase() !== "sales" && !/Compliance records/i.test(String(q.facts))) {
       // The M4 demo service's km/zh path (translate → records → headline in that language) is capped at 46 s.
       const d = await demoCall(path, body, t0, 24000, 1);
       if (d) {
@@ -261,10 +262,14 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     const lang = pickLang(question, q.lang);
     const hist = Array.isArray(q.history) ? q.history : [];
     const pageFacts = q.facts ? `THIS PAGE (${String(q.page || "").slice(0, 60)}):\n${String(q.facts).slice(0, 3000)}\n\n` : "";
-    const msgs = () => bigBrainMessages(question, hist, lang, `${pageFacts}${bigBrainFacts()}`);
+    // Compliance questions (certificates, audits, CAP, inspections): the Compliance Module records go into FACTS
+    // and the M4 answers first — the demo service does not have those records.
+    const compQ = COMPLIANCE_Q.test(question);
+    const compFacts = compQ ? await complianceFacts() : "";
+    const msgs = () => bigBrainMessages(question, hist, lang, `${pageFacts}${compFacts ? `${compFacts}\n\n` : ""}${bigBrainFacts()}`);
     // The page's own figures, or a Khmer / Chinese question: the M4 with FACTS first (the demo service answers
     // km/zh in English for now and does not see the page); otherwise the demo service first.
-    const m4First = !!pageFacts || lang !== "en";
+    const m4First = !!pageFacts || lang !== "en" || !!compFacts;
     let a = m4First && question && m4Configured() ? await askM4Twice(msgs(), t0, 25000) : null;
     if (!a) {
       const d = await demoCall(path, body, t0, 25000, 1);
@@ -306,7 +311,10 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
   const d = await demoCall(path, body, t0, q.view === "post" ? 40000 : 9000, 1); // screens: the snapshot answers fast if the M4 is slow
   if (d && (path === "sim/view" || path === "pa/skills")) {
     // F1–F4 → Buildings A–C (one factory): a safety net for any old F code in an M4 answer
-    try { return json(remapBuildings(JSON.parse(d.text)), 200, "m4-demo"); } catch { /* not JSON: pass it on */ }
+    try {
+      const v = remapBuildings(JSON.parse(d.text));
+      return json(path === "pa/skills" && !q.task_id ? await withComplianceAlerts(v, String(q.pa || "all").toLowerCase()) : v, 200, "m4-demo");
+    } catch { /* not JSON: pass it on */ }
   }
   if (d) return passThrough(d);
   if (path === "sim/view") {
@@ -317,7 +325,7 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
   if (path === "pa/skills" && !q.task_id) {
     const pa = String(q.pa || "all").toLowerCase();
     const local = await localSkills(pa, `http://127.0.0.1:${process.env.PORT || 3000}`);
-    if (local.tasks?.length) return json(local, 200, "records");
+    if (local.tasks?.length) return json(await withComplianceAlerts(local, pa), 200, "records");
     const snap = snapSkills(pa);
     if (snap) {
       const done = await decidedIds(visitorId(req));
@@ -327,9 +335,9 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
         snap.approvals_count = snap.tasks.filter((t: { kind?: string }) => t.kind === "approval").length;
         snap.badge = Math.min(snap.badge || 0, snap.tasks_count);
       }
-      return json(snap, 200, "snapshot");
+      return json(await withComplianceAlerts(snap, pa), 200, "snapshot");
     }
-    return json(local, 200, "records");
+    return json(await withComplianceAlerts(local, pa), 200, "records");
   }
   if (path === "pa/skills" && q.task_id) {
     const r = await localTaskAction(String(q.task_id), String(q.action || ""), q.by);
