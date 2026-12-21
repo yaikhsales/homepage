@@ -188,7 +188,7 @@ function Drawer({ p, edit, onClose, onSave, sections, lines }) {
   const absent = fresh ? 0 : (h >> 3) % 2;
   const al = fresh ? 0 : 18 - ((h >> 5) % 9);
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div className="fixed inset-0 z-[150] flex justify-end">
       <div className="absolute inset-0 bg-slate-900/50" onClick={onClose} />
       <div className="relative h-full w-[min(760px,100%)] overflow-auto bg-slate-50 shadow-2xl">
         <div className="sticky top-0 z-10 bg-[#0f172a] text-white px-5 py-4 flex items-center gap-3">
