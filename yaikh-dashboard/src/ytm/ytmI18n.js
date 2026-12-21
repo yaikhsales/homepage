@@ -8,6 +8,14 @@ import { SUBTYPES, TYPES, BUILDINGS } from "./ytmSeed";
 const RAW = `
 Dashboard|ផ្ទាំងគ្រប់គ្រង|仪表板|Bảng điều khiển|Dashboard|Papan pemuka
 Dashboard Analytics|ផ្ទាំងវិភាគ|仪表板分析|Phân tích tổng quan|Analytics ng Dashboard|Analitik papan pemuka
+TPM Management|ការគ្រប់គ្រង TPM|TPM 管理|Quản lý TPM|Pamamahala ng TPM|Pengurusan TPM
+Machines in TPM|ម៉ាស៊ីនក្នុង TPM|TPM 设备|Máy trong TPM|Mga makina sa TPM|Mesin dalam TPM
+Availability|អត្រាដំណើរការ|可用率|Độ sẵn sàng|Availability|Ketersediaan
+PM compliance|ការអនុវត្ត PM តាមផែនការ|预防保养达成率|Tuân thủ PM|Pagsunod sa PM|Pematuhan PM
+Machines down now|ម៉ាស៊ីនខូចឥឡូវនេះ|当前故障设备|Máy hỏng hiện tại|Sirang makina ngayon|Mesin rosak sekarang
+Preventive maintenance plan|ផែនការថែទាំបង្ការ|预防保养计划|Kế hoạch bảo trì phòng ngừa|Plano ng preventive maintenance|Pelan penyelenggaraan pencegahan
+Top breakdown causes (by downtime)|មូលហេតុខូចចម្បង (តាមរយៈពេលឈប់)|主要故障原因（按停机时间）|Nguyên nhân hỏng chính (theo thời gian dừng)|Pangunahing sanhi ng sira (ayon sa downtime)|Punca kerosakan utama (ikut masa henti)
+The 8 TPM pillars|សសរស្តម្ភ TPM ទាំង ៨|TPM 八大支柱|8 trụ cột TPM|Ang 8 haligi ng TPM|8 tonggak TPM
 Reporter|អ្នករាយការណ៍|报告人|Người báo cáo|Tagapag-ulat|Pelapor
 Mechanic|ជាងជួសជុល|机修工|Thợ máy|Mekaniko|Mekanik
 Requests|សំណើ|申请|Yêu cầu|Mga kahilingan|Permintaan

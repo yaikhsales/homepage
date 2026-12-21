@@ -985,7 +985,7 @@ const AppLayout = () => {
       <div aria-hidden className="h-14 shrink-0" />
       {isMobile && (
         <MobileTopBar
-          onTaskAgent={() => { setYaiDataBotOpen(false); setBotModuleContext(null); setMyTasksOpen(true); }}
+          onTaskAgent={() => { setYaiDataBotOpen(false); setBotModuleContext(null); if (!isHome) navigate("/"); }}
           onCollective={() => { setYaiVersion("yai1"); setBotModuleContext(null); setYaiDataBotOpen(true); }}
           onBigBrain={() => { setYaiVersion("yai2"); setYaiDataBotOpen(true); }}
           onOpenPa={() => {
@@ -1024,10 +1024,10 @@ const AppLayout = () => {
               onClick={() => {
                 setYaiDataBotOpen(false);
                 setBotModuleContext(null);
-                setMyTasksOpen(true);
+                if (!isHome) navigate("/");
               }}
-              title="My Task Agent — my tasks & approvals"
-              className="shrink-0 flex items-center gap-2 cursor-pointer hover:scale-105 transition-transform"
+              title={isHome ? "My Task Agent — where you are now" : "Go to My Task Agent"}
+              className={`shrink-0 flex items-center gap-2 ${isHome ? "cursor-default" : "cursor-pointer hover:scale-105 transition-transform"}`}
             >
               <div
                 className="yai-agent-avatar w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0 ring-2 ring-orange-400/70 ring-offset-1 ring-offset-slate-900"
@@ -1282,7 +1282,7 @@ const AppLayout = () => {
                 the left side), and the grid starts directly under that band. */}
             <div className="z-10 flex items-center justify-end gap-3 pr-6 max-md:justify-center max-md:pr-0" style={{ width: "min(100%, 100vw)", height: 56, marginBottom: 8 }}>
               <button
-                onClick={() => setMyTasksOpen(true)}
+                onClick={() => setGMChatOpen(true)}
                 aria-label="Open My Task Agent"
                 className="flex items-center gap-2 transition-transform hover:scale-105 active:scale-95"
               >

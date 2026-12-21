@@ -196,6 +196,7 @@ export default function YtmApp() {
         <Routes>
           {r("", <M.Dashboard />)}
           {r("dashboard-analytics", <R.DashboardAnalytics />)}
+          {r("tpm-management", <M.TpmManagement />)}
           {r("line-layout", <M.LineLayout />)}
           {r("building-layout", <M.BuildingLayout />)}
           {r("building-layout-machine", <M.BuildingLayoutMachine />)}

@@ -51,7 +51,7 @@ export const DASH_TILES = [
   ["/mechanic/scan-maintenance", "qrPhone", "Scan Maintenance", "ត្រួតពិនិត្យម៉ាស៊ីនដោយប្រើ QR"], ["/building-layout-machine", "floorMap", "Building Layouts", "ប្លង់ផែនទីអគារ"],
   ["/machine-temporary-in-line", "sewingTeal", "Assign Machines to Temporary Line", "ចាត់ចែងម៉ាស៊ីនទៅ Line ដេរ បណ្ដោះអាសន្ន"], ["/machine-stock-take", "sewingDesk", "Machine Stock Take", "រាប់ស្តុកម៉ាស៊ីន"],
   ["/reporter/scan-machine-oil-leak-problem", "oilScan", "Scan Machine Oil Leak Problem", "ស្កេនម៉ាស៊ីនបញ្ហាហូរប្រេង"], ["/pc-transfers", "laptopUser", "PC & Laptop Transfer", "ផ្ទេរ និងចាត់ចែងកុំព្យូទ័រ"],
-  ["/pre-production-plans", "gearWrench", "Assisted Automation Methods", "ឧបករណ៍ជំនួយ"],
+  ["/pre-production-plans", "gearWrench", "Assisted Automation Methods", "ឧបករណ៍ជំនួយ"], ["/tpm-management", "shield", "TPM Management", "ការគ្រប់គ្រង TPM"],
 ];
 export function Dashboard() {
   const s = useYtm(); const now = useTick(); const nav = useNavigate();
@@ -96,6 +96,71 @@ function OilFix({ row, onClose, onDone }) {
     <Kv rows={[["Machine", <Mono v={row.machine} />], ["Problem", row.problem], ["Reported by", row.reporter + " · " + fmtT(row.reportedAt)], ["Location", row.line + " " + row.station]]} />
     <div className="mt-3"><Field label="Mechanic"><Sel value={mech} onChange={setMech} options={MECHANICS.map((m) => m.name)} /></Field></div>
   </Modal>;
+}
+
+// ---------- TPM Management — Total Productive Maintenance view over the same machines and repairs ----------
+const TPM_PILLARS = [
+  ["Autonomous Maintenance", "Operators clean, oil and check their own machines every day.", "/reporter/scan-machine-oil-leak-problem"],
+  ["Planned Maintenance", "Preventive maintenance on schedule, by QR scan at the machine.", "/mechanic/scan-maintenance"],
+  ["Focused Improvement", "Attack the top breakdown causes below, one at a time.", "/dashboard-analytics"],
+  ["Quality Maintenance", "Keep machine conditions that make zero defects.", "/line-layout"],
+  ["Early Equipment Management", "Set up new styles and machines right the first time.", "/pre-production-plans"],
+  ["Training & Education", "Mechanic and operator skills to run and fix the machines.", "/machine-stock-take"],
+  ["Safety, Health & Environment", "Zero accidents; oil leaks fixed fast.", "/reporter/scan-machine-oil-leak-problem"],
+  ["Office TPM", "Support teams and IT equipment run without losses.", "/pc-transfers"],
+];
+export function TpmManagement() {
+  const s = useYtm(); const now = useTick();
+  const k = useMemo(() => {
+    const live = s.machines.filter((m) => SUB[m.sub]?.powered && m.usage !== "Scrap");
+    const done = s.repairs.filter((r) => r.status === "Completed" && r.arrivedAt && r.completedAt);
+    const down = s.repairs.filter((r) => r.status !== "Completed");
+    const mttr = done.length ? Math.round(done.reduce((a, r) => a + (r.completedAt - r.arrivedAt), 0) / done.length / 60000) : 0;
+    const downMin = done.reduce((a, r) => a + (r.completedAt - r.reportedAt), 0) / 60000;
+    const days = 30, shiftMin = 8 * 60 * 26;
+    const planned = live.length * shiftMin;
+    const avail = planned ? Math.max(0, 100 - (downMin / planned) * 100) : 100;
+    const mtbf = done.length ? Math.round((planned / 60) / done.length) : 0;
+    const pm = { Late: 0, Today: 0, "This Week": 0, "This Month": 0, Later: 0 };
+    live.forEach((m) => { const st = pmState(m); if (pm[st] !== undefined) pm[st] += 1; });
+    const due = live.length - pm.Later;
+    const compliance = live.length ? Math.round(((live.length - pm.Late) / live.length) * 100) : 100;
+    const byProb = {};
+    done.concat(down).forEach((r) => { const n = PROB[r.problem]?.name || r.problem || "Other"; const b = byProb[n] || (byProb[n] = { n, count: 0, min: 0 }); b.count += 1; b.min += ((r.completedAt || now) - r.reportedAt) / 60000; });
+    const top = Object.values(byProb).sort((a, b) => b.min - a.min).slice(0, 6);
+    return { live: live.length, down: down.length, mttr, mtbf, avail, pm, due, compliance, top, days };
+  }, [s, now]);
+  return (
+    <Page crumbs={[["TPM Management"]]} title="TPM Management" km="ការគ្រប់គ្រង TPM">
+      <div className="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3">
+        <Stat label="Machines in TPM" value={k.live} sub="powered, in use" />
+        <Stat label="Availability" value={k.avail.toFixed(1) + "%"} sub="after breakdown downtime" tone={k.avail >= 98 ? "green" : k.avail >= 95 ? "amber" : "red"} />
+        <Stat label="MTTR" value={k.mttr + " min"} sub="mean time to repair" tone="blue" />
+        <Stat label="MTBF" value={k.mtbf + " h"} sub="mean time between failures" tone="blue" />
+        <Stat label="PM compliance" value={k.compliance + "%"} sub={k.pm.Late + " machines late"} tone={k.compliance >= 95 ? "green" : "amber"} />
+        <Stat label="Machines down now" value={k.down} sub="waiting or repairing" tone={k.down ? "red" : "green"} />
+      </div>
+      <div className="grid grid-cols-1 2xl:grid-cols-2 gap-4 mt-4">
+        <Card title="Preventive maintenance plan" pad={false}>
+          <table className="w-full text-[12.5px]"><thead><tr className="text-left text-[11px] uppercase text-slate-500 bg-slate-50"><th className="px-4 py-2">When</th><th className="px-4 py-2">Machines</th></tr></thead>
+            <tbody>{["Late", "Today", "This Week", "This Month", "Later"].map((w) => <tr key={w} className="border-t border-slate-100"><td className="px-4 py-2 font-semibold">{w}</td><td className={"px-4 py-2 tabular-nums " + (w === "Late" && k.pm.Late ? "text-red-600 font-bold" : "")}>{k.pm[w]}</td></tr>)}</tbody></table>
+        </Card>
+        <Card title="Top breakdown causes (by downtime)" pad={false}>
+          <table className="w-full text-[12.5px]"><thead><tr className="text-left text-[11px] uppercase text-slate-500 bg-slate-50"><th className="px-4 py-2">Problem</th><th className="px-4 py-2">Breakdowns</th><th className="px-4 py-2">Downtime</th></tr></thead>
+            <tbody>{k.top.length === 0 ? <tr><td colSpan={3}><Empty /></td></tr> : k.top.map((t) => <tr key={t.n} className="border-t border-slate-100"><td className="px-4 py-2">{t.n}</td><td className="px-4 py-2 tabular-nums">{t.count}</td><td className="px-4 py-2 tabular-nums">{Math.round(t.min)} min</td></tr>)}</tbody></table>
+        </Card>
+      </div>
+      <Card title="The 8 TPM pillars" className="mt-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-3">{TPM_PILLARS.map(([t, d, to], i) => (
+          <Link key={t} to={"/dashboard/ytm" + to} className="block rounded-xl border border-slate-200 p-3 hover:border-[#518efb] hover:bg-blue-50/40 transition">
+            <div className="text-[11px] font-bold text-orange-600">Pillar {i + 1}</div>
+            <div className="font-semibold text-slate-900">{t}</div>
+            <div className="text-[12px] text-slate-500 leading-snug mt-0.5">{d}</div>
+          </Link>))}</div>
+      </Card>
+      <div className="text-[11px] text-slate-400 mt-3">Simulated factory data — machines, repairs and maintenance are demo records.</div>
+    </Page>
+  );
 }
 
 // ---------- Line Layouts (table of every station) ----------
