@@ -4,25 +4,51 @@
 // a real person, buyer or figure. Written with React.createElement like the other CE screens.
 import React, { useEffect, useRef, useState } from "react";
 import { NavCover, useScreenTop } from "../../components/ScreenTop";
+import { useCeI18n } from "./ceI18n";
 
 export const h = React.createElement;
 export const KM = { fontFamily: "'Kantumruy Pro', 'Khmer OS Battambang', sans-serif" };
-export const FONT = "Poppins, Inter, system-ui, sans-serif";
+export const FONT = "Poppins, Inter, 'Kantumruy Pro', system-ui, sans-serif";
 
 // ---------------------------------------------------------------------------------------------------
-// page shell: dark nav band (site), white title strip (Khmer above English), light body; PA aware.
+// page shell in the demo theme (like the YQMS / MRP hubs): dark navy page, white title (Khmer above),
+// the screen itself on a light rounded panel; table headers, card tops and dark buttons take the colour of
+// the module's CE column (Standard Time blue · Production green · People purple · Machine amber). The top-bar
+// language flags translate every interface word (useCeI18n). PA aware.
+const COLUMN_OF = {
+  "operation-video": "blue", "standard-time-library": "blue", settings: "orange",
+  "product-development": "emerald", "garment-analysis": "emerald", "operation-breakdown": "emerald", "line-balancing": "emerald", "style-costing": "emerald", "cost-centers": "emerald", cpm: "emerald",
+  productivity: "violet", "team-performance": "violet", "skill-inventory": "violet", "learning-curve": "violet", downtimes: "violet",
+  "machine-allocation": "amber", "machine-layout": "amber", "machine-inventory": "amber", "line-plan": "amber", "machine-requirement": "amber",
+};
+export const TONE_HEX = { blue: "#2563eb", emerald: "#059669", violet: "#7c3aed", amber: "#d97706", orange: "#ea580c" };
+export const ceTone = () => {
+  const m = (typeof window !== "undefined" ? window.location.pathname : "").match(/\/ce\/([a-z-]+)/);
+  return (m && COLUMN_OF[m[1]]) || "blue";
+};
+const THEME_CSS = (hex) => `
+.ce-theme thead tr, .ce-theme thead th { background: ${hex} !important; color: #fff !important; }
+.ce-theme thead th * { color: #fff !important; }
+.ce-theme button.bg-gray-900 { background: ${hex} !important; border-color: ${hex} !important; }
+.ce-theme .ce-card-top { border-top: 4px solid ${hex}; }
+`;
 export const Shell = ({ km, title, wide, children }) => {
   const [topRef, topPad] = useScreenTop();
+  useCeI18n(topRef);
+  const hex = TONE_HEX[ceTone()];
   return h(
     "div",
-    { ref: topRef, style: { paddingTop: topPad, fontFamily: FONT }, className: "yai-pa-aware min-h-screen bg-gray-100 text-gray-900 pb-12" },
-    h("style", null, "body.yai-pa-open .yai-pa-aware { padding-right: 484px; } @media (max-width: 767px) { body.yai-pa-open .yai-pa-aware { padding-right: 0; } }"),
+    { ref: topRef, style: { paddingTop: topPad, fontFamily: FONT }, className: "ce-theme yai-pa-aware min-h-screen bg-[#0f172a] text-gray-900 pb-12" },
+    h("style", null, "body.yai-pa-open .yai-pa-aware { padding-right: 484px; } @media (max-width: 767px) { body.yai-pa-open .yai-pa-aware { padding-right: 0; } }" + THEME_CSS(hex)),
     h(NavCover),
-    h("div", { className: "bg-white border-b border-gray-200 px-4 md:px-6 py-2.5" },
-      h("div", { className: (wide ? "" : "max-w-[1000px] mx-auto ") + "" },
-        km && h("div", { className: "text-[11px] text-gray-500 leading-none", style: KM }, km),
-        h("div", { className: "text-[17px] font-semibold text-gray-800 leading-tight" }, title))),
-    h("div", { className: (wide ? "px-3 md:px-5" : "max-w-[1000px] mx-auto px-4 md:px-6") + " pt-4" }, children)
+    h("div", { className: "px-4 md:px-6 pt-4 pb-3" },
+      h("div", { className: (wide ? "" : "max-w-[1000px] mx-auto ") + "flex items-center gap-3" },
+        h("span", { className: "w-1.5 self-stretch rounded-full", style: { background: hex } }),
+        h("div", null,
+          km && h("div", { className: "text-[12px] text-slate-300 leading-none mb-1", style: KM }, km),
+          h("div", { className: "text-[21px] font-bold text-white leading-tight" }, title)))),
+    h("div", { className: wide ? "px-2 md:px-4" : "max-w-[1000px] mx-auto px-2 md:px-4" },
+      h("div", { className: "rounded-[15px] bg-slate-50 shadow-[0_10px_30px_rgba(0,0,0,0.25)] p-3 md:p-5" }, children))
   );
 };
 
@@ -46,7 +72,7 @@ export const Heading = ({ chip, chipTone, km, title, sub, right }) =>
     right || null);
 
 export const Card = ({ title, sub, right, children, className = "", pad = true }) =>
-  h("section", { className: "rounded-xl border border-gray-200 bg-white " + (pad ? "p-4 " : "") + className },
+  h("section", { className: "ce-card-top rounded-xl border border-gray-200 bg-white shadow-sm " + (pad ? "p-4 " : "") + className },
     (title || right) && h("div", { className: "flex flex-wrap items-start justify-between gap-2 " + (pad ? "mb-3" : "px-4 py-3 border-b border-gray-100") },
       h("div", null, title && h("div", { className: "text-[15px] font-semibold text-gray-900" }, title), sub && h("div", { className: "text-[11px] text-gray-500" }, sub)),
       right || null),
@@ -70,7 +96,7 @@ export const Select = ({ value, onChange, options, className = "" }) =>
 export const Table = ({ cols, rows, empty = "No records", onRow, dense }) =>
   h("div", { className: "overflow-x-auto" },
     h("table", { className: "w-full text-left text-[12.5px]" },
-      h("thead", null, h("tr", { className: "bg-gray-50 text-[10.5px] uppercase tracking-wide text-gray-500" }, cols.map((c) => h("th", { key: c.key, className: "px-3 py-2 font-semibold whitespace-nowrap " + (c.right ? "text-right" : "") }, c.label)))),
+      h("thead", null, h("tr", { className: "text-[10.5px] uppercase tracking-wide" }, cols.map((c) => h("th", { key: c.key, className: "px-3 py-2 font-semibold whitespace-nowrap " + (c.right ? "text-right" : "") }, c.label)))),
       h("tbody", null,
         rows.length === 0 ? h("tr", null, h("td", { colSpan: cols.length, className: "px-3 py-8 text-center text-gray-400" }, empty))
           : rows.map((r, i) => h("tr", { key: r.id || i, onClick: onRow ? () => onRow(r) : undefined, className: "border-t border-gray-100 " + (onRow ? "cursor-pointer hover:bg-blue-50/40" : "") },
@@ -79,7 +105,7 @@ export const Table = ({ cols, rows, empty = "No records", onRow, dense }) =>
 export const Modal = ({ open, onClose, title, children, width = 560 }) =>
   !open ? null : h("div", { className: "fixed inset-0 z-[80] bg-black/40 flex items-start md:items-center justify-center p-3 overflow-y-auto", onClick: onClose },
     h("div", { className: "w-full rounded-xl bg-white shadow-xl", style: { maxWidth: width }, onClick: (e) => e.stopPropagation() },
-      h("div", { className: "flex items-center justify-between border-b border-gray-200 px-4 py-3" }, h("div", { className: "text-[15px] font-semibold" }, title), h("button", { onClick: onClose, className: "text-gray-400 hover:text-gray-700 text-lg leading-none", "aria-label": "Close" }, "×")),
+      h("div", { className: "flex items-center justify-between rounded-t-xl px-4 py-3 text-white", style: { background: TONE_HEX[ceTone()] } }, h("div", { className: "text-[15px] font-semibold" }, title), h("button", { onClick: onClose, className: "text-white/80 hover:text-white text-lg leading-none", "aria-label": "Close" }, "×")),
       h("div", { className: "p-4" }, children)));
 
 // a short toast for demo-only actions ("saved in the demo", "not in the training demo")
