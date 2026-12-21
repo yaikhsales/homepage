@@ -295,7 +295,7 @@ const HR = {
     { id: "apply", lane: "worker", title: "Applications online", by: Y("Candidate", "applies on the phone; Yai collects the applications"), screen: ["Recruitment", "/dashboard/recruitment"],
       roles: [R("Candidate", "worker", "Applies on the phone"), R("Yai", "sys", "Collects applications and screens duplicates"), R("HR clerk", "hr", "Watches the list in Yai")],
       inputs: "Advert", outputs: "Applications in Yai" },
-    { id: "review", lane: "hr", title: "Review & interview", by: Y("HR clerk", "shortlists in Yai and books interviews"), screen: ["Interview", "/dashboard/interview"],
+    { id: "review", lane: "hr", title: "Review & interview", by: Y("HR clerk", "shortlists in Yai and books interviews"), screen: ["Interview Schedule", "/dashboard/recruitment?tab=interview"],
       roles: [R("HR clerk", "hr", "Shortlists and schedules in Yai"), R("Supervisor", "head", "Skill test; result entered in Yai"), R("HR manager", "hr", "Interview; notes in Yai")],
       inputs: "Applications", outputs: "Shortlist" },
     { id: "approve", lane: "head", title: "Approve", by: Y("HR manager", "approves the hire in Yai"), screen: ["Recruitment", "/dashboard/recruitment"],

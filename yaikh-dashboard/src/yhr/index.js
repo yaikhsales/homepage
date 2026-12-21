@@ -44,7 +44,7 @@ import { useTranslation } from "../translate/TranslationContext";
 const YHR_ICONS = {
   Recruitment: UserSearch,           // looking for people
   Interview: MessagesSquare,         // two-way conversation
-  Onboarding: IdCard,                // new staff card on day one
+  "Employee Profile": IdCard,        // the staff member's profile / induction record
   "Benefit Profile": HeartHandshake, // care / benefits
   "Performance Evaluation": Award,   // supervisor → head → HR scores, raises
   "ID Card": Contact,                // staff ID card requests + print
@@ -153,13 +153,9 @@ const YHR = ({ onBack }) => {
       color: "bg-gradient-to-br from-blue-500 to-blue-600",
       shadow: "shadow-blue-200",
     },
+    // Interview lives in Recruitment → Interview Schedule (Gamini 12-21); Onboarding is now Employee Profile.
     {
-      title: "Interview",
-      color: "bg-gradient-to-br from-green-500 to-green-600",
-      shadow: "shadow-green-200",
-    },
-    {
-      title: "Onboarding",
+      title: "Employee Profile",
       color: "bg-gradient-to-br from-purple-500 to-purple-600",
       shadow: "shadow-purple-200",
     },
@@ -386,8 +382,7 @@ const YHR = ({ onBack }) => {
                             // Navigate to respective module pages
                             const routeMap = {
                               Recruitment: "/dashboard/recruitment",
-                              Interview: "/dashboard/interview",
-                              Onboarding: "/dashboard/onboarding",
+                              "Employee Profile": "/dashboard/onboarding",
                               "Training Record": "/dashboard/hr-training",
                               "Attendance Hub": "/dashboard/attendance-hub",
                               "Performance Evaluation": "/dashboard/hr-perf-eval",

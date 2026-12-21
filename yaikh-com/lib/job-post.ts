@@ -53,6 +53,7 @@ export const POSTER_TEXT = {
     { km: "បណ្តុះបណ្តាលការងារ និង ប.ស.ស (NSSF)", en: "On-the-job training and NSSF", zh: "在职培训及社保 (NSSF)" },
   ] as Bilingual[],
   apply: { km: "ដាក់ពាក្យ", en: "Apply", zh: "申请" } as Bilingual,
+  scan: { km: "ស្កេនដើម្បីដាក់ពាក្យ", en: "Scan to apply", zh: "扫码申请" } as Bilingual,
   closing: { km: "ផុតកំណត់ទទួលពាក្យ", en: "Closing date", zh: "截止日期" } as Bilingual,
   salary: { km: "ប្រាក់ខែ", en: "Salary", zh: "月薪" } as Bilingual,
   perMonth: { km: "ក្នុងមួយខែ", en: "per month", zh: "" } as Bilingual,

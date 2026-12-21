@@ -12,7 +12,7 @@ const ROUTE_LABEL = {
   "visa-work-permit": "Visa & Work Permit", nssf: "NSSF", "benefit-profile": "Benefit Profile", "hr-benefit-deduction": "Benefit & Deduction Entry",
   payroll: "Payroll", "payroll-bill": "Payroll Bill", "weekly-incentive": "Incentive", "permit-management": "Permit Management",
   "resign-payment": "Resign Payment", "tax-on-salary": "TOS (Tax on Salary)", "salary-bill": "Salary Bill", "monthly-salary": "Monthly Salary",
-  recruitment: "Recruitment", interview: "Interview", onboarding: "Onboarding", lacms: "LACMS", fwcms: "FWCMS",
+  recruitment: "Recruitment", interview: "Interview", onboarding: "Employee Profile", lacms: "LACMS", fwcms: "FWCMS",
 };
 
 export const routeKey = (path = window.location.pathname) => {

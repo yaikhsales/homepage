@@ -19,7 +19,8 @@
  * (yhr/interview.js) does the scheduling.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { QRCodeCanvas } from "qrcode.react";
 import {
   ArrowLeft,
   Archive,
@@ -37,6 +38,7 @@ import {
   MoreVertical,
   Phone,
   Plus,
+  QrCode,
   RotateCcw,
   Send,
   Search,
@@ -304,6 +306,39 @@ function TitlePicker({ catalog, setCatalog, titles, setTitles, lang, onChange })
   );
 }
 
+/* QR for a post's apply link (Gamini 12-21): scan → yaikh.com/join/<no>. Drawn on the
+ * device (qrcode.react), nothing sent to any QR web service. */
+function QrModal({ no, onClose }) {
+  const box = useRef(null);
+  const link = joinLink(no);
+  const save = () => {
+    const c = box.current && box.current.querySelector("canvas");
+    if (!c) return;
+    const a = document.createElement("a");
+    a.href = c.toDataURL("image/png");
+    a.download = `${no}-QR.png`;
+    a.click();
+  };
+  return (
+    <div className="fixed inset-0 z-[80] bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="w-full max-w-xs rounded-2xl bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between">
+          <div className="font-bold text-slate-800 flex items-center gap-2"><QrCode size={18} /> QR · {no}</div>
+          <button onClick={onClose} className="rounded-md p-1 text-slate-400 hover:bg-slate-100" aria-label="Close"><X size={18} /></button>
+        </div>
+        <div ref={box} className="mt-4 flex justify-center rounded-xl border border-slate-200 bg-white p-3">
+          <QRCodeCanvas value={link} size={220} level="M" includeMargin data-qr-link={link} />
+        </div>
+        <div className="mt-2 text-center text-xs font-semibold text-slate-600">ស្កេនដើម្បីដាក់ពាក្យ · Scan to apply</div>
+        <div className="mt-1 text-center text-[11px] text-slate-400 break-all">{link}</div>
+        <button onClick={save} className="mt-4 w-full rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700 flex items-center justify-center gap-2">
+          <Download size={15} /> Download QR
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function CreatePost({ posts, counts, onSaved, reloadPosts }) {
   const [template, setTemplate] = useState("teal");
   const [lang, setLang] = useState("km");
@@ -323,6 +358,7 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
   const [saved, setSaved] = useState(null);
   const [copied, setCopied] = useState("");
   const [busy, setBusy] = useState("");
+  const [qrFor, setQrFor] = useState("");
 
   const draft = useMemo(
     () => ({
@@ -384,6 +420,7 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
 
   return (
     <div className="px-5 pt-4 pb-6">
+      {qrFor && <QrModal no={qrFor} onClose={() => setQrFor("")} />}
       <div className="flex flex-wrap items-start gap-6">
         <div className="w-full max-w-[560px]">
           <div className="flex flex-wrap gap-x-6">
@@ -461,6 +498,9 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
                 <button onClick={() => png(saved.no)} disabled={busy === saved.no} className="rounded-md border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-800 flex items-center gap-1 disabled:opacity-50">
                   <Download size={13} /> {busy === saved.no ? "Saving…" : "Poster PNG"}
                 </button>
+                <button onClick={() => setQrFor(saved.no)} className="rounded-md border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-800 flex items-center gap-1">
+                  <QrCode size={13} /> QR
+                </button>
                 <button onClick={() => setSaved(null)} className="text-xs font-semibold text-emerald-700 underline">Make another</button>
               </div>
             </div>
@@ -533,6 +573,9 @@ function CreatePost({ posts, counts, onSaved, reloadPosts }) {
                       </button>
                       <button onClick={() => png(p.no)} disabled={busy === p.no} title="Poster PNG" className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1 disabled:opacity-50">
                         <Download size={13} /> {busy === p.no ? "…" : "PNG"}
+                      </button>
+                      <button onClick={() => setQrFor(p.no)} title="QR code" className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1">
+                        <QrCode size={13} /> QR
                       </button>
                       <button onClick={() => setStatus(p.no, p.status === "open" ? "closed" : "open")} className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                         {p.status === "open" ? "Close" : "Reopen"}
@@ -956,7 +999,11 @@ function Applicants({ tab, rows, move, ivOf, onBook, onDetail, decide }) {
 /* ─────────────── Page ─────────────── */
 const Recruitment = ({ onBack }) => {
   const navigate = useNavigate();
-  const [tab, setTab] = useState("post");
+  const location = useLocation();
+  const [tab, setTab] = useState(() => {
+    const t = new URLSearchParams(location.search).get("tab");
+    return TABS.some((x) => x.id === t) ? t : "post";
+  });
   const [posts, setPosts] = useState([]);
   const [cands, setCands] = useState([]);
   const [isBotOpen, setIsBotOpen] = useState(false);

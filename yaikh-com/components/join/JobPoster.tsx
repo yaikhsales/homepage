@@ -10,6 +10,7 @@
  * corporate). All details are the demo company's — nothing real. */
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import QRCode from "qrcode";
 import { COMPANY, POSTER_TEXT, dateEn, dateKm, joinUrl, local, salaryText, type JobPost, type TemplateId } from "@/lib/job-post";
 
 export const POSTER_W = 540;
@@ -143,6 +144,19 @@ export function JobPoster({ post, id }: { post: JobPost; id?: string }) {
   const L = (b: { km: string; en: string; zh?: string }) => local(b, zh ? "zh" : "km");
   const salary = salaryText(post.salary);
   const link = post.no ? joinUrl(post.no).replace("https://", "") : "yaikh.com/join";
+  // Scannable QR → the same apply link the dashboard's "Link" button copies (Gamini 12-21).
+  // Drawn locally as a data URL, so html2canvas copies it into the PNG.
+  const qrUrl = post.no ? joinUrl(post.no) : "https://yaikh.com/join";
+  const [qr, setQr] = useState("");
+  useEffect(() => {
+    let live = true;
+    QRCode.toDataURL(qrUrl, { margin: 1, width: 240, errorCorrectionLevel: "M", color: { dark: "#0f172a", light: "#ffffff" } })
+      .then((u: string) => live && setQr(u))
+      .catch(() => live && setQr(""));
+    return () => {
+      live = false;
+    };
+  }, [qrUrl]);
   const light = post.template !== "teal";
 
   const root: CSSProperties = {
@@ -259,7 +273,7 @@ export function JobPoster({ post, id }: { post: JobPost; id?: string }) {
       </div>
 
       {/* Contact strip + closing date, pinned to the bottom */}
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, background: th.strip, color: th.stripText, padding: "10px 20px 14px" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, background: th.strip, color: th.stripText, padding: "10px 124px 14px 20px" }}>
         <div style={{ display: "flex", justifyContent: "center", gap: 14, fontSize: 12.5, flexWrap: "wrap" }}>
           <span>
             {L(T.apply)} · {T.apply.en}: <b>{link}</b>
@@ -288,6 +302,32 @@ export function JobPoster({ post, id }: { post: JobPost; id?: string }) {
           </div>
         </div>
       </div>
+
+      {/* QR: scan → apply page, bottom-right over the strip */}
+      {qr && (
+        <div
+          data-poster-qr={qrUrl}
+          style={{
+            position: "absolute",
+            right: 16,
+            bottom: 12,
+            width: 96,
+            background: "#ffffff",
+            borderRadius: 10,
+            padding: "6px 6px 4px",
+            boxShadow: "0 4px 14px rgba(0,0,0,.25)",
+            border: `2px solid ${th.accent}`,
+            textAlign: "center",
+            boxSizing: "border-box",
+          }}
+        >
+          <img src={qr} alt="QR" width={80} height={80} style={{ display: "block", margin: "0 auto", width: 80, height: 80 }} />
+          <div style={{ fontSize: 9, fontWeight: 800, color: "#0f172a", lineHeight: 1.2, marginTop: 2 }}>
+            {zh ? T.scan.zh : T.scan.km}
+          </div>
+          <div style={{ fontSize: 8, color: "#475569", lineHeight: 1.1 }}>{T.scan.en}</div>
+        </div>
+      )}
     </div>
   );
 }

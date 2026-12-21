@@ -659,7 +659,7 @@ export default function Onboarding() {
   const list = tab === "todo" ? todo.filter(match) : (tab === "draft" ? drafts : completed).filter(match);
   const areaSwitch = (
     <div className="flex gap-1 rounded-lg bg-slate-100 p-0.5 mr-3 shrink-0 max-md:mt-2">
-      {[["onboarding", "Onboarding", UserPlus], ["contracts", "Contract Management", FileSignature]].map(([id, label, Icon]) => (
+      {[["onboarding", "Employee Profile", UserPlus], ["contracts", "Contract Management", FileSignature]].map(([id, label, Icon]) => (
         <button key={id} onClick={() => setArea(id)} style={{ border: "1.5px solid #111" }} className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-bold ${area === id ? "bg-white text-blue-600 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>
           <Icon size={15} /> {label}
         </button>

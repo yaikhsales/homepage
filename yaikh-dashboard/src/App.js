@@ -53,7 +53,6 @@ const SpeakUp = lazyPage(() => import("./speak-up/speak-up"));
 const FireAlarm = lazyPage(() => import("./fire-alarm/fire-alarm"));
 const CCTV = lazyPage(() => import("./cctv/cctv"));
 const Recruitment = lazyPage(() => import("./yhr/recruitment"));
-const Interview = lazyPage(() => import("./yhr/interview"));
 const Onboarding = lazyPage(() => import("./yhr/onboarding"));
 const BenefitProfile = lazyPage(() => import("./yhr/benefit-profile"));
 const Resign = lazyPage(() => import("./yhr/resign"));
@@ -263,7 +262,7 @@ export default function App() {
             path="recruitment"
             element={<ModuleFrame><Recruitment onBack={handleBack} /></ModuleFrame>}
           />
-          <Route path="interview" element={<ModuleFrame><Interview onBack={handleBack} /></ModuleFrame>} />
+          <Route path="interview" element={<Navigate to="/dashboard/recruitment?tab=interview" replace />} />
           <Route path="hr-resign" element={<ModuleFrame><Resign onBack={handleBack} /></ModuleFrame>} />
           <Route path="hr-benefit-deduction" element={<ModuleFrame><BenefitDeduction onBack={handleBack} /></ModuleFrame>} />
           <Route path="hr-perf-eval" element={<ModuleFrame><PerfEval onBack={handleBack} /></ModuleFrame>} />
