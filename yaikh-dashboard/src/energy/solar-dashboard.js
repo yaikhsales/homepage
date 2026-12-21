@@ -51,9 +51,10 @@ const SolarDashboard = ({ onBack }) => {
   const summary = [
     { label: "Capacity", value: capacity ? `${capacity} kWp` : "—" },
     { label: m.today ? `Last metered day (${String(m.today.date).slice(0, 6).trim()})` : "Last metered day", value: m.today ? `${num(m.today.solar)} kWh · ${pct(m.today.solar_pct)}` : "—" },
-    { label: "Solar to date", value: `${num(m.solarToDate)} kWh · ${pct(m.shareToDate)}` },
-    { label: "Projected month", value: `${num(m.solarMonth)} kWh · ${pct(m.shareMonth)}` },
-    { label: "Days metered", value: m.metered.length },
+    // no rows (loading or failed) shows "—", never a 0 kWh / 0.0% that reads like a real figure
+    { label: "Solar to date", value: rows.length ? `${num(m.solarToDate)} kWh · ${pct(m.shareToDate)}` : "—" },
+    { label: "Projected month", value: rows.length ? `${num(m.solarMonth)} kWh · ${pct(m.shareMonth)}` : "—" },
+    { label: "Days metered", value: rows.length ? m.metered.length : "—" },
   ];
   return (
     <Screen onBack={onBack} heading="Solar dashboard" sub={d.subtitle} summary={summary} loading={loading} error={error} onReload={reload}>
@@ -66,7 +67,7 @@ const SolarDashboard = ({ onBack }) => {
             <div className="space-y-1.5 text-sm text-slate-300">
               <div className="flex items-center gap-2"><Zap size={14} className="text-amber-300" /><span>Tariffs</span><b className="ml-auto text-white tabular-nums">{gridTariff ? `grid ${gridTariff} · solar ${solarTariff} USD/kWh` : "—"}</b></div>
               <div className="flex items-center gap-2"><Sun size={14} className="text-amber-300" /><span>Saving to date</span><b className="ml-auto text-white tabular-nums">{saving === null ? "—" : `USD ${num(saving)}`}</b></div>
-              <div className="flex items-center gap-2"><Leaf size={14} className="text-emerald-300" /><span>CO₂ avoided to date</span><b className="ml-auto text-white tabular-nums">{num((m.solarToDate * CO2_KG_PER_KWH) / 1000, 1)} t</b></div>
+              <div className="flex items-center gap-2"><Leaf size={14} className="text-emerald-300" /><span>CO₂ avoided to date</span><b className="ml-auto text-white tabular-nums">{rows.length ? `${num((m.solarToDate * CO2_KG_PER_KWH) / 1000, 1)} t` : "—"}</b></div>
               <div className="flex items-center gap-2"><CalendarDays size={14} className="text-sky-300" /><span>Best day</span><b className="ml-auto text-white tabular-nums">{m.best ? `${m.best.date} · ${num(m.best.solar)} kWh` : "—"}</b></div>
             </div>
           </Panel>

@@ -64,17 +64,19 @@ const isAnswerSource = (src) => !src || ANSWER_SOURCES.has(String(src)) || Strin
  * item carries "dept"); pa:"<slug>" = one department. Pure structured data —
  * NO Claude. Until the M1 route is live it 404s, so we fall back to a sample
  * (all data is simulated:true anyway) so the UI renders. */
+// the sample's reminders are always dated today (local), so "Today" never lists stale dates
+const STUB_TODAY = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const SKILLS_STUB = (pa = "all") => ({
   ok: true, pa, as_of: new Date().toISOString(), simulated: true, badge: 2,
   alerts: [
     { id: "4dp-ypi-YAIAA7", dept: "4dp", label: "YAIAA7 — sample rejected, cutting may slip 7 days", count: 1, severity: "red", refs: ["YAIAA7"], link: "/dashboard/4dp/master-plan" },
-    { id: "qa-aql-YAIBB2", dept: "qa", label: "YAIBB2 — AQL 2.5 fail on final, 1 lot held", count: 1, severity: "red", refs: ["YAIBB2"], link: "/dashboard/qa" },
+    { id: "qa-aql-YAIBB2", dept: "qa", label: "YAIBB2 — AQL 2.5 fail on final, 1 lot held", count: 1, severity: "red", refs: ["YAIBB2"], link: "/dashboard/yqms/dashboard" },
     { id: "ytm-pm-L12", dept: "ytm", label: "Line 12 — PM overdue 2 days", count: 1, severity: "amber", refs: ["L12"], link: "/dashboard/ytm" },
   ],
   reminders: [
-    { id: "4dp-ppm-YAIAA3", dept: "4dp", type: "meeting", title: "PP meeting — YAIAA3", when: "2026-10-08", time: "morning", from: null, refs: ["YAIAA3"], link: "/dashboard/4dp/line-plan-ta" },
-    { id: "hr-train-wrap", dept: "hr", type: "training", title: "WRAP refresher — cutting team", when: "2026-10-09", time: "afternoon", from: null, refs: [], link: "/dashboard/yhr" },
-    { id: "mrp-q-ypi", dept: "mrp", type: "question", title: "YPI asks: fabric ETA for YAICC1?", when: "2026-10-06", time: null, from: "ypi", refs: ["YAICC1"], link: "/dashboard/mrp" },
+    { id: "4dp-ppm-YAIAA3", dept: "4dp", type: "meeting", title: "PP meeting — YAIAA3", when: STUB_TODAY(), time: "morning", from: null, refs: ["YAIAA3"], link: "/dashboard/4dp/line-plan-ta" },
+    { id: "hr-train-wrap", dept: "hr", type: "training", title: "WRAP refresher — cutting team", when: STUB_TODAY(), time: "afternoon", from: null, refs: [], link: "/dashboard/yhr" },
+    { id: "mrp-q-ypi", dept: "mrp", type: "question", title: "YPI asks: fabric ETA for YAICC1?", when: STUB_TODAY(), time: null, from: "ypi", refs: ["YAICC1"], link: "/dashboard/mrp/board" },
   ],
   forecasts: [
     { id: "4dp-late-starts", dept: "4dp", metric: "Orders likely to start late", value: 3, unit: "orders", trend: "up", text: "3 orders may start late: YAIAA7 (+7d), YAIAA34 (+4d), YAIAA15 (+1d).", chart: { type: "bar", x: ["YAIAA7", "YAIAA34", "YAIAA15"], y: [7, 4, 1], unit: "days" }, link: "/dashboard/4dp/master-plan" },

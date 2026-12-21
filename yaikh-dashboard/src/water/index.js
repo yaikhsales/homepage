@@ -23,6 +23,8 @@ const getWaterIconImage = (title) => {
 const Water = ({ onBack }) => {
     const navigate = useNavigate();
     const { t } = useTranslation();
+    // a key missing from the language file comes back as the bare key ("office", "in"); show the label instead
+    const tr = (k, fb) => { const v = t(k); return v && v !== k ? v : fb; };
     const [selectedCategory, setSelectedCategory] = useState(null);
 
     const handleBack = () => {
@@ -194,7 +196,7 @@ const Water = ({ onBack }) => {
                                         
                                         {/* Text Label */}
                                         <span className="relative z-10 font-bold text-sm sm:text-base text-center leading-tight drop-shadow-md">
-                                            {category.titleKey ? t(category.titleKey) : category.title}
+                                            {category.titleKey ? tr(category.titleKey, category.title) : category.title}
                                         </span>
                                     </button>
                                 );
@@ -223,7 +225,7 @@ const Water = ({ onBack }) => {
                             </button>
                             <h2 className="text-xl font-bold text-gray-800">
                                 {waterCategories.find(cat => cat.title === selectedCategory)?.titleKey 
-                                    ? t(waterCategories.find(cat => cat.title === selectedCategory).titleKey)
+                                    ? tr(waterCategories.find(cat => cat.title === selectedCategory).titleKey, selectedCategory)
                                     : selectedCategory}
                             </h2>
                         </div>
@@ -236,11 +238,11 @@ const Water = ({ onBack }) => {
                                 <div className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center bg-white rounded-xl p-4 sm:p-5 shadow-xl">
                                     <img 
                                         src={process.env.PUBLIC_URL + "/assets/icons/sub-icons/water.jpg"}
-                                        alt={t('in')}
+                                        alt={tr('in', 'In')}
                                         className="w-full h-full object-contain"
                                     />
                                 </div>
-                                <span className="relative z-10 font-bold text-lg sm:text-xl drop-shadow-md">{t('in')}</span>
+                                <span className="relative z-10 font-bold text-lg sm:text-xl drop-shadow-md">{tr('in', 'In')}</span>
                             </button>
                             <button
                                 onClick={() => handleSubModuleClick(selectedCategory, 'Out')}
@@ -250,11 +252,11 @@ const Water = ({ onBack }) => {
                                 <div className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center bg-white rounded-xl p-4 sm:p-5 shadow-xl">
                                     <img 
                                         src={process.env.PUBLIC_URL + "/assets/icons/sub-icons/water.jpg"}
-                                        alt={t('out')}
+                                        alt={tr('out', 'Out')}
                                         className="w-full h-full object-contain"
                                     />
                                 </div>
-                                <span className="relative z-10 font-bold text-lg sm:text-xl drop-shadow-md">{t('out')}</span>
+                                <span className="relative z-10 font-bold text-lg sm:text-xl drop-shadow-md">{tr('out', 'Out')}</span>
                             </button>
                         </div>
                     </div>

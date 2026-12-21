@@ -4,34 +4,50 @@ import { ArrowLeft, Calendar, Download, RotateCcw, BarChart3, Users, FileText, E
 import { useTranslation } from '../translate/TranslationContext';
 import ChartAsk from '../chatbot/ChartAsk';
 
+// Demo usage of the factory's own apps (TEST FACTORY, simulated). The base figures are one 30-day month;
+// the date range scales them, so Apply Filter, the header, the charts, the table and the CSV always agree.
+const BASE_USAGE = [
+    ['gatePass', 1005, 327],
+    ['shopManagement', 5870, 900],
+    ['ticketManagement', 241, 96],
+    ['purchaseRequest', 186, 64],
+    ['myCarBooking', 99, 12],
+    ['meetingRoom', 82, 20],
+];
+const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#06b6d4', '#8b5cf6'];
+const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const todayISO = () => isoOf(new Date());
+const monthStartISO = () => { const d = new Date(); return isoOf(new Date(d.getFullYear(), d.getMonth(), 1)); };
+const daysIn = (a, b) => Math.max(1, Math.round((new Date(b) - new Date(a)) / 86400000) + 1);
+// a round axis top for the largest value (500, 1,000, 2,000, 6,000 …)
+const niceMax = (v) => { const steps = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000]; const per = Math.max(1, v) / 6; const st = steps.find((x) => x >= per) || 100000; return st * 6; };
+const ticksOf = (max) => Array.from({ length: 7 }, (_, i) => Math.round((max / 6) * i));
+
 const SystemAnalyze = ({ onBack }) => {
     const navigate = useNavigate();
     const { t } = useTranslation();
-    const [startDate, setStartDate] = useState('2025-12-01');
-    const [endDate, setEndDate] = useState('2025-12-23');
+    const [startDate, setStartDate] = useState(monthStartISO());
+    const [endDate, setEndDate] = useState(todayISO());
+    const [applied, setApplied] = useState({ start: monthStartISO(), end: todayISO() });
     const [selectedFilter, setSelectedFilter] = useState('');
+    const [openRow, setOpenRow] = useState(null);
 
-    const moduleData = [
-        { name: t('gatePass'), requests: 1005, users: 327, details: 3 },
-        { name: t('shopManagement'), requests: 5870, users: 900, details: 3 },
-        { name: t('ticketManagement'), requests: 241, users: 96, details: 3 },
-        { name: t('purchaseRequest'), requests: 0, users: 0, details: 0 },
-        { name: t('myCarBooking'), requests: 99, users: 12, details: 0 },
-        { name: t('meetingRoom'), requests: 82, users: 20, details: 0 }
-    ];
+    const days = daysIn(applied.start, applied.end);
+    const factor = days / 30;
+    const moduleData = BASE_USAGE.map(([key, req, users]) => ({
+        key,
+        name: t(key),
+        requests: Math.round(req * factor),
+        users: Math.min(users, Math.max(req ? 1 : 0, Math.round(users * Math.min(1, Math.sqrt(factor))))),
+    }));
 
     const totalRequests = moduleData.reduce((sum, mod) => sum + mod.requests, 0);
     const totalUsers = moduleData.reduce((sum, mod) => sum + mod.users, 0);
 
-    // User Distribution data (percentages)
-    const userDistributionData = [
-        { name: t('shopManagement'), value: 38.2, color: '#3b82f6' },
-        { name: t('gatePass'), value: 37.6, color: '#10b981' },
-        { name: t('ticketManagement'), value: 10.2, color: '#f59e0b' },
-        { name: t('purchaseRequest'), value: 8.4, color: '#ef4444' },
-        { name: t('myCarBooking'), value: 3.4, color: '#06b6d4' },
-        { name: t('meetingRoom'), value: 2.2, color: '#8b5cf6' }
-    ];
+    // User Distribution — each module's share of the active users above (adds up to 100%)
+    const userDistributionData = moduleData
+        .map((m, i) => ({ name: m.name, value: totalUsers ? Math.round((m.users / totalUsers) * 1000) / 10 : 0, color: COLORS[i] }))
+        .sort((a, b) => b.value - a.value);
 
     const handleBack = () => {
         if (onBack) {
@@ -42,17 +58,28 @@ const SystemAnalyze = ({ onBack }) => {
     };
 
     const handleApplyFilter = () => {
-        console.log('Apply filter:', { startDate, endDate, selectedFilter });
+        const s = startDate <= endDate ? startDate : endDate;
+        const e = startDate <= endDate ? endDate : startDate;
+        setApplied({ start: s, end: e });
+        setOpenRow(null);
     };
 
     const handleReset = () => {
-        setStartDate('2025-12-01');
-        setEndDate('2025-12-23');
+        setStartDate(monthStartISO());
+        setEndDate(todayISO());
+        setApplied({ start: monthStartISO(), end: todayISO() });
         setSelectedFilter('');
+        setOpenRow(null);
     };
 
     const handleExport = () => {
-        console.log('Export report');
+        const rows = [['Module', 'Total requests', 'Active users', 'Requests per day'], ...moduleData.map((m) => [m.name, m.requests, m.users, (m.requests / days).toFixed(1)]), ['Total', totalRequests, totalUsers, (totalRequests / days).toFixed(1)]];
+        const csv = '\ufeff' + [`System analytics — TEST FACTORY (simulated) — ${applied.start} to ${applied.end}`, ...rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))].join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = `system-analytics_${applied.start}_${applied.end}.csv`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
 
     const handleQuickFilter = (filter) => {
@@ -61,41 +88,27 @@ const SystemAnalyze = ({ onBack }) => {
         const yesterday = new Date(today);
         yesterday.setDate(yesterday.getDate() - 1);
         const last7Days = new Date(today);
-        last7Days.setDate(last7Days.getDate() - 7);
+        last7Days.setDate(last7Days.getDate() - 6);
         const last30Days = new Date(today);
-        last30Days.setDate(last30Days.getDate() - 30);
+        last30Days.setDate(last30Days.getDate() - 29);
         const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
         const firstDayOfLastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
         const lastDayOfLastMonth = new Date(today.getFullYear(), today.getMonth(), 0);
-
-        switch (filter) {
-            case 'today':
-                setStartDate(today.toISOString().split('T')[0]);
-                setEndDate(today.toISOString().split('T')[0]);
-                break;
-            case 'yesterday':
-                setStartDate(yesterday.toISOString().split('T')[0]);
-                setEndDate(yesterday.toISOString().split('T')[0]);
-                break;
-            case 'last7days':
-                setStartDate(last7Days.toISOString().split('T')[0]);
-                setEndDate(today.toISOString().split('T')[0]);
-                break;
-            case 'last30days':
-                setStartDate(last30Days.toISOString().split('T')[0]);
-                setEndDate(today.toISOString().split('T')[0]);
-                break;
-            case 'thismonth':
-                setStartDate(firstDayOfMonth.toISOString().split('T')[0]);
-                setEndDate(today.toISOString().split('T')[0]);
-                break;
-            case 'lastmonth':
-                setStartDate(firstDayOfLastMonth.toISOString().split('T')[0]);
-                setEndDate(lastDayOfLastMonth.toISOString().split('T')[0]);
-                break;
-            default:
-                break;
-        }
+        const ranges = {
+            today: [today, today],
+            yesterday: [yesterday, yesterday],
+            last7days: [last7Days, today],
+            last30days: [last30Days, today],
+            thismonth: [firstDayOfMonth, today],
+            lastmonth: [firstDayOfLastMonth, lastDayOfLastMonth],
+        };
+        const r = ranges[filter];
+        if (!r) return;
+        // a quick range applies at once (local dates, not UTC)
+        setStartDate(isoOf(r[0]));
+        setEndDate(isoOf(r[1]));
+        setApplied({ start: isoOf(r[0]), end: isoOf(r[1]) });
+        setOpenRow(null);
     };
 
     // Render Module Requests Bar Chart
@@ -105,13 +118,13 @@ const SystemAnalyze = ({ onBack }) => {
         const padding = { top: 20, right: 20, bottom: 50, left: 60 };
         const chartWidth = width - padding.left - padding.right;
         const chartHeight = height - padding.top - padding.bottom;
-        const maxValue = 3000;
+        const maxValue = niceMax(Math.max(...moduleData.map((m) => m.requests)));
         const barWidth = chartWidth / moduleData.length - 10;
 
         return (
             <svg width={width} height={height} className="w-full h-full">
                 {/* Grid lines */}
-                {[0, 500, 1000, 1500, 2000, 2500, 3000].map((value) => {
+                {ticksOf(maxValue).map((value) => {
                     const y = padding.top + chartHeight - (value / maxValue) * chartHeight;
                     return (
                         <line
@@ -128,7 +141,7 @@ const SystemAnalyze = ({ onBack }) => {
                 })}
                 
                 {/* Y-axis labels */}
-                {[0, 500, 1000, 1500, 2000, 2500, 3000].map((value) => {
+                {ticksOf(maxValue).map((value) => {
                     const y = padding.top + chartHeight - (value / maxValue) * chartHeight;
                     return (
                         <text
@@ -269,14 +282,14 @@ const SystemAnalyze = ({ onBack }) => {
         const padding = { top: 20, right: 60, bottom: 50, left: 60 };
         const chartWidth = width - padding.left - padding.right;
         const chartHeight = height - padding.top - padding.bottom;
-        const maxRequests = 6000;
-        const maxUsers = 1200;
+        const maxRequests = niceMax(Math.max(...moduleData.map((m) => m.requests)));
+        const maxUsers = niceMax(Math.max(...moduleData.map((m) => m.users)));
         const barWidth = chartWidth / moduleData.length - 10;
 
         return (
             <svg width={width} height={height} className="w-full h-full">
                 {/* Grid lines for requests */}
-                {[0, 1000, 2000, 3000, 4000, 5000, 6000].map((value) => {
+                {ticksOf(maxRequests).map((value) => {
                     const y = padding.top + chartHeight - (value / maxRequests) * chartHeight;
                     return (
                         <line
@@ -293,7 +306,7 @@ const SystemAnalyze = ({ onBack }) => {
                 })}
                 
                 {/* Left Y-axis labels (Requests) */}
-                {[0, 1000, 2000, 3000, 4000, 5000, 6000].map((value) => {
+                {ticksOf(maxRequests).map((value) => {
                     const y = padding.top + chartHeight - (value / maxRequests) * chartHeight;
                     return (
                         <text
@@ -310,7 +323,7 @@ const SystemAnalyze = ({ onBack }) => {
                 })}
                 
                 {/* Right Y-axis labels (Users) */}
-                {[0, 200, 400, 600, 800, 1000, 1200].map((value) => {
+                {ticksOf(maxUsers).map((value) => {
                     const y = padding.top + chartHeight - (value / maxUsers) * chartHeight;
                     return (
                         <text
@@ -422,7 +435,7 @@ const SystemAnalyze = ({ onBack }) => {
     return (
         <div className="fixed inset-0 bg-slate-100 flex flex-col animate-in fade-in duration-500 z-[200]">
             {/* Header */}
-            <div className="bg-white p-6 border-b flex items-center justify-between flex-shrink-0 shadow-sm relative z-[201]">
+            <div className="bg-white p-4 md:p-6 border-b flex flex-wrap gap-3 items-center justify-between flex-shrink-0 shadow-sm relative z-[201]">
                 <div className="w-32"></div> {/* Left spacer */}
                 <div className="flex-1 flex flex-col items-center gap-2">
                     <div className="flex items-center gap-3">
@@ -450,7 +463,7 @@ const SystemAnalyze = ({ onBack }) => {
                         <p className="text-slate-600 text-sm">{t('realtimeInsightsAndPerformanceMetrics')}</p>
                     </div>
                 </div>
-                <div className="flex items-center gap-6">
+                <div className="flex flex-wrap items-center gap-3 md:gap-6">
                     <div className="flex items-center gap-2">
                         <div className="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center">
                             <BarChart3 className="text-purple-600" size={20} />
@@ -466,12 +479,12 @@ const SystemAnalyze = ({ onBack }) => {
                         </div>
                         <div>
                             <div className="text-xs text-slate-600">{t('uniqueActiveUsers')}</div>
-                            <div className="text-lg font-bold text-slate-800">1,273</div>
+                            <div className="text-lg font-bold text-slate-800">{totalUsers.toLocaleString()}</div>
                         </div>
                     </div>
                     <div className="text-sm text-slate-600">
                         <div className="font-semibold">{t('activePeriod')}</div>
-                        <div>2025-10-01 - 2025-12-23</div>
+                        <div>{applied.start} – {applied.end}</div>
                     </div>
                 </div>
             </div>
@@ -506,8 +519,7 @@ const SystemAnalyze = ({ onBack }) => {
                                 />
                             </div>
                             <div className="flex gap-2 flex-wrap">
-                                {[t('today'), t('yesterday'), t('last7Days'), t('last30Days'), t('thisMonth'), t('lastMonth')].map((filter) => {
-                                    const filterKey = filter.toLowerCase().replace(/\s+/g, '');
+                                {[['today', t('today')], ['yesterday', t('yesterday')], ['last7days', t('last7Days')], ['last30days', t('last30Days')], ['thismonth', t('thisMonth')], ['lastmonth', t('lastMonth')]].map(([filterKey, filter]) => {
                                     return (
                                         <button
                                             key={filter}
@@ -613,22 +625,31 @@ const SystemAnalyze = ({ onBack }) => {
                                 </thead>
                                 <tbody>
                                     {moduleData.map((item, index) => (
-                                        <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-slate-50 hover:bg-blue-50'}>
+                                        <React.Fragment key={item.key}>
+                                        <tr className={index % 2 === 0 ? 'bg-white' : 'bg-slate-50 hover:bg-blue-50'}>
                                             <td className="px-4 py-3 text-sm font-semibold text-slate-800">{item.name}</td>
                                             <td className="px-4 py-3 text-sm text-slate-700">{item.requests.toLocaleString()}</td>
                                             <td className="px-4 py-3 text-sm text-slate-700">{item.users.toLocaleString()}</td>
                                             <td className="px-4 py-3">
-                                                <button className="text-blue-600 hover:text-blue-800 font-semibold text-sm flex items-center gap-1">
+                                                <button onClick={() => setOpenRow(openRow === item.key ? null : item.key)} className="text-blue-600 hover:text-blue-800 font-semibold text-sm flex items-center gap-1" aria-expanded={openRow === item.key}>
                                                     <Eye size={14} />
-                                                    {item.details}
+                                                    {openRow === item.key ? 'Hide' : 'View'}
                                                 </button>
                                             </td>
                                         </tr>
+                                        {openRow === item.key && (
+                                            <tr className="bg-blue-50/60">
+                                                <td colSpan={4} className="px-4 py-2 text-xs text-slate-700">
+                                                    {applied.start} – {applied.end} ({days} {days === 1 ? 'day' : 'days'}) · {(item.requests / days).toFixed(1)} requests a day · {item.users ? (item.requests / item.users).toFixed(1) : '0'} requests per user · {totalRequests ? ((item.requests / totalRequests) * 100).toFixed(1) : '0'}% of all requests
+                                                </td>
+                                            </tr>
+                                        )}
+                                        </React.Fragment>
                                     ))}
                                     <tr className="bg-blue-50 border-t-2 border-blue-200">
                                         <td className="px-4 py-3 text-sm font-bold text-slate-800">{t('total')}</td>
                                         <td className="px-4 py-3 text-sm font-bold text-slate-800">{totalRequests.toLocaleString()}</td>
-                                        <td className="px-4 py-3 text-sm font-bold text-slate-800">1,373</td>
+                                        <td className="px-4 py-3 text-sm font-bold text-slate-800">{totalUsers.toLocaleString()}</td>
                                         <td className="px-4 py-3"></td>
                                     </tr>
                                 </tbody>

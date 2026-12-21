@@ -31,6 +31,8 @@ const DEPTS = [
 const DEPT = Object.fromEntries(DEPTS.map((d) => [d.slug, d]));
 const deptOf = (slug) => DEPT[slug] || { slug, label: String(slug || "").toUpperCase(), color: "#94a3b8", hub: null };
 
+// feed labels may start with an internal item code ("ADMIN-MEE-BURN2 — …"); show the readable part only
+const cleanLabel = (s) => String(s || "").replace(/^[A-Z0-9]+(?:-[A-Z0-9]+)+\s+[—-]\s+/, "");
 const fmt = (v) => (typeof v === "number" ? (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : String(v)) : String(v ?? "—"));
 // Local calendar date (not UTC — at 04:35 in Phnom Penh UTC is still yesterday).
 const localISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -94,7 +96,7 @@ const ManagementDashboard = ({ onBack }) => {
         <button onClick={onBack} className="p-2 rounded-lg hover:bg-white/10" aria-label="Back"><ArrowLeft size={18} /></button>
         <div className="flex-1">
           <div className="font-bold text-lg leading-tight">Management Dashboard · GM</div>
-          <div className="text-xs text-slate-400">The whole factory on one screen, live from the 14 PAs{asOf ? ` · as of ${asOf}` : ""}{data?.simulated ? " · simulated factory" : ""}</div>
+          <div className="text-xs text-slate-400">The whole factory on one screen, live from the {DEPTS.length} department PAs{asOf ? ` · as of ${asOf}` : ""}{data?.simulated ? " · simulated factory" : ""}</div>
         </div>
         <button onClick={load} className="p-2 rounded-lg hover:bg-white/10" title="Refresh"><RefreshCw size={16} className={loading ? "animate-spin text-slate-400" : "text-slate-300"} /></button>
       </div>
@@ -134,12 +136,12 @@ const ManagementDashboard = ({ onBack }) => {
                   style={{ background: on ? `${d.color}26` : "#1e293b", borderColor: on ? d.color : "rgba(255,255,255,0.08)", borderLeft: `4px solid ${d.color}` }}>
                   <div className="text-xs font-bold truncate" style={{ color: d.color }}>{d.label}</div>
                   <div className="flex items-baseline gap-2 mt-1">
-                    <span className="text-xl font-bold text-rose-400">{x.red || 0}</span>
-                    <span className="text-sm font-semibold text-amber-300">{x.amber || 0}</span>
-                    <span className="text-[11px] text-slate-400 ml-auto">{x.rem || 0} today</span>
+                    <span className="text-xl font-bold text-rose-400" title="red alerts">{x.red || 0}<span className="text-[10px] font-normal text-rose-300/80 ml-0.5">red</span></span>
+                    <span className="text-sm font-semibold text-amber-300" title="amber alerts">{x.amber || 0}<span className="text-[10px] font-normal text-amber-200/80 ml-0.5">amber</span></span>
+                    <span className="text-[11px] text-slate-400 ml-auto" title="reminders today">{x.rem || 0} today</span>
                   </div>
                   <div className="text-[10.5px] text-slate-400 mt-1 leading-snug" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
-                    {x.top ? x.top.label : "All clear"}
+                    {x.top ? cleanLabel(x.top.label) : "All clear"}
                   </div>
                 </button>
               );
@@ -184,7 +186,7 @@ const ManagementDashboard = ({ onBack }) => {
                 return (
                   <button key={a.id} onClick={() => go(a.link || d.hub)} className="w-full text-left flex items-start gap-2 rounded-lg bg-slate-800/70 border border-white/5 px-3 py-2 hover:bg-slate-700/70">
                     <span className={`mt-1.5 w-2 h-2 rounded-full flex-shrink-0 ${a.severity === "red" ? "bg-rose-500" : "bg-amber-400"}`} />
-                    <span className="text-[13px] text-slate-200 flex-1">{a.label}</span>
+                    <span className="text-[13px] text-slate-200 flex-1">{cleanLabel(a.label)}</span>
                     <span className="text-[10px] font-bold flex-shrink-0" style={{ color: d.color }}>{d.label.split(" ·")[0]}</span>
                   </button>
                 );
