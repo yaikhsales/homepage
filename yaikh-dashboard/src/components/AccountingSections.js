@@ -10,10 +10,12 @@
  * Topics are towers, left to right. Service Request, Tax & Accounting and
  * Accounting Voucher requests are raised here (no department module yet).
  * Shop Request is the receiving check: the accountant confirms that what a
- * purchase request bought was really delivered. Books & Tax Reports (TB,
- * TOI, Factory Accounting, Tax Reporting) open the assistant for now.
+ * purchase request bought was really delivered. Books & Tax Reports open the
+ * report pages (accounting-books/BooksReports: TB, P&L, Balance Sheet, VAT,
+ * ToS), each with an "Ask the assistant" button.
  */
 import React, { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   FileSearch, NotepadText, BanknoteArrowUp, BanknoteArrowDown, History, ShoppingCart,
   ReceiptText, Truck, Wrench, Users, ChartColumn, Landmark, Store, ArrowRightLeft,
@@ -30,7 +32,7 @@ const flow = (topic, request) => [
 ].map((it) => ({ ...it, topic }));
 
 const voucher = (kind, Icon) => ({ topic: "voucher", kind, step: "verify", title: kind, Icon });
-const report = (title, Icon) => ({ report: true, title, Icon });
+const report = (title, Icon, tab) => ({ report: true, title, Icon, tab });
 
 // Colours as literal classes so Tailwind keeps them in the build:
 // pill/tile = tinted glass, icon = the tower colour.
@@ -70,10 +72,11 @@ export const ACCOUNTING_TOWERS = [
   {
     title: "Books & Tax Reports", request: "Report", Icon: FileChartColumn, c: C.slate, color: "bg-indigo-500",
     items: [
-      report("TB Monthly / Yearly", CalendarDays),
-      report("TOI", BadgePercent),
-      report("Factory Accounting", Factory),
-      report("Tax Reporting", FileChartColumn),
+      report("TB Monthly / Yearly", CalendarDays, "tb"),
+      report("TOI", BadgePercent, "pl"),
+      report("Factory Accounting", Factory, "bs"),
+      report("Tax Reporting", FileChartColumn, "vat"),
+      report("ToS Summary", Wallet, "tos"),
     ],
   },
 ];
@@ -91,6 +94,7 @@ function badgeFor(counts, it) {
 export default function AccountingSections({ onOpen, translate = (t) => t }) {
   const [counts, setCounts] = useState(null);
   const [open, setOpen] = useState(null);
+  const navigate = useNavigate();
 
   const loadCounts = useCallback(() => {
     fetch("/api/accounting/queue?summary=1")
@@ -115,7 +119,7 @@ export default function AccountingSections({ onOpen, translate = (t) => t }) {
                 <button
                   key={it.title}
                   type="button"
-                  onClick={() => (it.report ? onOpen && onOpen(it.title) : setOpen({ ...it, tower: tw }))}
+                  onClick={() => (it.report ? (it.tab ? navigate(`/dashboard/accounting/books?tab=${it.tab}`) : onOpen && onOpen(it.title)) : setOpen({ ...it, tower: tw }))}
                   className={`relative flex min-h-[112px] max-md:min-h-[96px] flex-col items-center justify-center gap-2.5 max-md:gap-1.5 rounded-xl border px-2 max-md:px-1 py-3 max-md:py-2 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:shadow-lg ${tw.c.tile}`}
                 >
                   {n > 0 && (

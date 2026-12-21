@@ -83,6 +83,8 @@ const HrSettings = lazyPage(() => import("./yhr/hr-settings"));
 const ResignPayment = lazyPage(() => import("./salary-bill/resign-payment"));
 const SalaryBill = lazyPage(() => import("./salary-bill/salary-bill"));
 const BillClaim = lazyPage(() => import("./bill-claim/bill-claim"));
+const BooksReports = lazyPage(() => import("./accounting-books/BooksReports"));
+const DocumentsJoiner = lazyPage(() => import("./purchase-request/documents-joiner"));
 const ShippingBill = lazyPage(() => import("./shipping-bill/shipping-bill"));
 const CE = lazyPage(() => import("./ce/ce"));
 const OperationBreakdown = lazyPage(() => import("./ce/OperationBreakdown"));
@@ -482,6 +484,8 @@ export default function App() {
           <Route path="hr/sections" element={<Sections onBack={handleBack} />} />
           <Route path="hr/:view" element={<DeptView module="hr" label="HR" onBack={handleBack} />} />
           <Route path="admin/:view" element={<DeptView module="admin" label="Admin" onBack={handleBack} />} />
+          <Route path="accounting/books" element={<ModuleFrame><BooksReports onBack={handleBack} /></ModuleFrame>} />
+          <Route path="accounting/documents-joiner" element={<ModuleFrame><DocumentsJoiner onBack={handleBack} /></ModuleFrame>} />
           <Route path="accounting/:view" element={<DeptView module="accounting" label="Accounting" onBack={handleBack} />} />
           <Route path="csr/:view" element={<DeptView module="csr" label="CSR" onBack={handleBack} />} />
           {/* 4DP sub-modules: Master Plan, Unit Plan, Line Plan T&A, Line Plan, MRP TV, TEC TV */}
