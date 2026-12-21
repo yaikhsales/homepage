@@ -173,14 +173,14 @@ function Letter({ me, kind, f, set, edit, rule, today, it, sigOnFile }) {
         <Line km="ឈ្មោះ" en="Name" zh="姓名">{me?.name_kh ? `${me.name_kh} · ` : ""}{me?.name_en || ""}</Line>
         <Line km="ភេទ" en="Sex" zh="性别">{sex.join(" / ")}</Line>
         <Line km="អត្តលេខ" en="Employee ID" zh="工号">{me?.no || ""}</Line>
-        <Line km="មុខតំណែង" en="Position" zh="职位">{me?.position || ""}</Line>
-        <Line km="ផ្នែក / ក្រុមហ៊ុន" en="Department / Company" zh="部门 / 公司">{[me?.section, me?.line].filter(Boolean).join(" · ")} / {COMPANY}</Line>
+        <Line km="មុខតំណែង" en="Position" zh="职位">{me?.position || me?.title || (me?.section === "Sewing" ? "Sewing Operator" : me?.section ? `${me.section} staff` : "")}</Line>
+        <Line km="ផ្នែក / ក្រុមហ៊ុន" en="Department / Company" zh="部门 / 公司" wide>{[me?.section, me?.line].filter(Boolean).join(" · ")} / {COMPANY}</Line>
         <Line km="ថ្ងៃចូលធ្វើការ" en="Start date" zh="入职日期">{fmtD(me?.hire_date)} {kind ? `(${KIND_LABEL[kind]})` : ""}</Line>
-        <Line km="សុំលាឈប់ចាប់ពីថ្ងៃទី" en="Resign from" zh="离职日期" wide>
+        <Line km="សុំលាឈប់ចាប់ពីថ្ងៃទី" en="Resign from" zh="离职日期">
           {edit ? <input type="date" value={f.last_day} min={today} onChange={set("last_day")} className="no-print bg-transparent outline-none font-semibold" /> : fmtD(from)}
-          {edit && <span className="text-[11px] font-normal text-slate-500 ml-2">{rule.days ? `notice ${rule.days} days · ${rule.law}` : rule.law}</span>}
         </Line>
       </div>
+      {edit && <div className="mt-1 text-right text-[11px] text-slate-500">ការជូនដំណឹង · Notice guide: {rule.days ? `${rule.days} days · ` : ""}{rule.law}</div>}
       {short && <div className="no-print mt-2 rounded-md bg-amber-50 border border-amber-200 px-3 py-1.5 text-[12px] text-amber-800 font-semibold">⚠ តិចជាងការជូនដំណឹង {rule.days} ថ្ងៃ · Under {rule.days}-day notice (earliest {fmtD(addDays(f.notice_date || today, rule.days))}) · 少于 {rule.days} 天通知期 — HR may ask you to work the full notice.</div>}
       <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3">
         <div className="col-span-2 md:col-span-1">
