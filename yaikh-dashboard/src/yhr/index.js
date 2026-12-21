@@ -154,7 +154,7 @@ const YHR = ({ onBack }) => {
       onClick: () => navigate("/dashboard/my-resignation") },
   ];
 
-  // Step by step along the employee lifecycle (Gamini 12-21): Hire → Onboard → Daily work → Develop → Compliance.
+  // Ordered along the employee lifecycle (Gamini 12-21) — order only, tiles unchanged.
   const yhrModules = [
     {
       title: "Recruitment",
@@ -376,11 +376,6 @@ const YHR = ({ onBack }) => {
                 <h2 className="text-2xl font-bold text-black mb-6">
                   {t("yhr")}
                 </h2>
-                <div className="-mt-4 mb-4 flex flex-wrap items-center gap-1 text-[11px] font-semibold text-slate-500">
-                  {["Hire", "Onboard", "Daily work", "Develop", "Compliance"].map((w, i) => (
-                    <React.Fragment key={w}>{i > 0 && <span className="text-slate-300">→</span>}<span className="px-2 py-0.5 rounded-full bg-slate-100">{w}</span></React.Fragment>
-                  ))}
-                </div>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-4 auto-rows-fr">
                   {yhrModules.map((module, idx) => {
                     const Icon = YHR_ICONS[module.title];
@@ -458,7 +453,6 @@ const YHR = ({ onBack }) => {
                       >
                         {/* Subtle overlay for depth */}
                         <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                        <span className="absolute top-2 left-2 z-20 min-w-[22px] h-[22px] px-1 rounded-full bg-white/90 text-slate-800 text-[11px] font-black flex items-center justify-center shadow">{idx + 1}</span>
 
                         {/* Icon Container */}
                         <div className="relative z-10 flex items-center justify-center w-14 h-14 bg-white/15 rounded-2xl backdrop-blur-sm ring-1 ring-white/25 shadow-inner">
