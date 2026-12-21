@@ -17,7 +17,7 @@ import { AttendanceCard } from "./AttendanceCard";
 import type { EventViewData } from "./EventView";
 
 const FIELD =
-  "w-full min-w-0 rounded-lg border border-white/30 bg-white px-3 py-2.5 text-[15px] text-yai-blue-deep " +
+  "w-full min-w-0 rounded-lg border border-white bg-white px-3 py-2.5 text-[15px] text-yai-blue-deep " +
   "placeholder-yai-blue-deep/40 focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent " +
   "disabled:opacity-60";
 const CHANNELS = [
@@ -92,7 +92,7 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
 
   if (done) {
     return (
-      <div className="rounded-2xl border border-white/20 bg-white/10 p-8 text-center backdrop-blur-md">
+      <div className="rounded-2xl border border-white bg-white/10 p-8 text-center backdrop-blur-md">
         <p className="text-2xl font-bold text-white">{t("doneTitle")}</p>
         <p className="mt-2 text-white/75">{t("doneBody")}</p>
         <a href="/" className="mt-6 inline-block text-sm font-semibold text-white/80 underline hover:text-white">
@@ -103,7 +103,7 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-md sm:p-8">
+    <form onSubmit={submit} className="rounded-2xl border border-white bg-white/10 p-6 backdrop-blur-md sm:p-8">
       <h2 className="mb-4 text-lg font-bold text-white">{t("register")}</h2>
 
       <div className="mb-4">
@@ -118,9 +118,9 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
           <legend className="mb-2 text-sm font-semibold text-white">{t("attend")}</legend>
           {Array.from(new Set(days.map((d) => d.slice(0, 4)))).map((year) => (
             <div key={year} className="mb-3 last:mb-0">
-              <div className="mb-1.5 flex items-center gap-2 text-xs font-bold tracking-widest text-white/60">
+              <div className="mb-1.5 flex items-center gap-2 text-xs font-bold tracking-widest text-white">
                 <span>{year}</span>
-                <span className="h-px flex-1 bg-white/20" />
+                <span className="h-px flex-1 bg-white" />
               </div>
               <div className="flex flex-col gap-2">
                 {days.filter((d) => d.startsWith(year)).map((d) => {
@@ -133,20 +133,23 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
                   const time = s?.time || ev.time;
                   return (
                     <label key={d}
-                      className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-sm transition ${
-                        on ? "border-white bg-white text-yai-blue-deep" : "border-white/30 bg-white/5 text-white hover:bg-white/15"
+                      className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-sm transition focus-within:ring-2 focus-within:ring-yai-orange ${
+                        on ? "border-white bg-white text-yai-blue-deep" : "border-white bg-white/5 text-white hover:bg-white/15"
                       }`}>
-                      <input type="radio" name="rg-day" className="h-4 w-4 shrink-0 accent-yai-orange" checked={on} disabled={saving}
+                      <input type="radio" name="rg-day" className="sr-only" checked={on} disabled={saving}
                         onChange={() => setAttend(d)} />
-                      <span className="w-28 shrink-0 font-semibold">{evDayShort(lang, d, false)}</span>
-                      {time && <span className={`hidden sm:inline text-xs ${on ? "text-yai-blue-deep/60" : "text-white/60"}`}>🕘 {time}</span>}
+                      <span className="flex w-12 shrink-0 items-center gap-1 text-base" aria-hidden="true">
+                        💻{online ? <TeamsIcon /> : <img src="/cgti-icon.png" alt="" className="h-4 w-4 rounded-full" />}
+                      </span>
+                      <span className="w-24 shrink-0 font-semibold">{evDayShort(lang, d, false)}</span>
+                      {time && <span className={`hidden sm:inline text-xs ${on ? "text-yai-blue-deep/70" : "text-white"}`}>🕘 {time}</span>}
                       {place && (
                         <span className={`ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           online
                             ? (on ? "bg-sky-100 text-sky-800" : "bg-sky-400/20 text-sky-100")
                             : (on ? "bg-amber-100 text-amber-800" : "bg-amber-400/20 text-amber-100")
                         }`}>
-                          <span aria-hidden="true">{online ? "💻" : "📍"}</span>{place}
+                          {place}
                         </span>
                       )}
                     </label>
@@ -166,7 +169,7 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
             return (
               <label key={c.value}
                 className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
-                  on ? "border-white bg-white text-yai-blue-deep" : "border-white/30 bg-white/5 text-white hover:bg-white/15"
+                  on ? "border-white bg-white text-yai-blue-deep" : "border-white bg-white/5 text-white hover:bg-white/15"
                 }`}>
                 <input type="checkbox" className="h-4 w-4 accent-yai-orange" checked={on}
                   disabled={saving} onChange={() => toggle(c.value)} />
@@ -201,5 +204,16 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
         {saving ? t("submitting") : t("submit")}
       </button>
     </form>
+  );
+}
+
+function TeamsIcon() {
+  return (
+    <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden="true">
+      <rect x="1" y="3" width="13" height="14" rx="2.5" fill="#5059C9" />
+      <circle cx="16" cy="6" r="2.5" fill="#7B83EB" />
+      <rect x="12" y="9" width="7" height="7" rx="2" fill="#7B83EB" />
+      <path d="M4.5 7h6v1.6H8.4V14H6.6V8.6H4.5z" fill="#fff" />
+    </svg>
   );
 }
