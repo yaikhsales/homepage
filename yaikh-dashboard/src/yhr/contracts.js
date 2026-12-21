@@ -295,7 +295,7 @@ export default function ContractManagement() {
         <div className="flex-1 min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[11px] font-bold tracking-wider text-slate-400 mr-1">CONTRACT TYPE</span>
-            {["udc", "fdc", "intern", "probation"].map((k) => (
+            {["probation", "intern", "fdc", "udc"].map((k) => (
               <button key={k} onClick={() => setKindF(kindF === k ? "" : k)} className={`rounded-full border px-3 max-md:px-2 py-1 text-[13px] max-md:text-[12px] font-bold ${KIND_TONE[k]} ${kindF === k ? "ring-2 ring-blue-400" : ""}`}>{KIND_LABEL[k]} <span className="font-semibold opacity-80">({kindTotals[k] || 0})</span></button>
             ))}
             {kindF && <button onClick={() => setKindF("")} className="text-[12px] font-semibold text-slate-500 underline ml-1">clear</button>}

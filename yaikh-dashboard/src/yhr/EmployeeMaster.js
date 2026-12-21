@@ -442,7 +442,7 @@ export default function EmployeeMaster({ areaSwitch, onAddEmployee, highlight, i
               <span className="block text-[11px] font-bold tracking-wider text-slate-500 mb-1.5">CONTRACT TYPE</span>
               <select value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value })} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800">
                 <option value="">All Contracts</option>
-                <option value="udc">UDC</option><option value="fdc">FDC</option><option value="intern">Intern</option><option value="probation">Probation</option>
+                <option value="probation">Probation</option><option value="intern">Intern</option><option value="fdc">FDC</option><option value="udc">UDC</option>
               </select>
             </label>
             <label className="block min-w-0">
