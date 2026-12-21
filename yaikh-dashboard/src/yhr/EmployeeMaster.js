@@ -252,7 +252,7 @@ export default function EmployeeMaster({ areaSwitch, onAddEmployee, highlight, i
   const [active, setActive] = useState([]);
   const [former, setFormer] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState(initialTab);
+  const [tab, setTab] = useState(initialTab === "former" ? "former" : "active");
   const blank = { dept: "", section: "", pos: "", origin: "", q: "" };
   const [draft, setDraft] = useState(blank);
   const [f, setF] = useState(blank);
@@ -390,7 +390,7 @@ export default function EmployeeMaster({ areaSwitch, onAddEmployee, highlight, i
         <div className="p-5 space-y-4">
           <div className="flex items-center gap-3 flex-wrap">
             <div className="flex gap-1 rounded-xl bg-white border border-slate-200 p-1">
-              {[["active", "Active Staff", active.length, Users], ["onboarding", "Onboarding", onbRows.length, ClipboardCheck], ["new", "New hires", newHires.length, Sparkles], ["former", "Former Staff", former.length, UserRound]].map(([id, lb, n, Icon]) => (
+              {[["active", "Active Staff", active.length, Users], ["former", "Former Staff", former.length, UserRound]].map(([id, lb, n, Icon]) => (
                 <button key={id} onClick={() => { setTab(id); setPage(0); setSel(new Set()); setFocus(null); }} className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold ${tab === id ? "bg-blue-50 text-blue-700" : "text-slate-500 hover:text-slate-800"}`}>
                   <Icon size={16} /> {lb} <span className={`text-xs rounded-md px-1.5 py-0.5 ${tab === id ? "bg-blue-100" : "bg-slate-100"}`}>{n}</span>
                 </button>

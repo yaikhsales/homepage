@@ -680,7 +680,7 @@ export default function Onboarding() {
       key={location.search || "list"}
       areaSwitch={areaSwitch}
       highlight={empParam}
-      initialTab={view === "onboarding" ? "onboarding" : view === "new" ? "new" : "active"}
+      initialTab={view === "former" ? "former" : "active"}
       onb={{ todo, drafts, completed, loading }}
       steps={FORM_TABS}
       onStart={openCandidate}
