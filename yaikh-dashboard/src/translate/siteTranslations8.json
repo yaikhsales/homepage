@@ -16665,5 +16665,2210 @@
 "Kiểm soát vải",
 "Fabric control",
 "Kawalan fabrik"
+],
+"Devices": [
+"ឧបករណ៍",
+"设备",
+"Thiết bị",
+"Mga Device",
+"Peranti"
+],
+"Air quality detectors": [
+"ឧបករណ៍វាស់គុណភាពខ្យល់",
+"空气质量检测器",
+"Máy đo chất lượng không khí",
+"Air quality detectors",
+"Pengesan kualiti udara"
+],
+"T/RH sensors": [
+"ឧបករណ៍វាស់សីតុណ្ហភាព/សំណើម",
+"温湿度传感器",
+"Cảm biến nhiệt/ẩm",
+"T/RH sensors",
+"Penderia suhu/kelembapan"
+],
+"Zones over a limit": [
+"តំបន់លើសកម្រិត",
+"超限区域",
+"Khu vượt giới hạn",
+"Zone na lampas sa limit",
+"Zon melebihi had"
+],
+"Temperature": [
+"សីតុណ្ហភាព",
+"温度",
+"Nhiệt độ",
+"Temperatura",
+"Suhu"
+],
+"over:": [
+"លើស ៖",
+"超出：",
+"vượt:",
+"lampas:",
+"lebih:"
+],
+"claim": [
+"ការទាមទារ",
+"报销",
+"yêu cầu",
+"claim",
+"tuntutan"
+],
+"GM Office": [
+"ការិយាល័យអ្នកគ្រប់គ្រងទូទៅ",
+"总经理办公室",
+"Văn phòng GĐ",
+"GM Office",
+"Pejabat GM"
+],
+"No expiry date": [
+"គ្មានកាលបរិច្ឆេទផុតកំណត់",
+"无到期日",
+"Không có ngày hết hạn",
+"Walang expiry date",
+"Tiada tarikh tamat"
+],
+"Days To Expiry": [
+"ថ្ងៃដល់ផុតកំណត់",
+"距到期天数",
+"Số ngày đến hạn",
+"Araw bago mag-expire",
+"Hari ke tamat"
+],
+"Question bank": [
+"ធនាគារសំណួរ",
+"题库",
+"Ngân hàng câu hỏi",
+"Question bank",
+"Bank soalan"
+],
+"phase imbalance": [
+"អតុល្យភាពហ្វាស",
+"相位不平衡",
+"lệch pha",
+"phase imbalance",
+"ketidakseimbangan fasa"
+],
+"Last metered day": [
+"ថ្ងៃវាស់ចុងក្រោយ",
+"最后抄表日",
+"Ngày đo cuối",
+"Huling metered na araw",
+"Hari meter terakhir"
+],
+"solar": [
+"ពន្លឺព្រះអាទិត្យ",
+"太阳能",
+"năng lượng mặt trời",
+"solar",
+"solar"
+],
+"grid": [
+"បណ្តាញអគ្គិសនី",
+"电网",
+"lưới điện",
+"grid",
+"grid"
+],
+"Lots inspected": [
+"ឡូតិ៍បានត្រួតពិនិត្យ",
+"已检批次",
+"Lô đã kiểm",
+"Mga lot na na-inspect",
+"Lot diperiksa"
+],
+"Lots on hold": [
+"ឡូតិ៍កំពុងផ្អាក",
+"暂扣批次",
+"Lô tạm giữ",
+"Mga lot na naka-hold",
+"Lot ditahan"
+],
+"Sampled": [
+"បានយកគំរូ",
+"已抽样",
+"Đã lấy mẫu",
+"Na-sample",
+"Disampel"
+],
+"Care label": [
+"ស្លាកថែទាំ",
+"洗水唛",
+"Nhãn hướng dẫn giặt",
+"Care label",
+"Label penjagaan"
+],
+"Hang tag": [
+"ស្លាកព្យួរ",
+"吊牌",
+"Thẻ treo",
+"Hang tag",
+"Tag gantung"
+],
+"Main label": [
+"ស្លាកមេ",
+"主唛",
+"Nhãn chính",
+"Main label",
+"Label utama"
+],
+"Carton box": [
+"ប្រអប់កាតុង",
+"纸箱",
+"Thùng carton",
+"Carton box",
+"Kotak karton"
+],
+"Polybag": [
+"ថង់ប្លាស្ទិក",
+"胶袋",
+"Túi poly",
+"Polybag",
+"Beg plastik"
+],
+"Sewing thread": [
+"អំបោះដេរ",
+"缝纫线",
+"Chỉ may",
+"Sinulid",
+"Benang jahit"
+],
+"Heat-seal": [
+"បិទកម្តៅ",
+"热封",
+"Ép nhiệt",
+"Heat-seal",
+"Pateri haba"
+],
+"Cord clip": [
+"ឃ្នាប់ខ្សែ",
+"绳扣",
+"Kẹp dây",
+"Cord clip",
+"Klip tali"
+],
+"Drawcord": [
+"ខ្សែទាញ",
+"抽绳",
+"Dây rút",
+"Drawcord",
+"Tali serut"
+],
+"Elastic": [
+"កៅស៊ូយឺត",
+"松紧带",
+"Thun",
+"Garter",
+"Getah"
+],
+"Eyelet": [
+"រន្ធដែក",
+"鸡眼",
+"Ô-dê",
+"Eyelet",
+"Lubang mata"
+],
+"Zipper": [
+"រ៉ូត",
+"拉链",
+"Khóa kéo",
+"Zipper",
+"Zip"
+],
+"Button": [
+"ឡេវ",
+"纽扣",
+"Nút",
+"Butones",
+"Butang"
+],
+"Side label": [
+"ស្លាកចំហៀង",
+"侧唛",
+"Nhãn hông",
+"Side label",
+"Label sisi"
+],
+"Bra pad": [
+"ទ្រនាប់អាវទ្រនាប់",
+"胸垫",
+"Mút ngực",
+"Bra pad",
+"Pad bra"
+],
+"Size label": [
+"ស្លាកទំហំ",
+"尺码唛",
+"Nhãn size",
+"Size label",
+"Label saiz"
+],
+"olive": [
+"បៃតងអូលីវ",
+"橄榄绿",
+"ô liu",
+"olive",
+"zaitun"
+],
+"sand": [
+"ពណ៌ខ្សាច់",
+"沙色",
+"màu cát",
+"sand",
+"pasir"
+],
+"charcoal": [
+"ប្រផេះខ្មៅ",
+"炭灰",
+"xám than",
+"charcoal",
+"arang"
+],
+"burgundy": [
+"ក្រហមទំពាំងបាយជូរ",
+"酒红",
+"đỏ đô",
+"burgundy",
+"merah anggur"
+],
+"black": [
+"ខ្មៅ",
+"黑色",
+"đen",
+"itim",
+"hitam"
+],
+"sky blue": [
+"ខៀវមេឃ",
+"天蓝",
+"xanh da trời",
+"sky blue",
+"biru langit"
+],
+"forest green": [
+"បៃតងព្រៃ",
+"森林绿",
+"xanh rừng",
+"forest green",
+"hijau hutan"
+],
+"Cons.": [
+"ការប្រើប្រាស់",
+"用量",
+"Định mức",
+"Cons.",
+"Penggunaan"
+],
+"Wastage / Endloss (%)": [
+"ការខាតបង់ / ចុងក្រណាត់ (%)",
+"损耗 / 布头 (%)",
+"Hao hụt / đầu cây (%)",
+"Wastage / Endloss (%)",
+"Pembaziran / hujung (%)"
+],
+"Net Consumption (Incl. Waste)": [
+"ការប្រើប្រាស់សុទ្ធ (រួមខាតបង់)",
+"净用量（含损耗）",
+"Định mức thực (gồm hao hụt)",
+"Net Consumption (kasama waste)",
+"Penggunaan Bersih (termasuk sisa)"
+],
+"M/PCS": [
+"ម/ដុំ",
+"米/件",
+"M/cái",
+"M/PCS",
+"M/HELAI"
+],
+"Orders in the list": [
+"ការបញ្ជាទិញក្នុងបញ្ជី",
+"列表中的订单",
+"Đơn trong danh sách",
+"Mga order sa listahan",
+"Pesanan dalam senarai"
+],
+"Fully updated": [
+"បានធ្វើបច្ចុប្បន្នភាពពេញលេញ",
+"已全部更新",
+"Đã cập nhật đủ",
+"Kumpletong na-update",
+"Dikemas kini sepenuhnya"
+],
+"Not yet complete": [
+"មិនទាន់ពេញលេញ",
+"尚未完成",
+"Chưa hoàn tất",
+"Hindi pa kumpleto",
+"Belum lengkap"
+],
+"Total needed": [
+"ត្រូវការសរុប",
+"总需求",
+"Tổng cần",
+"Kabuuang kailangan",
+"Jumlah diperlukan"
+],
+"label": [
+"ស្លាក",
+"标签",
+"nhãn",
+"label",
+"label"
+],
+"Active moves": [
+"ការផ្លាស់ទីសកម្ម",
+"进行中的搬运",
+"Di chuyển đang chạy",
+"Aktibong galaw",
+"Pergerakan aktif"
+],
+"Deliveries today": [
+"ការដឹកជញ្ជូនថ្ងៃនេះ",
+"今日配送",
+"Giao hôm nay",
+"Delivery ngayon",
+"Penghantaran hari ini"
+],
+"Rolls to cutting today": [
+"រមូរទៅកាត់ថ្ងៃនេះ",
+"今日送裁布卷",
+"Cuộn ra cắt hôm nay",
+"Roll sa cutting ngayon",
+"Gulung ke potongan hari ini"
+],
+"Average transit": [
+"ពេលដឹកជញ្ជូនមធ្យម",
+"平均运送时间",
+"Vận chuyển trung bình",
+"Average transit",
+"Purata transit"
+],
+"Incidents today": [
+"ឧប្បត្តិហេតុថ្ងៃនេះ",
+"今日事件",
+"Sự cố hôm nay",
+"Insidente ngayon",
+"Insiden hari ini"
+],
+"Move": [
+"ផ្លាស់ទី",
+"搬运",
+"Di chuyển",
+"Galaw",
+"Alih"
+],
+"Leaves": [
+"ចេញ",
+"离开",
+"Rời",
+"Umaalis",
+"Bertolak"
+],
+"Payload": [
+"ទំនិញដឹក",
+"载货",
+"Hàng chở",
+"Karga",
+"Muatan"
+],
+"Accessory rack": [
+"ធ្នើគ្រឿងបន្សំ",
+"辅料架",
+"Kệ phụ liệu",
+"Accessory rack",
+"Rak aksesori"
+],
+"Packing store": [
+"ឃ្លាំងវេចខ្ចប់",
+"包装仓",
+"Kho đóng gói",
+"Packing store",
+"Stor pembungkusan"
+],
+"Roll": [
+"រមូរ",
+"布卷",
+"Cuộn",
+"Roll",
+"Gulung"
+],
+"Yards inspected": [
+"យ៉ាតបានត្រួតពិនិត្យ",
+"已检码数",
+"Yard đã kiểm",
+"Yarda na na-inspect",
+"Ela diperiksa"
+],
+"Points": [
+"ពិន្ទុ",
+"分数",
+"Điểm",
+"Puntos",
+"Mata"
+],
+"waiting for inspection": [
+"រង់ចាំត្រួតពិនិត្យ",
+"待检验",
+"chờ kiểm tra",
+"naghihintay ng inspeksyon",
+"menunggu pemeriksaan"
+],
+"cotton single jersey": [
+"ក្រណាត់កប្បាស single jersey",
+"全棉单面汗布",
+"vải cotton single jersey",
+"cotton single jersey",
+"jersi tunggal kapas"
+],
+"polyester interlock": [
+"ក្រណាត់ polyester interlock",
+"涤纶双面布",
+"vải polyester interlock",
+"polyester interlock",
+"interlok poliester"
+],
+"brushed fleece": [
+"ក្រណាត់រោមខាត់",
+"磨毛抓绒",
+"nỉ chải",
+"brushed fleece",
+"bulu disikat"
+],
+"even": [
+"ស្មើ",
+"均匀",
+"đều",
+"pantay",
+"sekata"
+],
+"slub": [
+"ពក",
+"竹节",
+"gút",
+"slub",
+"slub"
+],
+"hole": [
+"រន្ធ",
+"破洞",
+"lỗ",
+"butas",
+"lubang"
+],
+"selvage": [
+"គែមក្រណាត់",
+"布边",
+"biên vải",
+"gilid",
+"tepi kain"
+],
+"shade-end": [
+"ពណ៌ខុសចុង",
+"头尾色差",
+"lệch màu đầu-cuối",
+"shade-end",
+"beza warna hujung"
+],
+"shade-side": [
+"ពណ៌ខុសចំហៀង",
+"左右色差",
+"lệch màu biên",
+"shade-side",
+"beza warna sisi"
+],
+"smoke": [
+"ផ្សែង",
+"烟雾",
+"khói",
+"usok",
+"asap"
+],
+"heat": [
+"កម្តៅ",
+"高温",
+"nhiệt",
+"init",
+"haba"
+],
+"manual-pull": [
+"ទាញដោយដៃ",
+"手动报警",
+"kéo tay",
+"manual-pull",
+"tarik manual"
+],
+"Battery warning": [
+"ការព្រមានថ្ម",
+"电池警告",
+"Cảnh báo pin",
+"Babala sa baterya",
+"Amaran bateri"
+],
+"worker out": [
+"កម្មករចេញ",
+"工人外出",
+"công nhân ra",
+"lumabas ang manggagawa",
+"pekerja keluar"
+],
+"worker in": [
+"កម្មករចូល",
+"工人进入",
+"công nhân vào",
+"pumasok ang manggagawa",
+"pekerja masuk"
+],
+"sick": [
+"ឈឺ",
+"病假",
+"ốm",
+"may sakit",
+"sakit"
+],
+"Contract benefits": [
+"អត្ថប្រយោជន៍កិច្ចសន្យា",
+"合同福利",
+"Phúc lợi hợp đồng",
+"Benepisyo ng kontrata",
+"Faedah kontrak"
+],
+"My training": [
+"ការបណ្តុះបណ្តាលរបស់ខ្ញុំ",
+"我的培训",
+"Đào tạo của tôi",
+"Aking training",
+"Latihan saya"
+],
+"New card": [
+"កាតថ្មី",
+"新卡",
+"Thẻ mới",
+"Bagong card",
+"Kad baharu"
+],
+"Update details": [
+"ធ្វើបច្ចុប្បន្នភាពព័ត៌មាន",
+"更新信息",
+"Cập nhật thông tin",
+"I-update ang detalye",
+"Kemas kini butiran"
+],
+"Lost card": [
+"បាត់កាត",
+"丢失卡",
+"Mất thẻ",
+"Nawalang card",
+"Kad hilang"
+],
+"My leave": [
+"ច្បាប់ឈប់សម្រាករបស់ខ្ញុំ",
+"我的请假",
+"Nghỉ phép của tôi",
+"Aking leave",
+"Cuti saya"
+],
+"Leave calendar": [
+"ប្រតិទិនច្បាប់ឈប់សម្រាក",
+"请假日历",
+"Lịch nghỉ phép",
+"Kalendaryo ng leave",
+"Kalendar cuti"
+],
+"Public holidays": [
+"ថ្ងៃឈប់សម្រាកសាធារណៈ",
+"公众假期",
+"Ngày lễ",
+"Pampublikong holiday",
+"Cuti umum"
+],
+"Sick leave used": [
+"ច្បាប់ឈឺបានប្រើ",
+"已用病假",
+"Nghỉ ốm đã dùng",
+"Nagamit na sick leave",
+"Cuti sakit digunakan"
+],
+"Pending requests": [
+"សំណើកំពុងរង់ចាំ",
+"待处理申请",
+"Yêu cầu đang chờ",
+"Nakabinbing request",
+"Permintaan tertunda"
+],
+"Apply for leave": [
+"ស្នើសុំច្បាប់",
+"申请请假",
+"Xin nghỉ phép",
+"Mag-apply ng leave",
+"Mohon cuti"
+],
+"Sick leave": [
+"ច្បាប់ឈឺ",
+"病假",
+"Nghỉ ốm",
+"Sick leave",
+"Cuti sakit"
+],
+"Special leave (family)": [
+"ច្បាប់ពិសេស (គ្រួសារ)",
+"特别假（家庭）",
+"Nghỉ đặc biệt (gia đình)",
+"Special leave (pamilya)",
+"Cuti khas (keluarga)"
+],
+"Unpaid leave": [
+"ច្បាប់គ្មានប្រាក់ខែ",
+"无薪假",
+"Nghỉ không lương",
+"Leave na walang bayad",
+"Cuti tanpa gaji"
+],
+"HR records": [
+"កំណត់ត្រាធនធានមនុស្ស",
+"人事记录",
+"Hồ sơ nhân sự",
+"HR records",
+"Rekod HR"
+],
+"Interview stage": [
+"ដំណាក់កាលសម្ភាសន៍",
+"面试阶段",
+"Giai đoạn phỏng vấn",
+"Interview stage",
+"Peringkat temu duga"
+],
+"Cleaner": [
+"អ្នកសម្អាត",
+"清洁工",
+"Lao công",
+"Tagalinis",
+"Pembersih"
+],
+"Cutter": [
+"អ្នកកាត់",
+"裁剪工",
+"Thợ cắt",
+"Cutter",
+"Pemotong"
+],
+"Export Warehouse Worker": [
+"កម្មករឃ្លាំងនាំចេញ",
+"出口仓工人",
+"Công nhân kho xuất",
+"Export Warehouse Worker",
+"Pekerja Gudang Eksport"
+],
+"Junior HR Officer": [
+"មន្ត្រីធនធានមនុស្សកម្រិតដំបូង",
+"初级人事专员",
+"Cán bộ nhân sự sơ cấp",
+"Junior HR Officer",
+"Pegawai HR Junior"
+],
+"Recruiter": [
+"អ្នកជ្រើសរើសបុគ្គលិក",
+"招聘专员",
+"Chuyên viên tuyển dụng",
+"Recruiter",
+"Perekrut"
+],
+"Electrician": [
+"ជាងអគ្គិសនី",
+"电工",
+"Thợ điện",
+"Elektrisyan",
+"Juruelektrik"
+],
+"Plumber": [
+"ជាងទុយោ",
+"水管工",
+"Thợ ống nước",
+"Tubero",
+"Tukang paip"
+],
+"IT Manager": [
+"អ្នកគ្រប់គ្រង IT",
+"IT 经理",
+"Quản lý IT",
+"IT Manager",
+"Pengurus IT"
+],
+"IT Officer": [
+"មន្ត្រី IT",
+"IT 专员",
+"Cán bộ IT",
+"IT Officer",
+"Pegawai IT"
+],
+"Assistant Production Manager": [
+"ជំនួយការអ្នកគ្រប់គ្រងផលិតកម្ម",
+"生产副经理",
+"Trợ lý quản lý sản xuất",
+"Assistant Production Manager",
+"Penolong Pengurus Pengeluaran"
+],
+"QA team": [
+"ក្រុម QA",
+"QA 团队",
+"Nhóm QA",
+"QA team",
+"Pasukan QA"
+],
+"Checker": [
+"អ្នកពិនិត្យ",
+"检查员",
+"Người kiểm",
+"Checker",
+"Pemeriksa"
+],
+"QC Supervisor": [
+"អ្នកត្រួតពិនិត្យ QC",
+"QC 主管",
+"Giám sát QC",
+"QC Supervisor",
+"Penyelia QC"
+],
+"Security (Male)": [
+"សន្តិសុខ (ប្រុស)",
+"保安（男）",
+"Bảo vệ (nam)",
+"Security (lalaki)",
+"Keselamatan (lelaki)"
+],
+"Security (Female)": [
+"សន្តិសុខ (ស្រី)",
+"保安（女）",
+"Bảo vệ (nữ)",
+"Security (babae)",
+"Keselamatan (perempuan)"
+],
+"Junior Shipping Officer": [
+"មន្ត្រីដឹកជញ្ជូនកម្រិតដំបូង",
+"初级船务专员",
+"Cán bộ xuất hàng sơ cấp",
+"Junior Shipping Officer",
+"Pegawai Penghantaran Junior"
+],
+"Abandoned (no notice)": [
+"បោះបង់ការងារ (គ្មានជូនដំណឹង)",
+"自离（未通知）",
+"Bỏ việc (không báo)",
+"Iniwan (walang abiso)",
+"Ditinggalkan (tanpa notis)"
+],
+"Family reasons": [
+"មូលហេតុគ្រួសារ",
+"家庭原因",
+"Lý do gia đình",
+"Dahilang pampamilya",
+"Sebab keluarga"
+],
+"Workload / OT": [
+"បន្ទុកការងារ / ម៉ោងបន្ថែម",
+"工作量 / 加班",
+"Khối lượng việc / OT",
+"Workload / OT",
+"Beban kerja / OT"
+],
+"Returning to home province": [
+"ត្រឡប់ទៅខេត្តកំណើត",
+"回老家",
+"Về quê",
+"Babalik sa probinsya",
+"Pulang ke wilayah asal"
+],
+"Supervisor treatment": [
+"ការប្រព្រឹត្តរបស់អ្នកត្រួតពិនិត្យ",
+"主管对待方式",
+"Cách đối xử của giám sát",
+"Trato ng supervisor",
+"Layanan penyelia"
+],
+"Health / pregnancy": [
+"សុខភាព / មានផ្ទៃពោះ",
+"健康 / 怀孕",
+"Sức khỏe / mang thai",
+"Kalusugan / pagbubuntis",
+"Kesihatan / kehamilan"
+],
+"Better pay elsewhere": [
+"ប្រាក់ខែល្អជាងនៅកន្លែងផ្សេង",
+"别处薪资更高",
+"Lương tốt hơn nơi khác",
+"Mas mataas na sahod sa iba",
+"Gaji lebih baik di tempat lain"
+],
+"Study": [
+"ការសិក្សា",
+"学习",
+"Học tập",
+"Pag-aaral",
+"Belajar"
+],
+"IT Executive": [
+"នាយកប្រតិបត្តិ IT",
+"IT 主管",
+"Chuyên viên IT",
+"IT Executive",
+"Eksekutif IT"
+],
+"Junior IT Officer": [
+"មន្ត្រី IT កម្រិតដំបូង",
+"初级 IT 专员",
+"Cán bộ IT sơ cấp",
+"Junior IT Officer",
+"Pegawai IT Junior"
+],
+"Junior Compliance Officer": [
+"មន្ត្រីអនុលោមភាពកម្រិតដំបូង",
+"初级合规专员",
+"Cán bộ tuân thủ sơ cấp",
+"Junior Compliance Officer",
+"Pegawai Pematuhan Junior"
+],
+"Junior Admin Officer": [
+"មន្ត្រីរដ្ឋបាលកម្រិតដំបូង",
+"初级行政专员",
+"Cán bộ hành chính sơ cấp",
+"Junior Admin Officer",
+"Pegawai Pentadbiran Junior"
+],
+"Carpenter": [
+"ជាងឈើ",
+"木工",
+"Thợ mộc",
+"Karpintero",
+"Tukang kayu"
+],
+"Security In-charge": [
+"ប្រធានសន្តិសុខ",
+"保安负责人",
+"Trưởng bảo vệ",
+"Security In-charge",
+"Ketua Keselamatan"
+],
+"Training calendar": [
+"ប្រតិទិនបណ្តុះបណ្តាល",
+"培训日历",
+"Lịch đào tạo",
+"Kalendaryo ng training",
+"Kalendar latihan"
+],
+"Induction program": [
+"កម្មវិធីណែនាំការងារ",
+"入职培训计划",
+"Chương trình định hướng",
+"Induction program",
+"Program induksi"
+],
+"Machine safety": [
+"សុវត្ថិភាពម៉ាស៊ីន",
+"机器安全",
+"An toàn máy",
+"Kaligtasan sa makina",
+"Keselamatan mesin"
+],
+"Anti-harassment": [
+"ប្រឆាំងការបៀតបៀន",
+"反骚扰",
+"Chống quấy rối",
+"Anti-harassment",
+"Anti-gangguan"
+],
+"planned sessions": [
+"វគ្គដែលបានគ្រោង",
+"计划场次",
+"buổi đã lên kế hoạch",
+"planadong session",
+"sesi dirancang"
+],
+"Training room B": [
+"បន្ទប់បណ្តុះបណ្តាល B",
+"培训室 B",
+"Phòng đào tạo B",
+"Training room B",
+"Bilik latihan B"
+],
+"Training room A": [
+"បន្ទប់បណ្តុះបណ្តាល A",
+"培训室 A",
+"Phòng đào tạo A",
+"Training room A",
+"Bilik latihan A"
+],
+"Training Room A": [
+"បន្ទប់បណ្តុះបណ្តាល A",
+"培训室 A",
+"Phòng đào tạo A",
+"Training Room A",
+"Bilik Latihan A"
+],
+"Training Room B": [
+"បន្ទប់បណ្តុះបណ្តាល B",
+"培训室 B",
+"Phòng đào tạo B",
+"Training Room B",
+"Bilik Latihan B"
+],
+"HR office": [
+"ការិយាល័យធនធានមនុស្ស",
+"人事办公室",
+"Phòng nhân sự",
+"HR office",
+"Pejabat HR"
+],
+"Factory clinic": [
+"គ្លីនិករោងចក្រ",
+"工厂医务室",
+"Phòng y tế nhà máy",
+"Klinika ng pabrika",
+"Klinik kilang"
+],
+"Factory yard": [
+"ទីធ្លារោងចក្រ",
+"工厂场地",
+"Sân nhà máy",
+"Bakuran ng pabrika",
+"Halaman kilang"
+],
+"HR master": [
+"ទិន្នន័យមេធនធានមនុស្ស",
+"人事主数据",
+"Dữ liệu gốc HR",
+"HR master",
+"Induk HR"
+],
+"from HR master": [
+"ពីទិន្នន័យមេធនធានមនុស្ស",
+"来自人事主数据",
+"từ dữ liệu gốc HR",
+"mula sa HR master",
+"dari induk HR"
+],
+"data coverage": [
+"ការគ្របដណ្តប់ទិន្នន័យ",
+"数据覆盖率",
+"độ phủ dữ liệu",
+"saklaw ng data",
+"liputan data"
+],
+"Mechanics": [
+"ជាងម៉ាស៊ីន",
+"机修工",
+"Thợ máy",
+"Mga Mekaniko",
+"Mekanik"
+],
+"Head office (shared)": [
+"ការិយាល័យកណ្តាល (រួម)",
+"总部（共用）",
+"Trụ sở (dùng chung)",
+"Head office (shared)",
+"Ibu pejabat (dikongsi)"
+],
+"Boardroom": [
+"បន្ទប់ប្រជុំក្រុមប្រឹក្សា",
+"董事会议室",
+"Phòng họp HĐQT",
+"Boardroom",
+"Bilik lembaga"
+],
+"Daily production huddle": [
+"ការប្រជុំផលិតកម្មប្រចាំថ្ងៃ",
+"每日生产碰头会",
+"Họp nhanh sản xuất hằng ngày",
+"Daily production huddle",
+"Taklimat pengeluaran harian"
+],
+"external": [
+"ខាងក្រៅ",
+"外部",
+"bên ngoài",
+"panlabas",
+"luar"
+],
+"One day": [
+"មួយថ្ងៃ",
+"一天",
+"Một ngày",
+"Isang araw",
+"Satu hari"
+],
+"Monthly contributions": [
+"វិភាគទានប្រចាំខែ",
+"月度缴费",
+"Đóng góp hàng tháng",
+"Buwanang kontribusyon",
+"Caruman bulanan"
+],
+"Direct payroll bill": [
+"វិក្កយបត្រប្រាក់ខែផ្ទាល់",
+"直接工资单",
+"Hóa đơn lương trực tiếp",
+"Direct payroll bill",
+"Bil gaji langsung"
+],
+"Indirect payroll bill": [
+"វិក្កយបត្រប្រាក់ខែមិនផ្ទាល់",
+"间接工资单",
+"Hóa đơn lương gián tiếp",
+"Indirect payroll bill",
+"Bil gaji tidak langsung"
+],
+"Renewal calendar": [
+"ប្រតិទិនបន្ត",
+"续期日历",
+"Lịch gia hạn",
+"Renewal calendar",
+"Kalendar pembaharuan"
+],
+"Signboard licence": [
+"អាជ្ញាប័ណ្ណផ្លាកសញ្ញា",
+"招牌许可证",
+"Giấy phép biển hiệu",
+"Signboard licence",
+"Lesen papan tanda"
+],
+"Holiday-working permit": [
+"លិខិតអនុញ្ញាតធ្វើការថ្ងៃឈប់សម្រាក",
+"节假日工作许可",
+"Giấy phép làm ngày lễ",
+"Holiday-working permit",
+"Permit kerja hari cuti"
+],
+"OT permit": [
+"លិខិតអនុញ្ញាតម៉ោងបន្ថែម",
+"加班许可",
+"Giấy phép OT",
+"OT permit",
+"Permit OT"
+],
+"Foreign employment quota": [
+"កូតាការងារបរទេស",
+"外籍雇佣配额",
+"Hạn ngạch lao động nước ngoài",
+"Foreign employment quota",
+"Kuota pekerjaan asing"
+],
+"MoLVT approval": [
+"ការអនុម័តពីក្រសួងការងារ",
+"劳工部批准",
+"Bộ LĐ phê duyệt",
+"MoLVT approval",
+"Kelulusan MoLVT"
+],
+"NSSF registration": [
+"ការចុះឈ្មោះ ប.ស.ស",
+"NSSF 登记",
+"Đăng ký NSSF",
+"NSSF registration",
+"Pendaftaran NSSF"
+],
+"Worker registration": [
+"ការចុះឈ្មោះកម្មករ",
+"工人登记",
+"Đăng ký công nhân",
+"Worker registration",
+"Pendaftaran pekerja"
+],
+"Shop steward election registration": [
+"ការចុះឈ្មោះបោះឆ្នោតប្រតិភូបុគ្គលិក",
+"员工代表选举登记",
+"Đăng ký bầu đại diện công nhân",
+"Shop steward election registration",
+"Pendaftaran pemilihan wakil pekerja"
+],
+"Internal work rules approval": [
+"ការអនុម័តបទបញ្ជាផ្ទៃក្នុង",
+"内部规章批准",
+"Phê duyệt nội quy",
+"Internal work rules approval",
+"Kelulusan peraturan kerja dalaman"
+],
+"Factory opening declaration": [
+"សេចក្តីប្រកាសបើករោងចក្រ",
+"工厂开业申报",
+"Khai báo mở nhà máy",
+"Factory opening declaration",
+"Pengisytiharan pembukaan kilang"
+],
+"/ month": [
+"/ ខែ",
+"/ 月",
+"/ tháng",
+"/ buwan",
+"/ bulan"
+],
+"All staff, OT included": [
+"បុគ្គលិកទាំងអស់ រួមម៉ោងបន្ថែម",
+"全体员工，含加班",
+"Tất cả nhân viên, gồm OT",
+"Lahat ng staff, kasama OT",
+"Semua kakitangan, termasuk OT"
+],
+"Employer social security": [
+"សន្តិសុខសង្គមភាគនិយោជក",
+"雇主社保",
+"BHXH phần chủ",
+"Employer social security",
+"Keselamatan sosial majikan"
+],
+"Production-line OT batch": [
+"បាច់ម៉ោងបន្ថែមខ្សែផលិតកម្ម",
+"产线加班批次",
+"Lô OT chuyền sản xuất",
+"Production-line OT batch",
+"Kelompok OT talian"
+],
+"MoLVT permit fee renewals": [
+"ការបន្តថ្លៃលិខិតអនុញ្ញាតក្រសួងការងារ",
+"劳工部许可费续期",
+"Gia hạn phí giấy phép Bộ LĐ",
+"MoLVT permit fee renewals",
+"Pembaharuan yuran permit MoLVT"
+],
+"batch": [
+"បាច់",
+"批次",
+"lô",
+"batch",
+"kelompok"
+],
+"Follow-ups due": [
+"ការតាមដានដល់កំណត់",
+"到期跟进",
+"Theo dõi đến hạn",
+"Due na follow-up",
+"Susulan perlu"
+],
+"Invoices overdue": [
+"វិក្កយបត្រហួសកំណត់",
+"逾期发票",
+"Hóa đơn quá hạn",
+"Overdue na invoice",
+"Invois tertunggak"
+],
+"Customer contracts": [
+"កិច្ចសន្យាអតិថិជន",
+"客户合同",
+"Hợp đồng khách hàng",
+"Customer contracts",
+"Kontrak pelanggan"
+],
+"Generate contract": [
+"បង្កើតកិច្ចសន្យា",
+"生成合同",
+"Tạo hợp đồng",
+"Gumawa ng kontrata",
+"Jana kontrak"
+],
+"Contract templates": [
+"គំរូកិច្ចសន្យា",
+"合同模板",
+"Mẫu hợp đồng",
+"Contract templates",
+"Templat kontrak"
+],
+"Sale requests": [
+"សំណើលក់",
+"销售申请",
+"Yêu cầu bán",
+"Sale requests",
+"Permintaan jualan"
+],
+"Sales process": [
+"ដំណើរការលក់",
+"销售流程",
+"Quy trình bán hàng",
+"Sales process",
+"Proses jualan"
+],
+"Invoice reminders": [
+"ការរំលឹកវិក្កយបត្រ",
+"发票提醒",
+"Nhắc hóa đơn",
+"Invoice reminders",
+"Peringatan invois"
+],
+"Billing & payment": [
+"ការចេញវិក្កយបត្រ និងការទូទាត់",
+"开票与付款",
+"Hóa đơn & thanh toán",
+"Billing at bayad",
+"Pengebilan & bayaran"
+],
+"Contracting & Subscriptions": [
+"កិច្ចសន្យា និងការជាវ",
+"合同与订阅",
+"Hợp đồng & đăng ký",
+"Kontrata at Subscription",
+"Kontrak & Langganan"
+],
+"Institutional & MOUs": [
+"ស្ថាប័ន និង MOU",
+"机构与备忘录",
+"Tổ chức & MOU",
+"Institusyonal at MOU",
+"Institusi & MOU"
+],
+"Contracts & Packages": [
+"កិច្ចសន្យា និងកញ្ចប់",
+"合同与套餐",
+"Hợp đồng & gói",
+"Kontrata at Package",
+"Kontrak & Pakej"
+],
+"Modules & plans": [
+"ម៉ូឌុល និងគម្រោង",
+"模块与套餐",
+"Mô-đun & gói",
+"Modules at plans",
+"Modul & pelan"
+],
+"Billing & Finance": [
+"ការចេញវិក្កយបត្រ និងហិរញ្ញវត្ថុ",
+"开票与财务",
+"Hóa đơn & Tài chính",
+"Billing at Finance",
+"Pengebilan & Kewangan"
+],
+"Heavy-lift equipment hire fees": [
+"ថ្លៃជួលឧបករណ៍លើកធ្ងន់",
+"重型吊装设备租金",
+"Phí thuê thiết bị nâng",
+"Bayad sa heavy-lift",
+"Yuran sewa peralatan angkat berat"
+],
+"Daily-rate unloading crew": [
+"ក្រុមដោះទំនិញតាមថ្ងៃ",
+"按日计薪卸货队",
+"Đội dỡ hàng theo ngày",
+"Daily-rate unloading crew",
+"Kru punggah kadar harian"
+],
+"Past supervisor, with GM": [
+"ហួសអ្នកត្រួតពិនិត្យ នៅអ្នកគ្រប់គ្រងទូទៅ",
+"已过主管，在总经理处",
+"Qua giám sát, đang ở GĐ",
+"Lampas sa supervisor, nasa GM",
+"Lepas penyelia, di GM"
+],
+"GM-approved, waiting Finance sign-off": [
+"អ្នកគ្រប់គ្រងទូទៅអនុម័ត រង់ចាំហិរញ្ញវត្ថុចុះហត្ថលេខា",
+"总经理已批，待财务签字",
+"GĐ đã duyệt, chờ Tài chính ký",
+"Aprubado ng GM, hinihintay ang Finance",
+"Diluluskan GM, menunggu Kewangan"
+],
+"Returned at some step": [
+"ត្រូវបានប្រគល់ត្រឡប់នៅជំហានណាមួយ",
+"在某步骤被退回",
+"Bị trả lại ở một bước",
+"Ibinalik sa isang hakbang",
+"Dipulangkan pada satu langkah"
+],
+"Sales manager": [
+"អ្នកគ្រប់គ្រងការលក់",
+"销售经理",
+"Quản lý bán hàng",
+"Sales manager",
+"Pengurus jualan"
+],
+"Marker maker": [
+"អ្នកធ្វើម៉ាកឃ័រ",
+"唛架师",
+"Người làm sơ đồ",
+"Marker maker",
+"Pembuat penanda"
+],
+"MRP buyer": [
+"អ្នកទិញ MRP",
+"MRP 采购员",
+"Người mua MRP",
+"MRP buyer",
+"Pembeli MRP"
+],
+"Logistics officer": [
+"មន្ត្រីភស្តុភារ",
+"物流专员",
+"Cán bộ logistics",
+"Logistics officer",
+"Pegawai logistik"
+],
+"issues the purchase-order contract": [
+"ចេញកិច្ចសន្យាបញ្ជាទិញ",
+"签发采购订单合同",
+"phát hành hợp đồng đặt hàng",
+"nag-iisyu ng PO contract",
+"mengeluarkan kontrak pesanan belian"
+],
+"YTM mechanic": [
+"ជាងម៉ាស៊ីន YTM",
+"YTM 机修工",
+"Thợ máy YTM",
+"YTM mechanic",
+"Mekanik YTM"
+],
+"Shipping officer": [
+"មន្ត្រីដឹកជញ្ជូន",
+"船务专员",
+"Cán bộ xuất hàng",
+"Shipping officer",
+"Pegawai penghantaran"
+],
+"Forklift driver": [
+"អ្នកបើកឡានលើក",
+"叉车司机",
+"Tài xế xe nâng",
+"Forklift driver",
+"Pemandu forklift"
+],
+"Warehouse supervisor": [
+"អ្នកត្រួតពិនិត្យឃ្លាំង",
+"仓库主管",
+"Giám sát kho",
+"Warehouse supervisor",
+"Penyelia gudang"
+],
+"Accessory clerk": [
+"ស្មៀនគ្រឿងបន្សំ",
+"辅料文员",
+"Nhân viên phụ liệu",
+"Accessory clerk",
+"Kerani aksesori"
+],
+"Cut planner": [
+"អ្នករៀបចំផែនការកាត់",
+"裁剪计划员",
+"Người lập kế hoạch cắt",
+"Cut planner",
+"Perancang potongan"
+],
+"QA inspector": [
+"អ្នកត្រួតពិនិត្យ QA",
+"QA 检验员",
+"Kiểm hàng QA",
+"QA inspector",
+"Pemeriksa QA"
+],
+"FC store": [
+"ឃ្លាំង FC",
+"FC 仓库",
+"Kho FC",
+"FC store",
+"Stor FC"
+],
+"Relaxing operator": [
+"អ្នកសម្រាកក្រណាត់",
+"松布工",
+"Công nhân xả vải",
+"Relaxing operator",
+"Operator rehat fabrik"
+],
+"QC inspector": [
+"អ្នកត្រួតពិនិត្យ QC",
+"QC 检验员",
+"Kiểm hàng QC",
+"QC inspector",
+"Pemeriksa QC"
+],
+"FC clerk": [
+"ស្មៀន FC",
+"FC 文员",
+"Nhân viên FC",
+"FC clerk",
+"Kerani FC"
+],
+"Decoration supervisor": [
+"អ្នកត្រួតពិនិត្យការតុបតែង",
+"装饰主管",
+"Giám sát trang trí",
+"Decoration supervisor",
+"Penyelia hiasan"
+],
+"Line leader": [
+"អ្នកដឹកនាំខ្សែ",
+"线长",
+"Tổ trưởng",
+"Line leader",
+"Ketua talian"
+],
+"End-line QC checker": [
+"អ្នកពិនិត្យ QC ចុងខ្សែ",
+"尾部 QC 检查员",
+"Kiểm QC cuối chuyền",
+"End-line QC checker",
+"Pemeriksa QC hujung talian"
+],
+"Verbal abuse, intimidation, bias": [
+"ការជេរប្រមាថ ការគំរាម ការរើសអើង",
+"言语辱骂、恐吓、偏见",
+"Lăng mạ, đe dọa, thiên vị",
+"Pang-aabuso, pananakot, kiling",
+"Penderaan lisan, ugutan, berat sebelah"
+],
+"Mandatory OT, shift changes": [
+"ម៉ោងបន្ថែមបង្ខំ ការប្តូរវេន",
+"强制加班、调班",
+"OT bắt buộc, đổi ca",
+"Sapilitang OT, palit shift",
+"OT wajib, tukar syif"
+],
+"Locker key replacement": [
+"ការជំនួសកូនសោទូ",
+"更换储物柜钥匙",
+"Thay chìa khóa tủ",
+"Palit susi ng locker",
+"Ganti kunci loker"
+],
+"shared": [
+"រួម",
+"共享",
+"dùng chung",
+"shared",
+"dikongsi"
+],
+"Supervisor verbal abuse": [
+"អ្នកត្រួតពិនិត្យជេរប្រមាថ",
+"主管言语辱骂",
+"Giám sát lăng mạ",
+"Pang-aabuso ng supervisor",
+"Penderaan lisan penyelia"
+],
+"Attendance bonus missing": [
+"ខ្វះប្រាក់រង្វាន់វត្តមាន",
+"缺少全勤奖",
+"Thiếu thưởng chuyên cần",
+"Walang attendance bonus",
+"Bonus kehadiran tiada"
+],
+"By name": [
+"តាមឈ្មោះ",
+"按姓名",
+"Theo tên",
+"Ayon sa pangalan",
+"Ikut nama"
+],
+"Loading Payroll for": [
+"កំពុងផ្ទុកបញ្ជីប្រាក់ខែសម្រាប់",
+"正在加载工资：",
+"Đang tải bảng lương cho",
+"Nilo-load ang Payroll para sa",
+"Memuatkan Gaji untuk"
+],
+"skilled": [
+"មានជំនាញ",
+"熟练",
+"có tay nghề",
+"skilled",
+"mahir"
+],
+"unskilled": [
+"គ្មានជំនាញ",
+"非熟练",
+"phổ thông",
+"unskilled",
+"tidak mahir"
+],
+"extension": [
+"ការពន្យារ",
+"延期",
+"gia hạn",
+"extension",
+"lanjutan"
+],
+"immigration": [
+"អន្តោប្រវេសន៍",
+"移民局",
+"xuất nhập cảnh",
+"immigration",
+"imigresen"
+],
+"days tracked": [
+"ថ្ងៃដែលបានតាមដាន",
+"已跟踪天数",
+"ngày theo dõi",
+"araw na na-track",
+"hari dijejak"
+],
+"day rows": [
+"ជួរថ្ងៃ",
+"天数行",
+"dòng ngày",
+"day rows",
+"baris hari"
+],
+"Average kg a day": [
+"គីឡូមធ្យមក្នុងមួយថ្ងៃ",
+"日均公斤",
+"Kg trung bình mỗi ngày",
+"Average kg bawat araw",
+"Purata kg sehari"
+],
+"Ash kg": [
+"ផេះ គ.ក",
+"灰渣 公斤",
+"Tro kg",
+"Abo kg",
+"Abu kg"
+],
+"Feed water m³": [
+"ទឹកបញ្ចូល m³",
+"给水 m³",
+"Nước cấp m³",
+"Feed water m³",
+"Air suapan m³"
+],
+"Fuel kg": [
+"ឥន្ធនៈ គ.ក",
+"燃料 公斤",
+"Nhiên liệu kg",
+"Gasolina kg",
+"Bahan api kg"
+],
+"Intake m³ (in)": [
+"ទឹកចូល m³ (in)",
+"进水 m³ (in)",
+"Nước vào m³ (in)",
+"Intake m³ (in)",
+"Masukan m³ (in)"
+],
+"Metered use m³ (out)": [
+"ការប្រើដែលវាស់ m³ (out)",
+"计量用水 m³ (out)",
+"Dùng đo được m³ (out)",
+"Metered use m³ (out)",
+"Penggunaan bermeter m³ (out)"
+],
+"Losses m³": [
+"ការខាតបង់ m³",
+"损失 m³",
+"Hao hụt m³",
+"Pagkalugi m³",
+"Kerugian m³"
+],
+"Discharge m³": [
+"ការបញ្ចេញ m³",
+"排放 m³",
+"Xả thải m³",
+"Discharge m³",
+"Pelepasan m³"
+],
+"Discharge permit m³/day": [
+"លិខិតអនុញ្ញាតបញ្ចេញ m³/ថ្ងៃ",
+"排放许可 m³/天",
+"Giấy phép xả m³/ngày",
+"Discharge permit m³/araw",
+"Permit pelepasan m³/hari"
+],
+"Test lab A": [
+"មន្ទីរពិសោធន៍ A",
+"实验室 A",
+"Phòng thử nghiệm A",
+"Test lab A",
+"Makmal ujian A"
+],
+"within limits": [
+"ក្នុងកម្រិត",
+"在限值内",
+"trong giới hạn",
+"nasa limit",
+"dalam had"
+],
+"Deep well (intake)": [
+"អណ្តូងជ្រៅ (ចូល)",
+"深井（进水）",
+"Giếng sâu (vào)",
+"Deep well (intake)",
+"Telaga dalam (masukan)"
+],
+"well": [
+"អណ្តូង",
+"水井",
+"giếng",
+"balon",
+"telaga"
+],
+"Municipal supply (intake)": [
+"ទឹករដ្ឋ (ចូល)",
+"市政供水（进水）",
+"Nước máy (vào)",
+"Municipal supply (intake)",
+"Bekalan perbandaran (masukan)"
+],
+"municipal": [
+"ទឹករដ្ឋ",
+"市政",
+"nước máy",
+"municipal",
+"perbandaran"
+],
+"Accessories warehouse": [
+"ឃ្លាំងគ្រឿងបន្សំ",
+"辅料仓",
+"Kho phụ liệu",
+"Bodega ng accessories",
+"Gudang aksesori"
+],
+"box": [
+"ប្រអប់",
+"盒",
+"hộp",
+"kahon",
+"kotak"
+],
+"packet": [
+"កញ្ចប់",
+"包",
+"gói",
+"pakete",
+"paket"
+],
+"Fully booked": [
+"កក់ពេញ",
+"已订满",
+"Đã kín",
+"Fully booked",
+"Penuh ditempah"
+],
+"Approvals pending": [
+"ការអនុម័តកំពុងរង់ចាំ",
+"待审批",
+"Chờ duyệt",
+"Nakabinbing approval",
+"Kelulusan tertunda"
+],
+"Value booked": [
+"តម្លៃដែលបានកក់",
+"已订金额",
+"Giá trị đã đặt",
+"Value booked",
+"Nilai ditempah"
+],
+"all booked": [
+"កក់ទាំងអស់",
+"全部已订",
+"đã đặt hết",
+"lahat naka-book",
+"semua ditempah"
+],
+"Women's fashion top": [
+"អាវម៉ូដនារី",
+"女士时装上衣",
+"Áo thời trang nữ",
+"Pambabaeng fashion top",
+"Atasan fesyen wanita"
+],
+"Men's sport polo": [
+"អាវប៉ូឡូកីឡាបុរស",
+"男士运动 Polo 衫",
+"Áo polo thể thao nam",
+"Panlalaking sport polo",
+"Polo sukan lelaki"
+],
+"Order value": [
+"តម្លៃការបញ្ជាទិញ",
+"订单金额",
+"Giá trị đơn",
+"Halaga ng order",
+"Nilai pesanan"
+],
+"FOB a piece": [
+"FOB ក្នុងមួយដុំ",
+"每件 FOB",
+"FOB mỗi cái",
+"FOB bawat piraso",
+"FOB sehelai"
+],
+"Margin": [
+"ប្រាក់ចំណេញ",
+"利润率",
+"Biên lợi nhuận",
+"Margin",
+"Margin"
+],
+"Brand target": [
+"គោលដៅម៉ាក",
+"品牌目标价",
+"Mục tiêu thương hiệu",
+"Brand target",
+"Sasaran jenama"
+],
+"Cost item": [
+"មុខចំណាយ",
+"成本项目",
+"Khoản chi phí",
+"Cost item",
+"Item kos"
+],
+"Per piece": [
+"ក្នុងមួយដុំ",
+"每件",
+"Mỗi cái",
+"Bawat piraso",
+"Sehelai"
+],
+"carton box, polybag": [
+"ប្រអប់កាតុង ថង់ប្លាស្ទិក",
+"纸箱、胶袋",
+"thùng carton, túi poly",
+"karton, polybag",
+"kotak karton, beg plastik"
+],
+"CM (cut and make)": [
+"CM (កាត់ និងដេរ)",
+"CM（裁剪加工）",
+"CM (cắt và may)",
+"CM (cut and make)",
+"CM (potong dan jahit)"
+],
+"Logistics (inbound fabric)": [
+"ភស្តុភារ (ក្រណាត់ចូល)",
+"物流（面料入厂）",
+"Logistics (vải nhập)",
+"Logistics (papasok na tela)",
+"Logistik (fabrik masuk)"
+],
+"third-party garment test": [
+"ការធ្វើតេស្តសម្លៀកបំពាក់ដោយភាគីទីបី",
+"第三方成衣测试",
+"thử nghiệm hàng may bên thứ ba",
+"third-party garment test",
+"ujian pakaian pihak ketiga"
+],
+"Direct cost": [
+"ថ្លៃដើមផ្ទាល់",
+"直接成本",
+"Chi phí trực tiếp",
+"Direktang gastos",
+"Kos langsung"
+],
+"Overhead": [
+"ចំណាយទូទៅ",
+"管理费用",
+"Chi phí chung",
+"Overhead",
+"Overhed"
+],
+"Ex-factory cost": [
+"ថ្លៃចេញពីរោងចក្រ",
+"出厂成本",
+"Giá xuất xưởng",
+"Ex-factory cost",
+"Kos keluar kilang"
+],
+"direct cost + overhead": [
+"ថ្លៃដើមផ្ទាល់ + ចំណាយទូទៅ",
+"直接成本 + 管理费用",
+"chi phí trực tiếp + chi phí chung",
+"direktang gastos + overhead",
+"kos langsung + overhed"
+],
+"Profit": [
+"ប្រាក់ចំណេញ",
+"利润",
+"Lợi nhuận",
+"Kita",
+"Keuntungan"
+],
+"FOB price": [
+"តម្លៃ FOB",
+"FOB 价格",
+"Giá FOB",
+"Presyo FOB",
+"Harga FOB"
+],
+"ex-factory cost + profit": [
+"ថ្លៃចេញពីរោងចក្រ + ប្រាក់ចំណេញ",
+"出厂成本 + 利润",
+"giá xuất xưởng + lợi nhuận",
+"ex-factory cost + kita",
+"kos keluar kilang + keuntungan"
+],
+"per piece, FOB Sihanoukville": [
+"ក្នុងមួយដុំ FOB ក្រុងព្រះសីហនុ",
+"每件，FOB 西哈努克港",
+"mỗi cái, FOB Sihanoukville",
+"bawat piraso, FOB Sihanoukville",
+"sehelai, FOB Sihanoukville"
+],
+"Mode": [
+"របៀប",
+"方式",
+"Phương thức",
+"Mode",
+"Mod"
+],
+"Contracted rate": [
+"អត្រាតាមកិច្ចសន្យា",
+"合同费率",
+"Mức hợp đồng",
+"Contracted rate",
+"Kadar kontrak"
+],
+"Includes": [
+"រួមមាន",
+"包含",
+"Bao gồm",
+"Kasama",
+"Termasuk"
+],
+"Delay": [
+"ការពន្យារ",
+"延误",
+"Trễ",
+"Delay",
+"Kelewatan"
+],
+"Used by": [
+"ប្រើដោយ",
+"使用方",
+"Dùng bởi",
+"Ginagamit ni",
+"Digunakan oleh"
+],
+"sea": [
+"សមុទ្រ",
+"海运",
+"đường biển",
+"dagat",
+"laut"
+],
+"sea (feeder)": [
+"សមុទ្រ (feeder)",
+"海运（支线）",
+"đường biển (feeder)",
+"dagat (feeder)",
+"laut (feeder)"
+],
+"at or above target": [
+"ស្មើ ឬលើសគោលដៅ",
+"达到或高于目标",
+"đạt hoặc vượt mục tiêu",
+"nasa o higit sa target",
+"pada atau melebihi sasaran"
+],
+"below target": [
+"ក្រោមគោលដៅ",
+"低于目标",
+"dưới mục tiêu",
+"mababa sa target",
+"bawah sasaran"
+],
+"Sample materials": [
+"សម្ភារៈគំរូ",
+"样品物料",
+"Vật tư mẫu",
+"Sample materials",
+"Bahan sampel"
+],
+"At the brand": [
+"នៅម៉ាក",
+"在品牌方",
+"Tại thương hiệu",
+"Nasa brand",
+"Di jenama"
+],
+"Print pack": [
+"កញ្ចប់បោះពុម្ព",
+"印花包",
+"Gói in",
+"Print pack",
+"Pek cetakan"
+],
+"Plain panels": [
+"បន្ទះធម្មតា",
+"素色裁片",
+"Chi tiết trơn",
+"Plain panels",
+"Panel biasa"
+],
+"Heat seal": [
+"បិទកម្តៅ",
+"热封",
+"Ép nhiệt",
+"Heat seal",
+"Pateri haba"
+],
+"No wash": [
+"គ្មានបោកគក់",
+"不洗水",
+"Không giặt",
+"Walang laba",
+"Tiada basuhan"
+],
+"by inspection gate today": [
+"តាមច្រកត្រួតពិនិត្យថ្ងៃនេះ",
+"今日按检验关口",
+"theo cổng kiểm hôm nay",
+"ayon sa inspection gate ngayon",
+"ikut pintu pemeriksaan hari ini"
+],
+"rolls in": [
+"រមូរចូល",
+"布卷进",
+"cuộn vào",
+"roll pasok",
+"gulung masuk"
+],
+"pieces cut": [
+"ដុំបានកាត់",
+"已裁件数",
+"cái đã cắt",
+"pirasong naputol",
+"helai dipotong"
+],
+"sewn": [
+"បានដេរ",
+"已车缝",
+"đã may",
+"natahi",
+"dijahit"
+],
+"packed": [
+"បានវេចខ្ចប់",
+"已包装",
+"đã đóng gói",
+"naka-pack",
+"dibungkus"
+],
+"Containers (last 7 days, next 2)": [
+"កុងតឺន័រ (៧ ថ្ងៃចុងក្រោយ ២ បន្ទាប់)",
+"集装箱（近 7 天，后 2 天）",
+"Container (7 ngày qua, 2 ngày tới)",
+"Containers (huling 7 araw, susunod na 2)",
+"Kontena (7 hari lepas, 2 seterusnya)"
+],
+"Rolls received": [
+"រមូរបានទទួល",
+"已收布卷",
+"Cuộn đã nhận",
+"Natanggap na roll",
+"Gulung diterima"
+],
+"AI vision count matches": [
+"ការរាប់ដោយ AI ត្រូវគ្នា",
+"AI 视觉计数一致",
+"Đếm AI khớp",
+"Tugma ang AI vision count",
+"Kiraan AI sepadan"
+],
+"of lots": [
+"នៃឡូតិ៍",
+"的批次",
+"số lô",
+"ng mga lot",
+"daripada lot"
+],
+"Containers held": [
+"កុងតឺន័រកំពុងផ្អាក",
+"暂扣集装箱",
+"Container tạm giữ",
+"Naka-hold na container",
+"Kontena ditahan"
+],
+"Rolls on packing list": [
+"រមូរក្នុងបញ្ជីវេចខ្ចប់",
+"装箱单布卷数",
+"Cuộn theo packing list",
+"Roll sa packing list",
+"Gulung dalam senarai pembungkusan"
+],
+"Rolls counted by AI vision": [
+"រមូររាប់ដោយ AI",
+"AI 视觉计数布卷",
+"Cuộn đếm bằng AI",
+"Roll na binilang ng AI",
+"Gulung dikira AI"
+],
+"Container check": [
+"ការពិនិត្យកុងតឺន័រ",
+"集装箱检查",
+"Kiểm container",
+"Container check",
+"Semakan kontena"
+],
+"RFID tag": [
+"ស្លាក RFID",
+"RFID 标签",
+"Thẻ RFID",
+"RFID tag",
+"Tag RFID"
+],
+"keyed in by hand": [
+"បញ្ចូលដោយដៃ",
+"手工录入",
+"nhập tay",
+"manu-manong inilagay",
+"dimasukkan secara manual"
+],
+"QR code": [
+"កូដ QR",
+"二维码",
+"Mã QR",
+"QR code",
+"Kod QR"
+],
+"barcode printed at receiving": [
+"បាកូដបោះពុម្ពពេលទទួល",
+"收货时打印条码",
+"mã vạch in khi nhận",
+"barcode na na-print sa receiving",
+"kod bar dicetak semasa terima"
+],
+"supplier barcode scanned": [
+"បានស្កេនបាកូដអ្នកផ្គត់ផ្គង់",
+"已扫供应商条码",
+"đã quét mã vạch NCC",
+"na-scan ang supplier barcode",
+"kod bar pembekal diimbas"
+],
+"count mismatch": [
+"ការរាប់មិនត្រូវគ្នា",
+"数量不符",
+"đếm không khớp",
+"hindi tugma ang bilang",
+"kiraan tidak sepadan"
+],
+"supervisor checking": [
+"អ្នកត្រួតពិនិត្យកំពុងពិនិត្យ",
+"主管核查中",
+"giám sát đang kiểm",
+"sinusuri ng supervisor",
+"penyelia menyemak"
+],
+"Lots tested (last 10 days)": [
+"ឡូតិ៍បានតេស្ត (១០ ថ្ងៃចុងក្រោយ)",
+"已测批次（近 10 天）",
+"Lô đã thử (10 ngày qua)",
+"Na-test na lot (huling 10 araw)",
+"Lot diuji (10 hari lepas)"
+],
+"Lots with a weight issue": [
+"ឡូតិ៍មានបញ្ហាទម្ងន់",
+"克重有问题的批次",
+"Lô có vấn đề trọng lượng",
+"Lot na may problema sa timbang",
+"Lot dengan isu berat"
+],
+"Lots with a shrinkage or shade issue": [
+"ឡូតិ៍មានបញ្ហារួញ ឬពណ៌",
+"缩水或色差有问题的批次",
+"Lô có vấn đề co rút hoặc màu",
+"Lot na may problema sa urong o kulay",
+"Lot dengan isu pengecutan atau warna"
+],
+"Shrinkage length % (±5%)": [
+"ការរួញបណ្តោយ % (±5%)",
+"长度缩水 % (±5%)",
+"Co dọc % (±5%)",
+"Urong sa haba % (±5%)",
+"Pengecutan panjang % (±5%)"
+],
+"Shrinkage width % (±5%)": [
+"ការរួញទទឹង % (±5%)",
+"宽度缩水 % (±5%)",
+"Co ngang % (±5%)",
+"Urong sa lapad % (±5%)",
+"Pengecutan lebar % (±5%)"
+],
+"Weight ordered g/m²": [
+"ទម្ងន់បញ្ជាទិញ g/m²",
+"订购克重 g/m²",
+"Trọng lượng đặt g/m²",
+"Inorder na timbang g/m²",
+"Berat dipesan g/m²"
+],
+"Weight actual g/m² (±5%)": [
+"ទម្ងន់ជាក់ស្តែង g/m² (±5%)",
+"实际克重 g/m² (±5%)",
+"Trọng lượng thực g/m² (±5%)",
+"Aktwal na timbang g/m² (±5%)",
+"Berat sebenar g/m² (±5%)"
+],
+"Shade (grey scale)": [
+"ពណ៌ (មាត្រដ្ឋានប្រផេះ)",
+"色差（灰卡）",
+"Màu (thang xám)",
+"Shade (grey scale)",
+"Warna (skala kelabu)"
+],
+"Sewn sample": [
+"គំរូដែលបានដេរ",
+"车缝样",
+"Mẫu đã may",
+"Tinahing sample",
+"Sampel dijahit"
+],
+"wash": [
+"បោកគក់",
+"洗水",
+"giặt",
+"laba",
+"basuh"
+],
+"in the lab": [
+"នៅមន្ទីរពិសោធន៍",
+"实验室中",
+"trong phòng thử",
+"nasa lab",
+"dalam makmal"
+],
+"Sewing operators + line supervisors": [
+"កម្មករដេរ + អ្នកត្រួតពិនិត្យខ្សែ",
+"车缝工 + 线组主管",
+"Công nhân may + giám sát chuyền",
+"Sewing operators + line supervisors",
+"Operator jahitan + penyelia talian"
+],
+"HR submits → Accounting verifies → Finance approves → Cashier pays via ABA bulk / Wing": [
+"HR ដាក់ស្នើ → គណនេយ្យផ្ទៀងផ្ទាត់ → ហិរញ្ញវត្ថុអនុម័ត → បេឡាករបង់តាម ABA bulk / Wing",
+"人事提交 → 会计核对 → 财务批准 → 出纳通过 ABA 批量 / Wing 付款",
+"HR nộp → Kế toán kiểm → Tài chính duyệt → Thủ quỹ trả qua ABA bulk / Wing",
+"HR nagsusumite → Accounting nagve-verify → Finance nag-aapruba → Cashier nagbabayad via ABA bulk / Wing",
+"HR hantar → Perakaunan sahkan → Kewangan lulus → Juruwang bayar melalui ABA pukal / Wing"
+],
+"Direct payroll": [
+"ប្រាក់ខែផ្ទាល់",
+"直接工资",
+"Lương trực tiếp",
+"Direct payroll",
+"Gaji langsung"
+],
+"Indirect payroll": [
+"ប្រាក់ខែមិនផ្ទាល់",
+"间接工资",
+"Lương gián tiếp",
+"Indirect payroll",
+"Gaji tidak langsung"
+],
+"monthly": [
+"ប្រចាំខែ",
+"每月",
+"hàng tháng",
+"buwanan",
+"bulanan"
+],
+"2nd half (25th)": [
+"ពាក់កណ្តាលទី ២ (ថ្ងៃទី ២៥)",
+"下半月（25 日）",
+"Nửa sau (ngày 25)",
+"Ikalawang kalahati (ika-25)",
+"Separuh ke-2 (25hb)"
+],
+"1st half (10th)": [
+"ពាក់កណ្តាលទី ១ (ថ្ងៃទី ១០)",
+"上半月（10 日）",
+"Nửa đầu (ngày 10)",
+"Unang kalahati (ika-10)",
+"Separuh pertama (10hb)"
+],
+"the same companies and invoices as Sales Force": [
+"ក្រុមហ៊ុន និងវិក្កយបត្រដូចក្រុមលក់",
+"与销售团队相同的公司和发票",
+"cùng công ty và hóa đơn như Sales Force",
+"parehong kumpanya at invoice gaya ng Sales Force",
+"syarikat dan invois sama seperti Sales Force"
 ]
 }
