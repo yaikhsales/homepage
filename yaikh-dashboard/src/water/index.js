@@ -105,7 +105,10 @@ const Water = ({ onBack }) => {
     ];
 
     return (
-        <div className="fixed inset-0 bg-gray-100 flex flex-col overflow-hidden z-[100]">
+        <div className="water-root fixed inset-0 bg-gray-100 flex flex-col overflow-hidden z-[100]">
+            {/* inside ModuleFrame the root becomes relative with min-height 100vh-150px, which left a dark band
+                under the tiles; fill the window below the 56px top bar instead */}
+            <style>{`.module-body > .water-root { min-height: calc(100vh - 60px) !important; } .module-body > .water-root > .flex-1 { flex: 1 1 auto; }`}</style>
             {/* Header */}
             <div className="bg-white border-b border-gray-200 shadow-md sticky top-0 z-[101]">
                 <div className="px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between flex-shrink-0 relative">

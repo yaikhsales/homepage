@@ -68,7 +68,7 @@ const sewingRoles = (first) => [
 const ORDER = {
   kind: "timeline",
   title: "Order → Ship",
-  summary: "DAY 0 = the order is placed (today by default). Process offsets follow working days: Monday–Friday morning, lunch, afternoon and OT; Saturday has no OT and Sunday is off.",
+  summary: "DAY 0 = the order is placed (today by default). Process offsets follow working days: Monday–Friday morning, lunch, afternoon and OT; Saturday has no OT; Sunday and Cambodian public holidays are off.",
   lanes: ["dp", "sales", "ypi", "mrp", "fc", "ce", "prod", "qa", "ytm", "ship", "acct"],
   days: 132,
   phases: [
@@ -715,7 +715,7 @@ function Timeline({ flow, focus, related, sel, onSel, selectedRole, onRoleSelect
             <div key={`l${p.label}`} className="absolute border-l border-white/10" style={{ left: p.d0 * L.px, top: 18, height: HEAD_H + L.height - 18 }} />
           ))}
           {L.axis && L.axis.days.map((day, index) => <div key={`shift-${index}`} className="absolute border-l border-slate-600" style={{left:day.x,top:18,width:day.width,height:HEAD_H+L.height-18}}>
-            <div title={`${day.weekday} ${day.dateLabel}${day.off ? " · Non-working day" : ""}`} className={`h-8 overflow-hidden whitespace-nowrap px-2 text-base font-semibold ${day.off ? "text-slate-500" : "text-emerald-200"}`}>{`D${day.calendarDay} · ${day.weekday}${day.off ? " · OFF" : day.publicHoliday ? " · HOLIDAY" : ""} · ${day.dateLabel}`}</div>
+            <div title={`${day.weekday} ${day.dateLabel}${day.publicHoliday ? " · Public holiday (non-working)" : day.off ? " · Non-working day" : ""}`} className={`h-8 overflow-hidden whitespace-nowrap px-2 text-base font-semibold ${day.off ? "text-slate-500" : "text-emerald-200"}`}>{`D${day.calendarDay} · ${day.weekday}${day.publicHoliday ? " · HOLIDAY" : day.off ? " · OFF" : ""} · ${day.dateLabel}`}</div>
             {day.off ? <div className="absolute inset-x-0 bottom-0 top-8 bg-slate-500/10" /> : day.segments.map(segment => <div key={segment.key} className="absolute top-8 bottom-0 border-l border-white/10" style={{left:segment.x-day.x,width:segment.width,background:segment.work?undefined:"#a1620714"}}><div title={segment.label} className="h-12 overflow-hidden whitespace-nowrap px-2 py-2 text-base text-white" style={{background:segment.color}}>{segment.key === "morning" ? `4h ${text("Morning")}` : segment.key === "lunch" ? `1h ${text("Lunch")}` : segment.key === "afternoon" ? `4h ${text("Afternoon")}` : `2h ${text("OT")}`}</div></div>)}
           </div>)}
           <div className="absolute left-0 right-0 border-b border-white/10" style={{ top: HEAD_H }} />

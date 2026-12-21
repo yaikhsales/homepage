@@ -16,6 +16,10 @@ import { YPI_CARDS } from "../data/ypiCards";
 import { DIGITAL_AUDIT_CARDS, ENERGY_CARDS, WASTE_CARDS, AIR_CARDS } from "../data/csrCards";
 import { LIVE_DATA_VIEW } from "../AppLayout";
 
+// CSR hub titles: Khmer above English (Yai page rule)
+const CSR_HUB_KH = { "digital audit": "សវនកម្មឌីជីថល", "energy": "ថាមពល", "waste": "កាកសំណល់", "air": "ខ្យល់" };
+const csrHubKh = (t) => CSR_HUB_KH[String(t || "").trim().toLowerCase()];
+
 // Sub-menu titles that belong to the Accounting PA. When the user
 // lands on one of these the floating bot bubble wears the PA's
 // green/emerald palette AND the chat auto-opens after a short
@@ -1000,6 +1004,9 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
             ) : null}
           </div>
         </div>
+        {csrHubKh(title) && (
+          <div className="text-white/90 font-semibold text-lg drop-shadow-lg -mb-1" lang="km">{csrHubKh(title)}</div>
+        )}
         <h2
           className={`text-white font-bold uppercase tracking-wider drop-shadow-lg ${isGroupedStructure ? "text-xl" : "text-3xl"}`}
         >

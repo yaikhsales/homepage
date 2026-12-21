@@ -5,6 +5,9 @@ export const SHIFT_BLOCKS = [
   { key: "afternoon", label: "Afternoon · 4h", hours: 4, work: true, color: "#1e3a5f" },
   { key: "ot", label: "OT · 2h", hours: 2, work: true, color: "#4c1d95" },
 ];
+// Cambodian public holidays on fixed dates (MM-DD), every year. Lunar ones (Visak Bochea, Royal
+// Ploughing, Pchum Ben, Water Festival) move each year: pass them in publicHolidays as YYYY-MM-DD.
+export const KH_FIXED_HOLIDAYS = ["01-01", "01-07", "03-08", "04-14", "04-15", "04-16", "05-01", "05-14", "06-18", "09-24", "10-15", "10-29", "11-09", "12-29"];
 const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export function factoryToday(now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Phnom_Penh", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
@@ -21,10 +24,10 @@ export function buildWorkingAxis(workdayCount, pixelsPerHour = 32, orderDate = f
     const weekday = (initialWeekday + calendarDay) % 7;
     const current = new Date(origin); current.setUTCDate(origin.getUTCDate() + calendarDay);
     const date = current.toISOString().slice(0,10);
-    const publicHoliday = publicHolidays.includes(date);
+    const publicHoliday = publicHolidays.includes(date) || KH_FIXED_HOLIDAYS.includes(date.slice(5));
     const dateLabel = new Intl.DateTimeFormat("en-GB", {day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(current);
-    const off = weekday === 6;
-    const blocks = off ? [] : SHIFT_BLOCKS.filter(block => (weekday !== 5 && !publicHoliday) || block.key !== "ot");
+    const off = weekday === 6 || publicHoliday; // Sunday and public holidays are not work days
+    const blocks = off ? [] : SHIFT_BLOCKS.filter(block => weekday !== 5 || block.key !== "ot");
     let offset = 0;
     const segments = blocks.map(block => { const segment = { ...block, x: x + offset, width: block.hours * pixelsPerHour }; offset += segment.width; return segment; });
     const width = off ? pixelsPerHour * 2 : offset;
@@ -36,7 +39,7 @@ export function buildWorkingAxis(workdayCount, pixelsPerHour = 32, orderDate = f
     if (value <= 0) return 0;
     if (value >= working.length) return x;
     const index = Math.floor(value), fraction = value - index, day = working[index];
-    let hours = fraction * (day.weekday === "Sat" || day.publicHoliday ? 8 : 10);
+    let hours = fraction * (day.weekday === "Sat" ? 8 : 10);
     // Partial-day work offsets skip the lunch break.
     if (hours > 4) hours += 1;
     return day.x + hours * pixelsPerHour;
