@@ -26,6 +26,9 @@ const STATUS_CLS = {
   Left: "border-slate-300 bg-slate-50 text-slate-500",
 };
 const STATUSES = Object.keys(STATUS_CLS);
+/** No title on file → name it from section + skill grade (e.g. Sewing · line_leader → "Sewing Leader"). */
+const GRADE_TITLE = { line_leader: "Leader", supervisor: "Supervisor", operator: "Operator", helper: "Helper", manager: "Manager" };
+const gradeTitle = (p) => (p.section ? `${p.section} ${GRADE_TITLE[p.skill_grade] || "Staff"}` : "");
 const DEPT_ORDER = ["Management", "Office", "Merchandising", "Warehouse", "Cutting", "Sewing", "Finishing", "QC"];
 const DEFAULT_MONTHS = { worker: 3, staff: 6, management: 12 };
 const api = async (url, opts) => (await fetch(url, opts)).json().catch(() => ({ ok: false }));
@@ -250,7 +253,7 @@ export default function ContractManagement() {
   const items = useMemo(() => data.items.map((c) => {
     const p = wf.get(c.employee_no);
     const kind = p ? contractKind(p) : ({ internship: "intern" }[c.type] || c.type);
-    c = { ...c, position: c.position || p?.position || "" };
+    c = { ...c, position: c.position || p?.position || gradeTitle(p || { section: c.department }) };
     const ld = lastDay.get(c.employee_no);
     if (ld && ld < new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) && !["Left", "Not renewed"].includes(c.status)) c = { ...c, status: "Left", days_left: null };
     if (kind !== "udc") return { ...c, kind };
