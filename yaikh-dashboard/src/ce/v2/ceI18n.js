@@ -77,7 +77,7 @@ export const useCeI18n = (rootRef) => {
       });
       // Khmer helper lines (Khmer-font text above an English title): hidden when the page itself is Khmer
       root.querySelectorAll('[style*="Kantumruy"]').forEach((el) => {
-        const only = KH_ONLY.test((el.textContent || "").trim()) && el.children.length === 0;
+        const tx = (el.textContent || "").trim(); const only = el.children.length === 0 && (KH_ONLY.test(tx) || (KH.test(tx) && !/[a-z]{2}/.test(tx)));
         if (language === "km" && only) { if (el.style.display !== "none") { el.dataset.ceKmHidden = "1"; el.style.display = "none"; } }
         else if (el.dataset.ceKmHidden) { el.style.display = ""; delete el.dataset.ceKmHidden; }
       });
