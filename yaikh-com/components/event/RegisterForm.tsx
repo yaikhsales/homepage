@@ -12,6 +12,7 @@
  */
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { evT, evDayShort, type EvLang } from "./strings";
 import { AttendanceCard } from "./AttendanceCard";
 import { sessionPlatform } from "@/lib/event-sessions";
@@ -220,7 +221,9 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
         {saving ? t("submitting") : t("submit")}
       </button>
 
-      {ask && (
+      {/* On the page body: the form's backdrop blur would otherwise trap a
+          fixed pop-up inside the form box. */}
+      {ask && createPortal(
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-md rounded-2xl border border-white bg-[#1E2A6B] p-6 text-white shadow-2xl">
             <p className="text-xl font-bold">{t("confirmTitle")}</p>
@@ -240,7 +243,8 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </form>
   );

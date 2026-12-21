@@ -92,6 +92,15 @@ async function drawCard(ev: EventViewData, name: string, code: string, day: stri
       return y + gap;
     };
 
+    // Largest size (down to `min`) at which one line of text fits `max` px.
+    const fit = (str: string, max: number, size: number, weight: number, min = 16, spacing = 0) => {
+      for (; size > min; size -= 2) {
+        ctx.font = `${weight} ${size}px ${FONT}`;
+        if (ctx.measureText(str).width + spacing * str.length <= max) break;
+      }
+      return size;
+    };
+
     let y = PAD;
     // Header: logo, then the card's name — Khmer over English.
     if (paint && logo) ctx.drawImage(logo, PAD, y, 96, 96);
@@ -106,8 +115,9 @@ async function drawCard(ev: EventViewData, name: string, code: string, day: stri
 
     // When, time and place on one line (wraps only if it must).
     const sessionTime = session?.time || ev.time;
-    const sessionVenue = session?.venue || ev.venue;
     const online = session?.mode === "online";
+    const platformName = sessionPlatform(session?.join?.link);
+    const sessionVenue = online ? `Online${platformName ? ` · ${platformName}` : ""}` : session?.venue || ev.venue;
     const when = [`📅 ${dayLabel(day)}`, sessionTime && `🕘 ${sessionTime}`, sessionVenue && `${online ? "💻" : "📍"} ${sessionVenue}`]
       .filter(Boolean).join("     ");
     y = block(when, 32, 600, "#FFFFFF", 6, y);
@@ -137,7 +147,7 @@ async function drawCard(ev: EventViewData, name: string, code: string, day: stri
       };
       const steps = (key: "joinByLinkSteps" | "joinByIdSteps"): [string, number, number, string, number][] =>
         (["km", "en", "zh"] as EvLang[]).map((l, i) => [
-          evT(l, key).replace("{url}", idUrl || "the meeting website"), i === 1 ? 24 : 22, 500,
+          evT(l, key).replace("{url}", evT(l, "pageBelow")), i === 1 ? 24 : 22, 500,
           i === 1 ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.72)", 8,
         ]);
       const top = y + BOX;
@@ -150,8 +160,9 @@ async function drawCard(ev: EventViewData, name: string, code: string, day: stri
         [`${evT("km", "joinById")}`, 26, 800, "#93C5FD", 2],
         [evT("en", "joinById").replace("② ", ""), 24, 700, "#93C5FD", 12],
         ...steps("joinByIdSteps"),
-        ...(join.meetingId ? [["ID", 22, 700, "rgba(255,255,255,0.7)", 0] as [string, number, number, string, number], [join.meetingId, 46, 900, "#FFFFFF", 10] as [string, number, number, string, number]] : []),
-        ...(join.passcode ? [["Passcode · លេខសម្ងាត់ · 密码", 22, 700, "rgba(255,255,255,0.7)", 0] as [string, number, number, string, number], [join.passcode, 46, 900, "#FFFFFF", 0] as [string, number, number, string, number]] : []),
+        ...(idUrl ? [[idUrl, fit(idUrl, colW, 24, 700, 14), 700, "#BFDBFE", 14] as [string, number, number, string, number]] : []),
+        ...(join.meetingId ? [["Meeting ID", 22, 700, "rgba(255,255,255,0.7)", 0] as [string, number, number, string, number], [join.meetingId, fit(join.meetingId, colW, 46, 900, 24), 900, "#FFFFFF", 10] as [string, number, number, string, number]] : []),
+        ...(join.passcode ? [["Passcode · លេខសម្ងាត់ · 密码", 22, 700, "rgba(255,255,255,0.7)", 0] as [string, number, number, string, number], [join.passcode, fit(join.passcode, colW, 46, 900, 24), 900, "#FFFFFF", 0] as [string, number, number, string, number]] : []),
       ]) : top;
       const bottom = Math.max(left, right) + BOX;
       if (paint) {
@@ -187,11 +198,10 @@ async function drawCard(ev: EventViewData, name: string, code: string, day: stri
       ctx.roundRect?.(cx, cy, codeW, codeH, 28);
       if (!ctx.roundRect) ctx.rect(cx, cy, codeW, codeH);
       ctx.fill();
-      ctx.font = `900 120px ${FONT}`;
-      if ("letterSpacing" in ctx) (ctx as unknown as { letterSpacing: string }).letterSpacing = "18px";
-      const cw = ctx.measureText(code).width;
-      if ("letterSpacing" in ctx) (ctx as unknown as { letterSpacing: string }).letterSpacing = "0px";
-      text(code, cx + (codeW - cw) / 2 + 9, cy + codeH / 2 + 42, 120, 900, "#FFFFFF", 18);
+      const cs = fit(code, codeW - 60, 120, 900, 60, 14);
+      ctx.font = `900 ${cs}px ${FONT}`;
+      const cw = ctx.measureText(code).width + 14 * (code.length - 1);
+      text(code, cx + (codeW - cw) / 2, cy + codeH / 2 + cs * 0.36, cs, 900, "#FFFFFF", 14);
     }
     y += rowH + 36;
 

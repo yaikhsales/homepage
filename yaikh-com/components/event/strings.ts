@@ -79,6 +79,7 @@ const S = {
     km: "បើក {url} (ឬស្វែងរកក្នុង Google “join Teams meeting by ID”) បញ្ចូលលេខ Meeting ID និងលេខសម្ងាត់ រួចចុច Join។",
     zh: "打开 {url}（或在 Google 搜索“join Teams meeting by ID”），输入会议 ID 和密码，然后点击加入。",
   },
+  pageBelow: { en: "the page below", km: "ទំព័រខាងក្រោម", zh: "下方网址" },
   joinMeeting: { en: "Join the meeting", km: "ចូលរួមកិច្ចប្រជុំ", zh: "加入会议" },
   meetingId: { en: "Meeting ID", km: "លេខសម្គាល់កិច្ចប្រជុំ", zh: "会议 ID" },
   passcode: { en: "Passcode", km: "លេខសម្ងាត់", zh: "密码" },
