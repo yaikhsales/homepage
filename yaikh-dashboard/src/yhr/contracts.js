@@ -11,6 +11,7 @@
  * Default lengths: workers 3 months, staff 6, management / executives 12.
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import WrapSheet, { WrapButton } from "./wrap-sheet";
 import { contractKind, KIND_LABEL, KIND_TONE } from "./EmployeeMaster";
 import { Bell, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronRight as Caret, FileSignature, Search, X, Users } from "lucide-react";
@@ -247,23 +248,44 @@ export default function ContractManagement() {
   const [wf, setWf] = useState(() => new Map());
   useEffect(() => { api("/api/workforce-master?status=active").then((r) => setWf(new Map((r.items || []).map((p) => [p.no, p])))); }, []);
   // Resignations: the contract becomes "Left" from the day after the last working day (derived on load — no cron).
-  const [lastDay, setLastDay] = useState(() => new Map());
-  useEffect(() => { api("/api/hr-resignations").then((r) => setLastDay(new Map((r.items || []).map((x) => [x.employee_no, x.last_day])))); }, []);
+  // Same resign data as the Resign tab: hr_resignations (approved / left) + hr_resign_requests (still waiting).
+  const navigate = useNavigate();
+  const [rsg, setRsg] = useState({ items: [], reasons: [], reqs: [] });
+  useEffect(() => {
+    Promise.all([api("/api/hr-resignations"), api("/api/hr-resign-requests")]).then(([r, q]) => setRsg({ items: r.items || [], reasons: r.reasons || [], reqs: q.items || [] }));
+  }, []);
+  const todayPP = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  const reasonEn = (k) => (rsg.reasons.find((x) => x.key === k) || {}).en || k || "";
 
-  const items = useMemo(() => data.items.map((c) => {
-    const p = wf.get(c.employee_no);
-    const kind = p ? contractKind(p) : ({ internship: "intern" }[c.type] || c.type);
-    c = { ...c, position: c.position || p?.position || gradeTitle(p || { section: c.department }) };
-    const ld = lastDay.get(c.employee_no);
-    if (ld && ld < new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) && !["Left", "Not renewed"].includes(c.status)) c = { ...c, status: "Left", days_left: null };
-    if (kind !== "udc") return { ...c, kind };
-    // UDC has no end date: no days left, nothing expiring.
-    return { ...c, kind, end: null, days_left: null, status: ["Expiring soon", "Expired"].includes(c.status) ? "Active" : c.status };
-  }), [data.items, wf, lastDay]);
+  const items = useMemo(() => {
+    const rsBy = new Map(rsg.items.map((x) => [x.employee_no, x]));
+    const reqBy = new Map(rsg.reqs.filter((x) => ["pending_supervisor", "pending_hr"].includes(x.status)).map((x) => [x.employee_no, x]));
+    const leftRow = (c, x) => ({ ...c, status: "Left", end: x.last_day, days_left: null, renewal: null, resigned: { no: x.no, type: x.type, reason: x.confidential ? "Confidential" : reasonEn(x.reason) } });
+    const list = data.items.map((c) => {
+      const p = wf.get(c.employee_no);
+      const kind = p ? contractKind(p) : ({ internship: "intern" }[c.type] || c.type);
+      c = { ...c, kind, position: c.position || p?.position || gradeTitle(p || { section: c.department }) };
+      const x = rsBy.get(c.employee_no);
+      // Left from the day after the last working day; until then the contract stays Active with a "Resigning" badge.
+      if (x && x.last_day && x.last_day < todayPP) return leftRow(c, x);
+      if (x) c = { ...c, resigning: `Resigning · last day ${fmt(x.last_day)}` };
+      else if (reqBy.has(c.employee_no)) c = { ...c, resigning: "Resign requested" };
+      if (kind !== "udc") return c;
+      // UDC has no end date: no days left, nothing expiring.
+      return { ...c, end: null, days_left: null, status: ["Expiring soon", "Expired"].includes(c.status) ? "Active" : c.status };
+    });
+    // People who already left but had no contract record here: their contract is shown as Left (end = last working day).
+    const have = new Set(data.items.map((c) => c.employee_no));
+    rsg.items.filter((x) => !have.has(x.employee_no) && x.last_day && x.last_day < todayPP).forEach((x) => {
+      const p = { no: x.employee_no, section: x.department, position: x.position, hire_date: x.join_date, contract_type: "fixed" };
+      list.push(leftRow({ employee_no: x.employee_no, name_en: x.name_en, name_kh: x.name_kh, department: x.department || "Other", line: x.line || null, position: x.position || gradeTitle(p), cls: "worker", kind: contractKind(p), start: x.join_date, last_action: "left", sign_state: "signed" }, x));
+    });
+    return list;
+  }, [data.items, wf, rsg, todayPP]); // eslint-disable-line react-hooks/exhaustive-deps
   const [kindF, setKindF] = useState("");
   const kindTotals = useMemo(() => { const m = {}; items.forEach((c) => (m[c.kind] = (m[c.kind] || 0) + 1)); return m; }, [items]);
   const ofKind = kindF ? items.filter((c) => c.kind === kindF) : items;
-  const counts = useMemo(() => { const m = {}; items.forEach((c) => c.end && c.last_action !== "not_renewed" && (m[c.end] = (m[c.end] || 0) + 1)); return m; }, [items]);
+  const counts = useMemo(() => { const m = {}; items.forEach((c) => c.end && !c.resigned && c.last_action !== "not_renewed" && (m[c.end] = (m[c.end] || 0) + 1)); return m; }, [items]);
   const totals = useMemo(() => { const m = {}; ofKind.forEach((c) => (m[c.status] = (m[c.status] || 0) + 1)); return m; }, [ofKind]);
   const unread = data.notifications.filter((n) => !n.read);
 
@@ -284,16 +306,16 @@ export default function ContractManagement() {
   const forced = !!(s || filter || kindF);
 
   const Row = (c) => (
-    <div key={c.employee_no} onClick={() => setPerson(c.employee_no)} className="grid grid-cols-[1.4fr_1.2fr_80px_70px_80px_80px_60px_120px_1fr] max-md:grid-cols-[minmax(0,1fr)_auto_auto_auto] max-md:px-2 items-center gap-2 px-4 py-1.5 border-t border-slate-50 text-[13px] hover:bg-blue-50/40 cursor-pointer">
+    <div key={c.employee_no} onClick={() => (c.resigned ? navigate(`/dashboard/onboarding?view=resign&emp=${c.employee_no}`) : setPerson(c.employee_no))} className="grid grid-cols-[1.4fr_1.2fr_80px_70px_80px_80px_60px_120px_1fr] max-md:grid-cols-[minmax(0,1fr)_auto_auto_auto] max-md:px-2 items-center gap-2 px-4 py-1.5 border-t border-slate-50 text-[13px] hover:bg-blue-50/40 cursor-pointer">
       <span className="min-w-0"><span className="block font-semibold text-slate-800 truncate">{c.name_en} <span className="font-normal text-slate-400">{c.employee_no.slice(-4)}</span></span><span className="md:hidden block text-[11px] text-slate-500 truncate">{c.position || "—"} · ends {c.end ? fmt(c.end) : "open"}</span></span>
       <span className="text-slate-500 truncate max-md:hidden">{c.position || "—"}</span>
-      <span><WrapButton onClick={() => setWrap(c.employee_no)} /></span>
+      <span>{!c.resigned && <WrapButton onClick={() => setWrap(c.employee_no)} />}</span>
       <span className="flex items-center gap-1 min-w-0"><span className={`text-[10px] font-extrabold rounded border px-1.5 py-0.5 ${KIND_TONE[c.kind] || "bg-slate-800 text-white"}`}>{KIND_LABEL[c.kind] || TYPE_LABEL[c.kind] || c.kind}</span>{c.sign_state === "draft" && <span className="text-[10px] font-bold text-amber-600" title="Draft — to sign">✎</span>}</span>
       <span className="text-slate-600 max-md:hidden">{fmt(c.start)}</span>
       <span className="text-slate-600 max-md:hidden">{c.end ? fmt(c.end) : "open"}</span>
       <span className={`max-md:hidden font-bold ${c.days_left !== null && c.days_left <= 30 ? (c.days_left < 0 ? "text-rose-600" : "text-amber-600") : "text-slate-500"}`}>{c.days_left ?? "—"}</span>
-      <Chip s={c.status} />
-      <span className="max-md:hidden"><Steps c={c} /></span>
+      <span className="flex flex-col items-start gap-0.5"><Chip s={c.status} />{c.resigning && <span className="text-[9px] font-extrabold rounded bg-orange-500 text-white px-1.5 py-px whitespace-nowrap">{c.resigning}</span>}</span>
+      <span className="max-md:hidden">{c.resigned ? <span className="text-[11px] text-slate-500 truncate">{c.resigned.type === "resigned" ? "Resigned" : c.resigned.type.replace("_", " ").replace(/^./, (m) => m.toUpperCase())} · {c.resigned.reason}</span> : <Steps c={c} />}</span>
     </div>
   );
 

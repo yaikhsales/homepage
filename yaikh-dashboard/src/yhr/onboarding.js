@@ -734,6 +734,8 @@ export default function Onboarding() {
     return v === "contracts" ? "contracts" : v === "resign" ? "resign" : "profile";
   });
   const empParam = new URLSearchParams(location.search).get("emp");
+  // Links like ?view=resign&emp=… from Contract Management switch the top tab.
+  useEffect(() => { const v = new URLSearchParams(location.search).get("view"); if (v === "resign" || v === "contracts") setArea(v); }, [location.search]);
   const [rows, setRows] = useState([]);
   const [cands, setCands] = useState([]);
   const [open, setOpen] = useState(null);

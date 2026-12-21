@@ -110,7 +110,7 @@ export default function ResignTracker({ areaSwitch }) {
   const [today, setToday] = useState(new Date().toISOString().slice(0, 10));
   const [loading, setLoading] = useState(true);
   const [pill, setPill] = useState("all");
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get("emp") || "");
   const [letter, setLetter] = useState(null);
   const [busy, setBusy] = useState("");
   const [toast, setToast] = useState("");
