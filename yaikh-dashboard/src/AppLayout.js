@@ -212,6 +212,13 @@ const AppLayout = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routePaBot]);
 
+  // Big Brain takes the screen: close the department PA panel so it never sits on top of
+  // Big Brain or hides its button. Not remembered as "closed" — the PA comes back on the
+  // next department entry.
+  useEffect(() => {
+    if ((isYaiDataBotOpen && yaiVersion === "yai2") || bigBrainOpen) setRoutePaOpen(false);
+  }, [isYaiDataBotOpen, yaiVersion, bigBrainOpen]);
+
   // Handle initial dragon animation on page load - DISABLED
   // useEffect(() => {
   //     if (location.pathname === '/' && !hasPlayedInitialAnimation) {
@@ -587,7 +594,7 @@ const AppLayout = () => {
                                           {
                                             title: "OWSO",
                                             image:
-                                              process.env.PUBLIC_URL + "/egov/owso.png",
+                                              process.env.PUBLIC_URL + "/egov/owso-emblem.png",
                                             url: "https://www.owso.gov.kh/en/",
                                             color: "bg-orange-500 text-white",
                                           },

@@ -1,5 +1,8 @@
 // FC hub — the grouped sub-module cards (one source for AppLayout.handleModuleClick and the
 // /dashboard/submenu/fc direct-URL / refresh fallback in SubMenuView).
+// Five cards had no picture of their own (three files missing, two plain clip-art icons) and
+// broke the hub's app-badge look: they use our own badges in the same flat style (visual audit 12-21).
+const FC_BADGE = (process.env.PUBLIC_URL || "") + "/fc-badges/";
 export const FC_CARDS = {
     grouped: true,
     groups: [
@@ -87,7 +90,7 @@ export const FC_CARDS = {
             color:
               "bg-green-500/30 text-white",
             image:
-              "assets/fc/consumption.png",
+              FC_BADGE + "consumptions.svg",
           },
           {
             title: "Calculator",
@@ -95,7 +98,7 @@ export const FC_CARDS = {
             color:
               "bg-emerald-500/30 text-white",
             image:
-              "assets/fc/calculator.png",
+              FC_BADGE + "calculator.svg",
           },
         ],
       },
@@ -138,7 +141,7 @@ export const FC_CARDS = {
             color:
               "bg-rose-500/30 text-white",
             image:
-              "assets/fc/return-fabric.jpg",
+              FC_BADGE + "return-fabric.svg",
           },
           {
             title: "Return Accessories",
@@ -146,7 +149,7 @@ export const FC_CARDS = {
             color:
               "bg-red-500/30 text-white",
             image:
-              "assets/fc/return-accessories.jpg",
+              FC_BADGE + "return-accessories.svg",
           },
           {
             title: "Brand Protection",
@@ -154,7 +157,7 @@ export const FC_CARDS = {
             color:
               "bg-violet-500/30 text-white",
             image:
-              "assets/fc/brand-protection.jpg",
+              FC_BADGE + "brand-protection.svg",
           },
         ],
       },

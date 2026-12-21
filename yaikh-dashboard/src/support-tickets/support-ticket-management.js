@@ -15,6 +15,7 @@ import BotModules from "../chatbot/bot-modules";
 import { useTranslation } from "../translate/TranslationContext";
 import VideoViewer from "../components/VideoViewer";
 import DocumentViewer from "../components/DocumentViewer";
+import "../styles/yai-dark-skin.css";
 
 const API_BASE =
   process.env.REACT_APP_YAIKH_COM ||
@@ -185,7 +186,7 @@ const SupportTicketManagement = ({ onBack, currentUser }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-100 flex overflow-hidden">
+    <div className="yai-dark-skin fixed inset-0 bg-gray-100 flex overflow-hidden">
       {/* Left Sidebar */}
       <div className="w-64 bg-gray-200 flex-shrink-0 flex flex-col border-r border-gray-300">
         <div className="p-4 border-b border-gray-300">

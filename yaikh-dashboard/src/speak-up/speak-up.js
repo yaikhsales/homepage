@@ -71,22 +71,22 @@ const SpeakUp = ({ onBack }) => {
     }, { total: 0, open: 0, reviewing: 0, resolved: 0, closed: 0 });
 
     return (
-        <div className="min-h-screen bg-slate-900 text-white">
+        <div className="min-h-screen bg-gray-50 text-slate-800">
             {/* Header */}
-            <div className="bg-slate-950/80 backdrop-blur px-6 py-4 flex items-center justify-between border-b border-white/10 sticky top-0 z-30">
+            <div className="bg-white/95 backdrop-blur px-6 py-4 flex items-center justify-between border-b border-slate-200 sticky top-0 z-30">
                 <div className="flex items-center gap-3">
                     <button
                         onClick={onBack ? onBack : () => navigate(-1)}
-                        className="p-2 rounded-lg hover:bg-white/10 transition"
+                        className="p-2 rounded-lg hover:bg-slate-100 transition"
                         aria-label="Back"
                     >
                         <ArrowLeft size={20} />
                     </button>
-                    <ShieldAlert size={26} className="text-indigo-400" />
+                    <ShieldAlert size={26} className="text-indigo-500" />
                     <div>
                         <h1 className="text-xl font-bold leading-tight">Speak Up</h1>
-                        <p className="text-xs text-slate-400 flex items-center gap-1">
-                            <Lock size={12} className="text-emerald-400" />
+                        <p className="text-xs text-slate-500 flex items-center gap-1">
+                            <Lock size={12} className="text-emerald-500" />
                             Anonymous · Your identity is never shown
                         </p>
                     </div>
@@ -94,14 +94,14 @@ const SpeakUp = ({ onBack }) => {
                 <div className="flex items-center gap-2">
                     <button
                         onClick={fetchItems}
-                        className="p-2 rounded-lg hover:bg-white/10 transition"
+                        className="p-2 rounded-lg hover:bg-slate-100 transition"
                         title="Refresh"
                     >
                         <RefreshCw size={18} />
                     </button>
                     <button
                         onClick={() => setShowCreateModal(true)}
-                        className="px-4 py-2 rounded-lg bg-gradient-to-r from-indigo-500 to-blue-500 hover:from-indigo-600 hover:to-blue-600 transition flex items-center gap-2 font-semibold shadow-lg"
+                        className="px-4 py-2 rounded-lg bg-gradient-to-r from-indigo-500 to-blue-500 hover:from-indigo-600 hover:to-blue-600 transition flex items-center gap-2 font-semibold shadow-lg text-white"
                     >
                         <FilePlus2 size={16} />
                         Submit Complaint
@@ -122,13 +122,13 @@ const SpeakUp = ({ onBack }) => {
             <div className="px-6 pt-4 flex flex-wrap gap-2">
                 <button
                     onClick={() => setActiveStatus(null)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${activeStatus === null ? 'bg-white text-slate-900' : 'bg-white/10 text-white hover:bg-white/20'}`}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${activeStatus === null ? 'bg-slate-800 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'}`}
                 >All statuses</button>
                 {STATUS_OPTIONS.map(s => (
                     <button
                         key={s}
                         onClick={() => setActiveStatus(s)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${activeStatus === s ? 'bg-white text-slate-900' : 'bg-white/10 text-white hover:bg-white/20'}`}
+                        className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${activeStatus === s ? 'bg-slate-800 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'}`}
                     >{s}</button>
                 ))}
             </div>
@@ -137,7 +137,7 @@ const SpeakUp = ({ onBack }) => {
             <div className="px-6 pt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 <button
                     onClick={() => setActiveCategory(null)}
-                    className={`p-3 rounded-xl border transition text-left ${activeCategory === null ? 'border-white bg-white text-slate-900' : 'border-white/15 bg-white/5 hover:bg-white/10'}`}
+                    className={`p-3 rounded-xl border transition text-left ${activeCategory === null ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50 shadow-sm'}`}
                 >
                     <div className="font-bold text-sm">All</div>
                     <div className="text-[11px] opacity-70 mt-0.5">{items.length} item{items.length === 1 ? '' : 's'}</div>
@@ -150,7 +150,7 @@ const SpeakUp = ({ onBack }) => {
                         <button
                             key={cat.key}
                             onClick={() => setActiveCategory(isActive ? null : cat.key)}
-                            className={`p-3 rounded-xl text-white text-left transition relative ${cat.color} ${cat.shadow} shadow-md ${isActive ? 'ring-2 ring-white scale-[1.02]' : 'hover:scale-[1.02]'}`}
+                            className={`p-3 rounded-xl text-white text-left transition relative ${cat.color} ${cat.shadow} shadow-md ${isActive ? 'ring-2 ring-offset-2 ring-slate-800 scale-[1.02]' : 'hover:scale-[1.02]'}`}
                         >
                             <Icon size={20} className="opacity-80" />
                             <div className="font-bold text-sm mt-1">{cat.title}</div>
@@ -163,8 +163,8 @@ const SpeakUp = ({ onBack }) => {
 
             {/* Records */}
             <div className="px-6 py-6">
-                <div className="bg-white/5 border border-white/10 rounded-xl overflow-hidden">
-                    <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+                <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                    <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
                         <h2 className="font-semibold text-sm">
                             {activeCategory ? `${activeCategory} — ` : ''}
                             {activeStatus ? `${activeStatus} grievances` : 'All grievances'}
@@ -172,10 +172,10 @@ const SpeakUp = ({ onBack }) => {
                         {loading && <Loader2 size={16} className="animate-spin text-indigo-400" />}
                     </div>
                     {error && (
-                        <div className="px-4 py-3 text-sm text-red-300 bg-red-500/10">{error}</div>
+                        <div className="px-4 py-3 text-sm text-red-700 bg-red-50">{error}</div>
                     )}
                     {!loading && !error && items.length === 0 && (
-                        <div className="px-4 py-10 text-center text-slate-400">
+                        <div className="px-4 py-10 text-center text-slate-500">
                             <ShieldQuestion size={32} className="mx-auto mb-2 opacity-60" />
                             <p className="text-sm">No grievances under this filter.</p>
                         </div>
@@ -184,7 +184,7 @@ const SpeakUp = ({ onBack }) => {
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="text-left text-xs uppercase tracking-wider text-slate-400 border-b border-white/10">
+                                    <tr className="text-left text-xs uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200">
                                         <th className="px-4 py-2">No.</th>
                                         <th className="px-4 py-2">Submitted</th>
                                         <th className="px-4 py-2">Category</th>
@@ -197,15 +197,15 @@ const SpeakUp = ({ onBack }) => {
                                 </thead>
                                 <tbody>
                                     {items.map(it => (
-                                        <tr key={it._id} className="border-b border-white/5 hover:bg-white/5">
-                                            <td className="px-4 py-2 font-mono text-[11px] text-slate-300">{it.no}</td>
-                                            <td className="px-4 py-2 text-[12px] text-slate-300">{(it.submittedAt || '').slice(0, 10)}</td>
+                                        <tr key={it._id} className="border-b border-slate-100 hover:bg-slate-50">
+                                            <td className="px-4 py-2 font-mono text-[11px] text-slate-500">{it.no}</td>
+                                            <td className="px-4 py-2 text-[12px] text-slate-600">{(it.submittedAt || '').slice(0, 10)}</td>
                                             <td className="px-4 py-2">{it.category}</td>
                                             <td className="px-4 py-2">
                                                 <div className="font-medium">{it.subject}</div>
-                                                <div className="text-[11px] text-slate-400 mt-0.5 max-w-md truncate">{it.body}</div>
+                                                <div className="text-[11px] text-slate-500 mt-0.5 max-w-md truncate">{it.body}</div>
                                             </td>
-                                            <td className="px-4 py-2 font-mono text-[11px] text-indigo-300" title="Anonymous handle">{it.alias}</td>
+                                            <td className="px-4 py-2 font-mono text-[11px] text-indigo-600" title="Anonymous handle">{it.alias}</td>
                                             <td className="px-4 py-2 text-[12px]">{it.line || '—'}</td>
                                             <td className="px-4 py-2">
                                                 <span className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${PRIORITY_STYLE[it.priority] || PRIORITY_STYLE.medium}`}>
@@ -263,7 +263,7 @@ const SpeakUp = ({ onBack }) => {
 };
 
 const Kpi = ({ label, value, accent }) => (
-    <div className={`rounded-xl p-3 bg-gradient-to-br ${accent} shadow-md`}>
+    <div className={`rounded-xl p-3 bg-gradient-to-br ${accent} shadow-md text-white`}>
         <div className="text-[11px] uppercase tracking-wider opacity-80">{label}</div>
         <div className="text-2xl font-bold mt-1">{value}</div>
     </div>

@@ -22,6 +22,7 @@ import DocumentViewer from "../components/DocumentViewer";
 import GeneralAIAgent from "../general-ag";
 import BotModules from "../chatbot/bot-modules";
 import { lowStockProducts, healthyStockProducts } from "./y-shop-data";
+import "../styles/yai-dark-skin.css";
 
 const YShop = ({ onBack }) => {
   const navigate = useNavigate();
@@ -232,7 +233,7 @@ const YShop = ({ onBack }) => {
   );
 
   return (
-    <div className="fixed inset-0 bg-gray-100 overflow-y-auto">
+    <div className="yai-dark-skin fixed inset-0 bg-gray-100 overflow-y-auto">
       {/* Header */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-50">
         <div className="w-full px-6 py-4">

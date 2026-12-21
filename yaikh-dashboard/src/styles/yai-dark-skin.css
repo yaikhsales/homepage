@@ -1,0 +1,31 @@
+/* Admin pages follow the Admin side's dark look (Gate Pass, Meeting Room, Car Booking, Fire Alarm,
+   CCTV). Support Ticket and Y Shop were built light; this skin maps their light Tailwind classes onto
+   the same slate palette without rewriting every element (visual audit 12-21). Scoped to .yai-dark-skin. */
+.yai-dark-skin { background-color: #0f172a !important; color: #e2e8f0; color-scheme: dark; }
+.yai-dark-skin .bg-white { background-color: #1e293b !important; }
+.yai-dark-skin .bg-gray-50, .yai-dark-skin .bg-slate-50 { background-color: #172135 !important; }
+.yai-dark-skin .bg-gray-100, .yai-dark-skin .bg-slate-100 { background-color: #0f172a !important; }
+.yai-dark-skin .bg-gray-200, .yai-dark-skin .bg-slate-200 { background-color: #1e293b !important; }
+.yai-dark-skin .bg-gray-300, .yai-dark-skin .bg-slate-300 { background-color: #334155 !important; }
+.yai-dark-skin .hover\:bg-gray-50:hover, .yai-dark-skin .hover\:bg-gray-100:hover, .yai-dark-skin .hover\:bg-gray-200:hover,
+.yai-dark-skin .hover\:bg-slate-50:hover, .yai-dark-skin .hover\:bg-slate-100:hover, .yai-dark-skin .hover\:bg-slate-200:hover,
+.yai-dark-skin .hover\:bg-gray-300:hover { background-color: #334155 !important; }
+.yai-dark-skin .text-black, .yai-dark-skin .text-gray-900, .yai-dark-skin .text-gray-800,
+.yai-dark-skin .text-slate-900, .yai-dark-skin .text-slate-800 { color: #f1f5f9 !important; }
+.yai-dark-skin .text-gray-700, .yai-dark-skin .text-slate-700 { color: #e2e8f0 !important; }
+.yai-dark-skin .text-gray-600, .yai-dark-skin .text-slate-600 { color: #cbd5e1 !important; }
+.yai-dark-skin .text-gray-500, .yai-dark-skin .text-slate-500, .yai-dark-skin .text-gray-400, .yai-dark-skin .text-slate-400 { color: #94a3b8 !important; }
+/* zero-specificity default for bare .border (Tailwind's own default is a light grey); a coloured border class still wins */
+:where(.yai-dark-skin) :where(.border, .border-b, .border-t, .border-l, .border-r, .border-y, .border-x, .border-2) { border-color: #334155; }
+.yai-dark-skin .border-gray-100, .yai-dark-skin .border-gray-200, .yai-dark-skin .border-gray-300,
+.yai-dark-skin .border-slate-200, .yai-dark-skin .border-slate-300 { border-color: #334155 !important; }
+.yai-dark-skin .divide-gray-100 > * + *, .yai-dark-skin .divide-gray-200 > * + * { border-color: #334155 !important; }
+.yai-dark-skin .bg-green-50 { background-color: rgba(16, 185, 129, 0.14) !important; }
+.yai-dark-skin .bg-red-50 { background-color: rgba(244, 63, 94, 0.14) !important; }
+.yai-dark-skin .bg-yellow-50 { background-color: rgba(234, 179, 8, 0.14) !important; }
+.yai-dark-skin .bg-blue-50 { background-color: rgba(59, 130, 246, 0.14) !important; }
+.yai-dark-skin .bg-orange-50 { background-color: rgba(249, 115, 22, 0.14) !important; }
+.yai-dark-skin .border-green-100, .yai-dark-skin .border-red-100, .yai-dark-skin .border-yellow-100,
+.yai-dark-skin .border-blue-100 { border-color: rgba(255, 255, 255, 0.08) !important; }
+.yai-dark-skin input, .yai-dark-skin select, .yai-dark-skin textarea { background-color: #0f172a; color: #e2e8f0; }
+.yai-dark-skin input::placeholder, .yai-dark-skin textarea::placeholder { color: #64748b; }

@@ -373,11 +373,13 @@ const renderCard = (
 ) => {
   // MRP and YPI hubs draw every card as a line icon: a title-match picture there ("Packing Lists" →
   // packing.png, "Sample Development Plan" → the sample stamp) came out 115px beside 48px icons.
-  const subIconImage = moduleId === "mrp" || moduleId === "ypi" ? null : getSubIconImage(card.title);
+  // Energy too: two of its five cards matched odd pictures while the rest are line icons.
+  const subIconImage = moduleId === "mrp" || moduleId === "ypi" || moduleId === "energy" ? null : getSubIconImage(card.title);
+  const isFcBadge = !!card.image && card.image.includes("/fc-badges/");
   // For E-Government, use the image URL directly from card.image (external URL)
   // If card.image is provided and starts with modules-image, assets/fc, assets/yqms, or is an external URL, use it directly
   // Otherwise, use subIconImage or card.image
-  const imageToUse = card.url
+  const imageToUse = card.url || isFcBadge
     ? card.image
     : card.image &&
       (card.image.startsWith("modules-image/") ||
@@ -388,7 +390,7 @@ const renderCard = (
         card.image.startsWith("https://"))
       ? card.image
       : subIconImage || card.image;
-  const isFCModule = imageToUse && imageToUse.includes("assets/fc/");
+  const isFCModule = imageToUse && (imageToUse.includes("assets/fc/") || isFcBadge);
   const isYQMSModule = imageToUse && imageToUse.includes("assets/yqms/");
   const isYQMSHubCard = moduleId === "yqms" || moduleId === "yqms-workspace";
   const isEGovModule = card.url !== undefined; // E-Government modules have url property
