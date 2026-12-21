@@ -178,7 +178,7 @@ const InspectionReportDetail = ({ onClose, data }) => {
                 </div>
             </div>
 
-            <div className="max-w-7xl mx-auto p-6 space-y-6">
+            <div className="max-w-none mx-auto p-6 space-y-6">
                 {/* Upper Summary Section */}
                 <div className="bg-white rounded-xl shadow-sm p-8 border border-slate-200">
                     <div className="flex justify-between items-start mb-6">

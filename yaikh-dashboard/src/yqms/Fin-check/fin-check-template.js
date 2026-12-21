@@ -73,7 +73,7 @@ const PPSheetContent = () => {
     };
 
     return (
-        <div ref={sheetRef} className="flex flex-col gap-0 animate-in fade-in duration-500 pb-20 max-w-[1600px] mx-auto w-full bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden mb-10">
+        <div ref={sheetRef} className="flex flex-col gap-0 animate-in fade-in duration-500 pb-20 max-w-none mx-auto w-full bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden mb-10">
             {/* MAIN HEADER FOR THE SHEET */}
             <div className="bg-slate-50 border-b border-slate-200 px-8 py-6 flex items-center justify-between">
                 <div className="flex items-center gap-4">

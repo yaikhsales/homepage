@@ -71,7 +71,7 @@ export default function DocumentsJoiner({ onBack }) {
   return (
     <div className="min-h-full bg-slate-50 p-4 sm:p-6">
       <style>{"@media print{body *{visibility:hidden}#yai-joined,#yai-joined *{visibility:visible}#yai-joined{position:absolute;inset:0;background:#fff}#yai-joined .pg{break-after:page;margin:0;border:0}#yai-joined .no-print{display:none}}"}</style>
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-none mx-auto">
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <button onClick={() => (onBack ? onBack() : navigate(-1))} className="p-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100" aria-label="Back"><ArrowLeft size={18} /></button>
           <div className="flex-1 min-w-[200px]">

@@ -204,7 +204,7 @@ const HumidityReportList = ({ onBack }) => {
                 </div>
             </div>
 
-            <div className="p-6 space-y-4 max-w-[1600px] mx-auto w-full">
+            <div className="p-6 space-y-4 max-w-none mx-auto w-full">
                 {/* Filter Section */}
                 <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
                     <div className="flex flex-wrap items-end gap-4">

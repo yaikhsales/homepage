@@ -62,7 +62,7 @@ const BWAWSpecUploadView = () => {
             </div>
 
             {/* Table Section - Larger */}
-            <div className="w-full max-w-7xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-4">
+            <div className="w-full max-w-none mx-auto bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-4">
                 {/* Table Header Area */}
                 <div className="p-6 border-b border-slate-50 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-3">

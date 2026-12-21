@@ -66,7 +66,7 @@ const LayoutExplorer = () => {
   const cell = (s, right) => h("td", { className: "px-1.5 py-1 " + (right ? "text-right" : "") }, s.machine ? h("div", { className: "leading-tight" }, h("div", { className: "text-[10.5px] font-semibold text-gray-800 truncate" }, (right ? "" : "") + s.mtype + " · " + s.machine.slice(-3)), h("div", { className: "text-[10px] text-gray-500 truncate" }, wName(s.worker) || "—")) : h("span", { className: "text-gray-300 text-[11px]" }, "-"));
   return h(Shell, { km: "ប្លង់ម៉ាស៊ីន", title: "Machine Layout Explorer", wide: true },
     toastNode,
-    h("div", { className: "max-w-[1400px] mx-auto" },
+    h("div", { className: "max-w-none mx-auto" },
       h("div", { className: "flex flex-wrap items-center gap-3 mb-3" },
         h("div", { className: "text-[12.5px] text-gray-600" }, st.lines.length + " lines · " + st.lines.reduce((a, l) => a + l.slots.filter((s) => s.machine).length, 0) + " machines placed · " + st.lines.reduce((a, l) => a + l.slots.filter((s) => s.worker).length, 0) + " operators"),
         h("span", { className: "ml-auto" }, h(Btn, { tone: "green", onClick: () => { put((x) => ({ ...x, lines: [...x.lines, { id: x.lines.length, name: "LINE " + (x.lines.length + 1), style: "", garment: "", half: 15, slots: Array.from({ length: 30 }, (_, i) => ({ no: i + 1, machine: null, worker: null })) }] })); toast("Line added (demo)"); } }, "+ Add Line"))),
@@ -105,7 +105,7 @@ const AssignLine = ({ li }) => {
   };
   return h(Shell, { km: "ចាត់តាំងខ្សែ", title: "Assign Line — " + line.name.replace("LINE", "Line"), wide: true },
     toastNode,
-    h("div", { className: "max-w-[1400px] mx-auto" },
+    h("div", { className: "max-w-none mx-auto" },
       h("div", { className: "rounded-xl border border-gray-200 bg-white px-3 py-2 mb-3 flex flex-wrap items-center gap-2 text-[12.5px]" }, h("span", null, "ⓘ ", h("b", null, "Step 1:"), " Click a machine cell to assign a machine. ", h("b", null, "Step 2:"), " Drag a worker onto a row that has a machine (on a phone: tap the worker, then tap the row)."),
         h("span", { className: "ml-auto flex gap-2" }, h(Btn, { tone: "dark", onClick: () => navigate(CE + "/machine-layout") }, "Cancel"), h(Btn, { tone: "blue", onClick: () => { put((x) => ({ ...x, lines: x.lines.map((y) => (y.id === line.id ? { ...y, slots } : y)) })); toast("Line assignment confirmed (demo)"); setTimeout(() => navigate(CE + "/machine-layout"), 700); } }, "✓ Confirm"))),
       h("div", { className: "grid gap-3 lg:grid-cols-[minmax(0,1fr)_300px]" },
@@ -137,7 +137,7 @@ const Attendance = ({ li }) => {
   const worker = (s, right) => h("td", { className: "px-2 py-1.5 text-[11px] " + (right ? "text-right" : "") }, s.worker ? h("span", { className: s.scan ? "text-gray-800" : "text-gray-400 line-through" }, wName(s.worker)) : "");
   return h(Shell, { km: "វត្តមាន", title: "Attendance — " + line.name.replace("LINE", "Line"), wide: true },
     toastNode,
-    h("div", { className: "max-w-[1300px] mx-auto" },
+    h("div", { className: "max-w-none mx-auto" },
       h("div", { className: "rounded-xl border border-gray-200 bg-white px-4 py-3 mb-3 flex flex-wrap items-center gap-3" }, h("div", null, h("b", { className: "text-[15px]" }, "Real-time Dashboard"), h("div", { className: "text-[12px] text-gray-500" }, "Monitor station occupancy and operator scan history.")),
         h("span", { className: "ml-auto flex gap-2" }, h("input", { type: "date", value: date, max: today(), onChange: (e) => setDate(e.target.value), className: "rounded-md border border-gray-300 px-2 py-1.5 text-[12.5px]" }), h(Btn, { tone: "blue", onClick: () => toast("Records synced from the line scanners (demo)") }, h(RefreshCw, { size: 13 }), " Sync Records"))),
       h("div", { className: "grid grid-cols-3 gap-2 mb-3" }, [["Present", present + " / " + staffed, "text-emerald-600"], ["Absent", staffed - present, "text-red-600"], ["Late (after 07:30)", log.filter((r) => r.scan.late).length, "text-amber-600"]].map(([l, v, c]) => h("div", { key: l, className: "rounded-xl border border-gray-200 bg-white px-3 py-2" }, h("div", { className: "text-[10.5px] font-semibold uppercase text-gray-500" }, l), h("div", { className: "text-[19px] font-bold " + c }, v)))),

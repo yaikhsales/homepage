@@ -174,7 +174,7 @@ const CuttingPanel = ({ onBack, embeddedPad=false, onRecord }) => {
 
             {/* Main Content Area */}
             <div ref={contentRef} className={`flex-1 overflow-auto ${activeTab === "form" ? "p-3" : "p-8"} bg-slate-50/50`}>
-                <div className={`${["form", "data"].includes(activeTab) ? "max-w-[1600px]" : "max-w-6xl"} mx-auto`}>
+                <div className={`${["form", "data"].includes(activeTab) ? "max-w-none" : "max-w-6xl"} mx-auto`}>
                     <div className="bg-white rounded-2xl shadow border border-slate-100 overflow-hidden">
                         <div className={activeTab === "form" ? "p-3" : "p-10 space-y-10"}>
                             {activeTab === "form" ? (

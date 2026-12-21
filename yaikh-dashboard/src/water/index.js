@@ -147,7 +147,7 @@ const Water = ({ onBack }) => {
             {/* Main Content */}
             <div className="flex-1 overflow-y-auto p-6 sm:p-8 bg-gradient-to-b from-gray-50 to-gray-100">
                 {!selectedCategory ? (
-                    <div className="max-w-7xl mx-auto">
+                    <div className="max-w-none mx-auto">
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 sm:gap-6">
                             {waterCategories.map((category, idx) => {
                                 const iconImage = getWaterIconImage(category.title);

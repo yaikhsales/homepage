@@ -26,7 +26,7 @@ export const Crumbs = ({ items }) => (
   </div>
 );
 export const Page = ({ crumbs = [], title, km, right, children, wide = true }) => { const lang = useContext(LangCtx); const swap = lang === "km" && km; return (
-  <div className={(wide ? "" : "max-w-[1100px] mx-auto ") + "px-3 md:px-6 pb-16"}>
+  <div className={(wide ? "" : "max-w-none mx-auto ") + "px-3 md:px-6 pb-16"}>
     <div className="px-1 pt-4 pb-3 flex flex-wrap items-center justify-between gap-2">
       <div className="min-w-0">
         <Crumbs items={crumbs} />

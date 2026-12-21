@@ -126,7 +126,7 @@ const InternalRollingQC = ({ onBack }) => {
 
       {/* Main Content */}
       <div className="flex-1 overflow-auto p-8">
-        <div className="max-w-7xl mx-auto space-y-8">
+        <div className="max-w-none mx-auto space-y-8">
           {/* Quick Stats */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden group">

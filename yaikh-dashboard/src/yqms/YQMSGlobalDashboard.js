@@ -105,7 +105,7 @@ const YQMSGlobalDashboard = ({ onBack }) => {
         </div>
       </header>
 
-      <main className="p-8 lg:p-12 max-w-screen-2xl mx-auto w-full">
+      <main className="p-8 lg:p-12 max-w-none mx-auto w-full">
         {/* Main Greeting & Filter */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>

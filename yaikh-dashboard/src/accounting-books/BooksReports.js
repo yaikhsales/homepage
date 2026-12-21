@@ -110,7 +110,7 @@ export default function BooksReports({ onBack }) {
   const ask = () => window.dispatchEvent(new CustomEvent("yai:open-pa", { detail: { bot: "accounting-bot" } }));
   return (
     <div className="min-h-full bg-slate-50 p-4 sm:p-6">
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-none mx-auto">
         <div className="flex flex-wrap items-center gap-2 mb-4 print:hidden">
           <button onClick={() => (onBack ? onBack() : navigate(-1))} className="p-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100" aria-label="Back"><ArrowLeft size={18} /></button>
           <div className="flex-1 min-w-[200px]">

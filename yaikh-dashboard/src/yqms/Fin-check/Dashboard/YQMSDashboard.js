@@ -212,7 +212,7 @@ export const YQMSDashboard = ({ onBack }) => {
 
             {/* Content Area */}
             <main className="flex-1 p-8">
-                <div className="max-w-[1600px] mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                <div className="max-w-none mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
                     {cards.map((card, idx) => {
                         const IconComponent = getIcon(card.icon);
                         const colorSet = colorMap[card.color];

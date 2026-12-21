@@ -100,7 +100,7 @@ const HumidityReportAdd = ({ onBack, embedded = false }) => {
                 </div>
             </div>
 
-            <div className="max-w-[1600px] mx-auto w-full">
+            <div className="max-w-none mx-auto w-full">
                 {/* Tab Navigation */}
                 <div className="flex items-center gap-8 border-b border-slate-200 px-4">
                     {tabs.map((tab) => (

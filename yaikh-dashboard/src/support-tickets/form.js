@@ -125,7 +125,7 @@ const SupportTicketForm = ({ onClose, onSubmit, initialData = null }) => {
         </div>
 
         {/* Form Body */}
-        <div className="p-6 flex-1 overflow-y-auto max-w-7xl mx-auto w-full">
+        <div className="p-6 flex-1 overflow-y-auto max-w-none mx-auto w-full">
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* First Row: Type and Subject */}
             <div className="grid grid-cols-2 gap-4">

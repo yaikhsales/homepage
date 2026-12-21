@@ -175,7 +175,7 @@ const DeptView = ({ onBack, module, label, view: fixedView }) => {
       h(NavCover),
       h(
         "div",
-        { className: "mx-auto max-w-[1600px] px-4 pb-10" },
+        { className: "mx-auto max-w-none px-4 pb-10" },
         h(
           "div",
           { className: "mb-3 flex flex-wrap items-center gap-3" },
@@ -197,7 +197,7 @@ const DeptView = ({ onBack, module, label, view: fixedView }) => {
     h(NavCover),
     h(
       "div",
-      { className: "mx-auto max-w-[1600px] px-4 pb-10" },
+      { className: "mx-auto max-w-none px-4 pb-10" },
       // toolbar
       h(
         "div",

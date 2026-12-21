@@ -115,7 +115,7 @@ const MyConfirmReceived = ({ onBack }) => {
 
             {/* Main Content Card */}
             <div className="flex-1 p-6 overflow-auto">
-                <div className="max-w-7xl mx-auto bg-white rounded-lg border-2 border-dashed border-slate-300 p-6 min-h-full">
+                <div className="max-w-none mx-auto bg-white rounded-lg border-2 border-dashed border-slate-300 p-6 min-h-full">
                     {/* Title */}
                     <h2 className="text-xl font-bold text-slate-800 mb-6">{t('confirmReceivedProductServiceList')}</h2>
 

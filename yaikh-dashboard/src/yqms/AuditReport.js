@@ -92,7 +92,7 @@ const AuditReport = ({ title, onBack, embedded = false }) => {
 
       {/* Main Content */}
       <div className="flex-1 overflow-auto p-8">
-        <div className="max-w-6xl mx-auto space-y-6">
+        <div className="max-w-none mx-auto space-y-6">
           {/* Trends Dashboard */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">

@@ -84,7 +84,7 @@ const FactoryWorkflow = ({ onBack }) => {
         </div>
       </div>
 
-      <div className="flex flex-1 overflow-hidden max-w-6xl w-full mx-auto">
+      <div className="flex flex-1 overflow-hidden max-w-none w-full mx-auto">
         {/* Left Sidebar Steps */}
         <div className="w-72 shrink-0 overflow-y-auto py-8 flex flex-col px-4 relative">
           <div className="absolute left-[31px] top-12 bottom-12 w-px bg-[#2d3348] z-0"></div>

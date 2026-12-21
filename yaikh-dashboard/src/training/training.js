@@ -276,7 +276,7 @@ const Training = ({ onBack }) => {
 
         {/* Content */}
         <div className="flex-1 overflow-auto p-6 md:p-8">
-          <div className="w-full max-w-7xl mx-auto">
+          <div className="w-full max-w-none mx-auto">
             <div className="mb-6">
               <h2 className="text-2xl font-bold text-slate-800">
                 {t("dashboardVideoTraining")}

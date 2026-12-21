@@ -443,7 +443,7 @@ const Checklist6S = ({ onBack }) => {
       <div className="flex-1 overflow-auto">
         {/* ────── DASHBOARD TAB ────── */}
         {activeTab === "dashboard" && (
-          <div className="p-6 max-w-7xl mx-auto space-y-5">
+          <div className="p-6 max-w-none mx-auto space-y-5">
             {/* ── Area Summary Cards (matches screenshot) ── */}
             <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-5">
               {/* 3 filter dropdowns */}
@@ -579,7 +579,7 @@ const Checklist6S = ({ onBack }) => {
             );
             const total = totalYes + totalNo;
             return (
-              <div className="p-6 max-w-7xl mx-auto space-y-5">
+              <div className="p-6 max-w-none mx-auto space-y-5">
                 {/* Department tab selector */}
                 <div className="bg-white border border-slate-200 rounded-xl shadow-sm px-5 pt-4 pb-0">
                   <div className="flex gap-0 overflow-x-auto border-b border-slate-100">

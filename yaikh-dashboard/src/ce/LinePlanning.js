@@ -171,7 +171,7 @@ const LinePlanning = ({ onBack }) => {
     <div ref={topRef} className="yai-pa-aware min-h-screen bg-slate-900 text-white" style={{ paddingTop: topPad }}>
       <style>{`body.yai-pa-open .yai-pa-aware { padding-right: 484px; }`}</style>
       <NavCover />
-      <div className="mx-auto max-w-[1800px] px-4 pb-10">
+      <div className="mx-auto max-w-none px-4 pb-10">
         <div className="mb-3 flex flex-wrap items-center gap-3">
           <button onClick={onBack} aria-label="Back"><ArrowLeft /></button>
           <h1 className="text-lg font-bold">IE Production Line Plan — construct the line layout</h1>

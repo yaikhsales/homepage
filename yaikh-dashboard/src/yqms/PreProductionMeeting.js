@@ -112,7 +112,7 @@ const PreProductionMeeting = ({ onBack }) => {
 
       {/* Main Content */}
       <div className="flex-1 overflow-auto p-8">
-        <div className="max-w-7xl mx-auto space-y-8">
+        <div className="max-w-none mx-auto space-y-8">
           {/* Daily Schedule Overview */}
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
             <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm col-span-1 lg:col-span-1">

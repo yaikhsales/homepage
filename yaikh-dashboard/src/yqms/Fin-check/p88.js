@@ -40,7 +40,7 @@ const SummaryView = ({ onViewReport }) => {
     ];
 
     return (
-        <div className="w-full max-w-[1900px] mx-auto p-4 lg:p-6 space-y-6 animate-in fade-in duration-700">
+        <div className="w-full max-w-none mx-auto p-4 lg:p-6 space-y-6 animate-in fade-in duration-700">
             {/* Filter Section */}
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="p-4 bg-slate-50/50 border-b border-slate-100 flex items-center gap-2">

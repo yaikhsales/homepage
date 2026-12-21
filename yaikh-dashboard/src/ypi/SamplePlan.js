@@ -47,7 +47,7 @@ const SamplePlan = () => {
   return (
     <div ref={wrapRef} className="min-h-screen bg-slate-900 text-white yai-pa-aware" style={{ paddingTop: padTop }}>
       <NavCover />
-      <div className="px-4 pb-10 max-w-[1700px] mx-auto">
+      <div className="px-4 pb-10 max-w-none mx-auto">
         {/* one-line header */}
         <div className="flex items-center gap-3 flex-wrap mb-3">
           <FlaskConical size={18} className="text-emerald-300" />

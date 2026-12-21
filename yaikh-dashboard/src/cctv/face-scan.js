@@ -318,7 +318,7 @@ const FaceScan = ({ onBack }) => {
 
             {/* Main Content */}
             <div className="flex-1 overflow-auto p-6">
-                <div className="max-w-7xl mx-auto">
+                <div className="max-w-none mx-auto">
                     {/* Search and Filter Section */}
                     <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4 mb-6">
                         <div className="flex flex-wrap items-center gap-4">

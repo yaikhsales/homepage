@@ -115,7 +115,7 @@ const SalaryBill = ({ onBack }) => {
 
             {/* Main Content */}
             <div className="flex-1 overflow-y-auto p-6 sm:p-8 bg-gradient-to-b from-gray-50 to-gray-100">
-                <div className="max-w-7xl mx-auto space-y-8">
+                <div className="max-w-none mx-auto space-y-8">
 
                     {/* KPI strip */}
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

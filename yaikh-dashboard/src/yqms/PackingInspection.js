@@ -100,7 +100,7 @@ const PackingInspection = ({ onBack, embedded = false }) => {
 
       {/* Main Content */}
       <div className="flex-1 overflow-auto p-8">
-        <div className="max-w-7xl mx-auto space-y-8">
+        <div className="max-w-none mx-auto space-y-8">
           {/* Packing Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div className="bg-white p-6 rounded-[28px] border border-slate-100 shadow-sm flex flex-col justify-between group">

@@ -59,7 +59,7 @@ export const StdTimeLibrary = () => {
 
   return h(Shell, { km: "ការវិភាគចលនាច្រើន · បណ្ណាល័យពេលវេលាស្តង់ដារ", title: "Multi Motion Analysis", wide: true },
     toastNode,
-    h("div", { className: "max-w-[1400px] mx-auto" },
+    h("div", { className: "max-w-none mx-auto" },
       h("div", { className: "grid grid-cols-2 md:grid-cols-4 gap-2 mb-3" },
         [["Operations", rows.length, "text-gray-900"], ["Studied (SMV set)", studied.length, "text-emerald-600"], ["Pending AI study", rows.length - studied.length, "text-orange-600"], ["Avg SMV (min)", fmt(studied.reduce((a, r) => a + r.smv, 0) / studied.length, 3), "text-blue-600"]].map(([l, v, c]) =>
           h("div", { key: l, className: "rounded-xl border border-gray-200 bg-white px-3 py-2" }, h("div", { className: "text-[10.5px] font-semibold uppercase tracking-wide text-gray-500" }, l), h("div", { className: "text-[20px] font-bold " + c }, v)))),
@@ -268,7 +268,7 @@ export const GsdCodes = () => {
 
   return h(Shell, { km: "មេកូដ GSD", title: "GSD Code Master", wide: true },
     toastNode,
-    h("div", { className: "max-w-[1300px] mx-auto" },
+    h("div", { className: "max-w-none mx-auto" },
       h("div", { className: "text-[11.5px] text-gray-500 mb-1" }, h("a", { onClick: () => navigate("/dashboard/ce/settings"), className: "cursor-pointer hover:underline" }, "IE Master Catalog"), " / ", h("span", { className: "text-orange-600 font-semibold" }, "GSD Code Master")),
       h("div", { className: "flex flex-wrap items-start justify-between gap-3 mb-3" },
         h("div", { className: "max-w-2xl" }, h("h1", { className: "text-[22px] font-extrabold" }, "🧩 GSD Code Master"), h("p", { className: "text-[12.5px] text-gray-600" }, "Your company's GSD codes and TMU values. AI Motion \"Build with Yai Ai\" takes TMU from this table, so GSD SMV and efficiency are only correct when these values are verified.")),

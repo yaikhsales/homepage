@@ -328,7 +328,7 @@ const PkCompare = ({ id }) => {
     h(CyclePlayer, { v, tag, color, playRef: ref, onTime: set, height: 320 }),
     h("div", { className: "px-3 py-2 flex flex-wrap gap-x-4 text-[12.5px]" }, h("b", { className: "tabular-nums" }, v.date + " " + v.time), h("span", { className: "text-gray-500" }, v.worker + " · " + v.op), h("span", null, "Cycle ", h("b", { className: "text-blue-600 tabular-nums" }, fmt(v.cyc, 1) + " s"))));
   return h(Shell, { km: "វីដេអូម៉ោងធ្វើការ · ប្រៀបធៀប PK", title: "Work Hour Video · PK Compare", wide: true },
-    h("div", { className: "max-w-[1200px] mx-auto" },
+    h("div", { className: "max-w-none mx-auto" },
       h("div", { className: "mb-3" }, h(Btn, { small: true, onClick: () => navigate(BASE + "/work-hours/" + p.id) }, "BACK")),
       h("div", { className: "text-[11px] font-bold text-emerald-700 tracking-wide" }, p.code + " · PK COMPARE"),
       h("h1", { className: "text-[21px] md:text-[26px] font-extrabold text-gray-900 leading-tight mb-3" }, p.op),

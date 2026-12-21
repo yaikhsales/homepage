@@ -86,7 +86,7 @@ const QCFile = ({ onBack }) => {
 
       {/* Main Content */}
       <div className="flex-1 overflow-auto p-8">
-        <div className="max-w-6xl mx-auto space-y-6">
+        <div className="max-w-none mx-auto space-y-6">
           {/* Stats Bar */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">

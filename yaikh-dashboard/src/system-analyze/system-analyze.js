@@ -491,7 +491,7 @@ const SystemAnalyze = ({ onBack }) => {
 
             {/* Main Content */}
             <div className="flex-1 overflow-auto p-6">
-                <div className="max-w-7xl mx-auto space-y-6">
+                <div className="max-w-none mx-auto space-y-6">
                     {/* Charts on demand from the 14 PAs (Big Brain · Data Scientist) */}
                     <ChartAsk storageKey="yai-charts-system-analysis" dark={false} />
 

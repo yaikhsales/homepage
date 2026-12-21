@@ -42,12 +42,12 @@ export const Shell = ({ km, title, wide, children }) => {
     h("style", null, "body.yai-pa-open .yai-pa-aware { padding-right: 484px; } @media (max-width: 767px) { body.yai-pa-open .yai-pa-aware { padding-right: 0; } }" + THEME_CSS(hex)),
     h(NavCover),
     h("div", { className: "px-4 md:px-6 pt-4 pb-3" },
-      h("div", { className: (wide ? "" : "max-w-[1000px] mx-auto ") + "flex items-center gap-3" },
+      h("div", { className: (wide ? "" : "max-w-none mx-auto ") + "flex items-center gap-3" },
         h("span", { className: "w-1.5 self-stretch rounded-full", style: { background: hex } }),
         h("div", null,
           km && h("div", { className: "text-[12px] text-slate-300 leading-none mb-1", style: KM }, km),
           h("div", { className: "text-[21px] font-bold text-white leading-tight" }, title)))),
-    h("div", { className: wide ? "px-2 md:px-4" : "max-w-[1000px] mx-auto px-2 md:px-4" },
+    h("div", { className: wide ? "px-2 md:px-4" : "max-w-none mx-auto px-2 md:px-4" },
       h("div", { className: "rounded-[15px] bg-slate-50 shadow-[0_10px_30px_rgba(0,0,0,0.25)] p-3 md:p-5" }, children))
   );
 };
