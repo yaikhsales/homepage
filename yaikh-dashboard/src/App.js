@@ -196,7 +196,8 @@ export default function App() {
         <Route path="/happy-new-year" element={<HappyNewYear />} />
         <Route path="/" element={<AppLayout />} />
         <Route path="/dashboard" element={<AppLayout />}>
-          <Route index element={<div />} />
+          {/* Bare /experience/dashboard was a blank page (audit 2026-12-21): send it to the module home. */}
+          <Route index element={<Navigate to="/" replace />} />
           <Route
             path="training"
             element={<ModuleFrame><TrainingGridView onBack={handleBack} /></ModuleFrame>}

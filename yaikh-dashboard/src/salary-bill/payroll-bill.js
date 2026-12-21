@@ -13,6 +13,7 @@ import { useNavigate } from "react-router-dom";
 import { Download, FileSpreadsheet, Printer, Sparkles, CheckCircle2, Circle, AlertTriangle, Lock, Users, Send, XCircle } from "lucide-react";
 import {
   API_BILLS, COMPANY, loadMonth, buildLines, PERIOD_KM, GROUP_KM, ymLabel, dLabel, atLabel, money, money0, SIGNERS, monthsAround, csvDownload,
+  LoadingSkeleton,
 } from "./payroll-lines";
 
 const json = (body) => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -89,7 +90,7 @@ export default function PayrollBill() {
   useEffect(() => {
     if (!ym) return;
     setErr(""); setBill(null); setCtx(null);
-    load(ym).then(() => loadMonth(ym).then(setCtx)).catch((e) => setErr(`Could not load the bill — ${e.message}`));
+    Promise.all([load(ym), loadMonth(ym)]).then(([, c]) => setCtx(c)).catch((e) => setErr(`Could not load the bill — ${e.message}`));
   }, [ym, load]);
 
   /* Expected lines (live calc) per payment, for pending sections and the master payroll. */
@@ -289,7 +290,7 @@ export default function PayrollBill() {
 
       <div className="flex-1 overflow-y-auto bg-slate-50 px-4 lg:px-6 py-3">
         {err && <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{err}</div>}
-        {(!bill || !ctx) && !err && <div className="text-center text-slate-400 text-sm py-10">Loading bill…</div>}
+        {(!bill || !ctx) && !err && <LoadingSkeleton label="Loading bill…" />}
         {bill && ctx && tab !== "master" && (
           <div className="grid gap-3 m-1col" style={{ gridTemplateColumns: `repeat(${Math.max(1, Math.min(groupPays.length, 2))}, minmax(0, 1fr))` }}>
             {groupPays.map((p) => <RequestCard key={p.key} p={p} />)}

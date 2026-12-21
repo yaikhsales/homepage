@@ -7,12 +7,34 @@ import { useNavigate } from "react-router-dom";
 import { Crown, Factory, Briefcase, UserCog, Users, User, UserRound } from "lucide-react";
 
 export const API = (process.env.REACT_APP_M1_LLM_URL || "/api/m1").replace(/\/$/, "");
-export const post = async (body) => {
-  const r = await fetch(API + "/sim/view", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ module: "hr", ...body }) });
-  const j = await r.json();
+// The HR views come from the M4 (sim/view). When it is busy a call fails: retry twice, then fall back to the
+// last figures this browser loaded for the same view, marked `_stale` (audit 2026-12-21: "Headcount is unavailable").
+const CACHE_KEY = (b) => `yai.hrSim.${JSON.stringify(b)}`;
+const once = async (body) => {
+  const r = await fetch(API + "/sim/view", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.ok) throw new Error(j.error || j.detail || "unavailable");
   return j;
 };
+export const post = async (body) => {
+  const b = { module: "hr", ...body };
+  let last;
+  for (const wait of [0, 1200, 3000]) {
+    if (wait) await new Promise((res) => setTimeout(res, wait));
+    try {
+      const j = await once(b);
+      try { localStorage.setItem(CACHE_KEY(b), JSON.stringify({ at: Date.now(), j })); } catch (e) { /* storage full: skip the cache */ }
+      return j;
+    } catch (e) { last = e; }
+  }
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY(b)) || "null");
+    if (c && c.j) return { ...c.j, _stale: c.at };
+  } catch (e) { /* no cache */ }
+  throw last;
+};
+/** "Showing the figures from 07:12" note for a view that came from the cache. */
+export const staleNote = (d) => (d && d._stale ? `The live HR feed is busy — showing the figures loaded at ${new Date(d._stale).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.` : "");
 export const num = (v) => (typeof v === "number" ? v.toLocaleString("en-US") : v === null || v === undefined || v === "" ? "—" : String(v));
 
 // the org rule: GM → Factory Manager → Supervisors → Leaders → Workers; one plain role icon per level

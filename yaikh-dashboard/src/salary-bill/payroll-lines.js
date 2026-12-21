@@ -1,3 +1,4 @@
+import React from "react";
 /* Payroll lines for YHR Payroll (Direct / Indirect) and Payroll Bill — Gamini 2026-12-16, demo TEST FACTORY CO LTD.
  * Builds on yhr/payroll-calc.js (the TexLink-style payslip line: basic, OT 150/200%, attendance bonus, seniority,
  * transport, meal, rice, other, bonus, retro − absence, late/early, unpaid hours, NSSF 2%, TOS, union fees, other).
@@ -112,8 +113,30 @@ export function firstPayment(basic, hire, ym, settings) {
   return r2(a.mode === "fixed" ? Math.min(basic, Number(a.fixed_usd) || 0) : (basic * (Number(a.pct) || 0)) / 100);
 }
 
-/** Load everything one month needs (tolerant: adjustments / leave may not exist yet). */
-export async function loadMonth(ym) {
+/** Load everything one month needs (tolerant: adjustments / leave may not exist yet).
+ *  Memoised per month for 90 s so Payroll → Payroll Bill → TOS → payslip don't refetch ~1 MB each (audit 2026-12-21). */
+const MONTH_TTL = 90_000;
+const monthMemo = new Map();
+export function loadMonth(ym) {
+  const hit = monthMemo.get(ym);
+  if (hit && Date.now() - hit.at < MONTH_TTL) return hit.p;
+  const p = fetchMonth(ym).catch((e) => { monthMemo.delete(ym); throw e; });
+  monthMemo.set(ym, { at: Date.now(), p });
+  return p;
+}
+
+/** Shown while a month loads: a few grey bars instead of a bare "Loading…" line. */
+export function LoadingSkeleton({ label }) {
+  return (
+    <div className="space-y-2 animate-pulse" aria-busy="true" aria-label={label}>
+      <div className="grid grid-cols-5 gap-2">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="h-16 rounded-xl bg-slate-200" />)}</div>
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => <div key={i} className="h-9 rounded-lg bg-slate-200/80" />)}
+      <div className="text-center text-slate-400 text-xs pt-1">{label}</div>
+    </div>
+  );
+}
+
+async function fetchMonth(ym) {
   const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const [wf, bp, adj, deps, leave, split, pp, attF, incF] = await Promise.all([
     get("/api/workforce-master?status=active"), get(`/api/benefit-profiles?month=${ym}`), get(`/api/hr-pay-adjustments?ym=${ym}`),

@@ -190,6 +190,9 @@ async function hubCompute(db: Db, org: Org, from: string, to: string, ctx: { shi
   return { people: out, late, early, absent, passes, leaves, confirms, days };
 }
 
+const PAYROLL_CACHE = new Map<string, { at: number; body: Record<string, unknown> }>();
+const PAYROLL_TTL = 60_000;
+
 export async function GET(req: Request) {
   try {
     const sp = new URL(req.url).searchParams;
@@ -228,6 +231,9 @@ export async function GET(req: Request) {
     const payroll = sp.get("payroll");
     if (payroll) {
       if (!YM.test(payroll)) return bad("payroll must be YYYY-MM");
+      // The month build takes ~5 s; Payroll, Payroll Bill, TOS and payslips all ask for it (audit 2026-12-21).
+      const hit = PAYROLL_CACHE.get(payroll);
+      if (hit && Date.now() - hit.at < PAYROLL_TTL) return NextResponse.json(hit.body);
       const people = (await wf.find({ status: "active" }, { projection: PROJ }).toArray()) as Person[];
       const ctx = await context(db);
       const days = await daysFor(db, people, `${payroll}-01`, monthEnd(payroll), ctx);
@@ -237,7 +243,9 @@ export async function GET(req: Request) {
       const hub = await hubCompute(db, org, `${payroll}-01`, monthEnd(payroll), ctx);
       const ded = new Map(hub.people.map((x) => [x.no, x]));
       const items = people.map((p) => { const t = totals(by.get(p.no) || []); const h = ded.get(p.no); return { employee_no: p.no, name_en: p.name_en, department: h?.dept || p.section || "Other", group: h?.group || null, line: p.line || null, workdays: t.workdays, present: t.present + t.late, late: t.late, absent: t.absent, leave: t.leave, worked_h: t.worked_h, late_min: t.late_min, early_min: t.early_min, ot_h: t.ot_h, missing: t.missing, early_no_pass: h?.early_no_pass || 0, possible_deduction_h: h?.deduction.possible_h || 0, deduction_h_confirmed: h?.deduction.confirmed_h ?? null }; });
-      return NextResponse.json({ ok: true, month: payroll, through: monthEnd(payroll) < today ? monthEnd(payroll) : today, items });
+      const body = { ok: true, month: payroll, through: monthEnd(payroll) < today ? monthEnd(payroll) : today, items };
+      PAYROLL_CACHE.set(payroll, { at: Date.now(), body });
+      return NextResponse.json(body);
     }
 
     const emp = sp.get("employee_no");
@@ -281,6 +289,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  PAYROLL_CACHE.clear(); // a confirm / fix / decision changes the month's figures
   try {
     const b = await req.json().catch(() => ({}));
     if (b.action === "confirm" || b.action === "unconfirm") {
@@ -335,6 +344,7 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+  PAYROLL_CACHE.clear();
   try {
     const b = await req.json().catch(() => ({}));
     const no = str(b.no, 20); const action = str(b.action, 10); const note = str(b.note, 300);

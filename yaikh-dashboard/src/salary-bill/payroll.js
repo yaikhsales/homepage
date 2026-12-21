@@ -11,6 +11,7 @@ import { ChevronDown, ChevronRight, FileSpreadsheet, Lock, Printer, Settings2, S
 import {
   API_RUNS, COMPANY, loadMonth, buildLines, totalsOf, byDept, PERIOD_LABEL, PERIOD_KM, GROUP_LABEL, GROUP_KM, ymLabel, dLabel, atLabel,
   money, money0, SIGNERS, monthsAround, DIRECT_TREE, placeOf, headcountCheck, ALW_LABEL,
+  LoadingSkeleton,
 } from "./payroll-lines";
 import { simpleCols, extendedCols, colTotals, fmtCell, downloadXlsx, printPdf } from "./payroll-views";
 import { usePaPageContext } from "../chatbot/page-context";
@@ -260,7 +261,7 @@ export default function Payroll() {
 
       <div className="flex-1 overflow-y-auto bg-slate-50 px-4 lg:px-6 py-3">
         {err && <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{err}</div>}
-        {!ctx && !err && <div className="text-center text-slate-400 text-sm py-10">Loading payroll…</div>}
+        {!ctx && !err && <LoadingSkeleton label="Loading payroll…" />}
         {ctx && settings && (
           <div className="space-y-2">
             <div className="grid grid-cols-5 gap-2">

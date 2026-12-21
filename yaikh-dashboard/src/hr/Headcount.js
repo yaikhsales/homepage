@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import { NavCover, useScreenTop } from "../components/ScreenTop";
-import { post, num, GROUP, HrNav, Chip, Panel, Tile } from "./hr";
+import { post, num, GROUP, HrNav, Chip, Panel, Tile, staleNote } from "./hr";
 
 const Headcount = ({ onBack }) => {
   const navigate = useNavigate();
@@ -58,6 +58,7 @@ const Headcount = ({ onBack }) => {
         <button onClick={load} className="ml-auto p-1.5 bg-slate-800 border border-slate-700 rounded-lg hover:bg-slate-700" aria-label="Refresh"><RefreshCw size={14} className={loading ? "animate-spin" : ""} /></button>
       </div>
       {error && <div className="mb-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-200 px-3 py-2 text-sm">{error}</div>}
+      {!error && staleNote(data) && <div className="mb-2 rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-200 px-3 py-2 text-xs">{staleNote(data)}</div>}
       <div className="flex flex-wrap gap-2 mb-3">
         <Tile label="Employees" value={num(sum.Employees)} sub="HR master" />
         <Tile label="Operations" value={num(sum.Operations)} tone="text-emerald-300" />
