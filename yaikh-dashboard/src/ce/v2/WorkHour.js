@@ -9,7 +9,7 @@
 // worker names are kept in this browser (localStorage). Written with React.createElement.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { h, Shell, Heading, Card, Btn, Input, Select, Table, Modal, useToast, fmt, daysAgo, hash, ST_OPS } from "./kit";
+import { h, Shell, Heading, Card, Btn, Input, Select, Table, Modal, useToast, fmt, daysAgo, hash } from "./kit";
 import { PHASES, PH_COL, cyclesFromStudy } from "./workHourCore";
 
 const BASE = "/dashboard/ce/operation-video";
@@ -27,8 +27,8 @@ const CLIP = {
 // operations with the same name and machine are one process
 const PROCS = [
   { id: "TF-OP-0058", code: "TF-OP-0058 · TF-OP-0059", op: "Topstitch – Front Piece – Single Needle Lockstitch (SNLS) – 10–12 Stitches", machine: "Single Needle Lockstitch (SNLS)", garment: "Polo", clips: ["IE19", "IE20"], std: "IE19", workers: ["Lim Rachana", "Sok Pisey", "Phan Sreymom", "Touch Vanna"] },
-  { id: "TF-OP-0061", code: "TF-OP-0061", op: "Hem – Sleeve – Cylinder-bed Coverstitch (Kingtex) – 3 Needle", machine: "Cylinder-bed Coverstitch (Kingtex)", garment: "T-Shirt", clips: ["IE17"], std: "IE17", lib: "OP-0007", workers: ["Chan Sophea", "Nhem Kunthea", "Ouk Sokha"] },
-  { id: "TF-OP-0064", code: "TF-OP-0064 · TF-OP-0065", op: "Topstitch – Neck Binding – Cylinder-bed Coverstitch (Kingtex) – 2 Needle", machine: "Cylinder-bed Coverstitch (Kingtex)", garment: "T-Shirt", clips: ["IE21"], std: "IE21", lib: "OP-0003", workers: ["Keo Dalin", "Prak Sothy", "Yim Chenda", "Sam Bopha"] },
+  { id: "TF-OP-0061", code: "TF-OP-0061", op: "Hem – Sleeve – Cylinder-bed Coverstitch (Kingtex) – 3 Needle", machine: "Cylinder-bed Coverstitch (Kingtex)", garment: "T-Shirt", clips: ["IE17"], std: "IE17", workers: ["Chan Sophea", "Nhem Kunthea", "Ouk Sokha"] },
+  { id: "TF-OP-0064", code: "TF-OP-0064 · TF-OP-0065", op: "Topstitch – Neck Binding – Cylinder-bed Coverstitch (Kingtex) – 2 Needle", machine: "Cylinder-bed Coverstitch (Kingtex)", garment: "T-Shirt", clips: ["IE21"], std: "IE21", workers: ["Keo Dalin", "Prak Sothy", "Yim Chenda", "Sam Bopha"] },
 ];
 const ALLOW = 0.15; // personal + fatigue allowance on the standard video's mean cycle → SMV
 
@@ -81,9 +81,10 @@ const buildProc = (p, clips, rev) => {
   });
   videos.sort((a, b) => (b.date + b.time.padStart(5, "0")).localeCompare(a.date + a.time.padStart(5, "0")));
   const std = clips[p.std] && clips[p.std].cycles.length ? clips[p.std].cycles : null;
-  const libOp = p.lib ? ST_OPS.find((o) => o.code === p.lib && o.smv != null) : null;
-  const smvS = libOp ? libOp.smv * 60 : std ? (std.reduce((q, c) => q + c.cyc, 0) / std.length) * (1 + ALLOW) : null;
-  const smvSrc = libOp ? { lib: true, code: libOp.code, op: libOp.op, machine: libOp.machine } : { lib: false };
+  // SMV = the AI Motion study of the standard video (mean cycle + 15%); the same value sits in the
+  // Standard Time Library (StdTime.js WH_OPS) so both modules agree
+  const smvS = std ? (std.reduce((q, c) => q + c.cyc, 0) / std.length) * (1 + ALLOW) : null;
+  const smvSrc = { lib: true, code: p.id };
   const cs = videos.map((v) => v.cyc).sort((a, b) => a - b);
   const benchId = ls.get("bench-" + p.id, null);
   const bench = videos.find((v) => v.id === benchId) || null;
@@ -137,7 +138,7 @@ const WorkHourList = () => {
         ],
         rows,
       })),
-    h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Every video is one work cycle the AI Motion engine (MediaPipe hand tracking) found in the station clips; cycle time = one Pick-to-Place rhythm. SMV = the Standard Time Library value when the operation is in it, otherwise the standard video's mean cycle + 15% allowance."));
+    h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Every video is one work cycle the AI Motion engine (MediaPipe hand tracking) found in the station clips; cycle time = one Pick-to-Place rhythm. SMV = the standard video's mean cycle + 15% allowance (the same value is in the Standard Time Library)."));
 };
 
 // ---------------------------------------------------------------------------------------------------
@@ -231,8 +232,7 @@ const WorkHourDetail = ({ id }) => {
             p.videos.length ? h("div", { className: "mt-2" }, h(Btn, { onClick: () => setBench(p.videos.slice().sort((a, b) => a.cyc - b.cyc)[0]) }, h("span", null, "Use the fastest"), h("span", null, "(" + fmt(p.fastest, 1) + " s)"))) : null)),
       h(Card, { title: "Process Standard Video", right: h("span", { className: "text-[10.5px] text-gray-400" }, "the video the current SMV was studied from") },
         stdV.length ? h("div", { className: "text-[13px] text-gray-700" }, "SMV ", h("b", null, fmt(p.smvS, 1) + " s"), " (" + fmt(p.smvS / 60, 3) + " min) — ",
-          p.smvSrc.lib ? h("span", null, h("span", { className: "rounded bg-emerald-50 px-1.5 text-[11px] font-semibold text-emerald-700" }, "Standard Time Library"), " " + p.smvSrc.code + " · " + p.smvSrc.op + " · " + (p.smvSrc.machine || ""))
-            : h("span", null, h("span", { className: "rounded bg-violet-50 px-1.5 text-[11px] font-semibold text-violet-700" }, "AI Motion study"), " ", h("span", null, "studied in AI Motion from"), " " + p.std + ": " + stdV.length + " ", h("span", null, "cycles, mean"), " " + fmt(p.smvS / (1 + ALLOW), 1) + " s ", h("span", null, "+ 15% allowance.")),
+          h("span", null, h("span", { className: "rounded bg-emerald-50 px-1.5 text-[11px] font-semibold text-emerald-700" }, "Standard Time Library (from AI Motion study)"), " " + p.smvSrc.code + " · " + p.std + ": " + stdV.length + " ", h("span", null, "cycles, mean"), " " + fmt(p.smvS / (1 + ALLOW), 1) + " s ", h("span", null, "+ 15% allowance.")),
           h("div", { className: "mt-2 flex gap-1.5" }, h(Btn, { small: true, tone: "blue", onClick: () => setPlay(p.videos.find((v) => v.clip === p.std) || null) }, "▶ Play"), h("button", { onClick: () => navigate(BASE + "/analysis"), className: "text-[13px] font-semibold text-orange-600" }, "Study it in AI Motion ›")))
           : h("div", { className: "text-[13px] text-gray-600" }, "No Process Standard video yet.", h("button", { onClick: () => navigate(BASE + "/analysis"), className: "ml-2 text-[13px] font-semibold text-orange-600" }, "Study it in AI Motion ›")))),
     p.pending.length ? h("div", { className: "mb-3 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-[12.5px] text-orange-800" }, p.pending.join(", ") + " not analysed yet in this browser — open it in ", h("a", { onClick: () => navigate(BASE + "/analysis"), className: "underline font-semibold cursor-pointer" }, "AI Motion"), " and its cycles appear here.") : null,

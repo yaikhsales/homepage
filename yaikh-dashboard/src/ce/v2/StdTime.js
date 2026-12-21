@@ -18,7 +18,13 @@ const deptOf = (o) => (o.mc === "MAN" ? (/pack/i.test(o.op) ? "Packing" : "Quali
 
 // the library — the 28 ST ops (most already studied) + a few new ops still waiting for their first study
 const PENDING = [["OP-0029", "Pocket hem", "SNLS", "Jogger", "Pocket"], ["OP-0030", "Hood drawcord eyelet", "BH", "Hoodie", "Hood"], ["OP-0031", "Sleeve tab attach", "SNLS", "Jacket", "Sleeve"], ["OP-0032", "Size label attach", "SNLS", "Polo", "Label"]];
+// the Work Hour Video processes: SMV from their AI Motion study (standard video's mean cycle + 15%), the same
+// value Work Hour Video shows (WorkHour.js) — keep the two in step if the studies are re-run
+const WH_OPS = [["TF-OP-0058", "Topstitch – Front Piece – Single Needle Lockstitch (SNLS) – 10–12 Stitches", "SNLS", "Polo", "Front", 0.2197, 2],
+  ["TF-OP-0061", "Hem – Sleeve – Cylinder-bed Coverstitch (Kingtex) – 3 Needle", "FL", "T-Shirt", "Sleeve", 0.1736, 4],
+  ["TF-OP-0064", "Topstitch – Neck Binding – Cylinder-bed Coverstitch (Kingtex) – 2 Needle", "FL", "T-Shirt", "Neck", 0.1091, 10]];
 const seedLib = () => [
+  ...WH_OPS.map(([code, op, mc, garment, part, smv, n]) => ({ code, op, mc, machine: "Cylinder-bed Coverstitch (Kingtex)", garment, part, smv, wh: n, src: "Standard Time Library (from AI Motion study)" })).map((o) => (o.mc === "SNLS" ? { ...o, machine: "Single Needle Lockstitch (SNLS)" } : o)),
   ...PENDING.map(([code, op, mc, garment, part]) => ({ code, op, mc, machine: (MACHINES.find((m) => m.code === mc) || {}).name, garment, part, smv: null })),
   ...ST_OPS.slice().reverse(),
 ].map((o, i) => {
@@ -26,8 +32,8 @@ const seedLib = () => [
   const cycles = studied ? 3 + Math.floor(rnd(o.code + "c", 0, 6)) : 0;
   const allow = studied ? (rnd(o.code + "a", 0, 1) > 0.8 ? 12 : 15) : null;
   const obs = studied ? o.smv / (1 + allow / 100) : null;
-  return { ...o, id: o.code, cat: catOf(o.op), dept: deptOf(o), freq: /x3/.test(o.op) ? 3 : 1, cycles, obs, allow, pph: studied ? 60 / o.smv : null,
-    date: studied ? daysAgo(Math.floor(rnd(o.code + "d", 1, 48))) : null, ai: studied && rnd(o.code + "m", 0, 1) > 0.3, videos: studied ? 1 + Math.floor(rnd(o.code + "v", 0, 4)) : Math.floor(rnd(o.code, 0, 2)), sel: false, idx: i };
+  return { ...o, id: o.code, cat: catOf(o.op), dept: deptOf(o), freq: /x3/.test(o.op) ? 3 : 1, cycles: o.wh || cycles, obs: o.wh ? o.smv / 1.15 : obs, allow: o.wh ? 15 : allow, pph: studied ? 60 / o.smv : null,
+    date: studied ? daysAgo(o.wh ? 0 : Math.floor(rnd(o.code + "d", 1, 48))) : null, ai: !!o.wh || (studied && rnd(o.code + "m", 0, 1) > 0.3), videos: studied ? 1 + Math.floor(rnd(o.code + "v", 0, 4)) : Math.floor(rnd(o.code, 0, 2)), sel: false, idx: i };
 });
 
 // the live demo data, shared with the CE PA (chatbot/CE-PA/ce-pa.js) so its answers match the screen
