@@ -127,7 +127,7 @@ export default function ResignTracker({ areaSwitch }) {
   const reasonLabel = useCallback((k) => (reasons.find((x) => x.key === k) || {}).en || k || "—", [reasons]);
   const rows = useMemo(() => {
     const rsByEmp = new Map(left.map((x) => [x.employee_no, x]));
-    const fromReq = reqs.map((r) => ({ ...r, kind: "request", stage: r.status, rs: r.resign_no ? rsByEmp.get(r.employee_no) : null }));
+    const fromReq = reqs.map((r) => ({ ...r, kind: "request", stage: r.status === "approved" && r.last_day < today ? "left" : r.status, rs: r.resign_no ? rsByEmp.get(r.employee_no) : null }));
     const reqNos = new Set(reqs.map((r) => r.resign_no).filter(Boolean));
     const fromLeft = left.filter((x) => !reqNos.has(x.no)).map((x) => ({ ...x, kind: "left", stage: "left", status: "left", rs: x, notice_date: null }));
     return [...fromReq, ...fromLeft].map((r) => {
@@ -139,7 +139,7 @@ export default function ResignTracker({ areaSwitch }) {
       const settle = r.rs ? (r.rs.final_pay || {}).status || "pending" : r.status === "approved" ? "pending" : null;
       return { ...r, position: r.position || p.position || "", ck, required, notice_given_days: given, short: given != null && given < required, settle };
     }).sort((a, b) => String(b.notice_date || b.last_day).localeCompare(String(a.notice_date || a.last_day)));
-  }, [reqs, left, wf]);
+  }, [reqs, left, wf, today]);
   const counts = useMemo(() => { const m = { all: rows.length }; rows.forEach((r) => (m[r.stage] = (m[r.stage] || 0) + 1)); return m; }, [rows]);
   const s = q.trim().toLowerCase();
   const shown = rows.filter((r) => (pill === "all" || r.stage === pill) && (!s || [r.name_en, r.name_kh, r.employee_no, r.department, r.line].some((x) => String(x || "").toLowerCase().includes(s))));

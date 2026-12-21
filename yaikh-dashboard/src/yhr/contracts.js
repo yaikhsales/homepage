@@ -243,15 +243,20 @@ export default function ContractManagement() {
   // Contract type = the same rule as Employee Information's badges (one source: the workforce record).
   const [wf, setWf] = useState(() => new Map());
   useEffect(() => { api("/api/workforce-master?status=active").then((r) => setWf(new Map((r.items || []).map((p) => [p.no, p])))); }, []);
+  // Resignations: the contract becomes "Left" from the day after the last working day (derived on load — no cron).
+  const [lastDay, setLastDay] = useState(() => new Map());
+  useEffect(() => { api("/api/hr-resignations").then((r) => setLastDay(new Map((r.items || []).map((x) => [x.employee_no, x.last_day])))); }, []);
 
   const items = useMemo(() => data.items.map((c) => {
     const p = wf.get(c.employee_no);
     const kind = p ? contractKind(p) : ({ internship: "intern" }[c.type] || c.type);
     c = { ...c, position: c.position || p?.position || "" };
+    const ld = lastDay.get(c.employee_no);
+    if (ld && ld < new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) && !["Left", "Not renewed"].includes(c.status)) c = { ...c, status: "Left", days_left: null };
     if (kind !== "udc") return { ...c, kind };
     // UDC has no end date: no days left, nothing expiring.
     return { ...c, kind, end: null, days_left: null, status: ["Expiring soon", "Expired"].includes(c.status) ? "Active" : c.status };
-  }), [data.items, wf]);
+  }), [data.items, wf, lastDay]);
   const [kindF, setKindF] = useState("");
   const kindTotals = useMemo(() => { const m = {}; items.forEach((c) => (m[c.kind] = (m[c.kind] || 0) + 1)); return m; }, [items]);
   const ofKind = kindF ? items.filter((c) => c.kind === kindF) : items;

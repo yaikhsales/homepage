@@ -289,8 +289,13 @@ export default function EmployeeMaster({ areaSwitch, onAddEmployee, highlight, i
 
   useEffect(() => {
     Promise.all([api("/api/workforce-master?status=active"), api("/api/hr-resignations")]).then(([a, r]) => {
-      setActive(a.items || []);
-      setFormer((r.items || []).map((x) => ({
+      // A resignation counts from the day AFTER the last working day (Phnom Penh date) — until then the person stays Active with a "Leaving" badge.
+      const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+      const rs = r.items || [];
+      const leaving = new Map(rs.filter((x) => x.last_day && x.last_day >= today).map((x) => [x.employee_no, x.last_day]));
+      const gone = new Set(rs.filter((x) => !(x.last_day && x.last_day >= today)).map((x) => x.employee_no));
+      setActive((a.items || []).filter((p) => !gone.has(p.no)).map((p) => (leaving.has(p.no) ? { ...p, leaving: leaving.get(p.no) } : p)));
+      setFormer(rs.filter((x) => !leaving.has(x.employee_no)).map((x) => ({
         no: x.employee_no || x.no, name_en: x.name_en, name_kh: x.name_kh, sex: x.sex, section: x.department, line: x.line,
         position: x.position, hire_date: x.join_date, last_day: x.last_day, contract_type: "fixed", nationality: "KH",
         updatedAt: x.updatedAt, former: true,
@@ -497,6 +502,7 @@ export default function EmployeeMaster({ areaSwitch, onAddEmployee, highlight, i
                             <div className="flex items-center gap-1">
                               <span className={`text-[10px] font-extrabold tracking-wider ${p.former ? "text-slate-400" : "text-emerald-600"}`}>{p.former ? "FORMER STAFF" : "ACTIVE STAFF"}</span>
                               {!p.former && isNew(p) && <span className="text-[9px] font-extrabold rounded bg-rose-500 text-white px-1.5 py-px">NEW</span>}
+                              {!p.former && p.leaving && <span className="text-[9px] font-extrabold rounded bg-amber-500 text-white px-1.5 py-px whitespace-nowrap">Leaving {new Date(`${p.leaving}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}</span>}
                             </div>
                           )}
                         </div>
