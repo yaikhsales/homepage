@@ -104,51 +104,96 @@ async function drawCard(ev: EventViewData, name: string, code: string, day: stri
     if (ev.titleZh) y = block(ev.titleZh, 28, 600, "rgba(255,255,255,0.75)", 0, y);
     y += 30;
 
-    // Details, one per line so they stay readable on a phone screen.
+    // When, time and place on one line (wraps only if it must).
     const sessionTime = session?.time || ev.time;
     const sessionVenue = session?.venue || ev.venue;
-    const rows: string[] = [`📅  ${dayLabel(day)}`];
-    if (sessionTime) rows.push(`🕘  ${sessionTime}`);
-    if (sessionVenue) rows.push(`📍  ${sessionVenue}`);
+    const online = session?.mode === "online";
+    const when = [`📅 ${dayLabel(day)}`, sessionTime && `🕘 ${sessionTime}`, sessionVenue && `${online ? "💻" : "📍"} ${sessionVenue}`]
+      .filter(Boolean).join("     ");
+    y = block(when, 32, 600, "#FFFFFF", 6, y);
     // Coffee and lunch are served at the venue, not to someone joining online.
-    if (session?.mode !== "online") {
-      for (const c of ev.catering) rows.push(`${ICON[c] || "•"}  ${CATER[c] || c}`);
-    }
-    for (const r of rows) y = block(r, 34, 500, "rgba(255,255,255,0.92)", 4, y);
-    const mapUrl = session?.mapUrl || (session?.mode !== "online" ? ev.mapUrl : "");
-    if (mapUrl) {
-      y = block(`🗺️  ${mapUrl.replace(/^https?:\/\//, "")}`, 26, 500, "#93C5FD", 0, y);
+    const extras: string[] = [];
+    if (!online) for (const c of ev.catering) extras.push(`${ICON[c] || "•"} ${CATER[c] || c}`);
+    const mapUrl = session?.mapUrl || (!online ? ev.mapUrl : "");
+    if (mapUrl) extras.push(`🗺️ ${mapUrl.replace(/^https?:\/\//, "")}`);
+    if (extras.length) y = block(extras.join("     "), 28, 500, "#BFDBFE", 0, y);
+
+    // Online session: two ways in, side by side, steps in Khmer, English, Chinese.
+    const join = session?.join;
+    if (join?.link) {
+      y += 28;
+      const platform = sessionPlatform(join.link);
+      const idUrl = platform === "Teams" ? "microsoft.com/microsoft-teams/join-a-meeting" : platform === "Zoom" ? "zoom.us/join" : "";
+      const GAP = 36, BOX = 28;
+      const colW = (W - PAD * 2 - BOX * 2 - GAP) / 2;
+      const x1 = PAD + BOX, x2 = x1 + colW + GAP;
+      const col = (x: number, yy: number, parts: [string, number, number, string, number][]) => {
+        for (const [str, size, weight, color, gap] of parts) {
+          ctx.font = `${weight} ${size}px ${FONT}`;
+          for (const l of wrap(ctx, str, colW)) { yy += size * 1.3; text(l, x, yy, size, weight, color); }
+          yy += gap;
+        }
+        return yy;
+      };
+      const steps = (key: "joinByLinkSteps" | "joinByIdSteps"): [string, number, number, string, number][] =>
+        (["km", "en", "zh"] as EvLang[]).map((l, i) => [
+          evT(l, key).replace("{url}", idUrl || "the meeting website"), i === 1 ? 24 : 22, 500,
+          i === 1 ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.72)", 8,
+        ]);
+      const top = y + BOX;
+      const left = col(x1, top, [
+        [`${evT("km", "joinByLink")} · ${evT("en", "joinByLink").replace("① ", "")}`, 30, 800, "#93C5FD", 12],
+        ...steps("joinByLinkSteps"),
+        [join.link, 24, 600, "#BFDBFE", 0],
+      ]);
+      const right = join.meetingId || join.passcode ? col(x2, top, [
+        [`${evT("km", "joinById")}`, 26, 800, "#93C5FD", 2],
+        [evT("en", "joinById").replace("② ", ""), 24, 700, "#93C5FD", 12],
+        ...steps("joinByIdSteps"),
+        ...(join.meetingId ? [["ID", 22, 700, "rgba(255,255,255,0.7)", 0] as [string, number, number, string, number], [join.meetingId, 46, 900, "#FFFFFF", 10] as [string, number, number, string, number]] : []),
+        ...(join.passcode ? [["Passcode · លេខសម្ងាត់ · 密码", 22, 700, "rgba(255,255,255,0.7)", 0] as [string, number, number, string, number], [join.passcode, 46, 900, "#FFFFFF", 0] as [string, number, number, string, number]] : []),
+      ]) : top;
+      const bottom = Math.max(left, right) + BOX;
+      if (paint) {
+        ctx.strokeStyle = "rgba(147,197,253,0.8)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect?.(PAD, y, W - PAD * 2, bottom - y, 24);
+        if (!ctx.roundRect) ctx.rect(PAD, y, W - PAD * 2, bottom - y);
+        ctx.stroke();
+        if (join.meetingId || join.passcode) {
+          ctx.fillStyle = "rgba(147,197,253,0.35)";
+          ctx.fillRect(x2 - GAP / 2 - 1, y + BOX, 2, bottom - y - BOX * 2);
+        }
+      }
+      y = bottom;
     }
 
-    // Online session: Join link + Meeting ID + Passcode block.
-    if (session?.join?.link) {
-      y += 24;
-      const platform = sessionPlatform(session.join.link);
-      const heading = platform === "Teams" ? "MICROSOFT TEAMS" : platform ? platform.toUpperCase() : "JOIN ONLINE";
-      y = block(`💻  ${heading}`, 40, 800, "#93C5FD", 10, y);
-      y = block(session.join.link, 30, 600, "#BFDBFE", 12, y);
-      if (session.join.meetingId) y = block(`ID: ${session.join.meetingId}`, 48, 800, "#FFFFFF", 6, y);
-      if (session.join.passcode) y = block(`Passcode: ${session.join.passcode}`, 48, 800, "#FFFFFF", 6, y);
-    }
-
-    // Name and the check-in code, the part the door staff look at.
+    // Name on the left, the check-in code big on the right.
     y += 40;
     if (paint) { ctx.fillStyle = "rgba(255,255,255,0.18)"; ctx.fillRect(PAD, y, W - PAD * 2, 2); }
-    y += 50;
-    text("ឈ្មោះ · NAME", PAD, y, 26, 700, "rgba(255,255,255,0.6)");
-    y = block(name, 56, 800, "#FFFFFF", 30, y + 6);
-
-    const boxH = 230;
+    y += 36;
+    const codeW = 400, codeH = 180;
+    const nameW = W - PAD * 2 - codeW - 40;
+    ctx.font = `800 56px ${FONT}`;
+    const nameLines = wrap(ctx, name, nameW);
+    const rowH = Math.max(codeH, nameLines.length * 70);
+    let ny = y + (rowH - nameLines.length * 70) / 2;
+    for (const l of nameLines) { ny += 60; text(l, PAD, ny, 56, 800, "#FFFFFF"); ny += 10; }
+    const cx = W - PAD - codeW, cy = y + (rowH - codeH) / 2;
     if (paint) {
       ctx.fillStyle = "#F97316";
       ctx.beginPath();
-      ctx.roundRect?.(PAD, y, W - PAD * 2, boxH, 28);
-      if (!ctx.roundRect) ctx.rect(PAD, y, W - PAD * 2, boxH);
+      ctx.roundRect?.(cx, cy, codeW, codeH, 28);
+      if (!ctx.roundRect) ctx.rect(cx, cy, codeW, codeH);
       ctx.fill();
+      ctx.font = `900 120px ${FONT}`;
+      if ("letterSpacing" in ctx) (ctx as unknown as { letterSpacing: string }).letterSpacing = "18px";
+      const cw = ctx.measureText(code).width;
+      if ("letterSpacing" in ctx) (ctx as unknown as { letterSpacing: string }).letterSpacing = "0px";
+      text(code, cx + (codeW - cw) / 2 + 9, cy + codeH / 2 + 42, 120, 900, "#FFFFFF", 18);
     }
-    text("លេខកូដចូល · CHECK-IN CODE", PAD + 40, y + 62, 28, 700, "rgba(255,255,255,0.9)");
-    text(code, PAD + 40, y + 182, 120, 900, "#FFFFFF", 28);
-    y += boxH + 40;
+    y += rowH + 36;
 
     text(link, PAD, y + 26, 26, 600, "rgba(255,255,255,0.55)");
     return y + 26 + PAD;
@@ -171,8 +216,8 @@ async function drawCard(ev: EventViewData, name: string, code: string, day: stri
   return canvas;
 }
 
-export function AttendanceCard({ ev, name, code, day, lang }: {
-  ev: EventViewData; name: string; code: string; day: string; lang: EvLang;
+export function AttendanceCard({ ev, name, code, day, lang, recovered = false }: {
+  ev: EventViewData; name: string; code: string; day: string; lang: EvLang; recovered?: boolean;
 }) {
   const t = (k: Parameters<typeof evT>[1]) => evT(lang, k);
   const [url, setUrl] = useState<string | null>(null);
@@ -180,6 +225,7 @@ export function AttendanceCard({ ev, name, code, day, lang }: {
   const fileName = `yai-attendance-${code}.png`;
   const join = sessionOn(ev, day)?.join;
   const platform = sessionPlatform(join?.link);
+  const idUrl = platform === "Teams" ? "microsoft.com/microsoft-teams/join-a-meeting" : platform === "Zoom" ? "zoom.us/join" : "";
 
   const save = (href: string) => {
     const a = document.createElement("a");
@@ -206,6 +252,7 @@ export function AttendanceCard({ ev, name, code, day, lang }: {
   return (
     <div className="rounded-2xl border border-white/20 bg-white/10 p-4 text-center backdrop-blur-md sm:p-6">
       <p className="text-xl font-bold text-white">{t("doneTitle")}</p>
+      {recovered && <p className="mt-1 text-[15px] font-semibold text-yai-amber">{t("recovered")}</p>}
       <p className="mt-1 text-[14px] text-white/75">{t("cardSaved")}</p>
       <p className="mt-3 text-[12px] font-semibold uppercase tracking-wider text-white/60">{t("checkIn")}</p>
       <p className="text-4xl font-black tracking-[0.3em] text-yai-orange">{code}</p>
@@ -216,19 +263,35 @@ export function AttendanceCard({ ev, name, code, day, lang }: {
         <p className="mt-4 text-white/60">…</p>
       )}
       {join && (
-        // The card is a picture, so its link cannot be tapped; this one can.
-        <div className="mx-auto mt-4 max-w-sm rounded-xl border border-white bg-white/10 p-4 text-left">
-          <a href={join.link} target="_blank" rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#5059C9] px-5 py-3 text-lg font-bold text-white shadow-lg hover:brightness-110">
-            💻 {t("joinMeeting")}{platform ? ` · ${platform}` : ""}
-          </a>
-          {join.meetingId && (
-            <p className="mt-3 text-white"><span className="text-sm text-white/70">{t("meetingId")}</span><br />
-              <span className="select-all text-2xl font-extrabold tracking-wide">{join.meetingId}</span></p>
-          )}
-          {join.passcode && (
-            <p className="mt-2 text-white"><span className="text-sm text-white/70">{t("passcode")}</span><br />
-              <span className="select-all text-2xl font-extrabold tracking-wide">{join.passcode}</span></p>
+        // The card is a picture, so its link cannot be tapped; these can.
+        <div className="mx-auto mt-4 grid max-w-sm gap-3 text-left">
+          <div className="rounded-xl border border-white bg-white/10 p-4">
+            <p className="text-base font-bold text-sky-200">{t("joinByLink")}</p>
+            <p className="mt-1 text-sm text-white/85">{t("joinByLinkSteps")}</p>
+            <a href={join.link} target="_blank" rel="noopener noreferrer"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#5059C9] px-5 py-3 text-lg font-bold text-white shadow-lg hover:brightness-110">
+              💻 {t("joinMeeting")}{platform ? ` · ${platform}` : ""}
+            </a>
+          </div>
+          {(join.meetingId || join.passcode) && (
+            <div className="rounded-xl border border-white bg-white/10 p-4">
+              <p className="text-base font-bold text-sky-200">{t("joinById")}</p>
+              <p className="mt-1 text-sm text-white/85">
+                {t("joinByIdSteps").split("{url}")[0]}
+                {idUrl ? (
+                  <a href={`https://www.${idUrl}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline">{idUrl}</a>
+                ) : "the meeting website"}
+                {t("joinByIdSteps").split("{url}")[1]}
+              </p>
+              {join.meetingId && (
+                <p className="mt-3 text-white"><span className="text-sm text-white/70">{t("meetingId")}</span><br />
+                  <span className="select-all text-2xl font-extrabold tracking-wide">{join.meetingId}</span></p>
+              )}
+              {join.passcode && (
+                <p className="mt-2 text-white"><span className="text-sm text-white/70">{t("passcode")}</span><br />
+                  <span className="select-all text-2xl font-extrabold tracking-wide">{join.passcode}</span></p>
+              )}
+            </div>
           )}
         </div>
       )}

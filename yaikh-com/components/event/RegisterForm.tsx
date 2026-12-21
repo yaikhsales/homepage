@@ -41,13 +41,15 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
   const [website, setWebsite] = useState(""); // honeypot
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ code: string; day: string } | null>(null);
+  const [done, setDone] = useState<{ code: string; day: string; name: string; recovered: boolean } | null>(null);
+  // A partly matching earlier sign-up: ask before handing back its card.
+  const [ask, setAsk] = useState<{ matched: string[]; differs: string[] } | null>(null);
 
   const toggle = (c: Channel) =>
     setVia((v) => (v.includes(c) ? v.filter((x) => x !== c) : [...v, c]));
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submit = async (e: React.FormEvent | null, confirm?: "same" | "new") => {
+    e?.preventDefault();
     if (saving) return;
     if (multiDay && !attend) {
       setError(t("tickDay"));
@@ -71,15 +73,26 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
           contactVia: via,
           attendDays: attend ? [attend] : [],
           website,
+          ...(confirm ? { confirm } : {}),
         }),
       });
       const data = await res.json();
+      if (data?.needConfirm) {
+        setAsk({ matched: data.matched || [], differs: data.differs || [] });
+        return;
+      }
+      setAsk(null);
       if (!res.ok || !data?.ok) {
         // Server messages are English; in another language show our own wording.
         setError(lang === "en" && data?.error ? data.error : t("failed"));
         return;
       }
-      setDone({ code: String(data.checkInCode || ""), day: (data.attendDays && data.attendDays[0]) || attend || days[0] });
+      setDone({
+        code: String(data.checkInCode || ""),
+        day: (data.attendDays && data.attendDays[0]) || attend || days[0],
+        name: String(data.name || name).trim(),
+        recovered: Boolean(data.recovered),
+      });
     } catch {
       setError(t("network"));
     } finally {
@@ -88,7 +101,7 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
   };
 
   if (done && done.code) {
-    return <AttendanceCard ev={ev} name={name.trim()} code={done.code} day={done.day} lang={lang} />;
+    return <AttendanceCard ev={ev} name={done.name} code={done.code} day={done.day} lang={lang} recovered={done.recovered} />;
   }
 
   if (done) {
@@ -206,6 +219,29 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
         className="mt-3 w-full rounded-lg bg-white py-3 font-bold text-yai-blue transition hover:bg-white/95 disabled:opacity-50">
         {saving ? t("submitting") : t("submit")}
       </button>
+
+      {ask && (
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-white bg-[#1E2A6B] p-6 text-white shadow-2xl">
+            <p className="text-xl font-bold">{t("confirmTitle")}</p>
+            <p className="mt-3 text-[15px] text-white/90">
+              {t("confirmSameAs")} <b>{ask.matched.map((k) => t(k as "name")).join(", ")}</b>
+              {ask.differs.length > 0 && <>, {t("confirmButDiff")} <b>{ask.differs.map((k) => t(k as "name")).join(", ")}</b></>}.
+            </p>
+            <p className="mt-2 text-[15px] text-white/90">{t("confirmAsk")}</p>
+            <div className="mt-5 flex flex-col gap-2">
+              <button type="button" disabled={saving} onClick={() => submit(null, "same")}
+                className="rounded-full bg-yai-orange px-5 py-3 text-base font-bold text-white disabled:opacity-50">
+                {t("confirmSame")}
+              </button>
+              <button type="button" disabled={saving} onClick={() => submit(null, "new")}
+                className="rounded-full border border-white px-5 py-3 text-base font-bold text-white disabled:opacity-50">
+                {t("confirmNew")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </form>
   );
 }

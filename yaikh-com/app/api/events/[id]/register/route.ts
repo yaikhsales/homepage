@@ -9,6 +9,7 @@
  * (name, and whichever of email / phone / telegram the person gave), so the
  * registry that reads them back stays behind the session gate.
  */
+import { matchRegistration } from "@/lib/registration-match";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { randomBytes } from "crypto";
@@ -119,6 +120,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
     const asked = Array.isArray(body.attendDays) ? body.attendDays : chosenDate ? [chosenDate] : [];
     const attendDays = Array.from(new Set(asked.map((d: unknown) => clean(d, 10))))
       .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= first && d <= last)
+      .filter((d) => !Array.isArray(event.dates) || event.dates.length < 2 || event.dates.includes(d))
       .sort();
     if (last > first && attendDays.length === 0) {
       return NextResponse.json({ ok: false, error: "Tick the day you will attend." }, { status: 400 });
@@ -128,16 +130,39 @@ export async function POST(request: Request, { params }: { params: { id: string 
     attendDays.splice(1);
     const date = attendDays[0];
 
-    // One person, one place per event: a second submit with the same contact
-    // detail updates the first rather than filling the registry with repeats.
-    const identity = email || phone || telegram;
+    // Recovering a lost card: the same person, same event and same day gets
+    // the code they already have instead of a second seat. A sign-up for
+    // another session of the event is a separate seat with its own code.
     const regs = db.collection("event_registrations");
+    const sameDay = await regs
+      .find({ eventId: params.id, $or: [{ chosenDate: date }, { attendDays: date }] })
+      .project({ name: 1, email: 1, phone: 1, telegram: 1, checkInCode: 1 })
+      .toArray();
+    const m = matchRegistration(name, { email, phone, telegram }, sameDay);
+    const confirm = clean(body.confirm, 10); // "" | "same" | "new"
+    if (m.kind === "partial" && confirm !== "same" && confirm !== "new") {
+      return NextResponse.json({ ok: false, needConfirm: true, matched: m.matched, differs: m.differs });
+    }
+    const best = m.kind === "none" ? null : { reg: m.reg };
+    const exact = m.kind === "exact";
+    if (best && (exact || confirm === "same") && typeof best.reg.checkInCode === "string" && best.reg.checkInCode) {
+      await regs.updateOne({ _id: best.reg._id }, { $set: { recoveredAt: new Date() } });
+      if (email) {
+        void sendEventConfirmation({
+          regId: String(best.reg._id), to: email, name: String(best.reg.name || name),
+          code: best.reg.checkInCode, day: date, event: event as Record<string, string>,
+        }).catch(() => {});
+      }
+      return NextResponse.json({
+        ok: true, registered: true, recovered: true, attendDays: [date],
+        checkInCode: best.reg.checkInCode, name: String(best.reg.name || name),
+      });
+    }
 
-    // Check-in code: four letters, unique within this event, kept if the
-    // same person registers again so a card already saved stays valid.
-    // No I or O, which read as 1 and 0 at the door.
-    const existing = await regs.findOne({ eventId: params.id, identity }, { projection: { checkInCode: 1 } });
-    let checkInCode = typeof existing?.checkInCode === "string" ? existing.checkInCode : "";
+    // Check-in code: four letters, unique within this event. No I or O,
+    // which read as 1 and 0 at the door.
+    const identity = email || phone || telegram;
+    let checkInCode = "";
     for (let i = 0; !checkInCode && i < 20; i++) {
       const bytes = randomBytes(4);
       const code = Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
@@ -147,36 +172,31 @@ export async function POST(request: Request, { params }: { params: { id: string 
     }
     if (!checkInCode) throw new Error("Could not make a check-in code. Please try again.");
 
-    await regs.updateOne(
-      { eventId: params.id, identity },
-      {
-        $set: {
-          eventId: params.id,
-          eventTitle: event.title,
-          identity,
-          name,
-          email,
-          phone,
-          telegram,
-          contactMethod,
-          contactVia,
-          chosenDate: date,
-          attendDays,
-          note,
-          checkInCode,
-          updatedAt: new Date(),
-        },
-        $setOnInsert: { createdAt: new Date(), status: "new" },
-      },
-      { upsert: true }
-    );
+    const inserted = await regs.insertOne({
+      eventId: params.id,
+      eventTitle: event.title,
+      identity,
+      name,
+      email,
+      phone,
+      telegram,
+      contactMethod,
+      contactVia,
+      chosenDate: date,
+      attendDays,
+      note,
+      checkInCode,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      status: "new",
+    });
 
     // Confirmation email from ecom@yaikh.com when they left an address. Not
     // awaited: the guest's form never waits on Outlook. The outcome lands on
     // the row as `confirmEmail` so the registry can show sent / failed.
     if (email) {
-      const saved = await regs.findOne({ eventId: params.id, identity }, { projection: { _id: 1 } });
-      if (saved) {
+      const saved = { _id: inserted.insertedId };
+      {
         void sendEventConfirmation({
           regId: String(saved._id),
           to: email,

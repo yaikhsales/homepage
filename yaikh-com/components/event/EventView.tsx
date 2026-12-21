@@ -52,6 +52,16 @@ export function EventView({ ev }: { ev: EventViewData }) {
   const handouts = ev.files.filter((f) => f.kind === "handout");
   const slideFiles = ev.files.filter((f) => f.kind === "slides");
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Phnom_Penh" }).format(new Date());
+  // A handout opens in a pop-up over the page, not a new page.
+  const [viewing, setViewing] = useState<string | null>(null);
+  useEffect(() => {
+    if (!viewing) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setViewing(null); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [viewing]);
 
   // Remember the choice on this device; private windows may refuse storage.
   useEffect(() => {
@@ -175,12 +185,12 @@ export function EventView({ ev }: { ev: EventViewData }) {
         {handouts.length > 0 && (
           <div className="grid grid-cols-3 gap-3">
             {handouts.map((f) => (
-              <a key={f.id} href={`/api/events/${ev.id}/files/${f.id}`} target="_blank" rel="noopener noreferrer"
-                className="block" title={f.name}>
+              <button key={f.id} type="button" onClick={() => setViewing(f.id)}
+                className="block cursor-zoom-in" title={f.name}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/api/events/${ev.id}/files/${f.id}`} alt={evT(lang, "handouts")}
                   className="w-full rounded-md border border-white bg-white shadow-lg transition hover:scale-[1.02]" />
-              </a>
+              </button>
             ))}
           </div>
         )}
@@ -206,6 +216,20 @@ export function EventView({ ev }: { ev: EventViewData }) {
             )}
           </div>
         )}
+        </div>
+      )}
+      {viewing && (
+        <div role="dialog" aria-modal="true" aria-label={evT(lang, "handouts")}
+          onClick={() => setViewing(null)}
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/80 p-3 sm:p-8">
+          <button type="button" onClick={() => setViewing(null)} aria-label="Close"
+            className="fixed right-3 top-3 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white text-2xl font-bold text-yai-blue-deep shadow-xl sm:right-6 sm:top-6">
+            ✕
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/api/events/${ev.id}/files/${viewing}`} alt={evT(lang, "handouts")}
+            onClick={(e) => e.stopPropagation()}
+            className="mx-auto w-full max-w-3xl rounded-md bg-white shadow-2xl" />
         </div>
       )}
     </>
