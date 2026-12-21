@@ -13,6 +13,7 @@ import SystemAnalysisView from "./views/SystemAnalysisView";
 // eslint-disable-next-line no-unused-vars
 import ShopGridView from "./views/ShopGridView";
 import ModuleFrame from "./components/ModuleFrame";
+import "./ytm/ytmPaShim"; // YTM PA counts = the YTM demo pages' data
 import QCFile from "./yqms/qc-file";
 import PreProductionMeeting from "./yqms/PPM/pre-production-meeting";
 import FinCheckDashboard from "./yqms/Fin-check/index";

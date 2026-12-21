@@ -65,8 +65,8 @@ export function Dashboard() {
       <div className="rounded-xl border border-slate-200 bg-white p-3 md:p-4 shadow-sm">
         <TileGrid>{DASH_TILES.map(([to, icon, t, km]) => <Tile key={to} to={to} icon={icon} title={t} km={km} />)}</TileGrid>
       </div>
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mt-4">
-        <Card title="Current Broken Machine" className="xl:col-span-2" pad={false} right={<span className="text-[12px] text-slate-500">{open.length} machines down · tap a row to act</span>}>
+      <div className="grid grid-cols-1 2xl:grid-cols-3 gap-4 mt-4">
+        <Card title="Current Broken Machine" className="2xl:col-span-2" pad={false} right={<span className="text-[12px] text-slate-500">{open.length} machines down · tap a row to act</span>}>
           <div className="overflow-x-auto"><table className="w-full text-[12.5px]"><thead><tr className="text-left text-[11px] uppercase text-slate-500 bg-slate-50">{["Machine No", "Subtype", "Reported By", "Status", "Location"].map((h) => <th key={h} className="px-4 py-2 whitespace-nowrap">{h}</th>)}</tr></thead>
             <tbody>{open.length === 0 ? <tr><td colSpan={5}><Empty>No broken machines right now. 🎉</Empty></td></tr> : open.map((r) => { const m = mOf(r.machine); return (
               <tr key={r.id} onClick={() => setRep(r)} className="border-t border-slate-100 hover:bg-orange-50 cursor-pointer">
@@ -75,7 +75,7 @@ export function Dashboard() {
         </Card>
         <Card title={"Maintenance for " + new Date(t0).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric" })} pad={false}>
           <div className="overflow-x-auto"><table className="w-full text-[12.5px]"><thead><tr className="text-left text-[11px] uppercase text-slate-500 bg-slate-50">{["No", "Machine No", "Serial No", "Location"].map((h) => <th key={h} className="px-3 py-2">{h}</th>)}</tr></thead>
-            <tbody>{todayPm.length === 0 ? <tr><td colSpan={4}><Empty /></td></tr> : todayPm.map((m, i) => <tr key={m.no} onClick={() => nav("/dashboard/ytm/mechanic/scan-maintenance?m=" + m.no)} className="border-t border-slate-100 hover:bg-orange-50 cursor-pointer"><td className="px-3 py-2">{i + 1}</td><td className="px-3 py-2 font-mono font-semibold">{m.no}</td><td className="px-3 py-2 font-mono">{m.serial}</td><td className="px-3 py-2 whitespace-nowrap">{m.line} {m.station}</td></tr>)}</tbody></table></div>
+            <tbody>{todayPm.length === 0 ? <tr><td colSpan={4}><Empty /></td></tr> : todayPm.map((m, i) => <tr key={m.no} onClick={() => nav("/dashboard/ytm/mechanic/scan-maintenance?m=" + m.no)} className="border-t border-slate-100 hover:bg-orange-50 cursor-pointer"><td className="px-3 py-2">{i + 1}</td><td className="px-3 py-2 font-mono font-semibold whitespace-nowrap">{m.no}</td><td className="px-3 py-2 font-mono">{m.serial}</td><td className="px-3 py-2 whitespace-nowrap">{m.line} {m.station}</td></tr>)}</tbody></table></div>
         </Card>
       </div>
       <Card title="Machine Oil Leak Reports" className="mt-4" pad={false}>

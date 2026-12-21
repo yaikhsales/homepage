@@ -75,10 +75,14 @@ export function ytmCounts() {
     "Oil leak reports": s.oil.filter((o) => o.status !== "Completed").length,
   };
 }
-/** Items per PA topic, as short lines. */
+/** Items per PA topic, in the same shape as /api/notifications/<slug>/items. */
 export function ytmItems(topic) {
+  const ST = { "Waiting Repair": "pending", Repairing: "in_progress", Reported: "pending" };
+  return ytmItemsRaw(topic).map((x) => ({ _id: x.no, dept: "YTM", requester: { name: x.by || ME.name }, created_at: new Date(x.at || Date.now()).toISOString(), ...x, label: x.status, status: ST[x.status] || "pending" }));
+}
+function ytmItemsRaw(topic) {
   const s = getYtm(); const now = Date.now();
-  const tk = (r) => ({ no: r.id, title: r.machine, description: `${(PROB[r.problem] || {}).en} · ${r.line} ${r.station} · ${r.status} ${mins(now - r.reportedAt)} min · reported by ${r.reporter}${r.mechanic ? " · mechanic " + r.mechanic : ""}`, status: r.status });
+  const tk = (r) => ({ no: r.id, title: r.machine, description: `${(PROB[r.problem] || {}).en} · ${r.line} ${r.station} · ${r.status} ${mins(now - r.reportedAt)} min · reported by ${r.reporter}${r.mechanic ? " · mechanic " + r.mechanic : ""}`, status: r.status, by: r.reporter, at: r.reportedAt });
   if (topic === "Machine downtime") return s.repairs.filter((r) => r.status !== "Completed").map(tk);
   if (topic === "Repair queue") return s.repairs.filter((r) => r.status === "Waiting Repair").map(tk);
   if (topic === "Maintenance schedule") return s.machines.filter((m) => ["Today", "This Week"].includes(pmState(m))).map((m) => ({ no: m.no, description: `${SUB[m.sub].en} · ${m.line} ${m.station} · PM due ${nextPm(m).toISOString().slice(0, 10)} (${pmState(m)})`, status: pmState(m) }));
@@ -157,3 +161,4 @@ export const markSeen = () => act((s) => { s.notifications.forEach((n) => { n.se
 export const upsert = (coll, row, key = "id") => act((s) => { const i = s[coll].findIndex((x) => x[key] === row[key]); if (i >= 0) s[coll][i] = { ...s[coll][i], ...row }; else s[coll].unshift(row); });
 export const removeRow = (coll, val, key = "id") => act((s) => { s[coll] = s[coll].filter((x) => x[key] !== val); });
 export const reporterNames = () => REPORTERS.map((r) => r.name);
+

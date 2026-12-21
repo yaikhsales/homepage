@@ -45,7 +45,7 @@ export const Tile = ({ to, icon, title, km, onClick, badge, tone = "white" }) =>
     <div className={"group relative h-full rounded-xl border border-slate-200 " + (tone === "grey" ? "bg-slate-50" : "bg-white") + " shadow-sm hover:shadow-md hover:border-orange-300 transition p-4 flex items-center gap-4 min-h-[110px]"}>
       <div className="shrink-0 w-14 h-14 md:w-16 md:h-16 flex items-center justify-center"><Icon name={icon} size={56} /></div>
       <div className="min-w-0">
-        <div className="text-[15px] md:text-[17px] font-semibold text-slate-900 leading-snug group-hover:text-orange-600">{title}</div>
+        <div className="text-[15px] md:text-[17px] font-semibold text-slate-900 leading-snug break-words group-hover:text-orange-600">{title}</div>
         {km && <div className="text-[12.5px] text-slate-500 mt-0.5 leading-snug" style={KM}>{km}</div>}
       </div>
       {badge ? <span className="absolute top-2 right-2 rounded-full bg-red-500 text-white text-[11px] font-bold px-2 py-0.5">{badge}</span> : null}
@@ -54,7 +54,7 @@ export const Tile = ({ to, icon, title, km, onClick, badge, tone = "white" }) =>
   if (onClick) return <button type="button" onClick={onClick} className="text-left w-full">{body}</button>;
   return <Link to={BASE + to} className="block">{body}</Link>;
 };
-export const TileGrid = ({ children }) => <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">{children}</div>;
+export const TileGrid = ({ children }) => <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-3">{children}</div>;
 
 // ---------- small bits ----------
 const TONE = {
