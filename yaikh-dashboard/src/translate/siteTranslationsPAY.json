@@ -1,0 +1,359 @@
+{
+"Payroll Management": [
+"ការគ្រប់គ្រងបៀវត្សរ៍",
+"薪资管理",
+"Quản lý bảng lương",
+"Pamamahala ng Payroll",
+"Pengurusan Gaji"
+],
+"Generate and manage monthly salary records for your workforce": [
+"បង្កើត និងគ្រប់គ្រងកំណត់ត្រាប្រាក់ខែប្រចាំខែរបស់បុគ្គលិក",
+"生成并管理员工每月薪资记录",
+"Tạo và quản lý bảng lương hằng tháng cho nhân viên",
+"Gumawa at pamahalaan ang buwanang talaan ng sahod ng mga manggagawa",
+"Jana dan urus rekod gaji bulanan tenaga kerja"
+],
+"Import Historical": [
+"នាំចូលប្រវត្តិ",
+"导入历史",
+"Nhập dữ liệu cũ",
+"Mag-import ng Kasaysayan",
+"Import Sejarah"
+],
+"Approval Hub": [
+"មជ្ឈមណ្ឌលអនុម័ត",
+"审批中心",
+"Trung tâm phê duyệt",
+"Approval Hub",
+"Hab Kelulusan"
+],
+"Generation Controls": [
+"ការកំណត់បង្កើតបៀវត្សរ៍",
+"生成设置",
+"Điều khiển tạo lương",
+"Mga Kontrol sa Pag-generate",
+"Kawalan Penjanaan"
+],
+"Payroll Month": [
+"ខែបៀវត្សរ៍",
+"薪资月份",
+"Tháng lương",
+"Buwan ng Payroll",
+"Bulan Gaji"
+],
+"Period": [
+"រយៈពេល",
+"期间",
+"Kỳ",
+"Panahon",
+"Tempoh"
+],
+"NSSF Exchange Rate": [
+"អត្រាប្តូរប្រាក់ ប.ស.ស",
+"NSSF 汇率",
+"Tỷ giá NSSF",
+"Palitan ng NSSF",
+"Kadar Tukaran NSSF"
+],
+"Payroll Scope": [
+"វិសាលភាពបៀវត្សរ៍",
+"薪资范围",
+"Phạm vi lương",
+"Saklaw ng Payroll",
+"Skop Gaji"
+],
+"Select payroll scope": [
+"ជ្រើសរើសវិសាលភាព",
+"选择薪资范围",
+"Chọn phạm vi lương",
+"Pumili ng saklaw",
+"Pilih skop gaji"
+],
+"Generate Payroll": [
+"បង្កើតបៀវត្សរ៍",
+"生成薪资",
+"Tạo bảng lương",
+"I-generate ang Payroll",
+"Jana Gaji"
+],
+"Advance Payment (25th)": [
+"ប្រាក់បើកមុន (ថ្ងៃ២៥)",
+"预付工资（25日）",
+"Tạm ứng (ngày 25)",
+"Advance na Bayad (ika-25)",
+"Bayaran Pendahuluan (25hb)"
+],
+"Final Settlement (10th)": [
+"ការទូទាត់ចុងក្រោយ (ថ្ងៃ១០)",
+"最终结算（10日）",
+"Quyết toán (ngày 10)",
+"Huling Bayad (ika-10)",
+"Penyelesaian Akhir (10hb)"
+],
+"Monthly Salary (10th)": [
+"ប្រាក់ខែប្រចាំខែ (ថ្ងៃ១០)",
+"月薪（10日）",
+"Lương tháng (ngày 10)",
+"Buwanang Sahod (ika-10)",
+"Gaji Bulanan (10hb)"
+],
+"Bypass Employee Attendance Approval Requirement": [
+"រំលងតម្រូវការអនុម័តវត្តមានបុគ្គលិក",
+"跳过员工考勤审批要求",
+"Bỏ qua yêu cầu duyệt chấm công",
+"Laktawan ang pag-apruba ng attendance",
+"Langkau keperluan kelulusan kehadiran"
+],
+"Global setting requires employees to approve attendance before calculation.": [
+"ការកំណត់ទូទៅតម្រូវឲ្យអនុម័តវត្តមានមុនពេលគណនា។",
+"全局设置要求在计算前审批考勤。",
+"Cài đặt chung yêu cầu duyệt chấm công trước khi tính lương.",
+"Kailangang aprubahan ang attendance bago kalkulahin.",
+"Tetapan global memerlukan kelulusan kehadiran sebelum pengiraan."
+],
+"Recent Activity Feed": [
+"សកម្មភាពថ្មីៗ",
+"最近动态",
+"Hoạt động gần đây",
+"Kamakailang Aktibidad",
+"Aktiviti Terkini"
+],
+"View full history →": [
+"មើលប្រវត្តិទាំងអស់ →",
+"查看完整历史 →",
+"Xem toàn bộ lịch sử →",
+"Tingnan ang buong kasaysayan →",
+"Lihat sejarah penuh →"
+],
+"Show recent": [
+"បង្ហាញថ្មីៗ",
+"显示最近",
+"Hiện gần đây",
+"Ipakita ang bago",
+"Tunjuk terkini"
+],
+"Batch identity": [
+"លេខសម្គាល់បាច់",
+"批次编号",
+"Mã đợt",
+"Batch",
+"Identiti kelompok"
+],
+"Staff": [
+"បុគ្គលិក",
+"员工",
+"Nhân viên",
+"Kawani",
+"Kakitangan"
+],
+"Financials": [
+"ហិរញ្ញវត្ថុ",
+"金额",
+"Tài chính",
+"Pananalapi",
+"Kewangan"
+],
+"Workflow": [
+"លំហូរការងារ",
+"流程",
+"Quy trình",
+"Daloy",
+"Aliran kerja"
+],
+"Actions": [
+"សកម្មភាព",
+"操作",
+"Thao tác",
+"Mga Aksyon",
+"Tindakan"
+],
+"Review": [
+"ពិនិត្យ",
+"审核",
+"Xem xét",
+"Suriin",
+"Semak"
+],
+"Delete": [
+"លុប",
+"删除",
+"Xóa",
+"Burahin",
+"Padam"
+],
+"employees": [
+"បុគ្គលិក",
+"名员工",
+"nhân viên",
+"empleyado",
+"pekerja"
+],
+"Prepared": [
+"បានរៀបចំ",
+"已准备",
+"Đã chuẩn bị",
+"Inihanda",
+"Disediakan"
+],
+"HR checked": [
+"HR បានពិនិត្យ",
+"HR 已核对",
+"HR đã kiểm tra",
+"Sinuri ng HR",
+"Disemak HR"
+],
+"GM approved": [
+"GM បានអនុម័ត",
+"总经理已批准",
+"GĐ đã duyệt",
+"Inaprubahan ng GM",
+"Diluluskan GM"
+],
+"Paid": [
+"បានបង់",
+"已支付",
+"Đã trả",
+"Nabayaran",
+"Dibayar"
+],
+"HR check all": [
+"HR ពិនិត្យទាំងអស់",
+"HR 全部核对",
+"HR kiểm tra tất cả",
+"Suriin lahat (HR)",
+"Semak semua (HR)"
+],
+"GM approve": [
+"GM អនុម័ត",
+"总经理批准",
+"GĐ duyệt",
+"Aprubahan (GM)",
+"Lulus (GM)"
+],
+"Mark paid": [
+"សម្គាល់ថាបានបង់",
+"标记已付",
+"Đánh dấu đã trả",
+"Markahan na bayad",
+"Tanda dibayar"
+],
+"Open Attendance Review": [
+"បើកការពិនិត្យវត្តមាន",
+"打开考勤审核",
+"Mở duyệt chấm công",
+"Buksan ang Attendance Review",
+"Buka Semakan Kehadiran"
+],
+"Tick bypass": [
+"ធីករំលង",
+"勾选跳过",
+"Chọn bỏ qua",
+"I-tick ang bypass",
+"Tanda langkau"
+],
+"Load sample history": [
+"ផ្ទុកប្រវត្តិគំរូ",
+"载入示例历史",
+"Tải lịch sử mẫu",
+"I-load ang sample na kasaysayan",
+"Muat sejarah contoh"
+],
+"Import Historical Payroll": [
+"នាំចូលប្រវត្តិបៀវត្សរ៍",
+"导入历史薪资",
+"Nhập lịch sử lương",
+"Mag-import ng lumang Payroll",
+"Import Sejarah Gaji"
+],
+"Delete draft": [
+"លុបសេចក្តីព្រាង",
+"删除草稿",
+"Xóa bản nháp",
+"Burahin ang draft",
+"Padam draf"
+],
+"Cancel": [
+"បោះបង់",
+"取消",
+"Hủy",
+"Kanselahin",
+"Batal"
+],
+"Earnings": [
+"ចំណូល",
+"收入",
+"Thu nhập",
+"Kita",
+"Pendapatan"
+],
+"Deductions": [
+"ការកាត់",
+"扣款",
+"Khấu trừ",
+"Mga Kaltas",
+"Potongan"
+],
+"Net pay": [
+"ប្រាក់ទទួលសុទ្ធ",
+"实发工资",
+"Lương thực nhận",
+"Netong Sahod",
+"Gaji bersih"
+],
+"Gross": [
+"សរុបមុនកាត់",
+"应发",
+"Tổng",
+"Kabuuan",
+"Kasar"
+],
+"Prepared · waiting HR check": [
+"បានរៀបចំ · រង់ចាំ HR ពិនិត្យ",
+"已准备 · 待 HR 核对",
+"Đã chuẩn bị · chờ HR",
+"Inihanda · hinihintay ang HR",
+"Disediakan · menunggu HR"
+],
+"HR checked · waiting GM": [
+"HR បានពិនិត្យ · រង់ចាំ GM",
+"HR 已核对 · 待总经理",
+"HR đã kiểm tra · chờ GĐ",
+"Sinuri ng HR · hinihintay ang GM",
+"Disemak HR · menunggu GM"
+],
+"GM approved · to pay": [
+"GM បានអនុម័ត · ត្រូវបង់",
+"总经理已批准 · 待付款",
+"GĐ đã duyệt · chờ trả",
+"Aprubado ng GM · babayaran",
+"Diluluskan GM · untuk dibayar"
+],
+"All staff · TEST FACTORY CO LTD": [
+"បុគ្គលិកទាំងអស់ · TEST FACTORY CO LTD",
+"全部员工 · TEST FACTORY CO LTD",
+"Toàn bộ nhân viên · TEST FACTORY CO LTD",
+"Lahat ng kawani · TEST FACTORY CO LTD",
+"Semua kakitangan · TEST FACTORY CO LTD"
+],
+"Direct (production workers)": [
+"ផ្ទាល់ (កម្មករផលិតកម្ម)",
+"直接（生产工人）",
+"Trực tiếp (công nhân sản xuất)",
+"Direct (manggagawa sa produksyon)",
+"Langsung (pekerja pengeluaran)"
+],
+"Indirect (office staff)": [
+"ប្រយោល (បុគ្គលិកការិយាល័យ)",
+"间接（办公室员工）",
+"Gián tiếp (nhân viên văn phòng)",
+"Indirect (kawani sa opisina)",
+"Tidak langsung (kakitangan pejabat)"
+],
+"Payslip preview": [
+"មើលប័ណ្ណបើកប្រាក់ខែ",
+"工资单预览",
+"Xem phiếu lương",
+"Preview ng payslip",
+"Pratonton slip gaji"
+]
+}

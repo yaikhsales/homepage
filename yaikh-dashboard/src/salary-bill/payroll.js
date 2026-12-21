@@ -6,8 +6,10 @@
  * CSV per department / per group. Lines: salary-bill/payroll-lines.js (on yhr/payroll-calc.js). API /api/payroll-runs.
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ChevronDown, ChevronRight, FileSpreadsheet, Lock, Printer, Settings2, Sparkles, X, CheckCircle2, Users, Wallet, Receipt, AlertTriangle } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import PayrollManage, { StepDots, PERIOD_NAME } from "./payroll-manage";
+import { slipFromLine } from "../yhr/payslip-viewer";
+import { ArrowLeft, ChevronDown, ChevronRight, FileSpreadsheet, Lock, Printer, Settings2, Sparkles, X, CheckCircle2, Users, Wallet, Receipt, AlertTriangle } from "lucide-react";
 import {
   API_RUNS, COMPANY, loadMonth, buildLines, totalsOf, byDept, PERIOD_LABEL, PERIOD_KM, GROUP_LABEL, GROUP_KM, ymLabel, dLabel, atLabel,
   money, money0, SIGNERS, monthsAround, DIRECT_TREE, placeOf, headcountCheck, ALW_LABEL,
@@ -31,6 +33,7 @@ function SectionTable({ r, ls, ym, group, period, rate, alwKeys }) {
   const [sub, setSub] = useState("");
   const [team, setTeam] = useState("");
   const [view, setView] = useState("simple");
+  const [slip, setSlip] = useState(null);
   const tree = group === "direct" ? DIRECT_TREE[r.dept] : null;
   const subs = useMemo(() => {
     const names = tree ? tree.map(([n]) => n) : [];
@@ -94,7 +97,7 @@ function SectionTable({ r, ls, ym, group, period, rate, alwKeys }) {
               <tr key={l.employee_no} className="border-t border-slate-100 hover:bg-slate-50 group">
                 {colsT.map((c) => {
                   const v = c.get(l, i);
-                  return <td key={c.k} className={`px-1.5 py-0.5 ${c.sticky ? "sticky left-0 bg-white group-hover:bg-slate-50 font-bold text-slate-800" : typeof v === "number" && c.k !== "no" ? "text-right" : "text-slate-500"} ${c.net ? "font-black text-indigo-700" : c.strong ? "font-bold" : c.neg && v ? "text-rose-600" : ""}`}>{v === 0 && c.k !== "no" ? "–" : fmtCell(v, c)}</td>;
+                  return <td key={c.k} onClick={c.k === "name" ? () => setSlip(l) : undefined} title={c.k === "name" ? "Open payslip preview" : undefined} className={`px-1.5 py-0.5 ${c.k === "name" ? "cursor-pointer hover:underline hover:text-indigo-700 " : ""}${c.sticky ? "sticky left-0 bg-white group-hover:bg-slate-50 font-bold text-slate-800" : typeof v === "number" && c.k !== "no" ? "text-right" : "text-slate-500"} ${c.net ? "font-black text-indigo-700" : c.strong ? "font-bold" : c.neg && v ? "text-rose-600" : ""}`}>{v === 0 && c.k !== "no" ? "–" : fmtCell(v, c)}</td>;
                 })}
               </tr>
             ))}
@@ -105,17 +108,64 @@ function SectionTable({ r, ls, ym, group, period, rate, alwKeys }) {
         </table>
       </div>
       {view === "ext" && <div className="px-3 py-1 text-[10px] text-slate-400">ⓘ hover a header for how it is calculated · hourly = contract basic ÷ 208 · daily = contract basic ÷ 26 · TOS base and NSSF base in riel at {rate} · *NSSF to confirm</div>}
+      {slip && <PayslipModal l={slip} ym={ym} alwKeys={alwKeys} onClose={() => setSlip(null)} />}
     </div>
   );
 }
 
-export default function Payroll() {
+/* Payslip preview from a payroll line — the same rows as the Payslip tile (slipFromLine). */
+function PayslipModal({ l, ym, alwKeys, onClose }) {
+  const x = slipFromLine(l, alwKeys);
+  if (!x) return null;
+  const show = (r) => r.keep || (r.v && Math.abs(r.v) > 0.004);
+  const Row = ({ r, neg }) => (
+    <div className="flex items-baseline justify-between gap-3 py-0.5 text-[12px]">
+      <span className="text-slate-600">{r.en}{r.sub ? <span className="ml-1 text-[10px] text-slate-400">{r.sub}</span> : null}<span className="block text-[9px] text-slate-400 leading-tight">{r.km}</span></span>
+      <span className={`font-bold ${neg ? "text-rose-600" : "text-slate-800"}`}>{neg && r.v ? "−" : ""}{money(r.v)}</span>
+    </div>
+  );
+  return (
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40" onClick={onClose}>
+      <div className="w-[520px] max-h-[88vh] overflow-y-auto rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="rounded-t-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-white">
+          <div className="flex items-center"><div className="text-[10px] font-bold uppercase tracking-wider text-indigo-100">Payslip preview · {ymLabel(ym)}</div><button onClick={onClose} className="ml-auto text-indigo-100"><X size={16} /></button></div>
+          <div className="text-lg font-black leading-tight">{l.name_en}</div>
+          <div className="text-[11px] text-indigo-100">{l.employee_no} · {l.position} · {[x.dept, l.sub, l.team].filter(Boolean).join(" · ")}</div>
+          <div className="text-[11px] text-indigo-100">{x.period.en} · {x.payMethod}</div>
+        </div>
+        <div className="grid grid-cols-2 gap-4 p-4">
+          <div><div className="mb-1 text-[10px] font-black uppercase text-emerald-600">Earnings</div>{x.earn.filter(show).map((r) => <Row key={r.en} r={r} />)}
+            <div className="mt-1 flex justify-between border-t border-slate-200 pt-1 text-[12px] font-black"><span>Gross</span><span>{money(x.gross)}</span></div></div>
+          <div><div className="mb-1 text-[10px] font-black uppercase text-rose-600">Deductions</div>{x.ded.filter(show).map((r) => <Row key={r.en} r={r} neg />)}
+            <div className="mt-1 flex justify-between border-t border-slate-200 pt-1 text-[12px] font-black"><span>Total</span><span className="text-rose-600">−{money(x.totalDed)}</span></div></div>
+        </div>
+        <div className="mx-4 mb-4 flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-2">
+          <span className="text-sm font-black text-emerald-800">Net pay</span>
+          <span className="text-right"><span className="block text-lg font-black text-emerald-700">{money(x.net)}</span><span className="text-[10px] text-emerald-700">≈ {Number(x.netKhr || 0).toLocaleString("en-US")} ៛ at {x.rate}</span></span>
+        </div>
+        <div className="px-4 pb-3 text-[10px] text-slate-400">Demo payslip — fake employee. Worked {x.worked}/{x.base} days{x.attDemo ? " · demo attendance" : " · from face-scan attendance"}.</div>
+      </div>
+    </div>
+  );
+}
+
+/* Payroll tile (Gamini 2026-12-21): Payroll Management (generate + activity feed) → Review = the department view below. */
+export default function PayrollPage({ onBack }) {
+  const [sp] = useSearchParams();
+  const navigate = useNavigate();
+  const b = sp.get("batch");
+  if (!b) return <PayrollManage onBack={onBack} />;
+  const [ym, group, period, dept] = b.split(".").map(decodeURIComponent);
+  return <Payroll batch={{ ym, group, period, dept: dept || "" }} onManage={() => navigate("/dashboard/payroll")} />;
+}
+
+function Payroll({ batch, onManage }) {
   const navigate = useNavigate();
   const [info, setInfo] = useState(null);       // GET ?ym
   const [ctx, setCtx] = useState(null);         // month inputs
-  const [ym, setYm] = useState("");
-  const [group, setGroup] = useState("direct");
-  const [period, setPeriod] = useState("");
+  const [ym, setYm] = useState(batch?.ym || "");
+  const [group, setGroup] = useState(batch?.group || "direct");
+  const [period, setPeriod] = useState(batch?.period || "");
   const [open, setOpen] = useState({});
   const [frozen, setFrozen] = useState({});     // dept → lines from the run
   const [signer, setSigner] = useState(SIGNERS[0].name);
@@ -126,21 +176,22 @@ export default function Payroll() {
 
   const loadInfo = useCallback((m) => fetch(`${API_RUNS}?ym=${m}`).then((r) => r.json()).then((d) => { if (!d.ok) throw new Error(d.error); setInfo(d); return d; }), []);
 
-  useEffect(() => { setYm(new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7)); }, []); // Phnom Penh month
+  useEffect(() => { if (!batch) setYm(new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7)); }, [batch]); // Phnom Penh month
   useEffect(() => {
     if (!ym) return;
     setErr(""); setCtx(null); setFrozen({}); setOpen({});
     Promise.all([loadInfo(ym), loadMonth(ym)]).then(([, c]) => setCtx(c)).catch((e) => setErr(`Could not load payroll — ${e.message}`));
   }, [ym, loadInfo]);
 
-  const settings = info?.settings;
+  const batchDoc = batch && info?.batches?.find((x) => x.group === group && x.period === period && (x.dept || "") === (batch.dept || ""));
+  const settings = useMemo(() => (info?.settings && batchDoc?.rate ? { ...info.settings, rate: batchDoc.rate } : info?.settings), [info, batchDoc]);
   const periods = useMemo(() => (settings ? (settings.schedule[group] === "twice" ? ["p1", "p2"] : ["m"]) : []), [settings, group]);
   useEffect(() => { if (periods.length && !periods.includes(period)) setPeriod(periods[0]); }, [periods, period]);
   const pay = info?.payments?.find((p) => p.group === group && p.period === period);
   const billed = pay && pay.bill_status !== "draft";
 
   const lines = useMemo(() => (ctx && settings && period ? buildLines(ctx, group, period, settings) : []), [ctx, settings, group, period]);
-  const blocks = useMemo(() => (ctx ? byDept(lines, ctx.depts) : []), [lines, ctx]);
+  const blocks = useMemo(() => (ctx ? byDept(lines, ctx.depts).filter((b) => !batch?.dept || b.dept === batch.dept) : []), [lines, ctx, batch]);
   const runOf = useCallback((dept) => info?.runs?.find((r) => r.group === group && r.period === period && r.dept === dept), [info, group, period]);
   const groupDoc = info?.groups?.find((g) => g.group === group && g.period === period);
 
@@ -187,6 +238,30 @@ export default function Payroll() {
       return d;
     } catch (e) { alert("Network problem — try again."); } finally { setBusy(""); }
   };
+  const wf = useMemo(() => {
+    const ok = (st) => rows.length > 0 && rows.every((r) => st.includes(r.status));
+    const gm = !!batchDoc?.hist || (batch?.dept ? ok(["approved"]) : !!groupDoc);
+    const hr = gm || ok(["checked", "approved"]);
+    const paid = !!batchDoc?.hist || !!batchDoc?.paid_at || /Paid/.test(pay?.bill_status || "");
+    return { prepared: true, hr, gm, paid };
+  }, [rows, batchDoc, batch, groupDoc, pay]);
+  const bulk = async (kind) => {
+    setBusy(kind);
+    const post = (body) => fetch(API_RUNS, json({ ym, group, period, by: signer, ...body })).then((r) => r.json()).catch(() => ({ ok: false, error: "Network problem — try again." }));
+    try {
+      let res = [];
+      if (kind === "hr") res = await Promise.all(rows.filter((r) => r.status === "draft").map((r) => post({ action: "check", dept: r.dept, lines: r.lines, totals: r.live })));
+      if (kind === "gm") {
+        res = await Promise.all(rows.filter((r) => r.status !== "approved").map((r) => post({ action: "approve", dept: r.dept, ...(r.status === "draft" ? { lines: r.lines, totals: r.live } : {}) })));
+        if (!batch?.dept && res.every((d) => d.ok)) res.push(await post({ action: "approve_group", depts: rows.map((r) => r.dept) }));
+      }
+      if (kind === "paid") res = [await post({ action: "mark_paid", dept: batch?.dept || "" })];
+      const bad = res.find((d) => !d.ok);
+      if (bad) alert(bad.error || "Could not save");
+      setFrozen({});
+      await loadInfo(ym);
+    } finally { setBusy(""); }
+  };
   const deptAct = (r, action) => act(`${r.dept}:${action}`, { action, dept: r.dept, ...(action === "check" || (action === "approve" && r.status === "draft") ? { lines: r.lines, totals: r.live } : {}) });
 
   const groupOut = (view) => {
@@ -223,7 +298,25 @@ export default function Payroll() {
 
   return (
     <div className="fixed inset-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden">
-      <div className="px-6 lg:px-8 py-2.5 border-b border-slate-100 flex items-center bg-white shrink-0">
+      {batch && (
+        <div className="px-4 lg:px-6 py-2.5 bg-[#0b1530] text-white flex flex-wrap items-center gap-3 shrink-0">
+          <button onClick={onManage} className="flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold hover:bg-white/20"><ArrowLeft size={14} /> Payroll Management</button>
+          <div className="min-w-0">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-200">Review batch · {ym && ymLabel(ym)}</div>
+            <div className="text-lg font-black leading-tight">{batchDoc?.identity || `TFC-${(batch.dept || group).toUpperCase().replace(/&/g, "AND").replace(/[^A-Z0-9]+/g, "-")}`} <span className="text-sm font-bold text-indigo-200">· {PERIOD_NAME[period] || PERIOD_LABEL[period]}</span></div>
+          </div>
+          <div className="rounded-xl bg-white px-3 py-1.5"><StepDots steps={wf} big /></div>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            {batchDoc?.flagged?.length > 0 && <span className="rounded-lg bg-amber-500/20 px-2 py-1 text-[11px] font-bold text-amber-200" title="Generated with the attendance bypass">⚑ {batchDoc.flagged.length} staff with pending attendance</span>}
+            {batchDoc?.hist && <span className="rounded-lg bg-white/10 px-2 py-1 text-[11px] font-bold text-indigo-100">Imported history · paid {batchDoc.totals?.people} staff · {money0(batchDoc.totals?.net)}</span>}
+            {!batchDoc?.hist && !wf.hr && <button disabled={!!busy || billed || !rows.length} onClick={() => bulk("hr")} className="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-black hover:bg-blue-400">{busy === "hr" ? "Checking…" : "HR check all"}</button>}
+            {!batchDoc?.hist && wf.hr && !wf.gm && <button disabled={!!busy || billed} onClick={() => bulk("gm")} className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-black hover:bg-emerald-400">{busy === "gm" ? "Approving…" : "GM approve"}</button>}
+            {!batchDoc?.hist && wf.gm && !wf.paid && <button disabled={!!busy} onClick={() => bulk("paid")} className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-black hover:bg-amber-400">{busy === "paid" ? "Saving…" : "Mark paid"}</button>}
+            {wf.paid && <span className="flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2 py-1 text-xs font-black text-emerald-300"><CheckCircle2 size={14} /> Paid</span>}
+          </div>
+        </div>
+      )}
+      <div className={`px-6 lg:px-8 py-2.5 border-b border-slate-100 flex items-center bg-white shrink-0 ${batch ? "hidden" : ""}`}>
         <div>
           <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase">Payroll <span className="text-slate-400 font-bold normal-case text-sm">បៀវត្សរ៍</span></h2>
           <div className="text-xs text-slate-400">{COMPANY} · Direct = production workers, paid twice · Indirect = office staff, paid once</div>
@@ -231,7 +324,7 @@ export default function Payroll() {
       </div>
 
       <div className="px-4 lg:px-6 py-2 border-b border-slate-100 bg-white shrink-0 flex flex-wrap items-center gap-2">
-        {["direct", "indirect"].map((g) => (
+        {!batch && <>{["direct", "indirect"].map((g) => (
           <button key={g} onClick={() => setGroup(g)} className={`px-3 py-1 rounded-lg text-sm font-bold leading-tight ${group === g ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100"}`}>
             <div className={`text-[9px] font-normal ${group === g ? "text-indigo-100" : "text-slate-400"}`}>{GROUP_KM[g]}</div>{GROUP_LABEL[g]} ({counts[g]})
           </button>
@@ -248,7 +341,8 @@ export default function Payroll() {
               </button>
             );
           })}
-        </div>
+        </div></>}
+        {batch && <span className="text-sm font-black text-slate-700">{GROUP_LABEL[group]}{batch.dept ? ` · ${batch.dept}` : ""} · {PERIOD_NAME[period] || PERIOD_LABEL[period]} · {ym && ymLabel(ym)}</span>}
         <label className="flex items-center gap-1 text-xs text-slate-500">By
           <select value={signer} onChange={(e) => setSigner(e.target.value)} className={inputCls}>{SIGNERS.map((s) => <option key={s.name} value={s.name}>{s.name} · {s.role}</option>)}</select>
         </label>
