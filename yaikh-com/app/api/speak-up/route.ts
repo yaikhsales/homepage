@@ -47,6 +47,8 @@ export async function GET(req: Request) {
     const filter: Record<string, unknown> = {};
     if (status) filter.status = status;
     if (category) filter.category = category;
+    // The build's self-test grievance ("Speak Up smoke-test") showed in the demo list (audit 2026-12-21).
+    filter.subject = { $not: /smoke-?test|build verification/i };
 
     const docs = await db
       .collection(COLLECTION)

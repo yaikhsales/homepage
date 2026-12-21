@@ -11,6 +11,7 @@ import {
 import GeneralAIAgent from "../general-ag";
 import BotModules from "../chatbot/bot-modules";
 import { useTranslation } from "../translate/TranslationContext";
+import { addRequest } from "./store";
 
 const RequestWorkerForm = ({ onBack }) => {
   const navigate = useNavigate();
@@ -23,7 +24,8 @@ const RequestWorkerForm = ({ onBack }) => {
   }, []);
 
   const [formData, setFormData] = useState({
-    requestor: "Testuser",
+    requestor: "Sok Dara · Sewing Line 2 supervisor",
+    numberOfWorkers: "4",
     department: "",
     gender: "",
     shift: "",
@@ -99,10 +101,12 @@ const RequestWorkerForm = ({ onBack }) => {
       return;
     }
 
-    // Handle form submission
-    console.log("Form submitted:", formData);
-    // You can add API call here
+    // Demo: the request goes into the browser's request list (see ./store) and the list opens on it.
+    const row = addRequest(formData);
+    setSent(row.no);
+    setTimeout(() => navigate("/dashboard/temp-worker-request/list"), 1400);
   };
+  const [sent, setSent] = useState("");
 
   return (
     <div className="fixed inset-0 bg-slate-100 flex flex-col animate-in fade-in duration-500 z-[200]">
@@ -124,7 +128,7 @@ const RequestWorkerForm = ({ onBack }) => {
               title={t("home")}
             >
               <img
-                src="/logo.jpg"
+                src={`${process.env.PUBLIC_URL || ""}/logo.jpg`}
                 alt={t("home")}
                 className="w-full h-full object-cover"
               />
@@ -205,6 +209,28 @@ const RequestWorkerForm = ({ onBack }) => {
                     <ChevronDown
                       className="absolute right-6 text-slate-300 pointer-events-none"
                       size={16}
+                    />
+                  </div>
+                </div>
+
+                {/* Row: Number of workers */}
+                <div className="grid grid-cols-3 min-h-[64px]">
+                  <div className="bg-slate-50/50 p-6 flex items-center border-r border-slate-100">
+                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                      Number of workers
+                    </label>
+                  </div>
+                  <div className="col-span-2 p-4 flex items-center">
+                    <input
+                      type="number"
+                      min="1"
+                      max="200"
+                      name="numberOfWorkers"
+                      value={formData.numberOfWorkers}
+                      onChange={handleChange}
+                      className="w-full bg-transparent border-none text-sm font-bold text-slate-700 outline-none focus:ring-0"
+                      required
                     />
                   </div>
                 </div>
@@ -350,9 +376,10 @@ const RequestWorkerForm = ({ onBack }) => {
                     <div className="w-8 h-8 rounded-full bg-slate-300 border-2 border-white"></div>
                   </div>
                   <span className="text-[10px] font-bold uppercase tracking-widest">
-                    Requires 2 Approvals
+                    HR check → HR approval → GM
                   </span>
                 </div>
+                {sent && <span className="text-sm font-bold text-emerald-700">{sent} sent to HR check — opening the request list…</span>}
                 <button
                   type="submit"
                   className="px-10 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase text-[10px] tracking-widest hover:bg-blue-700 hover:shadow-2xl hover:shadow-blue-200 transition-all flex items-center gap-3 active:scale-95 shadow-xl shadow-blue-100"

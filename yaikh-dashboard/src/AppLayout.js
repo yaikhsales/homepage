@@ -248,11 +248,26 @@ const AppLayout = () => {
     setShowDragon(false);
   };
 
+  // A sub-menu page (/dashboard/submenu/<id>) gets its tiles from router state, which a refresh, a shared link
+  // or Back drops — Org Chart, Temporary Worker, Training, Gate Pass… then said "No modules available"
+  // (audit 2026-12-21). Rebuild the tiles from the module's own definition, in place.
+  useEffect(() => {
+    const m = location.pathname.match(/^\/dashboard\/submenu\/([^/]+)\/?$/);
+    if (!m || location.state?.cards) return;
+    const id = decodeURIComponent(m[1]);
+    let mod = null;
+    DASHBOARD_DATA.forEach((sec) => (sec.groups || []).forEach((g) => (g.modules || []).forEach((x) => {
+      if (!mod && x.id === id && String(x.demoType || "").startsWith("SUBMENU")) mod = x;
+    })));
+    if (mod) handleModuleClick(mod, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname, location.state]);
+
   const handleDragonFireComplete = () => {
     // No longer needed - missile just stops and exits
   };
 
-  const handleModuleClick = (module) => {
+  const handleModuleClick = (module, opts) => {
     // Management Dashboard / SOP / System Analysis belong to the green
     // Big Brain (yai2), not a department PA — open it alongside navigation.
     if (module && BIG_BRAIN_TITLES.has(module.title)) {
@@ -814,7 +829,7 @@ const AppLayout = () => {
           ? [...cards, { title: "Live data", icon: "Table2", color: "bg-sky-600 text-white", action: `/dashboard/${live}` }]
           : cards;
 
-        navigate(`/dashboard/submenu/${id}`, { state: { title, cards: cardsWithLive } });
+        navigate(`/dashboard/submenu/${id}`, { state: { title, cards: cardsWithLive }, replace: !!opts?.replace });
       } else if (demoType === "VIEW_4DP") navigate("/dashboard/4dp/master-plan"); // topics left, Gantt right
       else if (demoType === "GRID_TRAINING") navigate("/dashboard/training");
       else if (demoType === "VIEW_TICKET_CUSTOM") navigate("/dashboard/ticket");

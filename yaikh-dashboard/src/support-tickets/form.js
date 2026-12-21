@@ -5,7 +5,6 @@ import {
   ChevronDown,
   MessageCircle,
   Video,
-  FileText,
 } from "lucide-react";
 import GeneralAIAgent from "../general-ag";
 import { useTranslation } from "../translate/TranslationContext";
@@ -114,15 +113,6 @@ const SupportTicketForm = ({ onClose, onSubmit, initialData = null }) => {
               title="Video Training"
             >
               <Video size={20} className="text-blue-600" />
-            </button>
-            <button
-              onClick={() =>
-                setSelectedDocument("/assets/report-training/form.pdf")
-              }
-              className="p-2 hover:bg-slate-200 rounded-lg transition-colors flex items-center justify-center shrink-0 border border-slate-300"
-              title="Report Training"
-            >
-              <FileText size={20} className="text-blue-600" />
             </button>
             <button
               onClick={onClose}

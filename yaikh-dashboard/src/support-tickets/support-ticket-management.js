@@ -6,7 +6,6 @@ import {
   X,
   MessageCircle,
   Video,
-  FileText,
   Plus,
   RefreshCw,
   AlertTriangle,
@@ -252,7 +251,7 @@ const SupportTicketManagement = ({ onBack, currentUser }) => {
       <div className="flex-1 flex flex-col overflow-hidden bg-gray-100">
         {/* Top Navigation */}
         <div className="bg-white border-b border-gray-200 p-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               onClick={() => (onBack ? onBack() : navigate(-1))}
               className="px-4 py-2 bg-gray-700 text-white rounded-lg font-semibold hover:bg-gray-800 transition-colors"
@@ -260,7 +259,7 @@ const SupportTicketManagement = ({ onBack, currentUser }) => {
               {t("back")}
             </button>
 
-            <div className="flex gap-2 absolute left-1/2 transform -translate-x-1/2">
+            <div className="flex gap-2 mx-auto">
               <button
                 onClick={() => setActiveView("list")}
                 className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
@@ -319,15 +318,6 @@ const SupportTicketManagement = ({ onBack, currentUser }) => {
                 title="Video Training"
               >
                 <Video size={20} className="text-blue-600" />
-              </button>
-              <button
-                onClick={() =>
-                  setSelectedDocument("/assets/report-training/support-ticket-management.pdf")
-                }
-                className="p-2 hover:bg-slate-200 rounded-lg border border-slate-300"
-                title="Report Training"
-              >
-                <FileText size={20} className="text-blue-600" />
               </button>
             </div>
           </div>
