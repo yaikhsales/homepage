@@ -70,7 +70,8 @@ async function daysFor(db: Db, people: Person[], from: string, to: string, ctx: 
     const end = to < today ? to : today;
     for (let d = start; d <= end; d = addDays(d, 1)) {
       if (have.has(`${p.no}|${d}`)) continue;
-      const day = makeDay(p, d, shift, mach, HOLI, mine, today, now);
+      // Demo sim (Gamini 2026-12-21): today is a full simulated day too — every scan of the day, the same each time.
+      const day = makeDay(p, d, shift, mach, HOLI, mine, today, d === today ? 2880 : now);
       if (!day) continue;
       if (d === today) live.push({ ...day, today: true }); else fresh.push(day);
     }
@@ -180,7 +181,7 @@ async function hubCompute(db: Db, org: Org, from: string, to: string, ctx: { shi
       const back = gt.back_at || (d.out ? String(d.out) : null);
       if (back) r.pass_h = num("pass_h") + Math.max(0, gpMin(back) - gpMin(gt.out_at)) / 60;
     }
-    if (st === "absent" && !d.today) { r.absent = num("absent") + 1; r.absent_h = num("absent_h") + shiftHours(d.shift as Shift); absent.push({ ...who }); }
+    if (st === "absent" && !d.pending_today) { r.absent = num("absent") + 1; r.absent_h = num("absent_h") + shiftHours(d.shift as Shift); absent.push({ ...who }); }
   }
   const out = org.people.map((p) => {
     const r = rows.get(p.no) || {};
@@ -213,8 +214,7 @@ async function dailyReport(db: Db, from: string, to: string) {
   const people = org.people as unknown as Person[];
   const start = mondayOf(from) < from ? mondayOf(from) : from;
   const days = await daysFor(db, people, start, to, ctx);
-  const now = nowPP(); const today = todayPP();
-  const shiftOf = (d: Record<string, unknown>) => {
+    const shiftOf = (d: Record<string, unknown>) => {
     const s = d.shift as Shift; const full = ctx.shifts.find((x) => x.id === s?.id) || FALLBACK_SHIFTS.find((x) => x.id === s?.id);
     return { ...(full || {}), ...s, breaks: full?.breaks || [] } as Shift;
   };
@@ -227,7 +227,7 @@ async function dailyReport(db: Db, from: string, to: string) {
     const no = String(d.employee_no); const date = String(d.date);
     const wk = `${no}|${mondayOf(date)}`;
     const worked = Number(d.worked_h) || 0; const ot = Number(d.ot_h) || 0;
-    weekSum.set(wk, r2((weekSum.get(wk) || 0) + worked));
+    weekSum.set(wk, r2((weekSum.get(wk) || 0) + worked + ot)); // weekly = every hour scanned (regular + OT)
     if (date < from) continue;
     const sh = shiftOf(d); const r = hseed(`cam:${no}:${date}`);
     const st = String(d.status); const lv = d.leave as { type: string; half_day: string | null } | null;
@@ -235,9 +235,8 @@ async function dailyReport(db: Db, from: string, to: string) {
     const br = (sh.breaks || [])[0];
     if (d.in && br) {
       const lo = toMin(br.from) + Math.floor(r() * 7); const li = toMin(br.to) - 3 - Math.floor(r() * 12);
-      const inM = toMin(String(d.in)); const outM = d.out ? toMin(String(d.out)) : null;
-      const reached = date < today || now >= lo;
-      if (inM < toMin(br.from) && (outM == null ? reached : outM > toMin(br.to))) { lunch_out = hm(lo); if (date < today || now >= li) lunch_in = hm(li); }
+      const inM = toMin(String(d.in)); const outM = d.out ? toMin(String(d.out)) : toMin(sh.end);
+      if (inM < toMin(br.from) && outM > toMin(br.to)) { lunch_out = hm(lo); lunch_in = hm(li); }
     }
     if (ot > 0 && d.out) { evening_out = hm(toMin(sh.end) + Math.floor(r() * 3)); ot_in = hm(toMin(sh.end) + 4 + Math.floor(r() * 6)); ot_out = String(d.out); }
     let paid = 0;

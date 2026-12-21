@@ -44,8 +44,9 @@ export default function AttendanceHub() {
   const navigate = useNavigate();
   const [sp, setSp] = useSearchParams();
   const view = sp.get("view");
-  const [tab, setTabState] = useState(view === "daily" || view === "logs" ? "daily" : "direct");
-  const setTab = (k) => { setTabState(k); const n = new URLSearchParams(sp); if (k === "daily") n.set("view", "daily"); else n.delete("view"); setSp(n, { replace: true }); };
+  // Gamini 2026-12-21: the Attendance app opens on the AI CAM daily report; ?view=hub opens the KPI hub (Direct / Indirect / Gate passes).
+  const [tab, setTabState] = useState(view === "hub" ? "direct" : view === "gp" ? "gp" : view === "indirect" ? "indirect" : "daily");
+  const setTab = (k) => { setTabState(k); const n = new URLSearchParams(sp); n.set("view", k === "daily" ? "daily" : k === "direct" ? "hub" : k); setSp(n, { replace: true }); };
   const [mode, setMode] = useState("day");
   const [date, setDate] = useState(ppToday());
   const [data, setData] = useState(null);

@@ -15,8 +15,11 @@ const ppToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 1
 const addDays = (s, n) => new Date(Date.parse(`${s}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const hhmm = (h) => { if (!h) return "00:00"; const m = Math.round(Number(h) * 60); return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
 const dShort = (s) => { const d = new Date(`${s}T00:00:00Z`); return `${String(d.getUTCDate()).padStart(2, "0")} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const tv = (v) => (v && typeof v === "object" ? `${v.t} (avg ${v.n}×)` : v || "");
 const dd = (n) => `${Math.round(Number(n) * 10) / 10}d`;
 const LEAVE_EN = { annual: "Annual leave", sick: "Sick leave", special: "Special leave", maternity: "Maternity leave", unpaid: "Unpaid leave" };
+const toM = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + m; };
+const fromM = (m) => { const x = Math.round(m); return `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`; };
 const SEX = (s) => { const x = String(s || "").toLowerCase(); return x.startsWith("f") ? "F" : x.startsWith("m") ? "M" : "—"; };
 
 function Dropdown({ label, icon: Icon, items, dark, left }) {
@@ -65,9 +68,11 @@ function EmployeeCard({ p, kind, date, multi }) {
 }
 
 function T({ v, tone = "text-slate-700", sub }) {
+  const avg = v && typeof v === "object";
   return (
     <div className="flex flex-col items-center">
-      <span className={`font-mono text-[12px] ${v ? tone : "text-slate-300"}`}>{v || "-"}</span>
+      <span className={`font-mono text-[12px] ${v ? tone : "text-slate-300"}`}>{avg ? v.t : v || "-"}</span>
+      {avg && <span className="text-[9px] font-bold text-slate-400">avg · {v.n}×</span>}
       {sub && <span className="text-[9px] font-bold text-amber-600">{sub}</span>}
     </div>
   );
@@ -101,8 +106,8 @@ function StatusSpan({ r }) {
   if (r.status === "leave") { cls = "bg-violet-50 text-violet-700 border-violet-200"; text = `On leave · ${LEAVE_EN[r.leave_type] || r.leave_type || ""}`; }
   else if (r.status === "holiday") { cls = "bg-sky-50 text-sky-700 border-sky-200"; text = `Public holiday${r.holiday ? ` · ${r.holiday}` : ""}`; }
   else if (r.status === "dayoff") text = "Day off";
-  else if (r.status === "absent" && r.today) { cls = "bg-amber-50 text-amber-700 border-amber-200"; text = "Not scanned in yet"; }
   else if (r.status === "absent") { cls = "bg-rose-50 text-rose-700 border-rose-200"; text = "Absent · no face scan"; }
+  else if (r.status === "range") { cls = r.absent ? "bg-rose-50 text-rose-700 border-rose-200" : "bg-violet-50 text-violet-700 border-violet-200"; text = [r.leave ? `On leave ${r.leave}d` : "", r.absent ? `Absent ${r.absent}d` : "", r.holiday ? `Holiday ${r.holiday}d` : ""].filter(Boolean).join(" · ") || "No scans"; }
   return <span className={`inline-flex px-3 py-1 rounded-full border text-[11px] font-black uppercase tracking-wide ${cls}`}>{text}</span>;
 }
 
@@ -146,13 +151,29 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
     if (!data) return [];
     if (data.kind === "logs") return (data.logs || []).filter((e) => keep(e.no));
     const order = new Map((data.people || []).map((p, i) => [p.no, i]));
-    return (data.rows || []).filter((r) => keep(r.no) && r.status !== "dayoff").sort((a, b) => a.date.localeCompare(b.date) || (order.get(a.no) - order.get(b.no)));
-  }, [data, keep]);
+    const rows = (data.rows || []).filter((r) => keep(r.no) && r.status !== "dayoff");
+    if (applied.from === applied.to) return rows.sort((a, b) => order.get(a.no) - order.get(b.no));
+    // A date range: one row per person, every hours column summed over the range; times = average scan time (n scans).
+    const by = new Map();
+    for (const r of rows.sort((a, b) => a.date.localeCompare(b.date))) { if (!by.has(r.no)) by.set(r.no, []); by.get(r.no).push(r); }
+    const avg = (xs) => { const v = xs.filter(Boolean).map(toM); if (!v.length) return null; return { t: fromM(v.reduce((a, b) => a + b, 0) / v.length), n: v.length }; };
+    return [...by.entries()].sort((a, b) => order.get(a[0]) - order.get(b[0])).map(([no, rs]) => {
+      const sum = (k) => Math.round(rs.reduce((a, r) => a + (Number(r[k]) || 0), 0) * 100) / 100;
+      const scans = rs.filter((r) => r.status === "present" || r.status === "late");
+      const last = rs[rs.length - 1];
+      return {
+        no, date: last.date, range: true, status: scans.length ? "present" : "range", days: scans.length,
+        leave: rs.filter((r) => r.status === "leave").length, absent: rs.filter((r) => r.status === "absent").length, holiday: rs.filter((r) => r.status === "holiday").length,
+        in: avg(scans.map((r) => r.in)), lunch_out: avg(scans.map((r) => r.lunch_out)), lunch_in: avg(scans.map((r) => r.lunch_in)), out: avg(scans.map((r) => r.out)), ot_in: avg(scans.map((r) => r.ot_in)), ot_out: avg(scans.map((r) => r.ot_out)),
+        late_min: sum("late_min"), late_days: rs.filter((r) => r.late_min > 0).length, early_min: sum("early_min"),
+        worked_h: sum("worked_h"), paid_h: sum("paid_h"), ot_h: sum("ot_h"), total_h: sum("total_h"), week: last.week, week_h: last.week_h,
+      };
+    });
+  }, [data, keep, applied.from, applied.to]);
   const per = Number(applied.per) || 50;
   const pages = Math.max(1, Math.ceil(list.length / per));
   const shown = list.slice((page - 1) * per, page * per);
   const multi = applied.from !== applied.to;
-  const peopleCount = useMemo(() => new Set(list.map((r) => r.no)).size, [list]);
 
   const apply = () => setApplied({ ...form });
   const reset = (patch) => { const f = { ...form, ...patch }; setForm(f); setApplied(f); };
@@ -163,7 +184,7 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
     if (data.kind === "logs") {
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(list.map((e) => { const p = byNo.get(e.no) || {}; return { Date: e.date, Time: e.time, "Employee no": e.no, Name: p.name, Department: p.dept, Line: p.line || "", Event: e.kind, Direction: e.dir, Camera: e.camera, "Match %": e.confidence }; })), "Face-scan logs");
     } else {
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(list.map((r) => { const p = byNo.get(r.no) || {}; const al = data.leave?.[r.no]; const intern = kindOf(r.no) === "intern"; return { Date: r.date, "Employee no": r.no, Name: p.name, Department: p.dept, Line: p.line || "", Status: r.status, "Morning in": r.in || "", "Lunch out": r.lunch_out || "", "Lunch in": r.lunch_in || "", "Evening out": r.out || "", "OT in": r.ot_in || "", "OT out": r.ot_out || "", "Actual work hrs": hhmm(r.worked_h), "Paid hrs": hhmm(r.paid_h), [`Week ${r.week} hrs`]: hhmm(r.week_h), "AL accrued": intern ? "N/A" : al?.accrued, "AL taken": intern ? "N/A" : al?.taken, "AL deductions": intern ? "N/A" : al?.deductions, "AL available": intern ? "N/A" : al?.available, "Total hours": hhmm(r.total_h), "Total OT": hhmm(r.ot_h) }; })), "Daily report");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(list.map((r) => { const p = byNo.get(r.no) || {}; const al = data.leave?.[r.no]; const intern = kindOf(r.no) === "intern"; return { Date: r.date, "Employee no": r.no, Name: p.name, Department: p.dept, Line: p.line || "", Status: r.status, "Morning in": tv(r.in), "Lunch out": tv(r.lunch_out), "Lunch in": tv(r.lunch_in), "Evening out": tv(r.out), "OT in": tv(r.ot_in), "OT out": tv(r.ot_out), "Actual work hrs": hhmm(r.worked_h), "Paid hrs": hhmm(r.paid_h), [`Week ${r.week} hrs`]: hhmm(r.week_h), "AL accrued": intern ? "N/A" : al?.accrued, "AL taken": intern ? "N/A" : al?.taken, "AL deductions": intern ? "N/A" : al?.deductions, "AL available": intern ? "N/A" : al?.available, "Total hours": hhmm(r.total_h), "Total OT": hhmm(r.ot_h) }; })), "Daily report");
     }
     XLSX.writeFile(wb, `ai-cam-${data.kind}-${applied.from}${multi ? `_${applied.to}` : ""}.xlsx`);
   };
@@ -171,7 +192,7 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
     if (!data) return;
     const ws = data.kind === "logs"
       ? XLSX.utils.json_to_sheet(list.map((e) => ({ date: e.date, time: e.time, employee_no: e.no, name: byNo.get(e.no)?.name, event: e.kind, dir: e.dir, camera: e.camera, match: e.confidence })))
-      : XLSX.utils.json_to_sheet(list.map((r) => ({ date: r.date, employee_no: r.no, name: byNo.get(r.no)?.name, in: r.in, lunch_out: r.lunch_out, lunch_in: r.lunch_in, out: r.out, ot_in: r.ot_in, ot_out: r.ot_out, worked_h: r.worked_h, paid_h: r.paid_h, ot_h: r.ot_h })));
+      : XLSX.utils.json_to_sheet(list.map((r) => ({ date: r.date, employee_no: r.no, name: byNo.get(r.no)?.name, in: tv(r.in), lunch_out: tv(r.lunch_out), lunch_in: tv(r.lunch_in), out: tv(r.out), ot_in: tv(r.ot_in), ot_out: tv(r.ot_out), worked_h: r.worked_h, paid_h: r.paid_h, ot_h: r.ot_h })));
     const blob = new Blob([XLSX.utils.sheet_to_csv(ws)], { type: "text/csv" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `ai-cam-${data.kind}-${applied.from}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
@@ -267,13 +288,13 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
                   return (
                     <tr key={`${r.no}|${r.date}`} className="border-t border-slate-100 hover:bg-indigo-50/30 align-middle">
                       <td className="px-2 py-2 text-center text-[12px] font-bold text-slate-500">{(page - 1) * per + i + 1}</td>
-                      <td className="px-2 py-1.5"><EmployeeCard p={p} kind={kind} date={r.date} multi={multi} /></td>
+                      <td className="px-2 py-1.5"><EmployeeCard p={p} kind={kind} date={r.date} multi={false} />{r.range && <div className="text-[10px] font-bold text-indigo-600 mt-0.5 pl-1">{r.days} day{r.days === 1 ? "" : "s"} scanned{r.leave ? ` · leave ${r.leave}d` : ""}{r.absent ? ` · absent ${r.absent}d` : ""}</div>}</td>
                       {scans ? (
                         <>
-                          <td className="px-2 text-center bg-indigo-50/20"><T v={r.in} tone={r.late_min ? "text-amber-600 font-bold" : "text-slate-700"} sub={r.late_min ? `+${r.late_min}m late` : r.missing === "in" ? "missing" : ""} /></td>
+                          <td className="px-2 text-center bg-indigo-50/20"><T v={r.in} tone={r.late_min ? "text-amber-600 font-bold" : "text-slate-700"} sub={r.range ? (r.late_days ? `late ${r.late_days}d · ${r.late_min}m` : "") : r.late_min ? `+${r.late_min}m late` : r.missing === "in" ? "missing" : ""} /></td>
                           <td className="px-2 text-center bg-indigo-50/20"><T v={r.lunch_out} /></td>
                           <td className="px-2 text-center bg-violet-50/20"><T v={r.lunch_in} /></td>
-                          <td className="px-2 text-center bg-violet-50/20"><T v={r.out} tone={r.early_min ? "text-rose-600 font-bold" : "text-slate-700"} sub={r.early_min ? `-${r.early_min}m early` : r.missing === "out" ? "missing" : ""} /></td>
+                          <td className="px-2 text-center bg-violet-50/20"><T v={r.out} tone={r.early_min ? "text-rose-600 font-bold" : "text-slate-700"} sub={r.range ? "" : r.early_min ? `-${r.early_min}m early` : r.missing === "out" ? "missing" : ""} /></td>
                           <td className="px-2 text-center bg-fuchsia-50/20"><T v={r.ot_in} tone="text-fuchsia-700" /></td>
                           <td className="px-2 text-center bg-fuchsia-50/20"><T v={r.ot_out} tone="text-fuchsia-700" /></td>
                         </>
@@ -339,8 +360,8 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
         </div>
         <div className="flex items-center gap-2 pt-2 text-[12px] text-slate-500 shrink-0">
           <ClipboardList size={14} className="text-slate-400" />
-          <span>Showing {list.length ? (page - 1) * per + 1 : 0} to {Math.min(page * per, list.length)} of {list.length} {data?.kind === "logs" ? "scans" : multi ? "records" : "employees"}</span>
-          {data?.kind === "daily" && multi && <span className="text-slate-400">· {peopleCount} employees</span>}
+          <span>Showing {list.length ? (page - 1) * per + 1 : 0} to {Math.min(page * per, list.length)} of {list.length} {data?.kind === "logs" ? "scans" : "employees"}</span>
+          {data?.kind === "daily" && multi && <span className="text-slate-400">· {applied.from} → {applied.to}, hours summed</span>}
           <div className="ml-auto flex items-center gap-1">
             <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="px-2.5 py-1 rounded-md border border-slate-200 bg-white disabled:opacity-40">‹ Prev</button>
             <span className="px-2 font-bold text-slate-700">{page} / {pages}</span>
