@@ -44,7 +44,7 @@ export function LocationMap({ building, highlight, pickBlock, onPick, picked }) 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">{sewing.map((l) => {
           const ms = s.machines.filter((m) => m.building === building && m.line === l); const hit = hm && hm.building === building && hm.line === l; const down = ms.filter((m) => m.state !== "Normal").length;
           return <div key={l} ref={hit ? hiRef : undefined} className={"rounded-xl border-2 p-2 " + (hit ? "border-orange-500 bg-orange-50 ring-4 ring-orange-300 animate-pulse" : "border-[#dfe8f5] bg-white")}>
-            <div className="font-extrabold text-[#243650]">{l}</div><div className="text-[12px] text-slate-500">{ms.length} machines{down ? <span className="text-red-600 font-semibold"> · {down} down</span> : null}</div>
+            <div className="font-extrabold text-[#243650]">{l}</div><div className="text-[12px] text-slate-500">{`${ms.length} machines`}{down ? <span className="text-red-600 font-semibold"> · {down} down</span> : null}</div>
             {hit && <div className="mt-1 text-[12px] font-bold text-orange-700">Station {hm.station}</div>}</div>;
         })}</div>
       </div>}

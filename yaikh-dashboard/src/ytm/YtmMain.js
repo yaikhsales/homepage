@@ -67,7 +67,7 @@ export function Dashboard() {
         <TileGrid>{DASH_TILES.map(([to, icon, t, km]) => <Tile key={to} to={to} icon={icon} title={t} km={km} />)}</TileGrid>
       </div>
       <div className="grid grid-cols-1 2xl:grid-cols-3 gap-4 mt-4">
-        <Card title="Current Broken Machine" className="2xl:col-span-2" pad={false} right={<span className="text-[12px] text-slate-500">{open.length} machines down · tap a row to act</span>}>
+        <Card title="Current Broken Machine" className="2xl:col-span-2" pad={false} right={<span className="text-[12px] text-slate-500">{`${open.length} machines down · tap a row to act`}</span>}>
           <div className="overflow-x-auto"><table className="w-full text-[12.5px]"><thead><tr className="text-left text-[11px] uppercase text-slate-500 bg-slate-50">{["Machine No", "Subtype", "Reported By", "Status", "Location"].map((h) => <th key={h} className="px-4 py-2 whitespace-nowrap">{h}</th>)}</tr></thead>
             <tbody>{open.length === 0 ? <tr><td colSpan={5}><Empty>No broken machines right now. 🎉</Empty></td></tr> : open.map((r) => { const m = mOf(r.machine); return (
               <tr key={r.id} onClick={() => setRep(r)} className="border-t border-slate-100 hover:bg-orange-50 cursor-pointer">
@@ -153,7 +153,7 @@ export function BuildingLayout() {
       <div className="flex flex-wrap items-start justify-between gap-4"><div><div className="text-[22px] md:text-[30px] text-lime-400 font-semibold" style={KM}>{bd.name}</div><Clock /></div>
         <Sel className="!w-64 !bg-[#162337] !text-white !border-[#41536d]" value={b} onChange={(v) => setSp({ b: v })} options={BUILDINGS.map((x) => ({ value: x.id, label: x.name + " · " + x.en }))} /></div>
       <div className="grid grid-cols-2 max-w-md gap-x-6 text-[15px] md:text-[18px] my-3">
-        <span className="text-lime-400">Total Machine:</span><span>{ms.length} Units</span><span className="text-pink-300">Not In Used:</span><span>{pc(cnt((m) => m.usage !== "In Used"))}</span>
+        <span className="text-lime-400">Total Machine:</span><span>{`${ms.length} Units`}</span><span className="text-pink-300">Not In Used:</span><span>{pc(cnt((m) => m.usage !== "In Used"))}</span>
         <span className="text-red-500">Waiting Repair:</span><span>{pc(cnt((m) => m.state === "Waiting Repair"))}</span><span className="text-yellow-300">Under Repair:</span><span>{pc(cnt((m) => m.state === "Repairing"))}</span></div>
       <div className="flex gap-3 overflow-x-auto pb-3">{blocksOf(b).map((l) => {
         const lm = ms.filter((m) => m.line === l); const bin = isBinBlock(b, l);

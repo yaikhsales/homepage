@@ -734,6 +734,8 @@ const PATTERNS = [
   [/^Building ([A-D])$/, ["អគារ $1", "$1 栋", "Tòa nhà $1", "Gusali $1", "Bangunan $1"]],
   [/^Machine Warehouse ([A-C])$/, ["ឃ្លាំងម៉ាស៊ីន $1", "机器仓库 $1", "Kho máy $1", "Bodega ng makina $1", "Gudang mesin $1"]],
   [/^(\d+) machines down · tap a row to act$/, ["ម៉ាស៊ីនខូច $1 · ចុចជួរដើម្បីធ្វើការ", "$1 台故障 · 点击行处理", "$1 máy hỏng · chạm dòng để xử lý", "$1 sirang makina · i-tap ang row", "$1 mesin rosak · ketik baris"]],
+  [/^(.+) → today · (\d+) repair tickets · (\d+) machines$/, ["$1 → ថ្ងៃនេះ · សំបុត្រជួសជុល $2 · ម៉ាស៊ីន $3", "$1 → 今天 · 维修单 $2 · 机器 $3", "$1 → hôm nay · $2 phiếu sửa · $3 máy", "$1 → ngayon · $2 tiket · $3 makina", "$1 → hari ini · $2 tiket · $3 mesin"]],
+  [/^\((\d+) min\)$/, ["($1 នាទី)", "（$1 分钟）", "($1 phút)", "($1 min)", "($1 min)"]],
   [/^(\d+) Units$/, ["$1 គ្រឿង", "$1 台", "$1 máy", "$1 unit", "$1 unit"]],
   [/^(\d+) machines$/, ["ម៉ាស៊ីន $1", "$1 台机器", "$1 máy", "$1 makina", "$1 mesin"]],
   [/^Station (.+)$/, ["ស្ថានីយ $1", "工位 $1", "Vị trí $1", "Istasyon $1", "Stesen $1"]],

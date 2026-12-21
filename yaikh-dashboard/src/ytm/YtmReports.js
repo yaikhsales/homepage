@@ -36,7 +36,7 @@ export function DashboardAnalytics() {
       <Field label="Choose Type"><Sel value={type} onChange={(v) => { setType(v); setSub(""); }} placeholder="All types" options={TYPES.map((t) => ({ value: t.code, label: `${t.km} ${t.zh} ${t.en} (${t.code})` }))} /></Field>
       <Field label="Select Machine Name"><Sel value={sub} onChange={setSub} placeholder="All machine names" options={SUBTYPES.filter((x) => !type || x.type === type).map((x) => ({ value: x.code, label: `${x.km} ${x.zh} ${x.en}` }))} /></Field>
       <Field label="Choose Problem Type"><Sel value={prob} onChange={setProb} placeholder="All problems" options={PROBLEMS.map((p) => ({ value: p.code, label: p.name }))} /></Field></div>
-      <div className="text-[12px] text-slate-500 mt-2">{fmtT(from)} → today · {reps.length} repair tickets · {ms.length} machines</div></Card>
+      <div className="text-[12px] text-slate-500 mt-2">{`${fmtT(from)} → today · ${reps.length} repair tickets · ${ms.length} machines`}</div></Card>
     <div className="flex flex-wrap gap-2 my-3">{tabs.map((t) => <button key={t} onClick={() => setTab(t)} className={"rounded-lg px-3 py-1.5 text-[13px] font-semibold border " + (tab === t ? "bg-[#2469df] text-white border-[#2469df]" : "bg-white border-slate-300")}>{t}</button>)}</div>
     {tab === "Machine Status" && <Card title="Machine Status Overview" right={<span className="text-[12px] text-slate-500">Updated just now</span>}><div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
       <Stat label={"Total Active · " + ((ms.filter((m) => m.active === "Active").length / Math.max(1, s.machines.length)) * 100).toFixed(2) + "% of total"} value={ms.filter((m) => m.active === "Active").length + " Units"} tone="green" />
