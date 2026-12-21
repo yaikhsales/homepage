@@ -99,7 +99,13 @@ export default function MyTasksPanel({ onClose }) {
       setFeeds((f) => ({ ...f, [pa]: { state: "error", data: f[pa]?.data } }));
     }
   }, []);
-  const loadAll = useCallback(() => { DEPTS.forEach((d) => loadOne(d.pa)); }, [loadOne]);
+  // Three departments at a time: the M4 demo service is one Mac, so 14 calls at once would slow every PA.
+  const loadAll = useCallback(() => {
+    const queue = DEPTS.map((d) => d.pa);
+    queue.forEach((pa) => setFeeds((f) => ({ ...f, [pa]: { ...(f[pa] || {}), state: "loading" } })));
+    const worker = async () => { while (queue.length) await loadOne(queue.shift()); };
+    worker(); worker(); worker();
+  }, [loadOne]);
   useEffect(() => { loadAll(); }, [loadAll]);
   // A page's own PA panel (sub-menu hubs, Speak Up, …) closes on this event, so it never sits over this panel.
   useEffect(() => { try { window.dispatchEvent(new CustomEvent("yai:big-brain-open")); } catch (e) { /* old browsers */ } }, []);
@@ -117,7 +123,7 @@ export default function MyTasksPanel({ onClose }) {
     const tasks = ((f.data && f.data.tasks) || []).filter((t) => !decided[t.id]).map((t) => ({ ...t, _dept: d.pa }))
       .sort((a, b) => rank(a) - rank(b) || dueKey(a).localeCompare(dueKey(b)));
     const urgent = tasks.filter((t) => t.priority === "high").length;
-    const approvals = tasks.filter((t) => (t.actions || []).includes("approve")).length;
+    const approvals = tasks.filter((t) => t.kind === "approval" || (t.actions || []).includes("approve") || /^approve\b/i.test(t.title || "")).length;
     return { d, f, tasks, urgent, approvals };
   }).sort((a, b) => (b.urgent - a.urgent) || (b.tasks.length - a.tasks.length)), [feeds, decided]);
 
