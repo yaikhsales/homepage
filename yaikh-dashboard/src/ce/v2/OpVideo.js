@@ -32,7 +32,7 @@ export const OpVideoHub = () => {
   const navigate = useNavigate();
   return h(Shell, { km: "វីដេអូប្រតិបត្តិការ", title: "Operation Video" },
     h(Heading, { chip: "CE Standard Time · Operation Video", chipTone: "blue", km: "ម៉ូឌុលប្រតិបត្តិការ AI Vision", title: "AI Vision Operation Modules", sub: "Select an AI Vision analysis module to study, track and review worker motions in real time." }),
-    h("div", { className: "rounded-2xl border-2 border-dashed border-gray-200 bg-white p-4 md:p-6 grid gap-4", style: { gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))" } },
+    h("div", { className: "rounded-2xl border-2 border-dashed border-gray-200 bg-white p-4 md:p-6 grid gap-4", style: { gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" } },
       MODULES.map((m) => h("button", { key: m.path, type: "button", onClick: () => navigate(BASE + "/" + m.path), className: "text-left rounded-xl border border-gray-200 bg-white hover:shadow-md transition-shadow p-4 flex flex-col" },
         h("div", { className: "flex items-center justify-between" }, h(Chip, { tone: m.tone }, m.tag), h("span", { className: "text-[11px] font-semibold text-blue-600" }, "Open →")),
         h("div", { className: "my-4 mx-auto w-40 h-28 flex items-center justify-center" }, h(CeIcon, { name: m.icon, color: m.color, size: 112 })),
