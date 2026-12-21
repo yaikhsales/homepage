@@ -1,0 +1,17 @@
+{
+"Compliance": ["អនុលោមភាព", "合规", "Tuân thủ", "Pagsunod", "Pematuhan"],
+"ESG": ["ESG", "ESG", "ESG", "ESG", "ESG"],
+"Environment · Social · Governance — Energy · Air · Water · Waste · Chemical": ["បរិស្ថាន · សង្គម · អភិបាលកិច្ច — ថាមពល · ខ្យល់ · ទឹក · កាកសំណល់ · សារធាតុគីមី", "环境 · 社会 · 治理 — 能源 · 空气 · 水 · 废弃物 · 化学品", "Môi trường · Xã hội · Quản trị — Năng lượng · Không khí · Nước · Chất thải · Hóa chất", "Kapaligiran · Lipunan · Pamamahala — Enerhiya · Hangin · Tubig · Basura · Kemikal", "Alam Sekitar · Sosial · Tadbir Urus — Tenaga · Udara · Air · Sisa · Kimia"],
+"Water In": ["ទឹកចូល", "进水", "Nước vào", "Tubig na Pumapasok", "Air Masuk"],
+"Water Out": ["ទឹកចេញ", "出水", "Nước ra", "Tubig na Lumalabas", "Air Keluar"],
+"Water by area": ["ទឹកតាមតំបន់", "按区域用水", "Nước theo khu vực", "Tubig ayon sa lugar", "Air mengikut kawasan"],
+"Waste by day": ["កាកសំណល់តាមថ្ងៃ", "每日废弃物", "Chất thải theo ngày", "Basura bawat araw", "Sisa mengikut hari"],
+"Inventory": ["សារពើភ័ណ្ឌ", "库存", "Tồn kho", "Imbentaryo", "Inventori"],
+"Audit history — add stock / issues": ["ប្រវត្តិសវនកម្ម — បន្ថែមស្តុក / ចេញ", "审核记录 — 入库 / 领用", "Lịch sử kiểm tra — nhập kho / xuất", "Kasaysayan ng audit — dagdag stock / labas", "Sejarah audit — tambah stok / keluaran"],
+"Solar share": ["ចំណែកថាមពលព្រះអាទិត្យ", "太阳能占比", "Tỷ lệ điện mặt trời", "Bahagi ng solar", "Bahagian solar"],
+"Month to date kWh": ["kWh ពីដើមខែ", "本月累计 kWh", "kWh từ đầu tháng", "kWh ngayong buwan", "kWh bulan ini"],
+"Total kg": ["សរុប kg", "合计 kg", "Tổng kg", "Kabuuang kg", "Jumlah kg"],
+"Eco-passport missing": ["ខ្វះ Eco-passport", "缺少 Eco-passport", "Thiếu Eco-passport", "Walang Eco-passport", "Tiada Eco-passport"],
+"I run compliance — audit plans, certificates, digital audits (WRAP, BSCI, HIGG, ILO evidence collected and scored automatically) and the 6S checklist.": ["ខ្ញុំគ្រប់គ្រងអនុលោមភាព — ផែនការសវនកម្ម វិញ្ញាបនបត្រ សវនកម្មឌីជីថល (ភស្តុតាង WRAP, BSCI, HIGG, ILO ប្រមូល និងដាក់ពិន្ទុដោយស្វ័យប្រវត្តិ) និងបញ្ជីត្រួតពិនិត្យ 6S។", "我负责合规 — 审核计划、证书、数字审核（自动收集并评分 WRAP、BSCI、HIGG、ILO 证据）以及 6S 检查表。", "Tôi phụ trách tuân thủ — kế hoạch đánh giá, chứng chỉ, đánh giá số (bằng chứng WRAP, BSCI, HIGG, ILO được thu thập và chấm điểm tự động) và danh mục 6S.", "Pinapatakbo ko ang pagsunod — mga plano ng audit, sertipiko, digital audit (ebidensya ng WRAP, BSCI, HIGG, ILO na awtomatikong kinokolekta at minamarkahan) at ang 6S checklist.", "Saya mengurus pematuhan — pelan audit, sijil, audit digital (bukti WRAP, BSCI, HIGG, ILO dikumpul dan diskor secara automatik) dan senarai semak 6S."],
+"I run ESG in one place — energy (kWh, solar share), air quality, water in / out and discharge, waste and recycling, and the chemical inventory with MRSL / ZDHC compliance.": ["ខ្ញុំគ្រប់គ្រង ESG នៅកន្លែងតែមួយ — ថាមពល (kWh ចំណែកព្រះអាទិត្យ) គុណភាពខ្យល់ ទឹកចូល / ចេញ និងការបញ្ចេញ កាកសំណល់ និងការកែច្នៃ និងសារពើភ័ណ្ឌសារធាតុគីមីតាម MRSL / ZDHC។", "我在一处管理 ESG — 能源（kWh、太阳能占比）、空气质量、进出水与排放、废弃物与回收，以及符合 MRSL / ZDHC 的化学品库存。", "Tôi quản lý ESG tại một nơi — năng lượng (kWh, tỷ lệ mặt trời), chất lượng không khí, nước vào / ra và xả thải, chất thải và tái chế, và tồn kho hóa chất theo MRSL / ZDHC.", "Pinapatakbo ko ang ESG sa iisang lugar — enerhiya (kWh, bahagi ng solar), kalidad ng hangin, tubig papasok / palabas at discharge, basura at recycling, at imbentaryo ng kemikal na sumusunod sa MRSL / ZDHC.", "Saya mengurus ESG di satu tempat — tenaga (kWh, bahagian solar), kualiti udara, air masuk / keluar dan pelepasan, sisa dan kitar semula, serta inventori kimia mengikut MRSL / ZDHC."]
+}

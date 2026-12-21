@@ -45,7 +45,7 @@ const PA_FACE = {
     'finance-bot': ['Accountant', 'នីតា'],
     'hr-bot': ['YHR', 'ស្រីពៅ'],
     'admin-bot': ['Support Ticket', 'ដារ៉ា'],
-    'csr-bot': ['Digital Audit', 'ម៉ាលីស'],
+    'csr-bot': ['Compliance', 'ម៉ាលីស'],
     'shipping-bot': ['Shipping', 'វិសាល'],
     'qa-bot': ['YQMS', 'កញ្ញា'],
     'production-bot': ['FC', 'សុខា'],

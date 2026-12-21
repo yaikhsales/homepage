@@ -16,6 +16,7 @@ import siteRowsVTM from './siteTranslationsVTM.json';
 import siteRows8 from './siteTranslations8.json';
 import siteRows9 from './siteTranslations9.json';
 import siteRowsATT from './siteTranslationsATT.json';
+import siteRowsESG from './siteTranslationsESG.json';
 
 const LANGS = ['km', 'zh', 'vi', 'tl', 'ms'];
 const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
@@ -34,7 +35,7 @@ for (const key of Object.keys(engTranslations)) {
   else if (typeof zh === 'string' && zh !== en) put(en, ['', zh]);
 }
 for (const l of LANGS) Object.assign(dict[l], qualityTranslations[l] || {});
-for (const rows of [siteRowsVTM, siteRows1, siteRows2, siteRows3, siteRows4, siteRows5, siteRows6, siteRows7, siteRows8, siteRows9, siteRowsATT]) {
+for (const rows of [siteRowsVTM, siteRows1, siteRows2, siteRows3, siteRows4, siteRows5, siteRows6, siteRows7, siteRows8, siteRows9, siteRowsATT, siteRowsESG]) {
   for (const [en, values] of Object.entries(rows)) put(en, values);
 }
 const lower = Object.fromEntries(LANGS.map((l) => [l, Object.fromEntries(Object.entries(dict[l]).map(([k, v]) => [k.toLowerCase(), v]))]));

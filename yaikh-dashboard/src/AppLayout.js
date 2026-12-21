@@ -374,6 +374,9 @@ const AppLayout = () => {
       } else if (demoType === "SUBMENU_SPEAK_UP") {
         // Navigate directly to Speak Up component (HR PA — anonymous grievance channel)
         navigate("/dashboard/speak-up");
+      } else if (demoType === "SUBMENU_ESG") {
+        // ESG: Energy · Air · Water · Waste · Chemical in one page (Gamini 2026-12-21)
+        navigate("/dashboard/esg");
       } else if (demoType === "SUBMENU_WATER") {
         // Navigate directly to Water component
         navigate("/dashboard/water");

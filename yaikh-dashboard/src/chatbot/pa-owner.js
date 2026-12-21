@@ -35,6 +35,8 @@ export const PA_BY_SUBMENU_TITLE = {
   "Visitor": "admin-bot",
   // CSR PA
   "Digital Audit": "csr-bot",
+  "Compliance": "csr-bot",
+  "ESG": "csr-bot",
   "Energy": "csr-bot",
   "Air": "csr-bot",
   "Water": "csr-bot",
@@ -192,6 +194,8 @@ export const PA_BY_ROUTE = [
   ["/dashboard/canteen", "admin-bot"],
   // CSR
   ["/dashboard/csr", "csr-bot"],
+  ["/dashboard/esg", "csr-bot"],
+  ["/dashboard/chemical", "csr-bot"],
   ["/dashboard/digital-audit-questions", "csr-bot"],
   ["/dashboard/audit-plan", "csr-bot"],
   ["/dashboard/compliance-certificate", "csr-bot"],

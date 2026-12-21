@@ -7,7 +7,7 @@
 import React, { useState } from "react";
 import { useView, num, Chip, Status, Panel, Bar, Select, Tabs, Table, Clip, Summary, Screen } from "./csr";
 
-const Inventory = () => {
+export const Inventory = () => {
   const { d, error, loading, reload } = useView({ view: "chemical" });
   return (
     <>
@@ -24,7 +24,7 @@ const Inventory = () => {
   );
 };
 
-const History = () => {
+export const History = () => {
   const [f, setF] = useState({ item: "", from: "", to: "", kind: "" });
   const { d, error, loading, reload } = useView({ view: "chemical-history", item: f.item || undefined, from: f.from || undefined, to: f.to || undefined });
   const rows = (d.rows || []).filter((r) => !f.kind || r.kind === f.kind);

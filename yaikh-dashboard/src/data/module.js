@@ -240,57 +240,22 @@ export const DASHBOARD_DATA = [
         modules: [
           {
             id: "digital-audit",
-            title: "Digital Audit",
+            title: "Compliance",
             image: "IMG/avatars/agent-18.png",
             status: "active",
             demoType: "SUBMENU_DIGITAL_AUDIT",
             popupTitle: "ADMINISTRATION · CSR",
-            description: "I run digital compliance audits — WRAP, BSCI, HIGG and ILO evidence collected and scored automatically."
+            description: "I run compliance — audit plans, certificates, digital audits (WRAP, BSCI, HIGG, ILO evidence collected and scored automatically) and the 6S checklist."
           },
           {
-            id: "energy",
-            title: "Energy",
+            id: "esg",
+            title: "ESG",
             image: "IMG/avatars/agent-19.png",
             status: "active",
-            demoType: "SUBMENU_ENERGY",
+            iconSrc: "IMG/icons/energy.png",
+            demoType: "SUBMENU_ESG",
             popupTitle: "ADMINISTRATION · CSR",
-            description: "I track energy use — kWh, efficiency and renewable share across the factory."
-          },
-          {
-            id: "air",
-            title: "Air",
-            image: "IMG/avatars/agent-20.png",
-            status: "active",
-            demoType: "SUBMENU_AIR",
-            popupTitle: "ADMINISTRATION · CSR",
-            description: "I monitor air emissions — AQI, CO2 and air-quality data for compliance."
-          },
-          {
-            id: "water",
-            title: "Water",
-            image: "IMG/avatars/agent-21.png",
-            status: "active",
-            demoType: "SUBMENU_WATER",
-            popupTitle: "ADMINISTRATION · CSR",
-            description: "I monitor water — usage and effluent/wastewater levels for environmental reporting."
-          },
-          {
-            id: "waste",
-            title: "Waste",
-            image: "IMG/avatars/agent-22.png",
-            status: "active",
-            demoType: "SUBMENU_WASTE",
-            popupTitle: "ADMINISTRATION · CSR",
-            description: "I track waste — solid waste, recycling rates and disposal records."
-          },
-          {
-            id: "chemical",
-            title: "Chemical",
-            image: "IMG/avatars/agent-23.png",
-            demoType: "SUBMENU_CHEMICAL",
-            status: "active",
-            popupTitle: "ADMINISTRATION · CSR",
-            description: "I manage chemical inventory and MRSL / ZDHC compliance."
+            description: "I run ESG in one place — energy (kWh, solar share), air quality, water in / out and discharge, waste and recycling, and the chemical inventory with MRSL / ZDHC compliance."
           }
         ]
       },

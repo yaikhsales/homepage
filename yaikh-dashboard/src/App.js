@@ -132,6 +132,7 @@ const WaterMeters = lazyPage(() => import("./csr/WaterMeters"));
 const WasteDaily = lazyPage(() => import("./csr/WasteDaily"));
 const BoilerAsh = lazyPage(() => import("./csr/BoilerAsh"));
 const Chemical = lazyPage(() => import("./csr/Chemical"));
+const Esg = lazyPage(() => import("./csr/Esg"));
 const AirSwitches = lazyPage(() => import("./csr/AirSwitches"));
 const SolarDashboard = lazyPage(() => import("./energy/solar-dashboard"));
 const RequestWorkerForm = lazyPage(() => import("./temp-worker-request/request-worker-form"));
@@ -245,6 +246,8 @@ export default function App() {
           <Route path="submenu/yqms" element={<ModuleFrame><YQMSHub /></ModuleFrame>} />
           <Route path="submenu/yqms-workspace" element={<ModuleFrame><QCWorkspace /></ModuleFrame>} />
           <Route path="yqms/quality-monitoring" element={<ModuleFrame><QualityMonitoring /></ModuleFrame>} />
+          {/* CSR · ESG: Energy, Air, Water, Waste and Chemical merged into one tile (Gamini 2026-12-21); old hubs land on their tab */}
+          {["energy", "air", "water", "waste", "chemical"].map((k) => <Route key={k} path={`submenu/${k}`} element={<Navigate to={`/dashboard/esg?tab=${k}`} replace />} />)}
           <Route path="submenu/:moduleId" element={<ModuleFrame><SubMenuView /></ModuleFrame>} />
           <Route path="image/*" element={<ImageView onBack={handleBack} />} />
           <Route path="iframe" element={<IframeView onBack={handleBack} />} />
@@ -436,10 +439,13 @@ export default function App() {
             path="bill-record"
             element={<ModuleFrame><BillRecord onBack={handleBack} /></ModuleFrame>}
           />
-          <Route path="water" element={<ModuleFrame><Water onBack={handleBack} /></ModuleFrame>} />
+          <Route path="esg" element={<Esg onBack={handleBack} />} />
+          <Route path="esg/water-areas" element={<ModuleFrame><Water onBack={handleBack} /></ModuleFrame>} />
+          <Route path="esg/chemical" element={<Chemical onBack={handleBack} />} />
+          <Route path="water" element={<Navigate to="/dashboard/esg?tab=water" replace />} />
           <Route path="water/in" element={<WaterMeters onBack={handleBack} direction="in" />} />
           <Route path="water/out" element={<WaterMeters onBack={handleBack} direction="out" />} />
-          <Route path="chemical" element={<Chemical onBack={handleBack} />} />
+          <Route path="chemical" element={<Navigate to="/dashboard/esg?tab=chemical" replace />} />
           <Route path="gatepass" element={<ModuleFrame><GatePass onBack={handleBack} /></ModuleFrame>} />
           <Route
             path="gatepass/visitor"

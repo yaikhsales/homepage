@@ -56,7 +56,7 @@ ADMINISTRATION SECTION:
 - Accountant: Purchase Request, E-Invoicing
 - HR: YHR, Salary Bill, Org Chart, Training, Temp Work Request, Speak Up
 - Admin: Support Ticket, Purchase Request, Y Shop (Stationery), Bill Record, Gate Pass, Meeting Room, My Car Booking, Fire Alarm, CCTV
-- CSR: Digital Audit, Energy, Air, Water, Waste, Chemical
+- CSR: Compliance (audit plan, certificates, digital audit, 6S), ESG (energy, air, water, waste, chemical)
 - E-GOV: E-GOVERNMENT
 
 MANAGEMENT DASHBOARD:
