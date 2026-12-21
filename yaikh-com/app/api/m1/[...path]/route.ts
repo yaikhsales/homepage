@@ -298,7 +298,7 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
 
   // ── Read-only data (sim/view screens, pa/skills): the demo service first. pa/skills then falls back to the demo's
   //    own pa_tasks records, so a PA's Task view always lists its work; sim/view gets a clear 503 for its screen.
-  const d = await demoCall(path, body, t0, path === "sim/view" ? 20000 : 15000);
+  const d = await demoCall(path, body, t0, q.view === "post" ? 40000 : 9000, 1); // screens: the snapshot answers fast if the M4 is slow
   if (d) return passThrough(d);
   if (path === "sim/view") {
     const vid = visitorId(req);
