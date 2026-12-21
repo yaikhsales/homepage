@@ -247,6 +247,7 @@ export default function ContractManagement() {
   const items = useMemo(() => data.items.map((c) => {
     const p = wf.get(c.employee_no);
     const kind = p ? contractKind(p) : ({ internship: "intern" }[c.type] || c.type);
+    c = { ...c, position: c.position || p?.position || "" };
     if (kind !== "udc") return { ...c, kind };
     // UDC has no end date: no days left, nothing expiring.
     return { ...c, kind, end: null, days_left: null, status: ["Expiring soon", "Expired"].includes(c.status) ? "Active" : c.status };

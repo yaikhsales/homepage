@@ -2504,5 +2504,166 @@
 "xóa",
 "i-clear",
 "kosongkan"
+],
+"Resign": [
+"លាលែង",
+"辞职",
+"Nghỉ việc",
+"Pagbibitiw",
+"Letak jawatan"
+],
+"Waiting leader": [
+"រង់ចាំប្រធាន",
+"等待主管",
+"Chờ trưởng nhóm",
+"Naghihintay sa lider",
+"Menunggu ketua"
+],
+"Waiting HR": [
+"រង់ចាំ HR",
+"等待人事",
+"Chờ HR",
+"Naghihintay sa HR",
+"Menunggu HR"
+],
+"Approved": [
+"បានអនុម័ត",
+"已批准",
+"Đã duyệt",
+"Aprubado",
+"Diluluskan"
+],
+"Rejected": [
+"បានបដិសេធ",
+"已拒绝",
+"Bị từ chối",
+"Tinanggihan",
+"Ditolak"
+],
+"Cancelled": [
+"បានលុបចោល",
+"已取消",
+"Đã hủy",
+"Kinansela",
+"Dibatalkan"
+],
+"Left": [
+"បានចាកចេញ",
+"已离职",
+"Đã nghỉ",
+"Umalis na",
+"Telah keluar"
+],
+"Request date": [
+"ថ្ងៃស្នើសុំ",
+"申请日期",
+"Ngày yêu cầu",
+"Petsa ng kahilingan",
+"Tarikh permohonan"
+],
+"Last day": [
+"ថ្ងៃចុងក្រោយ",
+"最后工作日",
+"Ngày cuối",
+"Huling araw",
+"Hari terakhir"
+],
+"Notice": [
+"ការជូនដំណឹង",
+"通知期",
+"Báo trước",
+"Paunawa",
+"Notis"
+],
+"Settlement": [
+"ការទូទាត់ចុងក្រោយ",
+"离职结算",
+"Quyết toán",
+"Huling bayad",
+"Penyelesaian"
+],
+"Letter": [
+"លិខិត",
+"信函",
+"Thư",
+"Liham",
+"Surat"
+],
+"Approve": [
+"អនុម័ត",
+"批准",
+"Duyệt",
+"Aprubahan",
+"Luluskan"
+],
+"Reject": [
+"បដិសេធ",
+"拒绝",
+"Từ chối",
+"Tanggihan",
+"Tolak"
+],
+"Submitted": [
+"បានដាក់ស្នើ",
+"已提交",
+"Đã nộp",
+"Naisumite",
+"Dihantar"
+],
+"Leader": [
+"ប្រធាន",
+"主管",
+"Trưởng nhóm",
+"Lider",
+"Ketua"
+],
+"Pending": [
+"កំពុងរង់ចាំ",
+"待处理",
+"Đang chờ",
+"Nakabinbin",
+"Belum selesai"
+],
+"Calculated": [
+"បានគណនា",
+"已计算",
+"Đã tính",
+"Nakalkula",
+"Dikira"
+],
+"Paid": [
+"បានបង់",
+"已支付",
+"Đã trả",
+"Bayad na",
+"Dibayar"
+],
+"Notice given": [
+"បានជូនដំណឹង",
+"已提前通知",
+"Đã báo trước",
+"May paunawa",
+"Notis diberi"
+],
+"⚠ No notice": [
+"⚠ គ្មានការជូនដំណឹង",
+"⚠ 未通知",
+"⚠ Không báo trước",
+"⚠ Walang paunawa",
+"⚠ Tiada notis"
+],
+"Department / line": [
+"ផ្នែក / ខ្សែ",
+"部门 / 产线",
+"Bộ phận / chuyền",
+"Departamento / linya",
+"Jabatan / barisan"
+],
+"Reason": [
+"មូលហេតុ",
+"原因",
+"Lý do",
+"Dahilan",
+"Sebab"
 ]
 }

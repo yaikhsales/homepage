@@ -15,12 +15,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ContractManagement from "./contracts";
+import ResignTracker from "./resign-tracker";
 import EmployeeMaster, { contractKind } from "./EmployeeMaster";
 import {
   AlertTriangle,
   Briefcase,
   CheckCircle2,
   FileSignature,
+  UserMinus,
   FileText,
   GraduationCap,
   Languages,
@@ -729,7 +731,7 @@ export default function Onboarding() {
   const [area, setArea] = useState(() => {
     const sp = new URLSearchParams(window.location.search);
     const v = sp.get("view");
-    return v === "contracts" ? "contracts" : "profile";
+    return v === "contracts" ? "contracts" : v === "resign" ? "resign" : "profile";
   });
   const empParam = new URLSearchParams(location.search).get("emp");
   const [rows, setRows] = useState([]);
@@ -803,13 +805,14 @@ export default function Onboarding() {
 
   const areaSwitch = (
     <div className="flex gap-1 rounded-lg bg-slate-100 p-0.5 shrink-0">
-      {[["profile", "Employee Profile", Users], ["contracts", "Contract Management", FileSignature]].map(([id, label, Icon]) => (
-        <button key={id} onClick={() => setArea(id)} style={{ border: "1.5px solid #111" }} className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-bold ${area === id ? "bg-white text-blue-600 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>
+      {[["profile", "Employee Profile", Users], ["contracts", "Contract Management", FileSignature], ["resign", "Resign", UserMinus]].map(([id, label, Icon]) => (
+        <button key={id} onClick={() => { setArea(id); navigate(id === "profile" ? "/dashboard/onboarding" : `/dashboard/onboarding?view=${id}`, { replace: true }); }} style={{ border: "1.5px solid #111" }} className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-bold ${area === id ? "bg-white text-blue-600 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>
           <Icon size={15} /> {label}
         </button>
       ))}
     </div>
   );
+  if (area === "resign") return <ResignTracker areaSwitch={areaSwitch} />;
   if (area === "contracts") {
     return (
       <div className="bg-slate-50" style={{ minHeight: "calc(100vh - 56px)" }}>
