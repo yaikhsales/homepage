@@ -93,7 +93,10 @@ const AppLayout = () => {
     if (isHome) return undefined;
     const main = document.querySelector("main.yai-main");
     if (!main) return undefined;
+    // Hub screens (submenu tiles, Agent Collective) are drawn for the navy page itself: never panel them.
+    const hubPage = /\/(?:dashboard\/submenu|agent-collective)(?:\/|$)/.test(location.pathname);
     const isLight = (el) => {
+      if (hubPage) return false;
       for (let e = el, i = 0; e && i < 6; e = e.firstElementChild, i++) {
         if (/fixed/.test(String(e.className || ""))) return false;
         const m = getComputedStyle(e).backgroundColor.match(/rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)/);
