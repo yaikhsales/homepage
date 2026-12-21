@@ -556,7 +556,15 @@ async function otSeed(db: Db, org: Org, dates: string[], acts: OtAct[]) {
   await db.collection(OT_SEEDED).insertMany(todo.map((date) => ({ date, at: now })), { ordered: false }).catch(() => undefined);
 }
 const datesIn = (from: string, to: string) => { const o: string[] = []; for (let d = from; d <= to; d = addDaysIso(d, 1)) o.push(d); return o; };
+const OT_RESP = new Map<string, { at: number; body: Awaited<ReturnType<typeof otViewRaw>> }>();
 async function otView(db: Db, from: string, to: string) {
+  const k = `${from}|${to}`; const hit = OT_RESP.get(k);
+  if (hit && Date.now() - hit.at < 60_000) return hit.body;
+  const body = await otViewRaw(db, from, to);
+  OT_RESP.set(k, { at: Date.now(), body }); if (OT_RESP.size > 20) OT_RESP.delete(OT_RESP.keys().next().value as string);
+  return body;
+}
+async function otViewRaw(db: Db, from: string, to: string) {
   await otIndex(db);
   const today = todayPP(); const ms = `${today.slice(0, 7)}-01`; const plan2 = addDaysIso(today, 2);
   const org = await orgCached(db);
@@ -570,8 +578,9 @@ async function otView(db: Db, from: string, to: string) {
   const sum = (l: OtAct[]) => r2(l.reduce((a, x) => a + x.ot_h, 0));
   const month = acts.filter((a) => a.date >= ms && a.date <= today);
   const workdays = new Set(month.map((a) => a.date)).size || 1;
-  const perPerson = new Map<string, number>(); month.forEach((a) => perPerson.set(a.no, (perPerson.get(a.no) || 0) + a.ot_h));
-  const nearCap = [...perPerson.values()].filter((h) => h >= 0.8 * OT_CAP * workdays).length;
+  // near the cap = at the full 2 h daily cap on 5+ days this month
+  const capDays = new Map<string, number>(); month.forEach((a) => { if (a.ot_h >= OT_CAP) capDays.set(a.no, (capDays.get(a.no) || 0) + 1); });
+  const nearCap = [...capDays.values()].filter((n) => n >= 5).length;
   const pendingAll = await db.collection(OT_COL).countDocuments({ status: "pending" });
   const kpi = {
     week_h: sum(acts.filter((a) => a.date >= mon && a.date <= today)), month_h: sum(month), today_staff: acts.filter((a) => a.date === today).length,
@@ -595,7 +604,7 @@ async function otView(db: Db, from: string, to: string) {
   }
   const used = new Set(org.people.map((p) => p.dept));
   return {
-    today, from, to, kpi, cap_h: OT_CAP,
+    today, from, to, kpi, cap_h: OT_CAP, near_cap_rule: `At the ${OT_CAP} h daily cap on 5+ days this month`,
     people: org.people.map((p) => ({ no: p.no, name: p.name_en, name_kh: p.name_kh || null, dept: p.dept, group: p.group, section: p.section || null, line: p.line || null, title: p.title })),
     departments: org.departments.filter((d) => used.has(d.name)).map((d) => ({ name: d.name, km: d.km, zh: d.zh })),
     requests: reqs.sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(a.employee_no).localeCompare(String(b.employee_no))),
@@ -800,6 +809,7 @@ export async function POST(req: Request) {
 
 /** OT Management writes: decide pending requests (bulk), or plan OT for a line (creates pending requests). */
 async function otPost(b: Record<string, unknown>) {
+  OT_RESP.clear();
   const db = await getDb(); await otIndex(db);
   const by = str(b.by, 80) || "HR officer";
   if (b.action === "ot_decide") {

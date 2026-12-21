@@ -106,7 +106,7 @@ export default function OtManagement() {
             ["OT cost this month", kpi ? usd(kpi.month_cost) : "…", DollarSign, "text-emerald-700"],
             ["Staff near the cap", kpi ? kpi.near_cap : "…", ShieldAlert, "text-rose-600"],
           ].map(([l, v, Icon, tone]) => (
-            <div key={l} className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 min-w-[120px]">
+            <div key={l} title={l === "Staff near the cap" ? data?.near_cap_rule || "" : ""} className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 min-w-[120px]">
               <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400"><Icon size={12} /><span>{l}</span></div>
               <div className={`text-xl font-black leading-tight ${tone}`}>{v}</div>
             </div>
