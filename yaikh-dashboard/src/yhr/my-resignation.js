@@ -4,14 +4,13 @@
  *             tenure — Labour Law Art. 75 for UDC, Art. 73 for FDC, none on probation; HR confirms), handover note,
  *             resignation letter (file name only in the demo).
  *   Status  — Submitted → Supervisor → HR → Approved / Rejected; cancel while it is pending.
- *   Final settlement preview (estimate): last month's pay pro-rata, remaining annual leave paid out, seniority indemnity.
- * API: /api/hr-resign-requests (+ /api/hr-leave for the leave balance, /api/benefit-profiles for the basic wage).
+ * Kept simple (Gamini 12-21): one printable Resign Request letter (KH / EN / ZH), then the status tracker. API: /api/hr-resign-requests.
  * HR decides in Settings › Resign → Resignation requests; it also shows in My Task Agent (HR approvals).
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { DoorOpen, Send, X, FileText, CheckCircle2, Circle, XCircle, Clock, Calculator, ExternalLink, Printer } from "lucide-react";
-import { contractKind, KIND_LABEL, KIND_TONE } from "./EmployeeMaster";
+import { DoorOpen, Send, X, FileText, CheckCircle2, Circle, XCircle, Clock, ExternalLink, Printer } from "lucide-react";
+import { contractKind, KIND_LABEL } from "./EmployeeMaster";
 
 const COMPANY = "TEST FACTORY CO LTD";
 const API = "/api/hr-resign-requests";
@@ -21,8 +20,6 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const fmtD = (s) => (s ? `${Number(s.slice(8, 10))} ${MONTHS[Number(s.slice(5, 7)) - 1]} ${s.slice(0, 4)}` : "—");
 const addDays = (s, n) => new Date(Date.parse(`${s}T00:00:00Z`) + n * DAYMS).toISOString().slice(0, 10);
 const between = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAYMS);
-const usd = (n) => `$${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const r2 = (n) => Math.round(n * 100) / 100;
 const REASONS = [
   ["better_pay", "Better pay elsewhere"], ["family", "Family reasons"], ["health", "Health / pregnancy"], ["home_province", "Returning to home province"],
   ["abroad", "Migrating abroad (Thailand / Korea / Japan)"], ["supervisor", "Supervisor treatment"], ["harassment", "Harassment"], ["workload", "Workload / OT"],
@@ -43,7 +40,6 @@ export function noticeRule(kind, tenureDays) {
   if (m < 120) return { days: 60, law: "UDC 5 – 10 years — 2 months (Art. 75)" };
   return { days: 90, law: "UDC over 10 years — 3 months (Art. 75)" };
 }
-function workDays(from, to) { let n = 0; for (let d = from; d <= to; d = addDays(d, 1)) if (new Date(`${d}T00:00:00Z`).getUTCDay() !== 0) n += 1; return n; }
 
 const STEPS = [["employee", "Submitted"], ["supervisor", "Leader"], ["hr", "HR"], ["done", "Approved"]];
 const STATUS_TONE = { pending_supervisor: "bg-amber-50 text-amber-700 border-amber-200", pending_hr: "bg-blue-50 text-blue-700 border-blue-200", approved: "bg-emerald-50 text-emerald-700 border-emerald-200", rejected: "bg-rose-50 text-rose-700 border-rose-200", cancelled: "bg-slate-50 text-slate-500 border-slate-200" };
@@ -53,8 +49,6 @@ export default function MyResignation() {
   const navigate = useNavigate();
   const [people, setPeople] = useState([]);
   const [emp, setEmp] = useState(() => localStorage.getItem("yai-demo-me") || DEFAULT_EMP);
-  const [leave, setLeave] = useState(null);
-  const [basic, setBasic] = useState(null);
   const [items, setItems] = useState(null);
   const [today, setToday] = useState(new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10));
   const [msg, setMsg] = useState("");
@@ -62,10 +56,8 @@ export default function MyResignation() {
   useEffect(() => { fetch("/api/workforce-master?status=active").then((r) => r.json()).then((j) => setPeople((j.items || []).sort((a, b) => String(a.name_en).localeCompare(String(b.name_en))))).catch(() => {}); }, []);
   const me = useMemo(() => people.find((p) => p.no === emp) || null, [people, emp]);
   const load = useCallback(() => {
-    setItems(null); setLeave(null); setBasic(null);
+    setItems(null);
     fetch(`${API}?employee_no=${encodeURIComponent(emp)}`).then((r) => r.json()).then((j) => { setItems(j.items || []); if (j.today) setToday(j.today); }).catch(() => setItems([]));
-    fetch(`/api/hr-leave?employee_no=${encodeURIComponent(emp)}`).then((r) => r.json()).then((j) => setLeave(j?.ok ? j : null)).catch(() => {});
-    fetch(`/api/benefit-profiles?employee_no=${encodeURIComponent(emp)}`).then((r) => r.json()).then((j) => setBasic(Number(j?.items?.[0]?.base_salary_usd) || null)).catch(() => {});
   }, [emp]);
   useEffect(() => { localStorage.setItem("yai-demo-me", emp); load(); }, [emp, load]);
 
@@ -93,19 +85,8 @@ export default function MyResignation() {
 
       <div className="flex-1 overflow-y-auto bg-slate-50 px-2.5 md:px-4 lg:px-6 py-3">
         {msg && <div className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800 flex items-center gap-2"><CheckCircle2 size={16} /><span>{msg}</span><button onClick={() => setMsg("")} className="ml-auto"><X size={14} /></button></div>}
-        <div className="grid xl:grid-cols-[minmax(0,1fr)_380px] gap-3 items-start">
+        <div className="max-w-[860px] mx-auto">
           <div className="space-y-3">
-            <div className="rounded-xl bg-white border border-slate-200 p-3 flex flex-wrap items-center gap-3">
-              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white font-black flex items-center justify-center">{String(me?.name_en || "?").split(" ").map((x) => x[0]).slice(0, 2).join("")}</div>
-              <div className="min-w-0">
-                <div className="font-black text-slate-800">{me?.name_en || emp}</div>
-                <div className="text-xs text-slate-500">{me?.name_kh ? `${me.name_kh} · ` : ""}{emp} · {[me?.section, me?.line, me?.position].filter(Boolean).join(" · ")}</div>
-              </div>
-              <div className="ml-auto flex flex-wrap gap-2 text-xs">
-                {kind && <span className={`inline-flex items-center px-2 py-0.5 rounded-md border font-bold ${KIND_TONE[kind]}`}>{KIND_LABEL[kind]}</span>}
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 font-bold text-slate-600">Joined {fmtD(me?.hire_date)} · {(tenure / 30.44).toFixed(1)} months</span>
-              </div>
-            </div>
             {items === null ? <div className="text-center text-slate-400 text-sm py-10">Loading…</div>
               : open ? <RequestStatus it={open} me={me} kind={kind} today={today} onChanged={(t) => { setMsg(t); load(); }} goHr={() => navigate("/dashboard/hr-resign?tab=requests")} />
                 : <SubmitForm emp={emp} me={me} kind={kind} today={today} rule={rule} onDone={(it) => { setMsg(`Resignation request ${it.no} sent to ${it.supervisor?.name || "your supervisor"}.`); load(); }} />}
@@ -122,7 +103,6 @@ export default function MyResignation() {
               </div>
             )}
           </div>
-          <Settlement me={me} kind={kind} today={today} lastDay={open?.last_day || addDays(today, rule.days)} basic={basic} leave={leave} />
         </div>
       </div>
     </div>
@@ -316,49 +296,3 @@ function RequestStatus({ it, me, kind, today, onChanged, goHr }) {
     </div>
   );
 }
-
-function Settlement({ me, kind, today, lastDay, basic, leave }) {
-  const s = useMemo(() => {
-    if (!me || !basic) return null;
-    const daily = basic / 26;
-    const ms = `${lastDay.slice(0, 7)}-01`;
-    const wd = Math.min(26, workDays(ms, lastDay));
-    const lastPay = r2(daily * wd);
-    const intern = kind === "intern";
-    const monthsAhead = Math.max(0, Math.floor(between(today, lastDay) / 30.44));
-    const remain = intern ? null : Math.max(0, r2(Number(leave?.balance?.annual?.remaining || 0) + 1.5 * monthsAhead));
-    const alPay = intern ? 0 : r2(remain * daily);
-    let sen = 0; let senNote = "";
-    if (kind === "udc") {
-      const y = Number(lastDay.slice(0, 4)); const half = lastDay.slice(5) > "06-30" ? `${y}-06-30` : `${y - 1}-12-31`;
-      const start = me.hire_date && me.hire_date > half ? me.hire_date : half;
-      const months = Math.max(0, between(start, lastDay) / 30.44);
-      sen = r2(7.5 * daily * Math.min(6, months) / 6);
-      senNote = `7.5 days' wages per half-year, pro-rata ${months.toFixed(1)} months since ${fmtD(start)} (Prakas 443/2018)`;
-    } else if (kind === "fdc") senNote = "FDC: the 5% severance is paid at the contract end, not on an early resignation (Art. 73)";
-    else senNote = kind === "intern" ? "Internship: no seniority indemnity" : "Probation: no seniority indemnity";
-    return { daily, wd, lastPay, remain, alPay, sen, senNote, total: r2(lastPay + alPay + sen) };
-  }, [me, kind, today, lastDay, basic, leave]);
-  return (
-    <div className="rounded-xl bg-white border border-slate-200 p-4 h-fit">
-      <div className="flex items-center gap-2 mb-1"><Calculator size={16} className="text-emerald-600" /><div className="font-black text-slate-800">Final settlement preview</div></div>
-      <div className="text-[11px] text-slate-400 mb-3">Estimate for a last working day of {fmtD(lastDay)} — HR and payroll confirm the real figures.</div>
-      {!s ? <div className="text-sm text-slate-400 py-6 text-center">Loading pay and leave…</div> : (
-        <div className="space-y-2 text-sm">
-          <div className="flex justify-between text-xs text-slate-500"><span>Basic wage {usd(basic)} / month · daily {usd(s.daily)} (÷ 26)</span></div>
-          <Row l="Last month's pay (pro-rata)" sub={`${s.wd} working days in ${MONTHS[Number(lastDay.slice(5, 7)) - 1]}`} v={usd(s.lastPay)} />
-          <Row l="Remaining annual leave paid out" sub={s.remain == null ? "Internship — no annual-leave entitlement" : `${s.remain} days (balance + 1.5 days a month to the last day)`} v={usd(s.alPay)} />
-          <Row l="Seniority indemnity" sub={s.senNote} v={usd(s.sen)} />
-          <div className="flex justify-between items-center border-t-2 border-slate-200 pt-2"><span className="font-black text-slate-800">Estimated total (before tax / NSSF)</span><span className="text-xl font-black text-emerald-700">{usd(s.total)}</span></div>
-          <div className="text-[11px] text-slate-400">Paid with the final settlement after the last working day; ID card, uniform and tools are returned at handover.</div>
-        </div>
-      )}
-    </div>
-  );
-}
-const Row = ({ l, sub, v }) => (
-  <div className="flex justify-between gap-3 border-t border-slate-100 pt-2">
-    <div><div className="font-semibold text-slate-700">{l}</div><div className="text-[11px] text-slate-400">{sub}</div></div>
-    <div className="font-mono font-bold text-slate-800 whitespace-nowrap">{v}</div>
-  </div>
-);
