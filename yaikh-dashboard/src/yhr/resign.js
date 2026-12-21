@@ -73,10 +73,12 @@ export default function Resign({ onBack }) {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
-  const [tab, setTab] = useState("dashboard");
+  // Resign lives under HR Settings (Gamini 12-21): Settings › Resign opens a tab here via ?tab=dashboard|list|dept (&add=1).
+  const qs = new URLSearchParams(window.location.search);
+  const [tab, setTab] = useState(() => (["dashboard", "list", "dept"].includes(qs.get("tab")) ? qs.get("tab") : "dashboard"));
   const [period, setPeriod] = useState(365);
   const [open, setOpen] = useState(null);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(() => qs.get("add") === "1");
   const [showCases, setShowCases] = useState(false);
   const [f, setF] = useState({ q: "", dept: "", reason: "", province: "", type: "", from: "", to: "" });
   const [deptPick, setDeptPick] = useState("");
@@ -89,7 +91,8 @@ export default function Resign({ onBack }) {
   }).catch((e) => setErr(e?.message && !/JSON|fetch/i.test(e.message) ? e.message : "Could not load the resign list.")), []);
   useEffect(() => { load(); }, [load]);
 
-  const handleBack = () => (onBack ? onBack() : navigate(-1));
+  const toSettings = () => navigate("/dashboard/hr-settings?tab=resign");
+  const handleBack = toSettings;
   const items = data?.items || [];
   const today = data?.today || new Date().toISOString().slice(0, 10);
   const R = useMemo(() => Object.fromEntries((data?.reasons || []).map((r) => [r.key, r])), [data]);
@@ -205,6 +208,9 @@ export default function Resign({ onBack }) {
         <div className="flex items-center gap-4">
           <button onClick={handleBack} className="p-2 hover:bg-slate-50 rounded-full text-slate-400 hover:text-slate-600 border border-slate-100 shadow-sm"><ArrowLeft size={20} /></button>
           <div>
+            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-400">
+              <button onClick={toSettings} className="hover:text-indigo-600 hover:underline">HR Settings</button><ChevronRight size={12} /><span className="text-slate-500">Resign</span>
+            </div>
             <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase">Resign</h2>
             <div className="text-xs text-slate-400">{COMPANY}</div>
           </div>

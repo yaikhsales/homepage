@@ -53,7 +53,7 @@ const L = ({ km, en, className = "" }) => (
 );
 
 /** Employee → Supervisor → HR, with who and when. */
-function Chain({ it }) {
+export function Chain({ it }) {
   const by = (step) => [...(it.chain || [])].reverse().find((c) => c.step === step);
   const sup = by("supervisor"); const hr = by("hr");
   const cancelled = it.status === "cancelled";
@@ -383,7 +383,7 @@ function useRange(from, to, extra = "") {
   return data;
 }
 
-function LeaveCalendar({ today }) {
+export function LeaveCalendar({ today }) {
   const [ym, setYm] = useState(today.slice(0, 7));
   const [dept, setDept] = useState("");
   const [line, setLine] = useState("");

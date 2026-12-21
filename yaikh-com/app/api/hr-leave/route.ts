@@ -8,6 +8,8 @@
  *       → { ok, today, items (requests overlapping the range, not cancelled/rejected unless asked),
  *            headcount: { total, byDept }, departments, holidays, types }        — leave calendar / My Team
  *   GET ?inbox=supervisor|hr|all  → { ok, items } waiting for that step (oldest first)
+ *   GET ?register=YYYY             → { ok, today, year, items (all requests touching the year), balances (every active
+ *                                     person: annual accrued/taken/deductions/pending/available, sick/special/maternity/unpaid used) } — Leave Management
  *   GET ?unpaid=YYYY-MM           → { ok, month, working_days, items: [{ employee_no, name_en, department,
  *                                     unpaid_days, dates, requests }] }                    — for payroll
  *   POST  { employee_no, type, from, to?, half_day?: "am"|"pm", reason, attachment?: { name, size } }
@@ -119,6 +121,38 @@ export async function GET(req: Request) {
       const st = inbox === "supervisor" ? ["pending_supervisor"] : inbox === "hr" ? ["pending_hr"] : ["pending_supervisor", "pending_hr"];
       const items = await col.find({ status: { $in: st } }, { projection: { _id: 0 } }).sort({ createdAt: 1, from: 1 }).limit(1000).toArray();
       return NextResponse.json({ ok: true, today, items });
+    }
+
+    // Leave Management (HR side): every request of the year + every active person's balance, one call.
+    const register = sp.get("register");
+    if (register) {
+      const year = /^\d{4}$/.test(register) ? Number(register) : Number(today.slice(0, 4));
+      const asOf = today < `${year}-12-31` ? today : `${year}-12-31`;
+      const [items, bals, people] = await Promise.all([
+        col.find({ from: { $lte: `${year}-12-31` }, to: { $gte: `${year}-01-01` } }, { projection: { _id: 0 } }).sort({ from: -1 }).limit(8000).toArray(),
+        db.collection(BALANCES).find({ year }, { projection: { _id: 0 } }).toArray(),
+        db.collection<Person>("workforce_master").find({ status: "active" }, { projection: PROJ }).toArray(),
+      ]);
+      const opening = new Map(bals.map((b) => [String(b.employee_no), b]));
+      const mine = new Map<string, Record<string, unknown>[]>();
+      for (const it of items) { const k = String(it.employee_no); if (!mine.has(k)) mine.set(k, []); mine.get(k)!.push(it); }
+      const inYear = (it: Record<string, unknown>) => String(it.from).startsWith(String(year));
+      const balances = people.map((p) => {
+        const list = (mine.get(p.no) || []).filter(inYear);
+        const sum = (type: string, st: string[]) => list.filter((i) => i.type === type && st.includes(String(i.status))).reduce((a, i) => a + (Number(i.days) || 0), 0);
+        const ob = opening.get(p.no);
+        const ent = annualEntitlement(p.hire_date, year, asOf);
+        const taken = (Number(ob?.opening_annual_used) || 0) + sum("annual", ["approved"]);
+        const deductions = sum("special", ["approved"]); // Prakas 267/2001 — same rule as the Attendance daily report's card
+        const onLeaveToday = (mine.get(p.no) || []).find((i) => i.status === "approved" && String(i.from) <= today && String(i.to) >= today);
+        return {
+          no: p.no, name_en: p.name_en, name_kh: p.name_kh, sex: p.sex, department: p.section || "Other", line: p.line || null, position: p.position || null, hire_date: p.hire_date || null,
+          annual: { entitled: ent.entitled, accrued: ent.accrued, taken, deductions, pending: sum("annual", ["pending_supervisor", "pending_hr"]), available: Math.round((ent.accrued - taken - deductions) * 100) / 100 },
+          sick: (Number(ob?.opening_sick_used) || 0) + sum("sick", ["approved"]), special: deductions, maternity: sum("maternity", ["approved"]), unpaid: sum("unpaid", ["approved"]),
+          on_leave_today: onLeaveToday ? { type: onLeaveToday.type, no: onLeaveToday.no, to: onLeaveToday.to } : null,
+        };
+      });
+      return NextResponse.json({ ok: true, today, year, items, balances, types: LEAVE_TYPES, holidays: HOLIDAYS });
     }
 
     const emp = sp.get("employee_no");

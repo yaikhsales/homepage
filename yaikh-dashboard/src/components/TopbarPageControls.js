@@ -11,7 +11,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, Video } from "lucide-react";
 
-const YHR_CHILDREN = ["hr-leave", "my-attendance", "attendance-hub", "checklist-attendance", "recruitment", "interview", "onboarding", "benefit-profile", "payroll", "payroll-bill", "visa-work-permit", "canteen", "nssf",
+const YHR_CHILDREN = ["hr-leave", "hr-leave-management", "my-attendance", "attendance-hub", "checklist-attendance", "recruitment", "interview", "onboarding", "benefit-profile", "payroll", "payroll-bill", "visa-work-permit", "canteen", "nssf",
   "hr-settings", "tax-on-salary", "monthly-salary", "weekly-incentive", "permit-management", "permit-fee", "resign-payment", "hr-resign", "hr-benefit-deduction", "hr-perf-eval", "hr-idcards", "hr-reports", "hr-training", "hr-calendar", "gov-agent", "my-payslip", "my-team", "hr"];
 const PR_CHILDREN = ["purchase-requisition-form", "verify-pr", "approval-pr", "pay-pr", "show-list-request", "master-list", "my-confirm-received"];
 
@@ -25,6 +25,7 @@ export function parentOf(pathname) {
   const [a, b] = segs;
   if (a === "submenu") return b === "yqms-workspace" ? "/dashboard/submenu/yqms" : "/";
   if (a === "yqms") return b === "aquaboy" && segs[2] ? "/dashboard/yqms/aquaboy" : "/dashboard/submenu/yqms";
+  if (a === "hr-resign") return "/dashboard/hr-settings?tab=resign"; // Resign lives under HR Settings (Gamini 12-21)
   if (YHR_CHILDREN.includes(a)) return a === "hr" && b === "employee" ? "/dashboard/hr/employees" : "/dashboard/yhr";
   if (PR_CHILDREN.includes(a)) return null; // reached from the Purchase Request sub-menu: the page's own back knows it
   if (a === "4dp") return b === "line" ? "/dashboard/4dp/master-plan" : "/";

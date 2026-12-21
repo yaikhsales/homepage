@@ -72,6 +72,7 @@ const GovAgent = lazyPage(() => import("./yhr/gov-agent"));
 const MonthlySalary = lazyPage(() => import("./salary-bill/monthly-salary"));
 const MyPayslip = lazyPage(() => import("./yhr/my-payslip"));
 const YhrLeave = lazyPage(() => import("./yhr/leave"));
+const LeaveManagement = lazyPage(() => import("./yhr/leave-management"));
 const YhrAttendance = lazyPage(() => import("./yhr/attendance"));
 const AttendanceHub = lazyPage(() => import("./yhr/attendance-hub"));
 const MyTeam = lazyPage(() => import("./yhr/my-team"));
@@ -313,6 +314,7 @@ export default function App() {
             element={<ModuleFrame><MyPayslip onBack={handleBack} /></ModuleFrame>}
           />
           <Route path="hr-leave" element={<ModuleFrame><YhrLeave /></ModuleFrame>} />
+          <Route path="hr-leave-management" element={<ModuleFrame><LeaveManagement /></ModuleFrame>} />
           <Route path="attendance-hub" element={<ModuleFrame><AttendanceHub /></ModuleFrame>} />
           <Route
             path="monthly-salary"

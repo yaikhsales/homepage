@@ -9,10 +9,10 @@ import HrSkills from "./hr-skills";
 import HrFaceMachines from "./hr-face-machines";
 import HrCctv from "./hr-cctv";
 import HrPayBenefits from "./hr-pay-benefits";
-import { HandCoins, ArrowLeft, BriefcaseBusiness, Plus, Eye, EyeOff, Clock3, BadgeDollarSign, Award, ScanFace, Cctv, Construction } from "lucide-react";
+import { HandCoins, ArrowLeft, BriefcaseBusiness, Plus, Eye, EyeOff, Clock3, BadgeDollarSign, Award, ScanFace, Cctv, Construction, DoorOpen, LayoutDashboard, List, Building2, UserMinus } from "lucide-react";
 
 // Same menu as Yai Cloud (mac.tl) Settings, so the demo and the real system match.
-// All six sections work.
+// All sections work; Resign (moved from the YHR grid) opens the Resign page.
 const SETTINGS = [
   { id: "titles", label: "Job titles & departments", sub: "ចំណងជើងការងារ · 职位", icon: BriefcaseBusiness },
   { id: "shifts", label: "Shifts", sub: "វេនការងារ · 班次", icon: Clock3 },
@@ -21,7 +21,61 @@ const SETTINGS = [
   { id: "skills", label: "Skills", sub: "ជំនាញ · 技能", icon: Award },
   { id: "face", label: "Assign face scan machines", sub: "ម៉ាស៊ីនស្កេនមុខ · 人脸考勤机", icon: ScanFace },
   { id: "cctv", label: "Assign CCTV cameras", sub: "កាមេរ៉ា CCTV · 监控摄像头", icon: Cctv },
+  // Resign moved here from the YHR grid (Gamini 12-21) — the same Resign page, opened from Settings.
+  { id: "resign", label: "Resign", sub: "លាឈប់ · 辞职", icon: DoorOpen },
 ];
+
+/** Settings › Resign: who left lately + the ways into the Resign page (dashboard, master list, by department, add). */
+function ResignSettings() {
+  const navigate = useNavigate();
+  const [d, setD] = useState(null);
+  useEffect(() => { fetch("/api/hr-resignations").then((r) => r.json()).then((j) => setD(j?.ok ? j : { items: [] })).catch(() => setD({ items: [] })); }, []);
+  const today = d?.today || new Date().toISOString().slice(0, 10);
+  const ago = (s) => Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${s}T00:00:00Z`)) / 864e5);
+  const items = (d?.items || []).filter((r) => r.last_day && r.last_day <= today);
+  const last30 = items.filter((r) => ago(r.last_day) <= 30).length;
+  const last365 = items.filter((r) => ago(r.last_day) <= 365).length;
+  const reasons = (d?.reasons || []).reduce((m, r) => ({ ...m, [r.key]: r.en }), {});
+  const top = Object.entries(items.filter((r) => ago(r.last_day) <= 365).reduce((m, r) => ({ ...m, [r.reason]: (m[r.reason] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1])[0];
+  const go = (q) => navigate(`/dashboard/hr-resign${q}`);
+  const recent = [...items].sort((a, b) => String(b.last_day).localeCompare(String(a.last_day))).slice(0, 6);
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl bg-white border border-slate-200 p-4 flex flex-wrap items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-rose-600 text-white flex items-center justify-center"><DoorOpen size={20} /></div>
+        <div>
+          <h2 className="font-black text-lg leading-tight">Resign</h2>
+          <p className="text-xs text-slate-500">Everyone who left, the reasons behind it, and the exit records.</p>
+        </div>
+        <button onClick={() => go("?tab=list&add=1")} className="ml-auto flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-bold bg-rose-600 text-white hover:bg-rose-700"><UserMinus size={16} /><span>Add resignation</span></button>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {[["Left in the last 30 days", d ? last30 : "…"], ["Left in the last 12 months", d ? last365 : "…"], ["Top reason (12 months)", top ? `${reasons[top[0]] || top[0]} · ${top[1]}` : d ? "—" : "…"]].map(([l, v]) => (
+          <div key={l} className="rounded-xl bg-white border border-slate-200 p-4"><div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{l}</div><div className="text-2xl font-black text-slate-800 mt-1">{v}</div></div>
+        ))}
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {[["?tab=dashboard", "Dashboard", "KPIs, insights, charts", LayoutDashboard], ["?tab=list", "Master list", "Every departure, search & export", List], ["?tab=dept", "By department", "Department → line → people who left", Building2]].map(([q, l, s, Icon]) => (
+          <button key={q} onClick={() => go(q)} className="text-left rounded-xl bg-white border border-slate-200 p-4 hover:border-indigo-300 hover:shadow-md transition flex items-center gap-3">
+            <Icon size={22} className="text-indigo-600 shrink-0" />
+            <div><div className="font-bold">{l}</div><div className="text-xs text-slate-500">{s}</div></div>
+          </button>
+        ))}
+      </div>
+      <div className="rounded-xl bg-white border border-slate-200">
+        <div className="px-4 py-2.5 border-b border-slate-100 font-bold text-sm">Recent leavers</div>
+        {recent.map((r) => (
+          <button key={r.employee_no} onClick={() => go("?tab=list")} className="w-full text-left px-4 py-2 border-t border-slate-50 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-sm hover:bg-slate-50">
+            <span className="font-semibold">{r.name_en}</span><span className="text-xs text-slate-400">{r.employee_no}</span>
+            <span className="text-xs text-slate-500">{[r.department, r.line].filter(Boolean).join(" · ")}</span>
+            <span className="ml-auto text-xs text-slate-500">{r.last_day}</span>
+          </button>
+        ))}
+        {d && !recent.length && <p className="px-4 py-6 text-center text-sm text-slate-400">No one has left yet.</p>}
+      </div>
+    </div>
+  );
+}
 
 export default function HrSettings({ onBack }) {
   const navigate = useNavigate();
@@ -97,7 +151,7 @@ export default function HrSettings({ onBack }) {
         </div>
       </header>
 
-      <div className="max-w-6xl p-4 flex flex-col md:flex-row gap-4">
+      <div className="w-full p-4 flex flex-col md:flex-row gap-4">
         <nav className="md:w-52 shrink-0 space-y-1.5">
           {SETTINGS.map((s) => (
             <button key={s.id} onClick={() => setTab(s.id)}
@@ -123,6 +177,8 @@ export default function HrSettings({ onBack }) {
           <main className="flex-1 min-w-0"><HrPayBenefits /></main>
         ) : tab === "cctv" ? (
           <main className="flex-1 min-w-0"><HrCctv /></main>
+        ) : tab === "resign" ? (
+          <main className="flex-1 min-w-0"><ResignSettings /></main>
         ) : tab !== "titles" ? (
           <main className="flex-1">
             {(() => {

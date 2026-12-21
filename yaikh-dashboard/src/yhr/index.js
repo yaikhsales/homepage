@@ -26,6 +26,7 @@ import {
   Users,
   CalendarX2,
   CalendarDays,
+  CalendarCheck2,
   DoorOpen,
   Building2,
   Percent,
@@ -52,7 +53,8 @@ const YHR_ICONS = {
   "HR Reports": FileBarChart2,       // EP01–EP05 report pack
   Attendance: Fingerprint,           // clock-in scanner
   "Attendance Hub": ScanFace,        // CCTV gate + face scan, department by department
-  Resign: DoorOpen,                  // leaving the company
+  Resign: DoorOpen,                  // leaving the company (now under Settings)
+  "Leave Management": CalendarCheck2, // HR side: requests, balances, policy, team calendar
   LACMS: Building2,                  // Ministry of Labour system, local staff
   FWCMS: Globe,                      // foreign worker records
   NSSF: ShieldPlus,                  // social security cover
@@ -190,8 +192,9 @@ const YHR = ({ onBack }) => {
       color: "bg-gradient-to-br from-cyan-500 to-cyan-600",
       shadow: "shadow-cyan-200",
     },
+    // Leave Management (Gamini 12-21) takes Resign's slot; Resign moved under Settings.
     {
-      title: "Resign",
+      title: "Leave Management",
       color: "bg-gradient-to-br from-rose-500 to-rose-600",
       shadow: "shadow-rose-200",
     },
@@ -392,12 +395,9 @@ const YHR = ({ onBack }) => {
                               Payroll: "/dashboard/payroll",
                               "Visa and Work Permit":
                                 "/dashboard/visa-work-permit",
+                              "Leave Management": "/dashboard/hr-leave-management",
                             };
 
-                            if (module.title === "Resign") {
-                              navigate("/dashboard/hr-resign");
-                              return;
-                            }
                             // Government portals open their agents (Gamini 12-16).
                             if (module.title === "LACMS" || module.title === "NSSF") {
                               navigate(`/dashboard/gov-agent/${module.title.toLowerCase()}`);
