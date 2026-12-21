@@ -2413,5 +2413,40 @@
 "Visa / giấy phép LĐ hết hạn ≤ 30 ngày",
 "Visa / work permit na mag-e-expire ≤ 30 araw",
 "Visa / permit kerja tamat ≤ 30 hari"
+],
+"← Back to list": [
+"← ត្រឡប់ទៅបញ្ជី",
+"← 返回列表",
+"← Quay lại danh sách",
+"← Bumalik sa listahan",
+"← Kembali ke senarai"
+],
+"Hidden — type a new number to replace it": [
+"លាក់ — វាយលេខថ្មីដើម្បីជំនួស",
+"已隐藏 — 输入新号码以替换",
+"Đã ẩn — nhập số mới để thay",
+"Nakatago — mag-type ng bagong numero para palitan",
+"Tersembunyi — taip nombor baharu untuk ganti"
+],
+"Saved — Employee Profile updated.": [
+"បានរក្សាទុក — ប្រវត្តិរូបបុគ្គលិកបានធ្វើបច្ចុប្បន្នភាព។",
+"已保存 — 员工档案已更新。",
+"Đã lưu — hồ sơ nhân viên đã cập nhật.",
+"Na-save — na-update ang Employee Profile.",
+"Disimpan — Profil Pekerja dikemas kini."
+],
+"Loading employee…": [
+"កំពុងផ្ទុកបុគ្គលិក…",
+"正在加载员工…",
+"Đang tải nhân viên…",
+"Nilo-load ang empleyado…",
+"Memuatkan pekerja…"
+],
+"Employee ID": [
+"លេខបុគ្គលិក",
+"员工编号",
+"Mã nhân viên",
+"Employee ID",
+"ID Pekerja"
 ]
 }

@@ -212,12 +212,17 @@ function AddressRow({ value = {}, onChange, withLine }) {
 }
 
 /* ───────── the form ───────── */
-function InductionForm({ start, refs, onClose, onSaved }) {
+/* Masked document number: only the last 4 characters are ever shown. */
+const maskDoc = (x) => { const t = String(x || "").replace(/\s/g, ""); return t ? `•••••${t.slice(-4)}` : "—"; };
+const DOC_KEYS = ["id_card", "nssf_no", "workbook_no", "medical_no", "passport_no", "visa_no", "residence_no", "work_permit_no", "police_no", "report_order_no"];
+
+function InductionForm({ start, refs, onClose, onSaved, profile }) {
   const [rec, setRec] = useState(start);
   const [data, setData] = useState(start.data || {});
-  const [tab, setTab] = useState(() => ((start.data && start.data.last_tab && start.status !== "complete") ? start.data.last_tab : "personal"));
+  const [tab, setTab] = useState(() => (profile ? (FORM_TABS.some((t) => t.id === profile.tab) ? profile.tab : "personal") : (start.data && start.data.last_tab && start.status !== "complete") ? start.data.last_tab : "personal"));
+  const readOnly = !!(profile && profile.readOnly);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState(null);
+  const [msg, setMsg] = useState(() => (profile && profile.saved ? { text: "Saved — Employee Profile updated." } : null));
   const [dirty, setDirty] = useState(false);
   const fileRef = useRef(null);
   const [upKey, setUpKey] = useState(null);
@@ -308,7 +313,7 @@ function InductionForm({ start, refs, onClose, onSaved }) {
         return (
           <div className="space-y-3">
             <Section title="Basic information">
-              <F label="Employee code" hint="System generated on activation"><input className={inputCls()} value={rec.employee_no || "AUTO"} disabled /></F>
+              <F label="Employee code" hint={profile ? "Employee ID" : "System generated on activation"}><input className={inputCls()} value={profile ? profile.emp : rec.employee_no || "AUTO"} disabled /></F>
               <F label="Name (English)" req miss={missOn("name_en")}>{txt("name_en")}</F>
               <F label="Name (Khmer)">{txt("name_kh")}</F>
               <F label="Gender" req miss={missOn("sex")}>{sel("sex", [["M", "Male"], ["F", "Female"], ["O", "Other"]])}</F>
@@ -340,6 +345,17 @@ function InductionForm({ start, refs, onClose, onSaved }) {
               <F label="Address">{txt("emergency.address")}</F>
             </Section>
             <Section title="Identity documents">
+              {profile ? DOC_KEYS.map((k) => {
+                const label = { id_card: "ID card number", nssf_no: "NSSF number", workbook_no: "Work book no.", medical_no: "Medical cert no.", passport_no: "Passport no.", visa_no: "Visa no.", residence_no: "Residence cert no.", work_permit_no: "Work permit no.", police_no: "Police clearance no.", report_order_no: "Report order no." }[k];
+                return (
+                  <F key={k} label={label} hint={readOnly ? undefined : "Hidden — type a new number to replace it"}>
+                    <div className="flex gap-1.5">
+                      <input className={`${inputCls()} font-mono bg-slate-50`} value={maskDoc(data[k])} disabled />
+                      {!readOnly && <input className={`${inputCls()} font-mono`} placeholder="replace…" autoComplete="off" value={(data._replace || {})[k] || ""} onChange={(e) => set(`_replace.${k}`, e.target.value)} />}
+                    </div>
+                  </F>
+                );
+              }) : <>
               <F label="ID card number" req miss={missOn("id_card")}>{txt("id_card")}</F>
               <F label="NSSF number" hint="1234567-8907655-ត">
                 <input className={inputCls()} value={v("nssf_no")} onChange={(e) => {
@@ -349,6 +365,7 @@ function InductionForm({ start, refs, onClose, onSaved }) {
                 }} />
               </F>
               {[["workbook_no", "Work book no."], ["medical_no", "Medical cert no."], ["passport_no", "Passport no."], ["visa_no", "Visa no."], ["residence_no", "Residence cert no."], ["work_permit_no", "Work permit no."], ["police_no", "Police clearance no."], ["report_order_no", "Report order no."]].map(([k, l]) => <F key={k} label={l}>{txt(k)}</F>)}
+              </>}
             </Section>
           </div>
         );
@@ -535,21 +552,23 @@ function InductionForm({ start, refs, onClose, onSaved }) {
       <input ref={fileRef} type="file" accept=".pdf,.jpg,.jpeg,.png" className="hidden" onChange={(e) => upload(upKey, e.target.files?.[0])} />
       {/* header strip */}
       <div className="bg-white border-b border-slate-200 px-5 py-2.5 flex items-center gap-3">
-        <button onClick={() => pick("photo")} title="Change photo" className="relative group">
+        {profile && <button onClick={profile.onBack} className="inline-flex items-center gap-1 rounded-lg bg-slate-900 text-white px-3 py-2 text-sm font-bold mr-1">← Back</button>}
+        <button onClick={() => !profile && pick("photo")} title={profile ? "" : "Change photo"} className="relative group">
           <Avatar name={data.name_en} src={photoSrc} size="w-11 h-11" />
           <span className="absolute inset-0 rounded-full bg-black/40 text-white text-[9px] font-bold hidden group-hover:flex items-center justify-center">PHOTO</span>
         </button>
         <div className="min-w-0">
           <div className="font-bold text-slate-900 truncate">{data.name_en || "New employee"} {data.name_kh && <span className="font-normal text-slate-500">· {data.name_kh}</span>}</div>
           <div className="text-[12px] text-slate-500 truncate">
-            Master Personnel Induction · {COMPANY}{data.position ? ` · ${data.position}` : ""}{rec.candidate_no ? ` · from ${rec.candidate_no}` : ""}{rec.no ? ` · ${rec.no}` : ""}
+            {profile ? `Employee Information · ${profile.emp} · ${COMPANY}${data.position ? ` · ${data.position}` : ""}` : <>Master Personnel Induction · {COMPANY}{data.position ? ` · ${data.position}` : ""}{rec.candidate_no ? ` · from ${rec.candidate_no}` : ""}{rec.no ? ` · ${rec.no}` : ""}</>}
           </div>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          {done ? <span className="text-[11px] font-bold rounded border border-emerald-200 bg-emerald-50 text-emerald-700 px-2 py-1">ACTIVE STAFF · {rec.employee_no}</span>
+          {profile ? <span className={`text-[11px] font-bold rounded border px-2 py-1 ${profile.former ? "border-slate-200 bg-slate-50 text-slate-600" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`}>{profile.former ? "FORMER STAFF" : "ACTIVE STAFF"} · {profile.emp}</span>
+            : done ? <span className="text-[11px] font-bold rounded border border-emerald-200 bg-emerald-50 text-emerald-700 px-2 py-1">ACTIVE STAFF · {rec.employee_no}</span>
             : missing.length ? <span className="text-[11px] font-bold rounded border border-rose-200 bg-rose-50 text-rose-600 px-2 py-1 inline-flex items-center gap-1"><AlertTriangle size={13} /> {missing.length} MISSING</span>
             : <span className="text-[11px] font-bold rounded border border-emerald-200 bg-emerald-50 text-emerald-700 px-2 py-1">READY TO ACTIVATE</span>}
-          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700" title="Close"><X size={18} /></button>
+          <button onClick={profile ? profile.onBack : onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700" title="Close"><X size={18} /></button>
         </div>
       </div>
       {/* tabs */}
@@ -567,8 +586,28 @@ function InductionForm({ start, refs, onClose, onSaved }) {
         })}
       </div>
       {/* body */}
-      <div className="flex-1 overflow-y-auto p-4">{body()}</div>
+      <div className="flex-1 overflow-y-auto p-4">{readOnly ? <fieldset disabled className="contents [&_input]:bg-slate-50 [&_select]:bg-slate-50">{body()}</fieldset> : body()}</div>
       {/* sticky footer */}
+      {profile ? (
+      <div className="bg-white border-t border-slate-200 pl-5 pr-32 py-2.5 flex items-center gap-3">
+        <button onClick={profile.onBack} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700">← Back to list</button>
+        {msg && <span className={`text-sm ${msg.bad ? "text-rose-600" : "text-emerald-700"}`}>{msg.text}</span>}
+        <div className="ml-auto flex items-center gap-2">
+          {readOnly ? (
+            !profile.former && <button onClick={profile.onEdit} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 text-white px-4 py-2 text-sm font-bold hover:bg-blue-700"><Settings2 size={15} /> Edit</button>
+          ) : (<>
+            <button onClick={profile.onCancel} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700">Cancel</button>
+            <button onClick={() => {
+              const rp = data._replace || {};
+              const next = { ...data };
+              Object.entries(rp).forEach(([k, x]) => { if (String(x || "").trim()) next[k] = String(x).trim(); });
+              delete next._replace;
+              profile.onSave(next);
+            }} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 text-white px-4 py-2 text-sm font-bold hover:bg-blue-700"><Save size={15} /> Save</button>
+          </>)}
+        </div>
+      </div>
+      ) : (
       <div className="bg-white border-t border-slate-200 pl-5 pr-32 py-2.5 flex items-center gap-3">
         <button onClick={discard} className="rounded-lg border border-rose-200 bg-rose-50 text-rose-700 px-3 py-2 text-sm font-semibold hover:bg-rose-100">{done ? "Close" : "Discard induction"}</button>
         {msg && <span className={`text-sm ${msg.bad ? "text-rose-600" : "text-emerald-700"}`}>{msg.text}</span>}
@@ -577,7 +616,96 @@ function InductionForm({ start, refs, onClose, onSaved }) {
           <button disabled={busy || done} onClick={complete} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 text-white px-4 py-2 text-sm font-bold hover:bg-blue-700 disabled:opacity-50"><CheckCircle2 size={16} /> {done ? "Profile active" : "Complete induction & activate profile"}</button>
         </div>
       </div>
+      )}
     </div>
+  );
+}
+
+/* ───────── Employee Information: full form for one employee (view / edit) ───────── */
+const PROFILE_LS = (emp) => `yhr-emp-profile:${emp}`;
+const LIST_EDITS = "yhr-employee-master-edits";
+const fnv = (x) => { let h = 2166136261; for (const c of String(x)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const NAT_NAME = { KH: "Cambodian", CN: "Chinese", VN: "Vietnamese", PH: "Filipino", MY: "Malaysian", TH: "Thai", LK: "Sri Lankan", KR: "Korean" };
+const DISTRICTS = ["Chbar Ampov", "Dangkao", "Sen Sok", "Mean Chey", "Por Senchey", "Ta Khmau", "Kien Svay", "Ang Snuol"];
+const PROD_DEPTS = ["Sewing", "Cutting", "Finishing", "Packing", "QC", "Warehouse", "Maintenance"];
+
+function profileData(p, ind) {
+  const h = fnv(p.no);
+  const prod = PROD_DEPTS.includes(p.section);
+  const role = { manager: "management", management: "management", supervisor: "supervisor", leader: "leader", line_leader: "leader" }[String(p.role || p.skill_grade || "")] || "officer";
+  const ct = { fixed: "fdc", undefined: "udc", udc: "udc", probation: "probation", internship: "internship" }[String(p.contract_type || "")] || "fdc";
+  const surname = String(p.name_en || "").split(/\s+/)[0] || "Sok";
+  const base = {
+    name_en: p.name_en || "", name_kh: p.name_kh || "", sex: p.sex || "", dob: p.dob || "",
+    nationality: NAT_NAME[p.nationality] || p.nationality || "Cambodian",
+    marital: h % 3 === 0 ? "Married" : "Single", education_level: h % 4 === 0 ? "associate" : "diploma",
+    children_eligible: h % 3 === 0 ? (h >> 4) % 3 : 0, children_total: h % 3 === 0 ? (h >> 4) % 3 : 0,
+    pob: { province: PROVINCES[h % PROVINCES.length][1], district: "", commune: "", village: "" },
+    phone: p.phone || `+855 12 000 ${String(1000 + (h % 8999))}`, email: p.email || "", telegram: "",
+    present: { province: "Phnom Penh", district: DISTRICTS[h % DISTRICTS.length], commune: `Sangkat ${1 + (h % 4)}`, village: `Phum ${1 + ((h >> 3) % 9)}`, line: `#${10 + (h % 190)}, St. ${100 + ((h >> 5) % 500)}` },
+    perm_same: true,
+    emergency: { name: `${surname} Sokha`, relation: h % 2 ? "Mother" : "Sister", tel: `+855 17 000 ${String(1000 + ((h >> 7) % 8999))}`, address: "Same as present address" },
+    id_card: String(100000000 + (h % 899999999)), nssf_no: p.nssf_no || `${1000000 + (h % 8999999)}-${2000000 + ((h >> 3) % 7999999)}-1`,
+    start_date: p.hire_date || "", department: p.section || "", section: p.line || "", position: p.position || "", role,
+    calendar: "mon_sat", nssf_status: "eligible", payroll_status: "included", seniority_allow: "eligible", leave_policy: "standard",
+    payroll_group: prod ? "Production" : "Office", shift_id: prod ? "day" : "office",
+    contract_type: ct, c_start: p.hire_date || "", ref_date: p.hire_date || "", basic_salary: prod ? 210 : 260, tax_by: "employee",
+    severance: "eligible", seniority_pay: "eligible", leave_payout: "eligible", allow: { attendance: 10, full_attendance: 5, meal_mode: "cash" },
+    worker_type: p.worker_class || (["Sewing", "Cutting", "Finishing", "Packing"].includes(p.section) ? "Direct" : "Indirect"),
+    emp_status: p.former ? "Resigned" : "Active Staff",
+    education: [{ level: "High school", school: "Demo High School", from: "2010-09", to: "2013-07" }],
+    family: [{ relation: h % 2 ? "Mother" : "Sister", name: `${surname} Sokha` }],
+    languages: [{ language: "Khmer", reading: "Native", writing: "Native", speaking: "Native" }],
+  };
+  return { ...base, ...((ind && ind.data) || {}) };
+}
+
+function EmployeeProfileForm({ emp, tab, mode, refs }) {
+  const navigate = useNavigate();
+  const [state, setState] = useState(null);
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const [a, r] = await Promise.all([api("/api/workforce-master"), api("/api/hr-resignations")]);
+      let p = (a.items || []).find((x) => x.no === emp);
+      if (!p) {
+        const x = (r.items || []).find((y) => (y.employee_no || y.no) === emp);
+        if (x) p = { no: emp, name_en: x.name_en, name_kh: x.name_kh, sex: x.sex, section: x.department, line: x.line, position: x.position, hire_date: x.join_date, contract_type: "fixed", nationality: "KH", former: true };
+      }
+      if (!p) { if (live) setState({ missing: true }); return; }
+      const ind = p.induction_no ? (await api(`/api/induction?no=${encodeURIComponent(p.induction_no)}`)).item : null;
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(PROFILE_LS(emp)) || "{}"); } catch { saved = {}; }
+      if (live) setState({ p, data: { ...profileData(p, ind), ...saved }, documents: (ind && ind.documents) || {} });
+    })();
+    return () => { live = false; };
+  }, [emp]);
+
+  const go = (m, t) => navigate(`/dashboard/onboarding?emp=${encodeURIComponent(emp)}&tab=${t || tab || "personal"}&mode=${m}`, { replace: true });
+  const back = () => navigate("/dashboard/onboarding");
+  if (!state) return <div className="p-10 text-center text-slate-500">Loading employee…</div>;
+  if (state.missing) return <div className="p-10 text-center text-slate-500">Employee {emp} not found. <button className="text-blue-600 font-bold" onClick={back}>Back to list</button></div>;
+  const save = (data) => {
+    localStorage.setItem(PROFILE_LS(emp), JSON.stringify(data));
+    let edits = {};
+    try { edits = JSON.parse(localStorage.getItem(LIST_EDITS) || "{}"); } catch { edits = {}; }
+    edits[emp] = { position: data.position, section: data.department, line: data.section, phone: data.phone, name_en: data.name_en, updatedAt: new Date().toISOString() };
+    localStorage.setItem(LIST_EDITS, JSON.stringify(edits));
+    setState((st) => ({ ...st, data, savedAt: Date.now() }));
+    go("view");
+  };
+  return (
+    <InductionForm
+      key={`${emp}-${mode}-${state.savedAt || 0}`}
+      start={{ no: null, status: "complete", employee_no: emp, data: state.data, documents: state.documents }}
+      refs={refs}
+      onClose={back}
+      profile={{
+        emp, tab, former: !!state.p.former, readOnly: mode !== "edit",
+        onBack: back, onEdit: () => go("edit"), onCancel: () => go("view"), onSave: save,
+        saved: !!state.savedAt,
+      }}
+    />
   );
 }
 
@@ -640,6 +768,10 @@ export default function Onboarding() {
   const drafts = rows.filter((r) => r.status === "draft");
   const completed = rows.filter((r) => r.status === "complete");
 
+  const spNow = new URLSearchParams(location.search);
+  if (!open && empParam && spNow.get("tab")) {
+    return <EmployeeProfileForm emp={empParam} tab={spNow.get("tab")} mode={spNow.get("mode") === "edit" ? "edit" : "view"} refs={refs} />;
+  }
   if (open) {
     return (
       <InductionForm

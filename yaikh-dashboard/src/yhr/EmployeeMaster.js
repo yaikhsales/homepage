@@ -302,7 +302,7 @@ export default function EmployeeMaster({ areaSwitch, onAddEmployee, highlight, i
   const people = useMemo(() => {
     if (tab === "onboarding") return onbRows.map(enrich);
     const src = tab === "active" ? active : tab === "new" ? newHires : former;
-    return src.map((p) => ({ ...p, ...(edits[p.no] ? { position: edits[p.no].position, section: edits[p.no].section, line: edits[p.no].line, phone: edits[p.no].phone } : {}) })).map(enrich);
+    return src.map((p) => ({ ...p, ...(edits[p.no] ? { position: edits[p.no].position, section: edits[p.no].section, line: edits[p.no].line, phone: edits[p.no].phone, ...(edits[p.no].name_en ? { name_en: edits[p.no].name_en } : {}), ...(edits[p.no].updatedAt ? { updatedAt: edits[p.no].updatedAt } : {}) } : {}) })).map(enrich);
   }, [tab, active, former, edits, onbRows, newHires]);
 
   // After Recruitment → Confirm: jump to the new person and open their profile.
@@ -344,6 +344,8 @@ export default function EmployeeMaster({ areaSwitch, onAddEmployee, highlight, i
   }, [active]);
   const attentionTotal = attention.reduce((n, a) => n + a.list.length, 0);
 
+  // Eye / pencil → the full Employee Information form (same tabs as onboarding).
+  const openFull = (p, mode) => navigate(`/dashboard/onboarding?emp=${encodeURIComponent(p.no)}&tab=personal&mode=${mode}`);
   const stepOf = (p) => Math.max(0, steps.findIndex((x) => x.id === p.last_tab)) + 1;
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
   const view = filtered.slice(page * PAGE, page * PAGE + PAGE);
@@ -501,8 +503,8 @@ export default function EmployeeMaster({ areaSwitch, onAddEmployee, highlight, i
                           <ClipboardCheck size={14} /> {p.kind === "ready" ? "Start onboarding" : "Continue onboarding"}
                         </button>
                       ) : (<>
-                      <button onClick={() => setOpen({ p, edit: false })} className="inline-flex w-8 h-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-300 mr-1.5" aria-label="View"><Eye size={15} /></button>
-                      {!p.former && <button onClick={() => setOpen({ p, edit: true })} className="inline-flex w-8 h-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-300" aria-label="Edit"><Pencil size={14} /></button>}
+                      <button onClick={() => openFull(p, "view")} className="inline-flex w-8 h-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-300 mr-1.5" aria-label="View"><Eye size={15} /></button>
+                      {!p.former && <button onClick={() => openFull(p, "edit")} className="inline-flex w-8 h-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-300" aria-label="Edit"><Pencil size={14} /></button>}
                       </>)}
                     </td>
                   </tr>
