@@ -78,7 +78,8 @@ const left = (t0: number) => BUDGET_MS - (Date.now() - t0);
 function figuresFromFacts(facts: string): string {
   const lines = String(facts)
     .split("\n")
-    .filter((l) => !/^ANSWER FROM THE RECORDS/i.test(l.trim()))
+    .filter((l) => !/^(ANSWER FROM THE RECORDS|FACTS\b|QUESTION\b|RULES\b|PA:|COMPANY:)/i.test(l.trim()))
+    .map((l) => l.replace(/^(PAGE|ON SCREEN|OPEN ITEMS PER TOPIC):\s*/i, ""))
     .join("\n")
     .trim();
   return lines.length > 1800 ? `${lines.slice(0, 1800)}\n…` : lines;
@@ -200,12 +201,13 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     // budget; English: the M4 first. Either way a figures-only answer inside the 55 s budget, never a bare "busy".
     let a: { text: string; model: string; source: string } | null = null;
     if (lang !== "en") {
-      const d = await demoCall(path, body, t0, 22000, 1);
+      const d = await demoCall(path, body, t0, 10000, 1);
       if (d) {
         try { const j = JSON.parse(d.text); if (typeof j?.answer === "string" && j.answer.trim() && !/busy|offline/i.test(j.source || "")) return passThrough(d); } catch { /* next */ }
       }
     }
-    if (m4Configured()) a = await askM4Twice(factsMessages(q), t0, lang === "en" ? 35000 : 20000);
+    // km/zh: one M4 try of 15 s (so the person has an answer in ~25 s), English: the M4 with one retry.
+    if (m4Configured()) a = lang === "en" ? await askM4Twice(factsMessages(q), t0, 35000) : await askM4(factsMessages(q), Math.min(15000, left(t0) - 2000));
     if (a) return json({ answer: a.text, model: a.model, source: a.source });
     const figs = figuresFromFacts(String(q.facts));
     return json({ answer: figs ? `${FIGURES[lang]}\n\n${figs}` : BUSY[lang], model: "records", source: "records-only" });

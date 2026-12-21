@@ -7,6 +7,7 @@
  *    (/api/m1/pa/query facts path → Yai Cloud ask → Gemma / Apple). No outside AI. All data is fake demo data.
  * The HR PA has its own, deeper version (HR-PA/hr-pa.js); the Sales PA answers from sales-pa.js. */
 import { getPaPageContext } from "./page-context";
+import { isGreetingText, greetingReply } from "./PaGreeting";
 import { lowStockProducts, healthyStockProducts } from "../y-shop/y-shop-data";
 
 const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -140,6 +141,7 @@ export async function paLiveChips(slug) {
 }
 
 /* ---------------- answers ---------------- */
+const LAST_TOPIC = new Map(); // slug → the topic the conversation is on
 function skillsText(s, what) {
   if (!s) return "No tasks or alerts right now.";
   const tasks = s.tasks || []; const alerts = s.alerts || []; const rem = s.reminders || []; const fc = s.forecasts || [];
@@ -183,6 +185,7 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
   const m = raw.match(/^\[Topic: ([^\]]+)\]\s*/); if (m) { topic = m[1]; raw = raw.slice(m[0].length); }
   const t = raw.toLowerCase();
   const lang = langOf(raw) !== "en" ? langOf(raw) : uiLang === "kh" ? "km" : uiLang === "ch" ? "zh" : "en"; // script first, then the PA's language switch
+  if (isGreetingText(raw)) return { text: greetingReply(slug, PA_NAME[slug] || "PA", uiLang, raw), source: "local" };
   const page = getPaPageContext();
   const d = await loadPa(slug);
   const named = Object.keys(d.counts).find((k) => t.includes(k.toLowerCase())) || null; // the chip's own name, said in full
@@ -190,9 +193,22 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
   const STOP = new Set(["the", "and", "for", "are", "how", "many", "what", "which", "with", "today", "this", "that", "from", "waiting", "open", "show", "list", "latest"]);
   const stem = (w) => w.replace(/(ies)$/, "y").replace(/(es|s)$/, "");
   const sig = (x) => new Set(String(x).toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w)).map(stem));
-  const qWords = sig(t);
-  const fuzzy = Object.keys(d.counts).map((k) => [k, [...sig(k)].filter((w) => qWords.has(w)).length]).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+  // Khmer / Chinese questions: add the English words of the chip topics they name, so they hit the same records
+  // (and the same count) as the English question.
+  const KM_ZH = [[/ពាក្យបណ្តឹង|投诉/, "complaints"], [/ម៉ាស៊ីន|机器|设备/, "machine"], [/ជួសជុល|维修|修理/, "repair"], [/ឈប់សម្រាក|请假/, "leave"],
+    [/សំបុត្រ|工单/, "tickets"], [/បញ្ជាទិញ|订单/, "orders"], [/អ្នកផ្គត់ផ្គង់|供应商/, "supplier"], [/យឺត|延迟|迟/, "late"], [/គំរូ|样/, "sample"],
+    [/អនុម័ត|审批|批准/, "approval"], [/សវនកម្ម|审核|审计/, "audits"], [/ថាមពល|能源|电/, "energy"], [/ទឹក|水/, "water"], [/ខ្យល់|空气/, "air"],
+    [/កុងតឺន័រ|集装箱/, "container"], [/គយ|海关/, "customs"], [/ដឹកជញ្ជូន|交货|交付/, "delivery"], [/ស្តុក|库存/, "stock"], [/ថែទាំ|保养/, "maintenance"],
+    [/គ្រឿងបន្លាស់|备件/, "spare parts"], [/ក្រណាត់|面料/, "fabric"], [/តេស្ត|测试/, "tests"], [/វត្តមាន|考勤/, "attendance"], [/បណ្តុះបណ្តាល|培训/, "training"],
+    [/ប្រាក់ខែ|工资/, "salary"], [/វិក្កយបត្រ|账单/, "bill"], [/ច្រកចេញចូល|出门证/, "gate passes"], [/បន្ទប់ប្រជុំ|会议室/, "meeting room"]];
+  const tx = lang === "en" ? t : `${t} ${KM_ZH.filter(([re]) => re.test(raw)).map(([, w]) => w).join(" ")}`;
+  const qWords = sig(tx);
+  const fuzzy = Object.keys(d.counts).map((k) => [k, [...sig(k)].filter((w) => qWords.has(w)).length]).filter(([k, n]) => n >= (lang === "en" ? 2 : 1)).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
   if (!topic) topic = named || fuzzy || Object.keys(d.counts).find((k) => TOPIC_WORDS[k]?.test(t)) || null;
+  // A short follow-up ("most urgent?", "which is oldest?", "and the first one?") stays in the thread's topic.
+  const followUp = !topic && raw.split(/\s+/).length <= 7 && /urgent|oldest|first|latest|which|who|why|more|detail|that|those|them|it\b|ណា|អ្វី|哪|那/.test(t);
+  if (followUp && LAST_TOPIC.get(slug)) topic = LAST_TOPIC.get(slug);
+  if (topic) LAST_TOPIC.set(slug, topic);
 
   let exact = null;
   const own = (EXTRA[slug]?.answers || []).find(([re]) => re.test(t));
@@ -211,6 +227,10 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
   else if (false) {
     const xs = await items(slug, named);
     exact = `📌 ${named}: ${d.counts[named] ?? xs.length} open\n\n${list(xs.map(itemLine))}`;
+  }
+  else if (followUp && topic) {
+    const xs = await items(slug, topic);
+    exact = `📌 ${topic}: ${d.counts[topic] ?? xs.length} open\n\n${list(xs.map(itemLine))}`;
   }
   else if (/\btasks?\b|to approve|my approvals?|pending for me|what do i do/.test(t)) exact = skillsText(d.skills, "tasks");
   else if (/alert|urgent|problem|risk/.test(t)) exact = skillsText(d.skills, "alerts");

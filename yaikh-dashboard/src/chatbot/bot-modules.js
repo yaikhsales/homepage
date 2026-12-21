@@ -16,7 +16,7 @@ import { hrPaAnswer, hrPaChips } from './HR-PA/hr-pa';
 import { cePaAnswer, cePaChips } from './CE-PA/ce-pa';
 import { paLiveAnswer, paLiveChips, PA_NAME } from './pa-live';
 import StillThinking from './StillThinking';
-import PaGreeting from './PaGreeting';
+import PaGreeting, { isGreetingText, greetingReply } from './PaGreeting';
 // A short "busy" reply gets a Retry button (Gamini 2026-12-21: a PA must never leave you stuck).
 const BUSY_RE = /Yai Mac is busy|ម៉ាស៊ីន Yai|Yai Mac 正忙|could not read|not reachable|unavailable right now|heavy load/i;
 const retryIfBusy = (text, message) => (BUSY_RE.test(String(text || '')) ? { retry: message } : {});
@@ -4265,6 +4265,15 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
 
             // Track if we found a predefined response
             const originalResponse = botResponse;
+
+            // The conversation so far (the state updater above may not have run yet, so read the current state too).
+            if (!chatHistoryForGemini.length) chatHistoryForGemini = botStates[botId]?.messages || [];
+            // A greeting is answered at once, locally, in the PA's language — never sent to the M4 (2026-12-21).
+            const paSlugHere = botId === 'sales-bot' ? 'sales' : PA_SLUG_BY_BOT[botId];
+            if (paSlugHere && isGreetingText(message)) {
+                streamBotResponse(botId, greetingReply(paSlugHere, bot?.name || 'PA', botLanguages[botId]?.code, message));
+                return;
+            }
 
             // Sales PA: every answer is computed from the Sales module's own records.
             if (botId === 'sales-bot') {

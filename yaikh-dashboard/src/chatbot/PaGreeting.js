@@ -75,3 +75,17 @@ export default function PaGreeting({ slug, name, langCode, counts, chips, skills
     </div>
   );
 }
+
+/* A plain greeting ("hi", "hello", "សួស្តី", "你好" …) — answered locally, at once. */
+export const isGreetingText = (m) =>
+  /^\s*(hi+|hello|hey|hiya|yo|good (morning|afternoon|evening)|morning|សួស្តី|ជំរាបសួរ|អរុណសួស្តី|你好|您好|嗨|哈喽)[\s!.,?។！。]*$/i.test(String(m || ""));
+
+const HELLO = [
+  (n, r) => `Hi! I'm the ${n} — I look after ${r}. Ask me about anything open today, or tap a chip.`,
+  (n, r) => `សួស្តី! ខ្ញុំជា ${n} — ខ្ញុំមើលការខុសត្រូវ ${r}។ សួរខ្ញុំអំពីការងារថ្ងៃនេះ ឬចុចប៊ូតុងខាងក្រោម។`,
+  (n, r) => `您好！我是 ${n}，负责${r}。可以问我今天的待办事项，或点击下方按钮。`,
+];
+export function greetingReply(slug, name, langCode, message) {
+  const i = /[\u1780-\u17FF]/.test(message || "") ? 1 : /[\u4E00-\u9FFF]/.test(message || "") ? 2 : L(langCode);
+  return HELLO[i](name, (ROLE[slug] || [])[i] || "");
+}
