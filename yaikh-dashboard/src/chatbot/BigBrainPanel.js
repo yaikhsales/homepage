@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { generateBossResponse, generateBossOrChat, getSkills } from "./gemini-api";
 import StillThinking from "./StillThinking";
+import { getPaPageContext } from "./page-context";
 
 /* Compact green Big Brain panel — drives the dashboard pages (Management
  * Dashboard / System Analysis / SOP) as a pop-up, not a full-screen takeover.
@@ -108,35 +109,50 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, isTyping, tab]);
 
-  const send = useCallback(async () => {
-    const text = input.trim();
-    if (!text || isTyping) return;
-    const history = messages.map((m) => ({ from: m.from, text: m.text }));
-    setMessages((prev) => [...prev, { from: "user", text }]);
-    setInput("");
+  // A message typed while Yai is still answering is queued (shown at once) and sent right after — never lost.
+  const queueRef = useRef([]);
+  const busyRef = useRef(false);
+  const messagesRef = useRef(messages);
+  useEffect(() => { messagesRef.current = messages; }, [messages]);
+
+  const ask = useCallback(async (text) => {
+    busyRef.current = true;
     setIsTyping(true);
     try {
+      const history = messagesRef.current.map((m) => ({ from: m.from, text: m.text }));
+      const ctx = getPaPageContext();
+      // This page's own figures (what the screen publishes) go with the question, so Big Brain answers about it.
+      const facts = [ctx.page ? `PAGE: ${ctx.page}${ctx.month ? ` · ${ctx.month}` : ""}` : "", ctx.summary ? `ON SCREEN: ${ctx.summary}` : ""].filter(Boolean).join("\n");
       const context =
         `You are Yai (Big Brain) driving the "${page}" screen, across all 14 department agents. ` +
         `Answer about this screen and the factory from the reference data; warm, short, direct. Never invent numbers or PAs.`;
-      // Ask routes to /boss/query first — local Qwen routes to the right PA(s)
-      // and merges, NO Claude cost. Claude is only the fallback when /boss/query
-      // errors or times out (returns null).
-      let reply = await generateBossResponse(text, history, "");
+      let reply = await generateBossResponse(text, history, "", { lang: L, page: ctx.page || page, facts });
       if (reply == null) reply = await generateBossOrChat(text, "Big Brain", context, history, "");
-      const parts = String(reply || "").split("\n\n").map((s) => s.trim()).filter(Boolean);
+      const parts = String(reply || "").split("\n\n").map((x) => x.trim()).filter(Boolean);
       const bubbles = parts.length ? parts : [String(reply || "").trim()];
       setMessages((prev) => [...prev, ...bubbles.map((x) => ({ from: "bot", text: x }))]);
     } catch {
       const oops = { en: "One moment — let me try that again.", km: "មួយភ្លែត — សូមសាកល្បងម្ដងទៀត។", zh: "稍等 — 我再试一次。" };
       setMessages((prev) => [...prev, { from: "bot", text: oops[L] || oops.en }]);
     } finally {
+      const next = queueRef.current.shift();
+      if (next) { ask(next); return; }
+      busyRef.current = false;
       setIsTyping(false);
       inputRef.current?.focus();
     }
-  }, [input, isTyping, messages, page, L]);
+  }, [page, L]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const badge = skills?.badge || 0;
+  const send = useCallback(() => {
+    const text = input.trim();
+    if (!text) return;
+    setMessages((prev) => [...prev, { from: "user", text }]);
+    setInput("");
+    if (busyRef.current) { queueRef.current.push(text); return; }
+    ask(text);
+  }, [input, ask]);
+
+  const badge = (skills?.alerts || []).length; // one source: the badge is the number of alerts listed
   const alerts = skills?.alerts || [];
   const reminders = skills?.reminders || [];
   const forecasts = skills?.forecasts || [];
@@ -265,7 +281,7 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
           placeholder={t.placeholder}
           className="flex-1 resize-none bg-slate-800 text-white placeholder:text-slate-500 text-sm rounded-xl px-3 py-2 outline-none max-h-28"
         />
-        <button onClick={send} disabled={!input.trim() || isTyping} aria-label="Send"
+        <button onClick={send} disabled={!input.trim()} aria-label="Send"
           className="flex-shrink-0 w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white flex items-center justify-center">↑</button>
       </div>
     </div>

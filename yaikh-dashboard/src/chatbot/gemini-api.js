@@ -383,7 +383,7 @@ export const askBossQuery = async (question, chatHistory = []) => {
 };
 
 /* ─── /boss/query — Big Brain routes to PAs and merges ──────────────── */
-export const generateBossResponse = async (userMessage, chatHistory = [], visitor = "") => {
+export const generateBossResponse = async (userMessage, chatHistory = [], visitor = "", extra = {}) => {
   if (!M1_LLM_URL) return null;
   if (Date.now() < m1SkipUntil) return null;
   try {
@@ -402,6 +402,9 @@ export const generateBossResponse = async (userMessage, chatHistory = [], visito
           text: typeof m.text === "string" ? m.text : String(m.text ?? ""),
         })),
         visitor: visitor || undefined,
+        lang: extra.lang || undefined,
+        page: extra.page || undefined,
+        facts: extra.facts || undefined,
       }),
     });
     clearTimeout(timer);

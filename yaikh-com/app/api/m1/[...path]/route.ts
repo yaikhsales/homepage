@@ -95,7 +95,8 @@ function factsMessages(q: { pa?: string; question?: string; facts?: string; lang
     `Never calculate new totals: no multiplying a daily figure into a month, no projecting, no adding lists that may overlap — ` +
     `if FACTS give the period asked, quote it; if not, quote the figure FACTS have and its period. When FACTS show one count ` +
     `for a thing (e.g. a chip "Repair queue 3"), give that count. ` +
-    `If FACTS do not cover the question, say so in one line and name the page that has it. Short: 2–8 lines, bullets welcome. ` +
+    `If FACTS do not cover the question (or FACTS are empty), say the figure is not available here in one line and name the page ` +
+    `that has it — never make up a number, date, name or audit. Short: 2–8 lines, bullets welcome. ` +
     `Reply ONLY in ${lang}${lang === "English" ? "" : ` — every word in ${lang}, including machine, process and department terms; keep only names, order codes, numbers and $ amounts as written`}.`;
   const history: AiMessage[] = (q.history || []).slice(-6).map((h) => ({ role: h.from === "user" ? "user" : "assistant", content: String(h.text || "").slice(0, 600) }));
   return [
@@ -195,7 +196,16 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
   // ── PA question with the page's FACTS: the M4 words it; if it can't, show the figures themselves.
   if (path === "pa/query" && q.facts && q.question && q.pa) {
     const lang = pickLang(String(q.question), q.lang);
-    const a = m4Configured() ? await askM4Twice(factsMessages(q), t0, 40000) : null;
+    // Khmer / Chinese: the demo service's exact-records path first (it words km/zh well), then the M4 on a shorter
+    // budget; English: the M4 first. Either way a figures-only answer inside the 55 s budget, never a bare "busy".
+    let a: { text: string; model: string; source: string } | null = null;
+    if (lang !== "en") {
+      const d = await demoCall(path, body, t0, 22000, 1);
+      if (d) {
+        try { const j = JSON.parse(d.text); if (typeof j?.answer === "string" && j.answer.trim() && !/busy|offline/i.test(j.source || "")) return passThrough(d); } catch { /* next */ }
+      }
+    }
+    if (m4Configured()) a = await askM4Twice(factsMessages(q), t0, lang === "en" ? 35000 : 20000);
     if (a) return json({ answer: a.text, model: a.model, source: a.source });
     const figs = figuresFromFacts(String(q.facts));
     return json({ answer: figs ? `${FIGURES[lang]}\n\n${figs}` : BUSY[lang], model: "records", source: "records-only" });
@@ -222,10 +232,20 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
   if (path === "boss/query") {
     const question = String(q.question || "");
     const lang = pickLang(question, q.lang);
-    const d = await demoCall(path, body, t0, 25000, 1);
-    if (d) return passThrough(d);
-    const a = question && m4Configured() ? await askM4Twice(bigBrainMessages(question, Array.isArray(q.history) ? q.history : [], lang), t0, 25000) : null;
-    return json({ routed_to: [], answer: a ? a.text : BUSY[lang], pa_answers: [], source: a ? a.source : "busy" });
+    const hist = Array.isArray(q.history) ? q.history : [];
+    const pageFacts = q.facts ? `THIS PAGE (${String(q.page || "").slice(0, 60)}):\n${String(q.facts).slice(0, 3000)}\n\n` : "";
+    const msgs = () => bigBrainMessages(question, hist, lang, `${pageFacts}${bigBrainFacts()}`);
+    // The page's own figures, or a Khmer / Chinese question: the M4 with FACTS first (the demo service answers
+    // km/zh in English for now and does not see the page); otherwise the demo service first.
+    const m4First = !!pageFacts || lang !== "en";
+    let a = m4First && question && m4Configured() ? await askM4Twice(msgs(), t0, 25000) : null;
+    if (!a) {
+      const d = await demoCall(path, body, t0, 25000, 1);
+      if (d) return passThrough(d);
+    }
+    if (!a && !m4First && question && m4Configured()) a = await askM4Twice(msgs(), t0, 25000);
+    const figs = bigBrainFacts().split("\n").slice(0, 8).join("\n");
+    return json({ routed_to: [], answer: a ? a.text : figs ? `${FIGURES[lang]}\n\n${figs}` : BUSY[lang], pa_answers: [], source: a ? a.source : "records-only" });
   }
 
   // ── The old Claude-bubble route (kept for any caller): the demo service, else the M4, as {reply, bubbles}.
