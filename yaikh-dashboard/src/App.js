@@ -34,7 +34,7 @@ const QualityMonitoring = lazyPage(() => import("./yqms/YQMSHub"), "QualityMonit
 const TrainingGridView = lazyPage(() => import("./views/TrainingGridView"));
 const TimelineView = lazyPage(() => import("./views/TimelineView"));
 const SubMenuView = lazyPage(() => import("./views/SubMenuView"));
-const TableView = lazyPage(() => import("./views/TableView"));
+const NotFound = lazyPage(() => import("./components/NotFound"));
 const SupportTicketManagement = lazyPage(() => import("./support-tickets/support-ticket-management"));
 const OrgChart = lazyPage(() => import("./hr/OrgChart"));
 const Employees = lazyPage(() => import("./hr/Employees"));
@@ -762,8 +762,10 @@ export default function App() {
 
           <Route path="money-claim" element={<ModuleFrame><MoneyClaim onBack={handleBack} /></ModuleFrame>} />
           <Route path="autopost" element={<ModuleFrame><AutoPost onBack={handleBack} /></ModuleFrame>} />
-          <Route path=":moduleId" element={<TableView onBack={handleBack} />} />
+          {/* Any other /dashboard path (mistyped or old link) → friendly not-found page (audit 2026-12-21). */}
+          <Route path="*" element={<NotFound />} />
         </Route>
+        <Route path="*" element={<NotFound />} />
       </Routes>
       </Suspense>
     </TranslationProvider>
