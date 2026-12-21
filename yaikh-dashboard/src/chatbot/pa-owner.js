@@ -195,6 +195,7 @@ export const PA_BY_ROUTE = [
   // CSR
   ["/dashboard/csr", "csr-bot"],
   ["/dashboard/esg", "csr-bot"],
+  ["/dashboard/compliance", "csr-bot"],
   ["/dashboard/chemical", "csr-bot"],
   ["/dashboard/digital-audit-questions", "csr-bot"],
   ["/dashboard/audit-plan", "csr-bot"],

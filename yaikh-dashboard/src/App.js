@@ -120,6 +120,7 @@ const Certificates = lazyPage(() => import("./csr/Certificates"));
 const AuditPlan = lazyPage(() => import("./csr/AuditPlan"));
 const Checklist = lazyPage(() => import("./csr/Checklist"));
 const DigitalAudit = lazyPage(() => import("./csr/DigitalAudit"));
+const Compliance = lazyPage(() => import("./csr/Compliance"));
 const AirSensors = lazyPage(() => import("./csr/AirSensors"));
 const AirSeries = lazyPage(() => import("./csr/AirSeries"));
 const ShowListRequest = lazyPage(() => import("./purchase-request/show-list-request"));
@@ -249,6 +250,7 @@ export default function App() {
           <Route path="yqms/quality-monitoring" element={<ModuleFrame><QualityMonitoring /></ModuleFrame>} />
           {/* CSR · ESG: Energy, Air, Water, Waste and Chemical merged into one tile (Gamini 2026-12-21); old hubs land on their tab */}
           {["energy", "air", "water", "waste", "chemical"].map((k) => <Route key={k} path={`submenu/${k}`} element={<Navigate to={`/dashboard/esg?tab=${k}`} replace />} />)}
+          <Route path="submenu/digital-audit" element={<Navigate to="/dashboard/compliance" replace />} />
           <Route path="submenu/:moduleId" element={<ModuleFrame><SubMenuView /></ModuleFrame>} />
           <Route path="image/*" element={<ImageView onBack={handleBack} />} />
           <Route path="iframe" element={<IframeView onBack={handleBack} />} />
@@ -401,6 +403,9 @@ export default function App() {
           <Route path="audit-plan" element={<AuditPlan onBack={handleBack} />} />
           <Route path="checklist-6s" element={<Checklist onBack={handleBack} />} />
           <Route path="digital-audit-questions" element={<DigitalAudit onBack={handleBack} />} />
+          {/* CSR · Compliance Module (Gamini 2026-12-21): overview + 11 functions with add / view / edit / delete */}
+          <Route path="compliance" element={<Compliance onBack={handleBack} />} />
+          <Route path="compliance/:fn" element={<Compliance onBack={handleBack} />} />
           <Route
             path="purchase-requisition-form"
             element={<ModuleFrame><PurchaseRequisitionForm onBack={handleBack} /></ModuleFrame>}

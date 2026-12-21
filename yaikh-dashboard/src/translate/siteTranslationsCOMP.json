@@ -1,0 +1,856 @@
+{
+"Compliance Module": [
+"ម៉ូឌុលអនុលោមភាព",
+"合规模块",
+"Mô-đun tuân thủ",
+"Module ng Pagsunod",
+"Modul Pematuhan"
+],
+"COMPLIANCE V2": [
+"អនុលោមភាព V2",
+"合规 V2",
+"TUÂN THỦ V2",
+"PAGSUNOD V2",
+"PEMATUHAN V2"
+],
+"4 areas": [
+"៤ ផ្នែក",
+"4 个领域",
+"4 lĩnh vực",
+"4 na lugar",
+"4 bidang"
+],
+"11 functions": [
+"១១ មុខងារ",
+"11 项功能",
+"11 chức năng",
+"11 na function",
+"11 fungsi"
+],
+"Find a function…": [
+"ស្វែងរកមុខងារ…",
+"查找功能…",
+"Tìm chức năng…",
+"Maghanap ng function…",
+"Cari fungsi…"
+],
+"Compliance Overview": [
+"ទិដ្ឋភាពទូទៅអនុលោមភាព",
+"合规概览",
+"Tổng quan tuân thủ",
+"Pangkalahatang-ideya ng Pagsunod",
+"Gambaran Pematuhan"
+],
+"Audit Management": [
+"ការគ្រប់គ្រងសវនកម្ម",
+"审核管理",
+"Quản lý đánh giá",
+"Pamamahala ng Audit",
+"Pengurusan Audit"
+],
+"Legal & Other Requirement": [
+"តម្រូវការច្បាប់ និងផ្សេងៗ",
+"法律及其他要求",
+"Yêu cầu pháp lý & khác",
+"Legal at Iba pang Kinakailangan",
+"Keperluan Undang-undang & Lain-lain"
+],
+"Factory Visit": [
+"ការមកទស្សនារោងចក្រ",
+"工厂访问",
+"Chuyến thăm nhà máy",
+"Pagbisita sa Pabrika",
+"Lawatan Kilang"
+],
+"Audit Schedule": [
+"កាលវិភាគសវនកម្ម",
+"审核计划表",
+"Lịch đánh giá",
+"Iskedyul ng Audit",
+"Jadual Audit"
+],
+"Audit Program": [
+"កម្មវិធីសវនកម្ម",
+"审核项目",
+"Chương trình đánh giá",
+"Programa ng Audit",
+"Program Audit"
+],
+"Legal Register": [
+"បញ្ជីច្បាប់",
+"法规清单",
+"Sổ đăng ký pháp lý",
+"Rehistro ng Batas",
+"Daftar Undang-undang"
+],
+"Ministry / Supplier": [
+"ក្រសួង / អ្នកផ្គត់ផ្គង់",
+"政府部门 / 供应商",
+"Bộ ngành / Nhà cung cấp",
+"Ministeryo / Supplier",
+"Kementerian / Pembekal"
+],
+"Compliance Calendar": [
+"ប្រតិទិនអនុលោមភាព",
+"合规日历",
+"Lịch tuân thủ",
+"Kalendaryo ng Pagsunod",
+"Kalendar Pematuhan"
+],
+"Inspection Dashboard": [
+"ផ្ទាំងត្រួតពិនិត្យ",
+"检查看板",
+"Bảng điều khiển kiểm tra",
+"Dashboard ng Inspeksyon",
+"Papan Pemeriksaan"
+],
+"Health & Safety": [
+"សុខភាព និងសុវត្ថិភាព",
+"健康与安全",
+"Sức khỏe & An toàn",
+"Kalusugan at Kaligtasan",
+"Kesihatan & Keselamatan"
+],
+"Visit Details": [
+"ព័ត៌មានលម្អិតការទស្សនា",
+"访问详情",
+"Chi tiết chuyến thăm",
+"Detalye ng Pagbisita",
+"Butiran Lawatan"
+],
+"Audit management, legal requirements and certificates, inspections and factory visits in one place — what needs action now and what is coming in the next 60 days.": [
+"ការគ្រប់គ្រងសវនកម្ម តម្រូវការច្បាប់ និងវិញ្ញាបនបត្រ ការត្រួតពិនិត្យ និងការមកទស្សនារោងចក្រ នៅកន្លែងតែមួយ — អ្វីដែលត្រូវធ្វើឥឡូវ និងអ្វីដែលនឹងមកដល់ក្នុង ៦០ ថ្ងៃខាងមុខ។",
+"审核管理、法律要求与证书、检查和工厂访问集中于一处——哪些需要立即处理，未来 60 天有哪些即将到来。",
+"Quản lý đánh giá, yêu cầu pháp lý và chứng nhận, kiểm tra và chuyến thăm nhà máy ở một nơi — việc cần làm ngay và những gì sắp đến trong 60 ngày tới.",
+"Pamamahala ng audit, mga legal na kinakailangan at sertipiko, inspeksyon at pagbisita sa pabrika sa iisang lugar — ano ang kailangang gawin ngayon at ano ang darating sa susunod na 60 araw.",
+"Pengurusan audit, keperluan undang-undang dan sijil, pemeriksaan dan lawatan kilang di satu tempat — apa yang perlu diambil tindakan sekarang dan apa yang akan datang dalam 60 hari."
+],
+"Status as of": [
+"ស្ថានភាពគិតត្រឹម",
+"状态截至",
+"Trạng thái tính đến",
+"Katayuan noong",
+"Status pada"
+],
+"certificates on file": [
+"វិញ្ញាបនបត្រក្នុងឯកសារ",
+"份证书在档",
+"chứng nhận trong hồ sơ",
+"sertipiko sa file",
+"sijil dalam fail"
+],
+"Buildings A–C · 7 sewing lines": [
+"អគារ A–C · ខ្សែដេរ ៧",
+"A–C 栋 · 7 条缝纫线",
+"Tòa nhà A–C · 7 chuyền may",
+"Gusali A–C · 7 linya ng pananahi",
+"Bangunan A–C · 7 barisan jahitan"
+],
+"Audits in the next 60 days": [
+"សវនកម្មក្នុង ៦០ ថ្ងៃខាងមុខ",
+"未来 60 天的审核",
+"Đánh giá trong 60 ngày tới",
+"Mga audit sa susunod na 60 araw",
+"Audit dalam 60 hari akan datang"
+],
+"Open findings (CAP)": [
+"ការរកឃើញមិនទាន់បិទ (CAP)",
+"未关闭的发现 (CAP)",
+"Phát hiện còn mở (CAP)",
+"Bukas na findings (CAP)",
+"Penemuan terbuka (CAP)"
+],
+"Certificates needing action": [
+"វិញ្ញាបនបត្រដែលត្រូវចាត់វិធានការ",
+"需处理的证书",
+"Chứng nhận cần xử lý",
+"Mga sertipikong kailangang aksyunan",
+"Sijil yang perlu tindakan"
+],
+"Next:": [
+"បន្ទាប់៖",
+"下一次：",
+"Tiếp theo:",
+"Susunod:",
+"Seterusnya:"
+],
+"No audit planned": [
+"គ្មានសវនកម្មគ្រោងទុក",
+"没有计划的审核",
+"Chưa có đánh giá nào",
+"Walang nakaplanong audit",
+"Tiada audit dirancang"
+],
+"awaiting verification": [
+"កំពុងរង់ចាំផ្ទៀងផ្ទាត់",
+"待验证",
+"chờ xác minh",
+"naghihintay ng beripikasyon",
+"menunggu pengesahan"
+],
+"expiring in 90 days": [
+"ផុតកំណត់ក្នុង ៩០ ថ្ងៃ",
+"90 天内到期",
+"hết hạn trong 90 ngày",
+"mag-e-expire sa loob ng 90 araw",
+"tamat dalam 90 hari"
+],
+"plans overdue": [
+"ផែនការហួសកាលកំណត់",
+"计划逾期",
+"kế hoạch quá hạn",
+"planong overdue",
+"pelan tertunggak"
+],
+"failed items this month": [
+"ចំណុចមិនជាប់ខែនេះ",
+"本月不合格项",
+"mục không đạt tháng này",
+"bagsak na item ngayong buwan",
+"item gagal bulan ini"
+],
+"Follow up corrective actions": [
+"តាមដានសកម្មភាពកែតម្រូវ",
+"跟进纠正措施",
+"Theo dõi hành động khắc phục",
+"Subaybayan ang mga corrective action",
+"Susuli tindakan pembetulan"
+],
+"No open findings": [
+"គ្មានការរកឃើញមិនទាន់បិទ",
+"没有未关闭的发现",
+"Không có phát hiện còn mở",
+"Walang bukas na findings",
+"Tiada penemuan terbuka"
+],
+"Renew expired permit": [
+"បន្តលិខិតអនុញ្ញាតដែលផុតកំណត់",
+"续期已过期许可证",
+"Gia hạn giấy phép đã hết hạn",
+"I-renew ang expired na permit",
+"Perbaharui permit tamat tempoh"
+],
+"Plan renewals": [
+"រៀបចំការបន្ត",
+"安排续期",
+"Lên kế hoạch gia hạn",
+"Planuhin ang renewal",
+"Rancang pembaharuan"
+],
+"All certificates valid": [
+"វិញ្ញាបនបត្រទាំងអស់មានសុពលភាព",
+"所有证书有效",
+"Tất cả chứng nhận còn hiệu lực",
+"Lahat ng sertipiko ay valid",
+"Semua sijil sah"
+],
+"Overdue inspections": [
+"ការត្រួតពិនិត្យហួសកាលកំណត់",
+"逾期检查",
+"Kiểm tra quá hạn",
+"Overdue na inspeksyon",
+"Pemeriksaan tertunggak"
+],
+"No overdue inspections": [
+"គ្មានការត្រួតពិនិត្យហួសកាលកំណត់",
+"没有逾期检查",
+"Không có kiểm tra quá hạn",
+"Walang overdue na inspeksyon",
+"Tiada pemeriksaan tertunggak"
+],
+"How these numbers are calculated": [
+"របៀបគណនាលេខទាំងនេះ",
+"这些数字如何计算",
+"Cách tính các con số này",
+"Paano kinakalkula ang mga numerong ito",
+"Cara nombor ini dikira"
+],
+"function": [
+"មុខងារ",
+"项功能",
+"chức năng",
+"function",
+"fungsi"
+],
+"functions": [
+"មុខងារ",
+"项功能",
+"chức năng",
+"function",
+"fungsi"
+],
+"audits in": [
+"សវនកម្មក្នុងឆ្នាំ",
+"审核于",
+"đánh giá trong",
+"audit sa",
+"audit pada"
+],
+"programmes audited": [
+"កម្មវិធីបានធ្វើសវនកម្ម",
+"已审核项目",
+"chương trình đã đánh giá",
+"programang na-audit",
+"program diaudit"
+],
+"with an overdue audit": [
+"មានសវនកម្មហួសកាលកំណត់",
+"审核逾期",
+"có đánh giá quá hạn",
+"may overdue na audit",
+"dengan audit tertunggak"
+],
+"gaps or requirements awaiting evaluation": [
+"ចន្លោះខ្វះ ឬតម្រូវការរង់ចាំការវាយតម្លៃ",
+"差距或待评估的要求",
+"thiếu sót hoặc yêu cầu chờ đánh giá",
+"gaps o kinakailangang naghihintay ng ebalwasyon",
+"jurang atau keperluan menunggu penilaian"
+],
+"authorities and service providers": [
+"អាជ្ញាធរ និងអ្នកផ្តល់សេវា",
+"主管部门和服务商",
+"cơ quan và nhà cung cấp dịch vụ",
+"awtoridad at service provider",
+"pihak berkuasa dan penyedia perkhidmatan"
+],
+"renewals in the next 60 days": [
+"ការបន្តក្នុង ៦០ ថ្ងៃខាងមុខ",
+"未来 60 天的续期",
+"gia hạn trong 60 ngày tới",
+"renewal sa susunod na 60 araw",
+"pembaharuan dalam 60 hari akan datang"
+],
+"done in": [
+"បានធ្វើក្នុង",
+"完成于",
+"đã làm trong",
+"tapos noong",
+"selesai pada"
+],
+"recurring inspection plans": [
+"ផែនការត្រួតពិនិត្យជាប្រចាំ",
+"定期检查计划",
+"kế hoạch kiểm tra định kỳ",
+"paulit-ulit na plano ng inspeksyon",
+"pelan pemeriksaan berulang"
+],
+"reports missing": [
+"របាយការណ៍បាត់",
+"报告缺失",
+"thiếu báo cáo",
+"kulang na ulat",
+"laporan tiada"
+],
+"No records match.": [
+"គ្មានកំណត់ត្រាត្រូវគ្នា។",
+"没有匹配的记录。",
+"Không có bản ghi phù hợp.",
+"Walang tugmang record.",
+"Tiada rekod sepadan."
+],
+"Deleted": [
+"បានលុប",
+"已删除",
+"Đã xóa",
+"Nabura",
+"Dipadam"
+],
+"Delete this record?": [
+"លុបកំណត់ត្រានេះ?",
+"删除此记录？",
+"Xóa bản ghi này?",
+"Burahin ang record na ito?",
+"Padam rekod ini?"
+],
+"It is removed from the list and from every figure on the overview.": [
+"វានឹងត្រូវដកចេញពីបញ្ជី និងពីតួលេខទាំងអស់លើទិដ្ឋភាពទូទៅ។",
+"将从列表及概览的所有数字中移除。",
+"Bản ghi sẽ bị xóa khỏi danh sách và mọi số liệu tổng quan.",
+"Aalisin ito sa listahan at sa bawat numero sa overview.",
+"Ia dibuang daripada senarai dan setiap angka pada gambaran."
+],
+"Add programme": [
+"បន្ថែមកម្មវិធី",
+"添加项目",
+"Thêm chương trình",
+"Magdagdag ng programa",
+"Tambah program"
+],
+"Add finding": [
+"បន្ថែមការរកឃើញ",
+"添加发现",
+"Thêm phát hiện",
+"Magdagdag ng finding",
+"Tambah penemuan"
+],
+"Add requirement": [
+"បន្ថែមតម្រូវការ",
+"添加要求",
+"Thêm yêu cầu",
+"Magdagdag ng kinakailangan",
+"Tambah keperluan"
+],
+"Add inspection plan": [
+"បន្ថែមផែនការត្រួតពិនិត្យ",
+"添加检查计划",
+"Thêm kế hoạch kiểm tra",
+"Magdagdag ng plano ng inspeksyon",
+"Tambah pelan pemeriksaan"
+],
+"Add visit": [
+"បន្ថែមការទស្សនា",
+"添加访问",
+"Thêm chuyến thăm",
+"Magdagdag ng pagbisita",
+"Tambah lawatan"
+],
+"Add reminder": [
+"បន្ថែមការរំលឹក",
+"添加提醒",
+"Thêm nhắc nhở",
+"Magdagdag ng paalala",
+"Tambah peringatan"
+],
+"Fail": [
+"មិនជាប់",
+"不合格",
+"Không đạt",
+"Bagsak",
+"Gagal"
+],
+"Conditional": [
+"មានលក្ខខណ្ឌ",
+"有条件通过",
+"Có điều kiện",
+"May kondisyon",
+"Bersyarat"
+],
+"Gap": [
+"ចន្លោះខ្វះ",
+"差距",
+"Thiếu sót",
+"Gap",
+"Jurang"
+],
+"Compliant": [
+"អនុលោម",
+"合规",
+"Tuân thủ",
+"Sumusunod",
+"Mematuhi"
+],
+"Applicable": [
+"អនុវត្ត",
+"适用",
+"Áp dụng",
+"Naaangkop",
+"Terpakai"
+],
+"Not applicable": [
+"មិនអនុវត្ត",
+"不适用",
+"Không áp dụng",
+"Hindi naaangkop",
+"Tidak terpakai"
+],
+"Awaiting verification": [
+"កំពុងរង់ចាំផ្ទៀងផ្ទាត់",
+"待验证",
+"Chờ xác minh",
+"Naghihintay ng beripikasyon",
+"Menunggu pengesahan"
+],
+"Zero tolerance": [
+"មិនអត់ឱនឲ្យ",
+"零容忍",
+"Không khoan nhượng",
+"Zero tolerance",
+"Toleransi sifar"
+],
+"Major": [
+"ធ្ងន់",
+"严重",
+"Nghiêm trọng",
+"Major",
+"Major"
+],
+"Minor": [
+"ស្រាល",
+"轻微",
+"Nhẹ",
+"Minor",
+"Minor"
+],
+"Not needed": [
+"មិនត្រូវការ",
+"不需要",
+"Không cần",
+"Hindi kailangan",
+"Tidak perlu"
+],
+"Report missing": [
+"របាយការណ៍បាត់",
+"报告缺失",
+"Thiếu báo cáo",
+"Kulang ang ulat",
+"Laporan tiada"
+],
+"On schedule": [
+"តាមកាលវិភាគ",
+"按计划",
+"Đúng lịch",
+"Nasa iskedyul",
+"Mengikut jadual"
+],
+"Overdue audit": [
+"សវនកម្មហួសកាលកំណត់",
+"审核逾期",
+"Đánh giá quá hạn",
+"Overdue na audit",
+"Audit tertunggak"
+],
+"Due soon": [
+"ជិតដល់ថ្ងៃ",
+"即将到期",
+"Sắp đến hạn",
+"Malapit na",
+"Hampir tiba"
+],
+"Due in 7 days": [
+"ដល់ថ្ងៃក្នុង ៧ ថ្ងៃ",
+"7 天内到期",
+"Đến hạn trong 7 ngày",
+"Due sa loob ng 7 araw",
+"Tiba dalam 7 hari"
+],
+"Do inspection": [
+"ធ្វើការត្រួតពិនិត្យ",
+"执行检查",
+"Thực hiện kiểm tra",
+"Mag-inspeksyon",
+"Jalankan pemeriksaan"
+],
+"Submit inspection": [
+"ដាក់ស្នើការត្រួតពិនិត្យ",
+"提交检查",
+"Gửi kiểm tra",
+"Isumite ang inspeksyon",
+"Hantar pemeriksaan"
+],
+"All items pass": [
+"គ្រប់ចំណុចជាប់",
+"全部合格",
+"Tất cả mục đạt",
+"Pasado lahat ng item",
+"Semua item lulus"
+],
+"Renew": [
+"បន្ត",
+"续期",
+"Gia hạn",
+"I-renew",
+"Perbaharui"
+],
+"Renew certificate": [
+"បន្តវិញ្ញាបនបត្រ",
+"续期证书",
+"Gia hạn chứng nhận",
+"I-renew ang sertipiko",
+"Perbaharui sijil"
+],
+"Save renewal": [
+"រក្សាទុកការបន្ត",
+"保存续期",
+"Lưu gia hạn",
+"I-save ang renewal",
+"Simpan pembaharuan"
+],
+"New issue date": [
+"ថ្ងៃចេញថ្មី",
+"新签发日期",
+"Ngày cấp mới",
+"Bagong petsa ng pag-isyu",
+"Tarikh keluaran baharu"
+],
+"New expiry date": [
+"ថ្ងៃផុតកំណត់ថ្មី",
+"新到期日期",
+"Ngày hết hạn mới",
+"Bagong petsa ng expiry",
+"Tarikh tamat baharu"
+],
+"Audit": [
+"សវនកម្ម",
+"审核",
+"Đánh giá",
+"Audit",
+"Audit"
+],
+"Auditor": [
+"សវនករ",
+"审核方",
+"Đơn vị đánh giá",
+"Auditor",
+"Juruaudit"
+],
+"Every": [
+"រៀងរាល់",
+"每",
+"Mỗi",
+"Bawat",
+"Setiap"
+],
+"Last audit": [
+"សវនកម្មចុងក្រោយ",
+"上次审核",
+"Đánh giá gần nhất",
+"Huling audit",
+"Audit terakhir"
+],
+"Next audit": [
+"សវនកម្មបន្ទាប់",
+"下次审核",
+"Đánh giá tiếp theo",
+"Susunod na audit",
+"Audit seterusnya"
+],
+"Last score": [
+"ពិន្ទុចុងក្រោយ",
+"上次评分",
+"Điểm gần nhất",
+"Huling iskor",
+"Skor terakhir"
+],
+"Open CAP": [
+"CAP មិនទាន់បិទ",
+"未关闭 CAP",
+"CAP còn mở",
+"Bukas na CAP",
+"CAP terbuka"
+],
+"Findings & corrective actions (CAP)": [
+"ការរកឃើញ និងសកម្មភាពកែតម្រូវ (CAP)",
+"发现与纠正措施 (CAP)",
+"Phát hiện & hành động khắc phục (CAP)",
+"Findings at corrective action (CAP)",
+"Penemuan & tindakan pembetulan (CAP)"
+],
+"Move to the next step": [
+"ទៅជំហានបន្ទាប់",
+"进入下一步",
+"Chuyển sang bước tiếp",
+"Ilipat sa susunod na hakbang",
+"Ke langkah seterusnya"
+],
+"Certificate / permit": [
+"វិញ្ញាបនបត្រ / លិខិតអនុញ្ញាត",
+"证书 / 许可证",
+"Chứng nhận / giấy phép",
+"Sertipiko / permit",
+"Sijil / permit"
+],
+"Number": [
+"លេខ",
+"编号",
+"Số",
+"Numero",
+"Nombor"
+],
+"Requirement": [
+"តម្រូវការ",
+"要求",
+"Yêu cầu",
+"Kinakailangan",
+"Keperluan"
+],
+"Applies": [
+"អនុវត្ត",
+"适用",
+"Áp dụng",
+"Naaangkop",
+"Terpakai"
+],
+"Evaluation": [
+"ការវាយតម្លៃ",
+"评估",
+"Đánh giá",
+"Ebalwasyon",
+"Penilaian"
+],
+"Last evaluated": [
+"វាយតម្លៃចុងក្រោយ",
+"上次评估",
+"Đánh giá lần cuối",
+"Huling sinuri",
+"Dinilai terakhir"
+],
+"Gap / action": [
+"ចន្លោះខ្វះ / សកម្មភាព",
+"差距 / 措施",
+"Thiếu sót / hành động",
+"Gap / aksyon",
+"Jurang / tindakan"
+],
+"Laboratory": [
+"មន្ទីរពិសោធន៍",
+"实验室",
+"Phòng thí nghiệm",
+"Laboratoryo",
+"Makmal"
+],
+"Service provider": [
+"អ្នកផ្តល់សេវា",
+"服务商",
+"Nhà cung cấp dịch vụ",
+"Service provider",
+"Penyedia perkhidmatan"
+],
+"Inspection plan": [
+"ផែនការត្រួតពិនិត្យ",
+"检查计划",
+"Kế hoạch kiểm tra",
+"Plano ng inspeksyon",
+"Pelan pemeriksaan"
+],
+"Frequency": [
+"ភាពញឹកញាប់",
+"频率",
+"Tần suất",
+"Dalas",
+"Kekerapan"
+],
+"Last done": [
+"បានធ្វើចុងក្រោយ",
+"上次完成",
+"Lần cuối thực hiện",
+"Huling ginawa",
+"Terakhir dibuat"
+],
+"plans": [
+"ផែនការ",
+"计划",
+"kế hoạch",
+"plano",
+"pelan"
+],
+"done this month": [
+"បានធ្វើខែនេះ",
+"本月完成",
+"đã làm tháng này",
+"tapos ngayong buwan",
+"selesai bulan ini"
+],
+"Mark report uploaded": [
+"សម្គាល់របាយការណ៍បានផ្ទុកឡើង",
+"标记报告已上传",
+"Đánh dấu đã tải báo cáo",
+"Markahang na-upload ang ulat",
+"Tandakan laporan dimuat naik"
+],
+"Renewal": [
+"ការបន្ត",
+"续期",
+"Gia hạn",
+"Renewal",
+"Pembaharuan"
+],
+"Inspection due": [
+"ដល់ថ្ងៃត្រួតពិនិត្យ",
+"检查到期",
+"Đến hạn kiểm tra",
+"Due na inspeksyon",
+"Pemeriksaan tiba"
+],
+"Reminder": [
+"ការរំលឹក",
+"提醒",
+"Nhắc nhở",
+"Paalala",
+"Peringatan"
+],
+"Renewals in the next 60 days": [
+"ការបន្តក្នុង ៦០ ថ្ងៃខាងមុខ",
+"未来 60 天的续期",
+"Gia hạn trong 60 ngày tới",
+"Mga renewal sa susunod na 60 araw",
+"Pembaharuan dalam 60 hari akan datang"
+],
+"No renewals due.": [
+"គ្មានការបន្តដល់ថ្ងៃ។",
+"没有需续期的项目。",
+"Không có gia hạn đến hạn.",
+"Walang due na renewal.",
+"Tiada pembaharuan."
+],
+"More": [
+"ច្រើនទៀត",
+"更多",
+"Thêm",
+"Higit pa",
+"Lagi"
+],
+"Digital audit question bank": [
+"ធនាគារសំណួរសវនកម្មឌីជីថល",
+"数字审核题库",
+"Ngân hàng câu hỏi đánh giá số",
+"Question bank ng digital audit",
+"Bank soalan audit digital"
+],
+"6S checklist": [
+"បញ្ជីត្រួតពិនិត្យ 6S",
+"6S 检查表",
+"Danh mục 6S",
+"6S checklist",
+"Senarai semak 6S"
+],
+"Customer and certification audits — 2026 and 2027": [
+"សវនកម្មអតិថិជន និងវិញ្ញាបនកម្ម — ២០២៦ និង ២០២៧",
+"客户与认证审核 — 2026 及 2027",
+"Đánh giá khách hàng và chứng nhận — 2026 và 2027",
+"Mga audit ng customer at sertipikasyon — 2026 at 2027",
+"Audit pelanggan dan pensijilan — 2026 dan 2027"
+],
+"Licences, permits and test reports — status from the expiry date (expiring = within 90 days)": [
+"អាជ្ញាប័ណ្ណ លិខិតអនុញ្ញាត និងរបាយការណ៍តេស្ត — ស្ថានភាពតាមថ្ងៃផុតកំណត់ (ជិតផុត = ក្នុង ៩០ ថ្ងៃ)",
+"执照、许可证和检测报告——状态按到期日计算（即将到期 = 90 天内）",
+"Giấy phép, chứng từ và báo cáo thử nghiệm — trạng thái theo ngày hết hạn (sắp hết hạn = trong 90 ngày)",
+"Mga lisensya, permit at test report — katayuan mula sa expiry date (malapit nang mag-expire = sa loob ng 90 araw)",
+"Lesen, permit dan laporan ujian — status daripada tarikh tamat (hampir tamat = dalam 90 hari)"
+],
+"Legal and other requirements that apply to the factory, with the latest evaluation": [
+"តម្រូវការច្បាប់ និងផ្សេងៗដែលអនុវត្តចំពោះរោងចក្រ ជាមួយការវាយតម្លៃចុងក្រោយ",
+"适用于工厂的法律及其他要求，附最近一次评估",
+"Yêu cầu pháp lý và khác áp dụng cho nhà máy, kèm đánh giá gần nhất",
+"Mga legal at iba pang kinakailangan para sa pabrika, kasama ang huling ebalwasyon",
+"Keperluan undang-undang dan lain-lain bagi kilang, dengan penilaian terkini"
+],
+"Authorities and service providers the factory deals with for compliance": [
+"អាជ្ញាធរ និងអ្នកផ្តល់សេវាដែលរោងចក្រធ្វើការជាមួយសម្រាប់អនុលោមភាព",
+"工厂在合规方面往来的主管部门和服务商",
+"Cơ quan và nhà cung cấp dịch vụ nhà máy làm việc về tuân thủ",
+"Mga awtoridad at service provider na kausap ng pabrika para sa pagsunod",
+"Pihak berkuasa dan penyedia perkhidmatan yang berurusan dengan kilang untuk pematuhan"
+],
+"Buyer, government and auditor visits — the report is flagged when it is missing": [
+"ការទស្សនារបស់អ្នកទិញ រដ្ឋាភិបាល និងសវនករ — សម្គាល់ពេលរបាយការណ៍បាត់",
+"买家、政府和审核方访问——缺少报告时会标记",
+"Chuyến thăm của người mua, chính phủ và đơn vị đánh giá — đánh dấu khi thiếu báo cáo",
+"Mga pagbisita ng buyer, gobyerno at auditor — minamarkahan kapag kulang ang ulat",
+"Lawatan pembeli, kerajaan dan juruaudit — ditanda apabila laporan tiada"
+],
+"Each programme with its last and next audit — overdue when the next audit date has passed": [
+"កម្មវិធីនីមួយៗ ជាមួយសវនកម្មចុងក្រោយ និងបន្ទាប់ — ហួសកាលកំណត់ពេលថ្ងៃសវនកម្មបន្ទាប់កន្លងផុត",
+"每个项目的上次和下次审核——下次审核日期已过即为逾期",
+"Mỗi chương trình với đánh giá gần nhất và tiếp theo — quá hạn khi đã qua ngày đánh giá tiếp theo",
+"Bawat programa na may huli at susunod na audit — overdue kapag lumipas na ang susunod na audit",
+"Setiap program dengan audit terakhir dan seterusnya — tertunggak apabila tarikh audit seterusnya telah lepas"
+],
+"simulated factory — generic brand, auditor and provider names, fake people; certificate numbers are shown masked": [
+"រោងចក្រក្លែងធ្វើ — ឈ្មោះម៉ាក សវនករ និងអ្នកផ្តល់សេវាទូទៅ មនុស្សមិនពិត លេខវិញ្ញាបនបត្របិទបាំង",
+"模拟工厂——通用品牌、审核方和服务商名称，虚构人员；证书编号已遮蔽",
+"nhà máy mô phỏng — tên thương hiệu, đơn vị đánh giá và nhà cung cấp chung, người giả; số chứng nhận được che",
+"simulated na pabrika — generic na pangalan ng brand, auditor at provider, pekeng tao; nakatago ang numero ng sertipiko",
+"kilang simulasi — nama jenama, juruaudit dan penyedia umum, orang palsu; nombor sijil disembunyikan"
+]
+}
