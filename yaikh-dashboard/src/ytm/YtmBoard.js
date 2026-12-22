@@ -21,14 +21,12 @@ const short = (no, sub) => (sub || "").replace(/^(SG|CG|OT)/, "").replace(/-/g, 
 
 /** Board status of one machine, from repair tickets, the changeover plans and the idle list. */
 function statusOf(m, plan) {
-  if (plan.out.has(m.no)) return "out";
-  if (plan.inNo.has(m.no)) return "in";
+  // Gamini 2026-12-22: red / yellow only for open repair tickets; orange only where that line's New machine
+  // requests target the machine's station; every other machine on a line is green.
   if (m.state === "Waiting Repair") return "red";
   if (m.state === "Repairing") return "yel";
-  // a new machine is requested for this station → the machine sitting there goes to the warehouse (orange)
   const rq = plan.rqAt && plan.rqAt.get(m.building + "|" + m.line + "|" + m.station);
   if (rq && rq !== m.no) return "out";
-  if (plan.idle.has(m.no) || m.usage !== "In Used") return "idle";
   return "run";
 }
 // The requests shown under a line (max 10, by station) — also drives the orange "to warehouse" machines above.
@@ -58,9 +56,9 @@ function Cell({ m, k, onPick, align }) {
 }
 
 function LinePanel({ b, line, ms, plan, onPick, byNo }) {
-  const at = (n) => { const code = st(n); const m = ms.find((x) => x.station === code); if (m) return [m, statusOf(m, plan)]; const inc = plan.inAt[b + "|" + line + "|" + code]; const im = inc && byNo[inc]; return im ? [im, "in"] : [null, "empty"]; };
+  const at = (n) => { const code = st(n); const m = ms.find((x) => x.station === code); if (m) return [m, statusOf(m, plan)]; return [null, "empty"]; };
   const rows = Array.from({ length: STATIONS / 2 }, (_, i) => [STATIONS / 2 - i, STATIONS / 2 + 1 + i]);
-  const H = "h-[19px] xl:h-[19px] [@media(min-width:1280px)_and_(min-height:1000px)]:h-[23px] flex items-center";
+  const H = "h-[19px] xl:h-[20px] [@media(min-width:1280px)_and_(min-height:1000px)]:h-[25px] flex items-center";
   // machine | ONE continuous pill with both station columns | machine — compact rows, like a real line TV
   return (
     <div className="rounded-md border border-[#1f3b2a] bg-black/60 px-1 pt-1 pb-0.5 flex flex-col min-w-0 self-start">
@@ -94,7 +92,7 @@ function AiSuggest({ s, mm }) {
   if (!list.length) return null;
   const go = (mode, x) => BASE + "/purchase?new=" + mode + "&sub=" + encodeURIComponent(x.sub) + "&qty=" + (mode === "buy" ? x.buy : x.rent);
   return (
-    <div className="mt-1 flex-1 min-h-0 overflow-hidden rounded-md border border-fuchsia-900/70 bg-[#0b0410] px-2 py-1">
+    <div className="mt-1 shrink-0 rounded-md border border-fuchsia-900/70 bg-[#0b0410] px-2 py-1">
       <div className="flex items-center gap-1.5 text-[12px] xl:text-[14px] font-bold tracking-[0.14em] uppercase text-fuchsia-300 leading-tight"><span className="text-[14px] xl:text-[16px]">✦</span>YAI suggestion<span className="normal-case tracking-normal font-normal text-slate-500 text-[11px] xl:text-[12px]">· machines requested vs warehouse, not in use and changeovers</span></div>
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-4">
         {list.map((x) => (
@@ -184,11 +182,9 @@ export function MachineBoard() {
         </div>
         <div className="justify-self-end grid grid-cols-[auto_auto_auto_auto] gap-x-3 gap-y-0 text-[12px] xl:text-[13.5px] tabular-nums leading-snug">
           <span className="text-lime-400">Total machines</span><span>{all.length} Units (100%)</span>
-          <span style={{ color: ST.idle[1] }}>Not in use</span><span>{pc(n("idle"))}</span>
           <span style={{ color: ST.red[1] }}>Waiting repair</span><span>{pc(n("red"))}</span>
           <span style={{ color: ST.yel[1] }}>Under repair</span><span>{pc(n("yel"))}</span>
           <span style={{ color: ST.out[1] }}>Prepare to warehouse</span><span>{pc(n("out"))}</span>
-          <span style={{ color: ST.in[1] }}>Incoming for new style</span><span>{pc(n("in"))}</span>
         </div>
       </div>
       <div className="h-1" />
