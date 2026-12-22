@@ -362,5 +362,40 @@
 "Hôm nay",
 "Ngayon",
 "Hari ini"
+],
+"Loading requests…": [
+"កំពុងផ្ទុកសំណើ…",
+"正在加载请求…",
+"Đang tải yêu cầu…",
+"Nilo-load ang mga kahilingan…",
+"Memuatkan permintaan…"
+],
+"The team chat is busy right now.": [
+"ការសន្ទនាក្រុមរវល់នៅពេលនេះ។",
+"团队聊天暂时繁忙。",
+"Trò chuyện nhóm đang bận.",
+"Abala ang chat ng team ngayon.",
+"Sembang pasukan sibuk sekarang."
+],
+"Try again": [
+"ព្យាយាមម្តងទៀត",
+"重试",
+"Thử lại",
+"Subukan muli",
+"Cuba lagi"
+],
+"No requests yet.": [
+"មិនទាន់មានសំណើ។",
+"还没有请求。",
+"Chưa có yêu cầu.",
+"Wala pang kahilingan.",
+"Belum ada permintaan."
+],
+"Loading…": [
+"កំពុងផ្ទុក…",
+"加载中…",
+"Đang tải…",
+"Nilo-load…",
+"Memuatkan…"
 ]
 }

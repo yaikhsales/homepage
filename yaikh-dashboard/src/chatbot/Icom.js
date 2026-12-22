@@ -17,6 +17,14 @@ import { ArrowLeft, RefreshCw, Send, Paperclip, Users, Menu, X, Search, Plus, Ch
 
 const API = (process.env.REACT_APP_M1_LLM_URL || "/api/m1").replace(/\/$/, "");
 const icom = (body) => fetch(`${API}/sim/view`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ module: "icom", ...body }) }).then((r) => r.json());
+/* The demo service can answer 502 while the M4 is busy: retry reads a few times before giving up. */
+const icomRead = async (body, tries = 3) => {
+  for (let i = 0; i < tries; i += 1) {
+    try { const j = await icom(body); if (j && j.ok) return j; } catch { /* retry */ }
+    if (i < tries - 1) await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+  }
+  return null;
+};
 const LOCAL = "/api/icom-local";
 const localGet = (dept) => fetch(`${LOCAL}?dept=${encodeURIComponent(dept)}`).then((r) => r.json()).catch(() => null);
 const localPost = (body) => fetch(LOCAL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json());
@@ -130,7 +138,7 @@ const TopicRow = ({ tp, active, onPick }) => {
 
 /* The left list: search + new request, "All chat" (activity) and "Team chat", then the requests grouped under
    QMS stage headers (QA) or Open / In progress / Closed (Closed folded by default). */
-const TopicList = ({ dept, topics, stages, topicId, stage, view, q, setQ, onAll, onTeam, onStage, onTopic, onNew }) => {
+const TopicList = ({ dept, topics, stages, topicId, stage, view, q, setQ, onAll, onTeam, onStage, onTopic, onNew, loading, failed, onRetry }) => {
   const [closedOpen, setClosedOpen] = useState(false);
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -183,7 +191,11 @@ const TopicList = ({ dept, topics, stages, topicId, stage, view, q, setQ, onAll,
             </div>
           );
         })}
-        {shown.length === 0 && <div className="text-center text-[9.5px] text-gray-400 py-4">No requests match.</div>}
+        {shown.length === 0 && (
+          loading ? <div className="text-center text-[9.5px] text-gray-400 py-4 flex items-center justify-center gap-1"><RefreshCw size={10} className="animate-spin" /> Loading requests…</div>
+          : failed ? <div className="text-center text-[9.5px] text-gray-500 py-4 px-2">The team chat is busy right now.<br /><button onClick={onRetry} className="mt-1 font-bold text-sky-700 hover:underline">Try again</button></div>
+          : <div className="text-center text-[9.5px] text-gray-400 py-4">{q ? "No requests match." : "No requests yet."}</div>
+        )}
       </div>
     </div>
   );
@@ -246,6 +258,7 @@ const Icom = ({ dept, onMyChats }) => {
   const [seen, setSeen] = useState(() => readSeen(dept));
   const [newOpen, setNewOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const rootRef = useRef(null);
   const endRef = useRef(null);
   const fileRef = useRef(null);
@@ -262,16 +275,16 @@ const Icom = ({ dept, onMyChats }) => {
   const loadIndex = useCallback(() => {
     if (!ready) return Promise.resolve();
     return Promise.all([
-      icom({ view: "topics", dept }).then((j) => { if (j && j.ok) setIdx(j); }).catch(() => {}),
-      icom({ view: "chat", dept }).then((j) => { if (j && j.ok) setAll(j); }).catch(() => {}),
+      icomRead({ view: "topics", dept }).then((j) => { if (j) setIdx(j); return !!j; }),
+      icomRead({ view: "chat", dept }).then((j) => { if (j) setAll(j); return !!j; }),
       localGet(dept).then((j) => { if (j && j.ok) setLoc(j); }),
-    ]);
+    ]).then(([a, b]) => setFailed(!a && !b));
   }, [dept, ready]);
 
   const isLocal = topicId && String(topicId).startsWith("loc-");
   const loadThread = useCallback(() => {
     if (!ready || !topicId || topicId === TEAM || String(topicId).startsWith("loc-")) { setThread(null); return Promise.resolve(); }
-    return icom({ view: "chat", dept, topic_id: topicId }).then((j) => { if (j && j.ok) setThread(j); }).catch(() => {});
+    return icomRead({ view: "chat", dept, topic_id: topicId }, 2).then((j) => { if (j) setThread(j); });
   }, [dept, topicId, ready]);
 
   useEffect(() => { if (!ready) { setLoading(false); return; } setLoading(true); loadIndex().finally(() => setLoading(false)); }, [loadIndex, ready]);
@@ -397,7 +410,8 @@ const Icom = ({ dept, onMyChats }) => {
   const recordPage = RECORD_PAGE[dept];
   const listEl = (
     <TopicList dept={dept} topics={topics} stages={stages} topicId={topicId} stage={stage} view={view} q={q} setQ={setQ}
-      onAll={pickAll} onTeam={pickTeam} onStage={dept === "qa" ? pickStage : null} onTopic={pickTopic} onNew={() => { setNewOpen(true); setDrawer(false); }} />
+      onAll={pickAll} onTeam={pickTeam} onStage={dept === "qa" ? pickStage : null} onTopic={pickTopic} onNew={() => { setNewOpen(true); setDrawer(false); }}
+      loading={loading && !topics.length} failed={failed && !topics.length} onRetry={() => { setLoading(true); setFailed(false); loadIndex().finally(() => setLoading(false)); }} />
   );
   const status = activeTopic ? activeTopic.status || "open" : null;
   const pr = activeTopic ? prioOf(activeTopic) : null;
@@ -546,7 +560,7 @@ const Icom = ({ dept, onMyChats }) => {
             ) : (
               <>
                 <Thread msgs={msgs} nameOf={nameOf} />
-                {msgs.length === 0 && !loading && <div className="text-center text-[11px] text-gray-400 pt-8">No messages yet.</div>}
+                {msgs.length === 0 && (loading ? <div className="text-center text-[11px] text-gray-400 pt-8">Loading…</div> : <div className="text-center text-[11px] text-gray-400 pt-8">{failed ? "The team chat is busy right now." : "No messages yet."}</div>)}
               </>
             )}
             <div ref={endRef} />
