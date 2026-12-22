@@ -18,7 +18,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { askM4, langOf, m4Configured, type AiMessage } from "@/lib/ai-host";
+import { askM4, langOf6, m4Configured, type AiMessage } from "@/lib/ai-host";
 import { localSkills, localTaskAction } from "@/lib/pa-skills-local";
 import { simView, snapSkills, snapChart, forecastChart, bigBrainFacts, chartCatalog, chartByKey } from "@/lib/demo-snapshot";
 import { icomView, visitorId } from "@/lib/demo-icom";
@@ -50,29 +50,39 @@ const PA_NAME: Record<string, string> = {
   qa: "QA PA", production: "Production PA", ce: "CE PA", ytm: "YTM PA", "4dp": "4DP PA", ypi: "YPI PA", social: "Social PA",
 };
 const LANG_NAME: Record<string, string> = { km: "Khmer", zh: "Chinese", en: "English", vi: "Vietnamese", tl: "Filipino (Tagalog)", ms: "Malay" };
-type Lang = "km" | "zh" | "en";
+type Lang = "km" | "zh" | "en" | "vi" | "tl" | "ms";
 
 const BUSY: Record<Lang, string> = {
   en: "The Yai Mac is busy right now, so I could not finish this answer. Please send it again in a moment.",
   km: "ម៉ាស៊ីន Yai កំពុងរវល់ពេលនេះ ខ្ញុំមិនទាន់អាចបញ្ចប់ចម្លើយនេះបានទេ។ សូមផ្ញើម្តងទៀតបន្តិចទៀត។",
   zh: "Yai Mac 现在很忙，这个回答没能完成。请稍后再发一次。",
+  vi: "Yai Mac đang bận nên chưa hoàn thành câu trả lời này. Vui lòng gửi lại sau giây lát.",
+  tl: "Abala ang Yai Mac kaya hindi ko natapos ang sagot na ito. Pakipadala ulit maya-maya.",
+  ms: "Yai Mac sedang sibuk, jadi jawapan ini belum siap. Sila hantar semula sebentar lagi.",
 };
 const FIGURES: Record<Lang, string> = {
   en: "The Yai Mac is busy, so here are the figures from the records as they are:",
   km: "ម៉ាស៊ីន Yai កំពុងរវល់ — នេះជាតួលេខពីកំណត់ត្រា (ជាភាសាអង់គ្លេស)៖",
   zh: "Yai Mac 正忙 — 以下是记录中的原始数据（英文）：",
+  vi: "Yai Mac đang bận — đây là số liệu từ hồ sơ (bằng tiếng Anh):",
+  tl: "Abala ang Yai Mac — narito ang mga numero mula sa mga talaan (sa Ingles):",
+  ms: "Yai Mac sedang sibuk — ini angka daripada rekod (dalam bahasa Inggeris):",
 };
 const NO_CHART: Record<Lang, string> = {
   en: "I could not draw that chart right now — the Yai Mac is busy. Please ask again in a moment.",
   km: "ខ្ញុំមិនអាចគូសតារាងនោះបានទេពេលនេះ — ម៉ាស៊ីន Yai កំពុងរវល់។ សូមសួរម្តងទៀតបន្តិចទៀត។",
   zh: "现在画不了这张图 — Yai Mac 正忙。请稍后再问。",
+  vi: "Hiện tôi chưa vẽ được biểu đồ đó — Yai Mac đang bận. Vui lòng hỏi lại sau giây lát.",
+  tl: "Hindi ko maiguhit ang chart na iyon ngayon — abala ang Yai Mac. Pakitanong ulit maya-maya.",
+  ms: "Saya tidak dapat melukis carta itu sekarang — Yai Mac sedang sibuk. Sila tanya semula sebentar lagi.",
 };
 
 const pickLang = (text: string, hint?: string): Lang => {
   const h = String(hint || "").toLowerCase();
   if (h === "km" || h === "kh") return "km";
   if (h === "zh" || h === "ch") return "zh";
-  return langOf(text);
+  if (h === "vi" || h === "tl" || h === "ms") return h;
+  return langOf6(text);
 };
 const left = (t0: number) => BUDGET_MS - (Date.now() - t0);
 
@@ -231,7 +241,7 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     // A page that already sent the exact answer ("ANSWER FROM THE RECORDS", e.g. the HR PA skills) only needs it
     // worded: the demo service would answer from its own snapshot instead (a headcount for a "late today" question).
     const exactSent = /ANSWER FROM THE RECORDS/i.test(String(q.facts));
-    if (lang !== "en" && !exactSent && String(q.pa).toLowerCase() !== "sales" && !/Compliance records/i.test(String(q.facts))) {
+    if ((lang === "km" || lang === "zh") && !exactSent && String(q.pa).toLowerCase() !== "sales" && !/Compliance records/i.test(String(q.facts))) {
       // The M4 demo service's km/zh path (translate → records → headline in that language) is capped at 46 s.
       const d = await demoCall(path, body, t0, 24000, 1);
       if (d) {
@@ -243,7 +253,7 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     // km/zh: one M4 try of 15 s (so the person has an answer in ~25 s), English: the M4 with one retry.
     if (m4Configured()) {
       if (lang === "en") a = await askM4Twice(factsMessages(q), t0, 35000);
-      else if (left(t0) > 8000) { a = await askM4(factsMessages(q), left(t0) - 3000); if (a) a = { ...a, text: cleanAnswer(a.text) }; }
+      else if (left(t0) > 8000) { a = await askM4(factsMessages(q), left(t0) - 3000, lang); if (a) a = { ...a, text: cleanAnswer(a.text) }; }
     }
     if (a) return json({ answer: a.text, model: a.model, source: a.source });
     // Never a raw data dump: English gets the records answer only when the page sent one; km/zh get a short line.

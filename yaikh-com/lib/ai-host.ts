@@ -36,6 +36,18 @@ export function langOf(text: string): "km" | "zh" | "en" {
   return "en";
 }
 
+/** Six PA languages: Khmer / Chinese by script, Vietnamese by its letters, Malay and Filipino by common question words. */
+export function langOf6(text: string): "km" | "zh" | "vi" | "tl" | "ms" | "en" {
+  const s = String(text || "");
+  if (/[ក-៿]/.test(s)) return "km";
+  if (/[一-鿿]/.test(s)) return "zh";
+  const t = s.toLowerCase();
+  if (/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/.test(t) || /\b(bao nhiêu|những|khi nào)\b/.test(t)) return "vi";
+  if (/\b(berapa|siapa|hari ini|pekerja|kakitangan|cuti|gaji|bulan ini|minggu ini|tidak hadir|kehadiran|senaraikan|sijil|tamat|adakah|tunjukkan)\b/.test(t)) return "ms";
+  if (/\b(ilan|sino|ngayon|mga|empleyado|manggagawa|kailan|saan|bakit|sahod|liban|ilang|anong|susunod|ipakita|alin)\b/.test(t)) return "tl";
+  return "en";
+}
+
 /** Trim the longest system message so the whole prompt fits the M4's window. */
 function fit(messages: AiMessage[]): AiMessage[] {
   const total = () => messages.reduce((n, m) => n + m.content.length, 0);
@@ -52,11 +64,13 @@ function fit(messages: AiMessage[]): AiMessage[] {
 }
 
 /** Ask the M4. Returns null on any failure so the caller can fall back to the M1. */
-export async function askM4(messages: AiMessage[], budgetMs = TIMEOUT_MS): Promise<M4Answer | null> {
+export async function askM4(messages: AiMessage[], budgetMs = TIMEOUT_MS, langHint?: string): Promise<M4Answer | null> {
   if (!m4Configured()) return null;
   const msgs = fit(messages);
   const lastUser = [...msgs].reverse().find((m) => m.role === "user")?.content || "";
-  const lang = langOf(lastUser);
+  // vi / tl / ms go to the M4 as themselves (not "en"), so it words and checks them in that language.
+  const hint = String(langHint || "").toLowerCase();
+  const lang = ["km", "zh", "vi", "tl", "ms", "en"].includes(hint) ? hint : langOf6(lastUser);
   const size = msgs.reduce((n, m) => n + m.content.length, 0);
   // Short English/Chinese questions go to Apple (~1.5 s); everything else to Gemma.
   const engine = lang !== "km" && size < 3000 ? "apple" : undefined;

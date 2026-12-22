@@ -9,7 +9,7 @@
  *    (/api/m1/pa/query, "ANSWER FROM THE RECORDS") for up to 6 s, else our template in that language.
  *  • No skill for the question: every CSR figure goes to the M4 as FACTS (wording only, never outside AI);
  *    if the M4 is busy, the Compliance + ESG overview answers. All data is fake demo data. */
-import { BASE, getJ } from "../pa-skill-kit";
+import { BASE, getJ, localizeLabels } from "../pa-skill-kit";
 import { tr, csrLang } from "./csr-i18n";
 
 const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -315,7 +315,7 @@ export async function csrPaAnswer(message, history = [], uiLang = "en") {
     if (lang === "en") return { text: sk.text + sk.link, source: "records" };
     // the M4 words the exact answer in the person's language; our own template in that language if it takes over 6 s
     const en = await SK[sk.skill]("en", sk.t).catch(() => null);
-    const facts = `ANSWER FROM THE RECORDS (Compliance records — use these figures, dates and names exactly, translate faithfully, keep codes):\n${(en || sk).text.replace(/\*\*/g, "")}`;
+    const facts = `ANSWER FROM THE RECORDS (Compliance records — use these figures, dates and names exactly, translate faithfully, keep codes):\n${localizeLabels((en || sk).text.replace(/\*\*/g, ""), lang)}`;
     const w = await askM4(raw, facts, lang, history, 6000);
     // keep the M4 wording only when it is really in the asked language (a small model sometimes leaves labels in English)
     const script = lang === "km" ? /[\u1780-\u17FF]/ : lang === "zh" ? /[\u4E00-\u9FFF]/ : null;
@@ -330,7 +330,7 @@ export async function csrPaAnswer(message, history = [], uiLang = "en") {
   }
   // No skill for it: every CSR figure goes to the M4 as FACTS; the Compliance + ESG overview if the M4 is busy.
   const facts = `ANSWER FROM THE RECORDS (Compliance records + ESG of TEST FACTORY CO LTD; answer the question from these only):\n${await allFacts()}`;
-  const w = await askM4(raw, facts, lang, history, 30000);
+  const w = await askM4(raw, facts, lang, history, 9000); // never a long wait (Gemma can queue 25–40 s under load)
   if (w) return { text: w, source: "m4" };
   const [o, e] = await Promise.all([SK.compOverview(lang), SK.esg(lang)]);
   return { text: `${tr(lang, "freeNote")}\n\n${o.text}\n\n${e.text}${linkOf(lang, "Compliance Overview", C)}`, source: "template" };

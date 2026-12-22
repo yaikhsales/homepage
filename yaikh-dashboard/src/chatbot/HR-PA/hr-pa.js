@@ -11,7 +11,7 @@
 import { loadMonth, buildLines, totalsOf, byDept, placeOf, API_RUNS, ymLabel } from "../../salary-bill/payroll-lines";
 import { getPaPageContext } from "../page-context";
 import { routeSkill, SKILL_HELP } from "./hr-skills";
-import { langOf6, FIGURES_HEAD, openLink } from "../pa-skill-kit";
+import { langOf6, FIGURES_HEAD, openLink, localizeLabels } from "../pa-skill-kit";
 
 const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const ppToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
@@ -414,7 +414,7 @@ function kmNow(exact) {
   const hit = KM_HEAD.find(([re]) => re.test(first));
   const big = (plain.match(/\*\*([^*]+)\*\*/) || [])[1] || (first.match(/: ([^·]+)/) || [])[1] || "";
   const head = hit ? `**${hit[1]}: ${big.trim()}**` : "**តួលេខពីកំណត់ត្រា HR**";
-  return `${head}\n\nព័ត៌មានលម្អិតពីកំណត់ត្រា៖\n${Object.entries(KM_HR).reduce((a, [en, km]) => a.replace(new RegExp(`\\b${en}\\b`, "gi"), km), exact)}`;
+  return `${head}\n\nព័ត៌មានលម្អិតពីកំណត់ត្រា៖\n${localizeLabels(Object.entries(KM_HR).reduce((a, [en, km]) => a.replace(new RegExp(`\\b${en}\\b`, "gi"), km), exact), "km")}`;
 }
 
 export async function hrPaAnswer(message, history = [], uiLang = "en") {
@@ -475,8 +475,10 @@ export async function hrPaAnswer(message, history = [], uiLang = "en") {
   const kmWords = (x) => (lang === "km" ? Object.entries(KM_HR).reduce((a, [en, km]) => a.replace(new RegExp(`\\b${en}\\b`, "gi"), km), x) : x);
   // Khmer with an exact answer: our own Khmer headline at once (<4 s), not the M4's ~11 s Khmer model.
   if (exact && lang === "km") return { text: `${kmNow(exact)}${link}`, source: "template" };
-  const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully; keep the Khmer words as given):\n${kmWords(forM4(exact))}` : kmWords(await factsBlock(d, page, t));
-  const worded = await askM4(raw, facts, history, lang, page, exact ? 6000 : lang === "km" ? 22000 : 12000);
+  // Labels go already translated (the M4 copies English labels it sees); figures, names and codes stay as they are.
+  const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully; keep the translated words as given):\n${localizeLabels(kmWords(forM4(exact)), lang)}` : kmWords(await factsBlock(d, page, t));
+  // Never a long wait: Gemma can queue 25–40 s under load, so 6 s for an exact answer, 9 s free-form, then the template.
+  const worded = await askM4(raw, facts, history, lang, page, exact ? 6000 : 9000);
   const okWords = worded && !/busy|រវល់|正忙|đang bận|abala|sibuk/i.test(worded.slice(0, 80)) && (!exact || numbersOk(worded, exact, facts));
   if (okWords) return { text: `${worded}${link}`, source: "m4" };
   // Never a dead end: the exact figures (with a line in the asker's language), or what the PA can answer.

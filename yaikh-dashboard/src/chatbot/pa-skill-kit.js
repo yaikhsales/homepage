@@ -80,3 +80,33 @@ export function lineOf(t) {
   const m = String(t).match(/(?:\bline|ខ្សែ(?:សង្វាក់)?|dây chuyền|linya|barisan|talian)\s*[-#]?\s*(\d{1,2})\b/i) || String(t).match(/(\d{1,2})\s*(?:号线|号拉)/) || String(t).match(/(?:线|拉)\s*(\d{1,2})/);
   return m ? `Line-${Number(m[1])}` : null;
 }
+
+/* ---------------- labels in the asker's language (our own translations, for FACTS sent to the M4) ----------------
+   The M4 copies English labels it sees ("Present:"), so the figures go to it with the labels already translated. */
+const LBL_KEYS = ["renewal pending", "expiring soon", "left early", "on leave", "whole day", "by department", "by type", "this week", "this month", "waiting for approval",
+  "present", "late", "absent", "staff", "people", "active", "female", "male", "foreign", "approved", "pending", "rejected", "expired", "ending", "contracts",
+  "overdue", "due", "hours", "net", "gross", "total", "headcount", "attendance", "status", "days", "certificates", "certificate", "audits", "audit", "owner"];
+const LBL = {
+  km: ["រង់ចាំបន្ត", "ជិតផុតកំណត់", "ចេញមុនម៉ោង", "ឈប់សម្រាក", "ពេញមួយថ្ងៃ", "តាមផ្នែក", "តាមប្រភេទ", "សប្តាហ៍នេះ", "ខែនេះ", "រង់ចាំការអនុម័ត",
+    "មានវត្តមាន", "មកយឺត", "អវត្តមាន", "បុគ្គលិក", "នាក់", "សកម្ម", "ស្រី", "ប្រុស", "បរទេស", "បានអនុម័ត", "កំពុងរង់ចាំ", "បានបដិសេធ", "ផុតកំណត់", "ផុតកំណត់", "កិច្ចសន្យា",
+    "ហួសកំណត់", "ដល់កំណត់", "ម៉ោង", "សុទ្ធ", "សរុបមុនកាត់", "សរុប", "ចំនួនបុគ្គលិក", "វត្តមាន", "ស្ថានភាព", "ថ្ងៃ", "វិញ្ញាបនបត្រ", "វិញ្ញាបនបត្រ", "សវនកម្ម", "សវនកម្ម", "អ្នកទទួលខុសត្រូវ"],
+  zh: ["待续签", "即将到期", "早退", "请假", "全天", "按部门", "按类型", "本周", "本月", "待审批",
+    "出勤", "迟到", "缺勤", "员工", "人", "在职", "女", "男", "外籍", "已批准", "待处理", "已拒绝", "已过期", "到期", "合同",
+    "逾期", "到期", "小时", "实发", "应发", "合计", "人数", "考勤", "状态", "天", "证书", "证书", "审核", "审核", "负责人"],
+  vi: ["chờ gia hạn", "sắp hết hạn", "về sớm", "nghỉ phép", "cả ngày", "theo bộ phận", "theo loại", "tuần này", "tháng này", "chờ duyệt",
+    "có mặt", "đi muộn", "vắng mặt", "nhân viên", "người", "đang làm", "nữ", "nam", "nước ngoài", "đã duyệt", "đang chờ", "bị từ chối", "đã hết hạn", "hết hạn", "hợp đồng",
+    "quá hạn", "đến hạn", "giờ", "thực lĩnh", "tổng thu nhập", "tổng", "số nhân viên", "chấm công", "trạng thái", "ngày", "chứng chỉ", "chứng chỉ", "đánh giá", "đánh giá", "người phụ trách"],
+  tl: ["naghihintay ng renewal", "malapit nang mapaso", "umalis nang maaga", "naka-leave", "buong araw", "ayon sa departamento", "ayon sa uri", "ngayong linggo", "ngayong buwan", "naghihintay ng pag-apruba",
+    "pumasok", "huli", "liban", "empleyado", "tao", "aktibo", "babae", "lalaki", "dayuhan", "aprubado", "nakabinbin", "tinanggihan", "paso na", "matatapos", "kontrata",
+    "atrasado", "takdang petsa", "oras", "neto", "kabuuang kita", "kabuuan", "bilang ng empleyado", "pagdalo", "katayuan", "araw", "sertipiko", "sertipiko", "audit", "audit", "responsable"],
+  ms: ["menunggu pembaharuan", "hampir tamat", "balik awal", "bercuti", "sepanjang hari", "mengikut jabatan", "mengikut jenis", "minggu ini", "bulan ini", "menunggu kelulusan",
+    "hadir", "lewat", "tidak hadir", "kakitangan", "orang", "aktif", "perempuan", "lelaki", "asing", "diluluskan", "belum selesai", "ditolak", "tamat tempoh", "tamat", "kontrak",
+    "tertunggak", "tarikh akhir", "jam", "bersih", "kasar", "jumlah", "bilangan pekerja", "kehadiran", "status", "hari", "sijil", "sijil", "audit", "audit", "penanggungjawab"],
+};
+const LBL_RE = new RegExp(`\\b(${LBL_KEYS.map((k) => k.replace(/ /g, "\\s+")).join("|")})\\b`, "gi");
+/** "present 346 · late 22" → "hadir 346 · lewat 22" for the M4 (figures, names and codes untouched). */
+export function localizeLabels(text, lang) {
+  const tr = LBL[lang];
+  if (!tr) return String(text || "");
+  return String(text || "").replace(LBL_RE, (m, _g, at, all) => { if (/[/\w-]/.test(all[at - 1] || "") || /[-/_]/.test(all[at + m.length] || "")) return m; const i = LBL_KEYS.indexOf(m.toLowerCase().replace(/\s+/g, " ")); return i >= 0 ? tr[i] : m; });
+}
