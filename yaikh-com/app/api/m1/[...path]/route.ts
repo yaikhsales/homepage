@@ -199,7 +199,7 @@ async function icomTeamReply(q: Record<string, unknown>, view: Record<string, un
   const ask = async (extra = "") => (await askM4([
     { role: "system", content: system + extra },
     { role: "user", content: `Recent chat:\n${history}\n\nLast message (from the manager): ${text}` },
-  ], Math.min(25000, left(t0) - 6000), lang))?.text?.replace(/^["“]|["”]$/g, "").replace(new RegExp(`^${who.code}\\s*[:：]\\s*`), "").trim().slice(0, 500) || "";
+  ], Math.min(45000, left(t0) - 6000), lang))?.text?.replace(/^["“]|["”]$/g, "").replace(new RegExp(`^${who.code}\\s*[:：]\\s*`), "").trim().slice(0, 500) || "";
   // Gemma sometimes slips Thai words into Khmer (e.g. "จันทร์" for ចន្ទ): fix the weekdays, retry once for anything else.
   const THAI = /[\u0E00-\u0E7F]/;
   const TH_KM: [RegExp, string][] = [[/จันทร์/g, "ចន្ទ"], [/อังคาร/g, "អង្គារ"], [/พุธ/g, "ពុធ"], [/พฤหัส(บดี)?/g, "ព្រហស្បតិ៍"], [/ศุกร์/g, "សុក្រ"], [/เสาร์/g, "សៅរ៍"], [/อาทิตย์/g, "អាទិត្យ"]];
@@ -378,8 +378,10 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     try {
       let v = remapBuildings(JSON.parse(d.text));
       if (path === "sim/view" && String(q.module || "") === "icom" && q.view === "post" && v && v.ok !== false) {
-        const after = await icomTeamReply(q, v, t0);
-        if (after) { try { v = remapBuildings(JSON.parse(after)); } catch { /* keep the first view */ } }
+        // The teammate's reply is worded in the background: Gemma on Khmer can take 20–40 s, longer than this
+        // request should keep the sender waiting. Icom re-reads the chat until the reply appears.
+        void icomTeamReply(q, v, Date.now()).catch((err) => console.error("[icom-m4] reply failed:", err instanceof Error ? err.message : String(err)));
+        v = { ...v, reply_pending: true };
       }
       return json(path === "pa/skills" && !q.task_id ? await withResignTasks(await withComplianceAlerts(v, String(q.pa || "all").toLowerCase()), String(q.pa || "all").toLowerCase()) : v, 200, "m4-demo");
     } catch { /* not JSON: pass it on */ }

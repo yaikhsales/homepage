@@ -268,6 +268,11 @@ const Icom = ({ dept, onMyChats }) => {
   const [seen, setSeen] = useState(() => readSeen(dept));
   const [newOpen, setNewOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  // A teammate's reply is worded on the M4 in the background (Gemma can take ~40 s for Khmer):
+  // re-read the chat a few times after a post and show "typing…" meanwhile.
+  const [replyWait, setReplyWait] = useState(false);
+  const replyTimers = useRef([]);
+  useEffect(() => () => replyTimers.current.forEach(clearTimeout), []);
   const [failed, setFailed] = useState(false);
   const rootRef = useRef(null);
   const endRef = useRef(null);
@@ -346,6 +351,12 @@ const Icom = ({ dept, onMyChats }) => {
     else if (stage) base = ((all && all.messages) || []).filter((m) => m.stage === stage || m.stage_key === stage);
     return [...base, ...locMsgs].sort((a, b) => ms(a.at) - ms(b.at));
   }, [topicId, isLocal, thread, all, loc, stage, nameOf, memberOf, topics, me]);
+  // Reply arrived: the newest message is someone else's → stop "typing…" and the remaining re-reads.
+  useEffect(() => {
+    if (!replyWait || !msgs.length) return;
+    const last = msgs[msgs.length - 1];
+    if (last && !last.mine && last.from_code !== me) { setReplyWait(false); replyTimers.current.forEach(clearTimeout); }
+  }, [msgs, replyWait, me]);
   useEffect(() => { if (endRef.current && view !== "all") endRef.current.scrollIntoView({ block: "end" }); }, [msgs, view]);
 
   /* The activity feed: each request with its last 2 messages. */
@@ -388,6 +399,12 @@ const Icom = ({ dept, onMyChats }) => {
       } else {
         await icom({ view: "post", dept, text: t, from_code: me, ...(topicId && topicId !== TEAM ? { topic_id: topicId } : {}), ...(stage ? { stage } : {}) });
         await Promise.all([loadIndex(), loadThread()]);
+        replyTimers.current.forEach(clearTimeout);
+        setReplyWait(true);
+        replyTimers.current = [6000, 14000, 25000, 38000, 52000].map((ms, i, all) => setTimeout(() => {
+          Promise.all([loadIndex(), loadThread()]).catch(() => {});
+          if (i === all.length - 1) setReplyWait(false);
+        }, ms));
       }
     } catch { reload(); }
     setBusy(false);
@@ -576,6 +593,7 @@ const Icom = ({ dept, onMyChats }) => {
             <div ref={endRef} />
           </div>
 
+          {replyWait && view !== "all" && <div className="px-3 py-1 text-[10px] italic text-gray-500 bg-[#ece5dd] animate-pulse flex-shrink-0">A teammate is typing…</div>}
           {/* composer: posts into the open request or the team chat */}
           {view !== "all" ? (
             <div className="bg-white border-t border-gray-200 p-2 relative flex-shrink-0">
