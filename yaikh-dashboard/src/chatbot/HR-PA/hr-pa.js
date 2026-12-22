@@ -231,6 +231,17 @@ async function incentive(d, t, ym) {
   return `${head}\n(line incentive ${usd(sum(pick, "line_usd"))} + special ${usd(sum(pick, "special_usd"))}; released + paid weeks, paid with the final payment)\n\n` +
     list(Object.entries(teams).sort((a, b) => b[1] - a[1]).map(([k, v]) => `• ${k}: ${usd(v)}`), 10);
 }
+const newJoiners30 = (d) => d.people.filter((p) => p.hire_date && daysBetween(p.hire_date, d.today) >= 0 && daysBetween(p.hire_date, d.today) <= 30);
+function newJoiners(d) {
+  const xs = newJoiners30(d).sort((a, b) => String(b.hire_date).localeCompare(String(a.hire_date)));
+  if (!xs.length) return "🆕 No new joiners in the last 30 days.";
+  return `🆕 New joiners (last 30 days): ${xs.length}\n\n` + list(xs.map((p) => `• ${p.name_en} · ${p.position || p.skill_grade || "Staff"} · ${p.section || ""}${p.line ? ` ${p.line}` : ""} · started ${dShort(p.hire_date)}`));
+}
+function attendanceToday(d, g) {
+  const total = d.people.length, leave = d.onLeave.length, absent = (g?.absent || []).length, late = (g?.late || []).length;
+  const present = Math.max(0, total - leave - absent);
+  return `📋 Attendance today (${dShort(d.today)}): ${present} present of ${total} (${total ? Math.round((present / total) * 100) : 0}%) · ${leave} on leave · ${absent} absent · ${late} late\n\nOpen the Attendance Hub → Daily report for every scan.`;
+}
 function headcount(d) {
   const by = {}; d.people.forEach((p) => { by[p.section || "Other"] = (by[p.section || "Other"] || 0) + 1; });
   const newJ = d.people.filter((p) => p.hire_date && daysBetween(p.hire_date, d.today) >= 0 && daysBetween(p.hire_date, d.today) <= 30);
@@ -306,6 +317,7 @@ const PAGE_CHIPS = {
   "hr-training": ["Mandatory trainings expired", "Next fire drill"], training: ["Mandatory trainings expired", "Next fire drill"],
   "hr-calendar": ["Next fire drill"], "hr-leave": ["On leave today", "Pending leave approvals"], "attendance-hub": ["Summarize this page", "Late today", "Left early today", "Gate passes to approve"], "my-attendance": ["Gate passes to approve", "Late today"],
   "hr-perf-eval": ["Gate test results this month"],
+  "org-chart-master": ["Headcount", "Late today", "Mandatory trainings expired", "New joiners", "Attendance today"],
 };
 /** Live chips: the page's own first, then the HR home set with today's counts (mac.tl style "Not signed in 130"). */
 export async function hrPaChips() {
@@ -329,6 +341,8 @@ export async function hrPaChips() {
     { text: "Resign payments pending", label: `Resign pending${n(resignPend)}`, alert: resignPend > 0 },
     { text: "Next fire drill", label: "Fire drill" },
     { text: "Direct payroll this month", label: "Payroll" },
+    { text: "New joiners", label: `New joiners${n(d ? newJoiners30(d).length : "")}` },
+    { text: "Attendance today", label: "Attendance" },
   ];
   const own = (PAGE_CHIPS[page.key] || []).map((text) => ({ ...(home.find((c) => c.text === text) || { text, label: text }), page: true }));
   const seen = new Set(own.map((c) => c.text));
@@ -379,6 +393,8 @@ export async function hrPaAnswer(message, history = [], uiLang = "en") {
   else if (/\bot\b|overtime|permit|ម៉ោងបន្ថែម|加班/.test(t)) exact = otPermits(d);
   else if (/resign|final pay|លាលែង|离职/.test(t)) exact = resignPending(d);
   else if (/gate|skill test|តេស្តជំនាញ|技能测试/.test(t)) exact = gateTests(d, ym);
+  else if (/new joiner|new hire|joined|បុគ្គលិកថ្មី|新员工/.test(t)) exact = newJoiners(d);
+  else if (/attendance today|who is in today|វត្តមានថ្ងៃនេះ|今天出勤/.test(t)) exact = attendanceToday(d, await loadGate().catch(() => null));
   else if (/headcount|how many (staff|people|workers|employees)|ចំនួនបុគ្គលិក|人数/.test(t)) exact = headcount(d);
 
   if (exact && lang === "en") return { text: exact, source: "records" };

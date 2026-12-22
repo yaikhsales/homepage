@@ -267,6 +267,12 @@ function Drawer({ p, edit, onClose, onSave, sections, lines }) {
   );
 }
 
+/** The same profile drawer, for other pages (Master org chart card click). View only. */
+export function EmployeeDrawer({ person, onClose }) {
+  if (!person) return null;
+  return <Drawer key={person.no} p={enrich(person, Number(String(person.no).replace(/\D/g, "")) || 0)} edit={false} onClose={onClose} onSave={onClose} sections={[]} lines={[]} />;
+}
+
 const NOONB = { todo: [], drafts: [], completed: [], loading: false };
 
 export default function EmployeeMaster({ areaSwitch, onAddEmployee, highlight, initialTab = "active", onb = NOONB, steps = [], onStart, onContinue }) {

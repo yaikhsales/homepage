@@ -12,13 +12,16 @@
 // people loaded in place.
 // Data: {"module":"hr","view":"org-tree"} → tree[], mgmt; people of a node from {"view":"employees", …}.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, ChevronRight, ExternalLink, Users, LayoutGrid, Search, X, Minus, Plus, Maximize2, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, ChevronRight, ExternalLink, Users, LayoutGrid, Search, X, Minus, Plus, Maximize2, SlidersHorizontal, ArrowLeft, Check, MessageCircle } from "lucide-react";
 import { NAV_BOTTOM } from "../components/ScreenTop";
 import { post, num, GROUP, Person, RoleIcon, Chip } from "./hr";
 import { HrViewSelect } from "./hr-bar";
 import { buildTree, subtree } from "../yhr/org-tree";
-import { useWorkforce, useMonthLeave, toUnit, titleOf, OrgCanvas, PersonPopup, CHIP, LABEL } from "../yhr/org-chart-kit";
+import { useWorkforce, useMonthLeave, toUnit, titleOf, PersonPopup, initials } from "../yhr/org-chart-kit";
+import OrgChartDark, { BAND_STYLE } from "./org-chart-dark";
+import { EmployeeDrawer } from "../yhr/EmployeeMaster";
 import OrgTree, { defaultOpen } from "./OrgTree";
 import SewingQualityRoles from "./SewingQualityRoles";
 import YaiOrganization from "./YaiOrganization";
@@ -98,27 +101,49 @@ const ORGS = [["factory", "TEST FACTORY · HQ"], ["yai", "YAIKH organization"], 
 const OrgChart = () => {
   const navigate = useNavigate();
   const [mode, setMode] = useState("factory");
-  // ---- TEST FACTORY · HQ: the shared mac.tl-style chart ----
+  // ---- TEST FACTORY · HQ: the dark banded master chart (Gamini 2026-12-22) ----
   const { people, depts, err: wfErr } = useWorkforce();
-  const { statusOn } = useMonthLeave();
-  const [view, setView] = useState("all"); // all | dept:<name>
+  const leaveData = useMonthLeave();
+  const { statusOn } = leaveData;
+  const [view, setView] = useState("all"); // all | side:admin | side:production | dept:<name>
   const [q, setQ] = useState("");
   const [foldPref, setFoldPref] = useState(null);
+  const [collapsed, setCollapsed] = useState(() => new Set());
   const [pop, setPop] = useState(null);
+  const [drawer, setDrawer] = useState(null);
+  const [userOpen, setUserOpen] = useState(false);
+  const [meNo, setMeNo] = useState(() => { try { return localStorage.getItem("org-chart-me") || ""; } catch (e) { return ""; } });
   const canvas = useRef(null);
   const unit = useMemo(() => toUnit(people, depts), [people, depts]);
   const t = useMemo(() => (unit.people.length ? buildTree(unit) : null), [unit]);
   const chips = useMemo(() => unit.depts.filter((x) => x.headId && t && x.headId !== t.root), [unit, t]);
   const focus = useMemo(() => (t && view.startsWith("dept:") ? unit.depts.find((x) => x.id === view.slice(5))?.headId || null : null), [t, view, unit]);
-  const teamIds = useMemo(() => (t ? (focus ? subtree(t, focus) : [...t.byId.keys()]) : []), [t, focus]);
+  const side = view.startsWith("side:") ? view.slice(5) : null;
+  const teamIds = useMemo(() => {
+    if (!t) return [];
+    if (focus) return subtree(t, focus);
+    if (side) return [t.root, ...t.co, ...(t.kids.get(t.root) || []).filter((k) => t.sideOf(k) === side).flatMap((k) => subtree(t, k))];
+    return [...t.byId.keys()];
+  }, [t, focus, side]);
   const byNo = useMemo(() => new Map(people.map((p) => [p.no, p])), [people]);
   const leafCount = useMemo(() => teamIds.filter((id) => ["staff", "worker"].includes(t?.byId.get(id)?.level)).length, [teamIds, t]);
   const s = q.trim().toLowerCase();
-  const isHit = (p) => !!s && [p.name_en, p.name_kh, p.no, titleOf(p), p.dept, p.team].some((x) => String(x || "").toLowerCase().includes(s));
+  const isHit = useCallback((p) => !!s && [p.name_en, p.name_kh, p.no, titleOf(p), p.dept, p.team].some((x) => String(x || "").toLowerCase().includes(s)), [s]);
   const fold = !s && (foldPref ?? leafCount > 40);
-  const pick = (v) => { setView(v); setFoldPref(null); };
-  const onOpen = (kind, p) => (kind === "leave" ? navigate(`/dashboard/hr-leave?emp=${encodeURIComponent(p.no)}&tab=me`) : setPop({ kind, person: p }));
+  const pick = (v) => { setView(v); setFoldPref(null); setCollapsed(new Set()); };
+  const onToggle = useCallback((id) => setCollapsed((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; }), []);
+  const onQuick = (kind, p) => (kind === "leave" ? navigate(`/dashboard/hr-leave?emp=${encodeURIComponent(p.no)}&tab=me`) : kind === "profile" ? setDrawer(p) : setPop({ kind, person: p }));
   const counts = teamIds.reduce((c, id) => { const p = byNo.get(id); if (p) { const st = statusOn(p); c[st] = (c[st] || 0) + 1; } return c; }, {});
+  // header: who is looking (Switch user among the managers), greeting by Phnom Penh time, approvals waiting
+  const bosses = useMemo(() => (t ? unit.people.filter((p) => ["gm", "management"].includes(p.level)).map((p) => byNo.get(p.id)).filter(Boolean) : []), [t, unit, byNo]);
+  const me = byNo.get(meNo) || (t && byNo.get(t.root)) || null;
+  const hour = new Date(Date.now() + 7 * 3600e3).getUTCHours();
+  const greet = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const approvals = (leaveData.items || []).filter((l) => l.pending).length;
+  const meLevel = me && t ? t.byId.get(me.no)?.level : null;
+  const switchTo = (no) => { setMeNo(no); setUserOpen(false); try { localStorage.setItem("org-chart-me", no); } catch (e) { /* storage blocked */ } };
+  const openPa = () => { try { window.dispatchEvent(new CustomEvent("yai:open-pa", { detail: { bot: "hr-bot" } })); } catch (e) { /* old browsers */ } };
+  const deptLabel = useCallback((id, p) => t?.headed.get(id)?.name || p.dept, [t]);
 
   // ---- older views (M1 simulated directory) ----
   const [data, setData] = useState(null);
@@ -151,29 +176,64 @@ const OrgChart = () => {
   const gm = useMemo(() => (mgmt ? { emp_no: mgmt.emp_no, title: mgmt.title, level: mgmt.level } : null), [mgmt]);
 
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const chipCls = (on) => `shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border whitespace-nowrap ${on ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"}`;
-  const tb = "p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50";
-  const small = "shrink-0 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-50 whitespace-nowrap";
+  const chipCls = (on) => `shrink-0 px-3 py-1 rounded-full text-xs font-bold border whitespace-nowrap transition ${on ? "bg-orange-500/20 text-orange-200 border-orange-400/60" : "bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/10"}`;
+  const tb = "h-8 px-2 rounded-lg border border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/10 flex items-center justify-center";
+  const small = "shrink-0 rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 text-[11px] font-bold text-slate-300 hover:bg-white/10 whitespace-nowrap";
+  const meRing = (BAND_STYLE[meLevel] || BAND_STYLE.gm).ring;
 
   return (
-    <div className="yai-pa-popup fixed left-0 right-0 bottom-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden" style={{ top: NAV_BOTTOM }}>
-      {/* ONE slim toolbar row (phone: view · search · Filters, then zoom; the rest opens under Filters) */}
-      <div className="md:h-11 px-3 py-1.5 md:py-0 border-b border-slate-100 bg-white shrink-0 flex flex-wrap md:flex-nowrap items-center gap-2">
-        <HrViewSelect current="org-chart-master" />
-        {mode === "factory" && (
-          <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1 flex-1 md:flex-none md:w-44 shrink-0 min-w-0">
-            <Search size={14} className="text-slate-400" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a person or job title…" className="w-full bg-transparent text-xs outline-none" />
-            {q && <button onClick={() => setQ("")} className="text-slate-400" aria-label="Clear search"><X size={12} /></button>}
-          </label>
+    <div className="yai-pa-popup fixed left-0 right-0 bottom-0 flex flex-col z-[50] font-sans text-slate-200 overflow-hidden bg-[#0b1222]" style={{ top: NAV_BOTTOM, backgroundImage: "radial-gradient(1200px 500px at 15% -10%, rgba(59,130,246,0.12), transparent), radial-gradient(900px 500px at 95% 110%, rgba(139,92,246,0.10), transparent)" }}>
+      {/* header: greeting + role, view / organization pickers, Switch user, Approvals, HR PA */}
+      <div className="px-3 md:px-4 py-2 shrink-0 flex flex-wrap md:flex-nowrap items-center gap-2 md:gap-3 border-b border-white/5">
+        {me && (
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-9 h-9 shrink-0 rounded-full bg-slate-700 text-white flex items-center justify-center font-black text-xs" style={{ boxShadow: `0 0 0 2px ${meRing}, 0 0 12px ${meRing}66` }}>{initials(me.name_en)}</span>
+            <div className="min-w-0">
+              <div className="text-[15px] font-black text-white leading-tight truncate">{greet}, {String(me.name_en || "").split(/\s+/).slice(-1)[0]}</div>
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-400 leading-tight"><span className="truncate">{me.name_en}</span><span className="shrink-0 rounded-full px-2 py-px text-[10px] font-bold text-orange-200 bg-orange-500/20 border border-orange-400/40">{titleOf(me)}</span></div>
+            </div>
+          </div>
         )}
-        <button onClick={() => setFiltersOpen((v) => !v)} className={`md:hidden shrink-0 h-10 rounded-lg border px-3 text-xs font-bold flex items-center gap-1.5 ${filtersOpen ? "border-indigo-300 bg-indigo-50 text-indigo-700" : "border-slate-200 text-slate-600"}`} aria-expanded={filtersOpen}><SlidersHorizontal size={14} /> Filters</button>
-        <select value={mode} onChange={(e) => setMode(e.target.value)} className={`${filtersOpen ? "max-md:basis-full" : "max-md:hidden"} shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-1.5 py-1 text-xs font-bold text-indigo-700 w-40`} title="Organization">
+        <div className="flex-1" />
+        <HrViewSelect current="org-chart-master" />
+        <select value={mode} onChange={(e) => setMode(e.target.value)} className="shrink-0 rounded-lg border border-white/10 bg-slate-800 px-1.5 py-1 text-xs font-bold text-sky-200 w-44" title="Organization">
           {ORGS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
-        <div className={`${filtersOpen ? "max-md:basis-full" : "max-md:hidden"} flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none]`}>
+        <div className="relative shrink-0">
+          <button onClick={() => setUserOpen((v) => !v)} className="h-8 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center gap-1">Switch user <ChevronDown size={13} /></button>
+          {userOpen && (
+            <div className="absolute right-0 top-full mt-1 z-[60] w-64 max-h-80 overflow-auto rounded-xl border border-white/10 bg-slate-900 shadow-2xl p-1">
+              {bosses.map((p) => (
+                <button key={p.no} onClick={() => switchTo(p.no)} className="w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-white/10">
+                  <span className="w-6 h-6 rounded-full bg-slate-700 text-white flex items-center justify-center font-black text-[9px]">{initials(p.name_en)}</span>
+                  <span className="min-w-0 flex-1"><b className="block text-[12px] text-white truncate">{p.name_en}</b><span className="block text-[10px] text-slate-400 truncate">{titleOf(p)}</span></span>
+                  {me && me.no === p.no && <Check size={14} className="text-emerald-400" />}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <button onClick={() => navigate("/dashboard/hr-leave")} className="shrink-0 h-8 rounded-lg border border-orange-400/50 bg-orange-500/10 px-3 text-xs font-bold text-orange-200 hover:bg-orange-500/20 flex items-center gap-1.5" title="Leave requests waiting for approval"><Check size={13} /> Approvals {approvals > 0 && <span className="rounded-full bg-orange-500 text-white px-1.5 text-[10px] leading-4">{approvals}</span>}</button>
+        <button onClick={openPa} className="shrink-0 h-8 rounded-lg border border-sky-400/50 bg-sky-500/10 px-3 text-xs font-bold text-sky-200 hover:bg-sky-500/20 flex items-center gap-1.5" title="Open the HR PA"><MessageCircle size={13} /> HR PA</button>
+      </div>
+
+      {/* toolbar: back · search · department chips · Show N staff · − Fit + */}
+      <div className="px-3 md:px-4 py-1.5 shrink-0 flex flex-wrap md:flex-nowrap items-center gap-2">
+        <button onClick={() => navigate("/dashboard/submenu/org-chart")} className={`${tb} w-8 shrink-0`} title="Back" aria-label="Back"><ArrowLeft size={15} /></button>
+        {mode === "factory" && (
+          <label className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 h-8 flex-1 md:flex-none md:w-60 shrink-0 min-w-0">
+            <Search size={14} className="text-slate-500" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a person or job title…" className="w-full bg-transparent text-xs text-slate-100 placeholder-slate-500 outline-none" />
+            {q && <button onClick={() => setQ("")} className="text-slate-500 hover:text-slate-300" aria-label="Clear search"><X size={12} /></button>}
+          </label>
+        )}
+        <button onClick={() => setFiltersOpen((v) => !v)} className={`md:hidden shrink-0 h-8 rounded-lg border px-3 text-xs font-bold flex items-center gap-1.5 ${filtersOpen ? "border-orange-400/60 text-orange-200" : "border-white/10 text-slate-300"}`} aria-expanded={filtersOpen}><SlidersHorizontal size={14} /> Filters</button>
+        <div className={`${filtersOpen ? "max-md:basis-full" : "max-md:hidden"} flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:thin]`}>
           {mode === "factory" && <>
             <button onClick={() => pick("all")} className={chipCls(view === "all")}>Whole company</button>
+            <button onClick={() => pick("side:admin")} className={chipCls(view === "side:admin")}>Administration</button>
+            <button onClick={() => pick("side:production")} className={chipCls(view === "side:production")}>Operations</button>
+            <span className="shrink-0 w-px h-5 bg-white/10" />
             {chips.map((x) => <button key={x.id} onClick={() => pick(`dept:${x.id}`)} className={chipCls(view === `dept:${x.id}`)}>{x.name}</button>)}
           </>}
           {mode === "dept" && <>
@@ -181,25 +241,26 @@ const OrgChart = () => {
             <button onClick={() => setOpen(new Set(collect(tree, ["group"])))} className={small}>departments only</button>
             <button onClick={() => { setOpen(new Set()); setShowPeople(new Set()); }} className={small}>collapse all</button>
           </>}
-          {(mode === "mgmt" || mode === "dept") && <button onClick={() => navigate("/dashboard/hr/sections")} className={`${small} inline-flex items-center gap-1 text-sky-700 border-sky-200`}><LayoutGrid size={12} />section-by-section chart</button>}
-          {(mode === "mgmt" || mode === "dept") && (d.summary || []).map((x) => <span key={x.label} className="shrink-0 text-[11px] text-slate-500 whitespace-nowrap">{x.label} <b className="text-slate-800 tabular-nums">{num(x.value)}</b></span>)}
+          {(mode === "mgmt" || mode === "dept") && <button onClick={() => navigate("/dashboard/hr/sections")} className={`${small} inline-flex items-center gap-1 text-sky-300`}><LayoutGrid size={12} />section-by-section chart</button>}
+          {(mode === "mgmt" || mode === "dept") && (d.summary || []).map((x) => <span key={x.label} className="shrink-0 text-[11px] text-slate-400 whitespace-nowrap">{x.label} <b className="text-slate-100 tabular-nums">{num(x.value)}</b></span>)}
         </div>
         {mode === "factory" && (
           <div className="shrink-0 flex items-center gap-1 max-md:basis-full max-md:justify-end">
-            {leafCount > 0 && <button onClick={() => setFoldPref(!fold)} className={`${tb} text-[11px] font-bold px-2 flex items-center gap-1 ${fold ? "" : "bg-indigo-50 text-indigo-700 border-indigo-200"}`} title="Fold or show staff and workers"><Users size={12} /> {fold ? `Show ${leafCount} staff` : "Fold staff"}</button>}
-            <button onClick={() => canvas.current?.zoomOut()} className={tb} title="Zoom out"><Minus size={14} /></button>
-            <button onClick={() => canvas.current?.fit()} className={`${tb} text-[11px] font-bold px-2 flex items-center gap-1`} title="Fit to width"><Maximize2 size={12} /> Fit</button>
-            <button onClick={() => canvas.current?.zoomIn()} className={tb} title="Zoom in"><Plus size={14} /></button>
+            {leafCount > 0 && <button onClick={() => setFoldPref(!fold)} className={`${tb} text-[11px] font-bold px-2.5 gap-1 ${fold ? "" : "border-sky-400/50 text-sky-200"}`} title="Fold or show staff and workers"><Users size={13} /> {fold ? <><span>Show staff</span> <b>{leafCount}</b></> : "Fold staff"}</button>}
+            <button onClick={() => canvas.current?.zoomOut()} className={`${tb} w-8`} title="Zoom out"><Minus size={14} /></button>
+            <button onClick={() => canvas.current?.fit()} className={`${tb} text-[11px] font-bold px-2.5 gap-1`} title="Fit the whole chart"><Maximize2 size={12} /> Fit</button>
+            <button onClick={() => canvas.current?.zoomIn()} className={`${tb} w-8`} title="Zoom in"><Plus size={14} /></button>
           </div>
         )}
       </div>
 
       {mode === "factory" ? (
-        <div className="flex-1 min-h-0 bg-slate-50">
-          {wfErr && <div className="m-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">Could not load the organization. Reload to try again.</div>}
-          {!wfErr && !t && <div className="text-center text-slate-400 text-sm py-10">Loading…</div>}
-          {t && <OrgCanvas ref={canvas} t={t} focus={focus} fold={fold} byNo={byNo} isHit={isHit} q={s} statusOf={(p) => statusOn(p)} onOpen={onOpen} onUnfold={() => setFoldPref(false)} height="100%"
-            badge={(k) => <><b className="text-slate-700">{teamIds.length}</b> people {["present", "leave", "absent"].map((st) => <span key={st} className={`rounded-full border px-1.5 ${CHIP[st]}`}>{LABEL[st]} {counts[st] || 0}</span>)}<span>· {Math.round(k * 100)}%</span></>} />}
+        <div className="flex-1 min-h-0 mx-2 md:mx-3 mb-2 md:mb-3 rounded-2xl border border-white/10 overflow-hidden">
+          {wfErr && <div className="m-3 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3 text-sm text-rose-200">Could not load the organization. Reload to try again.</div>}
+          {!wfErr && !t && <div className="text-center text-slate-500 text-sm py-10">Loading…</div>}
+          {t && <OrgChartDark ref={canvas} t={t} focus={focus} side={side} fold={fold} collapsed={collapsed} onToggle={onToggle} byNo={byNo} isHit={isHit} q={s} statusOf={statusOn}
+            onPerson={(p) => setDrawer(p)} onQuick={onQuick} onUnfold={() => setFoldPref(false)} deptLabel={deptLabel}
+            footer={(k) => <><b className="text-white">{teamIds.length}</b> people <span className="rounded-full border border-emerald-400/40 bg-emerald-500/10 text-emerald-300 px-1.5">Present {counts.present || 0}</span><span className="rounded-full border border-amber-400/40 bg-amber-500/10 text-amber-300 px-1.5">On leave {counts.leave || 0}</span><span className="rounded-full border border-rose-400/40 bg-rose-500/10 text-rose-300 px-1.5">Absent {counts.absent || 0}</span><span className="text-slate-500">· {Math.round(k * 100)}%</span></>} />}
         </div>
       ) : (
         <div className="flex-1 min-h-0 overflow-auto bg-slate-900 text-slate-200 px-3 md:px-5 py-3">
@@ -219,7 +280,10 @@ const OrgChart = () => {
           {(mode === "mgmt" || mode === "dept") && <p className="mt-3 text-[10px] text-slate-500">{d.as_of ? `As of ${String(d.as_of).replace("T", " ").slice(0, 16)} · ` : ""}simulated factory — employee numbers and roles only, no real person</p>}
         </div>
       )}
-      <PersonPopup pop={pop} onClose={() => setPop(null)} statusOf={(p) => statusOn(p)} onOpen={onOpen} />
+      {createPortal(<>
+        <PersonPopup pop={pop} onClose={() => setPop(null)} statusOf={(p) => statusOn(p)} onOpen={onQuick} />
+        {drawer && <EmployeeDrawer person={drawer} onClose={() => setDrawer(null)} />}
+      </>, document.body)}
     </div>
   );
 };

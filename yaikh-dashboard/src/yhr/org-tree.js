@@ -16,6 +16,7 @@ const rank = (p) => { const i = LV.indexOf(p?.level); return i < 0 ? 9 : i; };
 const bandOf = (lv) => (BAND.includes(lv) ? lv : "x");
 
 export const BW = 176, BH = 146, SH = 48, SG = 4, SP = 6, GX = 14, TG = 44, LEFT = 112, TOP = 14;
+const DIMS = { BW, BH, SH, SG, SP, GX, TG, LEFT, TOP };
 
 export function buildTree(u) {
   const byId = new Map(u.people.map((p) => [p.id, p]));
@@ -72,22 +73,31 @@ export function subtree(t, id) {
   return out;
 }
 
-/** opts.fold: leaf stacks shrink to one "+N people" tile (mac.tl folds staff when a view has over 40). */
+/** opts.fold: leaf stacks shrink to one "+N people" tile (mac.tl folds staff when a view has over 40).
+ *  opts.dims: card sizes (the dark Master org chart uses smaller cards); opts.collapsed: Set of ids whose
+ *  subtree is hidden (n.hidden = how many people are under it); opts.side: "admin" | "production" keeps
+ *  only that side under the top box. */
 export function layout(t, focus, opts = {}) {
-  const kidsOf = (id) => t.kids.get(id) || [];
+  const { BW, BH, SH, SG, SP, GX, TG, LEFT, TOP } = { ...DIMS, ...(opts.dims || {}) }; // eslint-disable-line no-shadow
+  const col = opts.collapsed;
+  const kidsOf0 = (id) => t.kids.get(id) || [];
+  const topId = focus || t.root;
+  const kidsOf = (id) => (col && col.has(id) ? [] : id === topId && opts.side ? kidsOf0(id).filter((k) => t.sideOf(k) === opts.side) : kidsOf0(id));
+  const under = (id) => subtree(t, id).length - 1;
   const lvOf = (id) => bandOf(t.byId.get(id)?.level);
   const make = (id) => {
     const out = []; const groups = new Map();
     for (const k of kidsOf(id)) {
       // folded: a leader whose team is only staff/workers sits in a stack like a leaf (its team count on the card)
       const leafLeader = opts.fold && lvOf(k) === "leader" && kidsOf(k).every((c) => !kidsOf(c).length && ["staff", "worker"].includes(lvOf(c)));
+      if (col && col.has(k) && kidsOf0(k).length) { out.push({ kind: "box", id: k, level: lvOf(k), kids: [], hidden: under(k) }); continue; }
       if (kidsOf(k).length && !leafLeader) { out.push(make(k)); continue; }
       const lv = lvOf(k);
       if (!groups.has(lv)) { const g = { kind: "stack", ids: [], level: lv, kids: [] }; groups.set(lv, g); out.push(g); }
       groups.get(lv).ids.push(k);
     }
     const kids = out.map((o) => (o.kind !== "stack" ? o : opts.fold && (o.level === "staff" || o.level === "worker") ? { ...o, folded: true } : o.ids.length === 1 ? { kind: "box", id: o.ids[0], level: o.level, kids: [] } : o));
-    return { kind: "box", id, level: lvOf(id), kids };
+    return { kind: "box", id, level: lvOf(id), kids, hidden: col && col.has(id) ? under(id) : 0 };
   };
   const gmGroup = (kids) => ({ kind: "group", ids: [t.root, ...t.co], level: lvOf(t.root), kids });
   let top = make(focus || t.root);
