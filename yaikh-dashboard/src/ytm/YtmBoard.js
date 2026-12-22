@@ -10,6 +10,7 @@ import { SUB, PROBLEMS, BUILDING, BUILDINGS, blocksOf, isBinBlock, STATIONS, st 
 import { Link } from "react-router-dom";
 import { Btn, Field, Sel, Modal, Kv, useToast, fmtD, BASE } from "./ytmUi";
 import { mmOf, actMM } from "./YtmMachineMgmt";
+import { machineSuggestions } from "./ytmSuggest";
 import { TvSwitch } from "./YtmMain";
 
 const ST = {
@@ -50,7 +51,7 @@ function Cell({ m, k, onPick, align }) {
 function LinePanel({ b, line, ms, plan, onPick, byNo }) {
   const at = (n) => { const code = st(n); const m = ms.find((x) => x.station === code); if (m) return [m, statusOf(m, plan)]; const inc = plan.inAt[b + "|" + line + "|" + code]; const im = inc && byNo[inc]; return im ? [im, "in"] : [null, "empty"]; };
   const rows = Array.from({ length: STATIONS / 2 }, (_, i) => [STATIONS / 2 - i, STATIONS / 2 + 1 + i]);
-  const H = "h-[19px] xl:h-[24px] [@media(min-width:1280px)_and_(min-height:1000px)]:h-[29px] flex items-center";
+  const H = "h-[19px] xl:h-[22px] [@media(min-width:1280px)_and_(min-height:1000px)]:h-[27px] flex items-center";
   // machine | ONE continuous pill with both station columns | machine — compact rows, like a real line TV
   return (
     <div className="rounded-md border border-[#1f3b2a] bg-black/60 px-1 pt-1 pb-0.5 flex flex-col min-w-0 self-start">
@@ -77,14 +78,38 @@ function BinPanel({ line, ms, plan, onPick }) {
 // New machine requests, one cell under each line panel (same data as the Machine request page).
 const RQ = { Requested: ["Requested", "#22d3ee"], "Mechanic Assigned": ["Mechanic assigned", "#fde047"], Moved: ["Moving", "#c084fc"], Done: ["Done today", "#4ade80"] };
 // Requested machines per line, drawn like the line panels: 5 | station pill | 5, neon colour by request status.
+// AI suggestion: is every requested machine covered, or must we rent / buy? (numbers from ytmSuggest.js)
+function AiSuggest({ s, mm }) {
+  const t0 = today0();
+  const list = machineSuggestions(s, mm, t0);
+  if (!list.length) return null;
+  const go = (mode, x) => BASE + "/purchase?new=" + mode + "&sub=" + encodeURIComponent(x.sub) + "&qty=" + (mode === "buy" ? x.buy : x.rent);
+  return (
+    <div className="mt-1 flex-1 min-h-0 overflow-hidden rounded-md border border-fuchsia-900/70 bg-[#0b0410] px-2 py-1">
+      <div className="flex items-center gap-1.5 text-[12px] xl:text-[14px] font-bold tracking-[0.14em] uppercase text-fuchsia-300 leading-tight"><span className="text-[14px] xl:text-[16px]">✦</span>AI suggestion<span className="normal-case tracking-normal font-normal text-slate-500 text-[11px] xl:text-[12px]">· machines requested vs warehouse, not in use and changeovers</span></div>
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-4">
+        {list.map((x) => (
+          <div key={x.sub} className="flex items-center gap-2 min-w-0 text-[12px] xl:text-[14px] leading-[1.55]">
+            <span style={{ color: x.kind === "short" ? "#fb7185" : "#4ade80" }}>●</span>
+            <span className="truncate" style={{ color: x.kind === "short" ? "#fecdd3" : "#bbf7d0" }} title={x.text}>{x.text}</span>
+            {x.kind === "short" && <span className="ml-auto shrink-0 flex gap-1">
+              {x.buy > 0 && <Link to={go("buy", x)} className="rounded border border-amber-400/70 px-1.5 text-[11px] xl:text-[12px] font-semibold text-amber-200 hover:bg-amber-500/20 leading-[1.5]">Create PR (buy)</Link>}
+              {x.rent > 0 && <Link to={go("rent", x)} className="rounded border border-cyan-400/70 px-1.5 text-[11px] xl:text-[12px] font-semibold text-cyan-200 hover:bg-cyan-500/20 leading-[1.5]">Rent request</Link>}
+            </span>}
+          </div>))}
+      </div>
+    </div>
+  );
+}
 function RequestStrip({ lines, mm }) {
   const t0 = today0();
   const of = (b, l) => mm.mreqs.filter((r) => r.building === b && r.line === l && (r.status !== "Done" || (r.doneAt && r.doneAt >= t0)))
     .sort((x, y) => String(x.station).localeCompare(String(y.station))).slice(0, 10);
   const num = (c) => (c ? String(c).replace(/^R/, "") : "--");
+  const typ = (sub) => (sub || "").replace(/^(SG|CG|OT)/, "").replace(/-/g, "");
   const H = "h-[20px] xl:h-[25px] [@media(min-width:1280px)_and_(min-height:1000px)]:h-[30px] flex items-center";
   const Id = ({ r, side }) => { if (!r) return <span className="text-slate-600">-</span>; const c = RQ.Requested[1]; // one colour for the whole strip (Gamini 2026-12-22)
-    return <span className={"font-mono font-bold tracking-[-0.06em] whitespace-nowrap " + (side === "l" ? "text-right" : "")} style={{ color: c, textShadow: "0 0 6px " + c + "55" }} title={r.id + " · " + (RQ[r.status] || [r.status])[0]}>{r.machine ? short(r.machine, r.sub) : r.sub}</span>; };
+    return <span className={"font-mono font-bold tracking-[-0.06em] whitespace-nowrap " + (side === "l" ? "text-right" : "")} style={{ color: c, textShadow: "0 0 6px " + c + "55" }} title={r.id + " · " + (RQ[r.status] || [r.status])[0]}>{r.machine ? short(r.machine, r.sub) : typ(r.sub) + "-?"}</span>; };
   return (
     <div className="mt-1 shrink-0">
       <div className="flex flex-wrap items-center gap-x-3 px-0.5 leading-tight mb-0.5">
@@ -168,6 +193,7 @@ export function MachineBoard() {
         {lines.map(([b, l]) => <LinePanel key={b + l} b={b} line={l} ms={s.machines.filter((m) => m.building === b && m.line === l)} plan={plan} onPick={(m) => setPick(m.no)} byNo={byNo} />)}
       </div>}
       {lines.length > 0 && <RequestStrip lines={lines} mm={mm} />}
+      {lines.length > 0 && <AiSuggest s={s} mm={mm} />}
       {bins.length > 0 && <div className="flex-1 min-h-0 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${bins.length}, minmax(0, 1fr))` }}>
         {bins.map(([b, l]) => <BinPanel key={b + l} line={l} ms={s.machines.filter((m) => m.building === b && m.line === l)} plan={plan} onPick={(m) => setPick(m.no)} />)}
       </div>}

@@ -4,8 +4,9 @@
 //   4 Needle Control · Spare Parts · 5 Purchase · 6 System Admin
 // Machine request, Needle Control, Spare Parts and Purchase are new pages; the others open the YTM pages that
 // already do that job. All data is fake and lives in this browser with the rest of the YTM demo (state.mm).
-import React, { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { PRICE } from "./ytmSuggest";
 import { Wrench, ShoppingCart, Plus, AlertTriangle, ArrowRight } from "lucide-react";
 import { useYtm, act, getYtm, moveMachine, openRepairs, pmState, nextPm, mins, slotsOf, ME, today0 } from "./ytmStore";
 import { SUB, SUBTYPES, PROB, MECHANICS, REPORTERS, SUPPLIERS, BUILDINGS, blocksOf, dayKey } from "./ytmSeed";
@@ -86,6 +87,9 @@ const STYLES = { "Line 1": ["ST-2615 Polo shirt", "ST-2702 Rugby polo"], "Line 2
   "Line 5": ["ST-2640 Leggings"], "Line 6": ["27-204 Jogger pant"], "Line 7": ["ST-2652 Kids dress", "ST-2718 Kids romper"] };
 // 10 requested machines per sewing line (Gamini 2026-12-22): one request per machine, each tied to a warehouse
 // machine and a target station. Lines with a style changeover use that plan's incoming (cyan) machines first.
+// Types the warehouse can't cover today, so the board's AI suggestion has real shortages to talk about.
+const RESERVED = ["SGOT-4N6T", "SGDC-2N"];
+const SHORT = { "Line 1": ["SGOT-4N6T", "SGOT-4N6T"], "Line 2": ["SGOT-4N6T", "SGDC-2N"], "Line 3": ["SGOT-4N6T"], "Line 4": ["SGDC-2N", "SGOT-4N6T"], "Line 5": ["SGOT-4N6T", "SGOT-4N6T"], "Line 7": ["SGOT-4N6T"] };
 function seedLineReqs(s, change) {
   const t0 = today0(); const D = 864e5; const H = 3600000; const out = []; let n = 100;
   const used = new Set(); const wh = s.machines.filter((m) => m.building === "WH" && SUB[m.sub] && m.sub.startsWith("SG"));
@@ -99,9 +103,11 @@ function seedLineReqs(s, change) {
     const slots = [];
     (p ? p.in : []).forEach((x) => { slots.push([x.no, x.station]); used.add(x.no); const i = free.indexOf(x.station); if (i >= 0) free.splice(i, 1); });
     const pool = [...free, ...busy.filter((_, i) => i % 3 === li % 3), ...busy];
-    for (const m of wh) { if (slots.length >= 10) break; if (used.has(m.no)) continue; const stn = pool.find((c) => !slots.some((x) => x[1] === c)); if (!stn) break; used.add(m.no); slots.push([m.no, stn]); }
-    slots.forEach(([no, station], k) => {
-      n += 1; const status = MIX[(k + li * 3) % MIX.length]; const m = s.machines.find((x) => x.no === no) || {};
+    const nextStn = () => pool.find((c) => !slots.some((x) => x[1] === c));
+    (SHORT[line] || []).forEach((sub) => { const m = wh.find((x) => x.sub === sub && !used.has(x.no)); if (m) used.add(m.no); const stn = nextStn(); if (stn) slots.push([m ? m.no : "", stn, sub]); });
+    for (const m of wh) { if (slots.length >= 10) break; if (used.has(m.no) || RESERVED.includes(m.sub)) continue; const stn = pool.find((c) => !slots.some((x) => x[1] === c)); if (!stn) break; used.add(m.no); slots.push([m.no, stn]); }
+    slots.forEach(([no, station, want], k) => {
+      n += 1; const status = want ? (k % 2 ? "Mechanic Assigned" : "Requested") : MIX[(k + li * 3) % MIX.length]; const m = s.machines.find((x) => x.no === no) || { sub: want };
       const style = p ? p.style : styles[k % styles.length];
       out.push({ id: "MR-" + String(n).padStart(4, "0"), style, sub: m.sub, qty: 1, building: b.id, line, station, reason: "New style " + style.split(" ")[0], by: REPORTERS[n % REPORTERS.length].name, at: t0 - (k + 1) * 2 * H, need: t0 + ((k % 3) + (status === "Done" ? 0 : 1)) * D, doneAt: status === "Done" ? t0 + (8 + (k % 4)) * H : null, status, mechanic: status === "Requested" ? "" : MECH[n % MECH.length].name, machine: no });
     });
@@ -111,9 +117,9 @@ function seedLineReqs(s, change) {
 export const mmOf = (s) => {
   if (!s.mm) s.mm = seedMM(s);
   if (!s.mm.change) s.mm.change = seedChange(s);
-  if (!s.mm.rq10) { // replace the earlier demo requests with 10 requested machines per line; keep anything a visitor created
+  if (!s.mm.rq11) { // replace the earlier demo requests with 10 requested machines per line; keep anything a visitor created
     s.mm.mreqs = [...s.mm.mreqs.filter((r) => !/^MR-\d{4}$/.test(r.id)), ...seedLineReqs(s, s.mm.change)];
-    s.mm.rq10 = true;
+    s.mm.rq11 = true;
   }
   return s.mm;
 };
@@ -334,7 +340,18 @@ export function Purchase() {
   const [tab, setTab] = useState("open"); const [sel, setSel] = useState(null); const [neu, setNeu] = useState(null);
   const rows = tab === "open" ? mm.prs.filter((p) => !["Received", "Rejected"].includes(p.status)) : tab === "all" ? mm.prs : mm.prs.filter((p) => p.status === tab);
   const cur = sel ? mm.prs.find((p) => p.id === sel) : null;
-  const catalog = [...mm.spares.map((p) => ({ code: p.code, name: p.name, price: p.price, kind: "Spare part" })), ...mm.needleStock.map((p) => ({ code: p.code, name: p.name, price: 0.18, kind: "Needle" }))];
+  const mtypes = SUBTYPES.filter((x) => x.type === "SG");
+  const catalog = [...mm.spares.map((p) => ({ code: p.code, name: p.name, price: p.price, kind: "Spare part" })), ...mm.needleStock.map((p) => ({ code: p.code, name: p.name, price: 0.18, kind: "Needle" })),
+    ...mtypes.map((x) => ({ code: "M-BUY-" + x.code, name: x.en + " (buy)", price: PRICE.buy, kind: "Machine — Buy" })),
+    ...mtypes.map((x) => ({ code: "M-RENT-" + x.code, name: x.en + " (rent, per month)", price: PRICE.rentMonth, kind: "Machine — Rent" }))];
+  // opened from the TV board's AI suggestion: ?new=buy|rent&sub=SGOT-4N6T&qty=2 → the new PR form, prefilled
+  const loc = useLocation();
+  useEffect(() => {
+    const q = new URLSearchParams(loc.search); const mode = q.get("new"); const sub = q.get("sub");
+    if (!mode || !sub) return;
+    const code = (mode === "rent" ? "M-RENT-" : "M-BUY-") + sub;
+    if (catalog.some((c) => c.code === code)) setNeu({ code, qty: Number(q.get("qty")) || 1, supplier: SUPPLIERS[0].name });
+  }, [loc.search]); // eslint-disable-line react-hooks/exhaustive-deps
   const next = (p) => actMM((x) => {
     const r = x.prs.find((y) => y.id === p.id); const i = PFLOW.indexOf(r.status); r.status = PFLOW[i + 1];
     if (r.status === "PO Issued") r.po = "PO-" + r.id.split("-").pop();
