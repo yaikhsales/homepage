@@ -1,0 +1,366 @@
+{
+"All chat": [
+"ការសន្ទនាទាំងអស់",
+"全部聊天",
+"Tất cả trò chuyện",
+"Lahat ng chat",
+"Semua sembang"
+],
+"Team chat": [
+"ការសន្ទនាក្រុម",
+"团队聊天",
+"Trò chuyện nhóm",
+"Chat ng team",
+"Sembang pasukan"
+],
+"New request": [
+"សំណើថ្មី",
+"新请求",
+"Yêu cầu mới",
+"Bagong kahilingan",
+"Permintaan baharu"
+],
+"Search requests…": [
+"ស្វែងរកសំណើ…",
+"搜索请求…",
+"Tìm yêu cầu…",
+"Maghanap ng kahilingan…",
+"Cari permintaan…"
+],
+"Requests": [
+"សំណើ",
+"请求",
+"Yêu cầu",
+"Mga kahilingan",
+"Permintaan"
+],
+"In progress": [
+"កំពុងដំណើរការ",
+"处理中",
+"Đang xử lý",
+"Isinasagawa",
+"Sedang diproses"
+],
+"High priority": [
+"អាទិភាពខ្ពស់",
+"高优先级",
+"Ưu tiên cao",
+"Mataas na priyoridad",
+"Keutamaan tinggi"
+],
+"Requested by": [
+"ស្នើដោយ",
+"请求人",
+"Người yêu cầu",
+"Hiniling ni",
+"Diminta oleh"
+],
+"Linked record": [
+"កំណត់ត្រាភ្ជាប់",
+"关联记录",
+"Hồ sơ liên kết",
+"Kaugnay na rekord",
+"Rekod berkaitan"
+],
+"Assigned to": [
+"ចាត់ឱ្យ",
+"负责人",
+"Giao cho",
+"Itinalaga kay",
+"Ditugaskan kepada"
+],
+"Mark in progress": [
+"សម្គាល់ថាកំពុងធ្វើ",
+"标记为处理中",
+"Đánh dấu đang xử lý",
+"Markahang isinasagawa",
+"Tandakan sedang diproses"
+],
+"Reopen": [
+"បើកម្តងទៀត",
+"重新打开",
+"Mở lại",
+"Buksan muli",
+"Buka semula"
+],
+"Open record": [
+"បើកកំណត់ត្រា",
+"打开记录",
+"Mở hồ sơ",
+"Buksan ang rekord",
+"Buka rekod"
+],
+"Open thread →": [
+"បើកការសន្ទនា →",
+"打开对话 →",
+"Mở cuộc trò chuyện →",
+"Buksan ang usapan →",
+"Buka perbualan →"
+],
+"Open team chat →": [
+"បើកការសន្ទនាក្រុម →",
+"打开团队聊天 →",
+"Mở trò chuyện nhóm →",
+"Buksan ang chat ng team →",
+"Buka sembang pasukan →"
+],
+"Activity": [
+"សកម្មភាព",
+"动态",
+"Hoạt động",
+"Aktibidad",
+"Aktiviti"
+],
+"active requests": [
+"សំណើកំពុងដំណើរការ",
+"进行中的请求",
+"yêu cầu đang mở",
+"aktibong kahilingan",
+"permintaan aktif"
+],
+"Reply in this request…": [
+"ឆ្លើយក្នុងសំណើនេះ…",
+"在此请求中回复…",
+"Trả lời trong yêu cầu này…",
+"Sumagot sa kahilingang ito…",
+"Balas dalam permintaan ini…"
+],
+"Message the team…": [
+"ផ្ញើសារទៅក្រុម…",
+"给团队发消息…",
+"Nhắn cho nhóm…",
+"Mag-message sa team…",
+"Mesej pasukan…"
+],
+"Open a request to reply, or start a new one.": [
+"បើកសំណើដើម្បីឆ្លើយ ឬចាប់ផ្តើមសំណើថ្មី។",
+"打开一个请求来回复，或新建一个。",
+"Mở một yêu cầu để trả lời, hoặc tạo yêu cầu mới.",
+"Magbukas ng kahilingan para sumagot, o gumawa ng bago.",
+"Buka permintaan untuk membalas, atau mulakan yang baharu."
+],
+"General messages, not tied to a request": [
+"សារទូទៅ មិនភ្ជាប់នឹងសំណើ",
+"一般消息，不属于任何请求",
+"Tin nhắn chung, không gắn với yêu cầu",
+"Pangkalahatang mensahe, hindi kaugnay ng kahilingan",
+"Mesej umum, tidak berkaitan permintaan"
+],
+"QMS stage": [
+"ដំណាក់កាល QMS",
+"QMS 阶段",
+"Giai đoạn QMS",
+"Yugto ng QMS",
+"Peringkat QMS"
+],
+"Linked person / line": [
+"បុគ្គល / ខ្សែភ្ជាប់",
+"关联人员 / 产线",
+"Người / chuyền liên quan",
+"Kaugnay na tao / linya",
+"Orang / talian berkaitan"
+],
+"First message (optional)": [
+"សារដំបូង (ស្រេចចិត្ត)",
+"第一条消息（可选）",
+"Tin nhắn đầu tiên (tùy chọn)",
+"Unang mensahe (opsyonal)",
+"Mesej pertama (pilihan)"
+],
+"Create request": [
+"បង្កើតសំណើ",
+"创建请求",
+"Tạo yêu cầu",
+"Gumawa ng kahilingan",
+"Cipta permintaan"
+],
+"Creating…": [
+"កំពុងបង្កើត…",
+"正在创建…",
+"Đang tạo…",
+"Ginagawa…",
+"Sedang dicipta…"
+],
+"Incident": [
+"ឧប្បត្តិហេតុ",
+"事件",
+"Sự cố",
+"Insidente",
+"Insiden"
+],
+"Follow-up": [
+"តាមដាន",
+"跟进",
+"Theo dõi",
+"Follow-up",
+"Susulan"
+],
+"No requests match.": [
+"គ្មានសំណើត្រូវគ្នា។",
+"没有匹配的请求。",
+"Không có yêu cầu phù hợp.",
+"Walang tugmang kahilingan.",
+"Tiada permintaan yang sepadan."
+],
+"No active requests.": [
+"គ្មានសំណើកំពុងដំណើរការ។",
+"没有进行中的请求。",
+"Không có yêu cầu đang mở.",
+"Walang aktibong kahilingan.",
+"Tiada permintaan aktif."
+],
+"No messages yet.": [
+"មិនទាន់មានសារ។",
+"还没有消息。",
+"Chưa có tin nhắn.",
+"Wala pang mensahe.",
+"Belum ada mesej."
+],
+"Give the request a title.": [
+"សូមដាក់ចំណងជើងសំណើ។",
+"请给请求写一个标题。",
+"Hãy đặt tiêu đề cho yêu cầu.",
+"Lagyan ng pamagat ang kahilingan.",
+"Berikan tajuk kepada permintaan."
+],
+"Could not create the request.": [
+"មិនអាចបង្កើតសំណើបាន។",
+"无法创建请求。",
+"Không tạo được yêu cầu.",
+"Hindi nagawa ang kahilingan.",
+"Tidak dapat mencipta permintaan."
+],
+"Hide list": [
+"លាក់បញ្ជី",
+"隐藏列表",
+"Ẩn danh sách",
+"Itago ang listahan",
+"Sembunyi senarai"
+],
+"Attach a file": [
+"ភ្ជាប់ឯកសារ",
+"附加文件",
+"Đính kèm tệp",
+"Mag-attach ng file",
+"Lampirkan fail"
+],
+"Mention a team member": [
+"លើកឈ្មោះសមាជិកក្រុម",
+"提及团队成员",
+"Nhắc đến thành viên",
+"Banggitin ang kasapi ng team",
+"Sebut ahli pasukan"
+],
+"Team members": [
+"សមាជិកក្រុម",
+"团队成员",
+"Thành viên nhóm",
+"Mga kasapi ng team",
+"Ahli pasukan"
+],
+"Online": [
+"អនឡាញ",
+"在线",
+"Trực tuyến",
+"Online",
+"Dalam talian"
+],
+"Offline": [
+"ក្រៅបណ្តាញ",
+"离线",
+"Ngoại tuyến",
+"Offline",
+"Luar talian"
+],
+"Demo: your new requests and status changes are kept for this browser for 7 days.": [
+"សាកល្បង៖ សំណើថ្មី និងការប្តូរស្ថានភាពរបស់អ្នក រក្សាទុកក្នុងកម្មវិធីរុករកនេះ ៧ ថ្ងៃ។",
+"演示：您新建的请求和状态更改在此浏览器中保留 7 天。",
+"Bản demo: yêu cầu mới và thay đổi trạng thái của bạn được lưu trên trình duyệt này 7 ngày.",
+"Demo: ang iyong mga bagong kahilingan at pagbabago ng status ay itatabi sa browser na ito nang 7 araw.",
+"Demo: permintaan baharu dan perubahan status anda disimpan dalam pelayar ini selama 7 hari."
+],
+"Status: in progress.": [
+"ស្ថានភាព៖ កំពុងដំណើរការ។",
+"状态：处理中。",
+"Trạng thái: đang xử lý.",
+"Status: isinasagawa.",
+"Status: sedang diproses."
+],
+"Status: closed.": [
+"ស្ថានភាព៖ បានបិទ។",
+"状态：已关闭。",
+"Trạng thái: đã đóng.",
+"Status: sarado.",
+"Status: ditutup."
+],
+"Status: open.": [
+"ស្ថានភាព៖ បើក។",
+"状态：未处理。",
+"Trạng thái: mở.",
+"Status: bukas.",
+"Status: dibuka."
+],
+"Uniform sizes — new hires L04": [
+"ទំហំឯកសណ្ឋាន — បុគ្គលិកថ្មី L04",
+"制服尺码 — L04 新员工",
+"Cỡ đồng phục — người mới L04",
+"Sukat ng uniporme — bagong empleyado L04",
+"Saiz uniform — pekerja baharu L04"
+],
+"Closed": [
+"បានបិទ",
+"已关闭",
+"Đã đóng",
+"Sarado",
+"Ditutup"
+],
+"Normal": [
+"ធម្មតា",
+"普通",
+"Bình thường",
+"Normal",
+"Biasa"
+],
+"Low": [
+"ទាប",
+"低",
+"Thấp",
+"Mababa",
+"Rendah"
+],
+"Type": [
+"ប្រភេទ",
+"类型",
+"Loại",
+"Uri",
+"Jenis"
+],
+"Priority": [
+"អាទិភាព",
+"优先级",
+"Ưu tiên",
+"Priyoridad",
+"Keutamaan"
+],
+"Approval": [
+"ការអនុម័ត",
+"审批",
+"Phê duyệt",
+"Pag-apruba",
+"Kelulusan"
+],
+"Other": [
+"ផ្សេងៗ",
+"其他",
+"Khác",
+"Iba pa",
+"Lain-lain"
+],
+"Today": [
+"ថ្ងៃនេះ",
+"今天",
+"Hôm nay",
+"Ngayon",
+"Hari ini"
+]
+}
