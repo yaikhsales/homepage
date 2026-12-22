@@ -77,19 +77,19 @@ import { paOpenPush, paOpenPop } from './pa-owner';
 import { useKhmerTTS } from "./useKhmerTTS";
 import { VolumeX } from "lucide-react";
 
-// Claude attribution badge — shown next to each Yai mode name in the nav.
+// Engine badge — shown next to each Yai mode name in the nav (the demo PAs run on the Yai M4, 2026-12-22).
 const ClaudeBadge = () => (
   <span
     className="flex items-center gap-1 ml-1 px-1.5 py-0.5 rounded-full bg-white/5 border border-white/10"
-    title="Powered by Claude · Anthropic"
+    title="Runs on Yai M4 · Gemma 4 + Apple on-device + exact records"
   >
     <svg viewBox="0 0 24 24" className="w-3 h-3" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path
-        fill="#D97757"
+        fill="#818CF8"
         d="M12 1.5c.3 2.7.9 4.7 2 6s2.9 2.2 5.5 2.5c-2.6.3-4.4 1.2-5.5 2.5s-1.7 3.3-2 6c-.3-2.7-.9-4.7-2-6s-2.9-2.2-5.5-2.5c2.6-.3 4.4-1.2 5.5-2.5s1.7-3.3 2-6z"
       />
     </svg>
-    <span className="text-white/70 font-medium text-[10px] whitespace-nowrap">Claude</span>
+    <span className="text-white/70 font-medium text-[10px] whitespace-nowrap">Yai M4</span>
   </span>
 );
 

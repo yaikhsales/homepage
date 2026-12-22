@@ -181,6 +181,27 @@ async function nssfSkill(c) {
   return { text, fn: "NSSF", link: openLink("/gov-agent/nssf", "NSSF") };
 }
 
+/* Absent today — the Attendance Hub Daily report: present / absent (unexcused) / on approved leave, by department. */
+async function absentSkill(c) {
+  const date = /yesterday|ម្សិលមិញ|昨天|hôm qua|kahapon|semalam/.test(c.t) ? addDays(c.today, -1) : c.today;
+  const j = await getJ(`/api/hr-attendance?daily=1&from=${date}&to=${date}`);
+  if (!j?.rows) return null;
+  const who = new Map((j.people || []).map((p) => [p.no, p]));
+  const inS = (p) => !(c.dept && p.dept !== c.dept && p.section !== c.dept) && !(c.line && p.line !== c.line);
+  const rows = j.rows.filter((r) => r.date === date && inS(who.get(r.no) || {}));
+  const by = (st) => rows.filter((r) => r.status === st);
+  const absent = by("absent"); const leave = by("leave"); const late = by("late");
+  const present = by("present").length + late.length;
+  const dep = (r) => { const p = who.get(r.no) || {}; return p.section || p.dept || "Other"; };
+  const nm = (r) => { const p = who.get(r.no) || {}; return `${p.name || r.no} · ${p.section || p.dept || ""}${p.line ? ` ${p.line}` : ""}`; };
+  const scope = scopeLabel(c);
+  const text = `❌ Absent${scope ? ` · ${scope}` : ""} on ${dShort(date)}: **${absent.length}** people without leave · ${leave.length} more on approved leave (${absent.length + leave.length} not at work)\n` +
+    `Present ${present} of ${rows.length} scheduled (late ${late.length}) — Daily report\n\n` +
+    (absent.length ? `Absent by department: ${topCounts(countBy(absent, dep), 10)}\n${list(absent.map((r) => `• ${nm(r)}`), 12)}` : "No one is absent without leave.") +
+    (leave.length ? `\n\nOn approved leave (${leave.length}): ${list(leave.map((r) => `• ${nm(r)}${r.leave_type ? ` · ${r.leave_type}` : ""}`), 8)}` : "");
+  return { text, fn: "Attendance Hub · Daily report", link: openLink("/attendance-hub?view=daily", "Daily report") };
+}
+
 async function attendanceSkill(c) {
   const date = /yesterday|ម្សិលមិញ|昨天|hôm qua|kahapon|semalam/.test(c.t) ? addDays(c.today, -1) : c.today;
   const hub = await getJ(`/api/hr-attendance?hub=1&from=${date}&to=${date}`);
@@ -531,6 +552,7 @@ export async function routeSkill(raw, ctx = {}) {
   if (W.perf.test(t) && !/gate|skill test/.test(t)) return run("perf", () => perfSkill(c));
   if (W.review.test(t)) return run("attendance-review", () => attendanceReviewSkill(c));
   if (W.ot.test(t)) return run("ot", () => otSkill(c));
+  if (/absent|absence|not at work|did not come|didn't come|no.?show|អវត្តមាន|មិនបានមក|缺勤|没来|vắng|liban|hindi pumasok|tidak hadir/.test(t) && !/\blate\b|early|យឺត|迟到|早退/.test(t)) return run("absent", () => absentSkill(c));
   if (W.att.test(t) && (c.dept || c.line || !/^\s*(who (is|came in) )?late today\??\s*$/.test(t))) return run("attendance", () => attendanceSkill(c));
   if (/leave (management|report|this month|last month|taken|summary|balance)|annual leave/.test(t)) return run("leave-mgmt", () => leaveMgmtSkill(c));
   if (W.training.test(t) && (c.dept || c.line)) return run("training", () => trainingDeptSkill(c));

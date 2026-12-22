@@ -21,12 +21,7 @@ import {
   Camera,
   Notebook,
 } from "lucide-react";
-import {
-  generateGeminiResponse,
-  generateGeminiResponseWithFiles,
-  generateImage,
-  deepResearch,
-} from "./chatbot/gemini-api";
+import { yaiGeneralText } from "./chatbot/yai-general"; // Yai M4 only (Gemini retired; 2026-12-22)
 import { DASHBOARD_DATA } from "./data/module";
 import { KHMER_NEW_YEAR } from "./thems";
 import { PA_BY_SUBMENU_TITLE } from "./chatbot/pa-owner";
@@ -846,18 +841,12 @@ RESPONSE FORMATTING RULES:
             let responsePromise;
 
             // Handle different tools
-            if (selectedTool === "deep-research") {
-              responsePromise = deepResearch(userMessage, yaikhContext);
-            } else if (selectedTool === "create-images") {
-              responsePromise = generateImage(userMessage);
-            } else if (attachedFiles.length > 0) {
-              responsePromise = generateGeminiResponseWithFiles(
-                userMessage,
-                attachedFiles,
-                "Yai",
-                yaikhContext,
-                chatHistoryForGemini,
-              );
+            void yaikhContext;
+            if (selectedTool === "create-images") {
+              responsePromise = Promise.resolve("Image creation is not part of the Yai demo — ask me about the factory records instead.");
+            } else if (selectedTool === "deep-research" || attachedFiles.length > 0) {
+              // the question goes to the Yai M4 path; attached files stay in the browser
+              responsePromise = yaiGeneralText(userMessage, chatHistoryForGemini.slice(-10));
             } else {
               // If this module funnels into Accounting PA, route to the
               // real Mongo-grounded Topic PA backend so the floating
@@ -877,7 +866,7 @@ RESPONSE FORMATTING RULES:
                   chatHistoryForGemini.slice(-10).map((m) => ({ from: m.from, text: m.text })), uiLang)
                   .then((d) => d?.text || "I could not read the records just now. Please try again in a moment.");
               } else {
-                // Non-accounting module — fall back to legacy direct Gemini call
+                // Non-accounting module — the Yai M4 general path (yai-general.js)
                 let botName = "Yai";
                 if (moduleContext) {
                   const moduleToBotMap = {
@@ -893,12 +882,8 @@ RESPONSE FORMATTING RULES:
                   };
                   botName = moduleToBotMap[moduleContext] || moduleContext;
                 }
-                responsePromise = generateGeminiResponse(
-                  userMessage,
-                  botName,
-                  yaikhContext,
-                  chatHistoryForGemini,
-                );
+                // the department's own skills first (exact records), else Big Brain on the Yai M4 — never Gemini
+                responsePromise = yaiGeneralText(userMessage, chatHistoryForGemini.slice(-10), { botName });
               }
             }
 

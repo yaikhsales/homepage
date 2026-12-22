@@ -435,7 +435,7 @@ export const generateDirectGeminiResponse = async (
 ) => {
   // Google path retired 2026-09-29 — see lib/ai-chat.ts (server-side M1).
   console.warn("generateDirectGeminiResponse: Gemini path retired; routing is now M1-only.");
-  return ASSISTANT_UNAVAILABLE;
+  return (await import("./yai-general")).yaiGeneralText(userMessage, chatHistory, { botName }); // Yai M4 (no Gemini)
   /* eslint-disable no-unreachable */
 
   try {
@@ -586,7 +586,7 @@ export const generateGeminiResponse = async (
 ) => {
   // Legacy Cloud Run agent removed — the M1 answers via the backend
   // (/api/ai-chat/<pa>); this path only ever produced an error fallback.
-  return ASSISTANT_UNAVAILABLE;
+  return (await import("./yai-general")).yaiGeneralText(userMessage, chatHistory, { botName }); // Yai M4 (no Gemini)
 };
 /**
  * Check if a message should use Gemini API (when no predefined response matches)
@@ -639,7 +639,7 @@ export const generateGeminiResponseWithFiles = async (
 ) => {
   // Google path retired 2026-09-29 — see lib/ai-chat.ts (server-side M1).
   console.warn("generateGeminiResponseWithFiles: Gemini path retired; routing is now M1-only.");
-  return ASSISTANT_UNAVAILABLE;
+  return (await import("./yai-general")).yaiGeneralText(userMessage, chatHistory, { botName }); // Yai M4 reads the question; files are not sent anywhere
   /* eslint-disable no-unreachable */
 
   try {
@@ -714,7 +714,7 @@ export const generateGeminiResponseWithFiles = async (
 export const generateImage = async (prompt) => {
   // Google path retired 2026-09-29 — see lib/ai-chat.ts (server-side M1).
   console.warn("generateImage: Gemini path retired; routing is now M1-only.");
-  return ASSISTANT_UNAVAILABLE;
+  return "Image creation is not part of the Yai demo — ask me about the factory records instead.";
   /* eslint-disable no-unreachable */
 
   try {
@@ -746,7 +746,7 @@ export const generateImage = async (prompt) => {
 export const deepResearch = async (query, botContext = "") => {
   // Google path retired 2026-09-29 — see lib/ai-chat.ts (server-side M1).
   console.warn("deepResearch: Gemini path retired; routing is now M1-only.");
-  return ASSISTANT_UNAVAILABLE;
+  return (await import("./yai-general")).yaiGeneralText(query, []); // Yai M4 (no Gemini)
   /* eslint-disable no-unreachable */
 
   try {

@@ -13,7 +13,8 @@ import { getPaPageContext } from "../page-context";
 import { routeSkill, SKILL_HELP } from "./hr-skills";
 import { langOf6, openLink, localizeLabels } from "../pa-skill-kit";
 
-const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+// every read capped at 8 s: one slow API must never leave the PA on "Still thinking" (2026-12-22)
+const get = (u) => { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000); return fetch(u, { signal: ctl.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null).finally(() => clearTimeout(tm)); };
 const ppToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 const addDays = (d, n) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 864e5);
@@ -457,7 +458,7 @@ export async function hrPaAnswer(message, history = [], uiLang = "en") {
 
   let exact = null; let link = "";
   // 1. The skill layer: every YHR / Salary Bill function, with filters (department, line, contract type, month, person).
-  const sk = await routeSkill(raw, { page }).catch(() => null);
+  const sk = await Promise.race([routeSkill(raw, { page }).catch(() => null), new Promise((r) => setTimeout(() => r(null), 9000))]); // never a long "Still thinking"
   if (sk?.defer && sk.person) { person = sk.person; exact = await personPay(d, t, ym, person); link = openLink(`/my-payslip?emp=${person.no}&m=${ym}`, `${person.name_en}'s payslip`); }
   else if (sk?.text) { exact = sk.text; link = sk.link || ""; }
   // 2. The original exact answers (payroll calc, TOS, incentive, gate, leave, visas, training, permits, fire drill…).
@@ -480,7 +481,8 @@ export async function hrPaAnswer(message, history = [], uiLang = "en") {
       if (/late today|late at the gate|came in late|who is late|មកយឺត|迟到|đi muộn|huli|lewat/.test(t)) return ["late", lateToday(await loadGate())];
       if (/left early|leave early|left the gate|ចេញមុន|早退|về sớm/.test(t)) return ["late", earlyToday(await loadGate())];
       if (/(pending|approv|waiting|to approve).*leave|leave.*(pending|approv|waiting)|រង់ចាំ.*ច្បាប់|待批.*假|假.*待批/.test(t)) return ["leave", leavePending(d)];
-      if (/on leave|leave today|absent today|ឈប់សម្រាក|សុំច្បាប់|请假|nghỉ phép|naka-leave|bercuti|cuti hari ini/.test(t)) return ["leave", leaveToday(d)];
+      if (/absent|អវត្តមាន|缺勤|vắng|liban|tidak hadir/.test(t)) return ["late", attendanceToday(d, await loadGate().catch(() => null))]; // never "on leave" for an absence question
+      if (/on leave|leave today|ឈប់សម្រាក|សុំច្បាប់|请假|nghỉ phép|naka-leave|bercuti|cuti hari ini/.test(t)) return ["leave", leaveToday(d)];
       if (/payroll|salary total|wage bill|ប្រាក់បៀវត្ស|បៀវត្សរ៍|工资总|bảng lương|sahod|gaji/.test(t)) return ["pay", await payrollTotal(d, t, ym)];
       if (/visa|work permit|passport|ទិដ្ឋាការ|签证|thị thực/.test(t)) return ["visa", visasDue(d, ym)];
       if (/fire drill|drill|សមយុទ្ធ|消防/.test(t)) return ["drill", fireDrill(d)];
