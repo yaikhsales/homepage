@@ -53,13 +53,13 @@ function LinePanel({ b, line, ms, plan, onPick, byNo }) {
     <div className="rounded-lg border border-[#1f3b2a] bg-black/60 px-1.5 pt-1.5 pb-1 flex flex-col min-w-0">
       <div className="flex-1 flex flex-col justify-between">
         {rows.map(([l, r]) => { const [lm, lk] = at(l); const [rm, rk] = at(r); return (
-          <div key={l} className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 text-[10.5px] xl:text-[11.5px] leading-[1.35]">
+          <div key={l} className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 text-[11.5px] xl:text-[13.5px] leading-[1.3] rounded hover:bg-white/5">
             <Cell m={lm} k={lk} onPick={onPick} align="l" />
-            <span className="rounded-full bg-[#14532d]/70 border border-[#22c55e]/40 text-[#bbf7d0] font-mono text-[10px] px-1.5 tabular-nums">{String(l).padStart(2, "0")} {String(r).padStart(2, "0")}</span>
+            <span className="rounded-full bg-[#14532d]/70 border border-[#22c55e]/40 text-[#bbf7d0] font-mono text-[10.5px] xl:text-[12px] px-1.5 tabular-nums">{String(l).padStart(2, "0")} {String(r).padStart(2, "0")}</span>
             <Cell m={rm} k={rk} onPick={onPick} align="r" />
           </div>); })}
       </div>
-      <div className="mt-1 text-center text-[13px] font-bold text-sky-300 tracking-wide">{line}</div>
+      <div className="mt-1 text-center text-[14px] xl:text-[16px] font-bold text-sky-300 tracking-wide">{line}</div>
     </div>
   );
 }
