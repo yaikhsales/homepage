@@ -155,9 +155,6 @@ Clear station|សម្អាតស្ថានីយ|清空工位|Xóa trạm|I
 Click a machine cell to assign a machine.|ចុចក្រឡាម៉ាស៊ីន ដើម្បីចាត់ម៉ាស៊ីន។|点击机器格以分配机器。|Nhấn ô máy để gán máy.|I-click ang cell para magtalaga ng makina.|Klik sel mesin untuk menetapkan mesin.
 Close|បិទ|关闭|Đóng|Isara|Tutup
 Colorways|ពណ៌|配色|Phối màu|Colorways|Warna
-Coming Soon|មកដល់ឆាប់ៗ|即将推出|Sắp ra mắt|Malapit na|Akan Datang
-Coming Soon in CE v2 — open the demo preview|មកដល់ឆាប់ៗក្នុង CE v2 — បើកការមើលសាកល្បង|CE v2 即将推出 — 打开演示预览|Sắp có trong CE v2 — mở bản xem trước|Malapit na sa CE v2 — buksan ang demo preview|Akan datang dalam CE v2 — buka pratonton demo
-Coming soon in CE v2 · demo preview|មកដល់ឆាប់ៗក្នុង CE v2 · មើលសាកល្បង|CE v2 即将推出 · 演示预览|Sắp có trong CE v2 · bản xem trước|Malapit na sa CE v2 · demo preview|Akan datang dalam CE v2 · pratonton demo
 Complexity|ភាពស្មុគស្មាញ|复杂度|Độ phức tạp|Kahirapan|Kerumitan
 Configure master Garment Parts, Operations, Machines, Measurements and Specs that sync across all CE AI Video, SMV and Production modules.|កំណត់ផ្នែកសម្លៀកបំពាក់ ប្រតិបត្តិការ ម៉ាស៊ីន ការវាស់ និងលក្ខណៈបច្ចេកទេសមេ ដែលធ្វើសមកាលកម្មទៅគ្រប់ម៉ូឌុល CE AI Video, SMV និងផលិតកម្ម។|配置主数据：成衣部位、工序、机器、尺寸与规格，同步到所有 CE AI 视频、SMV 和生产模块。
 Configure →|កំណត់ →|配置 →|Cấu hình →|I-configure →|Konfigurasi →
@@ -195,7 +192,6 @@ Delay|ការពន្យារ|延迟|Trễ|Antala|Kelewatan
 Delete|លុប|删除|Xóa|Burahin|Padam
 Delete operation|លុបប្រតិបត្តិការ|删除工序|Xóa công đoạn|Burahin ang operasyon|Padam operasi
 Deleted from the demo list|បានលុបចេញពីបញ្ជីសាកល្បង|已从演示列表删除|Đã xóa khỏi danh sách demo|Binura sa demo list|Dipadam dari senarai demo
-Demo for training — TEST FACTORY CO LTD, made-up styles and people. Faded cards are Coming Soon in CE v2; the demo still opens a preview.|សាកល្បងសម្រាប់បណ្តុះបណ្តាល — TEST FACTORY CO LTD ម៉ូដ និងមនុស្សប្រឌិត។ កាតស្រអាប់ គឺមកដល់ឆាប់ៗក្នុង CE v2 ប៉ុន្តែនៅតែបើកមើលសាកល្បងបាន។|培训演示 — TEST FACTORY CO LTD，款式与人员均为虚构。淡色卡片为 CE v2 即将推出的模块，演示仍可打开预览。|Demo đào tạo — TEST FACTORY CO LTD, mã hàng và người đều giả lập. Thẻ mờ là Sắp ra mắt trong CE v2; demo vẫn mở được bản xem trước.|Demo para sa training — TEST FACTORY CO LTD, gawa-gawang style at tao. Ang malabong card ay Malapit na sa CE v2; may preview pa rin.|Demo latihan — TEST FACTORY CO LTD, gaya dan orang rekaan. Kad pudar ialah Akan Datang dalam CE v2; demo masih membuka pratonton.
 Denim|ដេនីម|牛仔布|Denim|Denim|Denim
 Department|ផ្នែក|部门|Bộ phận|Departamento|Jabatan
 Describe the exact method / conditions…|ពិពណ៌នាវិធីសាស្ត្រ / លក្ខខណ្ឌពិតប្រាកដ…|描述具体方法 / 条件…|Mô tả phương pháp / điều kiện…|Ilarawan ang paraan / kondisyon…|Huraikan kaedah / syarat…
@@ -1308,6 +1304,72 @@ move|ផ្លាស់ទី|移动|di chuyển|galaw|gerak
 guide|ណែនាំក្រណាត់|导布|dẫn vải|gabay|pandu
 release|លែង|放开|thả|bitaw|lepas
 computer|កុំព្យូទ័រ|电脑车|máy vi tính|computer|komputer
+Demo for training — TEST FACTORY CO LTD, made-up styles and people.|សាកល្បងសម្រាប់បណ្តុះបណ្តាល — TEST FACTORY CO LTD ម៉ូដ និងមនុស្សប្រឌិត។|培训演示 — TEST FACTORY CO LTD，款式与人员均为虚构。|Demo đào tạo — TEST FACTORY CO LTD, mã hàng và người đều giả lập.|Demo para sa training — TEST FACTORY CO LTD, gawa-gawang style at tao.|Demo latihan — TEST FACTORY CO LTD, gaya dan orang rekaan.
+Live · TEST FACTORY demo|ដំណើរការ · សាកល្បង TEST FACTORY|已上线 · TEST FACTORY 演示|Đang chạy · demo TEST FACTORY|Live · demo ng TEST FACTORY|Langsung · demo TEST FACTORY
+Critical path (T&A)|ផ្លូវសំខាន់ (T&A)|关键路径 (T&A)|Đường găng (T&A)|Critical path (T&A)|Laluan kritikal (T&A)
+Cost per minute|ថ្លៃដើមក្នុងមួយនាទី|每分钟成本|Chi phí mỗi phút|Gastos bawat minuto|Kos seminit
+CPM — Critical Path Management|CPM — ការគ្រប់គ្រងផ្លូវសំខាន់|CPM — 关键路径管理|CPM — Quản lý đường găng|CPM — Pamamahala ng critical path|CPM — Pengurusan laluan kritikal
+CPM — Critical Path|CPM — ផ្លូវសំខាន់|CPM — 关键路径|CPM — Đường găng|CPM — Critical path|CPM — Laluan kritikal
+Orders tracked|ការបញ្ជាទិញដែលតាមដាន|跟踪订单|Đơn hàng theo dõi|Mga order na sinusubaybayan|Pesanan dijejak
+forecast after ship date|ព្យាករណ៍ក្រោយថ្ងៃដឹកជញ្ជូន|预计晚于船期|dự báo sau ngày giao|tantiya ay lampas sa ship date|ramalan selepas tarikh penghantaran
+Tasks late now|ការងារយឺតឥឡូវ|当前延误任务|Công việc đang trễ|Mga gawaing late ngayon|Tugas lewat sekarang
+Next ex-factory|ចេញពីរោងចក្របន្ទាប់|下一个出厂|Xuất xưởng kế tiếp|Susunod na ex-factory|Keluar kilang seterusnya
+Orders|ការបញ្ជាទិញ|订单|Đơn hàng|Mga order|Pesanan
+Order|ការបញ្ជាទិញ|订单|Đơn hàng|Order|Pesanan
+Ship date|ថ្ងៃដឹកជញ្ជូន|船期|Ngày giao hàng|Ship date|Tarikh penghantaran
+Forecast ex-factory|ព្យាករណ៍ចេញពីរោងចក្រ|预计出厂|Dự báo xuất xưởng|Tantiyang ex-factory|Ramalan keluar kilang
+on time|ទាន់ពេល|准时|đúng hạn|on time|tepat masa
+Shipped|បានដឹកជញ្ជូន|已出货|Đã giao|Naipadala na|Telah dihantar
+Fabric in-house|ក្រណាត់មកដល់រោងចក្រ|面料到厂|Vải về xưởng|Dumating ang tela|Fabrik tiba di kilang
+Trims in-house|គ្រឿងបន្សំមកដល់រោងចក្រ|辅料到厂|Phụ liệu về xưởng|Dumating ang trims|Aksesori tiba di kilang
+PP sample|គំរូ PP|产前样|Mẫu PP|PP sample|Sampel PP
+PP meeting|ប្រជុំ PP|产前会|Họp PP|PP meeting|Mesyuarat PP
+Inline inspection|ត្រួតពិនិត្យលើខ្សែ|中查|Kiểm tra trên chuyền|Inline na inspeksyon|Pemeriksaan dalam talian
+Final inspection|ត្រួតពិនិត្យចុងក្រោយ|尾查|Kiểm tra cuối|Final na inspeksyon|Pemeriksaan akhir
+Ex-factory|ចេញពីរោងចក្រ|出厂|Xuất xưởng|Ex-factory|Keluar kilang
+Done|រួចរាល់|完成|Xong|Tapos|Selesai
+In progress|កំពុងដំណើរការ|进行中|Đang làm|Ginagawa|Dalam proses
+Not started|មិនទាន់ចាប់ផ្តើម|未开始|Chưa bắt đầu|Hindi pa nasimulan|Belum bermula
+critical|សំខាន់|关键|găng|kritikal|kritikal
+clear my dates|លុបកាលបរិច្ឆេទរបស់ខ្ញុំ|清除我的日期|xóa ngày của tôi|burahin ang aking mga petsa|kosongkan tarikh saya
+Critical path:|ផ្លូវសំខាន់៖|关键路径：|Đường găng:|Critical path:|Laluan kritikal:
+Loading plan — 7 sewing lines, next 8 weeks|ផែនការផ្ទុកការងារ — ខ្សែដេរ 7 សប្តាហ៍ 8 ខាងមុខ|排产计划 — 7 条缝纫线，未来 8 周|Kế hoạch phân chuyền — 7 chuyền may, 8 tuần tới|Loading plan — 7 sewing line, susunod na 8 linggo|Pelan muatan — 7 talian jahitan, 8 minggu akan datang
+drag a bar to another line to re-plan · red = finishes after the ship date|អូសរបារទៅខ្សែផ្សេងដើម្បីរៀបចំផែនការឡើងវិញ · ក្រហម = បញ្ចប់ក្រោយថ្ងៃដឹកជញ្ជូន|把条拖到其他产线重新排产 · 红色 = 晚于船期完成|kéo thanh sang chuyền khác để xếp lại · đỏ = xong sau ngày giao|i-drag ang bar sa ibang line para mag-replan · pula = tapos lampas sa ship date|seret bar ke talian lain untuk merancang semula · merah = siap selepas tarikh penghantaran
+Reset plan|កំណត់ផែនការឡើងវិញ|重置计划|Đặt lại kế hoạch|I-reset ang plano|Set semula pelan
+all on time|ទាន់ពេលទាំងអស់|全部准时|tất cả đúng hạn|lahat on time|semua tepat masa
+loaded|បានផ្ទុក|负荷|tải|naka-load|dimuatkan
+Move to line|ផ្លាស់ទៅខ្សែ|移到产线|Chuyển sang chuyền|Ilipat sa line|Pindah ke talian
+Save costing|រក្សាទុកថ្លៃដើម|保存成本|Lưu giá thành|I-save ang costing|Simpan kos
+Reset to standard|កំណត់ទៅស្តង់ដារវិញ|恢复标准|Về mặc định|Ibalik sa standard|Set semula ke piawai
+Reset all|កំណត់ទាំងអស់ឡើងវិញ|全部重置|Đặt lại tất cả|I-reset lahat|Set semula semua
+Fabric price (USD / kg)|តម្លៃក្រណាត់ (USD / គ.ក)|面料单价 (USD / kg)|Giá vải (USD / kg)|Presyo ng tela (USD / kg)|Harga fabrik (USD / kg)
+Consumption (kg / dozen)|ការប្រើប្រាស់ (គ.ក / ឡូ)|单耗 (kg / 打)|Định mức (kg / tá)|Konsumo (kg / dosena)|Penggunaan (kg / dozen)
+Trims (USD / pc)|គ្រឿងបន្សំ (USD / ដុំ)|辅料 (USD / 件)|Phụ liệu (USD / chiếc)|Trims (USD / piraso)|Aksesori (USD / helai)
+Effective CPM (USD / min)|CPM ជាក់ស្តែង (USD / នាទី)|实际每分钟成本 (USD / 分)|CPM thực tế (USD / phút)|Epektibong CPM (USD / min)|CPM berkesan (USD / min)
+Overhead %|% ចំណាយទូទៅ|管理费 %|% chi phí chung|% overhead|% overhed
+Profit %|% ប្រាក់ចំណេញ|利润 %|% lợi nhuận|% tubo|% untung
+Buyer price (USD / pc)|តម្លៃអ្នកទិញ (USD / ដុំ)|客户价 (USD / 件)|Giá khách hàng (USD / chiếc)|Presyo ng buyer (USD / piraso)|Harga pembeli (USD / helai)
+edited|បានកែ|已修改|đã sửa|na-edit|disunting
+Log stoppage|កត់ត្រាការឈប់|登记停机|Ghi dừng máy|Mag-log ng hinto|Log henti
+Log a stoppage|កត់ត្រាការឈប់មួយ|登记一次停机|Ghi một lần dừng máy|Mag-log ng isang hinto|Log satu hentian
+Edit stoppage|កែការឈប់|编辑停机|Sửa dừng máy|I-edit ang hinto|Sunting hentian
+Minutes lost by line|នាទីបាត់បង់តាមខ្សែ|各产线损失分钟|Phút mất theo chuyền|Nawalang minuto bawat line|Minit hilang mengikut talian
+Station · machine (YTM)|ស្ថានីយ · ម៉ាស៊ីន (YTM)|工位 · 机器 (YTM)|Trạm · máy (YTM)|Istasyon · makina (YTM)|Stesen · mesin (YTM)
+Machine (YTM)|ម៉ាស៊ីន (YTM)|机器 (YTM)|Máy (YTM)|Makina (YTM)|Mesin (YTM)
+Save changes|រក្សាទុកការផ្លាស់ប្តូរ|保存修改|Lưu thay đổi|I-save ang mga pagbabago|Simpan perubahan
+Waiting for trims|រង់ចាំគ្រឿងបន្សំ|等辅料|Chờ phụ liệu|Naghihintay ng trims|Menunggu aksesori
+No feeding (waiting cut panels)|គ្មានការផ្គត់ផ្គង់ (រង់ចាំបន្ទះកាត់)|无供料 (等裁片)|Không có hàng (chờ bán thành phẩm)|Walang feeding (naghihintay ng cut panels)|Tiada bekalan (menunggu panel potongan)
+Slow-learner alerts|ការជូនដំណឹងអ្នករៀនយឺត|学习慢预警|Cảnh báo học chậm|Alerto sa mabagal matuto|Amaran pelajar lambat
+more than 5 points behind the standard curve|យឺតជាងខ្សែកោងស្តង់ដារលើស 5 ពិន្ទុ|落后标准曲线 5 个百分点以上|chậm hơn đường chuẩn trên 5 điểm|higit 5 puntos sa likod ng standard curve|lebih 5 mata di belakang lengkung piawai
+By operation|តាមប្រតិបត្តិការ|按工序|Theo công đoạn|Ayon sa operasyon|Mengikut operasi
+average points vs the curve|ពិន្ទុមធ្យមធៀបនឹងខ្សែកោង|与曲线的平均差|điểm trung bình so với đường cong|average na puntos kumpara sa curve|purata mata berbanding lengkung
+New ops|ប្រតិបត្តិករថ្មី|新员工|Công nhân mới|Bagong operator|Operator baharu
+Everyone is on or above the curve.|ម្នាក់ៗស្ថិតលើ ឬលើសខ្សែកោង។|所有人都在曲线上或以上。|Mọi người đều đạt hoặc vượt đường cong.|Lahat ay nasa o lampas sa curve.|Semua orang pada atau melebihi lengkung.
+Cost / standard minute|ថ្លៃដើម / នាទីស្តង់ដារ|每标准分钟成本|Chi phí / phút chuẩn|Gastos / standard minute|Kos / minit piawai
+Total cost — 6-month trend|ថ្លៃដើមសរុប — និន្នាការ 6 ខែ|总成本 — 6 个月趋势|Tổng chi phí — xu hướng 6 tháng|Kabuuang gastos — trend ng 6 buwan|Jumlah kos — trend 6 bulan
+Cost per standard minute — trend|ថ្លៃដើមក្នុងមួយនាទីស្តង់ដារ — និន្នាការ|每标准分钟成本 — 趋势|Chi phí mỗi phút chuẩn — xu hướng|Gastos bawat standard minute — trend|Kos seminit piawai — trend
+Surplus|លើស|富余|Dư|Sobra|Lebihan
+Have / need by type|មាន / ត្រូវការ តាមប្រភេទ|现有 / 需要（按类型）|Có / cần theo loại|Mayroon / kailangan ayon sa uri|Ada / perlu mengikut jenis
 `;
 
 // lower-cased English → [km, zh, vi, tl, ms]

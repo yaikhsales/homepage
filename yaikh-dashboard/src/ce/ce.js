@@ -1,17 +1,15 @@
 // CE · Cost & Efficiency — the CE Dashboard V2 home, laid out like the real CE v2 dashboard: four columns
 // (Standard Time · Production · People · Machine), one card per sub-module with its illustration, title,
-// one-line purpose and "Open →" (released) or a greyed "Coming Soon" card (not released in the real
-// module yet; the demo still lets a visitor preview its screen). Khmer above English. Demo data only.
+// one-line purpose and "Open →". Every card opens a working demo screen. Khmer above English. Demo data only.
 // Written with React.createElement like the other simulated screens.
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Lock } from "lucide-react";
 import { NavCover, useScreenTop } from "../components/ScreenTop";
 import { useCeI18n } from "./v2/ceI18n";
 
 const h = React.createElement;
 
-// live: released in the real CE v2 (Open →); otherwise Coming Soon (greyed, demo preview).
+// Every card is live in the demo (Gamini 2026-12-22): "Open →" on all of them.
 export const CE_COLUMNS = [
   {
     key: "standard-time", label: "STANDARD TIME", km: "ពេលវេលាស្តង់ដារ", chip: "text-white bg-blue-600 border-blue-400",
@@ -58,11 +56,9 @@ export const CE_COLUMNS = [
 const KM = { fontFamily: "'Kantumruy Pro', 'Khmer OS Battambang', sans-serif" };
 
 // the real CE v2 card, class for class (ym.yaikh.com/cesystem/v2-dashboard): white card, gray-200 border,
-// rounded-lg, shadow; the ym illustration 160×112; Coming Soon = the same card at 60% opacity (colours kept).
-// Demo extras: a small Khmer line above each title; Coming Soon cards still open their demo preview.
+// rounded-lg, shadow; the ym illustration 160×112. Demo extra: a small Khmer line above each title.
 const IMG = (process.env.PUBLIC_URL || "") + "/ce-icon/";
 const Card = ({ m, go }) => {
-  const soon = !m.live;
   if (m.master)
     return h("button", { type: "button", onClick: () => go(m.path), className: "block w-full bg-white rounded-[15px] shadow-[0_10px_30px_rgba(0,0,0,0.13)] hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(0,0,0,0.22)] transition-all duration-200 group ring-2 ring-orange-400" },
       h("div", { className: "p-5 flex flex-col items-center text-center" },
@@ -73,17 +69,15 @@ const Card = ({ m, go }) => {
         h("p", { className: "mt-1 text-xs text-gray-500" }, m.sub),
         h("span", { className: "mt-3 inline-flex items-center text-xs font-bold text-orange-600 group-hover:underline" }, "Configure →")));
   return h("button", {
-      type: "button", onClick: () => go(m.path), title: soon ? "Coming Soon in CE v2 — open the demo preview" : m.title,
+      type: "button", onClick: () => go(m.path), title: m.title,
       className: "block w-full bg-white rounded-[15px] shadow-[0_10px_30px_rgba(0,0,0,0.13)] hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(0,0,0,0.22)] transition-all duration-200 group",
     },
     h("div", { className: "p-5 flex flex-col items-center text-center" },
-      h("img", { src: IMG + m.img, alt: "", className: "w-40 h-28 object-contain mb-4" + (soon ? " opacity-70" : ""), loading: "lazy" }),
+      h("img", { src: IMG + m.img, alt: "", className: "w-40 h-28 object-contain mb-4", loading: "lazy" }),
       h("div", { className: "text-[11px] text-gray-500 leading-tight mb-0.5", style: KM }, m.km),
-      h("h5", { className: "text-[15px] font-bold tracking-tight text-[#243650]" + (soon ? " opacity-80" : "") }, m.title),
+      h("h5", { className: "text-[15px] font-bold tracking-tight text-[#243650]" }, m.title),
       h("p", { className: "mt-1 text-xs text-[#718096]" }, m.sub),
-      soon
-        ? h("span", { className: "mt-3 inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700" }, h(Lock, { size: 11 }), "Coming Soon")
-        : h("span", { className: "mt-3 inline-flex items-center text-xs font-medium text-blue-600 group-hover:underline" }, "Open →")));
+      h("span", { className: "mt-3 inline-flex items-center text-xs font-medium text-blue-600 group-hover:underline" }, "Open →")));
 };
 
 const CE = () => {
@@ -120,7 +114,7 @@ const CE = () => {
                 h("div", { className: "text-[11px] text-slate-300 mb-1", style: KM }, c.km),
                 h("span", { className: "inline-block text-xs font-bold uppercase tracking-widest rounded-full px-4 py-1.5 border " + c.chip }, c.label)),
               c.items.map((m) => h(Card, { key: m.path, m, go }))))),
-        h("p", { className: "mt-6 text-[11px] text-slate-400" }, "Demo for training — TEST FACTORY CO LTD, made-up styles and people. Faded cards are Coming Soon in CE v2; the demo still opens a preview.")))
+        h("p", { className: "mt-6 text-[11px] text-slate-400" }, "Demo for training — TEST FACTORY CO LTD, made-up styles and people.")))
   );
 };
 
