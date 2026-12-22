@@ -83,6 +83,9 @@ export function readiness(items, t) {
 }
 
 /** Priority actions for one audit: requirements grouped by problem, highest risk first. */
+/** Title words without the count (the count goes in its own span so the DOM translator can match the words). */
+export const headOf = (p, n) => p.title(n).replace(/^\d+\s+/, "");
+
 export function priorityActions(audit) {
   const RANK = { Critical: 0, High: 1, Medium: 2 };
   return PROBLEMS.filter((p) => p.risk).map((p) => ({ ...p, reqs: audit.rows.filter((r) => r.problem === p.k) })).filter((g) => g.reqs.length)

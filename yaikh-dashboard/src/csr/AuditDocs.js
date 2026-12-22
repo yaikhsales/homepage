@@ -15,7 +15,7 @@ import {
   Upload, FolderOpen, Folder, FileText, FileSpreadsheet, Image as ImageIcon, Pencil, Trash2, Search, ChevronRight, ChevronDown, ChevronsLeft,
   Plus, Download, FileUp, RefreshCw, HelpCircle, ExternalLink, Sparkles, MessageSquare, Send, Paperclip, X, CheckCircle2, AlertTriangle, Cloud,
 } from "lucide-react";
-import { STANDARDS, stdOf, PROBLEMS, PROBLEM, readiness, priorityActions, folders, categorise, pdfText, evidenceCheck, docOutOfDate } from "./auditReadiness";
+import { STANDARDS, stdOf, PROBLEMS, PROBLEM, readiness, priorityActions, folders, categorise, pdfText, evidenceCheck, docOutOfDate, headOf } from "./auditReadiness";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const fmt = (s) => { if (!s) return "—"; const [y, m, d] = String(s).slice(0, 10).split("-"); return `${+d} ${MON[+m - 1]} ${y}`; };
@@ -424,7 +424,7 @@ const Readiness = ({ R, t, api, sel, setSel, openReq, setOpenReq, setTab, setOpe
                   return (
                     <div key={g.k} className="grid grid-cols-[130px_1fr_1fr] gap-2 border-t border-slate-100 px-3 py-3 text-[13px]">
                       <div><div className="text-[11px] text-slate-400 tabular-nums">#{i + 1}</div><div className="mt-0.5 flex items-center gap-1.5 font-bold"><span className={`h-3 w-1 rounded ${RISK_BAR[g.risk]}`} />{g.risk}</div><span className={`mt-1 inline-block rounded-full border px-2 py-0.5 text-[11px] font-bold ${RISK[g.risk]}`}>{g.label}</span></div>
-                      <div><div className="font-black">{g.title(g.reqs.length)}</div><div className="text-[12px] text-slate-600">{g.fix}</div>
+                      <div><div className="font-black"><span>{g.reqs.length}</span> <span>{headOf(g, g.reqs.length)}</span></div><div className="text-[12px] text-slate-600">{g.fix}</div>
                         {g.reqs.length > 4 && <button onClick={() => setShowAll((o) => ({ ...o, [g.k]: !all }))} className="mt-1 inline-flex items-center gap-1 text-[12px] font-bold text-emerald-700">{all ? <ChevronDown size={12} /> : <ChevronRight size={12} />}{all ? "Show fewer" : <><span>Show all</span> <span className="tabular-nums">{g.reqs.length}</span> <span>requirements</span></>}</button>}</div>
                       <div className="space-y-1">{(all ? g.reqs : g.reqs.slice(0, 4)).map((r) => <button key={r.id} onClick={() => setOpenReq(r)} className="flex w-full items-baseline gap-2 text-left hover:text-indigo-700"><span className="w-12 shrink-0 font-mono text-[12px] font-bold">{r.clause}</span><span className="truncate text-[12px] text-slate-700">{r.question}</span></button>)}</div>
                     </div>

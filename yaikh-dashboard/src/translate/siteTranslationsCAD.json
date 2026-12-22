@@ -1139,5 +1139,131 @@
 "vd. diễn tập cháy sơ tán",
 "hal. fire drill evacuation",
 "cth. latihan kebakaran pemindahan"
+],
+"requirement flagged as a potential non-conformity": [
+"តម្រូវការដែលត្រូវបានសម្គាល់ថាអាចជាការមិនអនុលោម",
+"项要求被标记为潜在不符合项",
+"yêu cầu được đánh dấu là có thể không phù hợp",
+"kinakailangang minarkahan bilang posibleng hindi pagsunod",
+"keperluan ditanda sebagai potensi ketidakpatuhan"
+],
+"requirements flagged as a potential non-conformity": [
+"តម្រូវការដែលត្រូវបានសម្គាល់ថាអាចជាការមិនអនុលោម",
+"项要求被标记为潜在不符合项",
+"yêu cầu được đánh dấu là có thể không phù hợp",
+"kinakailangang minarkahan bilang posibleng hindi pagsunod",
+"keperluan ditanda sebagai potensi ketidakpatuhan"
+],
+"requirement with no evidence attached": [
+"តម្រូវការដែលគ្មានភស្តុតាងភ្ជាប់",
+"项要求未附任何证据",
+"yêu cầu chưa đính kèm bằng chứng",
+"kinakailangang walang nakalakip na ebidensya",
+"keperluan tanpa bukti dilampirkan"
+],
+"requirements with no evidence attached": [
+"តម្រូវការដែលគ្មានភស្តុតាងភ្ជាប់",
+"项要求未附任何证据",
+"yêu cầu chưa đính kèm bằng chứng",
+"kinakailangang walang nakalakip na ebidensya",
+"keperluan tanpa bukti dilampirkan"
+],
+"requirement with out-of-date evidence": [
+"តម្រូវការដែលមានភស្តុតាងហួសសុពលភាព",
+"项要求的证据已过期",
+"yêu cầu có bằng chứng đã hết hạn",
+"kinakailangang may lumang ebidensya",
+"keperluan dengan bukti yang tamat tempoh"
+],
+"requirements with out-of-date evidence": [
+"តម្រូវការដែលមានភស្តុតាងហួសសុពលភាព",
+"项要求的证据已过期",
+"yêu cầu có bằng chứng đã hết hạn",
+"kinakailangang may lumang ebidensya",
+"keperluan dengan bukti yang tamat tempoh"
+],
+"requirement without a legal reference": [
+"តម្រូវការដែលគ្មានឯកសារយោងច្បាប់",
+"项要求缺少法律依据",
+"yêu cầu chưa có căn cứ pháp lý",
+"kinakailangang walang legal na batayan",
+"keperluan tanpa rujukan undang-undang"
+],
+"requirements without a legal reference": [
+"តម្រូវការដែលគ្មានឯកសារយោងច្បាប់",
+"项要求缺少法律依据",
+"yêu cầu chưa có căn cứ pháp lý",
+"kinakailangang walang legal na batayan",
+"keperluan tanpa rujukan undang-undang"
+],
+"requirement without an explanation": [
+"តម្រូវការដែលគ្មានការពន្យល់",
+"项要求缺少说明",
+"yêu cầu chưa có giải thích",
+"kinakailangang walang paliwanag",
+"keperluan tanpa penjelasan"
+],
+"requirements without an explanation": [
+"តម្រូវការដែលគ្មានការពន្យល់",
+"项要求缺少说明",
+"yêu cầu chưa có giải thích",
+"kinakailangang walang paliwanag",
+"keperluan tanpa penjelasan"
+],
+"requirement with no source consulted": [
+"តម្រូវការដែលមិនទាន់ពិគ្រោះប្រភព",
+"项要求未查阅来源",
+"yêu cầu chưa tham khảo nguồn",
+"kinakailangang walang kinonsultang sanggunian",
+"keperluan tanpa sumber dirujuk"
+],
+"requirements with no source consulted": [
+"តម្រូវការដែលមិនទាន់ពិគ្រោះប្រភព",
+"项要求未查阅来源",
+"yêu cầu chưa tham khảo nguồn",
+"kinakailangang walang kinonsultang sanggunian",
+"keperluan tanpa sumber dirujuk"
+],
+"requirement waiting for review": [
+"តម្រូវការដែលកំពុងរង់ចាំការពិនិត្យ",
+"项要求等待审核",
+"yêu cầu đang chờ xem xét",
+"kinakailangang naghihintay ng pagsusuri",
+"keperluan menunggu semakan"
+],
+"requirements waiting for review": [
+"តម្រូវការដែលកំពុងរង់ចាំការពិនិត្យ",
+"项要求等待审核",
+"yêu cầu đang chờ xem xét",
+"kinakailangang naghihintay ng pagsusuri",
+"keperluan menunggu semakan"
+],
+"requirement backed by a law only": [
+"តម្រូវការដែលមានតែច្បាប់គាំទ្រ",
+"项要求仅有法律依据",
+"yêu cầu chỉ có căn cứ luật",
+"kinakailangang batas lamang ang batayan",
+"keperluan disokong oleh undang-undang sahaja"
+],
+"requirements backed by a law only": [
+"តម្រូវការដែលមានតែច្បាប់គាំទ្រ",
+"项要求仅有法律依据",
+"yêu cầu chỉ có căn cứ luật",
+"kinakailangang batas lamang ang batayan",
+"keperluan disokong oleh undang-undang sahaja"
+],
+"finding without an issue title": [
+"ការរកឃើញដែលគ្មានចំណងជើងបញ្ហា",
+"项发现缺少问题标题",
+"phát hiện chưa có tiêu đề vấn đề",
+"natuklasang walang pamagat ng isyu",
+"penemuan tanpa tajuk isu"
+],
+"findings without an issue title": [
+"ការរកឃើញដែលគ្មានចំណងជើងបញ្ហា",
+"项发现缺少问题标题",
+"phát hiện chưa có tiêu đề vấn đề",
+"natuklasang walang pamagat ng isyu",
+"penemuan tanpa tajuk isu"
 ]
 }
