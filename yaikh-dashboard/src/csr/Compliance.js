@@ -15,8 +15,10 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   ShieldCheck, ClipboardCheck, ClipboardList, Scale, Landmark, CalendarDays, Gauge, HeartPulse, Leaf, Wrench, Building2, Search,
   Plus, Eye, Pencil, Trash2, X, ChevronRight, ChevronDown, ChevronLeft, ChevronsLeft, Home, Award, AlertTriangle, CheckCircle2,
-  BookOpen, RefreshCw, ListChecks, Factory,
+  BookOpen, RefreshCw, ListChecks, Factory, FolderOpen,
 } from "lucide-react";
+import AuditDocs from "./AuditDocs";
+import { readiness as auditReadiness } from "./auditReadiness";
 import { NavCover, useScreenTop } from "../components/ScreenTop";
 
 // ───────────────────────────── store (one load, shared by every page) ─────────────────────────────
@@ -60,6 +62,24 @@ const remove = async (id) => {
   try { await call("DELETE", null, `${API}?id=${encodeURIComponent(id)}`); toast("Deleted"); }
   catch { set({ items: before }); toast("Could not delete — try again"); }
 };
+// Control Audit Document: create and hand back the saved record · several edits at once · a file and its record
+const createRet = async (kind, fields) => {
+  const j = await call("POST", { ...fields, kind });
+  set({ items: [...S.items, j.item] });
+  return j.item;
+};
+const bulk = async (ops) => {
+  const before = S.items;
+  const by = new Map(ops.map((o) => [o.id, o]));
+  set({ items: S.items.map((x) => (by.has(x.id) ? { ...x, ...by.get(x.id) } : x)) });
+  try { const j = await call("PATCH", { ops }); const got = new Map((j.items || []).map((x) => [x.id, x])); set({ items: S.items.map((x) => got.get(x.id) || x) }); }
+  catch { set({ items: before }); toast("Could not save — try again"); }
+};
+const removeDoc = async (d) => {
+  await remove(d.id);
+  if (d.file_id) fetch(`/api/compliance/file?id=${encodeURIComponent(d.file_id)}`, { method: "DELETE" }).catch(() => {});
+};
+const AUDIT_API = { create, update, remove, createRet, bulk, removeDoc, toast };
 const useStore = () => {
   const s = useSyncExternalStore(subscribe, () => S);
   useEffect(() => { if (!S.loaded && !inflight) load(); }, []);
@@ -104,7 +124,7 @@ const figures = (items, t) => {
     progs, progLate: progs.filter((p) => progOverdue(p, t)), finds, openF, findLate: openF.filter((f) => findOverdue(f, t)), findAwait: openF.filter((f) => f.status === "Awaiting verification"),
     certs, expired, expiring, needAction: [...expired, ...expiring], renew60, legal, legalOpen, legalGaps: legal.filter((l) => l.evaluation === "Gap"), mins,
     insp, doneMonth, inspLate, failedMonth, hs: cat("Health & Safety"), env: cat("Environment"), tech: cat("Technical"),
-    visits, visitsUp, visitsMissing,
+    visits, visitsUp, visitsMissing, ad: auditReadiness(items, t),
     badge: {
       audit: progs.filter((p) => progOverdue(p, t)).length + openF.filter((f) => findOverdue(f, t)).length,
       legal: expired.length + legal.filter((l) => l.evaluation === "Gap").length,
@@ -752,7 +772,7 @@ const ComplianceCalendar = ({ items, t }) => {
 
 // ───────────────────────────── navigation model ─────────────────────────────
 const AREAS = [
-  { k: "audit", label: "Audit Management", Icon: ClipboardCheck, head: "bg-indigo-50 text-indigo-800", ic: "bg-indigo-100 text-indigo-600", fns: ["audit-schedule", "audit-program"] },
+  { k: "audit", label: "Audit Management", Icon: ClipboardCheck, head: "bg-indigo-50 text-indigo-800", ic: "bg-indigo-100 text-indigo-600", fns: ["audit-schedule", "audit-program", "audit-documents"] },
   { k: "legal", label: "Legal & Other Requirement", Icon: ShieldCheck, head: "bg-orange-50 text-orange-800", ic: "bg-orange-100 text-orange-600", fns: ["certificates", "legal-register", "ministry-supplier", "compliance-calendar"] },
   { k: "inspection", label: "Inspection", Icon: Search, head: "bg-emerald-50 text-emerald-800", ic: "bg-emerald-100 text-emerald-600", fns: ["inspection-dashboard", "health-safety", "environment", "technical"] },
   { k: "visit", label: "Factory Visit", Icon: Building2, head: "bg-yellow-50 text-yellow-800", ic: "bg-yellow-100 text-yellow-700", fns: ["visit-details"] },
@@ -760,6 +780,7 @@ const AREAS = [
 const FN = {
   "audit-schedule": { label: "Audit Schedule", Icon: CalendarDays, area: "audit" },
   "audit-program": { label: "Audit Program", Icon: ClipboardList, area: "audit" },
+  "audit-documents": { label: "Control Audit Document", Icon: FolderOpen, area: "audit" },
   certificates: { label: "Compliance Certificates", Icon: Award, area: "legal" },
   "legal-register": { label: "Legal Register", Icon: Scale, area: "legal" },
   "ministry-supplier": { label: "Ministry / Supplier", Icon: Landmark, area: "legal" },
@@ -775,6 +796,7 @@ const fnLine = (fn, F, t) => {
   switch (fn) {
     case "audit-schedule": return { n: F.auditsYear.length, tone: F.next && days(t, F.next.date) <= 60 ? "amber" : "green", parts: [["audits in", F.year], F.next ? ["next", fmtShort(F.next.date)] : ["no audit planned"]] };
     case "audit-program": return { n: F.progs.length, tone: F.progLate.length ? "red" : "green", parts: [["programmes audited"], [F.progLate.length, "with an overdue audit"]] };
+    case "audit-documents": return { n: F.ad.docs.length, tone: F.ad.missing ? "red" : F.ad.work ? "amber" : "green", parts: [["documents"], [`${F.ad.pct}%`, "evidence ready"], [F.ad.missing, "missing evidence"]] };
     case "certificates": return { n: F.needAction.length, tone: F.expired.length ? "red" : F.expiring.length ? "amber" : "green", parts: [["need action"], [F.expired.length, "expired"]] };
     case "legal-register": return { n: F.legalOpen.length, tone: F.legalGaps.length ? "red" : "green", parts: [["gaps or requirements awaiting evaluation"]] };
     case "ministry-supplier": return { n: F.mins.length, tone: "green", parts: [["authorities and service providers"]] };
@@ -811,7 +833,7 @@ const Overview = ({ F, t, go }) => {
         </div>
         <div className="text-[13px] text-slate-600"><span>Status as of</span> <b className="text-slate-900">{fmt(t)}</b></div>
       </section>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Kpi title="Audits in the next 60 days" n={F.in60.length} onClick={() => go("audit-schedule")}
           lines={F.next ? <><span>Next:</span> {F.next.title} · {fmtShort(F.next.date)}</> : <span>No audit planned</span>}
           chip={F.next ? <><span>Next audit in</span> <span>{nextIn}</span> <span>days</span></> : null} chipTone={nextIn !== null && nextIn <= 30 ? "red" : "amber"} />
@@ -824,6 +846,9 @@ const Overview = ({ F, t, go }) => {
         <Kpi title={<><span>Inspections in</span> <span>{MONTH[+t.slice(5, 7) - 1]}</span></>} n={F.doneMonth.length} onClick={() => go("inspection-dashboard")}
           lines={<><span className="tabular-nums">{F.inspLate.length}</span> <span>plans overdue</span> · <span className="tabular-nums">{F.failedMonth}</span> <span>failed items this month</span></>}
           chip={F.inspLate.length ? "Overdue inspections" : "No overdue inspections"} chipTone={F.inspLate.length ? "red" : "green"} />
+        <Kpi title="Audit evidence readiness" n={`${F.ad.pct}%`} onClick={() => go("audit-documents")}
+          lines={<><span className="tabular-nums">{F.ad.missing}</span> <span>missing evidence</span> · <span className="tabular-nums">{F.ad.outOfDateDocs.length}</span> <span>documents out of date</span></>}
+          chip={F.ad.missing ? "Upload missing evidence" : "Evidence complete"} chipTone={F.ad.missing ? "red" : F.ad.work ? "amber" : "green"} />
       </div>
       <div>
         <button onClick={() => setHow(!how)} className="inline-flex items-center gap-1 text-[13px] font-bold text-sky-300 hover:underline">{how ? <ChevronDown size={14} /> : <ChevronRight size={14} />}How these numbers are calculated</button>
@@ -833,6 +858,7 @@ const Overview = ({ F, t, go }) => {
             <li>Open findings (CAP): findings not closed; overdue when the due date has passed.</li>
             <li>Certificates needing action: expired, or expiring within 90 days of today.</li>
             <li>Inspections this month: inspection plans last done this month; overdue when the next due date has passed; failed items are summed from this month's inspections.</li>
+            <li>Audit evidence readiness: requirements of every audit (GMP, ILO, WRAP …) whose evidence is complete, divided by all requirements — not an audit score.</li>
             <li>Every figure is recalculated as soon as a record is added, edited or deleted.</li>
           </ul>
         )}
@@ -874,7 +900,7 @@ const Sidebar = ({ fn, go, F, collapsed, setCollapsed }) => {
         <div className="mr-auto">
           <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-black tracking-wider text-indigo-700">COMPLIANCE V2</span>
           <div className="mt-1 text-[17px] font-black text-slate-900">Compliance Module</div>
-          <div className="text-[12px] text-slate-500"><span>4 areas</span> · <span>11 functions</span></div>
+          <div className="text-[12px] text-slate-500"><span>4 areas</span> · <span>12 functions</span></div>
         </div>
         <button onClick={() => setCollapsed(true)} className="hidden rounded-lg p-1 text-slate-400 hover:bg-slate-100 md:block" aria-label="Collapse"><ChevronsLeft size={18} /></button>
       </div>
@@ -937,6 +963,7 @@ export default function Compliance({ onBack }) {
       case "environment": return <Inspections {...p} category="Environment" title="Environment" sub="Recurring inspection plans — chemicals, wastewater, waste, air and noise" />;
       case "technical": return <Inspections {...p} category="Technical" title="Technical" sub="Recurring inspection plans — electrical, boiler, compressors, generator, lift" />;
       case "visit-details": return <VisitDetails {...p} />;
+      case "audit-documents": return <AuditDocs items={st.items} t={t} api={AUDIT_API} />;
       default: return <Overview F={F} t={t} go={go} />;
     }
   })();
@@ -954,6 +981,7 @@ export default function Compliance({ onBack }) {
               <div className="min-w-0 flex-1">
                 <div className="text-[11px] font-black tracking-wider text-indigo-700">COMPLIANCE</div>
                 <h1 className="text-2xl font-black leading-tight">{fn ? FN[fn].label : "Compliance Overview"}</h1>
+                {fn === "audit-documents" && <p className="mt-1 max-w-3xl text-[14px] text-slate-600">Document library sorted by standard, audit evidence readiness and factory ↔ auditor communication.</p>}
                 {!fn && <p className="mt-1 max-w-3xl text-[14px] text-slate-600">Audit management, legal requirements and certificates, inspections and factory visits in one place — what needs action now and what is coming in the next 60 days.</p>}
               </div>
               <button onClick={() => load(true)} className="mt-1 rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50" aria-label="Refresh"><RefreshCw size={15} className={st.loading ? "animate-spin" : ""} /></button>

@@ -6,7 +6,10 @@
  *   PATCH { id, ...fields }  → { ok, item }           edit a record
  *   DELETE ?id=              → { ok }                 remove a record
  *
- * Kinds: audit (Audit Schedule) · program (Audit Program) · finding (CAP) · certificate · legal (Legal
+ * PATCH { ops: [{ id, ...fields }] } → { ok, items }  several edits at once (Control Audit Document's AI evidence check)
+ *
+ * Kinds: audit_req · audit_doc · audit_msg (Control Audit Document: requirements, Document Library, messages) ·
+ * audit (Audit Schedule) · program (Audit Program) · finding (CAP) · certificate · legal (Legal
  * Register) · ministry (Ministry / Supplier) · inspection (H&S / Environment / Technical plans) · visit
  * (Factory Visit) · event (Compliance Calendar reminders).
  * Seeded on first read with simulated TEST FACTORY CO LTD records, dated relative to the seed day — generic
@@ -15,15 +18,16 @@
  */
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongo";
+import { auditDocSeed } from "./audit-docs-seed";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const KINDS = ["audit", "program", "finding", "certificate", "legal", "ministry", "inspection", "visit", "event"] as const;
+const KINDS = ["audit", "program", "finding", "certificate", "legal", "ministry", "inspection", "visit", "event", "audit_req", "audit_doc", "audit_msg"] as const;
 type Kind = (typeof KINDS)[number];
 type Rec = Record<string, unknown> & { id: string; kind: Kind };
 
-const SEED_VERSION = 1;
+const SEED_VERSION = 2; // v2 (2026-12-22): Control Audit Document — audit_req · audit_doc · audit_msg
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 /** Today in Phnom Penh (UTC+7). */
@@ -169,6 +173,8 @@ function seed(t: string): Rec[] {
     { visitor_org: "Brand E", type: "Buyer", purpose: "New season onboarding visit", host: "Keo Kanha (GM office)", date: d(40), status: "Upcoming", report: "Not needed" },
   ]);
 
+  for (const g of auditDocSeed(d)) add(g.kind as Kind, g.list);
+
   add("event", [
     { title: "Fire drill — all buildings", date: d(14), category: "Drill", note: "Twice a year; Fire Police to witness" },
     { title: "Seniority indemnity payment", date: d(10), category: "Labour", note: "Paid with December final settlement" },
@@ -194,7 +200,7 @@ async function ensureSeeded(c: Awaited<ReturnType<typeof col>>) {
   await meta.updateOne({ _id: "seed" }, { $set: { v: SEED_VERSION, at: t } }, { upsert: true });
 }
 
-const NUM_KEYS = new Set(["frequency", "failed_items"]);
+const NUM_KEYS = new Set(["frequency", "failed_items", "size"]);
 /** Clean the editable fields of a body: short strings, small numbers, string lists; never id / kind / _id / $keys. */
 function clean(b: Record<string, unknown>) {
   const out: Record<string, unknown> = {};
@@ -240,6 +246,17 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return bad("Bad request."); }
+  if (Array.isArray(b.ops)) {
+    const ops = (b.ops as Record<string, unknown>[]).filter((o) => o && typeof o.id === "string").slice(0, 200);
+    if (!ops.length) return bad("Bad request.");
+    try {
+      const c = await col();
+      const now = new Date();
+      await c.bulkWrite(ops.map((o) => ({ updateOne: { filter: { id: String(o.id).slice(0, 60) }, update: { $set: { ...clean(o), updatedAt: now } } } })) as never, { ordered: false });
+      const items = await c.find({ id: { $in: ops.map((o) => String(o.id).slice(0, 60)) } }, { projection: { _id: 0, createdAt: 0 } }).toArray();
+      return NextResponse.json({ ok: true, items });
+    } catch (err) { return fail(err); }
+  }
   const id = typeof b.id === "string" ? b.id.slice(0, 60) : "";
   if (!id) return bad("Bad request.");
   try {

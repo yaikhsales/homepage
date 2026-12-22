@@ -11,6 +11,7 @@
  *    if the M4 is busy, the Compliance + ESG overview answers. All data is fake demo data. */
 import { BASE, getJ, localizeLabels } from "../pa-skill-kit";
 import { tr, csrLang } from "./csr-i18n";
+import { readiness as auditReadiness, priorityActions, PROBLEM } from "../../csr/auditReadiness";
 
 const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const num = (v, dd = 0) => (typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: dd }) : v == null || v === "" ? "—" : String(v));
@@ -231,6 +232,31 @@ const SK = {
     const vend = [...new Map((v.rows || []).filter((r) => r.vendor_status && r.vendor_status !== "qualified").map((r) => [r.vendor, `${r.vendor} · ${r.vendor_status}`])).values()];
     return { text: `🧪 **${tr(L, "chemTitle", { n: S(v, "Chemicals"), p: S(v, "Production chemicals"), m: S(v, "Eco-passport missing"), low: S(v, "Low stock"), v: S(v, "Vendors not fully qualified") })}**\n\n${tr(L, "chemMissing")}:\n${bullets(L, miss)}\n\n${tr(L, "chemVendor")}:\n${bullets(L, vend)}`, fn: "ESG · Chemical", path: "/esg?tab=chemical" };
   },
+  /* Control Audit Document (same rules as the page: csr/auditReadiness.js) */
+  async adReady(L, q) {
+    const c = await compliance(); const r = await getJ("/api/compliance", 30e3);
+    const R = auditReadiness(r?.ok ? r.items || [] : [], c.t);
+    const a = R.audits.find((x) => x.k === stdIn(q));
+    if (a) {
+      const g = priorityActions(a).map((x) => `${x.risk} · ${PROBLEM[x.k].label}: ${x.reqs.length} (${x.reqs.slice(0, 3).map((y) => y.clause).join(", ")}${x.reqs.length > 3 ? " …" : ""})`);
+      return { text: `📁 **${tr(L, "adStd", { s: a.k, p: a.pct, c: a.complete, n: a.total })}**\n• ${tr(L, "adKpi", { m: a.missing, nc: a.count.nc, w: a.work, o: a.outDocs, v: a.verified })}\n\n${tr(L, "adPrio")}:\n${bullets(L, g)}`, fn: "Control Audit Document", path: `${C}/audit-documents?tab=readiness&audit=${encodeURIComponent(a.k)}` };
+    }
+    const rows = R.audits.map((x) => `${x.k} ${x.pct}% (${x.complete}/${x.total}) · ${tr(L, "adRow", { m: x.missing, w: x.work })}`);
+    return { text: `📁 **${tr(L, "adTitle", { p: R.pct, c: R.complete, n: R.total })}**\n• ${tr(L, "adAll", { m: R.missing, o: R.outOfDateDocs.length, d: R.docs.length, u: R.uncategorised.length })}\n\n${bullets(L, rows, 12)}`, fn: "Control Audit Document", path: `${C}/audit-documents?tab=readiness` };
+  },
+  async adMissing(L, q) {
+    const c = await compliance(); const r = await getJ("/api/compliance", 30e3);
+    const R = auditReadiness(r?.ok ? r.items || [] : [], c.t);
+    const s = stdIn(q);
+    const list = R.reqs.filter((x) => (x.problem === "nc" || x.problem === "noAttach" || x.problem === "noIssue") && (!s || x.std === s));
+    return { text: `📁 **${tr(L, "adMissTitle", { s: s || tr(L, "adAllAudits"), n: list.length })}**\n${bullets(L, list.map((x) => `${x.std} ${x.clause} · ${clip(x.question, 70)} · ${PROBLEM[x.problem].label}`), 10)}`, fn: "Control Audit Document", path: `${C}/audit-documents?tab=readiness${s ? `&audit=${encodeURIComponent(s)}` : ""}` };
+  },
+  async adOutDocs(L) {
+    const c = await compliance(); const r = await getJ("/api/compliance", 30e3);
+    const R = auditReadiness(r?.ok ? r.items || [] : [], c.t);
+    const list = R.outOfDateDocs.map((d) => `${d.name} · ${d.std} · ${d.expires ? `${tr(L, "expired")} ${d.expires}` : `${d.doc_date}`}`);
+    return { text: `📁 **${tr(L, "adOutTitle", { n: list.length, u: R.uncategorised.length })}**\n${bullets(L, list, 10)}`, fn: "Control Audit Document", path: `${C}/audit-documents` };
+  },
   async alerts(L, q) {
     const s = await post("/api/m1/pa/skills", { pa: "csr" });
     const al = s?.alerts || [];
@@ -242,10 +268,15 @@ const SK = {
   },
 };
 
+const stdIn = (q) => { const t = String(q || "").toLowerCase(); const m = t.match(/\b(gmp|ilo|wrap|bsci|grs|higg|bpaf)\b|(?:iso ?)?(9001|14001|45001)/); return m ? (m[1] ? m[1].toUpperCase() : `ISO ${m[2]}`) : ""; };
+
 /* Question → skill. Words in English, Khmer, Chinese, Vietnamese, Tagalog and Malay; the first match wins. */
 const ROUTES = [
   ["alerts", /^environmental alerts$|\balerts?\b|warning|ការជូនដំណឹង|ការព្រមាន|警报|预警|告警|cảnh báo|babala|alerto|amaran/],
   ["auditAction", /^compliance audits$/],
+  ["adOutDocs", /(out.?of.?date|outdated|expired|old) (documents?|docs?|files?|evidence)|documents? (are |is )?out of date|ឯកសារ.*(ហួស|ផុត)|过期(的)?(文件|文档|证据)|(tài liệu|hồ sơ).*(hết hạn|quá hạn|cũ)|(lumang|expired na) (dokumento|file)|dokumen.*(lapuk|tamat|luput)/],
+  ["adMissing", /missing evidence|no evidence|without evidence|evidence (is )?missing|no attachment|ខ្វះភស្តុតាង|គ្មានភស្តុតាង|缺(少)?证据|无证据|没有证据|thiếu bằng chứng|chưa có bằng chứng|walang ebidensya|kulang.{0,12}ebidensya|tiada bukti|kurang bukti/],
+  ["adReady", /readiness|evidence|audit doc|document library|control audit|ready for (the |an )?audit|audit ready|ការត្រៀម|ភស្តុតាង|准备度|就绪|证据|文件库|审核文件|sẵn sàng|bằng chứng|kahandaan|ebidensya|kesediaan|bukti/],
   ["questionBank", /question bank|digital audit|\bwrap\b|bsci|higg|\bilo\b|\bgmp\b|ធនាគារសំណួរ|题库|ngân hàng câu hỏi|bank soalan/],
   ["sixS", /\b[5-8]s\b|housekeeping|សណ្តាប់ធ្នាប់|整理整顿|vệ sinh công nghiệp|kalinisan|kebersihan/],
   ["calendar", /calendar|renewals? (in|within|next|due)|ប្រតិទិន|日历|日程|lịch tuân thủ|kalendaryo|kalendar/],
@@ -300,7 +331,7 @@ async function askM4(question, facts, lang, history, ms) {
 
 /** Every CSR figure in one FACTS block, for questions no skill covers (the M4 words the answer). */
 async function allFacts() {
-  const keys = ["compOverview", "certificates", "audits", "caps", "inspections", "legal", "visits", "calendar", "esg", "energy", "air", "water", "waste", "chemical"];
+  const keys = ["compOverview", "adReady", "certificates", "audits", "caps", "inspections", "legal", "visits", "calendar", "esg", "energy", "air", "water", "waste", "chemical"];
   const parts = await Promise.all(keys.map((k) => SK[k]("en", "").catch(() => null)));
   return parts.filter(Boolean).map((p) => p.text.replace(/\*\*/g, "")).join("\n\n").slice(0, 8500);
 }

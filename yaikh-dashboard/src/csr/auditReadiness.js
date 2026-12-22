@@ -1,0 +1,161 @@
+// Compliance › Control Audit Document — the rules, shared by the page (csr/AuditDocs.js) and the CSR PA
+// (chatbot/CSR-PA/csr-skills.js) so both always show the same figures.
+//   • A document is evidence for a requirement when it is filed under the requirement's standard with the
+//     requirement's clause, or when the requirement lists it in `docs` (attached by hand).
+//   • Each requirement is counted once, under its most serious problem (PROBLEMS order below).
+//   • Readiness % = complete requirements (verified + complete-not-verified) ÷ all requirements. Not an audit score.
+//   • The categoriser files an upload by keyword rules per standard and clause (no outside AI).
+
+export const STANDARDS = [
+  { k: "GMP", folder: "GMP", full: "Good Manufacturing Practice", hint: "gmp good manufacturing needle metal sharp quality inspection aql pest calibration" },
+  { k: "ILO", folder: "ILO", full: "ILO labour standards", hint: "ilo labour payroll wage overtime payslip contract seniority union harassment age working hours" },
+  { k: "WRAP", folder: "WRAP", full: "WRAP 12 principles", hint: "wrap principle forced labour security" },
+  { k: "BSCI", folder: "BSCI", full: "amfori BSCI", hint: "bsci amfori remuneration precarious" },
+  { k: "GRS", folder: "GRS", full: "Global Recycled Standard", hint: "grs recycled transaction certificate" },
+  { k: "HIGG", folder: "HIGG FEM", full: "Higg Facility Environmental Module", hint: "higg fem environment energy water wastewater waste chemical sds mrsl emission" },
+  { k: "BPAF", folder: "BPAF", full: "Building, fire & electrical safety", hint: "bpaf building structural fire alarm electrical panel emergency exit" },
+  { k: "ISO 9001", folder: "ISO 9001", full: "Quality Management", hint: "iso 9001 quality manual procedure shortage overage nonconforming calibration internal audit document control" },
+  { k: "ISO 14001", folder: "ISO 14001", full: "Environmental Management", hint: "iso 14001 environmental compliance obligation aspect" },
+  { k: "ISO 45001", folder: "ISO 45001", full: "Occupational Health & Safety", hint: "iso 45001 hazard risk incident accident occupational" },
+];
+export const FOLDER_ORDER = ["ISO 9001", "ISO 14001", "ISO 45001", "HIGG", "WRAP", "BSCI", "GRS", "ILO", "GMP", "BPAF"];
+export const stdOf = (k) => STANDARDS.find((s) => s.k === k);
+
+// most serious first · tone: risk chip
+export const PROBLEMS = [
+  { k: "nc", label: "Potential NC", risk: "Critical", group: "missing", dot: "bg-rose-700", title: (n) => `${n} requirement${n === 1 ? "" : "s"} flagged as a potential non-conformity`, fix: "Open the requirement, add the corrective action and the evidence that closes it." },
+  { k: "noAttach", label: "No attachment", risk: "Critical", group: "missing", dot: "bg-rose-500", title: (n) => `${n} requirement${n === 1 ? "" : "s"} with no evidence attached`, fix: "Upload the policy, record or photo that proves the requirement is met." },
+  { k: "outOfDate", label: "Out of date", risk: "High", group: "work", dot: "bg-orange-500", title: (n) => `${n} requirement${n === 1 ? "" : "s"} with out-of-date evidence`, fix: "Replace the expired or older-than-a-year document with the current one." },
+  { k: "noLegal", label: "No legal reference", risk: "High", group: "work", dot: "bg-orange-500", title: (n) => `${n} requirement${n === 1 ? "" : "s"} without a legal reference`, fix: "Add the law, Prakas or convention article the requirement comes from." },
+  { k: "noExpl", label: "No explanation", risk: "Medium", group: "work", dot: "bg-amber-500", title: (n) => `${n} requirement${n === 1 ? "" : "s"} without an explanation`, fix: "Write two lines on how the factory meets the requirement." },
+  { k: "noSource", label: "No source consulted", risk: "Medium", group: "work", dot: "bg-amber-500", title: (n) => `${n} requirement${n === 1 ? "" : "s"} with no source consulted`, fix: "Name where the legal reference was checked (legal register, ministry, lawyer)." },
+  { k: "review", label: "Needs review", risk: "Medium", group: "work", dot: "bg-orange-400", title: (n) => `${n} requirement${n === 1 ? "" : "s"} waiting for review`, fix: "Check the attached evidence still answers the question and mark it reviewed." },
+  { k: "lawOnly", label: "Law only", risk: "Medium", group: "work", dot: "bg-orange-400", title: (n) => `${n} requirement${n === 1 ? "" : "s"} backed by a law only`, fix: "Add a factory record that shows the law is applied." },
+  { k: "noIssue", label: "No issue title", risk: "Medium", group: "work", dot: "bg-yellow-400", title: (n) => `${n} finding${n === 1 ? "" : "s"} without an issue title`, fix: "Give the finding a short title so it can be tracked as a CAP." },
+  { k: "complete", label: "Complete, not verified", risk: "", group: "complete", dot: "bg-sky-500" },
+  { k: "verified", label: "Verified", risk: "", group: "complete", dot: "bg-emerald-500" },
+];
+export const PROBLEM = Object.fromEntries(PROBLEMS.map((p) => [p.k, p]));
+
+const dnum = (s) => (s ? Date.parse(String(s).slice(0, 10) + "T00:00:00Z") / 864e5 : NaN);
+export const docOutOfDate = (doc, t) => (doc.expires ? dnum(doc.expires) < dnum(t) : !!doc.doc_date && dnum(t) - dnum(doc.doc_date) > 365);
+
+export const evidenceOf = (req, docs) => docs.filter((d) => (d.std === req.std && (d.clauses || []).includes(req.clause)) || (req.docs || []).includes(d.id));
+
+/** The most serious problem of one requirement (a PROBLEMS key). */
+export function problemOf(req, ev, t) {
+  if (req.nc) return req.issue_title ? "nc" : "noIssue";
+  if (!ev.length) return req.legal_ref && req.law_only ? "lawOnly" : "noAttach";
+  if (!ev.some((d) => !docOutOfDate(d, t))) return "outOfDate";
+  if (req.needs_legal && !req.legal_ref) return "noLegal";
+  if (req.needs_explanation && !req.explanation) return "noExpl";
+  if (req.legal_ref && !req.source) return "noSource";
+  if (req.reviewed === false || req.ai_status === "not_relevant") return "review";
+  return req.ai_status === "verified" ? "verified" : "complete";
+}
+
+/** Everything the readiness page and the PA show, from the compliance records. */
+export function readiness(items, t) {
+  const reqs = items.filter((x) => x.kind === "audit_req");
+  const docs = items.filter((x) => x.kind === "audit_doc");
+  const msgs = items.filter((x) => x.kind === "audit_msg");
+  const rows = reqs.map((r) => { const ev = evidenceOf(r, docs); return { ...r, ev, problem: problemOf(r, ev, t) }; });
+  const keys = [...STANDARDS.map((s) => s.k), ...new Set(reqs.map((r) => r.std).filter((k) => !stdOf(k)))];
+  const audits = keys.map((k, i) => {
+    const rs = rows.filter((r) => r.std === k);
+    const count = Object.fromEntries(PROBLEMS.map((p) => [p.k, rs.filter((r) => r.problem === p.k).length]));
+    const complete = count.verified + count.complete;
+    const missing = count.nc + count.noAttach;
+    const work = rs.length - complete - missing;
+    const sections = [...new Set(rs.map((r) => r.section))].map((s) => { const x = rs.filter((r) => r.section === s); const c = x.filter((r) => PROBLEM[r.problem].group === "complete").length; return { name: s, total: x.length, complete: c, pct: x.length ? Math.round((c / x.length) * 1000) / 10 : 0 }; });
+    const outDocs = docs.filter((d) => d.std === k && docOutOfDate(d, t)).length;
+    return { k, n: i + 1, name: k, full: stdOf(k)?.full || k, rows: rs, total: rs.length, count, complete, missing, work, outDocs, verified: count.verified, sections,
+      pct: rs.length ? Math.round((complete / rs.length) * 1000) / 10 : 0 };
+  }).filter((a) => a.total);
+  const all = rows.length;
+  const allComplete = audits.reduce((s, a) => s + a.complete, 0);
+  const outOfDateDocs = docs.filter((d) => d.std && docOutOfDate(d, t));
+  return {
+    reqs: rows, docs, msgs, audits,
+    total: all, complete: allComplete, missing: audits.reduce((s, a) => s + a.missing, 0), work: audits.reduce((s, a) => s + a.work, 0),
+    pct: all ? Math.round((allComplete / all) * 1000) / 10 : 0, outOfDateDocs, uncategorised: docs.filter((d) => !d.std),
+  };
+}
+
+/** Priority actions for one audit: requirements grouped by problem, highest risk first. */
+export function priorityActions(audit) {
+  const RANK = { Critical: 0, High: 1, Medium: 2 };
+  return PROBLEMS.filter((p) => p.risk).map((p) => ({ ...p, reqs: audit.rows.filter((r) => r.problem === p.k) })).filter((g) => g.reqs.length)
+    .sort((a, b) => RANK[a.risk] - RANK[b.risk] || b.reqs.length - a.reqs.length);
+}
+
+/** Library folders: per standard, the files, and coverage = requirements with in-date evidence ÷ requirements. */
+export function folders(R, t) {
+  const out = FOLDER_ORDER.map((k) => {
+    const s = stdOf(k); const files = R.docs.filter((d) => d.std === k); const rs = R.reqs.filter((r) => r.std === k);
+    const covered = rs.filter((r) => r.ev.some((d) => !docOutOfDate(d, t))).length;
+    const stale = files.some((d) => docOutOfDate(d, t));
+    return { k, label: s.folder, full: s.full, files, total: rs.length, covered, pct: rs.length ? Math.round((covered / rs.length) * 100) : 0, mixed: stale && files.some((d) => !docOutOfDate(d, t)) };
+  });
+  out.push({ k: "", label: "Uncategorised", full: "Not matched to a standard yet", files: R.uncategorised, total: 0, covered: 0, pct: 0, mixed: false });
+  return out;
+}
+
+// ───────────── categoriser: file name + text → standard and clauses (keyword rules, no outside AI) ─────────────
+const STOP = new Set(["and", "the", "for", "with", "from", "all", "are", "has", "have", "does", "every", "into", "2025", "2026", "2027", "kh-en", "pdf", "docx", "xlsx"]);
+const SHORT = new Set(["aql", "sds", "fdc", "udc", "mrsl", "ilo", "gmp", "grs", "fem", "wrap", "bsci", "bpaf", "iso", "kwh"]);
+const toks = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9.\- ]+/g, " ").split(/[\s\-_.]+/).filter((w) => w && !STOP.has(w) && (w.length >= 4 || SHORT.has(w) || /^\d{4,5}$/.test(w)));
+
+export function categorise(name, text, reqs) {
+  const words = new Set(toks(`${name} ${text}`));
+  const hay = `${name} ${text}`.toLowerCase();
+  let best = null;
+  for (const s of STANDARDS) {
+    let score = 0;
+    if (hay.includes(s.k.toLowerCase())) score += 4; // "iso 9001", "wrap", "bsci" in the name or text
+    if (s.k.startsWith("ISO") && hay.includes(s.k.slice(4))) score += 3; // "9001" alone
+    for (const w of new Set(toks(s.hint))) if (words.has(w)) score += 1;
+    const clauses = [];
+    for (const r of reqs.filter((x) => x.std === s.k)) {
+      const kw = toks(r.kw); const hit = kw.filter((w) => words.has(w)).length;
+      if (hit) { score += hit; clauses.push([r.clause, hit / kw.length + hit]); }
+    }
+    clauses.sort((a, b) => b[1] - a[1]);
+    if (!best || score > best.score) best = { std: s.k, score, clauses: clauses.slice(0, 3).map((c) => c[0]) };
+  }
+  return best && best.score >= 3 ? best : { std: "", score: best?.score || 0, clauses: [] };
+}
+
+/** Text of a PDF in the browser: inflate its FlateDecode streams and read the (…) Tj / TJ strings. Best effort. */
+export async function pdfText(file, max = 4000) {
+  try {
+    const buf = new Uint8Array(await file.slice(0, 3 * 1024 * 1024).arrayBuffer());
+    const bin = Array.from(buf.subarray(0, buf.length), (c) => String.fromCharCode(c)).join("");
+    const out = [];
+    const take = (s) => { const m = s.match(/\((?:\\.|[^\\)])*\)\s*T[jJ]|\[(?:[^\]])*\]\s*TJ/g) || []; for (const x of m) out.push(x.replace(/\)\s*-?\d+(\.\d+)?\s*\(/g, "").replace(/^\[|\]\s*TJ$|\s*T[jJ]$/g, "").replace(/[()]/g, "").replace(/\\(\d{3})/g, (_, o) => String.fromCharCode(parseInt(o, 8))).replace(/\\(.)/g, "$1")); };
+    take(bin);
+    const re = /stream\r?\n/g; let m; let n = 0;
+    while ((m = re.exec(bin)) && n < 40 && out.join(" ").length < max) {
+      const start = m.index + m[0].length; const end = bin.indexOf("endstream", start); if (end < 0) break;
+      n += 1;
+      if (typeof DecompressionStream === "undefined") break;
+      try {
+        const ds = new DecompressionStream("deflate");
+        const txt = await new Response(new Blob([buf.subarray(start, end)]).stream().pipeThrough(ds)).arrayBuffer();
+        take(Array.from(new Uint8Array(txt), (c) => String.fromCharCode(c)).join(""));
+      } catch { /* not a deflate stream */ }
+      re.lastIndex = end;
+    }
+    return out.join(" ").replace(/\s+/g, " ").trim().slice(0, max);
+  } catch { return ""; }
+}
+
+/** AI evidence check (deterministic): per requirement with evidence — present, in date, about the requirement. */
+export function evidenceCheck(audit, t) {
+  return audit.rows.filter((r) => r.ev.length).map((r) => {
+    const fresh = r.ev.filter((d) => !docOutOfDate(d, t));
+    const kw = toks(r.kw);
+    const relevant = fresh.some((d) => (d.std === r.std && (d.clauses || []).includes(r.clause)) || kw.some((w) => toks(`${d.name} ${d.extract || ""}`).includes(w)));
+    return { id: r.id, ai_status: fresh.length && relevant ? "verified" : fresh.length ? "not_relevant" : "out_of_date", ai_at: t };
+  });
+}
