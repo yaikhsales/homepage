@@ -201,18 +201,18 @@ const OrgChartPastel = forwardRef(function OrgChartPastel({ t, focus, side, show
           const dot = statusOf(p);
           return (
             <div key={c.id} className="absolute" style={{ left: c.x, top: c.y, width: W, height: H }} onMouseEnter={() => setHover(c.id)} onMouseLeave={() => setHover((h) => (h === c.id ? null : h))}>
+              <button onClick={() => onPerson(p)} className={`relative w-full h-full rounded-xl text-left px-4 pt-8 pb-2 shadow-sm hover:shadow-md transition ${hit ? "ring-4 ring-blue-500" : ""}`} style={{ background: st.bg, color: st.fg }} title={`${p.name_en} · ${titleOf(p)}`}>
+                <span className="absolute right-3 top-2 text-[11px] font-semibold opacity-80 tabular-nums">{p.no}</span>
+                <b className="block text-[15px] leading-tight uppercase truncate font-semibold tracking-wide">{p.name_en}</b>
+                <span className="block text-[12px] leading-tight mt-1 truncate opacity-90">{titleOf(p)}</span>
+              </button>
               {/* avatar tab on the top-left edge */}
-              <div className="absolute rounded-full flex items-center justify-center" style={{ left: 18, top: -TAB, width: 2 * TAB + 6, height: 2 * TAB + 6, background: st.bg }}>
+              <div className="absolute z-[5] rounded-full flex items-center justify-center pointer-events-none" style={{ left: 18, top: -TAB, width: 2 * TAB + 6, height: 2 * TAB + 6, background: st.bg }}>
                 <span className="relative w-9 h-9 rounded-full bg-white/80 flex items-center justify-center text-[12px] font-black" style={{ color: st.fg }}>
                   {initials(p.name_en)}
                   <i className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ring-white" style={{ background: DOT[dot] }} title={LABEL[dot]} />
                 </span>
               </div>
-              <button onClick={() => onPerson(p)} className={`relative w-full h-full rounded-xl text-left px-4 pt-6 pb-2 shadow-sm hover:shadow-md transition ${hit ? "ring-4 ring-blue-500" : ""}`} style={{ background: st.bg, color: st.fg }} title={`${p.name_en} · ${titleOf(p)}`}>
-                <span className="absolute right-3 top-2 text-[11px] font-semibold opacity-80 tabular-nums">{p.no}</span>
-                <b className="block text-[15px] leading-tight uppercase truncate font-semibold tracking-wide">{p.name_en}</b>
-                <span className="block text-[12px] leading-tight mt-1 truncate opacity-90">{titleOf(p)}</span>
-              </button>
               {total > 0 && (
                 <button onClick={(e) => { e.stopPropagation(); onToggle(c.id, shown === total); }} className={`absolute left-1/2 -translate-x-1/2 -bottom-3 z-10 min-w-[26px] h-[26px] px-1.5 rounded-full text-[11px] font-black text-white flex items-center justify-center shadow ring-2 ${dark ? "ring-slate-900" : "ring-white"} ${shown === total ? "bg-blue-700" : "bg-blue-500 hover:bg-blue-600"}`} title={shown === total ? "Close this team" : `Open ${total} direct reports`}>
                   {total}
