@@ -44,6 +44,8 @@ export async function GET(request: Request) {
       attendDays: Array.isArray(r.attendDays) && r.attendDays.length ? r.attendDays : r.chosenDate ? [r.chosenDate] : [],
       note: r.note || "",
       checkInCode: r.checkInCode || "",
+      emailStatus: r.confirmEmail?.sentAt ? "sent" : r.confirmEmail?.error || "",
+      telegramStatus: r.confirmTelegram?.sentAt ? "sent" : r.confirmTelegram?.error || "",
       status: r.status || "new",
       createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : "",
     }));

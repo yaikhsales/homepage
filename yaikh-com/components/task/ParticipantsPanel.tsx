@@ -21,6 +21,8 @@ type Registration = {
   contactMethod?: string;
   contactVia?: string[];
   checkInCode?: string;
+  emailStatus?: string;
+  telegramStatus?: string;
   attendDays?: string[];
   chosenDate?: string;
   createdAt?: string;
@@ -171,6 +173,16 @@ export function ParticipantsPanel({ events }: { events: EventLite[] }) {
                           {detail[v] || "—"}
                         </div>
                       ))}
+                      {(r.emailStatus || r.telegramStatus) && (
+                        <div className="mt-1 flex flex-wrap gap-1 text-[11px]">
+                          {[["✉", r.emailStatus], ["✈", r.telegramStatus]].filter(([, st]) => st).map(([icon, st]) => (
+                            <span key={icon} title={st}
+                              className={`rounded px-1.5 py-0.5 ${st === "sent" ? "bg-green-100 text-green-800" : "bg-red-50 text-red-700"}`}>
+                              {icon} {st === "sent" ? "sent" : st === "not_configured" ? "not set up" : st === "no_telegram" ? "no Telegram" : "failed"}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </td>
                     <td className="py-2 px-3 text-gray-700">
                       {ev ? (

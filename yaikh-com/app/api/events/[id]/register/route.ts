@@ -15,6 +15,7 @@ import { ObjectId } from "mongodb";
 import { randomBytes } from "crypto";
 import { getDb } from "@/lib/mongo";
 import { sendEventConfirmation } from "@/lib/event-email";
+import { sendEventTelegram } from "@/lib/event-telegram";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 
@@ -209,6 +210,17 @@ export async function POST(request: Request, { params }: { params: { id: string 
           .then((confirmEmail) => regs.updateOne({ _id: saved._id }, { $set: { confirmEmail } }))
           .catch(() => {});
       }
+    }
+
+    // Telegram confirmation from the TexLink account (user API, not a bot):
+    // to the @username / number they gave, else to their phone number if it
+    // has Telegram. Not awaited; queued and paced inside sendEventTelegram.
+    const tgTo = telegram || (contactVia.includes("phone") ? phone : "");
+    if (tgTo) {
+      const id = inserted.insertedId;
+      void sendEventTelegram({ to: tgTo, name, code: checkInCode, day: date, event: event as never })
+        .then((confirmTelegram) => regs.updateOne({ _id: id }, { $set: { confirmTelegram } }))
+        .catch(() => {});
     }
 
     return NextResponse.json({ ok: true, registered: true, attendDays, checkInCode, name });

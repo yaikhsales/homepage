@@ -19,7 +19,7 @@ const nextConfig = {
   // (used by /api/pdf for server-side PDF generation in the absorbed
   // yai-plan portal).
   experimental: {
-    serverComponentsExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
+    serverComponentsExternalPackages: ["@sparticuz/chromium", "puppeteer-core", "telegram"],
     // instrumentation.ts warms the first API routes at server start (Payroll Management feed, attendance payroll)
     instrumentationHook: true,
   },
