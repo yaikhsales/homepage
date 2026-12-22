@@ -14,13 +14,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, ChevronRight, ExternalLink, Users, LayoutGrid, Search, X, Minus, Plus, Maximize2, SlidersHorizontal, ArrowLeft, Check, MessageCircle } from "lucide-react";
+import { ChevronDown, ChevronRight, ExternalLink, Users, LayoutGrid, Search, X, Minus, Plus, Maximize2, SlidersHorizontal, ArrowLeft, Check, MessageCircle, Sun, Moon } from "lucide-react";
 import { NAV_BOTTOM } from "../components/ScreenTop";
 import { post, num, GROUP, Person, RoleIcon, Chip } from "./hr";
 import { HrViewSelect } from "./hr-bar";
 import { buildTree, subtree } from "../yhr/org-tree";
 import { useWorkforce, useMonthLeave, toUnit, titleOf, PersonPopup, initials } from "../yhr/org-chart-kit";
-import OrgChartDark, { BAND_STYLE } from "./org-chart-dark";
+import { BAND_STYLE } from "./org-chart-dark";
+import OrgChartPastel from "./org-chart-pastel";
 import { EmployeeDrawer } from "../yhr/EmployeeMaster";
 import OrgTree, { defaultOpen } from "./OrgTree";
 import SewingQualityRoles from "./SewingQualityRoles";
@@ -109,6 +110,15 @@ const OrgChart = () => {
   const [q, setQ] = useState("");
   const [foldPref, setFoldPref] = useState(null);
   const [collapsed, setCollapsed] = useState(() => new Set());
+  const [openSet, setOpenSet] = useState(() => new Set());
+  const [shutSet, setShutSet] = useState(() => new Set());
+  const [showAll, setShowAll] = useState(false);
+  const [darkCanvas, setDarkCanvas] = useState(() => { try { return localStorage.getItem("org-chart-theme") === "dark"; } catch (e) { return false; } });
+  const toggleTheme = () => setDarkCanvas((v) => { try { localStorage.setItem("org-chart-theme", v ? "light" : "dark"); } catch (e) { /* storage blocked */ } return !v; });
+  const onTeam = useCallback((id, isOpen) => {
+    setOpenSet((o) => { const n = new Set(o); if (isOpen) n.delete(id); else n.add(id); return n; });
+    setShutSet((c) => { const n = new Set(c); if (isOpen) n.add(id); else n.delete(id); return n; });
+  }, []);
   const [pop, setPop] = useState(null);
   const [drawer, setDrawer] = useState(null);
   const [userOpen, setUserOpen] = useState(false);
@@ -130,7 +140,7 @@ const OrgChart = () => {
   const s = q.trim().toLowerCase();
   const isHit = useCallback((p) => !!s && [p.name_en, p.name_kh, p.no, titleOf(p), p.dept, p.team].some((x) => String(x || "").toLowerCase().includes(s)), [s]);
   const fold = !s && (foldPref ?? leafCount > 40);
-  const pick = (v) => { setView(v); setFoldPref(null); setCollapsed(new Set()); };
+  const pick = (v) => { setView(v); setFoldPref(null); setCollapsed(new Set()); setOpenSet(new Set()); setShutSet(new Set()); setShowAll(false); };
   const onToggle = useCallback((id) => setCollapsed((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; }), []);
   const onQuick = (kind, p) => (kind === "leave" ? navigate(`/dashboard/hr-leave?emp=${encodeURIComponent(p.no)}&tab=me`) : kind === "profile" ? setDrawer(p) : setPop({ kind, person: p }));
   const counts = teamIds.reduce((c, id) => { const p = byNo.get(id); if (p) { const st = statusOn(p); c[st] = (c[st] || 0) + 1; } return c; }, {});
@@ -246,7 +256,8 @@ const OrgChart = () => {
         </div>
         {mode === "factory" && (
           <div className="shrink-0 flex items-center gap-1 max-md:basis-full max-md:justify-end">
-            {leafCount > 0 && <button onClick={() => setFoldPref(!fold)} className={`${tb} text-[11px] font-bold px-2.5 gap-1 ${fold ? "" : "border-sky-400/50 text-sky-200"}`} title="Fold or show staff and workers"><Users size={13} /> {fold ? <><span>Show staff</span> <b>{leafCount}</b></> : "Fold staff"}</button>}
+            <button onClick={() => setShowAll((v) => !v)} className={`${tb} text-[11px] font-bold px-2.5 gap-1 ${showAll ? "border-sky-400/50 text-sky-200" : ""}`} title="Open every team down to the workers, or close back to Supervisory"><Users size={13} /> {showAll ? "Fold staff" : <><span>Show staff</span> <b>{leafCount}</b></>}</button>
+            <button onClick={toggleTheme} className={`${tb} w-8`} title={darkCanvas ? "Light chart" : "Dark chart"} aria-label="Chart theme">{darkCanvas ? <Sun size={14} /> : <Moon size={14} />}</button>
             <button onClick={() => canvas.current?.zoomOut()} className={`${tb} w-8`} title="Zoom out"><Minus size={14} /></button>
             <button onClick={() => canvas.current?.fit()} className={`${tb} text-[11px] font-bold px-2.5 gap-1`} title="Fit the whole chart"><Maximize2 size={12} /> Fit</button>
             <button onClick={() => canvas.current?.zoomIn()} className={`${tb} w-8`} title="Zoom in"><Plus size={14} /></button>
@@ -258,9 +269,9 @@ const OrgChart = () => {
         <div className="flex-1 min-h-0 mx-2 md:mx-3 mb-2 md:mb-3 rounded-2xl border border-white/10 overflow-hidden">
           {wfErr && <div className="m-3 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3 text-sm text-rose-200">Could not load the organization. Reload to try again.</div>}
           {!wfErr && !t && <div className="text-center text-slate-500 text-sm py-10">Loading…</div>}
-          {t && <OrgChartDark ref={canvas} t={t} focus={focus} side={side} fold={fold} collapsed={collapsed} onToggle={onToggle} byNo={byNo} isHit={isHit} q={s} statusOf={statusOn}
-            onPerson={(p) => setDrawer(p)} onQuick={onQuick} onUnfold={() => setFoldPref(false)} deptLabel={deptLabel}
-            footer={(k) => <><b className="text-white">{teamIds.length}</b> people <span className="rounded-full border border-emerald-400/40 bg-emerald-500/10 text-emerald-300 px-1.5">Present {counts.present || 0}</span><span className="rounded-full border border-amber-400/40 bg-amber-500/10 text-amber-300 px-1.5">On leave {counts.leave || 0}</span><span className="rounded-full border border-rose-400/40 bg-rose-500/10 text-rose-300 px-1.5">Absent {counts.absent || 0}</span><span className="text-slate-500">· {Math.round(k * 100)}%</span></>} />}
+          {t && <OrgChartPastel ref={canvas} t={t} focus={focus} side={side} showAll={showAll} open={openSet} shut={shutSet} onToggle={onTeam} byNo={byNo} isHit={isHit} q={s} statusOf={statusOn} dark={darkCanvas}
+            onPerson={(p) => setDrawer(p)} onQuick={onQuick}
+            footer={(k) => <><b>{teamIds.length}</b> people <span className="rounded-full border border-emerald-400/50 bg-emerald-500/10 text-emerald-600 px-1.5">Present {counts.present || 0}</span><span className="rounded-full border border-amber-400/50 bg-amber-500/10 text-amber-600 px-1.5">On leave {counts.leave || 0}</span><span className="rounded-full border border-rose-400/50 bg-rose-500/10 text-rose-600 px-1.5">Absent {counts.absent || 0}</span><span className="opacity-60">· {Math.round(k * 100)}%</span></>} />} />}
         </div>
       ) : (
         <div className="flex-1 min-h-0 overflow-auto bg-slate-900 text-slate-200 px-3 md:px-5 py-3">
