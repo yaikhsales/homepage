@@ -207,6 +207,7 @@ const CFG = { pa: "ce", pageName: "CE — Industrial Engineering", T, vocab, rou
 export async function ceSkillAnswer(message, history, uiLang) {
   const raw = String(message || "").replace(/^\[Topic: ([^\]]+)\]\s*/, "$1 ").trim().toLowerCase();
   if (!route(raw) && (lang6(raw, uiLang) === "en" || /summari[sz]e|this page|ទំព័រនេះ|这个页面/.test(raw))) return null; // English page summaries and open questions stay with ce-pa.js
-  return skillAnswer(CFG, message, history, uiLang);
+  // "Versions to approve" is a CE question (Product Development), not the PA task list
+  return skillAnswer(CFG, String(message || "").replace(/\bto approve\b/i, "awaiting approval"), history, uiLang);
 }
 if (typeof window !== "undefined") window.__yaiCePa = { ask: (q, l) => ceSkillAnswer(q, [], l || "en"), route };
