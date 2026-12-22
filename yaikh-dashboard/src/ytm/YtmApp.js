@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Routes, Route, Navigate, NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import * as XLSX from "xlsx";
-import { LayoutGrid, BarChart3, Megaphone, Wrench, ShieldCheck, ClipboardList, FileText, Laptop, Settings2, Bell, RotateCcw, UserCircle2, Plus, Printer, Upload, Download, ThumbsUp, ThumbsDown, AlertTriangle, Search } from "lucide-react";
+import { Cog, LayoutGrid, BarChart3, Megaphone, Wrench, ShieldCheck, ClipboardList, FileText, Laptop, Settings2, Bell, RotateCcw, UserCircle2, Plus, Printer, Upload, Download, ThumbsUp, ThumbsDown, AlertTriangle, Search } from "lucide-react";
 import { useYtm, act, upsert, resetYtm, markSeen, ME, today0, ytmCounts } from "./ytmStore";
 import { SUB, SUBTYPES, SUPPLIERS, FACTORY } from "./ytmSeed";
 import { Page, Card, Badge, Mono, Btn, Field, Input, Sel, Modal, Kv, Stat, Empty, DataTable, useToast, KM, BASE, fmtT, exportRows, LangCtx } from "./ytmUi";
@@ -13,12 +13,13 @@ import * as M from "./YtmMain";
 import * as K from "./YtmMechanic";
 import * as R from "./YtmReports";
 import * as A from "./YtmAdmin";
+import * as MM from "./YtmMachineMgmt";
 import { usePaPageContext } from "../chatbot/page-context";
 import { useTranslation } from "../translate/TranslationContext";
 import { useYtmI18n } from "./ytmI18n";
 
 const NAV = [
-  ["", LayoutGrid, "Dashboard", "ផ្ទាំងគ្រប់គ្រង", "仪表板"], ["/tpm-management", ShieldCheck, "TPM Management", "ការគ្រប់គ្រង TPM", "TPM 管理"], ["/dashboard-analytics", BarChart3, "Dashboard Analytics", "ផ្ទាំងវិភាគ", "仪表板分析"],
+  ["", Cog, "Machine Management", "ការគ្រប់គ្រងម៉ាស៊ីន", "设备管理"], ["/dashboard", LayoutGrid, "Dashboard", "ផ្ទាំងគ្រប់គ្រង", "仪表板"], ["/tpm-management", ShieldCheck, "TPM Management", "ការគ្រប់គ្រង TPM", "TPM 管理"], ["/dashboard-analytics", BarChart3, "Dashboard Analytics", "ផ្ទាំងវិភាគ", "仪表板分析"],
   ["/reporter", Megaphone, "Reporter", "អ្នករាយការណ៍", "报告人"], ["/mechanic", Wrench, "Mechanic", "ជាងជួសជុល", "机修工"],
   ["/requests", ClipboardList, "Requests", "សំណើ", "申请"], ["/report", FileText, "Reports", "របាយការណ៍", "报告"],
   ["/pc-transfers", Laptop, "PC Transfers", "ផ្ទេរកុំព្យូទ័រ", "电脑调拨"], ["/administration", Settings2, "Administration", "រដ្ឋបាល", "管理"],
@@ -43,7 +44,7 @@ function TopNav({ lang, setLang }) {
           <button onClick={() => { setBell((b) => !b); setMe(false); }} className="relative p-2 rounded-md hover:bg-[#1e2c41]" aria-label="Notifications"><Bell size={18} />{unseen > 0 && <span className="absolute -top-0.5 -right-0.5 rounded-full bg-red-500 text-[10px] font-bold px-1.5">{unseen}</span>}</button>
           {bell && <div className="absolute right-0 mt-1 w-[300px] max-w-[88vw] rounded-xl bg-white text-slate-800 shadow-2xl border border-slate-200 z-[250]">
             <div className="flex items-center justify-between px-3 py-2 border-b"><b className="text-[13px]">Notifications</b><button className="text-[12px] text-orange-600" onClick={markSeen}>Mark all read</button></div>
-            <div className="max-h-80 overflow-y-auto">{s.notifications.slice(0, 8).map((n) => <button key={n.id} onClick={() => { setBell(false); markSeen(); nav(BASE + (n.link === "/" ? "" : n.link)); }} className={"w-full text-left px-3 py-2 text-[12.5px] border-b border-slate-100 hover:bg-orange-50 " + (n.seen ? "" : "bg-orange-50/60")}><div>{n.text}</div><div className="text-[11px] text-slate-400">{fmtT(n.at)}</div></button>)}</div>
+            <div className="max-h-80 overflow-y-auto">{s.notifications.slice(0, 8).map((n) => <button key={n.id} onClick={() => { setBell(false); markSeen(); nav(BASE + (n.link === "/" ? "/dashboard" : n.link)); }} className={"w-full text-left px-3 py-2 text-[12.5px] border-b border-slate-100 hover:bg-orange-50 " + (n.seen ? "" : "bg-orange-50/60")}><div>{n.text}</div><div className="text-[11px] text-slate-400">{fmtT(n.at)}</div></button>)}</div>
             <Link to={BASE + "/notifications"} onClick={() => setBell(false)} className="block text-center text-[12.5px] py-2 text-orange-600 font-semibold">See all</Link></div>}
         </div>
         <div className="relative">
@@ -158,7 +159,7 @@ function Plans() {
 // ---------- notifications, settings ----------
 function Notifications() {
   const s = useYtm(); const nav = useNavigate(); useEffect(() => { markSeen(); }, []);
-  return <Page crumbs={[["Notifications"]]} title="Notifications" km="ការជូនដំណឹង"><Card pad={false}>{s.notifications.map((n) => <button key={n.id} onClick={() => nav(BASE + (n.link === "/" ? "" : n.link))} className="w-full text-left px-4 py-3 border-b border-slate-100 hover:bg-orange-50 text-[13.5px]"><div>{n.text}</div><div className="text-[11.5px] text-slate-400">{fmtT(n.at)}</div></button>)}{!s.notifications.length && <Empty />}</Card></Page>;
+  return <Page crumbs={[["Notifications"]]} title="Notifications" km="ការជូនដំណឹង"><Card pad={false}>{s.notifications.map((n) => <button key={n.id} onClick={() => nav(BASE + (n.link === "/" ? "/dashboard" : n.link))} className="w-full text-left px-4 py-3 border-b border-slate-100 hover:bg-orange-50 text-[13.5px]"><div>{n.text}</div><div className="text-[11.5px] text-slate-400">{fmtT(n.at)}</div></button>)}{!s.notifications.length && <Empty />}</Card></Page>;
 }
 function SettingsPage() {
   const s = useYtm(); const [view, setView] = useState(null); const [toast, toastNode] = useToast();
@@ -167,14 +168,14 @@ function SettingsPage() {
     <Modal open={!!view} onClose={() => setView(null)} title={view?.title}>{view && <div className="text-[13.5px] text-slate-700 space-y-2"><p><b>{view.title}</b></p><ol className="list-decimal pl-5 space-y-1"><li>Line leader scans the machine QR and picks the problem — the dashboard shows Waiting Repair with a timer.</li><li>A mechanic accepts the job — status turns Repairing and the repair timer starts.</li><li>On finish the mechanic fills solution and conditions — downtime minutes are saved.</li><li>Routine maintenance: scan the QR, tick every checklist step, Complete.</li></ol></div>}</Modal>{toastNode}
   </Page>;
 }
-function NotFound() { return <Page crumbs={[["Not found"]]} title="Page not found"><Card><div className="py-8 text-center text-slate-600">This YTM page does not exist. <Link className="text-orange-600 font-semibold" to={BASE}>Back to the Dashboard</Link></div></Card></Page>; }
+function NotFound() { return <Page crumbs={[["Not found"]]} title="Page not found"><Card><div className="py-8 text-center text-slate-600">This YTM page does not exist. <Link className="text-orange-600 font-semibold" to={BASE}>Back to Machine Management</Link></div></Card></Page>; }
 
 // ---------- page context for the YTM PA ----------
 function PaContext() {
   const { pathname } = useLocation(); useYtm();
   const sub = pathname.replace(/^.*\/dashboard\/ytm\/?/, "");
   const c = ytmCounts();
-  usePaPageContext({ page: "YTM — " + (sub ? sub.split("/").map((x) => x.replace(/-/g, " ")).join(" › ") : "Dashboard"), summary: Object.entries(c).map(([k, v]) => `${k}: ${v}`).join(" · ") + ` (${FACTORY}, demo data in this browser)` });
+  usePaPageContext({ page: "YTM — " + (sub ? sub.split("/").map((x) => x.replace(/-/g, " ")).join(" › ") : "Machine Management"), summary: Object.entries(c).map(([k, v]) => `${k}: ${v}`).join(" · ") + ` (${FACTORY}, demo data in this browser)` });
   return null;
 }
 
@@ -196,7 +197,12 @@ export default function YtmApp() {
         <TopNav lang={lang} setLang={setLang} />
         <PaContext />
         <Routes>
-          {r("", <M.Dashboard />)}
+          {r("", <MM.MachineMgmtHub />)}
+          {r("dashboard", <M.Dashboard />)}
+          {r("machine-request", <MM.MachineRequest />)}
+          {r("needle-control", <MM.NeedleControl />)}
+          {r("spare-parts", <MM.SpareParts />)}
+          {r("purchase", <MM.Purchase />)}
           {r("dashboard-analytics", <R.DashboardAnalytics />)}
           {r("tpm-management", <M.TpmManagement />)}
           {r("line-layout", <M.LineLayout />)}

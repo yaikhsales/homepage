@@ -6,6 +6,106 @@ import { useEffect, useRef } from "react";
 import { SUBTYPES, TYPES, BUILDINGS } from "./ytmSeed";
 
 const RAW = `
+Machine Management|ការគ្រប់គ្រងម៉ាស៊ីន|设备管理|Quản lý máy|Pamamahala ng makina|Pengurusan mesin
+Machine layout|ប្លង់ម៉ាស៊ីន|设备布局|Sơ đồ máy|Layout ng makina|Susun atur mesin
+Machine request|សំណើម៉ាស៊ីន|设备申请|Yêu cầu máy|Kahilingan ng makina|Permintaan mesin
+Machine requests|សំណើម៉ាស៊ីន|设备申请|Yêu cầu máy|Mga kahilingan ng makina|Permintaan mesin
+Repair Machine|ជួសជុលម៉ាស៊ីន|设备维修|Sửa máy|Pag-aayos ng makina|Baiki mesin
+Routine Maintenance|ថែទាំប្រចាំ|例行保养|Bảo trì định kỳ|Regular na maintenance|Penyelenggaraan rutin
+Needle Control|ការគ្រប់គ្រងម្ជុល|针控管理|Kiểm soát kim|Kontrol ng karayom|Kawalan jarum
+Spare Parts|គ្រឿងបន្លាស់|备件|Phụ tùng|Mga piyesa|Alat ganti
+Spare part|គ្រឿងបន្លាស់|备件|Phụ tùng|Piyesa|Alat ganti
+Purchase|ការទិញ|采购|Mua hàng|Pagbili|Pembelian
+System Admin|រដ្ឋបាលប្រព័ន្ធ|系统管理|Quản trị hệ thống|System Admin|Pentadbir sistem
+Needle Control & Spare Parts|ម្ជុល និងគ្រឿងបន្លាស់|针控与备件|Kim & phụ tùng|Karayom at piyesa|Jarum & alat ganti
+Down now|ខូចឥឡូវនេះ|当前故障|Đang hỏng|Sira ngayon|Rosak sekarang
+PM due / late|PM ដល់ពេល / យឺត|保养到期/逾期|PM đến hạn / trễ|PM due / huli|PM tiba / lewat
+Needle alerts|ការជូនដំណឹងម្ជុល|针控警报|Cảnh báo kim|Alerto sa karayom|Amaran jarum
+Low spare parts|គ្រឿងបន្លាស់ទាប|备件不足|Phụ tùng thấp|Kulang na piyesa|Alat ganti rendah
+Open PRs|សំណើទិញបើក|未结采购申请|PR đang mở|Bukas na PR|PR terbuka
+New request|សំណើថ្មី|新申请|Yêu cầu mới|Bagong kahilingan|Permintaan baharu
+Requested|បានស្នើ|已申请|Đã yêu cầu|Hiniling|Diminta
+Mechanic Assigned|បានចាត់ជាង|已派机修|Đã giao thợ|May nakatalagang mekaniko|Mekanik ditugaskan
+Moved|បានផ្លាស់ទី|已搬移|Đã chuyển|Nailipat|Dipindah
+Done|រួចរាល់|完成|Xong|Tapos|Selesai
+Open|បើក|未结|Đang mở|Bukas|Terbuka
+Request No|លេខសំណើ|申请号|Số yêu cầu|Numero ng kahilingan|No. permintaan
+Machine type|ប្រភេទម៉ាស៊ីន|设备类型|Loại máy|Uri ng makina|Jenis mesin
+Assign mechanic|ចាត់ជាង|指派机修|Giao thợ|Magtalaga ng mekaniko|Tugaskan mekanik
+Machine moved|ម៉ាស៊ីនបានផ្លាស់ទី|设备已搬移|Đã chuyển máy|Nailipat ang makina|Mesin dipindah
+Confirm done|បញ្ជាក់រួចរាល់|确认完成|Xác nhận xong|Kumpirmahing tapos|Sahkan selesai
+Send to|ផ្ញើទៅ|送往|Gửi đến|Ipadala sa|Hantar ke
+Send request|ផ្ញើសំណើ|提交申请|Gửi yêu cầu|Ipadala ang kahilingan|Hantar permintaan
+New machine request|សំណើម៉ាស៊ីនថ្មី|新设备申请|Yêu cầu máy mới|Bagong kahilingan ng makina|Permintaan mesin baharu
+Station|ស្ថានីយ|工位|Vị trí|Istasyon|Stesen
+Pick station|ជ្រើសស្ថានីយ|选择工位|Chọn vị trí|Pumili ng istasyon|Pilih stesen
+Issue / exchange needle|ចេញ / ប្តូរម្ជុល|发针 / 换针|Cấp / đổi kim|Mag-isyu / magpalit ng karayom|Keluar / tukar jarum
+Issued today|ចេញថ្ងៃនេះ|今日发放|Cấp hôm nay|Naisyu ngayon|Dikeluarkan hari ini
+Broken today|បាក់ថ្ងៃនេះ|今日断针|Gãy hôm nay|Nabali ngayon|Patah hari ini
+Quarantine (piece missing)|ដាក់ដាច់ដោយឡែក (បាត់បំណែក)|隔离（缺断针）|Cách ly (thiếu mảnh)|Quarantine (may nawawalang piraso)|Kuarantin (serpihan hilang)
+Needle types below minimum|ប្រភេទម្ជុលក្រោមកម្រិតអប្បបរមា|低于最低库存的针型|Loại kim dưới mức tối thiểu|Uri ng karayom na kulang|Jenis jarum bawah minimum
+Issue & exchange register|បញ្ជីចេញ និងប្តូរ|发针换针登记|Sổ cấp & đổi kim|Rehistro ng isyu at palit|Daftar keluar & tukar
+Broken needles|ម្ជុលបាក់|断针记录|Kim gãy|Mga baling karayom|Jarum patah
+Stock & daily reconciliation|ស្តុក និងផ្ទៀងផ្ទាត់ប្រចាំថ្ងៃ|库存与每日核对|Tồn kho & đối chiếu hằng ngày|Stock at araw-araw na pagtutugma|Stok & penyesuaian harian
+Time|ពេលវេលា|时间|Thời gian|Oras|Masa
+Line / station|ខ្សែ / ស្ថានីយ|生产线 / 工位|Chuyền / vị trí|Linya / istasyon|Barisan / stesen
+Operator|កម្មករ|操作工|Công nhân|Operator|Operator
+Needle|ម្ជុល|针|Kim|Karayom|Jarum
+Old needle returned|ម្ជុលចាស់ប្រគល់មកវិញ|旧针交回|Kim cũ trả lại|Ibinalik na lumang karayom|Jarum lama dipulangkan
+Needle controller|អ្នកគ្រប់គ្រងម្ជុល|针控员|Người quản lý kim|Needle controller|Pengawal jarum
+Release|ដោះលែង|放行|Giải phóng|I-release|Lepaskan
+All pieces found?|រកឃើញគ្រប់បំណែក?|断针是否齐全？|Tìm đủ mảnh?|Kumpleto ang piraso?|Semua serpihan dijumpai?
+QC|QC|QC|QC|QC|QC
+Used for|ប្រើសម្រាប់|用途|Dùng cho|Gamit para sa|Digunakan untuk
+Opening|ដើមគ្រា|期初|Đầu kỳ|Simula|Pembukaan
+Old returned|ចាស់ប្រគល់មកវិញ|旧针交回|Cũ trả lại|Naibalik na luma|Lama dipulangkan
+Closing stock|ស្តុកចុងគ្រា|期末库存|Tồn cuối|Natitirang stock|Stok penutup
+Min|អប្បបរមា|最低|Tối thiểu|Min|Min
+Max|អតិបរមា|最高|Tối đa|Max|Maks
+Stock|ស្តុក|库存|Tồn kho|Stock|Stok
+Reconciled|បានផ្ទៀងផ្ទាត់|已核对|Đã đối chiếu|Natugma|Disesuaikan
+Part|គ្រឿង|零件|Phụ tùng|Piyesa|Alat
+Fits|សម្រាប់ម៉ាស៊ីន|适用|Dùng cho máy|Para sa|Sesuai untuk
+On hand|មានក្នុងដៃ|现有|Hiện có|Hawak|Ada
+Unit|ឯកតា|单位|Đơn vị|Yunit|Unit
+Unit price|តម្លៃឯកតា|单价|Đơn giá|Presyo bawat isa|Harga seunit
+Part types|ប្រភេទគ្រឿង|零件种类|Loại phụ tùng|Uri ng piyesa|Jenis alat
+Below minimum|ក្រោមអប្បបរមា|低于最低|Dưới tối thiểu|Kulang sa minimum|Bawah minimum
+Stock value|តម្លៃស្តុក|库存金额|Giá trị tồn|Halaga ng stock|Nilai stok
+Inventory|សារពើភ័ណ្ឌ|库存清单|Tồn kho|Imbentaryo|Inventori
+Low-stock alerts|ការជូនដំណឹងស្តុកទាប|低库存警报|Cảnh báo tồn thấp|Alerto sa mababang stock|Amaran stok rendah
+Issued to repairs|ចេញទៅការជួសជុល|已发给维修|Đã cấp cho sửa chữa|Naisyu sa pag-aayos|Dikeluarkan untuk baiki
+Qty|ចំនួន|数量|SL|Dami|Kuantiti
+Issue|ចេញ|发放|Cấp|Isyu|Keluarkan
+Issue to repair|ចេញទៅជួសជុល|发给维修|Cấp cho sửa chữa|Isyu sa pag-aayos|Keluarkan untuk baiki
+Issue spare part to a repair|ចេញគ្រឿងបន្លាស់ទៅការជួសជុល|备件发给维修单|Cấp phụ tùng cho phiếu sửa|Isyu ng piyesa sa pag-aayos|Keluarkan alat ganti untuk baiki
+Pick ticket|ជ្រើសសំបុត្រ|选择维修单|Chọn phiếu|Pumili ng tiket|Pilih tiket
+PR No|លេខ PR|采购申请号|Số PR|Numero ng PR|No. PR
+Kind|ប្រភេទ|类别|Loại|Uri|Jenis
+PO No|លេខ PO|采购单号|Số PO|Numero ng PO|No. PO
+Raised by|ស្នើដោយ|申请人|Người lập|Ginawa ni|Dibuat oleh
+PR Raised|បានស្នើ PR|已提采购申请|Đã lập PR|Naisumite ang PR|PR dibuat
+PO Issued|បានចេញ PO|已下采购单|Đã phát PO|Naisyu ang PO|PO dikeluarkan
+Received|បានទទួល|已收货|Đã nhận|Natanggap|Diterima
+Issue PO|ចេញ PO|下采购单|Phát PO|Mag-isyu ng PO|Keluarkan PO
+Receive goods|ទទួលទំនិញ|收货|Nhận hàng|Tanggapin ang produkto|Terima barang
+New PR|PR ថ្មី|新采购申请|PR mới|Bagong PR|PR baharu
+New purchase request|សំណើទិញថ្មី|新采购申请|Yêu cầu mua mới|Bagong kahilingan sa pagbili|Permintaan pembelian baharu
+Raise PR|ស្នើ PR|提交采购申请|Lập PR|Gumawa ng PR|Buat PR
+Item|មុខទំនិញ|物品|Mặt hàng|Item|Item
+Machine buy / rent requests|សំណើទិញ / ជួលម៉ាស៊ីន|设备购买/租赁申请|Yêu cầu mua / thuê máy|Kahilingan bumili / umupa ng makina|Permintaan beli / sewa mesin
+Low|ទាប|不足|Thấp|Mababa|Rendah
+Over|លើស|超量|Vượt|Sobra|Lebih
+OK|ល្អ|正常|OK|OK|OK
+Quarantine|ដាក់ដាច់ដោយឡែក|隔离|Cách ly|Quarantine|Kuarantin
+Blunt — whole needle|ម្ជុលរិល — នៅពេញ|钝针 — 完整|Kim cùn — nguyên cây|Mapurol — buo|Tumpul — sebatang
+Broken — all pieces found|បាក់ — រកឃើញគ្រប់បំណែក|断针 — 碎片齐全|Gãy — đủ mảnh|Bali — kumpleto ang piraso|Patah — semua serpihan ada
+Broken — piece missing|បាក់ — បាត់បំណែក|断针 — 缺碎片|Gãy — thiếu mảnh|Bali — may nawawala|Patah — serpihan hilang
+Broken — piece found after metal detection|បាក់ — រកឃើញបំណែកក្រោយឆែកដែក|断针 — 验针后找到|Gãy — tìm thấy sau dò kim loại|Bali — nakita pagkatapos ng metal detection|Patah — dijumpai selepas pengesanan logam
+None (first issue)|គ្មាន (ចេញលើកដំបូង)|无（首次发放）|Không (cấp lần đầu)|Wala (unang isyu)|Tiada (keluaran pertama)
+New issue|ចេញថ្មី|新发|Cấp mới|Bagong isyu|Keluaran baharu
+Exchange|ប្តូរ|换针|Đổi|Palit|Tukar
+Yes|បាទ/ចាស|是|Có|Oo|Ya
 Dashboard|ផ្ទាំងគ្រប់គ្រង|仪表板|Bảng điều khiển|Dashboard|Papan pemuka
 Dashboard Analytics|ផ្ទាំងវិភាគ|仪表板分析|Phân tích tổng quan|Analytics ng Dashboard|Analitik papan pemuka
 TPM Management|ការគ្រប់គ្រង TPM|TPM 管理|Quản lý TPM|Pamamahala ng TPM|Pengurusan TPM
@@ -743,6 +843,15 @@ BUILDINGS.forEach((b) => { if (!DICT.has(b.name)) DICT.set(b.name, [b.name, b.na
 const W = (k) => (DICT.get(k) || []);
 // text with numbers in it
 const PATTERNS = [
+  [/^(\d)\. (.+)$/, ["$1. $2", "$1. $2", "$1. $2", "$1. $2", "$1. $2"]],
+  [/^(\d+) open requests$/, ["សំណើបើក $1", "$1 个未结申请", "$1 yêu cầu đang mở", "$1 bukas na kahilingan", "$1 permintaan terbuka"]],
+  [/^(\d+) machines down now$/, ["ម៉ាស៊ីនខូច $1 ឥឡូវនេះ", "当前 $1 台故障", "$1 máy đang hỏng", "$1 makina ang sira ngayon", "$1 mesin rosak sekarang"]],
+  [/^(\d+) PM due today \/ late$/, ["PM ដល់ពេល / យឺត $1", "$1 台保养到期/逾期", "$1 PM đến hạn / trễ", "$1 PM due / huli", "$1 PM tiba / lewat"]],
+  [/^(\d+) needles issued today$/, ["ម្ជុលចេញថ្ងៃនេះ $1", "今日发针 $1", "$1 kim cấp hôm nay", "$1 karayom naisyu ngayon", "$1 jarum dikeluarkan hari ini"]],
+  [/^(\d+) parts below minimum$/, ["គ្រឿង $1 ក្រោមអប្បបរមា", "$1 种备件低于最低", "$1 phụ tùng dưới tối thiểu", "$1 piyesa ang kulang", "$1 alat bawah minimum"]],
+  [/^(\d+) purchase requests open$/, ["សំណើទិញបើក $1", "$1 个采购申请未结", "$1 PR đang mở", "$1 bukas na PR", "$1 PR terbuka"]],
+  [/^(\d+) machines on lines · (\d+) bins$/, ["ម៉ាស៊ីន $1 លើខ្សែ · ធុង $2", "产线 $1 台 · 货位 $2", "$1 máy trên chuyền · $2 ô", "$1 makina sa linya · $2 bin", "$1 mesin di barisan · $2 tong"]],
+  [/^Blocks & bins · machine types · users$/, ["ប្លុក និងធុង · ប្រភេទម៉ាស៊ីន · អ្នកប្រើ", "区块与货位 · 设备类型 · 用户", "Khối & ô · loại máy · người dùng", "Blocks at bins · uri ng makina · users", "Blok & tong · jenis mesin · pengguna"]],
   [/^Showing (\d+) to (\d+) of (\d+) results$/, ["បង្ហាញ $1 ដល់ $2 នៃ $3", "显示第 $1 至 $2 条，共 $3 条", "Hiển thị $1 đến $2 / $3", "Ipinapakita $1 hanggang $2 ng $3", "Paparan $1 hingga $2 daripada $3"]],
   [/^(\d+) \/ page$/, ["$1 / ទំព័រ", "$1 条/页", "$1 / trang", "$1 / pahina", "$1 / halaman"]],
   [/^Line (\d+)$/, ["ក្រុមដេរ $1", "$1 线", "Chuyền $1", "Linya $1", "Barisan $1"]],
