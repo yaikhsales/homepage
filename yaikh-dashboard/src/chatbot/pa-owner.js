@@ -51,7 +51,7 @@ export const PA_BY_SUBMENU_TITLE = {
   "Quality Monitoring": "qa-bot",
   "Call Out": "qa-bot",
   // Production column (not dictated — mapped to existing bots, flagged to Gamini)
-  "FC": "production-bot",
+  "FC": "mrp-bot", // FC = the fabric & accessories store/warehouse → the material/inventory PA, not Production (12-22)
   "YWIP": "production-bot",
   "CE": "ce-bot",
   "YTM": "ytm-bot",
@@ -125,7 +125,7 @@ export const PA_BY_ROUTE = [
   ["/dashboard/ypi", "ypi-bot"],
   ["/dashboard/product-development", "ypi-bot"],
   // Production
-  ["/dashboard/fc/", "production-bot"],
+  ["/dashboard/fc/", "mrp-bot"],
   ["/dashboard/ywip", "production-bot"],
   ["/dashboard/pwip", "production-bot"],
   ["/dashboard/ce", "ce-bot"],

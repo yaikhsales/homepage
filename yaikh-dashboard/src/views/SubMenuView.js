@@ -894,15 +894,7 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
   // Bubble palette matches the owning PA's brand gradient.
   const paBubbleGradient = (paBotId && PA_GRADIENT[paBotId]) || "from-orange-500 to-amber-500";
 
-  useEffect(() => {
-    if (!isPaSubmenu) return;
-    const t = setTimeout(() => {
-      setSelectedBotModule(title);
-      setIsBotOpen(true);
-    }, 700);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [title]);
+  // Sub-menu hubs no longer pop the PA open on arrival (Gamini 2026-12-22): it opens only from the PA button.
 
   // Determine if cards is grouped structure
   const isGroupedStructure = isGrouped || (cards && cards.grouped === true);

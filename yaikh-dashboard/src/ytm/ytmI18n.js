@@ -6,6 +6,14 @@ import { useEffect, useRef } from "react";
 import { SUBTYPES, TYPES, BUILDINGS } from "./ytmSeed";
 
 const RAW = `
+Broken machines now|ម៉ាស៊ីនខូចឥឡូវនេះ|当前故障设备|Máy đang hỏng|Sirang makina ngayon|Mesin rosak sekarang
+PM due today / late|PM ដល់ពេលថ្ងៃនេះ / យឺត|今日到期/逾期保养|PM đến hạn hôm nay / trễ|PM due ngayon / huli|PM tiba hari ini / lewat
+Low stock — parts & needles|ស្តុកទាប — គ្រឿងបន្លាស់ និងម្ជុល|低库存 — 备件与针|Tồn thấp — phụ tùng & kim|Mababang stock — piyesa at karayom|Stok rendah — alat ganti & jarum
+Open requests & PRs|សំណើ និង PR បើក|未结申请与采购申请|Yêu cầu & PR đang mở|Bukas na kahilingan at PR|Permintaan & PR terbuka
+No machine is down.|គ្មានម៉ាស៊ីនខូចទេ។|没有故障设备。|Không có máy hỏng.|Walang sirang makina.|Tiada mesin rosak.
+No PM due today.|គ្មាន PM ដល់ពេលថ្ងៃនេះទេ។|今日无到期保养。|Hôm nay không có PM.|Walang PM ngayon.|Tiada PM hari ini.
+All stock above minimum.|ស្តុកទាំងអស់លើសអប្បបរមា។|库存均高于最低。|Tồn kho đều trên mức tối thiểu.|Lahat ng stock ay sapat.|Semua stok atas minimum.
+Nothing open.|គ្មានអ្វីបើកទេ។|无未结事项。|Không có mục mở.|Walang bukas.|Tiada yang terbuka.
 Machine Management|ការគ្រប់គ្រងម៉ាស៊ីន|设备管理|Quản lý máy|Pamamahala ng makina|Pengurusan mesin
 Machine layout|ប្លង់ម៉ាស៊ីន|设备布局|Sơ đồ máy|Layout ng makina|Susun atur mesin
 Machine request|សំណើម៉ាស៊ីន|设备申请|Yêu cầu máy|Kahilingan ng makina|Permintaan mesin
@@ -843,6 +851,9 @@ BUILDINGS.forEach((b) => { if (!DICT.has(b.name)) DICT.set(b.name, [b.name, b.na
 const W = (k) => (DICT.get(k) || []);
 // text with numbers in it
 const PATTERNS = [
+  [/^Waiting (\d+)m$/, ["រង់ចាំ $1នាទី", "等待 $1 分", "Chờ $1p", "Naghihintay $1m", "Menunggu $1m"]],
+  [/^Repairing (\d+)m$/, ["កំពុងជួសជុល $1នាទី", "维修中 $1 分", "Đang sửa $1p", "Inaayos $1m", "Dibaiki $1m"]],
+  [/^(\d+)d late$/, ["យឺត $1ថ្ងៃ", "逾期 $1 天", "Trễ $1 ngày", "$1 araw huli", "Lewat $1 hari"]],
   [/^(\d)\. (.+)$/, ["$1. $2", "$1. $2", "$1. $2", "$1. $2", "$1. $2"]],
   [/^(\d+) open requests$/, ["សំណើបើក $1", "$1 个未结申请", "$1 yêu cầu đang mở", "$1 bukas na kahilingan", "$1 permintaan terbuka"]],
   [/^(\d+) machines down now$/, ["ម៉ាស៊ីនខូច $1 ឥឡូវនេះ", "当前 $1 台故障", "$1 máy đang hỏng", "$1 makina ang sira ngayon", "$1 mesin rosak sekarang"]],

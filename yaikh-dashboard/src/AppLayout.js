@@ -20,6 +20,7 @@ import { DASHBOARD_DATA } from "./data/module";
 import YaiDataBot from "./chatbot/YaiDataBot";
 import BotModules from "./chatbot/bot-modules";
 import BigBrainPanel from "./chatbot/BigBrainPanel";
+import { isHub } from "./components/navUp";
 import { paForRoute, PA_GRADIENT, PA_NAME, BIG_BRAIN_TITLES, BIG_BRAIN_ROUTES, BIG_BRAIN_BUBBLE, paOpenPush, paOpenPop } from "./chatbot/pa-owner";
 import DragonAnimation from "./components/DragonAnimation";
 import { useTranslation } from "./translate/TranslationContext";
@@ -220,6 +221,9 @@ const AppLayout = () => {
     // moving between that department's own pages. A pinned PA never
     // auto-closes on route change.
     if (routePaBot) {
+      // Hub pages (sub-menus, module homes such as YTM Machine Management) never pop the PA open —
+      // it opens only from its button (Gamini 2026-12-22).
+      if (isHub(location.pathname.replace(/\/+$/, ""))) { if (!routePaPinned) setRoutePaOpen(false); return; }
       let remembered = null;
       try { remembered = localStorage.getItem("yai-pa-open:" + routePaBot); } catch (e) {}
       if (remembered === "closed") { setRoutePaOpen(false); return; }
