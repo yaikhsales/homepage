@@ -84,30 +84,36 @@ function seedChange(s) {
 // plans (their incoming machines), so the board's cyan machines and the request strip tell the same story.
 const STYLES = { "Line 1": ["ST-2615 Polo shirt", "ST-2702 Rugby polo"], "Line 2": ["ST-2621 Crew-neck tee"], "Line 3": ["27-118 Polo shirt"], "Line 4": ["ST-2633 Zip hoodie", "ST-2710 Sweatshirt"],
   "Line 5": ["ST-2640 Leggings"], "Line 6": ["27-204 Jogger pant"], "Line 7": ["ST-2652 Kids dress", "ST-2718 Kids romper"] };
-function seedStyleReqs(s, change) {
+// 10 requested machines per sewing line (Gamini 2026-12-22): one request per machine, each tied to a warehouse
+// machine and a target station. Lines with a style changeover use that plan's incoming (cyan) machines first.
+function seedLineReqs(s, change) {
   const t0 = today0(); const D = 864e5; const H = 3600000; const out = []; let n = 100;
-  const plan = (line) => (change.plans || []).find((p) => p.line === line && p.status !== "Done");
-  const MIX = [["SGLS-1N", 2, "Requested"], ["SGOT-4N6T", 1, "Mechanic Assigned"], ["SGLS-2N", 1, "Moved"], ["SGCS-FB", 1, "Done"], ["SGOL-5T", 2, "Requested"], ["SGZZ-1N", 1, "Mechanic Assigned"], ["SGDC-2N", 1, "Moved"], ["SGOT-BT", 1, "Requested"]];
+  const used = new Set(); const wh = s.machines.filter((m) => m.building === "WH" && SUB[m.sub] && m.sub.startsWith("SG"));
+  const MIX = ["Requested", "Requested", "Requested", "Requested", "Mechanic Assigned", "Mechanic Assigned", "Mechanic Assigned", "Moved", "Moved", "Done"];
   BUILDINGS.filter((b) => ["A", "B", "C"].includes(b.id)).forEach((b) => b.lines.forEach((line, li) => {
-    const styles = STYLES[line] || ["ST-2600 Basic tee"]; const p = plan(line);
-    const count = 2 + ((li + b.id.charCodeAt(0)) % 3); // 2–4 per line
-    for (let k = 0; k < count; k += 1) {
-      n += 1; let [sub, qty, status] = MIX[(n + k) % MIX.length];
-      if (!SUB[sub]) sub = "SGLS-1N";
-      if (p && k === 0) { sub = (s.machines.find((m) => m.no === (p.in[0] || {}).no) || {}).sub || sub; qty = p.in.length || 1; status = "Mechanic Assigned"; }
-      if (p && k === 1) { status = "Moved"; }
+    const p = (change.plans || []).find((x) => x.building === b.id && x.line === line && x.status !== "Done");
+    const styles = STYLES[line] || ["ST-2600 Basic tee"];
+    const taken = new Set(s.machines.filter((m) => m.building === b.id && m.line === line).map((m) => m.station));
+    const free = []; for (let k = 1; k <= 34; k += 1) { const c = "R" + String(k).padStart(2, "0"); if (!taken.has(c)) free.push(c); }
+    const busy = []; for (let k = 1; k <= 34; k += 1) { const c = "R" + String(k).padStart(2, "0"); if (taken.has(c)) busy.push(c); }
+    const slots = [];
+    (p ? p.in : []).forEach((x) => { slots.push([x.no, x.station]); used.add(x.no); const i = free.indexOf(x.station); if (i >= 0) free.splice(i, 1); });
+    const pool = [...free, ...busy.filter((_, i) => i % 3 === li % 3), ...busy];
+    for (const m of wh) { if (slots.length >= 10) break; if (used.has(m.no)) continue; const stn = pool.find((c) => !slots.some((x) => x[1] === c)); if (!stn) break; used.add(m.no); slots.push([m.no, stn]); }
+    slots.forEach(([no, station], k) => {
+      n += 1; const status = MIX[(k + li * 3) % MIX.length]; const m = s.machines.find((x) => x.no === no) || {};
       const style = p ? p.style : styles[k % styles.length];
-      out.push({ id: "MR-" + String(n).padStart(4, "0"), style, sub, qty, building: b.id, line, station: "R" + String(2 + ((n * 7) % 32)).padStart(2, "0"), reason: "New style " + style.split(" ")[0], by: REPORTERS[n % REPORTERS.length].name, at: t0 - (k + 1) * 5 * H, need: t0 + ((k % 3) + (status === "Done" ? 0 : 1)) * D, doneAt: status === "Done" ? t0 + (8 + k) * H : null, status, mechanic: status === "Requested" ? "" : MECH[n % MECH.length].name, machine: "" });
-    }
+      out.push({ id: "MR-" + String(n).padStart(4, "0"), style, sub: m.sub, qty: 1, building: b.id, line, station, reason: "New style " + style.split(" ")[0], by: REPORTERS[n % REPORTERS.length].name, at: t0 - (k + 1) * 2 * H, need: t0 + ((k % 3) + (status === "Done" ? 0 : 1)) * D, doneAt: status === "Done" ? t0 + (8 + (k % 4)) * H : null, status, mechanic: status === "Requested" ? "" : MECH[n % MECH.length].name, machine: no });
+    });
   }));
   return out;
 }
 export const mmOf = (s) => {
   if (!s.mm) s.mm = seedMM(s);
   if (!s.mm.change) s.mm.change = seedChange(s);
-  if (!s.mm.rqStyle) { // replace the first demo requests with the by-style set; keep anything a visitor created
-    s.mm.mreqs = [...s.mm.mreqs.filter((r) => !/^MR-\d{4}$/.test(r.id)), ...seedStyleReqs(s, s.mm.change)];
-    s.mm.rqStyle = true;
+  if (!s.mm.rq10) { // replace the earlier demo requests with 10 requested machines per line; keep anything a visitor created
+    s.mm.mreqs = [...s.mm.mreqs.filter((r) => !/^MR-\d{4}$/.test(r.id)), ...seedLineReqs(s, s.mm.change)];
+    s.mm.rq10 = true;
   }
   return s.mm;
 };
@@ -195,7 +201,7 @@ export function MachineRequest() {
   const step = (r) => {
     if (r.status === "Requested") { const me = MECHANICS.find((x) => x.id === mech) || MECH[0]; actMM((x) => { const q = x.mreqs.find((y) => y.id === r.id); q.status = "Mechanic Assigned"; q.mechanic = me.name; }); toast(me.name + " assigned"); }
     else if (r.status === "Mechanic Assigned") {
-      const no = pickNo || (spare[0] || {}).no; if (!no) { toast("No spare machine of this type in the warehouse"); return; }
+      const pre = r.machine && spare.find((m) => m.no === r.machine); const no = pickNo || (pre || spare[0] || {}).no; if (!no) { toast("No spare machine of this type in the warehouse"); return; }
       moveMachine(no, r.building, r.line, r.station, "Machine request " + r.id, r.mechanic);
       actMM((x) => { const q = x.mreqs.find((y) => y.id === r.id); q.status = "Moved"; q.machine = no; }); toast(no + " moved to " + r.line + " " + r.station + " — layout updated"); setPickNo("");
     } else if (r.status === "Moved") { actMM((x) => { const q = x.mreqs.find((y) => y.id === r.id); q.status = "Done"; q.doneAt = Date.now(); }); toast("Line leader confirmed — request done"); setSel(null); }
