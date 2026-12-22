@@ -92,9 +92,10 @@ const RESERVED = ["SGOT-4N6T", "SGDC-2N"];
 const SHORT = { "Line 1": ["SGOT-4N6T", "SGOT-4N6T"], "Line 2": ["SGOT-4N6T", "SGDC-2N"], "Line 3": ["SGOT-4N6T"], "Line 4": ["SGDC-2N", "SGOT-4N6T"], "Line 5": ["SGOT-4N6T", "SGOT-4N6T"], "Line 7": ["SGOT-4N6T"] };
 // requested machines per line (Gamini 2026-12-22: a different count on each line)
 const COUNT = { "Line 1": 15, "Line 2": 13, "Line 3": 12, "Line 4": 14, "Line 5": 11, "Line 6": 13, "Line 7": 10 };
+const maxSeq = (s, sub) => Math.max(0, ...s.machines.filter((m) => m.sub === sub).map((m) => Number(String(m.no).split("-").pop()) || 0));
 function seedLineReqs(s, change) {
   const t0 = today0(); const D = 864e5; const H = 3600000; const out = []; let n = 100;
-  const used = new Set(); const wh = s.machines.filter((m) => m.building === "WH" && SUB[m.sub] && m.sub.startsWith("SG"));
+  const seq = {}; const used = new Set(); const wh = s.machines.filter((m) => m.building === "WH" && SUB[m.sub] && m.sub.startsWith("SG"));
   const MIX = ["Requested", "Requested", "Requested", "Requested", "Mechanic Assigned", "Mechanic Assigned", "Mechanic Assigned", "Moved", "Moved", "Done"];
   BUILDINGS.filter((b) => ["A", "B", "C"].includes(b.id)).forEach((b) => b.lines.forEach((line, li) => {
     const p = (change.plans || []).find((x) => x.building === b.id && x.line === line && x.status !== "Done");
@@ -109,10 +110,13 @@ function seedLineReqs(s, change) {
     (SHORT[line] || []).forEach((sub) => { const m = wh.find((x) => x.sub === sub && !used.has(x.no)); if (m) used.add(m.no); const stn = nextStn(); if (stn) slots.push([m ? m.no : "", stn, sub]); });
     const want = COUNT[line] || 10;
     for (const m of wh) { if (slots.length >= want) break; if (used.has(m.no) || RESERVED.includes(m.sub)) continue; const stn = pool.find((c) => !slots.some((x) => x[1] === c)); if (!stn) break; used.add(m.no); slots.push([m.no, stn]); }
-    slots.forEach(([no, station, want], k) => {
+    slots.forEach(([no0, station, want], k) => {
+      // not in the warehouse yet (to buy or rent): give it the next machine number of its type, flagged unsourced
+      let no = no0; const unsourced = !no0;
+      if (unsourced) { seq[want] = (seq[want] || maxSeq(s, want)) + 1; no = "TF-" + want + "-" + String(seq[want]).padStart(5, "0"); }
       n += 1; const status = want ? (k % 2 ? "Mechanic Assigned" : "Requested") : MIX[(k + li * 3) % MIX.length]; const m = s.machines.find((x) => x.no === no) || { sub: want };
       const style = p ? p.style : styles[k % styles.length];
-      out.push({ id: "MR-" + String(n).padStart(4, "0"), style, sub: m.sub, qty: 1, building: b.id, line, station, reason: "New style " + style.split(" ")[0], by: REPORTERS[n % REPORTERS.length].name, at: t0 - (k + 1) * 2 * H, need: t0 + ((k % 3) + (status === "Done" ? 0 : 1)) * D, doneAt: status === "Done" ? t0 + (8 + (k % 4)) * H : null, status, mechanic: status === "Requested" ? "" : MECH[n % MECH.length].name, machine: no });
+      out.push({ id: "MR-" + String(n).padStart(4, "0"), style, sub: m.sub, qty: 1, building: b.id, line, station, reason: "New style " + style.split(" ")[0], by: REPORTERS[n % REPORTERS.length].name, at: t0 - (k + 1) * 2 * H, need: t0 + ((k % 3) + (status === "Done" ? 0 : 1)) * D, doneAt: status === "Done" ? t0 + (8 + (k % 4)) * H : null, status, mechanic: status === "Requested" ? "" : MECH[n % MECH.length].name, machine: no, unsourced });
     });
   }));
   return out;
@@ -120,9 +124,9 @@ function seedLineReqs(s, change) {
 export const mmOf = (s) => {
   if (!s.mm) s.mm = seedMM(s);
   if (!s.mm.change) s.mm.change = seedChange(s);
-  if (!s.mm.rq12) { // replace the earlier demo requests with 10 requested machines per line; keep anything a visitor created
+  if (!s.mm.rq13) { // replace the earlier demo requests with 10 requested machines per line; keep anything a visitor created
     s.mm.mreqs = [...s.mm.mreqs.filter((r) => !/^MR-\d{4}$/.test(r.id)), ...seedLineReqs(s, s.mm.change)];
-    s.mm.rq12 = true;
+    s.mm.rq13 = true;
   }
   return s.mm;
 };

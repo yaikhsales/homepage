@@ -19,7 +19,7 @@ export function machineSuggestions(s, mm, t0) {
   const groups = {};
   open.forEach((r) => {
     const g = groups[r.sub] || (groups[r.sub] = { sub: r.sub, picked: 0, miss: [], lines: new Set(), need: Infinity });
-    if (r.machine && byNo.get(r.machine) && byNo.get(r.machine).building === "WH") g.picked += 1; else g.miss.push(r);
+    if (!r.unsourced && r.machine && byNo.get(r.machine) && byNo.get(r.machine).building === "WH") g.picked += 1; else g.miss.push(r);
     g.lines.add(r.line); g.need = Math.min(g.need, r.need || r.at + D);
   });
   const plans = ((mm.change || {}).plans || []).filter((p) => p.status !== "Done");
