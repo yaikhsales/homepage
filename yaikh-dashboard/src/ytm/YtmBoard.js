@@ -135,7 +135,7 @@ export function MachineBoard() {
   };
 
   return (
-    <div ref={ref} className={"bg-black text-white flex flex-col " + (full ? "h-screen w-screen p-1.5 overflow-hidden" : "rounded-xl mx-1.5 md:mx-2 mt-1.5 border border-[#1f2937] p-1.5 md:p-2 min-h-[640px] xl:h-[calc(100vh-108px)] overflow-hidden")}>
+    <div ref={ref} className={"bg-black text-white flex flex-col " + (full ? "h-screen w-screen p-1.5 overflow-hidden" : "rounded-xl mx-1.5 md:mx-2 mt-1.5 border border-[#1f2937] p-1.5 md:p-2 min-h-[640px] xl:h-[calc(100vh-164px)] overflow-hidden")}>
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-start gap-2">
         <div>{!full && <TvSwitch at="/machine-board" className="mb-1 [&_a]:!py-0.5 [&_a]:!text-[11.5px]" />}<Clock /></div>
         <div className="text-center">
