@@ -208,7 +208,9 @@ async function icomTeamReply(q: Record<string, unknown>, view: Record<string, un
   const wrong = (r: string) => !r || (lang === "km" && (THAI.test(r) || !/[\u1780-\u17FF]/.test(r))) || (lang === "zh" && !/[\u4E00-\u9FFF]/.test(r));
   let reply = clean(await ask());
   if (wrong(reply) && left(t0) > 15000) reply = clean(await ask(lang === "km" ? " Write only in Khmer script — no Thai letters, no English." : lang === "zh" ? " 只用简体中文回答，不要用英文。" : ""));
-  if (wrong(reply)) return null;
+  if (wrong(reply)) { console.error(`[icom-m4] ${lang} reply rejected (${who.code}): ${JSON.stringify(reply).slice(0, 300)}`); return null; }
+  reply = reply.replace(/^(?:[A-Z]{1,3}-?\d{2,4}\b[\s,:：]*)+/, "").trim();
+  if (!reply) return null;
   const back = await demoCall("sim/view", JSON.stringify({ module: "icom", view: "post", dept: q.dept, text: reply, from_code: who.code,
     ...(q.topic_id ? { topic_id: q.topic_id } : {}), ...(q.stage ? { stage: q.stage } : {}) }), t0, 12000, 1);
   return back?.text || null;
