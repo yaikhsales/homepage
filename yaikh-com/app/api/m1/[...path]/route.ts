@@ -191,7 +191,7 @@ async function icomTeamReply(q: Record<string, unknown>, view: Record<string, un
   const system = [
     `You are ${role} (${who.code}) in the ${dept} team of a garment factory. This is the team's group chat in Yai (a simulated demo factory).`,
     `Reply to the last message as ${who.code}: one or two short sentences, plain words, like a work chat. No greeting, no signature, no emoji.`,
-    `Reply in the same language as the last message.`,
+    `Reply ONLY in ${({ km: "Khmer (ខ្មែរ script)", zh: "Simplified Chinese", vi: "Vietnamese", tl: "Filipino", ms: "Malay", en: "English" } as Record<string, string>)[lang] || "English"} — the language of the last message.`,
     `Rules: figures, status, plans and records are all in Yai — say you checked or updated it in Yai; never invent exact numbers.`,
     `Only go somewhere in person for a meeting, a machine or technical problem, physical work, a defect to inspect, or a final decision on the spot.`,
     `Never name real companies or real people.`,
@@ -204,9 +204,11 @@ async function icomTeamReply(q: Record<string, unknown>, view: Record<string, un
   const THAI = /[\u0E00-\u0E7F]/;
   const TH_KM: [RegExp, string][] = [[/จันทร์/g, "ចន្ទ"], [/อังคาร/g, "អង្គារ"], [/พุธ/g, "ពុធ"], [/พฤหัส(บดี)?/g, "ព្រហស្បតិ៍"], [/ศุกร์/g, "សុក្រ"], [/เสาร์/g, "សៅរ៍"], [/อาทิตย์/g, "អាទិត្យ"]];
   const clean = (r: string) => (lang === "km" ? TH_KM.reduce((x, [re, km]) => x.replace(re, km), r) : r);
+  // The reply must be in the asker's script: Khmer letters for Khmer (no Thai), Chinese characters for Chinese.
+  const wrong = (r: string) => !r || (lang === "km" && (THAI.test(r) || !/[\u1780-\u17FF]/.test(r))) || (lang === "zh" && !/[\u4E00-\u9FFF]/.test(r));
   let reply = clean(await ask());
-  if (reply && lang === "km" && THAI.test(reply) && left(t0) > 15000) reply = clean(await ask(" Write only in Khmer script — no Thai letters at all."));
-  if (!reply || (lang === "km" && THAI.test(reply))) return null;
+  if (wrong(reply) && left(t0) > 15000) reply = clean(await ask(lang === "km" ? " Write only in Khmer script — no Thai letters, no English." : lang === "zh" ? " 只用简体中文回答，不要用英文。" : ""));
+  if (wrong(reply)) return null;
   const back = await demoCall("sim/view", JSON.stringify({ module: "icom", view: "post", dept: q.dept, text: reply, from_code: who.code,
     ...(q.topic_id ? { topic_id: q.topic_id } : {}), ...(q.stage ? { stage: q.stage } : {}) }), t0, 12000, 1);
   return back?.text || null;
