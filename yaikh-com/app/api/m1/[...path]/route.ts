@@ -166,6 +166,47 @@ async function demoCall(path: string, body: string, t0: number, firstMs = 30000,
   return null;
 }
 
+/* ── Icom team chat: a teammate answers, worded on the M4 (Apple for short EN/ZH, Gemma for Khmer).
+ *  Gamini 2026-12-22: "this conversation need to work via M4 apple + gemma". The demo service stores the
+ *  post; we ask the M4 for one in-character reply from a team member and post it back as that member.
+ *  House rule for the wording (yai-icom-content-discipline): data and status are read IN YAI — nobody is
+ *  sent to "go and check"; walking over is only for meetings, machines, physical work, defects, final calls. */
+type IcomMember = { code: string; role?: string; level?: string; online?: boolean; name_label?: string };
+type IcomMsg = { from_code?: string; name_label?: string; text?: string; mine?: boolean; kind?: string };
+async function icomTeamReply(q: Record<string, unknown>, view: Record<string, unknown>, t0: number): Promise<string | null> {
+  const text = String(q.text || "").trim();
+  if (!text || !m4Configured() || left(t0) < 8000) return null;
+  const me = String(view.me || q.from_code || "");
+  const members = ((view.members as IcomMember[]) || []).filter((m) => m && m.code && m.code !== me);
+  const msgs = ((view.messages as IcomMsg[]) || (view.rows as IcomMsg[]) || []).filter((m) => m && m.text && m.kind !== "assign" && m.kind !== "status");
+  if (!members.length) return null;
+  // Who answers: someone named in the message → someone already talking here → an online officer.
+  const named = members.find((m) => new RegExp(`\\b${m.code.replace(/[-]/g, "\\-")}\\b`, "i").test(text));
+  const recent = [...msgs].reverse().find((m) => !m.mine && m.from_code && m.from_code !== me && members.some((x) => x.code === m.from_code));
+  const who = named || (recent && members.find((x) => x.code === recent.from_code)) || members.find((m) => m.online && m.level !== "manager") || members[0];
+  const role = who.role || who.level || "team member";
+  const dept = String(q.dept || "").toUpperCase();
+  const lang = langOf6(text);
+  const history = msgs.slice(-8).map((m) => `${m.mine ? "Manager" : m.name_label || m.from_code}: ${m.text}`).join("\n");
+  const system = [
+    `You are ${role} (${who.code}) in the ${dept} team of a garment factory. This is the team's group chat in Yai (a simulated demo factory).`,
+    `Reply to the last message as ${who.code}: one or two short sentences, plain words, like a work chat. No greeting, no signature, no emoji.`,
+    `Reply in the same language as the last message.`,
+    `Rules: figures, status, plans and records are all in Yai — say you checked or updated it in Yai; never invent exact numbers.`,
+    `Only go somewhere in person for a meeting, a machine or technical problem, physical work, a defect to inspect, or a final decision on the spot.`,
+    `Never name real companies or real people.`,
+  ].join(" ");
+  const a = await askM4([
+    { role: "system", content: system },
+    { role: "user", content: `Recent chat:\n${history}\n\nLast message (from the manager): ${text}` },
+  ], Math.min(25000, left(t0) - 6000), lang);
+  const reply = a?.text?.replace(/^["“]|["”]$/g, "").replace(new RegExp(`^${who.code}\\s*[:：]\\s*`), "").trim().slice(0, 500);
+  if (!reply) return null;
+  const back = await demoCall("sim/view", JSON.stringify({ module: "icom", view: "post", dept: q.dept, text: reply, from_code: who.code,
+    ...(q.topic_id ? { topic_id: q.topic_id } : {}), ...(q.stage ? { stage: q.stage } : {}) }), t0, 12000, 1);
+  return back?.text || null;
+}
+
 /** A small model sometimes echoes the prompt: drop FACTS / PAGE / QUESTION / RULES lines and label prefixes. */
 function cleanAnswer(t: string): string {
   return String(t || "")
@@ -326,7 +367,11 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
   if (d && (path === "sim/view" || path === "pa/skills")) {
     // F1–F4 → Buildings A–C (one factory): a safety net for any old F code in an M4 answer
     try {
-      const v = remapBuildings(JSON.parse(d.text));
+      let v = remapBuildings(JSON.parse(d.text));
+      if (path === "sim/view" && String(q.module || "") === "icom" && q.view === "post" && v && v.ok !== false) {
+        const after = await icomTeamReply(q, v, t0);
+        if (after) { try { v = remapBuildings(JSON.parse(after)); } catch { /* keep the first view */ } }
+      }
       return json(path === "pa/skills" && !q.task_id ? await withResignTasks(await withComplianceAlerts(v, String(q.pa || "all").toLowerCase()), String(q.pa || "all").toLowerCase()) : v, 200, "m4-demo");
     } catch { /* not JSON: pass it on */ }
   }
