@@ -14,7 +14,7 @@ import { BASE, localizeLabels } from "./pa-skill-kit";
 export const LANGS6 = ["en", "km", "zh", "vi", "tl", "ms"];
 const VI = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/;
 const MS = /\b(berapa|bila|apakah|bulan ini|hari ini|minggu ini|yang|senarai|senaraikan|tunjukkan|adakah|mesin|rosak|baiki|jarum|alat ganti|pemeriksaan|kecacatan|penghantaran|kontena|kastam|pesanan|pembaikan|penyelenggaraan|pembelian|barisan|talian|gaya|kos|minit)\b/;
-const TL = /\b(ilan|ano|anong|kailan|mga|susunod|ngayong|ngayon|ipakita|alin|sino|makina|sira|ayos|karayom|piyesa|inspeksyon|depekto|padala|kargamento|lalagyan|aduana|linya|estilo|gastos|minuto|pagkukumpuni|pagbili)\b/;
+const TL = /\b(ilan|ilang|hiling|naghihintay|nasaan|magkano|ano|anong|kailan|mga|susunod|ngayong|ngayon|ipakita|alin|sino|makina|sira|ayos|karayom|piyesa|inspeksyon|depekto|padala|kargamento|lalagyan|aduana|linya|estilo|gastos|minuto|pagkukumpuni|pagbili)\b/;
 /** The person's language: script / words of the question first, then the PA's language switch. */
 export function lang6(raw, uiLang) {
   const s = String(raw || "");

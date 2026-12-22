@@ -32,7 +32,7 @@ const SK = {
     const a = await all(); const recs = a.flatMap((x) => x.recs); const ev = a.flatMap((x) => x.ev);
     const qty = sum(recs, "checked"), def = sum(recs, "rejected");
     const xs = a.filter((x) => x.recs.length).map((x) => `${MODULES[x.k].title}: ${x.recs.length} checks · ${pct(sum(x.recs, "rejected"), sum(x.recs, "checked"))}% defective · ${x.recs.filter(isHold).length} HOLD`);
-    return { text: `✅ **${T(lang, "overview", { checks: recs.length, mods: a.filter((x) => x.recs.length).length, qty, def, rate: pct(def, qty), holds: recs.filter(isHold).length, cap: ev.filter((e) => e.kind === "CAP decision" && e.state === "OPEN").length })}**\n${L(lang, xs, 10)}`, fn: "YQMS", path: "/yqms" };
+    return { text: `✅ **${T(lang, "overview", { checks: recs.length, mods: a.filter((x) => x.recs.length).length, qty, def, rate: pct(def, qty), holds: recs.filter(isHold).length, cap: ev.filter((e) => e.kind === "CAP decision" && e.state === "OPEN").length })}**\n${L(lang, xs, 10)}`, fn: "YQMS", path: "/submenu/yqms" };
   },
   async module(lang, t) {
     const k = modOf(t); if (!k) return null;
@@ -74,7 +74,7 @@ const SK = {
   async floor(lang) {
     const a = await all(); const fl = a.flatMap((x) => x.ev.filter((e) => e.kind === "Floor issue" && e.state === "OPEN").map((e) => ({ ...e, k: x.k })));
     const xs = fl.map((e) => `${MODULES[e.k].title} · ${e.issue || e.reason || ""}${e.name ? ` · ${e.name}` : ""}`);
-    return { text: `🚩 **${T(lang, "floor", { n: fl.length })}**\n${L(lang, xs)}`, fn: "YQMS", path: "/yqms" };
+    return { text: `🚩 **${T(lang, "floor", { n: fl.length })}**\n${L(lang, xs)}`, fn: "YQMS", path: "/submenu/yqms" };
   },
   async buyer(lang) {
     const a = await all(); const recs = a.flatMap((x) => x.recs).filter((r) => r.buyer && !/^\d+$/.test(r.buyer));
@@ -98,12 +98,12 @@ const SK = {
   async topics(lang) {
     const c = await getJ("/api/notifications/qa", 15e3); const counts = (c && c.counts) || {};
     const xs = Object.entries(counts).map(([k, n]) => `${k}: ${n}`);
-    return { text: `📌 **${T(lang, "topics", { n: Object.values(counts).reduce((p, q) => p + q, 0), k: Object.keys(counts).length })}**\n${L(lang, xs, 10)}`, fn: "YQMS", path: "/yqms" };
+    return { text: `📌 **${T(lang, "topics", { n: Object.values(counts).reduce((p, q) => p + q, 0), k: Object.keys(counts).length })}**\n${L(lang, xs, 10)}`, fn: "YQMS", path: "/submenu/yqms" };
   },
 };
 // one skill per QA chip — the same items and count as the chip badge
 const TOPIC_PATH = { "Call Out — silence": "/call-out", "Material quality reports": "/yqms/qc-file", "Customer complaints": "/yqms/cap", "On-site tests (4-pt / AQL)": "/yqms/final-inspection" };
-TOPICS.forEach((tp, i) => { SK[`t${i}`] = async (lang) => ({ ...(await topicSkill("qa", tp, lang, T, "📌")), fn: tp, path: TOPIC_PATH[tp] || "/yqms" }); });
+TOPICS.forEach((tp, i) => { SK[`t${i}`] = async (lang) => ({ ...(await topicSkill("qa", tp, lang, T, "📌")), fn: tp, path: TOPIC_PATH[tp] || "/submenu/yqms" }); });
 
 const tIdx = (re) => `t${TOPICS.findIndex((x) => re.test(x.toLowerCase()))}`;
 const ROUTES = [

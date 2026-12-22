@@ -55,6 +55,14 @@ const D = {
 export const T = makeTr(D);
 
 export const vocab = makeVocab({
+  pending: ["រង់ចាំ", "待处理", "đang chờ", "nakabinbin", "belum selesai"],
+  in_progress: ["កំពុងដំណើរការ", "进行中", "đang xử lý", "isinasagawa", "sedang berjalan"],
+  due: ["ដល់កំណត់", "到期", "hạn", "takda", "tarikh akhir"],
+  "container plan": ["ផែនការកុងតឺន័រ", "集装箱计划", "kế hoạch container", "plano ng container", "pelan kontena"],
+  "customs clearance": ["ការបោសសម្អាតគយ", "清关", "thông quan", "customs clearance", "pelepasan kastam"],
+  "delivery schedule": ["កាលវិភាគដឹកជញ្ជូន", "交货计划", "lịch giao hàng", "iskedyul ng paghahatid", "jadual penghantaran"],
+  "inventory levels": ["កម្រិតស្តុក", "库存水平", "mức tồn kho", "antas ng imbentaryo", "tahap inventori"],
+  "material plan": ["ផែនការសម្ភារៈ", "物料计划", "kế hoạch nguyên liệu", "plano ng materyales", "pelan bahan"],
   containers: ["កុងតឺន័រ", "个集装箱", "container", "container", "kontena"],
   container: ["កុងតឺន័រ", "集装箱", "container", "container", "kontena"],
   delayed: ["យឺត", "延误", "bị trễ", "naantala", "lewat"],

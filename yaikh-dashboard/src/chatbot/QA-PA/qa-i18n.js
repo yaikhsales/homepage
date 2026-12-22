@@ -91,6 +91,16 @@ const D = {
 export const T = makeTr(D);
 
 export const vocab = makeVocab({
+  pending: ["រង់ចាំ", "待处理", "đang chờ", "nakabinbin", "belum selesai"],
+  in_progress: ["កំពុងដំណើរការ", "进行中", "đang xử lý", "isinasagawa", "sedang berjalan"],
+  "material quality reports": ["របាយការណ៍គុណភាពវត្ថុធាតុ", "物料质量报告", "báo cáo chất lượng nguyên liệu", "mga ulat sa kalidad ng materyal", "laporan kualiti bahan"],
+  "fabric relaxation status": ["ស្ថានភាពបន្ធូរក្រណាត់", "松布状态", "tình trạng xả vải", "status ng pagpapahinga ng tela", "status kelonggaran fabrik"],
+  "marker consumption preview": ["ការមើលការប្រើប្រាស់ម៉ាកឃ័រ", "排料用量预览", "xem trước định mức sơ đồ", "preview ng konsumo ng marker", "pratonton penggunaan marker"],
+  "on-site tests (4-pt / aql)": ["តេស្តនៅនឹងកន្លែង (4-pt / AQL)", "现场测试（4分制 / AQL）", "kiểm tra tại chỗ (4 điểm / AQL)", "pagsusuri sa lugar (4-pt / AQL)", "ujian di tapak (4-pt / AQL)"],
+  "customer complaints": ["ពាក្យបណ្តឹងអតិថិជន", "客户投诉", "khiếu nại của khách hàng", "mga reklamo ng customer", "aduan pelanggan"],
+  "third-party audits": ["សវនកម្មភាគីទីបី", "第三方审核", "đánh giá bên thứ ba", "mga audit ng ikatlong partido", "audit pihak ketiga"],
+  "call out — silence": ["Call Out — ស្ងាត់", "Call Out — 无响应", "Call Out — im lặng", "Call Out — katahimikan", "Call Out — senyap"],
+  "tech-pack comments": ["មតិលើ tech-pack", "工艺单意见", "góp ý tech-pack", "mga komento sa tech-pack", "komen tech-pack"],
   checks: ["ការត្រួតពិនិត្យ", "条检查", "lần kiểm", "inspeksyon", "pemeriksaan"],
   "pcs checked": ["ឯកតាបានពិនិត្យ", "件已检查", "sp đã kiểm", "pirasong sinuri", "helai diperiksa"],
   pcs: ["ឯកតា", "件", "sp", "piraso", "helai"],

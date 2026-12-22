@@ -580,3 +580,6 @@ export const LinePlanV2 = () => {
       h(Table, { dense: true, rows: open.moves.map((m) => ({ ...m, id: m.k })), cols: [{ key: "k", label: "Machine", render: (m) => h("span", null, h("b", null, m.k), " " + (MC_NAME[m.k] || "")) }, { key: "keep", label: "Keep", right: true }, { key: "add", label: "Bring in", right: true, render: (m) => h("b", { className: m.add ? "text-blue-600" : "text-gray-400" }, m.add) }, { key: "out", label: "Take out", right: true, render: (m) => h("b", { className: m.out ? "text-amber-600" : "text-gray-400" }, m.out) }] }),
       h("div", { className: "mt-3 flex items-center justify-between text-[12px] text-gray-600" }, h("span", null, open.mech + " · about " + fmt(open.hrs, 1) + " h, start after the last bundle of " + open.l.style), h(Btn, { tone: "blue", onClick: () => { toast("Changeover for " + open.id + " sent to " + open.mech + " (demo)."); setOpen(null); } }, "Assign mechanic")))));
 };
+
+// The CE PA (chatbot/CE-PA/ce-skills.js) reads the same demo world, so its answers match these screens.
+export const ceV2Data = { world, costOf, centers, downtimes, skillsOf, need, freePool, opsOf, lsGet, DAYS, MIN_DAY, EFF_T };

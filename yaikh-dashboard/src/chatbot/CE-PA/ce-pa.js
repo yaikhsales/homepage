@@ -36,13 +36,13 @@ export function cePage() {
 }
 
 /* ---------------- data (the screens' own stores) ---------------- */
-async function loadCe() {
+export async function loadCe() {
   const [S, P, M] = await Promise.all([import("../../ce/v2/StdTime"), import("../../ce/v2/Production"), import("../../ce/v2/Machine")]);
   return { std: S.ceStd(), prod: P.ceProd(), mach: M.ceMachine(), totalSmv: P.ceTotalSmv, balance: P.balance, lineAttendance: M.lineAttendance, wName: M.ceWorkerName };
 }
 
 /* line balance exactly as the Line Balancing screen computes it */
-function balanceOf(d, b, operators = 28, minutes = 480, eff = 85) {
+export function balanceOf(d, b, operators = 28, minutes = 480, eff = 85) {
   const t = d.totalSmv(b.ops);
   const target = Math.floor((operators * minutes * (eff / 100)) / t);
   const takt = t / operators;
@@ -57,7 +57,7 @@ const balOnScreen = (d, page) => {
 };
 
 /* ---------------- answers ---------------- */
-const A = {
+export const A = {
   pendingAi: (d) => {
     const xs = d.std.lib.filter((r) => r.smv == null);
     return `⏳ Operations pending an AI study: ${xs.length} of ${d.std.lib.length}\n\n${list(xs.map((r) => `• ${r.code} ${r.op}${r.part ? ` - ${r.part}` : ""} · ${r.machine || "no machine"} · ${r.garment} · ${r.videos} video${r.videos === 1 ? "" : "s"}`))}\n\nOpen Standard Time Library → Time Study, or study the video in AI Motion.`;
@@ -216,6 +216,9 @@ export async function cePaChips() {
 
 /* ---------------- main ---------------- */
 export async function cePaAnswer(message, history = [], uiLang = "en") {
+  // CE skills in six languages with Open → links (ce-skills.js); null → the answers below as before
+  const sk = await import("./ce-skills").then((m) => m.ceSkillAnswer(message, history, uiLang)).catch(() => null);
+  if (sk) return sk;
   const raw = String(message || "").trim();
   const t = raw.toLowerCase();
   const lang = langOf(raw) !== "en" ? langOf(raw) : uiLang === "kh" ? "km" : uiLang === "ch" ? "zh" : "en";

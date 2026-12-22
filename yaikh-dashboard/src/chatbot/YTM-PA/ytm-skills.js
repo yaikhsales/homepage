@@ -91,7 +91,7 @@ const SK = {
     const today = m.issues.filter((x) => x.at >= t0); const q = m.issues.filter((x) => x.status === "Quarantine");
     const q3 = q.filter((x) => x.at < t0 - 2 * 864e5).length;
     const xs = [...q.map((x) => `${x.id} · ${x.line} ${x.station} · ${x.needle} · quarantine · piece missing · ${dm(x.at)}`), ...m.needleStock.filter((n) => n.qty < n.min).map((n) => `${n.name}: ${n.qty} in stock · minimum ${n.min}`)];
-    return { text: `🪡 **${T(lang, "needle", { n: today.length, q: q.length, q3 })}**\n${L(lang, xs)}`, fn: "Needle control", path: `${B}/needle-control` };
+    return { text: `🪡 **${T(lang, "needle", { n: today.length, q: q.length, q3, low: m.needleStock.filter((n) => n.qty < n.min).length })}**\n${L(lang, xs)}`, fn: "Needle control", path: `${B}/needle-control` };
   },
   async spares(lang) {
     const { st, mm } = await load(); const m = mm.mmOf(st.getYtm()); const low = m.spares.filter((p) => p.qty < p.min);
@@ -126,7 +126,7 @@ const SK = {
     if (!m) return { text: `🔎 **${T(lang, "noMachine", { no })}**`, fn: "Machines", path: `${B}/mechanic/machines` };
     const s = st.getYtm(); const rs = s.repairs.filter((r) => r.machine === m.no);
     const xs = [`${m.brand} ${m.model} · serial ${m.serial} · owned ${m.owned}`, `Last PM ${m.lastPm} · next PM ${day(st.nextPm(m))} (${st.pmState(m)})`, `Repairs: ${rs.length} tickets${rs.length ? ` · last ${day(rs[rs.length - 1].reportedAt)} ${(seed.PROB[rs[rs.length - 1].problem] || {}).en || ""}` : ""}`];
-    return { text: `🔎 **${T(lang, "machine", { no: m.no, type: (seed.SUB[m.sub] || {}).en || m.sub, place: st.placeEn(m), state: m.state })}**\n${L(lang, xs)}`, fn: "Machine info", path: `${B}/mechanic/machines/info?no=${encodeURIComponent(m.no)}` };
+    return { text: `🔎 **${T(lang, "machine", { no: m.no, type: (seed.SUB[m.sub] || {}).en || m.sub, place: st.placeEn(m), state: m.state })}**\n${L(lang, xs)}`, fn: "Machine info", path: `${B}/mechanic/machines/info?m=${encodeURIComponent(m.no)}` };
   },
   async inventory(lang) {
     const { st, seed } = await load(); const s = st.getYtm(); const ms = s.machines.filter((m) => m.usage !== "Scrap");
