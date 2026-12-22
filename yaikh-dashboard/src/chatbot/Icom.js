@@ -26,8 +26,17 @@ const icomRead = async (body, tries = 3) => {
   return null;
 };
 const LOCAL = "/api/icom-local";
-const localGet = (dept) => fetch(`${LOCAL}?dept=${encodeURIComponent(dept)}`).then((r) => r.json()).catch(() => null);
-const localPost = (body) => fetch(LOCAL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json());
+/* This browser's own id for its demo changes (the proxy's forwarded IP is not stable between requests). */
+const browserId = () => {
+  try {
+    let v = localStorage.getItem("icom-vid");
+    if (!v) { v = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("icom-vid", v); }
+    return v;
+  } catch { return ""; }
+};
+const localHeaders = () => ({ "Content-Type": "application/json", "x-icom-vid": browserId() });
+const localGet = (dept) => fetch(`${LOCAL}?dept=${encodeURIComponent(dept)}`, { headers: localHeaders() }).then((r) => r.json()).catch(() => null);
+const localPost = (body) => fetch(LOCAL, { method: "POST", headers: localHeaders(), body: JSON.stringify(body) }).then((r) => r.json());
 
 /* Departments whose conversation context Gamini has dictated.
    All 14 enabled 2026-10-06 — every dept has topic data on the M1
@@ -69,7 +78,8 @@ export const useIcomUnread = (dept) => {
 /* "Seen" per department in this browser: opening a request clears its unread badge. */
 const seenKey = (dept) => `icom-seen-${dept}`;
 const readSeen = (dept) => { try { return JSON.parse(localStorage.getItem(seenKey(dept)) || "{}"); } catch { return {}; } };
-const isSeen = (seen, t) => !!(seen[t.id] && t.last_at && seen[t.id] >= t.last_at);
+const ms = (v) => { const n = new Date(v).getTime(); return isNaN(n) ? 0 : n; };
+const isSeen = (seen, t) => !!(seen[t.id] && t.last_at && ms(seen[t.id]) >= ms(t.last_at));
 
 const LEVEL_BG = { manager: "bg-indigo-600", executive: "bg-emerald-600", officer: "bg-sky-600", clerk: "bg-amber-500", pa: "bg-violet-600" };
 const TOPIC_DOT = { open: "bg-amber-400", "in progress": "bg-sky-400", closed: "bg-gray-300" };
@@ -85,7 +95,7 @@ const typeOf = (t) => t.type || (String(t.title || "").includes(" — ") ? Strin
 const PRIO_SCORE = { high: 3, normal: 2, low: 1 };
 const STATUS_SCORE = { open: 3, "in progress": 2, closed: 0 };
 const urgency = (t) => (STATUS_SCORE[t.status || "open"] ?? 1) * 100 + PRIO_SCORE[prioOf(t)] * 10 + Math.min(t.unread || 0, 9);
-const byUrgency = (a, b) => urgency(b) - urgency(a) || String(b.last_at || "").localeCompare(String(a.last_at || ""));
+const byUrgency = (a, b) => urgency(b) - urgency(a) || ms(b.last_at) - ms(a.last_at);
 
 const Avatar = ({ initials, level, small }) => (
   <span className={`${small ? "w-5 h-5 text-[8px]" : "w-7 h-7 text-[10px]"} rounded-full flex items-center justify-center text-white font-black flex-shrink-0 ${LEVEL_BG[level] || "bg-gray-500"}`}>{initials}</span>
@@ -334,7 +344,7 @@ const Icom = ({ dept, onMyChats }) => {
       }
     }
     else if (stage) base = ((all && all.messages) || []).filter((m) => m.stage === stage || m.stage_key === stage);
-    return [...base, ...locMsgs].sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    return [...base, ...locMsgs].sort((a, b) => ms(a.at) - ms(b.at));
   }, [topicId, isLocal, thread, all, loc, stage, nameOf, memberOf, topics, me]);
   useEffect(() => { if (endRef.current && view !== "all") endRef.current.scrollIntoView({ block: "end" }); }, [msgs, view]);
 
@@ -344,10 +354,10 @@ const Icom = ({ dept, onMyChats }) => {
     const locMsgs = (loc && loc.messages) || [];
     const cards = topics.map((t) => {
       const m = [...allMsgs.filter((x) => x.topic_id === t.id), ...locMsgs.filter((x) => x.topic_id === t.id)]
-        .filter((x) => x.kind !== "assign").sort((a, b) => String(a.at).localeCompare(String(b.at)));
+        .filter((x) => x.kind !== "assign").sort((a, b) => ms(a.at) - ms(b.at));
       return { t, last: m.slice(-2) };
     });
-    const sorted = cards.filter((c) => c.t.status !== "closed").sort((a, b) => String(b.t.last_at || "").localeCompare(String(a.t.last_at || "")));
+    const sorted = cards.filter((c) => c.t.status !== "closed").sort((a, b) => ms(b.t.last_at) - ms(a.t.last_at));
     const team = allMsgs.filter((x) => !x.topic_id && x.kind === "message");
     return { cards: sorted, closed: cards.filter((c) => c.t.status === "closed").length, team: team.slice(-2), teamCount: team.length };
   }, [topics, all, loc]);

@@ -6,7 +6,8 @@
  *   • status changes on any topic (open → in progress → closed), shown as a system line in the thread;
  *   • new requests they open ("+ New request": title, type, linked person/line, priority);
  *   • messages in their own new requests.
- * Per visitor (same visitorId as the Icom demo posts), 7-day window, collection `icom_local`. Demo data only.
+ * Per visitor: the browser's own id (header x-icom-vid, kept in localStorage — the forwarded IP changes between
+ * requests behind the proxy), else the Icom demo visitorId. 7-day window, collection `icom_local`. Demo data only.
  *
  *   GET  ?dept=hr                       → { ok, status: { [topic_id]: { status, at, by } }, topics: [...], messages: [...] }
  *   POST { action: "status", dept, topic_id, status, by }
@@ -24,6 +25,7 @@ const COL = "icom_local";
 const WINDOW = 7 * 864e5;
 const STATUSES = new Set(["open", "in progress", "closed"]);
 const PRIORITIES = new Set(["high", "normal", "low"]);
+const vidOf = (req: Request) => { const h = (req.headers.get("x-icom-vid") || "").trim(); return /^[a-z0-9]{12,40}$/i.test(h) ? `b-${h}` : visitorId(req); };
 const bad = (error: string, status = 400) => NextResponse.json({ ok: false, error }, { status });
 const clip = (v: unknown, n: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 const code = (v: unknown) => clip(v, 24).replace(/[^\w .·-]/g, "") || "Me";
@@ -34,7 +36,7 @@ export async function GET(req: Request) {
   const u = new URL(req.url);
   const dept = clip(u.searchParams.get("dept"), 20).toLowerCase();
   if (!dept) return bad("dept is required");
-  const vid = visitorId(req);
+  const vid = vidOf(req);
   try {
     const db = await getDb();
     const rows = (await db.collection(COL).find({ vid, dept, at: { $gte: new Date(Date.now() - WINDOW) } }).sort({ at: 1 }).limit(500).toArray()) as unknown as Row[];
@@ -71,7 +73,7 @@ export async function POST(req: Request) {
   const dept = clip(b.dept, 20).toLowerCase();
   const action = clip(b.action, 10);
   if (!dept) return bad("dept is required");
-  const vid = visitorId(req);
+  const vid = vidOf(req);
   const by = code(b.by);
   const now = new Date();
   let row: Row;
