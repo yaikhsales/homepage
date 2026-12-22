@@ -13,10 +13,19 @@ import { subtree } from "../yhr/org-tree";
 import { initials, titleOf, LABEL } from "../yhr/org-chart-kit";
 
 const W = 214, H = 86, TAB = 20, VG = 50, HG = 16, CG = 26, RG = 30, PAD = 14;
-/** Demo faces: generated portraits kept in our repo (public/IMG/org-faces, f01–f18 and m01–m21, older faces first).
+/** Demo faces: generated portraits kept in our repo (public/IMG/org-faces, f01–f16 and m01–m21, older faces first).
  *  Only GM, managers and supervisors get one, each a different face matched to sex; leaders, staff and workers
  *  show initials, so no face repeats on screen. */
-const FACE_N = { f: 18, m: 21 };
+const FACE_N = { f: 16, m: 21 };
+// demo given names → sex (the seeded sex field is random for some people); else the employee's sex field
+const FEMALE = /^(srey\w*|thida|bopha|kanha|leakhena|sophea|sopheap|malis|maria|channary|chanthou|kunthea|sokunthea|dalin|pisey|nita|chenda|sotheary|theary|ratana|rachana|kalyan|sophy|lina|mey|sreymom|sreypov|vanny|navy|kanika|monika|sokhim|thyda)$/;
+const MALE = /^(vibol|vuthy|dara|rithy|piseth|sambath|makara|vannak|kimheng|sokhom|guoqiang|wei|lei|nimal|kasun|ji-hoon|chee|keong|hai|samnang|virak|vichea|sopheak|visal|ratanak|chamroeun|bunthoeun|kosal|veasna|rotanak|fernando|perera)$/;
+export function sexOf(p) {
+  const ws = String(p?.name_en || "").toLowerCase().split(/\s+/).filter(Boolean);
+  if (ws.some((w) => FEMALE.test(w))) return "f";
+  if (ws.some((w) => MALE.test(w))) return "m";
+  return String(p?.sex || "").toUpperCase().startsWith("F") ? "f" : "m";
+}
 const FACE_LEVELS = new Set(["corporate", "gm", "management", "supervisory"]);
 const RANK = { corporate: 0, gm: 0, management: 1, supervisory: 2 };
 export function faceMap(t, byNo) {
@@ -24,7 +33,7 @@ export function faceMap(t, byNo) {
     .sort((a, b) => RANK[t.byId.get(a).level] - RANK[t.byId.get(b).level] || String(a).localeCompare(String(b)));
   const used = { f: 0, m: 0 }; const out = new Map();
   for (const id of ids) {
-    const sx = String(byNo.get(id).sex || "").toUpperCase().startsWith("F") ? "f" : "m";
+    const sx = sexOf(byNo.get(id));
     if (used[sx] >= FACE_N[sx]) continue; // more seniors than faces: the rest keep initials
     used[sx] += 1;
     out.set(id, `${process.env.PUBLIC_URL || ""}/IMG/org-faces/${sx}${String(used[sx]).padStart(2, "0")}.webp`);

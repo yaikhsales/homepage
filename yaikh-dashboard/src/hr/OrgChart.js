@@ -194,7 +194,7 @@ const OrgChart = () => {
   return (
     <div className="yai-pa-popup fixed left-0 right-0 bottom-0 flex flex-col z-[50] font-sans text-slate-200 overflow-hidden bg-[#0b1222]" style={{ top: NAV_BOTTOM, backgroundImage: "radial-gradient(1200px 500px at 15% -10%, rgba(59,130,246,0.12), transparent), radial-gradient(900px 500px at 95% 110%, rgba(139,92,246,0.10), transparent)" }}>
       {/* header: greeting + role, view / organization pickers, Switch user, Approvals, HR PA */}
-      <div className="px-3 md:px-4 py-2 shrink-0 flex flex-wrap md:flex-nowrap items-center gap-2 md:gap-3 border-b border-white/5">
+      <div className="px-3 md:px-4 py-2 shrink-0 flex flex-wrap items-center gap-2 md:gap-3 border-b border-white/5">
         {me && (
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-9 h-9 shrink-0 rounded-full bg-slate-700 text-white flex items-center justify-center font-black text-xs" style={{ boxShadow: `0 0 0 2px ${meRing}, 0 0 12px ${meRing}66` }}>{initials(me.name_en)}</span>
@@ -206,7 +206,7 @@ const OrgChart = () => {
         )}
         <div className="flex-1" />
         <HrViewSelect current="org-chart-master" />
-        <select value={mode} onChange={(e) => setMode(e.target.value)} className="shrink-0 rounded-lg border border-white/10 bg-slate-800 px-1.5 py-1 text-xs font-bold text-sky-200 w-44" title="Organization">
+        <select value={mode} onChange={(e) => setMode(e.target.value)} className="shrink-0 rounded-lg border border-white/10 bg-slate-800 px-1.5 py-1 text-xs font-bold text-sky-200 w-36" title="Organization">
           {ORGS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
         <div className="relative shrink-0">
@@ -228,7 +228,7 @@ const OrgChart = () => {
       </div>
 
       {/* toolbar: back · search · department chips · Show N staff · − Fit + */}
-      <div className="px-3 md:px-4 py-1.5 shrink-0 flex flex-wrap md:flex-nowrap items-center gap-2">
+      <div className="px-3 md:px-4 py-1.5 shrink-0 flex flex-wrap lg:flex-nowrap items-center gap-2">
         <button onClick={() => navigate("/dashboard/submenu/org-chart")} className={`${tb} w-8 shrink-0`} title="Back" aria-label="Back"><ArrowLeft size={15} /></button>
         {mode === "factory" && (
           <label className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 h-8 flex-1 md:flex-none md:w-60 shrink-0 min-w-0">
@@ -295,6 +295,7 @@ const OrgChart = () => {
         <PersonPopup pop={pop} onClose={() => setPop(null)} statusOf={(p) => statusOn(p)} onOpen={onQuick} />
         {drawer && <EmployeeDrawer person={drawer} onClose={() => setDrawer(null)} />}
       </>, document.body)}
+      <button onClick={openPa} className="absolute bottom-5 right-5 z-[45] h-12 pl-3 pr-4 rounded-full bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-2xl hover:scale-105 transition flex items-center gap-2" title="Open the HR PA" aria-label="Open the HR PA"><MessageCircle className="w-6 h-6" /><span className="font-bold text-sm whitespace-nowrap">HR PA</span></button>
     </div>
   );
 };
