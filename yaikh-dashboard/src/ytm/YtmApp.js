@@ -14,6 +14,7 @@ import * as K from "./YtmMechanic";
 import * as R from "./YtmReports";
 import * as A from "./YtmAdmin";
 import * as MM from "./YtmMachineMgmt";
+import { MachineBoard } from "./YtmBoard";
 import { usePaPageContext } from "../chatbot/page-context";
 import { useTranslation } from "../translate/TranslationContext";
 import { useYtmI18n } from "./ytmI18n";
@@ -200,6 +201,7 @@ export default function YtmApp() {
           {r("", <MM.MachineMgmtHub />)}
           {r("dashboard", <M.Dashboard />)}
           {r("machine-request", <MM.MachineRequest />)}
+          {r("machine-board", <MachineBoard />)}
           {r("needle-control", <MM.NeedleControl />)}
           {r("spare-parts", <MM.SpareParts />)}
           {r("purchase", <MM.Purchase />)}

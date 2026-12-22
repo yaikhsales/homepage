@@ -6,9 +6,10 @@
 // already do that job. All data is fake and lives in this browser with the rest of the YTM demo (state.mm).
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { LayoutGrid, Truck, Wrench, CalendarCheck, Pin, Boxes, ShoppingCart, Settings2, Plus, AlertTriangle, ArrowRight } from "lucide-react";
+import { Wrench, ShoppingCart, Plus, AlertTriangle, ArrowRight } from "lucide-react";
 import { useYtm, act, getYtm, moveMachine, openRepairs, pmState, nextPm, mins, slotsOf, ME, today0 } from "./ytmStore";
 import { SUB, SUBTYPES, PROB, MECHANICS, REPORTERS, SUPPLIERS, BUILDINGS, blocksOf, dayKey } from "./ytmSeed";
+import { Icon } from "./ytmIcons";
 import { Page, Card, Mono, Btn, Field, Input, Sel, Modal, Kv, Stat, DataTable, useToast, BASE, fmtT, KM } from "./ytmUi";
 
 // ---------- demo data (seeded once per day with the rest of YTM) ----------
@@ -62,8 +63,29 @@ function seedMM(s) {
   ];
   return { mreqs, needleStock, issues, spares, spareOut, prs };
 }
-const mmOf = (s) => { if (!s.mm) s.mm = seedMM(s); return s.mm; };
-const actMM = (fn) => act((s) => fn(mmOf(s), s));
+// Style changeover plans: machines taken off a line before a new style (orange on the board) and machines
+// coming in from the warehouse for it (cyan). Plus a few machines standing idle on a line (grey).
+function seedChange(s) {
+  const t0 = today0(); const D = 864e5; const plans = [];
+  [["A", "Line 3", "27-118 Polo shirt", 1, "SGLS-1N", 3], ["C", "Line 6", "27-204 Jogger pant", 3, "SGOT-4N6T", 3]].forEach(([b, line, style, d, inSub, n], k) => {
+    const on = s.machines.filter((m) => m.building === b && m.line === line && m.state === "Normal");
+    const out = on.filter((m, i) => i % 5 === 2).slice(0, 4).map((m) => m.no);
+    const used = new Set(s.machines.filter((m) => m.building === b && m.line === line).map((m) => m.station));
+    const free = Array.from({ length: 34 }, (_, i) => "R" + String(i + 1).padStart(2, "0")).filter((x) => !used.has(x));
+    let wh = s.machines.filter((m) => m.building === "WH" && m.state === "Normal" && m.sub === inSub);
+    if (wh.length < n) wh = s.machines.filter((m) => m.building === "WH" && m.state === "Normal" && m.type === "SG");
+    const inn = wh.slice(k * n, k * n + n).map((m, i) => ({ no: m.no, station: free[i] })).filter((x) => x.station);
+    plans.push({ id: "CO-" + String(k + 1).padStart(2, "0"), style: style + " (demo)", building: b, line, date: t0 + d * D, out, in: inn, status: "Planned" });
+  });
+  const idle = s.machines.filter((m) => ["Line 2", "Line 5", "Line 7"].includes(m.line) && m.state === "Normal").filter((m, i) => i % 9 === 4).slice(0, 5).map((m) => m.no);
+  return { plans, idle };
+}
+export const mmOf = (s) => {
+  if (!s.mm) s.mm = seedMM(s);
+  if (!s.mm.change) s.mm.change = seedChange(s);
+  return s.mm;
+};
+export const actMM = (fn) => act((s) => fn(mmOf(s), s));
 export const useMM = () => mmOf(useYtm());
 
 // ---------- small bits ----------
@@ -81,22 +103,25 @@ const isToday = (t) => t >= today0();
 
 // ---------- the hub ----------
 const COLS = [
-  ["Mechanic", [["Machine layout", "/line-layout", LayoutGrid, "#2f80ed", "#1e40af"], ["Machine request", "/machine-request", Truck, "#06b6d4", "#0e7490"]]],
-  ["Repair Machine", [["Repair Machine", "/mechanic/repair", Wrench, "#10b981", "#047857"]]],
-  ["Routine Maintenance", [["Routine Maintenance", "/mechanic/maintenance", CalendarCheck, "#a855f7", "#6d28d9"]]],
-  ["Needle Control & Spare Parts", [["Needle Control", "/needle-control", Pin, "#f43f5e", "#be123c"], ["Spare Parts", "/spare-parts", Boxes, "#f59e0b", "#b45309"]]],
-  ["Purchase", [["Purchase", "/purchase", ShoppingCart, "#f97316", "#c2410c"]]],
-  ["System Admin", [["System Admin", "/administration", Settings2, "#64748b", "#334155"]]],
+  ["Mechanic", "#2f80ed", [["Machine layout", "ប្លង់ម៉ាស៊ីន", "/machine-board", "floorMap"], ["Machine request", "សំណើម៉ាស៊ីន", "/machine-request", "truckIn"]]],
+  ["Repair Machine", "#10b981", [["Repair Machine", "ជួសជុលម៉ាស៊ីន", "/mechanic/repair", "wrench"]]],
+  ["Routine Maintenance", "#9b51e0", [["Routine Maintenance", "ថែទាំប្រចាំ", "/mechanic/maintenance", "calendar"]]],
+  ["Needle Control & Spare Parts", "#f43f5e", [["Needle Control", "ការគ្រប់គ្រងម្ជុល", "/needle-control", "brokenNeedle"], ["Spare Parts", "គ្រឿងបន្លាស់", "/spare-parts", "boxCheck"]]],
+  ["Purchase", "#f58b40", [["Purchase", "ការទិញ", "/purchase", "request"]]],
+  ["System Admin", "#64748b", [["System Admin", "រដ្ឋបាលប្រព័ន្ធ", "/administration", "gearWrench"]]],
 ];
-function HubTile({ title, to, Ico, c1, c2, note, alert }) {
+// Compact card — the same look as the YTM "Machines List" tiles: white card, picture square left,
+// bold title, Khmer under it, coloured top bar per column (Gamini 2026-12-22: the hub fits one screen).
+function HubTile({ title, km, to, icon, tone, note, alert }) {
   return (
-    <Link to={BASE + to} className="group block rounded-2xl overflow-hidden shadow-[0_12px_30px_#0006] ring-1 ring-white/10 hover:ring-2 hover:ring-[#f58b40] hover:-translate-y-0.5 transition">
-      <div className="relative aspect-[5/4] flex flex-col items-center justify-center gap-3 p-4" style={{ background: `linear-gradient(140deg, ${c1}, ${c2})` }}>
-        <span className="flex items-center justify-center w-[42%] aspect-square rounded-[26%] bg-white/95 shadow-lg"><Ico className="w-1/2 h-1/2" style={{ color: c2 }} strokeWidth={1.8} /></span>
-        <span className="text-white text-center font-extrabold uppercase tracking-wide text-[15px] xl:text-[16px] leading-tight drop-shadow">{title}</span>
-        {alert ? <span className="absolute top-2.5 right-2.5 rounded-full bg-red-500 text-white text-[11px] font-bold px-2 py-0.5 shadow">{alert}</span> : null}
+    <Link to={BASE + to} className="group relative block rounded-[14px] border border-[#dfe8f5] bg-white shadow-[0_8px_24px_#0003] hover:-translate-y-0.5 hover:border-[#518efb] transition overflow-hidden">
+      <span className="absolute inset-x-0 top-0 h-1.5" style={{ background: tone }} />
+      <div className="flex items-center gap-3 px-3 pt-3.5 pb-2">
+        <span className="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: tone + "1f" }}><Icon name={icon} size={40} /></span>
+        <span className="min-w-0"><span className="block text-[15px] font-bold text-[#243650] leading-tight group-hover:text-[#2469df]">{title}</span><span className="block text-[12px] text-slate-500 leading-tight mt-0.5" style={KM} data-no-i18n>{km}</span></span>
       </div>
-      <div className="bg-[#162337] text-[#c6d4e8] text-[12.5px] px-3 py-2 flex items-center justify-between gap-2"><span className="truncate">{note}</span><ArrowRight size={14} className="shrink-0 text-[#f58b40] group-hover:translate-x-0.5 transition" /></div>
+      <div className="flex items-center justify-between gap-2 border-t border-slate-100 px-3 py-1.5 text-[12px] text-slate-600"><span className="truncate">{note}</span><ArrowRight size={13} className="shrink-0 text-[#f58b40] group-hover:translate-x-0.5 transition" /></div>
+      {alert ? <span className="absolute top-2.5 right-2.5 rounded-full bg-red-500 text-white text-[11px] font-bold px-2 py-0.5">{alert}</span> : null}
     </Link>
   );
 }
@@ -108,7 +133,7 @@ export function MachineMgmtHub() {
   const prOpen = mm.prs.filter((p) => !["Received", "Rejected"].includes(p.status)).length;
   const inLine = s.machines.filter((m) => m.usage === "In Used").length;
   const NOTE = {
-    "/line-layout": [`${inLine} machines on lines · ${s.bins.length} bins`, 0], "/machine-request": [`${reqOpen} open requests`, reqOpen],
+    "/machine-board": [`${inLine} machines on lines · ${s.bins.length} bins`, 0], "/machine-request": [`${reqOpen} open requests`, reqOpen],
     "/mechanic/repair": [`${open.length} machines down now`, open.length], "/mechanic/maintenance": [`${pmDue} PM due today / late`, pmDue],
     "/needle-control": [`${mm.issues.filter((x) => isToday(x.at)).length} needles issued today`, quarantine + lowNd], "/spare-parts": [`${lowSp} parts below minimum`, lowSp],
     "/purchase": [`${prOpen} purchase requests open`, prOpen], "/administration": ["Blocks & bins · machine types · users", 0],
@@ -116,17 +141,17 @@ export function MachineMgmtHub() {
   const kpi = [["Machines", s.machines.length, "slate"], ["Down now", open.length, open.length ? "red" : "green"], ["PM due / late", pmDue, pmDue ? "amber" : "green"],
     ["Machine requests", reqOpen, "blue"], ["Needle alerts", quarantine + lowNd, quarantine + lowNd ? "red" : "green"], ["Low spare parts", lowSp, lowSp ? "amber" : "green"], ["Open PRs", prOpen, "orange"]];
   return (
-    <div className="px-3 md:px-6 pb-6 flex flex-col min-h-[calc(100vh-120px)]">
-      <div className="px-1 pt-4 pb-3 flex flex-wrap items-baseline gap-x-3"><h1 className="text-[20px] md:text-[22px] font-bold text-white">Machine Management</h1><span className="text-[12.5px] text-slate-300" style={KM}>ការគ្រប់គ្រងម៉ាស៊ីន</span></div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 xl:gap-5">
-        {COLS.map(([head, tiles], i) => (
-          <div key={head} className="flex flex-col gap-4">
-            <div className="flex items-center gap-2 rounded-full bg-[#1e2c41] border border-[#31425b] pl-1 pr-3 py-1 self-start max-w-full"><span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#f58b40] text-white text-[13px] font-black">{i + 1}</span><span className="text-white text-[12.5px] font-extrabold uppercase tracking-wider truncate">{head}</span></div>
-            {tiles.map(([t, to, Ico, c1, c2]) => <HubTile key={to} title={t} to={to} Ico={Ico} c1={c1} c2={c2} note={NOTE[to][0]} alert={NOTE[to][1]} />)}
+    <div className="px-3 md:px-6 pb-4 flex flex-col min-h-[calc(100vh-120px)] xl:h-[calc(100vh-120px)]">
+      <div className="px-1 pt-3 pb-2 flex flex-wrap items-baseline gap-x-3"><h1 className="text-[19px] md:text-[20px] font-bold text-white">Machine Management</h1><span className="text-[12.5px] text-slate-300" style={KM}>ការគ្រប់គ្រងម៉ាស៊ីន</span></div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 xl:gap-4">
+        {COLS.map(([head, tone, tiles], i) => (
+          <div key={head} className="flex flex-col gap-2.5">
+            <div className="flex items-center gap-2 rounded-full bg-[#1e2c41] border border-[#31425b] pl-1 pr-3 py-1 self-start max-w-full"><span className="flex items-center justify-center w-6 h-6 rounded-full text-white text-[12px] font-black" style={{ background: tone }}>{i + 1}</span><span className="text-white text-[12px] font-extrabold uppercase tracking-wider truncate">{head}</span></div>
+            {tiles.map(([t, km, to, icon]) => <HubTile key={to} title={t} km={km} to={to} icon={icon} tone={tone} note={NOTE[to][0]} alert={NOTE[to][1]} />)}
           </div>
         ))}
       </div>
-      <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-3">{kpi.map(([l, v, tone]) => <Stat key={l} label={l} value={v} tone={tone} />)}</div>
+      <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-3">{kpi.map(([l, v, tone]) => <Stat key={l} label={l} value={v} tone={tone} />)}</div>
       <LiveLists s={s} mm={mm} open={open} />
     </div>
   );
@@ -135,7 +160,7 @@ export function MachineMgmtHub() {
 // Live lists under the KPI row — fill the screen with what needs doing today (Gamini 2026-12-22).
 function LiveList({ title, to, tone, rows, empty }) {
   return (
-    <section className="flex flex-col min-h-[240px] rounded-[15px] bg-white border border-[#dfe8f5] shadow-[0_10px_30px_#0003] overflow-hidden">
+    <section className="flex flex-col min-h-[200px] xl:min-h-0 rounded-[15px] bg-white border border-[#dfe8f5] shadow-[0_10px_30px_#0003] overflow-hidden">
       <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[#e6edf8]" style={{ borderTop: "4px solid " + tone }}>
         <span className="text-[13px] font-extrabold uppercase tracking-wide text-[#1e3a6e]">{title}</span>
         <Link to={BASE + to} className="text-[12px] font-semibold text-[#2469df] hover:underline whitespace-nowrap">Open <ArrowRight size={12} className="inline" /></Link>
@@ -160,7 +185,7 @@ function LiveLists({ s, mm, open }) {
   const reqs = [...mm.mreqs.filter((r) => r.status !== "Done").map((r) => ({ a: `${r.id} · ${(SUB[r.sub] || {}).en || r.sub}`, b: `To ${r.line} ${r.station} · ${r.by}`, c: r.status, hot: r.status === "Requested", to: "/machine-request" })),
     ...mm.prs.filter((p) => !["Received", "Rejected"].includes(p.status)).map((p) => ({ a: `${p.id} · ${p.items.map((i) => i.name).join(", ")}`, b: p.supplier, c: p.status, to: "/purchase" }))];
   return (
-    <div className="mt-4 flex-1 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div className="mt-3 flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
       <LiveList title="Broken machines now" to="/mechanic/repair" tone="#ef4444" rows={down} empty="No machine is down." />
       <LiveList title="PM due today / late" to="/mechanic/maintenance" tone="#a855f7" rows={pm} empty="No PM due today." />
       <LiveList title="Low stock — parts & needles" to="/spare-parts" tone="#f59e0b" rows={low} empty="All stock above minimum." />

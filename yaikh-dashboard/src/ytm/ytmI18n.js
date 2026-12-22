@@ -6,6 +6,31 @@ import { useEffect, useRef } from "react";
 import { SUBTYPES, TYPES, BUILDINGS } from "./ytmSeed";
 
 const RAW = `
+Line board (live)|ក្តារខ្សែដេរ (ផ្ទាល់)|产线看板（实时）|Bảng chuyền (trực tiếp)|Line board (live)|Papan barisan (langsung)
+Running|កំពុងដំណើរការ|运行中|Đang chạy|Tumatakbo|Berjalan
+Under repair|កំពុងជួសជុល|维修中|Đang sửa|Inaayos|Sedang dibaiki
+Not in use|មិនប្រើ|未使用|Không sử dụng|Hindi ginagamit|Tidak digunakan
+Prepare to warehouse (new style)|រៀបចំចូលឃ្លាំង (ម៉ូដថ្មី)|准备入仓（换新款）|Chuẩn bị về kho (mã mới)|Ihahanda sa bodega (bagong style)|Sedia ke gudang (gaya baharu)
+Prepare to warehouse|រៀបចំចូលឃ្លាំង|准备入仓|Chuẩn bị về kho|Ihahanda sa bodega|Sedia ke gudang
+Incoming for new style|ចូលខ្សែសម្រាប់ម៉ូដថ្មី|新款进线|Vào chuyền cho mã mới|Papasok para sa bagong style|Masuk untuk gaya baharu
+Empty|ទំនេរ|空|Trống|Bakante|Kosong
+Building A|អគារ A|A 栋|Tòa A|Gusali A|Bangunan A
+Building B|អគារ B|B 栋|Tòa B|Gusali B|Bangunan B
+Building C|អគារ C|C 栋|Tòa C|Gusali C|Bangunan C
+Building A · B · C|អគារ A · B · C|A · B · C 栋|Tòa A · B · C|Gusali A · B · C|Bangunan A · B · C
+Cutting & finishing|កាត់ និងបញ្ចប់|裁剪与后整|Cắt & hoàn thiện|Cutting at finishing|Potong & kemasan
+Style changeover|ប្តូរម៉ូដ|换款|Chuyển mã hàng|Pagpalit ng style|Pertukaran gaya
+Full screen|ពេញអេក្រង់|全屏|Toàn màn hình|Full screen|Skrin penuh
+Exit full screen|ចេញពីពេញអេក្រង់|退出全屏|Thoát toàn màn hình|Lumabas sa full screen|Keluar skrin penuh
+Auto-refresh 30 s · tap a machine|ធ្វើបច្ចុប្បន្នភាពរៀងរាល់ ៣០ វិនាទី · ចុចលើម៉ាស៊ីន|每 30 秒刷新 · 点击设备|Tự làm mới 30 giây · chạm vào máy|Auto-refresh 30 s · pindutin ang makina|Segar semula 30 s · ketik mesin
+Complete changeover|បញ្ចប់ការប្តូរម៉ូដ|完成换款|Hoàn tất chuyển mã|Tapusin ang pagpalit|Selesaikan pertukaran
+Report repair|រាយការណ៍ជួសជុល|报修|Báo sửa|Mag-ulat ng sira|Lapor baiki
+Pick the problem|ជ្រើសបញ្ហា|选择问题|Chọn sự cố|Pumili ng problema|Pilih masalah
+Mark not in use|សម្គាល់មិនប្រើ|标记未使用|Đánh dấu không dùng|Markahang hindi ginagamit|Tanda tidak digunakan
+Back to running|ត្រឡប់ទៅដំណើរការ|恢复运行|Chạy lại|Ibalik sa pagtakbo|Kembali berjalan
+Move|ផ្លាស់ទី|搬移|Di chuyển|Ilipat|Pindah
+First bin with room|ធុងដំបូងដែលនៅទំនេរ|第一个有空位的货位|Ô đầu tiên còn chỗ|Unang bin na may puwang|Tong pertama yang ada ruang
+Serial|លេខស៊េរី|序列号|Số sê-ri|Serial|Siri
 Broken machines now|ម៉ាស៊ីនខូចឥឡូវនេះ|当前故障设备|Máy đang hỏng|Sirang makina ngayon|Mesin rosak sekarang
 PM due today / late|PM ដល់ពេលថ្ងៃនេះ / យឺត|今日到期/逾期保养|PM đến hạn hôm nay / trễ|PM due ngayon / huli|PM tiba hari ini / lewat
 Low stock — parts & needles|ស្តុកទាប — គ្រឿងបន្លាស់ និងម្ជុល|低库存 — 备件与针|Tồn thấp — phụ tùng & kim|Mababang stock — piyesa at karayom|Stok rendah — alat ganti & jarum
@@ -851,6 +876,11 @@ BUILDINGS.forEach((b) => { if (!DICT.has(b.name)) DICT.set(b.name, [b.name, b.na
 const W = (k) => (DICT.get(k) || []);
 // text with numbers in it
 const PATTERNS = [
+  [/^(\d+) Units \(100%\)$/, ["$1 គ្រឿង (100%)", "$1 台 (100%)", "$1 máy (100%)", "$1 unit (100%)", "$1 unit (100%)"]],
+  [/^(\d+) to warehouse$/, ["$1 ចូលឃ្លាំង", "$1 台入仓", "$1 về kho", "$1 sa bodega", "$1 ke gudang"]],
+  [/^(\d+) incoming$/, ["$1 ចូលខ្សែ", "$1 台进线", "$1 vào chuyền", "$1 papasok", "$1 masuk"]],
+  [/^Starts (.+)$/, ["ចាប់ផ្តើម $1", "开始 $1", "Bắt đầu $1", "Magsisimula $1", "Bermula $1"]],
+  [/^Style changeover (\(\d+\))$/, ["ប្តូរម៉ូដ $1", "换款 $1", "Chuyển mã hàng $1", "Pagpalit ng style $1", "Pertukaran gaya $1"]],
   [/^Waiting (\d+)m$/, ["រង់ចាំ $1នាទី", "等待 $1 分", "Chờ $1p", "Naghihintay $1m", "Menunggu $1m"]],
   [/^Repairing (\d+)m$/, ["កំពុងជួសជុល $1នាទី", "维修中 $1 分", "Đang sửa $1p", "Inaayos $1m", "Dibaiki $1m"]],
   [/^(\d+)d late$/, ["យឺត $1ថ្ងៃ", "逾期 $1 天", "Trễ $1 ngày", "$1 araw huli", "Lewat $1 hari"]],
