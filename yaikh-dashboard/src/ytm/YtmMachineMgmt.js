@@ -90,6 +90,8 @@ const STYLES = { "Line 1": ["ST-2615 Polo shirt", "ST-2702 Rugby polo"], "Line 2
 // Types the warehouse can't cover today, so the board's AI suggestion has real shortages to talk about.
 const RESERVED = ["SGOT-4N6T", "SGDC-2N"];
 const SHORT = { "Line 1": ["SGOT-4N6T", "SGOT-4N6T"], "Line 2": ["SGOT-4N6T", "SGDC-2N"], "Line 3": ["SGOT-4N6T"], "Line 4": ["SGDC-2N", "SGOT-4N6T"], "Line 5": ["SGOT-4N6T", "SGOT-4N6T"], "Line 7": ["SGOT-4N6T"] };
+// requested machines per line (Gamini 2026-12-22: a different count on each line)
+const COUNT = { "Line 1": 15, "Line 2": 13, "Line 3": 12, "Line 4": 14, "Line 5": 11, "Line 6": 13, "Line 7": 10 };
 function seedLineReqs(s, change) {
   const t0 = today0(); const D = 864e5; const H = 3600000; const out = []; let n = 100;
   const used = new Set(); const wh = s.machines.filter((m) => m.building === "WH" && SUB[m.sub] && m.sub.startsWith("SG"));
@@ -105,7 +107,8 @@ function seedLineReqs(s, change) {
     const pool = [...free, ...busy.filter((_, i) => i % 3 === li % 3), ...busy];
     const nextStn = () => pool.find((c) => !slots.some((x) => x[1] === c));
     (SHORT[line] || []).forEach((sub) => { const m = wh.find((x) => x.sub === sub && !used.has(x.no)); if (m) used.add(m.no); const stn = nextStn(); if (stn) slots.push([m ? m.no : "", stn, sub]); });
-    for (const m of wh) { if (slots.length >= 10) break; if (used.has(m.no) || RESERVED.includes(m.sub)) continue; const stn = pool.find((c) => !slots.some((x) => x[1] === c)); if (!stn) break; used.add(m.no); slots.push([m.no, stn]); }
+    const want = COUNT[line] || 10;
+    for (const m of wh) { if (slots.length >= want) break; if (used.has(m.no) || RESERVED.includes(m.sub)) continue; const stn = pool.find((c) => !slots.some((x) => x[1] === c)); if (!stn) break; used.add(m.no); slots.push([m.no, stn]); }
     slots.forEach(([no, station, want], k) => {
       n += 1; const status = want ? (k % 2 ? "Mechanic Assigned" : "Requested") : MIX[(k + li * 3) % MIX.length]; const m = s.machines.find((x) => x.no === no) || { sub: want };
       const style = p ? p.style : styles[k % styles.length];
@@ -117,9 +120,9 @@ function seedLineReqs(s, change) {
 export const mmOf = (s) => {
   if (!s.mm) s.mm = seedMM(s);
   if (!s.mm.change) s.mm.change = seedChange(s);
-  if (!s.mm.rq11) { // replace the earlier demo requests with 10 requested machines per line; keep anything a visitor created
+  if (!s.mm.rq12) { // replace the earlier demo requests with 10 requested machines per line; keep anything a visitor created
     s.mm.mreqs = [...s.mm.mreqs.filter((r) => !/^MR-\d{4}$/.test(r.id)), ...seedLineReqs(s, s.mm.change)];
-    s.mm.rq11 = true;
+    s.mm.rq12 = true;
   }
   return s.mm;
 };
