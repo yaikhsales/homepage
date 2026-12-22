@@ -12,6 +12,7 @@ import { lowStockProducts, healthyStockProducts } from "../y-shop/y-shop-data";
 import { csrPaAnswer } from "./CSR-PA/csr-skills";
 import { accountingPa } from "./Finance-PA/accounting-skills";
 import { adminPa } from "./Admin-PA/admin-skills";
+import { socialPa } from "./Social-PA/social-skills";
 // group A data skills (2026-12-22): Production · MRP · 4DP · YPI answer from the same sim/view screens (pa-sim-skills.js)
 const SKILL_PA_A = {
   production: () => import("./Production-PA/production-skills").then((m) => m.productionPa),
@@ -289,7 +290,7 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
   // CSR PA: every Compliance / ESG question answers from its own skills first (CSR-PA/csr-skills.js), in 6 languages.
   if (slug === "csr") { const r = await csrPaAnswer(message, history, uiLang).catch(() => null); if (r) return r; }
   // Accounting / Admin / Social PAs: the same skill method (pa-answer-runner.js) — records first, 6 languages, Open → link.
-  const SKILL_PA = { accounting: accountingPa, admin: adminPa };
+  const SKILL_PA = { accounting: accountingPa, admin: adminPa, social: socialPa };
   if (SKILL_PA[slug]) { const r = await SKILL_PA[slug].answer(message, history, uiLang).catch(() => null); if (r) return r; }
   // group B data skills (2026-12-22): YTM · QA · Shipping answer from the same data as their pages, in 6 languages
   if (SKILL_PA_B[slug]) { const r = await SKILL_PA_B[slug]().then((f) => f(message, history, uiLang)).catch(() => null); if (r) return r; }

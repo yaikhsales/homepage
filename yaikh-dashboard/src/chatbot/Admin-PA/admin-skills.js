@@ -3,19 +3,17 @@
  * Y Shop orders), /api/car-bookings, /api/fire-alarm-events, /api/cctv-incidents, the Y Shop stock list and the PA's
  * task feed (/api/m1/pa/skills). Same shape as CSR-PA/csr-skills.js, 6 languages (admin-i18n.js). Fake demo data only. */
 import { getJ, ppToday, dShort } from "../pa-skill-kit";
-import { makePaAnswer, bulletsOf } from "../pa-answer-runner";
+import { makePaAnswer, paFeed, bulletsOf } from "../pa-answer-runner";
 import { tr } from "./admin-i18n";
 import { lowStockProducts, healthyStockProducts } from "../../y-shop/y-shop-data";
 
 const bullets = bulletsOf(tr);
 const clip = (s, n = 70) => { const t = String(s || "").replace(/\s+/g, " ").trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
-const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-let feedAt = 0; let feedP = null;
-const feed = () => { if (!feedP || Date.now() - feedAt > 45e3) { feedAt = Date.now(); feedP = post("/api/m1/pa/skills", { pa: "admin" }); } return feedP; };
-const topic = async (name) => { const d = await getJ(`/api/notifications/admin/items?topic=${encodeURIComponent(name)}`, 30e3); return d?.ok ? d.items || [] : []; };
+const feed = () => paFeed("admin");
+const topic = async (name) => { const d = await getJ(`/api/notifications/admin/items?topic=${encodeURIComponent(name)}`, 30e3); if (!d?.ok || !Array.isArray(d.items)) throw new Error("records not read"); return d.items; }; // never a false "0"
 const allStock = () => [...lowStockProducts, ...healthyStockProducts];
 const belowMin = () => allStock().filter((p) => Number(p.inStock) <= Number(p.min));
-const items = async (u) => (await getJ(u, 30e3))?.items || [];
+const items = async (u) => { const d = await getJ(u, 30e3); if (!Array.isArray(d?.items)) throw new Error("records not read"); return d.items; };
 
 const SK = {
   async tickets(L) {
@@ -98,6 +96,7 @@ const route = (raw) => { const t = String(raw || "").toLowerCase().trim(); for (
 
 export const adminPa = makePaAnswer({
   pa: "admin", pageName: "Admin — tickets, rooms, gate passes, cars, fire alarm, CCTV and the Y Shop", SK, route, tr,
+  pageSkills: { "y-shop": "belowMin", ticket: "tickets", "meeting-room": "meetings", "car-booking": "cars", "fire-alarm": "fire", cctv: "cctv", gatepass: "gatePasses" },
   overview: "overview", factKeys: ["overview", "tickets", "meetings", "gatePasses", "visitors", "cars", "fire", "cctv", "belowMin", "tasks"],
 });
 if (typeof window !== "undefined") window.__yaiAdminPa = { ask: (q, ui = "en") => adminPa.answer(q, [], ui), route };

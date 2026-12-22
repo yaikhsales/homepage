@@ -7,6 +7,7 @@
  *  • no skill for the question: every figure of the PA goes to the M4 as FACTS (9 s); the PA's overview if it is busy.
  * Every answer ends with an "Open →" link. No outside AI; all data is fake demo data. */
 import { BASE, langOf6, localizeLabels } from "./pa-skill-kit";
+import { getPaPageContext } from "./page-context";
 
 /* ---------- language: the kit's detector plus the words people use with these PAs ---------- */
 const TL_MORE = /\b(magkano|ilan|sino|alin|kailan|mga|ngayong|bayarin|singil|kontrata|kliyente|pulong|tiket|sasakyan|komento|benta|hiling|aprubahan|naghihintay|listahan|ipakita)\b/i;
@@ -72,7 +73,7 @@ export function localize(text, lang) {
 }
 
 /* ---------- small template helper: dict[lang][key] with {x} filled ---------- */
-export const makeTr = (D) => (lang, key, vars = {}) => String((D[lang] && D[lang][key]) ?? D.en[key] ?? key).replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? vars[k] === 0 ? String(vars[k]) : m));
+export const makeTr = (D) => (lang, key, vars = {}) => String((D[lang] && D[lang][key]) ?? D.en[key] ?? key).replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? String(vars[k]) : m));
 export const bulletsOf = (tr) => (lang, xs, n = 8) => (xs.length ? xs.slice(0, n).map((x) => `• ${x}`).join("\n") + (xs.length > n ? `\n${tr(lang, "more", { n: xs.length - n })}` : "") : `• ${tr(lang, "none")}`);
 
 /* ---------- M4 wording ---------- */
@@ -96,7 +97,8 @@ function wordingOk(w, lang, headline, facts) {
   if (script && !script.test(w)) return false;
   if (lang !== "en" && ((w.match(/\b(the|and|of|is|are|which|days|due|overdue|waiting|open)\b/gi) || []).length >= 3)) return false;
   const head = nums(headline); const known = new Set(nums(facts)); const said = nums(w);
-  return head.every((n) => said.includes(n)) && said.every((n) => known.has(n));
+  const lead = nums((w.split("\n").find((x) => x.trim()) || "")); // the answer must open with the headline figure
+  return head.every((n) => said.includes(n)) && said.every((n) => known.has(n)) && (!head.length || lead.includes(head[0]));
 }
 
 /**
@@ -106,7 +108,21 @@ function wordingOk(w, lang, headline, facts) {
  *  overview: the skill key answered when the M4 is busy · factKeys: skills sent to the M4 for free questions
  *  guard(key) → a refusal {text, fn, path} for the viewer, or null.
  */
-export function makePaAnswer({ pa, pageName, SK, route, tr, overview, factKeys, guard }) {
+const READ_FAIL = {
+  en: "I could not read the records just now. Please tap Retry or ask again in a moment.",
+  km: "ខ្ញុំមិនអាចអានកំណត់ត្រាបានទេពេលនេះ។ សូមចុច Retry ឬសួរម្តងទៀតបន្តិចទៀត។",
+  zh: "暂时无法读取记录。请点击 Retry 或稍后再问。",
+  vi: "Tôi chưa đọc được hồ sơ lúc này. Vui lòng bấm Retry hoặc hỏi lại sau giây lát.",
+  tl: "Hindi ko mabasa ang mga talaan ngayon. Pindutin ang Retry o magtanong ulit mamaya.",
+  ms: "Saya tidak dapat membaca rekod sekarang. Sila tekan Retry atau tanya semula sebentar lagi.",
+};
+const PAGE_Q = /summari[sz]e|this page|what page|which page|ទំព័រនេះ|这个页面|本页|trang này|pahinang ito|halaman ini/i;
+export function makePaAnswer({ pa, pageName, SK, route: route0, tr, overview, factKeys, guard, pageSkills = {} }) {
+  // "Summarize this page": the skill of the page the person is on (else the PA's overview).
+  const route = (raw, lang) => {
+    if (PAGE_Q.test(raw)) { let k = null; try { k = pageSkills[getPaPageContext().key]; } catch (e) { /* no page */ } return [k || overview, String(raw).toLowerCase()]; }
+    return route0(raw, lang);
+  };
   const linkOf = (lang, a) => (a.path == null ? "" : `\n\n[${tr(lang, "open")} → ${a.fn}](${BASE}${a.path})`);
   async function run(key, lang, t) {
     const g = guard ? guard(key, lang) : null;
@@ -117,8 +133,9 @@ export function makePaAnswer({ pa, pageName, SK, route, tr, overview, factKeys, 
     const lang = ctx.lang || langOfQ(raw, ctx.uiLang);
     const [key, t] = route(raw, lang);
     if (!key) return null;
-    const a = await run(key, lang, t);
-    return a ? { text: a.text, fn: a.fn, link: linkOf(lang, a), skill: key, lang, t } : null;
+    const a = (await run(key, lang, t)) || (await run(key, lang, t)); // one retry: a failed read is never a "0"
+    if (!a) return { text: READ_FAIL[lang] || READ_FAIL.en, fn: "", link: "", skill: key, lang, t, failed: true };
+    return { text: a.text, fn: a.fn, link: linkOf(lang, a), skill: key, lang, t };
   }
   async function allFacts() {
     const parts = await Promise.all(factKeys.map((k) => run(k, "en", "").catch(() => null)));
@@ -131,6 +148,7 @@ export function makePaAnswer({ pa, pageName, SK, route, tr, overview, factKeys, 
     const lang = langOfQ(raw, uiLang);
     const sk = await routeSkill(raw, { lang });
     if (sk) {
+      if (sk.failed) return { text: sk.text, source: "busy", skill: sk.skill };
       if (lang === "en") return { text: sk.text + sk.link, source: "records", skill: sk.skill };
       const en = await run(sk.skill, "en", sk.t);
       const facts = `ANSWER FROM THE RECORDS (${pageName} — use these figures, dates and names exactly, translate faithfully, keep codes):\n${localize((en || sk).text.replace(/\*\*/g, ""), lang)}`;
@@ -145,6 +163,19 @@ export function makePaAnswer({ pa, pageName, SK, route, tr, overview, factKeys, 
     return { text: `${tr(lang, "freeNote")}\n\n${localize(o?.text || "", lang)}${o ? linkOf(lang, o) : ""}`, source: "template", skill: overview };
   }
   return { answer, routeSkill };
+}
+
+/** The PA's task feed (/api/m1/pa/skills): the copy the intro and Task view already read (PaSkills.js), so the answer
+ *  shows the same numbers; else its own read, 45 s cache. Throws when it cannot be read — never a false "0". */
+const FEED = new Map();
+export async function paFeed(pa) {
+  const shown = typeof window !== "undefined" && window.__yaiPaFeed && window.__yaiPaFeed[pa];
+  if (shown && Date.now() - shown.at < 90e3) return shown.v;
+  const hit = FEED.get(pa);
+  if (!hit || Date.now() - hit.at > 45e3) FEED.set(pa, { at: Date.now(), p: fetch("/api/m1/pa/skills", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pa }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null) });
+  const v = await FEED.get(pa).p;
+  if (!v?.ok) { FEED.delete(pa); throw new Error("feed not read"); }
+  return v;
 }
 
 /** The demo viewer (no login): "worker" when the HR PA was switched to a worker, else management. */

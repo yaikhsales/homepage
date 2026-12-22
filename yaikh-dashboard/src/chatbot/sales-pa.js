@@ -2,15 +2,8 @@
  * Sales module's own records (/api/sales = a view of the Sales Force records, so every answer matches Overview,
  * Reports, Sales Force and Subscriptions; fake demo data) — figures are computed here, no outside AI. */
 
-let cache = null;
-let at = 0;
-async function load() {
-  if (cache && Date.now() - at < 30e3) return cache;
-  const [d, f] = await Promise.all([fetch("/api/sales").then((r) => r.json()), fetch("/api/sales/force").then((r) => r.json()).catch(() => null)]);
-  if (!d?.ok) throw new Error(d?.error || "no data");
-  cache = { ...d, sf: f?.ok ? f : null }; at = Date.now();
-  return cache;
-}
+import { loadSales as load } from "./Sales-PA/sales-data";
+import { salesPa } from "./Sales-PA/sales-skills";
 
 const $ = (n) => `$${Math.round(Number(n || 0)).toLocaleString("en-US")}`;
 const k$ = (n) => { const v = Number(n || 0); return v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `$${(v / 1e3).toFixed(1)}k` : $(v); };
@@ -29,27 +22,11 @@ export const SALES_PA_STARTERS = [
   { text: "Top clients 2026" },
 ];
 
-const isGreeting = (txt) => /^👋 I'm the Sales PA/.test(txt);
-
-/** Khmer / Chinese, and English questions the records do not recognise: the Sales records as FACTS, worded by the
- *  M4 (/api/m1/pa/query) in the asked language. Falls back to the English records answer. */
+/** Every Sales PA question (2026-12-22): the Sales skills (Sales-PA/sales-skills.js) — records first, 6 languages,
+ *  M4 wording only through the number guard, an Open → link on every answer. */
 export async function salesPaAnswerAny(message, uiLang = "en") {
-  const raw = String(message || "");
-  const lang = /[\u1780-\u17FF]/.test(raw) ? "km" : /[\u4E00-\u9FFF]/.test(raw) ? "zh" : uiLang === "kh" ? "km" : uiLang === "ch" ? "zh" : "en";
-  const exact = await salesPaAnswer(raw);
-  if (lang === "en" && !isGreeting(exact)) return exact;
-  const base = await Promise.all(["summary", "how many live contracts", "contracts expiring", "follow-ups", "unpaid subscriptions", "meetings this week", "pipeline", "top clients"].map((q) => salesPaAnswer(q).catch(() => "")));
-  const facts = (isGreeting(exact) ? base : [`ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully, keep codes):\n${exact}`, ...base]).filter(Boolean).join("\n\n").slice(0, 9000);
-  try {
-    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 58000);
-    const r = await fetch("/api/m1/pa/query", { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pa: "sales", question: raw, lang, facts, page: { page: "Sales" } }) });
-    clearTimeout(timer);
-    const j = r.ok ? await r.json() : null;
-    if (typeof j?.answer === "string" && j.answer.trim()) return j.answer.trim();
-  } catch (e) { /* records below */ }
-  if (lang === "km") return "ម៉ាស៊ីន Yai កំពុងរវល់ពេលនេះ។ សូមចុច Retry ឬសួរម្តងទៀតបន្តិចទៀត។";
-  if (lang === "zh") return "Yai Mac 现在很忙。请点击 Retry 或稍后再问。";
-  return exact;
+  const r = await salesPa.answer(message, [], uiLang).catch(() => null);
+  return r?.text || salesPaAnswer(message);
 }
 
 export async function salesPaAnswer(message) {

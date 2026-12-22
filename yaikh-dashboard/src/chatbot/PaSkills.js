@@ -26,6 +26,8 @@ export const usePaSkills = (pa) => {
       clearTimeout(timer);
       const j = await r.json();
       setData(r.ok && j && j.ok ? j : OFFLINE(pa));
+      // the PA's answers read this same feed, so the intro, the Task view and the answers show one set of numbers
+      if (r.ok && j && j.ok && typeof window !== "undefined") window.__yaiPaFeed = { ...(window.__yaiPaFeed || {}), [pa]: { at: Date.now(), v: j } };
     } catch (e) { setData((prev) => (prev && !prev.offline ? prev : OFFLINE(pa))); }
     finally { setLoading(false); }
   }, [pa]);

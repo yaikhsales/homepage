@@ -3,14 +3,12 @@
  * /api/notifications/accounting use the same status rules) and the PA's task feed (/api/m1/pa/skills). Same shape as
  * HR-PA/hr-skills.js and CSR-PA/csr-skills.js; written in 6 languages from accounting-i18n.js. Fake demo data only. */
 import { getJ, ppToday, usd0, dShort } from "../pa-skill-kit";
-import { makePaAnswer, bulletsOf, viewerRole } from "../pa-answer-runner";
+import { makePaAnswer, paFeed, bulletsOf, viewerRole } from "../pa-answer-runner";
 import { tr } from "./accounting-i18n";
 
 const bullets = bulletsOf(tr);
 const clip = (s, n = 70) => { const t = String(s || "").replace(/\s+/g, " ").trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
-const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-let feedAt = 0; let feedP = null;
-const feed = () => { if (!feedP || Date.now() - feedAt > 45e3) { feedAt = Date.now(); feedP = post("/api/m1/pa/skills", { pa: "accounting" }); } return feedP; };
+const feed = () => paFeed("accounting");
 const sum = (xs, f) => xs.reduce((s, x) => s + (Number(f(x)) || 0), 0);
 const st = (s) => String(s || "").replace(/_/g, " ");
 
@@ -20,7 +18,8 @@ const CLOSED = ["Reimbursed", "Paid", "Closed", "Rejected"];
 const IN_APPROVAL = ["Manager Approved", "Accounting Verified", "Finance Approved"];
 async function data() {
   const [pr, bc, sal, sb] = await Promise.all(["/api/purchase-requests", "/api/bill-claims", "/api/salary-bills", "/api/shipping-bills"].map((u) => getJ(u, 30e3)));
-  const prs = pr?.items || []; const bcs = bc?.items || []; const sals = sal?.items || []; const sbs = sb?.items || [];
+  if (![pr, bc, sal, sb].every((r) => r && Array.isArray(r.items))) throw new Error("records not read"); // never a false "0"
+  const prs = pr.items; const bcs = bc.items; const sals = sal.items; const sbs = sb.items;
   return {
     t: ppToday(), prs, bcs, sals, sbs,
     prWait: prs.filter((x) => PR_WAIT.includes(x.status)), prVer: prs.filter((x) => x.status === "accounting_verified"),
@@ -45,8 +44,11 @@ const SK = {
     return { text: `🧾 **${tr(L, "myPrTitle", { all: d.prs.length, n: d.prWait.length })}**\n${bullets(L, d.prs.map((x) => `${x.date || ""} · ${prLine(x)}`), 12)}`, fn: "Purchase Request", path: P.pr };
   },
   async toApprove(L) {
-    const s = await feed(); const xs = s?.tasks || [];
-    return { text: `✅ **${tr(L, "apprTitle", { n: xs.length, h: xs.filter((x) => x.priority === "high").length })}**\n${bullets(L, xs.map((x) => `${x.priority === "high" ? "⚠️ " : ""}${clip(x.title, 110)}${x.due ? ` · due ${x.due}` : ""}`), 10)}`, fn: "Accounting · Approvals", path: P.hub };
+    // the same count as the "To approve" chip: the feed's approvals_count, the approval tasks first
+    const s = await feed(); const all = s?.tasks || [];
+    const ap = all.filter((x) => x.kind === "approval"); const n = s?.approvals_count ?? ap.length;
+    const xs = [...ap, ...all.filter((x) => x.kind !== "approval")];
+    return { text: `✅ **${tr(L, "apprTitle", { n, h: ap.filter((x) => x.priority === "high").length })}**\n${bullets(L, xs.map((x) => `${x.priority === "high" ? "⚠️ " : ""}${clip(x.title, 110)}${x.due ? ` · due ${x.due}` : ""}`), 10)}`, fn: "Accounting · Approvals", path: P.hub };
   },
   async billClaims(L) {
     const d = await data();
@@ -92,11 +94,11 @@ const SK = {
 const ROUTES = [
   ["myRequests", /my requests?|my prs?\b|my purchase|សំណើរបស់ខ្ញុំ|我的(采购)?申请|yêu cầu của tôi|đề nghị của tôi|aking mga (hiling|request)|permohonan saya/],
   ["salaryBills", /salary|payroll|wage|ប្រាក់ខែ|ប្រាក់ឈ្នួល|工资|薪资|lương|sahod|suweldo|gaji/],
+  ["alerts", /alerts?|overdue|urgent|warning|ការជូនដំណឹង|ហួសកំណត់|预警|逾期|警报|cảnh báo|quá hạn|alerto|atrasado|amaran|tertunggak/],
   ["shippingBills", /shipping|forwarder|freight|customs|ដឹកជញ្ជូន|គយ|运输|货运|海关|vận chuyển|hải quan|pagpapadala|padala|penghantaran|kastam/],
   ["billClaims", /claim|reimburs|expense|ទាមទារ|សងវិញ|报销|hoàn ứng|hoàn tiền|thanh toán chi phí|tuntutan|bayaran balik/],
   ["purchaseRequests", /purchase|\bprs?\b|requisition|សំណើទិញ|ការទិញ|采购|mua hàng|đề nghị mua|pagbili|pembelian/],
   ["toApprove", /to approve|approv(al|e)s?\b|my tasks?|tasks?\b|អនុម័ត|កិច្ចការ|审批|待批|任务|phê duyệt|chờ duyệt|nhiệm vụ|aprubahan|pag-apruba|gawain|kelulusan|lulus|tugas/],
-  ["alerts", /alerts?|overdue|urgent|warning|ការជូនដំណឹង|ហួសកំណត់|预警|逾期|警报|cảnh báo|quá hạn|alerto|atrasado|amaran|tertunggak/],
   ["iews", /iews|e-?invoice|vat|វិក្កយបត្រអេឡិចត្រូនិក|电子发票|hóa đơn điện tử/],
   ["overview", /overview|summary|accountant|accounting|status|សង្ខេប|ទិដ្ឋភាព|គណនេយ្យ|概况|总结|会计|tổng quan|kế toán|buod|accounting|ringkasan|gambaran|perakaunan/],
 ];
@@ -106,6 +108,7 @@ const guard = (key, L) => (viewerRole() === "worker" && FIN.has(key) ? { text: t
 
 export const accountingPa = makePaAnswer({
   pa: "accounting", pageName: "Accounting — purchase requests, bill claims, salary and shipping bills", SK, route, tr, guard,
+  pageSkills: { "salary-bill": "salaryBills", "bill-claim": "billClaims", "shipping-bill": "shippingBills", "purchase-requisition-form": "myRequests", "approval-pr": "purchaseRequests", "verify-pr": "purchaseRequests", "pay-pr": "purchaseRequests" },
   overview: "overview", factKeys: ["overview", "purchaseRequests", "billClaims", "salaryBills", "shippingBills", "toApprove", "alerts"],
 });
 if (typeof window !== "undefined") window.__yaiAccountingPa = { ask: (q, ui = "en") => accountingPa.answer(q, [], ui), route };
