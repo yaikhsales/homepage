@@ -9,6 +9,7 @@
 import { getPaPageContext } from "./page-context";
 import { isGreetingText, greetingReply } from "./PaGreeting";
 import { lowStockProducts, healthyStockProducts } from "../y-shop/y-shop-data";
+import { csrPaAnswer } from "./CSR-PA/csr-skills";
 
 const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -179,6 +180,7 @@ EXTRA.csr = {
     { text: "When is the next audit?", label: "Next audit" },
     { text: "Which CAP findings are overdue?", label: "Overdue CAPs" },
     { text: "Which inspections failed this month?", label: "Inspections this month" },
+    { text: "ESG overview", label: "ESG overview" },
   ],
   answers: compAnswers,
 };
@@ -188,7 +190,7 @@ const PAGE_CHIPS = {
   accounting: { "salary-bill": ["Salary Bill"], "bill-claim": ["Bill Claim"], "shipping-bill": ["Shipping Bill"], "purchase-requisition-form": ["My requests"], "approval-pr": ["To approve"], "verify-pr": ["To approve"], "pay-pr": ["To approve"], accounting: [] },
   admin: { "y-shop": ["Below minimum stock", "Stock", "My shop orders"], ticket: ["Open support tickets"], "meeting-room": ["Meeting room bookings"], "car-booking": ["Car bookings"], "fire-alarm": ["Fire alarm"], cctv: ["CCTV incidents"], gatepass: ["Gate passes today"], admin: [] },
   qa: { yqms: ["On-site tests (4-pt / AQL)", "Customer complaints"], submenu: ["On-site tests (4-pt / AQL)"], "call-out": ["Call Out — silence"], "quality-pad": ["Material quality reports"] },
-  csr: { csr: [], energy: ["Energy consumption"], air: ["Air temperature today"], water: ["Water usage log"], chemical: ["Environmental alerts"], "compliance-certificate": ["Compliance audits"], "audit-plan": ["Compliance audits"], compliance: ["Compliance overview", "Which certificates expire soon?", "When is the next audit?", "Which CAP findings are overdue?", "Which inspections failed this month?"] },
+  csr: { csr: [], energy: ["Energy consumption"], air: ["Air temperature today"], water: ["Water usage log"], chemical: ["Environmental alerts"], "compliance-certificate": ["Compliance audits"], "audit-plan": ["Compliance audits"], esg: ["ESG overview"], compliance: ["Compliance overview", "Which certificates expire soon?", "When is the next audit?", "Which CAP findings are overdue?", "Which inspections failed this month?"] },
   shipping: { shipping: ["Delivery schedule", "Customs clearance"], "shipping-bill": ["Container plan"] },
   mrp: { mrp: ["Material plan", "Stock alerts"] },
   ce: { ce: ["Standard time updates", "Productivity by line"], "standard-time": ["Standard time updates"], productivity: ["Productivity by line"], "machine-allocation": ["Machine allocation"], "skill-inventory": ["Skill inventory"], "cost-centers": ["Cost center summary"] },
@@ -270,6 +272,8 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
   const t = raw.toLowerCase();
   const lang = langOf(raw) !== "en" ? langOf(raw) : uiLang === "kh" ? "km" : uiLang === "ch" ? "zh" : "en"; // script first, then the PA's language switch
   if (isGreetingText(raw)) return { text: greetingReply(slug, PA_NAME[slug] || "PA", uiLang, raw), source: "local" };
+  // CSR PA: every Compliance / ESG question answers from its own skills first (CSR-PA/csr-skills.js), in 6 languages.
+  if (slug === "csr") { const r = await csrPaAnswer(message, history, uiLang).catch(() => null); if (r) return r; }
   const page = getPaPageContext();
   const d = await loadPa(slug);
   const named = Object.keys(d.counts).find((k) => t.includes(k.toLowerCase())) || null; // the chip's own name, said in full

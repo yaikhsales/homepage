@@ -1861,9 +1861,10 @@ const PhoneFrame = ({
                                                 {suggestedActions.map((action, idx) => {
                                                     // PAs with notifications + topic filtering. Adds HR alongside
                                                     // Accounting — both use the same chip-toggle / pending-items flow.
-                                                    const isAccountingFilter = !!notifSlug && !action.live;
+                                                    const isTopicChip = !!notifSlug && !action.live;
+                                                    const isAccountingFilter = isTopicChip && notifSlug !== 'csr'; // CSR topic chips ask the CSR PA (csr-skills.js) instead
                                                     const isActiveTopic = isAccountingFilter && activeTopic === action.text;
-                                                    const badgeCount = isAccountingFilter ? (notifCounts[action.text] || 0) : 0;
+                                                    const badgeCount = isTopicChip ? (notifCounts[action.text] || 0) : 0;
                                                     // Short one-word label for compact PA chips so 6 fit in 2 rows
                                                     // inside the panel, leaving room for chat text.
                                                     const SHORT_LABEL = {
@@ -1894,7 +1895,7 @@ const PhoneFrame = ({
                                                         'Compliance audits':      'Audits',
                                                         'Environmental alerts':   'Alerts',
                                                     };
-                                                    const chipLabel = paLabel(action.live ? (action.label || action.text) : (isAccountingFilter ? (SHORT_LABEL[action.text] || action.text) : action.text));
+                                                    const chipLabel = paLabel(action.live ? (action.label || action.text) : (isTopicChip ? (SHORT_LABEL[action.text] || action.text) : action.text));
                                                     return (
                                                         <button
                                                             key={idx}

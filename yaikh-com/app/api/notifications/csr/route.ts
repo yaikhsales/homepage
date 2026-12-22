@@ -13,6 +13,7 @@
 
 import { NextResponse } from "next/server";
 import { snapSkills } from "@/lib/demo-snapshot";
+import { complianceFigures } from "@/lib/compliance-facts";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -30,7 +31,7 @@ const linksTo = (x: Item, topic: string) => typeof x.link === "string" && x.link
 export async function GET() {
   const snap = snapSkills("csr") as Skills | null;
   if (!M1_URL || !M1_TOKEN) {
-    if (snap) return NextResponse.json({ ok: true, counts: countsOf(snap), source: "snapshot" });
+    if (snap) return NextResponse.json({ ok: true, counts: await withAudits(countsOf(snap)), source: "snapshot" });
     return NextResponse.json({ ok: false, error: "The CSR counts are unavailable right now." }, { status: 503 });
   }
   const ctl = new AbortController();
@@ -45,14 +46,14 @@ export async function GET() {
     });
     if (!upstream.ok) {
       console.error(`[api/notifications/csr] upstream ${upstream.status}`);
-      if (snap) return NextResponse.json({ ok: true, counts: countsOf(snap), source: "snapshot" });
+      if (snap) return NextResponse.json({ ok: true, counts: await withAudits(countsOf(snap)), source: "snapshot" });
       return NextResponse.json({ ok: false, error: "The CSR counts are unavailable right now." }, { status: 503 });
     }
     const s = (await upstream.json()) as Skills;
-    return NextResponse.json({ ok: true, counts: countsOf(s), source: "m4-demo/pa/skills" });
+    return NextResponse.json({ ok: true, counts: await withAudits(countsOf(s)), source: "m4-demo/pa/skills" });
   } catch (err) {
     console.error("[api/notifications/csr]", err instanceof Error ? err.message : String(err));
-    if (snap) return NextResponse.json({ ok: true, counts: countsOf(snap), source: "snapshot" });
+    if (snap) return NextResponse.json({ ok: true, counts: await withAudits(countsOf(snap)), source: "snapshot" });
     return NextResponse.json({ ok: false, error: "The CSR counts are unavailable right now." }, { status: 503 });
   } finally {
     clearTimeout(timer);
@@ -77,4 +78,14 @@ function countsOf(s: Skills): Record<string, number> {
     };
     return counts;
   }
+}
+
+/** "Compliance audits" = the Compliance page's Audit Management badge (programmes with an overdue audit + overdue CAPs),
+ *  so the CSR PA chip, its answer and the page agree (2026-12-22). */
+async function withAudits(counts: Record<string, number>): Promise<Record<string, number>> {
+  try {
+    const F = await complianceFigures();
+    if (F.n) counts["Compliance audits"] = F.progLate.length + F.lateF.length;
+  } catch { /* keep the skills count */ }
+  return counts;
 }

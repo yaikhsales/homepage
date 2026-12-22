@@ -1,0 +1,340 @@
+/* CSR PA skills (Gamini 2026-12-22: "when the user asks any question, catch the data from the Compliance and ESG
+ * pages and reply"). Same shape as HR-PA/hr-skills.js: routeSkill(raw) → { text, fn, link, skill } or null.
+ *  • Facts come from the SAME data and rules the pages use, so the numbers match the screens:
+ *      Compliance → GET /api/compliance (compliance_records), rules copied from csr/Compliance.js `figures()`;
+ *      ESG        → POST /api/m1/sim/view {module:"csr", view} — energy-source, energy-meters, switch-boards,
+ *                   air-sensors, water-meters, waste-daily, chemical — plus question-bank and 8s (6S).
+ *  • Each answer is written in the person's language from our own templates (csr-i18n.js: en / km / zh / vi / tl / ms),
+ *    with an "Open →" link. csrPaAnswer: English at once; other languages ask the M4 to word the exact answer
+ *    (/api/m1/pa/query, "ANSWER FROM THE RECORDS") for up to 6 s, else our template in that language.
+ *  • No skill for the question: every CSR figure goes to the M4 as FACTS (wording only, never outside AI);
+ *    if the M4 is busy, the Compliance + ESG overview answers. All data is fake demo data. */
+import { BASE, getJ } from "../pa-skill-kit";
+import { tr, csrLang } from "./csr-i18n";
+
+const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const num = (v, dd = 0) => (typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: dd }) : v == null || v === "" ? "—" : String(v));
+const clip = (s, n = 80) => { const t = String(s || "").replace(/\s+/g, " ").trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
+
+/* ───────────── Compliance (same rules as csr/Compliance.js figures()) ───────────── */
+const dnum = (s) => (s ? Date.parse(`${s}T00:00:00Z`) / 864e5 : NaN);
+const days = (a, b) => Math.round(dnum(b) - dnum(a));
+const certStatus = (r, t) => (!r.expires ? "No expiry" : days(t, r.expires) < 0 ? "Expired" : days(t, r.expires) <= 90 ? "Expiring" : "Valid");
+const sameMonth = (a, b) => !!a && !!b && a.slice(0, 7) === b.slice(0, 7);
+async function compliance() {
+  const r = await getJ("/api/compliance", 30e3);
+  const items = r?.ok ? r.items || [] : [];
+  const t = r?.today || new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  const k = (kind) => items.filter((x) => x.kind === kind);
+  const audits = k("audit"), progs = k("program"), finds = k("finding"), certs = k("certificate"), legal = k("legal"), mins = k("ministry"), insp = k("inspection"), visits = k("visit"), events = k("event");
+  const upcoming = audits.filter((a) => !["Completed", "Cancelled"].includes(a.status) && a.date && days(t, a.date) >= 0).sort((a, b) => a.date.localeCompare(b.date));
+  const openF = finds.filter((f) => f.status !== "Closed").sort((a, b) => (a.due || "").localeCompare(b.due || ""));
+  const doneMonth = insp.filter((i) => sameMonth(i.last, t));
+  return {
+    ok: !!r?.ok, t, year: t.slice(0, 4), month: t.slice(0, 7),
+    audits, upcoming, in60: upcoming.filter((a) => days(t, a.date) <= 60), auditsYear: audits.filter((a) => (a.date || "").startsWith(t.slice(0, 4))),
+    progs, progLate: progs.filter((p) => p.next_audit && days(t, p.next_audit) < 0),
+    openF, findLate: openF.filter((f) => f.due && days(t, f.due) < 0), findAwait: openF.filter((f) => f.status === "Awaiting verification"),
+    certs, expired: certs.filter((c) => certStatus(c, t) === "Expired"), expiring: certs.filter((c) => certStatus(c, t) === "Expiring").sort((a, b) => a.expires.localeCompare(b.expires)),
+    renew60: certs.filter((c) => c.expires && days(t, c.expires) >= 0 && days(t, c.expires) <= 60).sort((a, b) => a.expires.localeCompare(b.expires)),
+    legal, legalOpen: legal.filter((l) => l.applicability !== "Not applicable" && l.evaluation !== "Compliant"), legalGaps: legal.filter((l) => l.evaluation === "Gap"), legalNE: legal.filter((l) => l.evaluation === "Not evaluated"),
+    mins, insp, doneMonth, inspLate: insp.filter((i) => i.next && days(t, i.next) < 0), failedItems: doneMonth.reduce((s, i) => s + (Number(i.failed_items) || 0), 0),
+    visits, visitsUp: visits.filter((x) => x.status === "Upcoming").sort((a, b) => a.date.localeCompare(b.date)), visitsMissing: visits.filter((x) => x.report === "Missing"),
+    events: events.filter((e) => e.date && days(t, e.date) >= 0).sort((a, b) => a.date.localeCompare(b.date)),
+  };
+}
+
+/* ───────────── ESG (the same simulated-factory views the ESG page shows) ───────────── */
+const viewCache = new Map();
+async function view(name) {
+  const hit = viewCache.get(name);
+  if (hit && Date.now() - hit.at < 60e3) return hit.v;
+  const v = await post("/api/m1/sim/view", { module: "csr", view: name });
+  const ok = v && v.ok !== false ? v : null;
+  if (ok) viewCache.set(name, { at: Date.now(), v: ok });
+  return ok;
+}
+const S = (v, label) => (v?.summary || []).find((x) => x.label === label)?.value;
+const dayOf = (v) => v?.date || String(v?.as_of || "").slice(0, 10) || "";
+
+/* ───────────── answers ───────────── */
+const linkOf = (lang, label, path) => `\n\n[${tr(lang, "open")} → ${label}](${BASE}${path})`;
+const bullets = (lang, xs, n = 8) => (xs.length ? xs.slice(0, n).map((x) => `• ${x}`).join("\n") + (xs.length > n ? `\n${tr(lang, "more", { n: xs.length - n })}` : "") : `• ${tr(lang, "none")}`);
+const when = (lang, t, d) => (days(t, d) < 0 ? tr(lang, "daysAgo", { n: -days(t, d) }) : tr(lang, "inDays", { n: days(t, d) }));
+const C = "/compliance";
+
+const SK = {
+  async compOverview(L) {
+    const c = await compliance();
+    const nx = c.upcoming[0];
+    return { text: [
+      `🛡️ **${tr(L, "ovTitle", { d: c.t })}**`,
+      `• ${tr(L, "ovAud", { n: c.in60.length })}${nx ? ` · ${tr(L, "ovAudNext", { title: nx.title, brand: nx.brand || "—", date: nx.date, d: days(c.t, nx.date) })}` : ""}`,
+      `• ${tr(L, "ovCap", { n: c.openF.length, late: c.findLate.length, aw: c.findAwait.length })}`,
+      `• ${tr(L, "ovCert", { n: c.expired.length + c.expiring.length, x: c.expired.length, e: c.expiring.length })}`,
+      `• ${tr(L, "ovInsp", { m: c.month, n: c.doneMonth.length, late: c.inspLate.length, f: c.failedItems })}`,
+      `• ${tr(L, "ovLegal", { n: c.legalOpen.length, m: c.mins.length })}`,
+      `• ${tr(L, "ovVisit", { n: c.visitsUp.length, miss: c.visitsMissing.length })}`,
+    ].join("\n"), fn: "Compliance Overview", path: C };
+  },
+  async certificates(L) {
+    const c = await compliance();
+    const xs = [...c.expired, ...c.expiring].map((x) => `${days(c.t, x.expires) < 0 ? `🔴 ${tr(L, "expired")} · ` : "🟠 "}${x.name} · ${x.issuer} · ${tr(L, "expires")} ${x.expires} (${when(L, c.t, x.expires)}) · ${tr(L, "owner")} ${x.owner || "—"}`);
+    return { text: `📜 **${tr(L, "certTitle", { n: xs.length, x: c.expired.length, e: c.expiring.length })}**\n${bullets(L, xs, 10)}`, fn: "Compliance Certificates", path: `${C}/certificates` };
+  },
+  async calendar(L) {
+    const c = await compliance();
+    const xs = c.renew60.map((x) => `${x.expires} · ${x.name} · ${x.issuer} (${when(L, c.t, x.expires)})`);
+    const ev = c.events.map((e) => `${e.date} · ${e.title}${e.category ? ` · ${e.category}` : ""}`);
+    return { text: `📅 **${tr(L, "calTitle", { n: xs.length })}**\n${bullets(L, xs)}${ev.length ? `\n\n${tr(L, "calEvents")}:\n${bullets(L, ev, 5)}` : ""}`, fn: "Compliance Calendar", path: `${C}/compliance-calendar` };
+  },
+  async audits(L) {
+    const c = await compliance();
+    const nx = c.upcoming[0];
+    const head = `🗓️ **${tr(L, "audTitle", { n: c.in60.length, y: c.year, yn: c.auditsYear.length })}**`;
+    const next = nx ? tr(L, "audNext", { title: nx.title, brand: nx.brand || "—", scheme: nx.scheme || "—", date: nx.date, d: days(c.t, nx.date), auditor: nx.auditor || "—", status: nx.status }) : tr(L, "audNone");
+    const up = c.upcoming.slice(1).map((a) => `${a.date} · ${a.title} · ${a.brand || "—"} · ${a.scheme} · ${a.status}`);
+    return { text: `${head}\n${next}${up.length ? `\n\n${tr(L, "audUp")}:\n${bullets(L, up, 6)}` : ""}`, fn: "Audit Schedule", path: `${C}/audit-schedule` };
+  },
+  async auditAction(L) {
+    const c = await compliance();
+    const xs = [...c.progLate.map((p) => `${p.name} · ${tr(L, "next")} ${p.next_audit} (${tr(L, "overdueBy", { n: -days(c.t, p.next_audit) })}) · ${p.owner}`),
+      ...c.findLate.map((f) => `${f.ref} · ${clip(f.finding, 70)} · ${f.severity} · ${tr(L, "due")} ${f.due} (${tr(L, "overdueBy", { n: -days(c.t, f.due) })}) · ${f.owner}`)];
+    const nx = c.upcoming[0];
+    return { text: `🗂️ **${tr(L, "audAction", { n: xs.length, p: c.progLate.length, c: c.findLate.length })}**\n${bullets(L, xs)}${nx ? `\n\n${tr(L, "audNext", { title: nx.title, brand: nx.brand || "—", scheme: nx.scheme || "—", date: nx.date, d: days(c.t, nx.date), auditor: nx.auditor || "—", status: nx.status })}` : ""}`, fn: "Audit Program", path: `${C}/audit-program` };
+  },
+  async programs(L) {
+    const c = await compliance();
+    const late = (p) => p.next_audit && days(c.t, p.next_audit) < 0;
+    const xs = c.progs.map((p) => `${late(p) ? "🔴 " : ""}${p.name} · ${p.scheme} · ${tr(L, "next")} ${p.next_audit || "—"}${late(p) ? ` (${tr(L, "overdueBy", { n: -days(c.t, p.next_audit) })})` : ""} · ${p.owner}`);
+    return { text: `📋 **${tr(L, "progTitle", { n: c.progs.length, late: c.progLate.length })}**\n${bullets(L, xs, 10)}`, fn: "Audit Program", path: `${C}/audit-program` };
+  },
+  async caps(L) {
+    const c = await compliance();
+    const late = (f) => f.due && days(c.t, f.due) < 0;
+    const xs = c.openF.map((f) => `${late(f) ? "🔴 " : ""}${f.ref} · ${clip(f.finding, 70)} · ${f.severity} · ${tr(L, "owner")} ${f.owner} · ${tr(L, "due")} ${f.due || "—"}${late(f) ? ` (${tr(L, "overdueBy", { n: -days(c.t, f.due) })})` : ""} · ${f.status}`);
+    return { text: `🛠️ **${tr(L, "capTitle", { n: c.openF.length, late: c.findLate.length, aw: c.findAwait.length })}**\n${bullets(L, xs, 10)}`, fn: "Audit Program · CAP", path: `${C}/audit-program` };
+  },
+  async inspections(L, q) {
+    const c = await compliance();
+    const cat = /health|safety|fire|សុវត្ថិភាព|安全|an toàn|kaligtasan|keselamatan/.test(q) ? "Health & Safety" : /technical|បច្ចេកទេស|技术|kỹ thuật|teknikal/.test(q) ? "Technical" : /environment|បរិស្ថាន|环境|môi trường|kapaligiran|alam sekitar/.test(q) ? "Environment" : null;
+    const late = (i) => i.next && days(c.t, i.next) < 0;
+    if (cat) {
+      const list = c.insp.filter((i) => i.category === cat);
+      const f = list.filter((i) => sameMonth(i.last, c.t)).reduce((s, i) => s + (Number(i.failed_items) || 0), 0);
+      const xs = list.map((i) => `${late(i) ? "🔴 " : ""}${i.name} · ${i.frequency} · ${i.last || "—"} → ${tr(L, "next")} ${i.next || "—"}${Number(i.failed_items) ? ` · ❌ ${i.failed_items}` : ""} · ${i.inspector || "—"}`);
+      return { text: `🔎 **${tr(L, "inspCat", { cat, n: list.length, late: list.filter(late).length, f })}**\n${bullets(L, xs, 10)}`, fn: cat, path: `${C}/${cat === "Health & Safety" ? "health-safety" : cat.toLowerCase()}` };
+    }
+    const failed = c.doneMonth.filter((i) => Number(i.failed_items) > 0).map((i) => `${i.name} · ${i.category} · ❌ ${i.failed_items} · ${i.last} · ${i.inspector || "—"}`);
+    const lateL = c.inspLate.map((i) => `${i.name} · ${i.category} · ${tr(L, "due")} ${i.next} (${tr(L, "overdueBy", { n: -days(c.t, i.next) })})`);
+    return { text: `🔎 **${tr(L, "inspTitle", { m: c.month, n: c.doneMonth.length, late: c.inspLate.length, f: c.failedItems })}**\n\n${tr(L, "inspFailed")}:\n${bullets(L, failed)}\n\n${tr(L, "inspLate")}:\n${bullets(L, lateL)}`, fn: "Inspection Dashboard", path: `${C}/inspection-dashboard` };
+  },
+  async legal(L) {
+    const c = await compliance();
+    const xs = [...c.legalGaps.map((l) => `🔴 ${clip(l.requirement, 70)} · ${clip(l.gap, 60)} · ${l.owner}`), ...c.legalNE.map((l) => `🟠 ${clip(l.requirement, 70)}${l.law ? ` · ${clip(l.law, 50)}` : ""} · ${l.owner}`)];
+    return { text: `⚖️ **${tr(L, "legalTitle", { n: c.legalOpen.length, g: c.legalGaps.length, ne: c.legalNE.length })}**\n${bullets(L, xs, 10)}`, fn: "Legal Register", path: `${C}/legal-register` };
+  },
+  async ministries(L) {
+    const c = await compliance();
+    const xs = c.mins.map((m) => `${m.name} · ${m.type || ""} · ${clip(m.role || m.services, 50)} · ${m.contact || "—"}`);
+    return { text: `🏛️ **${tr(L, "minTitle", { n: c.mins.length })}**\n${bullets(L, xs, 12)}`, fn: "Ministry / Supplier", path: `${C}/ministry-supplier` };
+  },
+  async visits(L) {
+    const c = await compliance();
+    const up = c.visitsUp.map((v) => `${v.date} · ${v.visitor_org} (${v.type}) · ${clip(v.purpose, 60)} · ${v.host}`);
+    const miss = c.visitsMissing.map((v) => `⚠️ ${v.date} · ${v.visitor_org} · ${clip(v.purpose, 50)}`);
+    const recent = c.visits.filter((v) => v.status === "Done").sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map((v) => `${v.date} · ${v.visitor_org} (${v.type}) · ${v.report}`);
+    return { text: `🏭 **${tr(L, "visitTitle", { up: c.visitsUp.length, miss: c.visitsMissing.length })}**\n${bullets(L, [...up, ...miss])}${recent.length ? `\n\n${tr(L, "visitRecent")}:\n${bullets(L, recent, 3)}` : ""}`, fn: "Visit Details", path: `${C}/visit-details` };
+  },
+  async questionBank(L) {
+    const v = await view("question-bank");
+    if (!v) return null;
+    const std = ["WRAP", "amfori BSCI", "Higg FEM", "ILO", "GMP"].filter((k) => S(v, k) != null).map((k) => `${k} ${S(v, k)}`);
+    return { text: `📚 **${tr(L, "qbTitle", { n: S(v, "Questions"), g: S(v, "Green"), r: S(v, "Red"), pct: S(v, "Compliance") })}**\n${tr(L, "qbBy")}: ${std.join(" · ")}`, fn: "Digital audit question bank", path: "/digital-audit-questions" };
+  },
+  async sixS(L) {
+    const v = await view("8s");
+    if (!v) return null;
+    const rows = v.rows || [];
+    const fix = rows.filter((r) => /fix/i.test(r.status || "")).map((r) => `${r.location} · ${r.group}${r.root_cause ? ` · ${clip(r.root_cause, 50)}` : ""}`);
+    return { text: `🧹 **${tr(L, "sixTitle", { n: S(v, "Total"), p: S(v, "Pass rate"), c: S(v, "Overall compliance"), a: S(v, "Avg score /40") })}**\n${rows.map((r) => `• ${r.location}: ${r.status}`).join("\n")}${fix.length ? `\n\n${tr(L, "sixFix")}:\n${bullets(L, fix)}` : ""}`, fn: "6S checklist", path: "/checklist-6s" };
+  },
+  async esg(L) {
+    const [en, air, wat, was, ch] = await Promise.all([view("energy-source"), view("air-sensors"), view("water-meters"), view("waste-daily"), view("chemical")]);
+    return { text: [
+      `🌿 **${tr(L, "esgTitle", { d: dayOf(en) || dayOf(air) })}**`,
+      `• ${tr(L, "esgEnergy", { mtd: num(S(en, "Month to date kWh")), sh: S(en, "Solar share") })}`,
+      `• ${tr(L, "esgAir", { on: S(air, "Online"), z: S(air, "Zones over a limit") })}`,
+      `• ${tr(L, "esgWater", { i: num(S(wat, "Intake m³ (in)"), 1), o: num(S(wat, "Discharge m³"), 1) })}`,
+      `• ${tr(L, "esgWaste", { k: num(S(was, "Total kg")), a: num(S(was, "Average kg a day")) })}`,
+      `• ${tr(L, "esgChem", { n: S(ch, "Chemicals"), m: S(ch, "Eco-passport missing") })}`,
+    ].join("\n"), fn: "ESG", path: "/esg" };
+  },
+  async energy(L) {
+    const v = await view("energy-source");
+    if (!v) return null;
+    const rows = (v.rows || []).map((r) => `${r.source} · ${num(r.kwh_day)} · ${num(r.kwh_month)} kWh · ${r.share}%`);
+    return { text: `⚡ **${tr(L, "enTitle", { d: dayOf(v), m: num(S(v, "Main meter kWh")), g: num(S(v, "Grid kWh")), s: num(S(v, "Solar kWh")), sh: S(v, "Solar share"), gen: num(S(v, "Generator kWh")), mtd: num(S(v, "Month to date kWh")) })}**\n${tr(L, "enBy")}:\n${bullets(L, rows)}`, fn: "ESG · Energy", path: "/esg?tab=energy" };
+  },
+  async solar(L) {
+    const v = await view("energy-source");
+    if (!v) return null;
+    const sol = (v.rows || []).filter((r) => /solar/i.test(r.source)).map((r) => `${r.source} · ${num(r.kwh_day)} kWh · ${num(r.kwh_month)} kWh`);
+    return { text: `☀️ **${tr(L, "solarTitle", { d: dayOf(v), s: num(S(v, "Solar kWh")), sh: S(v, "Solar share"), m: num(S(v, "Main meter kWh")), g: num(S(v, "Grid kWh")) })}**${sol.length ? `\n${bullets(L, sol)}` : ""}`, fn: "Solar Dashboard", path: "/energy/solar-dashboard" };
+  },
+  async meters(L) {
+    const v = await view("energy-meters");
+    if (!v) return null;
+    const imb = [...(v.rows || [])].sort((a, b) => (b.imbalance_pct || 0) - (a.imbalance_pct || 0)).slice(0, 4).map((r) => `${r.meter} · ${r.area} · ${num(r.kwh_total)} kWh · ${r.imbalance_pct}%`);
+    return { text: `📟 **${tr(L, "meterTitle", { n: S(v, "Meters"), k: num(S(v, "kWh (all meters)")), imb: S(v, "Highest phase imbalance") })}**\n${tr(L, "meterTop", { x: S(v, "Largest meter") })}\n${tr(L, "meterImb")}:\n${bullets(L, imb)}`, fn: "Meters", path: "/energy/meters" };
+  },
+  async boards(L) {
+    const v = await view("switch-boards");
+    if (!v) return null;
+    const kwh = (b) => (b.equipment || []).reduce((s, e) => s + (Number(e.kwh) || 0), 0);
+    const amp = (b) => (b.equipment || []).reduce((s, e) => s + (Number(e.amp) || 0), 0);
+    const xs = [...(v.rows || [])].sort((a, b) => kwh(b) - kwh(a)).slice(0, 6).map((b) => `${b.board} · ${b.area} · ${num(kwh(b))} kWh · ${num(amp(b), 1)} A`);
+    return { text: `🔌 **${tr(L, "boardTitle", { n: S(v, "Boards"), k: num(S(v, "kWh (all boards)")), eq: S(v, "Equipment lines"), lg: S(v, "Largest board") })}**\n${tr(L, "boardBy")}:\n${bullets(L, xs)}`, fn: "Switch Board Ampere Load", path: "/energy/switch-board" };
+  },
+  async air(L) {
+    const v = await view("air-sensors");
+    if (!v) return null;
+    const lim = v.limits || {};
+    const keyOf = { "CO₂": "co2", "PM2.5": "pm25", PM10: "pm10", TVOC: "tvoc", Temperature: "temp", Humidity: "rh", "CH₂O": "ch2o" };
+    const zones = new Map();
+    (v.rows || []).filter((r) => r.over).forEach((r) => {
+      const k = keyOf[r.over]; const l = lim[k];
+      const txt = `${r.over} ${r[k] ?? "—"}${l ? ` (limit ${l.limit} ${l.unit})` : ""}`;
+      zones.set(r.zone, [...new Set([...(zones.get(r.zone) || []), txt])]);
+    });
+    const zl = [...zones.entries()].map(([z, xs]) => `${z} · ${xs.join(" · ")}`);
+    const off = (v.rows || []).filter((r) => r.status !== "online").map((r) => `${r.device} · ${r.zone}${r.offline_since ? ` · ${r.offline_since}` : ""}`);
+    return { text: `🌬️ **${tr(L, "airTitle", { dev: S(v, "Devices"), on: S(v, "Online"), off: S(v, "Offline"), z: S(v, "Zones over a limit") })}**\n\n${tr(L, "airZones")}:\n${bullets(L, zl)}\n\n${tr(L, "airOff")}:\n${bullets(L, off)}`, fn: "ESG · Air", path: "/esg?tab=air" };
+  },
+  async water(L) {
+    const v = await view("water-meters");
+    if (!v) return null;
+    const rows = (v.rows || []).map((r) => `${r.name} · ${r.direction} · ${num(r.m3_day, 1)} m³`);
+    return { text: `💧 **${tr(L, "waterTitle", { d: dayOf(v), i: num(S(v, "Intake m³ (in)"), 1), u: num(S(v, "Metered use m³ (out)"), 1), l: num(S(v, "Losses m³"), 1), o: num(S(v, "Discharge m³"), 1), p: S(v, "Discharge permit m³/day") })}**\n${tr(L, "waterSample", { x: S(v, "Last outlet sample") })}\n${tr(L, "waterBy")}:\n${bullets(L, rows, 9)}`, fn: "ESG · Water", path: "/esg?tab=water" };
+  },
+  async waste(L) {
+    const v = await view("waste-daily");
+    if (!v) return null;
+    const by = ((v.tables || []).find((x) => x.key === "by_type")?.rows || []).map((r) => `${r.sub_category} (${r.main_category}) · ${num(r.kg)} kg`);
+    const dir = String(S(v, "Trend (last 7 vs previous 7 days)") || v.trend?.direction || "");
+    return { text: `♻️ **${tr(L, "wasteTitle", { from: v.from, to: v.to, k: num(S(v, "Total kg")), days: S(v, "Days tracked"), a: num(S(v, "Average kg a day")), dp: num(S(v, "Direct production kg")), gn: num(S(v, "General kg")), tr: tr(L, /up/.test(dir) ? "up" : /down/.test(dir) ? "down" : "flat") })}**\n${tr(L, "wasteBy")}:\n${bullets(L, by, 8)}`, fn: "ESG · Waste", path: "/esg?tab=waste" };
+  },
+  async chemical(L) {
+    const v = await view("chemical");
+    if (!v) return null;
+    const miss = (v.rows || []).filter((r) => r.eco_passport === "no").map((r) => `${r.item} · ${r.used_for} · ${r.vendor}`);
+    const vend = [...new Map((v.rows || []).filter((r) => r.vendor_status && r.vendor_status !== "qualified").map((r) => [r.vendor, `${r.vendor} · ${r.vendor_status}`])).values()];
+    return { text: `🧪 **${tr(L, "chemTitle", { n: S(v, "Chemicals"), p: S(v, "Production chemicals"), m: S(v, "Eco-passport missing"), low: S(v, "Low stock"), v: S(v, "Vendors not fully qualified") })}**\n\n${tr(L, "chemMissing")}:\n${bullets(L, miss)}\n\n${tr(L, "chemVendor")}:\n${bullets(L, vend)}`, fn: "ESG · Chemical", path: "/esg?tab=chemical" };
+  },
+  async alerts(L, q) {
+    const s = await post("/api/m1/pa/skills", { pa: "csr" });
+    const al = s?.alerts || [];
+    const line = (a) => `${a.severity === "red" ? "🔴" : "🟠"} ${clip(a.label, 110)}`;
+    const comp = al.filter((a) => String(a.id || "").startsWith("comp-")); const env = al.filter((a) => !String(a.id || "").startsWith("comp-"));
+    const envOnly = /environment|បរិស្ថាន|环境|môi trường|kapaligiran|alam sekitar/.test(q || "");
+    if (envOnly) return { text: `🚨 **${tr(L, "alertsEnv", { n: env.length })}**\n${bullets(L, env.map(line), 12)}`, fn: "ESG", path: "/esg" };
+    return { text: `🚨 **${tr(L, "alertsTitle", { n: al.length, r: al.filter((a) => a.severity === "red").length })}**\n\n${tr(L, "alertsEnv", { n: env.length })}\n${bullets(L, env.map(line), 10)}\n\n${tr(L, "alertsComp", { n: comp.length })}\n${bullets(L, comp.map(line), 8)}`, fn: "Compliance Overview", path: C };
+  },
+};
+
+/* Question → skill. Words in English, Khmer, Chinese, Vietnamese, Tagalog and Malay; the first match wins. */
+const ROUTES = [
+  ["alerts", /^environmental alerts$|\balerts?\b|warning|ការជូនដំណឹង|ការព្រមាន|警报|预警|告警|cảnh báo|babala|alerto|amaran/],
+  ["auditAction", /^compliance audits$/],
+  ["questionBank", /question bank|digital audit|\bwrap\b|bsci|higg|\bilo\b|\bgmp\b|ធនាគារសំណួរ|题库|ngân hàng câu hỏi|bank soalan/],
+  ["sixS", /\b[5-8]s\b|housekeeping|សណ្តាប់ធ្នាប់|整理整顿|vệ sinh công nghiệp|kalinisan|kebersihan/],
+  ["calendar", /calendar|renewals? (in|within|next|due)|ប្រតិទិន|日历|日程|lịch tuân thủ|kalendaryo|kalendar/],
+  ["certificates", /certif|permit|licen[cs]e|expir|renew|វិញ្ញាបនបត្រ|អាជ្ញាប័ណ្ណ|លិខិតអនុញ្ញាត|ផុតកំណត់|证书|许可|执照|到期|过期|续期|chứng nhận|chứng chỉ|giấy phép|hết hạn|gia hạn|sertipiko|permiso|lisensya|sijil|lesen|tamat|luput|pembaharuan/],
+  ["caps", /\bcaps?\b|corrective|finding|non.?conform|ការរកឃើញ|កែតម្រូវ|纠正|整改|发现项|khắc phục|phát hiện|pagwawasto|natuklasan|pembetulan|penemuan/],
+  ["programs", /program/],
+  ["inspections", /inspect|ការត្រួតពិនិត្យ|ត្រួតពិនិត្យ|检查|巡检|kiểm tra|inspeksyon|pemeriksaan/],
+  ["visits", /visit|\bvip\b|ទស្សនា|来访|参观|访问|chuyến thăm|đến thăm|bisita|lawatan/],
+  ["audits", /audit|សវនកម្ម|审核|审计|验厂|kiểm toán|đánh giá|pag-audit/],
+  ["legal", /legal|\blaws?\b|requirement|\bgaps?\b|ច្បាប់|法规|法律|pháp lý|pháp luật|batas|undang/],
+  ["ministries", /ministr|supplier|authorit|contact|ក្រសួង|អ្នកផ្គត់ផ្គង់|主管部门|供应商|bộ ngành|nhà cung cấp|ministeryo|kementerian|pembekal/],
+  ["solar", /solar|សូឡា|ពន្លឺព្រះអាទិត្យ|太阳能|光伏|mặt trời|suria/],
+  ["boards", /switch ?board|ampere|\bamps?\b|\bload\b|តាប្លូ|配电|tủ điện|papan suis/],
+  ["meters", /\bmeters?\b|phase|imbalance|ម៉ែត្រ|电表|công tơ/],
+  ["chemical", /chemical|eco.?passport|\bm?sds\b|គីមី|化学|hóa chất|kemikal|bahan kimia/],
+  ["waste", /waste|garbage|rubbish|off.?cut|សំណល់|废物|垃圾|废料|rác|chất thải|basura|\bsisa\b/],
+  ["water", /water|intake|discharge|\bm3\b|m³|ទឹក|水|nước|tubig/],
+  ["air", /\bair\b|co2|co₂|pm2|pm10|temperature|humid|sensor|\bzones?\b|ខ្យល់|សីតុណ្ហភាព|空气|温度|湿度|không khí|nhiệt độ|hangin|temperatura|udara|suhu/],
+  ["energy", /energy|kwh|electric|power|\bgrid\b|generator|ថាមពល|អគ្គិសនី|能源|电|năng lượng|\bđiện\b|kuryente|enerhiya|tenaga|elektrik/],
+  ["esg", /\besg\b|environment|បរិស្ថាន|环境|môi trường|kapaligiran|alam sekitar/],
+  ["compOverview", /complian|overview|summary|អនុលោមភាព|合规|概况|tuân thủ|tổng quan|pagsunod|\bbuod\b|pematuhan|gambaran/],
+];
+export function csrRoute(raw, lang) {
+  let t = String(raw || "").toLowerCase().trim();
+  if (lang === "ms") t = t.replace(/\bair\b/g, "water"); // Malay "air" = water ("udara" = air)
+  for (const [k, re] of ROUTES) if (re.test(t)) return [k, t];
+  return [null, t];
+}
+
+/** The HR-PA/hr-skills.js shape: { text, fn, link, skill } in the person's language, or null. */
+export async function routeSkill(raw, ctx = {}) {
+  const lang = ctx.lang || csrLang(raw, ctx.uiLang);
+  const [key, t] = csrRoute(raw, lang);
+  if (!key) return null;
+  const a = await SK[key](lang, t).catch(() => null);
+  return a ? { text: a.text, fn: a.fn, link: linkOf(lang, a.fn, a.path), skill: key, lang, t } : null;
+}
+
+/* ───────────── M4 wording ───────────── */
+async function askM4(question, facts, lang, history, ms) {
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch("/api/m1/pa/query", {
+      method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pa: "csr", question, lang, facts, page: { page: "CSR — Compliance & ESG" }, history: (history || []).slice(-6).map((m) => ({ from: m.from === "user" ? "user" : "bot", text: typeof m.text === "string" ? m.text.slice(0, 600) : "" })) }),
+    });
+    const j = r.ok ? await r.json() : null;
+    const a = typeof j?.answer === "string" ? j.answer.trim() : "";
+    return a && !/busy|រវល់|很忙|正忙|đang bận|abala|sibuk/i.test(a.slice(0, 120)) && !/busy|records-only/.test(j?.source || "") ? a : null;
+  } catch (e) { return null; } finally { clearTimeout(timer); }
+}
+
+/** Every CSR figure in one FACTS block, for questions no skill covers (the M4 words the answer). */
+async function allFacts() {
+  const keys = ["compOverview", "certificates", "audits", "caps", "inspections", "legal", "visits", "calendar", "esg", "energy", "air", "water", "waste", "chemical"];
+  const parts = await Promise.all(keys.map((k) => SK[k]("en", "").catch(() => null)));
+  return parts.filter(Boolean).map((p) => p.text.replace(/\*\*/g, "")).join("\n\n").slice(0, 8500);
+}
+
+/** Answer one CSR PA message. Returns { text, source }, or null for greetings / tasks (the shared PA path answers). */
+export async function csrPaAnswer(message, history = [], uiLang = "en") {
+  const raw = String(message || "").trim().replace(/^\[Topic: ([^\]]+)\]\s*/, (m, t) => `${t} `).trim();
+  if (!raw || /\btasks?\b|to approve|approvals?|កិច្ចការ|任务|nhiệm vụ|gawain|tugas/i.test(raw)) return null;
+  const lang = csrLang(raw, uiLang);
+  const sk = await routeSkill(raw, { lang });
+  if (sk) {
+    if (lang === "en") return { text: sk.text + sk.link, source: "records" };
+    // the M4 words the exact answer in the person's language; our own template in that language if it takes over 6 s
+    const en = await SK[sk.skill]("en", sk.t).catch(() => null);
+    const facts = `ANSWER FROM THE RECORDS (Compliance records — use these figures, dates and names exactly, translate faithfully, keep codes):\n${(en || sk).text.replace(/\*\*/g, "")}`;
+    const w = await askM4(raw, facts, lang, history, 6000);
+    // keep the M4 wording only when it is really in the asked language (a small model sometimes leaves labels in English)
+    const script = lang === "km" ? /[\u1780-\u17FF]/ : lang === "zh" ? /[\u4E00-\u9FFF]/ : null;
+    const english = (w || "").match(/\b(the|and|of|expires|owner|due|overdue|days|which|is|are)\b/gi) || [];
+    // and only when its figures are right: every figure of the headline is in it, and it adds no figure of its own
+    // (a small model sometimes miscounts — "3 zones" for 6 — so the exact template wins then)
+    const nums = (x) => (String(x).replace(/\[[^\]]*\]\([^)]*\)/g, "").match(/\d[\d,.]*/g) || []).map((n) => n.replace(/[,.]$/, "").replace(/,/g, ""));
+    const head = nums(sk.text.split("\n")[0]); const known = new Set(nums(facts)); const said = nums(w || "");
+    const figuresOk = head.every((n) => said.includes(n)) && said.every((n) => known.has(n));
+    const good = w && (script ? script.test(w) : true) && english.length < 3 && figuresOk;
+    return { text: (good ? w : sk.text) + sk.link, source: good ? "m4" : "template" };
+  }
+  // No skill for it: every CSR figure goes to the M4 as FACTS; the Compliance + ESG overview if the M4 is busy.
+  const facts = `ANSWER FROM THE RECORDS (Compliance records + ESG of TEST FACTORY CO LTD; answer the question from these only):\n${await allFacts()}`;
+  const w = await askM4(raw, facts, lang, history, 30000);
+  if (w) return { text: w, source: "m4" };
+  const [o, e] = await Promise.all([SK.compOverview(lang), SK.esg(lang)]);
+  return { text: `${tr(lang, "freeNote")}\n\n${o.text}\n\n${e.text}${linkOf(lang, "Compliance Overview", C)}`, source: "template" };
+}
+
+/* Test hook (read-only): the CSR PA question set runs through the same answer path as the chat. */
+if (typeof window !== "undefined") window.__yaiCsrPa = { ask: (q, uiLang = "en") => csrPaAnswer(q, [], uiLang), route: (q) => csrRoute(q, csrLang(q, "en")) };
