@@ -50,7 +50,7 @@ function Cell({ m, k, onPick, align }) {
 function LinePanel({ b, line, ms, plan, onPick, byNo }) {
   const at = (n) => { const code = st(n); const m = ms.find((x) => x.station === code); if (m) return [m, statusOf(m, plan)]; const inc = plan.inAt[b + "|" + line + "|" + code]; const im = inc && byNo[inc]; return im ? [im, "in"] : [null, "empty"]; };
   const rows = Array.from({ length: STATIONS / 2 }, (_, i) => [STATIONS / 2 - i, STATIONS / 2 + 1 + i]);
-  const H = "h-[19px] xl:h-[27px] flex items-center";
+  const H = "h-[19px] xl:h-[25px] [@media(min-width:1280px)_and_(min-height:1000px)]:h-[30px] flex items-center";
   // machine | ONE continuous pill with both station columns | machine — compact rows, like a real line TV
   return (
     <div className="rounded-md border border-[#1f3b2a] bg-black/60 px-1 pt-1 pb-0.5 flex flex-col min-w-0 self-start">
@@ -82,9 +82,9 @@ function RequestStrip({ lines, mm }) {
   const of = (b, l) => mm.mreqs.filter((r) => r.building === b && r.line === l && (r.status !== "Done" || (r.doneAt && r.doneAt >= t0)))
     .sort((x, y) => String(x.station).localeCompare(String(y.station))).slice(0, 10);
   const num = (c) => (c ? String(c).replace(/^R/, "") : "--");
-  const H = "h-[19px] xl:h-[24px] flex items-center";
+  const H = "h-[19px] xl:h-[23px] [@media(min-width:1280px)_and_(min-height:1000px)]:h-[27px] flex items-center";
   const Id = ({ r, side }) => { if (!r) return <span className="text-slate-600">-</span>; const c = (RQ[r.status] || ["", "#e2e8f0"])[1];
-    return <span className={"font-mono font-semibold truncate " + (side === "l" ? "text-right" : "")} style={{ color: c, textShadow: "0 0 6px " + c + "55" }} title={r.id + " · " + (RQ[r.status] || [r.status])[0]}>{r.machine || (SUB[r.sub] || {}).code || r.sub}</span>; };
+    return <span className={"font-mono font-bold truncate " + (side === "l" ? "text-right" : "")} style={{ color: c, textShadow: "0 0 6px " + c + "55" }} title={r.id + " · " + (RQ[r.status] || [r.status])[0]}>{r.machine ? short(r.machine, r.sub) : r.sub}</span>; };
   return (
     <div className="mt-1 shrink-0">
       <div className="flex flex-wrap items-center gap-x-3 px-0.5 leading-tight mb-0.5">
