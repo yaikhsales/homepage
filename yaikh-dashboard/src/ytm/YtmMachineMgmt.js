@@ -138,10 +138,8 @@ export function MachineMgmtHub() {
     "/needle-control": [`${mm.issues.filter((x) => isToday(x.at)).length} needles issued today`, quarantine + lowNd], "/spare-parts": [`${lowSp} parts below minimum`, lowSp],
     "/purchase": [`${prOpen} purchase requests open`, prOpen], "/administration": ["Blocks & bins · machine types · users", 0],
   };
-  const kpi = [["Machines", s.machines.length, "slate"], ["Down now", open.length, open.length ? "red" : "green"], ["PM due / late", pmDue, pmDue ? "amber" : "green"],
-    ["Machine requests", reqOpen, "blue"], ["Needle alerts", quarantine + lowNd, quarantine + lowNd ? "red" : "green"], ["Low spare parts", lowSp, lowSp ? "amber" : "green"], ["Open PRs", prOpen, "orange"]];
   return (
-    <div className="px-3 md:px-6 pb-4 flex flex-col min-h-[calc(100vh-120px)] xl:h-[calc(100vh-120px)]">
+    <div className="px-3 md:px-6 pb-6">
       <div className="px-1 pt-3 pb-2 flex flex-wrap items-baseline gap-x-3"><h1 className="text-[19px] md:text-[20px] font-bold text-white">Machine Management</h1><span className="text-[12.5px] text-slate-300" style={KM}>ការគ្រប់គ្រងម៉ាស៊ីន</span></div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 xl:gap-4">
         {COLS.map(([head, tone, tiles], i) => (
@@ -151,45 +149,6 @@ export function MachineMgmtHub() {
           </div>
         ))}
       </div>
-      <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-3">{kpi.map(([l, v, tone]) => <Stat key={l} label={l} value={v} tone={tone} />)}</div>
-      <LiveLists s={s} mm={mm} open={open} />
-    </div>
-  );
-}
-
-// Live lists under the KPI row — fill the screen with what needs doing today (Gamini 2026-12-22).
-function LiveList({ title, to, tone, rows, empty }) {
-  return (
-    <section className="flex flex-col min-h-[200px] xl:min-h-0 rounded-[15px] bg-white border border-[#dfe8f5] shadow-[0_10px_30px_#0003] overflow-hidden">
-      <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[#e6edf8]" style={{ borderTop: "4px solid " + tone }}>
-        <span className="text-[13px] font-extrabold uppercase tracking-wide text-[#1e3a6e]">{title}</span>
-        <Link to={BASE + to} className="text-[12px] font-semibold text-[#2469df] hover:underline whitespace-nowrap">Open <ArrowRight size={12} className="inline" /></Link>
-      </div>
-      <div className="flex-1 overflow-y-auto basis-0">
-        {rows.length ? rows.map((r, i) => (
-          <Link key={i} to={BASE + (r.to || to)} className="flex items-center gap-2 px-3.5 py-2 border-b border-slate-100 hover:bg-orange-50/60 text-[12.5px]">
-            <span className="min-w-0 flex-1"><span className="block font-semibold text-slate-800 truncate">{r.a}</span><span className="block text-slate-500 truncate">{r.b}</span></span>
-            {r.c ? <span className={"shrink-0 rounded-md px-2 py-0.5 text-[11px] font-bold " + (r.hot ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-700")}>{r.c}</span> : null}
-          </Link>
-        )) : <div className="py-8 text-center text-slate-400 text-[13px]">{empty}</div>}
-      </div>
-    </section>
-  );
-}
-function LiveLists({ s, mm, open }) {
-  const now = Date.now();
-  const down = [...open].sort((a, b) => a.reportedAt - b.reportedAt).map((r) => ({ a: r.machine, b: `${r.line} ${r.station} · ${(PROB[r.problem] || {}).en || r.problem}`, c: `${r.status === "Repairing" ? "Repairing" : "Waiting"} ${mins(now - r.reportedAt)}m`, hot: r.status !== "Repairing" }));
-  const pm = s.machines.filter((m) => ["Late", "Today"].includes(pmState(m))).sort((a, b) => nextPm(a) - nextPm(b)).map((m) => ({ a: m.no, b: `${(SUB[m.sub] || {}).en || m.sub} · ${m.line} ${m.station}`, c: pmState(m) === "Late" ? Math.round((today0() - nextPm(m).getTime()) / 864e5) + "d late" : "Today", hot: pmState(m) === "Late" }));
-  const low = [...mm.spares.filter((p) => p.qty < p.min).map((p) => ({ a: p.name, b: `${p.code} · bin ${p.bin}`, c: `${p.qty} / min ${p.min}`, hot: true, to: "/spare-parts" })),
-    ...mm.needleStock.filter((p) => p.qty < p.min).map((p) => ({ a: "Needle " + p.name, b: `${p.code} · ${p.use}`, c: `${p.qty} / min ${p.min}`, hot: true, to: "/needle-control" }))];
-  const reqs = [...mm.mreqs.filter((r) => r.status !== "Done").map((r) => ({ a: `${r.id} · ${(SUB[r.sub] || {}).en || r.sub}`, b: `To ${r.line} ${r.station} · ${r.by}`, c: r.status, hot: r.status === "Requested", to: "/machine-request" })),
-    ...mm.prs.filter((p) => !["Received", "Rejected"].includes(p.status)).map((p) => ({ a: `${p.id} · ${p.items.map((i) => i.name).join(", ")}`, b: p.supplier, c: p.status, to: "/purchase" }))];
-  return (
-    <div className="mt-3 flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-      <LiveList title="Broken machines now" to="/mechanic/repair" tone="#ef4444" rows={down} empty="No machine is down." />
-      <LiveList title="PM due today / late" to="/mechanic/maintenance" tone="#a855f7" rows={pm} empty="No PM due today." />
-      <LiveList title="Low stock — parts & needles" to="/spare-parts" tone="#f59e0b" rows={low} empty="All stock above minimum." />
-      <LiveList title="Open requests & PRs" to="/machine-request" tone="#2f80ed" rows={reqs} empty="Nothing open." />
     </div>
   );
 }
