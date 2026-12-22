@@ -513,14 +513,15 @@ export const MachineRequirementV2 = () => {
 
 // LOADING PLAN — the orders on the 7 sewing lines as a Gantt: capacity = operators × 480 min × efficiency ÷ SMV,
 // days = qty ÷ capacity, run one after another on each line. Drag a bar to another line (or click it) to re-plan.
-const PLAN_DAYS = 56;
+const PLAN_DAYS = 28;
 const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const LoadingPlan = ({ w, toast }) => {
   const lines = useMemo(() => [...w.lines.map((l) => ({ name: l.name, opers: l.opers, eff: l.eff })),
     ...[5, 6, 7].map((n) => ({ name: "LINE " + n, opers: Math.round(rnd("pl" + n, 26, 31)), eff: rnd("pe" + n, 74, 86) }))], [w]);
-  const orders = useMemo(() => w.prod.styles.flatMap((s, i) => [0, 1].map((k) => ({
-    id: s.fsn + "-" + (k + 1), s, po: s.po + (k ? "-B" : "-A"), qty: Math.round(s.qty * (k ? 0.4 : 0.6)), smv: ceTotalSmv(opsOf(s)),
-    ship: addDays(Math.round(rnd(s.fsn + "sh" + k, k ? 34 : 14, k ? 54 : 30))) }))), [w]);
+  // 4 deliveries per style over the next 4 weeks (bulk split by ship window)
+  const orders = useMemo(() => w.prod.styles.flatMap((s, i) => [0, 1, 2, 3].map((k) => ({
+    id: s.fsn + "-" + (k + 1), s, po: s.po + "-" + "ABCD"[k], qty: Math.round((s.qty * rnd(s.fsn + "q" + k, 0.8, 1.25)) / 100) * 100, smv: ceTotalSmv(opsOf(s)),
+    ship: addDays(Math.round(rnd(s.fsn + "sh" + k, 6 + k * 6, 11 + k * 6))) }))), [w]);
   const defaults = useMemo(() => { const m = {}; let rr = 0; orders.forEach((o) => { const run = w.lines.find((l) => l.style === o.s.fsn); m[o.id] = run && o.id.endsWith("-1") ? run.name : lines[(4 + rr++) % lines.length].name; }); return m; }, [orders, lines, w]);
   const [moved, setMoved] = useLS("ce-v2-line-plan", {});
   const [drag, setDrag] = useState(null), [pick, setPick] = useState(null), [to, setTo] = useState("");
@@ -531,12 +532,13 @@ const LoadingPlan = ({ w, toast }) => {
       const cap = Math.max(1, Math.floor((l.opers * MIN_DAY * l.eff) / 100 / o.smv)), days = Math.ceil(o.qty / cap), start = t; t += days;
       return { ...o, line: l.name, cap, days, start, end: addDays(start + days), late: addDays(start + days) > o.ship };
     });
-    return { ...l, bars, used: t, load: (t / (PLAN_DAYS * 0.75)) * 100 };
+    return { ...l, bars, used: t, load: (t / PLAN_DAYS) * 100 };
   });
   const move = (id, line) => { setMoved((m) => ({ ...m, [id]: line })); toast(id + " moved to " + line); };
   const all = plan.flatMap((p) => p.bars), late = all.filter((b) => b.late);
   const wk = Array.from({ length: PLAN_DAYS / 7 }, (_, i) => "W" + (i + 1) + " · " + addDays(i * 7).slice(5));
-  return h(Card, { title: "Loading plan — 7 sewing lines, next 8 weeks", sub: "drag a bar to another line to re-plan · red = finishes after the ship date",
+  usePaPageContext({ page: "Line Plan", summary: "Loading plan: " + plan.map((p) => `${p.name} ${fmt(p.load, 0)}% loaded (` + p.bars.map((b) => `${b.id} ${b.qty} pcs ${addDays(b.start)}→${b.end}${b.late ? " LATE vs ship " + b.ship : ""}`).join(", ") + ")").join("; ") });
+  return h(Card, { title: "Loading plan — 7 sewing lines, next 4 weeks", sub: "drag a bar to another line to re-plan · red = finishes after the ship date",
       right: h("span", { className: "flex items-center gap-2 text-[11px]" }, h(Chip, { tone: late.length ? "red" : "green" }, late.length ? late.length + " late" : "all on time"), Object.keys(moved).length ? h(Btn, { small: true, onClick: () => { setMoved({}); toast("Plan reset"); } }, "Reset plan") : null) },
     h("div", { className: "overflow-x-auto" }, h("div", { style: { minWidth: 760 } },
       h("div", { className: "flex text-[10px] text-gray-500 pl-[150px]" }, wk.map((x) => h("div", { key: x, className: "flex-1 border-l border-gray-200 pl-1" }, x))),
@@ -565,7 +567,6 @@ export const LinePlanV2 = () => {
     return { id: l.name, l, nextSt, moves, changes, hrs, remain, days, date: (() => { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); })(), mech: MECH[i % MECH.length] };
   });
   const [open, setOpen] = useState(null);
-  usePaPageContext({ page: "Line Plan", summary: "Changeovers: " + plan.map((p) => `${p.id} finishes ${p.l.style} on ${p.date}, next ${p.nextSt.fsn}, ${p.changes} machine moves`).join("; ") });
   return h(Shell, { km: "ផែនការខ្សែផលិតកម្ម", title: "Line Plan" },
     toastNode,
     h(Head, { km: "ផែនការប្តូរម៉ូដ និងជាងម៉ាស៊ីន", title: "Line Plan", sub: "The loading plan of the 7 sewing lines (capacity, loading %, ship-date check), then when each line finishes its current style (remaining qty ÷ daily target), what it sews next, and which machines the mechanics must keep, bring in or take out." }),

@@ -1333,7 +1333,7 @@ Not started|មិនទាន់ចាប់ផ្តើម|未开始|Chưa b�
 critical|សំខាន់|关键|găng|kritikal|kritikal
 clear my dates|លុបកាលបរិច្ឆេទរបស់ខ្ញុំ|清除我的日期|xóa ngày của tôi|burahin ang aking mga petsa|kosongkan tarikh saya
 Critical path:|ផ្លូវសំខាន់៖|关键路径：|Đường găng:|Critical path:|Laluan kritikal:
-Loading plan — 7 sewing lines, next 8 weeks|ផែនការផ្ទុកការងារ — ខ្សែដេរ 7 សប្តាហ៍ 8 ខាងមុខ|排产计划 — 7 条缝纫线，未来 8 周|Kế hoạch phân chuyền — 7 chuyền may, 8 tuần tới|Loading plan — 7 sewing line, susunod na 8 linggo|Pelan muatan — 7 talian jahitan, 8 minggu akan datang
+Loading plan — 7 sewing lines, next 4 weeks|ផែនការផ្ទុកការងារ — ខ្សែដេរ 7 សប្តាហ៍ 4 ខាងមុខ|排产计划 — 7 条缝纫线，未来 4 周|Kế hoạch phân chuyền — 7 chuyền may, 4 tuần tới|Loading plan — 7 sewing line, susunod na 4 linggo|Pelan muatan — 7 talian jahitan, 4 minggu akan datang
 drag a bar to another line to re-plan · red = finishes after the ship date|អូសរបារទៅខ្សែផ្សេងដើម្បីរៀបចំផែនការឡើងវិញ · ក្រហម = បញ្ចប់ក្រោយថ្ងៃដឹកជញ្ជូន|把条拖到其他产线重新排产 · 红色 = 晚于船期完成|kéo thanh sang chuyền khác để xếp lại · đỏ = xong sau ngày giao|i-drag ang bar sa ibang line para mag-replan · pula = tapos lampas sa ship date|seret bar ke talian lain untuk merancang semula · merah = siap selepas tarikh penghantaran
 Reset plan|កំណត់ផែនការឡើងវិញ|重置计划|Đặt lại kế hoạch|I-reset ang plano|Set semula pelan
 all on time|ទាន់ពេលទាំងអស់|全部准时|tất cả đúng hạn|lahat on time|semua tepat masa
