@@ -137,6 +137,19 @@ function RequestStrip({ lines, mm }) {
   );
 }
 
+/** The board's top-right figures for all sewing lines (the YTM PA quotes these — same rules as the board). */
+export function boardStats(s, mm) {
+  const plan = planIndex(mm);
+  const byNo = Object.fromEntries(s.machines.map((m) => [m.no, m]));
+  const lines = BUILDINGS.filter((b) => ["A", "B", "C"].includes(b.id)).flatMap((b) => b.lines.map((l) => [b.id, l]));
+  const shown = s.machines.filter((m) => lines.some(([b, l]) => m.building === b && m.line === l));
+  const incoming = plan.live.flatMap((p) => p.in.map((x) => byNo[x.no])).filter(Boolean);
+  const all = [...shown, ...incoming.filter((m) => !shown.includes(m))];
+  const n = (k) => all.filter((m) => statusOf(m, plan) === k).length;
+  const out = all.filter((m) => statusOf(m, plan) === "out").map((m) => ({ no: m.no, line: m.line, station: m.station }));
+  return { total: all.length, run: n("run"), red: n("red"), yel: n("yel"), out: n("out"), outList: out };
+}
+
 export function MachineBoard() {
   const s = useYtm(); const mm = mmOf(s); useTick(30000); // auto-refresh every 30 s
   const [unit, setUnit] = useState("ALL"); const [pick, setPick] = useState(null); const [co, setCo] = useState(false);

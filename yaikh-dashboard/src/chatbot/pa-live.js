@@ -12,6 +12,7 @@ import { lowStockProducts, healthyStockProducts } from "../y-shop/y-shop-data";
 import { csrPaAnswer } from "./CSR-PA/csr-skills";
 import { accountingPa } from "./Finance-PA/accounting-skills";
 import { adminPa } from "./Admin-PA/admin-skills";
+const SKILL_PA_B = { ytm: () => import("./YTM-PA/ytm-skills").then((m) => m.ytmPaAnswer) };
 
 const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -279,6 +280,8 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
   // Accounting / Admin / Social PAs: the same skill method (pa-answer-runner.js) — records first, 6 languages, Open → link.
   const SKILL_PA = { accounting: accountingPa, admin: adminPa };
   if (SKILL_PA[slug]) { const r = await SKILL_PA[slug].answer(message, history, uiLang).catch(() => null); if (r) return r; }
+  // group B data skills (2026-12-22): YTM · QA · Shipping answer from the same data as their pages, in 6 languages
+  if (SKILL_PA_B[slug]) { const r = await SKILL_PA_B[slug]().then((f) => f(message, history, uiLang)).catch(() => null); if (r) return r; }
   const page = getPaPageContext();
   const d = await loadPa(slug);
   const named = Object.keys(d.counts).find((k) => t.includes(k.toLowerCase())) || null; // the chip's own name, said in full
