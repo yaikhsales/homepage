@@ -10,7 +10,7 @@ import { Wrench, ShoppingCart, Plus, AlertTriangle, ArrowRight } from "lucide-re
 import { useYtm, act, getYtm, moveMachine, openRepairs, pmState, nextPm, mins, slotsOf, ME, today0 } from "./ytmStore";
 import { SUB, SUBTYPES, PROB, MECHANICS, REPORTERS, SUPPLIERS, BUILDINGS, blocksOf, dayKey } from "./ytmSeed";
 import { Icon } from "./ytmIcons";
-import { Page, Card, Mono, Btn, Field, Input, Sel, Modal, Kv, Stat, DataTable, useToast, BASE, fmtT, KM } from "./ytmUi";
+import { Page, Card, Mono, Btn, Field, Input, Sel, Modal, Kv, Stat, DataTable, useToast, BASE, fmtT, fmtD, KM } from "./ytmUi";
 
 // ---------- demo data (seeded once per day with the rest of YTM) ----------
 const NEEDLES = [
@@ -43,7 +43,7 @@ function seedMM(s) {
     const b = SEW[i % 3]; const line = b.lines[i % b.lines.length]; const status = flow[i];
     const mech = status === "Requested" ? "" : MECH[i % MECH.length].name;
     const wh = s.machines.filter((m) => m.sub === sub && m.building === "WH")[i] || null;
-    return { id: "MR-" + String(i + 1).padStart(4, "0"), sub, qty: 1, building: b.id, line, station: "R" + String(3 + i * 4).padStart(2, "0"), reason: pick(["New style needs it", "Replace machine under repair", "Line balancing", "Extra operator added"]), by: REPORTERS[(i * 3) % REPORTERS.length].name, at: t0 + (8 * H) - (i * 5 * H), status, mechanic: mech, machine: ["Moved", "Done"].includes(status) && wh ? wh.no : "" };
+    return { id: "MR-" + String(i + 1).padStart(4, "0"), sub, qty: 1, building: b.id, line, station: "R" + String(3 + i * 4).padStart(2, "0"), reason: pick(["New style needs it", "Replace machine under repair", "Line balancing", "Extra operator added"]), by: REPORTERS[(i * 3) % REPORTERS.length].name, at: t0 + (8 * H) - (i * 5 * H), need: t0 + ((i % 3) + (status === "Done" ? 0 : 1)) * D, doneAt: status === "Done" && i === 5 ? t0 + 9 * H : null, status, mechanic: mech, machine: ["Moved", "Done"].includes(status) && wh ? wh.no : "" };
   });
   const needleStock = NEEDLES.map(([code, name, use, qty, min]) => ({ code, name, use, qty, min }));
   const issues = []; let n = 0;
@@ -163,7 +163,7 @@ export function MachineRequest() {
   const spare = cur ? s.machines.filter((m) => m.sub === cur.sub && (m.building === "WH" || m.line === "Spare Area") && m.state === "Normal").slice(0, 30) : [];
   const save = () => {
     if (!neu.line || !neu.station) { toast("Pick the line and station"); return; }
-    actMM((x) => { x.mreqs.unshift({ id: stamp("MR"), sub: neu.sub, qty: 1, building: neu.building, line: neu.line, station: neu.station, reason: neu.reason || "Line needs a machine", by: ME.name, at: Date.now(), status: "Requested", mechanic: "", machine: "" }); });
+    actMM((x) => { x.mreqs.unshift({ id: stamp("MR"), sub: neu.sub, qty: 1, building: neu.building, line: neu.line, station: neu.station, reason: neu.reason || "Line needs a machine", by: ME.name, at: Date.now(), need: neu.need ? new Date(neu.need + "T08:00:00").getTime() : today0() + 864e5, status: "Requested", mechanic: "", machine: "" }); });
     toast("Machine request sent to the mechanics"); setNeu(null);
   };
   const step = (r) => {
@@ -180,7 +180,7 @@ export function MachineRequest() {
     <Tabs at={tab} set={setTab} tabs={[["open", "Open", mm.mreqs.filter((r) => r.status !== "Done").length], ...FLOW.map((k) => [k, k, cnt(k)]), ["all", "All", mm.mreqs.length]]} />
     <DataTable name="machine-requests" rows={rows} onRow={(r) => setSel(r.id)} cols={[
       { key: "id", label: "Request No", render: (r) => <Mono v={r.id} /> }, { key: "at", label: "Requested", value: (r) => fmtT(r.at) },
-      { key: "sub", label: "Machine type", value: (r) => (SUB[r.sub] || {}).en || r.sub }, { key: "to", label: "To", value: (r) => `Building ${r.building} · ${r.line} ${r.station}` },
+      { key: "need", label: "Needed date", value: (r) => fmtD(r.need || r.at + 864e5) }, { key: "sub", label: "Machine type", value: (r) => (SUB[r.sub] || {}).en || r.sub }, { key: "to", label: "To", value: (r) => `Building ${r.building} · ${r.line} ${r.station}` },
       { key: "reason", label: "Reason" }, { key: "by", label: "Requested by" }, { key: "mechanic", label: "Mechanic", value: (r) => r.mechanic || "—" },
       { key: "machine", label: "Machine", render: (r) => (r.machine ? <Mono v={r.machine} /> : "—") }, { key: "status", label: "Status", render: (r) => <Pill v={r.status} /> }]} />
     <Modal open={!!cur} onClose={() => setSel(null)} title={cur ? "Machine request " + cur.id : ""} foot={cur && cur.status !== "Done" ? <><Btn onClick={() => setSel(null)}>Close</Btn><Btn tone="green" onClick={() => step(cur)}>{cur.status === "Requested" ? "Assign mechanic" : cur.status === "Mechanic Assigned" ? "Machine moved" : "Confirm done"}</Btn></> : null}>
@@ -197,7 +197,8 @@ export function MachineRequest() {
         <Field label="Building" req><Sel value={neu.building} onChange={(v) => setNeu({ ...neu, building: v, line: blocksOf(v)[0], station: "" })} options={SEW.map((b) => ({ value: b.id, label: b.en }))} /></Field>
         <Field label="Line" req><Sel value={neu.line} onChange={(v) => setNeu({ ...neu, line: v, station: "" })} options={blocksOf(neu.building).filter((l) => l.startsWith("Line"))} /></Field>
         <Field label="Station" req><Sel value={neu.station} onChange={(v) => setNeu({ ...neu, station: v })} options={slotsOf(neu.building, neu.line)} placeholder="Pick station" /></Field>
-        <div className="sm:col-span-2"><Field label="Reason"><Input value={neu.reason} onChange={(e) => setNeu({ ...neu, reason: e.target.value })} placeholder="e.g. new style needs a 2-needle machine" /></Field></div>
+        <Field label="Needed date"><Input type="date" value={neu.need || ""} onChange={(e) => setNeu({ ...neu, need: e.target.value })} /></Field>
+        <div><Field label="Reason"><Input value={neu.reason} onChange={(e) => setNeu({ ...neu, reason: e.target.value })} placeholder="e.g. new style needs a 2-needle machine" /></Field></div>
       </div>}
     </Modal>{toastNode}
   </Page>;

@@ -6,6 +6,11 @@ import { useEffect, useRef } from "react";
 import { SUBTYPES, TYPES, BUILDINGS } from "./ytmSeed";
 
 const RAW = `
+New machine requests|សំណើម៉ាស៊ីនថ្មី|新设备申请|Yêu cầu máy mới|Mga bagong kahilingan ng makina|Permintaan mesin baharu
+Mechanic assigned|បានចាត់ជាង|已派机修|Đã giao thợ|May nakatalagang mekaniko|Mekanik ditugaskan
+Moving|កំពុងផ្លាស់ទី|搬移中|Đang chuyển|Inililipat|Sedang dipindah
+Done today|រួចថ្ងៃនេះ|今日完成|Xong hôm nay|Tapos ngayon|Selesai hari ini
+Needed date|ថ្ងៃត្រូវការ|需求日期|Ngày cần|Petsang kailangan|Tarikh diperlukan
 January|មករា|1月|Tháng 1|Enero|Januari
 February|កុម្ភៈ|2月|Tháng 2|Pebrero|Februari
 March|មីនា|3月|Tháng 3|Marso|Mac
@@ -905,6 +910,7 @@ BUILDINGS.forEach((b) => { if (!DICT.has(b.name)) DICT.set(b.name, [b.name, b.na
 const W = (k) => (DICT.get(k) || []);
 // text with numbers in it
 const PATTERNS = [
+  [/^\+(\d+) more$/, ["+$1 ទៀត", "还有 $1 条", "+$1 nữa", "+$1 pa", "+$1 lagi"]],
   [/^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/, ["$1 $2", "$2年$1", "$1 $2", "$1 $2", "$1 $2"]],
   [/^Maintenance Calendar · (\S+) (\d{4})$/, ["ប្រតិទិនថែទាំ · $1 $2", "保养日历 · $2 $1", "Lịch bảo trì · $1 $2", "Kalendaryo ng maintenance · $1 $2", "Kalendar penyelenggaraan · $1 $2"]],
   [/^Total tasks: (\d+)$/, ["ការងារសរុប៖ $1", "任务总数：$1", "Tổng công việc: $1", "Kabuuang gawain: $1", "Jumlah tugas: $1"]],

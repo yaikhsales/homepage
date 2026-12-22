@@ -5,9 +5,10 @@
 // warehouse before a new style, cyan = coming into the line for the new style. Refreshes every 30 s.
 import React, { useEffect, useRef, useState } from "react";
 import { Maximize2, Minimize2, Shuffle } from "lucide-react";
-import { useYtm, useTick, reportProblem, moveMachine, slotsOf, ME } from "./ytmStore";
+import { useYtm, useTick, reportProblem, moveMachine, slotsOf, ME, today0 } from "./ytmStore";
 import { SUB, PROBLEMS, BUILDING, BUILDINGS, blocksOf, isBinBlock, STATIONS, st } from "./ytmSeed";
-import { Btn, Field, Sel, Modal, Kv, useToast, fmtD } from "./ytmUi";
+import { Link } from "react-router-dom";
+import { Btn, Field, Sel, Modal, Kv, useToast, fmtD, BASE } from "./ytmUi";
 import { mmOf, actMM } from "./YtmMachineMgmt";
 import { TvSwitch } from "./YtmMain";
 
@@ -36,8 +37,8 @@ function planIndex(mm) {
 
 function Clock() {
   const now = useTick(1000); const d = new Date(now);
-  return <div className="leading-none"><div className="text-[22px] xl:text-[30px] font-light text-lime-400">{d.toLocaleDateString("en-GB", { weekday: "long", day: "2-digit", month: "short", year: "numeric" })}</div>
-    <div className="text-[34px] xl:text-[46px] font-light text-lime-400 tabular-nums mt-1">{d.toLocaleTimeString("en-GB")}</div></div>;
+  return <div className="leading-none"><div className="text-[15px] xl:text-[18px] font-light text-lime-400">{d.toLocaleDateString("en-GB", { weekday: "long", day: "2-digit", month: "short", year: "numeric" })}</div>
+    <div className="text-[28px] xl:text-[36px] font-light text-lime-400 tabular-nums mt-0.5">{d.toLocaleTimeString("en-GB")}</div></div>;
 }
 
 function Cell({ m, k, onPick, align }) {
@@ -50,16 +51,16 @@ function LinePanel({ b, line, ms, plan, onPick, byNo }) {
   const at = (n) => { const code = st(n); const m = ms.find((x) => x.station === code); if (m) return [m, statusOf(m, plan)]; const inc = plan.inAt[b + "|" + line + "|" + code]; const im = inc && byNo[inc]; return im ? [im, "in"] : [null, "empty"]; };
   const rows = Array.from({ length: STATIONS / 2 }, (_, i) => [STATIONS / 2 - i, STATIONS / 2 + 1 + i]);
   return (
-    <div className="rounded-lg border border-[#1f3b2a] bg-black/60 px-1.5 pt-1.5 pb-1 flex flex-col min-w-0">
-      <div className="flex-1 flex flex-col justify-between">
+    <div className="rounded-md border border-[#1f3b2a] bg-black/60 px-1 pt-0.5 pb-0.5 flex flex-col min-w-0 min-h-0">
+      <div className="flex-1 min-h-0 flex flex-col justify-between">
         {rows.map(([l, r]) => { const [lm, lk] = at(l); const [rm, rk] = at(r); return (
-          <div key={l} className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 text-[11.5px] xl:text-[13.5px] leading-[1.3] rounded hover:bg-white/5">
+          <div key={l} className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 text-[11.5px] xl:text-[13px] leading-[1.2] rounded hover:bg-white/5">
             <Cell m={lm} k={lk} onPick={onPick} align="l" />
             <span className="rounded-full bg-[#14532d]/70 border border-[#22c55e]/40 text-[#bbf7d0] font-mono text-[10.5px] xl:text-[12px] px-1.5 tabular-nums">{String(l).padStart(2, "0")} {String(r).padStart(2, "0")}</span>
             <Cell m={rm} k={rk} onPick={onPick} align="r" />
           </div>); })}
       </div>
-      <div className="mt-1 text-center text-[14px] xl:text-[16px] font-bold text-sky-300 tracking-wide">{line}</div>
+      <div className="text-center text-[13px] xl:text-[14px] font-bold text-sky-300 tracking-wide leading-tight">{line}</div>
     </div>
   );
 }
@@ -74,6 +75,33 @@ function BinPanel({ line, ms, plan, onPick }) {
   );
 }
 
+// New machine requests, one cell under each line panel (same data as the Machine request page).
+const RQ = { Requested: ["Requested", "#fbbf24"], "Mechanic Assigned": ["Mechanic assigned", "#38bdf8"], Moved: ["Moving", "#c084fc"], Done: ["Done today", "#4ade80"] };
+function RequestStrip({ lines, mm }) {
+  const t0 = today0();
+  const of = (b, l) => mm.mreqs.filter((r) => r.building === b && r.line === l && (r.status !== "Done" || (r.doneAt && r.doneAt >= t0)));
+  const typ = (sub) => (sub || "").replace(/^(SG|CG|OT)/, "").replace(/-/g, "");
+  return (
+    <div className="mt-1">
+      <div className="text-[10.5px] font-bold tracking-[0.18em] text-amber-300 uppercase px-0.5 leading-tight">New machine requests</div>
+      <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${lines.length}, minmax(0, 1fr))` }}>
+        {lines.map(([b, l]) => { const rs = of(b, l); return (
+          <Link key={b + l} to={BASE + "/machine-request"} className="block rounded-md border border-[#3f2f0a] bg-[#0d0a02] px-1.5 py-1 h-[64px] overflow-hidden hover:border-amber-500">
+            {rs.length ? rs.slice(0, 3).map((r) => { const [lab, c] = RQ[r.status] || [r.status, "#e2e8f0"]; return (
+              <div key={r.id} className="flex items-center gap-1 text-[10.5px] xl:text-[11.5px] leading-[1.45] font-mono min-w-0">
+                <span className="text-amber-200 truncate">{r.id.replace(/^MR-\d{6}-/, "MR-")}</span>
+                <span className="text-white whitespace-nowrap">{r.qty}×{typ(r.sub)}</span>
+                <span className="text-slate-400 whitespace-nowrap">{new Date(r.need || r.at + 864e5).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" })}</span>
+                <span className="ml-auto shrink-0 rounded px-1 text-[9.5px] font-sans font-bold text-black" style={{ background: c }}>{lab}</span>
+              </div>); })
+              : <div className="h-full flex items-center justify-center text-slate-600">–</div>}
+            {rs.length > 3 && <div className="text-[10px] text-amber-300">+{rs.length - 3} more</div>}
+          </Link>); })}
+      </div>
+    </div>
+  );
+}
+
 export function MachineBoard() {
   const s = useYtm(); const mm = mmOf(s); useTick(30000); // auto-refresh every 30 s
   const [unit, setUnit] = useState("ALL"); const [pick, setPick] = useState(null); const [co, setCo] = useState(false);
@@ -84,7 +112,7 @@ export function MachineBoard() {
   const byNo = Object.fromEntries(s.machines.map((m) => [m.no, m]));
   const sewing = BUILDINGS.filter((b) => ["A", "B", "C"].includes(b.id) && (unit === "ALL" || unit === b.id));
   const lines = sewing.flatMap((b) => b.lines.map((l) => [b.id, l]));
-  const bins = unit === "ALL" || unit === "D" ? blocksOf("D").filter((l) => s.machines.some((m) => m.building === "D" && m.line === l)).map((l) => ["D", l]) : [];
+  const bins = unit === "D" ? blocksOf("D").filter((l) => s.machines.some((m) => m.building === "D" && m.line === l)).map((l) => ["D", l]) : [];
   const shown = s.machines.filter((m) => [...lines, ...bins].some(([b, l]) => m.building === b && m.line === l));
   const incoming = plan.live.filter((p) => unit === "ALL" || p.building === unit).flatMap((p) => p.in.map((x) => byNo[x.no])).filter(Boolean);
   const all = [...shown, ...incoming.filter((m) => !shown.includes(m))];
@@ -107,19 +135,18 @@ export function MachineBoard() {
   };
 
   return (
-    <div ref={ref} className={"bg-black text-white flex flex-col " + (full ? "h-screen p-3 overflow-auto" : "rounded-2xl mx-2 md:mx-4 my-2 border border-[#1f2937] p-3 md:p-4 min-h-[calc(100vh-120px)]")}>
-      {!full && <TvSwitch at="/machine-board" />}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-start gap-3">
-        <Clock />
+    <div ref={ref} className={"bg-black text-white flex flex-col " + (full ? "h-screen w-screen p-1.5 overflow-hidden" : "rounded-xl mx-1.5 md:mx-2 mt-1.5 border border-[#1f2937] p-1.5 md:p-2 min-h-[640px] xl:h-[calc(100vh-108px)] overflow-hidden")}>
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-start gap-2">
+        <div>{!full && <TvSwitch at="/machine-board" className="mb-1 [&_a]:!py-0.5 [&_a]:!text-[11.5px]" />}<Clock /></div>
         <div className="text-center">
-          <div className="text-[26px] xl:text-[34px] font-bold text-lime-300 tracking-wide">{title}</div>
-          <div className="mt-2 flex flex-wrap justify-center gap-1.5">{[["ALL", "All lines"], ["A", "Building A"], ["B", "Building B"], ["C", "Building C"], ["D", "Cutting & finishing"]].map(([k, l]) =>
-            <button key={k} onClick={() => setUnit(k)} className={"rounded-full px-3 py-1 text-[12px] font-semibold border " + (unit === k ? "bg-lime-400 text-black border-lime-400" : "border-[#365314] text-lime-300 hover:bg-[#1a2e05]")}>{l}</button>)}
-            <button onClick={() => setCo((v) => !v)} className="rounded-full px-3 py-1 text-[12px] font-semibold border border-cyan-500 text-cyan-300 hover:bg-cyan-950 inline-flex items-center gap-1"><Shuffle size={13} /> Style changeover {plan.live.length ? `(${plan.live.length})` : ""}</button>
-            <button onClick={toggleFull} className="rounded-full px-3 py-1 text-[12px] font-semibold border border-slate-500 text-slate-200 hover:bg-slate-800 inline-flex items-center gap-1">{full ? <Minimize2 size={13} /> : <Maximize2 size={13} />} {full ? "Exit full screen" : "Full screen"}</button>
+          <div className="text-[22px] xl:text-[28px] font-bold text-lime-300 tracking-wide leading-tight">{title}</div>
+          <div className="mt-1 flex flex-wrap justify-center gap-1">{[["ALL", "All lines"], ["A", "Building A"], ["B", "Building B"], ["C", "Building C"], ["D", "Cutting & finishing"]].map(([k, l]) =>
+            <button key={k} onClick={() => setUnit(k)} className={"rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold border " + (unit === k ? "bg-lime-400 text-black border-lime-400" : "border-[#365314] text-lime-300 hover:bg-[#1a2e05]")}>{l}</button>)}
+            <button onClick={() => setCo((v) => !v)} className="rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold border border-cyan-500 text-cyan-300 hover:bg-cyan-950 inline-flex items-center gap-1"><Shuffle size={13} /> Style changeover {plan.live.length ? `(${plan.live.length})` : ""}</button>
+            <button onClick={toggleFull} className="rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold border border-slate-500 text-slate-200 hover:bg-slate-800 inline-flex items-center gap-1">{full ? <Minimize2 size={13} /> : <Maximize2 size={13} />} {full ? "Exit full screen" : "Full screen"}</button>
           </div>
         </div>
-        <div className="justify-self-end grid grid-cols-[auto_auto] gap-x-4 gap-y-0.5 text-[13px] xl:text-[15px] tabular-nums">
+        <div className="justify-self-end grid grid-cols-[auto_auto_auto_auto] gap-x-3 gap-y-0 text-[12px] xl:text-[13.5px] tabular-nums leading-snug">
           <span className="text-lime-400">Total machines</span><span>{all.length} Units (100%)</span>
           <span style={{ color: ST.idle[1] }}>Not in use</span><span>{pc(n("idle"))}</span>
           <span style={{ color: ST.red[1] }}>Waiting repair</span><span>{pc(n("red"))}</span>
@@ -128,7 +155,7 @@ export function MachineBoard() {
           <span style={{ color: ST.in[1] }}>Incoming for new style</span><span>{pc(n("in"))}</span>
         </div>
       </div>
-      <div className="my-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-[#1f2937] bg-[#0a0a0a] px-3 py-1.5 text-[12px]">
+      <div className="my-1 flex flex-wrap items-center gap-x-4 gap-y-0.5 rounded-md border border-[#1f2937] bg-[#0a0a0a] px-2.5 py-0.5 text-[11.5px]">
         {["run", "red", "yel", "idle", "out", "in"].map((k) => <span key={k} className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ background: ST[k][1] }} /><span style={{ color: ST[k][1] }}>{ST[k][0]}</span></span>)}
         <span className="ml-auto text-slate-500">Auto-refresh 30 s · tap a machine</span>
       </div>
@@ -138,10 +165,11 @@ export function MachineBoard() {
           <div className="text-slate-300 mt-0.5">{(BUILDING[p.building] || {}).en} · {p.line}: <span style={{ color: ST.out[1] }}>{p.out.length} to warehouse</span> · <span style={{ color: ST.in[1] }}>{p.in.length} incoming</span></div>
           {p.status !== "Done" && <button onClick={() => complete(p.id)} className="mt-1.5 rounded-md bg-cyan-600 hover:bg-cyan-500 text-white px-2.5 py-1 text-[12px] font-semibold">Complete changeover</button>}
         </div>))}</div>}
-      {lines.length > 0 && <div className="flex-1 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${Math.max(1, lines.length)}, minmax(0, 1fr))` }}>
+      {lines.length > 0 && <div className="flex-1 min-h-0 grid gap-1" style={{ gridTemplateColumns: `repeat(${Math.max(1, lines.length)}, minmax(0, 1fr))` }}>
         {lines.map(([b, l]) => <LinePanel key={b + l} b={b} line={l} ms={s.machines.filter((m) => m.building === b && m.line === l)} plan={plan} onPick={(m) => setPick(m.no)} byNo={byNo} />)}
       </div>}
-      {bins.length > 0 && <div className="mt-1.5 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${bins.length}, minmax(0, 1fr))` }}>
+      {lines.length > 0 && <RequestStrip lines={lines} mm={mm} />}
+      {bins.length > 0 && <div className="flex-1 min-h-0 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${bins.length}, minmax(0, 1fr))` }}>
         {bins.map(([b, l]) => <BinPanel key={b + l} line={l} ms={s.machines.filter((m) => m.building === b && m.line === l)} plan={plan} onPick={(m) => setPick(m.no)} />)}
       </div>}
       <Modal open={!!pk && !mv} onClose={() => setPick(null)} title={pk ? pk.no : ""} width={500}>
