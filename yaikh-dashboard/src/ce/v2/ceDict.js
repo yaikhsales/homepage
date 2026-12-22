@@ -275,6 +275,8 @@ French seam|ថ្នេរបារាំង|来去缝|Đường may Pháp|Fren
 Freq.|ប្រេកង់|频次|Tần suất|Dalas|Kekerapan
 Frequency / Garment|ប្រេកង់ / សម្លៀកបំពាក់|频次 / 件|Tần suất / Sản phẩm|Dalas / Damit|Kekerapan / Pakaian
 Front, Back, Sleeve…|មុខ ខ្នង ដៃអាវ…|前片、后片、袖子…|Thân trước, thân sau, tay…|Harap, Likod, Manggas…|Depan, Belakang, Lengan…
+● LIVE ANALYSIS|● វិភាគផ្ទាល់|● 实时分析|● PHÂN TÍCH TRỰC TIẾP|● LIVE NA PAGSUSURI|● ANALISIS LANGSUNG
+vs Standard|ធៀបស្តង់ដារ|对比标准|so với chuẩn|vs Standard|vs Piawai
 B is|B គឺ|B|B|Ang B ay|B
 STANDARD|ស្តង់ដារ|标准|CHUẨN|STANDARD|PIAWAI
 COMPARE|ប្រៀបធៀប|对比|SO SÁNH|IKUMPARA|BANDING

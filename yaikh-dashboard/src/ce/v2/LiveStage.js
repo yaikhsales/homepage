@@ -9,7 +9,7 @@
 // Nothing leaves the browser.
 import React, { useEffect, useRef, useState } from "react";
 import { Play, Pause } from "lucide-react";
-import { loadEngine, detectObjects, detectHands, HAND_LINKS } from "./cvEngine";
+import { loadEngineFor, detectObjects, detectHands, HAND_LINKS } from "./cvEngine";
 import { EL } from "./TwoHand";
 import { freshPass, newState, analyse, mergeSegs } from "./motionCore";
 
@@ -20,7 +20,8 @@ const boxCol = (l) => BOX_COL[l] || "#f97316";
 const HAND_COL = { L: "#38bdf8", R: "#fb923c" };
 
 
-export default function LiveStage({ src, opts, speed, loop, onLive, onPassDone, onTime, seekRef }) {
+export default function LiveStage({ src, opts, speed, loop, onLive, onPassDone, onTime, seekRef, slot, range, ctlRef, onError, maxH }) {
+  const rangeRef = useRef(range); rangeRef.current = range;
   const video = useRef(null), canvas = useRef(null);
   const eng = useRef(null), st = useRef(null);
   const [phase, setPhase] = useState("idle"); // idle | loading | ready | error
@@ -44,7 +45,7 @@ export default function LiveStage({ src, opts, speed, loop, onLive, onPassDone, 
     setErr("");
     if (!eng.current) {
       setPhase("loading");
-      try { eng.current = await loadEngine((p, txt) => setProg({ p, txt })); } catch (e) { setPhase("error"); setErr(String(e.message || e)); return; }
+      try { eng.current = await loadEngineFor(slot, (p, txt) => setProg({ p, txt })); } catch (e) { setPhase("error"); setErr(String(e.message || e)); if (onError) onError(e); return; }
     }
     setPhase("ready");
     const v = video.current; if (v && !isCam) { v.muted = true; v.play().then(() => setPlaying(true)).catch(() => {}); }
@@ -65,6 +66,13 @@ export default function LiveStage({ src, opts, speed, loop, onLive, onPassDone, 
   }, [src.url, src.kind]);
 
   useEffect(() => { if (video.current) video.current.playbackRate = speed || 1; }, [speed, phase]);
+  // a cycle window [from, to] inside the clip: start there and loop it
+  const inRange = (v) => { const r = rangeRef.current; if (!r || isCam || !v) return; if (v.currentTime >= r[1] || v.currentTime < r[0] - 0.25) v.currentTime = r[0]; };
+  useEffect(() => { if (ctlRef) ctlRef.current = {
+    play: () => { const v = video.current; if (!v) return; if (rangeRef.current) v.currentTime = rangeRef.current[0]; if (phase !== "ready") start(); else { v.muted = true; v.play().catch(() => {}); } },
+    pause: () => { if (video.current) video.current.pause(); },
+    seek: (s) => { const v = video.current; if (v) v.currentTime = Math.max(0, s); },
+  }; });
   useEffect(() => { if (seekRef) seekRef.current = (s) => { const v = video.current; if (v && !isCam) { v.currentTime = Math.max(0, s); setUi((u) => ({ ...u, t: Math.max(0, s) })); } }; });
 
   // ---- per-frame analysis ----
@@ -77,6 +85,7 @@ export default function LiveStage({ src, opts, speed, loop, onLive, onPassDone, 
       if (stop) return;
       const S = st.current, now = performance.now(), o = optsRef.current;
       if (isCam && !S.camStart) S.camStart = now;
+      inRange(v);
       const vt = isCam ? (now - S.camStart) / 1000 : v.currentTime;
       if (v.readyState >= 2 && !v.paused && !v.ended) {
         let fresh = !o.hand;
@@ -162,11 +171,11 @@ export default function LiveStage({ src, opts, speed, loop, onLive, onPassDone, 
 
   const toggle = () => { const v = video.current; if (!v) return; if (phase !== "ready") { start(); return; } if (v.paused || v.ended) { v.play(); setPlaying(true); } else { v.pause(); setPlaying(false); } };
   const ended = () => { const v = video.current; if (!v) return; if (phase === "ready") passEnd(st.current); if (loop) { v.currentTime = 0; v.play(); } else setPlaying(false); };
-  const meta = () => { const v = video.current; if (v && v.videoWidth) setAspect(v.videoWidth / v.videoHeight); setUi((u) => ({ ...u, len: (v && v.duration) || 0, frames: Math.round(((v && v.duration) || 0) * 30) })); draw(st.current); };
+  const meta = () => { const v = video.current; inRange(v); if (v && v.videoWidth) setAspect(v.videoWidth / v.videoHeight); setUi((u) => ({ ...u, len: (v && v.duration) || 0, frames: Math.round(((v && v.duration) || 0) * 30) })); draw(st.current); };
   const timeUpd = () => { const v = video.current; if (v && phase !== "ready") { setUi((u) => ({ ...u, t: v.currentTime })); if (onTime) onTime(v.currentTime); } };
 
   return h("div", null,
-    h("div", { className: "relative bg-black mx-auto w-full", style: { aspectRatio: String(aspect), maxHeight: 460 } },
+    h("div", { className: "relative bg-black mx-auto w-full", style: { aspectRatio: String(aspect), maxHeight: maxH || 460 } },
       h("div", { className: "absolute inset-0", style: { transform: opts.mirror ? "scaleX(-1)" : undefined } },
         h("video", { ref: video, className: "absolute inset-0 w-full h-full object-contain", playsInline: true, muted: true, crossOrigin: "anonymous", poster: src.poster, preload: "metadata", onLoadedMetadata: meta, onEnded: ended, onPause: () => setPlaying(false), onPlay: () => setPlaying(true), onTimeUpdate: timeUpd }),
         h("canvas", { ref: canvas, className: "absolute inset-0 w-full h-full object-contain " + (zoneDraw ? "cursor-crosshair" : ""), onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerLeave: up })),

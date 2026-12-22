@@ -44,11 +44,13 @@ const fetchWithProgress = async (url, onBytes) => {
 };
 
 /** Load both engines once. onProgress(0..1, text). Resolves to { hands, yolo, backend }. */
+const listeners = new Set();
 export function loadEngine(onProgress = () => {}) {
+  listeners.add(onProgress);
   if (loading) return loading;
   loading = (async () => {
     const prog = { lib: 0, hand: 0, yolo: 0, ort: 0 };
-    const tell = (txt) => onProgress(prog.lib * 0.1 + prog.hand * 0.45 + prog.ort * 0.1 + prog.yolo * 0.35, txt);
+    const tell = (txt) => listeners.forEach((f) => { try { f(prog.lib * 0.1 + prog.hand * 0.45 + prog.ort * 0.1 + prog.yolo * 0.35, txt); } catch (e) { /* gone */ } });
     tell("Loading MediaPipe…");
     const [vision, handBytes, , yoloBytes] = await Promise.all([
       importUrl(MP_URL).then((m) => { prog.lib = 1; tell("MediaPipe ready"); return m; }),
@@ -65,12 +67,25 @@ export function loadEngine(onProgress = () => {}) {
     try { hands = await mk("GPU"); } catch (e) { hands = await mk("CPU"); backend = "CPU"; }
     const ort = window.ort; ort.env.wasm.wasmPaths = ORT_WASM; ort.env.wasm.numThreads = 1;
     const yolo = await ort.InferenceSession.create(yoloBytes, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
-    onProgress(1, "Engine ready (" + backend + ")");
-    return { hands, yolo, backend, ort };
+    listeners.forEach((f) => { try { f(1, "Engine ready (" + backend + ")"); } catch (e) { /* gone */ } }); listeners.clear();
+    return { hands, yolo, backend, ort, mk };
   })();
   loading.catch(() => { loading = null; });
   return loading;
 }
+
+// A second (third…) video on the same page gets its own hand tracker (MediaPipe VIDEO mode tracks one
+// stream), sharing the loaded models and the YOLOX session.
+const slots = {};
+export function loadEngineFor(slot, onProgress = () => {}) {
+  if (!slot) return loadEngine(onProgress);
+  if (!slots[slot]) {
+    slots[slot] = loadEngine(onProgress).then(async (e) => { let hands; try { hands = await e.mk(e.backend); } catch (x) { hands = await e.mk("CPU"); } return { ...e, hands }; });
+    slots[slot].catch(() => { delete slots[slot]; });
+  } else listeners.add(onProgress);
+  return slots[slot];
+}
+let yLock = Promise.resolve(); // one YOLOX run at a time when two videos share the session
 
 // ---- YOLOX pre/post-processing (BGR 0–255, letterbox top-left with 114, grid decode, NMS) ----
 let grid = null;
@@ -93,7 +108,9 @@ export async function detectObjects(eng, video, conf = 0.35) {
   cx.fillStyle = "rgb(114,114,114)"; cx.fillRect(0, 0, YOLO_SIZE, YOLO_SIZE); cx.drawImage(video, 0, 0, nw, nh);
   const px = cx.getImageData(0, 0, YOLO_SIZE, YOLO_SIZE).data, N = YOLO_SIZE * YOLO_SIZE, inp = new Float32Array(3 * N);
   for (let i = 0; i < N; i++) { inp[i] = px[i * 4 + 2]; inp[N + i] = px[i * 4 + 1]; inp[2 * N + i] = px[i * 4]; }
-  const out = await eng.yolo.run({ images: new eng.ort.Tensor("float32", inp, [1, 3, YOLO_SIZE, YOLO_SIZE]) });
+  const run = () => eng.yolo.run({ images: new eng.ort.Tensor("float32", inp, [1, 3, YOLO_SIZE, YOLO_SIZE]) });
+  const job = yLock.then(run, run); yLock = job.catch(() => {});
+  const out = await job;
   const d = out[eng.yolo.outputNames[0]].data; if (!grid) grid = buildGrid();
   const cand = [];
   for (let i = 0; i < grid.length; i++) {

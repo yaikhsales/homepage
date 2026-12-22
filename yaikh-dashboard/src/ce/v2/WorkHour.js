@@ -7,11 +7,13 @@
 // written from the engine's saved studies by scripts/ce-workhour.mjs). A clip without a saved study falls
 // back to the study this browser saved in AI Motion. Workers are made-up names; benchmark, deletes and
 // worker names are kept in this browser (localStorage). Written with React.createElement.
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { h, Shell, Heading, Card, Btn, Input, Select, Table, Modal, useToast, fmt, daysAgo, hash } from "./kit";
 import { PHASES, PH_COL, cyclesFromStudy } from "./workHourCore";
 import { TwoHandChart, EL } from "./TwoHand";
+
+const LiveStage = React.lazy(() => import("./LiveStage"));
 
 const BASE = "/dashboard/ce/operation-video";
 const PUB = process.env.PUBLIC_URL || "";
@@ -271,6 +273,7 @@ const WorkHourDetail = ({ id }) => {
         dense: true, rows: shown.slice().sort((a, b) => (a.date + a.time < b.date + b.time ? 1 : -1)),
         cols: [
           { key: "pk", label: "PK", render: (r) => h("input", { type: "checkbox", className: "w-4 h-4 accent-blue-600", checked: pk.includes(r.id), onChange: () => togglePk(r.id) }) },
+          { key: "cmp", label: "Compare", render: (r) => h(Btn, { small: true, tone: "blue", onClick: () => navigate(BASE + "/work-hours/" + p.id + "/pk?b=" + r.id) }, "▶ vs Standard") },
           { key: "d", label: "Recorded", render: (r) => h("span", { className: "whitespace-nowrap tabular-nums" }, r.date + " " + r.time) },
           { key: "o", label: "OP", render: (r) => r.op },
           { key: "w", label: "Worker", render: (r) => edit === r.id
@@ -326,6 +329,18 @@ const useStudy = (cid) => {
 const cut = (list, v) => (list || []).filter((e) => e.to > v.from && e.from < v.to)
   .map((e) => ({ k: EL[e.k] ? e.k : "idle", from: Math.max(e.from, v.from) - v.from, to: Math.min(e.to, v.to) - v.from }));
 
+// the 4-action phase segments of one cycle; idle joins the action it interrupts
+const cutSegs = (segs, v) => {
+  const out = [];
+  (segs || []).forEach((g) => {
+    const a = Math.max(g.from, v.from) - v.from, b = Math.min(g.to, v.to) - v.from; if (b - a <= 0.01) return;
+    const k = PHASES.includes(g.k) ? g.k : out.length ? out[out.length - 1].k : "pick";
+    const last = out[out.length - 1];
+    if (last && last.k === k && a - last.to < 0.06) last.to = b; else out.push({ k, from: a, to: b });
+  });
+  return out;
+};
+
 const PkCompare = ({ id }) => {
   const navigate = useNavigate();
   const loc = useLocation();
@@ -351,30 +366,56 @@ const PkCompare = ({ id }) => {
   const sa = useStudy(pick ? pick.a.clip : null), sb = useStudy(pick ? pick.b.clip : null);
   const elA = useMemo(() => (sa && pick ? { l: cut(sa.lEl, pick.a), r: cut(sa.rEl, pick.a) } : { l: [], r: [] }), [sa, pick]);
   const elB = useMemo(() => (sb && pick ? { l: cut(sb.lEl, pick.b), r: cut(sb.rEl, pick.b) } : { l: [], r: [] }), [sb, pick]);
+  // live analysis on both videos (MediaPipe hands + YOLOX in this browser); a side whose engine fails, or a
+  // phone (no autostart), falls back to the clip's stored study
+  const [live, setLive] = useState({ A: null, B: null });
+  const [failed, setFailed] = useState({ A: false, B: false });
+  const phone = typeof window !== "undefined" && window.innerWidth < 768;
+  useEffect(() => { setLive({ A: null, B: null }); setFailed({ A: false, B: false }); setTa(0); setTb(0); }, [pick && pick.a.id, pick && pick.b.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const onLiveFor = (X, v, setT) => (snap) => {
+    setT(Math.max(0, Math.min(v.cyc, snap.t - v.from)));
+    const l = cut(snap.lEl, v), r = cut(snap.rEl, v), sg = cutSegs(snap.segs, v);
+    const end = Math.max(0, ...l.map((e) => e.to), ...r.map((e) => e.to));
+    setLive((pr) => (pr[X] && pr[X].end > end + 0.01 ? pr : { ...pr, [X]: { l, r, sg, end } }));
+  };
   if (!p || !pick) return h(Shell, { km: "វីដេអូម៉ោងធ្វើការ", title: "Work Hour Video · PK Compare" }, h(Loading));
   const { a, b } = pick;
   const setAB = (na, nb) => navigate(loc.pathname + "?a=" + na + "&b=" + nb, { replace: true });
-  const playBoth = () => { [A, B].forEach((r) => r.current && r.current.play().catch(() => {})); };
-  const restart = () => { [A, B].forEach((r) => { if (r.current) { r.current.pause(); r.current.seek(0); } }); setTa(0); setTb(0); };
-  const seekBoth = (x) => { [A, B].forEach((r) => r.current && r.current.seek(x)); };
+  const VA = { A: a, B: b };
+  const playBoth = () => { [A, B].forEach((r) => r.current && r.current.play()); };
+  const restart = () => { [["A", A], ["B", B]].forEach(([X, r]) => { if (r.current) { r.current.pause(); r.current.seek(VA[X].from); } }); setTa(0); setTb(0); };
+  const seekOne = (X, ref) => (x) => ref.current && ref.current.seek(VA[X].from + x);
+  const seekBoth = (x) => { seekOne("A", A)(x); seekOne("B", B)(x); };
+  const useStored = (X) => failed[X] || phone;
+  const els = (X, pre) => (live[X] ? live[X] : useStored(X) ? pre : { l: [], r: [] });
+  const vOf = (X, v) => {
+    if (live[X]) { const boxes = live[X].sg.map((g) => ({ k: g.k, a: g.from, b: g.to })); return { ...v, boxes, split: PHASES.map((k) => boxes.filter((x) => x.k === k).reduce((q, x) => q + x.b - x.a, 0)) }; }
+    return useStored(X) ? v : { ...v, boxes: [], split: PHASES.map(() => 0) };
+  };
+  const la = vOf("A", a), lb = vOf("B", b);
+  const running = !(live.A && live.B && live.A.end >= a.cyc - 0.4 && live.B.end >= b.cyc - 0.4) && !(useStored("A") && useStored("B"));
   // B against the standard A, per element
-  const gaps = PHASES.map((k, j) => ({ k, d: (b.split[j] || 0) - (a.split[j] || 0) }));
+  const gaps = PHASES.map((k, j) => ({ k, d: (lb.split[j] || 0) - (la.split[j] || 0) }));
   const slowB = Object.fromEntries(gaps.filter((g) => g.d > 0.05).map((g) => [g.k, true]));
   const big = gaps.slice().sort((x, y) => y.d - x.d)[0];
   const diff = b.cyc - a.cyc, pctD = a.cyc ? (Math.abs(diff) / a.cyc) * 100 : 0;
   const opts = p.videos.map((v) => ({ value: v.id, label: v.worker + " · " + v.date + " " + v.time + " · " + fmt(v.cyc, 1) + " s" }));
-  const video = (v, tag, label, color, ref, set, ord) => h("div", { className: "rounded-xl border border-gray-200 bg-white overflow-hidden min-w-0 " + ord },
-    h(CyclePlayer, { v, tag, color, playRef: ref, onTime: set, height: 360 }),
-    h("div", { className: "px-3 py-2 space-y-1.5 text-[12.5px]" },
+  const video = (v, tag, label, color, ref, set, ord) => h("div", { className: "rounded-xl border border-slate-800 bg-[#0b0f17] text-slate-200 overflow-hidden min-w-0 " + ord },
+    h("div", { className: "relative" },
+      h(Suspense, { fallback: h("div", { className: "aspect-video bg-black flex items-center justify-center text-slate-400 text-[12px]" }, "Loading the AI stage…") },
+        h(LiveStage, { key: v.id, src: { kind: "clip", url: v.url, poster: v.poster, autostart: true }, opts: { hand: true, yai: true, mirror: false }, loop: true, slot: tag === "A" ? null : "pk-b",
+          range: [v.from, v.to], ctlRef: ref, maxH: 380, onLive: onLiveFor(tag, v, set), onError: () => setFailed((f) => ({ ...f, [tag]: true })) })),
+      h("span", { className: "absolute right-2 top-9 w-7 h-7 rounded-md text-white text-[13px] font-bold flex items-center justify-center pointer-events-none", style: { background: color } }, tag)),
+    h("div", { className: "px-3 py-2 space-y-1.5 text-[12.5px] border-t border-slate-800" },
       h("div", { className: "flex flex-wrap items-center gap-x-3 gap-y-1" },
         h("span", { className: "rounded px-1.5 py-0.5 text-[10.5px] font-bold text-white tracking-wide", style: { background: color } }, h("span", null, label)),
-        h("b", { className: "tabular-nums" }, v.date + " " + v.time), h("span", { className: "text-gray-500" }, v.worker),
+        h("b", { className: "tabular-nums" }, v.date + " " + v.time), h("span", { className: "text-slate-400" }, v.worker),
         h("span", null, h("span", null, "Cycle"), " ", h("b", { className: "tabular-nums", style: { color } }, fmt(v.cyc, 1) + " s"))),
       h(Select, { value: v.id, className: "w-full !text-[12px]", options: opts.filter((o) => o.value !== (tag === "A" ? b.id : a.id)), onChange: (x) => (tag === "A" ? setAB(x, b.id) : setAB(a.id, x)) })));
   const chart = (el, v, tag, label, color, t, ref, ord) => h("div", { className: "min-w-0 " + ord },
     h("div", { className: "mb-1 flex items-center gap-1.5 text-[11px] font-bold", style: { color } },
       h("span", { className: "w-5 h-5 rounded text-white flex items-center justify-center", style: { background: color } }, tag), h("span", null, label), h("span", { className: "text-gray-400 font-normal" }, "· " + v.worker)),
-    h(TwoHandChart, { lEl: el.l, rEl: el.r, t, onSeek: (x) => ref.current && ref.current.seek(x), live: true, len: v.cyc, side: true, maxH: 300, minW: 400 }));
+    h(TwoHandChart, { lEl: el.l, rEl: el.r, t, onSeek: seekOne(tag, ref), live: true, len: v.cyc, side: true, maxH: 300, minW: 400 }));
   return h(Shell, { km: "វីដេអូម៉ោងធ្វើការ · ប្រៀបធៀប PK", title: "Work Hour Video · PK Compare", wide: true },
     h("div", { className: "max-w-none mx-auto pb-16" },
       h("div", { className: "mb-2 flex flex-wrap items-center gap-2" }, h(Btn, { small: true, onClick: () => navigate(BASE) }, "BACK"),
@@ -385,24 +426,25 @@ const PkCompare = ({ id }) => {
       // [Video A] [chart A | chart B] [Video B]; stacks A, chart A, B, chart B
       h("div", { className: "grid gap-3 mb-3 items-start lg:grid-cols-2 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)_minmax(0,1.15fr)_minmax(0,0.85fr)]" },
         video(a, "A", "STANDARD", "#2563eb", A, setTa, "xl:order-1"),
-        chart(elA, a, "A", "STANDARD", "#2563eb", ta, A, "xl:order-2"),
+        chart(els("A", elA), a, "A", "STANDARD", "#2563eb", ta, A, "xl:order-2"),
         video(b, "B", "COMPARE", "#f97316", B, setTb, "xl:order-4"),
-        chart(elB, b, "B", "COMPARE", "#f97316", tb, B, "xl:order-3")),
+        chart(els("B", elB), b, "B", "COMPARE", "#f97316", tb, B, "xl:order-3")),
       h(Card, null,
         h("div", { className: "flex flex-wrap items-center gap-3 mb-3" }, h(Legend),
           h("span", { className: "inline-flex items-center gap-1 text-[11px] text-red-600" }, h("span", { className: "w-3 h-3 rounded-sm border-2 border-red-600 bg-red-100" }), h("span", null, "B slower than standard")),
           h("span", { className: "ml-auto flex gap-1.5" }, h(Btn, { tone: "dark", onClick: playBoth }, "▶ One-click Play"), h(Btn, { onClick: restart }, "Restart"))),
         h("div", { className: "relative" },
-          h(Lanes, { rows: [{ v: a, tag: "A", color: "#2563eb" }], t: ta, onSeek: seekBoth }),
-          h(Lanes, { rows: [{ v: b, tag: "B", color: "#f97316" }], t: tb, onSeek: seekBoth, slow: slowB })),
+          h(Lanes, { rows: [{ v: la, tag: "A", color: "#2563eb" }], t: ta, onSeek: seekBoth }),
+          h(Lanes, { rows: [{ v: lb, tag: "B", color: "#f97316" }], t: tb, onSeek: seekBoth, slow: slowB })),
         h("div", { className: "mt-3 grid gap-2 sm:grid-cols-5 text-[12px]" },
           h("div", { className: "rounded-lg px-2.5 py-1.5 border " + (diff > 0.05 ? "bg-red-50 border-red-200" : "bg-emerald-50 border-emerald-200") }, h("div", { className: "text-gray-500" }, "Difference"),
             h("b", { className: "tabular-nums " + (diff > 0.05 ? "text-red-600" : "text-emerald-700") }, (diff > 0 ? "+" : "−") + fmt(Math.abs(diff), 1) + " s (" + fmt(pctD, 0) + "%)")),
           gaps.map((g, j) => h("div", { key: g.k, className: "rounded-lg px-2.5 py-1.5 border " + (g.d > 0.05 ? "bg-red-50 border-red-300" : "bg-gray-50 border-gray-100") },
             h("div", { className: "flex items-center justify-between gap-1" }, h("span", { style: { color: PH_COL[g.k] }, className: "font-semibold" }, PH_NAME[g.k]),
               h("b", { className: "tabular-nums " + (g.d > 0.05 ? "text-red-600" : g.d < -0.05 ? "text-emerald-700" : "text-gray-500") }, (g.d > 0 ? "+" : g.d < 0 ? "−" : "") + fmt(Math.abs(g.d), 1) + " s")),
-            h("span", { className: "tabular-nums text-gray-600" }, "A " + fmt(a.split[j], 1) + " s · B " + fmt(b.split[j], 1) + " s")))),
+            h("span", { className: "tabular-nums text-gray-600" }, "A " + fmt(la.split[j], 1) + " s · B " + fmt(lb.split[j], 1) + " s")))),
         h("p", { className: "mt-2 text-[12.5px] " + (diff > 0.05 ? "text-red-700" : "text-emerald-700") },
+          running ? h("span", { className: "mr-1.5 rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white" }, h("span", null, "● LIVE ANALYSIS")) : null,
           diff > 0.05
             ? [h("b", { key: 1 }, h("span", null, "B is")), " ", h("b", { key: 3 }, fmt(diff, 1) + " s (" + fmt(pctD, 0) + "%)"), " ", h("span", { key: 4 }, "slower than standard"), "; ", h("span", { key: 5 }, "biggest gap:"), " ", h("b", { key: 6 }, PH_NAME[big.k] + " +" + fmt(big.d, 1) + " s"), "."]
             : [h("b", { key: 1 }, h("span", null, "B is")), " ", h("b", { key: 3 }, fmt(Math.abs(diff), 1) + " s (" + fmt(pctD, 0) + "%)"), " ", h("span", { key: 4 }, "faster than standard"), "."],
