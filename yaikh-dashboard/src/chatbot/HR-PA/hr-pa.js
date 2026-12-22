@@ -324,6 +324,7 @@ const PAGE_CHIPS = {
   "hr-idcards": ["ID cards to print"], nssf: ["NSSF status"], "benefit-profile": ["Benefits by contract type", "Benefits for an Intern"],
   "hr-reports": ["Turnover last 12 months"], "hr-settings": ["Shifts and departments"], "my-team": ["My team"], "my-payslip": ["My payslip"],
   "my-resignation": ["My resignation status"],
+  "org-chart-master": ["Headcount", "Late today", "Mandatory trainings expired", "New joiners", "Attendance today"],
 };
 const GOV_CHIPS = { fwcms: ["FWCMS due dates"], lacms: ["LACMS due dates"], nssf: ["NSSF status"] };
 /** Live chips: the page's own first, then the HR home set with today's counts (mac.tl style "Not signed in 130"). */
@@ -359,6 +360,8 @@ export async function hrPaChips() {
     { text: "Evaluations due", label: "Evaluations due" },
     { text: "Benefits by contract type", label: "Benefits" },
     { text: "Next fire drill", label: "Fire drill" },
+    { text: "New joiners", label: `New joiners${n(d ? newJoiners30(d).length : "")}` },
+    { text: "Attendance today", label: "Attendance" },
   ];
   const portal = page.key === "gov-agent" ? (page.path.split("/").pop() || "") : "";
   const own = (GOV_CHIPS[portal] || PAGE_CHIPS[page.key] || []).map((text) => ({ ...(home.find((c) => c.text === text) || { text, label: text }), page: true }));
@@ -383,6 +386,11 @@ const LINK = {
 };
 const linkOf = (k) => (LINK[k] ? openLink(LINK[k][0], LINK[k][1]) : "");
 const stripLink = (x) => String(x || "").replace(/\n*\[Open → [^\]]*\]\([^)]*\)/g, "").trim();
+/* What the M4 sees: no links, and no "… and 31 more" lines (a model read "and 10 more" as the total). */
+const forM4 = (x) => stripLink(x).replace(/• … and \d+ more/g, "• (the list is shortened — use the totals above)");
+/* Every number in the M4's wording must be a number in the records (times and dates aside) — else show the records. */
+const nums = (x) => new Set((String(x).replace(/\d{1,2}:\d{2}/g, " ").replace(/20\d\d-\d\d(-\d\d)?/g, " ").match(/\d+(?:[.,]\d+)*/g) || []).map((n) => n.replace(/,/g, "").replace(/\.0+$/, "")));
+const numbersOk = (answer, facts) => { const f = nums(facts); return [...nums(answer)].every((n) => f.has(n) || Number(n) <= 1); };
 
 export async function hrPaAnswer(message, history = [], uiLang = "en") {
   const raw = String(message || "").trim();
@@ -428,6 +436,7 @@ export async function hrPaAnswer(message, history = [], uiLang = "en") {
       if (/\bot\b|overtime|permit|ម៉ោងបន្ថែម|加班/.test(t)) return ["otp", otPermits(d)];
       if (/resign|final pay|លាលែង|离职/.test(t)) return ["rpay", resignPending(d)];
       if (/gate|skill test|តេស្តជំនាញ|技能测试/.test(t)) return ["gtest", gateTests(d, ym)];
+      if (/new joiner|new hire|newly joined|បុគ្គលិកថ្មី|新员工|nhân viên mới|bagong empleyado|pekerja baru/.test(t)) return ["head", newJoiners(d)];
       if (/headcount|how many (staff|people|workers|employees)|ចំនួនបុគ្គលិក|人数|多少员工|bao nhiêu nhân viên|ilan ang empleyado|berapa pekerja/.test(t)) return ["head", headcount(d)];
       return [null, null];
     };
@@ -439,9 +448,11 @@ export async function hrPaAnswer(message, history = [], uiLang = "en") {
   // Another language, or a question without a ready answer: FACTS → the M4 words it (only the M4, never an outside AI).
   // Khmer: put the HR words into Khmer before the M4 sees them, so none stay half-English ("មaternity").
   const kmWords = (x) => (lang === "km" ? Object.entries(KM_HR).reduce((a, [en, km]) => a.replace(new RegExp(`\\b${en}\\b`, "gi"), km), x) : x);
-  const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully; keep the Khmer words as given):\n${kmWords(stripLink(exact))}` : kmWords(await factsBlock(d, page, t));
-  const worded = await askM4(raw, facts, history, lang, page, exact ? 12000 : 9000);
-  if (worded && !/busy|រវល់|正忙|đang bận|abala|sibuk/i.test(worded.slice(0, 80))) return { text: `${worded}${link}`, source: "m4" };
+  const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully; keep the Khmer words as given):\n${kmWords(forM4(exact))}` : kmWords(await factsBlock(d, page, t));
+  // Khmer / Chinese go through Gemma on the M4 (slower); the other languages through the M4's fast model.
+  const worded = await askM4(raw, facts, history, lang, page, ["km", "zh"].includes(lang) ? 22000 : 9000);
+  const okWords = worded && !/busy|រវល់|正忙|đang bận|abala|sibuk/i.test(worded.slice(0, 80)) && (!exact || numbersOk(worded, facts));
+  if (okWords) return { text: `${worded}${link}`, source: "m4" };
   // Never a dead end: the exact figures (with a line in the asker's language), or what the PA can answer.
   if (exact) return { text: `${lang === "en" ? "" : `${FIGURES_HEAD[lang] || FIGURES_HEAD.km}\n\n`}${exact}${link}`, source: "records" };
   return { text: `🤖 I could not match that to an HR record yet. ${SKILL_HELP}\n\nTry a chip below, or ask e.g. "who is late today on Line 3", "how many FDC contracts end this month", "OT hours this week by department".`, source: "help" };

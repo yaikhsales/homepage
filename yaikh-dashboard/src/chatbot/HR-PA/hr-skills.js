@@ -87,7 +87,7 @@ async function profileSkill(c, p) {
   const k = contractKind(p);
   const months = p.hire_date ? Math.max(0, daysBetween(p.hire_date, c.today) / 30.44) : 0;
   const text = `🪪 ${p.name_en}${p.name_kh && p.name_kh !== p.name_en ? ` (${p.name_kh})` : ""} · ${p.no}\n\n` +
-    `• ${p.position || "—"} · ${p.section || "—"}${p.line ? ` ${p.line}` : ""} · ${p.sex === "F" ? "female" : "male"} · ${p.nationality || "—"}\n` +
+    `• ${p.position || (p.role ? p.role.replace(/_/g, " ").replace(/^\w/, (x) => x.toUpperCase()) : "Staff")} · ${p.section || "—"}${p.line ? ` ${p.line}` : ""} · ${p.sex === "F" ? "female" : "male"} · ${p.nationality || "—"}\n` +
     `• Hired ${dShort(p.hire_date)} (${months >= 12 ? `${Math.floor(months / 12)} y ${Math.round(months % 12)} m` : `${Math.round(months)} months`}) · contract **${KIND_LABEL[k]}** · ${p.status}\n` +
     `• NSSF no ${maskId(p.nssf_no)} · ID card ${card ? `${card.status} (${card.no})` : "none on file"}` +
     (bal ? `\n• Annual leave available ${bal.annual?.available ?? "—"} days (taken ${bal.annual?.taken ?? 0})` : "");
@@ -188,7 +188,7 @@ async function attendanceSkill(c) {
   const late = (hub.late || []).filter((x) => inScope(c, x)).sort((a, b) => b.late_min - a.late_min);
   const early = (hub.early || []).filter((x) => inScope(c, x));
   const absent = (hub.absent || []).filter((x) => inScope(c, x));
-  const leaves = (hub.leaves || []).filter((x) => inScope(c, { dept: x.department, line: x.line }));
+  const leaves = (hub.leaves || []).filter((x) => x.status === "approved" && inScope(c, { dept: x.department, line: x.line }));
   const present = ppl.reduce((s, p) => s + (p.present || 0), 0);
   const what = /late|យឺត|迟到|muộn|huli|lewat/.test(c.t) ? "late" : /early|ចេញមុន|早退|về sớm|maaga|awal/.test(c.t) ? "early" : /absent|អវត្តមាន|缺勤|vắng|liban|tidak hadir/.test(c.t) ? "absent" : "all";
   const parts = [`🕘 Attendance ${dShort(date)}${scopeLabel(c) ? ` · ${scopeLabel(c)}` : ""} (AI CAM gate scans): ${ppl.length} staff · present **${present}** · late ${late.length} · left early ${early.length} · absent ${absent.length} · on leave ${leaves.length}`];
@@ -249,7 +249,7 @@ async function leaveMgmtSkill(c) {
   const mon = its.filter((x) => x.status === "approved" && (x.from.startsWith(ym) || x.to.startsWith(ym)));
   const bal = (reg.balances || []).filter((b) => inScope(c, { dept: b.department, line: b.line }));
   const low = bal.filter((b) => b.annual && b.annual.available <= 2 && b.annual.accrued >= 6);
-  const text = `🌴 Leave Management · ${ymName(ym)}${c.dept ? ` · ${c.dept}` : ""}: ${mon.length} approved leaves · ${mon.reduce((s, x) => s + Number(x.days || 0), 0)} days\n` +
+  const text = `🌴 Leave Management · ${ymName(ym)}${c.dept ? ` · ${c.dept}` : ""}: **${mon.length}** approved leaves in the month · ${new Set(mon.map((x) => x.employee_no)).size} people\n` +
     `By type: ${topCounts(countBy(mon, (x) => x.type))}\nWaiting: supervisor ${its.filter((x) => x.status === "pending_supervisor").length} · HR ${its.filter((x) => x.status === "pending_hr").length}\n` +
     `Annual leave still available (${bal.length} staff): ${Math.round(bal.reduce((s, b) => s + Number(b.annual?.available || 0), 0))} days · ${low.length} people with 2 days or less`;
   return { text, fn: "Leave Management", link: openLink("/hr-leave-management", "Leave Management") };
@@ -451,7 +451,7 @@ const W = {
   payrollRuns: /payroll (management|run|batch|status|approv)|generate payroll|payroll batch/,
   payrollBill: /payroll bill|salary bill/,
   permits: /permits? (expir|list|status)|all permits|permit management|which permits/,
-  reports: /turnover|attrition|headcount movement|joiners|hr report|流失率|离职率|tỷ lệ nghỉ việc/,
+  reports: /turnover|attrition|headcount movement|joiners and leavers|hr report|流失率|离职率|tỷ lệ nghỉ việc/,
   calendar: /calendar|holiday|event|payday|pay day|ប្រតិទិន|ថ្ងៃឈប់|日历|节假日|lịch|ngày lễ|kalendaryo|pista|cuti umum/,
   settings: /\bshift|working hours|work hours|office hours|department list|how many departments|វេនការងារ|班次|ca làm|oras ng trabaho|syif/,
   team: /my team|team members|ក្រុមរបស់ខ្ញុំ|我的团队|nhóm của tôi/,
@@ -479,6 +479,7 @@ export async function routeSkill(raw, ctx = {}) {
   const deny = (what) => ({ text: `🔒 As a worker you can only see your own records${what ? ` — not ${what}` : ""}. Ask "my payslip", "my leave balance", "my attendance", "my contract" or "my benefits".`, fn: "Permissions", skill: "deny" });
   if (worker && named && named.no !== v.me) return deny(`${named.name_en}'s data`);
   const run = async (skill, fn) => { const r = await fn(); return r ? { ...r, skill } : null; };
+  if (/new joiner|new hire|newly joined|បុគ្គលិកថ្មី|新员工|nhân viên mới|bagong empleyado|pekerja baru/.test(t) && !c.dept && !c.line) return null; // hr-pa.js newJoiners
 
   if (person && (named || mine)) {
     if (W.pay.test(t)) return { skill: "person-pay", person, defer: true };

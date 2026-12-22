@@ -28,7 +28,7 @@ export const list = (xs, n = 8) => (xs.length ? xs.slice(0, n).join("\n") + (xs.
 export const countBy = (xs, f) => { const m = {}; xs.forEach((x) => { const k = f(x); if (k != null && k !== "") m[k] = (m[k] || 0) + 1; }); return m; };
 export const topCounts = (m, n = 8) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `${k} ${v}`).join(" · ") || "none";
 /** ID numbers in a chat bubble: last 3 characters only (same rule as the Employee Profile). */
-export const maskId = (v) => { const s = String(v || ""); return s ? `${"•".repeat(Math.max(3, s.length - 3))}${s.slice(-3)}` : "—"; };
+export const maskId = (v) => { const s = String(v || ""); return s ? `•••••${s.slice(-3)}` : "—"; };
 /** "Open →" deep link; bot-modules.js renders [label](/experience/…) as an in-app link (no page reload). */
 export const openLink = (path, label) => `\n\n[Open → ${label}](${BASE}${path})`;
 export const weekStart = (today) => { const d = new Date(`${today}T00:00:00Z`); return addDays(today, -((d.getUTCDay() + 6) % 7)); };
