@@ -5,14 +5,16 @@ import { useEffect, useReducer } from "react";
 import { buildSeed, dayKey, SUB, PROB, BUILDING, MECHANICS, REPORTERS, DEMO_USER, lineBuilding, isBinBlock, STATIONS, st } from "./ytmSeed";
 
 const KEY = "ytm-demo-state";
-const VER = 5;
+const VER = 6; // 6: every sewing station filled (34 per line)
 let state = null;
 const subs = new Set();
 
 function load() {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY) || "null");
+    const raw = localStorage.getItem(KEY); const s = JSON.parse(raw || "null");
     if (s && s.v === VER && s.day === dayKey()) return keepAlive(s);
+    // older demo version from today: keep a copy before the new seed replaces it
+    if (s && s.v !== VER && s.day === dayKey()) { try { localStorage.setItem(KEY + "-backup-v" + s.v, raw); } catch (e) { /* quota */ } }
   } catch (e) { /* fresh seed */ }
   return buildSeed(Date.now());
 }

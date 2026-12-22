@@ -346,5 +346,12 @@ export function buildSeed(now = Date.now()) {
     { id: 4, at: now - 22 * 3600000, text: "Stock take completed — Building B Line 4", link: "/report/machine-stock-take" },
   ].map((n) => ({ ...n, seen: false }));
 
-  return { v: 5, day: dayKey(new Date(now)), seededAt: now, bins, machines, repairs, maint, oil, needles, stockTakes, temps, moves, factoryOut, factoryIn, invoices, sales, payments, requests, it, plans, evals, checklists, users, roles, alarms, lang, sessions, planTypes, importMethods, assetTypes, sops, notifications, departments: DEPTS.map((d, i) => ({ id: i + 1, name: d, code: d.replace(/[^A-Z]/g, "").slice(0, 3) || d.slice(0, 3).toUpperCase(), assets: it.filter((x) => x.dept === d).length, status: "Active" })) };
+  // Every sewing station is filled — 34 machines on each line (Gamini 2026-12-22). Added last, so everything
+  // seeded above (repairs, PM, stock takes …) stays exactly as before; these machines just join the lines.
+  const FILL = ["SGLS-1N", "SGOL-4T", "SGCS-CB", "SGLS-1N", "SGOT-4N6T", "SGOL-4T", "SGLS-1N", "SGCS-CB", "SGLS-2N", "SGOL-4T", "SGCS-FB", "SGOT-BT"].filter((x) => SUB[x]);
+  BUILDINGS.filter((b) => ["A", "B", "C"].includes(b.id)).forEach((b) => b.lines.forEach((line, li) => {
+    const used = new Set(machines.filter((m) => m.building === b.id && m.line === line).map((m) => m.station));
+    for (let k = 1; k <= STATIONS; k += 1) if (!used.has(st(k))) mk(FILL[(k + li * 5) % FILL.length], b.id, line, st(k));
+  }));
+  return { v: 6, day: dayKey(new Date(now)), seededAt: now, bins, machines, repairs, maint, oil, needles, stockTakes, temps, moves, factoryOut, factoryIn, invoices, sales, payments, requests, it, plans, evals, checklists, users, roles, alarms, lang, sessions, planTypes, importMethods, assetTypes, sops, notifications, departments: DEPTS.map((d, i) => ({ id: i + 1, name: d, code: d.replace(/[^A-Z]/g, "").slice(0, 3) || d.slice(0, 3).toUpperCase(), assets: it.filter((x) => x.dept === d).length, status: "Active" })) };
 }
