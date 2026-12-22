@@ -279,6 +279,7 @@ French seam|ថ្នេរបារាំង|来去缝|Đường may Pháp|Fren
 Freq.|ប្រេកង់|频次|Tần suất|Dalas|Kekerapan
 Frequency / Garment|ប្រេកង់ / សម្លៀកបំពាក់|频次 / 件|Tần suất / Sản phẩm|Dalas / Damit|Kekerapan / Pakaian
 Front, Back, Sleeve…|មុខ ខ្នង ដៃអាវ…|前片、后片、袖子…|Thân trước, thân sau, tay…|Harap, Likod, Manggas…|Depan, Belakang, Lengan…
+Full element-by-element chart with symbols is beside the video.|តារាងលម្អិតតាមធាតុនីមួយៗ ជាមួយនិមិត្តសញ្ញា នៅក្បែរវីដេអូ។|视频旁边有带符号的完整动作要素图表。|Biểu đồ chi tiết từng động tác kèm ký hiệu nằm bên cạnh video.|Nasa tabi ng video ang buong chart ng bawat elemento na may mga simbolo.|Carta penuh setiap elemen dengan simbol ada di sebelah video.
 Full element-by-element chart with symbols is under the video.|តារាងលម្អិតតាមធាតុនីមួយៗ ជាមួយនិមិត្តសញ្ញា នៅក្រោមវីដេអូ។|视频下方有带符号的完整动作要素图表。|Biểu đồ chi tiết từng động tác kèm ký hiệu nằm dưới video.|Nasa ilalim ng video ang buong chart.|Carta penuh setiap elemen ada di bawah video.
 GSD Code Master|មេកូដ GSD|GSD 代码主表|Danh mục mã GSD|GSD Code Master|Induk Kod GSD
 GSD SAM|GSD SAM|GSD SAM|GSD SAM|GSD SAM|GSD SAM
