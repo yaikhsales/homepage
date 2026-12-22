@@ -1334,6 +1334,8 @@ const PhoneFrame = ({
         
         // Process other markdown formatting (but preserve table placeholders)
         let html = processedText
+            // "Open →" deep links from the PA skills: [label](/experience/dashboard/…) — in-app only (click handled below)
+            .replace(/\[([^\]]+)\]\((\/experience\/[^)\s"']+)\)/g, '<a href="$2" data-pa-link="1" class="inline-flex items-center mt-1 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold no-underline border border-indigo-200 hover:bg-indigo-100">$1</a>')
             // Bold text
             .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold">$1</strong>')
             // Italic text (but not if it's part of bold)
@@ -2039,6 +2041,7 @@ const PhoneFrame = ({
                                                             <div 
                                                                 className="prose prose-sm max-w-none text-current"
                                                                 style={{ color: msg.from === 'user' ? 'white' : undefined }}
+                                                                onClick={(e) => { const a = e.target.closest && e.target.closest('a[data-pa-link]'); if (a) { e.preventDefault(); navigateTo(a.getAttribute('href').replace(/^\/experience/, '')); } }}
                                                                 dangerouslySetInnerHTML={renderMarkdownContent(msg.from === 'user' ? msg.text.replace(/\[IMAGE_DATA:.*?\]/g, '').trim() : msg.text)}
                                                             />
                                                         </div>

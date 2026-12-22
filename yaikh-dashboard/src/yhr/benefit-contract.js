@@ -32,7 +32,7 @@ const seniorityBonus = (years) => (years >= 1 ? Math.min(Math.floor(years) + 1, 
 const initials = (n) => String(n || "?").split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
 const get = (u) => fetch(u).then((r) => r.json()).then((j) => { if (j && j.ok === false) throw new Error(j.error || "error"); return j; });
 
-const DEFAULT_POLICY = { minWage: 210, minWageProbation: 208, minWage2027: 212, attendance: 10, transport: 7, transportTemp: 2.5, otMeal: 0.5, child: 9, siDays: 15, fdcPct: 5, internStipend: 120, rate: 4100 };
+export const DEFAULT_POLICY = { minWage: 210, minWageProbation: 208, minWage2027: 212, attendance: 10, transport: 7, transportTemp: 2.5, otMeal: 0.5, child: 9, siDays: 15, fdcPct: 5, internStipend: 120, rate: 4100 };
 
 function loadOverrides() { try { return JSON.parse(localStorage.getItem(POLICY_KEY) || "{}") || {}; } catch { return {}; } }
 
@@ -54,7 +54,7 @@ function noticeFor(kind, months) {
 }
 
 /* The benefit matrix: one row per benefit, a [status, detail] per contract type. status: yes | no | partial. */
-function buildMatrix(P, L) {
+export function buildMatrix(P, L) {
   const x = (en, vars) => tb(L, en, vars);
   const c = (st, en, vars) => [st, x(en, vars)];
   const law = (a) => x("Labour Law Art. {a}", { a });
@@ -117,7 +117,7 @@ function buildMatrix(P, L) {
 }
 
 /* One person's money values for today. */
-function personValues(p, kind, basic, P, today, bal) {
+export function personValues(p, kind, basic, P, today, bal) {
   const hire = D(p.hire_date);
   const months = hire && hire <= today ? monthsBetween(hire, today) : 0;
   const years = months / 12;

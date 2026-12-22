@@ -49,7 +49,7 @@ const PA_NAME: Record<string, string> = {
   hr: "HR PA", accounting: "Accounting PA", admin: "Admin PA", sales: "Sales PA", csr: "CSR PA", shipping: "Shipping PA", mrp: "MRP PA",
   qa: "QA PA", production: "Production PA", ce: "CE PA", ytm: "YTM PA", "4dp": "4DP PA", ypi: "YPI PA", social: "Social PA",
 };
-const LANG_NAME: Record<string, string> = { km: "Khmer", zh: "Chinese", en: "English" };
+const LANG_NAME: Record<string, string> = { km: "Khmer", zh: "Chinese", en: "English", vi: "Vietnamese", tl: "Filipino (Tagalog)", ms: "Malay" };
 type Lang = "km" | "zh" | "en";
 
 const BUSY: Record<Lang, string> = {
@@ -228,7 +228,10 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     // Khmer / Chinese: the demo service's exact-records path first (it words km/zh well), then the M4 on a shorter
     // budget; English: the M4 first. Either way a figures-only answer inside the 55 s budget, never a bare "busy".
     let a: { text: string; model: string; source: string } | null = null;
-    if (lang !== "en" && String(q.pa).toLowerCase() !== "sales" && !/Compliance records/i.test(String(q.facts))) {
+    // A page that already sent the exact answer ("ANSWER FROM THE RECORDS", e.g. the HR PA skills) only needs it
+    // worded: the demo service would answer from its own snapshot instead (a headcount for a "late today" question).
+    const exactSent = /ANSWER FROM THE RECORDS/i.test(String(q.facts));
+    if (lang !== "en" && !exactSent && String(q.pa).toLowerCase() !== "sales" && !/Compliance records/i.test(String(q.facts))) {
       // The M4 demo service's km/zh path (translate → records → headline in that language) is capped at 46 s.
       const d = await demoCall(path, body, t0, 24000, 1);
       if (d) {

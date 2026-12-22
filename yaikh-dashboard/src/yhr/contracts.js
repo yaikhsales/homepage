@@ -232,6 +232,45 @@ function DayPanel({ day, rows, heads, onClose, onDone, openPerson }) {
   );
 }
 
+/** Contract Management rows (also read by the HR PA so its counts match this page): contracts + workforce +
+ * resignations → one row per person with kind (Probation / Intern / FDC / UDC), status, Resigning / Left. */
+export function buildContractItems(dataItems, wf, rsg, todayPP) {
+  const reasonEn = (k) => ((rsg.reasons || []).find((x) => x.key === k) || {}).en || k || "";
+  const rsBy = new Map(rsg.items.map((x) => [x.employee_no, x]));
+  const reqBy = new Map(rsg.reqs.filter((x) => ["pending_supervisor", "pending_hr"].includes(x.status)).map((x) => [x.employee_no, x]));
+  const leftRow = (c, x) => ({ ...c, status: "Left", end: x.last_day, days_left: null, renewal: null, resigned: { no: x.no, type: x.type, reason: x.confidential ? "Confidential" : reasonEn(x.reason) } });
+  const list = dataItems.map((c) => {
+    const p = wf.get(c.employee_no);
+    const kind = p ? contractKind(p) : ({ internship: "intern" }[c.type] || c.type);
+    c = { ...c, kind, position: c.position || p?.position || gradeTitle(p || { section: c.department }) };
+    const x = rsBy.get(c.employee_no);
+    // Left from the day after the last working day; until then the contract stays Active with a "Resigning" badge.
+    if (x && x.last_day && x.last_day < todayPP) return leftRow(c, x);
+    if (x) c = { ...c, resigning: `Resigning · last day ${fmt(x.last_day)}` };
+    else if (reqBy.has(c.employee_no)) c = { ...c, resigning: "Resign requested" };
+    if (kind !== "udc") return c;
+    // UDC has no end date: no days left, nothing expiring.
+    return { ...c, end: null, days_left: null, status: ["Expiring soon", "Expired"].includes(c.status) ? "Active" : c.status };
+  });
+  // People who already left but had no contract record here: their contract is shown as Left (end = last working day).
+  const have = new Set(dataItems.map((c) => c.employee_no));
+  rsg.items.filter((x) => !have.has(x.employee_no) && x.last_day && x.last_day < todayPP).forEach((x) => {
+    const p = { no: x.employee_no, section: x.department, position: x.position, hire_date: x.join_date, contract_type: "fixed" };
+    list.push(leftRow({ employee_no: x.employee_no, name_en: x.name_en, name_kh: x.name_kh, department: x.department || "Other", line: x.line || null, position: x.position || gradeTitle(p), cls: "worker", kind: contractKind(p), start: x.join_date, last_action: "left", sign_state: "signed" }, x));
+  });
+  // Still working, resignation in progress, no contract record here yet: show them Active with the Resigning badge.
+  const pend = new Map();
+  rsg.items.filter((x) => x.last_day && x.last_day >= todayPP).forEach((x) => pend.set(x.employee_no, { x, label: `Resigning · last day ${fmt(x.last_day)}` }));
+  reqBy.forEach((x, no) => !pend.has(no) && pend.set(no, { x, label: "Resign requested" }));
+  pend.forEach(({ x, label }, no) => {
+    if (have.has(no)) return;
+    const p = wf.get(no) || { no, section: x.department, position: x.position, hire_date: x.join_date, contract_type: "fixed" };
+    const kind = contractKind(p);
+    list.push({ employee_no: no, name_en: x.name_en, name_kh: x.name_kh, department: x.department || p.section || "Other", line: x.line || p.line || null, position: x.position || p.position || gradeTitle(p), cls: "worker", kind, start: x.join_date || p.hire_date, end: null, days_left: null, status: "Active", sign_state: "signed", resigning: label, resignLink: true });
+  });
+  return list;
+}
+
 export default function ContractManagement() {
   const [data, setData] = useState({ items: [], heads: [], notifications: [], today: "" });
   const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
@@ -255,43 +294,8 @@ export default function ContractManagement() {
     Promise.all([api("/api/hr-resignations"), api("/api/hr-resign-requests")]).then(([r, q]) => setRsg({ items: r.items || [], reasons: r.reasons || [], reqs: q.items || [] }));
   }, []);
   const todayPP = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
-  const reasonEn = (k) => (rsg.reasons.find((x) => x.key === k) || {}).en || k || "";
 
-  const items = useMemo(() => {
-    const rsBy = new Map(rsg.items.map((x) => [x.employee_no, x]));
-    const reqBy = new Map(rsg.reqs.filter((x) => ["pending_supervisor", "pending_hr"].includes(x.status)).map((x) => [x.employee_no, x]));
-    const leftRow = (c, x) => ({ ...c, status: "Left", end: x.last_day, days_left: null, renewal: null, resigned: { no: x.no, type: x.type, reason: x.confidential ? "Confidential" : reasonEn(x.reason) } });
-    const list = data.items.map((c) => {
-      const p = wf.get(c.employee_no);
-      const kind = p ? contractKind(p) : ({ internship: "intern" }[c.type] || c.type);
-      c = { ...c, kind, position: c.position || p?.position || gradeTitle(p || { section: c.department }) };
-      const x = rsBy.get(c.employee_no);
-      // Left from the day after the last working day; until then the contract stays Active with a "Resigning" badge.
-      if (x && x.last_day && x.last_day < todayPP) return leftRow(c, x);
-      if (x) c = { ...c, resigning: `Resigning · last day ${fmt(x.last_day)}` };
-      else if (reqBy.has(c.employee_no)) c = { ...c, resigning: "Resign requested" };
-      if (kind !== "udc") return c;
-      // UDC has no end date: no days left, nothing expiring.
-      return { ...c, end: null, days_left: null, status: ["Expiring soon", "Expired"].includes(c.status) ? "Active" : c.status };
-    });
-    // People who already left but had no contract record here: their contract is shown as Left (end = last working day).
-    const have = new Set(data.items.map((c) => c.employee_no));
-    rsg.items.filter((x) => !have.has(x.employee_no) && x.last_day && x.last_day < todayPP).forEach((x) => {
-      const p = { no: x.employee_no, section: x.department, position: x.position, hire_date: x.join_date, contract_type: "fixed" };
-      list.push(leftRow({ employee_no: x.employee_no, name_en: x.name_en, name_kh: x.name_kh, department: x.department || "Other", line: x.line || null, position: x.position || gradeTitle(p), cls: "worker", kind: contractKind(p), start: x.join_date, last_action: "left", sign_state: "signed" }, x));
-    });
-    // Still working, resignation in progress, no contract record here yet: show them Active with the Resigning badge.
-    const pend = new Map();
-    rsg.items.filter((x) => x.last_day && x.last_day >= todayPP).forEach((x) => pend.set(x.employee_no, { x, label: `Resigning · last day ${fmt(x.last_day)}` }));
-    reqBy.forEach((x, no) => !pend.has(no) && pend.set(no, { x, label: "Resign requested" }));
-    pend.forEach(({ x, label }, no) => {
-      if (have.has(no)) return;
-      const p = wf.get(no) || { no, section: x.department, position: x.position, hire_date: x.join_date, contract_type: "fixed" };
-      const kind = contractKind(p);
-      list.push({ employee_no: no, name_en: x.name_en, name_kh: x.name_kh, department: x.department || p.section || "Other", line: x.line || p.line || null, position: x.position || p.position || gradeTitle(p), cls: "worker", kind, start: x.join_date || p.hire_date, end: null, days_left: null, status: "Active", sign_state: "signed", resigning: label, resignLink: true });
-    });
-    return list;
-  }, [data.items, wf, rsg, todayPP]); // eslint-disable-line react-hooks/exhaustive-deps
+  const items = useMemo(() => buildContractItems(data.items, wf, rsg, todayPP), [data.items, wf, rsg, todayPP]); // eslint-disable-line react-hooks/exhaustive-deps
   const [kindF, setKindF] = useState("");
   const kindTotals = useMemo(() => { const m = {}; items.forEach((c) => (m[c.kind] = (m[c.kind] || 0) + 1)); return m; }, [items]);
   const ofKind = kindF ? items.filter((c) => c.kind === kindF) : items;

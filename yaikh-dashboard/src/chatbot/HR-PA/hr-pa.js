@@ -10,6 +10,8 @@
  */
 import { loadMonth, buildLines, totalsOf, byDept, placeOf, API_RUNS, ymLabel } from "../../salary-bill/payroll-lines";
 import { getPaPageContext } from "../page-context";
+import { routeSkill, SKILL_HELP } from "./hr-skills";
+import { langOf6, FIGURES_HEAD, openLink } from "../pa-skill-kit";
 
 const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const ppToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
@@ -93,7 +95,6 @@ function monthOf(t, today, fallback) {
   return `${y}-${String(m + 1).padStart(2, "0")}`;
 }
 export const langOf = (s) => (/[ក-៿]/.test(s) ? "km" : /[一-鿿]/.test(s) ? "zh" : "en");
-const BUSY_LINE = { km: "ម៉ាស៊ីន Yai កំពុងរវល់ពេលនេះ។ សូមចុច Retry ឬសួរម្តងទៀតបន្តិចទៀត។", zh: "Yai Mac 现在很忙。请点击 Retry 或稍后再问。", en: "The Yai Mac is busy right now. Please tap Retry or ask again in a moment." };
 
 /* ---------------- answers ---------------- */
 function leaveToday(d) {
@@ -293,8 +294,8 @@ async function factsBlock(d, page, t) {
 }
 
 /** Ask the M4 (via yaikh.com's proxy) to word an answer from FACTS. Returns null when it does not answer in time. */
-async function askM4(question, facts, history, lang, page) {
-  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 58000);
+async function askM4(question, facts, history, lang, page, ms = 9000) {
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), ms);
   try {
     const r = await fetch("/api/m1/pa/query", {
       method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
@@ -307,44 +308,60 @@ async function askM4(question, facts, history, lang, page) {
 
 /* ---------------- chips ---------------- */
 const PAGE_CHIPS = {
-  payroll: ["Summarize this page", "Direct payroll this month", "Indirect payroll this month", "TOS this month"],
-  "payroll-bill": ["Summarize this page", "Direct payroll this month", "Indirect payroll this month"],
+  payroll: ["Summarize this page", "Payroll this month", "Payroll batch status", "TOS this month"],
+  "payroll-bill": ["Summarize this page", "Payroll bill this month", "Payroll this month"],
   "tax-on-salary": ["Summarize this page", "TOS last month", "TOS this month"],
   "weekly-incentive": ["Incentive released for Sewing A", "Incentive released this month"],
   "resign-payment": ["Resign payments pending"],
-  "permit-management": ["Any OT permit missing?"],
+  "permit-management": ["Any OT permit missing?", "Permits expiring"],
   "visa-work-permit": ["Summarize this page", "Visas expiring this month"],
-  "hr-training": ["Mandatory trainings expired", "Next fire drill"], training: ["Mandatory trainings expired", "Next fire drill"],
-  "hr-calendar": ["Next fire drill"], "hr-leave": ["On leave today", "Pending leave approvals"], "attendance-hub": ["Summarize this page", "Late today", "Left early today", "Gate passes to approve"], "my-attendance": ["Gate passes to approve", "Late today"],
-  "hr-perf-eval": ["Gate test results this month"],
-  "org-chart-master": ["Headcount", "Late today", "Mandatory trainings expired", "New joiners", "Attendance today"],
+  "hr-training": ["Mandatory trainings expired", "Training gaps in Sewing", "Next fire drill"], training: ["Mandatory trainings expired", "Next fire drill"],
+  "hr-calendar": ["Upcoming holidays", "Next fire drill"], "hr-leave": ["My leave balance", "On leave today", "Pending leave approvals"],
+  "hr-leave-management": ["Leave this month", "Pending leave approvals", "On leave today"],
+  "attendance-hub": ["Who is absent today", "Late today", "Missed scans to review", "Gate passes to approve"], "my-attendance": ["My attendance", "Late today"],
+  "hr-perf-eval": ["Evaluations due", "Gate test results this month"], "hr-ot-management": ["OT this week by department", "Any OT permit missing?"],
+  onboarding: ["Headcount by department", "Contracts ending this month", "Resignations this month"], recruitment: ["Recruitment status"],
+  "hr-idcards": ["ID cards to print"], nssf: ["NSSF status"], "benefit-profile": ["Benefits by contract type", "Benefits for an Intern"],
+  "hr-reports": ["Turnover last 12 months"], "hr-settings": ["Shifts and departments"], "my-team": ["My team"], "my-payslip": ["My payslip"],
+  "my-resignation": ["My resignation status"],
 };
+const GOV_CHIPS = { fwcms: ["FWCMS due dates"], lacms: ["LACMS due dates"], nssf: ["NSSF status"] };
 /** Live chips: the page's own first, then the HR home set with today's counts (mac.tl style "Not signed in 130"). */
 export async function hrPaChips() {
   const page = getPaPageContext();
-  const [d, g] = await Promise.all([loadLight().catch(() => null), loadGate().catch(() => null)]);
+  const [d, g, rq] = await Promise.all([loadLight().catch(() => null), loadGate().catch(() => null), get("/api/hr-resign-requests")]);
   const n = (x) => (d ? ` ${x}` : "");
   const ng = (x) => (g ? ` ${x}` : "");
   const missingOt = d ? (d.permits?.ot_today || []).filter((x) => !x.valid).length : 0;
   const visaSoon = d ? (d.visas?.items || []).filter((f) => f.visa?.days_left >= 0 && f.visa.days_left <= 30).length : 0;
-  const resignPend = d ? (d.resign?.items || []).filter((x) => x.status === "pending").length : 0;
+  const resignPay = d ? (d.resign?.items || []).filter((x) => ["pending", "approved"].includes(x.status)).length : 0;
+  const resignWait = (rq?.items || []).filter((x) => ["pending_supervisor", "pending_hr"].includes(x.status)).length;
+  const mon = d ? ymLabel(d.ym).slice(0, 3) : "";
   const home = [
     { text: "Headcount", label: `Headcount${n(d?.people.length)}` },
     { text: "On leave today", label: `On leave${n(d?.onLeave.length)}` },
     { text: "Pending leave approvals", label: `Leave to approve${n(d?.pendLeave.length)}`, alert: d?.pendLeave.length > 0 },
     { text: "Late today", label: `Late today${ng(g?.late.length)}`, alert: g?.late.length > 0 },
     { text: "Left early today", label: `Left early${ng(g?.early.length)}`, alert: (g?.early || []).some((e) => e.flag) },
+    { text: "Who is absent today", label: `Absent${ng(g?.absent.length)}` },
     { text: "Gate passes to approve", label: `Gate pass to approve${ng(g?.toApprove.length)}`, alert: g?.toApprove.length > 0 },
     { text: "Visas expiring this month", label: `Visas ≤30d${n(visaSoon)}`, alert: visaSoon > 0 },
     { text: "Mandatory trainings expired", label: "Training gaps" },
     { text: "Any OT permit missing?", label: `OT permit missing${n(missingOt)}`, alert: missingOt > 0 },
-    { text: "Resign payments pending", label: `Resign pending${n(resignPend)}`, alert: resignPend > 0 },
+    { text: "Resignations waiting for approval", label: `Resign pending${rq ? ` ${resignWait}` : ""}`, alert: resignWait > 0 },
+    { text: "Contracts ending this month", label: "Contracts ending" },
+    { text: "OT this week by department", label: "OT this week" },
+    { text: "Payroll this month", label: `Payroll ${mon}` },
+    { text: "Resign payments pending", label: `Resign payment due${n(resignPay)}`, alert: resignPay > 0 },
+    { text: "Payroll bill this month", label: "Payroll Bill" },
+    { text: "TOS this month", label: "TOS" },
+    { text: "Recruitment status", label: "Recruitment" },
+    { text: "Evaluations due", label: "Evaluations due" },
+    { text: "Benefits by contract type", label: "Benefits" },
     { text: "Next fire drill", label: "Fire drill" },
-    { text: "Direct payroll this month", label: "Payroll" },
-    { text: "New joiners", label: `New joiners${n(d ? newJoiners30(d).length : "")}` },
-    { text: "Attendance today", label: "Attendance" },
   ];
-  const own = (PAGE_CHIPS[page.key] || []).map((text) => ({ ...(home.find((c) => c.text === text) || { text, label: text }), page: true }));
+  const portal = page.key === "gov-agent" ? (page.path.split("/").pop() || "") : "";
+  const own = (GOV_CHIPS[portal] || PAGE_CHIPS[page.key] || []).map((text) => ({ ...(home.find((c) => c.text === text) || { text, label: text }), page: true }));
   const seen = new Set(own.map((c) => c.text));
   return { page, chips: [...own, ...home.filter((c) => !seen.has(c.text))] };
 }
@@ -357,18 +374,34 @@ const KM_HR = {
   supervisor: "អ្នកគ្រប់គ្រងផ្នែក", pending: "កំពុងរង់ចាំ", approved: "បានអនុម័ត",
 };
 
+/* Deep link per hr-pa.js answer (the skills in hr-skills.js carry their own). */
+const LINK = {
+  pay: ["/payroll", "Payroll"], tos: ["/tax-on-salary", "TOS"], inc: ["/weekly-incentive", "Incentive"], gate: ["/attendance-hub?view=gp", "Gate passes"],
+  late: ["/attendance-hub", "Attendance Hub"], leave: ["/hr-leave-management", "Leave Management"], visa: ["/visa-work-permit", "Visa & Work Permit"],
+  drill: ["/hr-calendar", "HR Calendar"], train: ["/hr-training", "Training Record"], otp: ["/permit-management", "Permit Management"],
+  rpay: ["/resign-payment", "Resign Payment"], gtest: ["/hr-perf-eval", "Performance Evaluation"], head: ["/onboarding", "Employee Information"],
+};
+const linkOf = (k) => (LINK[k] ? openLink(LINK[k][0], LINK[k][1]) : "");
+const stripLink = (x) => String(x || "").replace(/\n*\[Open → [^\]]*\]\([^)]*\)/g, "").trim();
+
 export async function hrPaAnswer(message, history = [], uiLang = "en") {
   const raw = String(message || "").trim();
   const t = raw.toLowerCase();
-  // The question's own script wins; otherwise the PA's language switch (kh / ch) — Gamini 2026-12-17.
-  const lang = langOf(raw) !== "en" ? langOf(raw) : uiLang === "kh" ? "km" : uiLang === "ch" ? "zh" : "en";
+  // The question's own language wins (EN · KM · ZH · VI · TL · MS); otherwise the PA's language switch (kh / ch).
+  const qLang = langOf6(raw);
+  const lang = qLang !== "en" ? qLang : uiLang === "kh" ? "km" : uiLang === "ch" ? "zh" : "en";
   const page = getPaPageContext();
   const d = await loadLight();
   const ym = monthOf(t, d.today, page.month);
-  const person = d.people.find((p) => p.name_en && t.includes(p.name_en.toLowerCase())) || (/[ក-៿]/.test(raw) ? d.people.find((p) => p.name_kh && raw.includes(p.name_kh)) : null);
+  let person = d.people.find((p) => p.name_en && t.includes(p.name_en.toLowerCase())) || (/[ក-៿]/.test(raw) ? d.people.find((p) => p.name_kh && raw.includes(p.name_kh)) : null);
 
-  let exact = null;
-  if (/what page|which page|this page|summari[sz]e|ទំព័រនេះ|这个页面/.test(t)) {
+  let exact = null; let link = "";
+  // 1. The skill layer: every YHR / Salary Bill function, with filters (department, line, contract type, month, person).
+  const sk = await routeSkill(raw, { page }).catch(() => null);
+  if (sk?.defer && sk.person) { person = sk.person; exact = await personPay(d, t, ym, person); link = openLink(`/my-payslip?emp=${person.no}&m=${ym}`, `${person.name_en}'s payslip`); }
+  else if (sk?.text) { exact = sk.text; link = sk.link || ""; }
+  // 2. The original exact answers (payroll calc, TOS, incentive, gate, leave, visas, training, permits, fire drill…).
+  if (!exact && /what page|which page|this page|summari[sz]e|ទំព័រនេះ|这个页面/.test(t)) {
     const pm = page.month || d.ym;
     const ofPage = {
       "visa-work-permit": () => visasDue(d, pm), "hr-leave": () => `${leaveToday(d)}\n\n${leavePending(d)}`, "hr-training": () => trainingGaps(d, true),
@@ -378,34 +411,41 @@ export async function hrPaAnswer(message, history = [], uiLang = "en") {
     }[page.key];
     const own = page.summary ? (ofPage && !/payroll/.test(page.key) ? `${page.summary}\n\n${await ofPage()}` : page.summary) : ofPage ? await ofPage() : `${headcount(d)}\n\n${leaveToday(d)}\n\n${leavePending(d)}`;
     exact = `📍 You are on **${page.page}**${page.month ? ` · ${ymLabel(page.month)}` : ""}${page.group ? ` · ${page.group}` : ""}${page.period ? ` · ${page.period}` : ""}${page.section ? ` · ${page.section}` : ""}.\n\n${own}`;
-  } else if (person && /net|pay|salary|wage|payslip|ប្រាក់|បៀវត្ស|工资/.test(t)) exact = await personPay(d, t, ym, person);
-  else if (/\btos\b|tax on salary|ពន្ធ|个税/.test(t)) exact = await tosTotal(d, ym);
-  else if (/incentive|ប្រាក់លើកទឹកចិត្ត|奖金/.test(t)) exact = await incentive(d, t, ym);
-  else if (/gate ?pass|លិខិតអនុញ្ញាតចេញ|出门条/.test(t)) exact = passesToApprove(await loadGate());
-  else if (/late today|late at the gate|came in late|មកយឺត|迟到/.test(t)) exact = lateToday(await loadGate());
-  else if (/left early|leave early|left the gate|ចេញមុន|早退/.test(t)) exact = earlyToday(await loadGate());
-  else if (/(pending|approv|waiting|to approve).*leave|leave.*(pending|approv|waiting)|រង់ចាំ.*ច្បាប់/.test(t)) exact = leavePending(d);
-  else if (/on leave|leave today|absent today|ឈប់សម្រាក|សុំច្បាប់|请假/.test(t)) exact = leaveToday(d);
-  else if (/payroll|salary total|wage bill|ប្រាក់បៀវត្ស|បៀវត្សរ៍|工资总/.test(t)) exact = await payrollTotal(d, t, ym);
-  else if (/visa|work permit|passport|ទិដ្ឋាការ|签证/.test(t)) exact = visasDue(d, ym);
-  else if (/fire drill|drill|សមយុទ្ធ|消防/.test(t)) exact = fireDrill(d);
-  else if (/training|trainings|certificate|បណ្តុះបណ្តាល|培训/.test(t)) exact = trainingGaps(d, true);
-  else if (/\bot\b|overtime|permit|ម៉ោងបន្ថែម|加班/.test(t)) exact = otPermits(d);
-  else if (/resign|final pay|លាលែង|离职/.test(t)) exact = resignPending(d);
-  else if (/gate|skill test|តេស្តជំនាញ|技能测试/.test(t)) exact = gateTests(d, ym);
-  else if (/new joiner|new hire|joined|បុគ្គលិកថ្មី|新员工/.test(t)) exact = newJoiners(d);
-  else if (/attendance today|who is in today|វត្តមានថ្ងៃនេះ|今天出勤/.test(t)) exact = attendanceToday(d, await loadGate().catch(() => null));
-  else if (/headcount|how many (staff|people|workers|employees)|ចំនួនបុគ្គលិក|人数/.test(t)) exact = headcount(d);
+  } else if (!exact) {
+    const pick = async () => {
+      if (person && /net|pay|salary|wage|payslip|ប្រាក់|បៀវត្ស|工资|lương|sahod|gaji/.test(t)) return ["pay", await personPay(d, t, ym, person)];
+      if (/\btos\b|tax on salary|ពន្ធ|个税/.test(t)) return ["tos", await tosTotal(d, ym)];
+      if (/incentive|ប្រាក់លើកទឹកចិត្ត|奖金|thưởng|insentif/.test(t)) return ["inc", await incentive(d, t, ym)];
+      if (/gate ?pass|លិខិតអនុញ្ញាតចេញ|出门条/.test(t)) return ["gate", passesToApprove(await loadGate())];
+      if (/late today|late at the gate|came in late|who is late|មកយឺត|迟到|đi muộn|huli|lewat/.test(t)) return ["late", lateToday(await loadGate())];
+      if (/left early|leave early|left the gate|ចេញមុន|早退|về sớm/.test(t)) return ["late", earlyToday(await loadGate())];
+      if (/(pending|approv|waiting|to approve).*leave|leave.*(pending|approv|waiting)|រង់ចាំ.*ច្បាប់|待批.*假|假.*待批/.test(t)) return ["leave", leavePending(d)];
+      if (/on leave|leave today|absent today|ឈប់សម្រាក|សុំច្បាប់|请假|nghỉ phép|naka-leave|bercuti|cuti hari ini/.test(t)) return ["leave", leaveToday(d)];
+      if (/payroll|salary total|wage bill|ប្រាក់បៀវត្ស|បៀវត្សរ៍|工资总|bảng lương|sahod|gaji/.test(t)) return ["pay", await payrollTotal(d, t, ym)];
+      if (/visa|work permit|passport|ទិដ្ឋាការ|签证|thị thực/.test(t)) return ["visa", visasDue(d, ym)];
+      if (/fire drill|drill|សមយុទ្ធ|消防/.test(t)) return ["drill", fireDrill(d)];
+      if (/training|trainings|certificate|បណ្តុះបណ្តាល|培训|đào tạo|latihan|pagsasanay/.test(t)) return ["train", trainingGaps(d, true)];
+      if (/\bot\b|overtime|permit|ម៉ោងបន្ថែម|加班/.test(t)) return ["otp", otPermits(d)];
+      if (/resign|final pay|លាលែង|离职/.test(t)) return ["rpay", resignPending(d)];
+      if (/gate|skill test|តេស្តជំនាញ|技能测试/.test(t)) return ["gtest", gateTests(d, ym)];
+      if (/headcount|how many (staff|people|workers|employees)|ចំនួនបុគ្គលិក|人数|多少员工|bao nhiêu nhân viên|ilan ang empleyado|berapa pekerja/.test(t)) return ["head", headcount(d)];
+      return [null, null];
+    };
+    const [k, x] = await pick();
+    exact = x; link = linkOf(k);
+  }
 
-  if (exact && lang === "en") return { text: exact, source: "records" };
-  // Khmer / Chinese, or a question without a ready answer: FACTS → the M4 words it.
+  if (exact && lang === "en") return { text: `${exact}${link}`, source: "records" };
+  // Another language, or a question without a ready answer: FACTS → the M4 words it (only the M4, never an outside AI).
   // Khmer: put the HR words into Khmer before the M4 sees them, so none stay half-English ("មaternity").
   const kmWords = (x) => (lang === "km" ? Object.entries(KM_HR).reduce((a, [en, km]) => a.replace(new RegExp(`\\b${en}\\b`, "gi"), km), x) : x);
-  const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully; keep the Khmer words as given):\n${kmWords(exact)}` : kmWords(await factsBlock(d, page, t));
-  const worded = await askM4(raw, facts, history, lang, page);
-  if (worded) return { text: worded, source: "m4" };
-  if (lang !== "en") return { text: BUSY_LINE[lang] || BUSY_LINE.en, source: "busy" };
-  return exact
-    ? { text: `${exact}\n\n_(The Yai Mac is busy — figures shown in English.)_`, source: "records" }
-    : { text: "The Yai Mac is busy right now. Try a chip, or ask about leave, payroll, visas, training, permits, incentives, resign payments, TOS or the HR Calendar.", source: "none" };
+  const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully; keep the Khmer words as given):\n${kmWords(stripLink(exact))}` : kmWords(await factsBlock(d, page, t));
+  const worded = await askM4(raw, facts, history, lang, page, exact ? 12000 : 9000);
+  if (worded && !/busy|រវល់|正忙|đang bận|abala|sibuk/i.test(worded.slice(0, 80))) return { text: `${worded}${link}`, source: "m4" };
+  // Never a dead end: the exact figures (with a line in the asker's language), or what the PA can answer.
+  if (exact) return { text: `${lang === "en" ? "" : `${FIGURES_HEAD[lang] || FIGURES_HEAD.km}\n\n`}${exact}${link}`, source: "records" };
+  return { text: `🤖 I could not match that to an HR record yet. ${SKILL_HELP}\n\nTry a chip below, or ask e.g. "who is late today on Line 3", "how many FDC contracts end this month", "OT hours this week by department".`, source: "help" };
 }
+
+/* Test hook (read-only): the HR PA question set in docs runs through the same answer path as the chat. */
+if (typeof window !== "undefined") window.__yaiHrPa = { ask: (q, uiLang = "en") => hrPaAnswer(q, [], uiLang), chips: () => hrPaChips() };
