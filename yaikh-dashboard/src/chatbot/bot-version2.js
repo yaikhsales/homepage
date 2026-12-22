@@ -20,6 +20,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { generateGeminiResponse, generateChatResponse, generateBossOrChat, shouldUseGemini, askBossQuery } from "./gemini-api";
+import { snapshot as recordsSnapshot } from "./yai-general";
+import { langOf6 } from "./pa-skill-kit";
 import { KHMER_NEW_YEAR } from "../thems";
 import { useKhmerTTS } from "./useKhmerTTS";
 import BigBrainPAChats, { PA_LABEL, postToPA } from "./BigBrainPAChats";
@@ -1071,7 +1073,18 @@ const BotVersion2 = ({
     const who = guess.length ? guess.map((g) => PA_LABEL[g]).join(" · ") : "the department PAs";
     setMessages((prev) => [...prev, { from: "user", text: q }, { from: "bot", id: asking, asking: true, text: `Asking ${who}…` }]);
     setInput("");
-    const res = await askBossQuery(q, messages);
+    // Khmer / Chinese: our own records snapshot replaces "Asking…" within 3 s while Big Brain answers; a real answer
+    // then replaces it in place, the busy/headline fallback never does.
+    const appL = (() => { try { return (localStorage.getItem("app-language") || "").toLowerCase().slice(0, 2); } catch { return ""; } })();
+    const ql = { km: "km", kh: "km", zh: "zh", ch: "zh" }[appL] || langOf6(q);
+    const resP = askBossQuery(q, messages);
+    let snapShown = false;
+    if (ql === "km" || ql === "zh") {
+      const snap = await Promise.race([recordsSnapshot(ql).catch(() => null), new Promise((r) => setTimeout(() => r(null), 3000))]);
+      if (snap) { snapShown = true; setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", id: asking, text: snap } : m))); }
+    }
+    const res = await resP;
+    if (snapShown && (!res || res.fallback)) return;
     if (res) {
       const chips = (res.routed_to || []).filter((s) => PA_LABEL[s]);
       setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", text: res.answer, paChips: chips } : m)));

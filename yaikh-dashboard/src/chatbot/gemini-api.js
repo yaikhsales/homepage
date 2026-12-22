@@ -375,7 +375,7 @@ export const askBossQuery = async (question, chatHistory = []) => {
     const data = await r.json();
     const answer = typeof data?.answer === "string" ? data.answer.trim() : "";
     if (!answer) return null;
-    return { answer, routed_to: Array.isArray(data?.routed_to) ? data.routed_to : [] };
+    return { answer, routed_to: Array.isArray(data?.routed_to) ? data.routed_to : [], fallback: !!data?.fallback };
   } catch (err) {
     console.warn("askBossQuery failed:", err?.message || err);
     return null;
@@ -410,7 +410,9 @@ export const generateBossResponse = async (userMessage, chatHistory = [], visito
     clearTimeout(timer);
     if (!r.ok) { m1SkipUntil = Date.now() + M1_COOLDOWN_MS; return null; }
     const data = await r.json();
-    return typeof data?.answer === "string" ? data.answer.trim() : null;
+    const answer = typeof data?.answer === "string" ? data.answer.trim() : null;
+    // extra.meta: also say whether this is only the site's short busy/headline fallback (not a real Big Brain answer)
+    return extra.meta ? (answer ? { answer, fallback: !!data?.fallback } : null) : answer;
   } catch (err) {
     console.warn("Boss query error, falling back:", err?.message || err);
     m1SkipUntil = Date.now() + M1_COOLDOWN_MS;

@@ -43,7 +43,7 @@ async function bigBrain(question, history, lang) {
     });
     if (!r.ok || !/json/i.test(r.headers.get("content-type") || "")) return null; // an HTML error page is a failure at once
     const j = await r.json().catch(() => null);
-    const a = typeof j?.answer === "string" ? j.answer.trim() : "";
+    const a = typeof j?.answer === "string" && !j?.fallback ? j.answer.trim() : ""; // the busy line is not an answer
     return a && !/busy|រវល់|正忙|đang bận|abala|sibuk/i.test(a.slice(0, 100)) ? a : null;
   } catch (e) { return null; } finally { clearTimeout(tm); }
 }

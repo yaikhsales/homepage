@@ -132,13 +132,15 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
       // its answer then replaces the snapshot in place. No answer → the snapshot stays.
       const ql = { km: "km", kh: "km", zh: "zh", ch: "zh" }[L] || langOf6(text);
       const snapId = ql === "km" || ql === "zh" ? `snap-${Date.now()}` : null;
-      const bossP = generateBossResponse(text, history, "", { lang: L, page: ctx.page || page, facts });
+      let shown = false;
+      const bossP = generateBossResponse(text, history, "", { lang: L, page: ctx.page || page, facts, meta: true });
       if (snapId) {
         const snap = await Promise.race([recordsSnapshot(ql).catch(() => null), new Promise((r) => setTimeout(() => r(null), 3000))]);
-        if (snap) setMessages((prev) => [...prev, { from: "bot", id: snapId, text: snap }]);
+        if (snap) { shown = true; setMessages((prev) => [...prev, { from: "bot", id: snapId, text: snap }]); }
       }
-      let reply = await bossP;
-      if (reply == null && !snapId) reply = await generateBossOrChat(text, "Big Brain", context, history, "");
+      const res = await bossP;
+      let reply = res && !(res.fallback && shown) ? res.answer : null; // never replace the snapshot with the busy line
+      if (reply == null && !shown) reply = await generateBossOrChat(text, "Big Brain", context, history, "");
       const parts = String(reply || "").split("\n\n").map((x) => x.trim()).filter(Boolean);
       const bubbles = (parts.length ? parts : [String(reply || "").trim()]).filter(Boolean).map((x) => ({ from: "bot", text: x }));
       setMessages((prev) => {

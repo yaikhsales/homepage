@@ -329,11 +329,11 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     // Compliance questions (certificates, audits, CAP, inspections): the Compliance Module records go into FACTS
     // and the M4 answers first — the demo service does not have those records.
     // Khmer / Chinese: straight to the demo service's boss/query — its guard answers from the records and translates
-    // the headline (1–6 s). Never the M4 queue here: a busy Gemma slot made km/zh wait ~48 s for the busy line.
+    // the headline (≤8 s + mac.tl queue; 14 s cap). Never the M4 queue here: a busy Gemma slot made km/zh wait ~48 s for the busy line.
     if (lang === "km" || lang === "zh") {
-      const d = question ? await demoCall(path, body, t0, 12000, 1) : null;
+      const d = question ? await demoCall(path, body, t0, 14000, 1) : null;
       if (d && /json/i.test(d.type)) return passThrough(d);
-      return json({ routed_to: [], answer: factoryHeadline(lang) || BUSY[lang], pa_answers: [], source: "records-only" });
+      return json({ routed_to: [], answer: factoryHeadline(lang) || BUSY[lang], pa_answers: [], source: "records-only", fallback: true });
     }
     const compQ = COMPLIANCE_Q.test(question);
     const compFacts = compQ ? await complianceFacts() : "";
@@ -347,7 +347,7 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
       if (d) return passThrough(d);
     }
     if (!a && !m4First && question && m4Configured()) a = await askM4Twice(msgs(), t0, 25000);
-    return json({ routed_to: [], answer: a ? a.text : factoryHeadline(lang) || BUSY[lang], pa_answers: [], source: a ? a.source : "records-only" });
+    return json({ routed_to: [], answer: a ? a.text : factoryHeadline(lang) || BUSY[lang], pa_answers: [], source: a ? a.source : "records-only", ...(a ? {} : { fallback: true }) });
   }
 
   // ── The old Claude-bubble route (kept for any caller): the demo service, else the M4, as {reply, bubbles}.
