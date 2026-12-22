@@ -7,8 +7,12 @@
  *   DELETE ?id=              → { ok }                 remove a record
  *
  * PATCH { ops: [{ id, ...fields }] } → { ok, items }  several edits at once (Control Audit Document's AI evidence check)
+ * POST { items: [{ kind, ...fields }] } → { ok, items }  several new records at once (Add Audit from a template, Import)
+ * POST { action: "reset_audit_docs" } → { ok, items, backup }  Control Audit Document demo reset: copies every
+ *                                       audit_* record to compliance_backups first, removes uploaded files, puts the seed back
  *
- * Kinds: audit_req · audit_doc · audit_msg (Control Audit Document: requirements, Document Library, messages) ·
+ * Kinds: audit_req · audit_doc · audit_msg · audit_plan (Control Audit Document: requirements, Document Library, messages,
+ * audit name / date / auditor) ·
  * audit (Audit Schedule) · program (Audit Program) · finding (CAP) · certificate · legal (Legal
  * Register) · ministry (Ministry / Supplier) · inspection (H&S / Environment / Technical plans) · visit
  * (Factory Visit) · event (Compliance Calendar reminders).
@@ -17,17 +21,19 @@
  * Mongo collection `compliance_records` (new; no earlier data in it). Demo: open to everyone.
  */
 import { NextResponse } from "next/server";
+import { GridFSBucket, ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongo";
 import { auditDocSeed } from "./audit-docs-seed";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const KINDS = ["audit", "program", "finding", "certificate", "legal", "ministry", "inspection", "visit", "event", "audit_req", "audit_doc", "audit_msg"] as const;
+const KINDS = ["audit", "program", "finding", "certificate", "legal", "ministry", "inspection", "visit", "event", "audit_req", "audit_doc", "audit_msg", "audit_plan"] as const;
+const AUDIT_KINDS = ["audit_req", "audit_doc", "audit_msg", "audit_plan"];
 type Kind = (typeof KINDS)[number];
 type Rec = Record<string, unknown> & { id: string; kind: Kind };
 
-const SEED_VERSION = 3; // v2 (2026-12-22): Control Audit Document — audit_req · audit_doc · audit_msg; v3: more GMP / BSCI documents
+const SEED_VERSION = 4; // v2 (2026-12-22): Control Audit Document — audit_req · audit_doc · audit_msg; v3: more GMP / BSCI documents; v4: audit_plan
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 /** Today in Phnom Penh (UTC+7). */
@@ -228,9 +234,49 @@ export async function GET() {
   } catch (err) { return fail(err); }
 }
 
+/** Control Audit Document demo reset: back up every audit_* record, drop uploaded files, put the seed back. */
+async function resetAuditDocs(c: Awaited<ReturnType<typeof col>>) {
+  const db = await getDb();
+  const cur = await c.find({ kind: { $in: AUDIT_KINDS as never } }, { projection: { _id: 0 } }).toArray();
+  const backups = db.collection<{ at: Date; reason: string; items: unknown[] }>("compliance_backups");
+  const bk = await backups.insertOne({ at: new Date(), reason: "Reset demo data (Control Audit Document)", items: cur });
+  const old = await backups.find({}, { projection: { _id: 1 } }).sort({ at: -1 }).skip(10).toArray();
+  if (old.length) await backups.deleteMany({ _id: { $in: old.map((x) => x._id) } });
+  const bucket = new GridFSBucket(db, { bucketName: "compliance_docs" });
+  for (const d of cur) {
+    const fid = String((d as Record<string, unknown>).file_id || "");
+    if (fid && ObjectId.isValid(fid)) await bucket.delete(new ObjectId(fid)).catch(() => {});
+  }
+  await c.deleteMany({ kind: { $in: AUDIT_KINDS as never } });
+  const now = new Date();
+  const fresh = seed(todayPP()).filter((r) => AUDIT_KINDS.includes(r.kind));
+  if (fresh.length) await c.insertMany(fresh.map((r) => ({ ...r, createdAt: now, updatedAt: now })) as never);
+  return { backup: String(bk.insertedId), restored: fresh.length, removed: cur.length };
+}
+
 export async function POST(req: Request) {
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return bad("Bad request."); }
+  if (b.action === "reset_audit_docs") {
+    try {
+      const c = await col();
+      const r = await resetAuditDocs(c);
+      const items = await c.find({}, { projection: { _id: 0, createdAt: 0 } }).toArray();
+      return NextResponse.json({ ok: true, ...r, items });
+    } catch (err) { return fail(err); }
+  }
+  if (Array.isArray(b.items)) {
+    const list = (b.items as Record<string, unknown>[]).filter((x) => x && KINDS.includes(String(x.kind) as Kind)).slice(0, 200);
+    if (!list.length) return bad("Bad request.");
+    try {
+      const c = await col();
+      const now = new Date();
+      const base = now.getTime().toString(36);
+      const items = list.map((x, i) => ({ ...clean(x), id: `${x.kind}-${base}${i.toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`, kind: String(x.kind) as Kind }) as Rec);
+      await c.insertMany(items.map((x) => ({ ...x, createdAt: now, updatedAt: now })) as never);
+      return NextResponse.json({ ok: true, items: items.map((x) => ({ ...x, updatedAt: now })) });
+    } catch (err) { return fail(err); }
+  }
   const kind = String(b.kind || "") as Kind;
   if (!KINDS.includes(kind)) return bad("Unknown record type.");
   try {

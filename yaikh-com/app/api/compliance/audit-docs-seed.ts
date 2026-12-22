@@ -147,5 +147,12 @@ export function auditDocSeed(d: (n: number) => string): { kind: string; list: R[
     msg("HIGG", "H4", "Auditor", "Auditor Firm 1 · Environment", "The wastewater report is older than 6 months. Please send the new lab report.", d(-2) + " 11:20"),
     msg("ISO 9001", "8.7", "Factory", "Ly Kanha (Production)", "Shortage and overage procedure updated for the new style changeover.", d(-1) + " 16:45", "TF-QP-004 Shortage and Overage Procedure 2026.pdf"),
   ];
-  return [{ kind: "audit_req", list: reqs }, { kind: "audit_doc", list: docs }, { kind: "audit_msg", list: msgs }];
+  // audit_plan — one per audit: shown name, next audit date (countdown), auditor
+  const P = (std: string, days: number, auditor: string): R => ({ std, name: std, audit_date: d(days), auditor });
+  const plans: R[] = [
+    P("GMP", 30, "Auditor Firm 1"), P("ILO", 45, "Auditor Firm 1"), P("WRAP", 165, "Auditor Firm 3"), P("BSCI", 95, "Auditor Firm 1"),
+    P("GRS", 120, "Auditor Firm 5"), P("HIGG", 75, "Auditor Firm 1"), P("BPAF", 12, "Auditor Firm 2"), P("ISO 9001", 60, "Auditor Firm 4"),
+    P("ISO 14001", 130, "Auditor Firm 4"), P("ISO 45001", 200, "Auditor Firm 4"),
+  ];
+  return [{ kind: "audit_req", list: reqs }, { kind: "audit_doc", list: docs }, { kind: "audit_msg", list: msgs }, { kind: "audit_plan", list: plans }];
 }

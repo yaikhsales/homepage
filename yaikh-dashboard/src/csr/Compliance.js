@@ -79,7 +79,17 @@ const removeDoc = async (d) => {
   await remove(d.id);
   if (d.file_id) fetch(`/api/compliance/file?id=${encodeURIComponent(d.file_id)}`, { method: "DELETE" }).catch(() => {});
 };
-const AUDIT_API = { create, update, remove, createRet, bulk, removeDoc, toast };
+const createMany = async (list) => {
+  const j = await call("POST", { items: list });
+  set({ items: [...S.items, ...(j.items || [])] });
+  return j.items || [];
+};
+const resetAudit = async () => {
+  const j = await call("POST", { action: "reset_audit_docs" });
+  set({ items: j.items || S.items });
+  return j;
+};
+const AUDIT_API = { create, update, remove, createRet, bulk, removeDoc, toast, createMany, resetAudit };
 const useStore = () => {
   const s = useSyncExternalStore(subscribe, () => S);
   useEffect(() => { if (!S.loaded && !inflight) load(); }, []);

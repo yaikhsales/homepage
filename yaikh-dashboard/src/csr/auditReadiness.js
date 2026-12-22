@@ -59,24 +59,30 @@ export function readiness(items, t) {
   const reqs = items.filter((x) => x.kind === "audit_req");
   const docs = items.filter((x) => x.kind === "audit_doc");
   const msgs = items.filter((x) => x.kind === "audit_msg");
+  const plans = items.filter((x) => x.kind === "audit_plan");
   const rows = reqs.map((r) => { const ev = evidenceOf(r, docs); return { ...r, ev, problem: problemOf(r, ev, t) }; });
-  const keys = [...STANDARDS.map((s) => s.k), ...new Set(reqs.map((r) => r.std).filter((k) => !stdOf(k)))];
+  const keys = [...new Set([...STANDARDS.map((s) => s.k), ...reqs.map((r) => r.std), ...plans.map((p) => p.std)].filter(Boolean))];
   const audits = keys.map((k, i) => {
     const rs = rows.filter((r) => r.std === k);
     const count = Object.fromEntries(PROBLEMS.map((p) => [p.k, rs.filter((r) => r.problem === p.k).length]));
     const complete = count.verified + count.complete;
     const missing = count.nc + count.noAttach;
     const work = rs.length - complete - missing;
-    const sections = [...new Set(rs.map((r) => r.section))].map((s) => { const x = rs.filter((r) => r.section === s); const c = x.filter((r) => PROBLEM[r.problem].group === "complete").length; return { name: s, total: x.length, complete: c, pct: x.length ? Math.round((c / x.length) * 1000) / 10 : 0 }; });
+    const sections = [...new Set(rs.map((r) => r.section))].map((s) => {
+      const x = rs.filter((r) => r.section === s); const g = (n) => x.filter((r) => PROBLEM[r.problem].group === n).length; const c = g("complete");
+      return { name: s, total: x.length, complete: c, missing: g("missing"), work: g("work"), pct: x.length ? Math.round((c / x.length) * 1000) / 10 : 0 };
+    });
     const outDocs = docs.filter((d) => d.std === k && docOutOfDate(d, t)).length;
-    return { k, n: i + 1, name: k, full: stdOf(k)?.full || k, rows: rs, total: rs.length, count, complete, missing, work, outDocs, verified: count.verified, sections,
+    const plan = plans.find((p) => p.std === k) || null;
+    return { k, n: i + 1, name: plan?.name || k, full: plan?.full || stdOf(k)?.full || k, plan, date: plan?.audit_date || "", auditor: plan?.auditor || "", days: plan?.audit_date ? Math.round(dnum(plan.audit_date) - dnum(t)) : null,
+      rows: rs, total: rs.length, count, complete, missing, work, outDocs, verified: count.verified, sections,
       pct: rs.length ? Math.round((complete / rs.length) * 1000) / 10 : 0 };
-  }).filter((a) => a.total);
+  }).filter((a) => a.total || a.plan);
   const all = rows.length;
   const allComplete = audits.reduce((s, a) => s + a.complete, 0);
   const outOfDateDocs = docs.filter((d) => d.std && docOutOfDate(d, t));
   return {
-    reqs: rows, docs, msgs, audits,
+    reqs: rows, docs, msgs, plans, audits,
     total: all, complete: allComplete, missing: audits.reduce((s, a) => s + a.missing, 0), work: audits.reduce((s, a) => s + a.work, 0),
     pct: all ? Math.round((allComplete / all) * 1000) / 10 : 0, outOfDateDocs, uncategorised: docs.filter((d) => !d.std),
   };
@@ -163,4 +169,37 @@ export function evidenceCheck(audit, t) {
     const relevant = fresh.some((d) => (d.std === r.std && (d.clauses || []).includes(r.clause)) || kw.some((w) => toks(`${d.name} ${d.extract || ""}`).includes(w)));
     return { id: r.id, ai_status: fresh.length && relevant ? "verified" : fresh.length ? "not_relevant" : "out_of_date", ai_at: t };
   });
+}
+
+/** Requirements in a filtered view: by section, by group (complete / work / missing), by problem, or all. */
+export function filterRows(a, f) {
+  if (!f) return a.rows;
+  if (f.kind === "section") return a.rows.filter((r) => r.section === f.v);
+  if (f.kind === "group") return a.rows.filter((r) => PROBLEM[r.problem].group === f.v);
+  if (f.kind === "problem") return a.rows.filter((r) => r.problem === f.v);
+  return a.rows;
+}
+
+/** Add Audit templates. ISO ones copy the seeded requirements of that standard; SMETA picks from the seeded
+ *  social / safety / environment requirements; Custom starts empty (add requirements with Edit Audit). */
+export const TEMPLATES = [
+  { k: "ISO 9001", full: "Quality Management" },
+  { k: "ISO 14001", full: "Environmental Management" },
+  { k: "ISO 45001", full: "Occupational Health & Safety" },
+  { k: "SMETA", full: "SMETA 4-pillar ethical trade audit" },
+  { k: "Custom", full: "Custom audit" },
+];
+const SMETA = [
+  ["ILO", "1.1", "Labour standards", "1.1"], ["ILO", "1.2", "Labour standards", "1.2"], ["ILO", "2.1", "Labour standards", "1.3"], ["ILO", "3.1", "Labour standards", "1.4"], ["ILO", "7.1", "Labour standards", "1.5"],
+  ["ILO", "5.1", "Health & safety", "2.1"], ["BPAF", "B4", "Health & safety", "2.2"], ["HIGG", "H6", "Environment", "3.1"], ["WRAP", "W11", "Business ethics", "4.1"],
+];
+const pickReq = (r) => ({ section: r.section, clause: r.clause, question: r.question, kw: r.kw || "", legal_ref: r.legal_ref || "", source: r.legal_ref ? "Factory legal register" : "", needs_legal: !!r.needs_legal, needs_explanation: !!r.needs_explanation });
+export function templateReqs(key, reqs) {
+  if (key.startsWith("ISO")) return reqs.filter((r) => r.std === key && /-s\d+$/.test(r.id)).map(pickReq);
+  if (key === "SMETA") {
+    const out = SMETA.map(([std, clause, section, nc]) => { const r = reqs.find((x) => x.std === std && x.clause === clause); return r ? { ...pickReq(r), section, clause: nc } : null; }).filter(Boolean);
+    out.push({ section: "Business ethics", clause: "4.2", question: "Is there an anti-bribery policy known to all managers?", kw: "bribery ethics policy", legal_ref: "", source: "", needs_legal: false, needs_explanation: true });
+    return out;
+  }
+  return [];
 }

@@ -2028,5 +2028,467 @@
 "Quy trình thiếu và thừa đã được cập nhật cho đợt chuyển mã hàng mới.",
 "Na-update ang pamamaraan sa kulang at sobra para sa bagong style changeover.",
 "Prosedur kekurangan dan lebihan dikemas kini untuk pertukaran gaya baharu."
+],
+"Audit today": [
+"សវនកម្មថ្ងៃនេះ",
+"今天审核",
+"Đánh giá hôm nay",
+"Audit ngayon",
+"Audit hari ini"
+],
+"Audit in": [
+"សវនកម្មក្នុងរយៈពេល",
+"距离审核还有",
+"Đánh giá sau",
+"Audit sa loob ng",
+"Audit dalam"
+],
+"day": [
+"ថ្ងៃ",
+"天",
+"ngày",
+"araw",
+"hari"
+],
+"days": [
+"ថ្ងៃ",
+"天",
+"ngày",
+"araw",
+"hari"
+],
+"Audited": [
+"បានធ្វើសវនកម្ម",
+"已审核",
+"Đã đánh giá",
+"Na-audit",
+"Diaudit"
+],
+"day ago": [
+"ថ្ងៃមុន",
+"天前",
+"ngày trước",
+"araw na ang nakalipas",
+"hari lalu"
+],
+"days ago": [
+"ថ្ងៃមុន",
+"天前",
+"ngày trước",
+"araw na ang nakalipas",
+"hari lalu"
+],
+"Search the library…": [
+"ស្វែងរកក្នុងបណ្ណាល័យ…",
+"搜索文件库…",
+"Tìm trong thư viện…",
+"Maghanap sa library…",
+"Cari dalam pustaka…"
+],
+"Attach from Library": [
+"ភ្ជាប់ពីបណ្ណាល័យ",
+"从文件库附加",
+"Đính kèm từ thư viện",
+"Ilakip mula sa Library",
+"Lampirkan dari pustaka"
+],
+"Reviewer": [
+"អ្នកពិនិត្យ",
+"审核人",
+"Người xem xét",
+"Tagasuri",
+"Penyemak"
+],
+"Status": [
+"ស្ថានភាព",
+"状态",
+"Trạng thái",
+"Katayuan",
+"Status"
+],
+"History": [
+"ប្រវត្តិ",
+"历史记录",
+"Lịch sử",
+"Kasaysayan",
+"Sejarah"
+],
+"No changes yet": [
+"មិនទាន់មានការផ្លាស់ប្តូរ",
+"暂无更改",
+"Chưa có thay đổi",
+"Wala pang pagbabago",
+"Belum ada perubahan"
+],
+"Fix all": [
+"កែទាំងអស់",
+"全部修复",
+"Sửa tất cả",
+"Ayusin lahat",
+"Baiki semua"
+],
+"fixed": [
+"បានកែ",
+"已修复",
+"đã sửa",
+"naayos",
+"dibaiki"
+],
+"Fixed": [
+"បានកែ",
+"已修复",
+"Đã sửa",
+"Naayos",
+"Dibaiki"
+],
+"Open the full requirement": [
+"បើកតម្រូវការពេញលេញ",
+"打开完整要求",
+"Mở toàn bộ yêu cầu",
+"Buksan ang buong kinakailangan",
+"Buka keperluan penuh"
+],
+"Corrective action": [
+"វិធានការកែតម្រូវ",
+"纠正措施",
+"Hành động khắc phục",
+"Pagwawasto",
+"Tindakan pembetulan"
+],
+"Close the NC (corrective action done)": [
+"បិទ NC (បានអនុវត្តវិធានការកែតម្រូវ)",
+"关闭不符合项（已完成纠正）",
+"Đóng NC (đã khắc phục)",
+"Isara ang NC (tapos na ang pagwawasto)",
+"Tutup NC (tindakan pembetulan selesai)"
+],
+"Save & next": [
+"រក្សាទុក និងបន្ទាប់",
+"保存并下一项",
+"Lưu & tiếp",
+"I-save at susunod",
+"Simpan & seterusnya"
+],
+"Save & finish": [
+"រក្សាទុក និងបញ្ចប់",
+"保存并完成",
+"Lưu & hoàn tất",
+"I-save at tapusin",
+"Simpan & selesai"
+],
+"Skip": [
+"រំលង",
+"跳过",
+"Bỏ qua",
+"Laktawan",
+"Langkau"
+],
+"of": [
+"ក្នុងចំណោម",
+"/",
+"trên",
+"sa",
+"daripada"
+],
+"AI evidence check": [
+"ការពិនិត្យភស្តុតាងដោយ AI",
+"AI 证据检查",
+"Kiểm tra bằng chứng AI",
+"AI na pagsusuri ng ebidensya",
+"Semakan bukti AI"
+],
+"Checking": [
+"កំពុងពិនិត្យ",
+"正在检查",
+"Đang kiểm tra",
+"Sinusuri",
+"Menyemak"
+],
+"verified": [
+"បានផ្ទៀងផ្ទាត់",
+"已验证",
+"đã xác minh",
+"na-verify",
+"disahkan"
+],
+"need attention": [
+"ត្រូវយកចិត្តទុកដាក់",
+"需关注",
+"cần chú ý",
+"kailangang asikasuhin",
+"perlu perhatian"
+],
+"Not about this requirement": [
+"មិនទាក់ទងនឹងតម្រូវការនេះ",
+"与此要求无关",
+"Không liên quan yêu cầu này",
+"Hindi tungkol sa kinakailangang ito",
+"Bukan berkaitan keperluan ini"
+],
+"No evidence attached": [
+"គ្មានភស្តុតាងភ្ជាប់",
+"未附证据",
+"Chưa đính kèm bằng chứng",
+"Walang nakalakip na ebidensya",
+"Tiada bukti dilampirkan"
+],
+"Done": [
+"រួចរាល់",
+"完成",
+"Xong",
+"Tapos",
+"Selesai"
+],
+"Template": [
+"គំរូ",
+"模板",
+"Mẫu",
+"Template",
+"Templat"
+],
+"requirements will be added": [
+"តម្រូវការនឹងត្រូវបន្ថែម",
+"项要求将被添加",
+"yêu cầu sẽ được thêm",
+"kinakailangan ang idadagdag",
+"keperluan akan ditambah"
+],
+"Audit name": [
+"ឈ្មោះសវនកម្ម",
+"审核名称",
+"Tên cuộc đánh giá",
+"Pangalan ng audit",
+"Nama audit"
+],
+"Audit date": [
+"កាលបរិច្ឆេទសវនកម្ម",
+"审核日期",
+"Ngày đánh giá",
+"Petsa ng audit",
+"Tarikh audit"
+],
+"Create audit": [
+"បង្កើតសវនកម្ម",
+"创建审核",
+"Tạo cuộc đánh giá",
+"Gumawa ng audit",
+"Cipta audit"
+],
+"Add a requirement": [
+"បន្ថែមតម្រូវការ",
+"添加一项要求",
+"Thêm một yêu cầu",
+"Magdagdag ng kinakailangan",
+"Tambah satu keperluan"
+],
+"Add requirement": [
+"បន្ថែមតម្រូវការ",
+"添加要求",
+"Thêm yêu cầu",
+"Idagdag ang kinakailangan",
+"Tambah keperluan"
+],
+"Clear filter": [
+"សម្អាតតម្រង",
+"清除筛选",
+"Xóa bộ lọc",
+"I-clear ang filter",
+"Kosongkan penapis"
+],
+"Files": [
+"ឯកសារ",
+"文件",
+"Tệp",
+"Mga file",
+"Fail"
+],
+"Fix": [
+"កែ",
+"修复",
+"Sửa",
+"Ayusin",
+"Baiki"
+],
+"✓ Nothing here": [
+"✓ គ្មានអ្វីនៅទីនេះ",
+"✓ 暂无内容",
+"✓ Không có gì",
+"✓ Walang laman",
+"✓ Tiada apa-apa"
+],
+"Import Excel (.xlsx / .csv)": [
+"នាំចូល Excel (.xlsx / .csv)",
+"导入 Excel（.xlsx / .csv）",
+"Nhập Excel (.xlsx / .csv)",
+"Mag-import ng Excel (.xlsx / .csv)",
+"Import Excel (.xlsx / .csv)"
+],
+"Download Excel template": [
+"ទាញយកគំរូ Excel",
+"下载 Excel 模板",
+"Tải mẫu Excel",
+"I-download ang Excel template",
+"Muat turun templat Excel"
+],
+"Reset demo data": [
+"កំណត់ទិន្នន័យសាកល្បងឡើងវិញ",
+"重置演示数据",
+"Đặt lại dữ liệu demo",
+"I-reset ang demo data",
+"Set semula data demo"
+],
+"Click any number, bar, problem or section to see its requirements, then Fix them one by one or with Fix all.": [
+"ចុចលេខ របារ បញ្ហា ឬផ្នែកណាមួយ ដើម្បីមើលតម្រូវការរបស់វា បន្ទាប់មកកែម្តងមួយៗ ឬប្រើ កែទាំងអស់។",
+"点击任意数字、进度条、问题或章节即可查看相关要求，然后逐项修复或使用“全部修复”。",
+"Bấm vào bất kỳ số, thanh, vấn đề hoặc phần nào để xem các yêu cầu, rồi sửa từng mục hoặc dùng Sửa tất cả.",
+"I-click ang anumang numero, bar, problema o seksyon para makita ang mga kinakailangan, saka ayusin isa-isa o gamit ang Ayusin lahat.",
+"Klik mana-mana nombor, bar, masalah atau seksyen untuk melihat keperluannya, kemudian baiki satu demi satu atau dengan Baiki semua."
+],
+"No requirements yet — add them with Edit Audit": [
+"មិនទាន់មានតម្រូវការ — បន្ថែមតាម កែសវនកម្ម",
+"暂无要求——请通过“编辑审核”添加",
+"Chưa có yêu cầu — thêm bằng Sửa cuộc đánh giá",
+"Wala pang kinakailangan — idagdag gamit ang Edit Audit",
+"Belum ada keperluan — tambah melalui Edit Audit"
+],
+"complete, not verified": [
+"រួចរាល់ មិនទាន់ផ្ទៀងផ្ទាត់",
+"完成但未验证",
+"hoàn thành, chưa xác minh",
+"kumpleto, hindi pa na-verify",
+"lengkap, belum disahkan"
+],
+"no attachment": [
+"គ្មានឯកសារភ្ជាប់",
+"无附件",
+"không có tệp đính kèm",
+"walang lakip",
+"tiada lampiran"
+],
+"out of date, no legal reference, no explanation, no source, needs review": [
+"ហួសសុពលភាព គ្មានឯកសារយោងច្បាប់ គ្មានការពន្យល់ គ្មានប្រភព ត្រូវពិនិត្យ",
+"已过期、无法律依据、无说明、无来源、待审核",
+"hết hạn, chưa có căn cứ pháp lý, chưa giải thích, chưa có nguồn, cần xem xét",
+"luma, walang legal na batayan, walang paliwanag, walang sanggunian, kailangang suriin",
+"tamat tempoh, tiada rujukan undang-undang, tiada penjelasan, tiada sumber, perlu semakan"
+],
+"Each requirement is counted once, under its most serious problem. Fix one problem and the requirement moves to the next one, or to Complete.": [
+"តម្រូវការនីមួយៗរាប់តែម្តង ក្រោមបញ្ហាធ្ងន់ធ្ងរបំផុតរបស់វា។ កែបញ្ហាមួយ តម្រូវការនឹងផ្លាស់ទៅបញ្ហាបន្ទាប់ ឬទៅ រួចរាល់។",
+"每项要求只按其最严重的问题计数一次。修复一个问题后，该要求会转到下一个问题或变为“完成”。",
+"Mỗi yêu cầu chỉ được tính một lần, theo vấn đề nghiêm trọng nhất. Sửa một vấn đề thì yêu cầu chuyển sang vấn đề tiếp theo, hoặc sang Hoàn thành.",
+"Isang beses lang binibilang ang bawat kinakailangan, sa pinakamabigat nitong problema. Ayusin ang isa at lilipat ito sa susunod, o sa Kumpleto.",
+"Setiap keperluan dikira sekali sahaja, di bawah masalah paling serius. Baiki satu masalah dan keperluan berpindah ke masalah seterusnya, atau ke Lengkap."
+],
+"All requirements": [
+"តម្រូវការទាំងអស់",
+"全部要求",
+"Tất cả yêu cầu",
+"Lahat ng kinakailangan",
+"Semua keperluan"
+],
+"Puts the Control Audit Document demo back to its starting data: uploaded files, new audits, messages and edits are removed. A backup copy of the current data is kept first.": [
+"ដាក់ការបង្ហាញ គ្រប់គ្រងឯកសារសវនកម្ម ត្រឡប់ទៅទិន្នន័យដើមវិញ៖ ឯកសារដែលបានផ្ទុកឡើង សវនកម្មថ្មី សារ និងការកែប្រែនឹងត្រូវលុប។ ច្បាប់ចម្លងបម្រុងនៃទិន្នន័យបច្ចុប្បន្នត្រូវបានរក្សាទុកជាមុន។",
+"将“审核文件管理”演示恢复为初始数据：上传的文件、新建的审核、消息和修改都会被移除。系统会先保留当前数据的备份。",
+"Đưa bản demo Kiểm soát tài liệu đánh giá về dữ liệu ban đầu: tệp đã tải lên, cuộc đánh giá mới, tin nhắn và chỉnh sửa sẽ bị xóa. Bản sao lưu dữ liệu hiện tại được giữ trước.",
+"Ibinabalik ang demo ng Kontrol ng Dokumento ng Audit sa simulang data: aalisin ang mga in-upload na file, bagong audit, mensahe at pagbabago. May backup muna ng kasalukuyang data.",
+"Mengembalikan demo Kawalan Dokumen Audit kepada data asal: fail dimuat naik, audit baharu, mesej dan suntingan dibuang. Salinan sandaran data semasa disimpan dahulu."
+],
+"Demo data restored": [
+"ទិន្នន័យសាកល្បងត្រូវបានស្តារ",
+"演示数据已恢复",
+"Đã khôi phục dữ liệu demo",
+"Naibalik ang demo data",
+"Data demo dipulihkan"
+],
+"Could not reset — try again": [
+"មិនអាចកំណត់ឡើងវិញបាន — សូមព្យាយាមម្តងទៀត",
+"无法重置——请重试",
+"Không thể đặt lại — thử lại",
+"Hindi ma-reset — subukang muli",
+"Tidak dapat set semula — cuba lagi"
+],
+"No rows found — use the Excel template": [
+"រកមិនឃើញជួរ — សូមប្រើគំរូ Excel",
+"未找到数据行——请使用 Excel 模板",
+"Không tìm thấy dòng — dùng mẫu Excel",
+"Walang nakitang row — gamitin ang Excel template",
+"Tiada baris ditemui — guna templat Excel"
+],
+"Could not read that file — use the Excel template": [
+"មិនអាចអានឯកសារនោះបាន — សូមប្រើគំរូ Excel",
+"无法读取该文件——请使用 Excel 模板",
+"Không đọc được tệp — dùng mẫu Excel",
+"Hindi mabasa ang file — gamitin ang Excel template",
+"Tidak dapat membaca fail — guna templat Excel"
+],
+"SMETA 4-pillar ethical trade audit": [
+"សវនកម្មពាណិជ្ជកម្មក្រមសីលធម៌ SMETA ៤ សសរស្តម្ភ",
+"SMETA 四支柱道德贸易审核",
+"Đánh giá thương mại có đạo đức SMETA 4 trụ cột",
+"SMETA 4-pillar ethical trade audit",
+"Audit perdagangan beretika SMETA 4 tonggak"
+],
+"Custom audit": [
+"សវនកម្មផ្ទាល់ខ្លួន",
+"自定义审核",
+"Đánh giá tùy chỉnh",
+"Custom na audit",
+"Audit tersuai"
+],
+"Custom": [
+"ផ្ទាល់ខ្លួន",
+"自定义",
+"Tùy chỉnh",
+"Custom",
+"Tersuai"
+],
+"Labour standards": [
+"ស្តង់ដារការងារ",
+"劳工标准",
+"Tiêu chuẩn lao động",
+"Mga pamantayan sa paggawa",
+"Standard buruh"
+],
+"Health & safety": [
+"សុខភាព និងសុវត្ថិភាព",
+"健康与安全",
+"Sức khỏe & an toàn",
+"Kalusugan at kaligtasan",
+"Kesihatan & keselamatan"
+],
+"Environment": [
+"បរិស្ថាន",
+"环境",
+"Môi trường",
+"Kapaligiran",
+"Alam sekitar"
+],
+"Business ethics": [
+"ក្រមសីលធម៌អាជីវកម្ម",
+"商业道德",
+"Đạo đức kinh doanh",
+"Etika sa negosyo",
+"Etika perniagaan"
+],
+"General": [
+"ទូទៅ",
+"通用",
+"Chung",
+"Pangkalahatan",
+"Umum"
+],
+"Imported": [
+"បាននាំចូល",
+"已导入",
+"Đã nhập",
+"Na-import",
+"Diimport"
+],
+"Is there an anti-bribery policy known to all managers?": [
+"តើមានគោលនយោបាយប្រឆាំងការសូកប៉ាន់ ដែលអ្នកគ្រប់គ្រងទាំងអស់ដឹងឬទេ?",
+"是否有所有管理人员都知晓的反贿赂政策？",
+"Có chính sách chống hối lộ mà mọi quản lý đều biết không?",
+"May patakaran ba laban sa suhol na alam ng lahat ng manager?",
+"Adakah terdapat dasar anti-rasuah yang diketahui semua pengurus?"
 ]
 }
