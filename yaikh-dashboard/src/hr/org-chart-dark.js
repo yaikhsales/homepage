@@ -8,7 +8,7 @@
  */
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Receipt, UserRound, CalendarX2, ChevronRight, Plus, Minus } from "lucide-react";
-import { layout, BAND_KM } from "../yhr/org-tree";
+import { layout, BAND_KM, BAND_SHORT } from "../yhr/org-tree";
 import { initials, titleOf, LABEL } from "../yhr/org-chart-kit";
 
 export const DIMS = { BW: 132, BH: 92, SH: 34, SG: 3, SP: 5, GX: 12, TG: 30, LEFT: 0, TOP: 12 };
@@ -40,7 +40,7 @@ const Avatar = ({ p, ring, size = 34, dot }) => (
  * Ref: { zoomIn, zoomOut, fit }.
  */
 const OrgChartDark = forwardRef(function OrgChartDark({ t, focus, side, fold, collapsed, onToggle, byNo, isHit, q, statusOf, onPerson, onQuick, onUnfold, footer, deptLabel }, ref) {
-  const L = useMemo(() => (t ? layout(t, focus, { fold, collapsed, side, dims: DIMS }) : null), [t, focus, fold, collapsed, side]);
+  const L = useMemo(() => (t ? layout(t, focus, { fold, collapsed, side, dims: DIMS, maxRows: 5 }) : null), [t, focus, fold, collapsed, side]);
   const wrap = useRef(null);
   const [view, setView] = useState({ k: 0, x: 0, y: 0 });
   const [hover, setHover] = useState(null);
@@ -75,9 +75,9 @@ const OrgChartDark = forwardRef(function OrgChartDark({ t, focus, side, fold, co
     const n = L.all.find((m) => (m.kind === "box" && hitP(m.id)) || ((m.kind === "stack" || m.kind === "group") && m.ids.some(hitP)));
     if (!n) return;
     const k = 1.1;
-    let cy = n.y + (n.h || BH) / 2;
-    if (n.kind === "stack") { const i = n.ids.findIndex(hitP); cy = n.y + SP + i * (SH + SG) + SH / 2; }
-    setView({ k, x: RAIL + (w.clientWidth - RAIL) / 2 - (n.cx) * k, y: w.clientHeight / 2 - cy * k });
+    let cy = n.y + (n.h || BH) / 2, cx = n.cx;
+    if (n.kind === "stack") { const i = n.ids.findIndex(hitP); const r = i % (n.rows || n.ids.length), c = Math.floor(i / (n.rows || n.ids.length)); cy = n.y + SP + r * (SH + SG) + SH / 2; cx = n.x + SP + c * (BW + SG) + BW / 2; }
+    setView({ k, x: RAIL + (w.clientWidth - RAIL) / 2 - cx * k, y: w.clientHeight / 2 - cy * k });
   }, [q, L]); // eslint-disable-line react-hooks/exhaustive-deps
   // wheel = zoom at the cursor (non-passive so the page does not scroll)
   useEffect(() => {
@@ -179,8 +179,8 @@ const OrgChartDark = forwardRef(function OrgChartDark({ t, focus, side, fold, co
           <div key={b.level} className="absolute left-0 right-0 border-b border-white/5 pointer-events-none" style={{ top, height: h, background: st.bg }}>
             <div className={`absolute left-0 top-0 bottom-0 w-[3px] ${st.bar}`} />
             <div className="absolute left-0 top-0 bottom-0 flex flex-col justify-center pl-3 pr-2 bg-[#0b1222]/80 border-r border-white/5" style={{ width: RAIL }}>
-              <div className={`text-[10px] font-black uppercase tracking-wider leading-tight ${st.text}`}>{st.name}</div>
-              <div className="text-[9px] text-slate-500 leading-tight mt-0.5">{BAND_KM[b.level]}</div>
+              <div className={`text-[10px] font-black uppercase tracking-wider leading-tight ${st.text}`}>{h < 46 ? BAND_SHORT[b.level] : st.name}</div>
+              {h >= 30 && <div className="text-[9px] text-slate-500 leading-tight mt-0.5">{BAND_KM[b.level]}</div>}
             </div>
           </div>
         );
@@ -197,7 +197,7 @@ const OrgChartDark = forwardRef(function OrgChartDark({ t, focus, side, fold, co
         {L.all.map((n, i) => {
           const pos = { left: n.x, top: n.y, width: n.bw, position: "absolute" };
           if (n.kind === "group") return <div key="gms" className="flex gap-2 rounded-2xl bg-orange-500/[0.06] border border-orange-400/20 p-1.5 -m-1.5" style={{ ...pos, width: n.bw + 12, height: BH + 12 }}>{n.ids.map((id) => <div key={id} style={{ width: BW, height: BH }}>{Card({ id, level: n.level })}</div>)}</div>;
-          if (n.kind === "stack") return <div key={`s${i}`} className="rounded-xl border border-white/10 bg-slate-900/80 flex flex-col" style={{ ...pos, padding: SP, gap: SG }}>{n.folded ? Folded({ n }) : n.ids.map((id) => <React.Fragment key={id}>{Row({ id, level: n.level })}</React.Fragment>)}</div>;
+          if (n.kind === "stack") return <div key={`s${i}`} className="rounded-xl border border-white/10 bg-slate-900/80 grid" style={{ ...pos, padding: SP, gap: SG, gridTemplateColumns: `repeat(${n.cols || 1}, ${BW}px)`, gridAutoFlow: "column", gridTemplateRows: `repeat(${n.rows || 1}, ${SH}px)` }}>{n.folded ? Folded({ n }) : n.ids.map((id) => <React.Fragment key={id}>{Row({ id, level: n.level })}</React.Fragment>)}</div>;
           return <div key={n.id} style={{ ...pos, height: BH }}>{Card({ id: n.id, level: n.level, hidden: n.hidden })}</div>;
         })}
       </div>

@@ -1,35 +1,254 @@
 {
-"Good morning": ["អរុណសួស្តី", "早上好", "Chào buổi sáng", "Magandang umaga", "Selamat pagi"],
-"Good afternoon": ["ទិវាសួស្តី", "下午好", "Chào buổi chiều", "Magandang hapon", "Selamat petang"],
-"Good evening": ["សាយ័ណ្ហសួស្តី", "晚上好", "Chào buổi tối", "Magandang gabi", "Selamat malam"],
-"Switch user": ["ប្តូរអ្នកប្រើ", "切换用户", "Đổi người dùng", "Palitan ang user", "Tukar pengguna"],
-"Approvals": ["ការអនុម័ត", "审批", "Phê duyệt", "Mga pag-apruba", "Kelulusan"],
-"HR PA": ["ជំនួយការ HR", "HR 助理", "Trợ lý HR", "HR PA", "PA HR"],
-"Find a person or job title…": ["ស្វែងរកមនុស្ស ឬមុខតំណែង…", "查找人员或职位…", "Tìm người hoặc chức danh…", "Maghanap ng tao o posisyon…", "Cari orang atau jawatan…"],
-"Whole company": ["ក្រុមហ៊ុនទាំងមូល", "全公司", "Toàn công ty", "Buong kumpanya", "Seluruh syarikat"],
-"Administration": ["រដ្ឋបាល", "行政", "Hành chính", "Administrasyon", "Pentadbiran"],
-"Operations": ["ប្រតិបត្តិការ", "运营", "Vận hành", "Operasyon", "Operasi"],
-"Show staff": ["បង្ហាញបុគ្គលិក", "显示员工", "Hiện nhân viên", "Ipakita ang staff", "Tunjuk kakitangan"],
-"Fold staff": ["បត់បុគ្គលិក", "收起员工", "Thu gọn nhân viên", "Itupi ang staff", "Lipat kakitangan"],
-"Fit": ["សមល្មម", "适应", "Vừa khít", "Ikasya", "Muat"],
-"General Management & Directors": ["គណៈគ្រប់គ្រងទូទៅ និងនាយក", "总经理与董事", "Ban giám đốc", "Pangkalahatang Pamamahala at mga Direktor", "Pengurusan Am & Pengarah"],
-"Management": ["ការគ្រប់គ្រង", "管理层", "Quản lý", "Pamamahala", "Pengurusan"],
-"Supervisory": ["អ្នកត្រួតពិនិត្យ", "主管层", "Giám sát", "Superbisor", "Penyeliaan"],
-"Leader": ["ប្រធានក្រុម", "组长", "Tổ trưởng", "Lider", "Ketua"],
-"Staff": ["បុគ្គលិក", "员工", "Nhân viên", "Staff", "Kakitangan"],
-"Worker": ["កម្មករ", "工人", "Công nhân", "Manggagawa", "Pekerja"],
-"people": ["នាក់", "人", "người", "tao", "orang"],
-"Present": ["វត្តមាន", "在岗", "Có mặt", "Naroroon", "Hadir"],
-"On leave": ["ឈប់សម្រាក", "请假", "Nghỉ phép", "Naka-leave", "Bercuti"],
-"Absent": ["អវត្តមាន", "缺勤", "Vắng mặt", "Absent", "Tidak hadir"],
-"Payslip": ["បង្កាន់ដៃប្រាក់ខែ", "工资单", "Phiếu lương", "Payslip", "Slip gaji"],
-"Profile": ["ប្រវត្តិរូប", "档案", "Hồ sơ", "Profile", "Profil"],
-"Leave": ["ច្បាប់ឈប់សម្រាក", "请假", "Nghỉ phép", "Leave", "Cuti"],
-"show": ["បង្ហាញ", "显示", "hiện", "ipakita", "tunjuk"],
-"Headcount": ["ចំនួនបុគ្គលិក", "人数", "Số lượng nhân sự", "Bilang ng tauhan", "Bilangan pekerja"],
-"New joiners": ["បុគ្គលិកថ្មី", "新员工", "Nhân viên mới", "Mga bagong sali", "Pekerja baharu"],
-"Attendance": ["វត្តមាន", "出勤", "Chuyên cần", "Attendance", "Kehadiran"],
-"Training gaps": ["ចន្លោះការបណ្តុះបណ្តាល", "培训缺口", "Thiếu đào tạo", "Kakulangan sa training", "Jurang latihan"],
-"Late today": ["មកយឺតថ្ងៃនេះ", "今天迟到", "Đi muộn hôm nay", "Late ngayon", "Lewat hari ini"],
-"Loading…": ["កំពុងផ្ទុក…", "加载中…", "Đang tải…", "Naglo-load…", "Memuatkan…"]
+"Good morning": [
+"អរុណសួស្តី",
+"早上好",
+"Chào buổi sáng",
+"Magandang umaga",
+"Selamat pagi"
+],
+"Good afternoon": [
+"ទិវាសួស្តី",
+"下午好",
+"Chào buổi chiều",
+"Magandang hapon",
+"Selamat petang"
+],
+"Good evening": [
+"សាយ័ណ្ហសួស្តី",
+"晚上好",
+"Chào buổi tối",
+"Magandang gabi",
+"Selamat malam"
+],
+"Switch user": [
+"ប្តូរអ្នកប្រើ",
+"切换用户",
+"Đổi người dùng",
+"Palitan ang user",
+"Tukar pengguna"
+],
+"Approvals": [
+"ការអនុម័ត",
+"审批",
+"Phê duyệt",
+"Mga pag-apruba",
+"Kelulusan"
+],
+"HR PA": [
+"ជំនួយការ HR",
+"HR 助理",
+"Trợ lý HR",
+"HR PA",
+"PA HR"
+],
+"Find a person or job title…": [
+"ស្វែងរកមនុស្ស ឬមុខតំណែង…",
+"查找人员或职位…",
+"Tìm người hoặc chức danh…",
+"Maghanap ng tao o posisyon…",
+"Cari orang atau jawatan…"
+],
+"Whole company": [
+"ក្រុមហ៊ុនទាំងមូល",
+"全公司",
+"Toàn công ty",
+"Buong kumpanya",
+"Seluruh syarikat"
+],
+"Administration": [
+"រដ្ឋបាល",
+"行政",
+"Hành chính",
+"Administrasyon",
+"Pentadbiran"
+],
+"Operations": [
+"ប្រតិបត្តិការ",
+"运营",
+"Vận hành",
+"Operasyon",
+"Operasi"
+],
+"Show staff": [
+"បង្ហាញបុគ្គលិក",
+"显示员工",
+"Hiện nhân viên",
+"Ipakita ang staff",
+"Tunjuk kakitangan"
+],
+"Fold staff": [
+"បត់បុគ្គលិក",
+"收起员工",
+"Thu gọn nhân viên",
+"Itupi ang staff",
+"Lipat kakitangan"
+],
+"Fit": [
+"សមល្មម",
+"适应",
+"Vừa khít",
+"Ikasya",
+"Muat"
+],
+"General Management & Directors": [
+"គណៈគ្រប់គ្រងទូទៅ និងនាយក",
+"总经理与董事",
+"Ban giám đốc",
+"Pangkalahatang Pamamahala at mga Direktor",
+"Pengurusan Am & Pengarah"
+],
+"Management": [
+"ការគ្រប់គ្រង",
+"管理层",
+"Quản lý",
+"Pamamahala",
+"Pengurusan"
+],
+"Supervisory": [
+"អ្នកត្រួតពិនិត្យ",
+"主管层",
+"Giám sát",
+"Superbisor",
+"Penyeliaan"
+],
+"Leader": [
+"ប្រធានក្រុម",
+"组长",
+"Tổ trưởng",
+"Lider",
+"Ketua"
+],
+"Staff": [
+"បុគ្គលិក",
+"员工",
+"Nhân viên",
+"Staff",
+"Kakitangan"
+],
+"Worker": [
+"កម្មករ",
+"工人",
+"Công nhân",
+"Manggagawa",
+"Pekerja"
+],
+"people": [
+"នាក់",
+"人",
+"người",
+"tao",
+"orang"
+],
+"Present": [
+"វត្តមាន",
+"在岗",
+"Có mặt",
+"Naroroon",
+"Hadir"
+],
+"On leave": [
+"ឈប់សម្រាក",
+"请假",
+"Nghỉ phép",
+"Naka-leave",
+"Bercuti"
+],
+"Absent": [
+"អវត្តមាន",
+"缺勤",
+"Vắng mặt",
+"Absent",
+"Tidak hadir"
+],
+"Payslip": [
+"បង្កាន់ដៃប្រាក់ខែ",
+"工资单",
+"Phiếu lương",
+"Payslip",
+"Slip gaji"
+],
+"Profile": [
+"ប្រវត្តិរូប",
+"档案",
+"Hồ sơ",
+"Profile",
+"Profil"
+],
+"Leave": [
+"ច្បាប់ឈប់សម្រាក",
+"请假",
+"Nghỉ phép",
+"Leave",
+"Cuti"
+],
+"show": [
+"បង្ហាញ",
+"显示",
+"hiện",
+"ipakita",
+"tunjuk"
+],
+"Headcount": [
+"ចំនួនបុគ្គលិក",
+"人数",
+"Số lượng nhân sự",
+"Bilang ng tauhan",
+"Bilangan pekerja"
+],
+"New joiners": [
+"បុគ្គលិកថ្មី",
+"新员工",
+"Nhân viên mới",
+"Mga bagong sali",
+"Pekerja baharu"
+],
+"Attendance": [
+"វត្តមាន",
+"出勤",
+"Chuyên cần",
+"Attendance",
+"Kehadiran"
+],
+"Training gaps": [
+"ចន្លោះការបណ្តុះបណ្តាល",
+"培训缺口",
+"Thiếu đào tạo",
+"Kakulangan sa training",
+"Jurang latihan"
+],
+"Late today": [
+"មកយឺតថ្ងៃនេះ",
+"今天迟到",
+"Đi muộn hôm nay",
+"Late ngayon",
+"Lewat hari ini"
+],
+"Loading…": [
+"កំពុងផ្ទុក…",
+"加载中…",
+"Đang tải…",
+"Naglo-load…",
+"Memuatkan…"
+],
+"GM & Dir.": [
+"គណៈគ្រប់គ្រង",
+"总经理",
+"Ban GĐ",
+"GM at Dir.",
+"GM & Pengarah"
+],
+"Mgmt": [
+"គ្រប់គ្រង",
+"管理",
+"Quản lý",
+"Pamamahala",
+"Pengurusan"
+],
+"Superv.": [
+"ត្រួតពិនិត្យ",
+"主管",
+"Giám sát",
+"Superb.",
+"Penyelia"
+]
 }

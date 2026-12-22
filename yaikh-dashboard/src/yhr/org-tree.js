@@ -106,8 +106,13 @@ export function layout(t, focus, opts = {}) {
   for (let i = chain.length - 1; i >= 0; i--) top = chain[i] === t.root && t.co.length ? gmGroup([top]) : { kind: "box", id: chain[i], level: lvOf(chain[i]), kids: [top] };
   const all = []; const q = [[top, null]];
   while (q.length) { const [n, p] = q.shift(); n.parent = p; all.push(n); for (const k of n.kids) q.push([k, n]); }
-  const hOf = (n) => (n.kind === "stack" ? (n.folded ? SH + 2 * SP : n.ids.length * SH + (n.ids.length - 1) * SG + 2 * SP) : n.kind === "group" ? BH + 12 : BH);
-  const wOf = (n) => (n.kind === "stack" ? BW + 2 * SP : n.kind === "group" ? n.ids.length * (BW + 8) + 4 : BW);
+  // opts.maxRows: a long stack wraps into columns of at most maxRows cards (n.cols, n.rows)
+  const MR = opts.maxRows || 0;
+  const colsOf = (n) => (MR && !n.folded && n.ids.length > MR ? Math.ceil(n.ids.length / MR) : 1);
+  const rowsOf = (n) => (n.folded ? 1 : Math.ceil(n.ids.length / colsOf(n)));
+  const hOf = (n) => (n.kind === "stack" ? rowsOf(n) * SH + (rowsOf(n) - 1) * SG + 2 * SP : n.kind === "group" ? BH + 12 : BH);
+  const wOf = (n) => (n.kind === "stack" ? colsOf(n) * BW + (colsOf(n) - 1) * SG + 2 * SP : n.kind === "group" ? n.ids.length * (BW + 8) + 4 : BW);
+  for (const n of all) if (n.kind === "stack") { n.cols = colsOf(n); n.rows = rowsOf(n); }
   const bs = Object.fromEntries(BAND.map((b) => [b, 0]));
   for (let it = 0; it < 40; it++) {
     for (const n of all) n.tier = Math.max(bs[n.level], n.parent ? n.parent.tier + 1 : 0);
