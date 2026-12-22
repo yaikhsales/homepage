@@ -49,7 +49,7 @@ async function bigBrain(question, history, lang) {
 }
 
 /* The factory today from the department records (no model): HR attendance + leave, Compliance overview. */
-async function snapshot(lang) {
+export async function snapshot(lang) {
   const first = (x, n = 1) => String(x?.text || "").replace(/\[Open → [^\]]*\]\([^)]*\)/g, "").split("\n").filter(Boolean).slice(0, n).join("\n");
   const [att, lv, comp] = await Promise.all([
     import("./HR-PA/hr-pa").then((m) => m.hrPaAnswer("Attendance today", [], "en")).catch(() => null),

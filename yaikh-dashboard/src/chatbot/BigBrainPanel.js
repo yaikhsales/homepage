@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { generateBossResponse, generateBossOrChat, getSkills } from "./gemini-api";
 import StillThinking from "./StillThinking";
 import { getPaPageContext } from "./page-context";
+import { snapshot as recordsSnapshot } from "./yai-general";
+import { langOf6 } from "./pa-skill-kit";
 
 /* Compact green Big Brain panel — drives the dashboard pages (Management
  * Dashboard / System Analysis / SOP) as a pop-up, not a full-screen takeover.
@@ -126,11 +128,24 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
       const context =
         `You are Yai (Big Brain) driving the "${page}" screen, across all 14 department agents. ` +
         `Answer about this screen and the factory from the reference data; warm, short, direct. Never invent numbers or PAs.`;
-      let reply = await generateBossResponse(text, history, "", { lang: L, page: ctx.page || page, facts });
-      if (reply == null) reply = await generateBossOrChat(text, "Big Brain", context, history, "");
+      // Khmer / Chinese: our own records snapshot shows within 3 s while Big Brain (the demo service's guard) answers;
+      // its answer then replaces the snapshot in place. No answer → the snapshot stays.
+      const ql = { km: "km", kh: "km", zh: "zh", ch: "zh" }[L] || langOf6(text);
+      const snapId = ql === "km" || ql === "zh" ? `snap-${Date.now()}` : null;
+      const bossP = generateBossResponse(text, history, "", { lang: L, page: ctx.page || page, facts });
+      if (snapId) {
+        const snap = await Promise.race([recordsSnapshot(ql).catch(() => null), new Promise((r) => setTimeout(() => r(null), 3000))]);
+        if (snap) setMessages((prev) => [...prev, { from: "bot", id: snapId, text: snap }]);
+      }
+      let reply = await bossP;
+      if (reply == null && !snapId) reply = await generateBossOrChat(text, "Big Brain", context, history, "");
       const parts = String(reply || "").split("\n\n").map((x) => x.trim()).filter(Boolean);
-      const bubbles = parts.length ? parts : [String(reply || "").trim()];
-      setMessages((prev) => [...prev, ...bubbles.map((x) => ({ from: "bot", text: x }))]);
+      const bubbles = (parts.length ? parts : [String(reply || "").trim()]).filter(Boolean).map((x) => ({ from: "bot", text: x }));
+      setMessages((prev) => {
+        const i = snapId ? prev.findIndex((m) => m.id === snapId) : -1;
+        if (i < 0) return bubbles.length ? [...prev, ...bubbles] : prev;
+        return bubbles.length ? [...prev.slice(0, i), ...bubbles, ...prev.slice(i + 1)] : prev;
+      });
     } catch {
       const oops = { en: "One moment — let me try that again.", km: "មួយភ្លែត — សូមសាកល្បងម្ដងទៀត។", zh: "稍等 — 我再试一次。" };
       setMessages((prev) => [...prev, { from: "bot", text: oops[L] || oops.en }]);

@@ -328,11 +328,18 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     const pageFacts = q.facts ? `THIS PAGE (${String(q.page || "").slice(0, 60)}):\n${String(q.facts).slice(0, 3000)}\n\n` : "";
     // Compliance questions (certificates, audits, CAP, inspections): the Compliance Module records go into FACTS
     // and the M4 answers first — the demo service does not have those records.
+    // Khmer / Chinese: straight to the demo service's boss/query — its guard answers from the records and translates
+    // the headline (1–6 s). Never the M4 queue here: a busy Gemma slot made km/zh wait ~48 s for the busy line.
+    if (lang === "km" || lang === "zh") {
+      const d = question ? await demoCall(path, body, t0, 12000, 1) : null;
+      if (d && /json/i.test(d.type)) return passThrough(d);
+      return json({ routed_to: [], answer: factoryHeadline(lang) || BUSY[lang], pa_answers: [], source: "records-only" });
+    }
     const compQ = COMPLIANCE_Q.test(question);
     const compFacts = compQ ? await complianceFacts() : "";
     const msgs = () => bigBrainMessages(question, hist, lang, `${pageFacts}${compFacts ? `${compFacts}\n\n` : ""}${bigBrainFacts()}`);
-    // The page's own figures, or a Khmer / Chinese question: the M4 with FACTS first (the demo service answers
-    // km/zh in English for now and does not see the page); otherwise the demo service first.
+    // The page's own figures or compliance records: the M4 with FACTS first (the demo service does not see them);
+    // otherwise the demo service first.
     const m4First = !!pageFacts || lang !== "en" || !!compFacts;
     let a = m4First && question && m4Configured() ? await askM4Twice(msgs(), t0, 25000) : null;
     if (!a) {
