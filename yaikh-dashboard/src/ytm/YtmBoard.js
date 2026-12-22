@@ -89,7 +89,7 @@ function AiSuggest({ s, mm }) {
       <div className="flex items-center gap-1.5 text-[12px] xl:text-[14px] font-bold tracking-[0.14em] uppercase text-fuchsia-300 leading-tight"><span className="text-[14px] xl:text-[16px]">✦</span>AI suggestion<span className="normal-case tracking-normal font-normal text-slate-500 text-[11px] xl:text-[12px]">· machines requested vs warehouse, not in use and changeovers</span></div>
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-4">
         {list.map((x) => (
-          <div key={x.sub} className="flex items-center gap-2 min-w-0 text-[12px] xl:text-[14px] leading-[1.55]">
+          <div key={x.sub} className="flex items-center gap-2 min-w-0 text-[12px] xl:text-[14px] leading-[1.45]">
             <span style={{ color: x.kind === "short" ? "#fb7185" : "#4ade80" }}>●</span>
             <span className="truncate" style={{ color: x.kind === "short" ? "#fecdd3" : "#bbf7d0" }} title={x.text}>{x.text}</span>
             {x.kind === "short" && <span className="ml-auto shrink-0 flex gap-1">

@@ -31,23 +31,23 @@ export function machineSuggestions(s, mm, t0) {
     let left = g.miss.length; const from = [];
     const firstNeed = Math.min(...g.miss.map((r) => r.need || r.at + D));
     const id = idle.filter((m) => m.sub === g.sub).length; const useIdle = Math.min(id, left);
-    if (useIdle) { left -= useIdle; from.push(`${useIdle} not in use`); }
+    if (useIdle) { left -= useIdle; from.push(`${useIdle} idle`); }
     plans.forEach((p) => {
       if (!left || p.date > firstNeed) return;
       const free = p.out.map((no) => byNo.get(no)).filter((m) => m && m.sub === g.sub).length; const use = Math.min(free, left);
-      if (use) { left -= use; from.push(`${use} from ${ln(p.line)} changeover (free ${dm(p.date)})`); }
+      if (use) { left -= use; from.push(`${use} ${ln(p.line)} changeover ${dm(p.date)}`); }
     });
-    const wh = g.picked ? `${g.picked} from warehouse, ` : "";
+    const wh = g.picked ? `${g.picked} warehouse, ` : "";
     if (left <= 0) { out.push({ kind: "ok", sub: g.sub, need: firstNeed, n: g.miss.length + g.picked, text: `Covered: ${g.miss.length + g.picked} × ${t} for ${wl} — ${wh}${from.join(" + ")}` }); return; }
     const days = Math.max(0, Math.round((firstNeed - t0) / D));
     const chronic = g.lines.size >= 3; // short on many lines → part of it is a lasting gap, worth buying
     const buy = chronic && left >= 2 ? Math.ceil(left / 2) : 0; const rent = left - buy;
-    const why = buy ? "lasting gap; rent for the style run" : days <= 3 ? "fast, 2–3 days" : "only for the style run";
+    const why = buy ? "lasting gap" : days <= 3 ? "fast, 2–3 days" : "style run only";
     const plan = (buy ? `Buy ${buy}` : "") + (buy && rent ? " + " : "") + (rent ? `Rent ${rent}` : "");
     const have = [wh.replace(/, $/, ""), ...from].filter(Boolean).join(" + ");
     const where = g.lines.size > 3 ? g.lines.size + " lines" : lines;
     out.push({ kind: "short", sub: g.sub, need: firstNeed, buy, rent, left, name: (SUB[g.sub] || {}).en || t,
-      text: `Short ${left} × ${t} by ${dm(firstNeed)} · ${where}${have ? " · after " + have : ""} → ${plan} (${why})` });
+      text: `Short ${left} × ${t} by ${dm(firstNeed)} · ${where}${have ? " · have " + have : ""} → ${plan} (${why})` });
   });
   const shorts = out.filter((x) => x.kind === "short").sort((a, b) => a.need - b.need).slice(0, 3);
   const oks = out.filter((x) => x.kind === "ok").sort((a, b) => a.need - b.need || b.n - a.n).slice(0, 5 - shorts.length);
