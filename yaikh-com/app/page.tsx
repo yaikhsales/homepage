@@ -2536,6 +2536,114 @@ const SC_ClusterBrain = (
   </div>
 );
 
+/* Steps 5–6 artwork: AI vision hardware (face-scan terminal + thermal camera)
+   and unmanned systems (drone + patrol robot), drawn as product-style SVGs. */
+const SC_ArtFaceScan = (
+  <svg viewBox="0 0 120 150" className="h-[118px] w-auto drop-shadow-md" role="img" aria-label="Face recognition camera terminal">
+    <defs>
+      <linearGradient id="scFsBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3b4252" /><stop offset="1" stopColor="#11151c" /></linearGradient>
+      <linearGradient id="scFsScreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0b2a4a" /><stop offset="1" stopColor="#06121f" /></linearGradient>
+      <linearGradient id="scFsPole" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#9aa3b2" /><stop offset=".5" stopColor="#e5e9f0" /><stop offset="1" stopColor="#8a93a3" /></linearGradient>
+    </defs>
+    <rect x="54" y="98" width="12" height="40" rx="3" fill="url(#scFsPole)" />
+    <ellipse cx="60" cy="140" rx="26" ry="6" fill="#4c566a" />
+    <ellipse cx="60" cy="138" rx="24" ry="5" fill="#d8dee9" />
+    <rect x="22" y="6" width="76" height="98" rx="12" fill="url(#scFsBody)" />
+    <circle cx="48" cy="15" r="3.2" fill="#1e293b" stroke="#64748b" strokeWidth="1" />
+    <circle cx="48" cy="15" r="1.3" fill="#38bdf8" />
+    <circle cx="72" cy="15" r="3.2" fill="#3f1d1d" stroke="#64748b" strokeWidth="1" />
+    <circle cx="72" cy="15" r="1.3" fill="#f87171" />
+    <rect x="29" y="23" width="62" height="70" rx="6" fill="url(#scFsScreen)" />
+    <g fill="none" stroke="#7dd3fc" strokeWidth="1.6" strokeLinecap="round">
+      <ellipse cx="60" cy="52" rx="11" ry="14" />
+      <path d="M44 86c2-9 9-13 16-13s14 4 16 13" />
+    </g>
+    <g stroke="#22c55e" strokeWidth="2.4" strokeLinecap="round" fill="none">
+      <path d="M41 34v-6h7M79 34v-6h-7M41 70v6h7M79 70v6h-7" />
+    </g>
+    <rect x="38" y="51" width="44" height="2" rx="1" fill="#22c55e" opacity=".85" />
+    <rect x="44" y="96" width="32" height="4" rx="2" fill="#22c55e" />
+  </svg>
+);
+
+const SC_ArtThermalCam = (
+  <svg viewBox="0 0 150 110" className="h-auto w-[108px] drop-shadow-md" role="img" aria-label="Infrared thermal AI camera">
+    <defs>
+      <linearGradient id="scTcBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#e5e7eb" /><stop offset="1" stopColor="#9ca3af" /></linearGradient>
+      <radialGradient id="scTcLens" cx=".4" cy=".35" r=".7"><stop offset="0" stopColor="#475569" /><stop offset=".6" stopColor="#0f172a" /><stop offset="1" stopColor="#020617" /></radialGradient>
+      <linearGradient id="scTcHeat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#1e3a8a" /><stop offset=".35" stopColor="#7c3aed" /><stop offset=".6" stopColor="#ef4444" /><stop offset=".8" stopColor="#f59e0b" /><stop offset="1" stopColor="#fde047" /></linearGradient>
+    </defs>
+    <path d="M18 92h26l6-20h-10z" fill="#9ca3af" />
+    <rect x="10" y="90" width="40" height="10" rx="3" fill="#6b7280" />
+    <rect x="36" y="58" width="12" height="20" rx="3" fill="#d1d5db" />
+    <path d="M30 22h92a10 10 0 0 1 10 10v8H24v-12a6 6 0 0 1 6-6z" fill="#f3f4f6" stroke="#9ca3af" strokeWidth="1" />
+    <rect x="24" y="30" width="104" height="34" rx="10" fill="url(#scTcBody)" stroke="#9ca3af" strokeWidth="1" />
+    <rect x="118" y="31" width="20" height="32" rx="8" fill="#111827" />
+    <circle cx="128" cy="47" r="12" fill="url(#scTcLens)" stroke="#374151" strokeWidth="2" />
+    <circle cx="124" cy="43" r="3" fill="#94a3b8" opacity=".7" />
+    <circle cx="114" cy="36" r="2" fill="#ef4444" />
+    <rect x="62" y="70" width="52" height="34" rx="4" fill="url(#scTcHeat)" stroke="#ffffff" strokeWidth="2" />
+    <ellipse cx="80" cy="84" rx="6" ry="8" fill="#fde047" opacity=".9" />
+    <path d="M70 104c2-8 6-11 10-11s8 3 10 11" fill="#f59e0b" opacity=".9" />
+  </svg>
+);
+
+const SC_ArtDrone = (
+  <svg viewBox="0 0 160 100" className="h-auto w-[112px] drop-shadow-md" role="img" aria-label="Industrial quadcopter drone">
+    <defs>
+      <linearGradient id="scDrBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4b5563" /><stop offset="1" stopColor="#111827" /></linearGradient>
+      <radialGradient id="scDrProp" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#94a3b8" stopOpacity=".55" /><stop offset="1" stopColor="#94a3b8" stopOpacity=".08" /></radialGradient>
+    </defs>
+    <g stroke="#1f2937" strokeWidth="5" strokeLinecap="round"><path d="M80 44L28 24M80 44l52-20M80 50L34 66M80 50l46 16" /></g>
+    {[[28, 22, 26], [132, 22, 26], [34, 64, 24], [126, 64, 24]].map(([cx, cy, rx], i) => (
+      <g key={i}>
+        <rect x={cx - 4} y={cy - 2} width="8" height="9" rx="2" fill="#374151" />
+        <ellipse cx={cx} cy={cy - 3} rx={rx} ry={rx / 4.2} fill="url(#scDrProp)" stroke="#cbd5e1" strokeWidth=".8" />
+        <path d={`M${cx - rx + 3} ${cy - 3}h${2 * rx - 6}`} stroke="#334155" strokeWidth="1.6" strokeLinecap="round" />
+      </g>
+    ))}
+    <path d="M60 40c4-8 36-8 40 0l4 10c-4 6-44 6-48 0z" fill="url(#scDrBody)" />
+    <rect x="68" y="40" width="24" height="4" rx="2" fill="#f97316" />
+    <circle cx="61" cy="46" r="1.8" fill="#22c55e" /><circle cx="99" cy="46" r="1.8" fill="#ef4444" />
+    <rect x="76" y="56" width="8" height="5" fill="#374151" />
+    <rect x="70" y="60" width="20" height="14" rx="5" fill="#1f2937" />
+    <circle cx="80" cy="67" r="5" fill="#0f172a" stroke="#64748b" strokeWidth="1.2" />
+    <circle cx="78.5" cy="65.5" r="1.4" fill="#93c5fd" />
+    <path d="M64 56l-6 22h-8M96 56l6 22h8" stroke="#374151" strokeWidth="3" fill="none" strokeLinecap="round" />
+  </svg>
+);
+
+const SC_ArtPatrolRobot = (
+  <svg viewBox="0 0 100 150" className="h-[132px] w-auto drop-shadow-md" role="img" aria-label="Security patrol robot">
+    <defs>
+      <linearGradient id="scPrShell" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#cbd5e1" /><stop offset=".45" stopColor="#ffffff" /><stop offset="1" stopColor="#94a3b8" /></linearGradient>
+      <linearGradient id="scPrVisor" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#0f172a" /><stop offset=".5" stopColor="#1e293b" /><stop offset="1" stopColor="#020617" /></linearGradient>
+      <radialGradient id="scPrDome" cx=".4" cy=".3" r=".8"><stop offset="0" stopColor="#64748b" /><stop offset="1" stopColor="#0f172a" /></radialGradient>
+    </defs>
+    <ellipse cx="50" cy="144" rx="38" ry="5" fill="#000" opacity=".15" />
+    <path d="M50 8a10 10 0 0 1 10 10v4H40v-4A10 10 0 0 1 50 8z" fill="url(#scPrDome)" />
+    <rect x="44" y="12" width="12" height="3" rx="1.5" fill="#38bdf8" />
+    <path d="M30 26c0-6 9-8 20-8s20 2 20 8l8 92c0 8-12 14-28 14s-28-6-28-14z" fill="url(#scPrShell)" stroke="#94a3b8" strokeWidth="1" />
+    <path d="M31 36c6-3 13-4 19-4s13 1 19 4l1 14c-6 3-13 4-20 4s-14-1-20-4z" fill="url(#scPrVisor)" />
+    <circle cx="42" cy="43" r="3" fill="#0ea5e9" /><circle cx="58" cy="43" r="3" fill="#0ea5e9" />
+    <circle cx="50" cy="44" r="4.5" fill="#020617" stroke="#475569" strokeWidth="1" />
+    <circle cx="49" cy="43" r="1.3" fill="#93c5fd" />
+    <path d="M28 70c7 3 14 4 22 4s15-1 22-4" stroke="#2563eb" strokeWidth="4" fill="none" strokeLinecap="round" />
+    <rect x="40" y="84" width="20" height="12" rx="2" fill="#1e3a8a" />
+    <path d="M44 88h12M44 92h8" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M24 112c8 4 17 5 26 5s18-1 26-5" stroke="#f97316" strokeWidth="3" fill="none" strokeLinecap="round" />
+    <rect x="18" y="124" width="64" height="12" rx="6" fill="#334155" />
+    {[28, 50, 72].map((x) => <g key={x}><circle cx={x} cy="138" r="7" fill="#111827" /><circle cx={x} cy="138" r="3" fill="#6b7280" /></g>)}
+  </svg>
+);
+
+const SC_ArtVision = (
+  <div className="flex flex-col items-center justify-center gap-2">{SC_ArtFaceScan}{SC_ArtThermalCam}</div>
+);
+const SC_ArtUnmanned = (
+  <div className="flex flex-col items-center justify-center gap-2">{SC_ArtDrone}{SC_ArtPatrolRobot}</div>
+);
+
 type StaticStep = {
   step: string;
   stage: string;
@@ -2560,21 +2668,17 @@ const SC_BEFORE: StaticStep[] = [
 ];
 
 const SC_AFTER: StaticStep[] = [
-  { step: "Step 5", stage: "Ai Vision Solutions", plan: "Ai Vision Solutions", sub: "After ~6 months",      price: "+ $5,000", usdAmount: 5000, per: "/ year · 10 agents + 35 mini",       h: 410, bg: "from-violet-200 to-violet-50", accent: "text-yai-blue",   icon: SC_ClusterAgentic },
-  { step: "Step 6", stage: "Unmanned Systems", plan: "Unmanned Systems", sub: "Drones · humanoids · after ~1 year", price: "+ $5,000", usdAmount: 5000, per: "/ year · talks across 5+ factories", h: 460, bg: "from-orange-200 to-orange-50", accent: "text-yai-orange", icon: <UnmannedIcon /> },
+  { step: "Step 5", stage: "Ai Vision Solutions", plan: "Ai Vision Solutions", sub: "After ~6 months",      price: "+ $5,000", usdAmount: 5000, per: "/ year · 10 agents + 35 mini",       h: 410, bg: "from-violet-200 to-violet-50", accent: "text-yai-blue",   icon: SC_ArtVision },
+  { step: "Step 6", stage: "Unmanned Systems", plan: "Unmanned Systems", sub: "Drones · patrol robots · after ~1 year", price: "+ $5,000", usdAmount: 5000, per: "/ year · talks across 5+ factories", h: 460, bg: "from-orange-200 to-orange-50", accent: "text-yai-orange", icon: SC_ArtUnmanned },
 ];
 
 function SC_Price({ s }: { s: StaticStep }) {
   const prefix = s.price.startsWith("+") ? "+" : "";
   return (
-    <div className="rounded-b-xl border border-yai-border bg-white text-center py-2.5 px-1.5">
-      <div className={`max-w-full whitespace-nowrap text-[10px] font-extrabold leading-tight tracking-[-0.04em] ${s.accent}`}>
-        <span aria-hidden="true">🇰🇭</span> {prefix}{formatHomepageKhr(s.usdAmount * HOMEPAGE_KHR_PER_USD)}
-      </div>
-      <div className={`max-w-full whitespace-nowrap text-[11px] font-extrabold leading-tight tracking-[-0.04em] ${s.accent}`}>
-        <span aria-hidden="true">🇺🇸</span> {s.price} USD
-      </div>
-      <div className="text-[9px] text-gray-500 mt-0.5 leading-tight">{s.per}</div>
+    <div className="flex min-h-[88px] flex-col items-center justify-center rounded-b-xl border border-yai-border bg-white px-1.5 py-2.5 text-center">
+      <div className={`whitespace-nowrap text-[24px] font-extrabold leading-none tracking-tight ${s.accent}`}>{s.price.replace("+ ", "+")}</div>
+      <div className="mt-1.5 whitespace-nowrap text-[12px] font-bold leading-tight text-slate-700">{prefix}{formatHomepageKhr(s.usdAmount * HOMEPAGE_KHR_PER_USD)}</div>
+      <div className="mt-0.5 text-[12px] font-semibold leading-tight text-slate-600">{s.per}</div>
     </div>
   );
 }
@@ -2583,22 +2687,22 @@ function SC_StepCard({ s, mode, onContact }: { s: StaticStep; mode: "buy" | "con
   const content = (
     <>
       <div className={`flex-1 rounded-t-2xl border border-b-0 border-yai-border bg-gradient-to-b ${s.bg} flex flex-col items-center p-2 text-center`}>
-        <div className="text-[10px] font-bold uppercase tracking-widest text-gray-500">{s.step}</div>
-        <div className="text-[13px] font-bold text-yai-navy leading-tight mt-1.5 px-0.5">{s.stage}</div>
-        <div className="text-[10px] text-gray-500 mt-0.5 leading-tight">{s.sub}</div>
+        <div className="text-[11px] font-bold uppercase tracking-widest text-slate-600">{s.step}</div>
+        <div className="text-[15px] font-bold text-yai-navy leading-tight mt-1.5 px-0.5">{s.stage}</div>
+        <div className="text-[13px] font-semibold text-slate-700 mt-1 leading-snug">{s.sub}</div>
         <div className={`${s.accent} flex-1 flex items-center justify-center`}>{s.icon}</div>
       </div>
       {/* Steps 5 and 6 carry no figure any more: Contact us starts that talk. */}
       {mode === "buy" && <SC_Price s={s} />}
-      <div className={`mt-2 w-full rounded-md px-1.5 py-2 text-center text-[9px] font-extrabold uppercase tracking-wider text-white shadow-sm ${mode === "buy" ? "bg-yai-blue" : "bg-yai-orange"}`}>
+      <div className={`mt-2 w-full rounded-md px-1.5 py-2 text-center text-[11px] font-extrabold uppercase tracking-wider text-white shadow-sm ${mode === "buy" ? "bg-yai-blue" : "bg-yai-orange"}`}>
         {mode === "buy" ? "Buy" : "Contact us"}
       </div>
     </>
   );
 
-  const className = "relative flex flex-col shrink-0 w-[124px] rounded-xl transition duration-200 hover:-translate-y-1 hover:drop-shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yai-orange";
+  const className = "relative flex flex-col shrink-0 w-[132px] rounded-xl transition duration-200 hover:-translate-y-1 hover:drop-shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yai-orange";
   if (mode === "buy") {
-    return <Link href={`/subscribe?plan=${encodeURIComponent(s.plan)}`} aria-label={`Buy ${s.plan}`} className={className} style={{ height: s.h + 34 }}>{content}</Link>;
+    return <Link href={`/subscribe?plan=${encodeURIComponent(s.plan)}`} aria-label={`Buy ${s.plan}`} className={className} style={{ height: s.h + 64 }}>{content}</Link>;
   }
   return <button type="button" onClick={onContact} aria-label={`Contact us about ${s.plan}`} className={className} style={{ height: s.h + 34 }}>{content}</button>;
 }
@@ -2611,19 +2715,20 @@ type StepFourSelection = {
 
 function SC_ServerPillar({ selected, onSelect, onContact }: { selected: boolean; onSelect: () => void; onContact: () => void }) {
   return (
-    <div className="relative flex flex-col shrink-0 w-[124px]" style={{ height: 394 }}>
+    <div className="relative flex flex-col shrink-0 w-[132px]" style={{ height: 424 }}>
       <button type="button" onClick={onSelect} aria-pressed={selected} className={`flex-1 rounded-t-2xl border border-b-0 border-yai-border bg-gradient-to-b from-indigo-100 to-white flex flex-col items-center p-2 text-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-yai-orange ${selected ? "ring-2 ring-inset ring-yai-orange" : "hover:brightness-95"}`}>
-        <div className="text-[8px] font-bold uppercase tracking-widest text-gray-500">Step 4 · required</div>
-        <div className="text-[11px] font-bold text-yai-navy leading-tight mt-1 px-0.5">Ai Server</div>
-        <div className="text-[9px] text-gray-500 mt-0.5 leading-tight">Hardware · 1,000+ users</div>
-        <div className="text-gray-400 flex-1 flex items-center justify-center transition-colors">{SC_IconServer}</div>
+        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Step 4 · required</div>
+        <div className="text-[15px] font-bold text-yai-navy leading-tight mt-1.5 px-0.5">Ai Server</div>
+        <div className="text-[13px] font-semibold text-slate-700 mt-1 leading-snug">Hardware · 1,000+ users</div>
+        <div className="text-yai-blue flex-1 flex items-center justify-center transition-colors">{SC_IconServer}</div>
       </button>
-      <div className={`rounded-b-xl border border-yai-border bg-white text-center py-2 px-1.5 min-h-[52px] ${selected ? "ring-2 ring-inset ring-yai-orange" : ""}`}>
-        <div className="max-w-full whitespace-nowrap text-[10px] font-extrabold leading-tight tracking-[-0.04em] text-yai-orange"><span aria-hidden="true">🇰🇭</span> {formatHomepageKhr(2500 * HOMEPAGE_KHR_PER_USD)}</div>
-        <div className="max-w-full whitespace-nowrap text-[11px] font-extrabold leading-tight tracking-[-0.04em] text-yai-orange"><span aria-hidden="true">🇺🇸</span> $2,500 USD</div>
+      <div className={`flex min-h-[88px] flex-col items-center justify-center rounded-b-xl border border-yai-border bg-white px-1.5 py-2.5 text-center ${selected ? "ring-2 ring-inset ring-yai-orange" : ""}`}>
+        <div className="whitespace-nowrap text-[24px] font-extrabold leading-none tracking-tight text-yai-orange">$2,500</div>
+        <div className="mt-1.5 whitespace-nowrap text-[12px] font-bold leading-tight text-slate-700">{formatHomepageKhr(2500 * HOMEPAGE_KHR_PER_USD)}</div>
+        <div className="mt-0.5 text-[12px] font-semibold leading-tight text-slate-600">hardware</div>
       </div>
       <div className="mt-2">
-        <button type="button" onClick={selected ? onContact : onSelect} className={`w-full rounded-md px-1 py-2 text-[8px] font-extrabold uppercase tracking-wider text-white shadow-sm ${selected ? "bg-yai-orange" : "bg-yai-blue"}`}>
+        <button type="button" onClick={selected ? onContact : onSelect} className={`w-full rounded-md px-1 py-2 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-sm ${selected ? "bg-yai-orange" : "bg-yai-blue"}`}>
           {selected ? "Contact us" : "Select first"}
         </button>
       </div>
@@ -2653,7 +2758,7 @@ function SC_TwinPillar({
   onToggle: () => void;
 }) {
   return (
-    <div className={`relative flex flex-col shrink-0 w-[124px] transition duration-200 ${!enabled ? "opacity-55" : ""}`} style={{ height: 394 }}>
+    <div className={`relative flex flex-col shrink-0 w-[132px] transition duration-200 `} style={{ height: 424 }}>
       <button
         type="button"
         disabled={!enabled}
@@ -2663,20 +2768,20 @@ function SC_TwinPillar({
         className={`flex min-h-0 flex-1 flex-col rounded-xl text-center transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yai-orange ${enabled ? "hover:-translate-y-1 hover:drop-shadow-md" : "cursor-not-allowed"}`}
       >
         <div className={`flex flex-1 flex-col items-center rounded-t-2xl border border-b-0 border-yai-border bg-gradient-to-b ${bg} p-2 transition-colors ${selected ? "ring-2 ring-inset ring-yai-orange" : ""}`}>
-          <div className="text-[8px] font-bold uppercase tracking-widest text-gray-500">Step 4 · optional</div>
-          <div className="mt-1 px-0.5 text-[11px] font-bold leading-tight text-yai-navy">{title}</div>
-          <div className="mt-0.5 text-[9px] leading-tight text-gray-500">{sub}</div>
+          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Step 4 · optional</div>
+          <div className="mt-1.5 px-0.5 text-[15px] font-bold leading-tight text-yai-navy">{title}</div>
+          <div className="mt-1 text-[13px] font-semibold leading-snug text-slate-700">{sub}</div>
           <div className={`flex flex-1 items-center justify-center transition-colors ${accent}`}>{icon}</div>
         </div>
-        <div className={`min-h-[52px] rounded-b-xl border border-yai-border bg-white px-1.5 py-2 text-center ${selected ? "ring-2 ring-inset ring-yai-orange" : ""}`}>
-          <div className={`max-w-full whitespace-nowrap text-[10px] font-extrabold leading-tight tracking-[-0.04em] ${accent}`}><span aria-hidden="true">🇰🇭</span> +{formatHomepageKhr(usdAmount * HOMEPAGE_KHR_PER_USD)}</div>
-          <div className={`max-w-full whitespace-nowrap text-[11px] font-extrabold leading-tight tracking-[-0.04em] ${accent}`}><span aria-hidden="true">🇺🇸</span> +${usdAmount.toLocaleString("en-US")} USD</div>
-          <div className="mt-0.5 text-[9px] leading-tight text-gray-500">add-on</div>
+        <div className={`flex min-h-[88px] flex-col items-center justify-center rounded-b-xl border border-yai-border bg-white px-1.5 py-2.5 text-center ${selected ? "ring-2 ring-inset ring-yai-orange" : ""}`}>
+          <div className={`whitespace-nowrap text-[24px] font-extrabold leading-none tracking-tight ${accent}`}>+${usdAmount.toLocaleString("en-US")}</div>
+          <div className="mt-1.5 whitespace-nowrap text-[12px] font-bold leading-tight text-slate-700">+{formatHomepageKhr(usdAmount * HOMEPAGE_KHR_PER_USD)}</div>
+          <div className="mt-0.5 text-[12px] font-semibold leading-tight text-slate-600">add-on</div>
         </div>
       </button>
       <div className="mt-2">
-        <button type="button" disabled={!enabled} onClick={onToggle} aria-pressed={selected} aria-label={`${selected ? "Remove" : "Add"} ${title}`} className={`w-full rounded-md border px-1 py-2 text-[8px] font-bold uppercase tracking-wide shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yai-orange ${selected ? "border-yai-blue bg-yai-blue text-white" : "border-yai-border bg-white text-gray-500"} ${enabled ? "hover:border-yai-blue" : "cursor-not-allowed"}`}>
-          {!enabled ? "Select Ai Server" : selected ? `${title} added` : `Add ${title}`}
+        <button type="button" disabled={!enabled} onClick={onToggle} aria-pressed={selected} aria-label={`${selected ? "Remove" : "Add"} ${title}`} className={`w-full rounded-md border px-1 py-2 text-[10px] font-bold uppercase tracking-wide shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yai-orange ${selected ? "border-yai-blue bg-yai-blue text-white" : "border-yai-blue/40 bg-white text-yai-blue"} ${enabled ? "hover:border-yai-blue" : "cursor-not-allowed"}`}>
+          {!enabled ? "Needs Ai Server" : selected ? "Added ✓" : "Add"}
         </button>
       </div>
     </div>
@@ -2703,14 +2808,14 @@ function PricingStaircase() {
           <div className="min-w-max">
             <div className="flex items-end gap-4">
               {SC_BEFORE.map((s) => (
-                <div key={s.step} className="flex w-[124px] shrink-0 flex-col gap-1">
+                <div key={s.step} className="flex w-[132px] shrink-0 flex-col gap-1">
                   <div className="flex h-8 items-center justify-center text-yai-blue" aria-hidden="true">
                     {SC_IconCloudArrow}
                   </div>
                   <SC_StepCard s={s} mode="buy" />
                 </div>
               ))}
-              <div className="flex w-[124px] shrink-0 flex-col gap-1">
+              <div className="flex w-[132px] shrink-0 flex-col gap-1">
                 <div className="flex h-8 items-center justify-center text-yai-blue" aria-hidden="true">
                   {SC_IconAiMachine}
                 </div>
@@ -2718,7 +2823,7 @@ function PricingStaircase() {
               </div>
               <SC_TwinPillar
                 title="AI Administrative"
-                sub="tools"
+                sub="Accounting · HR · compliance"
                 icon={SC_IconBriefcase}
                 usdAmount={5000}
                 bg="from-sky-200 to-sky-50"
@@ -2729,7 +2834,7 @@ function PricingStaircase() {
               />
               <SC_TwinPillar
                 title="AI Operation"
-                sub="tools"
+                sub="Quality · maintenance · planning"
                 icon={SC_IconFactory}
                 usdAmount={10000}
                 bg="from-emerald-200 to-emerald-50"
@@ -2742,10 +2847,10 @@ function PricingStaircase() {
             </div>
             {/* Phase labels spanning their pillars (towers 124w + 16px gaps · matches Journey ladder) */}
             <div className="flex gap-4 mt-3">
-              <div style={{ width: 6 * 124 + 5 * 16 }} className="shrink-0 rounded-md bg-yai-blue/10 border border-yai-blue/30 py-2 text-center">
+              <div style={{ width: 6 * 132 + 5 * 16 }} className="shrink-0 rounded-md bg-yai-blue/10 border border-yai-blue/30 py-2 text-center">
                 <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-yai-blue">Chaos → Digitalization</span>
               </div>
-              <div style={{ width: 2 * 124 + 1 * 16 }} className="shrink-0 rounded-md bg-yai-orange/10 border border-yai-orange/30 py-2 text-center">
+              <div style={{ width: 2 * 132 + 1 * 16 }} className="shrink-0 rounded-md bg-yai-orange/10 border border-yai-orange/30 py-2 text-center">
                 <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-yai-orange">Ai Vision → Unmanned Systems</span>
               </div>
             </div>
@@ -2754,7 +2859,7 @@ function PricingStaircase() {
         </LayoutGroup>
       </div>
 
-      <p className="text-xs text-gray-500 italic mt-3">
+      <p className="text-sm text-slate-700 italic mt-3">
         Steps 1–3 can be purchased online. For Step 4, select <span className="text-yai-blue font-semibold">Ai Server first</span>, then add AI Administrative or AI Operation if needed. Steps 4–6 are handled by our team.
       </p>
 
