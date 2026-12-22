@@ -357,7 +357,7 @@ export async function csrPaAnswer(message, history = [], uiLang = "en") {
     const head = nums(sk.text.split("\n")[0]); const known = new Set(nums(facts)); const said = nums(w || "");
     const figuresOk = head.every((n) => said.includes(n)) && said.every((n) => known.has(n));
     const good = w && (script ? script.test(w) : true) && english.length < 3 && figuresOk;
-    return { text: (good ? w : sk.text) + sk.link, source: good ? "m4" : "template" };
+    return { text: (good ? w : localizeLabels(sk.text, lang)) + sk.link, source: good ? "m4" : "template" }; // template words left in English get our own translation
   }
   // No skill for it: every CSR figure goes to the M4 as FACTS; the Compliance + ESG overview if the M4 is busy.
   const facts = `ANSWER FROM THE RECORDS (Compliance records + ESG of TEST FACTORY CO LTD; answer the question from these only):\n${await allFacts()}`;

@@ -105,10 +105,95 @@ const LBL = {
     "hadir", "lewat", "tidak hadir", "kakitangan", "orang", "aktif", "perempuan", "lelaki", "asing", "diluluskan", "belum selesai", "ditolak", "tamat tempoh", "tamat", "kontrak",
     "tertunggak", "tarikh akhir", "jam", "bersih", "kasar", "jumlah", "bilangan pekerja", "kehadiran", "status", "hari", "sijil", "sijil", "audit", "audit", "penanggungjawab"],
 };
-const LBL_RE = new RegExp(`\\b(${LBL_KEYS.map((k) => k.replace(/ /g, "\\s+")).join("|")})\\b`, "gi");
+/* More words of the template detail lines (leave types, statuses, units): our own translations, km · zh · vi · tl · ms. */
+const LBL_MORE = {
+  "in all": ["សរុប", "合计", "tổng cộng", "lahat", "kesemuanya"],
+  "within": ["ក្នុងរយៈពេល", "以内", "trong vòng", "sa loob ng", "dalam tempoh"],
+  "today": ["ថ្ងៃនេះ", "今天", "hôm nay", "ngayon", "hari ini"],
+  "yesterday": ["ម្សិលមិញ", "昨天", "hôm qua", "kahapon", "semalam"],
+  "maternity": ["លំហែមាតុភាព", "产假", "thai sản", "panganganak", "bersalin"],
+  "annual": ["ប្រចាំឆ្នាំ", "年假", "phép năm", "taunang", "tahunan"],
+  "sick": ["ឈឺ", "病假", "ốm", "may sakit", "sakit"],
+  "special": ["ពិសេស", "特别假", "đặc biệt", "espesyal", "khas"],
+  "unpaid": ["គ្មានប្រាក់ឈ្នួល", "无薪", "không lương", "walang bayad", "tanpa gaji"],
+  "min": ["នាទី", "分钟", "phút", "minuto", "minit"],
+  "minutes": ["នាទី", "分钟", "phút", "minuto", "minit"],
+  "waiting": ["កំពុងរង់ចាំ", "等待", "đang chờ", "naghihintay", "menunggu"],
+  "supervisor": ["អ្នកគ្រប់គ្រងផ្នែក", "主管", "giám sát", "superbisor", "penyelia"],
+  "manager": ["អ្នកគ្រប់គ្រង", "经理", "quản lý", "tagapamahala", "pengurus"],
+  "valid": ["មានសុពលភាព", "有效", "còn hiệu lực", "balido", "sah"],
+  "missing": ["ខ្វះ", "缺少", "thiếu", "kulang", "tiada"],
+  "paid": ["បានបង់", "已支付", "đã trả", "bayad na", "dibayar"],
+  "submitted": ["បានដាក់ស្នើ", "已提交", "đã nộp", "naisumite", "dihantar"],
+  "draft": ["សេចក្តីព្រាង", "草稿", "bản nháp", "borador", "draf"],
+  "settlement": ["ការទូទាត់ចុងក្រោយ", "结算", "quyết toán", "huling bayad", "penyelesaian"],
+  "payments": ["ការទូទាត់", "付款", "các khoản thanh toán", "mga bayad", "bayaran"],
+  "payment": ["ការទូទាត់", "付款", "thanh toán", "bayad", "bayaran"],
+  "advance": ["ប្រាក់បើកមុន", "预支", "tạm ứng", "paunang bayad", "pendahuluan"],
+  "available": ["នៅសល់", "可用", "còn lại", "natitira", "baki"],
+  "taken": ["បានប្រើ", "已休", "đã nghỉ", "nagamit", "diambil"],
+  "accrued": ["បានសន្សំ", "已累计", "đã tích lũy", "naipon", "terkumpul"],
+  "entitled": ["មានសិទ្ធិ", "应享", "được hưởng", "karapatan", "layak"],
+  "month": ["ខែ", "月", "tháng", "buwan", "bulan"],
+  "week": ["សប្តាហ៍", "周", "tuần", "linggo", "minggu"],
+  "day": ["ថ្ងៃ", "天", "ngày", "araw", "hari"],
+  "more": ["ទៀត", "更多", "nữa", "pa", "lagi"],
+  "ends": ["ផុតកំណត់", "到期", "hết hạn", "matatapos", "tamat"],
+  "started": ["ចាប់ផ្តើម", "入职", "bắt đầu", "nagsimula", "mula"],
+  "renewals": ["ការបន្ត", "续签", "gia hạn", "pag-renew", "pembaharuan"],
+  "renewal": ["ការបន្ត", "续签", "gia hạn", "pag-renew", "pembaharuan"],
+  "approval": ["ការអនុម័ត", "审批", "phê duyệt", "pag-apruba", "kelulusan"],
+  "requests": ["សំណើ", "申请", "yêu cầu", "mga kahilingan", "permohonan"],
+  "requested": ["បានស្នើ", "已申请", "đã yêu cầu", "hiniling", "dipohon"],
+  "permits": ["លិខិតអនុញ្ញាត", "许可证", "giấy phép", "mga permit", "permit"],
+  "permit": ["លិខិតអនុញ្ញាត", "许可证", "giấy phép", "permit", "permit"],
+  "without": ["គ្មាន", "没有", "không có", "walang", "tanpa"],
+  "departments": ["ផ្នែក", "部门", "bộ phận", "mga departamento", "jabatan"],
+  "department": ["ផ្នែក", "部门", "bộ phận", "departamento", "jabatan"],
+  "cost": ["ថ្លៃ", "费用", "chi phí", "gastos", "kos"],
+  "salary": ["ប្រាក់ខែ", "工资", "lương", "sahod", "gaji"],
+  "tax": ["ពន្ធ", "税", "thuế", "buwis", "cukai"],
+  "public holiday": ["ថ្ងៃឈប់សម្រាកសាធារណៈ", "公共假日", "ngày lễ", "pista opisyal", "cuti umum"],
+  "holiday": ["ថ្ងៃឈប់សម្រាក", "假日", "ngày lễ", "pista opisyal", "cuti umum"],
+  "new": ["ថ្មី", "新", "mới", "bago", "baru"],
+  "next": ["បន្ទាប់", "下次", "tiếp theo", "susunod", "seterusnya"],
+  "type": ["ប្រភេទ", "类型", "loại", "uri", "jenis"],
+  "issued": ["បានចេញ", "已发放", "đã cấp", "naibigay", "dikeluarkan"],
+  "printed": ["បានបោះពុម្ព", "已打印", "đã in", "naimprenta", "dicetak"],
+  "hired": ["បានជ្រើសរើស", "已录用", "đã tuyển", "natanggap", "diambil bekerja"],
+  "candidates": ["បេក្ខជន", "候选人", "ứng viên", "mga kandidato", "calon"],
+  "missed scans": ["ស្កេនខកខាន", "漏打卡", "quên chấm công", "hindi na-scan", "imbasan tertinggal"],
+  "gate": ["ច្រកទ្វារ", "大门", "cổng", "tarangkahan", "pintu pagar"],
+  "quarterly": ["ប្រចាំត្រីមាស", "季度", "hàng quý", "kada quarter", "suku tahunan"],
+  "monthly": ["ប្រចាំខែ", "每月", "hàng tháng", "buwanan", "bulanan"],
+  "direct": ["ផ្ទាល់", "直接", "trực tiếp", "direkta", "langsung"],
+  "indirect": ["មិនផ្ទាល់", "间接", "gián tiếp", "hindi direkta", "tidak langsung"],
+  "returning": ["ត្រឡប់មកវិញ", "返岗", "trở lại", "babalik", "kembali"],
+  "not": ["មិន", "未", "không", "hindi", "tidak"],
+  "and": ["និង", "和", "và", "at", "dan"],
+  "with": ["ជាមួយ", "与", "với", "kasama", "dengan"],
+  "for": ["សម្រាប់", "用于", "cho", "para sa", "untuk"],
+  "from": ["ពី", "从", "từ", "mula", "dari"],
+  "open": ["បើក", "未完成", "đang mở", "bukas", "terbuka"],
+  "closed": ["បានបិទ", "已关闭", "đã đóng", "sarado", "ditutup"],
+  "done": ["រួចរាល់", "已完成", "đã xong", "tapos na", "selesai"],
+  "in progress": ["កំពុងដំណើរការ", "进行中", "đang thực hiện", "isinasagawa", "dalam proses"],
+  "expires": ["ផុតកំណត់", "到期", "hết hạn", "mapapaso", "tamat"],
+  "expiring": ["ជិតផុតកំណត់", "即将到期", "sắp hết hạn", "mapapaso", "hampir tamat"],
+  "next due": ["ដល់កំណត់បន្ទាប់", "下次到期", "hạn tiếp theo", "susunod na takdang petsa", "tarikh akhir seterusnya"],
+};
+const LBL_MAP = {}; // English (lower case) → [km, zh, vi, tl, ms]
+LBL_KEYS.forEach((k, i) => { LBL_MAP[k] = ["km", "zh", "vi", "tl", "ms"].map((l) => LBL[l][i]); });
+Object.assign(LBL_MAP, LBL_MORE);
+const LBL_LI = { km: 0, zh: 1, vi: 2, tl: 3, ms: 4 };
+const LBL_RE = new RegExp(`\\b(${Object.keys(LBL_MAP).sort((a, b) => b.length - a.length).map((k) => k.replace(/ /g, "\\s+")).join("|")})\\b`, "gi");
 /** "present 346 · late 22" → "hadir 346 · lewat 22" for the M4 (figures, names and codes untouched). */
 export function localizeLabels(text, lang) {
-  const tr = LBL[lang];
-  if (!tr) return String(text || "");
-  return String(text || "").replace(LBL_RE, (m, _g, at, all) => { if (/[/\w-]/.test(all[at - 1] || "") || /[-/_]/.test(all[at + m.length] || "")) return m; const i = LBL_KEYS.indexOf(m.toLowerCase().replace(/\s+/g, " ")); return i >= 0 ? tr[i] : m; });
+  const li = LBL_LI[lang];
+  if (li === undefined) return String(text || "");
+  return String(text || "").replace(LBL_RE, (m, _g, at, all) => {
+    if (/[/\w-]/.test(all[at - 1] || "") || /[-/_]/.test(all[at + m.length] || "") || all.slice(at + m.length, at + m.length + 2) === " →") return m; // links, codes, "Open →"
+    const tr = LBL_MAP[m.toLowerCase().replace(/\s+/g, " ")];
+    return tr ? tr[li] : m;
+  });
 }
