@@ -14,7 +14,7 @@ const reqs = async () => (await import("../../shipping/ShippingRequest")).SHIPPI
 const bills = async () => { const j = await getJ("/api/shipping-bills"); return (j && j.items) || []; };
 const counts = async () => ((await getJ("/api/notifications/shipping", 15e3)) || {}).counts || {};
 const TOPICS = ["Container plan", "Customs clearance", "Delivery schedule", "Inventory levels", "Material plan"];
-const TOPIC_PATH = { "Container plan": "/submenu/shipping", "Customs clearance": "/submenu/shipping", "Delivery schedule": "/submenu/shipping", "Inventory levels": "/submenu/shipping", "Material plan": "/submenu/shipping" };
+const TOPIC_PATH = { "Container plan": "/shipping/request", "Customs clearance": "/shipping/request", "Delivery schedule": "/shipping/request", "Inventory levels": "/shipping/request", "Material plan": "/shipping/request" };
 const CATS = { customs: /customs|duty|declaration|គយ|海关|关税|hải quan|aduana|kastam/, freight: /freight|truck|ថ្លៃដឹក|运费|cước|kargamento|fret/, "cargo-clearance": /cargo|clearance|清关|thông quan/, equipment: /equipment|crane|forklift|ឧបករណ៍|设备|thiết bị|kagamitan|peralatan/, "worker-fees": /worker|labour|labor|unloading|កម្មករ|工人|công nhân|manggagawa|pekerja/, "gate-clearance": /gate|ច្រកទ្វារ|门禁|cổng/ };
 
 const SK = {
@@ -22,7 +22,7 @@ const SK = {
     const [c, rs, bs] = await Promise.all([counts(), reqs(), bills()]);
     const open = Object.values(c).reduce((a, b) => a + b, 0); const unpaid = bs.filter((b) => b.status !== "Reimbursed");
     const xs = Object.entries(c).map(([k, n]) => `${k}: ${n}`);
-    return { text: `🚢 **${T(lang, "overview", { open, con: c["Container plan"] || 0, cus: c["Customs clearance"] || 0, del: c["Delivery schedule"] || 0, req: rs.length, accP: rs.filter((r) => r.accStatus === "Pending").length, bills: bs.length, unpaid: money(unpaid.reduce((a, b) => a + (+b.amount || 0), 0)) })}**\n${L(lang, xs)}`, fn: "Shipping", path: "/submenu/shipping" };
+    return { text: `🚢 **${T(lang, "overview", { open, con: c["Container plan"] || 0, cus: c["Customs clearance"] || 0, del: c["Delivery schedule"] || 0, req: rs.length, accP: rs.filter((r) => r.accStatus === "Pending").length, bills: bs.length, unpaid: money(unpaid.reduce((a, b) => a + (+b.amount || 0), 0)) })}**\n${L(lang, xs)}`, fn: "Shipping", path: "/shipping/request" };
   },
   async requests(lang, t) {
     const rs = await reqs(); const pend = /pending|wait|not (yet )?approved|រង់ចាំ|待|chờ|naghihintay|menunggu/.test(t);
@@ -47,7 +47,7 @@ const SK = {
     const norm = (s) => String(s || "").toUpperCase().replace(/-/g, ""); const k = norm(q);
     const hits = [...its.flat().filter((x) => norm(x.description).includes(k)).map((x) => `${x.tp} · ${x.no} · ${x.description} · ${x.status}`),
       ...bs.filter((b) => norm(`${b.no} ${b.ref} ${b.description}`).includes(k)).map((b) => `${b.no} · ${b.category} · ${b.description} · $${money(b.amount)} · ${b.status}`)];
-    return { text: `🔎 **${T(lang, hits.length ? "find" : "notFound", { q, n: hits.length })}**${hits.length ? `\n${L(lang, hits)}` : ""}`, fn: "Shipping", path: "/submenu/shipping" };
+    return { text: `🔎 **${T(lang, hits.length ? "find" : "notFound", { q, n: hits.length })}**${hits.length ? `\n${L(lang, hits)}` : ""}`, fn: "Shipping", path: "/shipping/request" };
   },
 };
 TOPICS.forEach((tp, i) => { SK[`t${i}`] = async (lang) => ({ ...(await topicSkill("shipping", tp, lang, T, "📌")), fn: tp, path: TOPIC_PATH[tp] }); });
