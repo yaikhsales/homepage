@@ -92,7 +92,7 @@ export function TwoHandChart({ lEl, rEl, t, onSeek, live, len, side }) {
           h("div", { className: "flex-1 px-1.5" }, "L/H DESCRIPTION"), h("div", { className: "text-center", style: { width: 100 } }, SYMS.map((s) => SYM_CH[s]).join("   ")),
           h("div", { className: "text-center", style: { width: 92 } }, "TIME"), h("div", { className: "text-center", style: { width: 100 } }, [...SYMS].reverse().map((s) => SYM_CH[s]).join("   ")),
           h("div", { className: "flex-1 px-1.5 text-right" }, "R/H DESCRIPTION")),
-        h("div", { ref: box, className: "relative overflow-y-auto", style: { maxHeight: side ? "max(380px, calc(100vh - 430px))" : 440 } },
+        h("div", { ref: box, className: "relative overflow-y-auto", style: { maxHeight: side ? "max(300px, calc(100vh - 700px))" : 440 } },
           h("div", { className: "relative flex", style: { height: rows.length * ROW } },
             h("div", { className: "absolute inset-x-0 pointer-events-none" }, rows.map((r, i) => h("div", { key: i, className: "border-b border-slate-800/80 " + (i === cur ? "bg-yellow-400/15" : i % 2 ? "bg-slate-900/40" : ""), style: { height: ROW } }))),
             h("div", { className: "relative flex-1 min-w-0" }, rows.map((r, i) => h("div", { key: i, style: { height: ROW } }, h(Desc, { r, k: r.lk, side: "L", onSeek })))),
