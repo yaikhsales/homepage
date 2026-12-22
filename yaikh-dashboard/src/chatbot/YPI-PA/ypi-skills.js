@@ -11,61 +11,16 @@ const tones = (os) => byCol(os.map((o) => ({ tone: o.tone || "grey" })), "tone")
 
 const skills = [
   {
-    key: "samples", topic: "Sample & buyer approval status", fn: "Sample Plan", path: "/ypi/sample-plan",
-    re: /sample|buyer approval|approved by|pp sample|fit sample|គំរូ|样衣|样品|mẫu|sample|sampel/,
-    count: async () => opts(await Y("sample-plan")).filter((o) => o.tone !== "green").length,
+    key: "costing", fn: "Garment Costing", path: "/ypi/costing",
+    re: /cost|fob|margin|price|quotation|ថ្លៃ|成本|报价|giá|gastos|kos|harga/,
     async run(t) {
       const o = orderIn(t);
-      const v = await Y("sample-plan", o); if (!v) return null;
-      const os = opts(v); const open = os.filter((x) => x.tone !== "green");
+      const v = await Y("costing", o); if (!v) return null;
+      const os = opts(v);
       return {
-        head: `🧷 **Sample & buyer approval status** — orders with samples still to approve: ${open.length} · orders with every sample approved: ${os.length - open.length} of ${os.length}`,
-        body: `${v.title}: ${kvLine(tiles(v))}\n${bullets(rowsOf(v).map((r) => `${r.stage} · ${r.date || "—"} · ${clip(r.status, 70)}`), 7)}\n\n${bullets(open.map((x) => `${x.name} · ${clip(x.sub, 70)}`), 6)}`,
-        fn: o ? `Sample Plan ${o}` : "Sample Plan", path: "/ypi/sample-plan",
-      };
-    },
-  },
-  {
-    key: "sourcing", topic: "Material sourcing coordination", fn: "BOM Status", path: "/ypi/bom-status",
-    re: /sourcing|bom|book(ed|ing)?|material|trims?|label|accessor|សម្ភារៈ|物料|采购|vật tư|materyales|bahan/,
-    count: async () => Number(tile(await Y("bom-status"), "Late")) || 0,
-    async run() {
-      const v = await Y("bom-status"); if (!v) return null;
-      const late = rowsOf(v).filter((r) => /^late/.test(String(r.status)));
-      return {
-        head: `🧶 **Material sourcing coordination** — late: ${num(tile(v, "Late"))} · fully booked: ${num(tile(v, "Fully booked"))} · in progress: ${num(tile(v, "In progress"))} of ${num(tile(v, "Orders"))} orders`,
-        body: bullets(late.map((r) => `${r.order} · ${r.customer} · cutting ${r.cutting} · booked ${r.booked} · ${clip(r.status, 70)}`), 10),
-      };
-    },
-  },
-  {
-    key: "pos", topic: "Purchase orders & invoices", fn: "Material Portal", path: "/ypi/material-portal",
-    re: /purchase order|\bpos?\b|invoice|material portal|po check|value booked|ការបញ្ជាទិញ|វិក្កយបត្រ|采购订单|发票|đơn mua|hóa đơn|invoice|invois/,
-    count: async () => opts(await Y("material-portal")).filter((o) => o.tone === "red").length,
-    async run(t) {
-      const o = orderIn(t);
-      const [v, lg] = await Promise.all([Y("material-portal", o), simView("mrp", "logistics", { month: thisMonth() })]);
-      if (!v) return null;
-      const os = opts(v); const red = os.filter((x) => x.tone === "red");
-      return {
-        head: `🧾 **Purchase orders & invoices** — orders late on booking: ${red.length} of ${os.length} · material POs: ${num(tile(lg, "Material POs"))} · documents complete: ${num(tile(lg, "Documents complete"))}`,
-        body: `${v.title}: ${kvLine(tiles(v))}\n\n${bullets(red.map((x) => `${x.name} · ${clip(x.sub, 70)} · ${x.count} of ${x.of}`), 8)}`,
-        fn: o ? `Material Portal ${o}` : "Material Portal",
-      };
-    },
-  },
-  {
-    key: "techpack", topic: "Latest tech-packs (3-lang)", fn: "Tech-pack", path: "/ypi/techpack",
-    re: /tech.?pack|spec sheet|measurement|ឯកសារបច្ចេកទេស|工艺包|tech-pack|teknikal/,
-    count: async () => Number(tile(await Y("techpack"), "Not started")) || 0,
-    async run(t) {
-      const o = orderIn(t);
-      const v = await Y("techpack", o); if (!v) return null;
-      const os = opts(v); const draft = os.filter((x) => x.tone !== "green");
-      return {
-        head: `📘 **Latest tech-packs (3-lang)** — not started: ${num(tile(v, "Not started"))} · in progress: ${num(tile(v, "In progress"))} · completed: ${num(tile(v, "Completed"))} of ${num(tile(v, "Orders"))}`,
-        body: `${v.title}${v.progress ? ` · ${v.progress.complete} of ${v.progress.of} completed` : ""}\n\n${bullets(draft.map((x) => `${x.name} · ${clip(x.sub, 70)} · ${x.count ?? 0} of ${x.of ?? 11}`), 8)}`,
-        fn: o ? `Tech-pack ${o}` : "Tech-pack",
+        head: `💲 **Garment costing** — orders under the brand target: ${os.filter((x) => x.tone === "green").length} · orders over the brand target: ${os.filter((x) => x.tone === "red").length} of ${os.length} (${tones(os)})`,
+        body: `${v.title}: ${kvLine(tiles(v))}\n\n${bullets(os.filter((x) => x.tone === "red").map((x) => `${x.name} · ${clip(x.sub, 80)}`), 8)}`,
+        fn: o ? `Costing ${o}` : "Garment Costing",
       };
     },
   },
@@ -85,6 +40,36 @@ const skills = [
     },
   },
   {
+    key: "techpack", topic: "Latest tech-packs (3-lang)", fn: "Tech-pack", path: "/ypi/techpack",
+    re: /tech.?pack|spec sheet|measurement|ឯកសារបច្ចេកទេស|工艺包|tech-pack|teknikal/,
+    count: async () => Number(tile(await Y("techpack"), "Not started")) || 0,
+    async run(t) {
+      const o = orderIn(t);
+      const v = await Y("techpack", o); if (!v) return null;
+      const os = opts(v); const draft = os.filter((x) => x.tone !== "green");
+      return {
+        head: `📘 **Latest tech-packs (3-lang)** — not started: ${num(tile(v, "Not started"))} · in progress: ${num(tile(v, "In progress"))} · completed: ${num(tile(v, "Completed"))} of ${num(tile(v, "Orders"))}`,
+        body: `${v.title}${v.progress ? ` · ${v.progress.complete} of ${v.progress.of} completed` : ""}\n\n${bullets(draft.map((x) => `${x.name} · ${clip(x.sub, 70)} · ${x.count ?? 0} of ${x.of ?? 11}`), 8)}`,
+        fn: o ? `Tech-pack ${o}` : "Tech-pack",
+      };
+    },
+  },
+  {
+    key: "samples", topic: "Sample & buyer approval status", fn: "Sample Plan", path: "/ypi/sample-plan",
+    re: /sample|buyer approval|approved by|pp sample|fit sample|គំរូ|样衣|样品|mẫu|sample|sampel/,
+    count: async () => opts(await Y("sample-plan")).filter((o) => o.tone !== "green").length,
+    async run(t) {
+      const o = orderIn(t);
+      const v = await Y("sample-plan", o); if (!v) return null;
+      const os = opts(v); const open = os.filter((x) => x.tone !== "green");
+      return {
+        head: `🧷 **Sample & buyer approval status** — orders with samples still to approve: ${open.length} · orders with every sample approved: ${os.length - open.length} of ${os.length}`,
+        body: `${v.title}: ${kvLine(tiles(v))}\n${bullets(rowsOf(v).map((r) => `${r.stage} · ${r.date || "—"} · ${clip(r.status, 70)}`), 7)}\n\n${bullets(open.map((x) => `${x.name} · ${clip(x.sub, 70)}`), 6)}`,
+        fn: o ? `Sample Plan ${o}` : "Sample Plan", path: "/ypi/sample-plan",
+      };
+    },
+  },
+  {
     key: "handoff", topic: "Handoff to 4DP planning", fn: "Section Plan", path: "/4dp/line-plan-ta",
     re: /hand.?off|hand.?over|4dp|section plan|ready to sew|ប្រគល់|移交|bàn giao|paglipat|serahan/,
     count: async () => rowsOf(await simView("4dp", "line-plan-ta", { month: thisMonth() })).filter((r) => r.status !== "ready").length,
@@ -98,16 +83,31 @@ const skills = [
     },
   },
   {
-    key: "costing", fn: "Garment Costing", path: "/ypi/costing",
-    re: /cost|fob|margin|price|quotation|ថ្លៃ|成本|报价|giá|gastos|kos|harga/,
+    key: "pos", topic: "Purchase orders & invoices", fn: "Material Portal", path: "/ypi/material-portal",
+    re: /purchase order|\bpos?\b|invoice|material portal|po check|value booked|វិក្កយបត្រ|采购订单|发票|đơn mua|hóa đơn|invoice|invois/,
+    count: async () => opts(await Y("material-portal")).filter((o) => o.tone === "red").length,
     async run(t) {
       const o = orderIn(t);
-      const v = await Y("costing", o); if (!v) return null;
-      const os = opts(v);
+      const [v, lg] = await Promise.all([Y("material-portal", o), simView("mrp", "logistics", { month: thisMonth() })]);
+      if (!v) return null;
+      const os = opts(v); const red = os.filter((x) => x.tone === "red");
       return {
-        head: `💲 **Garment costing** — orders under the brand target: ${os.filter((x) => x.tone === "green").length} · orders over the brand target: ${os.filter((x) => x.tone === "red").length} of ${os.length} (${tones(os)})`,
-        body: `${v.title}: ${kvLine(tiles(v))}\n\n${bullets(os.filter((x) => x.tone === "red").map((x) => `${x.name} · ${clip(x.sub, 80)}`), 8)}`,
-        fn: o ? `Costing ${o}` : "Garment Costing",
+        head: `🧾 **Purchase orders & invoices** — orders late on booking: ${red.length} of ${os.length} · material POs: ${num(tile(lg, "Material POs"))} · documents complete: ${num(tile(lg, "Documents complete"))}`,
+        body: `${v.title}: ${kvLine(tiles(v))}\n\n${bullets(red.map((x) => `${x.name} · ${clip(x.sub, 70)} · ${x.count} of ${x.of}`), 8)}`,
+        fn: o ? `Material Portal ${o}` : "Material Portal",
+      };
+    },
+  },
+  {
+    key: "sourcing", topic: "Material sourcing coordination", fn: "BOM Status", path: "/ypi/bom-status",
+    re: /sourcing|bom|book(ed|ing)?|material|trims?|label|accessor|សម្ភារៈ|物料|采购|vật tư|materyales|bahan/,
+    count: async () => Number(tile(await Y("bom-status"), "Late")) || 0,
+    async run() {
+      const v = await Y("bom-status"); if (!v) return null;
+      const late = rowsOf(v).filter((r) => /^late/.test(String(r.status)));
+      return {
+        head: `🧶 **Material sourcing coordination** — late: ${num(tile(v, "Late"))} · fully booked: ${num(tile(v, "Fully booked"))} · in progress: ${num(tile(v, "In progress"))} of ${num(tile(v, "Orders"))} orders`,
+        body: bullets(late.map((r) => `${r.order} · ${r.customer} · cutting ${r.cutting} · booked ${r.booked} · ${clip(r.status, 70)}`), 10),
       };
     },
   },
