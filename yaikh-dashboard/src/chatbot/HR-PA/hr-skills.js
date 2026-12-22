@@ -107,12 +107,13 @@ async function contractSkill(c) {
   const in30 = live.filter((r) => r.end >= c.today && daysBetween(c.today, r.end) <= 30);
   const st = countBy(xs, (r) => r.status);
   const scope = [c.kind && KIND_LABEL[c.kind], c.dept, c.line].filter(Boolean).join(" · ");
-  const text = `📄 Contracts${scope ? ` · ${scope}` : ""}: ${xs.length} (Contract Management)\n` +
+  const ending = /end|expir|finish|due|ផុត|到期|hết hạn|matapos|tamat/.test(c.t) || !!c.month;
+  const endLines = `Ending in ${ymName(ym)}${scope ? ` · ${scope}` : ""}: **${inMonth.length}**` + (ym === c.today.slice(0, 7) ? ` · ending within 30 days: ${in30.length}` : "") +
+    (inMonth.length ? `\n${list(inMonth.map((r) => `• ${r.name_en} · ${r.department}${r.line ? ` ${r.line}` : ""} · ${KIND_LABEL[r.kind] || r.kind} ends ${dShort(r.end)} · ${r.status}`), ending ? 15 : 8)}` : "");
+  const totals = `Contracts${scope ? ` · ${scope}` : ""}: ${xs.length} (Contract Management)\n` +
     (c.kind ? "" : `By type: Probation ${kinds.probation || 0} · Intern ${kinds.intern || 0} · FDC ${kinds.fdc || 0} · UDC ${kinds.udc || 0}\n`) +
-    `Status: ${topCounts(st, 8)}\n\nEnding in ${ymName(ym)}: **${inMonth.length}**` +
-    (inMonth.length ? `\n${list(inMonth.map((r) => `• ${r.name_en} · ${r.department}${r.line ? ` ${r.line}` : ""} · ${KIND_LABEL[r.kind] || r.kind} ends ${dShort(r.end)} · ${r.status}`), 8)}` : "") +
-    (ym === c.today.slice(0, 7) ? `\nEnding within 30 days: ${in30.length}` : "") +
-    `\nRenewal pending: ${st["Renewal pending"] || 0} · resigning: ${xs.filter((r) => r.resigning).length}`;
+    `Status: ${topCounts(st, 8)}\nRenewal pending: ${st["Renewal pending"] || 0} · resigning: ${xs.filter((r) => r.resigning).length}`;
+  const text = ending ? `📄 Contracts ${endLines}\n\n${totals}` : `📄 ${totals}\n\n${endLines}`;
   return { text, fn: "Contract Management", link: openLink(`/onboarding?view=contracts${c.kind ? `&kind=${c.kind}` : ""}`, "Contract Management") };
 }
 
@@ -191,10 +192,12 @@ async function attendanceSkill(c) {
   const leaves = (hub.leaves || []).filter((x) => x.status === "approved" && inScope(c, { dept: x.department, line: x.line }));
   const present = ppl.reduce((s, p) => s + (p.present || 0), 0);
   const what = /late|យឺត|迟到|muộn|huli|lewat/.test(c.t) ? "late" : /early|ចេញមុន|早退|về sớm|maaga|awal/.test(c.t) ? "early" : /absent|អវត្តមាន|缺勤|vắng|liban|tidak hadir/.test(c.t) ? "absent" : "all";
+  const focus = { late: `⏰ Late${scopeLabel(c) ? ` · ${scopeLabel(c)}` : ""} on ${dShort(date)}: **${late.length}** people`, early: `🚪 Left early${scopeLabel(c) ? ` · ${scopeLabel(c)}` : ""} on ${dShort(date)}: **${early.length}** people`, absent: `❌ Absent${scopeLabel(c) ? ` · ${scopeLabel(c)}` : ""} on ${dShort(date)}: **${absent.length}** people` }[what];
   const parts = [`🕘 Attendance ${dShort(date)}${scopeLabel(c) ? ` · ${scopeLabel(c)}` : ""} (AI CAM gate scans): ${ppl.length} staff · present **${present}** · late ${late.length} · left early ${early.length} · absent ${absent.length} · on leave ${leaves.length}`];
   if (what === "late" || what === "all") parts.push(`Late (${late.length}, ${late.reduce((s, x) => s + x.late_min, 0)} min in all):\n${list(late.map((x) => `• ${x.name} · ${x.dept}${x.line ? ` ${x.line}` : ""} · in ${x.in} (+${x.late_min} min)`), what === "late" ? 12 : 5)}`);
   if (what === "early" || (what === "all" && early.length)) parts.push(`Left early (${early.length}):\n${list(early.map((x) => `• ${x.name} · ${x.dept} · out ${x.out} (−${x.early_min} min) · ${x.pass_no || "no gate pass"}`), 8)}`);
   if (what === "absent" || what === "all") parts.push(`Absent (${absent.length}):\n${list(absent.map((x) => `• ${x.name} · ${x.dept}${x.line ? ` ${x.line}` : ""}`), what === "absent" ? 12 : 5)}`);
+  if (focus) { const day = parts.shift(); parts.unshift(focus); parts.push(day.replace(/^🕘 /, "Whole day: ")); }
   return { text: parts.join("\n\n"), fn: "Attendance Hub · Daily report", link: openLink("/attendance-hub", "Attendance Hub") };
 }
 
@@ -291,10 +294,14 @@ async function perfSkill(c) {
   const over = due.filter((x) => x.days < 0); const soon = due.filter((x) => x.days >= 0 && x.days <= 30);
   const pend = xs.filter((x) => ["pending_head", "pending_hr"].includes(x.status));
   const rated = xs.filter((x) => x.rating);
-  const text = `📊 Performance Evaluation${c.dept ? ` · ${c.dept}` : ""}: ${xs.length} evaluations · ${topCounts(countBy(xs, (x) => x.type))}\n` +
-    `Status: ${topCounts(countBy(xs, (x) => x.status))}\nRatings: ${["A", "B", "C", "D", "E"].map((r) => `${r} ${rated.filter((x) => x.rating === r).length}`).join(" · ")} · average score ${rated.length ? (rated.reduce((s, x) => s + Number(x.average || 0), 0) / rated.length).toFixed(2) : "—"}\n\n` +
-    `Due: **${over.length} overdue** · ${soon.length} in the next 30 days (${topCounts(countBy(soon, (x) => x.type))})\n` +
+  const dueAsk = /due|overdue|ដល់ពេល|到期|待评|đến hạn|takdir|dapat/.test(c.t);
+  const dueLines = `Evaluations due${c.dept ? ` · ${c.dept}` : ""}: **${over.length} overdue** · ${soon.length} due in the next 30 days\n` +
+    list([...over].sort((a, b) => a.days - b.days).concat(soon).map((x) => `• ${x.name_en} · ${x.dept}${x.line ? ` ${x.line}` : ""} · ${String(x.type).replace(/_/g, " ")} · due ${dShort(x.due)}${x.days < 0 ? ` (${-x.days} days late)` : ` (in ${x.days} days)`}`), dueAsk ? 12 : 5) +
+    (soon.length ? `\nNext 30 days by type: ${topCounts(countBy(soon, (x) => String(x.type).replace(/_/g, " ")))}` : "");
+  const book = `Performance Evaluation${c.dept ? ` · ${c.dept}` : ""}: ${xs.length} evaluations recorded · ${topCounts(countBy(xs, (x) => String(x.type).replace(/_/g, " ")))}\n` +
+    `Status: ${topCounts(countBy(xs, (x) => x.status))}\nRatings: ${["A", "B", "C", "D", "E"].map((r) => `${r} ${rated.filter((x) => x.rating === r).length}`).join(" · ")} · average score ${rated.length ? (rated.reduce((s, x) => s + Number(x.average || 0), 0) / rated.length).toFixed(2) : "—"}\n` +
     `Waiting for sign-off: ${pend.length}${pend.length ? ` — ${pend.slice(0, 5).map((x) => `${x.name_en} (${x.status === "pending_hr" ? "HR" : "head"})`).join(", ")}` : ""}`;
+  const text = dueAsk ? `📊 ${dueLines}\n\n${book}` : `📊 ${book}\n\n${dueLines}`;
   return { text, fn: "Performance Evaluation", link: openLink("/hr-perf-eval", "Performance Evaluation") };
 }
 
@@ -468,8 +475,18 @@ export async function routeSkill(raw, ctx = {}) {
   const t = String(raw || "").toLowerCase();
   const today = ppToday();
   const v = viewer();
-  if (/(view|switch|act|log ?in|sign in) as (a |an )?(worker|employee|staff)|worker view/.test(t)) { setRole("worker"); return { text: "👷 Viewing as a worker (Long Sophal). I now show only your own payslip, leave, attendance, contract and benefits. Say \"view as HR\" to switch back.", fn: "Role", skill: "role" }; }
-  if (/(view|switch|act|log ?in|sign in) as (a |an )?(hr|gm|manager|admin)|hr view/.test(t)) { setRole("hr"); return { text: "🧑‍💼 Viewing as HR / GM — every person and department is visible.", fn: "Role", skill: "role" }; }
+  // "switch user to Sok Malis" / "I am Sok Malis" / "view as worker": the demo has no login, so the PA takes the person's word.
+  if (/switch (user )?to |^i am |^i'm |login as |log in as |sign in as |view as (?!a |an |hr|gm|manager|admin|worker|employee|staff)/.test(t)) {
+    const who = await personIn(raw);
+    if (who) {
+      try { localStorage.setItem("yai-demo-me", who.no); } catch (e) { /* private mode */ }
+      const boss = /hr|gm|general manager|director|manager/i.test(`${who.position || ""} ${who.role || ""} ${who.section || ""}`);
+      setRole(boss ? "hr" : "worker");
+      return { text: boss ? `🧑‍💼 Switched to **${who.name_en}** (${who.position || who.role || "manager"}) — HR / GM view, every person is visible.` : `👷 Switched to **${who.name_en}** (${who.no} · ${who.section || ""}${who.line ? ` ${who.line}` : ""}) — worker view: I show only your own payslip, leave, attendance, contract and benefits. Say "view as HR" to switch back.`, fn: "Role", skill: "role" };
+    }
+  }
+  if (/(view|switch|act|log ?in|sign in) (user )?(as|to) (a |an )?(worker|employee|staff)|worker view/.test(t)) { setRole("worker"); const meP = (await wfAll()).find((p) => p.no === v.me); return { text: `👷 Viewing as a worker (**${meP?.name_en || v.me}**). I now show only your own payslip, leave, attendance, contract and benefits. Say "view as HR" to switch back.`, fn: "Role", skill: "role" }; }
+  if (/(view|switch|act|log ?in|sign in) (user )?(as|to) (a |an )?(hr|gm|manager|admin)|hr view/.test(t)) { setRole("hr"); return { text: "🧑‍💼 Viewing as HR / GM — every person and department is visible.", fn: "Role", skill: "role" }; }
   const c = { t, raw, today, dept: deptOf(t), line: lineOf(t), kind: kindOf(t), month: monthIn(t, today), page: ctx.page };
   const named = await personIn(raw);
   const worker = v.role === "worker";

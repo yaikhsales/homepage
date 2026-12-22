@@ -386,11 +386,36 @@ const LINK = {
 };
 const linkOf = (k) => (LINK[k] ? openLink(LINK[k][0], LINK[k][1]) : "");
 const stripLink = (x) => String(x || "").replace(/\n*\[Open → [^\]]*\]\([^)]*\)/g, "").trim();
-/* What the M4 sees: no links, and no "… and 31 more" lines (a model read "and 10 more" as the total). */
-const forM4 = (x) => stripLink(x).replace(/• … and \d+ more/g, "• (the list is shortened — use the totals above)");
-/* Every number in the M4's wording must be a number in the records (times and dates aside) — else show the records. */
-const nums = (x) => new Set((String(x).replace(/\d{1,2}:\d{2}/g, " ").replace(/20\d\d-\d\d(-\d\d)?/g, " ").match(/\d+(?:[.,]\d+)*/g) || []).map((n) => n.replace(/,/g, "").replace(/\.0+$/, "")));
-const numbersOk = (answer, facts) => { const f = nums(facts); return [...nums(answer)].every((n) => f.has(n) || Number(n) <= 1); };
+/* What the M4 sees: no links, no "… and 31 more" lines (a model read "and 10 more" as the total), no whole-day line under a focused answer. */
+const forM4 = (x) => stripLink(x).replace(/• … and \d+ more/g, "• (the list is shortened — use the totals above)").replace(/\n*Whole day:[^\n]*/g, "");
+/* The guard (same rule as the CSR PA): keep the M4's wording only when it says every headline figure and adds no figure
+   of its own. Dates, times, line numbers and staff codes are not figures. Khmer digits count as digits. */
+const KM_DIG = "០១២៣៤៥៦៧៨៩";
+const MON = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec";
+const figs = (x) => (String(x).replace(/[០-៩]/g, (d) => String(KM_DIG.indexOf(d)))
+  .replace(/\[[^\]]*\]\([^)]*\)/g, " ").replace(/EMP-\d+-\d+|[A-Z]{2,5}-\d{4}-[\w-]+/g, " ").replace(/\d{1,2}:\d{2}/g, " ")
+  .replace(/20\d\d-\d\d(-\d\d)?/g, " ").replace(new RegExp(`\\b\\d{1,2} (${MON})[a-z]*( 20\\d\\d)?|(${MON})[a-z]* 20\\d\\d|\\b20\\d\\d\\b`, "g"), " ")
+  .replace(/(line|ខ្សែ|号线|dây chuyền|linya|barisan)[- ]?\d+|\d+ ?(月|ខែ)|tháng \d+|\d+日/gi, " ")
+  .match(/\d[\d,.]*/g) || []).map((n) => n.replace(/[,.]+$/, "").replace(/,/g, "").replace(/\.0+$/, ""));
+const numbersOk = (answer, exact, facts) => { const head = figs(stripLink(exact).split("\n")[0]).concat(figs((stripLink(exact).match(/\*\*([^*]+)\*\*/) || [])[1] || "")); const known = new Set(figs(facts)); const said = figs(answer); return head.every((n) => said.includes(n)) && said.every((n) => known.has(n) || Number(n) <= 1); };
+/* Khmer at once (the M4's Khmer model takes ~11 s): our own Khmer headline with the record's figure, details under it. */
+const KM_HEAD = [
+  [/^⏰ Late/, "បុគ្គលិកមកយឺត"], [/^❌ Absent/, "បុគ្គលិកអវត្តមាន"], [/^🚪 Left early/, "បុគ្គលិកចេញមុនម៉ោង"], [/On leave today/, "បុគ្គលិកកំពុងឈប់សម្រាកថ្ងៃនេះ"],
+  [/Leave waiting for approval/, "ច្បាប់ឈប់សម្រាករង់ចាំការអនុម័ត"], [/Headcount/, "ចំនួនបុគ្គលិកសកម្ម"], [/New joiners/, "បុគ្គលិកថ្មី (៣០ ថ្ងៃចុងក្រោយ)"],
+  [/Contracts Ending/, "កិច្ចសន្យាផុតកំណត់ក្នុងខែនេះ"], [/Contracts/, "កិច្ចសន្យា"], [/Evaluations due/, "ការវាយតម្លៃហួសកំណត់"], [/Performance Evaluation/, "ការវាយតម្លៃការងារ"],
+  [/Overtime/, "ម៉ោងបន្ថែមសប្តាហ៍នេះ"], [/Payroll Management/, "ការគ្រប់គ្រងបៀវត្សរ៍"], [/Payroll Bill/, "វិក្កយបត្របៀវត្សរ៍"], [/Payroll/, "បៀវត្សរ៍ខែនេះ"],
+  [/TOS/, "ពន្ធលើប្រាក់បៀវត្សរ៍"], [/Incentive/, "ប្រាក់លើកទឹកចិត្ត"], [/Resign payments/, "ប្រាក់សំណងលាលែង"], [/Resignations/, "ការលាលែងពីការងារ"],
+  [/Visas/, "ទិដ្ឋាការផុតកំណត់"], [/OT permits/, "លិខិតអនុញ្ញាតម៉ោងបន្ថែម"], [/Permit Management/, "លិខិតអនុញ្ញាត"], [/Attendance/, "វត្តមានថ្ងៃនេះ"],
+  [/Gate passes/, "លិខិតអនុញ្ញាតចេញរង់ចាំការអនុម័ត"], [/Training|trainings/, "វគ្គបណ្តុះបណ្តាល"], [/fire drill/i, "សមយុទ្ធពន្លត់អគ្គិភ័យបន្ទាប់"],
+  [/Recruitment/, "ការជ្រើសរើសបុគ្គលិក"], [/ID cards/, "កាតបុគ្គលិក"], [/NSSF/, "ប.ស.ស"], [/leave 20\d\d/, "សមតុល្យច្បាប់ឈប់សម្រាក"], [/attendance/, "វត្តមាន"],
+];
+function kmNow(exact) {
+  const plain = stripLink(exact); const first = plain.split("\n")[0];
+  const hit = KM_HEAD.find(([re]) => re.test(first));
+  const big = (plain.match(/\*\*([^*]+)\*\*/) || [])[1] || (first.match(/: ([^·]+)/) || [])[1] || "";
+  const head = hit ? `**${hit[1]}: ${big.trim()}**` : "**តួលេខពីកំណត់ត្រា HR**";
+  return `${head}\n\nព័ត៌មានលម្អិតពីកំណត់ត្រា៖\n${Object.entries(KM_HR).reduce((a, [en, km]) => a.replace(new RegExp(`\\b${en}\\b`, "gi"), km), exact)}`;
+}
 
 export async function hrPaAnswer(message, history = [], uiLang = "en") {
   const raw = String(message || "").trim();
@@ -448,15 +473,16 @@ export async function hrPaAnswer(message, history = [], uiLang = "en") {
   // Another language, or a question without a ready answer: FACTS → the M4 words it (only the M4, never an outside AI).
   // Khmer: put the HR words into Khmer before the M4 sees them, so none stay half-English ("មaternity").
   const kmWords = (x) => (lang === "km" ? Object.entries(KM_HR).reduce((a, [en, km]) => a.replace(new RegExp(`\\b${en}\\b`, "gi"), km), x) : x);
+  // Khmer with an exact answer: our own Khmer headline at once (<4 s), not the M4's ~11 s Khmer model.
+  if (exact && lang === "km") return { text: `${kmNow(exact)}${link}`, source: "template" };
   const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully; keep the Khmer words as given):\n${kmWords(forM4(exact))}` : kmWords(await factsBlock(d, page, t));
-  // Khmer / Chinese go through Gemma on the M4 (slower); the other languages through the M4's fast model.
-  const worded = await askM4(raw, facts, history, lang, page, ["km", "zh"].includes(lang) ? 22000 : 9000);
-  const okWords = worded && !/busy|រវល់|正忙|đang bận|abala|sibuk/i.test(worded.slice(0, 80)) && (!exact || numbersOk(worded, facts));
+  const worded = await askM4(raw, facts, history, lang, page, exact ? 6000 : lang === "km" ? 22000 : 12000);
+  const okWords = worded && !/busy|រវល់|正忙|đang bận|abala|sibuk/i.test(worded.slice(0, 80)) && (!exact || numbersOk(worded, exact, facts));
   if (okWords) return { text: `${worded}${link}`, source: "m4" };
   // Never a dead end: the exact figures (with a line in the asker's language), or what the PA can answer.
-  if (exact) return { text: `${lang === "en" ? "" : `${FIGURES_HEAD[lang] || FIGURES_HEAD.km}\n\n`}${exact}${link}`, source: "records" };
+  if (exact) return { text: `${lang === "en" ? "" : `${FIGURES_HEAD[lang] || FIGURES_HEAD.km}\n\n`}${exact}${link}`, source: "template" };
   return { text: `🤖 I could not match that to an HR record yet. ${SKILL_HELP}\n\nTry a chip below, or ask e.g. "who is late today on Line 3", "how many FDC contracts end this month", "OT hours this week by department".`, source: "help" };
 }
 
 /* Test hook (read-only): the HR PA question set in docs runs through the same answer path as the chat. */
-if (typeof window !== "undefined") window.__yaiHrPa = { ask: (q, uiLang = "en") => hrPaAnswer(q, [], uiLang), chips: () => hrPaChips() };
+if (typeof window !== "undefined") window.__yaiHrPa = { ask: (q, uiLang = "en") => hrPaAnswer(q, [], uiLang), chips: () => hrPaChips(), guard: (a, e) => numbersOk(a, e, e) };
