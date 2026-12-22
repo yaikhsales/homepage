@@ -196,12 +196,17 @@ async function icomTeamReply(q: Record<string, unknown>, view: Record<string, un
     `Only go somewhere in person for a meeting, a machine or technical problem, physical work, a defect to inspect, or a final decision on the spot.`,
     `Never name real companies or real people.`,
   ].join(" ");
-  const a = await askM4([
-    { role: "system", content: system },
+  const ask = async (extra = "") => (await askM4([
+    { role: "system", content: system + extra },
     { role: "user", content: `Recent chat:\n${history}\n\nLast message (from the manager): ${text}` },
-  ], Math.min(25000, left(t0) - 6000), lang);
-  const reply = a?.text?.replace(/^["“]|["”]$/g, "").replace(new RegExp(`^${who.code}\\s*[:：]\\s*`), "").trim().slice(0, 500);
-  if (!reply) return null;
+  ], Math.min(25000, left(t0) - 6000), lang))?.text?.replace(/^["“]|["”]$/g, "").replace(new RegExp(`^${who.code}\\s*[:：]\\s*`), "").trim().slice(0, 500) || "";
+  // Gemma sometimes slips Thai words into Khmer (e.g. "จันทร์" for ចន្ទ): fix the weekdays, retry once for anything else.
+  const THAI = /[\u0E00-\u0E7F]/;
+  const TH_KM: [RegExp, string][] = [[/จันทร์/g, "ចន្ទ"], [/อังคาร/g, "អង្គារ"], [/พุธ/g, "ពុធ"], [/พฤหัส(บดี)?/g, "ព្រហស្បតិ៍"], [/ศุกร์/g, "សុក្រ"], [/เสาร์/g, "សៅរ៍"], [/อาทิตย์/g, "អាទិត្យ"]];
+  const clean = (r: string) => (lang === "km" ? TH_KM.reduce((x, [re, km]) => x.replace(re, km), r) : r);
+  let reply = clean(await ask());
+  if (reply && lang === "km" && THAI.test(reply) && left(t0) > 15000) reply = clean(await ask(" Write only in Khmer script — no Thai letters at all."));
+  if (!reply || (lang === "km" && THAI.test(reply))) return null;
   const back = await demoCall("sim/view", JSON.stringify({ module: "icom", view: "post", dept: q.dept, text: reply, from_code: who.code,
     ...(q.topic_id ? { topic_id: q.topic_id } : {}), ...(q.stage ? { stage: q.stage } : {}) }), t0, 12000, 1);
   return back?.text || null;
