@@ -2406,31 +2406,94 @@ function PricingTease() {
 }
 
 /* ── Inline SVG icons used by the staircase ── */
-const SC_IconServer = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="w-9 h-9">
-    <rect x="4" y="3" width="16" height="5" rx="1" />
-    <circle cx="7" cy="5.5" r="0.8" fill="currentColor" />
-    <line x1="10" y1="5.5" x2="17" y2="5.5" strokeLinecap="round" />
-    <rect x="4" y="10" width="16" height="5" rx="1" />
-    <circle cx="7" cy="12.5" r="0.8" fill="currentColor" />
-    <line x1="10" y1="12.5" x2="17" y2="12.5" strokeLinecap="round" />
-    <rect x="4" y="17" width="16" height="3" rx="1" />
+/* ── Step 4 art: the two Ai Server boxes we install, and the two Ai add-ons ── */
+const SC_ArtMacMini = (
+  <svg viewBox="0 0 120 62" className="h-auto w-[96px] drop-shadow-md" role="img" aria-label="Mac mini Ai server">
+    <defs>
+      <linearGradient id="scMmTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4f5f7" /><stop offset="1" stopColor="#d5d9df" /></linearGradient>
+      <linearGradient id="scMmFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#cfd3da" /><stop offset="1" stopColor="#a9afb9" /></linearGradient>
+    </defs>
+    <ellipse cx="60" cy="56" rx="50" ry="5" fill="#0f172a" opacity=".18" />
+    <path d="M22 6h76c4 0 7 2 8 5l8 19H6l8-19c1-3 4-5 8-5z" fill="url(#scMmTop)" />
+    <rect x="6" y="28" width="108" height="24" rx="7" fill="url(#scMmFront)" />
+    <rect x="6" y="28" width="108" height="3" rx="1.5" fill="#eef0f3" />
+    <rect x="68" y="38" width="9" height="4.5" rx="2.2" fill="#374151" />
+    <rect x="81" y="38" width="9" height="4.5" rx="2.2" fill="#374151" />
+    <circle cx="98" cy="40.2" r="2.6" fill="#374151" />
+    <circle cx="18" cy="40.2" r="1.4" fill="#f8fafc" />
   </svg>
 );
-const SC_IconBriefcase = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="w-9 h-9">
-    <rect x="3" y="7" width="18" height="13" rx="2" />
-    <path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2" />
-    <line x1="3" y1="13" x2="21" y2="13" strokeLinecap="round" />
-    <line x1="11" y1="13" x2="13" y2="13" stroke="white" strokeWidth="2" />
+const SC_ArtSpark = (
+  <svg viewBox="0 0 120 66" className="h-auto w-[96px] drop-shadow-md" role="img" aria-label="Nvidia Spark Ai server">
+    <defs>
+      <linearGradient id="scSpTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f3dfae" /><stop offset="1" stopColor="#c9a560" /></linearGradient>
+      <linearGradient id="scSpSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d9b96f" /><stop offset="1" stopColor="#a8843f" /></linearGradient>
+      <pattern id="scSpMesh" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#2a2418" /><circle cx="2.5" cy="2.5" r="1.25" fill="#8d7a4d" /></pattern>
+    </defs>
+    <ellipse cx="60" cy="60" rx="50" ry="5" fill="#0f172a" opacity=".18" />
+    <path d="M20 6h80l10 16H10z" fill="url(#scSpTop)" />
+    <rect x="10" y="20" width="100" height="36" rx="5" fill="url(#scSpSide)" />
+    <rect x="16" y="25" width="88" height="26" rx="3" fill="url(#scSpMesh)" />
+    <rect x="16" y="25" width="88" height="26" rx="3" fill="none" stroke="#f3dfae" strokeWidth="1.2" />
+    <circle cx="100" cy="13" r="1.8" fill="#76b900" />
   </svg>
 );
-const SC_IconFactory = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="w-9 h-9">
-    <path d="M3 21h18V11l-6 4V11l-6 4V7L3 11v10z" strokeLinejoin="round" />
-    <line x1="8" y1="17" x2="8" y2="19" strokeLinecap="round" />
-    <line x1="12" y1="17" x2="12" y2="19" strokeLinecap="round" />
-    <line x1="16" y1="17" x2="16" y2="19" strokeLinecap="round" />
+const SC_ArtServers = (
+  <div className="flex flex-col items-center justify-center gap-1">
+    {SC_ArtMacMini}
+    <div className="text-[12px] font-bold leading-none text-yai-navy">Mac mini</div>
+    <div className="text-[11px] font-semibold uppercase leading-none tracking-wider text-slate-600">or</div>
+    {SC_ArtSpark}
+    <div className="text-[12px] font-bold leading-none text-yai-navy">Nvidia Spark</div>
+  </div>
+);
+const SC_AiChip = ({ x, y, fill }: { x: number; y: number; fill: string }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <g stroke={fill} strokeWidth="2.4" strokeLinecap="round">
+      <path d="M9 -5v-5M19 -5v-5M29 -5v-5M9 43v5M19 43v5M29 43v5M-5 9h-5M-5 19h-5M-5 29h-5M43 9h5M43 19h5M43 29h5" />
+    </g>
+    <rect x="-5" y="-5" width="48" height="48" rx="9" fill={fill} />
+    <rect x="1" y="1" width="36" height="36" rx="5" fill="none" stroke="#ffffff" strokeOpacity=".45" strokeWidth="1.2" />
+    <text x="19" y="26" textAnchor="middle" fontSize="19" fontWeight="800" fill="#ffffff" fontFamily="Inter, Arial, sans-serif">Ai</text>
+  </g>
+);
+const SC_ArtAdminAi = (
+  <svg viewBox="0 0 130 150" className="h-[132px] w-auto drop-shadow-md" role="img" aria-label="Admin Ai: documents checked and posted by Ai">
+    <rect x="30" y="8" width="78" height="100" rx="7" fill="#dbeafe" stroke="#93c5fd" strokeWidth="1.5" transform="rotate(6 69 58)" />
+    <rect x="16" y="12" width="78" height="100" rx="7" fill="#ffffff" stroke="#60a5fa" strokeWidth="1.8" />
+    <rect x="16" y="12" width="78" height="20" rx="7" fill="#1d4ed8" />
+    <rect x="16" y="24" width="78" height="8" fill="#1d4ed8" />
+    <rect x="24" y="19" width="34" height="5" rx="2.5" fill="#ffffff" />
+    {[44, 60, 76, 92].map((y) => (
+      <g key={y}>
+        <circle cx="29" cy={y} r="5.2" fill="#22c55e" />
+        <path d={`M26.2 ${y}l2.1 2.2 3.8-4.2`} fill="none" stroke="#ffffff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="40" y={y - 2.6} width={y === 92 ? 24 : 34} height="5.2" rx="2.6" fill="#94a3b8" />
+        <rect x="78" y={y - 2.6} width="10" height="5.2" rx="2.6" fill="#1e3a8a" />
+      </g>
+    ))}
+    <SC_AiChip x={72} y={90} fill="#1d4ed8" />
+  </svg>
+);
+const SC_ArtOperationAi = (
+  <svg viewBox="0 0 130 150" className="h-[132px] w-auto drop-shadow-md" role="img" aria-label="Operation Ai: the sewing line watched by Ai">
+    <defs>
+      <linearGradient id="scOpBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f8fafc" /><stop offset="1" stopColor="#cbd5e1" /></linearGradient>
+    </defs>
+    <rect x="6" y="92" width="104" height="12" rx="4" fill="#475569" />
+    <rect x="12" y="104" width="8" height="30" rx="2" fill="#64748b" />
+    <rect x="96" y="104" width="8" height="30" rx="2" fill="#64748b" />
+    <path d="M16 46c0-7 5-12 12-12h56c8 0 14 6 14 14v44H78V58H40v12H16z" fill="url(#scOpBody)" stroke="#64748b" strokeWidth="1.8" strokeLinejoin="round" />
+    <rect x="18" y="70" width="20" height="9" rx="2" fill="#94a3b8" />
+    <path d="M28 79v11" stroke="#334155" strokeWidth="2.2" strokeLinecap="round" />
+    <rect x="22" y="89" width="12" height="3" rx="1.5" fill="#334155" />
+    <circle cx="100" cy="52" r="11" fill="#e2e8f0" stroke="#64748b" strokeWidth="1.8" />
+    <circle cx="100" cy="52" r="3.6" fill="#64748b" />
+    <path d="M52 34V18h10v16" fill="#fb923c" stroke="#c2410c" strokeWidth="1.4" strokeLinejoin="round" />
+    <path d="M57 18c-10 10-22 30-27 52" fill="none" stroke="#fb923c" strokeWidth="1.3" strokeDasharray="3 2.4" />
+    <rect x="44" y="84" width="50" height="8" rx="2" fill="#34d399" />
+    <path d="M48 88h42" stroke="#ffffff" strokeWidth="1.3" strokeDasharray="4 3" />
+    <SC_AiChip x={74} y={96} fill="#047857" />
   </svg>
 );
 const SC_IconCloudArrow = (
@@ -2720,7 +2783,7 @@ function SC_ServerPillar({ selected, onSelect, onContact }: { selected: boolean;
         <div className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Step 4 · required</div>
         <div className="text-[15px] font-bold text-yai-navy leading-tight mt-1.5 px-0.5">Ai Server</div>
         <div className="text-[13px] font-semibold text-slate-700 mt-1 leading-snug">Hardware · 1,000+ users</div>
-        <div className="text-yai-blue flex-1 flex items-center justify-center transition-colors">{SC_IconServer}</div>
+        <div className="text-yai-blue flex-1 flex items-center justify-center transition-colors">{SC_ArtServers}</div>
       </button>
       <div className={`flex min-h-[88px] flex-col items-center justify-center rounded-b-xl border border-yai-border bg-white px-1.5 py-2.5 text-center ${selected ? "ring-2 ring-inset ring-yai-orange" : ""}`}>
         <div className="whitespace-nowrap text-[24px] font-extrabold leading-none tracking-tight text-yai-orange">$2,500</div>
@@ -2797,7 +2860,7 @@ function PricingStaircase() {
   };
 
   const contactStepFour = () => {
-    const options = [stepFour.administrative && "AI Administrative", stepFour.operation && "AI Operation"].filter(Boolean) as string[];
+    const options = [stepFour.administrative && "Admin Ai", stepFour.operation && "Operation Ai"].filter(Boolean) as string[];
     setContactInterest({ plan: "Ai Server", options });
   };
 
@@ -2822,9 +2885,9 @@ function PricingStaircase() {
                 <SC_ServerPillar selected={stepFour.active} onSelect={selectStepFour} onContact={contactStepFour} />
               </div>
               <SC_TwinPillar
-                title="AI Administrative"
+                title="Admin Ai"
                 sub="Accounting · HR · compliance"
-                icon={SC_IconBriefcase}
+                icon={SC_ArtAdminAi}
                 usdAmount={5000}
                 bg="from-sky-200 to-sky-50"
                 accent="text-yai-blue"
@@ -2833,9 +2896,9 @@ function PricingStaircase() {
                 onToggle={() => setStepFour((current) => ({ ...current, administrative: !current.administrative }))}
               />
               <SC_TwinPillar
-                title="AI Operation"
+                title="Operation Ai"
                 sub="Quality · maintenance · planning"
-                icon={SC_IconFactory}
+                icon={SC_ArtOperationAi}
                 usdAmount={10000}
                 bg="from-emerald-200 to-emerald-50"
                 accent="text-emerald-700"
@@ -2860,7 +2923,7 @@ function PricingStaircase() {
       </div>
 
       <p className="text-sm text-slate-700 italic mt-3">
-        Steps 1–3 can be purchased online. For Step 4, select <span className="text-yai-blue font-semibold">Ai Server first</span>, then add AI Administrative or AI Operation if needed. Steps 4–6 are handled by our team.
+        Steps 1–3 can be purchased online. For Step 4, select <span className="text-yai-blue font-semibold">Ai Server first</span>, then add Admin Ai or Operation Ai if needed. Steps 4–6 are handled by our team.
       </p>
 
       <ContactInterestModal interest={contactInterest} onClose={() => setContactInterest(null)} />
