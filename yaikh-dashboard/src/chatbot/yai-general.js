@@ -41,7 +41,8 @@ async function bigBrain(question, history, lang) {
       method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, lang, history: (history || []).slice(-6).map((m) => ({ from: m.from === "user" ? "user" : "bot", text: typeof m.text === "string" ? m.text.slice(0, 600) : "" })) }),
     });
-    const j = r.ok ? await r.json() : null;
+    if (!r.ok || !/json/i.test(r.headers.get("content-type") || "")) return null; // an HTML error page is a failure at once
+    const j = await r.json().catch(() => null);
     const a = typeof j?.answer === "string" ? j.answer.trim() : "";
     return a && !/busy|រវល់|正忙|đang bận|abala|sibuk/i.test(a.slice(0, 100)) ? a : null;
   } catch (e) { return null; } finally { clearTimeout(tm); }
@@ -84,9 +85,16 @@ export async function yaiGeneralAnswer(message, history = [], opts = {}) {
       if (r?.text) return { text: r.text, source: r.source || "records", pa: slug };
     } catch (e) { /* Big Brain */ }
   }
-  // Big Brain (one M4 call, 9 s) races our own records snapshot, so the answer is never a help line or a long wait.
+  // Big Brain (one M4 call, 9 s) races our own records snapshot: whichever is ready first is shown (the snapshot within
+  // ~3 s), and a valid Big Brain answer that comes later replaces it in place (opts.onUpgrade).
   const snap = snapshot(lang);
-  const a = await bigBrain(raw, history, lang);
+  const bb = bigBrain(raw, history, lang);
+  if (opts.onUpgrade) {
+    const first = await capped(Promise.race([snap.then((x) => (x ? { k: "snap", x } : new Promise(() => {}))), bb.then((x) => (x ? { k: "bb", x } : new Promise(() => {})))]), 9000);
+    if (first?.k === "bb") return { text: first.x, source: "m4", pa: "all" };
+    if (first?.k === "snap") { bb.then((a) => { if (a) opts.onUpgrade(a); }); return { text: first.x, source: "records", pa: "all" }; }
+  }
+  const a = await bb;
   if (a) return { text: a, source: "m4", pa: "all" };
   const s2 = await capped(snap, 6000);
   if (s2) return { text: s2, source: "records", pa: "all" };
@@ -94,4 +102,7 @@ export async function yaiGeneralAnswer(message, history = [], opts = {}) {
 }
 /* The general panel does not render links: "[Open → Daily report](/experience/…)" becomes "📍 Daily report". */
 const plainLinks = (x) => String(x || "").replace(/\[Open → ([^\]]+)\]\((\/experience\/[^)\s]+)\)/g, "📍 $1");
-export async function yaiGeneralText(message, history = [], opts = {}) { return plainLinks((await yaiGeneralAnswer(message, history, opts)).text); }
+export async function yaiGeneralText(message, history = [], opts = {}) {
+  const o = opts.onUpgrade ? { ...opts, onUpgrade: (t) => opts.onUpgrade(plainLinks(t)) } : opts;
+  return plainLinks((await yaiGeneralAnswer(message, history, o)).text);
+}

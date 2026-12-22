@@ -883,7 +883,19 @@ RESPONSE FORMATTING RULES:
                   botName = moduleToBotMap[moduleContext] || moduleContext;
                 }
                 // the department's own skills first (exact records), else Big Brain on the Yai M4 — never Gemini
-                responsePromise = yaiGeneralText(userMessage, chatHistoryForGemini.slice(-10), { botName });
+                // shown at once from the records; a later Big Brain answer replaces that message in place
+                const upgrade = (text) => {
+                  let tries = 0;
+                  const swap = () => setMessages((prev) => {
+                    if (prev.some((m) => m.isStreaming) && tries++ < 30) { setTimeout(swap, 300); return prev; }
+                    const i = prev.map((m) => m.from).lastIndexOf("bot");
+                    if (i < 0) return prev;
+                    const next = [...prev]; next[i] = { ...next[i], text, isStreaming: false };
+                    return next;
+                  });
+                  swap();
+                };
+                responsePromise = yaiGeneralText(userMessage, chatHistoryForGemini.slice(-10), { botName, onUpgrade: upgrade });
               }
             }
 
