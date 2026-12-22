@@ -64,7 +64,9 @@ const OrgChartDark = forwardRef(function OrgChartDark({ t, focus, side, fold, co
   useLayoutEffect(() => { setView(fitView()); }, [L]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const w = wrap.current; if (!w) return undefined;
-    const ro = new ResizeObserver(() => setView(fitView()));
+    let last = `${w.clientWidth}x${w.clientHeight}`;
+    // refit only when the box really changes size (the observer also fires once on observe)
+    const ro = new ResizeObserver(() => { const now = `${w.clientWidth}x${w.clientHeight}`; if (now !== last) { last = now; setView(fitView()); } });
     ro.observe(w);
     return () => ro.disconnect();
   }, [fitView]);
