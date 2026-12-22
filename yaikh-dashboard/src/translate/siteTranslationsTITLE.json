@@ -1,0 +1,513 @@
+{
+"Accountant": [
+"គណនេយ្យករ",
+"会计",
+"Kế toán viên",
+"Accountant",
+"Akauntan"
+],
+"Accounting Manager": [
+"ប្រធានគណនេយ្យ",
+"会计经理",
+"Trưởng phòng kế toán",
+"Accounting Manager",
+"Pengurus Perakaunan"
+],
+"Admin Officer": [
+"មន្ត្រីរដ្ឋបាល",
+"行政专员",
+"Nhân viên hành chính",
+"Admin Officer",
+"Pegawai Pentadbiran"
+],
+"Admin Supervisor": [
+"អ្នកត្រួតពិនិត្យរដ្ឋបាល",
+"行政主管",
+"Giám sát hành chính",
+"Admin Supervisor",
+"Penyelia Pentadbiran"
+],
+"Assistant Production Manager": [
+"ជំនួយការប្រធានផលិតកម្ម",
+"生产副经理",
+"Phó quản lý sản xuất",
+"Assistant Production Manager",
+"Penolong Pengurus Pengeluaran"
+],
+"Checker": [
+"អ្នកត្រួតពិនិត្យទំនិញ",
+"检验员",
+"Nhân viên kiểm hàng",
+"Checker",
+"Pemeriksa"
+],
+"Cleaner": [
+"អ្នកសម្អាត",
+"清洁工",
+"Nhân viên vệ sinh",
+"Tagalinis",
+"Pembersih"
+],
+"Compliance Manager": [
+"ប្រធានផ្នែកអនុលោមភាព",
+"合规经理",
+"Trưởng phòng tuân thủ",
+"Compliance Manager",
+"Pengurus Pematuhan"
+],
+"Compliance Officer": [
+"មន្ត្រីអនុលោមភាព",
+"合规专员",
+"Nhân viên tuân thủ",
+"Compliance Officer",
+"Pegawai Pematuhan"
+],
+"Compliance Supervisor": [
+"អ្នកត្រួតពិនិត្យអនុលោមភាព",
+"合规主管",
+"Giám sát tuân thủ",
+"Compliance Supervisor",
+"Penyelia Pematuhan"
+],
+"Cutter": [
+"អ្នកកាត់",
+"裁剪工",
+"Thợ cắt",
+"Tagagupit",
+"Pemotong"
+],
+"Cutting Leader": [
+"ប្រធានក្រុមកាត់",
+"裁剪组长",
+"Tổ trưởng cắt",
+"Lider ng Cutting",
+"Ketua Pemotongan"
+],
+"Cutting Manager": [
+"ប្រធានផ្នែកកាត់",
+"裁剪经理",
+"Quản lý cắt",
+"Cutting Manager",
+"Pengurus Pemotongan"
+],
+"Cutting Supervisor": [
+"អ្នកត្រួតពិនិត្យផ្នែកកាត់",
+"裁剪主管",
+"Giám sát cắt",
+"Cutting Supervisor",
+"Penyelia Pemotongan"
+],
+"Driver": [
+"អ្នកបើកបរ",
+"司机",
+"Tài xế",
+"Drayber",
+"Pemandu"
+],
+"Electrician": [
+"ជាងអគ្គិសនី",
+"电工",
+"Thợ điện",
+"Elektrisyan",
+"Juruelektrik"
+],
+"Export Warehouse Worker": [
+"កម្មករឃ្លាំងនាំចេញ",
+"出口仓库工人",
+"Công nhân kho xuất khẩu",
+"Manggagawa sa Export Warehouse",
+"Pekerja Gudang Eksport"
+],
+"Factory Manager": [
+"ប្រធានរោងចក្រ",
+"厂长",
+"Giám đốc nhà máy",
+"Factory Manager",
+"Pengurus Kilang"
+],
+"Finishing Supervisor": [
+"អ្នកត្រួតពិនិត្យផ្នែកបញ្ចប់",
+"后整主管",
+"Giám sát hoàn thiện",
+"Finishing Supervisor",
+"Penyelia Kemasan"
+],
+"Finishing Worker": [
+"កម្មករផ្នែកបញ្ចប់",
+"后整工人",
+"Công nhân hoàn thiện",
+"Manggagawa sa Finishing",
+"Pekerja Kemasan"
+],
+"General Manager": [
+"អគ្គនាយក",
+"总经理",
+"Tổng giám đốc",
+"General Manager",
+"Pengurus Besar"
+],
+"HR Manager": [
+"ប្រធានធនធានមនុស្ស",
+"人事经理",
+"Trưởng phòng nhân sự",
+"HR Manager",
+"Pengurus Sumber Manusia"
+],
+"HR Officer": [
+"មន្ត្រីធនធានមនុស្ស",
+"人事专员",
+"Nhân viên nhân sự",
+"HR Officer",
+"Pegawai Sumber Manusia"
+],
+"Helper": [
+"អ្នកជំនួយ",
+"帮工",
+"Phụ việc",
+"Katulong",
+"Pembantu"
+],
+"IT Manager": [
+"ប្រធានព័ត៌មានវិទ្យា",
+"IT经理",
+"Trưởng phòng CNTT",
+"IT Manager",
+"Pengurus IT"
+],
+"IT Officer": [
+"មន្ត្រីព័ត៌មានវិទ្យា",
+"IT专员",
+"Nhân viên CNTT",
+"IT Officer",
+"Pegawai IT"
+],
+"Junior Accountant": [
+"គណនេយ្យករជាន់ក្រោម",
+"初级会计",
+"Kế toán viên sơ cấp",
+"Junior Accountant",
+"Akauntan Muda"
+],
+"Junior HR Officer": [
+"មន្ត្រីធនធានមនុស្សជាន់ក្រោម",
+"初级人事专员",
+"Nhân viên nhân sự sơ cấp",
+"Junior HR Officer",
+"Pegawai Sumber Manusia Muda"
+],
+"Junior Merchandiser": [
+"អ្នកលក់ជាន់ក្រោម",
+"初级跟单员",
+"Nhân viên merchandise sơ cấp",
+"Junior Merchandiser",
+"Pegawai Merchandise Muda"
+],
+"Junior Shipping Officer": [
+"មន្ត្រីដឹកជញ្ជូនជាន់ក្រោម",
+"初级船务专员",
+"Nhân viên vận chuyển sơ cấp",
+"Junior Shipping Officer",
+"Pegawai Penghantaran Muda"
+],
+"Line Leader": [
+"ប្រធានខ្សែ",
+"拉长",
+"Chuyền trưởng",
+"Line Leader",
+"Ketua Barisan"
+],
+"Line_leader": [
+"ប្រធានខ្សែ",
+"拉长",
+"Chuyền trưởng",
+"Line Leader",
+"Ketua Barisan"
+],
+"Maintenance Supervisor": [
+"អ្នកត្រួតពិនិត្យថែទាំ",
+"维修主管",
+"Giám sát bảo trì",
+"Maintenance Supervisor",
+"Penyelia Penyelenggaraan"
+],
+"Manager/Supervisor": [
+"ប្រធាន/អ្នកត្រួតពិនិត្យ",
+"经理/主管",
+"Quản lý/Giám sát",
+"Manager/Supervisor",
+"Pengurus/Penyelia"
+],
+"Mechanic": [
+"ជាងម៉ាស៊ីន",
+"机修工",
+"Thợ máy",
+"Mekaniko",
+"Mekanik"
+],
+"Mechanic Manager": [
+"ប្រធានជាងម៉ាស៊ីន",
+"机修经理",
+"Quản lý cơ điện",
+"Mechanic Manager",
+"Pengurus Mekanik"
+],
+"Merchandiser": [
+"អ្នកគ្រប់គ្រងការបញ្ជាទិញ",
+"跟单员",
+"Nhân viên merchandise",
+"Merchandiser",
+"Pegawai Merchandise"
+],
+"Merchandising Clerk": [
+"ស្មៀនផ្នែកលក់",
+"跟单文员",
+"Thư ký merchandise",
+"Merchandising Clerk",
+"Kerani Merchandise"
+],
+"Merchandising Manager": [
+"ប្រធានផ្នែកលក់",
+"跟单经理",
+"Quản lý merchandise",
+"Merchandising Manager",
+"Pengurus Merchandise"
+],
+"Merchandising Supervisor": [
+"អ្នកត្រួតពិនិត្យផ្នែកលក់",
+"跟单主管",
+"Giám sát merchandise",
+"Merchandising Supervisor",
+"Penyelia Merchandise"
+],
+"Officer/Assistant/Clerk": [
+"មន្ត្រី/ជំនួយការ/ស្មៀន",
+"专员/助理/文员",
+"Nhân viên/Trợ lý/Thư ký",
+"Officer/Assistant/Clerk",
+"Pegawai/Pembantu/Kerani"
+],
+"Operator": [
+"កម្មករបញ្ជាម៉ាស៊ីន",
+"操作工",
+"Công nhân vận hành",
+"Operator",
+"Operator"
+],
+"Packing Manager": [
+"ប្រធានផ្នែកវេចខ្ចប់",
+"包装经理",
+"Quản lý đóng gói",
+"Packing Manager",
+"Pengurus Pembungkusan"
+],
+"Packing Supervisor": [
+"អ្នកត្រួតពិនិត្យវេចខ្ចប់",
+"包装主管",
+"Giám sát đóng gói",
+"Packing Supervisor",
+"Penyelia Pembungkusan"
+],
+"Packing Worker": [
+"កម្មករវេចខ្ចប់",
+"包装工",
+"Công nhân đóng gói",
+"Manggagawa sa Packing",
+"Pekerja Pembungkusan"
+],
+"Payroll Officer": [
+"មន្ត្រីប្រាក់បៀវត្ស",
+"薪资专员",
+"Nhân viên tiền lương",
+"Payroll Officer",
+"Pegawai Gaji"
+],
+"Planning Manager": [
+"ប្រធានផែនការ",
+"计划经理",
+"Quản lý kế hoạch",
+"Planning Manager",
+"Pengurus Perancangan"
+],
+"Planning Officer": [
+"មន្ត្រីផែនការ",
+"计划专员",
+"Nhân viên kế hoạch",
+"Planning Officer",
+"Pegawai Perancangan"
+],
+"Plumber": [
+"ជាងទុយោទឹក",
+"水管工",
+"Thợ sửa ống nước",
+"Tubero",
+"Tukang Paip"
+],
+"Production Manager": [
+"ប្រធានផលិតកម្ម",
+"生产经理",
+"Quản lý sản xuất",
+"Production Manager",
+"Pengurus Pengeluaran"
+],
+"Production Supervisor": [
+"អ្នកត្រួតពិនិត្យផលិតកម្ម",
+"生产主管",
+"Giám sát sản xuất",
+"Production Supervisor",
+"Penyelia Pengeluaran"
+],
+"Purchasing Officer": [
+"មន្ត្រីទិញ",
+"采购专员",
+"Nhân viên mua hàng",
+"Purchasing Officer",
+"Pegawai Perolehan"
+],
+"QC Inspector": [
+"អ្នកត្រួតពិនិត្យគុណភាព",
+"QC检验员",
+"Nhân viên kiểm tra QC",
+"QC Inspector",
+"Pemeriksa QC"
+],
+"QC Supervisor": [
+"អ្នកត្រួតពិនិត្យ QC",
+"QC主管",
+"Giám sát QC",
+"QC Supervisor",
+"Penyelia QC"
+],
+"Quality Controller": [
+"អ្នកគ្រប់គ្រងគុណភាព",
+"品质控制员",
+"Nhân viên kiểm soát chất lượng",
+"Quality Controller",
+"Pengawal Kualiti"
+],
+"Quality Coordinator": [
+"អ្នកសម្របសម្រួលគុណភាព",
+"品质协调员",
+"Điều phối viên chất lượng",
+"Quality Coordinator",
+"Penyelaras Kualiti"
+],
+"Quality Leader": [
+"ប្រធានក្រុមគុណភាព",
+"品质组长",
+"Tổ trưởng chất lượng",
+"Lider ng Quality",
+"Ketua Kualiti"
+],
+"Quality Manager": [
+"ប្រធានផ្នែកគុណភាព",
+"品质经理",
+"Quản lý chất lượng",
+"Quality Manager",
+"Pengurus Kualiti"
+],
+"Recruiter": [
+"អ្នកជ្រើសរើសបុគ្គលិក",
+"招聘专员",
+"Nhân viên tuyển dụng",
+"Recruiter",
+"Perekrut"
+],
+"Security (Female)": [
+"សន្តិសុខ (ស្រី)",
+"保安（女）",
+"Bảo vệ (nữ)",
+"Security (Babae)",
+"Keselamatan (Wanita)"
+],
+"Security (Male)": [
+"សន្តិសុខ (ប្រុស)",
+"保安（男）",
+"Bảo vệ (nam)",
+"Security (Lalaki)",
+"Keselamatan (Lelaki)"
+],
+"Security Leader": [
+"ប្រធានក្រុមសន្តិសុខ",
+"保安队长",
+"Đội trưởng bảo vệ",
+"Lider ng Security",
+"Ketua Keselamatan"
+],
+"Senior Driver": [
+"អ្នកបើកបរជាន់ខ្ពស់",
+"高级司机",
+"Tài xế chính",
+"Senior Drayber",
+"Pemandu Kanan"
+],
+"Sewing Leader": [
+"ប្រធានក្រុមដេរ",
+"缝纫组长",
+"Tổ trưởng may",
+"Lider ng Pananahi",
+"Ketua Jahitan"
+],
+"Sewing Operator": [
+"កម្មករដេរ",
+"缝纫工",
+"Công nhân may",
+"Mananahi",
+"Operator Jahitan"
+],
+"Sewing Supervisor": [
+"អ្នកត្រួតពិនិត្យផ្នែកដេរ",
+"缝纫主管",
+"Giám sát may",
+"Sewing Supervisor",
+"Penyelia Jahitan"
+],
+"Shipping Manager": [
+"ប្រធានដឹកជញ្ជូន",
+"船务经理",
+"Quản lý vận chuyển",
+"Shipping Manager",
+"Pengurus Penghantaran"
+],
+"Shipping Officer": [
+"មន្ត្រីដឹកជញ្ជូន",
+"船务专员",
+"Nhân viên vận chuyển",
+"Shipping Officer",
+"Pegawai Penghantaran"
+],
+"Supervisor": [
+"អ្នកត្រួតពិនិត្យ",
+"主管",
+"Giám sát",
+"Superbisor",
+"Penyelia"
+],
+"Top management/Executive": [
+"ថ្នាក់ដឹកនាំកំពូល/នាយកប្រតិបត្តិ",
+"高层管理/行政",
+"Lãnh đạo cấp cao/Điều hành",
+"Top management/Executive",
+"Pengurusan atasan/Eksekutif"
+],
+"Warehouse Leader": [
+"ប្រធានក្រុមឃ្លាំង",
+"仓库组长",
+"Tổ trưởng kho",
+"Lider ng Warehouse",
+"Ketua Gudang"
+],
+"Warehouse Supervisor": [
+"អ្នកត្រួតពិនិត្យឃ្លាំង",
+"仓库主管",
+"Giám sát kho",
+"Warehouse Supervisor",
+"Penyelia Gudang"
+],
+"Warehouse Worker": [
+"កម្មករឃ្លាំង",
+"仓库工人",
+"Công nhân kho",
+"Manggagawa sa Warehouse",
+"Pekerja Gudang"
+]
+}
