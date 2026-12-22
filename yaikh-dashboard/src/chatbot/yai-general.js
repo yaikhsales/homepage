@@ -1,7 +1,7 @@
 /* The general "Yai AI Agent" (floating Yai button · General Assistant) and every retired Gemini call site.
    Yai M4 only — no Gemini, no outside AI (2026-12-22):
    1. a department's own skills answer first, from the exact records (HR, CSR, then the other PAs by their words);
-   2. otherwise Big Brain (/api/m1/boss/query: the M4 over every PA's records) — one call, 9 s cap;
+   2. otherwise Big Brain (/api/m1/boss/query: the M4 over every PA's records) — one call, 19 s cap (server 18 s);
    3. never a dead end: what Yai can answer, in the asker's language. */
 import { langOf6, localizeLabels } from "./pa-skill-kit";
 
@@ -35,7 +35,7 @@ const uiLangNow = () => { try { return (localStorage.getItem("app-language") || 
 const capped = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r(null), ms))]);
 
 async function bigBrain(question, history, lang) {
-  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 9000);
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 19000); // server caps Big Brain at 18 s; the snapshot is already on screen
   try {
     const r = await fetch("/api/m1/boss/query", {
       method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },

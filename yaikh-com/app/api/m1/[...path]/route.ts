@@ -342,18 +342,22 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
       if (d && /json/i.test(d.type)) return passThrough(d);
       return json({ routed_to: [], answer: factoryHeadline(lang) || BUSY[lang], pa_answers: [], source: "records-only", fallback: true });
     }
+    // English and the other languages: one 18 s budget for the whole Big Brain answer (2026-12-22: demo service 25 s
+    // + M4 queue 25 s left an English question hanging past 30 s while the Yai Mac was busy). The page already shows
+    // the records snapshot; past 18 s the headline comes back flagged as fallback, so the snapshot stays on screen.
+    const bt0 = Date.now() - (BUDGET_MS - 18000);
     const compQ = COMPLIANCE_Q.test(question);
     const compFacts = compQ ? await complianceFacts() : "";
     const msgs = () => bigBrainMessages(question, hist, lang, `${pageFacts}${compFacts ? `${compFacts}\n\n` : ""}${bigBrainFacts()}`);
     // The page's own figures or compliance records: the M4 with FACTS first (the demo service does not see them);
     // otherwise the demo service first.
     const m4First = !!pageFacts || lang !== "en" || !!compFacts;
-    let a = m4First && question && m4Configured() ? await askM4Twice(msgs(), t0, 25000) : null;
+    let a = m4First && question && m4Configured() ? await askM4Twice(msgs(), bt0, 14000) : null;
     if (!a) {
-      const d = await demoCall(path, body, t0, 25000, 1);
-      if (d) return passThrough(d);
+      const d = await demoCall(path, body, bt0, 15000, 1);
+      if (d && /json/i.test(d.type)) return passThrough(d);
     }
-    if (!a && !m4First && question && m4Configured()) a = await askM4Twice(msgs(), t0, 25000);
+    if (!a && !m4First && question && m4Configured() && left(bt0) > 6000) a = await askM4Twice(msgs(), bt0, 25000);
     return json({ routed_to: [], answer: a ? a.text : factoryHeadline(lang) || BUSY[lang], pa_answers: [], source: a ? a.source : "records-only", ...(a ? {} : { fallback: true }) });
   }
 
