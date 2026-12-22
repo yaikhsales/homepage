@@ -13,19 +13,28 @@ import { subtree } from "../yhr/org-tree";
 import { initials, titleOf, LABEL } from "../yhr/org-chart-kit";
 
 const W = 214, H = 86, TAB = 20, VG = 50, HG = 16, CG = 26, RG = 30, PAD = 14;
-/** Demo faces (generated portraits kept in our repo, public/IMG/org-faces) — picked by sex, seniority and staff no. */
-const FACES = { f: 7, m: 11, fs: 2, ms: 3 };
-const hashNo = (s) => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
-export function faceOf(p, level) {
-  const f = String(p?.sex || "").toUpperCase().startsWith("F");
-  const senior = level === "gm" || level === "corporate" || level === "management";
-  const pool = (f ? "f" : "m") + (senior ? "s" : "");
-  return `${process.env.PUBLIC_URL || ""}/IMG/org-faces/${pool}${(hashNo(p?.no) % FACES[pool]) + 1}.webp`;
+/** Demo faces: generated portraits kept in our repo (public/IMG/org-faces, f01–f18 and m01–m21, older faces first).
+ *  Only GM, managers and supervisors get one, each a different face matched to sex; leaders, staff and workers
+ *  show initials, so no face repeats on screen. */
+const FACE_N = { f: 18, m: 21 };
+const FACE_LEVELS = new Set(["corporate", "gm", "management", "supervisory"]);
+const RANK = { corporate: 0, gm: 0, management: 1, supervisory: 2 };
+export function faceMap(t, byNo) {
+  const ids = [...t.byId.keys()].filter((id) => FACE_LEVELS.has(t.byId.get(id)?.level) && byNo.get(id))
+    .sort((a, b) => RANK[t.byId.get(a).level] - RANK[t.byId.get(b).level] || String(a).localeCompare(String(b)));
+  const used = { f: 0, m: 0 }; const out = new Map();
+  for (const id of ids) {
+    const sx = String(byNo.get(id).sex || "").toUpperCase().startsWith("F") ? "f" : "m";
+    if (used[sx] >= FACE_N[sx]) continue; // more seniors than faces: the rest keep initials
+    used[sx] += 1;
+    out.set(id, `${process.env.PUBLIC_URL || ""}/IMG/org-faces/${sx}${String(used[sx]).padStart(2, "0")}.webp`);
+  }
+  return out;
 }
-function Face({ p, level, size, fg, text }) {
+function Face({ p, src, size, fg, text }) {
   const [bad, setBad] = useState(false);
-  if (bad) return <span className="font-black" style={{ color: fg, fontSize: text }}>{initials(p.name_en)}</span>;
-  return <img src={faceOf(p, level)} alt="" draggable={false} onError={() => setBad(true)} className="rounded-full object-cover" style={{ width: size, height: size }} />;
+  if (bad || !src) return <span className="font-black" style={{ color: fg, fontSize: text }}>{initials(p.name_en)}</span>;
+  return <img src={src} alt="" draggable={false} onError={() => setBad(true)} className="rounded-full object-cover" style={{ width: size, height: size }} />;
 }
 export const CARD = {
   corporate: { bg: "#FFE59A", fg: "#3b2f00" },
@@ -158,6 +167,7 @@ const OrgChartPastel = forwardRef(function OrgChartPastel({ t, focus, side, show
     return compact(roots, (id) => (t.co.includes(id) ? [] : vis(id)), levelOf);
   }, [t, focus, vis, levelOf]);
 
+  const faces = useMemo(() => faceMap(t, byNo), [t, byNo]);
   const totalOf = useCallback((id) => subtree(t, id).length - 1, [t]);
   const panTo = useRef(null);
   const toggle = (id, isOpen) => { panTo.current = { id, opening: !isOpen }; onToggle(id, isOpen); };
@@ -267,13 +277,13 @@ const OrgChartPastel = forwardRef(function OrgChartPastel({ t, focus, side, show
               {/* avatar: a tab on the top-left edge (small cards: inside, left) */}
               {sm ? (
                 <span className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 flex items-center justify-center pointer-events-none" style={{ color: st.fg }}>
-                  <Face p={p} level={c.level} size={32} fg={st.fg} text={10} />
+                  <Face p={p} src={faces.get(c.id)} size={32} fg={st.fg} text={10} />
                   <i className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white" style={{ background: DOT[dot] }} />
                 </span>
               ) : (
                 <div className="absolute z-[5] rounded-full flex items-center justify-center pointer-events-none" style={{ left: 18, top: -TAB, width: 2 * TAB + 6, height: 2 * TAB + 6, background: st.bg }}>
                   <span className="relative w-10 h-10 rounded-full bg-white/80 flex items-center justify-center" style={{ color: st.fg }}>
-                    <Face p={p} level={c.level} size={40} fg={st.fg} text={12} />
+                    <Face p={p} src={faces.get(c.id)} size={40} fg={st.fg} text={12} />
                     <i className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ring-white" style={{ background: DOT[dot] }} title={LABEL[dot]} />
                   </span>
                 </div>
