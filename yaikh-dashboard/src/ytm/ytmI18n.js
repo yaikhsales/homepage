@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { SUBTYPES, TYPES, BUILDINGS } from "./ytmSeed";
 
 const RAW = `
+New machine request for new style|សំណើម៉ាស៊ីនថ្មីសម្រាប់ម៉ូដថ្មី|新款式新设备申请|Yêu cầu máy mới cho mã hàng mới|Bagong kahilingan ng makina para sa bagong estilo|Permintaan mesin baharu untuk gaya baharu
 YAI suggestion|ការណែនាំពី YAI|YAI 建议|Gợi ý YAI|Mungkahi ng YAI|Cadangan YAI
 · machines requested vs warehouse, not in use and changeovers|· ម៉ាស៊ីនដែលបានស្នើ ធៀបនឹងឃ្លាំង ម៉ាស៊ីនមិនប្រើ និងការប្តូរម៉ូដ|· 申请设备 对比 仓库、闲置及换款|· máy yêu cầu so với kho, máy không dùng và chuyển mã|· hiniling na makina kumpara sa bodega, hindi gamit at palit-estilo|· mesin diminta berbanding gudang, tidak digunakan dan pertukaran gaya
 Create PR (buy)|បង្កើត PR (ទិញ)|创建请购单（购买）|Tạo PR (mua)|Gumawa ng PR (bili)|Cipta PR (beli)
@@ -915,6 +916,8 @@ BUILDINGS.forEach((b) => { if (!DICT.has(b.name)) DICT.set(b.name, [b.name, b.na
 const W = (k) => (DICT.get(k) || []);
 // text with numbers in it
 const PATTERNS = [
+  [/^Running (\S+) · completes (\S+)$/, ["កំពុងដេរ $1 · បញ្ចប់ $2", "生产中 $1 · 完成 $2", "Đang chạy $1 · xong $2", "Tumatakbo $1 · tapos $2", "Berjalan $1 · siap $2"]],
+  [/^Start (\d\d\/\d\d\/\d{4})$/, ["ចាប់ផ្តើម $1", "开始 $1", "Bắt đầu $1", "Simula $1", "Mula $1"]],
   [/^Need (\d\d\/\d\d)( · .+)?$/, ["ត្រូវការ $1$2", "需要 $1$2", "Cần $1$2", "Kailangan $1$2", "Perlu $1$2"]],
   [/^\+(\d+) more$/, ["+$1 ទៀត", "还有 $1 条", "+$1 nữa", "+$1 pa", "+$1 lagi"]],
   [/^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/, ["$1 $2", "$2年$1", "$1 $2", "$1 $2", "$1 $2"]],

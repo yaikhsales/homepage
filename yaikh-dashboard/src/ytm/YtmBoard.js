@@ -17,6 +17,7 @@ const ST = {
   run: ["Running", "#4ade80"], red: ["Waiting repair", "#f87171"], yel: ["Under repair", "#fde047"], idle: ["Not in use", "#f9a8d4"],
   out: ["Prepare to warehouse (new style)", "#fb923c"], in: ["Incoming for new style", "#22d3ee"], empty: ["Empty", "#64748b"],
 };
+const fullD = (t) => new Date(t).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" });
 const short = (no, sub) => (sub || "").replace(/^(SG|CG|OT)/, "").replace(/-/g, "") + "-" + String(no).slice(-3);
 
 /** Board status of one machine, from repair tickets, the changeover plans and the idle list. */
@@ -55,10 +56,10 @@ function Cell({ m, k, onPick, align }) {
   return <button title={m.no} onClick={() => onPick(m)} className={"font-mono font-bold truncate hover:underline " + (align === "r" ? "text-left" : "text-right") + (k === "red" ? " animate-pulse" : "")} style={{ color: c }}>{short(m.no, m.sub)}</button>;
 }
 
-function LinePanel({ b, line, ms, plan, onPick, byNo }) {
+function LinePanel({ b, line, ms, plan, onPick, byNo, sty }) {
   const at = (n) => { const code = st(n); const m = ms.find((x) => x.station === code); if (m) return [m, statusOf(m, plan)]; return [null, "empty"]; };
   const rows = Array.from({ length: STATIONS / 2 }, (_, i) => [STATIONS / 2 - i, STATIONS / 2 + 1 + i]);
-  const H = "h-[19px] xl:h-[20px] [@media(min-width:1280px)_and_(min-height:1000px)]:h-[25px] flex items-center";
+  const H = "h-[19px] xl:h-[19px] [@media(min-width:1280px)_and_(min-height:1000px)]:h-[24px] flex items-center";
   // machine | ONE continuous pill with both station columns | machine — compact rows, like a real line TV
   return (
     <div className="rounded-md border border-[#1f3b2a] bg-black/60 px-1 pt-1 pb-0.5 flex flex-col min-w-0 self-start">
@@ -68,6 +69,7 @@ function LinePanel({ b, line, ms, plan, onPick, byNo }) {
         <div className="flex flex-col py-1 min-w-0">{rows.map(([, r]) => { const [m, k] = at(r); return <div key={r} className={H + " justify-start min-w-0"}><Cell m={m} k={k} onPick={onPick} align="r" /></div>; })}</div>
       </div>
       <div className="text-center text-[13px] xl:text-[16px] font-bold text-sky-300 tracking-wide leading-tight mt-0.5">{line}</div>
+      {sty && <div className="text-center text-[10.5px] xl:text-[12px] leading-tight text-lime-200 whitespace-nowrap" title={sty.running}>Running {sty.running.split(" ")[0]} · completes {fullD(sty.done)}</div>}
     </div>
   );
 }
@@ -118,11 +120,12 @@ function RequestStrip({ lines, mm }) {
   return (
     <div className="mt-1 shrink-0">
       <div className="flex flex-wrap items-center gap-x-3 px-0.5 leading-tight mb-0.5">
-        <span className="text-[13px] xl:text-[16px] font-bold tracking-[0.16em] text-amber-300 uppercase">New machine requests</span>
+        <span className="text-[13px] xl:text-[16px] font-bold tracking-[0.16em] text-amber-300 uppercase">New machine request for new style</span>
       </div>
       <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${lines.length}, minmax(0, 1fr))` }}>
         {lines.map(([b, l]) => { const rs = of(b, l); const h = Math.ceil(rs.length / 2); const L = rs.slice(0, h); const R = rs.slice(h); const ROWS = Array.from({ length: h }, (_, i) => i); return (
           <Link key={b + l} to={BASE + "/machine-request"} className="block rounded-md border border-[#3f2f0a] bg-black/60 px-0.5 py-0.5 hover:border-amber-500">
+            {(mm.styles || {})[b + "|" + l] && (() => { const y = mm.styles[b + "|" + l]; return <div className="flex items-baseline gap-1 px-1 text-[10.5px] xl:text-[12px] leading-tight whitespace-nowrap" title={y.next}><span className="font-bold text-cyan-300 truncate min-w-0">{y.next}</span><span className="ml-auto shrink-0 text-amber-200">Start {fullD(y.start)}</span></div>; })()}
             <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-0.5 text-[13px] xl:text-[16px]">
               <div className="flex flex-col py-0.5 min-w-0">{ROWS.map((i) => <div key={i} className={H + " justify-end min-w-0"}><Id r={L[i]} side="l" /></div>)}</div>
               <div className="flex flex-col py-0.5 px-1 rounded-full border border-amber-400/60 bg-[#1c1403]/80 font-mono text-[12px] xl:text-[15px] tracking-[-0.04em] text-amber-100 tabular-nums">{ROWS.map((i) => <div key={i} className={H + " gap-1"}><span>{num(L[i] && L[i].station)}</span>{R[i] ? <span>{num(R[i].station)}</span> : <span className="invisible">00</span>}</div>)}</div>
@@ -193,7 +196,7 @@ export function MachineBoard() {
           {p.status !== "Done" && <button onClick={() => complete(p.id)} className="mt-1.5 rounded-md bg-cyan-600 hover:bg-cyan-500 text-white px-2.5 py-1 text-[12px] font-semibold">Complete changeover</button>}
         </div>))}</div>}
       {lines.length > 0 && <div className="grid gap-1 items-start" style={{ gridTemplateColumns: `repeat(${Math.max(1, lines.length)}, minmax(0, 1fr))` }}>
-        {lines.map(([b, l]) => <LinePanel key={b + l} b={b} line={l} ms={s.machines.filter((m) => m.building === b && m.line === l)} plan={plan} onPick={(m) => setPick(m.no)} byNo={byNo} />)}
+        {lines.map(([b, l]) => <LinePanel key={b + l} b={b} line={l} ms={s.machines.filter((m) => m.building === b && m.line === l)} plan={plan} onPick={(m) => setPick(m.no)} byNo={byNo} sty={(mm.styles || {})[b + "|" + l]} />)}
       </div>}
       {lines.length > 0 && <RequestStrip lines={lines} mm={mm} />}
       {lines.length > 0 && <AiSuggest s={s} mm={mm} />}

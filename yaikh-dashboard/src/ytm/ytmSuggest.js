@@ -8,7 +8,7 @@ import { SUB } from "./ytmSeed";
 
 const D = 864e5;
 export const typeCode = (sub) => (sub || "").replace(/^(SG|CG|OT)/, "").replace(/-/g, "");
-const dm = (t) => new Date(t).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" });
+const dm = (t) => new Date(t).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" });
 const ln = (l) => "L" + String(l).replace(/\D/g, "").padStart(2, "0");
 // demo prices: buying a machine vs renting it per month (fake figures)
 export const PRICE = { buy: 950, rentMonth: 65 };

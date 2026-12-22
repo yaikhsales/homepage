@@ -90,6 +90,22 @@ const STYLES = { "Line 1": ["ST-2615 Polo shirt", "ST-2702 Rugby polo"], "Line 2
 // Types the warehouse can't cover today, so the board's AI suggestion has real shortages to talk about.
 const RESERVED = ["SGOT-4N6T", "SGDC-2N"];
 const SHORT = { "Line 1": ["SGOT-4N6T", "SGOT-4N6T"], "Line 2": ["SGOT-4N6T", "SGDC-2N"], "Line 3": ["SGOT-4N6T"], "Line 4": ["SGDC-2N", "SGOT-4N6T"], "Line 5": ["SGOT-4N6T", "SGOT-4N6T"], "Line 7": ["SGOT-4N6T"] };
+// Running style per line and the new style that replaces it (Gamini 2026-12-22). The new style starts one working
+// day (Sunday skipped) after the running style completes; its machine requests are needed by that start date.
+const RUNNING = { "Line 1": "ST-2588 Basic tee", "Line 2": "ST-2574 Henley tee", "Line 3": "ST-2591 Polo shirt", "Line 4": "ST-2566 Crew sweatshirt", "Line 5": "ST-2597 Yoga leggings", "Line 6": "ST-2583 Track pant", "Line 7": "ST-2579 Kids tee" };
+export const nextWorkday = (t) => { let d = new Date(t + 864e5); if (d.getDay() === 0) d = new Date(d.getTime() + 864e5); return d.getTime(); };
+function seedStyles(s, change) {
+  const t0 = today0(); const D = 864e5; const out = {};
+  BUILDINGS.filter((b) => ["A", "B", "C"].includes(b.id)).forEach((b) => b.lines.forEach((line, li) => {
+    const p = (change.plans || []).find((x) => x.building === b.id && x.line === line);
+    const done = t0 + [1, 2, 0, 3, 1, 2, 4][li % 7] * D;
+    const start = nextWorkday(done);
+    const next = p ? p.style.replace(/ \(demo\)$/, "") : (STYLES[line] || ["ST-2600 Basic tee"])[0];
+    if (p) p.date = start; // the changeover happens when the new style starts
+    out[b.id + "|" + line] = { running: RUNNING[line] || "ST-2500 Basic tee", done, next, start };
+  }));
+  return out;
+}
 // requested machines per line (Gamini 2026-12-22: a different count on each line)
 const COUNT = { "Line 1": 15, "Line 2": 13, "Line 3": 12, "Line 4": 14, "Line 5": 11, "Line 6": 13, "Line 7": 10 };
 const maxSeq = (s, sub) => Math.max(0, ...s.machines.filter((m) => m.sub === sub).map((m) => Number(String(m.no).split("-").pop()) || 0));
@@ -115,8 +131,9 @@ function seedLineReqs(s, change) {
       let no = no0; const unsourced = !no0;
       if (unsourced) { seq[want] = (seq[want] || maxSeq(s, want)) + 1; no = "TF-" + want + "-" + String(seq[want]).padStart(5, "0"); }
       n += 1; const status = want ? (k % 2 ? "Mechanic Assigned" : "Requested") : MIX[(k + li * 3) % MIX.length]; const m = s.machines.find((x) => x.no === no) || { sub: want };
-      const style = p ? p.style : styles[k % styles.length];
-      out.push({ id: "MR-" + String(n).padStart(4, "0"), style, sub: m.sub, qty: 1, building: b.id, line, station, reason: "New style " + style.split(" ")[0], by: REPORTERS[n % REPORTERS.length].name, at: t0 - (k + 1) * 2 * H, need: t0 + ((k % 3) + (status === "Done" ? 0 : 1)) * D, doneAt: status === "Done" ? t0 + (8 + (k % 4)) * H : null, status, mechanic: status === "Requested" ? "" : MECH[n % MECH.length].name, machine: no, unsourced });
+      const sp = (s.mm && s.mm.styles && s.mm.styles[b.id + "|" + line]) || null;
+      const style = sp ? sp.next : p ? p.style : styles[k % styles.length];
+      out.push({ id: "MR-" + String(n).padStart(4, "0"), style, sub: m.sub, qty: 1, building: b.id, line, station, reason: "New style " + style.split(" ")[0], by: REPORTERS[n % REPORTERS.length].name, at: t0 - (k + 1) * 2 * H, need: sp ? sp.start : t0 + ((k % 3) + (status === "Done" ? 0 : 1)) * D, doneAt: status === "Done" ? t0 + (8 + (k % 4)) * H : null, status, mechanic: status === "Requested" ? "" : MECH[n % MECH.length].name, machine: no, unsourced });
     });
   }));
   return out;
@@ -124,6 +141,7 @@ function seedLineReqs(s, change) {
 export const mmOf = (s) => {
   if (!s.mm) s.mm = seedMM(s);
   if (!s.mm.change) s.mm.change = seedChange(s);
+  if (!s.mm.styles) { s.mm.styles = seedStyles(s, s.mm.change); s.mm.rq13 = false; }
   if (!s.mm.rq13) { // replace the earlier demo requests with 10 requested machines per line; keep anything a visitor created
     s.mm.mreqs = [...s.mm.mreqs.filter((r) => !/^MR-\d{4}$/.test(r.id)), ...seedLineReqs(s, s.mm.change)];
     s.mm.rq13 = true;
