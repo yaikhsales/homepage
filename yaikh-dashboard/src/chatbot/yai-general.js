@@ -71,4 +71,6 @@ export async function yaiGeneralAnswer(message, history = [], opts = {}) {
   if (a) return { text: a, source: "m4", pa: "all" };
   return { text: HELP[lang] || HELP.en, source: "help" };
 }
-export async function yaiGeneralText(message, history = [], opts = {}) { return (await yaiGeneralAnswer(message, history, opts)).text; }
+/* The general panel does not render links: "[Open → Daily report](/experience/…)" becomes "📍 Daily report". */
+const plainLinks = (x) => String(x || "").replace(/\[Open → ([^\]]+)\]\((\/experience\/[^)\s]+)\)/g, "📍 $1");
+export async function yaiGeneralText(message, history = [], opts = {}) { return plainLinks((await yaiGeneralAnswer(message, history, opts)).text); }
