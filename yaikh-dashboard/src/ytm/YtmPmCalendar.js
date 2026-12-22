@@ -82,8 +82,8 @@ export function MaintenanceCalendar({ s, base }) {
               <button key={k} onClick={() => setSel(k)} className={"relative h-[74px] rounded-xl border text-left px-2 py-1.5 transition " + (isSel ? "border-[#2469df] bg-[#eaf1ff] ring-2 ring-[#2469df]/30" : isT ? "border-purple-500 border-2 bg-purple-50/40" : "border-slate-200 hover:border-[#518efb] hover:bg-slate-50") + (inM ? "" : " opacity-45")}>
                 <div className="flex items-center justify-between"><span className={"text-[13px] font-bold " + (isT ? "text-purple-700" : "text-slate-700")}>{new Date(t).getDate()}</span>{isT && <span className="rounded bg-purple-600 text-white text-[9.5px] font-bold px-1">TODAY</span>}</div>
                 {it.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1">
-                  <span className={"inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-bold " + badge}><Wrench size={11} /> {it.length}</span>
-                  {done > 0 && (late || due) ? <span className="inline-flex items-center rounded-full px-1.5 py-0.5 text-[10.5px] font-bold bg-emerald-500 text-white">✓{done}</span> : null}
+                  {late + due > 0 && <span className={"inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-bold " + badge}><Wrench size={11} /> {late + due}</span>}
+                  {done > 0 && <span className="inline-flex items-center rounded-full px-1.5 py-0.5 text-[10.5px] font-bold bg-emerald-500 text-white">✓{done}</span>}
                 </div>}
               </button>
             );
