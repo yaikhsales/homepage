@@ -3,6 +3,7 @@
  * date / money formatting, the 6-language detector, month / line parsing and the "Open →" deep link that
  * bot-modules.js renders as an in-app link. No outside AI is called from here. */
 
+import TITLE_TR from "../translate/siteTranslationsTITLE.json";
 export const BASE = "/experience/dashboard";
 const cache = new Map();
 /** GET one of our /api routes with a short cache (a PA conversation asks many questions in a row). */
@@ -188,10 +189,27 @@ Object.assign(LBL_MAP, LBL_MORE);
 const LBL_LI = { km: 0, zh: 1, vi: 2, tl: 3, ms: 4 };
 const LBL_RE = new RegExp(`\\b(${Object.keys(LBL_MAP).sort((a, b) => b.length - a.length).map((k) => k.replace(/ /g, "\\s+")).join("|")})\\b`, "gi");
 /** "present 346 · late 22" → "hadir 346 · lewat 22" for the M4 (figures, names and codes untouched). */
+/* Department names: the org chart's own map (siteTranslationsTITLE.json, [km, zh, vi, tl, ms]), plus the three
+   workforce section names it does not have (our own words). */
+const DEPTS = ["Accounting", "Admin", "Compliance", "Cutting", "HR", "IT", "Maintenance", "Management", "Mechanic Office", "Merchandising", "Packing & Finishing",
+  "Packing Office", "Planning", "Production", "Production Office", "Quality", "Security", "Sewing", "Shipping", "Warehouse", "Warehouse Office", "Factory management"];
+const DEPT_MAP = { Finishing: ["ផ្នែកបញ្ចប់", "后整部", "Hoàn thiện", "Finishing", "Kemasan"], QC: ["ផ្នែកត្រួតពិនិត្យគុណភាព", "质检部", "QC", "QC", "QC"], Office: ["ការិយាល័យ", "办公室", "Văn phòng", "Opisina", "Pejabat"] };
+DEPTS.forEach((k) => { if (Array.isArray(TITLE_TR[k])) DEPT_MAP[k] = TITLE_TR[k]; });
+const DEPT_RE = new RegExp(`\\b(${Object.keys(DEPT_MAP).sort((a, b) => b.length - a.length).map((k) => k.replace(/[&]/g, "\\&").replace(/ /g, "\\s")).join("|")})\\b`, "g");
+/** "Sewing Line-3 · Warehouse" → "ផ្នែកដេរ Line-3 · ឃ្លាំង"; titles such as "Leave Management" stay whole. */
+export function localizeDepts(text, lang) {
+  const li = LBL_LI[lang];
+  if (li === undefined) return String(text || "");
+  return String(text || "").replace(DEPT_RE, (m, _g, at, all) => {
+    if (/[A-Za-z]\s?$/.test(all.slice(Math.max(0, at - 2), at)) || /^\s?(Management|Hub|Center|Report|Officer|Manager)\b/.test(all.slice(at + m.length, at + m.length + 12))) return m;
+    if (/[/\w-]/.test(all[at - 1] || "") || all.slice(at + m.length, at + m.length + 2) === " →") return m;
+    return DEPT_MAP[m][li] || m;
+  });
+}
 export function localizeLabels(text, lang) {
   const li = LBL_LI[lang];
   if (li === undefined) return String(text || "");
-  return String(text || "").replace(LBL_RE, (m, _g, at, all) => {
+  return localizeDepts(String(text || ""), lang).replace(LBL_RE, (m, _g, at, all) => {
     if (/[/\w-]/.test(all[at - 1] || "") || /[-/_]/.test(all[at + m.length] || "") || all.slice(at + m.length, at + m.length + 2) === " →") return m; // links, codes, "Open →"
     const tr = LBL_MAP[m.toLowerCase().replace(/\s+/g, " ")];
     return tr ? tr[li] : m;
