@@ -220,7 +220,7 @@ export async function paLiveChips(slug) {
   // group A: the topic badges and "Waiting now" are the screens' own figures (the same each chip answer leads with)
   let sim = null;
   if (SKILL_PA_A[slug]) sim = await SKILL_PA_A[slug]().then(async (pa) => ({ counts: await pa.counts(), urgent: await pa.urgent() })).catch(() => null);
-  if (sim) d = { ...d, counts: { ...d.counts, ...sim.counts } };
+  if (sim) d = { ...d, counts: sim.counts }; // only the screens' figures — never the old pa_tasks counts
   const extras = (EXTRA[slug]?.chips?.(d) || []).map((c) => ({ ...c, live: true }));
   const own = PAGE_CHIPS[slug]?.[page.key];
   const onPage = own !== undefined || (page.key && page.key === slug);
