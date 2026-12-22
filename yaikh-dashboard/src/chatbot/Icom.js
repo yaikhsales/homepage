@@ -82,7 +82,8 @@ const byUrgency = (a, b) => urgency(b) - urgency(a) || String(b.last_at || "").l
 const Avatar = ({ initials, level, small }) => (
   <span className={`${small ? "w-5 h-5 text-[8px]" : "w-7 h-7 text-[10px]"} rounded-full flex items-center justify-center text-white font-black flex-shrink-0 ${LEVEL_BG[level] || "bg-gray-500"}`}>{initials}</span>
 );
-const initialsOf = (c) => String(c || "").replace(/[^A-Z0-9]/gi, "").slice(0, 2).toUpperCase() || "··";
+/* "H-05" → "H5" (like the server's initials), else the first two letters/digits. */
+const initialsOf = (c) => { const m = String(c || "").match(/^([A-Za-z]+)-?0*(\d+)$/); return m ? `${m[1].slice(0, 1)}${m[2]}`.toUpperCase().slice(0, 3) : (String(c || "").replace(/[^A-Z0-9]/gi, "").slice(0, 2).toUpperCase() || "··"); };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /* "09:25" today, "Yesterday", else "4 Oct" — never raw ISO. */
@@ -308,10 +309,20 @@ const Icom = ({ dept, onMyChats }) => {
     const locMsgs = ((loc && loc.messages) || []).filter((m) => m.topic_id === topicId).map((m) => ({ ...m, name_label: nameOf(m.from_code), level: (memberOf(m.from_code) || {}).level || "manager", initials: initialsOf(m.from_code), mine: m.kind === "message" ? true : m.mine }));
     let base = [];
     if (topicId === TEAM) base = ((all && all.messages) || []).filter((m) => !m.topic_id);
-    else if (topicId && !isLocal) base = (thread && thread.messages) || [];
+    else if (topicId && !isLocal) {
+      // The thread view; if the demo service answers without this topic's messages (busy M4 → snapshot), fall back
+      // to the topic's messages in the whole-team view, then to its last line, so a request never looks empty.
+      const own = thread && thread.topic_id === topicId ? thread.messages || [] : [];
+      base = own.length ? own : ((all && all.messages) || []).filter((m) => m.topic_id === topicId);
+      const t = topics.find((x) => x.id === topicId);
+      if (!base.length && t && t.last_message) {
+        const [from, ...rest] = String(t.last_message).split(":");
+        base = [{ id: `last-${t.id}`, at: t.last_at, from_code: from.trim(), text: rest.join(":").trim(), kind: "message", mine: from.trim() === me }];
+      }
+    }
     else if (stage) base = ((all && all.messages) || []).filter((m) => m.stage === stage || m.stage_key === stage);
     return [...base, ...locMsgs].sort((a, b) => String(a.at).localeCompare(String(b.at)));
-  }, [topicId, isLocal, thread, all, loc, stage, nameOf, memberOf]);
+  }, [topicId, isLocal, thread, all, loc, stage, nameOf, memberOf, topics, me]);
   useEffect(() => { if (endRef.current && view !== "all") endRef.current.scrollIntoView({ block: "end" }); }, [msgs, view]);
 
   /* The activity feed: each request with its last 2 messages. */
@@ -463,7 +474,7 @@ const Icom = ({ dept, onMyChats }) => {
                 </div>
               </div>
               <div className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 mt-1.5 text-[9px] leading-snug">
-                <span className="text-gray-400">Requested by</span><span className="text-gray-700 truncate">{nameOf(activeTopic.opened_by)} · {shortWhen(activeTopic.opened_at)} {timeOf(activeTopic.opened_at)}</span>
+                <span className="text-gray-400">Requested by</span><span className="text-gray-700 truncate">{nameOf(activeTopic.opened_by)} · {/^\d\d:\d\d$/.test(shortWhen(activeTopic.opened_at)) ? `Today ${timeOf(activeTopic.opened_at)}` : `${shortWhen(activeTopic.opened_at)} ${timeOf(activeTopic.opened_at)}`}</span>
                 {activeTopic.ref && (<><span className="text-gray-400">Linked record</span><span className="text-gray-700 font-mono">{activeTopic.ref}</span></>)}
                 <span className="text-gray-400">Assigned to</span>
                 <span className="flex items-center gap-1 min-w-0">
