@@ -12,7 +12,7 @@ import { lowStockProducts, healthyStockProducts } from "../y-shop/y-shop-data";
 import { csrPaAnswer } from "./CSR-PA/csr-skills";
 import { accountingPa } from "./Finance-PA/accounting-skills";
 import { adminPa } from "./Admin-PA/admin-skills";
-const SKILL_PA_B = { ytm: () => import("./YTM-PA/ytm-skills").then((m) => m.ytmPaAnswer) };
+const SKILL_PA_B = { ytm: () => import("./YTM-PA/ytm-skills").then((m) => m.ytmPaAnswer), qa: () => import("./QA-PA/qa-skills").then((m) => m.qaPaAnswer) };
 
 const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
