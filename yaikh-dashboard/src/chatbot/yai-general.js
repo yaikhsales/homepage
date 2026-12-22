@@ -50,12 +50,15 @@ async function bigBrain(question, history, lang) {
 /** One answer for the general assistant: { text, source, pa }. */
 export async function yaiGeneralAnswer(message, history = [], opts = {}) {
   const raw = String(message || "").replace(/\[IMAGE_DATA:[^\]]*\]/g, "").trim();
-  const uiLang = opts.uiLang || uiLangNow();
-  const lang = langOf6(raw) !== "en" ? langOf6(raw) : uiLang === "kh" || uiLang === "km" ? "km" : uiLang === "ch" || uiLang === "zh" ? "zh" : ["vi", "tl", "ms"].includes(uiLang) ? uiLang : "en";
+  // The question's own language decides (an English question gets English even if an old language setting says Khmer).
+  void uiLangNow;
+  const lang = langOf6(raw);
+  const uiLang = opts.uiLang || { km: "kh", zh: "ch" }[lang] || lang;
   if (!raw) return { text: HELP[lang] || HELP.en, source: "help" };
   let slug = BOT_SLUG[opts.botName] || null;
   try {
-    if (!slug) { const { csrRoute } = await import("./CSR-PA/csr-skills"); if (csrRoute(raw, lang)[0]) slug = "csr"; }
+    // CSR only for Compliance / ESG questions ("summary of the factory" is Big Brain, not the compliance overview)
+    if (!slug) { const { csrRoute } = await import("./CSR-PA/csr-skills"); const k = csrRoute(raw, lang)[0]; if (k && (k !== "compOverview" || /complian|អនុលោម|合规|tuân thủ|pagsunod|pematuhan/i.test(raw))) slug = "csr"; }
   } catch (e) { /* next */ }
   if (!slug && HR_RE.test(raw)) slug = "hr";
   if (!slug) slug = (SLUG_WORDS.find(([, re]) => re.test(raw)) || [])[0] || null;
