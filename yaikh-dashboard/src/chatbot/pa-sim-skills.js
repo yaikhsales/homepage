@@ -20,7 +20,7 @@ export function simView(module, view, extra = {}) {
   const hit = vCache.get(key);
   if (hit && Date.now() - hit.at < 60e3) return hit.p;
   const once = () => {
-    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 15000);
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 25000);
     return fetch(`${API}/sim/view`, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then((r) => r.json()).then((j) => (j && j.ok !== false ? j : null)).catch(() => null).finally(() => clearTimeout(tm));
   };
@@ -270,6 +270,7 @@ export function loc(text, lang) {
 
 const OPEN = { en: "Open", km: "បើក", zh: "打开", vi: "Mở", tl: "Buksan", ms: "Buka" };
 const MORE = { en: "… and {n} more", km: "… និង {n} ទៀត", zh: "… 另有 {n} 项", vi: "… và {n} mục nữa", tl: "… at {n} pa", ms: "… dan {n} lagi" };
+const SLOW = { en: "The {p} screen is slow to load right now — please ask again in a moment.", km: "អេក្រង់ {p} កំពុងផ្ទុកយឺត — សូមសួរម្តងទៀតបន្តិចទៀត។", zh: "{p} 页面现在加载较慢，请稍后再问。", vi: "Màn hình {p} đang tải chậm — vui lòng hỏi lại sau giây lát.", tl: "Mabagal mag-load ang {p} ngayon — pakitanong ulit mamaya.", ms: "Skrin {p} lambat dimuatkan sekarang — sila tanya semula sebentar lagi." };
 const NONE = { en: "none", km: "គ្មាន", zh: "无", vi: "không có", tl: "wala", ms: "tiada" };
 export const linkOf = (lang, label, path) => `\n\n[${OPEN[lang] || OPEN.en} → ${label}](${BASE}${path})`;
 export const bullets = (xs, n = 8, lang = "en") => (xs.length
@@ -330,12 +331,12 @@ export function makeDeptPa({ slug, pageName, skills, overview, urgent }) {
   }
   async function answer(message, history = [], uiLang = "en") {
     const raw = String(message || "").trim();
-    if (!raw || /\btasks?\b|to approve|approvals?\b|កិច្ចការ|任务|nhiệm vụ|gawain|tugas/i.test(raw.replace(/^\[topic: [^\]]+\]/i, ""))) return null; // tasks & approvals: the shared PA path
+    if (!raw || /\btasks? (and|&) alerts\b|\bmy (tasks|approvals)\b|^tasks?\??$|កិច្ចការ|任务|nhiệm vụ|gawain|tugas/i.test(raw.replace(/^\[topic: [^\]]+\]/i, ""))) return null; // tasks & approvals: the shared PA path
     const lang = deptLang(raw.replace(/^\[topic: [^\]]+\]\s*/i, ""), uiLang);
     const [s, t] = route(raw);
     if (s) {
       const a = await run(s, t);
-      if (!a) return null;
+      if (!a) return { text: (SLOW[lang] || SLOW.en).replace("{p}", s.fn) + linkOf(lang, s.fn, s.path), source: "slow" };
       const link = linkOf(lang, a.fn, a.path);
       if (lang === "en") return { text: textOf(a, "en") + link, source: "records" };
       const en = textOf(a, "en").replace(/\*\*/g, "");

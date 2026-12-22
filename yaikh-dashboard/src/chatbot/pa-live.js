@@ -16,6 +16,8 @@ import { adminPa } from "./Admin-PA/admin-skills";
 const SKILL_PA_A = {
   production: () => import("./Production-PA/production-skills").then((m) => m.productionPa),
   mrp: () => import("./MRP-PA/mrp-skills").then((m) => m.mrpPa),
+  "4dp": () => import("./4DP-PA/fourdp-skills").then((m) => m.fourdpPa),
+  ypi: () => import("./YPI-PA/ypi-skills").then((m) => m.ypiPa),
 };
 const SKILL_PA_B = { ytm: () => import("./YTM-PA/ytm-skills").then((m) => m.ytmPaAnswer), qa: () => import("./QA-PA/qa-skills").then((m) => m.qaPaAnswer), shipping: () => import("./Shipping-PA/shipping-skills").then((m) => m.shippingPaAnswer) };
 

@@ -662,6 +662,8 @@ const PhoneFrame = ({
         'sales-bot':      'sales',  // Chat · Task · PA (Task feed from the Sales records)
     };
     const notifSlug = NOTIF_SLUG[botId];
+    // group A PAs (pa-sim-skills.js): badges and "Waiting now" come only from the pages' figures, never the old pa_tasks counts
+    const simSkillPa = ['production', 'mrp', '4dp', 'ypi'].includes(notifSlug);
     // Four-skills feed from the M1 (alerts / reminders / forecasts). When it
     // answers, it REPLACES the fixed suggested-action chips below; when the
     // M1 is unreachable the old chips stay as the fallback.
@@ -1825,7 +1827,7 @@ const PhoneFrame = ({
                                             slug={botId === 'sales-bot' ? 'sales' : (PA_SLUG_BY_BOT[botId] || notifSlug)}
                                             name={bot?.name || 'PA'}
                                             langCode={currentLanguageCode}
-                                            counts={liveChips?.skillCounts ? liveChips.counts : { ...(liveChips?.counts || {}), ...(notifCounts || {}) }}
+                                            counts={liveChips?.skillCounts || simSkillPa ? (liveChips?.skillCounts ? liveChips.counts : {}) : { ...(liveChips?.counts || {}), ...(notifCounts || {}) }}
                                             chips={liveChips?.chips}
                                             skills={paSkills}
                                             urgent={liveChips?.urgent}
@@ -1863,9 +1865,9 @@ const PhoneFrame = ({
                                                     // PAs with notifications + topic filtering. Adds HR alongside
                                                     // Accounting — both use the same chip-toggle / pending-items flow.
                                                     const isTopicChip = !!notifSlug && !action.live;
-                                                    const isAccountingFilter = isTopicChip && notifSlug !== 'csr' && !liveChips?.skillCounts; // CSR topic chips ask the CSR PA (csr-skills.js) instead
+                                                    const isAccountingFilter = isTopicChip && notifSlug !== 'csr' && !liveChips?.skillCounts && !simSkillPa; // CSR topic chips ask the CSR PA (csr-skills.js) instead
                                                     const isActiveTopic = isAccountingFilter && activeTopic === action.text;
-                                                    const badgeCount = isTopicChip ? ((liveChips?.skillCounts ? liveChips.counts?.[action.text] : notifCounts[action.text]) || 0) : 0;
+                                                    const badgeCount = isTopicChip ? ((liveChips?.skillCounts || simSkillPa ? liveChips?.counts?.[action.text] : notifCounts[action.text]) || 0) : 0;
                                                     // Short one-word label for compact PA chips so 6 fit in 2 rows
                                                     // inside the panel, leaving room for chat text.
                                                     const SHORT_LABEL = {
