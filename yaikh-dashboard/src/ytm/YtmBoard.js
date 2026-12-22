@@ -25,15 +25,24 @@ function statusOf(m, plan) {
   if (plan.inNo.has(m.no)) return "in";
   if (m.state === "Waiting Repair") return "red";
   if (m.state === "Repairing") return "yel";
+  // a new machine is requested for this station → the machine sitting there goes to the warehouse (orange)
+  const rq = plan.rqAt && plan.rqAt.get(m.building + "|" + m.line + "|" + m.station);
+  if (rq && rq !== m.no) return "out";
   if (plan.idle.has(m.no) || m.usage !== "In Used") return "idle";
   return "run";
 }
+// The requests shown under a line (max 10, by station) — also drives the orange "to warehouse" machines above.
+const stripReqs = (mm, b, l, t0) => mm.mreqs.filter((r) => r.building === b && r.line === l && (r.status !== "Done" || (r.doneAt && r.doneAt >= t0)))
+  .sort((x, y) => String(x.station).localeCompare(String(y.station))).slice(0, 10);
 function planIndex(mm) {
   const live = mm.change.plans.filter((p) => p.status !== "Done");
   const out = new Set(live.flatMap((p) => p.out));
   const inNo = new Set(live.flatMap((p) => p.in.map((x) => x.no)));
   const inAt = {}; live.forEach((p) => p.in.forEach((x) => { inAt[p.building + "|" + p.line + "|" + x.station] = x.no; }));
-  return { live, out, inNo, inAt, idle: new Set(mm.change.idle) };
+  const rqAt = new Map(); const t0 = today0();
+  const lines = {}; mm.mreqs.forEach((r) => { (lines[r.building + "|" + r.line] = lines[r.building + "|" + r.line] || []).push(r); });
+  Object.keys(lines).forEach((k) => { const [b, l] = k.split("|"); stripReqs(mm, b, l, t0).forEach((r) => { if (r.station) rqAt.set(b + "|" + l + "|" + r.station, r.machine || "?"); }); });
+  return { live, out, inNo, inAt, idle: new Set(mm.change.idle), rqAt };
 }
 
 function Clock() {
@@ -78,7 +87,7 @@ function BinPanel({ line, ms, plan, onPick }) {
 // New machine requests, one cell under each line panel (same data as the Machine request page).
 const RQ = { Requested: ["Requested", "#22d3ee"], "Mechanic Assigned": ["Mechanic assigned", "#fde047"], Moved: ["Moving", "#c084fc"], Done: ["Done today", "#4ade80"] };
 // Requested machines per line, drawn like the line panels: 5 | station pill | 5, neon colour by request status.
-// AI suggestion: is every requested machine covered, or must we rent / buy? (numbers from ytmSuggest.js)
+// YAI suggestion: is every requested machine covered, or must we rent / buy? (numbers from ytmSuggest.js)
 function AiSuggest({ s, mm }) {
   const t0 = today0();
   const list = machineSuggestions(s, mm, t0);
@@ -86,7 +95,7 @@ function AiSuggest({ s, mm }) {
   const go = (mode, x) => BASE + "/purchase?new=" + mode + "&sub=" + encodeURIComponent(x.sub) + "&qty=" + (mode === "buy" ? x.buy : x.rent);
   return (
     <div className="mt-1 flex-1 min-h-0 overflow-hidden rounded-md border border-fuchsia-900/70 bg-[#0b0410] px-2 py-1">
-      <div className="flex items-center gap-1.5 text-[12px] xl:text-[14px] font-bold tracking-[0.14em] uppercase text-fuchsia-300 leading-tight"><span className="text-[14px] xl:text-[16px]">✦</span>AI suggestion<span className="normal-case tracking-normal font-normal text-slate-500 text-[11px] xl:text-[12px]">· machines requested vs warehouse, not in use and changeovers</span></div>
+      <div className="flex items-center gap-1.5 text-[12px] xl:text-[14px] font-bold tracking-[0.14em] uppercase text-fuchsia-300 leading-tight"><span className="text-[14px] xl:text-[16px]">✦</span>YAI suggestion<span className="normal-case tracking-normal font-normal text-slate-500 text-[11px] xl:text-[12px]">· machines requested vs warehouse, not in use and changeovers</span></div>
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-4">
         {list.map((x) => (
           <div key={x.sub} className="flex items-center gap-2 min-w-0 text-[12px] xl:text-[14px] leading-[1.45]">
@@ -103,8 +112,7 @@ function AiSuggest({ s, mm }) {
 }
 function RequestStrip({ lines, mm }) {
   const t0 = today0();
-  const of = (b, l) => mm.mreqs.filter((r) => r.building === b && r.line === l && (r.status !== "Done" || (r.doneAt && r.doneAt >= t0)))
-    .sort((x, y) => String(x.station).localeCompare(String(y.station))).slice(0, 10);
+  const of = (b, l) => stripReqs(mm, b, l, t0);
   const num = (c) => (c ? String(c).replace(/^R/, "") : "--");
   const typ = (sub) => (sub || "").replace(/^(SG|CG|OT)/, "").replace(/-/g, "");
   const H = "h-[20px] xl:h-[25px] [@media(min-width:1280px)_and_(min-height:1000px)]:h-[30px] flex items-center";

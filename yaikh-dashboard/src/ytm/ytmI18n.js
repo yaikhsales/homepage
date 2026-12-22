@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 import { SUBTYPES, TYPES, BUILDINGS } from "./ytmSeed";
 
 const RAW = `
-AI suggestion|ការណែនាំពី AI|AI 建议|Gợi ý AI|Mungkahi ng AI|Cadangan AI
+YAI suggestion|ការណែនាំពី YAI|YAI 建议|Gợi ý YAI|Mungkahi ng YAI|Cadangan YAI
 · machines requested vs warehouse, not in use and changeovers|· ម៉ាស៊ីនដែលបានស្នើ ធៀបនឹងឃ្លាំង ម៉ាស៊ីនមិនប្រើ និងការប្តូរម៉ូដ|· 申请设备 对比 仓库、闲置及换款|· máy yêu cầu so với kho, máy không dùng và chuyển mã|· hiniling na makina kumpara sa bodega, hindi gamit at palit-estilo|· mesin diminta berbanding gudang, tidak digunakan dan pertukaran gaya
 Create PR (buy)|បង្កើត PR (ទិញ)|创建请购单（购买）|Tạo PR (mua)|Gumawa ng PR (bili)|Cipta PR (beli)
 Rent request|សំណើជួល|租赁申请|Yêu cầu thuê|Kahilingan sa pag-upa|Permintaan sewa
