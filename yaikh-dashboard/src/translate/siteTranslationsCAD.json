@@ -1265,5 +1265,768 @@
 "phát hiện chưa có tiêu đề vấn đề",
 "natuklasang walang pamagat ng isyu",
 "penemuan tanpa tajuk isu"
+],
+"1. Quality policy": [
+"1. គោលនយោបាយគុណភាព",
+"1. 质量方针",
+"1. Chính sách chất lượng",
+"1. Patakaran sa kalidad",
+"1. Dasar kualiti"
+],
+"2. Legal & documents": [
+"2. ច្បាប់ និងឯកសារ",
+"2. 法律与文件",
+"2. Pháp lý & tài liệu",
+"2. Legal at mga dokumento",
+"2. Perundangan & dokumen"
+],
+"3. Premises": [
+"3. ទីតាំង និងអគារ",
+"3. 厂房场所",
+"3. Nhà xưởng",
+"3. Lugar ng pabrika",
+"3. Premis"
+],
+"4. Production control": [
+"4. ការគ្រប់គ្រងផលិតកម្ម",
+"4. 生产控制",
+"4. Kiểm soát sản xuất",
+"4. Kontrol ng produksyon",
+"4. Kawalan pengeluaran"
+],
+"5. Inspection": [
+"5. ការត្រួតពិនិត្យ",
+"5. 检验",
+"5. Kiểm tra",
+"5. Inspeksyon",
+"5. Pemeriksaan"
+],
+"6. Equipment": [
+"6. ឧបករណ៍",
+"6. 设备",
+"6. Thiết bị",
+"6. Kagamitan",
+"6. Peralatan"
+],
+"7. Product safety": [
+"7. សុវត្ថិភាពផលិតផល",
+"7. 产品安全",
+"7. An toàn sản phẩm",
+"7. Kaligtasan ng produkto",
+"7. Keselamatan produk"
+],
+"8. Records": [
+"8. កំណត់ត្រា",
+"8. 记录",
+"8. Hồ sơ",
+"8. Mga rekord",
+"8. Rekod"
+],
+"1. Wages": [
+"1. ប្រាក់ឈ្នួល",
+"1. 工资",
+"1. Tiền lương",
+"1. Sahod",
+"1. Gaji"
+],
+"2. Working time": [
+"2. ម៉ោងធ្វើការ",
+"2. 工作时间",
+"2. Thời giờ làm việc",
+"2. Oras ng trabaho",
+"2. Masa bekerja"
+],
+"3. Child labour": [
+"3. ពលកម្មកុមារ",
+"3. 童工",
+"3. Lao động trẻ em",
+"3. Child labour",
+"3. Buruh kanak-kanak"
+],
+"4. Freedom of association": [
+"4. សេរីភាពក្នុងការបង្កើតសមាគម",
+"4. 结社自由",
+"4. Tự do hiệp hội",
+"4. Kalayaan sa pag-uugnayan",
+"4. Kebebasan berpersatuan"
+],
+"5. Health & safety": [
+"5. សុខភាព និងសុវត្ថិភាព",
+"5. 健康与安全",
+"5. Sức khỏe & an toàn",
+"5. Kalusugan at kaligtasan",
+"5. Kesihatan & keselamatan"
+],
+"6. Contracts": [
+"6. កិច្ចសន្យា",
+"6. 劳动合同",
+"6. Hợp đồng",
+"6. Mga kontrata",
+"6. Kontrak"
+],
+"7. Discrimination": [
+"7. ការរើសអើង",
+"7. 歧视",
+"7. Phân biệt đối xử",
+"7. Diskriminasyon",
+"7. Diskriminasi"
+],
+"Principles 1–4": [
+"គោលការណ៍ ១–៤",
+"原则 1–4",
+"Nguyên tắc 1–4",
+"Mga prinsipyo 1–4",
+"Prinsip 1–4"
+],
+"Principles 5–8": [
+"គោលការណ៍ ៥–៨",
+"原则 5–8",
+"Nguyên tắc 5–8",
+"Mga prinsipyo 5–8",
+"Prinsip 5–8"
+],
+"Principles 9–12": [
+"គោលការណ៍ ៩–១២",
+"原则 9–12",
+"Nguyên tắc 9–12",
+"Mga prinsipyo 9–12",
+"Prinsip 9–12"
+],
+"Performance areas": [
+"វិស័យអនុវត្ត",
+"绩效领域",
+"Các lĩnh vực thực hiện",
+"Mga larangan ng pagganap",
+"Bidang prestasi"
+],
+"Recycled content": [
+"សមាសធាតុកែច្នៃ",
+"再生成分",
+"Thành phần tái chế",
+"Recycled na nilalaman",
+"Kandungan kitar semula"
+],
+"Chemicals": [
+"សារធាតុគីមី",
+"化学品",
+"Hóa chất",
+"Mga kemikal",
+"Bahan kimia"
+],
+"Social": [
+"សង្គម",
+"社会责任",
+"Xã hội",
+"Panlipunan",
+"Sosial"
+],
+"EMS": [
+"ប្រព័ន្ធគ្រប់គ្រងបរិស្ថាន",
+"环境管理体系",
+"Hệ thống quản lý môi trường",
+"EMS",
+"Sistem pengurusan alam sekitar"
+],
+"Energy": [
+"ថាមពល",
+"能源",
+"Năng lượng",
+"Enerhiya",
+"Tenaga"
+],
+"Water": [
+"ទឹក",
+"用水",
+"Nước",
+"Tubig",
+"Air"
+],
+"Wastewater": [
+"ទឹកកខ្វក់",
+"废水",
+"Nước thải",
+"Wastewater",
+"Air sisa"
+],
+"Air": [
+"ខ្យល់",
+"废气",
+"Khí thải",
+"Hangin",
+"Udara"
+],
+"Waste": [
+"កាកសំណល់",
+"废弃物",
+"Chất thải",
+"Basura",
+"Sisa"
+],
+"Building": [
+"អគារ",
+"建筑",
+"Tòa nhà",
+"Gusali",
+"Bangunan"
+],
+"Fire": [
+"អគ្គិភ័យ",
+"消防",
+"Phòng cháy",
+"Sunog",
+"Kebakaran"
+],
+"Electrical": [
+"អគ្គិសនី",
+"电气",
+"Điện",
+"Elektrikal",
+"Elektrik"
+],
+"Emergency": [
+"គ្រាអាសន្ន",
+"应急",
+"Khẩn cấp",
+"Emerhensiya",
+"Kecemasan"
+],
+"4–5 Context & leadership": [
+"4–5 បរិបទ និងភាពជាអ្នកដឹកនាំ",
+"4–5 组织环境与领导作用",
+"4–5 Bối cảnh & lãnh đạo",
+"4–5 Konteksto at pamumuno",
+"4–5 Konteks & kepimpinan"
+],
+"7 Support": [
+"7 ការគាំទ្រ",
+"7 支持",
+"7 Hỗ trợ",
+"7 Suporta",
+"7 Sokongan"
+],
+"8 Operation": [
+"8 ប្រតិបត្តិការ",
+"8 运行",
+"8 Vận hành",
+"8 Operasyon",
+"8 Operasi"
+],
+"9–10 Evaluation": [
+"9–10 ការវាយតម្លៃ",
+"9–10 绩效评价",
+"9–10 Đánh giá",
+"9–10 Pagsusuri",
+"9–10 Penilaian"
+],
+"6 Planning": [
+"6 ផែនការ",
+"6 策划",
+"6 Hoạch định",
+"6 Pagpaplano",
+"6 Perancangan"
+],
+"9 Evaluation": [
+"9 ការវាយតម្លៃ",
+"9 绩效评价",
+"9 Đánh giá",
+"9 Pagsusuri",
+"9 Penilaian"
+],
+"10 Improvement": [
+"10 ការកែលម្អ",
+"10 改进",
+"10 Cải tiến",
+"10 Pagpapabuti",
+"10 Penambahbaikan"
+],
+"Does the factory have a written quality policy signed by top management?": [
+"តើរោងចក្រមានគោលនយោបាយគុណភាពជាលាយលក្ខណ៍អក្សរ ដែលចុះហត្ថលេខាដោយថ្នាក់ដឹកនាំកំពូលឬទេ?",
+"工厂是否有经最高管理层签署的书面质量方针？",
+"Nhà máy có chính sách chất lượng bằng văn bản do lãnh đạo cao nhất ký không?",
+"May nakasulat bang patakaran sa kalidad ang pabrika na pirmado ng pinakamataas na pamunuan?",
+"Adakah kilang mempunyai dasar kualiti bertulis yang ditandatangani oleh pengurusan atasan?"
+],
+"Is the quality policy communicated throughout the factory?": [
+"តើគោលនយោបាយគុណភាពត្រូវបានផ្សព្វផ្សាយពេញរោងចក្រឬទេ?",
+"质量方针是否已在全厂传达？",
+"Chính sách chất lượng có được truyền đạt khắp nhà máy không?",
+"Naipaalam ba ang patakaran sa kalidad sa buong pabrika?",
+"Adakah dasar kualiti disampaikan ke seluruh kilang?"
+],
+"Is the factory aware of relevant legislation for its products and processes?": [
+"តើរោងចក្រដឹងពីច្បាប់ពាក់ព័ន្ធនឹងផលិតផល និងដំណើរការរបស់ខ្លួនឬទេ?",
+"工厂是否了解与其产品和工艺相关的法规？",
+"Nhà máy có nắm được các quy định pháp luật liên quan đến sản phẩm và quy trình của mình không?",
+"Alam ba ng pabrika ang mga batas na may kinalaman sa mga produkto at proseso nito?",
+"Adakah kilang mengetahui perundangan berkaitan produk dan prosesnya?"
+],
+"Does the factory have a means of validating information from suppliers?": [
+"តើរោងចក្រមានវិធីផ្ទៀងផ្ទាត់ព័ត៌មានពីអ្នកផ្គត់ផ្គង់ឬទេ?",
+"工厂是否有核实供应商信息的方法？",
+"Nhà máy có cách xác minh thông tin từ nhà cung cấp không?",
+"May paraan ba ang pabrika para patunayan ang impormasyon mula sa mga supplier?",
+"Adakah kilang mempunyai cara untuk mengesahkan maklumat daripada pembekal?"
+],
+"Are controlled documents approved, numbered and dated before use?": [
+"តើឯកសារគ្រប់គ្រងត្រូវបានអនុម័ត ដាក់លេខ និងចុះកាលបរិច្ឆេទមុនពេលប្រើឬទេ?",
+"受控文件在使用前是否经过批准、编号并注明日期？",
+"Tài liệu kiểm soát có được phê duyệt, đánh số và ghi ngày trước khi sử dụng không?",
+"Inaaprubahan, nilalagyan ng numero at petsa ba ang mga kontroladong dokumento bago gamitin?",
+"Adakah dokumen terkawal diluluskan, dinomborkan dan bertarikh sebelum digunakan?"
+],
+"Where manufacturing sites have no responsible person on site, is responsibility assigned in writing?": [
+"នៅទីតាំងផលិតដែលគ្មានអ្នកទទួលខុសត្រូវនៅនឹងកន្លែង តើការទទួលខុសត្រូវត្រូវបានចាត់តាំងជាលាយលក្ខណ៍អក្សរឬទេ?",
+"若生产现场没有负责人在场，是否以书面形式指定责任人？",
+"Tại các địa điểm sản xuất không có người phụ trách tại chỗ, trách nhiệm có được giao bằng văn bản không?",
+"Kung walang responsableng tao sa lugar ng paggawa, nakasulat ba ang pagtatalaga ng responsibilidad?",
+"Di tapak pengeluaran tanpa orang yang bertanggungjawab di tapak, adakah tanggungjawab diberikan secara bertulis?"
+],
+"Are production areas clean, lit and free of pests?": [
+"តើតំបន់ផលិតកម្មស្អាត មានពន្លឺគ្រប់គ្រាន់ និងគ្មានសត្វល្អិតឬទេ?",
+"生产区域是否清洁、照明充足且无虫害？",
+"Khu vực sản xuất có sạch sẽ, đủ ánh sáng và không có côn trùng gây hại không?",
+"Malinis, maliwanag at walang peste ba ang mga lugar ng produksyon?",
+"Adakah kawasan pengeluaran bersih, terang dan bebas perosak?"
+],
+"Is there a pest control contract and a trap map?": [
+"តើមានកិច្ចសន្យាកម្ចាត់សត្វល្អិត និងផែនទីទីតាំងអន្ទាក់ឬទេ?",
+"是否有虫害控制合同和诱捕器分布图？",
+"Có hợp đồng kiểm soát côn trùng và sơ đồ bẫy không?",
+"May kontrata ba sa pest control at mapa ng mga bitag?",
+"Adakah terdapat kontrak kawalan perosak dan peta perangkap?"
+],
+"Is there a broken needle and metal control procedure?": [
+"តើមាននីតិវិធីគ្រប់គ្រងម្ជុលបាក់ និងលោហៈឬទេ?",
+"是否有断针及金属控制程序？",
+"Có quy trình kiểm soát kim gãy và kim loại không?",
+"May pamamaraan ba para sa sirang karayom at kontrol ng metal?",
+"Adakah terdapat prosedur kawalan jarum patah dan logam?"
+],
+"Is the metal detector calibrated and tested every shift?": [
+"តើម៉ាស៊ីនរាវរកលោហៈត្រូវបានក្រិតតាមខ្នាត និងសាកល្បងរាល់វេនឬទេ?",
+"金属探测器是否每班校准和测试？",
+"Máy dò kim loại có được hiệu chuẩn và kiểm tra mỗi ca không?",
+"Kinakalibrate at sinusubok ba ang metal detector bawat shift?",
+"Adakah pengesan logam ditentukur dan diuji setiap syif?"
+],
+"Are tools and other sharp objects used in production controlled and logged?": [
+"តើឧបករណ៍ និងវត្ថុមុតស្រួចផ្សេងៗដែលប្រើក្នុងផលិតកម្មត្រូវបានគ្រប់គ្រង និងកត់ត្រាឬទេ?",
+"生产中使用的工具及其他尖锐物品是否受控并登记？",
+"Dụng cụ và các vật sắc nhọn dùng trong sản xuất có được kiểm soát và ghi sổ không?",
+"Kinokontrol at itinatala ba ang mga kagamitan at matutulis na bagay na ginagamit sa produksyon?",
+"Adakah alat dan objek tajam lain yang digunakan dalam pengeluaran dikawal dan direkodkan?"
+],
+"Is incoming fabric and trim inspected before cutting?": [
+"តើក្រណាត់ និងគ្រឿងបន្លាស់ដែលចូលមកត្រូវបានត្រួតពិនិត្យមុនពេលកាត់ឬទេ?",
+"来料面料和辅料在裁剪前是否经过检验？",
+"Vải và phụ liệu nhập về có được kiểm tra trước khi cắt không?",
+"Iniinspeksyon ba ang dumating na tela at trim bago gupitin?",
+"Adakah fabrik dan aksesori yang diterima diperiksa sebelum dipotong?"
+],
+"Are inline and final inspections recorded with AQL?": [
+"តើការត្រួតពិនិត្យក្នុងខ្សែ និងការត្រួតពិនិត្យចុងក្រោយត្រូវបានកត់ត្រាតាម AQL ឬទេ?",
+"中查和终查是否按 AQL 记录？",
+"Kiểm tra trên chuyền và kiểm tra cuối có được ghi nhận theo AQL không?",
+"Naitatala ba ang inline at final na inspeksyon gamit ang AQL?",
+"Adakah pemeriksaan dalam talian dan akhir direkodkan dengan AQL?"
+],
+"Is measuring equipment calibrated at planned intervals?": [
+"តើឧបករណ៍វាស់ត្រូវបានក្រិតតាមខ្នាតតាមចន្លោះពេលដែលបានគ្រោងឬទេ?",
+"测量设备是否按计划周期校准？",
+"Thiết bị đo có được hiệu chuẩn theo định kỳ đã lập kế hoạch không?",
+"Kinakalibrate ba ang mga panukat na kagamitan sa nakaplanong pagitan?",
+"Adakah peralatan pengukuran ditentukur mengikut selang yang dirancang?"
+],
+"Has all equipment used in accept or reject decisions been verified?": [
+"តើឧបករណ៍ទាំងអស់ដែលប្រើក្នុងការសម្រេចទទួលយក ឬបដិសេធ ត្រូវបានផ្ទៀងផ្ទាត់ហើយឬនៅ?",
+"用于判定合格或不合格的所有设备是否均已验证？",
+"Tất cả thiết bị dùng để quyết định chấp nhận hay loại bỏ đã được kiểm định chưa?",
+"Na-verify na ba ang lahat ng kagamitang ginagamit sa pagpapasya kung tatanggapin o tatanggihan?",
+"Adakah semua peralatan yang digunakan untuk keputusan terima atau tolak telah disahkan?"
+],
+"Are production and quality records kept for at least 2 years?": [
+"តើកំណត់ត្រាផលិតកម្ម និងគុណភាពត្រូវបានរក្សាទុកយ៉ាងហោចណាស់ ២ ឆ្នាំឬទេ?",
+"生产和质量记录是否至少保存 2 年？",
+"Hồ sơ sản xuất và chất lượng có được lưu ít nhất 2 năm không?",
+"Itinatago ba ang mga rekord ng produksyon at kalidad nang hindi bababa sa 2 taon?",
+"Adakah rekod pengeluaran dan kualiti disimpan sekurang-kurangnya 2 tahun?"
+],
+"Is there a product recall and traceability procedure?": [
+"តើមាននីតិវិធីប្រមូលផលិតផលមកវិញ និងតាមដានប្រភពឬទេ?",
+"是否有产品召回和可追溯性程序？",
+"Có quy trình thu hồi sản phẩm và truy xuất nguồn gốc không?",
+"May pamamaraan ba para sa product recall at traceability?",
+"Adakah terdapat prosedur penarikan balik produk dan kebolehkesanan?"
+],
+"Are all workers paid at least the legal minimum wage?": [
+"តើកម្មករទាំងអស់ទទួលបានប្រាក់ឈ្នួលយ៉ាងហោចណាស់ស្មើប្រាក់ឈ្នួលអប្បបរមាតាមច្បាប់ឬទេ?",
+"所有工人的工资是否至少达到法定最低工资？",
+"Tất cả công nhân có được trả ít nhất bằng mức lương tối thiểu theo luật không?",
+"Binabayaran ba ang lahat ng manggagawa ng hindi bababa sa legal na minimum na sahod?",
+"Adakah semua pekerja dibayar sekurang-kurangnya gaji minimum mengikut undang-undang?"
+],
+"Is overtime voluntary and paid at the legal premium?": [
+"តើការងារបន្ថែមម៉ោងជាការស្ម័គ្រចិត្ត និងបង់តាមអត្រាបន្ថែមតាមច្បាប់ឬទេ?",
+"加班是否自愿并按法定加班费率支付？",
+"Làm thêm giờ có tự nguyện và được trả theo mức phụ trội luật định không?",
+"Boluntaryo ba ang overtime at binabayaran ayon sa legal na dagdag?",
+"Adakah kerja lebih masa secara sukarela dan dibayar pada kadar premium undang-undang?"
+],
+"Are payslips given to every worker in Khmer?": [
+"តើបង្កាន់ដៃប្រាក់ខែជាភាសាខ្មែរត្រូវបានផ្តល់ជូនកម្មកររាល់រូបឬទេ?",
+"是否向每位工人发放高棉语工资单？",
+"Phiếu lương bằng tiếng Khmer có được phát cho mọi công nhân không?",
+"Binibigyan ba ang bawat manggagawa ng payslip sa wikang Khmer?",
+"Adakah slip gaji dalam bahasa Khmer diberikan kepada setiap pekerja?"
+],
+"Are working hours within 48 hours a week plus legal overtime?": [
+"តើម៉ោងធ្វើការមិនលើសពី ៤៨ ម៉ោងក្នុងមួយសប្តាហ៍ បូកនឹងម៉ោងបន្ថែមតាមច្បាប់ឬទេ?",
+"工作时间是否在每周 48 小时加法定加班范围内？",
+"Giờ làm việc có trong giới hạn 48 giờ mỗi tuần cộng với giờ làm thêm hợp pháp không?",
+"Nasa loob ba ng 48 oras kada linggo at legal na overtime ang oras ng trabaho?",
+"Adakah waktu bekerja dalam lingkungan 48 jam seminggu ditambah kerja lebih masa yang sah?"
+],
+"Do workers get one day off in seven?": [
+"តើកម្មករទទួលបានថ្ងៃឈប់សម្រាកមួយថ្ងៃក្នុងរយៈពេលប្រាំពីរថ្ងៃឬទេ?",
+"工人是否每七天休息一天？",
+"Công nhân có được nghỉ một ngày trong mỗi bảy ngày không?",
+"Nakakakuha ba ang mga manggagawa ng isang araw na pahinga sa bawat pitong araw?",
+"Adakah pekerja mendapat satu hari cuti dalam tujuh hari?"
+],
+"Are age documents checked for every new worker?": [
+"តើឯកសារបញ្ជាក់អាយុត្រូវបានពិនិត្យសម្រាប់កម្មករថ្មីរាល់រូបឬទេ?",
+"是否对每位新工人核查年龄证明文件？",
+"Giấy tờ chứng minh tuổi có được kiểm tra với mọi công nhân mới không?",
+"Sinusuri ba ang mga dokumento ng edad ng bawat bagong manggagawa?",
+"Adakah dokumen umur diperiksa bagi setiap pekerja baharu?"
+],
+"Are union representatives free to meet workers?": [
+"តើតំណាងសហជីពមានសេរីភាពក្នុងការជួបកម្មករឬទេ?",
+"工会代表是否可以自由与工人会面？",
+"Đại diện công đoàn có được tự do gặp gỡ công nhân không?",
+"Malaya ba ang mga kinatawan ng unyon na makipagkita sa mga manggagawa?",
+"Adakah wakil kesatuan bebas bertemu pekerja?"
+],
+"Are fire drills done twice a year with records?": [
+"តើការហ្វឹកហាត់ពន្លត់អគ្គិភ័យធ្វើឡើងពីរដងក្នុងមួយឆ្នាំ ព្រមទាំងមានកំណត់ត្រាឬទេ?",
+"是否每年进行两次消防演习并有记录？",
+"Diễn tập phòng cháy có được thực hiện hai lần mỗi năm và có hồ sơ không?",
+"Ginagawa ba ang fire drill dalawang beses sa isang taon na may rekord?",
+"Adakah latihan kebakaran dijalankan dua kali setahun dengan rekod?"
+],
+"Is there an infirmary with a nurse on every shift?": [
+"តើមានបន្ទប់ពេទ្យ ដែលមានគិលានុបដ្ឋាយិកានៅរាល់វេនឬទេ?",
+"是否设有医务室并且每班都有护士？",
+"Có phòng y tế với y tá trực mỗi ca không?",
+"May klinika ba na may nars sa bawat shift?",
+"Adakah terdapat bilik rawatan dengan jururawat pada setiap syif?"
+],
+"Do all workers have written contracts (FDC / UDC)?": [
+"តើកម្មករទាំងអស់មានកិច្ចសន្យាជាលាយលក្ខណ៍អក្សរ (FDC / UDC) ឬទេ?",
+"所有工人是否都有书面合同（FDC / UDC）？",
+"Tất cả công nhân có hợp đồng bằng văn bản (FDC / UDC) không?",
+"May nakasulat bang kontrata (FDC / UDC) ang lahat ng manggagawa?",
+"Adakah semua pekerja mempunyai kontrak bertulis (FDC / UDC)?"
+],
+"Is seniority indemnity paid twice a year?": [
+"តើប្រាក់បំណាច់អតីតភាពការងារត្រូវបានបង់ពីរដងក្នុងមួយឆ្នាំឬទេ?",
+"工龄补偿金是否每年支付两次？",
+"Trợ cấp thâm niên có được trả hai lần mỗi năm không?",
+"Binabayaran ba ang seniority indemnity dalawang beses sa isang taon?",
+"Adakah pampasan kekananan dibayar dua kali setahun?"
+],
+"Is there an anti-harassment policy and grievance channel?": [
+"តើមានគោលនយោបាយប្រឆាំងការយាយី និងបណ្តាញដាក់បណ្តឹងឬទេ?",
+"是否有反骚扰政策和申诉渠道？",
+"Có chính sách chống quấy rối và kênh khiếu nại không?",
+"May patakaran ba laban sa panliligalig at daluyan ng hinaing?",
+"Adakah terdapat dasar anti-gangguan dan saluran aduan?"
+],
+"Compliance with laws and workplace regulations": [
+"ការអនុលោមតាមច្បាប់ និងបទប្បញ្ញត្តិកន្លែងធ្វើការ",
+"遵守法律和工作场所法规",
+"Tuân thủ pháp luật và quy định nơi làm việc",
+"Pagsunod sa mga batas at regulasyon sa lugar ng trabaho",
+"Pematuhan undang-undang dan peraturan tempat kerja"
+],
+"Prohibition of forced labour": [
+"ការហាមឃាត់ពលកម្មដោយបង្ខំ",
+"禁止强迫劳动",
+"Cấm lao động cưỡng bức",
+"Pagbabawal sa sapilitang paggawa",
+"Larangan buruh paksa"
+],
+"Health and safety: safe and healthy work environment": [
+"សុខភាព និងសុវត្ថិភាព៖ បរិយាកាសការងារមានសុវត្ថិភាព និងសុខភាពល្អ",
+"健康与安全：安全健康的工作环境",
+"Sức khỏe và an toàn: môi trường làm việc an toàn, lành mạnh",
+"Kalusugan at kaligtasan: ligtas at malusog na lugar ng trabaho",
+"Kesihatan dan keselamatan: persekitaran kerja yang selamat dan sihat"
+],
+"Environment: compliance with environmental rules": [
+"បរិស្ថាន៖ ការអនុលោមតាមបទប្បញ្ញត្តិបរិស្ថាន",
+"环境：遵守环境法规",
+"Môi trường: tuân thủ quy định về môi trường",
+"Kapaligiran: pagsunod sa mga patakarang pangkapaligiran",
+"Alam sekitar: pematuhan peraturan alam sekitar"
+],
+"Security: procedures to prevent illegal shipments": [
+"សន្តិសុខ៖ នីតិវិធីការពារការដឹកជញ្ជូនខុសច្បាប់",
+"安保：防止非法货运的程序",
+"An ninh: quy trình ngăn chặn lô hàng bất hợp pháp",
+"Seguridad: mga pamamaraan laban sa ilegal na kargamento",
+"Keselamatan: prosedur mencegah penghantaran haram"
+],
+"Occupational health and safety system in place": [
+"មានប្រព័ន្ធសុខភាព និងសុវត្ថិភាពការងារ",
+"已建立职业健康安全体系",
+"Đã có hệ thống an toàn và sức khỏe nghề nghiệp",
+"May sistema ng kalusugan at kaligtasan sa trabaho",
+"Sistem keselamatan dan kesihatan pekerjaan diwujudkan"
+],
+"Fair remuneration: wages cover basic needs": [
+"ការផ្តល់ប្រាក់ឈ្នួលសមរម្យ៖ ប្រាក់ឈ្នួលគ្រប់គ្រាន់សម្រាប់តម្រូវការមូលដ្ឋាន",
+"公平薪酬：工资满足基本需求",
+"Thù lao công bằng: tiền lương đáp ứng nhu cầu cơ bản",
+"Makatarungang sahod: sapat para sa mga pangunahing pangangailangan",
+"Saraan adil: gaji menampung keperluan asas"
+],
+"No precarious employment: contracts and probation rules": [
+"គ្មានការងារមិនទៀងទាត់៖ កិច្ចសន្យា និងវិធានការសាកល្បងការងារ",
+"无不稳定雇佣：合同与试用期规定",
+"Không có việc làm bấp bênh: hợp đồng và quy định thử việc",
+"Walang di-tiyak na trabaho: mga kontrata at tuntunin sa probasyon",
+"Tiada pekerjaan tidak menentu: kontrak dan peraturan percubaan"
+],
+"Transaction certificates kept for every recycled input": [
+"រក្សាទុកវិញ្ញាបនបត្រប្រតិបត្តិការសម្រាប់វត្ថុធាតុកែច្នៃគ្រប់ប្រភេទ",
+"每批再生原料均保存交易证书",
+"Lưu giấy chứng nhận giao dịch cho mọi nguyên liệu tái chế đầu vào",
+"May transaction certificate para sa bawat recycled na input",
+"Sijil transaksi disimpan bagi setiap input kitar semula"
+],
+"Chemical inventory checked against the restricted list": [
+"បញ្ជីសារធាតុគីមីត្រូវបានផ្ទៀងផ្ទាត់ជាមួយបញ្ជីហាមឃាត់",
+"化学品清单已与限用清单核对",
+"Danh mục hóa chất được đối chiếu với danh sách hạn chế",
+"Sinuri ang imbentaryo ng kemikal laban sa restricted list",
+"Inventori bahan kimia disemak dengan senarai terhad"
+],
+"Social requirements self-assessment completed": [
+"បានបំពេញការវាយតម្លៃខ្លួនឯងលើតម្រូវការសង្គម",
+"已完成社会责任要求自评",
+"Đã hoàn thành tự đánh giá các yêu cầu xã hội",
+"Nakumpleto ang self-assessment sa mga panlipunang kinakailangan",
+"Penilaian kendiri keperluan sosial telah dilengkapkan"
+],
+"Environmental management system with targets": [
+"ប្រព័ន្ធគ្រប់គ្រងបរិស្ថានដែលមានគោលដៅ",
+"设有目标的环境管理体系",
+"Hệ thống quản lý môi trường có mục tiêu",
+"Sistema ng pamamahala sa kapaligiran na may mga target",
+"Sistem pengurusan alam sekitar dengan sasaran"
+],
+"Energy use tracked monthly by source": [
+"តាមដានការប្រើប្រាស់ថាមពលប្រចាំខែតាមប្រភព",
+"按来源每月跟踪能源使用",
+"Theo dõi sử dụng năng lượng hằng tháng theo nguồn",
+"Buwanang sinusubaybayan ang paggamit ng enerhiya ayon sa pinagmulan",
+"Penggunaan tenaga dijejak setiap bulan mengikut sumber"
+],
+"Water use tracked and wastewater tested": [
+"តាមដានការប្រើប្រាស់ទឹក និងធ្វើតេស្តទឹកកខ្វក់",
+"跟踪用水并检测废水",
+"Theo dõi sử dụng nước và kiểm nghiệm nước thải",
+"Sinusubaybayan ang paggamit ng tubig at sinusuri ang wastewater",
+"Penggunaan air dijejak dan air sisa diuji"
+],
+"Wastewater test report within 6 months": [
+"របាយការណ៍តេស្តទឹកកខ្វក់ក្នុងរយៈពេល ៦ ខែ",
+"6 个月内的废水检测报告",
+"Báo cáo kiểm nghiệm nước thải trong vòng 6 tháng",
+"Ulat ng pagsusuri ng wastewater sa loob ng 6 na buwan",
+"Laporan ujian air sisa dalam tempoh 6 bulan"
+],
+"Air emissions inventory (boiler, generator)": [
+"បញ្ជីការបញ្ចេញឧស្ម័ន (ឡចំហាយ ម៉ាស៊ីនភ្លើង)",
+"废气排放清单（锅炉、发电机）",
+"Danh mục khí thải (lò hơi, máy phát điện)",
+"Imbentaryo ng emisyon sa hangin (boiler, generator)",
+"Inventori pelepasan udara (dandang, penjana)"
+],
+"Waste handled by a licensed collector with manifests": [
+"កាកសំណល់ត្រូវបានគ្រប់គ្រងដោយអ្នកប្រមូលមានអាជ្ញាប័ណ្ណ ព្រមទាំងមានបញ្ជីដឹកជញ្ជូន",
+"废弃物由持证收集商处理并有转移联单",
+"Chất thải do đơn vị thu gom có giấy phép xử lý, kèm chứng từ",
+"Hinahawakan ng lisensyadong kolektor ang basura na may manifest",
+"Sisa dikendalikan oleh pengutip berlesen dengan manifest"
+],
+"Chemical inventory with SDS in Khmer": [
+"បញ្ជីសារធាតុគីមីដែលមាន SDS ជាភាសាខ្មែរ",
+"附高棉语 SDS 的化学品清单",
+"Danh mục hóa chất có SDS bằng tiếng Khmer",
+"Imbentaryo ng kemikal na may SDS sa wikang Khmer",
+"Inventori bahan kimia dengan SDS dalam bahasa Khmer"
+],
+"MRSL conformance of production chemicals": [
+"ការអនុលោម MRSL នៃសារធាតុគីមីផលិតកម្ម",
+"生产化学品符合 MRSL",
+"Hóa chất sản xuất tuân thủ MRSL",
+"Pagsunod sa MRSL ng mga kemikal sa produksyon",
+"Pematuhan MRSL bahan kimia pengeluaran"
+],
+"Structural safety assessment of every building": [
+"ការវាយតម្លៃសុវត្ថិភាពរចនាសម្ព័ន្ធនៃអគារនីមួយៗ",
+"每栋建筑的结构安全评估",
+"Đánh giá an toàn kết cấu cho mọi tòa nhà",
+"Pagtatasa ng kaligtasan ng istruktura ng bawat gusali",
+"Penilaian keselamatan struktur setiap bangunan"
+],
+"Fire detection and alarm in every building": [
+"ប្រព័ន្ធរាវរក និងរោទិ៍អគ្គិភ័យក្នុងអគារនីមួយៗ",
+"每栋建筑均设火灾探测与报警",
+"Hệ thống phát hiện và báo cháy ở mọi tòa nhà",
+"Fire detection at alarm sa bawat gusali",
+"Pengesanan dan penggera kebakaran di setiap bangunan"
+],
+"Electrical safety inspection of panels": [
+"ការត្រួតពិនិត្យសុវត្ថិភាពអគ្គិសនីនៃតាប្លូ",
+"配电柜电气安全检查",
+"Kiểm tra an toàn điện các tủ điện",
+"Inspeksyon sa kaligtasang elektrikal ng mga panel",
+"Pemeriksaan keselamatan elektrik panel"
+],
+"Emergency exits and lighting kept clear and working": [
+"ច្រកចេញសង្គ្រោះបន្ទាន់ និងភ្លើងបំភ្លឺត្រូវរក្សាឱ្យទំនេរ និងដំណើរការ",
+"紧急出口和照明保持畅通且正常工作",
+"Lối thoát hiểm và đèn chiếu sáng luôn thông thoáng và hoạt động",
+"Malinis at gumagana ang mga emergency exit at ilaw",
+"Laluan kecemasan dan lampu sentiasa bebas halangan dan berfungsi"
+],
+"Quality policy established and communicated": [
+"គោលនយោបាយគុណភាពត្រូវបានបង្កើត និងផ្សព្វផ្សាយ",
+"质量方针已制定并传达",
+"Chính sách chất lượng được thiết lập và truyền đạt",
+"Naitatag at naipaalam ang patakaran sa kalidad",
+"Dasar kualiti diwujudkan dan disampaikan"
+],
+"Monitoring and measuring resources calibrated": [
+"ធនធានតាមដាន និងវាស់វែងត្រូវបានក្រិតតាមខ្នាត",
+"监视和测量资源已校准",
+"Nguồn lực theo dõi và đo lường được hiệu chuẩn",
+"Nakakalibrate ang mga kagamitan sa pagsubaybay at pagsukat",
+"Sumber pemantauan dan pengukuran ditentukur"
+],
+"Documented information controlled": [
+"ព័ត៌មានជាឯកសារត្រូវបានគ្រប់គ្រង",
+"成文信息受控",
+"Thông tin dạng văn bản được kiểm soát",
+"Kontrolado ang dokumentadong impormasyon",
+"Maklumat berdokumen dikawal"
+],
+"Control of nonconforming outputs (shortage / overage)": [
+"ការគ្រប់គ្រងលទ្ធផលមិនអនុលោម (ខ្វះ / លើស)",
+"不合格输出的控制（短缺 / 超量）",
+"Kiểm soát đầu ra không phù hợp (thiếu / thừa)",
+"Kontrol ng hindi umaayong output (kulang / sobra)",
+"Kawalan output tidak akur (kurang / lebih)"
+],
+"Internal audits planned and done": [
+"សវនកម្មផ្ទៃក្នុងត្រូវបានគ្រោង និងអនុវត្ត",
+"内部审核已策划并实施",
+"Đánh giá nội bộ được lập kế hoạch và thực hiện",
+"Naplano at naisagawa ang mga internal audit",
+"Audit dalaman dirancang dan dilaksanakan"
+],
+"Compliance obligations identified": [
+"កាតព្វកិច្ចអនុលោមភាពត្រូវបានកំណត់",
+"合规义务已识别",
+"Nghĩa vụ tuân thủ được xác định",
+"Natukoy ang mga obligasyon sa pagsunod",
+"Kewajipan pematuhan dikenal pasti"
+],
+"Operational control of significant aspects": [
+"ការគ្រប់គ្រងប្រតិបត្តិការលើទិដ្ឋភាពសំខាន់ៗ",
+"重要环境因素的运行控制",
+"Kiểm soát vận hành các khía cạnh có ý nghĩa",
+"Kontrol sa operasyon ng mahahalagang aspeto",
+"Kawalan operasi aspek penting"
+],
+"Evaluation of compliance done": [
+"ការវាយតម្លៃអនុលោមភាពត្រូវបានធ្វើរួច",
+"已完成合规性评价",
+"Đã thực hiện đánh giá sự tuân thủ",
+"Naisagawa ang pagsusuri ng pagsunod",
+"Penilaian pematuhan telah dijalankan"
+],
+"Hazards identified and risks assessed": [
+"គ្រោះថ្នាក់ត្រូវបានកំណត់ និងហានិភ័យត្រូវបានវាយតម្លៃ",
+"危险源已识别并完成风险评估",
+"Mối nguy được nhận diện và rủi ro được đánh giá",
+"Natukoy ang mga panganib at nasuri ang mga risk",
+"Bahaya dikenal pasti dan risiko dinilai"
+],
+"Emergency preparedness and response": [
+"ការត្រៀមខ្លួន និងការឆ្លើយតបគ្រាអាសន្ន",
+"应急准备和响应",
+"Chuẩn bị và ứng phó tình huống khẩn cấp",
+"Kahandaan at pagtugon sa emerhensiya",
+"Kesediaan dan tindak balas kecemasan"
+],
+"Incidents investigated with corrective action": [
+"ឧប្បត្តិហេតុត្រូវបានស៊ើបអង្កេត ព្រមទាំងមានវិធានការកែតម្រូវ",
+"事件已调查并采取纠正措施",
+"Sự cố được điều tra và có hành động khắc phục",
+"Inimbestigahan ang mga insidente na may corrective action",
+"Insiden disiasat dengan tindakan pembetulan"
+],
+"Overtime above 2 h a day on Line 4 (CAP-01)": [
+"ម៉ោងបន្ថែមលើសពី ២ ម៉ោងក្នុងមួយថ្ងៃ នៅខ្សែ ៤ (CAP-01)",
+"4 号线每天加班超过 2 小时（CAP-01）",
+"Làm thêm trên 2 giờ mỗi ngày ở Chuyền 4 (CAP-01)",
+"Overtime na lampas 2 oras bawat araw sa Line 4 (CAP-01)",
+"Kerja lebih masa melebihi 2 jam sehari di Barisan 4 (CAP-01)"
+],
+"Please upload the sharp tools control log for Building A — the clause has no evidence yet.": [
+"សូមផ្ទុកឡើងកំណត់ត្រាគ្រប់គ្រងឧបករណ៍មុតស្រួចសម្រាប់អគារ A — ប្រការនេះមិនទាន់មានភស្តុតាងនៅឡើយទេ។",
+"请上传 A 栋的尖锐工具管控记录——该条款目前还没有证据。",
+"Vui lòng tải lên sổ kiểm soát dụng cụ sắc nhọn của Tòa nhà A — điều khoản này chưa có bằng chứng.",
+"Pakiupload ang control log ng matutulis na kagamitan para sa Building A — wala pang ebidensya ang clause na ito.",
+"Sila muat naik log kawalan alat tajam untuk Bangunan A — klausa ini belum ada bukti."
+],
+"Noted. The weekly log is being scanned; we will attach it this week.": [
+"បានទទួលព័ត៌មាន។ កំណត់ត្រាប្រចាំសប្តាហ៍កំពុងស្កេន យើងនឹងភ្ជាប់វានៅសប្តាហ៍នេះ។",
+"收到。每周记录正在扫描，我们本周会附上。",
+"Đã ghi nhận. Sổ ghi hằng tuần đang được scan; chúng tôi sẽ đính kèm trong tuần này.",
+"Noted. Ini-scan na ang lingguhang log; ilalakip namin ngayong linggo.",
+"Baik. Log mingguan sedang diimbas; kami akan melampirkannya minggu ini."
+],
+"The overtime sheets show Line 4 above 2 hours on 3 days. What is the corrective action?": [
+"សន្លឹកម៉ោងបន្ថែមបង្ហាញថាខ្សែ ៤ លើស ២ ម៉ោងចំនួន ៣ ថ្ងៃ។ តើវិធានការកែតម្រូវជាអ្វី?",
+"加班表显示 4 号线有 3 天超过 2 小时。纠正措施是什么？",
+"Bảng làm thêm giờ cho thấy Chuyền 4 vượt 2 giờ trong 3 ngày. Hành động khắc phục là gì?",
+"Ipinapakita ng overtime sheets na lumampas sa 2 oras ang Line 4 sa loob ng 3 araw. Ano ang corrective action?",
+"Helaian kerja lebih masa menunjukkan Barisan 4 melebihi 2 jam pada 3 hari. Apakah tindakan pembetulannya?"
+],
+"CAP-01 opened: the line plan now caps overtime at 2 h; approval sheets attached.": [
+"បានបើក CAP-01៖ ផែនការខ្សែឥឡូវកំណត់ម៉ោងបន្ថែមត្រឹម ២ ម៉ោង សន្លឹកអនុម័តបានភ្ជាប់។",
+"已开立 CAP-01：产线计划现将加班上限定为 2 小时，审批表已附上。",
+"Đã mở CAP-01: kế hoạch chuyền nay giới hạn làm thêm ở 2 giờ; đã đính kèm phiếu phê duyệt.",
+"Binuksan ang CAP-01: may limitasyon na ngayong 2 oras ang overtime sa line plan; nakalakip ang approval sheets.",
+"CAP-01 dibuka: pelan barisan kini mengehadkan kerja lebih masa kepada 2 jam; helaian kelulusan dilampirkan."
+],
+"The wastewater report is older than 6 months. Please send the new lab report.": [
+"របាយការណ៍ទឹកកខ្វក់មានអាយុលើស ៦ ខែ។ សូមផ្ញើរបាយការណ៍មន្ទីរពិសោធន៍ថ្មី។",
+"废水报告已超过 6 个月，请发送新的实验室报告。",
+"Báo cáo nước thải đã quá 6 tháng. Vui lòng gửi báo cáo phòng thí nghiệm mới.",
+"Lampas 6 na buwan na ang ulat sa wastewater. Pakipadala ang bagong lab report.",
+"Laporan air sisa sudah melebihi 6 bulan. Sila hantar laporan makmal yang baharu."
+],
+"Shortage and overage procedure updated for the new style changeover.": [
+"នីតិវិធីខ្វះ និងលើសត្រូវបានធ្វើបច្ចុប្បន្នភាពសម្រាប់ការប្តូរម៉ូដថ្មី។",
+"短缺与超量程序已针对新款换款更新。",
+"Quy trình thiếu và thừa đã được cập nhật cho đợt chuyển mã hàng mới.",
+"Na-update ang pamamaraan sa kulang at sobra para sa bagong style changeover.",
+"Prosedur kekurangan dan lebihan dikemas kini untuk pertukaran gaya baharu."
 ]
 }
