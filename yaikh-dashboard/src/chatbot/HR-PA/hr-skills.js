@@ -357,6 +357,7 @@ async function payrollRunsSkill(c) {
 async function payrollBillSkill(c) {
   const ym = c.month || c.today.slice(0, 7);
   const sb = await getJ("/api/salary-bills");
+  if (!sb) return { text: "🧾 The Payroll Bill records did not load just now — please ask again in a moment.", fn: "Payroll Bill", link: openLink("/payroll-bill", "Payroll Bill") };
   const xs = (sb?.items || []).filter((x) => x.period === ym);
   const text = `🧾 Payroll Bill · ${ymName(ym)}: ${xs.length} salary bills\n\n` +
     list(xs.map((x) => `• ${x.no} · ${x.cycle} · ${x.headcount} people · net ${usd0(x.net)} (bank ${usd0(x.bank)} / cash ${usd0(x.cash)}) · NSSF ${usd0(x.nssf)} · tax ${usd0(x.tax)} · ${x.status}`), 6) +

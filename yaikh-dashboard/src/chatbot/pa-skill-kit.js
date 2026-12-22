@@ -9,7 +9,9 @@ const cache = new Map();
 export const getJ = (u, ttl = 60e3) => {
   const hit = cache.get(u);
   if (hit && Date.now() - hit.at < ttl) return hit.p;
-  const p = fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  // 12 s cap and one retry: a slow or failed read must not turn into a "0" answer.
+  const once = () => { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 12000); return fetch(u, { signal: ctl.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null).finally(() => clearTimeout(tm)); };
+  const p = once().then((v) => v || once());
   cache.set(u, { at: Date.now(), p });
   p.then((v) => { if (!v) cache.delete(u); });
   return p;

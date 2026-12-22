@@ -462,7 +462,7 @@ export async function hrPaAnswer(message, history = [], uiLang = "en") {
       if (/resign|final pay|លាលែង|离职/.test(t)) return ["rpay", resignPending(d)];
       if (/gate|skill test|តេស្តជំនាញ|技能测试/.test(t)) return ["gtest", gateTests(d, ym)];
       if (/new joiner|new hire|newly joined|បុគ្គលិកថ្មី|新员工|nhân viên mới|bagong empleyado|pekerja baru/.test(t)) return ["head", newJoiners(d)];
-      if (/headcount|how many (staff|people|workers|employees)|ចំនួនបុគ្គលិក|人数|多少员工|bao nhiêu nhân viên|ilan ang empleyado|berapa pekerja/.test(t)) return ["head", headcount(d)];
+      if (/headcount|how many (staff|people|workers|employees)|ចំនួនបុគ្គលិក|បុគ្គលិកសរុប|បុគ្គលិក(ទាំងអស់)?ប៉ុន្មាន|人数|多少员工|员工总数|bao nhiêu nhân viên|ilan ang empleyado|berapa pekerja/.test(t)) return ["head", headcount(d)];
       return [null, null];
     };
     const [k, x] = await pick();
