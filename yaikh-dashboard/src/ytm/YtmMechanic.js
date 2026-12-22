@@ -9,6 +9,8 @@ import { SUB, PROB, PROBLEMS, BUILDINGS, BUILDING, MECHANICS, TYPES, SUPPLIERS, 
 import { ShowOnLayout } from "./ytmLayout";
 import { Page, Tile, TileGrid, Card, Badge, Mono, Btn, Field, Input, Sel, Modal, Kv, Stat, DataTable, MachineScan, useToast, KM, fmtT } from "./ytmUi";
 import { RepairWindow, MachineInfoModal } from "./YtmMain";
+import { MaintenanceCalendar } from "./YtmPmCalendar";
+import { CalendarDays, List } from "lucide-react";
 
 export const MECH_TILES = [
   ["/mechanic/machine-transfer-factory", "truckOut", "Machine Transfer Out", "ផ្លាស់ប្ដូរម៉ាស៊ីនទៅរោងចក្រ"], ["/mechanic/machine-receive-factory", "truckIn", "Machine Receive In", "ទទួលម៉ាស៊ីនពីរោងចក្រ"],
@@ -64,11 +66,17 @@ export function MachineInfo() {
 // ---------- Schedule Maintenances ----------
 export function MaintenanceSchedule() {
   const s = useYtm(); const [tab, setTab] = useState("Late"); const [b, setB] = useState(""); const [line, setLine] = useState("");
+  const [view, setView] = useState(() => (new URLSearchParams(window.location.search).get("view") === "list" ? "list" : "cal"));
   const base = s.machines.filter((m) => SUB[m.sub].powered && m.usage !== "Scrap" && (!b || m.building === b) && (!line || m.line === line));
   const cnt = (k) => base.filter((m) => (k === "This Month" ? ["Today", "This Week", "This Month"].includes(pmState(m)) : k === "This Week" ? ["Today", "This Week"].includes(pmState(m)) : pmState(m) === k)).length;
   const rows = base.filter((m) => (tab === "This Month" ? ["Today", "This Week", "This Month"].includes(pmState(m)) : tab === "This Week" ? ["Today", "This Week"].includes(pmState(m)) : pmState(m) === tab)).sort((x, y) => nextPm(x) - nextPm(y));
   const tabs = [["Late", "Not Yet Complete"], ["Today", "Today"], ["This Week", "This Week"], ["This Month", "This Month"]];
-  return <Page crumbs={[["Mechanic", "/mechanic"], ["Schedule Maintenances"]]} title="Schedule Maintenances" km="កំណត់ត្រាត្រូវថែទាំម៉ាស៊ីន">
+  const sw = <div className="inline-flex rounded-lg border border-[#41536d] bg-[#162337] p-0.5">{[["cal", CalendarDays, "Calendar"], ["list", List, "List"]].map(([k, Ico, l]) => <button key={k} onClick={() => setView(k)} className={"inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-semibold " + (view === k ? "bg-[#f58b40] text-white" : "text-[#c6d4e8] hover:text-white")}><Ico size={15} />{l}</button>)}</div>;
+  if (view === "cal") return <Page crumbs={[["Mechanic", "/mechanic"], ["Schedule Maintenances"]]} title="Schedule Maintenances" km="កំណត់ត្រាត្រូវថែទាំម៉ាស៊ីន" right={sw}>
+    <div className="flex flex-wrap gap-2 mb-3">{tabs.map(([k, l]) => <button key={k} onClick={() => { setTab(k); setView("list"); }} className="rounded-lg px-3 py-1.5 text-[13px] font-semibold border bg-white border-slate-300 hover:border-[#2469df]">{l} <span className={"ml-1 rounded-full px-1.5 text-[11px] " + (k === "Late" ? "bg-red-500 text-white" : "bg-slate-200 text-slate-700")}>{cnt(k)}</span></button>)}</div>
+    <MaintenanceCalendar s={s} base={base} />
+  </Page>;
+  return <Page crumbs={[["Mechanic", "/mechanic"], ["Schedule Maintenances"]]} title="Schedule Maintenances" km="កំណត់ត្រាត្រូវថែទាំម៉ាស៊ីន" right={sw}>
     <div className="flex flex-wrap gap-2 mb-3">{tabs.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={"rounded-lg px-3 py-1.5 text-[13px] font-semibold border " + (tab === k ? "bg-[#2469df] text-white border-[#2469df]" : "bg-white border-slate-300")}>{l} <span className={"ml-1 rounded-full px-1.5 text-[11px] " + (k === "Late" ? "bg-red-500 text-white" : "bg-slate-200 text-slate-700")}>{cnt(k)}</span></button>)}</div>
     <DataTable name={"pm-schedule-" + tab} rows={rows} filters={<><Sel className="!w-44" value={b} onChange={(v) => { setB(v); setLine(""); }} placeholder="All buildings" options={BUILDINGS.map((x) => ({ value: x.id, label: x.en }))} /><Sel className="!w-36" value={line} onChange={setLine} placeholder="All lines" options={b ? BUILDING[b].lines : []} /></>}
       cols={[{ key: "no", label: "Machine No", render: (m) => <Mono v={m.no} /> }, { key: "brand", label: "Brand" }, { key: "model", label: "Model No" }, { key: "type", label: "Type" }, { key: "sub", label: "Subtype" }, { key: "payDate", label: "Payment Date" }, { key: "owned", label: "Owned Type" }, { key: "serial", label: "Serial No" }, { key: "f", label: "Maintenance Freq.", value: (m) => m.pmDays + " days" }, { key: "checklist", label: "Checklist No" }, { key: "sch", label: "Schedule", value: (m) => nextPm(m).toISOString().slice(0, 10) }, { key: "st", label: "Status", render: (m) => <Badge v={pmState(m)} />, value: (m) => pmState(m) }, { key: "loc", label: "Location", value: (m) => m.line + " " + m.station },

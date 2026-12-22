@@ -6,6 +6,35 @@ import { useEffect, useRef } from "react";
 import { SUBTYPES, TYPES, BUILDINGS } from "./ytmSeed";
 
 const RAW = `
+January|មករា|1月|Tháng 1|Enero|Januari
+February|កុម្ភៈ|2月|Tháng 2|Pebrero|Februari
+March|មីនា|3月|Tháng 3|Marso|Mac
+April|មេសា|4月|Tháng 4|Abril|April
+May|ឧសភា|5月|Tháng 5|Mayo|Mei
+June|មិថុនា|6月|Tháng 6|Hunyo|Jun
+July|កក្កដា|7月|Tháng 7|Hulyo|Julai
+August|សីហា|8月|Tháng 8|Agosto|Ogos
+September|កញ្ញា|9月|Tháng 9|Setyembre|September
+October|តុលា|10月|Tháng 10|Oktubre|Oktober
+November|វិច្ឆិកា|11月|Tháng 11|Nobyembre|November
+December|ធ្នូ|12月|Tháng 12|Disyembre|Disember
+Calendar|ប្រតិទិន|日历|Lịch|Kalendaryo|Kalendar
+Monthly overview of scheduled preventive maintenance tasks|ទិដ្ឋភាពប្រចាំខែនៃការថែទាំបង្ការតាមកាលវិភាគ|每月预防保养任务总览|Tổng quan hằng tháng các công việc bảo trì phòng ngừa|Buwanang tanaw ng naka-iskedyul na preventive maintenance|Gambaran bulanan tugas penyelenggaraan pencegahan
+Filters|តម្រង|筛选|Bộ lọc|Mga filter|Penapis
+All machine types|ប្រភេទម៉ាស៊ីនទាំងអស់|全部设备类型|Tất cả loại máy|Lahat ng uri ng makina|Semua jenis mesin
+All statuses|ស្ថានភាពទាំងអស់|全部状态|Tất cả trạng thái|Lahat ng status|Semua status
+Sun|អា|日|CN|Lin|Ahd
+Mon|ច|一|T2|Lun|Isn
+Tue|អ|二|T3|Mar|Sel
+Wed|ពុ|三|T4|Miy|Rab
+Thu|ព្រ|四|T5|Huw|Kha
+Fri|សុ|五|T6|Biy|Jum
+Sat|ស|六|T7|Sab|Sab
+TODAY|ថ្ងៃនេះ|今天|HÔM NAY|NGAYON|HARI INI
+Late — not done|យឺត — មិនទាន់ធ្វើ|逾期 — 未完成|Trễ — chưa làm|Huli — hindi pa tapos|Lewat — belum siap
+Selected schedule|កាលវិភាគដែលបានជ្រើស|所选日程|Lịch đã chọn|Napiling iskedyul|Jadual dipilih
+Type / subtype|ប្រភេទ / ប្រភេទរង|类型 / 子类型|Loại / loại phụ|Uri / subtype|Jenis / subjenis
+No maintenance scheduled for this day.|គ្មានការថែទាំនៅថ្ងៃនេះទេ។|当天没有保养安排。|Không có bảo trì trong ngày này.|Walang maintenance sa araw na ito.|Tiada penyelenggaraan pada hari ini.
 Line board (live)|ក្តារខ្សែដេរ (ផ្ទាល់)|产线看板（实时）|Bảng chuyền (trực tiếp)|Line board (live)|Papan barisan (langsung)
 Running|កំពុងដំណើរការ|运行中|Đang chạy|Tumatakbo|Berjalan
 Under repair|កំពុងជួសជុល|维修中|Đang sửa|Inaayos|Sedang dibaiki
@@ -876,6 +905,10 @@ BUILDINGS.forEach((b) => { if (!DICT.has(b.name)) DICT.set(b.name, [b.name, b.na
 const W = (k) => (DICT.get(k) || []);
 // text with numbers in it
 const PATTERNS = [
+  [/^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/, ["$1 $2", "$2年$1", "$1 $2", "$1 $2", "$1 $2"]],
+  [/^Maintenance Calendar · (\S+) (\d{4})$/, ["ប្រតិទិនថែទាំ · $1 $2", "保养日历 · $2 $1", "Lịch bảo trì · $1 $2", "Kalendaryo ng maintenance · $1 $2", "Kalendar penyelenggaraan · $1 $2"]],
+  [/^Total tasks: (\d+)$/, ["ការងារសរុប៖ $1", "任务总数：$1", "Tổng công việc: $1", "Kabuuang gawain: $1", "Jumlah tugas: $1"]],
+  [/^(\d+) machines$/, ["ម៉ាស៊ីន $1", "$1 台设备", "$1 máy", "$1 makina", "$1 mesin"]],
   [/^(\d+) Units \(100%\)$/, ["$1 គ្រឿង (100%)", "$1 台 (100%)", "$1 máy (100%)", "$1 unit (100%)", "$1 unit (100%)"]],
   [/^(\d+) to warehouse$/, ["$1 ចូលឃ្លាំង", "$1 台入仓", "$1 về kho", "$1 sa bodega", "$1 ke gudang"]],
   [/^(\d+) incoming$/, ["$1 ចូលខ្សែ", "$1 台进线", "$1 vào chuyền", "$1 papasok", "$1 masuk"]],
