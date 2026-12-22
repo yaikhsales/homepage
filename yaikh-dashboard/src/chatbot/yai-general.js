@@ -3,7 +3,7 @@
    1. a department's own skills answer first, from the exact records (HR, CSR, then the other PAs by their words);
    2. otherwise Big Brain (/api/m1/boss/query: the M4 over every PA's records) — one call, 9 s cap;
    3. never a dead end: what Yai can answer, in the asker's language. */
-import { langOf6 } from "./pa-skill-kit";
+import { langOf6, localizeLabels } from "./pa-skill-kit";
 
 const BOT_SLUG = {
   "HR PA": "hr", "Finance PA": "accounting", "Accounting PA": "accounting", "Admin PA": "admin", "CE Assistant": "ce", "CE PA": "ce",
@@ -47,6 +47,20 @@ async function bigBrain(question, history, lang) {
   } catch (e) { return null; } finally { clearTimeout(tm); }
 }
 
+/* The factory today from the department records (no model): HR attendance + leave, Compliance overview. */
+async function snapshot(lang) {
+  const first = (x, n = 1) => String(x?.text || "").replace(/\[Open → [^\]]*\]\([^)]*\)/g, "").split("\n").filter(Boolean).slice(0, n).join("\n");
+  const [att, lv, comp] = await Promise.all([
+    import("./HR-PA/hr-pa").then((m) => m.hrPaAnswer("Attendance today", [], "en")).catch(() => null),
+    import("./HR-PA/hr-pa").then((m) => m.hrPaAnswer("Pending leave approvals", [], "en")).catch(() => null),
+    import("./CSR-PA/csr-skills").then((m) => m.csrPaAnswer("compliance overview", [], "en")).catch(() => null),
+  ]);
+  const parts = [first(att), first(lv), first(comp, 4)].filter(Boolean);
+  if (!parts.length) return null;
+  const head = { en: "🏭 The factory today (from the records):", km: "🏭 រោងចក្រថ្ងៃនេះ (ពីកំណត់ត្រា)៖", zh: "🏭 今日工厂概况（来自记录）：", vi: "🏭 Nhà máy hôm nay (từ hồ sơ):", tl: "🏭 Ang pabrika ngayon (mula sa talaan):", ms: "🏭 Kilang hari ini (daripada rekod):" }[lang] || "🏭 The factory today (from the records):";
+  return localizeLabels(`${head}\n\n${parts.join("\n\n")}`, lang);
+}
+
 /** One answer for the general assistant: { text, source, pa }. */
 export async function yaiGeneralAnswer(message, history = [], opts = {}) {
   const raw = String(message || "").replace(/\[IMAGE_DATA:[^\]]*\]/g, "").trim();
@@ -70,8 +84,12 @@ export async function yaiGeneralAnswer(message, history = [], opts = {}) {
       if (r?.text) return { text: r.text, source: r.source || "records", pa: slug };
     } catch (e) { /* Big Brain */ }
   }
+  // Big Brain (one M4 call, 9 s) races our own records snapshot, so the answer is never a help line or a long wait.
+  const snap = snapshot(lang);
   const a = await bigBrain(raw, history, lang);
   if (a) return { text: a, source: "m4", pa: "all" };
+  const s2 = await capped(snap, 6000);
+  if (s2) return { text: s2, source: "records", pa: "all" };
   return { text: HELP[lang] || HELP.en, source: "help" };
 }
 /* The general panel does not render links: "[Open → Daily report](/experience/…)" becomes "📍 Daily report". */
