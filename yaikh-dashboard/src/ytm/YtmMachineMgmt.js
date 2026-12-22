@@ -80,9 +80,35 @@ function seedChange(s) {
   const idle = s.machines.filter((m) => ["Line 2", "Line 5", "Line 7"].includes(m.line) && m.state === "Normal").filter((m, i) => i % 9 === 4).slice(0, 5).map((m) => m.no);
   return { plans, idle };
 }
+// Machine requests by style, 2–4 per sewing line (Gamini 2026-12-22). Lines 3 and 6 match the changeover
+// plans (their incoming machines), so the board's cyan machines and the request strip tell the same story.
+const STYLES = { "Line 1": ["ST-2615 Polo shirt", "ST-2702 Rugby polo"], "Line 2": ["ST-2621 Crew-neck tee"], "Line 3": ["27-118 Polo shirt"], "Line 4": ["ST-2633 Zip hoodie", "ST-2710 Sweatshirt"],
+  "Line 5": ["ST-2640 Leggings"], "Line 6": ["27-204 Jogger pant"], "Line 7": ["ST-2652 Kids dress", "ST-2718 Kids romper"] };
+function seedStyleReqs(s, change) {
+  const t0 = today0(); const D = 864e5; const H = 3600000; const out = []; let n = 100;
+  const plan = (line) => (change.plans || []).find((p) => p.line === line && p.status !== "Done");
+  const MIX = [["SGLS-1N", 2, "Requested"], ["SGOT-4N6T", 1, "Mechanic Assigned"], ["SGLS-2N", 1, "Moved"], ["SGCS-FB", 1, "Done"], ["SGOL-5T", 2, "Requested"], ["SGZZ-1N", 1, "Mechanic Assigned"], ["SGDC-2N", 1, "Moved"], ["SGOT-BT", 1, "Requested"]];
+  BUILDINGS.filter((b) => ["A", "B", "C"].includes(b.id)).forEach((b) => b.lines.forEach((line, li) => {
+    const styles = STYLES[line] || ["ST-2600 Basic tee"]; const p = plan(line);
+    const count = 2 + ((li + b.id.charCodeAt(0)) % 3); // 2–4 per line
+    for (let k = 0; k < count; k += 1) {
+      n += 1; let [sub, qty, status] = MIX[(n + k) % MIX.length];
+      if (!SUB[sub]) sub = "SGLS-1N";
+      if (p && k === 0) { sub = (s.machines.find((m) => m.no === (p.in[0] || {}).no) || {}).sub || sub; qty = p.in.length || 1; status = "Mechanic Assigned"; }
+      if (p && k === 1) { status = "Moved"; }
+      const style = p ? p.style : styles[k % styles.length];
+      out.push({ id: "MR-" + String(n).padStart(4, "0"), style, sub, qty, building: b.id, line, station: "R" + String(2 + ((n * 7) % 32)).padStart(2, "0"), reason: "New style " + style.split(" ")[0], by: REPORTERS[n % REPORTERS.length].name, at: t0 - (k + 1) * 5 * H, need: t0 + ((k % 3) + (status === "Done" ? 0 : 1)) * D, doneAt: status === "Done" ? t0 + (8 + k) * H : null, status, mechanic: status === "Requested" ? "" : MECH[n % MECH.length].name, machine: "" });
+    }
+  }));
+  return out;
+}
 export const mmOf = (s) => {
   if (!s.mm) s.mm = seedMM(s);
   if (!s.mm.change) s.mm.change = seedChange(s);
+  if (!s.mm.rqStyle) { // replace the first demo requests with the by-style set; keep anything a visitor created
+    s.mm.mreqs = [...s.mm.mreqs.filter((r) => !/^MR-\d{4}$/.test(r.id)), ...seedStyleReqs(s, s.mm.change)];
+    s.mm.rqStyle = true;
+  }
   return s.mm;
 };
 export const actMM = (fn) => act((s) => fn(mmOf(s), s));
@@ -163,7 +189,7 @@ export function MachineRequest() {
   const spare = cur ? s.machines.filter((m) => m.sub === cur.sub && (m.building === "WH" || m.line === "Spare Area") && m.state === "Normal").slice(0, 30) : [];
   const save = () => {
     if (!neu.line || !neu.station) { toast("Pick the line and station"); return; }
-    actMM((x) => { x.mreqs.unshift({ id: stamp("MR"), sub: neu.sub, qty: 1, building: neu.building, line: neu.line, station: neu.station, reason: neu.reason || "Line needs a machine", by: ME.name, at: Date.now(), need: neu.need ? new Date(neu.need + "T08:00:00").getTime() : today0() + 864e5, status: "Requested", mechanic: "", machine: "" }); });
+    actMM((x) => { x.mreqs.unshift({ id: stamp("MR"), style: neu.style || "", sub: neu.sub, qty: Number(neu.qty) || 1, building: neu.building, line: neu.line, station: neu.station, reason: neu.reason || "Line needs a machine", by: ME.name, at: Date.now(), need: neu.need ? new Date(neu.need + "T08:00:00").getTime() : today0() + 864e5, status: "Requested", mechanic: "", machine: "" }); });
     toast("Machine request sent to the mechanics"); setNeu(null);
   };
   const step = (r) => {
@@ -180,13 +206,13 @@ export function MachineRequest() {
     <Tabs at={tab} set={setTab} tabs={[["open", "Open", mm.mreqs.filter((r) => r.status !== "Done").length], ...FLOW.map((k) => [k, k, cnt(k)]), ["all", "All", mm.mreqs.length]]} />
     <DataTable name="machine-requests" rows={rows} onRow={(r) => setSel(r.id)} cols={[
       { key: "id", label: "Request No", render: (r) => <Mono v={r.id} /> }, { key: "at", label: "Requested", value: (r) => fmtT(r.at) },
-      { key: "need", label: "Needed date", value: (r) => fmtD(r.need || r.at + 864e5) }, { key: "sub", label: "Machine type", value: (r) => (SUB[r.sub] || {}).en || r.sub }, { key: "to", label: "To", value: (r) => `Building ${r.building} · ${r.line} ${r.station}` },
+      { key: "style", label: "Style", value: (r) => r.style || "—" }, { key: "need", label: "Needed date", value: (r) => fmtD(r.need || r.at + 864e5) }, { key: "sub", label: "Machine type", value: (r) => (SUB[r.sub] || {}).en || r.sub }, { key: "to", label: "To", value: (r) => `Building ${r.building} · ${r.line} ${r.station}` },
       { key: "reason", label: "Reason" }, { key: "by", label: "Requested by" }, { key: "mechanic", label: "Mechanic", value: (r) => r.mechanic || "—" },
       { key: "machine", label: "Machine", render: (r) => (r.machine ? <Mono v={r.machine} /> : "—") }, { key: "status", label: "Status", render: (r) => <Pill v={r.status} /> }]} />
     <Modal open={!!cur} onClose={() => setSel(null)} title={cur ? "Machine request " + cur.id : ""} foot={cur && cur.status !== "Done" ? <><Btn onClick={() => setSel(null)}>Close</Btn><Btn tone="green" onClick={() => step(cur)}>{cur.status === "Requested" ? "Assign mechanic" : cur.status === "Mechanic Assigned" ? "Machine moved" : "Confirm done"}</Btn></> : null}>
       {cur && <>
         <div className="flex items-center gap-1 mb-3 flex-wrap">{FLOW.map((k, i) => <React.Fragment key={k}><span className={"rounded-full px-2.5 py-1 text-[12px] font-semibold " + (FLOW.indexOf(cur.status) >= i ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500")}>{i + 1}. {k}</span>{i < 3 && <ArrowRight size={13} className="text-slate-400" />}</React.Fragment>)}</div>
-        <Kv rows={[["Machine type", (SUB[cur.sub] || {}).en], ["Send to", `Building ${cur.building} · ${cur.line} ${cur.station}`], ["Reason", cur.reason], ["Requested by", cur.by + " · " + fmtT(cur.at)], ["Mechanic", cur.mechanic || "—"], ["Machine", cur.machine || "—"]]} />
+        <Kv rows={[["Style", cur.style || "—"], ["Qty", cur.qty], ["Machine type", (SUB[cur.sub] || {}).en], ["Send to", `Building ${cur.building} · ${cur.line} ${cur.station}`], ["Reason", cur.reason], ["Requested by", cur.by + " · " + fmtT(cur.at)], ["Mechanic", cur.mechanic || "—"], ["Machine", cur.machine || "—"]]} />
         {cur.status === "Requested" && <div className="mt-3"><Field label="Assign mechanic"><Sel value={mech} onChange={setMech} options={MECH.map((m) => ({ value: m.id, label: m.name }))} /></Field></div>}
         {cur.status === "Mechanic Assigned" && <div className="mt-3"><Field label={`Machine from the warehouse (${spare.length} free)`}><Sel value={pickNo} onChange={setPickNo} options={spare.map((m) => ({ value: m.no, label: `${m.no} · ${m.line} ${m.station}` }))} placeholder="First free machine" /></Field><div className="text-[12px] text-slate-500 mt-1">Moving it updates the machine's location in Machine layout.</div></div>}
       </>}
@@ -197,6 +223,8 @@ export function MachineRequest() {
         <Field label="Building" req><Sel value={neu.building} onChange={(v) => setNeu({ ...neu, building: v, line: blocksOf(v)[0], station: "" })} options={SEW.map((b) => ({ value: b.id, label: b.en }))} /></Field>
         <Field label="Line" req><Sel value={neu.line} onChange={(v) => setNeu({ ...neu, line: v, station: "" })} options={blocksOf(neu.building).filter((l) => l.startsWith("Line"))} /></Field>
         <Field label="Station" req><Sel value={neu.station} onChange={(v) => setNeu({ ...neu, station: v })} options={slotsOf(neu.building, neu.line)} placeholder="Pick station" /></Field>
+        <Field label="Style"><Input value={neu.style || ""} onChange={(e) => setNeu({ ...neu, style: e.target.value })} placeholder="e.g. ST-2615 Polo shirt" /></Field>
+        <Field label="Qty"><Input type="number" min="1" value={neu.qty || 1} onChange={(e) => setNeu({ ...neu, qty: e.target.value })} /></Field>
         <Field label="Needed date"><Input type="date" value={neu.need || ""} onChange={(e) => setNeu({ ...neu, need: e.target.value })} /></Field>
         <div><Field label="Reason"><Input value={neu.reason} onChange={(e) => setNeu({ ...neu, reason: e.target.value })} placeholder="e.g. new style needs a 2-needle machine" /></Field></div>
       </div>}
