@@ -27,7 +27,7 @@ const KINDS = ["audit", "program", "finding", "certificate", "legal", "ministry"
 type Kind = (typeof KINDS)[number];
 type Rec = Record<string, unknown> & { id: string; kind: Kind };
 
-const SEED_VERSION = 2; // v2 (2026-12-22): Control Audit Document — audit_req · audit_doc · audit_msg
+const SEED_VERSION = 3; // v2 (2026-12-22): Control Audit Document — audit_req · audit_doc · audit_msg; v3: more GMP / BSCI documents
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 /** Today in Phnom Penh (UTC+7). */

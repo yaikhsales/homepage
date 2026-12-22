@@ -139,11 +139,13 @@ export async function pdfText(file, max = 4000) {
       const start = m.index + m[0].length; const end = bin.indexOf("endstream", start); if (end < 0) break;
       n += 1;
       if (typeof DecompressionStream === "undefined") break;
-      try {
-        const ds = new DecompressionStream("deflate");
-        const txt = await new Response(new Blob([buf.subarray(start, end)]).stream().pipeThrough(ds)).arrayBuffer();
-        take(Array.from(new Uint8Array(txt), (c) => String.fromCharCode(c)).join(""));
-      } catch { /* not a deflate stream */ }
+      let e = end; while (e > start && (bin[e - 1] === "\n" || bin[e - 1] === "\r")) e -= 1; // the EOL before "endstream" is not data
+      const parts = [];
+      try { // read chunk by chunk and keep what inflated even if the stream ends with junk
+        const rd = new Blob([buf.subarray(start, e)]).stream().pipeThrough(new DecompressionStream("deflate")).getReader();
+        for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); }
+      } catch { /* not a deflate stream, or junk after the data */ }
+      if (parts.length) take(parts.map((u) => Array.from(u, (c) => String.fromCharCode(c)).join("")).join(""));
       re.lastIndex = end;
     }
     return out.join(" ").replace(/\s+/g, " ").trim().slice(0, max);

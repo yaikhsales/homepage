@@ -127,6 +127,15 @@ export function auditDocSeed(d: (n: number) => string): { kind: string; list: R[
     doc("TF-HS-010 Hazard Identification and Risk Register.xlsx", "ISO 45001", ["6.1.2"], d(-150), "", 175_000, "Touch Thida"),
     doc("Scan_20261205_canteen.jpg", "", [], d(-17), "", 2_100_000, "Touch Thida"),
     doc("Meeting notes buyer visit.docx", "", [], d(-9), "", 45_000, "Lim Sreypov"),
+    // v3: more GMP / BSCI evidence
+    doc("TF-QM-003 Quality Policy Training Sign-off 2026.pdf", "GMP", ["1.2"], d(-45), "", 310_000, "Keo Kanha"),
+    doc("TF-GMP-002 Supplier Approval and Validation Procedure.pdf", "GMP", ["2.1.2"], d(-150), "", 280_000, "Lim Sreypov"),
+    doc("TF-GMP-003 Document Control Procedure.pdf", "GMP", ["2.2.1"], d(-210), "", 190_000, "Keo Kanha"),
+    doc("TF-GMP-004 Organisation Chart and Responsibilities 2026.pdf", "GMP", ["2.2.2"], d(-30), "", 140_000, "Chea Sreymom"),
+    doc("TF-GMP-012 Measuring Equipment Calibration Plan 2026.xlsx", "GMP", ["6.1"], d(-60), "", 88_000, "Sok Dara"),
+    doc("TF-GMP-018 Records Retention and Traceability Procedure.pdf", "GMP", ["8.1", "8.2"], d(-95), "", 230_000, "Ly Kanha"),
+    doc("TF-BS-006 Health and Safety Committee Minutes Q4.pdf", "BSCI", ["PA6"], d(-14), "", 160_000, "Touch Thida"),
+    doc("TF-HR-033 Wage Payroll Summary for BSCI Nov 2026.xlsx", "BSCI", ["PA7"], d(-22), "", 118_000, "Pich Dalin"),
   ];
 
   const msg = (std: string, clause: string, from: string, author: string, text: string, at: string, doc_name = ""): R => ({ std, clause, from, author, text, at, doc_name });
