@@ -275,6 +275,15 @@ French seam|ថ្នេរបារាំង|来去缝|Đường may Pháp|Fren
 Freq.|ប្រេកង់|频次|Tần suất|Dalas|Kekerapan
 Frequency / Garment|ប្រេកង់ / សម្លៀកបំពាក់|频次 / 件|Tần suất / Sản phẩm|Dalas / Damit|Kekerapan / Pakaian
 Front, Back, Sleeve…|មុខ ខ្នង ដៃអាវ…|前片、后片、袖子…|Thân trước, thân sau, tay…|Harap, Likod, Manggas…|Depan, Belakang, Lengan…
+B is|B គឺ|B|B|Ang B ay|B
+STANDARD|ស្តង់ដារ|标准|CHUẨN|STANDARD|PIAWAI
+COMPARE|ប្រៀបធៀប|对比|SO SÁNH|IKUMPARA|BANDING
+B slower than standard|B យឺតជាងស្តង់ដារ|B 比标准慢|B chậm hơn chuẩn|Mas mabagal ang B kaysa standard|B lebih perlahan daripada piawai
+slower than standard|យឺតជាងស្តង់ដារ|比标准慢|chậm hơn chuẩn|mas mabagal kaysa standard|lebih perlahan daripada piawai
+faster than standard|លឿនជាងស្តង់ដារ|比标准快|nhanh hơn chuẩn|mas mabilis kaysa standard|lebih pantas daripada piawai
+biggest gap:|គម្លាតធំបំផុត៖|最大差距：|chênh lệch lớn nhất:|pinakamalaking agwat:|jurang terbesar:
+All videos of this process|វីដេអូទាំងអស់នៃដំណើរការនេះ|此工序全部视频|Tất cả video của quy trình này|Lahat ng video ng prosesong ito|Semua video proses ini
+Click a chart row to jump that video; click a timeline box to jump both.|ចុចជួរតារាង ដើម្បីលោតវីដេអូនោះ; ចុចប្រអប់បន្ទាត់ពេល ដើម្បីលោតទាំងពីរ។|点击图表行跳转该视频；点击时间轴方块同时跳转两个视频。|Bấm một dòng biểu đồ để tua video đó; bấm ô dòng thời gian để tua cả hai.|I-click ang row ng chart para tumalon ang video na iyon; i-click ang kahon ng timeline para sa dalawa.|Klik baris carta untuk lompat video itu; klik kotak garis masa untuk lompat kedua-duanya.
 Full element-by-element chart with symbols is beside the video.|តារាងលម្អិតតាមធាតុនីមួយៗ ជាមួយនិមិត្តសញ្ញា នៅក្បែរវីដេអូ។|视频旁边有带符号的完整动作要素图表。|Biểu đồ chi tiết từng động tác kèm ký hiệu nằm bên cạnh video.|Nasa tabi ng video ang buong chart ng bawat elemento na may mga simbolo.|Carta penuh setiap elemen dengan simbol ada di sebelah video.
 Full element-by-element chart with symbols is under the video.|តារាងលម្អិតតាមធាតុនីមួយៗ ជាមួយនិមិត្តសញ្ញា នៅក្រោមវីដេអូ។|视频下方有带符号的完整动作要素图表。|Biểu đồ chi tiết từng động tác kèm ký hiệu nằm dưới video.|Nasa ilalim ng video ang buong chart.|Carta penuh setiap elemen ada di bawah video.
 GSD Code Master|មេកូដ GSD|GSD 代码主表|Danh mục mã GSD|GSD Code Master|Induk Kod GSD

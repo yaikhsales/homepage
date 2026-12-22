@@ -67,7 +67,7 @@ const Desc = ({ r, k, side, onSeek }) => {
     h("div", { className: "truncate font-mono text-[9.5px] text-slate-400" }, fmt(d, 2) + "s · " + fmt(d / 60, 3) + "min · " + Math.round(d * TMU_PER_S) + " TMU"));
 };
 
-export function TwoHandChart({ lEl, rEl, t, onSeek, live, len, side }) {
+export function TwoHandChart({ lEl, rEl, t, onSeek, live, len, side, maxH, minW }) {
   const rows = useMemo(() => chartRows(lEl, rEl), [lEl, rEl]);
   const cur = rows.findIndex((r) => t >= r.from && t < r.to);
   const box = useRef(null);
@@ -87,12 +87,12 @@ export function TwoHandChart({ lEl, rEl, t, onSeek, live, len, side }) {
     h("div", { className: "text-[10.5px] text-slate-400 mb-2" }, "Every element of both hands, measured by the hand tracker on this video. Click a row to watch it; the yellow row follows the video. ",
       SYMS.map((s) => h("span", { key: s, className: "ml-1 whitespace-nowrap" }, SYM_CH[s] + " " + SYM_NAME[s]))),
     rows.length === 0 ? h("div", { className: "text-[11px] text-slate-500 py-6 text-center" }, "Play the video with Hand tracking on — elements appear here as the hands move.")
-      : h("div", { className: "overflow-x-auto" }, h("div", { style: { minWidth: side ? 460 : 640 } },
+      : h("div", { className: "overflow-x-auto" }, h("div", { style: { minWidth: minW || (side ? 460 : 640) } },
         h("div", { className: "flex text-[10px] font-bold text-slate-400 border-b border-slate-700 pb-1" },
           h("div", { className: "flex-1 px-1.5" }, "L/H DESCRIPTION"), h("div", { className: "text-center", style: { width: 100 } }, SYMS.map((s) => SYM_CH[s]).join("   ")),
           h("div", { className: "text-center", style: { width: 92 } }, "TIME"), h("div", { className: "text-center", style: { width: 100 } }, [...SYMS].reverse().map((s) => SYM_CH[s]).join("   ")),
           h("div", { className: "flex-1 px-1.5 text-right" }, "R/H DESCRIPTION")),
-        h("div", { ref: box, className: "relative overflow-y-auto", style: { maxHeight: side ? "max(300px, calc(100vh - 700px))" : 440 } },
+        h("div", { ref: box, className: "relative overflow-y-auto", style: { maxHeight: maxH || (side ? "max(300px, calc(100vh - 700px))" : 440) } },
           h("div", { className: "relative flex", style: { height: rows.length * ROW } },
             h("div", { className: "absolute inset-x-0 pointer-events-none" }, rows.map((r, i) => h("div", { key: i, className: "border-b border-slate-800/80 " + (i === cur ? "bg-yellow-400/15" : i % 2 ? "bg-slate-900/40" : ""), style: { height: ROW } }))),
             h("div", { className: "relative flex-1 min-w-0" }, rows.map((r, i) => h("div", { key: i, style: { height: ROW } }, h(Desc, { r, k: r.lk, side: "L", onSeek })))),
