@@ -1825,9 +1825,10 @@ const PhoneFrame = ({
                                             slug={botId === 'sales-bot' ? 'sales' : (PA_SLUG_BY_BOT[botId] || notifSlug)}
                                             name={bot?.name || 'PA'}
                                             langCode={currentLanguageCode}
-                                            counts={{ ...(liveChips?.counts || {}), ...(notifCounts || {}) }}
+                                            counts={liveChips?.skillCounts ? liveChips.counts : { ...(liveChips?.counts || {}), ...(notifCounts || {}) }}
                                             chips={liveChips?.chips}
                                             skills={paSkills}
+                                            urgent={liveChips?.urgent}
                                             t={paLabel}
                                         />
                                     ) : <div />}
@@ -1862,9 +1863,9 @@ const PhoneFrame = ({
                                                     // PAs with notifications + topic filtering. Adds HR alongside
                                                     // Accounting — both use the same chip-toggle / pending-items flow.
                                                     const isTopicChip = !!notifSlug && !action.live;
-                                                    const isAccountingFilter = isTopicChip && notifSlug !== 'csr'; // CSR topic chips ask the CSR PA (csr-skills.js) instead
+                                                    const isAccountingFilter = isTopicChip && notifSlug !== 'csr' && !liveChips?.skillCounts; // CSR topic chips ask the CSR PA (csr-skills.js) instead
                                                     const isActiveTopic = isAccountingFilter && activeTopic === action.text;
-                                                    const badgeCount = isTopicChip ? (notifCounts[action.text] || 0) : 0;
+                                                    const badgeCount = isTopicChip ? ((liveChips?.skillCounts ? liveChips.counts?.[action.text] : notifCounts[action.text]) || 0) : 0;
                                                     // Short one-word label for compact PA chips so 6 fit in 2 rows
                                                     // inside the panel, leaving room for chat text.
                                                     const SHORT_LABEL = {

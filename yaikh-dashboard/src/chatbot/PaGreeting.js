@@ -51,7 +51,7 @@ const TXT = [
 
 /* counts: {topic: n} from /api/notifications/<slug>; chips: the live chips (labels may carry counts, e.g. "On leave 5");
    skills: the Task view's feed. */
-export default function PaGreeting({ slug, name, langCode, counts, chips, skills, t = (s) => s }) {
+export default function PaGreeting({ slug, name, langCode, counts, chips, skills, urgent: urgentLine, t = (s) => s }) {
   const i = L(langCode);
   const T = TXT[i];
   const role = (ROLE[slug] || [])[i] || "";
@@ -62,7 +62,7 @@ export default function PaGreeting({ slug, name, langCode, counts, chips, skills
   const tasks = skills?.tasks_count ?? (skills?.tasks || []).length;
   const alerts = (skills?.alerts || []).length;
   const red = (skills?.alerts || []).filter((a) => a.severity === "red").length;
-  const urgent = (skills?.alerts || []).find((a) => a.severity === "red")?.label || (skills?.tasks || []).find((x) => x.priority === "high")?.title || "";
+  const urgent = urgentLine || (skills?.alerts || []).find((a) => a.severity === "red")?.label || (skills?.tasks || []).find((x) => x.priority === "high")?.title || "";
   const clip = (s, n = 110) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
   return (
     <div className="pa-greeting rounded-2xl rounded-tl-sm bg-white/90 border border-slate-200 shadow-sm px-3.5 py-3 text-[13px] leading-snug text-slate-700 space-y-1.5">

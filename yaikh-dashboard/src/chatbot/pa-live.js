@@ -12,6 +12,11 @@ import { lowStockProducts, healthyStockProducts } from "../y-shop/y-shop-data";
 import { csrPaAnswer } from "./CSR-PA/csr-skills";
 import { accountingPa } from "./Finance-PA/accounting-skills";
 import { adminPa } from "./Admin-PA/admin-skills";
+// group A data skills (2026-12-22): Production · MRP · 4DP · YPI answer from the same sim/view screens (pa-sim-skills.js)
+const SKILL_PA_A = {
+  production: () => import("./Production-PA/production-skills").then((m) => m.productionPa),
+  mrp: () => import("./MRP-PA/mrp-skills").then((m) => m.mrpPa),
+};
 const SKILL_PA_B = { ytm: () => import("./YTM-PA/ytm-skills").then((m) => m.ytmPaAnswer), qa: () => import("./QA-PA/qa-skills").then((m) => m.qaPaAnswer), shipping: () => import("./Shipping-PA/shipping-skills").then((m) => m.shippingPaAnswer) };
 
 const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -209,6 +214,10 @@ export async function paLiveChips(slug) {
   const page = getPaPageContext();
   let d = { counts: {}, skills: null };
   try { d = await loadPa(slug); } catch (e) { /* chips without counts */ }
+  // group A: the topic badges and "Waiting now" are the screens' own figures (the same each chip answer leads with)
+  let sim = null;
+  if (SKILL_PA_A[slug]) sim = await SKILL_PA_A[slug]().then(async (pa) => ({ counts: await pa.counts(), urgent: await pa.urgent() })).catch(() => null);
+  if (sim) d = { ...d, counts: { ...d.counts, ...sim.counts } };
   const extras = (EXTRA[slug]?.chips?.(d) || []).map((c) => ({ ...c, live: true }));
   const own = PAGE_CHIPS[slug]?.[page.key];
   const onPage = own !== undefined || (page.key && page.key === slug);
@@ -218,7 +227,7 @@ export async function paLiveChips(slug) {
   const firstExtras = extras.filter((c) => want.has(c.text)).map((c) => ({ ...c, page: true }));
   const restExtras = extras.filter((c) => !want.has(c.text));
   const tasks = d.skills ? [{ text: "Tasks and alerts", label: `Tasks ${d.skills.tasks_count ?? (d.skills.tasks || []).length} · Alerts ${(d.skills.alerts || []).length}`, live: true, alert: (d.skills.alerts || []).some((a) => a.severity === "red") }] : [];
-  return { page, counts: d.counts, pageTopics: [...want], chips: [...pageChips, ...firstExtras, ...restExtras, ...(slug === "accounting" || slug === "admin" ? [] : tasks)] };
+  return { page, counts: d.counts, ...(sim ? { skillCounts: true, urgent: sim.urgent || "" } : {}), pageTopics: [...want], chips: [...pageChips, ...firstExtras, ...restExtras, ...(slug === "accounting" || slug === "admin" ? [] : tasks)] };
 }
 
 /* ---------------- answers ---------------- */
@@ -282,6 +291,7 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
   if (SKILL_PA[slug]) { const r = await SKILL_PA[slug].answer(message, history, uiLang).catch(() => null); if (r) return r; }
   // group B data skills (2026-12-22): YTM · QA · Shipping answer from the same data as their pages, in 6 languages
   if (SKILL_PA_B[slug]) { const r = await SKILL_PA_B[slug]().then((f) => f(message, history, uiLang)).catch(() => null); if (r) return r; }
+  if (SKILL_PA_A[slug]) { const r = await SKILL_PA_A[slug]().then((pa) => pa.answer(message, history, uiLang)).catch(() => null); if (r) return r; }
   const page = getPaPageContext();
   const d = await loadPa(slug);
   const named = Object.keys(d.counts).find((k) => t.includes(k.toLowerCase())) || null; // the chip's own name, said in full
