@@ -6,12 +6,26 @@
 "Accountant",
 "Akauntan"
 ],
+"Accounting": [
+"គណនេយ្យ",
+"会计部",
+"Kế toán",
+"Accounting",
+"Perakaunan"
+],
 "Accounting Manager": [
 "ប្រធានគណនេយ្យ",
 "会计经理",
 "Trưởng phòng kế toán",
 "Accounting Manager",
 "Pengurus Perakaunan"
+],
+"Admin": [
+"រដ្ឋបាល",
+"行政部",
+"Hành chính",
+"Admin",
+"Pentadbiran"
 ],
 "Admin Officer": [
 "មន្ត្រីរដ្ឋបាល",
@@ -48,6 +62,13 @@
 "Tagalinis",
 "Pembersih"
 ],
+"Compliance": [
+"អនុលោមភាព",
+"合规部",
+"Tuân thủ",
+"Compliance",
+"Pematuhan"
+],
 "Compliance Manager": [
 "ប្រធានផ្នែកអនុលោមភាព",
 "合规经理",
@@ -75,6 +96,13 @@
 "Thợ cắt",
 "Tagagupit",
 "Pemotong"
+],
+"Cutting": [
+"ផ្នែកកាត់",
+"裁剪部",
+"Cắt",
+"Cutting",
+"Pemotongan"
 ],
 "Cutting Leader": [
 "ប្រធានក្រុមកាត់",
@@ -125,6 +153,13 @@
 "Factory Manager",
 "Pengurus Kilang"
 ],
+"Factory management": [
+"ការគ្រប់គ្រងរោងចក្រ",
+"工厂管理",
+"Quản lý nhà máy",
+"Pamamahala ng pabrika",
+"Pengurusan kilang"
+],
 "Finishing Supervisor": [
 "អ្នកត្រួតពិនិត្យផ្នែកបញ្ចប់",
 "后整主管",
@@ -146,6 +181,13 @@
 "General Manager",
 "Pengurus Besar"
 ],
+"HR": [
+"ធនធានមនុស្ស",
+"人事部",
+"Nhân sự",
+"HR",
+"Sumber Manusia"
+],
 "HR Manager": [
 "ប្រធានធនធានមនុស្ស",
 "人事经理",
@@ -166,6 +208,13 @@
 "Phụ việc",
 "Katulong",
 "Pembantu"
+],
+"IT": [
+"ព័ត៌មានវិទ្យា",
+"IT部",
+"CNTT",
+"IT",
+"IT"
 ],
 "IT Manager": [
 "ប្រធានព័ត៌មានវិទ្យា",
@@ -223,12 +272,26 @@
 "Line Leader",
 "Ketua Barisan"
 ],
+"Maintenance": [
+"ថែទាំ",
+"维修部",
+"Bảo trì",
+"Maintenance",
+"Penyelenggaraan"
+],
 "Maintenance Supervisor": [
 "អ្នកត្រួតពិនិត្យថែទាំ",
 "维修主管",
 "Giám sát bảo trì",
 "Maintenance Supervisor",
 "Penyelia Penyelenggaraan"
+],
+"Management": [
+"ការគ្រប់គ្រង",
+"管理层",
+"Ban quản lý",
+"Pamamahala",
+"Pengurusan"
 ],
 "Manager/Supervisor": [
 "ប្រធាន/អ្នកត្រួតពិនិត្យ",
@@ -251,12 +314,26 @@
 "Mechanic Manager",
 "Pengurus Mekanik"
 ],
+"Mechanic Office": [
+"ការិយាល័យជាងម៉ាស៊ីន",
+"机修办公室",
+"Văn phòng cơ điện",
+"Mechanic Office",
+"Pejabat Mekanik"
+],
 "Merchandiser": [
 "អ្នកគ្រប់គ្រងការបញ្ជាទិញ",
 "跟单员",
 "Nhân viên merchandise",
 "Merchandiser",
 "Pegawai Merchandise"
+],
+"Merchandising": [
+"ផ្នែកលក់",
+"跟单部",
+"Merchandise",
+"Merchandising",
+"Merchandise"
 ],
 "Merchandising Clerk": [
 "ស្មៀនផ្នែកលក់",
@@ -293,12 +370,26 @@
 "Operator",
 "Operator"
 ],
+"Packing & Finishing": [
+"វេចខ្ចប់ និងបញ្ចប់",
+"包装与后整",
+"Đóng gói & hoàn thiện",
+"Packing at Finishing",
+"Pembungkusan & Kemasan"
+],
 "Packing Manager": [
 "ប្រធានផ្នែកវេចខ្ចប់",
 "包装经理",
 "Quản lý đóng gói",
 "Packing Manager",
 "Pengurus Pembungkusan"
+],
+"Packing Office": [
+"ការិយាល័យវេចខ្ចប់",
+"包装办公室",
+"Văn phòng đóng gói",
+"Packing Office",
+"Pejabat Pembungkusan"
 ],
 "Packing Supervisor": [
 "អ្នកត្រួតពិនិត្យវេចខ្ចប់",
@@ -321,6 +412,13 @@
 "Payroll Officer",
 "Pegawai Gaji"
 ],
+"Planning": [
+"ផែនការ",
+"计划部",
+"Kế hoạch",
+"Pagpaplano",
+"Perancangan"
+],
 "Planning Manager": [
 "ប្រធានផែនការ",
 "计划经理",
@@ -342,12 +440,26 @@
 "Tubero",
 "Tukang Paip"
 ],
+"Production": [
+"ផលិតកម្ម",
+"生产部",
+"Sản xuất",
+"Produksyon",
+"Pengeluaran"
+],
 "Production Manager": [
 "ប្រធានផលិតកម្ម",
 "生产经理",
 "Quản lý sản xuất",
 "Production Manager",
 "Pengurus Pengeluaran"
+],
+"Production Office": [
+"ការិយាល័យផលិតកម្ម",
+"生产办公室",
+"Văn phòng sản xuất",
+"Production Office",
+"Pejabat Pengeluaran"
 ],
 "Production Supervisor": [
 "អ្នកត្រួតពិនិត្យផលិតកម្ម",
@@ -376,6 +488,13 @@
 "Giám sát QC",
 "QC Supervisor",
 "Penyelia QC"
+],
+"Quality": [
+"គុណភាព",
+"品质部",
+"Chất lượng",
+"Kalidad",
+"Kualiti"
 ],
 "Quality Controller": [
 "អ្នកគ្រប់គ្រងគុណភាព",
@@ -412,6 +531,13 @@
 "Recruiter",
 "Perekrut"
 ],
+"Security": [
+"សន្តិសុខ",
+"保安部",
+"Bảo vệ",
+"Seguridad",
+"Keselamatan"
+],
 "Security (Female)": [
 "សន្តិសុខ (ស្រី)",
 "保安（女）",
@@ -440,6 +566,13 @@
 "Senior Drayber",
 "Pemandu Kanan"
 ],
+"Sewing": [
+"ផ្នែកដេរ",
+"缝纫部",
+"May",
+"Pananahi",
+"Jahitan"
+],
 "Sewing Leader": [
 "ប្រធានក្រុមដេរ",
 "缝纫组长",
@@ -460,6 +593,13 @@
 "Giám sát may",
 "Sewing Supervisor",
 "Penyelia Jahitan"
+],
+"Shipping": [
+"ដឹកជញ្ជូន",
+"船务部",
+"Vận chuyển",
+"Pagpapadala",
+"Penghantaran"
 ],
 "Shipping Manager": [
 "ប្រធានដឹកជញ្ជូន",
@@ -489,12 +629,26 @@
 "Top management/Executive",
 "Pengurusan atasan/Eksekutif"
 ],
+"Warehouse": [
+"ឃ្លាំង",
+"仓库",
+"Kho",
+"Warehouse",
+"Gudang"
+],
 "Warehouse Leader": [
 "ប្រធានក្រុមឃ្លាំង",
 "仓库组长",
 "Tổ trưởng kho",
 "Lider ng Warehouse",
 "Ketua Gudang"
+],
+"Warehouse Office": [
+"ការិយាល័យឃ្លាំង",
+"仓库办公室",
+"Văn phòng kho",
+"Warehouse Office",
+"Pejabat Gudang"
 ],
 "Warehouse Supervisor": [
 "អ្នកត្រួតពិនិត្យឃ្លាំង",
