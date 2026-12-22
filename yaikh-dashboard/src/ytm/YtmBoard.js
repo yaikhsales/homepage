@@ -50,7 +50,7 @@ function Cell({ m, k, onPick, align }) {
 function LinePanel({ b, line, ms, plan, onPick, byNo }) {
   const at = (n) => { const code = st(n); const m = ms.find((x) => x.station === code); if (m) return [m, statusOf(m, plan)]; const inc = plan.inAt[b + "|" + line + "|" + code]; const im = inc && byNo[inc]; return im ? [im, "in"] : [null, "empty"]; };
   const rows = Array.from({ length: STATIONS / 2 }, (_, i) => [STATIONS / 2 - i, STATIONS / 2 + 1 + i]);
-  const H = "h-[19px] xl:h-[25px] [@media(min-width:1280px)_and_(min-height:1000px)]:h-[30px] flex items-center";
+  const H = "h-[19px] xl:h-[26px] [@media(min-width:1280px)_and_(min-height:1000px)]:h-[31px] flex items-center";
   // machine | ONE continuous pill with both station columns | machine — compact rows, like a real line TV
   return (
     <div className="rounded-md border border-[#1f3b2a] bg-black/60 px-1 pt-1 pb-0.5 flex flex-col min-w-0 self-start">
@@ -158,10 +158,7 @@ export function MachineBoard() {
           <span style={{ color: ST.in[1] }}>Incoming for new style</span><span>{pc(n("in"))}</span>
         </div>
       </div>
-      <div className="my-1 flex flex-wrap items-center gap-x-4 gap-y-0.5 rounded-md border border-[#1f2937] bg-[#0a0a0a] px-2.5 py-0.5 text-[11.5px]">
-        {["run", "red", "yel", "idle", "out", "in"].map((k) => <span key={k} className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ background: ST[k][1] }} /><span style={{ color: ST[k][1] }}>{ST[k][0]}</span></span>)}
-        <span className="ml-auto text-slate-500">Auto-refresh 30 s · tap a machine</span>
-      </div>
+      <div className="h-1" />
       {co && <div className="mb-2 grid grid-cols-1 md:grid-cols-2 gap-2">{mm.change.plans.map((p) => (
         <div key={p.id} className="rounded-lg border border-cyan-800 bg-[#03161c] px-3 py-2 text-[12.5px]">
           <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-bold text-cyan-300">{p.id} · {p.style}</span><span className={p.status === "Done" ? "text-lime-400" : "text-slate-300"}>{p.status === "Done" ? "Done" : "Starts " + fmtD(p.date)}</span></div>
