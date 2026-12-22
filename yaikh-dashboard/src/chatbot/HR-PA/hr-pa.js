@@ -11,7 +11,7 @@
 import { loadMonth, buildLines, totalsOf, byDept, placeOf, API_RUNS, ymLabel } from "../../salary-bill/payroll-lines";
 import { getPaPageContext } from "../page-context";
 import { routeSkill, SKILL_HELP } from "./hr-skills";
-import { langOf6, FIGURES_HEAD, openLink, localizeLabels } from "../pa-skill-kit";
+import { langOf6, openLink, localizeLabels } from "../pa-skill-kit";
 
 const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const ppToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
@@ -398,23 +398,50 @@ const figs = (x) => (String(x).replace(/[០-៩]/g, (d) => String(KM_DIG.indexO
   .replace(/(line|ខ្សែ|号线|dây chuyền|linya|barisan)[- ]?\d+|\d+ ?(月|ខែ)|tháng \d+|\d+日/gi, " ")
   .match(/\d[\d,.]*/g) || []).map((n) => n.replace(/[,.]+$/, "").replace(/,/g, "").replace(/\.0+$/, ""));
 const numbersOk = (answer, exact, facts) => { const bold = (stripLink(exact).match(/\*\*([^*]+)\*\*/) || [])[1]; const head = bold ? figs(bold) : figs(stripLink(exact).split("\n")[0]).slice(0, 2); const known = new Set(figs(facts)); const said = figs(answer); return head.every((n) => said.includes(n)) && said.every((n) => known.has(n) || Number(n) <= 1); };
-/* Khmer at once (the M4's Khmer model takes ~11 s): our own Khmer headline with the record's figure, details under it. */
-const KM_HEAD = [
-  [/^⏰ Late/, "បុគ្គលិកមកយឺត"], [/^❌ Absent/, "បុគ្គលិកអវត្តមាន"], [/^🚪 Left early/, "បុគ្គលិកចេញមុនម៉ោង"], [/On leave today/, "បុគ្គលិកកំពុងឈប់សម្រាកថ្ងៃនេះ"],
-  [/Leave waiting for approval/, "ច្បាប់ឈប់សម្រាករង់ចាំការអនុម័ត"], [/Headcount/, "ចំនួនបុគ្គលិកសកម្ម"], [/New joiners/, "បុគ្គលិកថ្មី (៣០ ថ្ងៃចុងក្រោយ)"],
-  [/Contracts Ending/, "កិច្ចសន្យាផុតកំណត់ក្នុងខែនេះ"], [/Contracts/, "កិច្ចសន្យា"], [/Evaluations due/, "ការវាយតម្លៃហួសកំណត់"], [/Performance Evaluation/, "ការវាយតម្លៃការងារ"],
-  [/Overtime/, "ម៉ោងបន្ថែមសប្តាហ៍នេះ"], [/Payroll Management/, "ការគ្រប់គ្រងបៀវត្សរ៍"], [/Payroll Bill/, "វិក្កយបត្របៀវត្សរ៍"], [/Payroll/, "បៀវត្សរ៍ខែនេះ"],
-  [/TOS/, "ពន្ធលើប្រាក់បៀវត្សរ៍"], [/Incentive/, "ប្រាក់លើកទឹកចិត្ត"], [/Resign payments/, "ប្រាក់សំណងលាលែង"], [/Resignations/, "ការលាលែងពីការងារ"],
-  [/Visas/, "ទិដ្ឋាការផុតកំណត់"], [/OT permits/, "លិខិតអនុញ្ញាតម៉ោងបន្ថែម"], [/Permit Management/, "លិខិតអនុញ្ញាត"], [/Attendance/, "វត្តមានថ្ងៃនេះ"],
-  [/Gate passes/, "លិខិតអនុញ្ញាតចេញរង់ចាំការអនុម័ត"], [/Training|trainings/, "វគ្គបណ្តុះបណ្តាល"], [/fire drill/i, "សមយុទ្ធពន្លត់អគ្គិភ័យបន្ទាប់"],
-  [/Recruitment/, "ការជ្រើសរើសបុគ្គលិក"], [/ID cards/, "កាតបុគ្គលិក"], [/NSSF/, "ប.ស.ស"], [/leave 20\d\d/, "សមតុល្យច្បាប់ឈប់សម្រាក"], [/attendance/, "វត្តមាន"],
+/* Our own translated template (any language the M4 can't word in time): a headline in that language with the record's
+   figure, then the details with their labels translated. Khmer always takes this path (the M4's Khmer model is slow). */
+const HEADS = [
+  [/^⏰ Late/, ["បុគ្គលិកមកយឺត", "迟到人数", "Số người đi muộn", "Mga nahuli", "Pekerja lewat"]],
+  [/^❌ Absent/, ["បុគ្គលិកអវត្តមាន", "缺勤人数", "Số người vắng mặt", "Mga liban", "Pekerja tidak hadir"]],
+  [/^🚪 Left early/, ["បុគ្គលិកចេញមុនម៉ោង", "早退人数", "Số người về sớm", "Mga umalis nang maaga", "Pekerja balik awal"]],
+  [/On leave today/, ["បុគ្គលិកកំពុងឈប់សម្រាកថ្ងៃនេះ", "今天请假人数", "Số người nghỉ phép hôm nay", "Naka-leave ngayon", "Pekerja bercuti hari ini"]],
+  [/Leave waiting for approval/, ["ច្បាប់ឈប់សម្រាករង់ចាំការអនុម័ត", "待审批请假", "Đơn nghỉ phép chờ duyệt", "Leave na naghihintay ng pag-apruba", "Cuti menunggu kelulusan"]],
+  [/Headcount/, ["ចំនួនបុគ្គលិកសកម្ម", "在职人数", "Số nhân viên đang làm", "Bilang ng aktibong empleyado", "Bilangan pekerja aktif"]],
+  [/New joiners/, ["បុគ្គលិកថ្មី (៣០ ថ្ងៃ)", "新员工（30天）", "Nhân viên mới (30 ngày)", "Mga bagong empleyado (30 araw)", "Pekerja baru (30 hari)"]],
+  [/Contracts Ending/, ["កិច្ចសន្យាផុតកំណត់ក្នុងខែនេះ", "本月到期合同", "Hợp đồng hết hạn tháng này", "Mga kontratang matatapos ngayong buwan", "Kontrak tamat bulan ini"]],
+  [/Contracts/, ["កិច្ចសន្យា", "合同", "Hợp đồng", "Mga kontrata", "Kontrak"]],
+  [/Evaluations due/, ["ការវាយតម្លៃហួសកំណត់", "逾期评估", "Đánh giá quá hạn", "Mga atrasadong ebalwasyon", "Penilaian tertunggak"]],
+  [/Performance Evaluation/, ["ការវាយតម្លៃការងារ", "绩效评估", "Đánh giá hiệu suất", "Ebalwasyon ng pagganap", "Penilaian prestasi"]],
+  [/Overtime/, ["ម៉ោងបន្ថែមសប្តាហ៍នេះ", "本周加班", "Tăng ca tuần này", "Overtime ngayong linggo", "Kerja lebih masa minggu ini"]],
+  [/Payroll Management/, ["ការគ្រប់គ្រងបៀវត្សរ៍", "工资管理", "Quản lý bảng lương", "Pamamahala ng payroll", "Pengurusan gaji"]],
+  [/Payroll Bill/, ["វិក្កយបត្របៀវត្សរ៍", "工资单", "Hóa đơn lương", "Payroll bill", "Bil gaji"]],
+  [/Payroll/, ["បៀវត្សរ៍ខែនេះ", "本月工资", "Bảng lương tháng này", "Payroll ngayong buwan", "Gaji bulan ini"]],
+  [/TOS/, ["ពន្ធលើប្រាក់បៀវត្សរ៍", "工资税", "Thuế tiền lương", "Buwis sa sahod", "Cukai gaji"]],
+  [/Incentive/, ["ប្រាក់លើកទឹកចិត្ត", "奖金", "Tiền thưởng", "Insentibo", "Insentif"]],
+  [/Resign payments/, ["ប្រាក់សំណងលាលែង", "离职结算", "Thanh toán nghỉ việc", "Bayad sa pagbibitiw", "Bayaran peletakan jawatan"]],
+  [/Resignations/, ["ការលាលែងពីការងារ", "离职", "Nghỉ việc", "Mga pagbibitiw", "Peletakan jawatan"]],
+  [/Visas/, ["ទិដ្ឋាការផុតកំណត់", "到期签证", "Thị thực hết hạn", "Mga visa na mapapaso", "Visa tamat"]],
+  [/OT permits/, ["លិខិតអនុញ្ញាតម៉ោងបន្ថែម", "加班许可", "Giấy phép tăng ca", "Permit sa overtime", "Permit kerja lebih masa"]],
+  [/Permit Management/, ["លិខិតអនុញ្ញាត", "许可证", "Giấy phép", "Mga permit", "Permit"]],
+  [/Gate passes/, ["លិខិតអនុញ្ញាតចេញរង់ចាំការអនុម័ត", "待审批出门条", "Giấy ra cổng chờ duyệt", "Gate pass na naghihintay", "Pas pintu menunggu kelulusan"]],
+  [/Training|trainings/, ["វគ្គបណ្តុះបណ្តាល", "培训", "Đào tạo", "Pagsasanay", "Latihan"]],
+  [/fire drill/i, ["សមយុទ្ធពន្លត់អគ្គិភ័យបន្ទាប់", "下次消防演习", "Diễn tập PCCC tiếp theo", "Susunod na fire drill", "Latihan kebakaran seterusnya"]],
+  [/Recruitment/, ["ការជ្រើសរើសបុគ្គលិក", "招聘", "Tuyển dụng", "Recruitment", "Pengambilan"]],
+  [/ID cards/, ["កាតបុគ្គលិក", "工牌", "Thẻ nhân viên", "Mga ID card", "Kad pekerja"]],
+  [/NSSF/, ["ប.ស.ស", "NSSF 社保", "NSSF", "NSSF", "NSSF"]],
+  [/leave 20\d\d/, ["សមតុល្យច្បាប់ឈប់សម្រាក", "假期余额", "Số ngày phép còn lại", "Natitirang leave", "Baki cuti"]],
+  [/Attendance|attendance/, ["វត្តមាន", "考勤", "Chấm công", "Pagdalo", "Kehadiran"]],
 ];
-function kmNow(exact) {
+const HL = ["km", "zh", "vi", "tl", "ms"];
+const DETAILS = { km: "ព័ត៌មានលម្អិតពីកំណត់ត្រា៖", zh: "记录明细：", vi: "Chi tiết từ hồ sơ:", tl: "Mga detalye mula sa talaan:", ms: "Butiran daripada rekod:" };
+const FROM_REC = { km: "តួលេខពីកំណត់ត្រា HR", zh: "HR 记录数据", vi: "Số liệu từ hồ sơ HR", tl: "Mga numero mula sa talaan ng HR", ms: "Angka daripada rekod HR" };
+function locNow(exact, lang) {
   const plain = stripLink(exact); const first = plain.split("\n")[0];
-  const hit = KM_HEAD.find(([re]) => re.test(first));
+  const li = HL.indexOf(lang); const hit = li >= 0 && HEADS.find(([re]) => re.test(first));
   const big = (plain.match(/\*\*([^*]+)\*\*/) || [])[1] || (first.match(/: ([^·]+)/) || [])[1] || "";
-  const head = hit ? `**${hit[1]}: ${big.trim()}**` : "**តួលេខពីកំណត់ត្រា HR**";
-  return `${head}\n\nព័ត៌មានលម្អិតពីកំណត់ត្រា៖\n${localizeLabels(Object.entries(KM_HR).reduce((a, [en, km]) => a.replace(new RegExp(`\\b${en}\\b`, "gi"), km), exact), "km")}`;
+  const head = hit ? `**${hit[1][li]}: ${localizeLabels(big.trim(), lang)}**` : `**${FROM_REC[lang] || "HR records"}**`;
+  const body = lang === "km" ? Object.entries(KM_HR).reduce((a, [en, km]) => a.replace(new RegExp(`\\b${en}\\b`, "gi"), km), exact) : exact;
+  return `${head}\n\n${DETAILS[lang] || ""}\n${localizeLabels(body, lang)}`;
 }
 
 export async function hrPaAnswer(message, history = [], uiLang = "en") {
@@ -474,15 +501,15 @@ export async function hrPaAnswer(message, history = [], uiLang = "en") {
   // Khmer: put the HR words into Khmer before the M4 sees them, so none stay half-English ("មaternity").
   const kmWords = (x) => (lang === "km" ? Object.entries(KM_HR).reduce((a, [en, km]) => a.replace(new RegExp(`\\b${en}\\b`, "gi"), km), x) : x);
   // Khmer with an exact answer: our own Khmer headline at once (<4 s), not the M4's ~11 s Khmer model.
-  if (exact && lang === "km") return { text: `${kmNow(exact)}${link}`, source: "template" };
+  if (exact && lang === "km") return { text: `${locNow(exact, "km")}${link}`, source: "template" };
   // Labels go already translated (the M4 copies English labels it sees); figures, names and codes stay as they are.
   const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully; keep the translated words as given):\n${localizeLabels(kmWords(forM4(exact)), lang)}` : kmWords(await factsBlock(d, page, t));
   // Never a long wait: Gemma can queue 25–40 s under load, so 6 s for an exact answer, 9 s free-form, then the template.
-  const worded = await askM4(raw, facts, history, lang, page, exact ? 6000 : 9000);
+  const worded = await askM4(raw, facts, history, lang, page, exact ? 4000 : 9000); // over 4 s → our own translated template
   const okWords = worded && !/busy|រវល់|正忙|đang bận|abala|sibuk/i.test(worded.slice(0, 80)) && (!exact || numbersOk(worded, exact, facts));
   if (okWords) return { text: `${worded}${link}`, source: "m4" };
   // Never a dead end: the exact figures (with a line in the asker's language), or what the PA can answer.
-  if (exact) return { text: `${lang === "en" ? "" : `${FIGURES_HEAD[lang] || FIGURES_HEAD.km}\n\n`}${exact}${link}`, source: "template" };
+  if (exact) return { text: `${lang === "en" ? exact : locNow(exact, lang)}${link}`, source: "template" };
   return { text: `🤖 I could not match that to an HR record yet. ${SKILL_HELP}\n\nTry a chip below, or ask e.g. "who is late today on Line 3", "how many FDC contracts end this month", "OT hours this week by department".`, source: "help" };
 }
 
