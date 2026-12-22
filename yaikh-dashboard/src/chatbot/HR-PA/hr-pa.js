@@ -397,7 +397,7 @@ const figs = (x) => (String(x).replace(/[០-៩]/g, (d) => String(KM_DIG.indexO
   .replace(/20\d\d-\d\d(-\d\d)?/g, " ").replace(new RegExp(`\\b\\d{1,2} (${MON})[a-z]*( 20\\d\\d)?|(${MON})[a-z]* 20\\d\\d|\\b20\\d\\d\\b`, "g"), " ")
   .replace(/(line|ខ្សែ|号线|dây chuyền|linya|barisan)[- ]?\d+|\d+ ?(月|ខែ)|tháng \d+|\d+日/gi, " ")
   .match(/\d[\d,.]*/g) || []).map((n) => n.replace(/[,.]+$/, "").replace(/,/g, "").replace(/\.0+$/, ""));
-const numbersOk = (answer, exact, facts) => { const head = figs(stripLink(exact).split("\n")[0]).concat(figs((stripLink(exact).match(/\*\*([^*]+)\*\*/) || [])[1] || "")); const known = new Set(figs(facts)); const said = figs(answer); return head.every((n) => said.includes(n)) && said.every((n) => known.has(n) || Number(n) <= 1); };
+const numbersOk = (answer, exact, facts) => { const bold = (stripLink(exact).match(/\*\*([^*]+)\*\*/) || [])[1]; const head = bold ? figs(bold) : figs(stripLink(exact).split("\n")[0]).slice(0, 2); const known = new Set(figs(facts)); const said = figs(answer); return head.every((n) => said.includes(n)) && said.every((n) => known.has(n) || Number(n) <= 1); };
 /* Khmer at once (the M4's Khmer model takes ~11 s): our own Khmer headline with the record's figure, details under it. */
 const KM_HEAD = [
   [/^⏰ Late/, "បុគ្គលិកមកយឺត"], [/^❌ Absent/, "បុគ្គលិកអវត្តមាន"], [/^🚪 Left early/, "បុគ្គលិកចេញមុនម៉ោង"], [/On leave today/, "បុគ្គលិកកំពុងឈប់សម្រាកថ្ងៃនេះ"],
