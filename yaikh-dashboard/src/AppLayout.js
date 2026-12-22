@@ -222,8 +222,8 @@ const AppLayout = () => {
     // auto-closes on route change.
     if (routePaBot) {
       // Hub pages (sub-menus, module homes such as YTM Machine Management) never pop the PA open —
-      // it opens only from its button (Gamini 2026-12-22).
-      if (isHub(location.pathname.replace(/\/+$/, ""))) { if (!routePaPinned) setRoutePaOpen(false); return; }
+      // it opens only from its button (Gamini 2026-12-22). Same for every YTM page.
+      if (isHub(location.pathname.replace(/\/+$/, "")) || location.pathname.startsWith("/dashboard/ytm")) { if (!routePaPinned) setRoutePaOpen(false); return; }
       let remembered = null;
       try { remembered = localStorage.getItem("yai-pa-open:" + routePaBot); } catch (e) {}
       if (remembered === "closed") { setRoutePaOpen(false); return; }
