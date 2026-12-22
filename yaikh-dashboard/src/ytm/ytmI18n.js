@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { SUBTYPES, TYPES, BUILDINGS } from "./ytmSeed";
 
 const RAW = `
+New machine requests · by style|សំណើម៉ាស៊ីនថ្មី · តាមម៉ូដ|新设备申请 · 按款式|Yêu cầu máy mới · theo mã hàng|Mga bagong kahilingan ng makina · ayon sa estilo|Permintaan mesin baharu · ikut gaya
 New machine requests|សំណើម៉ាស៊ីនថ្មី|新设备申请|Yêu cầu máy mới|Mga bagong kahilingan ng makina|Permintaan mesin baharu
 Mechanic assigned|បានចាត់ជាង|已派机修|Đã giao thợ|May nakatalagang mekaniko|Mekanik ditugaskan
 Moving|កំពុងផ្លាស់ទី|搬移中|Đang chuyển|Inililipat|Sedang dipindah
@@ -910,6 +911,7 @@ BUILDINGS.forEach((b) => { if (!DICT.has(b.name)) DICT.set(b.name, [b.name, b.na
 const W = (k) => (DICT.get(k) || []);
 // text with numbers in it
 const PATTERNS = [
+  [/^Need (\d\d\/\d\d)( · .+)?$/, ["ត្រូវការ $1$2", "需要 $1$2", "Cần $1$2", "Kailangan $1$2", "Perlu $1$2"]],
   [/^\+(\d+) more$/, ["+$1 ទៀត", "还有 $1 条", "+$1 nữa", "+$1 pa", "+$1 lagi"]],
   [/^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/, ["$1 $2", "$2年$1", "$1 $2", "$1 $2", "$1 $2"]],
   [/^Maintenance Calendar · (\S+) (\d{4})$/, ["ប្រតិទិនថែទាំ · $1 $2", "保养日历 · $2 $1", "Lịch bảo trì · $1 $2", "Kalendaryo ng maintenance · $1 $2", "Kalendar penyelenggaraan · $1 $2"]],
