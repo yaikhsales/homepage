@@ -8,7 +8,8 @@
  * Drag to pan, wheel to zoom, − Fit + from the toolbar. Light canvas by default, dark as a toggle.
  */
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Receipt, UserRound, CalendarX2 } from "lucide-react";
+import { UserRound, CalendarX2 } from "lucide-react";
+import { subtree } from "../yhr/org-tree";
 import { initials, titleOf, LABEL } from "../yhr/org-chart-kit";
 
 const W = 232, H = 92, TAB = 20, VG = 64, HG = 28, CG = 52, RG = 40, PAD = 40;
@@ -25,34 +26,46 @@ export const CARD = {
 const OPEN_BY_DEFAULT = new Set(["corporate", "gm", "management", "supervisory"]);
 const DOT = { present: "#22c55e", leave: "#f59e0b", absent: "#ef4444" };
 
-/** Compact layout. vis(id) → visible child ids. Returns { cards, paths, w, h }. */
+/** Compact layout. vis(id) → visible child ids. Returns { cards, frames, paths, w, h }.
+ *  Up to 6 leaf reports: two columns either side of one trunk. 7 or more (a big team): a framed grid of
+ *  small cards under the person, so 73 packers stay a compact block, not one long column. */
+const GRID_MIN = 7, SW = 176, SH2 = 60, GX2 = 12, GY2 = 22, GP = 14;
+const gridCols = (n) => Math.min(8, Math.max(3, Math.ceil(Math.sqrt(n * 1.8))));
 function compact(rootIds, vis, levelOf) {
-  const cards = [], paths = [];
+  const cards = [], paths = [], frames = [];
   const kidsV = (id) => vis(id);
   const isLeaf = (id) => kidsV(id).length === 0;
+  const blockSize = (ids) => {
+    if (ids.length >= GRID_MIN) { const c = gridCols(ids.length), r = Math.ceil(ids.length / c); return { w: c * SW + (c - 1) * GX2 + 2 * GP, h: r * SH2 + (r - 1) * GY2 + 2 * GP + 8 }; }
+    const rows = Math.ceil(ids.length / 2);
+    return ids.length === 1 ? { w: W, h: H } : { w: 2 * W + CG, h: rows * H + (rows - 1) * RG };
+  };
   const measure = (id) => {
     const ks = kidsV(id);
     if (!ks.length) return { w: W, h: H };
-    if (ks.every(isLeaf)) {
-      if (ks.length === 1) return { w: W, h: H + VG + H };
-      const rows = Math.ceil(ks.length / 2);
-      return { w: Math.max(W, 2 * W + CG), h: H + VG + rows * H + (rows - 1) * RG };
-    }
+    if (ks.every(isLeaf)) { const b = blockSize(ks); return { w: Math.max(W, b.w), h: H + VG + b.h }; }
     const parts = groups(id).map((g) => (g.block ? blockSize(g.ids) : measure(g.id)));
     const sw = parts.reduce((a, p) => a + p.w, 0) + HG * (parts.length - 1);
     return { w: Math.max(W, sw), h: H + VG + Math.max(...parts.map((p) => p.h)) };
   };
-  const blockSize = (ids) => { const rows = Math.ceil(ids.length / 2); return ids.length === 1 ? { w: W, h: H } : { w: 2 * W + CG, h: rows * H + (rows - 1) * RG }; };
-  // a node with open teams: leaf reports gather in one two-column block, teams sit beside it
+  // a node with open teams: leaf reports gather in one block, teams sit beside it
   const groups = (id) => {
     const ks = kidsV(id); const leaves = ks.filter(isLeaf), inner = ks.filter((k) => !isLeaf(k));
     const out = inner.map((k) => ({ id: k }));
     if (leaves.length) out.unshift({ block: true, ids: leaves });
     return out;
   };
-  const card = (id, x, y) => { cards.push({ id, x, y, level: levelOf(id) }); };
-  // two columns either side of a trunk at tx starting at y0; trunk starts at ty (parent bottom or bus)
-  const pairs = (ids, tx, y0, ty) => {
+  const card = (id, x, y, small) => { cards.push({ id, x, y, w: small ? SW : W, h: small ? SH2 : H, small: !!small, level: levelOf(id) }); };
+  // leaf reports under a trunk at tx starting at y0; the trunk starts at ty (parent bottom or bus)
+  const leafBlock = (ids, tx, y0, ty, owner) => {
+    if (ids.length >= GRID_MIN) {
+      const b = blockSize(ids), c = gridCols(ids.length);
+      const fx = tx - b.w / 2;
+      frames.push({ x: fx, y: y0, w: b.w, h: b.h, owner, n: ids.length });
+      paths.push(`M${tx},${ty}V${y0}`);
+      ids.forEach((id, i) => card(id, fx + GP + (i % c) * (SW + GX2), y0 + GP + 8 + Math.floor(i / c) * (SH2 + GY2), true));
+      return;
+    }
     if (ids.length === 1) { card(ids[0], tx - W / 2, y0); paths.push(`M${tx},${ty}V${y0}`); return; }
     const rows = Math.ceil(ids.length / 2);
     const lastY = y0 + (rows - 1) * (H + RG) + H / 2;
@@ -70,7 +83,7 @@ function compact(rootIds, vis, levelOf) {
     if (!ks.length) { card(id, x0 + (m.w - W) / 2, y0); return x0 + m.w / 2; }
     if (ks.every(isLeaf)) {
       const cx = x0 + m.w / 2; card(id, cx - W / 2, y0);
-      pairs(ks, cx, y0 + H + VG, y0 + H);
+      leafBlock(ks, cx, y0 + H + VG, y0 + H, id);
       return cx;
     }
     const gs = groups(id);
@@ -78,7 +91,7 @@ function compact(rootIds, vis, levelOf) {
     const sw = sizes.reduce((a, p) => a + p.w, 0) + HG * (gs.length - 1);
     let x = x0 + (m.w - sw) / 2; const cy0 = y0 + H + VG; const centers = [];
     gs.forEach((g, i) => {
-      if (g.block) { const c = x + sizes[i].w / 2; pairs(g.ids, c, cy0, cy0 - VG / 2); centers.push({ c, block: true }); }
+      if (g.block) { const c = x + sizes[i].w / 2; leafBlock(g.ids, c, cy0, cy0 - VG / 2, id); centers.push({ c, block: true }); }
       else centers.push({ c: place(g.id, x, cy0) });
       x += sizes[i].w + HG;
     });
@@ -95,7 +108,7 @@ function compact(rootIds, vis, levelOf) {
   };
   let x = PAD; let maxH = 0;
   rootIds.forEach((id) => { const m = measure(id); place(id, x, PAD + TAB); x += m.w + HG * 2; maxH = Math.max(maxH, m.h); });
-  return { cards, paths: paths.join(""), w: x - HG * 2 + PAD, h: maxH + PAD * 2 + TAB };
+  return { cards, frames, paths: paths.join(""), w: x - HG * 2 + PAD, h: maxH + PAD * 2 + TAB };
 }
 
 /**
@@ -125,6 +138,9 @@ const OrgChartPastel = forwardRef(function OrgChartPastel({ t, focus, side, show
     return compact(roots, (id) => (t.co.includes(id) ? [] : vis(id)), levelOf);
   }, [t, focus, vis, levelOf]);
 
+  const totalOf = useCallback((id) => subtree(t, id).length - 1, [t]);
+  const panTo = useRef(null);
+  const toggle = (id, isOpen) => { if (!isOpen) panTo.current = id; onToggle(id, isOpen); };
   const wrap = useRef(null);
   const [view, setView] = useState({ k: 0, x: 0, y: 0 });
   const [hover, setHover] = useState(null);
@@ -160,8 +176,23 @@ const OrgChartPastel = forwardRef(function OrgChartPastel({ t, focus, side, show
     const c = L.cards.find((n) => { const p = byNo.get(n.id); return p && isHit(p); });
     if (!c) return;
     const k = 0.9;
-    setView({ k, x: w.clientWidth / 2 - (c.x + W / 2) * k, y: w.clientHeight / 2 - (c.y + H / 2) * k });
+    setView({ k, x: w.clientWidth / 2 - (c.x + c.w / 2) * k, y: w.clientHeight / 2 - (c.y + c.h / 2) * k });
   }, [q, L]); // eslint-disable-line react-hooks/exhaustive-deps
+  // after opening a team: pan (same zoom) so the person and the people under them are in view
+  useLayoutEffect(() => {
+    const id = panTo.current; const w = wrap.current;
+    if (!id || !w) return;
+    panTo.current = null;
+    const own = L.cards.find((c) => c.id === id); if (!own) return;
+    const box = [own, ...L.cards.filter((c) => t.boss.get(c.id) === id), ...L.frames.filter((f) => f.owner === id)];
+    const x0 = Math.min(...box.map((b) => b.x)), x1 = Math.max(...box.map((b) => b.x + (b.w || W)));
+    const y0 = Math.min(...box.map((b) => b.y)) - TAB - 10, y1 = Math.max(...box.map((b) => b.y + (b.h || H)));
+    let k = vRef.current.k || 1;
+    const fitK = Math.min((w.clientWidth - 40) / (x1 - x0), (w.clientHeight - 60) / (y1 - y0));
+    if (fitK < k) k = Math.max(0.35, fitK);
+    const bw = (x1 - x0) * k, bh = (y1 - y0) * k;
+    setView({ k, x: bw < w.clientWidth ? (w.clientWidth - bw) / 2 - x0 * k : 20 - x0 * k, y: bh < w.clientHeight - 40 ? Math.max(10, (w.clientHeight - 40 - bh) / 2) - y0 * k : 10 - y0 * k });
+  }, [L]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const w = wrap.current; if (!w) return undefined;
     const onWheel = (e) => { e.preventDefault(); const r = w.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); };
@@ -192,35 +223,46 @@ const OrgChartPastel = forwardRef(function OrgChartPastel({ t, focus, side, show
         <svg className="absolute left-0 top-0 pointer-events-none overflow-visible" width={L.w} height={L.h}>
           <path d={L.paths} fill="none" stroke={line} strokeWidth={1.4} />
         </svg>
+        {L.frames.map((f) => <div key={`f${f.owner}`} className={`absolute rounded-2xl border border-dashed ${dark ? "border-white/20 bg-white/[0.03]" : "border-slate-300 bg-white/60"}`} style={{ left: f.x, top: f.y, width: f.w, height: f.h }}><span className={`absolute left-3 top-1 text-[10px] font-bold ${dark ? "text-slate-400" : "text-slate-500"}`}>{byNo.get(f.owner)?.name_en} · {f.n}</span></div>)}
         {L.cards.map((c) => {
           const p = byNo.get(c.id); if (!p) return null;
           const st = CARD[c.level] || CARD.x;
-          const total = (t.kids.get(c.id) || []).length;
+          const direct = (t.kids.get(c.id) || []).length;
           const shown = vis(c.id).length;
+          const isOpen = direct > 0 && shown === direct;
           const hit = q && isHit(p);
           const dot = statusOf(p);
+          const sm = c.small;
           return (
-            <div key={c.id} className="absolute" style={{ left: c.x, top: c.y, width: W, height: H }} onMouseEnter={() => setHover(c.id)} onMouseLeave={() => setHover((h) => (h === c.id ? null : h))}>
-              <button onClick={() => onPerson(p)} className={`relative w-full h-full rounded-xl text-left px-4 pt-8 pb-2 shadow-sm hover:shadow-md transition ${hit ? "ring-4 ring-blue-500" : ""}`} style={{ background: st.bg, color: st.fg }} title={`${p.name_en} · ${titleOf(p)}`}>
-                <span className="absolute right-3 top-2 text-[11px] font-semibold opacity-80 tabular-nums">{p.no}</span>
-                <b className="block text-[15px] leading-tight uppercase truncate font-semibold tracking-wide">{p.name_en}</b>
-                <span className="block text-[12px] leading-tight mt-1 truncate opacity-90">{titleOf(p)}</span>
+            <div key={c.id} className="absolute" style={{ left: c.x, top: c.y, width: c.w, height: c.h }} onMouseEnter={() => setHover(c.id)} onMouseLeave={() => setHover((h) => (h === c.id ? null : h))}>
+              <button onClick={() => onPerson(p)} className={`relative w-full h-full rounded-xl text-left shadow-sm hover:shadow-md transition ${sm ? "pl-11 pr-2 pt-2 pb-1" : "px-4 pt-8 pb-2"} ${hit ? "ring-4 ring-blue-500" : ""}`} style={{ background: st.bg, color: st.fg }} title={`${p.name_en} · ${titleOf(p)}`}>
+                <span className={`absolute right-2 top-1.5 font-semibold opacity-70 tabular-nums ${sm ? "text-[8.5px]" : "text-[11px] right-3 top-2"}`}>{p.no}</span>
+                <b className={`block leading-tight uppercase truncate font-semibold tracking-wide ${sm ? "text-[11px] mt-2.5" : "text-[15px]"}`}>{p.name_en}</b>
+                <span className={`block leading-tight truncate opacity-90 ${sm ? "text-[9.5px] mt-0.5" : "text-[12px] mt-1"}`}>{titleOf(p)}</span>
               </button>
-              {/* avatar tab on the top-left edge */}
-              <div className="absolute z-[5] rounded-full flex items-center justify-center pointer-events-none" style={{ left: 18, top: -TAB, width: 2 * TAB + 6, height: 2 * TAB + 6, background: st.bg }}>
-                <span className="relative w-9 h-9 rounded-full bg-white/80 flex items-center justify-center text-[12px] font-black" style={{ color: st.fg }}>
+              {/* avatar: a tab on the top-left edge (small cards: inside, left) */}
+              {sm ? (
+                <span className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/80 flex items-center justify-center text-[9.5px] font-black pointer-events-none" style={{ color: st.fg }}>
                   {initials(p.name_en)}
-                  <i className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ring-white" style={{ background: DOT[dot] }} title={LABEL[dot]} />
+                  <i className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white" style={{ background: DOT[dot] }} />
                 </span>
-              </div>
-              {total > 0 && (
-                <button onClick={(e) => { e.stopPropagation(); onToggle(c.id, shown === total); }} className={`absolute left-1/2 -translate-x-1/2 -bottom-3 z-10 min-w-[26px] h-[26px] px-1.5 rounded-full text-[11px] font-black text-white flex items-center justify-center shadow ring-2 ${dark ? "ring-slate-900" : "ring-white"} ${shown === total ? "bg-blue-700" : "bg-blue-500 hover:bg-blue-600"}`} title={shown === total ? "Close this team" : `Open ${total} direct reports`}>
-                  {total}
+              ) : (
+                <div className="absolute z-[5] rounded-full flex items-center justify-center pointer-events-none" style={{ left: 18, top: -TAB, width: 2 * TAB + 6, height: 2 * TAB + 6, background: st.bg }}>
+                  <span className="relative w-9 h-9 rounded-full bg-white/80 flex items-center justify-center text-[12px] font-black" style={{ color: st.fg }}>
+                    {initials(p.name_en)}
+                    <i className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ring-white" style={{ background: DOT[dot] }} title={LABEL[dot]} />
+                  </span>
+                </div>
+              )}
+              {direct > 0 && (
+                <button onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); toggle(c.id, isOpen); }}
+                  className={`absolute left-1/2 -translate-x-1/2 z-20 cursor-pointer rounded-full font-black text-white flex items-center justify-center gap-0.5 shadow-md ring-2 ${sm ? "-bottom-3 h-[22px] min-w-[34px] px-1.5 text-[10px]" : "-bottom-4 h-[30px] min-w-[44px] px-2 text-[12px]"} ${dark ? "ring-slate-900" : "ring-white"} ${isOpen ? "bg-blue-800" : "bg-blue-500 hover:bg-blue-600"}`}
+                  title={`${direct} direct · ${totalOf(c.id)} total — ${isOpen ? "click to close" : "click to show the people under"}`}>
+                  {direct}<span className="text-[9px] leading-none">{isOpen ? "▴" : "▾"}</span>
                 </button>
               )}
               {hover === c.id && (
-                <div className="absolute right-2 -bottom-9 z-30 flex gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-xl whitespace-nowrap" onPointerDown={(e) => e.stopPropagation()}>
-                  <button onClick={(e) => { e.stopPropagation(); onQuick("payslip", p); }} className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50"><Receipt size={12} /> Payslip</button>
+                <div className="absolute right-1 -top-8 z-30 flex gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-xl whitespace-nowrap" onPointerDown={(e) => e.stopPropagation()}>
                   <button onClick={(e) => { e.stopPropagation(); onQuick("profile", p); }} className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50"><UserRound size={12} /> Profile</button>
                   <button onClick={(e) => { e.stopPropagation(); onQuick("leave", p); }} className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-bold text-amber-700 hover:bg-amber-50"><CalendarX2 size={12} /> Leave</button>
                 </div>
