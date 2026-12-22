@@ -195,6 +195,7 @@ const DEPTS = ["Accounting", "Admin", "Compliance", "Cutting", "HR", "IT", "Main
   "Packing Office", "Planning", "Production", "Production Office", "Quality", "Security", "Sewing", "Shipping", "Warehouse", "Warehouse Office", "Factory management"];
 const DEPT_MAP = { Finishing: ["ផ្នែកបញ្ចប់", "后整部", "Hoàn thiện", "Finishing", "Kemasan"], QC: ["ផ្នែកត្រួតពិនិត្យគុណភាព", "质检部", "QC", "QC", "QC"], Office: ["ការិយាល័យ", "办公室", "Văn phòng", "Opisina", "Pejabat"] };
 DEPTS.forEach((k) => { if (Array.isArray(TITLE_TR[k])) DEPT_MAP[k] = TITLE_TR[k]; });
+for (const [k, tl] of [["Warehouse", "Bodega"], ["Warehouse Office", "Opisina ng Bodega"]]) if (DEPT_MAP[k]) DEPT_MAP[k] = DEPT_MAP[k].map((v, i) => (i === 3 ? tl : v)); // Tagalog, our own word
 const DEPT_RE = new RegExp(`\\b(${Object.keys(DEPT_MAP).sort((a, b) => b.length - a.length).map((k) => k.replace(/[&]/g, "\\&").replace(/ /g, "\\s")).join("|")})\\b`, "g");
 /** "Sewing Line-3 · Warehouse" → "ផ្នែកដេរ Line-3 · ឃ្លាំង"; titles such as "Leave Management" stay whole. */
 export function localizeDepts(text, lang) {
