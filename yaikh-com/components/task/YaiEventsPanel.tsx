@@ -81,6 +81,7 @@ export function YaiEventsPanel({
 
   // Editing the sessions (days, on-site / online, join links) of one event.
   const [sesEdit, setSesEdit] = useState<{ id: string; rows: SessionDraft[] } | null>(null);
+  const [joinCopied, setJoinCopied] = useState<string | null>(null);
   const [sesBusy, setSesBusy] = useState(false);
   const [sesError, setSesError] = useState<string | null>(null);
   const saveSessions = async () => {
@@ -246,23 +247,78 @@ export function YaiEventsPanel({
                         </button>
                       </p>
                     )}
-                    <p className="text-[11px] text-gray-500">
-                      {formatDateRange(e)}
-                      {formatTimeRange(e) && ` · ${formatTimeRange(e)}`}
-                      {e.venue && ` · ${e.venue}`}
-                      {e.source && ` · ${e.source}`}
-                    </p>
-                    {cateringItems(e.catering).length > 0 && (
-                      <p className="text-[12px] text-gray-600">
-                        {cateringItems(e.catering).map((c) => `${c.icon} ${c.label}`).join("   ")}
-                      </p>
-                    )}
-                    {e.mapUrl && (
-                      <a href={e.mapUrl} target="_blank" rel="noopener noreferrer"
-                        className="text-[11px] font-semibold text-yai-blue underline">
-                        View on map ↗
-                      </a>
-                    )}
+                    {(() => {
+                      // The card is for the day that was clicked. An online day shows
+                      // how to join (to copy into Telegram), not the venue's coffee.
+                      const ses = selectedDay
+                        ? e.sessions?.find((s) => selectedDay >= s.date && selectedDay <= (s.endDate || s.date))
+                        : undefined;
+                      const online = ses?.mode === "online";
+                      const join = online ? ses?.join : undefined;
+                      const platform = !join?.link ? "" : /teams\./i.test(join.link) ? "Microsoft Teams"
+                        : /zoom\./i.test(join.link) ? "Zoom" : /meet\.google/i.test(join.link) ? "Google Meet" : "";
+                      const when = ses ? formatDateRange({ date: selectedDay as string }) : formatDateRange(e);
+                      const time = ses ? (ses.startTime && ses.endTime ? `${ses.startTime} – ${ses.endTime}` : ses.time || formatTimeRange(e)) : formatTimeRange(e);
+                      const place = online ? `💻 Online${platform ? ` · ${platform}` : ""}` : (ses?.venue || e.venue);
+                      const mapUrl = online ? "" : (ses?.mapUrl || e.mapUrl);
+                      const message = [
+                        e.titleKm, e.title, e.titleZh,
+                        `📅 ${when}${time ? ` · 🕘 ${time}` : ""}`,
+                        `💻 Online${platform ? ` · ${platform}` : ""}`,
+                        join?.link && `Join: ${join.link}`,
+                        join?.meetingId && `Meeting ID: ${join.meetingId}`,
+                        join?.passcode && `Passcode: ${join.passcode}`,
+                      ].filter(Boolean).join("\n");
+                      return (
+                        <>
+                          <p className="text-[12px] font-semibold text-gray-700">
+                            {when}
+                            {time && ` · ${time}`}
+                            {place && ` · ${place}`}
+                            {e.source && ` · ${e.source}`}
+                          </p>
+                          {online && (
+                            <div className="mt-2 rounded-md border border-yai-blue/30 bg-blue-50 p-2.5">
+                              {join?.link ? (
+                                <>
+                                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Join link</p>
+                                  <a href={join.link} target="_blank" rel="noopener noreferrer"
+                                    className="block select-all break-all text-[13px] font-semibold text-yai-blue underline">{join.link}</a>
+                                  <div className="mt-2 flex flex-wrap gap-x-8 gap-y-2">
+                                    {join.meetingId && (
+                                      <p><span className="block text-[10px] font-bold uppercase tracking-wider text-gray-500">Meeting ID</span>
+                                        <span className="select-all text-[17px] font-extrabold tracking-wide text-yai-navy">{join.meetingId}</span></p>
+                                    )}
+                                    {join.passcode && (
+                                      <p><span className="block text-[10px] font-bold uppercase tracking-wider text-gray-500">Passcode</span>
+                                        <span className="select-all text-[17px] font-extrabold tracking-wide text-yai-navy">{join.passcode}</span></p>
+                                    )}
+                                  </div>
+                                  <button type="button"
+                                    onClick={() => { navigator.clipboard.writeText(message).then(() => { setJoinCopied(e.id); setTimeout(() => setJoinCopied(null), 2000); }).catch(() => {}); }}
+                                    className="mt-2.5 rounded-full bg-yai-navy px-4 py-1.5 text-[12px] font-bold uppercase tracking-wider text-white">
+                                    {joinCopied === e.id ? "Copied ✓" : "Copy for Telegram"}
+                                  </button>
+                                </>
+                              ) : (
+                                <p className="text-[12px] font-semibold text-rose-600">No join link yet for this online day. Add it under Edit sessions.</p>
+                              )}
+                            </div>
+                          )}
+                          {!online && cateringItems(e.catering).length > 0 && (
+                            <p className="text-[12px] text-gray-600">
+                              {cateringItems(e.catering).map((c) => `${c.icon} ${c.label}`).join("   ")}
+                            </p>
+                          )}
+                          {mapUrl && (
+                            <a href={mapUrl} target="_blank" rel="noopener noreferrer"
+                              className="text-[11px] font-semibold text-yai-blue underline">
+                              View on map ↗
+                            </a>
+                          )}
+                        </>
+                      );
+                    })()}
                     {e.sessions && e.sessions.length > 0 && sesEdit?.id !== e.id && (
                       <ul className="mt-1 space-y-0.5 text-[11px] text-gray-600">
                         {e.sessions.map((s) => (
