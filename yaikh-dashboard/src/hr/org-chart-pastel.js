@@ -12,7 +12,21 @@ import { UserRound, CalendarX2 } from "lucide-react";
 import { subtree } from "../yhr/org-tree";
 import { initials, titleOf, LABEL } from "../yhr/org-chart-kit";
 
-const W = 232, H = 92, TAB = 20, VG = 64, HG = 28, CG = 52, RG = 40, PAD = 40;
+const W = 214, H = 86, TAB = 20, VG = 50, HG = 16, CG = 26, RG = 30, PAD = 14;
+/** Demo faces (generated portraits kept in our repo, public/IMG/org-faces) — picked by sex, seniority and staff no. */
+const FACES = { f: 7, m: 11, fs: 2, ms: 3 };
+const hashNo = (s) => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+export function faceOf(p, level) {
+  const f = String(p?.sex || "").toUpperCase().startsWith("F");
+  const senior = level === "gm" || level === "corporate" || level === "management";
+  const pool = (f ? "f" : "m") + (senior ? "s" : "");
+  return `${process.env.PUBLIC_URL || ""}/IMG/org-faces/${pool}${(hashNo(p?.no) % FACES[pool]) + 1}.webp`;
+}
+function Face({ p, level, size, fg, text }) {
+  const [bad, setBad] = useState(false);
+  if (bad) return <span className="font-black" style={{ color: fg, fontSize: text }}>{initials(p.name_en)}</span>;
+  return <img src={faceOf(p, level)} alt="" draggable={false} onError={() => setBad(true)} className="rounded-full object-cover" style={{ width: size, height: size }} />;
+}
 export const CARD = {
   corporate: { bg: "#FFE59A", fg: "#3b2f00" },
   gm: { bg: "#FFE59A", fg: "#3b2f00" },
@@ -123,16 +137,22 @@ const OrgChartPastel = forwardRef(function OrgChartPastel({ t, focus, side, show
     for (const [id] of t.byId) { const p = byNo.get(id); if (p && isHit(p)) for (let b = id; b; b = t.boss.get(b)) s.add(b); }
     return s;
   }, [q, t, byNo, isHit]);
+  // default view: the top three rows (the person at the top, their reports, and the next row); badges open more
+  const depthOf = useMemo(() => {
+    const top = focus || t.root; const memo = new Map([[top, 0]]);
+    const d = (id) => { if (memo.has(id)) return memo.get(id); const b = t.boss.get(id); const v = b == null ? 0 : d(b) + 1; memo.set(id, v); return v; };
+    return d;
+  }, [t, focus]);
   const vis = useCallback((id) => {
     const all = t.kids.get(id) || [];
     let ks;
     if (shut.has(id)) ks = [];
     else if (open.has(id) || showAll) ks = all;
     else if (hitSet) ks = all.filter((k) => hitSet.has(k) || OPEN_BY_DEFAULT.has(levelOf(k)));
-    else ks = all.filter((k) => OPEN_BY_DEFAULT.has(levelOf(k)));
+    else ks = depthOf(id) < 2 ? all.filter((k) => OPEN_BY_DEFAULT.has(levelOf(k))) : [];
     if (side && id === t.root && !focus) ks = ks.filter((k) => t.sideOf(k) === side);
     return ks;
-  }, [t, open, shut, showAll, hitSet, side, focus, levelOf]);
+  }, [t, open, shut, showAll, hitSet, side, focus, levelOf, depthOf]);
   const L = useMemo(() => {
     const roots = focus ? [focus] : [t.root, ...t.co];
     return compact(roots, (id) => (t.co.includes(id) ? [] : vis(id)), levelOf);
@@ -140,16 +160,16 @@ const OrgChartPastel = forwardRef(function OrgChartPastel({ t, focus, side, show
 
   const totalOf = useCallback((id) => subtree(t, id).length - 1, [t]);
   const panTo = useRef(null);
-  const toggle = (id, isOpen) => { if (!isOpen) panTo.current = id; onToggle(id, isOpen); };
+  const toggle = (id, isOpen) => { panTo.current = { id, opening: !isOpen }; onToggle(id, isOpen); };
   const wrap = useRef(null);
   const [view, setView] = useState({ k: 0, x: 0, y: 0 });
   const [hover, setHover] = useState(null);
   const vRef = useRef(view); vRef.current = view;
   const fitView = useCallback(() => {
     const w = wrap.current; if (!w) return { k: 1, x: 0, y: 0 };
-    const cw = w.clientWidth - 16, ch = w.clientHeight - 40;
-    const k = Math.max(0.15, Math.min(1, cw / L.w, ch / L.h));
-    return { k, x: Math.max(8, (w.clientWidth - L.w * k) / 2), y: 4 };
+    const cw = w.clientWidth - 12, ch = w.clientHeight - 46; // 46: room for the footer pill
+    const k = Math.max(0.15, Math.min(1.35, cw / L.w, ch / L.h));
+    return { k, x: (w.clientWidth - L.w * k) / 2, y: Math.max(0, (ch - L.h * k) / 2) };
   }, [L]);
   const zoomAt = useCallback((f, cx, cy) => {
     const w = wrap.current; if (!w) return;
@@ -180,9 +200,13 @@ const OrgChartPastel = forwardRef(function OrgChartPastel({ t, focus, side, show
   }, [q, L]); // eslint-disable-line react-hooks/exhaustive-deps
   // after opening a team: pan (same zoom) so the person and the people under them are in view
   useLayoutEffect(() => {
-    const id = panTo.current; const w = wrap.current;
-    if (!id || !w) return;
+    const tg = panTo.current; const w = wrap.current;
+    if (!tg || !w) return;
     panTo.current = null;
+    const id = tg.id;
+    // the whole chart still fits at a readable size → refit; closing a team → refit; else pan to the opened team
+    const fit = fitView();
+    if (!tg.opening || fit.k >= 0.72) { setView(fit); return; }
     const own = L.cards.find((c) => c.id === id); if (!own) return;
     const box = [own, ...L.cards.filter((c) => t.boss.get(c.id) === id), ...L.frames.filter((f) => f.owner === id)];
     const x0 = Math.min(...box.map((b) => b.x)), x1 = Math.max(...box.map((b) => b.x + (b.w || W)));
@@ -235,21 +259,21 @@ const OrgChartPastel = forwardRef(function OrgChartPastel({ t, focus, side, show
           const sm = c.small;
           return (
             <div key={c.id} className="absolute" style={{ left: c.x, top: c.y, width: c.w, height: c.h }} onMouseEnter={() => setHover(c.id)} onMouseLeave={() => setHover((h) => (h === c.id ? null : h))}>
-              <button onClick={() => onPerson(p)} className={`relative w-full h-full rounded-xl text-left shadow-sm hover:shadow-md transition ${sm ? "pl-11 pr-2 pt-2 pb-1" : "px-4 pt-8 pb-2"} ${hit ? "ring-4 ring-blue-500" : ""}`} style={{ background: st.bg, color: st.fg }} title={`${p.name_en} · ${titleOf(p)}`}>
+              <button onClick={() => onPerson(p)} className={`relative w-full h-full rounded-xl text-left shadow-sm hover:shadow-md transition ${sm ? "pl-12 pr-2 pt-2 pb-1" : "px-3.5 pt-7 pb-2"} ${hit ? "ring-4 ring-blue-500" : ""}`} style={{ background: st.bg, color: st.fg }} title={`${p.name_en} · ${titleOf(p)}`}>
                 <span className={`absolute right-2 top-1.5 font-semibold opacity-70 tabular-nums ${sm ? "text-[8.5px]" : "text-[11px] right-3 top-2"}`}>{p.no}</span>
-                <b className={`block leading-tight uppercase truncate font-semibold tracking-wide ${sm ? "text-[11px] mt-2.5" : "text-[15px]"}`}>{p.name_en}</b>
-                <span className={`block leading-tight truncate opacity-90 ${sm ? "text-[9.5px] mt-0.5" : "text-[12px] mt-1"}`}>{titleOf(p)}</span>
+                <b className={`block leading-tight uppercase truncate font-semibold tracking-wide ${sm ? "text-[11.5px] mt-2.5" : "text-[16px]"}`}>{p.name_en}</b>
+                <span className={`block leading-tight truncate opacity-90 ${sm ? "text-[10px] mt-0.5" : "text-[13px] mt-0.5"}`}>{titleOf(p)}</span>
               </button>
               {/* avatar: a tab on the top-left edge (small cards: inside, left) */}
               {sm ? (
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/80 flex items-center justify-center text-[9.5px] font-black pointer-events-none" style={{ color: st.fg }}>
-                  {initials(p.name_en)}
+                <span className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 flex items-center justify-center pointer-events-none" style={{ color: st.fg }}>
+                  <Face p={p} level={c.level} size={32} fg={st.fg} text={10} />
                   <i className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white" style={{ background: DOT[dot] }} />
                 </span>
               ) : (
                 <div className="absolute z-[5] rounded-full flex items-center justify-center pointer-events-none" style={{ left: 18, top: -TAB, width: 2 * TAB + 6, height: 2 * TAB + 6, background: st.bg }}>
-                  <span className="relative w-9 h-9 rounded-full bg-white/80 flex items-center justify-center text-[12px] font-black" style={{ color: st.fg }}>
-                    {initials(p.name_en)}
+                  <span className="relative w-10 h-10 rounded-full bg-white/80 flex items-center justify-center" style={{ color: st.fg }}>
+                    <Face p={p} level={c.level} size={40} fg={st.fg} text={12} />
                     <i className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ring-white" style={{ background: DOT[dot] }} title={LABEL[dot]} />
                   </span>
                 </div>
