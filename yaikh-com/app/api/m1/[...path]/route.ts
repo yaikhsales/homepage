@@ -141,6 +141,13 @@ function bigBrainMessages(question: string, history: { from?: string; text?: str
 }
 
 /** POST to the M4 demo service; one retry on a failed or slow call. null = not set or no good answer. */
+/* Last good LIVE answer per sim/view screen (2026-12-22): when the demo service is slow, a screen is served from the
+ * same day's live read (the simulation is seeded per day, so it is the same figures), never the old demo snapshot
+ * mixed with live figures. Header x-yai-host "m4-demo-last" marks it. */
+const LAST_LIVE = new Map<string, { day: string; v: unknown }>();
+const ppDay = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+const liveKey = (q: Record<string, unknown>) => JSON.stringify(Object.keys(q).sort().filter((k) => q[k] !== undefined && q[k] !== null && q[k] !== "").map((k) => [k, q[k]]));
+
 async function demoCall(path: string, body: string, t0: number, firstMs = 30000, tries = 2): Promise<{ text: string; type: string } | null> {
   if (!DEMO_BASE) return null;
   for (let attempt = 0; attempt < tries; attempt++) {
@@ -390,11 +397,17 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
         void icomTeamReply(q, v, Date.now()).catch((err) => console.error("[icom-m4] reply failed:", err instanceof Error ? err.message : String(err)));
         v = { ...v, reply_pending: true };
       }
+      if (path === "sim/view" && String(q.module || "") !== "icom" && v && v.ok !== false) {
+        if (LAST_LIVE.size > 2000) LAST_LIVE.clear();
+        LAST_LIVE.set(liveKey(q), { day: ppDay(), v });
+      }
       return json(path === "pa/skills" && !q.task_id ? await withResignTasks(await withComplianceAlerts(v, String(q.pa || "all").toLowerCase()), String(q.pa || "all").toLowerCase()) : v, 200, "m4-demo");
     } catch { /* not JSON: pass it on */ }
   }
   if (d) return passThrough(d);
   if (path === "sim/view") {
+    const last = String(q.module || "") !== "icom" ? LAST_LIVE.get(liveKey(q)) : undefined;
+    if (last && last.day === ppDay()) return json(last.v, 200, "m4-demo-last");
     const vid = visitorId(req);
     const v = String(q.module || "") === "icom" ? await icomView(q, vid) : simView(q);
     if (v) return json(v, 200, "snapshot");

@@ -22,7 +22,8 @@ export function simView(module, view, extra = {}) {
   const once = () => {
     const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 25000);
     return fetch(`${API}/sim/view`, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-      .then((r) => r.json()).then((j) => (j && j.ok !== false ? j : null)).catch(() => null).finally(() => clearTimeout(tm));
+      // the old demo snapshot (x-yai-host "snapshot") is never mixed with live figures: treated as no answer
+      .then((r) => (r.headers.get("x-yai-host") === "snapshot" ? null : r.json())).then((j) => (j && j.ok !== false ? j : null)).catch(() => null).finally(() => clearTimeout(tm));
   };
   const p = once().then((v) => v || once());
   vCache.set(key, { at: Date.now(), p });
