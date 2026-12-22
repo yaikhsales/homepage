@@ -411,7 +411,7 @@ const PkCompare = ({ id }) => {
         h("span", { className: "rounded px-1.5 py-0.5 text-[10.5px] font-bold text-white tracking-wide", style: { background: color } }, h("span", null, label)),
         h("b", { className: "tabular-nums" }, v.date + " " + v.time), h("span", { className: "text-slate-400" }, v.worker),
         h("span", null, h("span", null, "Cycle"), " ", h("b", { className: "tabular-nums", style: { color } }, fmt(v.cyc, 1) + " s"))),
-      h(Select, { value: v.id, className: "w-full !text-[12px]", options: opts.filter((o) => o.value !== (tag === "A" ? b.id : a.id)), onChange: (x) => (tag === "A" ? setAB(x, b.id) : setAB(a.id, x)) })));
+      h(Select, { value: v.id, className: "w-full !text-[12px] !text-gray-800", options: opts.filter((o) => o.value !== (tag === "A" ? b.id : a.id)), onChange: (x) => (tag === "A" ? setAB(x, b.id) : setAB(a.id, x)) })));
   const chart = (el, v, tag, label, color, t, ref, ord) => h("div", { className: "min-w-0 " + ord },
     h("div", { className: "mb-1 flex items-center gap-1.5 text-[11px] font-bold", style: { color } },
       h("span", { className: "w-5 h-5 rounded text-white flex items-center justify-center", style: { background: color } }, tag), h("span", null, label), h("span", { className: "text-gray-400 font-normal" }, "· " + v.worker)),
