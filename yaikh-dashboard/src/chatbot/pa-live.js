@@ -10,6 +10,8 @@ import { getPaPageContext } from "./page-context";
 import { isGreetingText, greetingReply } from "./PaGreeting";
 import { lowStockProducts, healthyStockProducts } from "../y-shop/y-shop-data";
 import { csrPaAnswer } from "./CSR-PA/csr-skills";
+import { accountingPa } from "./Finance-PA/accounting-skills";
+import { adminPa } from "./Admin-PA/admin-skills";
 
 const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -274,6 +276,9 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
   if (isGreetingText(raw)) return { text: greetingReply(slug, PA_NAME[slug] || "PA", uiLang, raw), source: "local" };
   // CSR PA: every Compliance / ESG question answers from its own skills first (CSR-PA/csr-skills.js), in 6 languages.
   if (slug === "csr") { const r = await csrPaAnswer(message, history, uiLang).catch(() => null); if (r) return r; }
+  // Accounting / Admin / Social PAs: the same skill method (pa-answer-runner.js) — records first, 6 languages, Open → link.
+  const SKILL_PA = { accounting: accountingPa, admin: adminPa };
+  if (SKILL_PA[slug]) { const r = await SKILL_PA[slug].answer(message, history, uiLang).catch(() => null); if (r) return r; }
   const page = getPaPageContext();
   const d = await loadPa(slug);
   const named = Object.keys(d.counts).find((k) => t.includes(k.toLowerCase())) || null; // the chip's own name, said in full
