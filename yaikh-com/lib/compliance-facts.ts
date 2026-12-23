@@ -2,7 +2,8 @@
  * Reads the Mongo `compliance_records` collection that /api/compliance writes (demo data only) and turns it into
  *  • complianceFacts(): a short FACTS text (key figures + the items that need action) for Big Brain;
  *  • complianceAlerts(): alert rows in the pa/skills shape, added to the CSR PA's (and Big Brain's) feed.
- * Figures use the same rules as the Compliance page (csr/Compliance.js), so the PA and the page agree. */
+ * Figures use the same rules as the Compliance page (csr/auditReadiness.js), so the PA and the page agree.
+ * Audits are the kind `audit_sched` (one record per audit since 2026-12-23); overdue = not finished and its last day passed. */
 import { getDb } from "@/lib/mongo";
 
 type R = Record<string, any>;
@@ -10,6 +11,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const todayPP = () => { const d = new Date(Date.now() + 7 * 3600_000); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
 const dn = (s: string) => Date.parse(s + "T00:00:00Z") / 864e5;
 const days = (a: string, b: string) => Math.round(dn(b) - dn(a));
+
+const FINISHED = ["Done", "Closed", "Cancelled"];
+const STD_NAME: R = { HIGG: "HIGG FEM", FSLM: "Higg FSLM" };
+const stdName = (k: string) => STD_NAME[k] || k;
+const auditTitle = (a: R) => a.title || `${stdName(a.std)} · ${a.type}`;
 
 let cache: { at: number; items: R[] } | null = null;
 async function records(): Promise<R[]> {
@@ -30,18 +36,19 @@ export async function complianceFigures() {
   const certs = k("certificate").filter((c) => c.expires);
   const expired = certs.filter((c) => days(t, c.expires) < 0);
   const expiring = certs.filter((c) => days(t, c.expires) >= 0 && days(t, c.expires) <= 90).sort((a, b) => a.expires.localeCompare(b.expires));
-  const upcoming = k("audit").filter((a) => a.date && !["Completed", "Cancelled"].includes(a.status) && days(t, a.date) >= 0).sort((a, b) => a.date.localeCompare(b.date));
+  const open = k("audit_sched").filter((a) => a.date && !FINISHED.includes(a.status)).sort((a, b) => a.date.localeCompare(b.date));
+  const lateA = open.filter((a) => days(t, a.end_date || a.date) < 0);
+  const upcoming = open.filter((a) => days(t, a.end_date || a.date) >= 0);
   const openF = k("finding").filter((f) => f.status !== "Closed");
   const lateF = openF.filter((f) => f.due && days(t, f.due) < 0);
   const insp = k("inspection");
   const inspLate = insp.filter((i) => i.next && days(t, i.next) < 0);
   const doneMonth = insp.filter((i) => (i.last || "").slice(0, 7) === t.slice(0, 7));
   const failedMonth = doneMonth.filter((i) => Number(i.failed_items) > 0);
-  const progLate = k("program").filter((p) => p.next_audit && days(t, p.next_audit) < 0);
   const gaps = k("legal").filter((l) => l.evaluation === "Gap");
   const visitsUp = k("visit").filter((v) => v.status === "Upcoming").sort((a, b) => a.date.localeCompare(b.date));
   const missing = k("visit").filter((v) => v.report === "Missing");
-  return { t, n: items.length, expired, expiring, upcoming, openF, lateF, inspLate, doneMonth, failedMonth, progLate, gaps, visitsUp, missing };
+  return { t, n: items.length, expired, expiring, upcoming, openF, lateF, inspLate, doneMonth, failedMonth, lateA, gaps, visitsUp, missing };
 }
 
 export async function complianceFacts(): Promise<string> {
@@ -51,8 +58,8 @@ export async function complianceFacts(): Promise<string> {
   return [
     `COMPLIANCE (CSR · Compliance Module, as of ${F.t}):`,
     `Audits in the next 60 days: ${F.upcoming.filter((a) => days(F.t, a.date) <= 60).length}. Next audits:`,
-    L(F.upcoming.map((a) => `${a.date} · ${a.title} (${a.scheme}) · ${a.status} · in ${days(F.t, a.date)} days`), 4),
-    `Programmes with an overdue audit: ${F.progLate.length}${F.progLate.length ? ` (${F.progLate.map((p) => p.name).join("; ")})` : ""}.`,
+    L(F.upcoming.map((a) => `${a.date} · ${auditTitle(a)} (${stdName(a.std)}) · ${a.status} · in ${Math.max(0, days(F.t, a.date))} days`), 4),
+    `Overdue audits: ${F.lateA.length}${F.lateA.length ? ` (${F.lateA.map((a) => `${auditTitle(a)}, planned ${a.date}`).join("; ")})` : ""}.`,
     `Open findings (CAP): ${F.openF.length}, overdue ${F.lateF.length}:`,
     L(F.lateF.map((f) => `${f.ref} · ${f.finding} · ${f.severity} · owner ${f.owner} · due ${f.due} · ${f.status}`)),
     `Certificates: ${F.expired.length} expired, ${F.expiring.length} expiring within 90 days:`,
@@ -70,7 +77,8 @@ export async function complianceAlerts() {
   const link = "/dashboard/compliance";
   return [
     ...F.expired.map((c) => ({ id: `comp-cert-${c.id}`, severity: "red", dept: "csr", label: `Certificate expired: ${c.name} (${-days(F.t, c.expires)} days ago)`, link: `${link}/certificates` })),
-    ...F.lateF.map((f) => ({ id: `comp-cap-${f.id}`, severity: f.severity === "Minor" ? "amber" : "red", dept: "csr", label: `CAP overdue: ${f.ref} ${f.finding} (due ${f.due})`, link: `${link}/audit-program` })),
+    ...F.lateA.map((a) => ({ id: `comp-audit-${a.id}`, severity: "red", dept: "csr", label: `Audit overdue: ${auditTitle(a)} (${-days(F.t, a.end_date || a.date)} days late)`, link: `${link}/audit-program?audit=${encodeURIComponent(a.id)}` })),
+    ...F.lateF.map((f) => ({ id: `comp-cap-${f.id}`, severity: f.severity === "Minor" ? "amber" : "red", dept: "csr", label: `CAP overdue: ${f.ref} ${f.finding} (due ${f.due})`, link: f.audit_id ? `${link}/audit-program?audit=${encodeURIComponent(f.audit_id)}` : `${link}/audit-program?view=findings` })),
     ...F.inspLate.map((i) => ({ id: `comp-insp-${i.id}`, severity: "amber", dept: "csr", label: `Inspection overdue: ${i.name} (due ${i.next})`, link: `${link}/inspection-dashboard` })),
     ...F.expiring.filter((c) => days(F.t, c.expires) <= 30).map((c) => ({ id: `comp-exp-${c.id}`, severity: "amber", dept: "csr", label: `Certificate expires in ${days(F.t, c.expires)} days: ${c.name}`, link: `${link}/certificates` })),
   ];

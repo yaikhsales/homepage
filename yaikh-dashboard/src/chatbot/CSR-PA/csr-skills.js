@@ -11,12 +11,16 @@
  *    if the M4 is busy, the Compliance + ESG overview answers. All data is fake demo data. */
 import { devicesOf, DEVICE_VIEWS, TYPES } from "../../csr/devices";
 import { BASE, getJ, localizeLabels } from "../pa-skill-kit";
+import { translateSiteText } from "../../translate/siteText";
 import { tr, csrLang } from "./csr-i18n";
 import ESG_WORDS from "../../translate/siteTranslationsESG.json";
 import { plantFacts, probeFacts, lastSample, PARAMS, KH, LAB, limitText, show } from "../../csr/waterFacts";
-import { readiness as auditReadiness, auditFigures, auditTitle, stdName, priorityActions, PROBLEM } from "../../csr/auditReadiness";
+import { readiness as auditReadiness, auditFigures, stdName, priorityActions, PROBLEM } from "../../csr/auditReadiness";
 // Audits (kind audit_sched) come through auditFigures / R.sch — the same rows and figures as the Compliance pages.
 
+// an audit's type and demo name in the language of the answer (same words as the page)
+const tl = (L, s) => (L === "en" ? s : translateSiteText(L, s));
+const titleIn = (L, a) => (a.title ? tl(L, a.title) : `${stdName(a.std)} · ${tl(L, a.type)}`);
 const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const num = (v, dd = 0) => (typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: dd }) : v == null || v === "" ? "—" : String(v));
 const clip = (s, n = 80) => { const t = String(s || "").replace(/\s+/g, " ").trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
@@ -81,7 +85,7 @@ const SK = {
     const nx = c.upcoming[0];
     return { text: [
       `🛡️ **${tr(L, "ovTitle", { d: c.t })}**`,
-      `• ${tr(L, "ovAud", { n: c.in60.length })}${nx ? ` · ${tr(L, "ovAudNext", { title: auditTitle(nx), brand: nx.brand || nx.owner || "—", date: nx.date, d: nx.days })}` : ""}`,
+      `• ${tr(L, "ovAud", { n: c.in60.length })}${nx ? ` · ${tr(L, "ovAudNext", { title: titleIn(L, nx), brand: nx.brand || nx.owner || "—", date: nx.date, d: nx.days })}` : ""}`,
       `• ${tr(L, "ovCap", { n: c.openF.length, late: c.findLate.length, aw: c.findAwait.length })}`,
       `• ${tr(L, "ovCert", { n: c.expired.length + c.expiring.length, x: c.expired.length, e: c.expiring.length })}`,
       `• ${tr(L, "ovInsp", { m: c.month, n: c.doneMonth.length, late: c.inspLate.length, f: c.failedItems })}`,
@@ -104,16 +108,16 @@ const SK = {
     const c = await compliance();
     const nx = c.upcoming[0];
     const head = `🗓️ **${tr(L, "audTitle", { n: c.in60.length, y: c.year, yn: c.auditsYear.length })}**`;
-    const next = nx ? tr(L, "audNext", { title: auditTitle(nx), brand: nx.brand || "—", scheme: stdName(nx.std), date: nx.date, d: nx.days, auditor: nx.auditor || "—", status: nx.st }) : tr(L, "audNone");
-    const up = c.upcoming.slice(1).map((a) => `${a.date} · ${auditTitle(a)} · ${stdName(a.std)} · ${a.st}`);
+    const next = nx ? tr(L, "audNext", { title: titleIn(L, nx), brand: nx.brand || "—", scheme: stdName(nx.std), date: nx.date, d: nx.days, auditor: nx.auditor || "—", status: nx.st }) : tr(L, "audNone");
+    const up = c.upcoming.slice(1).map((a) => `${a.date} · ${titleIn(L, a)} · ${stdName(a.std)} · ${a.st}`);
     return { text: `${head}\n${next}${up.length ? `\n\n${tr(L, "audUp")}:\n${bullets(L, up, 6)}` : ""}`, fn: "Audit Schedule", path: `${C}/audit-schedule` };
   },
   async auditAction(L) {
     const c = await compliance();
-    const xs = [...c.overdue.map((a) => `${auditTitle(a)} · ${a.date} (${tr(L, "overdueBy", { n: -days(c.t, a.end_date || a.date) })}) · ${a.owner || "—"}`),
+    const xs = [...c.overdue.map((a) => `${titleIn(L, a)} · ${a.date} (${tr(L, "overdueBy", { n: -days(c.t, a.end_date || a.date) })}) · ${a.owner || "—"}`),
       ...c.findLate.map((f) => `${f.ref} · ${clip(f.finding, 70)} · ${f.severity} · ${tr(L, "due")} ${f.due} (${tr(L, "overdueBy", { n: -days(c.t, f.due) })}) · ${f.owner}`)];
     const nx = c.upcoming[0];
-    return { text: `🗂️ **${tr(L, "audAction", { n: xs.length, p: c.overdue.length, c: c.findLate.length })}**\n${bullets(L, xs)}${nx ? `\n\n${tr(L, "audNext", { title: auditTitle(nx), brand: nx.brand || "—", scheme: stdName(nx.std), date: nx.date, d: nx.days, auditor: nx.auditor || "—", status: nx.st })}` : ""}`, fn: "Audit Program", path: `${C}/audit-program` };
+    return { text: `🗂️ **${tr(L, "audAction", { n: xs.length, p: c.overdue.length, c: c.findLate.length })}**\n${bullets(L, xs)}${nx ? `\n\n${tr(L, "audNext", { title: titleIn(L, nx), brand: nx.brand || "—", scheme: stdName(nx.std), date: nx.date, d: nx.days, auditor: nx.auditor || "—", status: nx.st })}` : ""}`, fn: "Audit Program", path: `${C}/audit-program` };
   },
   async programs(L) {
     const c = await compliance();
@@ -285,9 +289,9 @@ const SK = {
     const R = auditReadiness(r?.ok ? r.items || [] : [], t);
     const S = R.sch; const s = stdIn(q);
     const step = (x) => tr(L, `st_${x.step}`);
-    const row = (x) => `${x.date}${x.end_date && x.end_date !== x.date ? `→${x.end_date}` : ""} · ${auditTitle(x)}${x.title ? ` (${stdName(x.std)})` : ""} · ${step(x)}${x.st === "Overdue" ? ` (${tr(L, "overdueBy", { n: -days(t, x.end_date || x.date) })})` : ["Done", "Closed", "Cancelled"].includes(x.st) ? "" : ` (${tr(L, "inDays", { n: Math.max(0, x.days) })})`}${x.openF.length ? ` · ${tr(L, "apOpenCap", { n: x.openF.length })}` : ""}`;
+    const row = (x) => `${x.date}${x.end_date && x.end_date !== x.date ? `→${x.end_date}` : ""} · ${titleIn(L, x)}${x.title ? ` (${stdName(x.std)})` : ""} · ${step(x)}${x.st === "Overdue" ? ` (${tr(L, "overdueBy", { n: -days(t, x.end_date || x.date) })})` : ["Done", "Closed", "Cancelled"].includes(x.st) ? "" : ` (${tr(L, "inDays", { n: Math.max(0, x.days) })})`}${x.openF.length ? ` · ${tr(L, "apOpenCap", { n: x.openF.length })}` : ""}`;
     const ready = (x) => (x?.rd ? tr(L, "apReady", { s: stdName(x.std), p: x.rd.pct, m: x.rd.missing, w: x.rd.work }) : "");
-    const head = (x, k) => tr(L, k, { s: stdName(x.std), type: x.type, date: x.date, d: Math.max(0, x.days), auditor: x.auditor || "—", st: step(x) });
+    const head = (x, k) => tr(L, k, { s: stdName(x.std), type: tl(L, x.type), date: x.date, d: Math.max(0, x.days), auditor: x.auditor || "—", st: step(x) });
     const one = (x) => ({ fn: "Audit Program", path: `${C}/audit-program?audit=${encodeURIComponent(x.id)}` });
     if (s) {
       const xs = S.rows.filter((x) => x.std === s);

@@ -4,7 +4,7 @@
 //                                         Corrective actions → Closed, with owner, due dates, missing evidence and its CAPs.
 //   Control Audit Document  = EVIDENCE  — AuditDocs.js; BlocksBar and UpcomingAudits here show which audit a missing document blocks.
 // Every audit is one `audit_sched` record; a finding points to its audit with `audit_id`. All figures: auditReadiness.js.
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { CalendarDays, CheckCircle2, ChevronRight, ClipboardList, FolderOpen, Pencil, Plus, RefreshCw, RotateCcw, Search, Trash2, X, AlertTriangle, Circle } from "lucide-react";
 import { stdOf, FOLDER_ORDER, EXTRA_STDS, stdName, AUDIT_TYPES, SCHED_STATUS, REPEATS, RESULTS, STEPS, stepDue, projected, nextOccurrence, addMonths, addDays, daysTo, findingLate, auditTitle, PROBLEM } from "./auditReadiness";
@@ -332,7 +332,7 @@ const AuditDetail = ({ r, R, items, t, api }) => {
   const miss = missingOf(r);
   const done = (i) => r.step === "closed" || i < at;
   return (
-    <section style={{ flex: "4 1 32rem" }} className="min-w-0 max-w-full rounded-2xl bg-white p-4 text-slate-900 shadow-sm">
+    <section className="rounded-2xl bg-white p-4 text-slate-900 shadow-sm">
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1 basis-64">
           <div className="flex flex-wrap items-center gap-2"><h2 className="text-[18px] font-black leading-tight"><AuditName r={r} /></h2><StPill r={r} /><When r={r} /></div>
@@ -377,11 +377,11 @@ const AuditDetail = ({ r, R, items, t, api }) => {
             {r.step !== "closed" && <div className="flex flex-wrap gap-2">
               {!adding && r.step === "capa" && <Ghost onClick={() => setAdding(true)}><Plus size={14} /><span>Add finding</span></Ghost>}
               {r.step === "findings" && <Ghost onClick={() => { setTab(null); api.update(r.id, { no_findings: true }); }}>No findings</Ghost>}
-              {r.step === "capa" && !adding && (r.openF.length ? <span className="self-center text-[12px] text-slate-500"><b className="tabular-nums">{r.openF.length}</b> <span>corrective actions still open</span></span> : <Primary onClick={() => { setTab(null); api.update(r.id, { status: "Closed" }); }}><CheckCircle2 size={14} /><span>Close the audit</span></Primary>)}
+              {r.step === "capa" && !adding && (r.openF.length ? <span className="self-center text-[12px] text-slate-500"><span>Corrective actions still open</span>: <b className="tabular-nums">{r.openF.length}</b></span> : <Primary onClick={() => { setTab(null); api.update(r.id, { status: "Closed" }); }}><CheckCircle2 size={14} /><span>Close the audit</span></Primary>)}
             </div>}
           </>}
         </div>}
-        {cur === "closed" && (r.step === "closed" ? <div className="space-y-3"><p className="rounded-xl bg-emerald-50 px-3 py-2 font-semibold text-emerald-800"><span>Audit closed</span> · <span>Result</span>: <span>{r.result || "—"}</span> · <span className="tabular-nums">{r.finds.length}</span> <span>findings closed</span></p><Ghost onClick={() => api.update(r.id, { status: "Done" })}>Reopen</Ghost></div>
+        {cur === "closed" && (r.step === "closed" ? <div className="space-y-3"><p className="rounded-xl bg-emerald-50 px-3 py-2 font-semibold text-emerald-800"><span>Audit closed</span> · <span>Result</span>: <span>{r.result || "—"}</span> · <span>Findings closed</span>: <span className="tabular-nums">{r.finds.length}</span></p><Ghost onClick={() => api.update(r.id, { status: "Done" })}>Reopen</Ghost></div>
           : <p className="text-slate-600">An audit closes when its result is saved and every corrective action is closed.</p>)}
       </div>
       {form && <AuditEditor rec={r} R={R} t={t} api={api} onClose={() => setForm(false)} onDelete={() => setDel(true)} />}
@@ -400,7 +400,9 @@ export const AuditPlan = ({ R, items, t, api }) => {
   const isActive = (r) => r.st !== "Closed" && r.st !== "Cancelled";
   const wanted = sp.get("audit");
   const sel = rows.find((r) => r.id === wanted) || rows.find((r) => r.id === R.sch.next?.id) || rows[0];
-  const pick = (id) => { const n = new URLSearchParams(sp); n.set("audit", id); setSp(n, { replace: true }); };
+  const detail = useRef(null);
+  // when the detail sits under the list (phone, or the PA panel open) it is brought into view
+  const pick = (id) => { const n = new URLSearchParams(sp); n.set("audit", id); setSp(n, { replace: true }); setTimeout(() => { const el = detail.current; if (el && el.getBoundingClientRect().top > window.innerHeight * 0.6) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); };
   const s = q.trim().toLowerCase();
   const list = rows.filter((r) => (show === "all" || (show === "active" ? isActive(r) : !isActive(r)) || r.id === wanted) && (!s || `${auditTitle(r)} ${stdName(r.std)} ${r.type} ${r.auditor} ${r.owner} ${r.brand || ""}`.toLowerCase().includes(s)));
   const n = rows.filter(isActive).length;
@@ -422,7 +424,7 @@ export const AuditPlan = ({ R, items, t, api }) => {
           {!list.length && <p className="py-4 text-center text-[13px] text-slate-400">No records match.</p>}
         </div>
       </section>
-      {sel ? <AuditDetail key={sel.id} r={sel} R={R} items={items} t={t} api={api} /> : <section className="rounded-2xl bg-white p-6 text-slate-500">No audit planned yet — add one.</section>}
+      {sel ? <div ref={detail} style={{ flex: "4 1 32rem" }} className="min-w-0 max-w-full scroll-mt-20"><AuditDetail key={sel.id} r={sel} R={R} items={items} t={t} api={api} /></div> : <section className="rounded-2xl bg-white p-6 text-slate-500">No audit planned yet — add one.</section>}
       {form && <AuditEditor rec={form} R={R} t={t} api={api} onClose={() => setForm(null)} />}
     </div>
   );

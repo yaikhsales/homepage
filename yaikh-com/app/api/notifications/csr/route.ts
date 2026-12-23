@@ -80,12 +80,12 @@ function countsOf(s: Skills): Record<string, number> {
   }
 }
 
-/** "Compliance audits" = the Compliance page's Audit Management badge (programmes with an overdue audit + overdue CAPs),
+/** "Compliance audits" = the Compliance page's Audit Management badge (overdue audits + overdue CAPs),
  *  so the CSR PA chip, its answer and the page agree (2026-12-22). */
 async function withAudits(counts: Record<string, number>): Promise<Record<string, number>> {
   try {
     const F = await complianceFigures();
-    if (F.n) counts["Compliance audits"] = F.progLate.length + F.lateF.length;
+    if (F.n) counts["Compliance audits"] = F.lateA.length + F.lateF.length;
   } catch { /* keep the skills count */ }
   return counts;
 }

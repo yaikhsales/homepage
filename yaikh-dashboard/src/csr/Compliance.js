@@ -1015,7 +1015,7 @@ export default function Compliance({ onBack }) {
             <div className="flex flex-wrap items-start gap-3 border-t-4 border-indigo-700 px-5 pt-4">
               <button onClick={back} className="mt-1 rounded-full p-1 text-slate-500 hover:bg-slate-100" aria-label="Back"><ChevronLeft size={20} /></button>
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700"><ShieldCheck size={22} /></span>
-              <div className="min-w-0 flex-1 basis-72">
+              <div className="min-w-0 flex-1 basis-52 sm:basis-72">
                 <div className="text-[11px] font-black tracking-wider text-indigo-700">COMPLIANCE</div>
                 <h1 className="text-2xl font-black leading-tight">{fn ? FN[fn].label : "Compliance Overview"}</h1>
                 {fn === "audit-documents" && <p className="mt-1 max-w-3xl text-[14px] text-slate-600">Document library sorted by standard, audit evidence readiness, factory ↔ auditor communication, and which audit each missing document blocks.</p>}
@@ -1025,7 +1025,7 @@ export default function Compliance({ onBack }) {
               {fn === HOME && st.loaded && <NextAudit sch={F.ad.sch} go={go} />}
               <button onClick={() => load(true)} className="mt-1 rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50" aria-label="Refresh"><RefreshCw size={15} className={st.loading ? "animate-spin" : ""} /></button>
             </div>
-            <div className="mt-3 flex flex-wrap gap-1 border-t border-slate-100 bg-slate-50/60 px-4">
+            <div className="mt-3 hidden flex-wrap gap-1 border-t border-slate-100 bg-slate-50/60 px-4 md:flex">{/* on a phone the menu above does this */}
               {TABS.map(([k, l, I]) => (
                 <button key={k || "ov"} onClick={() => go(k ? AREAS.find((a) => a.k === k).fns[0] : "")} className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-[14px] font-semibold ${area === k ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-600 hover:text-slate-900"}`}><I size={15} />{l}</button>
               ))}

@@ -3135,13 +3135,6 @@
 "I-save ang tala",
 "Simpan nota"
 ],
-"corrective actions still open": [
-"វិធានការកែតម្រូវនៅបើក",
-"项整改措施尚未关闭",
-"hành động khắc phục còn mở",
-"pagwawasto ang bukas pa",
-"tindakan pembetulan masih terbuka"
-],
 "Close the audit": [
 "បិទសវនកម្ម",
 "关闭审核",
@@ -3155,13 +3148,6 @@
 "Đã đóng đợt đánh giá",
 "Sarado na ang audit",
 "Audit ditutup"
-],
-"findings closed": [
-"ការរកឃើញបានបិទ",
-"项发现已关闭",
-"phát hiện đã đóng",
-"natuklasang naisara",
-"penemuan ditutup"
 ],
 "Reopen": [
 "បើកឡើងវិញ",
@@ -3456,5 +3442,138 @@
 "Thu gọn",
 "Paliitin",
 "Kuncupkan"
+],
+"Corrective actions still open": [
+"វិធានការកែតម្រូវនៅបើក",
+"未关闭的整改措施",
+"Hành động khắc phục còn mở",
+"Mga pagwawastong bukas pa",
+"Tindakan pembetulan masih terbuka"
+],
+"Findings closed": [
+"ការរកឃើញបានបិទ",
+"已关闭的发现项",
+"Phát hiện đã đóng",
+"Mga natuklasang naisara",
+"Penemuan ditutup"
+],
+"Brand A follow-up audit": [
+"សវនកម្មតាមដាន Brand A",
+"Brand A 跟进审核",
+"Đánh giá theo dõi Brand A",
+"Follow-up audit ng Brand A",
+"Audit susulan Brand A"
+],
+"Brand A social audit": [
+"សវនកម្មសង្គម Brand A",
+"Brand A 社会责任审核",
+"Đánh giá xã hội Brand A",
+"Social audit ng Brand A",
+"Audit sosial Brand A"
+],
+"Brand B security audit": [
+"សវនកម្មសន្តិសុខ Brand B",
+"Brand B 安全审核",
+"Đánh giá an ninh Brand B",
+"Security audit ng Brand B",
+"Audit keselamatan Brand B"
+],
+"Brand C environment module": [
+"ម៉ូឌុលបរិស្ថាន Brand C",
+"Brand C 环境模块",
+"Mô-đun môi trường Brand C",
+"Environment module ng Brand C",
+"Modul alam sekitar Brand C"
+],
+"Brand D chemical audit": [
+"សវនកម្មសារធាតុគីមី Brand D",
+"Brand D 化学品审核",
+"Đánh giá hóa chất Brand D",
+"Chemical audit ng Brand D",
+"Audit bahan kimia Brand D"
+],
+"Brand E social audit": [
+"សវនកម្មសង្គម Brand E",
+"Brand E 社会责任审核",
+"Đánh giá xã hội Brand E",
+"Social audit ng Brand E",
+"Audit sosial Brand E"
+],
+"Fire & building safety programme": [
+"កម្មវិធីសុវត្ថិភាពអគ្គិភ័យ និងអគារ",
+"消防与建筑安全项目",
+"Chương trình an toàn cháy và công trình",
+"Programa sa kaligtasan sa sunog at gusali",
+"Program keselamatan kebakaran dan bangunan"
+],
+"Higg FSLM social": [
+"Higg FSLM ផ្នែកសង្គម",
+"Higg FSLM 社会责任",
+"Higg FSLM xã hội",
+"Higg FSLM panlipunan",
+"Higg FSLM sosial"
+],
+"ISO 14001 surveillance": [
+"សវនកម្មតាមដាន ISO 14001",
+"ISO 14001 监督审核",
+"Đánh giá giám sát ISO 14001",
+"Surveillance audit ng ISO 14001",
+"Audit pengawasan ISO 14001"
+],
+"Internal 6S & housekeeping": [
+"6S និងអនាម័យផ្ទៃក្នុង",
+"内部 6S 与整理整顿",
+"6S và vệ sinh nội bộ",
+"Panloob na 6S at kalinisan",
+"6S dan kekemasan dalaman"
+],
+"WRAP certification renewal": [
+"បន្តវិញ្ញាបនបត្រ WRAP",
+"WRAP 认证续期",
+"Gia hạn chứng nhận WRAP",
+"Pag-renew ng sertipikasyong WRAP",
+"Pembaharuan pensijilan WRAP"
+],
+"C-TPAT supply-chain security": [
+"សន្តិសុខខ្សែសង្វាក់ផ្គត់ផ្គង់ C-TPAT",
+"C-TPAT 供应链安全",
+"An ninh chuỗi cung ứng C-TPAT",
+"Seguridad ng supply chain C-TPAT",
+"Keselamatan rantaian bekalan C-TPAT"
+],
+"Higg FEM environment": [
+"Higg FEM បរិស្ថាន",
+"Higg FEM 环境",
+"Higg FEM môi trường",
+"Higg FEM kapaligiran",
+"Higg FEM alam sekitar"
+],
+"ISO 14001 environment system": [
+"ប្រព័ន្ធបរិស្ថាន ISO 14001",
+"ISO 14001 环境体系",
+"Hệ thống môi trường ISO 14001",
+"Sistemang pangkapaligiran ng ISO 14001",
+"Sistem alam sekitar ISO 14001"
+],
+"OEKO-TEX / MRSL chemicals": [
+"សារធាតុគីមី OEKO-TEX / MRSL",
+"OEKO-TEX / MRSL 化学品",
+"Hóa chất OEKO-TEX / MRSL",
+"Mga kemikal ng OEKO-TEX / MRSL",
+"Bahan kimia OEKO-TEX / MRSL"
+],
+"WRAP certification": [
+"វិញ្ញាបនបត្រ WRAP",
+"WRAP 认证",
+"Chứng nhận WRAP",
+"Sertipikasyong WRAP",
+"Pensijilan WRAP"
+],
+"amfori BSCI social programme": [
+"កម្មវិធីសង្គម amfori BSCI",
+"amfori BSCI 社会责任项目",
+"Chương trình xã hội amfori BSCI",
+"Programang panlipunan ng amfori BSCI",
+"Program sosial amfori BSCI"
 ]
 }
