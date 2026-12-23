@@ -9,10 +9,26 @@ import { post, num } from "./csr";
 const P = (process.env.PUBLIC_URL || "") + "/IMG/aiot/";
 export const PIC = {
   meter: P + "meter.webp", monitor: P + "air-monitor.webp", switch: P + "switch.webp", water: P + "water-meter.webp",
-  tap: P + "tap.webp", waste: P + "waste.webp", boiler: P + "boiler.webp", flasks: P + "flasks.svg",
-  board: P + "board.svg", hub: P + "hub.svg", probe: P + "probe.svg", tank: P + "tank.svg", plant: P + "plant.svg", solar: P + "solar.svg", transformer: P + "transformer.svg", generator: P + "generator.svg",
+  tap: P + "water-pipe-meter.webp", waste: P + "waste.webp", boiler: P + "boiler.webp", chemical: P + "chemical-containers.webp",
+  board: P + "board.svg", hub: P + "gateway.webp", probe: P + "water-analyser.webp", tank: P + "water-tank.webp", plant: P + "treatment-tank.webp", solar: P + "solar.svg", transformer: P + "transformer.svg", generator: P + "generator.svg",
 };
-export const Pic = ({ src, className = "h-24", alt = "" }) => <img src={src} alt={alt} loading="lazy" draggable={false} className={`${className} max-w-full object-contain select-none`} />;
+// what each photo shows; the page translator covers aria-label, which a screen reader reads before alt
+const ALT = { [PIC.hub]: "Photo of an industrial gateway with an antenna", [PIC.tap]: "Photo of a water meter and a valve on a pipe", [PIC.chemical]: "Photo of two chemical containers on pallets", [PIC.plant]: "Photo of an open settling tank at a water treatment plant", [PIC.probe]: "Photo of a water analyser with its probe in a beaker", [PIC.tank]: "Photo of a water storage tank" };
+export const Pic = ({ src, className = "h-24", alt = ALT[src] || "" }) => <img src={src} alt={alt} aria-label={alt || undefined} loading="lazy" draggable={false} className={`${className} max-w-full object-contain select-none`} />;
+
+// Free-licence photos (public/IMG/aiot/CREDITS.md holds the full record); the licences ask for this line on the pages that show them
+const COMMONS = "https://commons.wikimedia.org/wiki/File:", CC = "https://creativecommons.org/licenses/";
+const CREDITS = [
+  ["Gateway", "MUC.png", "Sebastian 93", "CC BY-SA 3.0", "by-sa/3.0/"], ["Water meter", "15mm_Metal_Valve_and_15mm_A_Class,_Krishna_Water_Meter-IMG_1064.jpg", "Bijay Chaurasia", "CC BY-SA 4.0", "by-sa/4.0/"],
+  ["Chemical containers", "Intermediate_bulk_containers.jpg", "Cjp24", "CC BY-SA 3.0", "by-sa/3.0/"], ["Treatment tank", "Tallulah_Water_Plant_clarifier_01.jpg", "Ktkvtsh", "CC BY 4.0", "by/4.0/"],
+  ["Water analyser", "PH_Meter.jpg", "Datamax", "Public domain"], ["Water tank", "Water_Tank_Kerala_House.JPG", "Ranjithsiji", "CC BY-SA 3.0", "by-sa/3.0/"],
+];
+export const PhotoCredits = () => (
+  <details className="mt-3 text-[11px] text-slate-400"><summary className="cursor-pointer">Photo credits</summary>
+    <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5">{CREDITS.map(([what, file, by, lic, path]) => <li key={file}><span>{what}</span>: <a className="underline" href={COMMONS + file} target="_blank" rel="noopener noreferrer">{by}</a>, {path ? <a className="underline" href={CC + path} target="_blank" rel="noopener noreferrer">{lic}</a> : <span>{lic}</span>}</li>)}</ul>
+    <div className="mt-1">From Wikimedia Commons. We removed the background and brand marks, cropped and resized them. The photos show the type of device only.</div>
+  </details>
+);
 
 export const PHASES = [["a", "Phase A", "#4f46e5"], ["b", "Phase B", "#0d9488"], ["c", "Phase C", "#f59e0b"], ["total", "Total", "#db2777"]];
 export const phaseSeries = (s) => PHASES.filter(([k]) => Array.isArray((s || {})[k])).map(([k, label, color]) => ({ k, label, color, v: s[k] }));

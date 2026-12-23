@@ -7,7 +7,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowDown, AlertTriangle, CheckCircle2, ExternalLink } from "lucide-react";
 import { useView, useDeviceParam, num, pct, Chip, Panel, Table, Screen } from "./csr";
-import { PIC, Pic, Wall, Grid, Badge, DeviceCard, Modal, AreaChart, Dots, LazySeries, getSeries } from "./aiot";
+import { PIC, Pic, Wall, Grid, Badge, DeviceCard, Modal, AreaChart, Dots, LazySeries, getSeries, PhotoCredits } from "./aiot";
 import { probesOf, readingOf, samplesOf, balanceOf, sludgeOf, unusual, STEPS, LAB, PARAMS, SOURCES, KH, ZDHC, WHO_CL, LEAK_PCT, limitText, outside, show } from "./waterFacts";
 
 const COLOR = { ph: "#7c3aed", temp: "#ea580c", cond: "#0f766e", turb: "#b45309", cl: "#0284c7", do: "#0d9488" };
@@ -86,6 +86,7 @@ export const WaterHome = ({ onBack }) => {
       <Wall><Head>Tank levels</Head>{(k.d.rows || []).length ? <Grid>{k.d.rows.map((r) => <DeviceCard key={r.tank} on={r.tank === open} pic={PIC.tank} name={r.name} id={r.tank} alert={r.status !== "normal"} badge={<span className="block h-2 w-28 overflow-hidden rounded-full bg-slate-200"><span className="block h-full bg-sky-500" style={{ width: `${r.level_pct}%` }} /></span>} figs={[["Water level", `${num(r.level_pct)}%`], ["Volume", `${num(r.volume_m3)} / ${num(r.capacity_m3)} m³`]]} />)}</Grid> : <Waiting v={k} />}</Wall>
       <Links items={[["Water In", "/dashboard/water/in"], ["Water by area", "/dashboard/esg/water-areas"]]} />
       {sel && <MeterWindow r={sel} date={m.d.date} onClose={() => setOpen("")} />}
+      <PhotoCredits />
     </Screen>
   );
 };
@@ -133,6 +134,7 @@ export const Wastewater = ({ onBack }) => {
       <Links items={[["Water Out", "/dashboard/water/out"], ["Water quality sensors", "/dashboard/water/quality"]]} />
       {sel && <SensorWindow s={sel} onClose={() => setOpen("")} />}
       {outlet && open === outlet.meter && <MeterWindow r={outlet} date={m.d.date} onClose={() => setOpen("")} />}
+      <PhotoCredits />
     </Screen>
   );
 };
@@ -156,6 +158,7 @@ export const WaterQuality = ({ onBack }) => {
       }} /></Panel>
       <Sources keys={["kh", "who"]} />
       {sel && <SensorWindow s={sel} onClose={() => setOpen("")} />}
+      <PhotoCredits />
     </Screen>
   );
 };

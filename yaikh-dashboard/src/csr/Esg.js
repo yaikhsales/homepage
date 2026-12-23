@@ -8,7 +8,7 @@ import React from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Zap, Wind, Droplets, Trash2, FlaskConical, Gauge, Sun, Activity, Power, Flame, Thermometer, ToggleRight, Recycle, Radio, Cpu } from "lucide-react";
 import { useView, num, Summary, Tabs, Screen } from "./csr";
-import { PIC, Pic, Wall } from "./aiot";
+import { PIC, Pic, Wall, PhotoCredits } from "./aiot";
 import { ENERGY_CARDS, AIR_CARDS, WASTE_CARDS } from "../data/csrCards";
 import { Inventory, History } from "./Chemical";
 import { devicesOf, DEVICE_VIEWS } from "./devices";
@@ -20,7 +20,7 @@ const AREAS = [
   { k: "air", label: "Air", Icon: Wind, pic: PIC.monitor, tone: "from-sky-400 to-cyan-500", view: "air-sensors", figs: ["Online", "Zones over a limit"] },
   { k: "water", label: "Water", Icon: Droplets, pic: PIC.tap, tone: "from-blue-500 to-indigo-500", view: "water-meters", figs: ["Intake m³ (in)", "Discharge m³"] },
   { k: "waste", label: "Waste", Icon: Trash2, pic: PIC.waste, tone: "from-emerald-400 to-green-600", view: "waste-daily", figs: ["Total kg", "Average kg a day"] },
-  { k: "chemical", label: "Chemical", Icon: FlaskConical, pic: PIC.flasks, tone: "from-fuchsia-500 to-purple-600", view: "chemical", figs: ["Chemicals", "Eco-passport missing"] },
+  { k: "chemical", label: "Chemical", Icon: FlaskConical, pic: PIC.chemical, tone: "from-fuchsia-500 to-purple-600", view: "chemical", figs: ["Chemicals", "Eco-passport missing"] },
 ];
 const ICON = { GaugeCircle: Gauge, Sun, Activity, Power, Trash2, Flame, Thermometer, ToggleRight, Wind };
 const PICS = { "Temperature Humidity Sensor": PIC.monitor, "Switch (Fan & Pump)": PIC.switch, "Air Quality Detector": PIC.monitor, Waste: PIC.waste, Boiler: PIC.boiler };
@@ -116,6 +116,7 @@ const Esg = ({ onBack }) => {
         ))}
       </div>
       {tab === "aiot" ? <DeviceList list={list} missing={missing} loading={waiting} note={DEVICE_VIEWS.map((k) => V[k].d.rows && V[k].error).find(Boolean)} /> : <AreaBody key={area.k} a={area} d={V[area.view].d} />}
+      <PhotoCredits />
     </Screen>
   );
 };
