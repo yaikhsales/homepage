@@ -2424,54 +2424,11 @@ const SC_ArtServers = (
     <div className="text-[12px] font-bold leading-none text-yai-navy">Nvidia Spark</div>
   </div>
 );
-const SC_AiChip = ({ x, y, fill }: { x: number; y: number; fill: string }) => (
-  <g transform={`translate(${x} ${y})`}>
-    <g stroke={fill} strokeWidth="2.4" strokeLinecap="round">
-      <path d="M9 -5v-5M19 -5v-5M29 -5v-5M9 43v5M19 43v5M29 43v5M-5 9h-5M-5 19h-5M-5 29h-5M43 9h5M43 19h5M43 29h5" />
-    </g>
-    <rect x="-5" y="-5" width="48" height="48" rx="9" fill={fill} />
-    <rect x="1" y="1" width="36" height="36" rx="5" fill="none" stroke="#ffffff" strokeOpacity=".45" strokeWidth="1.2" />
-    <text x="19" y="26" textAnchor="middle" fontSize="19" fontWeight="800" fill="#ffffff" fontFamily="Inter, Arial, sans-serif">Ai</text>
-  </g>
-);
 const SC_ArtAdminAi = (
-  <svg viewBox="0 0 130 150" className="h-[132px] w-auto drop-shadow-md" role="img" aria-label="Admin Ai: documents checked and posted by Ai">
-    <rect x="30" y="8" width="78" height="100" rx="7" fill="#dbeafe" stroke="#93c5fd" strokeWidth="1.5" transform="rotate(6 69 58)" />
-    <rect x="16" y="12" width="78" height="100" rx="7" fill="#ffffff" stroke="#60a5fa" strokeWidth="1.8" />
-    <rect x="16" y="12" width="78" height="20" rx="7" fill="#1d4ed8" />
-    <rect x="16" y="24" width="78" height="8" fill="#1d4ed8" />
-    <rect x="24" y="19" width="34" height="5" rx="2.5" fill="#ffffff" />
-    {[44, 60, 76, 92].map((y) => (
-      <g key={y}>
-        <circle cx="29" cy={y} r="5.2" fill="#22c55e" />
-        <path d={`M26.2 ${y}l2.1 2.2 3.8-4.2`} fill="none" stroke="#ffffff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x="40" y={y - 2.6} width={y === 92 ? 24 : 34} height="5.2" rx="2.6" fill="#94a3b8" />
-        <rect x="78" y={y - 2.6} width="10" height="5.2" rx="2.6" fill="#1e3a8a" />
-      </g>
-    ))}
-    <SC_AiChip x={72} y={90} fill="#1d4ed8" />
-  </svg>
+  <img src="/images/step-admin-team.webp" alt="Admin Ai: the administration team, each with a tablet, laptop, scanner or phone" width={480} height={545} className="h-auto w-[124px] max-w-none drop-shadow-md" />
 );
 const SC_ArtOperationAi = (
-  <svg viewBox="0 0 130 150" className="h-[132px] w-auto drop-shadow-md" role="img" aria-label="Operation Ai: the sewing line watched by Ai">
-    <defs>
-      <linearGradient id="scOpBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f8fafc" /><stop offset="1" stopColor="#cbd5e1" /></linearGradient>
-    </defs>
-    <rect x="6" y="92" width="104" height="12" rx="4" fill="#475569" />
-    <rect x="12" y="104" width="8" height="30" rx="2" fill="#64748b" />
-    <rect x="96" y="104" width="8" height="30" rx="2" fill="#64748b" />
-    <path d="M16 46c0-7 5-12 12-12h56c8 0 14 6 14 14v44H78V58H40v12H16z" fill="url(#scOpBody)" stroke="#64748b" strokeWidth="1.8" strokeLinejoin="round" />
-    <rect x="18" y="70" width="20" height="9" rx="2" fill="#94a3b8" />
-    <path d="M28 79v11" stroke="#334155" strokeWidth="2.2" strokeLinecap="round" />
-    <rect x="22" y="89" width="12" height="3" rx="1.5" fill="#334155" />
-    <circle cx="100" cy="52" r="11" fill="#e2e8f0" stroke="#64748b" strokeWidth="1.8" />
-    <circle cx="100" cy="52" r="3.6" fill="#64748b" />
-    <path d="M52 34V18h10v16" fill="#fb923c" stroke="#c2410c" strokeWidth="1.4" strokeLinejoin="round" />
-    <path d="M57 18c-10 10-22 30-27 52" fill="none" stroke="#fb923c" strokeWidth="1.3" strokeDasharray="3 2.4" />
-    <rect x="44" y="84" width="50" height="8" rx="2" fill="#34d399" />
-    <path d="M48 88h42" stroke="#ffffff" strokeWidth="1.3" strokeDasharray="4 3" />
-    <SC_AiChip x={74} y={96} fill="#047857" />
-  </svg>
+  <img src="/images/step-operation-line.webp" alt="Operation Ai: sewing line with a tablet at the machine and a supervisor checking on a tablet" width={480} height={414} className="h-auto w-[126px] max-w-none drop-shadow-md" />
 );
 const SC_IconCloudArrow = (
   <svg viewBox="0 0 40 28" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-8 w-10" aria-hidden="true">
@@ -2576,112 +2533,27 @@ const SC_ClusterBrain = (
   </div>
 );
 
-/* Steps 5–6 artwork: AI vision hardware (face-scan terminal + thermal camera)
-   and unmanned systems (drone + patrol robot), drawn as product-style SVGs. */
+/* Steps 5–6: photo-real pictures. The drone and robot dog are real photos
+   (Wikimedia Commons; credit line under the staircase). The face terminal and
+   thermal camera are Ai-made product pictures with no brand. */
 const SC_ArtFaceScan = (
-  <svg viewBox="0 0 120 150" className="h-[118px] w-auto drop-shadow-md" role="img" aria-label="Face recognition camera terminal">
-    <defs>
-      <linearGradient id="scFsBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3b4252" /><stop offset="1" stopColor="#11151c" /></linearGradient>
-      <linearGradient id="scFsScreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0b2a4a" /><stop offset="1" stopColor="#06121f" /></linearGradient>
-      <linearGradient id="scFsPole" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#9aa3b2" /><stop offset=".5" stopColor="#e5e9f0" /><stop offset="1" stopColor="#8a93a3" /></linearGradient>
-    </defs>
-    <rect x="54" y="98" width="12" height="40" rx="3" fill="url(#scFsPole)" />
-    <ellipse cx="60" cy="140" rx="26" ry="6" fill="#4c566a" />
-    <ellipse cx="60" cy="138" rx="24" ry="5" fill="#d8dee9" />
-    <rect x="22" y="6" width="76" height="98" rx="12" fill="url(#scFsBody)" />
-    <circle cx="48" cy="15" r="3.2" fill="#1e293b" stroke="#64748b" strokeWidth="1" />
-    <circle cx="48" cy="15" r="1.3" fill="#38bdf8" />
-    <circle cx="72" cy="15" r="3.2" fill="#3f1d1d" stroke="#64748b" strokeWidth="1" />
-    <circle cx="72" cy="15" r="1.3" fill="#f87171" />
-    <rect x="29" y="23" width="62" height="70" rx="6" fill="url(#scFsScreen)" />
-    <g fill="none" stroke="#7dd3fc" strokeWidth="1.6" strokeLinecap="round">
-      <ellipse cx="60" cy="52" rx="11" ry="14" />
-      <path d="M44 86c2-9 9-13 16-13s14 4 16 13" />
-    </g>
-    <g stroke="#22c55e" strokeWidth="2.4" strokeLinecap="round" fill="none">
-      <path d="M41 34v-6h7M79 34v-6h-7M41 70v6h7M79 70v6h-7" />
-    </g>
-    <rect x="38" y="51" width="44" height="2" rx="1" fill="#22c55e" opacity=".85" />
-    <rect x="44" y="96" width="32" height="4" rx="2" fill="#22c55e" />
-  </svg>
+  <img src="/images/step-face-terminal.webp" alt="Face recognition terminal" width={300} height={691} className="h-[138px] w-auto drop-shadow-md" />
 );
-
 const SC_ArtThermalCam = (
-  <svg viewBox="0 0 150 110" className="h-auto w-[108px] drop-shadow-md" role="img" aria-label="Infrared thermal AI camera">
-    <defs>
-      <linearGradient id="scTcBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#e5e7eb" /><stop offset="1" stopColor="#9ca3af" /></linearGradient>
-      <radialGradient id="scTcLens" cx=".4" cy=".35" r=".7"><stop offset="0" stopColor="#475569" /><stop offset=".6" stopColor="#0f172a" /><stop offset="1" stopColor="#020617" /></radialGradient>
-      <linearGradient id="scTcHeat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#1e3a8a" /><stop offset=".35" stopColor="#7c3aed" /><stop offset=".6" stopColor="#ef4444" /><stop offset=".8" stopColor="#f59e0b" /><stop offset="1" stopColor="#fde047" /></linearGradient>
-    </defs>
-    <path d="M18 92h26l6-20h-10z" fill="#9ca3af" />
-    <rect x="10" y="90" width="40" height="10" rx="3" fill="#6b7280" />
-    <rect x="36" y="58" width="12" height="20" rx="3" fill="#d1d5db" />
-    <path d="M30 22h92a10 10 0 0 1 10 10v8H24v-12a6 6 0 0 1 6-6z" fill="#f3f4f6" stroke="#9ca3af" strokeWidth="1" />
-    <rect x="24" y="30" width="104" height="34" rx="10" fill="url(#scTcBody)" stroke="#9ca3af" strokeWidth="1" />
-    <rect x="118" y="31" width="20" height="32" rx="8" fill="#111827" />
-    <circle cx="128" cy="47" r="12" fill="url(#scTcLens)" stroke="#374151" strokeWidth="2" />
-    <circle cx="124" cy="43" r="3" fill="#94a3b8" opacity=".7" />
-    <circle cx="114" cy="36" r="2" fill="#ef4444" />
-    <rect x="62" y="70" width="52" height="34" rx="4" fill="url(#scTcHeat)" stroke="#ffffff" strokeWidth="2" />
-    <ellipse cx="80" cy="84" rx="6" ry="8" fill="#fde047" opacity=".9" />
-    <path d="M70 104c2-8 6-11 10-11s8 3 10 11" fill="#f59e0b" opacity=".9" />
-  </svg>
+  <img src="/images/step-thermal-camera.webp" alt="Dual-lens thermal camera" width={440} height={190} className="h-auto w-[114px] drop-shadow-md" />
 );
-
 const SC_ArtDrone = (
-  <svg viewBox="0 0 160 100" className="h-auto w-[112px] drop-shadow-md" role="img" aria-label="Industrial quadcopter drone">
-    <defs>
-      <linearGradient id="scDrBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4b5563" /><stop offset="1" stopColor="#111827" /></linearGradient>
-      <radialGradient id="scDrProp" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#94a3b8" stopOpacity=".55" /><stop offset="1" stopColor="#94a3b8" stopOpacity=".08" /></radialGradient>
-    </defs>
-    <g stroke="#1f2937" strokeWidth="5" strokeLinecap="round"><path d="M80 44L28 24M80 44l52-20M80 50L34 66M80 50l46 16" /></g>
-    {[[28, 22, 26], [132, 22, 26], [34, 64, 24], [126, 64, 24]].map(([cx, cy, rx], i) => (
-      <g key={i}>
-        <rect x={cx - 4} y={cy - 2} width="8" height="9" rx="2" fill="#374151" />
-        <ellipse cx={cx} cy={cy - 3} rx={rx} ry={rx / 4.2} fill="url(#scDrProp)" stroke="#cbd5e1" strokeWidth=".8" />
-        <path d={`M${cx - rx + 3} ${cy - 3}h${2 * rx - 6}`} stroke="#334155" strokeWidth="1.6" strokeLinecap="round" />
-      </g>
-    ))}
-    <path d="M60 40c4-8 36-8 40 0l4 10c-4 6-44 6-48 0z" fill="url(#scDrBody)" />
-    <rect x="68" y="40" width="24" height="4" rx="2" fill="#f97316" />
-    <circle cx="61" cy="46" r="1.8" fill="#22c55e" /><circle cx="99" cy="46" r="1.8" fill="#ef4444" />
-    <rect x="76" y="56" width="8" height="5" fill="#374151" />
-    <rect x="70" y="60" width="20" height="14" rx="5" fill="#1f2937" />
-    <circle cx="80" cy="67" r="5" fill="#0f172a" stroke="#64748b" strokeWidth="1.2" />
-    <circle cx="78.5" cy="65.5" r="1.4" fill="#93c5fd" />
-    <path d="M64 56l-6 22h-8M96 56l6 22h8" stroke="#374151" strokeWidth="3" fill="none" strokeLinecap="round" />
-  </svg>
+  <img src="/images/step-drone.webp" alt="Camera drone" width={440} height={222} className="h-auto w-[126px] max-w-none drop-shadow-md" />
 );
-
 const SC_ArtPatrolRobot = (
-  <svg viewBox="0 0 100 150" className="h-[132px] w-auto drop-shadow-md" role="img" aria-label="Security patrol robot">
-    <defs>
-      <linearGradient id="scPrShell" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#cbd5e1" /><stop offset=".45" stopColor="#ffffff" /><stop offset="1" stopColor="#94a3b8" /></linearGradient>
-      <linearGradient id="scPrVisor" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#0f172a" /><stop offset=".5" stopColor="#1e293b" /><stop offset="1" stopColor="#020617" /></linearGradient>
-      <radialGradient id="scPrDome" cx=".4" cy=".3" r=".8"><stop offset="0" stopColor="#64748b" /><stop offset="1" stopColor="#0f172a" /></radialGradient>
-    </defs>
-    <ellipse cx="50" cy="144" rx="38" ry="5" fill="#000" opacity=".15" />
-    <path d="M50 8a10 10 0 0 1 10 10v4H40v-4A10 10 0 0 1 50 8z" fill="url(#scPrDome)" />
-    <rect x="44" y="12" width="12" height="3" rx="1.5" fill="#38bdf8" />
-    <path d="M30 26c0-6 9-8 20-8s20 2 20 8l8 92c0 8-12 14-28 14s-28-6-28-14z" fill="url(#scPrShell)" stroke="#94a3b8" strokeWidth="1" />
-    <path d="M31 36c6-3 13-4 19-4s13 1 19 4l1 14c-6 3-13 4-20 4s-14-1-20-4z" fill="url(#scPrVisor)" />
-    <circle cx="42" cy="43" r="3" fill="#0ea5e9" /><circle cx="58" cy="43" r="3" fill="#0ea5e9" />
-    <circle cx="50" cy="44" r="4.5" fill="#020617" stroke="#475569" strokeWidth="1" />
-    <circle cx="49" cy="43" r="1.3" fill="#93c5fd" />
-    <path d="M28 70c7 3 14 4 22 4s15-1 22-4" stroke="#2563eb" strokeWidth="4" fill="none" strokeLinecap="round" />
-    <rect x="40" y="84" width="20" height="12" rx="2" fill="#1e3a8a" />
-    <path d="M44 88h12M44 92h8" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M24 112c8 4 17 5 26 5s18-1 26-5" stroke="#f97316" strokeWidth="3" fill="none" strokeLinecap="round" />
-    <rect x="18" y="124" width="64" height="12" rx="6" fill="#334155" />
-    {[28, 50, 72].map((x) => <g key={x}><circle cx={x} cy="138" r="7" fill="#111827" /><circle cx={x} cy="138" r="3" fill="#6b7280" /></g>)}
-  </svg>
+  <img src="/images/step-robot-dog.webp" alt="Patrol robot dog" width={440} height={284} className="h-auto w-[118px] max-w-none drop-shadow-md" />
 );
 
 const SC_ArtVision = (
-  <div className="flex flex-col items-center justify-center gap-2">{SC_ArtFaceScan}{SC_ArtThermalCam}</div>
+  <div className="flex flex-col items-center justify-center gap-4">{SC_ArtFaceScan}{SC_ArtThermalCam}</div>
 );
 const SC_ArtUnmanned = (
-  <div className="flex flex-col items-center justify-center gap-2">{SC_ArtDrone}{SC_ArtPatrolRobot}</div>
+  <div className="flex flex-col items-center justify-center gap-7">{SC_ArtDrone}{SC_ArtPatrolRobot}</div>
 );
 
 type StaticStep = {
@@ -2903,7 +2775,7 @@ function PricingStaircase() {
         Steps 1–3 can be purchased online. For Step 4, select <span className="text-yai-blue font-semibold">Ai Server first</span>, then add Admin Ai or Operation Ai if needed. Steps 4–6 are handled by our team.
       </p>
       <p className="mt-1 text-[11px] leading-snug text-slate-500">
-        Photos, cut out from the originals: <a href="https://commons.wikimedia.org/wiki/File:Mac_mini_2024_(cropped).jpg" target="_blank" rel="noopener noreferrer" className="underline">Mac mini</a> by Seasider53, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Nvidia_DGX_Spark_oblique_view_dllu.jpg" target="_blank" rel="noopener noreferrer" className="underline">Nvidia Spark</a> by Daniel Lu, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY-SA 4.0</a>
+        Photos, cut out from the originals: <a href="https://commons.wikimedia.org/wiki/File:Mac_mini_2024_(cropped).jpg" target="_blank" rel="noopener noreferrer" className="underline">Mac mini</a> by Seasider53, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Nvidia_DGX_Spark_oblique_view_dllu.jpg" target="_blank" rel="noopener noreferrer" className="underline">Nvidia Spark</a> by Daniel Lu, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY-SA 4.0</a> · <a href="https://commons.wikimedia.org/w/index.php?curid=165765158" target="_blank" rel="noopener noreferrer" className="underline">Drone</a> by A.BourgeoisP, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Boston_Dynamics_Spot_in_Milan.jpg" target="_blank" rel="noopener noreferrer" className="underline">Robot dog</a> by Saggittarius A, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY-SA 4.0</a>. Face terminal and thermal camera: Ai-made pictures.
       </p>
 
       <ContactInterestModal interest={contactInterest} onClose={() => setContactInterest(null)} />
