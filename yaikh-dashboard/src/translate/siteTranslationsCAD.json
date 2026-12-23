@@ -2805,5 +2805,656 @@
 "Không có đánh giá nào trong 12 tháng này theo bộ lọc.",
 "Walang audit sa 12 buwang ito para sa filter na ito.",
 "Tiada audit dalam 12 bulan ini untuk penapis ini."
+],
+"Audit Schedule": [
+"កាលវិភាគសវនកម្ម",
+"审核日程",
+"Lịch đánh giá",
+"Iskedyul ng audit",
+"Jadual audit"
+],
+"Audit Program": [
+"កម្មវិធីសវនកម្ម",
+"审核计划与结果",
+"Chương trình đánh giá",
+"Programa ng audit",
+"Program audit"
+],
+"When each audit is": [
+"ពេលណាមានសវនកម្មនីមួយៗ",
+"每次审核的时间",
+"Thời gian của từng đợt đánh giá",
+"Kailan ang bawat audit",
+"Bila setiap audit diadakan"
+],
+"Plan, result and corrective actions": [
+"ផែនការ លទ្ធផល និងវិធានការកែតម្រូវ",
+"计划、结果和整改措施",
+"Kế hoạch, kết quả và hành động khắc phục",
+"Plano, resulta at mga pagwawasto",
+"Pelan, keputusan dan tindakan pembetulan"
+],
+"Evidence for each standard": [
+"ភស្តុតាងសម្រាប់ស្តង់ដារនីមួយៗ",
+"每项标准的证据",
+"Bằng chứng cho từng tiêu chuẩn",
+"Ebidensya para sa bawat pamantayan",
+"Bukti bagi setiap piawaian"
+],
+"Upcoming audits": [
+"សវនកម្មខាងមុខ",
+"即将进行的审核",
+"Đánh giá sắp tới",
+"Mga paparating na audit",
+"Audit akan datang"
+],
+"All audits": [
+"សវនកម្មទាំងអស់",
+"全部审核",
+"Tất cả đánh giá",
+"Lahat ng audit",
+"Semua audit"
+],
+"Audits": [
+"សវនកម្ម",
+"审核",
+"Đánh giá",
+"Mga audit",
+"Audit"
+],
+"Findings & CAP": [
+"ការរកឃើញ និង CAP",
+"发现项与 CAP",
+"Phát hiện & CAP",
+"Mga natuklasan at CAP",
+"Penemuan & CAP"
+],
+"Programmes": [
+"កម្មវិធី",
+"审核项目",
+"Chương trình",
+"Mga programa",
+"Program"
+],
+"Open audit": [
+"បើកសវនកម្ម",
+"打开审核",
+"Mở đợt đánh giá",
+"Buksan ang audit",
+"Buka audit"
+],
+"Open in Audit Program": [
+"បើកក្នុងកម្មវិធីសវនកម្ម",
+"在审核计划与结果中打开",
+"Mở trong Chương trình đánh giá",
+"Buksan sa Programa ng audit",
+"Buka dalam Program audit"
+],
+"Blocks this audit": [
+"រារាំងសវនកម្មនេះ",
+"阻碍此次审核",
+"Cản trở đợt đánh giá này",
+"Humaharang sa audit na ito",
+"Menghalang audit ini"
+],
+"missing documents block this audit": [
+"ឯកសារខ្វះរារាំងសវនកម្មនេះ",
+"份缺失文件阻碍此次审核",
+"tài liệu còn thiếu cản trở đợt đánh giá này",
+"kulang na dokumento ang humaharang sa audit na ito",
+"dokumen yang tiada menghalang audit ini"
+],
+"Needed for": [
+"ត្រូវការសម្រាប់",
+"用于",
+"Cần cho",
+"Kailangan para sa",
+"Diperlukan untuk"
+],
+"No missing document": [
+"គ្មានឯកសារខ្វះ",
+"没有缺失文件",
+"Không thiếu tài liệu",
+"Walang kulang na dokumento",
+"Tiada dokumen yang kurang"
+],
+"No audit is planned for this standard.": [
+"មិនមានសវនកម្មគ្រោងសម្រាប់ស្តង់ដារនេះទេ។",
+"此标准没有计划审核。",
+"Chưa có đợt đánh giá nào cho tiêu chuẩn này.",
+"Walang nakaplanong audit para sa pamantayang ito.",
+"Tiada audit dirancang untuk piawaian ini."
+],
+"No audit planned": [
+"មិនទាន់មានសវនកម្មគ្រោង",
+"没有计划审核",
+"Chưa có đánh giá nào",
+"Walang nakaplanong audit",
+"Tiada audit dirancang"
+],
+"No document checklist": [
+"គ្មានបញ្ជីពិនិត្យឯកសារ",
+"没有文件清单",
+"Chưa có danh mục tài liệu",
+"Walang checklist ng dokumento",
+"Tiada senarai semak dokumen"
+],
+"This standard has no document checklist yet. Add its requirements in Control Audit Document › Audit readiness › Add Audit.": [
+"ស្តង់ដារនេះមិនទាន់មានបញ្ជីពិនិត្យឯកសារទេ។ បន្ថែមតម្រូវការក្នុង គ្រប់គ្រងឯកសារសវនកម្ម › ការត្រៀមសវនកម្ម › បន្ថែមសវនកម្ម។",
+"此标准还没有文件清单。请在审核文件管理 › 审核准备度 › 添加审核中添加其要求。",
+"Tiêu chuẩn này chưa có danh mục tài liệu. Hãy thêm yêu cầu trong Kiểm soát tài liệu đánh giá › Mức sẵn sàng › Thêm đánh giá.",
+"Wala pang checklist ng dokumento ang pamantayang ito. Idagdag ang mga kinakailangan sa Control Audit Document › Kahandaan sa audit › Magdagdag ng audit.",
+"Piawaian ini belum ada senarai semak dokumen. Tambah keperluannya di Kawalan Dokumen Audit › Kesediaan audit › Tambah audit."
+],
+"Prepare documents": [
+"រៀបចំឯកសារ",
+"准备文件",
+"Chuẩn bị tài liệu",
+"Ihanda ang mga dokumento",
+"Sediakan dokumen"
+],
+"Audit day": [
+"ថ្ងៃសវនកម្ម",
+"审核日",
+"Ngày đánh giá",
+"Araw ng audit",
+"Hari audit"
+],
+"Findings": [
+"ការរកឃើញ",
+"发现项",
+"Phát hiện",
+"Mga natuklasan",
+"Penemuan"
+],
+"Corrective actions": [
+"វិធានការកែតម្រូវ",
+"整改措施",
+"Hành động khắc phục",
+"Mga pagwawasto",
+"Tindakan pembetulan"
+],
+"Corrective action / evidence": [
+"វិធានការកែតម្រូវ / ភស្តុតាង",
+"整改措施 / 证据",
+"Hành động khắc phục / bằng chứng",
+"Pagwawasto / ebidensya",
+"Tindakan pembetulan / bukti"
+],
+"Planned": [
+"បានគ្រោង",
+"已计划",
+"Đã lên kế hoạch",
+"Nakaplano",
+"Dirancang"
+],
+"Closed": [
+"បានបិទ",
+"已关闭",
+"Đã đóng",
+"Sarado",
+"Ditutup"
+],
+"Cancelled": [
+"បានលុបចោល",
+"已取消",
+"Đã hủy",
+"Kanselado",
+"Dibatalkan"
+],
+"Confirm the date and start preparing": [
+"បញ្ជាក់កាលបរិច្ឆេទ ហើយចាប់ផ្តើមរៀបចំ",
+"确认日期并开始准备",
+"Xác nhận ngày và bắt đầu chuẩn bị",
+"Kumpirmahin ang petsa at simulan ang paghahanda",
+"Sahkan tarikh dan mula bersedia"
+],
+"Plan it again": [
+"គ្រោងម្តងទៀត",
+"重新计划",
+"Lên kế hoạch lại",
+"Iplano muli",
+"Rancang semula"
+],
+"Add document": [
+"បន្ថែមឯកសារ",
+"添加文件",
+"Thêm tài liệu",
+"Magdagdag ng dokumento",
+"Tambah dokumen"
+],
+"Every requirement has a document.": [
+"តម្រូវការទាំងអស់មានឯកសារហើយ។",
+"每项要求都有文件。",
+"Mọi yêu cầu đều đã có tài liệu.",
+"May dokumento ang bawat kinakailangan.",
+"Setiap keperluan mempunyai dokumen."
+],
+"Save the result": [
+"រក្សាទុកលទ្ធផល",
+"保存结果",
+"Lưu kết quả",
+"I-save ang resulta",
+"Simpan keputusan"
+],
+"Score / grade": [
+"ពិន្ទុ / ថ្នាក់",
+"分数 / 等级",
+"Điểm / hạng",
+"Iskor / grado",
+"Skor / gred"
+],
+"The result opens on the audit day": [
+"លទ្ធផលអាចបញ្ចូលបាននៅថ្ងៃសវនកម្ម",
+"审核当天可填写结果",
+"Kết quả mở vào ngày đánh giá",
+"Magbubukas ang resulta sa araw ng audit",
+"Keputusan dibuka pada hari audit"
+],
+"Result saved — the next audit is in the schedule": [
+"បានរក្សាទុកលទ្ធផល — សវនកម្មបន្ទាប់មានក្នុងកាលវិភាគ",
+"结果已保存——下次审核已列入日程",
+"Đã lưu kết quả — đợt đánh giá tiếp theo đã có trong lịch",
+"Na-save ang resulta — nasa iskedyul na ang susunod na audit",
+"Keputusan disimpan — audit seterusnya ada dalam jadual"
+],
+"Save the audit result first, then record what the auditor found.": [
+"រក្សាទុកលទ្ធផលសវនកម្មជាមុនសិន រួចកត់ត្រាអ្វីដែលសវនករបានរកឃើញ។",
+"请先保存审核结果，再记录审核员的发现。",
+"Hãy lưu kết quả đánh giá trước, rồi ghi lại những gì đánh giá viên phát hiện.",
+"I-save muna ang resulta ng audit, saka itala ang nakita ng auditor.",
+"Simpan keputusan audit dahulu, kemudian rekod penemuan juruaudit."
+],
+"What did the auditor find?": [
+"តើសវនកររកឃើញអ្វី?",
+"审核员发现了什么？",
+"Đánh giá viên đã phát hiện gì?",
+"Ano ang nakita ng auditor?",
+"Apakah yang ditemui juruaudit?"
+],
+"Write what the auditor found.": [
+"សូមសរសេរអ្វីដែលសវនករបានរកឃើញ។",
+"请填写审核员的发现。",
+"Hãy ghi điều đánh giá viên phát hiện.",
+"Isulat ang nakita ng auditor.",
+"Tulis penemuan juruaudit."
+],
+"Enter the due date.": [
+"សូមបញ្ចូលថ្ងៃផុតកំណត់។",
+"请输入截止日期。",
+"Nhập hạn hoàn thành.",
+"Ilagay ang takdang petsa.",
+"Masukkan tarikh akhir."
+],
+"Finding added": [
+"បានបន្ថែមការរកឃើញ",
+"已添加发现项",
+"Đã thêm phát hiện",
+"Naidagdag ang natuklasan",
+"Penemuan ditambah"
+],
+"No findings": [
+"គ្មានការរកឃើញ",
+"无发现项",
+"Không có phát hiện",
+"Walang natuklasan",
+"Tiada penemuan"
+],
+"No findings in this audit.": [
+"គ្មានការរកឃើញក្នុងសវនកម្មនេះទេ។",
+"此次审核没有发现项。",
+"Đợt đánh giá này không có phát hiện.",
+"Walang natuklasan sa audit na ito.",
+"Tiada penemuan dalam audit ini."
+],
+"Start work": [
+"ចាប់ផ្តើមធ្វើ",
+"开始整改",
+"Bắt đầu xử lý",
+"Simulan ang gawain",
+"Mula kerja"
+],
+"Ask for verification": [
+"ស្នើសុំផ្ទៀងផ្ទាត់",
+"申请验证",
+"Yêu cầu xác minh",
+"Humiling ng beripikasyon",
+"Minta pengesahan"
+],
+"Close finding": [
+"បិទការរកឃើញ",
+"关闭发现项",
+"Đóng phát hiện",
+"Isara ang natuklasan",
+"Tutup penemuan"
+],
+"Save note": [
+"រក្សាទុកកំណត់ចំណាំ",
+"保存备注",
+"Lưu ghi chú",
+"I-save ang tala",
+"Simpan nota"
+],
+"corrective actions still open": [
+"វិធានការកែតម្រូវនៅបើក",
+"项整改措施尚未关闭",
+"hành động khắc phục còn mở",
+"pagwawasto ang bukas pa",
+"tindakan pembetulan masih terbuka"
+],
+"Close the audit": [
+"បិទសវនកម្ម",
+"关闭审核",
+"Đóng đợt đánh giá",
+"Isara ang audit",
+"Tutup audit"
+],
+"Audit closed": [
+"សវនកម្មបានបិទ",
+"审核已关闭",
+"Đã đóng đợt đánh giá",
+"Sarado na ang audit",
+"Audit ditutup"
+],
+"findings closed": [
+"ការរកឃើញបានបិទ",
+"项发现已关闭",
+"phát hiện đã đóng",
+"natuklasang naisara",
+"penemuan ditutup"
+],
+"Reopen": [
+"បើកឡើងវិញ",
+"重新打开",
+"Mở lại",
+"Buksan muli",
+"Buka semula"
+],
+"An audit closes when its result is saved and every corrective action is closed.": [
+"សវនកម្មអាចបិទបាន នៅពេលលទ្ធផលត្រូវបានរក្សាទុក ហើយវិធានការកែតម្រូវទាំងអស់បានបិទ។",
+"保存结果并关闭所有整改措施后，审核才会关闭。",
+"Đợt đánh giá được đóng khi đã lưu kết quả và mọi hành động khắc phục đã đóng.",
+"Nagsasara ang audit kapag na-save na ang resulta at sarado na ang lahat ng pagwawasto.",
+"Audit ditutup apabila keputusan disimpan dan semua tindakan pembetulan ditutup."
+],
+"open CAP": [
+"CAP នៅបើក",
+"项未关闭 CAP",
+"CAP đang mở",
+"bukas na CAP",
+"CAP terbuka"
+],
+"No notes yet.": [
+"មិនទាន់មានកំណត់ចំណាំទេ។",
+"暂无备注。",
+"Chưa có ghi chú.",
+"Wala pang tala.",
+"Belum ada nota."
+],
+"Audit name (optional)": [
+"ឈ្មោះសវនកម្ម (ស្រេចចិត្ត)",
+"审核名称（可选）",
+"Tên đợt đánh giá (tùy chọn)",
+"Pangalan ng audit (opsyonal)",
+"Nama audit (pilihan)"
+],
+"Fire safety pre-check": [
+"ពិនិត្យសុវត្ថិភាពអគ្គិភ័យជាមុន",
+"消防安全预检",
+"Kiểm tra trước an toàn cháy",
+"Paunang tsek sa kaligtasan sa sunog",
+"Pra-semakan keselamatan kebakaran"
+],
+"Compliance team": [
+"ក្រុមអនុលោមភាព",
+"合规团队",
+"Nhóm tuân thủ",
+"Pangkat ng compliance",
+"Pasukan pematuhan"
+],
+"Auditor Firm 1": [
+"ក្រុមហ៊ុនសវនកម្ម 1",
+"审核机构 1",
+"Tổ chức đánh giá 1",
+"Auditor Firm 1",
+"Firma Audit 1"
+],
+"Audit added to the schedule": [
+"បានបន្ថែមសវនកម្មទៅក្នុងកាលវិភាគ",
+"审核已加入日程",
+"Đã thêm đánh giá vào lịch",
+"Naidagdag ang audit sa iskedyul",
+"Audit ditambah ke jadual"
+],
+"This removes it from the schedule and the audit program.": [
+"វានឹងត្រូវដកចេញពីកាលវិភាគ និងកម្មវិធីសវនកម្ម។",
+"将从日程和审核计划中移除。",
+"Thao tác này xóa khỏi lịch và chương trình đánh giá.",
+"Aalisin ito sa iskedyul at sa programa ng audit.",
+"Ini akan dibuang daripada jadual dan program audit."
+],
+"findings stay in Findings & CAP without an audit.": [
+"ការរកឃើញនៅតែមានក្នុង ការរកឃើញ និង CAP ដោយគ្មានសវនកម្ម។",
+"项发现会保留在“发现项与 CAP”中，但不再关联审核。",
+"phát hiện vẫn ở mục Phát hiện & CAP nhưng không gắn với đợt đánh giá.",
+"natuklasan ang mananatili sa Mga natuklasan at CAP nang walang audit.",
+"penemuan kekal dalam Penemuan & CAP tanpa audit."
+],
+"Previous 12 months": [
+"12 ខែមុន",
+"前 12 个月",
+"12 tháng trước",
+"Nakaraang 12 buwan",
+"12 bulan sebelumnya"
+],
+"Next 12 months": [
+"12 ខែបន្ទាប់",
+"后 12 个月",
+"12 tháng tới",
+"Susunod na 12 buwan",
+"12 bulan seterusnya"
+],
+"Click an audit to edit it, or drag it to another day or month": [
+"ចុចលើសវនកម្មដើម្បីកែ ឬអូសវាទៅថ្ងៃ ឬខែផ្សេង",
+"点击审核可编辑，或拖到其他日期或月份",
+"Bấm vào đợt đánh giá để sửa, hoặc kéo sang ngày hay tháng khác",
+"I-click ang audit para i-edit, o i-drag sa ibang araw o buwan",
+"Klik audit untuk mengedit, atau seret ke hari atau bulan lain"
+],
+"Every month": [
+"រៀងរាល់ខែ",
+"每月",
+"Mỗi tháng",
+"Bawat buwan",
+"Setiap bulan"
+],
+"Every 3 months": [
+"រៀងរាល់ 3 ខែ",
+"每 3 个月",
+"Mỗi 3 tháng",
+"Bawat 3 buwan",
+"Setiap 3 bulan"
+],
+"Supply-chain security": [
+"សន្តិសុខខ្សែសង្វាក់ផ្គត់ផ្គង់",
+"供应链安全",
+"An ninh chuỗi cung ứng",
+"Seguridad ng supply chain",
+"Keselamatan rantaian bekalan"
+],
+"Chemical safety": [
+"សុវត្ថិភាពសារធាតុគីមី",
+"化学品安全",
+"An toàn hóa chất",
+"Kaligtasan sa kemikal",
+"Keselamatan bahan kimia"
+],
+"by": [
+"ត្រឹម",
+"截止",
+"trước",
+"bago ang",
+"sebelum"
+],
+"Show less": [
+"បង្ហាញតិច",
+"收起",
+"Thu gọn",
+"Ipakita ang mas kaunti",
+"Tunjuk kurang"
+],
+"No audit linked": [
+"មិនបានភ្ជាប់សវនកម្ម",
+"未关联审核",
+"Chưa gắn đợt đánh giá",
+"Walang nakaugnay na audit",
+"Tiada audit dipautkan"
+],
+"One line per standard — the last and next audit come from Audit Schedule": [
+"មួយជួរក្នុងមួយស្តង់ដារ — សវនកម្មចុងក្រោយ និងបន្ទាប់យកពីកាលវិភាគសវនកម្ម",
+"每项标准一行——上次和下次审核来自审核日程",
+"Mỗi tiêu chuẩn một dòng — lần đánh giá trước và sau lấy từ Lịch đánh giá",
+"Isang linya bawat pamantayan — galing sa Iskedyul ng audit ang huli at susunod na audit",
+"Satu baris setiap piawaian — audit terakhir dan seterusnya daripada Jadual audit"
+],
+"When every audit is: add, move or repeat it. The result and the evidence follow the same audit.": [
+"ពេលណាមានសវនកម្ម៖ បន្ថែម ប្តូរថ្ងៃ ឬធ្វើម្តងទៀត។ លទ្ធផល និងភស្តុតាងភ្ជាប់នឹងសវនកម្មដដែល។",
+"每次审核的时间：可添加、移动或重复。结果和证据都跟随同一次审核。",
+"Thời gian của mọi đợt đánh giá: thêm, dời hoặc lặp lại. Kết quả và bằng chứng đi theo cùng một đợt.",
+"Kailan ang bawat audit: magdagdag, ilipat o ulitin. Sumusunod sa parehong audit ang resulta at ebidensya.",
+"Bila setiap audit: tambah, alih atau ulang. Keputusan dan bukti mengikut audit yang sama."
+],
+"One audit at a time, from planned to closed: documents, result, findings and corrective actions.": [
+"សវនកម្មម្តងមួយ ពីគ្រោងរហូតដល់បិទ៖ ឯកសារ លទ្ធផល ការរកឃើញ និងវិធានការកែតម្រូវ។",
+"逐次审核，从计划到关闭：文件、结果、发现项和整改措施。",
+"Từng đợt đánh giá, từ kế hoạch đến khi đóng: tài liệu, kết quả, phát hiện và hành động khắc phục.",
+"Isang audit sa bawat pagkakataon, mula plano hanggang sarado: dokumento, resulta, natuklasan at pagwawasto.",
+"Satu audit pada satu masa, dari dirancang hingga ditutup: dokumen, keputusan, penemuan dan tindakan pembetulan."
+],
+"Document library sorted by standard, audit evidence readiness, factory ↔ auditor communication, and which audit each missing document blocks.": [
+"បណ្ណាល័យឯកសារតាមស្តង់ដារ ការត្រៀមភស្តុតាងសវនកម្ម ការទំនាក់ទំនងរោងចក្រ ↔ សវនករ និងសវនកម្មដែលឯកសារខ្វះនីមួយៗរារាំង។",
+"按标准分类的文件库、审核证据准备度、工厂 ↔ 审核员沟通，以及每份缺失文件阻碍的审核。",
+"Thư viện tài liệu theo tiêu chuẩn, mức sẵn sàng bằng chứng, trao đổi nhà máy ↔ đánh giá viên, và đợt đánh giá mà mỗi tài liệu thiếu đang cản trở.",
+"Aklatan ng dokumento ayon sa pamantayan, kahandaan ng ebidensya, komunikasyon ng pabrika ↔ auditor, at kung aling audit ang hinaharang ng bawat kulang na dokumento.",
+"Pustaka dokumen mengikut piawaian, kesediaan bukti audit, komunikasi kilang ↔ juruaudit, dan audit yang dihalang oleh setiap dokumen yang tiada."
+],
+"Audits in the next 60 days: audits in Audit Schedule dated from today to 60 days ahead that are not finished or cancelled.": [
+"សវនកម្មក្នុង 60 ថ្ងៃខាងមុខ៖ សវនកម្មក្នុងកាលវិភាគសវនកម្ម ចាប់ពីថ្ងៃនេះដល់ 60 ថ្ងៃ ដែលមិនទាន់ចប់ ឬលុបចោល។",
+"未来 60 天的审核：审核日程中从今天起 60 天内、尚未完成或取消的审核。",
+"Đánh giá trong 60 ngày tới: các đợt trong Lịch đánh giá từ hôm nay đến 60 ngày tới, chưa xong và chưa hủy.",
+"Mga audit sa susunod na 60 araw: mga audit sa Iskedyul mula ngayon hanggang 60 araw na hindi pa tapos o kanselado.",
+"Audit dalam 60 hari akan datang: audit dalam Jadual audit dari hari ini hingga 60 hari yang belum selesai atau dibatalkan."
+],
+"overdue audits": [
+"សវនកម្មហួសកំណត់",
+"逾期审核",
+"đánh giá quá hạn",
+"audit na lampas na",
+"audit lewat"
+],
+"overdue corrective actions": [
+"វិធានការកែតម្រូវហួសកំណត់",
+"逾期整改措施",
+"hành động khắc phục quá hạn",
+"pagwawastong lampas na",
+"tindakan pembetulan lewat"
+],
+"expired certificates": [
+"វិញ្ញាបនបត្រផុតកំណត់",
+"过期证书",
+"chứng chỉ hết hạn",
+"expired na sertipiko",
+"sijil tamat tempoh"
+],
+"legal gaps": [
+"ចន្លោះខ្វះខាតផ្នែកច្បាប់",
+"法规差距",
+"thiếu sót pháp lý",
+"kakulangang legal",
+"jurang undang-undang"
+],
+"overdue inspections": [
+"ការត្រួតពិនិត្យហួសកំណត់",
+"逾期检查",
+"kiểm tra quá hạn",
+"inspeksyong lampas na",
+"pemeriksaan lewat"
+],
+"visit reports missing": [
+"របាយការណ៍ទស្សនកិច្ចខ្វះ",
+"份访问报告缺失",
+"báo cáo thăm còn thiếu",
+"kulang na ulat ng pagbisita",
+"laporan lawatan tiada"
+],
+"open findings (CAP)": [
+"ការរកឃើញនៅបើក (CAP)",
+"未关闭发现项（CAP）",
+"phát hiện đang mở (CAP)",
+"bukas na natuklasan (CAP)",
+"penemuan terbuka (CAP)"
+],
+"Audit in 30 days": [
+"សវនកម្មក្នុង 30 ថ្ងៃ",
+"30 天内审核",
+"Đánh giá trong 30 ngày",
+"Audit sa loob ng 30 araw",
+"Audit dalam 30 hari"
+],
+"Audit every (months)": [
+"សវនកម្មរៀងរាល់ (ខែ)",
+"审核间隔（月）",
+"Chu kỳ đánh giá (tháng)",
+"Audit bawat (buwan)",
+"Audit setiap (bulan)"
+],
+"open → in progress → awaiting verification → closed": [
+"បើក → កំពុងធ្វើ → រង់ចាំផ្ទៀងផ្ទាត់ → បិទ",
+"未开始 → 进行中 → 待验证 → 已关闭",
+"mở → đang xử lý → chờ xác minh → đã đóng",
+"bukas → ginagawa → naghihintay ng beripikasyon → sarado",
+"terbuka → sedang dibuat → menunggu pengesahan → ditutup"
+],
+"Audit programme": [
+"កម្មវិធីសវនកម្មតាមស្តង់ដារ",
+"审核项目",
+"Chương trình đánh giá theo tiêu chuẩn",
+"Programa ng audit bawat pamantayan",
+"Program audit mengikut piawaian"
+],
+"Major": [
+"ធ្ងន់ធ្ងរ",
+"严重",
+"Nghiêm trọng",
+"Malubha",
+"Besar"
+],
+"Minor": [
+"ស្រាល",
+"轻微",
+"Nhỏ",
+"Maliit",
+"Kecil"
+],
+"Upcoming": [
+"ខាងមុខ",
+"即将到来",
+"Sắp tới",
+"Paparating",
+"Akan datang"
+],
+"Expand": [
+"ពង្រីក",
+"展开",
+"Mở rộng",
+"Palawakin",
+"Kembangkan"
+],
+"Collapse": [
+"បង្រួម",
+"收起",
+"Thu gọn",
+"Paliitin",
+"Kuncupkan"
 ]
 }

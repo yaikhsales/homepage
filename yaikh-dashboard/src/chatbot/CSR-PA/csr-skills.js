@@ -12,8 +12,8 @@
 import { BASE, getJ, localizeLabels } from "../pa-skill-kit";
 import { tr, csrLang } from "./csr-i18n";
 import { plantFacts, PARAMS, SOURCES, KH, limitText, show } from "../../csr/waterFacts";
-import { readiness as auditReadiness, priorityActions, PROBLEM } from "../../csr/auditReadiness";
-// Control Audit Document › Audit program (kind audit_sched) comes through R.sch — the same rows the tab shows.
+import { readiness as auditReadiness, auditFigures, auditTitle, stdName, priorityActions, PROBLEM } from "../../csr/auditReadiness";
+// Audits (kind audit_sched) come through auditFigures / R.sch — the same rows and figures as the Compliance pages.
 
 const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const num = (v, dd = 0) => (typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: dd }) : v == null || v === "" ? "—" : String(v));
@@ -29,15 +29,12 @@ async function compliance() {
   const items = r?.ok ? r.items || [] : [];
   const t = r?.today || new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
   const k = (kind) => items.filter((x) => x.kind === kind);
-  const audits = k("audit"), progs = k("program"), finds = k("finding"), certs = k("certificate"), legal = k("legal"), mins = k("ministry"), insp = k("inspection"), visits = k("visit"), events = k("event");
-  const upcoming = audits.filter((a) => !["Completed", "Cancelled"].includes(a.status) && a.date && days(t, a.date) >= 0).sort((a, b) => a.date.localeCompare(b.date));
-  const openF = finds.filter((f) => f.status !== "Closed").sort((a, b) => (a.due || "").localeCompare(b.due || ""));
+  const A = auditFigures(items, t); // the same audit figures as the Compliance pages
+  const certs = k("certificate"), legal = k("legal"), mins = k("ministry"), insp = k("inspection"), visits = k("visit"), events = k("event");
   const doneMonth = insp.filter((i) => sameMonth(i.last, t));
   return {
     ok: !!r?.ok, t, year: t.slice(0, 4), month: t.slice(0, 7),
-    audits, upcoming, in60: upcoming.filter((a) => days(t, a.date) <= 60), auditsYear: audits.filter((a) => (a.date || "").startsWith(t.slice(0, 4))),
-    progs, progLate: progs.filter((p) => p.next_audit && days(t, p.next_audit) < 0),
-    openF, findLate: openF.filter((f) => f.due && days(t, f.due) < 0), findAwait: openF.filter((f) => f.status === "Awaiting verification"),
+    ...A, year: t.slice(0, 4),
     certs, expired: certs.filter((c) => certStatus(c, t) === "Expired"), expiring: certs.filter((c) => certStatus(c, t) === "Expiring").sort((a, b) => a.expires.localeCompare(b.expires)),
     renew60: certs.filter((c) => c.expires && days(t, c.expires) >= 0 && days(t, c.expires) <= 60).sort((a, b) => a.expires.localeCompare(b.expires)),
     legal, legalOpen: legal.filter((l) => l.applicability !== "Not applicable" && l.evaluation !== "Compliant"), legalGaps: legal.filter((l) => l.evaluation === "Gap"), legalNE: legal.filter((l) => l.evaluation === "Not evaluated"),
@@ -72,7 +69,7 @@ const SK = {
     const nx = c.upcoming[0];
     return { text: [
       `🛡️ **${tr(L, "ovTitle", { d: c.t })}**`,
-      `• ${tr(L, "ovAud", { n: c.in60.length })}${nx ? ` · ${tr(L, "ovAudNext", { title: nx.title, brand: nx.brand || "—", date: nx.date, d: days(c.t, nx.date) })}` : ""}`,
+      `• ${tr(L, "ovAud", { n: c.in60.length })}${nx ? ` · ${tr(L, "ovAudNext", { title: auditTitle(nx), brand: nx.brand || nx.owner || "—", date: nx.date, d: nx.days })}` : ""}`,
       `• ${tr(L, "ovCap", { n: c.openF.length, late: c.findLate.length, aw: c.findAwait.length })}`,
       `• ${tr(L, "ovCert", { n: c.expired.length + c.expiring.length, x: c.expired.length, e: c.expiring.length })}`,
       `• ${tr(L, "ovInsp", { m: c.month, n: c.doneMonth.length, late: c.inspLate.length, f: c.failedItems })}`,
@@ -95,28 +92,29 @@ const SK = {
     const c = await compliance();
     const nx = c.upcoming[0];
     const head = `🗓️ **${tr(L, "audTitle", { n: c.in60.length, y: c.year, yn: c.auditsYear.length })}**`;
-    const next = nx ? tr(L, "audNext", { title: nx.title, brand: nx.brand || "—", scheme: nx.scheme || "—", date: nx.date, d: days(c.t, nx.date), auditor: nx.auditor || "—", status: nx.status }) : tr(L, "audNone");
-    const up = c.upcoming.slice(1).map((a) => `${a.date} · ${a.title} · ${a.brand || "—"} · ${a.scheme} · ${a.status}`);
+    const next = nx ? tr(L, "audNext", { title: auditTitle(nx), brand: nx.brand || "—", scheme: stdName(nx.std), date: nx.date, d: nx.days, auditor: nx.auditor || "—", status: nx.st }) : tr(L, "audNone");
+    const up = c.upcoming.slice(1).map((a) => `${a.date} · ${auditTitle(a)} · ${stdName(a.std)} · ${a.st}`);
     return { text: `${head}\n${next}${up.length ? `\n\n${tr(L, "audUp")}:\n${bullets(L, up, 6)}` : ""}`, fn: "Audit Schedule", path: `${C}/audit-schedule` };
   },
   async auditAction(L) {
     const c = await compliance();
-    const xs = [...c.progLate.map((p) => `${p.name} · ${tr(L, "next")} ${p.next_audit} (${tr(L, "overdueBy", { n: -days(c.t, p.next_audit) })}) · ${p.owner}`),
+    const xs = [...c.overdue.map((a) => `${auditTitle(a)} · ${a.date} (${tr(L, "overdueBy", { n: -days(c.t, a.end_date || a.date) })}) · ${a.owner || "—"}`),
       ...c.findLate.map((f) => `${f.ref} · ${clip(f.finding, 70)} · ${f.severity} · ${tr(L, "due")} ${f.due} (${tr(L, "overdueBy", { n: -days(c.t, f.due) })}) · ${f.owner}`)];
     const nx = c.upcoming[0];
-    return { text: `🗂️ **${tr(L, "audAction", { n: xs.length, p: c.progLate.length, c: c.findLate.length })}**\n${bullets(L, xs)}${nx ? `\n\n${tr(L, "audNext", { title: nx.title, brand: nx.brand || "—", scheme: nx.scheme || "—", date: nx.date, d: days(c.t, nx.date), auditor: nx.auditor || "—", status: nx.status })}` : ""}`, fn: "Audit Program", path: `${C}/audit-program` };
+    return { text: `🗂️ **${tr(L, "audAction", { n: xs.length, p: c.overdue.length, c: c.findLate.length })}**\n${bullets(L, xs)}${nx ? `\n\n${tr(L, "audNext", { title: auditTitle(nx), brand: nx.brand || "—", scheme: stdName(nx.std), date: nx.date, d: nx.days, auditor: nx.auditor || "—", status: nx.st })}` : ""}`, fn: "Audit Program", path: `${C}/audit-program` };
   },
   async programs(L) {
     const c = await compliance();
-    const late = (p) => p.next_audit && days(c.t, p.next_audit) < 0;
-    const xs = c.progs.map((p) => `${late(p) ? "🔴 " : ""}${p.name} · ${p.scheme} · ${tr(L, "next")} ${p.next_audit || "—"}${late(p) ? ` (${tr(L, "overdueBy", { n: -days(c.t, p.next_audit) })})` : ""} · ${p.owner}`);
-    return { text: `📋 **${tr(L, "progTitle", { n: c.progs.length, late: c.progLate.length })}**\n${bullets(L, xs, 10)}`, fn: "Audit Program", path: `${C}/audit-program` };
+    const xs = c.progs.map((p) => `${p.late.length ? "🔴 " : ""}${p.name} · ${stdName(p.std)} · ${tr(L, "next")} ${p.next?.date || "—"}${p.late.length ? ` (${tr(L, "overdueBy", { n: -days(c.t, p.next.end_date || p.next.date) })})` : ""} · ${p.owner}`);
+    return { text: `📋 **${tr(L, "progTitle", { n: c.progs.length, late: c.progLate.length })}**\n${bullets(L, xs, 10)}`, fn: "Audit Program", path: `${C}/audit-program?view=programmes` };
   },
-  async caps(L) {
+  async caps(L, q) {
     const c = await compliance();
+    const std = stdIn(q); const mine = std ? c.audits.filter((a) => a.std === std).flatMap((a) => a.finds) : [];
+    if (mine.length) return { text: `🛠️ **${stdName(std)} · ${tr(L, "apCaps")}: ${mine.length} · ${tr(L, "apOpenCap", { n: mine.filter((f) => f.status !== "Closed").length })}**\n${bullets(L, mine.map((f) => `${f.status === "Closed" ? "✅ " : ""}${f.ref} · ${clip(f.finding, 70)} · ${f.severity} · ${f.status} · ${tr(L, "owner")} ${f.owner || "—"} · ${tr(L, "due")} ${f.due || "—"}`), 10)}`, fn: "Audit Program · CAP", path: `${C}/audit-program?view=findings` };
     const late = (f) => f.due && days(c.t, f.due) < 0;
     const xs = c.openF.map((f) => `${late(f) ? "🔴 " : ""}${f.ref} · ${clip(f.finding, 70)} · ${f.severity} · ${tr(L, "owner")} ${f.owner} · ${tr(L, "due")} ${f.due || "—"}${late(f) ? ` (${tr(L, "overdueBy", { n: -days(c.t, f.due) })})` : ""} · ${f.status}`);
-    return { text: `🛠️ **${tr(L, "capTitle", { n: c.openF.length, late: c.findLate.length, aw: c.findAwait.length })}**\n${bullets(L, xs, 10)}`, fn: "Audit Program · CAP", path: `${C}/audit-program` };
+    return { text: `🛠️ **${tr(L, "capTitle", { n: c.openF.length, late: c.findLate.length, aw: c.findAwait.length })}**\n${bullets(L, xs, 10)}`, fn: "Audit Program · CAP", path: `${C}/audit-program?view=findings` };
   },
   async inspections(L, q) {
     const c = await compliance();
@@ -260,25 +258,25 @@ const SK = {
     const rows = R.audits.map((x) => `${x.k} ${x.pct}% (${x.complete}/${x.total}) · ${tr(L, "adRow", { m: x.missing, w: x.work })}`);
     return { text: `📁 **${tr(L, "adTitle", { p: R.pct, c: R.complete, n: R.total })}**\n• ${tr(L, "adAll", { m: R.missing, o: R.outOfDateDocs.length, d: R.docs.length, u: R.uncategorised.length })}\n\n${bullets(L, rows, 12)}`, fn: "Control Audit Document", path: `${C}/audit-documents?tab=readiness` };
   },
-  /* Control Audit Document › Audit program — "when is the next audit", "what's due for WRAP audit" */
+  /* Audit Schedule / Audit Program — "when is the next audit", "what's due for WRAP audit", with the step and open CAPs */
   async auditProg(L, q) {
-    const c = await compliance(); const r = await getJ("/api/compliance", 30e3);
-    const R = auditReadiness(r?.ok ? r.items || [] : [], c.t);
+    const r = await getJ("/api/compliance", 30e3); const t = r?.today || new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    const R = auditReadiness(r?.ok ? r.items || [] : [], t);
     const S = R.sch; const s = stdIn(q);
-    const rd = (k) => R.audits.find((a) => a.k === k);
-    const row = (x) => `${x.date}${x.end_date && x.end_date !== x.date ? `→${x.end_date}` : ""} · ${x.std} · ${x.type} · ${x.auditor || "—"} · ${x.st}${x.st === "Overdue" ? ` (${tr(L, "overdueBy", { n: -x.days })})` : x.st !== "Done" ? ` (${tr(L, "inDays", { n: x.days })})` : ""}`;
-    const ready = (k) => { const a = rd(k); return a ? tr(L, "apReady", { s: k, p: a.pct, m: a.missing, w: a.work }) : ""; };
-    const path = `${C}/audit-documents?tab=program`;
+    const step = (x) => tr(L, `st_${x.step}`);
+    const row = (x) => `${x.date}${x.end_date && x.end_date !== x.date ? `→${x.end_date}` : ""} · ${auditTitle(x)}${x.title ? ` (${stdName(x.std)})` : ""} · ${step(x)}${x.st === "Overdue" ? ` (${tr(L, "overdueBy", { n: -days(t, x.end_date || x.date) })})` : ["Done", "Closed", "Cancelled"].includes(x.st) ? "" : ` (${tr(L, "inDays", { n: Math.max(0, x.days) })})`}${x.openF.length ? ` · ${tr(L, "apOpenCap", { n: x.openF.length })}` : ""}`;
+    const ready = (x) => (x?.rd ? tr(L, "apReady", { s: stdName(x.std), p: x.rd.pct, m: x.rd.missing, w: x.rd.work }) : "");
+    const head = (x, k) => tr(L, k, { s: stdName(x.std), type: x.type, date: x.date, d: Math.max(0, x.days), auditor: x.auditor || "—", st: step(x) });
+    const one = (x) => ({ fn: "Audit Program", path: `${C}/audit-program?audit=${encodeURIComponent(x.id)}` });
     if (s) {
       const xs = S.rows.filter((x) => x.std === s);
       const nx = S.upcoming.find((x) => x.std === s); const late = xs.filter((x) => x.st === "Overdue");
-      const head = nx ? tr(L, "apStdNext", { s, type: nx.type, date: nx.date, d: nx.days, auditor: nx.auditor || "—", st: nx.st }) : tr(L, "apStdNone", { s });
-      return { text: `🗓️ **${head}**\n${ready(s) ? `• ${ready(s)}\n` : ""}${late.length ? `• ${tr(L, "apLate", { n: late.length })}\n` : ""}\n${tr(L, "apAll", { s })}:\n${bullets(L, xs.map(row), 8)}`, fn: "Audit program", path: `${path}` };
+      const caps = xs.flatMap((x) => x.finds).map((f) => `${f.ref} · ${clip(f.finding, 70)} · ${f.severity} · ${f.status}`);
+      return { text: `🗓️ **${nx ? head(nx, "apStdNext") : tr(L, "apStdNone", { s: stdName(s) })}**\n${ready(nx || xs.find((x) => x.rd)) ? `• ${ready(nx || xs.find((x) => x.rd))}\n` : ""}${late.length ? `• ${tr(L, "apLate", { n: late.length })}\n` : ""}\n${tr(L, "apAll", { s: stdName(s) })}:\n${bullets(L, [...xs].reverse().map(row), 8)}${caps.length ? `\n\n${tr(L, "apCaps")}:\n${bullets(L, caps, 6)}` : ""}`, ...(nx ? one(nx) : { fn: "Audit Program", path: `${C}/audit-program` }) };
     }
     const nx = S.next;
-    const head = nx ? tr(L, "apNext", { s: nx.std, type: nx.type, date: nx.date, d: nx.days, auditor: nx.auditor || "—", st: nx.st }) : tr(L, "apNone");
     const up = S.upcoming.filter((x) => x !== nx && x.days <= 90).map(row);
-    return { text: `🗓️ **${head}**\n${nx && ready(nx.std) ? `• ${ready(nx.std)}\n` : ""}• ${tr(L, "apKpi", { d30: S.due30.length, late: S.overdue.length, n: S.rows.length })}${S.overdue.length ? `\n\n${tr(L, "apLateList")}:\n${bullets(L, S.overdue.map(row), 5)}` : ""}${up.length ? `\n\n${tr(L, "apUp")}:\n${bullets(L, up, 6)}` : ""}`, fn: "Audit program", path };
+    return { text: `🗓️ **${nx ? head(nx, "apNext") : tr(L, "apNone")}**\n${ready(nx) ? `• ${ready(nx)}\n` : ""}• ${tr(L, "apKpi", { d30: S.due30.length, late: S.overdue.length, n: S.rows.length })}${S.overdue.length ? `\n\n${tr(L, "apLateList")}:\n${bullets(L, S.overdue.map(row), 5)}` : ""}${up.length ? `\n\n${tr(L, "apUp")}:\n${bullets(L, up, 6)}` : ""}`, fn: "Audit Schedule", path: `${C}/audit-schedule` };
   },
   async adMissing(L, q) {
     const c = await compliance(); const r = await getJ("/api/compliance", 30e3);
@@ -304,7 +302,7 @@ const SK = {
   },
 };
 
-const stdIn = (q) => { const t = String(q || "").toLowerCase(); const m = t.match(/\b(gmp|ilo|wrap|bsci|grs|higg|bpaf)\b|(?:iso ?)?(9001|14001|45001)/); return m ? (m[1] ? m[1].toUpperCase() : `ISO ${m[2]}`) : ""; };
+const stdIn = (q) => { const t = String(q || "").toLowerCase(); if (/c-?tpat/.test(t)) return "C-TPAT"; if (/oeko/.test(t)) return "OEKO-TEX"; if (/fslm/.test(t)) return "FSLM"; if (/\b6s\b/.test(t)) return "6S"; const m = t.match(/\b(gmp|ilo|wrap|bsci|grs|higg|bpaf)\b|(?:iso ?)?(9001|14001|45001)/); return m ? (m[1] ? m[1].toUpperCase() : `ISO ${m[2]}`) : ""; };
 
 /* Question → skill. Words in English, Khmer, Chinese, Vietnamese, Tagalog and Malay; the first match wins. */
 const ROUTES = [
@@ -314,11 +312,11 @@ const ROUTES = [
   ["adOutDocs", /(out.?of.?date|outdated|expired|old) (documents?|docs?|files?|evidence)|documents? (are |is )?out of date|ឯកសារ.*(ហួស|ផុត)|过期(的)?(文件|文档|证据)|(tài liệu|hồ sơ).*(hết hạn|quá hạn|cũ)|(lumang|expired na) (dokumento|file)|dokumen.*(lapuk|tamat|luput)/],
   ["adMissing", /missing evidence|no evidence|without evidence|evidence (is )?missing|no attachment|ខ្វះភស្តុតាង|គ្មានភស្តុតាង|缺(少)?证据|无证据|没有证据|thiếu bằng chứng|chưa có bằng chứng|walang ebidensya|kulang.{0,12}ebidensya|tiada bukti|kurang bukti/],
   ["adReady", /readiness|evidence|audit doc|document library|control audit|ready for (the |an )?audit|audit ready|ការត្រៀម|ភស្តុតាង|准备度|就绪|证据|文件库|审核文件|sẵn sàng|bằng chứng|kahandaan|ebidensya|kesediaan|bukti/],
+  ["caps", /\bcaps?\b|corrective|finding|non.?conform|ការរកឃើញ|កែតម្រូវ|纠正|整改|发现项|khắc phục|phát hiện|pagwawasto|natuklasan|pembetulan|penemuan/],
   ["questionBank", /question bank|digital audit|\bwrap\b|bsci|higg|\bilo\b|\bgmp\b|ធនាគារសំណួរ|题库|ngân hàng câu hỏi|bank soalan/],
   ["sixS", /\b[5-8]s\b|housekeeping|សណ្តាប់ធ្នាប់|整理整顿|vệ sinh công nghiệp|kalinisan|kebersihan/],
   ["calendar", /calendar|renewals? (in|within|next|due)|ប្រតិទិន|日历|日程|lịch tuân thủ|kalendaryo|kalendar/],
   ["certificates", /certif|permit|licen[cs]e|expir|renew|វិញ្ញាបនបត្រ|អាជ្ញាប័ណ្ណ|លិខិតអនុញ្ញាត|ផុតកំណត់|证书|许可|执照|到期|过期|续期|chứng nhận|chứng chỉ|giấy phép|hết hạn|gia hạn|sertipiko|permiso|lisensya|sijil|lesen|tamat|luput|pembaharuan/],
-  ["caps", /\bcaps?\b|corrective|finding|non.?conform|ការរកឃើញ|កែតម្រូវ|纠正|整改|发现项|khắc phục|phát hiện|pagwawasto|natuklasan|pembetulan|penemuan/],
   ["programs", /program/],
   ["inspections", /inspect|ការត្រួតពិនិត្យ|ត្រួតពិនិត្យ|检查|巡检|kiểm tra|inspeksyon|pemeriksaan/],
   ["visits", /visit|\bvip\b|ទស្សនា|来访|参观|访问|chuyến thăm|đến thăm|bisita|lawatan/],

@@ -2,7 +2,8 @@
 // view, edit, delete of other function"). Layout after the Compliance V2 screen: a left sidebar (4 areas ·
 // 11 functions, search, alert badges), an Overview (company card, 4 KPI cards, 4 area cards with a count per
 // function) and one working page per function with add / view / edit / delete.
-//   Audit Management  — Audit Schedule · Audit Program (+ findings / CAP)
+//   Audit Management  — Audit Schedule (when) · Audit Program (plan, result, findings / CAP) · Control Audit Document
+//                       (evidence): one set of audit records, see AuditFlow.js
 //   Legal & Other     — Compliance Certificates · Legal Register · Ministry / Supplier · Compliance Calendar
 //   Inspection        — Inspection Dashboard · Health & Safety · Environment · Technical ("Do inspection")
 //   Factory Visit     — Visit Details
@@ -11,14 +12,18 @@
 // Overview is computed here from those records, so it moves as soon as a record is added, edited or deleted
 // (optimistic: the page changes first, the server follows; a failed save puts it back and says so).
 import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ShieldCheck, ClipboardCheck, ClipboardList, Scale, Landmark, CalendarDays, Gauge, HeartPulse, Leaf, Wrench, Building2, Search,
   Plus, Eye, Pencil, Trash2, X, ChevronRight, ChevronDown, ChevronLeft, ChevronsLeft, Home, Award, AlertTriangle, CheckCircle2,
   BookOpen, RefreshCw, ListChecks, Factory, FolderOpen,
 } from "lucide-react";
 import AuditDocs from "./AuditDocs";
-import { readiness as auditReadiness, stdOf } from "./auditReadiness";
+import { readiness as auditReadiness, auditFigures, auditTitle, stdName, FOLDER_ORDER, EXTRA_STDS } from "./auditReadiness";
+import { AuditSchedule, AuditPlan, openAudit } from "./AuditFlow";
+import { AuditName } from "./auditUi";
+import { translateSiteText } from "../translate/siteText";
+import { useTranslation } from "../translate/TranslationContext";
 import { NavCover, useScreenTop } from "../components/ScreenTop";
 
 // ───────────────────────────── store (one load, shared by every page) ─────────────────────────────
@@ -106,7 +111,6 @@ const fmtShort = (s) => { if (!s) return "—"; const [, m, d] = s.split("-"); r
 const addDays = (s, n) => { const d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const FREQ_DAYS = { Weekly: 7, Monthly: 30, Quarterly: 90, "Half-yearly": 182, Yearly: 365 };
 const certStatus = (r, t) => (!r.expires ? "No expiry" : days(t, r.expires) < 0 ? "Expired" : days(t, r.expires) <= 90 ? "Expiring" : "Valid");
-const progOverdue = (r, t) => !!r.next_audit && days(t, r.next_audit) < 0;
 const findOverdue = (r, t) => r.status !== "Closed" && !!r.due && days(t, r.due) < 0;
 const inspOverdue = (r, t) => !!r.next && days(t, r.next) < 0;
 const sameMonth = (a, b) => !!a && !!b && a.slice(0, 7) === b.slice(0, 7);
@@ -114,11 +118,9 @@ const sameMonth = (a, b) => !!a && !!b && a.slice(0, 7) === b.slice(0, 7);
 // ───────────────────────────── the figures (Overview, sidebar badges, function counts) ─────────────────────────────
 const figures = (items, t) => {
   const k = (kind) => items.filter((x) => x.kind === kind);
-  const audits = k("audit"), progs = k("program"), finds = k("finding"), certs = k("certificate"), legal = k("legal"), mins = k("ministry"), insp = k("inspection"), visits = k("visit");
-  const upcoming = audits.filter((a) => !["Completed", "Cancelled"].includes(a.status) && a.date && days(t, a.date) >= 0).sort((a, b) => a.date.localeCompare(b.date));
-  const in60 = upcoming.filter((a) => days(t, a.date) <= 60);
-  const year = t.slice(0, 4);
-  const openF = finds.filter((f) => f.status !== "Closed");
+  const ad = auditReadiness(items, t);
+  const A = auditFigures(items, t, ad.sch);
+  const certs = k("certificate"), legal = k("legal"), mins = k("ministry"), insp = k("inspection"), visits = k("visit");
   const expired = certs.filter((c) => certStatus(c, t) === "Expired");
   const expiring = certs.filter((c) => certStatus(c, t) === "Expiring");
   const renew60 = certs.filter((c) => c.expires && days(t, c.expires) >= 0 && days(t, c.expires) <= 60);
@@ -130,16 +132,22 @@ const figures = (items, t) => {
   const visitsMissing = visits.filter((v) => v.report === "Missing");
   const cat = (c) => insp.filter((i) => i.category === c);
   return {
-    year, upcoming, in60, next: upcoming[0], audits, auditsYear: audits.filter((a) => (a.date || "").startsWith(year)),
-    progs, progLate: progs.filter((p) => progOverdue(p, t)), finds, openF, findLate: openF.filter((f) => findOverdue(f, t)), findAwait: openF.filter((f) => f.status === "Awaiting verification"),
+    ...A, ad,
     certs, expired, expiring, needAction: [...expired, ...expiring], renew60, legal, legalOpen, legalGaps: legal.filter((l) => l.evaluation === "Gap"), mins,
     insp, doneMonth, inspLate, failedMonth, hs: cat("Health & Safety"), env: cat("Environment"), tech: cat("Technical"),
-    visits, visitsUp, visitsMissing, ad: auditReadiness(items, t),
+    visits, visitsUp, visitsMissing,
     badge: {
-      audit: progs.filter((p) => progOverdue(p, t)).length + openF.filter((f) => findOverdue(f, t)).length,
+      audit: A.badge,
       legal: expired.length + legal.filter((l) => l.evaluation === "Gap").length,
       inspection: inspLate.length,
       visit: visitsMissing.length,
+    },
+    // what each sidebar badge counts (shown on hover)
+    badgeWhy: {
+      audit: [[A.overdue.length, "overdue audits"], [A.findLate.length, "overdue corrective actions"]],
+      legal: [[expired.length, "expired certificates"], [legal.filter((l) => l.evaluation === "Gap").length, "legal gaps"]],
+      inspection: [[inspLate.length, "overdue inspections"]],
+      visit: [[visitsMissing.length, "visit reports missing"]],
     },
   };
 };
@@ -166,22 +174,14 @@ const CUSTOMER_PEOPLE = {
 const HQ_PEOPLE = ["hq.compliance@testfactory.demo", "agent.office@testfactory.demo"];
 const SPECIAL_DEFAULTS = ["Lunch for 4 guests in the canteen meeting room", "Airport pick-up and drop-off", "Show the new cutting room and fabric inspection", "Translator (Khmer–English) during the tour", "PPE and visitor badges ready at the gate"];
 const OWNERS = ["Keo Kanha (GM office)", "Chea Sreymom (HR)", "Lim Sreypov (Factory)", "Ly Kanha (Production)", "Touch Thida (Safety)", "Sok Dara (Facility)", "Ros Sophea (Chemical store)", "Pich Dalin (Accounting)"];
-const SCHEMES = ["amfori BSCI", "WRAP", "C-TPAT", "Higg FEM", "Higg FSLM", "ISO 14001", "OEKO-TEX", "SLCP", "Internal"];
+const AUDIT_STDS = [...FOLDER_ORDER, ...Object.keys(EXTRA_STDS)];
 const FIELDS = {
-  audit: [
-    { k: "title", label: "Audit", req: true, wide: true }, { k: "scheme", label: "Scheme", type: "select", options: SCHEMES },
-    { k: "brand", label: "Brand / customer" }, { k: "auditor", label: "Auditor firm" },
-    { k: "type", label: "Audit type", type: "select", options: ["Announced", "Semi-announced", "Unannounced"] }, { k: "date", label: "Date", type: "date", req: true },
-    { k: "building", label: "Building", type: "select", options: BUILDINGS }, { k: "status", label: "Status", type: "select", options: ["Planned", "Confirmed", "Completed", "Cancelled"] },
-    { k: "result", label: "Result", type: "select", options: ["", "Pass", "Conditional", "Fail"] },
-  ],
   program: [
-    { k: "name", label: "Programme", req: true, wide: true }, { k: "scheme", label: "Scheme", type: "select", options: SCHEMES },
+    { k: "name", label: "Programme", req: true, wide: true }, { k: "std", label: "Standard", type: "select", options: AUDIT_STDS },
     { k: "owner", label: "Owner", type: "select", options: OWNERS }, { k: "frequency", label: "Audit every (months)", type: "number" },
-    { k: "last_audit", label: "Last audit", type: "date" }, { k: "next_audit", label: "Next audit", type: "date", req: true }, { k: "score", label: "Last score / grade" },
   ],
   finding: [
-    { k: "ref", label: "Ref", req: true }, { k: "program", label: "Programme", type: "program" },
+    { k: "ref", label: "Ref", req: true }, { k: "audit_id", label: "Audit", type: "audit", req: true },
     { k: "finding", label: "Finding", type: "textarea", req: true, wide: true }, { k: "severity", label: "Severity", type: "select", options: ["Zero tolerance", "Major", "Minor"] },
     { k: "owner", label: "Owner", type: "select", options: OWNERS }, { k: "due", label: "Due date", type: "date", req: true },
     { k: "status", label: "Status", type: "select", options: ["Open", "In progress", "Awaiting verification", "Closed"] }, { k: "evidence", label: "Evidence / note", type: "textarea", wide: true },
@@ -226,8 +226,7 @@ const FIELDS = {
   ],
 };
 const DEFAULTS = (t) => ({
-  audit: { type: "Announced", building: "All", status: "Planned", scheme: "amfori BSCI", date: addDays(t, 30) },
-  program: { scheme: "Internal", frequency: 12, owner: OWNERS[0], next_audit: addDays(t, 90) },
+  program: { std: "BSCI", frequency: 12, owner: OWNERS[0] },
   finding: { severity: "Minor", status: "Open", owner: OWNERS[1], due: addDays(t, 30) },
   certificate: { building: "All", owner: OWNERS[0], issued: t, expires: addDays(t, 365) },
   legal: { area: "Labour", applicability: "Applicable", evaluation: "Not evaluated", owner: OWNERS[1] },
@@ -269,14 +268,17 @@ const Modal = ({ title, onClose, children, foot, wide }) => (
   </div>
 );
 
-const Field = ({ f, value, onChange, ro, programs }) => {
+const Field = ({ f, value, onChange, ro }) => {
   const cls = "w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 focus:border-indigo-400 focus:outline-none disabled:bg-slate-50 disabled:text-slate-700";
   let input;
   if (ro) {
-    const v = f.type === "date" ? fmt(value) : f.type === "list" ? (value || []).join(" · ") : value === "" || value === undefined || value === null ? "—" : String(value);
+    const v = f.type === "audit" ? (() => { const a = S.items.find((x) => x.id === value); return a ? `${fmt(a.date)} · ${auditTitle(a)}` : "—"; })() : f.type === "date" ? fmt(value) : f.type === "list" ? (value || []).join(" · ") : value === "" || value === undefined || value === null ? "—" : String(value);
     input = <div className="min-h-[34px] rounded-lg bg-slate-50 px-2.5 py-1.5 text-[13px] text-slate-800 whitespace-pre-wrap">{v || "—"}</div>;
-  } else if (f.type === "select" || f.type === "program") {
-    const opts = f.type === "program" ? programs : f.options;
+  } else if (f.type === "audit") {
+    const list = S.items.filter((x) => x.kind === "audit_sched").sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    input = <select className={cls} value={value ?? ""} onChange={(e) => onChange(e.target.value)}><option value="">Choose…</option>{list.map((a) => <option key={a.id} value={a.id}>{`${fmt(a.date)} · ${auditTitle(a)}`}</option>)}</select>;
+  } else if (f.type === "select") {
+    const opts = f.options;
     input = <select className={cls} value={value ?? ""} onChange={(e) => onChange(e.target.value)}>{(opts || []).map((o) => <option key={o} value={o}>{o || "—"}</option>)}{value && !(opts || []).includes(value) && <option value={value}>{value}</option>}</select>;
   } else if (f.type === "textarea") input = <textarea rows={2} className={cls} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />;
   else if (f.type === "list") input = <textarea rows={3} className={cls} value={(value || []).join("\n")} onChange={(e) => onChange(e.target.value.split("\n"))} />;
@@ -290,7 +292,7 @@ const Field = ({ f, value, onChange, ro, programs }) => {
 };
 
 // Add / view / edit one record
-const RecordForm = ({ kind, rec, mode, onClose, onMode, programs, extraFoot }) => {
+const RecordForm = ({ kind, rec, mode, onClose, onMode, extraFoot }) => {
   const { today } = S;
   const [v, setV] = useState(() => (rec ? { ...rec } : { ...(DEFAULTS(today)[kind] || {}) }));
   const [err, setErr] = useState("");
@@ -308,13 +310,13 @@ const RecordForm = ({ kind, rec, mode, onClose, onMode, programs, extraFoot }) =
   return (
     <Modal title={title} onClose={onClose} wide foot={ro ? <>{extraFoot}<Btn onClick={onClose}>Close</Btn><Btn kind="primary" onClick={() => onMode("edit")}><Pencil size={14} />Edit</Btn></> : <><Btn onClick={onClose}>Cancel</Btn><Btn kind="primary" onClick={save}>Save</Btn></>}>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {fields.map((f) => <Field key={f.k} f={f} ro={ro} value={v[f.k]} programs={programs} onChange={(x) => setV((o) => ({ ...o, [f.k]: x }))} />)}
+        {fields.map((f) => <Field key={f.k} f={f} ro={ro} value={v[f.k]} onChange={(x) => setV((o) => ({ ...o, [f.k]: x }))} />)}
       </div>
       {err && <div className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-[13px] font-semibold text-rose-700">{err}</div>}
     </Modal>
   );
 };
-const KIND_LABEL = { audit: "Audit", program: "Audit programme", finding: "Finding / CAP", certificate: "Certificate", legal: "Legal requirement", ministry: "Ministry / supplier", inspection: "Inspection plan", visit: "Factory visit", event: "Calendar reminder" };
+const KIND_LABEL = { program: "Audit programme", finding: "Finding / CAP", certificate: "Certificate", legal: "Legal requirement", ministry: "Ministry / supplier", inspection: "Inspection plan", visit: "Factory visit", event: "Calendar reminder" };
 
 const ConfirmDelete = ({ rec, kind, onClose }) => (
   <Modal title="Delete this record?" onClose={onClose} foot={<><Btn onClick={onClose}>Cancel</Btn><Btn kind="danger" onClick={() => { remove(rec.id); onClose(); }}><Trash2 size={14} />Delete</Btn></>}>
@@ -324,7 +326,7 @@ const ConfirmDelete = ({ rec, kind, onClose }) => (
 );
 
 // ───────────────────────────── generic CRUD table ─────────────────────────────
-const CrudTable = ({ kind, rows, cols, title, sub, chips, chip, setChip, extraActions, programs, addLabel, onAdd }) => {
+const CrudTable = ({ kind, rows, cols, title, sub, chips, chip, setChip, extraActions, addLabel, onAdd }) => {
   const [q, setQ] = useState("");
   const [modal, setModal] = useState(null); // {mode, rec}
   const [del, setDel] = useState(null);
@@ -363,67 +365,56 @@ const CrudTable = ({ kind, rows, cols, title, sub, chips, chip, setChip, extraAc
           </tbody>
         </table>
       </div>
-      {modal && <RecordForm key={modal.mode + (modal.rec?.id || "")} kind={kind} rec={modal.rec} mode={modal.mode} programs={programs} onMode={(m) => setModal({ ...modal, mode: m })} onClose={() => setModal(null)} />}
+      {modal && <RecordForm key={modal.mode + (modal.rec?.id || "")} kind={kind} rec={modal.rec} mode={modal.mode} onMode={(m) => setModal({ ...modal, mode: m })} onClose={() => setModal(null)} />}
       {del && <ConfirmDelete rec={del} kind={kind} onClose={() => setDel(null)} />}
     </section>
   );
 };
 
 // ───────────────────────────── the 11 functions ─────────────────────────────
-const AuditSchedule = ({ items, t }) => {
-  const [chip, setChip] = useState("");
-  const rows = items.filter((x) => x.kind === "audit").sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-  const st = (r) => (r.status !== "Completed" && r.status !== "Cancelled" && r.date && days(t, r.date) < 0 ? "Overdue" : r.status);
-  const n = (k) => rows.filter((r) => st(r) === k).length;
-  const chips = [["Planned", "Planned", n("Planned"), "sky"], ["Confirmed", "Confirmed", n("Confirmed"), "amber"], ["Completed", "Completed", n("Completed"), "green"], ["Overdue", "Overdue", n("Overdue"), "red"]];
-  return <CrudTable kind="audit" title="Audit Schedule" sub="Customer and certification audits — 2026 and 2027" chips={chips} chip={chip} setChip={setChip} addLabel="Add audit"
-    rows={rows.filter((r) => !chip || st(r) === chip)}
-    cols={[
-      { k: "date", label: "Date", render: (r) => <span className="whitespace-nowrap font-semibold tabular-nums">{fmt(r.date)}</span> },
-      { k: "title", label: "Audit", render: (r) => <div><div className="font-bold">{r.title}</div><div className="text-[11px] text-slate-500">{r.type} · {r.building}</div></div> },
-      { k: "scheme", label: "Scheme", render: (r) => <Pill s={r.scheme} tone="violet" /> },
-      { k: "brand", label: "Brand" }, { k: "auditor", label: "Auditor" },
-      { k: "in", label: "In", render: (r) => (r.date && st(r) !== "Completed" && st(r) !== "Cancelled" ? <span className={`whitespace-nowrap text-[12px] font-bold ${days(t, r.date) < 0 ? "text-rose-600" : days(t, r.date) <= 60 ? "text-amber-600" : "text-slate-500"}`}>{days(t, r.date) < 0 ? `${-days(t, r.date)} d late` : `${days(t, r.date)} d`}</span> : <span className="text-slate-300">—</span>) },
-      { k: "status", label: "Status", render: (r) => <Pill s={st(r)} /> }, { k: "result", label: "Result", render: (r) => <Pill s={r.result} /> },
-    ]} />;
-};
-
-const AuditProgram = ({ items, t }) => {
+// Audit Schedule and Audit Program: AuditFlow.js. Under the audits, Audit Program keeps the full findings / CAP list and the programmes.
+const AuditProgram = ({ items, t, F }) => {
+  const [sp, setSp] = useSearchParams();
+  const view = ["findings", "programmes"].includes(sp.get("view")) ? sp.get("view") : "audits";
+  const setView = (k) => { const n = new URLSearchParams(sp); if (k === "audits") n.delete("view"); else n.set("view", k); setSp(n, { replace: true }); };
   const [chip, setChip] = useState("");
   const [fchip, setFchip] = useState("");
-  const progs = items.filter((x) => x.kind === "program");
-  const finds = items.filter((x) => x.kind === "finding").sort((a, b) => (a.due || "").localeCompare(b.due || ""));
-  const names = progs.map((p) => p.name);
+  const { progs, finds } = F;
+  const auditOf = (f) => F.audits.find((a) => a.id === f.audit_id);
   const fst = (f) => (findOverdue(f, t) ? "Overdue" : f.status);
   const fn = (k) => finds.filter((f) => fst(f) === k).length;
   return (
-    <div className="space-y-4">
-      <CrudTable kind="program" title="Audit Program" sub="Each programme with its last and next audit — overdue when the next audit date has passed" addLabel="Add programme"
-        chips={[["late", "Overdue audit", progs.filter((p) => progOverdue(p, t)).length, "red"], ["ok", "On schedule", progs.filter((p) => !progOverdue(p, t)).length, "green"]]} chip={chip} setChip={setChip}
-        rows={progs.filter((p) => !chip || (chip === "late" ? progOverdue(p, t) : !progOverdue(p, t)))}
+    <div className="space-y-3">
+      <div className="flex max-w-full overflow-x-auto rounded-xl bg-white/10 p-1 sm:w-fit">
+        {[["audits", "Audits", F.active.length], ["findings", "Findings & CAP", F.openF.length], ["programmes", "Programmes", progs.length]].map(([k, l, n]) => <button key={k} onClick={() => setView(k)} className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-bold ${view === k ? "bg-white text-slate-900 shadow" : "text-slate-200 hover:bg-white/10"}`}><span>{l}</span> <span className="tabular-nums opacity-70">{n}</span></button>)}
+      </div>
+      {view === "audits" && <AuditPlan R={F.ad} items={items} t={t} api={AUDIT_API} />}
+      {view === "programmes" && <CrudTable kind="program" title="Programmes" sub="One line per standard — the last and next audit come from Audit Schedule" addLabel="Add programme"
+        chips={[["late", "Overdue audit", F.progLate.length, "red"], ["ok", "On schedule", progs.length - F.progLate.length, "green"]]} chip={chip} setChip={setChip}
+        rows={progs.filter((p) => !chip || (chip === "late" ? p.late.length : !p.late.length))}
         cols={[
           { k: "name", label: "Programme", render: (r) => <div><div className="font-bold">{r.name}</div><div className="text-[11px] text-slate-500">{r.owner}</div></div> },
-          { k: "scheme", label: "Scheme", render: (r) => <Pill s={r.scheme} tone="violet" /> },
+          { k: "std", label: "Standard", render: (r) => <Pill s={stdName(r.std)} tone="violet" /> },
           { k: "frequency", label: "Every", render: (r) => <span className="tabular-nums">{r.frequency} mo</span> },
-          { k: "last_audit", label: "Last audit", render: (r) => <span className="whitespace-nowrap tabular-nums">{fmt(r.last_audit)}</span> },
-          { k: "next_audit", label: "Next audit", render: (r) => <span className={`whitespace-nowrap font-bold tabular-nums ${progOverdue(r, t) ? "text-rose-600" : ""}`}>{fmt(r.next_audit)}</span> },
+          { k: "last", label: "Last audit", render: (r) => (r.last ? <button onClick={() => openAudit(r.last)} className="whitespace-nowrap tabular-nums hover:underline">{fmt(r.last.date)}</button> : <span className="text-slate-300">—</span>) },
+          { k: "next", label: "Next audit", render: (r) => (r.next ? <button onClick={() => openAudit(r.next)} className={`whitespace-nowrap font-bold tabular-nums hover:underline ${r.late.length ? "text-rose-600" : ""}`}>{fmt(r.next.date)}</button> : <span className="text-slate-300">—</span>) },
           { k: "score", label: "Last score" },
-          { k: "open", label: "Open CAP", render: (r) => { const n = finds.filter((f) => f.program === r.name && f.status !== "Closed").length; return <span className={`font-bold tabular-nums ${n ? "text-amber-600" : "text-slate-400"}`}>{n}</span>; } },
-          { k: "flag", label: "Status", render: (r) => <Pill s={progOverdue(r, t) ? "Overdue" : "On schedule"} tone={progOverdue(r, t) ? "red" : "green"} /> },
-        ]} />
-      <CrudTable kind="finding" title="Findings & corrective actions (CAP)" sub="open → in progress → awaiting verification → closed" addLabel="Add finding" programs={names}
+          { k: "openCap", label: "Open CAP", render: (r) => <span className={`font-bold tabular-nums ${r.openCap ? "text-amber-600" : "text-slate-400"}`}>{r.openCap}</span> },
+          { k: "flag", label: "Status", render: (r) => <Pill s={r.late.length ? "Overdue" : "On schedule"} tone={r.late.length ? "red" : "green"} /> },
+        ]} />}
+      {view === "findings" && <CrudTable kind="finding" title="Findings & corrective actions (CAP)" sub="open → in progress → awaiting verification → closed" addLabel="Add finding"
         chips={[["Open", "Open", fn("Open"), "red"], ["In progress", "In progress", fn("In progress"), "amber"], ["Awaiting verification", "Awaiting verification", fn("Awaiting verification"), "violet"], ["Overdue", "Overdue", fn("Overdue"), "red"], ["Closed", "Closed", fn("Closed"), "green"]]}
         chip={fchip} setChip={setFchip}
         rows={finds.filter((f) => !fchip || fst(f) === fchip)}
         extraActions={(r) => r.status !== "Closed" ? <IconBtn Icon={ChevronRight} title="Move to the next step" tone="indigo" onClick={() => update(r.id, { status: NEXT_STEP[r.status] || "Closed" })} /> : null}
         cols={[
           { k: "ref", label: "Ref", render: (r) => <span className="font-bold">{r.ref}</span> },
-          { k: "finding", label: "Finding", render: (r) => <div className="max-w-[28rem]"><div className="font-semibold">{r.finding}</div><div className="text-[11px] text-slate-500">{r.program}</div></div> },
+          { k: "finding", label: "Finding", render: (r) => { const a = auditOf(r); return <div className="max-w-[28rem]"><div className="font-semibold">{r.finding}</div>{a ? <button onClick={() => openAudit(a)} className="text-left text-[11px] text-indigo-700 hover:underline"><AuditName r={a} /> · {fmt(a.date)}</button> : <div className="text-[11px] text-slate-400">No audit linked</div>}</div>; } },
           { k: "severity", label: "Severity", render: (r) => <Pill s={r.severity} /> }, { k: "owner", label: "Owner" },
           { k: "due", label: "Due", render: (r) => <span className={`whitespace-nowrap tabular-nums ${findOverdue(r, t) ? "font-bold text-rose-600" : ""}`}>{fmt(r.due)}</span> },
           { k: "status", label: "Status", render: (r) => <Pill s={fst(r)} /> },
           { k: "evidence", label: "Evidence", render: (r) => <span className="text-[12px] text-slate-600">{r.evidence || "—"}</span> },
-        ]} />
+        ]} />}
     </div>
   );
 };
@@ -703,7 +694,7 @@ const CAL_TONE = { certificate: "bg-orange-100 text-orange-800", audit: "bg-indi
 const CAL_LABEL = { certificate: "Renewal", audit: "Audit", inspection: "Inspection due", visit: "Visit", event: "Reminder" };
 const calItems = (items) => items.flatMap((x) => {
   if (x.kind === "certificate" && x.expires) return [{ date: x.expires, kind: x.kind, rec: x, label: x.name }];
-  if (x.kind === "audit" && x.date && x.status !== "Cancelled") return [{ date: x.date, kind: x.kind, rec: x, label: x.title }];
+  if (x.kind === "audit_sched" && x.date && x.status !== "Cancelled") return [{ date: x.date, kind: "audit", rec: x, label: auditTitle(x) }];
   if (x.kind === "inspection" && x.next) return [{ date: x.next, kind: x.kind, rec: x, label: x.name }];
   if (x.kind === "visit" && x.date && x.status !== "Cancelled") {
     const out = [{ date: x.date, kind: x.kind, rec: x, label: `${x.visitor_org}${x.time ? ` ${x.time}` : ""}` }];
@@ -759,8 +750,9 @@ const ComplianceCalendar = ({ items, t }) => {
             <div key={i} className="mb-1.5 flex items-center gap-2 rounded-lg border border-slate-100 px-2 py-1.5">
               <span className={`rounded px-1.5 text-[10px] font-bold ${CAL_TONE[x.kind]}`}>{CAL_LABEL[x.kind]}</span>
               <span className="flex-1 truncate text-[13px] font-semibold">{x.label}</span>
-              <IconBtn Icon={Eye} title="View" onClick={() => setModal({ mode: "view", kind: x.kind, rec: x.rec })} />
-              <IconBtn Icon={Pencil} title="Edit" tone="indigo" onClick={() => setModal({ mode: "edit", kind: x.kind, rec: x.rec })} />
+              {x.kind === "audit" ? <IconBtn Icon={Eye} title="Open audit" tone="indigo" onClick={() => openAudit(x.rec)} /> : <>
+                <IconBtn Icon={Eye} title="View" onClick={() => setModal({ mode: "view", kind: x.kind, rec: x.rec })} />
+                <IconBtn Icon={Pencil} title="Edit" tone="indigo" onClick={() => setModal({ mode: "edit", kind: x.kind, rec: x.rec })} /></>}
               {x.kind === "event" && <IconBtn Icon={Trash2} title="Delete" tone="red" onClick={() => setDel(x.rec)} />}
             </div>
           ))}
@@ -774,7 +766,7 @@ const ComplianceCalendar = ({ items, t }) => {
           ))}
         </section>
       </div>
-      {modal && <RecordForm key={modal.mode + (modal.rec?.id || "")} kind={modal.kind} rec={modal.rec} mode={modal.mode} programs={items.filter((x) => x.kind === "program").map((p) => p.name)} onMode={(mm) => setModal({ ...modal, mode: mm })} onClose={() => setModal(null)} />}
+      {modal && <RecordForm key={modal.mode + (modal.rec?.id || "")} kind={modal.kind} rec={modal.rec} mode={modal.mode} onMode={(mm) => setModal({ ...modal, mode: mm })} onClose={() => setModal(null)} />}
       {del && <ConfirmDelete rec={del} kind="event" onClose={() => setDel(null)} />}
     </div>
   );
@@ -790,11 +782,11 @@ const AREAS = [
 // Routes (Gamini 2026-12-23): /dashboard/compliance opens HOME (Control Audit Document); the overview lives at
 // /dashboard/compliance/overview; every other function keeps its own URL.
 const HOME = "audit-documents";
-const pathOf = (f) => (f === HOME ? "/dashboard/compliance" : `/dashboard/compliance/${f || "overview"}`);
+const pathOf = (f) => { const [k, q] = String(f || "overview").split("?"); return `/dashboard/compliance${k === HOME ? "" : `/${k}`}${q ? `?${q}` : ""}`; }; // "audit-program?audit=…" keeps its query
 const FN = {
-  "audit-schedule": { label: "Audit Schedule", Icon: CalendarDays, area: "audit" },
-  "audit-program": { label: "Audit Program", Icon: ClipboardList, area: "audit" },
-  "audit-documents": { label: "Control Audit Document", Icon: FolderOpen, area: "audit" },
+  "audit-schedule": { label: "Audit Schedule", hint: "When each audit is", Icon: CalendarDays, area: "audit" },
+  "audit-program": { label: "Audit Program", hint: "Plan, result and corrective actions", Icon: ClipboardList, area: "audit" },
+  "audit-documents": { label: "Control Audit Document", hint: "Evidence for each standard", Icon: FolderOpen, area: "audit" },
   certificates: { label: "Compliance Certificates", Icon: Award, area: "legal" },
   "legal-register": { label: "Legal Register", Icon: Scale, area: "legal" },
   "ministry-supplier": { label: "Ministry / Supplier", Icon: Landmark, area: "legal" },
@@ -808,8 +800,8 @@ const FN = {
 // count + one-line status per function (the area cards on the Overview)
 const fnLine = (fn, F, t) => {
   switch (fn) {
-    case "audit-schedule": return { n: F.auditsYear.length, tone: F.next && days(t, F.next.date) <= 60 ? "amber" : "green", parts: [["audits in", F.year], F.next ? ["next", fmtShort(F.next.date)] : ["no audit planned"]] };
-    case "audit-program": return { n: F.progs.length, tone: F.progLate.length ? "red" : "green", parts: [["programmes audited"], [F.progLate.length, "with an overdue audit"]] };
+    case "audit-schedule": return { n: F.audits.length, tone: F.overdue.length ? "red" : F.next && F.next.days <= 30 ? "amber" : "green", parts: [["audits"], F.next ? ["next", fmtShort(F.next.date)] : ["No audit planned"], [F.overdue.length, "overdue"]] };
+    case "audit-program": return { n: F.openF.length, tone: F.findLate.length ? "red" : F.openF.length ? "amber" : "green", parts: [["open findings (CAP)"], [F.findLate.length, "overdue"]] };
     case "audit-documents": return { n: F.ad.docs.length, tone: F.ad.missing ? "red" : F.ad.work ? "amber" : "green", parts: [["documents"], [`${F.ad.pct}%`, "evidence ready"], [F.ad.missing, "missing evidence"]] };
     case "certificates": return { n: F.needAction.length, tone: F.expired.length ? "red" : F.expiring.length ? "amber" : "green", parts: [["need action"], [F.expired.length, "expired"]] };
     case "legal-register": return { n: F.legalOpen.length, tone: F.legalGaps.length ? "red" : "green", parts: [["gaps or requirements awaiting evaluation"]] };
@@ -836,7 +828,7 @@ const Kpi = ({ title, n, lines, chip, chipTone, onClick }) => (
 );
 const Overview = ({ F, t, go }) => {
   const [how, setHow] = useState(false);
-  const nextIn = F.next ? days(t, F.next.date) : null;
+  const nextIn = F.next ? Math.max(0, F.next.days) : null;
   return (
     <div className="space-y-4">
       <section className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 text-slate-900 shadow-sm">
@@ -849,9 +841,9 @@ const Overview = ({ F, t, go }) => {
       </section>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Kpi title="Audits in the next 60 days" n={F.in60.length} onClick={() => go("audit-schedule")}
-          lines={F.next ? <><span>Next:</span> {F.next.title} · {fmtShort(F.next.date)}</> : <span>No audit planned</span>}
+          lines={F.next ? <><span>Next:</span> <AuditName r={F.next} /> · {fmtShort(F.next.date)}</> : <span>No audit planned</span>}
           chip={F.next ? <><span>Next audit in</span> <span>{nextIn}</span> <span>days</span></> : null} chipTone={nextIn !== null && nextIn <= 30 ? "red" : "amber"} />
-        <Kpi title="Open findings (CAP)" n={F.openF.length} onClick={() => go("audit-program")}
+        <Kpi title="Open findings (CAP)" n={F.openF.length} onClick={() => go("audit-program?view=findings")}
           lines={<><span className="tabular-nums">{F.findLate.length}</span> <span>overdue</span> · <span className="tabular-nums">{F.findAwait.length}</span> <span>awaiting verification</span></>}
           chip={F.openF.length ? "Follow up corrective actions" : "No open findings"} chipTone={F.findLate.length ? "red" : F.openF.length ? "amber" : "green"} />
         <Kpi title="Certificates needing action" n={F.needAction.length} onClick={() => go("certificates")}
@@ -868,7 +860,7 @@ const Overview = ({ F, t, go }) => {
         <button onClick={() => setHow(!how)} className="inline-flex items-center gap-1 text-[13px] font-bold text-sky-300 hover:underline">{how ? <ChevronDown size={14} /> : <ChevronRight size={14} />}How these numbers are calculated</button>
         {how && (
           <ul className="mt-2 list-disc space-y-1 rounded-xl bg-white/95 p-3 pl-8 text-[12px] text-slate-700">
-            <li>Audits in the next 60 days: audits in the Audit Schedule dated from today to 60 days ahead, not completed or cancelled.</li>
+            <li>Audits in the next 60 days: audits in Audit Schedule dated from today to 60 days ahead that are not finished or cancelled.</li>
             <li>Open findings (CAP): findings not closed; overdue when the due date has passed.</li>
             <li>Certificates needing action: expired, or expiring within 90 days of today.</li>
             <li>Inspections this month: inspection plans last done this month; overdue when the next due date has passed; failed items are summed from this month's inspections.</li>
@@ -896,16 +888,23 @@ const Overview = ({ F, t, go }) => {
 };
 
 // ───────────────────────────── shell: sidebar + header + page ─────────────────────────────
+const SITE_LANGS = ["km", "zh", "vi", "tl", "ms"];
 const Sidebar = ({ fn, go, F, collapsed, setCollapsed }) => {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(() => ({ [FN[fn]?.area || ""]: true }));
   useEffect(() => { if (FN[fn]) setOpen((o) => ({ ...o, [FN[fn].area]: true })); }, [fn]);
-  const s = q.trim().toLowerCase();
+  const s = q.normalize("NFC").trim().toLowerCase();
+  const { language } = useTranslation();
+  const [phoneOpen, setPhoneOpen] = useState(false); // phone width: the menu is one line until it is opened
+  const pick = (f) => { setPhoneOpen(false); go(f); };
+  // the search reads a name in all 6 languages, whatever language is on screen
+  const says = (label) => label.toLowerCase().includes(s) || SITE_LANGS.some((l) => String(translateSiteText(l, label)).toLowerCase().includes(s));
+  const why = (k) => F.badgeWhy[k].filter(([n]) => n).map(([n, l]) => `${n} ${translateSiteText(language, l)}`).join(" · ");
   if (collapsed) return (
     <aside className="hidden w-14 shrink-0 flex-col items-center gap-2 rounded-2xl bg-white py-3 text-slate-700 shadow-sm md:flex">
       <button onClick={() => setCollapsed(false)} className="rounded-lg p-1.5 hover:bg-slate-100" aria-label="Expand"><ChevronsLeft size={18} className="rotate-180" /></button>
       <button onClick={() => go("")} title="Compliance Overview" className={`rounded-lg p-2 ${!fn ? "bg-indigo-50 text-indigo-700" : "hover:bg-slate-100"}`}><Home size={18} /></button>
-      {AREAS.map((a) => <button key={a.k} onClick={() => go(a.fns[0])} title={a.label} className={`relative rounded-lg p-2 ${FN[fn]?.area === a.k ? "bg-indigo-50 text-indigo-700" : "hover:bg-slate-100"}`}><a.Icon size={18} />{F.badge[a.k] > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-orange-500 px-1 text-[9px] font-black text-white">{F.badge[a.k]}</span>}</button>)}
+      {AREAS.map((a) => <button key={a.k} onClick={() => go(a.fns[0])} title={a.label} className={`relative rounded-lg p-2 ${FN[fn]?.area === a.k ? "bg-indigo-50 text-indigo-700" : "hover:bg-slate-100"}`}><a.Icon size={18} />{F.badge[a.k] > 0 && <span title={why(a.k)} className="absolute -right-1 -top-1 rounded-full bg-orange-500 px-1 text-[9px] font-black text-white">{F.badge[a.k]}</span>}</button>)}
     </aside>
   );
   return (
@@ -918,22 +917,24 @@ const Sidebar = ({ fn, go, F, collapsed, setCollapsed }) => {
         </div>
         <button onClick={() => setCollapsed(true)} className="hidden rounded-lg p-1 text-slate-400 hover:bg-slate-100 md:block" aria-label="Collapse"><ChevronsLeft size={18} /></button>
       </div>
+      <button onClick={() => setPhoneOpen(!phoneOpen)} aria-expanded={phoneOpen} className="mt-2 flex min-h-[44px] w-full items-center gap-2 rounded-lg border border-slate-200 px-3 text-left text-[14px] font-bold md:hidden"><span className="flex-1">{fn ? FN[fn].label : "Compliance Overview"}</span><ChevronDown size={16} className={`text-slate-400 transition ${phoneOpen ? "rotate-180" : ""}`} /></button>
+      <div className={`${phoneOpen ? "block" : "hidden"} md:block`}>
       <label className="relative mt-3 block"><Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a function…" className="w-full rounded-lg border border-slate-200 py-1.5 pl-8 pr-2 text-[13px] focus:border-indigo-400 focus:outline-none" /></label>
       <nav className="mt-3 space-y-0.5">
-        {!s && <button onClick={() => go("")} className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[14px] font-bold ${!fn ? "bg-indigo-50 text-indigo-700" : "hover:bg-slate-50"}`}><Home size={16} />Compliance Overview</button>}
+        {(!s || says("Compliance Overview")) && <button onClick={() => pick("")} className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[14px] font-bold ${!fn ? "bg-indigo-50 text-indigo-700" : "hover:bg-slate-50"}`}><Home size={16} />Compliance Overview</button>}
         {AREAS.map((a) => {
-          const fns = a.fns.filter((f) => !s || FN[f].label.toLowerCase().includes(s) || a.label.toLowerCase().includes(s));
+          const fns = a.fns.filter((f) => !s || says(FN[f].label) || (FN[f].hint && says(FN[f].hint)) || says(a.label));
           if (!fns.length) return null;
           const isOpen = s || open[a.k];
           return (
             <div key={a.k}>
               <button onClick={() => setOpen((o) => ({ ...o, [a.k]: !o[a.k] }))} className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[14px] font-bold ${FN[fn]?.area === a.k ? "text-indigo-700" : "hover:bg-slate-50"}`}>
                 <a.Icon size={16} className="shrink-0" /><span className="flex-1 leading-tight">{a.label}</span>
-                {F.badge[a.k] > 0 && <span className="rounded-full bg-orange-500 px-1.5 text-[11px] font-black text-white tabular-nums">{F.badge[a.k]}</span>}
+                {F.badge[a.k] > 0 && <span title={why(a.k)} className="rounded-full bg-orange-500 px-1.5 text-[11px] font-black text-white tabular-nums">{F.badge[a.k]}</span>}
                 {isOpen ? <ChevronDown size={14} className="text-slate-400" /> : <ChevronRight size={14} className="text-slate-400" />}
               </button>
               {isOpen && fns.map((f) => { const I = FN[f].Icon; return (
-                <button key={f} onClick={() => go(f)} className={`ml-4 flex w-[calc(100%-1rem)] items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] ${fn === f ? "bg-indigo-50 font-bold text-indigo-700" : "text-slate-600 hover:bg-slate-50"}`}><I size={14} />{FN[f].label}</button>
+                <button key={f} onClick={() => pick(f)} className={`ml-4 flex w-[calc(100%-1rem)] items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] md:py-1.5 ${fn === f ? "bg-indigo-50 font-bold text-indigo-700" : "text-slate-600 hover:bg-slate-50"}`}><I size={14} className="shrink-0" /><span className="min-w-0"><span className="block">{FN[f].label}</span>{FN[f].hint && <span className="block text-[11px] font-normal text-slate-500">{FN[f].hint}</span>}</span></button>
               ); })}
             </div>
           );
@@ -944,12 +945,13 @@ const Sidebar = ({ fn, go, F, collapsed, setCollapsed }) => {
         <a href="#qb" onClick={(e) => { e.preventDefault(); window.__compRoute && window.__compRoute("/dashboard/digital-audit-questions"); }} className="flex items-center gap-1.5 py-0.5 text-slate-500 hover:text-indigo-600"><BookOpen size={12} />Digital audit question bank</a>
         <a href="#6s" onClick={(e) => { e.preventDefault(); window.__compRoute && window.__compRoute("/dashboard/checklist-6s"); }} className="flex items-center gap-1.5 py-0.5 text-slate-500 hover:text-indigo-600"><ListChecks size={12} />6S checklist</a>
       </div>
+      </div>
     </aside>
   );
 };
 
-// The next audit of the year plan, in the header of Control Audit Document, with the way into the Audit program tab
-const NextAudit = ({ sch, open }) => {
+// The next audit, in the header of Control Audit Document, with the way into the schedule and the audit itself
+const NextAudit = ({ sch, go }) => {
   const n = sch.next;
   const soon = n && n.days <= 30;
   return (
@@ -957,11 +959,14 @@ const NextAudit = ({ sch, open }) => {
       <div className="min-w-0 text-[12px] leading-tight text-slate-600">
         <div className="font-bold">Next audit</div>
         {n ? <>
-          <div className="text-[15px] font-black text-slate-900"><span>{stdOf(n.std)?.folder || n.std}</span> · <span className="tabular-nums">{fmt(n.date)}</span></div>
-          <div><b className={`tabular-nums ${soon ? "text-amber-700" : "text-indigo-700"}`}>{n.days}</b> <span>days to go</span></div>
+          <div className="text-[15px] font-black text-slate-900"><span>{stdName(n.std)}</span> · <span className="tabular-nums">{fmt(n.date)}</span></div>
+          <div><b className={`tabular-nums ${soon ? "text-amber-700" : "text-indigo-700"}`}>{Math.max(0, n.days)}</b> <span>days to go</span></div>
         </> : <div className="text-[14px] font-bold text-slate-900">No audit planned</div>}
       </div>
-      <button onClick={open} className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-[14px] font-bold text-white shadow-sm hover:bg-indigo-700"><CalendarDays size={16} /><span>Audit program</span></button>
+      <div className="flex flex-wrap gap-2">
+        <button onClick={() => go("audit-schedule")} className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-[14px] font-bold text-white shadow-sm hover:bg-indigo-700"><CalendarDays size={16} /><span>Audit Schedule</span></button>
+        {n && <button onClick={() => openAudit(n)} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-[14px] font-bold text-slate-700 hover:bg-slate-50"><ClipboardList size={16} /><span>Open audit</span></button>}
+      </div>
     </div>
   );
 };
@@ -984,8 +989,8 @@ export default function Compliance({ onBack }) {
   const page = (() => {
     const p = { items: st.items, t };
     switch (fn) {
-      case "audit-schedule": return <AuditSchedule {...p} />;
-      case "audit-program": return <AuditProgram {...p} />;
+      case "audit-schedule": return <AuditSchedule R={F.ad} t={t} api={AUDIT_API} />;
+      case "audit-program": return <AuditProgram {...p} F={F} />;
       case "certificates": return <Certificates {...p} />;
       case "legal-register": return <LegalRegister {...p} />;
       case "ministry-supplier": return <MinistrySupplier {...p} />;
@@ -1010,13 +1015,14 @@ export default function Compliance({ onBack }) {
             <div className="flex flex-wrap items-start gap-3 border-t-4 border-indigo-700 px-5 pt-4">
               <button onClick={back} className="mt-1 rounded-full p-1 text-slate-500 hover:bg-slate-100" aria-label="Back"><ChevronLeft size={20} /></button>
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700"><ShieldCheck size={22} /></span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-72">
                 <div className="text-[11px] font-black tracking-wider text-indigo-700">COMPLIANCE</div>
                 <h1 className="text-2xl font-black leading-tight">{fn ? FN[fn].label : "Compliance Overview"}</h1>
-                {fn === "audit-documents" && <p className="mt-1 max-w-3xl text-[14px] text-slate-600">Document library sorted by standard, audit evidence readiness, factory ↔ auditor communication and the audit program for the year.</p>}
+                {fn === "audit-documents" && <p className="mt-1 max-w-3xl text-[14px] text-slate-600">Document library sorted by standard, audit evidence readiness, factory ↔ auditor communication, and which audit each missing document blocks.</p>}
+                {(fn === "audit-schedule" || fn === "audit-program") && <p className="mt-1 max-w-3xl text-[14px] text-slate-600">{fn === "audit-schedule" ? "When every audit is: add, move or repeat it. The result and the evidence follow the same audit." : "One audit at a time, from planned to closed: documents, result, findings and corrective actions."}</p>}
                 {!fn && <p className="mt-1 max-w-3xl text-[14px] text-slate-600">Audit management, legal requirements and certificates, inspections and factory visits in one place — what needs action now and what is coming in the next 60 days.</p>}
               </div>
-              {fn === HOME && st.loaded && <NextAudit sch={F.ad.sch} open={() => navigate("/dashboard/compliance?tab=program")} />}
+              {fn === HOME && st.loaded && <NextAudit sch={F.ad.sch} go={go} />}
               <button onClick={() => load(true)} className="mt-1 rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50" aria-label="Refresh"><RefreshCw size={15} className={st.loading ? "animate-spin" : ""} /></button>
             </div>
             <div className="mt-3 flex flex-wrap gap-1 border-t border-slate-100 bg-slate-50/60 px-4">

@@ -12,9 +12,11 @@
  *                                       audit_* record to compliance_backups first, removes uploaded files, puts the seed back
  *
  * Kinds: audit_req · audit_doc · audit_msg · audit_plan (Control Audit Document: requirements, Document Library, messages,
- * audit name / date / auditor) · audit_sched (Control Audit Document › Audit program: each planned audit — standard, type,
- * dates, auditor body, owner, status, repeat) ·
- * audit (Audit Schedule) · program (Audit Program) · finding (CAP) · certificate · legal (Legal
+ * audit name / date / auditor) · audit_sched (EVERY audit, one record each — standard, type, dates, auditor body, owner,
+ * status, repeat, result, score; read by Audit Schedule, Audit Program, Control Audit Document and the CSR PA) ·
+ * program (programme per standard: owner, how often; its last / next audit come from audit_sched) · finding (CAP, linked
+ * to its audit by audit_id) · audit_merged (v6: an old Audit Schedule row folded into the audit_sched row named in
+ * merged_into; kept, not shown) · certificate · legal (Legal
  * Register) · ministry (Ministry / Supplier) · inspection (H&S / Environment / Technical plans) · visit
  * (Factory Visit) · event (Compliance Calendar reminders).
  * Seeded on first read with simulated TEST FACTORY CO LTD records, dated relative to the seed day — generic
@@ -25,16 +27,17 @@ import { NextResponse } from "next/server";
 import { GridFSBucket, ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongo";
 import { auditDocSeed } from "./audit-docs-seed";
+import { unifyAudits } from "./audit-unify";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const KINDS = ["audit", "program", "finding", "certificate", "legal", "ministry", "inspection", "visit", "event", "audit_req", "audit_doc", "audit_msg", "audit_plan", "audit_sched"] as const;
-const AUDIT_KINDS = ["audit_req", "audit_doc", "audit_msg", "audit_plan", "audit_sched"];
-type Kind = (typeof KINDS)[number];
+const KINDS = ["program", "finding", "certificate", "legal", "ministry", "inspection", "visit", "event", "audit_req", "audit_doc", "audit_msg", "audit_plan", "audit_sched"] as const;
+const AUDIT_KINDS = ["audit_req", "audit_doc", "audit_msg", "audit_plan", "audit_sched", "program", "finding"];
+type Kind = (typeof KINDS)[number] | "audit" | "audit_merged"; // the last two: only read by the v6 merge
 type Rec = Record<string, unknown> & { id: string; kind: Kind };
 
-const SEED_VERSION = 5; // v5 (2026-12-23): audit_sched — the audit programme / schedule tab; v2 (2026-12-22): Control Audit Document — audit_req · audit_doc · audit_msg; v3: more GMP / BSCI documents; v4: audit_plan
+const SEED_VERSION = 6; // v6 (2026-12-23): one set of audit records (audit-unify.ts); v5 (2026-12-23): audit_sched — the audit programme / schedule tab; v2 (2026-12-22): Control Audit Document — audit_req · audit_doc · audit_msg; v3: more GMP / BSCI documents; v4: audit_plan
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 /** Today in Phnom Penh (UTC+7). */
@@ -194,14 +197,48 @@ async function col() {
   return (await getDb()).collection<Rec & { createdAt?: Date; updatedAt?: Date }>("compliance_records");
 }
 
+/** The seed as the pages use it: the older audit rows and programme dates already folded into one set of audits. */
+function seedRows(t: string): Rec[] {
+  const base = seed(t);
+  const { changed } = unifyAudits(base);
+  const by = new Map(base.map((r) => [r.id, r]));
+  for (const r of changed as Rec[]) by.set(r.id, r);
+  return [...by.values()].filter((r) => r.kind !== "audit_merged" && r.kind !== "audit");
+}
+
+type Meta = { _id: string; v: number; at: string; lock?: number; counts?: unknown };
+
+/** v5 → v6 on stored records: full copy to compliance_backups, then the merge. Nothing is deleted; running it again changes nothing. */
+async function mergeStoredAudits(c: Awaited<ReturnType<typeof col>>) {
+  const db = await getDb();
+  const cur = (await c.find({}, { projection: { _id: 0 } }).toArray()) as unknown as Rec[];
+  const { changed, counts } = unifyAudits(cur);
+  await db.collection("compliance_backups").insertOne({ at: new Date(), reason: "Before v6: one set of audit records", counts, items: cur });
+  const now = new Date();
+  const ops = (changed as Rec[]).map(({ createdAt, updatedAt, ...r }) => ({ updateOne: { filter: { id: r.id }, update: { $set: { ...r, updatedAt: now }, $setOnInsert: { createdAt: now } }, upsert: true } }));
+  if (ops.length) await c.bulkWrite(ops as never, { ordered: false });
+  return counts;
+}
+
 /** First read: insert the seed (each record only if its id is not there yet) — a re-seed never overwrites edits. */
 async function ensureSeeded(c: Awaited<ReturnType<typeof col>>) {
-  const meta = (await getDb()).collection<{ _id: string; v: number; at: string }>("compliance_meta");
+  const meta = (await getDb()).collection<Meta>("compliance_meta");
   const m = await meta.findOne({ _id: "seed" });
   if (m && m.v >= SEED_VERSION) return;
   const t = todayPP();
+  if (m && m.v === 5) {
+    // one request does the merge; the others wait for it (a lock older than a minute is a crashed run and is taken over)
+    const got = await meta.findOneAndUpdate({ _id: "seed", v: 5, $or: [{ lock: { $exists: false } }, { lock: { $lt: Date.now() - 60_000 } }] }, { $set: { lock: Date.now() } });
+    if (got) {
+      const counts = await mergeStoredAudits(c);
+      await meta.updateOne({ _id: "seed" }, { $set: { v: SEED_VERSION, at: t, counts }, $unset: { lock: "" } });
+      return;
+    }
+    for (let i = 0; i < 20; i++) { await new Promise((r) => setTimeout(r, 300)); if (((await meta.findOne({ _id: "seed" }))?.v || 0) >= SEED_VERSION) return; }
+    return;
+  }
   const now = new Date();
-  const ops = seed(t).map((r) => ({ updateOne: { filter: { id: r.id }, update: { $setOnInsert: { ...r, createdAt: now, updatedAt: now } }, upsert: true } }));
+  const ops = seedRows(t).map((r) => ({ updateOne: { filter: { id: r.id }, update: { $setOnInsert: { ...r, createdAt: now, updatedAt: now } }, upsert: true } }));
   if (ops.length) await c.bulkWrite(ops as never, { ordered: false });
   await c.createIndex({ id: 1 }, { unique: true });
   await meta.updateOne({ _id: "seed" }, { $set: { v: SEED_VERSION, at: t } }, { upsert: true });
@@ -230,7 +267,7 @@ export async function GET() {
   try {
     const c = await col();
     await ensureSeeded(c);
-    const items = await c.find({}, { projection: { _id: 0, createdAt: 0 } }).toArray();
+    const items = await c.find({ kind: { $ne: "audit_merged" } }, { projection: { _id: 0, createdAt: 0 } }).toArray();
     return NextResponse.json({ ok: true, today: todayPP(), items });
   } catch (err) { return fail(err); }
 }
@@ -241,7 +278,8 @@ async function resetAuditDocs(c: Awaited<ReturnType<typeof col>>) {
   const cur = await c.find({ kind: { $in: AUDIT_KINDS as never } }, { projection: { _id: 0 } }).toArray();
   const backups = db.collection<{ at: Date; reason: string; items: unknown[] }>("compliance_backups");
   const bk = await backups.insertOne({ at: new Date(), reason: "Reset demo data (Control Audit Document)", items: cur });
-  const old = await backups.find({}, { projection: { _id: 1 } }).sort({ at: -1 }).skip(10).toArray();
+  // keep the last 10 resets; the copy made before the v6 merge is never pruned
+  const old = await backups.find({ reason: /^Reset/ }, { projection: { _id: 1 } }).sort({ at: -1 }).skip(10).toArray();
   if (old.length) await backups.deleteMany({ _id: { $in: old.map((x) => x._id) } });
   const bucket = new GridFSBucket(db, { bucketName: "compliance_docs" });
   for (const d of cur) {
@@ -250,7 +288,7 @@ async function resetAuditDocs(c: Awaited<ReturnType<typeof col>>) {
   }
   await c.deleteMany({ kind: { $in: AUDIT_KINDS as never } });
   const now = new Date();
-  const fresh = seed(todayPP()).filter((r) => AUDIT_KINDS.includes(r.kind));
+  const fresh = seedRows(todayPP()).filter((r) => AUDIT_KINDS.includes(String(r.kind)));
   if (fresh.length) await c.insertMany(fresh.map((r) => ({ ...r, createdAt: now, updatedAt: now })) as never);
   return { backup: String(bk.insertedId), restored: fresh.length, removed: cur.length };
 }
@@ -262,12 +300,12 @@ export async function POST(req: Request) {
     try {
       const c = await col();
       const r = await resetAuditDocs(c);
-      const items = await c.find({}, { projection: { _id: 0, createdAt: 0 } }).toArray();
+      const items = await c.find({ kind: { $ne: "audit_merged" } }, { projection: { _id: 0, createdAt: 0 } }).toArray();
       return NextResponse.json({ ok: true, ...r, items });
     } catch (err) { return fail(err); }
   }
   if (Array.isArray(b.items)) {
-    const list = (b.items as Record<string, unknown>[]).filter((x) => x && KINDS.includes(String(x.kind) as Kind)).slice(0, 200);
+    const list = (b.items as Record<string, unknown>[]).filter((x) => x && (KINDS as readonly string[]).includes(String(x.kind))).slice(0, 200);
     if (!list.length) return bad("Bad request.");
     try {
       const c = await col();
@@ -279,7 +317,7 @@ export async function POST(req: Request) {
     } catch (err) { return fail(err); }
   }
   const kind = String(b.kind || "") as Kind;
-  if (!KINDS.includes(kind)) return bad("Unknown record type.");
+  if (!(KINDS as readonly string[]).includes(kind)) return bad("Unknown record type.");
   try {
     const c = await col();
     const now = new Date();

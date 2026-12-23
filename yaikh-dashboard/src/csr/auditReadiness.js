@@ -54,34 +54,103 @@ export function problemOf(req, ev, t) {
   return req.ai_status === "verified" ? "verified" : "complete";
 }
 
-/** Everything the readiness page and the PA show, from the compliance records. */
-// ───────────── Audit program (kind audit_sched) — shared by the Audit program tab, the header chip and the CSR PA ─────────────
+// ───────────── Audits (kind audit_sched) — ONE record per audit. Audit Schedule, Audit Program, Control Audit Document,
+// the Overview, the sidebar badges and the CSR PA all read them through the functions below, so their figures agree. ─────────────
 export const AUDIT_TYPES = ["Internal", "2nd-party customer", "3rd-party certification", "Surveillance", "Re-certification"];
-export const SCHED_STATUS = ["Planned", "Confirmed", "Done"];
-export const REPEATS = [["none", "Does not repeat"], ["yearly", "Every year"], ["6m", "Every 6 months"]];
-/** Overdue = not Done and its last day has passed; otherwise the stored status. */
-export const schedStatus = (s, t) => (s.status !== "Done" && (s.end_date || s.date) && dnum(s.end_date || s.date) < dnum(t) ? "Overdue" : s.status || "Planned");
-export const addMonths = (s, n) => { const d = new Date(String(s).slice(0, 10) + "T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10); };
-/** Every planned audit with its live status and days to go, the next one, what is due in 30 days and what is overdue. */
+export const SCHED_STATUS = ["Planned", "Confirmed", "Done", "Closed", "Cancelled"];
+export const REPEATS = [["none", "Does not repeat"], ["yearly", "Every year"], ["6m", "Every 6 months"], ["3m", "Every 3 months"], ["1m", "Every month"]];
+export const RESULTS = ["Pass", "Conditional", "Fail"];
+export const repeatMonths = (r) => ({ yearly: 12, "6m": 6, "3m": 3, "1m": 1 }[r?.repeat] || 0);
+// audited standards that have no document checklist (yet) in Control Audit Document
+export const EXTRA_STDS = { "C-TPAT": "Supply-chain security", "OEKO-TEX": "Chemical safety", FSLM: "Higg Facility Social & Labor Module", "6S": "6S & housekeeping" };
+export const stdName = (k) => stdOf(k)?.folder || (k === "FSLM" ? "Higg FSLM" : k);
+const FINISHED = ["Done", "Closed", "Cancelled"];
+/** Overdue = not finished and its last day has passed; otherwise the stored status. */
+export const schedStatus = (s, t) => (!FINISHED.includes(s.status) && (s.end_date || s.date) && dnum(s.end_date || s.date) < dnum(t) ? "Overdue" : s.status || "Planned");
+export const addMonths = (s, n) => { // the 31st + 1 month is the last day of a shorter month, never a day in the month after
+  const d = new Date(String(s).slice(0, 10) + "T00:00:00Z"); const day = d.getUTCDate();
+  d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n);
+  d.setUTCDate(Math.min(day, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()));
+  return d.toISOString().slice(0, 10);
+};
+export const addDays = (s, n) => { const d = new Date(String(s).slice(0, 10) + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+export const daysTo = (t, s) => Math.round(dnum(s) - dnum(t));
+export const findingLate = (f, t) => f.status !== "Closed" && !!f.due && dnum(f.due) < dnum(t);
+/** What an audit is called in a list: its own title, or standard + type. */
+export const auditTitle = (r) => r.title || `${stdName(r.std)} · ${r.type}`;
+
+// The life of one audit: Planned → Prepare documents → Audit day → Findings → Corrective actions → Closed.
+export const STEPS = [["plan", "Planned"], ["prepare", "Prepare documents"], ["audit", "Audit day"], ["findings", "Findings"], ["capa", "Corrective actions"], ["closed", "Closed"]];
+/** The step an audit is at — worked out from its status, dates and findings, never stored twice. */
+export function stepOf(r, t) {
+  if (r.status === "Cancelled") return "cancelled";
+  if (r.status === "Closed") return "closed";
+  if (r.status === "Done") return r.finds?.length || r.no_findings ? "capa" : "findings";
+  if (r.date && dnum(r.date) <= dnum(t)) return "audit";
+  return r.status === "Confirmed" ? "prepare" : "plan";
+}
+/** When a step should be finished: a month before, a week before, the audit day, a week after, the last CAP date. */
+export function stepDue(r, k) {
+  if (!r.date) return "";
+  const end = r.end_date || r.date;
+  if (k === "plan") return addDays(r.date, -30);
+  if (k === "prepare") return addDays(r.date, -7);
+  if (k === "audit") return end;
+  if (k === "findings") return addDays(end, 7);
+  const last = (r.finds || []).map((f) => f.due).filter(Boolean).sort().pop();
+  return last || addDays(end, 30);
+}
+/** Every audit with its live status, days to go, findings and step; the next one, what is due in 30 days, what is overdue. */
 export function schedule(items, t) {
-  const rows = items.filter((x) => x.kind === "audit_sched").map((s) => ({ ...s, st: schedStatus(s, t), days: s.date ? Math.round(dnum(s.date) - dnum(t)) : null }))
-    .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
-  const upcoming = rows.filter((r) => r.st !== "Done" && r.st !== "Overdue" && r.days !== null && r.days >= 0);
-  return { rows, upcoming, next: upcoming[0] || null, due30: upcoming.filter((r) => r.days <= 30), overdue: rows.filter((r) => r.st === "Overdue"), done: rows.filter((r) => r.st === "Done") };
+  const finds = items.filter((x) => x.kind === "finding");
+  const rows = items.filter((x) => x.kind === "audit_sched").map((s) => {
+    const r = { ...s, st: schedStatus(s, t), days: s.date ? daysTo(t, s.date) : null, finds: finds.filter((f) => f.audit_id && f.audit_id === s.id) };
+    return { ...r, openF: r.finds.filter((f) => f.status !== "Closed"), step: stepOf(r, t) };
+  }).sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+  const upcoming = rows.filter((r) => !FINISHED.includes(r.st) && r.st !== "Overdue" && r.days !== null && (r.days >= 0 || dnum(r.end_date || r.date) >= dnum(t)));
+  return { rows, upcoming, next: upcoming[0] || null, due30: upcoming.filter((r) => r.days <= 30), overdue: rows.filter((r) => r.st === "Overdue"), done: rows.filter((r) => r.st === "Done" || r.st === "Closed") };
+}
+/** The occurrence after `r` that is already saved, if any. */
+const laterOf = (rows, r) => rows.find((x) => x.id !== r.id && x.std === r.std && x.type === r.type && x.st !== "Cancelled" && x.date > r.date);
+/** The next audit to add when a repeating audit is finished (null: does not repeat, or the next one is already there). */
+export function nextOccurrence(rows, r) {
+  const step = repeatMonths(r);
+  if (!step || !r.date || laterOf(rows, r)) return null;
+  return { std: r.std, type: r.type, title: r.title || "", brand: r.brand || "", building: r.building || "All", notice: r.notice || "", date: addMonths(r.date, step), end_date: addMonths(r.end_date || r.date, step),
+    auditor: r.auditor || "", owner: r.owner || "", status: "Planned", repeat: r.repeat, notes: "" };
 }
 /** Repeating audits shown ahead in the calendar (not saved): the next occurrences up to `until`. */
 export function projected(rows, until) {
   const out = [];
   for (const r of rows) {
-    const step = r.repeat === "yearly" ? 12 : r.repeat === "6m" ? 6 : 0;
-    if (!step || !r.date) continue;
-    const later = rows.some((x) => x.id !== r.id && x.std === r.std && x.type === r.type && x.date > r.date);
-    if (later) continue;
-    for (let i = 1; i < 6; i++) { const dt = addMonths(r.date, step * i); if (dt > until) break; out.push({ ...r, id: `${r.id}~${i}`, date: dt, end_date: r.end_date ? addMonths(r.end_date, step * i) : dt, st: "Repeat", projected: true }); }
+    const step = repeatMonths(r);
+    if (!step || !r.date || r.st === "Cancelled" || laterOf(rows, r)) continue;
+    for (let i = 1; i < 37; i++) { const dt = addMonths(r.date, step * i); if (dt > until) break; out.push({ ...r, id: `${r.id}~${i}`, date: dt, end_date: r.end_date ? addMonths(r.end_date, step * i) : dt, st: "Repeat", projected: true, finds: [], openF: [] }); }
   }
   return out;
 }
+/** The audit figures of the Overview, the sidebar badge, the function counts and the CSR PA. */
+export function auditFigures(items, t, sch = schedule(items, t)) {
+  const year = t.slice(0, 4);
+  const finds = items.filter((x) => x.kind === "finding").sort((a, b) => (a.due || "").localeCompare(b.due || ""));
+  const openF = finds.filter((f) => f.status !== "Closed");
+  const findLate = openF.filter((f) => findingLate(f, t));
+  // a programme's last and next audit are read from the audits of its standard
+  const progs = items.filter((x) => x.kind === "program").map((p) => {
+    const mine = sch.rows.filter((r) => r.std === p.std && r.st !== "Cancelled");
+    const late = mine.filter((r) => r.st === "Overdue");
+    const last = mine.filter((r) => r.st === "Done" || r.st === "Closed").pop() || null;
+    return { ...p, last, next: late[0] || sch.upcoming.find((r) => r.std === p.std) || null, late, score: [...mine].reverse().find((r) => r.score)?.score || p.score || "", openCap: openF.filter((f) => mine.some((r) => r.id === f.audit_id)).length };
+  });
+  return {
+    year, sch, audits: sch.rows, upcoming: sch.upcoming, next: sch.next, in60: sch.upcoming.filter((r) => r.days <= 60), auditsYear: sch.rows.filter((r) => String(r.date).startsWith(year) && r.st !== "Cancelled"),
+    overdue: sch.overdue, active: sch.rows.filter((r) => r.st !== "Closed" && r.st !== "Cancelled"),
+    progs, progLate: progs.filter((p) => p.late.length), finds, openF, findLate, findAwait: openF.filter((f) => f.status === "Awaiting verification"),
+    badge: sch.overdue.length + findLate.length,
+  };
+}
 
+/** Everything the readiness page and the PA show, from the compliance records. */
 export function readiness(items, t) {
   const reqs = items.filter((x) => x.kind === "audit_req");
   const docs = items.filter((x) => x.kind === "audit_doc");
@@ -102,12 +171,14 @@ export function readiness(items, t) {
     });
     const outDocs = docs.filter((d) => d.std === k && docOutOfDate(d, t)).length;
     const plan = plans.find((p) => p.std === k) || null;
-    const nx = sch.upcoming.find((r) => r.std === k); // the Audit program wins over the old one-date plan
+    const nx = sch.upcoming.find((r) => r.std === k) || null; // the schedule wins over the old one-date plan
     const date = nx?.date || plan?.audit_date || "";
-    return { k, n: i + 1, name: plan?.name || k, full: plan?.full || stdOf(k)?.full || k, plan, date, auditor: nx?.auditor || plan?.auditor || "", days: date ? Math.round(dnum(date) - dnum(t)) : null, nextType: nx?.type || "",
+    return { k, n: i + 1, name: plan?.name || k, full: plan?.full || stdOf(k)?.full || k, plan, date, auditor: nx?.auditor || plan?.auditor || "", days: date ? Math.round(dnum(date) - dnum(t)) : null, nextType: nx?.type || "", next: nx,
       rows: rs, total: rs.length, count, complete, missing, work, outDocs, verified: count.verified, sections,
       pct: rs.length ? Math.round((complete / rs.length) * 1000) / 10 : 0 };
   }).filter((a) => a.total || a.plan);
+  // each audit carries its standard's readiness (null: no document checklist for that standard)
+  sch.rows.forEach((r) => { r.rd = audits.find((a) => a.k === r.std && a.total) || null; });
   const all = rows.length;
   const allComplete = audits.reduce((s, a) => s + a.complete, 0);
   const outOfDateDocs = docs.filter((d) => d.std && docOutOfDate(d, t));

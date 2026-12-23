@@ -10,6 +10,7 @@ import { getPaPageContext } from "./page-context";
 import { isGreetingText, greetingReply } from "./PaGreeting";
 import { lowStockProducts, healthyStockProducts } from "../y-shop/y-shop-data";
 import { csrPaAnswer } from "./CSR-PA/csr-skills";
+import { auditFigures, auditTitle, stdName } from "../csr/auditReadiness";
 import { accountingPa } from "./Finance-PA/accounting-skills";
 import { adminPa } from "./Admin-PA/admin-skills";
 import { socialPa } from "./Social-PA/social-skills";
@@ -132,12 +133,13 @@ async function compliance() {
   const t = r?.today || new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
   const k = (kind) => items.filter((x) => x.kind === kind);
   const certs = k("certificate").filter((c) => c.expires);
+  const A = auditFigures(items, t);
   const v = {
     t, ok: !!r?.ok,
     expired: certs.filter((c) => cDays(t, c.expires) < 0),
     expiring: certs.filter((c) => cDays(t, c.expires) >= 0 && cDays(t, c.expires) <= 90).sort((a, b) => a.expires.localeCompare(b.expires)),
-    upcoming: k("audit").filter((a) => a.date && !["Completed", "Cancelled"].includes(a.status) && cDays(t, a.date) >= 0).sort((a, b) => a.date.localeCompare(b.date)),
-    progLate: k("program").filter((p) => p.next_audit && cDays(t, p.next_audit) < 0),
+    upcoming: A.upcoming.map((a) => ({ ...a, title: auditTitle(a), scheme: stdName(a.std), status: a.st })), // the same audits as the Compliance pages
+    lateA: A.overdue,
     openF: k("finding").filter((f) => f.status !== "Closed").sort((a, b) => (a.due || "").localeCompare(b.due || "")),
     insp: k("inspection"),
     gaps: k("legal").filter((l) => l.evaluation === "Gap"), notEval: k("legal").filter((l) => l.evaluation === "Not evaluated"),
@@ -176,7 +178,7 @@ const compAnswers = [
   [/audit/, async () => {
     const c = await compliance();
     const n60 = c.upcoming.filter((a) => cDays(c.t, a.date) <= 60).length;
-    return `${CMP} — audits in the next 60 days: ${n60}${c.upcoming[0] ? ` · next: ${c.upcoming[0].title} on ${c.upcoming[0].date} (in ${cDays(c.t, c.upcoming[0].date)} days)` : ""}\n\nUpcoming:\n${list(c.upcoming.map((a) => `• ${a.date} · ${a.title} · ${a.scheme} · ${a.auditor} · ${a.status}`), 6)}\n\nProgrammes with an overdue audit: ${c.progLate.length}\n${list(c.progLate.map((p) => `• ${p.name} · next audit was ${p.next_audit} · ${p.owner}`))}`;
+    return `${CMP} — audits in the next 60 days: ${n60}${c.upcoming[0] ? ` · next: ${c.upcoming[0].title} on ${c.upcoming[0].date} (in ${cDays(c.t, c.upcoming[0].date)} days)` : ""}\n\nUpcoming:\n${list(c.upcoming.map((a) => `• ${a.date} · ${a.title} · ${a.scheme} · ${a.auditor} · ${a.status}`), 6)}\n\nOverdue audits: ${c.lateA.length}\n${list(c.lateA.map((a) => `• ${auditTitle(a)} · ${a.date} · ${a.owner || "—"}`))}`;
   }],
   [/complian/, async () => {
     const c = await compliance();
