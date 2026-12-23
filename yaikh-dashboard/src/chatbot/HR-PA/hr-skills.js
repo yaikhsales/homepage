@@ -558,7 +558,7 @@ export async function routeSkill(raw, ctx = {}) {
   }
   if (W.team.test(t)) return run("my-team", () => myTeamSkill(c, v.me));
   if (W.resignPay.test(t) || W.otPermit.test(t)) return null;
-  if (W.hch.test(t) || (W.hchWeak.test(t) && !/visa|passport|permit|contract|evaluat|payroll|payslip|salary|leave|probation|nssf/.test(t))) return run("compliance-hub", () => complianceHubSkill(c));
+  if (!/fwcms|lacms/.test(t) && (W.hch.test(t) || (W.hchWeak.test(t) && !/visa|passport|permit|contract|evaluat|payroll|payslip|salary|leave|probation|nssf/.test(t)))) return run("compliance-hub", () => complianceHubSkill(c));
   if (W.fwcms.test(t)) return run("fwcms", () => govSkill(c, "fwcms"));
   if (W.lacms.test(t)) return run("lacms", () => govSkill(c, "lacms"));
   if (W.nssf.test(t)) return run("nssf", () => nssfSkill(c));

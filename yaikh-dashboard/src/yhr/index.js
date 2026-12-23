@@ -13,7 +13,6 @@ import {
   FileBarChart2,
   HeartHandshake,
   HandCoins,
-  Globe,
   BookUser,
   ShieldPlus,
   Fingerprint,
@@ -28,7 +27,6 @@ import {
   CalendarDays,
   CalendarCheck2,
   DoorOpen,
-  Building2,
   Percent,
   Settings,
   BanknoteArrowUp,
@@ -57,8 +55,6 @@ const YHR_ICONS = {
   "Attendance Hub": ScanFace,        // CCTV gate + face scan, department by department
   Resign: DoorOpen,                  // leaving the company (now under Settings)
   "Leave Management": CalendarCheck2, // HR side: requests, balances, policy, team calendar
-  LACMS: Building2,                  // Ministry of Labour system, local staff
-  FWCMS: Globe,                      // foreign worker records
   NSSF: ShieldPlus,                  // social security cover
   "Visa and Work Permit": BookUser,  // passport
   "OT Management": ClockPlus,        // overtime requests, actuals, cost, Labour Law checks
@@ -222,17 +218,8 @@ const YHR = ({ onBack }) => {
       color: "bg-gradient-to-br from-red-500 to-red-600",
       shadow: "shadow-red-200",
     },
-    {
-      title: "FWCMS",
-      color: "bg-gradient-to-br from-pink-500 to-pink-600",
-      shadow: "shadow-pink-200",
-      hasSubMenu: true,
-    },
-    {
-      title: "LACMS",
-      color: "bg-gradient-to-br from-sky-500 to-sky-600",
-      shadow: "shadow-sky-200",
-    },
+    // FWCMS and LACMS tiles removed (Gamini 12-23): the ministry links are inside HR Compliance Hub. Their agent pages
+    // (/dashboard/gov-agent/fwcms, /lacms) stay for the HR PA, Permit Management and old bookmarks.
     // HR Compliance Hub (Gamini 12-23): ministry links, legal documents, deadline calendar, expiry tracker (prototype, sample data).
     {
       title: "HR Compliance Hub",
@@ -394,9 +381,6 @@ const YHR = ({ onBack }) => {
                           if (module.hasSubMenu) {
                             if (module.title === "Attendance") {
                               handleAttendantClick();
-                            } else if (module.title === "FWCMS") {
-                              // FWCMS is now an agent page (Gamini 12-16).
-                              navigate("/dashboard/gov-agent/fwcms");
                             } else if (module.title === "Benefit Profile") {
                               // One combined page with an All / Direct / Indirect filter (Gamini 2026-12-21; the two-tile sub-menu is gone).
                               navigate("/dashboard/benefit-profile");
@@ -421,7 +405,7 @@ const YHR = ({ onBack }) => {
                             };
 
                             // Government portals open their agents (Gamini 12-16).
-                            if (module.title === "LACMS" || module.title === "NSSF") {
+                            if (module.title === "NSSF") {
                               navigate(`/dashboard/gov-agent/${module.title.toLowerCase()}`);
                               return;
                             }

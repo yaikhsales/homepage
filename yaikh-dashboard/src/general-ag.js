@@ -419,7 +419,7 @@ const GeneralAIAgentLegacy = ({ onClose, moduleContext = null }) => {
         YHR: {
           botName: "HR PA",
           description:
-            "AI assistant for YHR (Human Resources) module. Helps with recruitment, interview, onboarding, attendance, benefit profile, payroll, NSSF, visa and work permit, FWCMS, and canteen management.",
+            "AI assistant for YHR (Human Resources) module. Helps with recruitment, interview, onboarding, attendance, benefit profile, payroll, NSSF, visa and work permit, HR Compliance Hub, and canteen management.",
         },
         CE: {
           botName: "CE Assistant",
@@ -526,7 +526,7 @@ ADMIN Module (Admin PA):
 
 HR Module (HR PA):
 - YHR: Human resources management system
-  Sub-modules: Recruitment, Interview, Onboarding, Attendant, Benefit Profile, Payroll, NSSF, Visa and Work Permit, FWCMS, Canteen
+  Sub-modules: Recruitment, Interview, Onboarding, Attendant, Benefit Profile, Payroll, NSSF, Visa and Work Permit, HR Compliance Hub, Canteen
 - Salary Bill: Salary and payment management
 - Org Chart: Organizational chart visualization
 - Training: Department-based training programs
