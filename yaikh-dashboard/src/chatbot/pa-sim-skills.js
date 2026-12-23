@@ -8,7 +8,7 @@
  *  • every answer ends with "Open →" to the page; the chips' badges and the greeting's "Waiting now" use the same
  *    counts the chip answers lead with.
  * All data is fake demo data. */
-import { BASE, ppToday, localizeLabels, langOf6 } from "./pa-skill-kit";
+import { BASE, ppToday, localizeLabels, langOf6, pageName } from "./pa-skill-kit";
 import { phrases } from "./pa-words";
 import { m4Words, generalReply } from "./m4-gate";
 
@@ -288,7 +288,7 @@ const OPEN = { en: "Open", km: "បើក", zh: "打开", vi: "Mở", tl: "Buksa
 const MORE = { en: "… and {n} more", km: "… និង {n} ទៀត", zh: "… 另有 {n} 项", vi: "… và {n} mục nữa", tl: "… at {n} pa", ms: "… dan {n} lagi" };
 const SLOW = { en: "The {p} screen is slow to load right now — please ask again in a moment.", km: "អេក្រង់ {p} កំពុងផ្ទុកយឺត — សូមសួរម្តងទៀតបន្តិចទៀត។", zh: "{p} 页面现在加载较慢，请稍后再问。", vi: "Màn hình {p} đang tải chậm — vui lòng hỏi lại sau giây lát.", tl: "Mabagal mag-load ang {p} ngayon — pakitanong ulit mamaya.", ms: "Skrin {p} lambat dimuatkan sekarang — sila tanya semula sebentar lagi." };
 const NONE = { en: "none", km: "គ្មាន", zh: "无", vi: "không có", tl: "wala", ms: "tiada" };
-export const linkOf = (lang, label, path) => `\n\n[${OPEN[lang] || OPEN.en} → ${label}](${BASE}${path})`;
+export const linkOf = (lang, label, path) => `\n\n[${OPEN[lang] || OPEN.en} → ${pageName(lang, label)}](${BASE}${path})`;
 export const bullets = (xs, n = 8, lang = "en") => (xs.length
   ? xs.slice(0, n).map((x) => `• ${x}`).join("\n") + (xs.length > n ? `\n${(MORE[lang] || MORE.en).replace("{n}", xs.length - n)}` : "")
   : `• ${NONE[lang] || NONE.en}`);

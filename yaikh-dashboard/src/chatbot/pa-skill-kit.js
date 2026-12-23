@@ -4,6 +4,7 @@
  * bot-modules.js renders as an in-app link. No outside AI is called from here. */
 
 import { phrases, clean } from "./pa-words";
+import { translateSiteText } from "../translate/siteText";
 import TITLE_TR from "../translate/siteTranslationsTITLE.json";
 export const BASE = "/experience/dashboard";
 const cache = new Map();
@@ -49,6 +50,11 @@ export const topCounts = (m, n = 8) => Object.entries(m).sort((a, b) => b[1] - a
 export const maskId = (v) => { const s = String(v || ""); return s ? `•••••${s.slice(-3)}` : "—"; };
 /** "Open →" deep link; bot-modules.js renders [label](/experience/…) as an in-app link (no page reload). */
 export const openLink = (path, label) => `\n\n[Open → ${label}](${BASE}${path})`;
+const OPEN_WORD = { km: "បើក", zh: "打开", vi: "Mở", tl: "Buksan", ms: "Buka" };
+/** A page's name as the site shows it in the person's language ("Audit Program · CAP" part by part). */
+export const pageName = (lang, label) => (!lang || lang === "en" ? label : String(label).split(" · ").map((x) => { const y = translateSiteText(lang, x); return y === x ? clean(phrases(x, lang)) : y; }).join(" · "));
+/** The "Open → page" links of an answer in the person's language. */
+export const linksIn = (text, lang) => (OPEN_WORD[lang] ? String(text || "").replace(/\[Open → ([^\]]+)\]\(/g, (_, x) => `[${OPEN_WORD[lang]} → ${pageName(lang, x)}](`) : text);
 export const weekStart = (today) => { const d = new Date(`${today}T00:00:00Z`); return addDays(today, -((d.getUTCDay() + 6) % 7)); };
 
 /* ---------------- language: EN · KM · ZH · VI · TL · MS ---------------- */

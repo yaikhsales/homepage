@@ -6,7 +6,7 @@
  *    for up to 4 s and is kept only when every headline figure is in it and it adds none of its own — else our template;
  *  • no skill for the question: every figure of the PA goes to the M4 as FACTS (9 s); the PA's overview if it is busy.
  * Every answer ends with an "Open →" link. No outside AI; all data is fake demo data. */
-import { BASE, langOf6, localizeLabels } from "./pa-skill-kit";
+import { BASE, langOf6, localizeLabels, pageName } from "./pa-skill-kit";
 import { phrases } from "./pa-words";
 import { getPaPageContext } from "./page-context";
 import { m4Words, generalReply } from "./m4-gate";
@@ -113,7 +113,7 @@ export function makePaAnswer({ pa, pageName, SK, route: route0, tr, overview, fa
     if (PAGE_Q.test(raw)) { let k = null; try { k = pageSkills[getPaPageContext().key]; } catch (e) { /* no page */ } return [k || overview, String(raw).toLowerCase()]; }
     return route0(raw, lang);
   };
-  const linkOf = (lang, a) => (a.path == null ? "" : `\n\n[${tr(lang, "open")} → ${a.fn}](${BASE}${a.path})`);
+  const linkOf = (lang, a) => (a.path == null ? "" : `\n\n[${tr(lang, "open")} → ${pageName(lang, a.fn)}](${BASE}${a.path})`);
   async function run(key, lang, t) {
     const g = guard ? guard(key, lang) : null;
     if (g) return g;

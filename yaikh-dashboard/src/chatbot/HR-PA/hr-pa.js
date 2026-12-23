@@ -12,7 +12,7 @@ import { loadMonth, buildLines, totalsOf, byDept, placeOf, API_RUNS, ymLabel } f
 import { getPaPageContext } from "../page-context";
 import { routeSkill, SKILL_HELP } from "./hr-skills";
 import { isLawQuestion, lawListError } from "./legal-docs-skill";
-import { langOf6, openLink, localizeLabels, missedReads, readsNote, answerLang } from "../pa-skill-kit";
+import { openLink, localizeLabels, linksIn, missedReads, readsNote, answerLang } from "../pa-skill-kit";
 import { m4Words, generalReply } from "../m4-gate";
 
 // every read capped at 8 s: one slow API must never leave the PA on "Still thinking" (2026-12-22)
@@ -443,7 +443,8 @@ const NO_MATCH = {
 
 export async function hrPaAnswer(message, history = [], uiLang = "en", opts = {}) {
   const before = missedReads();
-  return readsNote(await hrAnswer(message, history, uiLang, opts), before, answerLang(message, uiLang));
+  const lang = answerLang(message, uiLang); const r = await hrAnswer(message, history, uiLang, opts);
+  return readsNote(r?.text ? { ...r, text: linksIn(r.text, lang) } : r, before, lang);
 }
 async function hrAnswer(message, history = [], uiLang = "en", opts = {}) { // opts: see ../records-first.js
   const raw = String(message || "").trim();

@@ -84,6 +84,25 @@ const P = {
   "walk-through before c-tpat audit": ["ដើរពិនិត្យមុនសវនកម្ម C-TPAT", "C-TPAT 审核前巡查"], "wastewater permit renewal visit": ["ដំណើរពិនិត្យបន្តលិខិតអនុញ្ញាតទឹកសំណល់", "废水许可证续期来访"], "new season onboarding visit": ["ដំណើរចាប់ផ្តើមរដូវថ្មី", "新季合作来访"], "gm office": ["ការិយាល័យ GM", "总经理办公室"], "building": ["អគារ", "厂房"],
   "gate passes waiting for approval": ["ប័ណ្ណចេញចូលរង់ចាំអនុម័ត", "张出门条待审批"], "expiring in 30 days": ["ផុតកំណត់ក្នុង 30 ថ្ងៃ", "30 天内到期"], "due in 30 days": ["ដល់កំណត់ក្នុង 30 ថ្ងៃ", "30 天内到期"], "not back": ["មិនទាន់ត្រឡប់", "未返回"],
   "pass rate": ["អត្រាជាប់", "合格率"], "machines down": ["ម៉ាស៊ីនខូច", "停机设备"], "machines offline": ["ម៉ាស៊ីនដាច់", "离线设备"], "avg": ["មធ្យម", "平均"], "lots": ["ឡូត៍", "批"], "tuk-tuk": ["តុកតុក", "嘟嘟车"], "labels": ["ស្លាក", "标签"], "at the port or border, in customs clearance": ["នៅកំពង់ផែ ឬព្រំដែន កំពុងបោសសម្អាតគយ", "在港口或边境清关中"], "rolls inspected": ["រមូរបានពិនិត្យ", "已检布卷"], "delayed at the supplier": ["យឺតនៅអ្នកផ្គត់ផ្គង់", "供应商延迟"], "new eta": ["ETA ថ្មី", "新 ETA"], "delayed": ["យឺត", "延误"],
+  // --- fourth pass: what the scan of every answer still showed ---
+  "orders to cut": ["ការបញ្ជាទិញត្រូវកាត់", "待裁订单"], "waiting to cut": ["រង់ចាំកាត់", "待裁"], "fabric in-house, waiting to cut": ["ក្រណាត់ក្នុងរោងចក្រ រង់ចាំកាត់", "面料已到厂，待裁"], "rolls issued to cutting today": ["រមូរបានចេញទៅផ្នែកកាត់ថ្ងៃនេះ", "今日发往裁剪的布卷"], "issued to cutting today": ["បានចេញទៅផ្នែកកាត់ថ្ងៃនេះ", "今日发往裁剪"],
+  "button hole": ["ម៉ាស៊ីនវាយរន្ធឡេវ", "锁眼机"], "button attach": ["ម៉ាស៊ីនដេរឡេវ", "钉扣机"], "validated": ["បានផ្ទៀងផ្ទាត់", "已验证"], "ce + ytm validat…": ["CE + YTM បានផ្ទៀងផ្ទាត់…", "CE + YTM 已验证…"], "near": ["ជិត", "附近"],
+  "washing machine": ["ម៉ាស៊ីនបោក", "洗衣机"], "stock alerts": ["ការព្រមានស្តុក", "库存预警"], "fabric rolls coming": ["រមូរក្រណាត់កំពុងមក", "在途布卷"], "fabric rolls": ["រមូរក្រណាត់", "布卷"], "in transit (all)": ["កំពុងដឹក (ទាំងអស់)", "在途（全部）"], "lots with a weight issue": ["ឡូត៍មានបញ្ហាទម្ងន់", "克重有问题的批次"],
+  "lots with a shrinkage or shade issue": ["ឡូត៍មានបញ្ហារួញ ឬពណ៌", "缩水或色差有问题的批次"], "capacity plan": ["ផែនការសមត្ថភាព", "产能计划"], "container plan": ["ផែនការកុងតឺន័រ", "集装箱计划"], "sales situation": ["ស្ថានភាពលក់", "销售情况"], "fabric in-house": ["ក្រណាត់ក្នុងរោងចក្រ", "面料已到厂"], "finishing and final inspection": ["បញ្ចប់ និងត្រួតពិនិត្យចុងក្រោយ", "后整与终检"],
+  "orders with every sample approved": ["ការបញ្ជាទិញដែលគំរូទាំងអស់បានអនុម័ត", "全部样衣已批准的订单"], "sewing wip on the hangers": ["WIP ដេរលើព្យួរ", "吊挂上的缝制在制品"], "machines on the lines": ["ម៉ាស៊ីនលើខ្សែ", "产线上的设备"], "get / pick": ["យក / រើស", "拿取"], "place / align": ["ដាក់ / តម្រឹម", "放置 / 对齐"], "sewing / machine": ["ដេរ / ម៉ាស៊ីន", "缝制 / 机器"],
+  "machine control": ["ការបញ្ជាម៉ាស៊ីន", "机器操控"], "trim / cut": ["តម្រឹម / កាត់", "修剪 / 剪断"], "dispose / aside": ["ដាក់ទៅម្ខាង", "放到一旁"], "body / move": ["ចលនាខ្លួន", "身体移动"], "pick bundle tie / ticket": ["យកចំណងបាច់ / សំបុត្រ", "拿扎绳 / 扎票"], "adjust panel / smooth": ["កែបន្ទះ / រៀបឱ្យរាប", "调整裁片 / 抚平"],
+  "move panel under presser foot": ["រុញបន្ទះក្រោមជើងសង្កត់", "将裁片移到压脚下"], "short seam, under": ["ថ្នេរខ្លី ក្រោម", "短缝，少于"], "adjust needle by hand wheel": ["កែម្ជុលដោយកង់ដៃ", "用手轮调针"], "trim / cut with scissors": ["កាត់ដោយកន្ត្រៃ", "用剪刀修剪"], "move to hanger / another place": ["យកទៅព្យួរ / កន្លែងផ្សេង", "移到吊挂 / 其他位置"], "turn body / step to the side": ["បង្វែរខ្លួន / ឈានទៅចំហៀង", "转身 / 侧步"],
+  "pcs/day": ["ឯកតា/ថ្ងៃ", "件/天"], "behind the curve": ["យឺតជាងខ្សែកោងរៀន", "落后于学习曲线"], "heat press": ["ម៉ាស៊ីនសង្កត់កម្តៅ", "热压机"], "demo model": ["ម៉ូដសាកល្បង", "演示款"], "study the video in ai motion": ["សិក្សាវីដេអូក្នុង AI Motion", "在 AI Motion 中分析视频"], "polyester yarn": ["អំបោះប៉ូលីអេស្ទ័រ", "涤纶纱"],
+  "approve next week's content calendar": ["អនុម័តប្រតិទិនមាតិកាសប្តាហ៍ក្រោយ", "批准下周内容日历"], "approve post": ["អនុម័តការបង្ហោះ", "批准帖子"], "operator training on the line": ["បណ្តុះបណ្តាលកម្មករលើខ្សែ", "产线操作工培训"], "roles only, no customer names": ["បង្ហាញតែតួនាទី គ្មានឈ្មោះអតិថិជន", "只写岗位，不写客户名"], "call out \u2014 silence": ["Call Out — គ្មានការឆ្លើយតប", "Call Out — 无回应"], "duty payment pending": ["រង់ចាំបង់ពន្ធ", "待缴关税"],
+  "customs \u2014 duty payment pending": ["គយ — រង់ចាំបង់ពន្ធ", "海关 — 待缴关税"], "meeting room bookings": ["ការកក់បន្ទប់ប្រជុំ", "会议室预订"], "open support tickets": ["សំបុត្រជំនួយកំពុងបើក", "未结支持工单"], "visitors today": ["ភ្ញៀវថ្ងៃនេះ", "今日访客"], "gate passes today": ["ប័ណ្ណចេញចូលថ្ងៃនេះ", "今日出门条"], "y shop orders": ["ការបញ្ជាទិញ Y Shop", "Y Shop 订单"],
+  "tickets open \u2014 top categories": ["សំបុត្រកំពុងបើក — ប្រភេទច្រើនជាងគេ", "张工单未结 — 主要类别"], "booking clashes today for": ["ការកក់ជាន់គ្នាថ្ងៃនេះ នៅ", "个预订冲突（今天）："], "visitors expected": ["ភ្ញៀវនឹងមក", "位访客将到"], "pending gate passes": ["ប័ណ្ណចេញចូលរង់ចាំ", "张出门条待批"], "y shop requests awaiting stock": ["សំណើ Y Shop រង់ចាំស្តុក", "个 Y Shop 申请等待库存"], "buyer inspection": ["ការត្រួតពិនិត្យរបស់អ្នកទិញ", "买家验货"],
+  "supplier delivery": ["ការដឹកមកពីអ្នកផ្គត់ផ្គង់", "供应商送货"], "contractor visit": ["អ្នកម៉ៅការមក", "承包商到访"], "staff outing": ["បុគ្គលិកចេញក្រៅ", "员工外出"], "audit team": ["ក្រុមសវនកម្ម", "审核组"], "toner": ["ទឹកខ្មៅព្រីន", "碳粉"], "cctv gate camera": ["កាមេរ៉ា CCTV ច្រកទ្វារ", "大门监控"],
+  "min in all": ["នាទីសរុប", "分钟（合计）"], "approve in yhr \u2192 leave (inbox)": ["អនុម័តក្នុង YHR → ច្បាប់ឈប់ (ប្រអប់ទទួល)", "在 YHR → 请假（收件箱）中批准"], "from the payroll page's own calc": ["ពីការគណនារបស់ទំព័រប្រាក់ខែ", "来自工资页面的计算"], "all staff net": ["ប្រាក់សុទ្ធបុគ្គលិកទាំងអស់", "全体员工实发"], "one tos bill for direct + indirect": ["វិក្កយបត្រ TOS មួយសម្រាប់ Direct + Indirect", "Direct + Indirect 合开一张 TOS 单"], "e visa (business, on arrival)": ["ទិដ្ឋាការ E (អាជីវកម្ម ពេលមកដល់)", "E 类签证（商务，落地）"],
+  "e visa": ["ទិដ្ឋាការ E", "E 类签证"], "work permits ending this month": ["លិខិតអនុញ្ញាតការងារផុតកំណត់ខែនេះ", "本月到期的工作许可"], "renewals applied": ["បានស្នើបន្ត", "个已申请续期"], "not returning": ["មិនត្រឡប់វិញ", "不返回"], "general manager": ["អគ្គនាយក", "总经理"], "last one": ["លើកមុន", "上一次"],
+  "safety officer": ["មន្ត្រីសុវត្ថិភាព", "安全员"], "preparing documents": ["កំពុងរៀបចំឯកសារ", "准备文件中"], "planned": ["បានគ្រោង", "已计划"], "technical": ["បច្ចេកទេស", "技术"], "environment": ["បរិស្ថាន", "环境"], "surveillance": ["សវនកម្មតាមដាន", "监督审核"],
+  "uploaded": ["បានបញ្ចូល", "已上传"], "auditor": ["សវនករ", "审核员"], "recent visits": ["ដំណើរទស្សនាថ្មីៗ", "近期来访"], "lift and goods hoist": ["ជណ្តើរយន្ត និងវ៉ាលីតទំនិញ", "电梯与货物升降机"], "waste segregation area": ["កន្លែងបែងចែកសំណល់", "垃圾分类区"], "boiler and pressure vessels": ["ឡចំហាយ និងធុងសម្ពាធ", "锅炉与压力容器"],
+  "3rd-party certification": ["វិញ្ញាបនកម្មភាគីទីបី", "第三方认证"], "2nd-party customer": ["អតិថិជន (ភាគីទី 2)", "第二方客户"], "ministry of environment": ["ក្រសួងបរិស្ថាន", "环境部"], "ministry of labour and vocational training": ["ក្រសួងការងារ និងបណ្តុះបណ្តាលវិជ្ជាជីវៈ", "劳动与职业培训部"], "ministry of industry, science, technology & innovation": ["ក្រសួងឧស្សាហកម្ម វិទ្យាសាស្ត្រ បច្ចេកវិទ្យា និងនវានុវត្តន៍", "工业、科学、技术与创新部"], "general department of taxation": ["អគ្គនាយកដ្ឋានពន្ធដារ", "税务总局"],
+  "gdt patent tax certificate": ["វិញ្ញាបនបត្រពន្ធប៉ាតង់ GDT", "GDT 营业执照税证书"], "wastewater discharge permit": ["លិខិតអនុញ្ញាតបង្ហូរទឹកសំណល់", "废水排放许可"], "lift / hoist safety inspection": ["ការត្រួតពិនិត្យសុវត្ថិភាពជណ្តើរយន្ត", "电梯 / 升降机安全检验"], "boiler / pressure vessel certificate": ["វិញ្ញាបនបត្រឡចំហាយ / ធុងសម្ពាធ", "锅炉 / 压力容器证书"],
 };
 const M = [["ម.ក.", 1], ["កុម្ភៈ", 2], ["មីនា", 3], ["មេសា", 4], ["ឧសភា", 5], ["មិថុនា", 6], ["កក្កដា", 7], ["សីហា", 8], ["កញ្ញា", 9], ["តុលា", 10], ["វិច្ឆិកា", 11], ["ធ្នូ", 12]];
 M[0][0] = "មករា";
@@ -99,6 +118,16 @@ export function datesIn(s, lang) {
 }
 /* Sentences whose word order changes: [pattern, km, zh]. */
 const S = [
+  [/\b(shipments, )?ex-factory in the next (\d+) days/gi, "ចេញរោងចក្រក្នុង $2 ថ្ងៃខាងមុខ", "未来 $2 天出厂"],
+  [/\bstarting in the next (\d+) days/gi, "ចាប់ផ្តើមក្នុង $1 ថ្ងៃខាងមុខ", "未来 $1 天开始"],
+  [/\blines with open capacity within (\d+) days/gi, "ខ្សែមានសមត្ថភាពទំនេរក្នុង $1 ថ្ងៃ", "$1 天内有空余产能的产线"],
+  [/\bat the (\d+) h daily cap on (\d+)\+ days: (\d+) people/gi, "ដល់កម្រិត $1 ម៉ោង/ថ្ងៃ ចាប់ពី $2 ថ្ងៃឡើង៖ $3 នាក់", "有 $2 天以上达到每日 $1 小时上限：$3 人"],
+  [/\blate at the gate today\b/gi, "មកយឺតនៅច្រកទ្វារថ្ងៃនេះ", "今日大门迟到"],
+  [/\b(\d+ [A-Z][a-z]{2}) out (\d\d:\d\d)/g, "$1 ចេញ $2", "$1 外出 $2"],
+  [/\bneedle × (\d+) for (\d+) lines\b/gi, "ម្ជុល × $1 សម្រាប់ $2 ខ្សែ", "针 × $1，用于 $2 条线"],
+  [/(× [A-Z0-9]+) for (\d+) lines\b/g, "$1 សម្រាប់ $2 ខ្សែ", "$1，用于 $2 条线"],
+  [/\bLine (\d+): (\d+) machines to warehouse\b/gi, "ខ្សែ $1៖ ម៉ាស៊ីន $2 ទៅឃ្លាំង", "$1 线：$2 台设备回仓"],
+  [/\bLine (\d+): (\d+) machines\b/gi, "ខ្សែ $1៖ ម៉ាស៊ីន $2", "$1 线：$2 台设备"],
   [/\bitem raised (\d+) days ago\b/gi, "លើកឡើង $1 ថ្ងៃមុន", "$1 天前提出"],
   [/\bwaiting for approval (\d+) days\b/gi, "រង់ចាំអនុម័ត $1 ថ្ងៃ", "待审批 $1 天"],
   [/\boverdue —? ?(\d+) days\b/gi, "ហួសកំណត់ $1 ថ្ងៃ", "逾期 $1 天"],
@@ -112,7 +141,7 @@ const S = [
   [/\bNew PO (\S+) pcs tailoring jacket, trousers and sportswear\b/gi, "PO ថ្មី $1 ឯកតា (អាវធំ ខោ និងសម្លៀកបំពាក់កីឡា)", "新 PO $1 件（西装外套、长裤和运动服）"],
   [/\bby IE (\w+)/g, "ដោយ IE $1", "IE $1"],
   [/\bby (\d+) days\b/gi, "$1 ថ្ងៃ", "$1 天"],
-  [/\bOT above (\d+) h a day on Line (\w+) in one week\b/gi, "OT លើស $1 ម៉ោងក្នុងមួយថ្ងៃ នៅខ្សែ $2 ក្នុងមួយសប្តាហ៍", "$2 线有一周每天加班超过 $1 小时"],
+  [/\b(?:OT|Overtime) above (\d+) h a day on Line (\w+) in one week\b/gi, "OT លើស $1 ម៉ោងក្នុងមួយថ្ងៃ នៅខ្សែ $2 ក្នុងមួយសប្តាហ៍", "$2 线有一周每天加班超过 $1 小时"],
   [/\bOne week above (\d+) h on Line (\w+)\b/gi, "មួយសប្តាហ៍លើស $1 ម៉ោង នៅខ្សែ $2", "$2 线有一周超过 $1 小时"],
   [/\bOT ≤ (\d+) (?:h|hours?) a day, voluntary, paid\b/gi, "OT ≤ $1 ម៉ោងក្នុងមួយថ្ងៃ ស្ម័គ្រចិត្ត បង់", "加班每天 ≤ $1 小时，自愿，按以下加付"],
   [/\bEmergency light not working near Line (\w+)\b/gi, "ភ្លើងសង្គ្រោះមិនដំណើរការ ជិតខ្សែ $1", "$1 线附近应急灯不亮"],
@@ -125,13 +154,23 @@ const S = [
   [/\bAnswer (\d+) flagged comments \(questions (?:on|about) jobs and wages\) across TikTok, Facebook and LinkedIn\b/gi, "ឆ្លើយមតិដែលបានសម្គាល់ $1 (សំណួរអំពីការងារ និងប្រាក់ឈ្នួល) លើ TikTok, Facebook និង LinkedIn", "回复 TikTok、Facebook 和 LinkedIn 上 $1 条已标记评论（关于工作和工资）"],
   [/\bApprove the post: evacuation drill at Building (\w+)|\bApprove post: evacuation drill at Building (\w+)/gi, "អនុម័តការបង្ហោះ៖ សមយុទ្ធជម្លៀសនៅអគារ $1$2", "批准帖子：厂房 $1$2 疏散演习"],
   [/\(worker-held camera, no faces close up\)/gi, "(កម្មករកាន់កាមេរ៉ា មិនថតមុខជិត)", "（员工手持拍摄，不近拍人脸）"],
+  [/\bPayroll run (\S+) — (\d+) (?:staff|employees)\b/gi, "ប្រាក់ខែ $1 — បុគ្គលិក $2 នាក់", "$1 工资批次 — $2 名员工"],
+  [/\bRoom (\d+)\b/g, "បន្ទប់ $1", "$1 号房"],
+  [/\b(\d+) with the (?=[a-z])/gi, "$1 នៅ ", "$1 项在"], [/\b(\d+) with HR\b/g, "$1 នៅ HR", "$1 项在 HR"],
+  [/\b(\d+) to buy\b/gi, "ត្រូវទិញ $1", "需购买 $1"],
+  [/\bneed by (?=\d)/gi, "ត្រូវការត្រឹម ", "需在此日期前："], [/\bvalid to (?=\d)/gi, "មានសុពលភាពដល់ ", "有效至 "], [/\bwith the department managers\b/gi, "នៅអ្នកគ្រប់គ្រងផ្នែក", "在部门经理处"], [/\bwith the department manager\b/gi, "នៅអ្នកគ្រប់គ្រងផ្នែក", "在部门经理处"],
+  [/ by (?=\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b)/g, " ត្រឹម ", " 截止 "],
+  [/\b(?:Sewing )?Line[- ](\d+)\b/gi, "ខ្សែ $1", "$1 线"],
 ];
 const KEYS = Object.keys(P).sort((a, b) => b.length - a.length);
 const esc = (k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+");
 const RE = new RegExp(`(?<![A-Za-z0-9_/-])(${KEYS.map(esc).join("|")})(?![A-Za-z0-9_])(?!-[A-Za-z0-9])`, "gi");
 /* "Tonlex Freight Co., Ltd." stays whole: an invisible joiner inside each word keeps every later pass off it; clean() takes it out. */
 const FIRM = /\b(?:[A-Z][\w&'-]*\s+){1,5}(?:Co\.|Ltd\b|Inc\b|Corp\b|Company\b)(?:,? ?Ltd\.?)?/g;
-const hold = (s) => s.replace(FIRM, (m) => m.replace(/([A-Za-z])(?=[A-Za-z])/g, "$1\u2060"));
+const keep = (m) => m.replace(/([A-Za-z])(?=[A-Za-z])/g, "$1\u2060");
+// A sewing operation keeps its whole English name ("OP-0027 Thread trim & check"), as the sewing floor says it.
+const OPN = /\bOP-\d+ [A-Za-z][A-Za-z&/ -]*(?:x\d+)?/g;
+const hold = (s) => s.replace(FIRM, keep).replace(OPN, keep);
 export const clean = (s) => String(s).replace(/\u2060/g, "");
 const LINK = /(\[[^\]]*\]\([^)]*\))/;
 /** Whole phrases and dates in Khmer / Chinese; the other languages and markdown links are untouched. */

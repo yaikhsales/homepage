@@ -9,7 +9,7 @@
  *    adds no figure of its own — otherwise our own template in that language.
  *  • No skill for the question: the PA's figures go to the M4 as FACTS; if it is busy, the PA's overview answers.
  * No outside AI is called. All data is fake demo data. */
-import { BASE, localizeLabels } from "./pa-skill-kit";
+import { BASE, localizeLabels, pageName } from "./pa-skill-kit";
 import { phrases } from "./pa-words";
 import { m4Words, generalReply } from "./m4-gate";
 
@@ -60,7 +60,7 @@ export function makeVocab(map) {
 export const bulletsOf = (T) => (lang, xs, n = 8) => (xs.length ? xs.slice(0, n).map((x) => `• ${x}`).join("\n") + (xs.length > n ? `\n${T(lang, "more", { n: xs.length - n })}` : "") : `• ${T(lang, "none")}`);
 export const clip = (s, n = 80) => { const t = String(s || "").replace(/\s+/g, " ").trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 export const num = (v, d = 0) => (typeof v === "number" && Number.isFinite(v) ? v.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 }) : v == null || v === "" ? "—" : String(v));
-export const linkOf = (T, lang, label, path) => `\n\n[${T(lang, "open")} → ${label}](${BASE}${path})`;
+export const linkOf = (T, lang, label, path) => `\n\n[${T(lang, "open")} → ${pageName(lang, label)}](${BASE}${path})`;
 
 /**
  * One PA's answer flow.
