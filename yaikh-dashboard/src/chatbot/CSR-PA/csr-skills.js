@@ -11,6 +11,7 @@
  *    if the M4 is busy, the Compliance + ESG overview answers. All data is fake demo data. */
 import { BASE, getJ, localizeLabels } from "../pa-skill-kit";
 import { tr, csrLang } from "./csr-i18n";
+import ESG_WORDS from "../../translate/siteTranslationsESG.json";
 import { plantFacts, probeFacts, lastSample, PARAMS, KH, LAB, limitText, show } from "../../csr/waterFacts";
 import { readiness as auditReadiness, auditFigures, auditTitle, stdName, priorityActions, PROBLEM } from "../../csr/auditReadiness";
 // Audits (kind audit_sched) come through auditFigures / R.sch — the same rows and figures as the Compliance pages.
@@ -63,9 +64,14 @@ const bullets = (lang, xs, n = 8) => (xs.length ? xs.slice(0, n).map((x) => `•
 const when = (lang, t, d) => (days(t, d) < 0 ? tr(lang, "daysAgo", { n: -days(t, d) }) : tr(lang, "inDays", { n: days(t, d) }));
 const C = "/compliance";
 
+// parameter and place names as the Water pages show them
+const IDX = { km: 0, zh: 1, vi: 2, tl: 3, ms: 4 };
+const TEMP = ["សីតុណ្ហភាព", "温度", "Nhiệt độ", "Temperatura", "Suhu"];
+const word = (L, x) => (L in IDX ? (x === "Temperature" ? TEMP : ESG_WORDS[x] || [])[IDX[L]] || x : x);
+const reading = (L, k, v) => `${word(L, PARAMS[k][0])} ${show(k, v)} ${PARAMS[k][1]}`.trim();
 // the outlet sample in one line: the legal check and the voluntary ZDHC check, always both
 const verdicts = (L, s) => {
-  const over = (list) => (list.length ? ` (${list.map((k) => `${PARAMS[k][0]} ${show(k, s[k])} ${PARAMS[k][1]}`.trim()).join(", ")})` : "");
+  const over = (list) => (list.length ? ` (${list.map((k) => reading(L, k, s[k])).join(", ")})` : "");
   return `${tr(L, s.kh.length ? "wwLawOver" : "wwLawOk")}${over(s.kh)}. ${tr(L, s.zdhc.length ? "wwZOver" : "wwZOk")}${over(s.zdhc)}`;
 };
 const SK = {
@@ -227,15 +233,15 @@ const SK = {
   async wastewater(L) {
     const { sample: s, balance: b, sludge } = await plantFacts();
     if (!s || !b) return null;
-    const read = LAB.filter((k) => typeof s[k] === "number").map((k) => `${PARAMS[k][0]} ${show(k, s[k])} ${PARAMS[k][1]}`.trim() + ` (${tr(L, "wwLimit")} ${limitText(KH[k], true)})`);
+    const read = LAB.filter((k) => typeof s[k] === "number").map((k) => reading(L, k, s[k]) + ` (${tr(L, "wwLimit")} ${limitText(KH[k], true)})`);
     return { text: `💧 **${verdicts(L, s)}**\n${s.sample} · ${s.date}\n\n${tr(L, "wwRead")}:\n${bullets(L, read, 9)}\n${tr(L, "wwAssume")}\n\n${tr(L, "wwFlow", { d: b.date, i: num(b.inflow, 1), o: num(b.discharge, 1), r: `${num(b.share, 1)}%`, k: num(sludge?.total) })}\n${tr(L, "simNote")}`, fn: "Wastewater", path: "/water/wastewater" };
   },
   async waterSensors(L) {
     const devices = await probeFacts();
     if (!devices.length) return null;
-    const name = (s) => `${s.id} · ${localizeLabels(s.name, L)}`;
+    const name = (s) => `${s.id} · ${word(L, s.name)}`;
     const off = devices.filter((s) => !s.online), due = devices.filter((s) => s.calLate || s.calSoon), red = devices.filter((s) => s.status === "red");
-    const read = (list) => list.map((s) => `${name(s)}: ${Object.keys(s.latest).map((k) => `${PARAMS[k][0]} ${show(k, s.latest[k])} ${PARAMS[k][1]}`.trim()).join(", ")}`);
+    const read = (list) => list.map((s) => `${name(s)}: ${Object.keys(s.latest).map((k) => reading(L, k, s.latest[k])).join(", ")}`);
     return { text: `💧 **${tr(L, "wqTitle", { n: devices.length, on: devices.length - off.length, off: off.length, z: red.length })}**\n\n${tr(L, "airOff")}:\n${bullets(L, off.map((s) => `${name(s)} · ${s.day}`))}\n\n${tr(L, "wqCal")}:\n${bullets(L, due.map((s) => `${name(s)} · ${s.calDue}`))}\n\n${tr(L, "wqNow")} (${devices[0].day}):\n${bullets(L, read(devices.filter((s) => s.online)), 10)}\n${tr(L, "simNote")}`, fn: "Water quality sensors", path: "/water/quality" };
   },
   async waste(L) {
@@ -379,6 +385,7 @@ async function allFacts() {
   return parts.filter(Boolean).map((p) => p.text.replace(/\*\*/g, "")).join("\n\n").slice(0, 8500);
 }
 
+const EXACT = new Set(["wastewater", "waterSensors"]);
 /** Answer one CSR PA message. Returns { text, source }, or null for greetings / tasks (the shared PA path answers). */
 export async function csrPaAnswer(message, history = [], uiLang = "en") {
   const raw = String(message || "").trim().replace(/^\[Topic: ([^\]]+)\]\s*/, (m, t) => `${t} `).trim();
@@ -387,6 +394,8 @@ export async function csrPaAnswer(message, history = [], uiLang = "en") {
   const sk = await routeSkill(raw, { lang });
   if (sk) {
     if (lang === "en") return { text: sk.text + sk.link, source: "records" };
+    // a legal limit must reach the person exactly as checked: our own translated text, no rewording by a model
+    if (EXACT.has(sk.skill)) return { text: localizeLabels(sk.text, lang) + sk.link, source: "template" };
     // the M4 words the exact answer in the person's language; our own template in that language if it takes over 6 s
     const en = await SK[sk.skill]("en", sk.t).catch(() => null);
     const facts = `ANSWER FROM THE RECORDS (Compliance records — use these figures, dates and names exactly, translate faithfully, keep codes):\n${localizeLabels((en || sk).text.replace(/\*\*/g, ""), lang)}`;
