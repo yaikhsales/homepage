@@ -1,6 +1,8 @@
 /* YHR → HR Compliance Hub (Gamini 2026-12-23). PROTOTYPE, demo factory TEST FACTORY CO LTD. Deadlines and expiry rows are
  * clearly marked SAMPLE data with fake people. Legal Documents are real public documents (yaikh-com/lib/hr-legal-docs.json).
  *
+ *   Ministry Tasks       — one tab per ministry system (ministry-tasks.js). Its dates also show in 3 and 4 as linked rows: they are read
+ *                          from the task, so they are changed on the task and never stored a second time.
  *   1 Ministry Links     — FWCMS · LACMS · SICMS, plain links that open the official site in a new tab
  *                          (nothing here calls or automates those portals).
  *   2 Legal Documents    — Khmer + English title, type, number, date, system, topic, summary, legal status, source check;
@@ -21,6 +23,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "../translate/TranslationContext";
 import siteRows from "../translate/siteTranslationsHCH.json";
+import MinistryTasks, { ministryRole, roleHeaders } from "./ministry-tasks";
 import { Modal, askHrPa } from "./hr-ui";
 
 const API = "/api/hr-compliance-hub";
@@ -42,7 +45,8 @@ const KM_DIGITS = "០១២៣៤៥៦៧៨៩";
 /** Same text for "លេខ១១០/២៥" and "110/25"; ignores the invisible spaces that Khmer pages put between words. */
 const forSearch = (x) => String(x || "").replace(/[\u200b\u200c\u200d]/g, "").replace(/[០-៩]/g, (d) => KM_DIGITS.indexOf(d)).replace(/ស្ត/g, "ស្ដ").toLowerCase();
 const DOC_TYPES = [["passport", "Passport"], ["visa", "Visa"], ["work_permit", "Work permit"], ["contract", "Contract"]];
-const DOC_TYPE_LABEL = Object.fromEntries(DOC_TYPES);
+const LINKED_TYPES = [["approval", "Ministry approval"], ["medical_cert", "Health check certificate"]]; // rows that come from Ministry Tasks
+const DOC_TYPE_LABEL = Object.fromEntries([...DOC_TYPES, ...LINKED_TYPES]);
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -152,14 +156,17 @@ export default function HrComplianceHub({ onBack }) {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState("");
+  const [role, setRole] = useState(ministryRole);
+  const [openTask, setOpenTask] = useState(null);
+  const [resetKey, setResetKey] = useState(0);
 
   const load = useCallback(() => {
     setErr("");
-    return fetch(API).then((r) => r.json()).then((j) => {
+    return fetch(API, { headers: roleHeaders(role) }).then((r) => r.json()).then((j) => {
       if (!j?.ok) throw new Error(j?.error || "");
       setData(j);
     }).catch((e) => setErr(`Could not load the records. ${e.message || "Check the connection and try again."}`));
-  }, []);
+  }, [role]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (!toast) return undefined; const t = setTimeout(() => setToast(""), 3500); return () => clearTimeout(t); }, [toast]);
 
@@ -188,12 +195,15 @@ export default function HrComplianceHub({ onBack }) {
     setToast("Deleted.");
   };
   const reset = async () => {
-    if (!window.confirm("Reset the demo?\n\nThe legal documents go back to the checked list, and the deadlines and expiry records go back to the sample data. Your changes and uploaded files are removed (a backup copy of the records is kept).")) return;
+    if (!window.confirm("Reset the demo?\n\nThe legal documents go back to the checked list. The ministry tasks, deadlines and expiry records go back to the sample data. Your changes and uploaded files are removed (a backup copy of the records is kept).")) return;
     setBusy(true);
     try {
-      const j = await fetch(API, json("POST", { action: "reset" })).then((r) => r.json());
-      if (!j?.ok) throw new Error(j?.error || "");
-      setData((d) => ({ ...d, items: j.items }));
+      const post = (url) => { const o = json("POST", { action: "reset" }); return fetch(url, { ...o, headers: { ...o.headers, ...roleHeaders("hr") } }).then((r) => r.json()).then((j) => { if (!j?.ok) throw new Error(j?.error || ""); return j; }); };
+      await post("/api/ministry-tasks");
+      await post(API);
+      setOpenTask(null);
+      setResetKey((n) => n + 1);
+      await load();
       setToast("Demo reset.");
     } catch (e) { setToast(`Could not reset. ${e.message || ""}`); }
     setBusy(false);
@@ -204,6 +214,7 @@ export default function HrComplianceHub({ onBack }) {
   const expSoon = expiries.filter((e) => e.days >= 0 && e.days <= 90).length;
   const expired = expiries.filter((e) => e.days < 0).length;
   const goBack = () => (onBack ? onBack() : navigate("/dashboard/yhr"));
+  const openLinked = (l) => setOpenTask(l.employee ? { employee: l.employee } : { task: l.task, record: l.record || null });
   const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
@@ -253,6 +264,7 @@ export default function HrComplianceHub({ onBack }) {
           <SummaryCard tone="text-rose-600" n={expired} label="Documents expired" onClick={() => jump("hch-expiry")} />
         </div>
         <nav className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1" aria-label="Sections">
+          <button onClick={() => jump("hch-ministry")} className="shrink-0 rounded-full border border-lime-500 bg-lime-50 px-3 py-1.5 text-xs font-bold text-slate-800 hover:border-lime-600">Ministry Tasks</button>
           {[["hch-links", "Ministry Links"], ["hch-docs", "Legal Documents"], ["hch-deadlines", "Deadline Calendar"], ["hch-expiry", "Expiry Tracker"]].map(([id, label], i) => (
             <button key={id} onClick={() => jump(id)} className="shrink-0 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-lime-400">
               <span>{i + 1}</span> · <span>{label}</span>
@@ -261,6 +273,8 @@ export default function HrComplianceHub({ onBack }) {
         </nav>
 
         {!data && !err && <div className="text-sm text-slate-500 py-10 text-center">Loading…</div>}
+
+        <MinistryTasks showKm={showKm} setToast={setToast} role={role} setRole={setRole} onChanged={load} open={openTask} setOpen={setOpenTask} reloadKey={resetKey} />
 
         {/* 1 Ministry Links */}
         <Section id="hch-links" icon={Globe} title="1. Ministry Links" km="តំណភ្ជាប់ក្រសួង" showKm={showKm}
@@ -290,8 +304,8 @@ export default function HrComplianceHub({ onBack }) {
         </Section>
 
         {data && <LegalDocuments docs={docs} save={save} del={del} showKm={showKm} setToast={setToast} />}
-        {data && <Deadlines deadlines={deadlines} today={today} save={save} del={del} showKm={showKm} setToast={setToast} />}
-        {data && <ExpiryTracker expiries={expiries} save={save} del={del} showKm={showKm} setToast={setToast} />}
+        {data && <Deadlines deadlines={deadlines} today={today} save={save} del={del} openLinked={openLinked} showKm={showKm} setToast={setToast} />}
+        {data && <ExpiryTracker expiries={expiries} save={save} del={del} openLinked={openLinked} showKm={showKm} setToast={setToast} />}
 
         <p className="text-[11px] text-slate-400 text-center pb-6">Prototype · TEST FACTORY CO LTD</p>
       </div>
@@ -555,9 +569,10 @@ function DocForm({ doc, onClose, save, setToast }) {
 
 /* --------------------------------------------------------------- 3 Deadline Calendar --------------------------------------------------------------- */
 
-function Deadlines({ deadlines, today, save, del, showKm, setToast }) {
+function Deadlines({ deadlines, today, save, del, showKm, setToast, openLinked }) {
   const [mode, setMode] = useState("calendar");
-  const [form, setForm] = useState(null);
+  const [form, setFormOnly] = useState(null);
+  const setForm = (d) => (d?.linked ? openLinked(d.linked) : setFormOnly(d));
   const [month, setMonth] = useState(today.slice(0, 7));
   const [pickDay, setPickDay] = useState("");
   const [showDone, setShowDone] = useState(false);
@@ -663,9 +678,10 @@ function DeadlineList({ rows, today, onEdit, onDelete, onToggle, empty = "No dea
         return (
           <div key={d.id} className={`rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center gap-2 ${DL_STYLE[st].row}`}>
             <div className="flex items-start gap-2 flex-1 min-w-0">
-              <input type="checkbox" checked={!!d.done} onChange={() => onToggle(d)} className="mt-1 w-4 h-4 accent-lime-600" aria-label="Done" />
+              <input type="checkbox" checked={!!d.done} disabled={!!d.linked} onChange={() => onToggle(d)} className="mt-1 w-4 h-4 accent-lime-600" aria-label="Done" />
               <div className="min-w-0">
-                <div className={`font-bold text-slate-800 ${d.done ? "line-through" : ""}`}>{d.title} {d.sample && <SampleBadge />}</div>
+                <div className={`font-bold text-slate-800 ${d.done ? "line-through" : ""}`}><span>{d.title}</span> {d.sample && <SampleBadge />}</div>
+                {d.sub && <div className="text-xs text-slate-600">{d.sub}</div>}
                 <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 mt-0.5">
                   <Chip cls={SYS_CHIP[d.system] || SYS_CHIP.Other}>{d.system}</Chip>
                   <span><span>Due</span> {fmt(d.due)}</span>
@@ -676,8 +692,10 @@ function DeadlineList({ rows, today, onEdit, onDelete, onToggle, empty = "No dea
             </div>
             <div className="flex items-center gap-1.5 sm:ml-auto">
               <Chip cls={DL_STYLE[st].chip}>{st === "overdue" ? <AlertTriangle size={12} /> : st === "done" ? <CheckCircle2 size={12} /> : null}<DaysLeft n={n} done={d.done} /></Chip>
-              <button onClick={() => onEdit(d)} className={iconBtn} title="Edit" aria-label="Edit"><Pencil size={14} /></button>
-              <button onClick={() => onDelete(d)} className={iconBtn} title="Delete" aria-label="Delete"><Trash2 size={14} /></button>
+              {d.linked ? <OpenTask onClick={() => onEdit(d)} /> : <>
+                <button onClick={() => onEdit(d)} className={iconBtn} title="Edit" aria-label="Edit"><Pencil size={14} /></button>
+                <button onClick={() => onDelete(d)} className={iconBtn} title="Delete" aria-label="Delete"><Trash2 size={14} /></button>
+              </>}
             </div>
           </div>
         );
@@ -727,7 +745,12 @@ function DeadlineForm({ d, onClose, save, del, setToast }) {
 
 /* --------------------------------------------------------------- 4 Expiry Tracker --------------------------------------------------------------- */
 
-function ExpiryTracker({ expiries, save, del, showKm, setToast }) {
+/** A linked row is changed on its ministry task, so it has one button. */
+const OpenTask = ({ onClick }) => <button onClick={onClick} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 whitespace-nowrap"><Eye size={13} /> <span>Open task</span></button>;
+/** People's names are not translated; the name of a task, or the text for other staff, is. */
+const Who = ({ e }) => (e.company || (e.linked && !e.linked.employee) ? <span>{e.employee_name}</span> : <span data-no-i18n>{e.employee_name}</span>);
+
+function ExpiryTracker({ expiries, save, del, showKm, setToast, openLinked }) {
   const [level, setLevel] = useState("");
   const [type, setType] = useState("");
   const [q, setQ] = useState("");
@@ -756,7 +779,7 @@ function ExpiryTracker({ expiries, save, del, showKm, setToast }) {
         </div>
         <select value={type} onChange={(e) => setType(e.target.value)} className={`${inp} sm:w-52`} aria-label="Filter by document type">
           <option value="">All document types</option>
-          {DOC_TYPES.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          {[...DOC_TYPES, ...LINKED_TYPES.filter(([k]) => expiries.some((e) => e.doc_type === k))].map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
       </div>
 
@@ -770,14 +793,16 @@ function ExpiryTracker({ expiries, save, del, showKm, setToast }) {
               const lv = EXP_BY_KEY[expiryLevel(e.days)];
               return (
                 <tr key={e.id} className={`border-t border-slate-100 ${e.days < 0 ? "bg-rose-50/50" : e.days <= 30 ? "bg-rose-50/30" : ""}`}>
-                  <td className="px-3 py-2"><div className="font-bold text-slate-800 flex items-center gap-2" data-no-i18n>{e.employee_name}{e.sample && <SampleBadge />}</div><div className="text-[11px] text-slate-400 font-mono" data-no-i18n>{e.employee_no}{e.doc_ref ? ` · ${e.doc_ref}` : ""}</div></td>
+                  <td className="px-3 py-2"><div className="font-bold text-slate-800 flex items-center gap-2"><Who e={e} />{e.sample && <SampleBadge />}</div><div className="text-[11px] text-slate-400 font-mono" data-no-i18n>{e.employee_no}{e.doc_ref ? ` · ${e.doc_ref}` : ""}</div></td>
                   <td className="px-3 py-2 text-slate-700">{DOC_TYPE_LABEL[e.doc_type] || e.doc_type}</td>
                   <td className="px-3 py-2 whitespace-nowrap text-slate-700">{fmt(e.expiry)}</td>
                   <td className="px-3 py-2 whitespace-nowrap font-bold text-slate-700">{e.days < 0 ? <span className="text-rose-700"><b>{-e.days}</b> <span>days ago</span></span> : <span><b>{e.days}</b> <span>days</span></span>}</td>
                   <td className="px-3 py-2"><Chip cls={lv.chip}>{e.days <= 30 && <AlertTriangle size={12} />}<span>{lv.label}</span></Chip></td>
                   <td className="px-3 py-2"><div className="flex justify-end gap-1.5">
-                    <button onClick={() => setForm(e)} className={iconBtn} title="Edit" aria-label="Edit"><Pencil size={14} /></button>
-                    <button onClick={() => del(e, "record")} className={iconBtn} title="Delete" aria-label="Delete"><Trash2 size={14} /></button>
+                    {e.linked ? <OpenTask onClick={() => openLinked(e.linked)} /> : <>
+                      <button onClick={() => setForm(e)} className={iconBtn} title="Edit" aria-label="Edit"><Pencil size={14} /></button>
+                      <button onClick={() => del(e, "record")} className={iconBtn} title="Delete" aria-label="Delete"><Trash2 size={14} /></button>
+                    </>}
                   </div></td>
                 </tr>
               );
@@ -791,7 +816,7 @@ function ExpiryTracker({ expiries, save, del, showKm, setToast }) {
           return (
             <div key={e.id} className={`rounded-xl border border-slate-200 p-3 ${e.days < 0 ? "bg-rose-50/50" : ""}`}>
               <div className="flex items-start gap-2">
-                <div className="min-w-0 flex-1"><div className="font-bold text-slate-800" data-no-i18n>{e.employee_name}</div><div className="text-[11px] text-slate-400 font-mono" data-no-i18n>{e.employee_no}</div></div>
+                <div className="min-w-0 flex-1"><div className="font-bold text-slate-800"><Who e={e} /></div><div className="text-[11px] text-slate-400 font-mono" data-no-i18n>{e.employee_no}</div></div>
                 {e.sample && <SampleBadge />}
               </div>
               <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-600">
@@ -800,8 +825,10 @@ function ExpiryTracker({ expiries, save, del, showKm, setToast }) {
               </div>
               <div className="flex items-center gap-1.5 mt-2">
                 <span className="text-xs font-bold text-slate-700 flex-1">{e.days < 0 ? <span className="text-rose-700"><b>{-e.days}</b> <span>days ago</span></span> : <span><b>{e.days}</b> <span>days</span></span>}</span>
-                <button onClick={() => setForm(e)} className={iconBtn} aria-label="Edit"><Pencil size={14} /></button>
-                <button onClick={() => del(e, "record")} className={iconBtn} aria-label="Delete"><Trash2 size={14} /></button>
+                {e.linked ? <OpenTask onClick={() => openLinked(e.linked)} /> : <>
+                  <button onClick={() => setForm(e)} className={iconBtn} aria-label="Edit"><Pencil size={14} /></button>
+                  <button onClick={() => del(e, "record")} className={iconBtn} aria-label="Delete"><Trash2 size={14} /></button>
+                </>}
               </div>
             </div>
           );

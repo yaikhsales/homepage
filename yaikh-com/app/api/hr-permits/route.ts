@@ -43,7 +43,7 @@ export async function GET(req: Request) {
     const db = await getDb();
     const today = todayPP();
     await ensurePermitSeed(db);
-    const items = (await db.collection(PERMITS).find({}, { projection: { _id: 0 } }).sort({ no: -1 }).toArray()) as unknown as Permit[];
+    const items = (await db.collection(PERMITS).find({}, { projection: { _id: 0, mt: 0, via: 0 } }).sort({ no: -1 }).toArray()) as unknown as Permit[];
 
     if (sp.get("ot")) {
       const date = day(sp.get("date")) || today;
@@ -77,7 +77,7 @@ export async function GET(req: Request) {
       ok: true, today, items: rows, types, depts: PERMIT_DEPTS, statuses: STATUSES, counts, ot_today,
       links: {
         visa: { to: "/dashboard/visa-work-permit", foreigners: fs.length, next_year: nextYear, permits_applied: applied },
-        lacms: { to: "/dashboard/gov-agent/lacms" }, nssf: { to: "/dashboard/gov-agent/nssf" },
+        lacms: { to: "/dashboard/hr-compliance-hub?ministry=lacms" }, nssf: { to: "/dashboard/gov-agent/nssf" },
       },
     });
   } catch (e) {

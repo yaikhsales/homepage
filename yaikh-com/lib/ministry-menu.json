@@ -1,0 +1,150 @@
+{
+  "_readme": "Ministry Tasks menu (HR Compliance Hub). THE ONE FILE to correct when the ministry menus change. src = a legal document id (lib/hr-legal-docs.json) or a key in `sources`; null = not confirmed on an official source, the page shows 'Needs checking'. English strings are translated in yaikh-dashboard/src/translate/siteTranslationsMIN.json.",
+  "checked": "2026-12-23",
+  "live": ["LACMS"],
+  "sources": {
+    "lacms": { "label": "LACMS public website", "url": "https://lacms.mlvt.gov.kh/", "checked": "2026-12-23" }
+  },
+  "systems": {
+    "LACMS": { "url": "https://lacms.mlvt.gov.kh/", "km": "ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យរួមពាក់ព័ន្ធវិស័យការងារ", "en": "Labour services" }
+  },
+  "docs": {
+    "id_card": { "scope": "employee", "km": "អត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ ឬ សៀវភៅគ្រួសារ ឬ សំបុត្រកំណើត", "en": "Khmer ID card, family book or birth certificate" },
+    "photo": { "scope": "employee", "km": "រូបថត ៤X៦", "en": "Photo 4 x 6" },
+    "job_letter": { "scope": "employee", "km": "លិខិតបញ្ជាក់មុខរបរ", "en": "Job letter from the employer" },
+    "medical_result": { "scope": "employee", "health": true, "km": "លទ្ធផលពិនិត្យសុខភាព", "en": "Health check result, not older than 6 months" },
+    "medical_cert": { "scope": "employee", "health": true, "expires": true, "km": "វិញ្ញាបនបត្រពិនិត្យកាយសម្បទា", "en": "Health check certificate" },
+    "patent": { "scope": "company", "km": "ប័ណ្ណពន្ធប៉ាតង់", "en": "Patent tax certificate" },
+    "steward_letter": { "scope": "company", "km": "លិខិតទទួលស្គាល់ការបោះឆ្នោតជ្រើសរើសប្រតិភូបុគ្គលិក", "en": "Letter that recognises the shop steward election" },
+    "steward_minutes": { "scope": "company", "km": "កំណត់ហេតុស្តីពីការបោះឆ្នោតជ្រើសរើសប្រតិភូបុគ្គលិក", "en": "Minutes of the shop steward election" },
+    "internal_rules": { "scope": "company", "km": "បទបញ្ជាផ្ទៃក្នុងរបស់សហគ្រាស", "en": "Internal rules, signed and stamped" },
+    "request_form": { "scope": "task", "km": "ពាក្យស្នើសុំ", "en": "Request form, signed and stamped" },
+    "consent": { "scope": "task", "km": "លិខិតបញ្ជាក់ឯកភាព", "en": "Agreement letter from the shop stewards, or from half of the workers" },
+    "payroll_list": { "scope": "task", "km": "បញ្ជីបើកប្រាក់ឈ្នួលតាមប្រព័ន្ធកុំព្យូទ័រ", "en": "Computer payroll list, signed and stamped" },
+    "receipt": { "scope": "task", "optional": true, "km": "បង្កាន់ដៃ", "en": "Receipt or approval letter" }
+  },
+  "steps": {
+    "open": "Open the LACMS website and pick this service.",
+    "signin": "Sign in with the company email and password.",
+    "form": "Download the request form, sign and stamp it, then upload it.",
+    "details": "Fill in the form: name, position and phone number of the person who asks.",
+    "consent": "Get the agreement of the shop stewards. If there are none, get it from half of the workers.",
+    "pay": "Pay the service fee at a partner bank of the Ministry.",
+    "wait": "Wait for the Ministry to answer. Check the company email for questions.",
+    "save": "Download the letter from LACMS and save it here."
+  },
+  "groups": [
+    { "key": "company", "system": "LACMS", "km": "ព័ត៌មានសហគ្រាស", "en": "Company information", "src": "law-lacms-19" },
+    { "key": "employees", "system": "LACMS", "km": "ការធ្វើបច្ចុប្បន្នភាពកម្មករនិយោជិត", "en": "Employees", "src": "law-lacms-19" },
+    { "key": "payroll", "system": "LACMS", "km": "សៀវភៅបើកប្រាក់", "en": "Payroll", "src": "law-mlvt-3242" },
+    { "key": "rules", "system": "LACMS", "km": "បទបញ្ជាផ្ទៃក្នុង", "en": "Internal rules", "src": "lacms" },
+    { "key": "health", "system": "LACMS", "km": "ការពិនិត្យកាយសម្បទា", "en": "Health checks", "src": "law-mlvt-1542" },
+    { "key": "hours", "system": "LACMS", "km": "ការធ្វើការបន្ថែមម៉ោងក្រៅពីថិរវេលាធ្វើការធម្មតា", "en": "Working hours and overtime", "src": "law-mlvt-3243" }
+  ],
+  "tasks": [
+    {
+      "key": "lacms-open", "group": "company", "km": "ការចុះបញ្ជិកាសេចក្ដីប្រកាសជូនដំណឹងបើកសហគ្រាស (MLVT)", "en": "Declare the opening of the company", "src": "lacms",
+      "steps": [["open", "law-lacms-8"], ["signin", "law-lacms-8"], ["Fill in the business activity, head office, number of workers, working hours, machines and dangerous materials.", "law-lacms-8"], ["pay", "law-lacms-8"], ["wait", "law-lacms-8"], ["save", "law-lacms-8"]],
+      "docs": [["patent", "law-lacms-8"]],
+      "fee": { "text": "120,000 riel (2020 price list). Check the amount in LACMS before you pay.", "src": "law-mlvt-1845" },
+      "time": { "text": "The Ministry answers in 1 working day.", "src": "law-mlvt-1845" },
+      "valid": { "text": "No expiry date.", "src": "law-mlvt-1845" }, "deadline": null, "laws": ["law-mlvt-3276", "law-lacms-8"]
+    },
+    {
+      "key": "lacms-book", "group": "company", "km": "ការចុះបញ្ជិកាសៀវភៅបញ្ជីប្រចាំសហគ្រាស", "en": "Register the company register book", "src": "lacms",
+      "steps": [["open", "law-lacms-11"], ["signin", "law-lacms-11"], ["details", "law-lacms-11"], ["form", "law-lacms-11"], ["wait", "law-lacms-11"], ["save", "law-lacms-11"]],
+      "docs": [["request_form", "law-lacms-11"]],
+      "fee": { "text": "Free of charge.", "src": "lacms" }, "time": { "text": "The Ministry answers in 7 working days.", "src": "law-lacms-11" },
+      "valid": { "text": "Used until the book is full. Then ask for a new one.", "src": "lacms" }, "deadline": null, "laws": ["law-mlvt-3244", "law-lacms-11"]
+    },
+    {
+      "key": "lacms-update", "agent": ["update_enterprise"], "group": "company", "km": "ស្នើសុំធ្វើបច្ចុប្បន្នភាពព័ត៌មានសហគ្រាស", "en": "Update the company information", "src": "lacms",
+      "steps": [["open", "lacms"], ["signin", "lacms"], ["Correct the company details and attach proof of the change.", null], ["wait", null], ["save", null]],
+      "docs": [["request_form", null]], "fee": null, "time": null, "valid": null, "deadline": null, "laws": ["law-mlvt-3276"]
+    },
+    {
+      "key": "lacms-staff", "agent": ["declare_new_hires", "declare_leavers", "login", "check_status", "download_receipts"], "group": "employees", "km": "ការធ្វើបច្ចុប្បន្នភាពកម្មករនិយោជិត", "en": "Update the staff list: workers who join and leave", "src": "law-lacms-19", "permit_type": "worker-reg", "people": "all",
+      "steps": [["open", "law-lacms-16"], ["signin", "law-lacms-16"], ["Workers who join: enter the wage, start date, position and phone number.", "law-lacms-16"], ["Workers who leave: enter the last position, last wage, leaving date and reason.", "law-lacms-17"], ["wait", "law-lacms-16"], ["save", "law-lacms-16"]],
+      "docs": [], "no_docs": { "text": "LACMS asks for no documents for this service.", "src": "lacms" },
+      "fee": { "text": "Free of charge.", "src": "lacms" }, "time": { "text": "The Ministry answers in 7 working days.", "src": "law-mlvt-1845" }, "valid": null,
+      "deadline": { "text": "Within 7 days after a worker joins or leaves.", "src": "lacms" }, "laws": ["law-odc-197", "law-lacms-16", "law-lacms-17"]
+    },
+    {
+      "key": "lacms-labour-book", "group": "employees", "km": "ការផ្តល់សៀវភៅការងារ និងបណ្ណសម្គាល់កម្មករនិយោជិតខ្មែរ", "en": "Labour book and worker card for Khmer workers", "src": "lacms", "people": "khmer",
+      "steps": [["Check that each worker has a health check certificate.", "lacms"], ["open", "law-lacms-9"], ["signin", "law-lacms-9"], ["Enter the place of birth, address, education, family and job details.", "lacms"], ["pay", "lacms"], ["wait", "lacms"], ["Print the book, or collect it at the Ministry or the provincial office.", "lacms"]],
+      "docs": [["medical_cert", "lacms"], ["job_letter", "lacms"], ["id_card", "lacms"], ["photo", "lacms"]],
+      "fee": { "text": "20,000 riel for each worker.", "src": "lacms" }, "time": { "text": "Up to 10 working days (the 2020 list says 20).", "src": "lacms" },
+      "valid": { "text": "No expiry date.", "src": "lacms" }, "deadline": null, "laws": ["law-odc-197", "law-mlvt-1845"]
+    },
+    {
+      "key": "lacms-labour-book-copy", "group": "employees", "km": "ការផ្ដល់ទុតិយតាសៀវភៅការងារ និងបណ្ណសម្គាល់កម្មករនិយោជិតខ្មែរ", "en": "Replace a lost labour book or worker card", "src": "law-lacms-9", "people": "khmer",
+      "steps": [["Report the lost book to the labour inspection office.", "lacms"], ["open", "law-lacms-9"], ["signin", "law-lacms-9"], ["pay", "lacms"], ["wait", "lacms"], ["save", null]],
+      "docs": [["medical_cert", "lacms"], ["job_letter", "lacms"], ["id_card", "lacms"], ["photo", "lacms"]],
+      "fee": { "text": "20,000 riel for each worker.", "src": "lacms" }, "time": { "text": "Up to 15 working days.", "src": "law-mlvt-1845" },
+      "valid": { "text": "No expiry date.", "src": "law-mlvt-1845" }, "deadline": null, "laws": ["law-odc-197"]
+    },
+    {
+      "key": "lacms-payroll-book", "agent": ["payroll_book", "workbooks"], "group": "payroll", "km": "ការចុះបញ្ជិកាសៀវភៅបើកប្រាក់/ផ្ដល់លិខិតអនុញ្ញាតបើកប្រាក់តាមប្រព័ន្ធកុំព្យូទ័រ", "en": "Register the payroll book or computer payroll", "src": "lacms",
+      "steps": [["open", "law-lacms-12"], ["signin", "law-lacms-12"], ["Choose the payroll book or the computer payroll.", "law-mlvt-3242"], ["Download it, sign and stamp it, and upload the scan to get the QR code.", "law-mlvt-3242"], ["wait", "law-lacms-12"], ["save", "law-lacms-12"]],
+      "docs": [["request_form", "law-lacms-12"], ["payroll_list", "law-lacms-12"]],
+      "fee": { "text": "Free of charge.", "src": "lacms" }, "time": { "text": "The Ministry answers in 7 working days.", "src": "law-lacms-12" },
+      "valid": { "text": "Ask again when the payroll format changes. Keep the records for 3 years.", "src": "law-mlvt-3242" }, "deadline": null, "laws": ["law-mlvt-3242", "law-lacms-12"]
+    },
+    {
+      "key": "lacms-payroll-data", "group": "payroll", "km": "បញ្ចូលទិន្នន័យពាក់ព័ន្ធនឹងបញ្ជីបើកប្រាក់ឈ្នួល", "en": "Enter the monthly payroll data", "src": "law-mlvt-3242",
+      "steps": [["Close the payroll of the month.", null], ["Sign in to LACMS and enter the payroll data of the month.", "law-mlvt-3242"], ["Check the totals and save the confirmation here.", null]],
+      "docs": [["payroll_list", null]],
+      "fee": null, "time": null, "valid": { "text": "Keep the records for 3 years.", "src": "law-mlvt-3242" },
+      "deadline": { "text": "By the 20th of the next month.", "src": "law-mlvt-3242" }, "laws": ["law-mlvt-3242", "law-mlvt-997"]
+    },
+    {
+      "key": "lacms-rules", "agent": ["internal_regulations"], "group": "rules", "km": "ការចុះទិដ្ឋាការបទបញ្ជាផ្ទៃក្នុងរបស់សហគ្រាស", "en": "Approval of the internal rules", "src": "lacms", "permits": ["PM-2024-002"],
+      "steps": [["Write the internal rules, or use the model of the Ministry.", "law-lacms-13"], ["consent", "law-lacms-13"], ["open", "law-lacms-13"], ["signin", "law-lacms-13"], ["form", "law-lacms-13"], ["pay", "law-lacms-13"], ["wait", "law-lacms-13"], ["save", "law-lacms-13"]],
+      "docs": [["internal_rules", "law-lacms-13"], ["steward_letter", "law-lacms-13"], ["steward_minutes", "law-lacms-13"], ["request_form", "law-lacms-13"], ["consent", "law-lacms-13"]],
+      "fee": { "text": "600,000 riel (2020 price list). Check the amount in LACMS before you pay.", "src": "law-mlvt-1845" }, "time": { "text": "The Ministry answers in 60 working days.", "src": "law-lacms-13" },
+      "valid": { "text": "No expiry date.", "src": "law-mlvt-1845" }, "deadline": { "text": "Within 3 months after the company opens.", "src": "lacms" }, "laws": ["law-mlvt-2767", "law-lacms-13"]
+    },
+    {
+      "key": "lacms-steward", "group": "rules", "km": "ការចេញលិខិតទទួលស្គាល់ការបោះឆ្នោតជ្រើសរើសប្រតិភូបុគ្គលិក", "en": "Letter that recognises the shop steward election", "src": "lacms", "permits": ["PM-2025-003"],
+      "steps": [["Hold the election and write the minutes.", "law-lacms-0"], ["open", "law-lacms-0"], ["signin", "law-lacms-0"], ["Enter the elected workers: name, sex, age, time in the job and votes.", "law-lacms-0"], ["form", "law-lacms-0"], ["pay", "law-lacms-0"], ["wait", "law-lacms-0"], ["save", "law-lacms-0"]],
+      "docs": [["request_form", "law-lacms-0"], ["steward_minutes", "law-lacms-0"]],
+      "fee": { "text": "250,000 riel for a company with 101 workers or more.", "src": "law-mlvt-1845" }, "time": { "text": "The Ministry answers in 7 working days.", "src": "lacms" },
+      "valid": { "text": "The term is 2 years.", "src": "lacms" }, "deadline": { "text": "Hold the new election 15 days before the term ends.", "src": "lacms" }, "laws": ["law-mlvt-951", "law-lacms-0"]
+    },
+    {
+      "key": "lacms-health", "group": "health", "km": "ការបញ្ជាក់វិញ្ញាបនបត្រពិនិត្យកាយសម្បទាកម្មករនិយោជិតខ្មែរ", "en": "Health check certificate for Khmer workers", "src": "lacms", "people": "khmer", "health": true,
+      "steps": [["Send the worker to the Labour Health Department or a partner health centre.", "law-mlvt-1542"], ["open", "law-lacms-9"], ["signin", "law-lacms-9"], ["Attach the health check result. Keep all results secret.", "law-mlvt-1542"], ["pay", "law-mlvt-1845"], ["wait", "law-mlvt-1845"], ["Save the certificate in the employee profile and enter its expiry date.", null]],
+      "docs": [["medical_result", "law-mlvt-1542"], ["job_letter", "law-mlvt-1542"], ["id_card", "law-mlvt-1542"]],
+      "fee": { "text": "20,000 riel for each worker (2020 price list). The employer pays.", "src": "law-mlvt-1845" }, "time": { "text": "The Ministry answers in 3 working days.", "src": "law-mlvt-1845" },
+      "valid": { "text": "2 years (Prakas 429/20). The 2020 price list says 1 year, so check the date on the certificate.", "src": "law-mlvt-1542" },
+      "deadline": { "text": "Before the worker starts, then every 2 years.", "src": "law-mlvt-1542" }, "laws": ["law-mlvt-1542"]
+    },
+    {
+      "key": "lacms-osh", "group": "health", "km": "ប្រព័ន្ធទិន្នន័យសុវត្ថិភាព និងសុខភាពការងារ (OSH)", "en": "Safety and health data (OSH) and committee", "src": "law-lacms-19", "permits": ["PM-2026-009"],
+      "steps": [["List the members of the safety and health committee.", null], ["Enter the safety and health data in LACMS.", null], ["save", null]],
+      "docs": [["request_form", null]], "fee": null, "time": null, "valid": null, "deadline": null, "laws": []
+    },
+    {
+      "key": "lacms-ot", "group": "hours", "km": "ការបំពេញព័ត៌មានធ្វើការបន្ថែមម៉ោងក្រៅពីថិរវេលាធ្វើការធម្មតា", "en": "Overtime on normal working days", "src": "lacms", "permit_type": "ot", "scope_form": true,
+      "steps": [["consent", "law-lacms-3"], ["open", "law-lacms-3"], ["signin", "law-lacms-3"], ["Enter the start and end dates, the number of workers, the number of women and the reason.", "law-mlvt-3243"], ["form", "law-lacms-3"], ["wait", "law-lacms-3"], ["save", "law-lacms-3"]],
+      "docs": [["request_form", "law-lacms-3"], ["consent", "law-lacms-3"]],
+      "fee": { "text": "Free of charge.", "src": "lacms" }, "time": { "text": "The Ministry answers in 7 working days.", "src": "law-lacms-3" }, "valid": { "text": "2 months.", "src": "lacms" },
+      "deadline": { "text": "At least 3 working days before the overtime starts (Prakas 112/25). The older LACMS guide says 7.", "src": "law-mlvt-3243" }, "laws": ["law-mlvt-3243", "law-lacms-3"]
+    },
+    {
+      "key": "lacms-dayoff", "group": "hours", "km": "ការបំពេញព័ត៌មានធ្វើការនៅថ្ងៃឈប់សម្រាកប្រចាំសប្ដាហ៍", "en": "Work on the weekly day off", "src": "lacms",
+      "steps": [["consent", "law-lacms-4"], ["open", "law-lacms-4"], ["signin", "law-lacms-4"], ["Enter the two dates, the number of workers, the number of women and the reason.", "law-mlvt-3243"], ["form", "law-lacms-4"], ["wait", "law-lacms-4"], ["save", "law-lacms-4"]],
+      "docs": [["request_form", "law-lacms-4"], ["consent", "law-lacms-4"]],
+      "fee": { "text": "Free of charge.", "src": "lacms" }, "time": { "text": "The Ministry answers in 7 working days.", "src": "law-lacms-4" }, "valid": { "text": "Up to 2 days in one month, not two weekly days off in a row.", "src": "law-mlvt-3243" },
+      "deadline": { "text": "At least 3 working days before the work starts (Prakas 112/25). The older LACMS guide says 7.", "src": "law-mlvt-3243" }, "laws": ["law-mlvt-3243", "law-lacms-4"]
+    },
+    {
+      "key": "lacms-holiday", "group": "hours", "km": "ការបំពេញព័ត៌មានធ្វើការនៅថ្ងៃឈប់បុណ្យដែលមានប្រាក់ឈ្នួល", "en": "Work on paid public holidays", "src": "lacms", "permit_type": "holiday", "scope_form": true,
+      "steps": [["consent", "law-lacms-5"], ["open", "law-lacms-5"], ["signin", "law-lacms-5"], ["Enter the holiday dates, the number of workers, the number of women and the reason.", "law-mlvt-3243"], ["form", "law-lacms-5"], ["wait", "law-lacms-5"], ["save", "law-lacms-5"]],
+      "docs": [["request_form", "law-lacms-5"], ["consent", "law-lacms-5"]],
+      "fee": { "text": "Free of charge.", "src": "lacms" }, "time": { "text": "The Ministry answers in 7 working days.", "src": "law-lacms-5" }, "valid": { "text": "One request covers the holidays of one month.", "src": "lacms" },
+      "deadline": { "text": "At least 3 working days before the work starts (Prakas 112/25). The older LACMS guide says 7.", "src": "law-mlvt-3243" }, "laws": ["law-mlvt-3243", "law-mlvt-3349", "law-lacms-5"]
+    }
+  ],
+  "permit_map": { "PM-2019-001": "lacms-open" }
+}

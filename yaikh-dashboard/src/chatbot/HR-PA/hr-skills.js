@@ -14,6 +14,7 @@
  */
 import { getJ, ppToday, addDays, daysBetween, ymName, dShort, usd, usd0, pct, list, countBy, topCounts, maskId, openLink, monthIn, lineOf, weekStart } from "../pa-skill-kit";
 import { isLawQuestion, legalDocsSkill } from "./legal-docs-skill";
+import { ministryKind, ministrySkill, roleGet } from "./ministry-skill";
 
 /* ---------------- the viewer (demo has no login: HR by default; "view as worker" for self-service) ---------------- */
 export const DEMO_ME = "EMP-2026-0002"; // Long Sophal — the same default as Payslip and My Resignation
@@ -355,12 +356,12 @@ async function benefitSkill(c, p) {
 
 /* HR Compliance Hub (prototype; these two sections are sample data): deadlines due / overdue and document expiries at 90 / 60 / 30 days. */
 async function complianceHubSkill(c) {
-  const j = await getJ("/api/hr-compliance-hub");
+  const j = await roleGet("/api/hr-compliance-hub"); // same role rule as the page
   if (!j?.ok) return null;
   const today = j.today || c.today;
   const dl = (j.items || []).filter((r) => r.kind === "deadline" && !r.done).map((r) => ({ ...r, n: daysBetween(today, r.due) })).sort((a, b) => a.n - b.n);
   const ex = (j.items || []).filter((r) => r.kind === "expiry").map((r) => ({ ...r, n: daysBetween(today, r.expiry) })).sort((a, b) => a.n - b.n);
-  const TYPE = { passport: "passport", visa: "visa", work_permit: "work permit", contract: "contract" };
+  const TYPE = { passport: "passport", visa: "visa", work_permit: "work permit", contract: "contract", approval: "ministry approval", medical_cert: "health check certificate" };
   const over = dl.filter((d) => d.n < 0), soon = dl.filter((d) => d.n >= 0 && d.n <= 30);
   const expired = ex.filter((e) => e.n < 0), in90 = ex.filter((e) => e.n >= 0 && e.n <= 90);
   const text = `⚖️ HR Compliance Hub (sample data)\n\n` +
@@ -561,9 +562,11 @@ export async function routeSkill(raw, ctx = {}) {
   }
   if (W.team.test(t)) return run("my-team", () => myTeamSkill(c, v.me));
   if (W.resignPay.test(t) || W.otPermit.test(t)) return null;
+  const mk = ministryKind(t, ctx.page);
+  if (mk) { const r = await run("ministry-tasks", () => ministrySkill(raw, mk)); if (r) return r; }
   if (!/fwcms|lacms/.test(t) && (W.hch.test(t) || (W.hchWeak.test(t) && !/visa|passport|permit|contract|evaluat|payroll|payslip|salary|leave|probation|nssf/.test(t)))) return run("compliance-hub", () => complianceHubSkill(c));
   if (W.fwcms.test(t)) return run("fwcms", () => govSkill(c, "fwcms"));
-  if (W.lacms.test(t)) return run("lacms", () => govSkill(c, "lacms"));
+  if (W.lacms.test(t)) return run("lacms", () => ministrySkill(raw, "all"));
   if (W.nssf.test(t)) return run("nssf", () => nssfSkill(c));
   if (W.idcard.test(t)) return run("idcard", () => idCardSkill(c));
   if (W.recruit.test(t)) return run("recruitment", () => recruitmentSkill(c));

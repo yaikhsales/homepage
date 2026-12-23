@@ -18,10 +18,12 @@
  * Legal documents are REAL public documents (Gamini 2026-12-23), each with the source that was opened and the day it was
  * checked. The list is not complete and is not legal advice. Open items: docs/hr-legal-documents-open-items.md.
  * Deadlines and expiry rows stay SAMPLE DATA: sample: true, fake people, generic titles, no official deadline.
+ * GET also returns the dates of the Ministry Tasks (id "task:…" / "file:…", with `linked`): worked out from the task, not stored here.
  * Mongo collection `hr_compliance_hub` (new). Files: /api/hr-compliance-hub/file (GridFS bucket hr_compliance_files).
  * Demo: open to everyone, like the other YHR demo APIs. A real system needs login, roles and an audit log —
  * see docs/hr-compliance-hub-dev-notes.md.
  */
+import { LIVE, linkedRows, loadAll, roleOf } from "@/lib/ministry-tasks";
 import { NextResponse } from "next/server";
 import { GridFSBucket, ObjectId } from "mongodb";
 import type { Collection, Db } from "mongodb";
@@ -86,7 +88,8 @@ function seed(today: string): Rec[] {
     id: `expiry-s${i + 1}`, kind: "expiry" as Kind, employee_name: name, employee_no: no, doc_type: type,
     doc_ref: `SAMPLE-****${String(1000 + i * 37).slice(-4)}`, expiry: d(Number(days)), sample: true,
   }));
-  return [...legalDocs(), ...deadlines, ...expiries];
+  // Ministry systems with a live Ministry Tasks tab have their dates on the tasks, so no separate sample deadline for them.
+  return [...legalDocs(), ...deadlines.filter((r) => !LIVE.includes(r.system)), ...expiries];
 }
 
 /** Version 1 → 2 and later: back up every record, refresh the researched documents, take out the old sample documents.
@@ -168,10 +171,16 @@ function clean(kind: Kind, b: Record<string, unknown>, partial: boolean): { fiel
 
 const strip = (r: Record<string, unknown>) => { const { _id, seeded_on, ...rest } = r; void _id; void seeded_on; return rest; };
 
-export async function GET() {
+/** The stored records plus the dates that live on the ministry tasks (linked, never copied). Names only for authorised HR. */
+async function allItems(db: Db, col: Collection, req: Request) {
+  const a = await loadAll(db);
+  return [...(await col.find({ id: { $ne: "__meta" } }).toArray()).map(strip), ...linkedRows(a, roleOf(req))];
+}
+
+export async function GET(req: Request) {
   try {
-    const { col } = await ensureSeed();
-    const items = (await col.find({ id: { $ne: "__meta" } }).toArray()).map(strip);
+    const { db, col } = await ensureSeed();
+    const items = await allItems(db, col, req);
     return NextResponse.json({ ok: true, today: todayPP(), seed_version: SEED_VERSION, items }, { headers: noStore });
   } catch { return fail(); }
 }
@@ -194,7 +203,7 @@ export async function POST(req: Request) {
       const today = todayPP();
       await col.insertMany(seed(today).map((r) => ({ ...r, seeded_on: today })));
       await col.updateOne({ id: "__meta" }, { $set: { id: "__meta", seed_version: SEED_VERSION, seeded_on: today } }, { upsert: true });
-      const items = (await col.find({ id: { $ne: "__meta" } }).toArray()).map(strip);
+      const items = await allItems(db, col, req);
       return NextResponse.json({ ok: true, items, backup: { at, count: all.length } }, { headers: noStore });
     }
     const kind = String(b.kind || "") as Kind;

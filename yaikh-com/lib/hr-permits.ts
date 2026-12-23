@@ -35,7 +35,7 @@ export type Permit = {
 export const DEFAULT_TYPES: PermitType[] = [
   { key: "ot", en: "OT permit", km: "លិខិតអនុញ្ញាតម៉ោងបន្ថែម", zh: "加班许可", dept: "HR", authority: "MoLVT — Labour Inspection", kind: "ot", months: 3, fee: 0 },
   { key: "holiday", en: "Holiday-working permit", km: "លិខិតអនុញ្ញាតធ្វើការថ្ងៃបុណ្យ", zh: "节假日工作许可", dept: "HR", authority: "MoLVT — Labour Inspection", kind: "holiday", months: null, fee: 0 },
-  { key: "worker-reg", en: "Worker registration (hire / leave declaration)", km: "ការចុះបញ្ជីកម្មករ", zh: "工人登记", dept: "HR", authority: "MoLVT — LACMS", kind: "worker", months: 1, fee: 0, link: { label: "LACMS agent", to: "/dashboard/gov-agent/lacms" } },
+  { key: "worker-reg", en: "Worker registration (hire / leave declaration)", km: "ការចុះបញ្ជីកម្មករ", zh: "工人登记", dept: "HR", authority: "MoLVT — LACMS", kind: "worker", months: 1, fee: 0, link: { label: "Ministry Tasks", to: "/dashboard/hr-compliance-hub?ministry=lacms" } },
   { key: "nssf-reg", en: "NSSF registration", km: "ការចុះបញ្ជី ប.ស.ស", zh: "社保登记", dept: "HR", authority: "NSSF", kind: "worker", months: 1, fee: 0, link: { label: "NSSF agent", to: "/dashboard/gov-agent/nssf" } },
   { key: "foreign-quota", en: "Foreign employment quota", km: "កូតាពលករបរទេស", zh: "外籍员工配额", dept: "HR", authority: "MoLVT — FWCMS", kind: "foreigner", months: 12, fee: 0, link: { label: "Visa & Work Permit", to: "/dashboard/visa-work-permit" } },
   { key: "work-permits", en: "Foreigner work permits / employment cards", km: "ប័ណ្ណការងារជនបរទេស", zh: "外籍工作证", dept: "HR", authority: "MoLVT — FWCMS", kind: "foreigner", months: 12, fee: 100, link: { label: "Visa & Work Permit", to: "/dashboard/visa-work-permit" } },

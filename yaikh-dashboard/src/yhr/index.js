@@ -219,7 +219,7 @@ const YHR = ({ onBack }) => {
       shadow: "shadow-red-200",
     },
     // FWCMS and LACMS tiles removed (Gamini 12-23): the ministry links are inside HR Compliance Hub. Their agent pages
-    // (/dashboard/gov-agent/fwcms, /lacms) stay for the HR PA, Permit Management and old bookmarks.
+    // moved into its Ministry Tasks section (LACMS first; /dashboard/gov-agent/lacms goes there).
     // HR Compliance Hub (Gamini 12-23): ministry links, legal documents, deadline calendar, expiry tracker (prototype, sample data).
     {
       title: "HR Compliance Hub",

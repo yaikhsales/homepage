@@ -4,7 +4,7 @@
  * Compliance: fire, hazardous, environment; Admin; Maintenance). HR / payroll see everything read-only.
  * Tabs: By department · All permits · Renewal calendar (60 / 30 / 14-day alerts).
  * "Viewing as" picks the acting department in the demo: only the owner can apply / approve / renew / edit.
- * Foreigner permits link to Visa & Work Permit (summary only); worker registration links to the LACMS / NSSF agents.
+ * Foreigner permits link to Visa & Work Permit (summary only); worker registration links to Ministry Tasks (LACMS) and the NSSF agent.
  * API: /api/hr-permits (OT check for payroll: /api/hr-permits?ot=1&date=&dept=&line=).
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -202,9 +202,9 @@ export default function PermitManagement() {
                         <div className="text-[10px] text-slate-500">{data.links.visa.permits_applied}/{data.links.visa.foreigners} employment cards applied for {data.links.visa.next_year}</div>
                       </button>
                       <button onClick={() => navigate(data.links.lacms.to)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-left hover:border-indigo-200">
-                        <div className="flex items-center text-[10px] font-bold uppercase text-slate-400">Worker registration · LACMS agent<ExternalLink size={11} className="ml-auto" /></div>
+                        <div className="flex items-center text-[10px] font-bold uppercase text-slate-400">Worker registration · LACMS<ExternalLink size={11} className="ml-auto" /></div>
                         <div className="text-sm font-black text-slate-800">Hire / leave declarations</div>
-                        <div className="text-[10px] text-slate-500">Monthly filing runs through the LACMS agent</div>
+                        <div className="text-[10px] text-slate-500">Prepared in Ministry Tasks</div>
                       </button>
                       <button onClick={() => navigate(data.links.nssf.to)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-left hover:border-indigo-200">
                         <div className="flex items-center text-[10px] font-bold uppercase text-slate-400">NSSF registration · NSSF agent<ExternalLink size={11} className="ml-auto" /></div>
