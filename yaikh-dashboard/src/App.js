@@ -134,6 +134,9 @@ const EnergyMeters = lazyPage(() => import("./csr/EnergyMeters"));
 const SwitchBoards = lazyPage(() => import("./csr/SwitchBoards"));
 const EnergySource = lazyPage(() => import("./csr/EnergySource"));
 const WaterMeters = lazyPage(() => import("./csr/WaterMeters"));
+const WaterHome = lazyPage(() => import("./csr/WaterScreens").then((m) => ({ default: m.WaterHome })));
+const Wastewater = lazyPage(() => import("./csr/WaterScreens").then((m) => ({ default: m.Wastewater })));
+const WaterQuality = lazyPage(() => import("./csr/WaterScreens").then((m) => ({ default: m.WaterQuality })));
 const WasteDaily = lazyPage(() => import("./csr/WasteDaily"));
 const BoilerAsh = lazyPage(() => import("./csr/BoilerAsh"));
 const Chemical = lazyPage(() => import("./csr/Chemical"));
@@ -456,6 +459,9 @@ export default function App() {
           <Route path="esg/water-areas" element={<ModuleFrame><Water onBack={handleBack} /></ModuleFrame>} />
           <Route path="esg/chemical" element={<Chemical onBack={handleBack} />} />
           <Route path="water" element={<Navigate to="/dashboard/esg?tab=water" replace />} />
+          <Route path="water/overview" element={<WaterHome onBack={handleBack} />} />
+          <Route path="water/wastewater" element={<Wastewater onBack={handleBack} />} />
+          <Route path="water/quality" element={<WaterQuality onBack={handleBack} />} />
           <Route path="water/in" element={<WaterMeters onBack={handleBack} direction="in" />} />
           <Route path="water/out" element={<WaterMeters onBack={handleBack} direction="out" />} />
           <Route path="chemical" element={<Navigate to="/dashboard/esg?tab=chemical" replace />} />

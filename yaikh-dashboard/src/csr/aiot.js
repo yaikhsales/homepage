@@ -10,7 +10,7 @@ const P = (process.env.PUBLIC_URL || "") + "/IMG/aiot/";
 export const PIC = {
   meter: P + "meter.webp", monitor: P + "air-monitor.webp", switch: P + "switch.webp", water: P + "water-meter.webp",
   tap: P + "tap.webp", waste: P + "waste.webp", boiler: P + "boiler.webp", flasks: P + "flasks.svg",
-  board: P + "board.svg", solar: P + "solar.svg", transformer: P + "transformer.svg", generator: P + "generator.svg",
+  board: P + "board.svg", probe: P + "probe.svg", tank: P + "tank.svg", plant: P + "plant.svg", solar: P + "solar.svg", transformer: P + "transformer.svg", generator: P + "generator.svg",
 };
 export const Pic = ({ src, className = "h-24", alt = "" }) => <img src={src} alt={alt} loading="lazy" draggable={false} className={`${className} max-w-full object-contain select-none`} />;
 

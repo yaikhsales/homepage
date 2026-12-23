@@ -4,21 +4,7 @@ import { ArrowLeft, Table2 } from 'lucide-react';
 import { useTranslation } from '../translate/TranslationContext';
 
 // Mapping function to match category titles to icon image filenames
-const getWaterIconImage = (title) => {
-    const titleToImageMap = {
-        'Washing': 'washing.png',
-        'Rain Water Collect': 'rain-water-collect.png',
-        'Building 1': 'building.png',
-        'Building 2': 'building.png',
-        'Building 3': 'building.png',
-        'Boiler': 'boiler.png',
-        'Canteen': 'canteen.png',
-        'Office': 'office.png',
-        'Staff Room': 'staff-room.png'
-    };
-    
-    return titleToImageMap[title] || 'water.jpg';
-};
+const getWaterIconImage = (title) => ({ 'Rain Water Collect': 'tank.svg', 'Boiler': 'boiler.webp' }[title] || 'tap.webp');
 
 const Water = ({ onBack }) => {
     const navigate = useNavigate();
@@ -186,7 +172,7 @@ const Water = ({ onBack }) => {
                                         <div className="relative z-10 flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 mb-2 bg-white rounded-lg p-2 sm:p-3 shadow-lg">
                                             {iconImage ? (
                                                 <img 
-                                                    src={`/assets/water/${iconImage}`}
+                                                    src={`${process.env.PUBLIC_URL}/IMG/aiot/${iconImage}`}
                                                     alt={category.title}
                                                     className="w-full h-full object-contain"
                                                 />

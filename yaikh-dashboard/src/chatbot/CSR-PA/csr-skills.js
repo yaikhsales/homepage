@@ -11,6 +11,7 @@
  *    if the M4 is busy, the Compliance + ESG overview answers. All data is fake demo data. */
 import { BASE, getJ, localizeLabels } from "../pa-skill-kit";
 import { tr, csrLang } from "./csr-i18n";
+import { plantFacts, PARAMS, SOURCES, KH, limitText, show } from "../../csr/waterFacts";
 import { readiness as auditReadiness, priorityActions, PROBLEM } from "../../csr/auditReadiness";
 // Control Audit Document › Audit program (kind audit_sched) comes through R.sch — the same rows the tab shows.
 
@@ -217,7 +218,21 @@ const SK = {
     const v = await view("water-meters");
     if (!v) return null;
     const rows = (v.rows || []).map((r) => `${r.name} · ${r.direction} · ${num(r.m3_day, 1)} m³`);
-    return { text: `💧 **${tr(L, "waterTitle", { d: dayOf(v), i: num(S(v, "Intake m³ (in)"), 1), u: num(S(v, "Metered use m³ (out)"), 1), l: num(S(v, "Losses m³"), 1), o: num(S(v, "Discharge m³"), 1), p: S(v, "Discharge permit m³/day") })}**\n${tr(L, "waterSample", { x: S(v, "Last outlet sample") })}\n${tr(L, "waterBy")}:\n${bullets(L, rows, 9)}`, fn: "AiOT · Water", path: "/esg?tab=water" };
+    return { text: `💧 **${tr(L, "waterTitle", { d: dayOf(v), i: num(S(v, "Intake m³ (in)"), 1), u: num(S(v, "Metered use m³ (out)"), 1), l: num(S(v, "Losses m³"), 1), o: num(S(v, "Discharge m³"), 1), p: S(v, "Discharge permit m³/day") })}**\n${tr(L, "waterSample", { x: S(v, "Last outlet sample") })}\n${tr(L, "waterBy")}:\n${bullets(L, rows, 9)}`, fn: "Water", path: "/water/overview" };
+  },
+  async wastewater(L) {
+    const f = await plantFacts(); const s = f.lab[0], b = f.balance;
+    if (!s || !b) return null;
+    const line = (src, over) => `${SOURCES[src].short}: ${tr(L, over.length ? "wwOver" : "wwWithin")}${over.length ? ` (${over.map((k) => `${PARAMS[k][0]} ${show(k, s[k])} ${PARAMS[k][1]}`).join(", ")})` : ""}`;
+    const read = ["ph", "temp", "tss", "bod", "cod", "oil"].map((k) => `${PARAMS[k][0]} ${show(k, s[k])} ${PARAMS[k][1]}`.trim() + ` (${tr(L, "wwLimit")} ${limitText(KH[k])})`);
+    return { text: `💧 **${tr(L, s.kh.length ? "wwTitleOver" : "wwTitleOk", { d: s.date, x: s.sample })}**\n${bullets(L, [line("kh", s.kh), line("zdhc", s.zdhc)])}\n\n${tr(L, "wwRead")}:\n${bullets(L, read)}\n\n${tr(L, "wwFlow", { d: b.date, i: num(b.inflow, 1), o: num(b.discharge, 1), r: `${num(b.share, 1)}%`, k: num(f.sludge?.total) })}\n${tr(L, "simNote")}`, fn: "Wastewater", path: "/water/wastewater" };
+  },
+  async waterSensors(L) {
+    const { devices } = await plantFacts();
+    const name = (s) => `${s.id} · ${localizeLabels(s.name, L)}`;
+    const off = devices.filter((s) => !s.online), late = devices.filter((s) => s.calLate), red = devices.filter((s) => s.status === "red");
+    const now_ = devices.filter((s) => s.online).map((s) => `${name(s)}: ${Object.keys(s.latest).map((k) => `${PARAMS[k][0]} ${show(k, s.latest[k])} ${PARAMS[k][1]}`.trim()).join(", ")}`);
+    return { text: `💧 **${tr(L, "wqTitle", { n: devices.length, on: devices.length - off.length, off: off.length, z: red.length })}**\n\n${tr(L, "airOff")}:\n${bullets(L, off.map((s) => `${name(s)} · ${s.seen}`))}\n\n${tr(L, "wqCal")}:\n${bullets(L, late.map((s) => `${name(s)} · ${s.calDue}`))}\n\n${tr(L, "wqNow")}:\n${bullets(L, now_, 9)}\n${tr(L, "simNote")}`, fn: "Water quality sensors", path: "/water/quality" };
   },
   async waste(L) {
     const v = await view("waste-daily");
@@ -308,6 +323,8 @@ const ROUTES = [
   ["inspections", /inspect|ការត្រួតពិនិត្យ|ត្រួតពិនិត្យ|检查|巡检|kiểm tra|inspeksyon|pemeriksaan/],
   ["visits", /visit|\bvip\b|ទស្សនា|来访|参观|访问|chuyến thăm|đến thăm|bisita|lawatan/],
   ["audits", /audit|សវនកម្ម|审核|审计|验厂|kiểm toán|đánh giá|pag-audit/],
+  ["wastewater", /waste.?water|effluent|sewage|treatment plant|\betp\b|sludge|discharge limit|outlet (sample|test)|lab (sample|test)|\bbod\b|\bcod\b|\btss\b|zdhc|ទឹកកខ្វក់|ទឹកសំណល់|废水|污水|污泥|nước thải|bùn thải|maruming tubig|wastewater|(air|water) sisa|kumbahan|enap cemar/],
+  ["waterSensors", /water.{0,14}(sensor|probe|quality|device)|(sensor|probe).{0,24}water|drinking.?water|chlorine|turbidity|calibrat|(ឧបករណ៍|គុណភាព).{0,16}ទឹក|水质|饮用水|水.{0,4}传感器|(cảm biến|chất lượng).{0,8}nước|(sensor|kalidad).{0,10}tubig|(penderia|kualiti).{0,6}(air|water)\b/],
   ["legal", /legal|\blaws?\b|requirement|\bgaps?\b|ច្បាប់|法规|法律|pháp lý|pháp luật|batas|undang/],
   ["ministries", /ministr|supplier|authorit|contact|ក្រសួង|អ្នកផ្គត់ផ្គង់|主管部门|供应商|bộ ngành|nhà cung cấp|ministeryo|kementerian|pembekal/],
   ["solar", /solar|សូឡា|ពន្លឺព្រះអាទិត្យ|太阳能|光伏|mặt trời|suria/],
@@ -353,7 +370,7 @@ async function askM4(question, facts, lang, history, ms) {
 
 /** Every CSR figure in one FACTS block, for questions no skill covers (the M4 words the answer). */
 async function allFacts() {
-  const keys = ["compOverview", "adReady", "auditProg", "certificates", "audits", "caps", "inspections", "legal", "visits", "calendar", "esg", "energy", "air", "water", "waste", "chemical"];
+  const keys = ["compOverview", "adReady", "auditProg", "certificates", "audits", "caps", "inspections", "legal", "visits", "calendar", "esg", "energy", "air", "water", "wastewater", "waterSensors", "waste", "chemical"];
   const parts = await Promise.all(keys.map((k) => SK[k]("en", "").catch(() => null)));
   return parts.filter(Boolean).map((p) => p.text.replace(/\*\*/g, "")).join("\n\n").slice(0, 8500);
 }

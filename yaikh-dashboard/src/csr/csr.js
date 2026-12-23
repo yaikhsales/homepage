@@ -67,7 +67,7 @@ export const Tabs = ({ tabs, value, onChange }) => <div className="inline-flex r
 // one line in a cell, the whole text on hover
 export const Clip = ({ v, cls }) => (v === null || v === undefined || v === "" ? <span className="text-slate-600">—</span> : <span className={`block truncate ${cls || ""}`} title={typeof v === "string" ? v : undefined}>{v}</span>);
 // the key figures as one text line (the same look as the header's)
-export const Summary = ({ items, info }) => <div className="csr-summary flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-slate-400">{(items || []).map((x) => <span key={x.label} className="whitespace-nowrap">{x.label} <b className="text-white tabular-nums">{num(x.value)}</b></span>)}{info && <Info text={info} />}</div>;
+export const Summary = ({ items, info }) => <div className="csr-summary flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-slate-400">{(items || []).map((x) => <span key={x.label} className="whitespace-nowrap">{x.label === "Discharge permit m³/day" ? "Discharge permit m³/day (simulated)" : x.label} <b className="text-white tabular-nums">{num(x.value)}</b></span>)}{info && <Info text={info} />}</div>;
 // the state of a call: pending → "Loading…", failed → the error with Retry; never an empty state for those
 export const State = ({ loading, error, onRetry, empty, colSpan }) => {
   const body = error ? <span className="text-amber-200">{error} {onRetry && <button onClick={onRetry} className="ml-1 rounded border border-amber-400/50 px-2 py-0.5 text-xs font-bold text-amber-200 hover:bg-amber-500/10">Retry</button>}</span> : loading ? <span className="text-slate-400">Loading…</span> : <span className="text-slate-500">{empty || "No rows match."}</span>;

@@ -6,7 +6,7 @@
 // /chemical) redirect here with the tab open, so deep links, the CSR PA and Big Brain still land on the right area.
 import React from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Zap, Wind, Droplets, Trash2, FlaskConical, Gauge, Sun, Activity, Power, Flame, Thermometer, ToggleRight, ArrowDownToLine, ArrowUpFromLine, MapPin, Radio, LineChart as ChartIcon, BellRing, MessageCircle, Cpu } from "lucide-react";
+import { Zap, Wind, Droplets, Trash2, FlaskConical, Gauge, Sun, Activity, Power, Flame, Thermometer, ToggleRight, Recycle, Radio, LineChart as ChartIcon, BellRing, MessageCircle, Cpu } from "lucide-react";
 import { useView, num, Summary, Tabs, Screen } from "./csr";
 import { PIC, Pic, Wall } from "./aiot";
 import { ENERGY_CARDS, AIR_CARDS, WASTE_CARDS } from "../data/csrCards";
@@ -26,9 +26,9 @@ const CARDS = {
   energy: ENERGY_CARDS.map((c) => tile(c, PIC.meter)),
   air: AIR_CARDS.map((c) => tile(c, PIC.monitor)),
   water: [
-    { title: "Water In", Icon: ArrowDownToLine, action: "/dashboard/water/in", pic: PIC.water },
-    { title: "Water Out", Icon: ArrowUpFromLine, action: "/dashboard/water/out", pic: PIC.water },
-    { title: "Water by area", Icon: MapPin, action: "/dashboard/esg/water-areas", pic: PIC.tap },
+    { title: "Water", Icon: Droplets, action: "/dashboard/water/overview", pic: PIC.water },
+    { title: "Wastewater", Icon: Recycle, action: "/dashboard/water/wastewater", pic: PIC.plant },
+    { title: "Water quality sensors", Icon: Radio, action: "/dashboard/water/quality", pic: PIC.probe },
   ],
   waste: WASTE_CARDS.map((c) => tile(c, PIC.waste)),
 };
@@ -76,7 +76,7 @@ const AreaBody = ({ a }) => {
     <>
       <div className="mb-3"><Summary items={d.summary} info={d.subtitle} /></div>
       <Wall>
-        <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
+        <div className={`grid gap-3 grid-cols-2 ${(CARDS[a.k] || []).length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
           {(CARDS[a.k] || []).map((c) => (
             <button key={c.title} onClick={() => navigate(c.action)} className="group relative flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-3 text-slate-900 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition">
               <span className={`absolute left-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br ${a.tone} text-white`}><c.Icon size={15} /></span>

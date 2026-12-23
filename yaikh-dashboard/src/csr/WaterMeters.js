@@ -35,7 +35,7 @@ const WaterMeters = ({ onBack, direction: dirProp }) => {
           <div className="mt-2"><Bar v={100 - (Number(rec.loss_pct) || 0)} tone="bg-sky-400" /></div>
         </Panel>
         <Panel title="Discharge against the permit">
-          <div className="text-sm text-slate-300 space-y-1"><div className="flex justify-between"><span>Discharged</span><b className="text-white tabular-nums">{num(rec.discharge_m3, 1)} m³</b></div><div className="flex justify-between"><span>Permit</span><b className="text-white tabular-nums">{num(rec.permit_limit_m3)} m³ / day</b></div><div className="flex justify-between"><span>Used</span><b className={`tabular-nums ${rec.permit_used_pct > 90 ? "text-rose-300" : rec.permit_used_pct > 75 ? "text-amber-300" : "text-emerald-300"}`}>{pct(rec.permit_used_pct)}</b></div></div>
+          <div className="text-sm text-slate-300 space-y-1"><div className="flex justify-between"><span>Discharged</span><b className="text-white tabular-nums">{num(rec.discharge_m3, 1)} m³</b></div><div className="flex justify-between"><span>Permit (simulated)</span><b className="text-white tabular-nums">{num(rec.permit_limit_m3)} m³ / day</b></div><div className="flex justify-between"><span>Used</span><b className={`tabular-nums ${rec.permit_used_pct > 90 ? "text-rose-300" : rec.permit_used_pct > 75 ? "text-amber-300" : "text-emerald-300"}`}>{pct(rec.permit_used_pct)}</b></div></div>
           <div className="mt-2"><Bar v={rec.permit_used_pct} /></div>
         </Panel>
         <Panel title="Last outlet sample">
