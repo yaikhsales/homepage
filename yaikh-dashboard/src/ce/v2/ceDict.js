@@ -4,6 +4,10 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+QC line · walking & standing|ខ្សែ QC · ដើរ និងឈរ|QC 线 · 行走与站立|Chuyền QC · đi lại & đứng|QC line · paglakad at pagtayo|Talian QC · berjalan & berdiri
+Cutting table · bundling cut parts|តុកាត់ · ចងបាច់ផ្នែកដែលកាត់រួច|裁床 · 捆扎裁片|Bàn cắt · bó bán thành phẩm|Mesa ng gupit · pag-bundle ng mga hiwa|Meja potong · mengikat kepingan potongan
+Fabric spreading · two operators|ការលាតក្រណាត់ · កម្មករពីរនាក់|拉布 · 两名操作员|Trải vải · hai công nhân|Pagkalat ng tela · dalawang operator|Membentang fabrik · dua operator
+Spreading machine & cutting tables|ម៉ាស៊ីនលាតក្រណាត់ និងតុកាត់|拉布机与裁床|Máy trải vải & bàn cắt|Spreading machine at mga mesa ng gupit|Mesin bentang & meja potong
 % closed|% បានបិទ|% 已关闭|% đã đóng|% sarado|% ditutup
 % of garment|% នៃសម្លៀកបំពាក់|% 占成衣|% của sản phẩm|% ng damit|% daripada pakaian
 % of minutes|% នៃនាទី|% 占分钟|% số phút|% ng minuto|% daripada minit
@@ -175,7 +179,6 @@ Cut|កាត់|裁剪|Cắt|Gupit|Potong
 Cut today|កាត់ថ្ងៃនេះ|今日裁剪|Cắt hôm nay|Gupit ngayon|Dipotong hari ini
 Cut, Sew, Pack productivity|ផលិតភាព កាត់ ដេរ វេចខ្ចប់|裁剪、缝制、包装生产率|Năng suất Cắt, May, Đóng gói|Produktibidad sa Gupit, Tahi, Pack|Produktiviti Potong, Jahit, Bungkus
 Cutting|ការកាត់|裁剪|Cắt|Pagputol|Pemotongan
-Cutting tables · standing work|តុកាត់ · ការងារឈរ|裁床 · 站立作业|Bàn cắt · làm việc đứng|Mesa ng gupit · nakatayo|Meja potong · kerja berdiri
 Cycle|វដ្ត|周期|Chu kỳ|Cycle|Kitaran
 Cycle Readings (min each)|ការអានវដ្ត (នាទីនីមួយៗ)|周期读数（每次分钟）|Số đo chu kỳ (phút mỗi lần)|Cycle Readings (min bawat isa)|Bacaan Kitaran (min setiap)
 Cycle time = first Pick to last Place of the IE-verified timeline. SMV comes from the operation's current study.|ពេលវដ្ត = ពីការយកដំបូងដល់ការដាក់ចុងក្រោយ នៃខ្សែពេលដែល IE បានផ្ទៀងផ្ទាត់។ SMV មកពីការសិក្សាបច្ចុប្បន្ននៃប្រតិបត្តិការ។|周期时间 = IE 核实时间线中第一次取料到最后一次放置。SMV 来自该工序当前的研究。
@@ -263,12 +266,10 @@ Field|វាល|字段|Trường|Field|Medan
 Filter code, name, department…|ត្រងកូដ ឈ្មោះ ផ្នែក…|筛选代码、名称、部门…|Lọc mã, tên, bộ phận…|I-filter ang code, pangalan…|Tapis kod, nama, jabatan…
 Finishing|ការបញ្ចប់|后整|Hoàn thiện|Finishing|Kemasan
 Finishing & ironing|បញ្ចប់ និងអ៊ុត|后整与熨烫|Hoàn thiện & ủi|Finishing at plantsa|Kemasan & seterika
-Finishing table|តុបញ្ចប់|后整台|Bàn hoàn thiện|Mesa ng finishing|Meja kemasan
 Flatlock / Interlock|ហ្វ្លាតឡុក / អ៊ីនធើឡុក|绷缝 / 冚车|Máy viền / Kansai|Flatlock / Interlock|Flatlock / Interlock
 Flatlock seam|ថ្នេរហ្វ្លាតឡុក|绷缝线迹|Đường may viền|Flatlock seam|Kelim flatlock
 Fleece|ក្រណាត់រោម|摇粒绒|Nỉ|Fleece|Bulu
 Floor plan & station arrangement|ប្លង់ជាន់ និងការរៀបចំស្ថានីយ|车间平面与工位布置|Mặt bằng & bố trí trạm|Floor plan at ayos ng istasyon|Pelan lantai & susunan stesen
-Folding & bundling table|តុបត់ និងចងបាច់|折叠捆扎台|Bàn gấp & bó|Mesa ng tupi at bundle|Meja lipat & ikat
 For the style on each line: machines the balanced line needs (Line Balancing) against machines placed on the line (Machine Layout), and what the store can lend.|សម្រាប់ម៉ូដនៅខ្សែនីមួយៗ៖ ម៉ាស៊ីនដែលខ្សែតុល្យភាពត្រូវការ (តុល្យភាពខ្សែ) ធៀបនឹងម៉ាស៊ីនដែលដាក់លើខ្សែ (ប្លង់ម៉ាស៊ីន) និងអ្វីដែលឃ្លាំងអាចឲ្យខ្ចី។|各产线当前款式：平衡后所需机器（产线平衡）对比已布置机器（机器布局），以及仓库可借出的机器。
 Free in store|ទំនេរក្នុងឃ្លាំង|仓库空闲|Rảnh trong kho|Libre sa store|Kosong di stor
 French seam|ថ្នេរបារាំង|来去缝|Đường may Pháp|French seam|Kelim Perancis
@@ -386,7 +387,6 @@ Machine Type|ប្រភេទម៉ាស៊ីន|机器类型|Loại máy|Ur
 Machine breakdown|ម៉ាស៊ីនខូច|机器故障|Hỏng máy|Sira ang makina|Kerosakan mesin
 Machine control|ការបញ្ជាម៉ាស៊ីន|机器控制|Điều khiển máy|Kontrol ng makina|Kawalan mesin
 Machine moves|ការផ្លាស់ម៉ាស៊ីន|机器调动|Di chuyển máy|Paglipat ng makina|Pergerakan mesin
-Machine operator at work|កម្មករម៉ាស៊ីនកំពុងធ្វើការ|机器操作员工作中|Công nhân đang vận hành máy|Operator sa trabaho|Operator mesin sedang bekerja
 Machine store|ឃ្លាំងម៉ាស៊ីន|机器仓库|Kho máy|Store ng makina|Stor mesin
 Machine time|ពេលម៉ាស៊ីន|机器时间|Thời gian máy|Oras ng makina|Masa mesin
 Machine type|ប្រភេទម៉ាស៊ីន|机器类型|Loại máy|Uri ng makina|Jenis mesin
@@ -644,8 +644,6 @@ Sew|ដេរ|缝制|May|Tahi|Jahit
 Sewing|ដេរ|缝制|May|Pananahi|Jahitan
 Sewing / Machine|ដេរ / ម៉ាស៊ីន|缝制 / 机器|May / Máy|Pananahi / Makina|Jahitan / Mesin
 Sewing WIP|ការដេរកំពុងដំណើរការ|缝制在制品|Bán thành phẩm may|Sewing WIP|WIP jahitan
-Sewing at the machine|ដេរនៅម៉ាស៊ីន|在机器上缝制|May tại máy|Nananahi sa makina|Menjahit di mesin
-Sewing line · seated + standing|ខ្សែដេរ · អង្គុយ + ឈរ|缝制线 · 坐姿 + 站姿|Chuyền may · ngồi + đứng|Linya ng tahi · upo + tayo|Talian jahitan · duduk + berdiri
 Sewn|បានដេរ|已缝制|Đã may|Natahi|Dijahit
 Sewn today|ដេរថ្ងៃនេះ|今日缝制|May hôm nay|Natahi ngayon|Dijahit hari ini
 Short|ខ្វះ|短缺|Thiếu|Kulang|Kurang
@@ -742,7 +740,7 @@ Tracking|តាមដាន|追踪|Theo dõi|Tracking|Penjejakan
 Training demo — TEST FACTORY CO LTD. TMU values are sample figures for practice, not an official GSD table.|កម្មវិធីសាកល្បង — TEST FACTORY CO LTD។ តម្លៃ TMU ជាតួលេខគំរូសម្រាប់ហ្វឹកហាត់ មិនមែនតារាង GSD ផ្លូវការទេ។|培训演示 — TEST FACTORY CO LTD。TMU 数值为练习用样例，并非官方 GSD 表。|Demo đào tạo — TEST FACTORY CO LTD. Giá trị TMU là số mẫu để luyện tập, không phải bảng GSD chính thức.
 Training demo — TEST FACTORY CO LTD; buyers and styles are invented. Approving an operation version creates its Operation Breakdown.|កម្មវិធីសាកល្បង — TEST FACTORY CO LTD អ្នកទិញ និងម៉ូដជាការប្រឌិត។ ការអនុម័តកំណែប្រតិបត្តិការ នឹងបង្កើតការបំបែកប្រតិបត្តិការ។|培训演示 — TEST FACTORY CO LTD；买家与款式均为虚构。批准工序版本即生成工序分解。|Demo đào tạo — TEST FACTORY CO LTD; khách hàng và mã hàng đều giả lập. Duyệt phiên bản công đoạn sẽ tạo Phân tích công đoạn.
 Training demo — TEST FACTORY CO LTD; operators and machine codes are invented.|កម្មវិធីសាកល្បង — TEST FACTORY CO LTD កម្មករ និងកូដម៉ាស៊ីនជាការប្រឌិត។|培训演示 — TEST FACTORY CO LTD；员工与机器编号均为虚构。|Demo đào tạo — TEST FACTORY CO LTD; công nhân và mã máy đều giả lập.|Training demo — gawa-gawa ang mga operator at code ng makina.|Demo latihan — operator dan kod mesin adalah rekaan.
-Training demo — stock clips from Pexels (free licence; credits in /experience/cv/NOTICE.txt), analysed live in your browser; nothing is uploaded.|កម្មវិធីសាកល្បង — វីដេអូពី Pexels (អាជ្ញាបណ្ណឥតគិតថ្លៃ ការទទួលស្គាល់នៅ /experience/cv/NOTICE.txt) វិភាគផ្ទាល់ក្នុងកម្មវិធីរុករក គ្មានអ្វីត្រូវបានផ្ទុកឡើងទេ។|培训演示 — Pexels 素材视频（免费许可；署名见 /experience/cv/NOTICE.txt），在浏览器中实时分析，不会上传任何内容。
+Training demo — real factory clips (faces blurred, sound removed), analysed live in your browser; nothing is uploaded.|កម្មវិធីសាកល្បង — វីដេអូរោងចក្រពិត (មុខត្រូវបានធ្វើឱ្យព្រិល និងដកសំឡេងចេញ) វិភាគផ្ទាល់ក្នុងកម្មវិធីរុករក គ្មានអ្វីត្រូវបានផ្ទុកឡើងទេ។|培训演示 — 真实工厂视频（面部已模糊，已去除声音），在浏览器中实时分析，不会上传任何内容。|Bản demo đào tạo — video nhà máy thật (đã làm mờ khuôn mặt, bỏ âm thanh), phân tích trực tiếp trong trình duyệt; không tải lên gì cả.|Training demo — totoong video ng pabrika (malabo ang mukha, walang tunog), sinusuri nang live sa iyong browser; walang ina-upload.|Demo latihan — klip kilang sebenar (wajah dikaburkan, bunyi dibuang), dianalisis secara langsung dalam pelayar anda; tiada apa dimuat naik.
 Training demo — the factory's own station videos (IE17–IE21), analysed live in your browser by MediaPipe Hand Landmarker + YOLOX-Nano. Every number above is measured from the video; nothing is uploaded.|កម្មវិធីសាកល្បង — វីដេអូស្ថានីយរបស់រោងចក្រ (IE17–IE21) វិភាគផ្ទាល់ក្នុងកម្មវិធីរុករក ដោយ MediaPipe Hand Landmarker + YOLOX-Nano។ តួលេខខាងលើទាំងអស់វាស់ពីវីដេអូ គ្មានអ្វីត្រូវបានផ្ទុកឡើងទេ។|培训演示 — 工厂自有工位视频（IE17–IE21），由 MediaPipe Hand Landmarker + YOLOX-Nano 在浏览器中实时分析。以上所有数字均从视频测得，不会上传任何内容。|Demo đào tạo — video trạm của chính nhà máy (IE17–IE21), phân tích trực tiếp trong trình duyệt bằng MediaPipe Hand Landmarker + YOLOX-Nano. Mọi số liệu ở trên đều đo từ video; không tải lên gì cả.|Training demo — sariling station video ng pabrika (IE17–IE21), sinusuri nang live sa browser gamit ang MediaPipe Hand Landmarker + YOLOX-Nano. Lahat ng numero sa itaas ay sinukat mula sa video; walang ina-upload.|Demo latihan — video stesen kilang sendiri (IE17–IE21), dianalisis secara langsung dalam pelayar oleh MediaPipe Hand Landmarker + YOLOX-Nano. Semua nombor di atas diukur daripada video; tiada apa dimuat naik.
 Training demo — real AI analysis of recorded sewing clips; nothing is uploaded.|កម្មវិធីសាកល្បង — ការវិភាគ AI ពិតលើវីដេអូដេរដែលបានថត ហើយគ្មានអ្វីត្រូវបានផ្ទុកឡើងទេ។|培训演示 — 对已录制的缝制视频进行真实 AI 分析；不会上传任何内容。|Demo đào tạo — phân tích AI thực trên các đoạn video may đã ghi; không tải lên gì.|Training demo — totoong AI analysis ng mga naitalang sewing clip; walang upload.|Demo latihan — analisis AI sebenar pada klip jahitan yang dirakam; tiada muat naik.
 Training request noted in the demo.|សំណើបណ្តុះបណ្តាលបានកត់ត្រាក្នុងកម្មវិធីសាកល្បង។|培训申请已在演示中记录。|Đã ghi nhận yêu cầu đào tạo trong demo.|Naitala ang kahilingan sa training.|Permohonan latihan dicatat dalam demo.

@@ -415,19 +415,17 @@ const WorkHourDetail = ({ id }) => {
 // ===================================================================================================
 // AI STANDING / AI FEELING — real analysis in the browser (BodyStage.js + bodyEngine.js + bodyCore.js):
 // MediaPipe Pose → posture + RULA-style risk per worker; MediaPipe Face Landmarker → emotion, attention, fatigue.
-// Library = free-licence stock clips (Pexels, see /cv/NOTICE.txt) + your own upload or the live camera.
+// Library = the factory's own floor clips (faces and the client logo blurred on-device, sound removed) + your own upload or the live camera.
 const BodyStage = React.lazy(() => import("./BodyStage"));
-const PEX = (id, who) => ({ src: "https://www.pexels.com/video/" + id + "/", by: who + " · Pexels" });
+const OWN = { by: "faces blurred" };
 const SCENE_CLIPS = {
   pose: [
-    { id: "ST01", title: "Cutting tables · standing work", dur: 10.8, mb: 1.4, saved: true, ...PEX(15459709, "Romit Majumdar") },
-    { id: "ST02", title: "Folding & bundling table", dur: 30.0, mb: 3.0, saved: false, ...PEX(31529054, "EqualStock IN") },
-    { id: "ST03", title: "Sewing line · seated + standing", dur: 28.9, mb: 2.1, saved: true, ...PEX(31369298, "EqualStock IN") },
+    { id: "AS01", title: "QC line · walking & standing", dur: 7.8, mb: 2.0, saved: false, ...OWN },
+    { id: "AS02", title: "Cutting table · bundling cut parts", dur: 34.8, mb: 5.2, saved: false, ...OWN },
   ],
   face: [
-    { id: "FE01", title: "Machine operator at work", dur: 25.9, mb: 2.9, saved: true, ...PEX(31373752, "EqualStock IN") },
-    { id: "FE02", title: "Sewing at the machine", dur: 10.7, mb: 1.0, saved: true, ...PEX(31580814, "EqualStock IN") },
-    { id: "FE03", title: "Finishing table", dur: 11.5, mb: 0.9, saved: false, ...PEX(31657636, "EqualStock IN") },
+    { id: "AF01", title: "Fabric spreading · two operators", dur: 35.8, mb: 5.2, saved: false, ...OWN },
+    { id: "AF02", title: "Spreading machine & cutting tables", dur: 38.6, mb: 5.6, saved: false, ...OWN },
   ],
 };
 Object.values(SCENE_CLIPS).forEach((l) => l.forEach((c) => Object.assign(c, { kind: "clip", file: c.id + ".mp4", url: PUB + "/cv/body/" + c.id + ".mp4", poster: PUB + "/cv/body/" + c.id + ".jpg", study: PUB + "/cv/body/" + c.id + ".study.json" })));
@@ -607,7 +605,7 @@ const SceneModule = ({ kind }) => {
           { key: "fat", label: "Fatigue", render: (r) => r.fatigue.level + " (" + Math.round(r.fatigue.idx) + ")" },
         ] })),
     h(StillPhoto, { kind }),
-    h("p", { className: "mt-3 text-[11px] text-gray-500" }, "Training demo — stock clips from Pexels (free licence; credits in /experience/cv/NOTICE.txt), analysed live in your browser; nothing is uploaded. ",
+    h("p", { className: "mt-3 text-[11px] text-gray-500" }, "Training demo — real factory clips (faces blurred, sound removed), analysed live in your browser; nothing is uploaded. ",
       kind === "feeling" ? "Emotion and fatigue are machine estimates from facial muscle movement, not facts about a person — in a factory, face analysis needs the workers' informed consent and is for welfare, not discipline." : "RULA-style scores are a screening aid from 2-D video, not a full ergonomic assessment."),
     h("div", { className: "h-24" }));
 };

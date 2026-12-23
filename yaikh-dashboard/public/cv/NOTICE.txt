@@ -23,15 +23,11 @@ AI Standing / AI Feeling (loaded from Google model storage at run time, not stor
   face_landmarker.task (float16/1) — Apache 2.0 — Google MediaPipe
     https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
 
-Stock videos in body/ — Pexels License (free to use, commercial use allowed, no attribution required; credited anyway)
-  https://www.pexels.com/license/ — trimmed to 30 s or less, 720p H.264, audio removed.
-  ST01.mp4  "Factory Workers" by Romit Majumdar — https://www.pexels.com/video/15459709/
-  ST02.mp4  "Indian Textile Factory Workers in Action" by EqualStock IN — https://www.pexels.com/video/31529054/
-  ST03.mp4  "Indian Textile Workers in Busy Factory" by EqualStock IN — https://www.pexels.com/video/31369298/
-  FE01.mp4  "Female Factory Worker Operating a Sewing Machine" by EqualStock IN — https://www.pexels.com/video/31373752/
-  FE02.mp4  "South Asian Textile Factory Worker at Sewing Machine" by EqualStock IN — https://www.pexels.com/video/31580814/
-  FE03.mp4  "Focused Textile Worker in Factory Setting" by EqualStock IN — https://www.pexels.com/video/31657636/
-  body/*.study.json — saved results of this engine on ST01, ST03, FE01, FE02.
+Videos in body/ — the factory's own floor recordings, supplied by GK SMART / Yaikh for this training demo. Not for reuse.
+  Trimmed, sound removed, and every face (plus the client logo on uniforms) blurred on this Mac with Apple Vision +
+  Core Image before upload; re-encoded to 720p H.264.
+  AS01.mp4, AS02.mp4 — AI Standing (QC line; cutting table)
+  AF01.mp4, AF02.mp4 — AI Feeling (fabric spreading; spreading machine and cutting tables)
   The posture, emotion and fatigue labels shown on these clips are machine estimates for a software demo; they
   say nothing about the people filmed.
 
