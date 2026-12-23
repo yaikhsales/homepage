@@ -5,7 +5,7 @@
 // per meter with its picture, id and own hourly chart, and the two Excel exports.
 import React, { useState } from "react";
 import { Download } from "lucide-react";
-import { useView, num, pct, Chip, Panel, Select, Table, Tabs, Screen } from "./csr";
+import { useView, useDeviceParam, num, pct, Chip, Panel, Select, Table, Tabs, Screen } from "./csr";
 import { LineChart, Legend, Gauge } from "./charts";
 import { PIC, Pic, Wall, AreaChart, Dots, LazySeries, getSeries, phaseSeries, saveExcel } from "./aiot";
 
@@ -54,8 +54,9 @@ const Devices = ({ d, loading, error, reload, date }) => {
 };
 
 const EnergyMeters = ({ onBack }) => {
-  const [tab, setTab] = useState("devices");
-  const [f, setF] = useState({ date: "", factory: "", meter: "", interval: "1h" });
+  const asked = useDeviceParam();
+  const [tab, setTab] = useState(asked ? "phases" : "devices");
+  const [f, setF] = useState({ date: "", factory: "", meter: asked, interval: "1h" });
   const { d, error, loading, reload } = useView({ view: "energy-meters", date: f.date || undefined, factory: f.factory || undefined, meter: f.meter || undefined, interval: f.interval });
   const rows = d.rows || [];
   const s = d.series || {};

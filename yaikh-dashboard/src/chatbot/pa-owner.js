@@ -37,6 +37,7 @@ export const PA_BY_SUBMENU_TITLE = {
   "Digital Audit": "csr-bot",
   "Compliance": "csr-bot",
   "ESG": "csr-bot",
+  "Sustainability/ESG": "csr-bot",
   "AiOT": "csr-bot",
   "Energy": "csr-bot",
   "Air": "csr-bot",

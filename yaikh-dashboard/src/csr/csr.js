@@ -5,7 +5,7 @@
 // long explanation behind a small "i", tables that reflow to the width left beside the PA panel, one line
 // per cell, "Loading…" / an error with Retry — never an empty state for a pending or failed call.
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { ArrowLeft, RefreshCw, Info as InfoIcon } from "lucide-react";
 import { NavCover, useScreenTop } from "../components/ScreenTop";
 
@@ -25,6 +25,8 @@ const KEEP = "csr-last:";
 const keep = (key, d) => { if (Object.keys(JSON.parse(key)).length === 1) try { localStorage.setItem(KEEP + key, JSON.stringify(d)); } catch (e) { /* storage full or off: only the fallback is lost */ } };
 const kept = (key) => { try { return JSON.parse(localStorage.getItem(KEEP + key)); } catch (e) { return null; } };
 const LastGood = ({ d }) => <span><span>Showing the last good reading from</span> <b>{String(d.as_of || d.date || "").replace("T", " ").slice(0, 16)}</b></span>;
+// ?device=… : the device an AiOT list row opens the page on
+export const useDeviceParam = () => new URLSearchParams(useLocation().search).get("device") || "";
 // one view, re-fetched whenever the body changes
 export const useView = (body) => {
   const key = JSON.stringify(body);

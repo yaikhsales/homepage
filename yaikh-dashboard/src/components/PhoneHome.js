@@ -60,7 +60,8 @@ export default function PhoneHome({ sections, onModuleClick }) {
                           }}
                         />
                         <span className="text-[12px] leading-tight font-semibold text-slate-700 text-center break-words w-full">
-                          {translateModuleTitle(m.title)}
+                          {/* a long name breaks after its slash, not inside a word */}
+                          {String(translateModuleTitle(m.title)).replace(/([a-z]\/)([A-Z])/, "$1\n$2").split("\n").map((x, i) => <React.Fragment key={x}>{i > 0 && <wbr />}{x}</React.Fragment>)}
                         </span>
                       </button>
                     );

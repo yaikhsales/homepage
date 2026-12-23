@@ -5,7 +5,7 @@
 // same number, AQ-…), named on the chart. Data: csr views air-sensors and air-series.
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useView, num, Chip, Select, Screen } from "./csr";
+import { useView, useDeviceParam, num, Chip, Select, Screen } from "./csr";
 import { PIC, Wall, Grid, Badge, DeviceCard, Modal, LazySeries, AreaChart, place } from "./aiot";
 
 export const METRICS = ["co2", "pm25", "pm10", "ch2o", "tvoc", "temp", "rh"];
@@ -43,7 +43,7 @@ const Readings = ({ r, pair, lim, onClose, onDay }) => {
 const AirSensors = ({ onBack, kind }) => {
   const navigate = useNavigate();
   const [f, setF] = useState({ factory: "", kind: kind || "", status: "" });
-  const [open, setOpen] = useState("");
+  const [open, setOpen] = useState(useDeviceParam());
   const { d, error, loading, reload } = useView({ view: "air-sensors", factory: f.factory || undefined, kind: f.kind || undefined, status: f.status || undefined });
   const aqd = useView({ view: "air-sensors", kind: "aqd" });
   const lim = d.limits || {};

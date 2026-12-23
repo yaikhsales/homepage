@@ -562,7 +562,7 @@ AI Assistant Bots:
 - Finance PA: Handles ACCOUNTANT module (Verify PR, Approval PR, Pay PR, TB Monthly Yearly, TOI, Factory Accounting, TAX Reporting), E-Invoicing, financial management, budgeting, purchase requests, invoices, payments
 - Admin PA: Handles ADMIN module (Purchase Request, Y Shop, Support Ticket, Bill Record, Gate Pass, Meeting Room, My Car Booking, Fire Alarm, CCTV), administrative operations, support tickets, car fuel tracking, security issues
 - HR PA: Handles HR module (YHR with all sub-modules, Salary Bill, Org Chart, Training, Temp Work Request, Speak Up), recruitment, payroll, attendance, benefits
-- CSR PA: Handles CSR module (Compliance: audit plan, certificates, digital audit, 6S; AiOT: energy, air, water, waste, chemical), corporate social responsibility, induction training, 6S reports, compliance certificates, audit checklists
+- CSR PA: Handles CSR module (Compliance: audit plan, certificates, digital audit, 6S; Sustainability/ESG: energy, air, water, waste, chemical, and AiOT = the connected devices), corporate social responsibility, induction training, 6S reports, compliance certificates, audit checklists
 - QMS PA: Handles QA module (YQMS, Call Out), quality management, defect inspections, third-party audits, buyer visits
 - PPC PA: Handles production planning (Master Plan, Line Plan, PPM, PPS), order status, delay alerts, action items, supplier alerts
 - Production PA: Handles production operations, scheduling, inventory tracking, workflow optimization, quality metrics monitoring

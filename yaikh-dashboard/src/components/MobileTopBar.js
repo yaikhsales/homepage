@@ -10,7 +10,7 @@ import { openCover, coverButtonLabel } from "./ExperienceCover";
 import { useTranslation } from "../translate/TranslationContext";
 
 const ACRONYM = { yhr: "YHR", fc: "FC", mrp: "MRP", ypi: "YPI", "4dp": "4DP", yqms: "YQMS", ce: "CE", csr: "CSR", nssf: "NSSF",
-  tos: "TOS", ytm: "YTM", ywip: "YWIP", sop: "SOP", pr: "PR", hr: "HR", qc: "QC", fwcms: "FWCMS", lacms: "LACMS", esg: "AiOT" };
+  tos: "TOS", ytm: "YTM", ywip: "YWIP", sop: "SOP", pr: "PR", hr: "HR", qc: "QC", fwcms: "FWCMS", lacms: "LACMS", esg: "Sustainability/ESG" };
 const pretty = (seg) => decodeURIComponent(seg || "").split(/[-_]/).filter(Boolean)
   .map((w) => ACRONYM[w.toLowerCase()] || w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 

@@ -6,7 +6,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowDown, AlertTriangle, CheckCircle2, ExternalLink } from "lucide-react";
-import { useView, num, pct, Chip, Panel, Table, Screen } from "./csr";
+import { useView, useDeviceParam, num, pct, Chip, Panel, Table, Screen } from "./csr";
 import { PIC, Pic, Wall, Grid, Badge, DeviceCard, Modal, AreaChart, Dots, LazySeries, getSeries } from "./aiot";
 import { probesOf, readingOf, samplesOf, balanceOf, sludgeOf, unusual, STEPS, LAB, PARAMS, SOURCES, KH, ZDHC, WHO_CL, LEAK_PCT, limitText, outside, show } from "./waterFacts";
 
@@ -61,7 +61,7 @@ const SensorWindow = ({ s, onClose }) => {
 
 /* ───────────── Water ───────────── */
 export const WaterHome = ({ onBack }) => {
-  const [open, setOpen] = useState("");
+  const [open, setOpen] = useState(useDeviceParam());
   const m = useView({ view: "water-meters" }), w = useView({ view: "water" }), k = useView({ view: "water-tanks" });
   const rows = m.d.rows || [], days = [...(w.d.rows || [])].reverse(), rec = m.d.reconciliation || {};
   const month = ((w.d.summary || []).find((x) => /Intake to date/.test(x.label)) || {}).value;
@@ -83,7 +83,7 @@ export const WaterHome = ({ onBack }) => {
         </div>
       </Wall>
       <Wall className="mb-3"><Head>Intake by source</Head>{cards((r) => r.direction === "in")}<div className="h-4" /><Head>Use by area</Head>{cards((r) => r.direction === "out" && r.category !== "discharge")}</Wall>
-      <Wall><Head>Tank levels</Head>{(k.d.rows || []).length ? <Grid>{k.d.rows.map((r) => <DeviceCard key={r.tank} pic={PIC.tank} name={r.name} id={r.tank} alert={r.status !== "normal"} badge={<span className="block h-2 w-28 overflow-hidden rounded-full bg-slate-200"><span className="block h-full bg-sky-500" style={{ width: `${r.level_pct}%` }} /></span>} figs={[["Water level", `${num(r.level_pct)}%`], ["Volume", `${num(r.volume_m3)} / ${num(r.capacity_m3)} m³`]]} />)}</Grid> : <Waiting v={k} />}</Wall>
+      <Wall><Head>Tank levels</Head>{(k.d.rows || []).length ? <Grid>{k.d.rows.map((r) => <DeviceCard key={r.tank} on={r.tank === open} pic={PIC.tank} name={r.name} id={r.tank} alert={r.status !== "normal"} badge={<span className="block h-2 w-28 overflow-hidden rounded-full bg-slate-200"><span className="block h-full bg-sky-500" style={{ width: `${r.level_pct}%` }} /></span>} figs={[["Water level", `${num(r.level_pct)}%`], ["Volume", `${num(r.volume_m3)} / ${num(r.capacity_m3)} m³`]]} />)}</Grid> : <Waiting v={k} />}</Wall>
       <Links items={[["Water In", "/dashboard/water/in"], ["Water by area", "/dashboard/esg/water-areas"]]} />
       {sel && <MeterWindow r={sel} date={m.d.date} onClose={() => setOpen("")} />}
     </Screen>
@@ -94,7 +94,7 @@ export const WaterHome = ({ onBack }) => {
 const Verdict = ({ src, over, names }) => <Chip tone={over.length ? (src === "kh" ? "red" : "amber") : "green"}><span>{src === "kh" ? (over.length ? "Over the legal limit" : "Within the legal limit") : over.length ? "Above ZDHC Foundational" : "Meets ZDHC Foundational"}</span>{names && over.length > 0 && <span> ({over.map((k) => PARAMS[k][0]).join(", ")})</span>}</Chip>;
 const Box = ({ label, value, note, tone }) => <div className="rounded-xl border border-slate-200 p-3 text-center"><div className="text-xs text-slate-500">{label}</div><div className={`text-xl font-black tabular-nums ${tone || ""}`}>{value}</div>{note && <div className="text-[11px] text-slate-500">{note}</div>}</div>;
 export const Wastewater = ({ onBack }) => {
-  const [open, setOpen] = useState("");
+  const [open, setOpen] = useState(useDeviceParam());
   const m = useView({ view: "water-meters" }), w = useView({ view: "water" }), g = useView({ view: "waste-daily" }), q = useView({ view: "water-quality" });
   const lab = samplesOf(w.d), b = balanceOf(m.d), sl = sludgeOf(g.d), last = lab[0], rec = m.d.reconciliation || {};
   const list = probesOf(q.d);
@@ -138,7 +138,7 @@ export const Wastewater = ({ onBack }) => {
 
 /* ───────────── Water quality sensors ───────────── */
 export const WaterQuality = ({ onBack }) => {
-  const [open, setOpen] = useState(""), [only, setOnly] = useState("");
+  const [open, setOpen] = useState(useDeviceParam()), [only, setOnly] = useState("");
   const w = useView({ view: "water-quality" });
   const list = probesOf(w.d);
   const count = (k) => list.filter((s) => s.status === k).length;
