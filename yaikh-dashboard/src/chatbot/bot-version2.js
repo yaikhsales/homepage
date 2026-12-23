@@ -21,11 +21,13 @@ import {
 } from "lucide-react";
 import { generateGeminiResponse, generateChatResponse, generateBossOrChat, shouldUseGemini, askBossQuery } from "./gemini-api";
 import { snapshot as recordsSnapshot } from "./yai-general";
-import { recordsAnswer, pickPas } from "./records-first";
+import { recordsAnswer, pickPas, askLang } from "./records-first";
 import { langOf6, untranslated } from "./pa-skill-kit";
 import { KHMER_NEW_YEAR } from "../thems";
 import { useKhmerTTS } from "./useKhmerTTS";
-import BigBrainPAChats, { PA_LABEL, postToPA } from "./BigBrainPAChats";
+import BigBrainPAChats, { PA_LABEL } from "./BigBrainPAChats";
+import { m4BusyLine } from "./m4-gate";
+import { introQuestion, isSkip, introHint, introSkipped, NAME_LINE } from "./intro-question";
 import { Volume2, VolumeX } from "lucide-react";
 import StillThinking from "./StillThinking";
 
@@ -1085,7 +1087,7 @@ const BotVersion2 = ({
     const putRec = (text, pas) => setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", id: asking, text: String(text).replace(/</g, "&lt;"), paChips: (pas || []).filter((s) => PA_LABEL[s]) } : m)));
     const rec = await recordsAnswer(q, messages, { siteLang: appL, onFast: putRec }).catch(() => null);
     if (rec) { putRec(rec.text, rec.pas); return; }
-    const resP = askBossQuery(q, messages);
+    const resP = askBossQuery(q);
     let snapShown = false;
     const snapP = ql === "km" || ql === "zh" ? recordsSnapshot(ql).catch(() => null) : null;
     if (snapP) {
@@ -1108,16 +1110,7 @@ const BotVersion2 = ({
       setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", text: res.answer, paChips: chips } : m)));
       return;
     }
-    const pa = guess[0] || "4dp";
-    let posted = false;
-    try { const j = await postToPA(pa, q); posted = !!(j && j.ok); } catch { /* offline */ }
-    setMessages((prev) => prev.map((m) => (m.id === asking ? {
-      from: "bot",
-      text: posted
-        ? `${PA_LABEL[pa]} is checking this now — the answer lands in your PA chats in about a minute.`
-        : `I couldn't reach the PAs just now — please try again in a moment.`,
-      paChips: posted ? [pa] : [],
-    } : m)));
+    setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", text: m4BusyLine(ql) } : m))); // an earlier question is still being answered: no second job
   };
 
   const openPAChat = (slug) => {
@@ -1186,7 +1179,26 @@ const BotVersion2 = ({
     // issue about this order?") is NOT a name — answer it and skip the
     // factory-setup funnel (Gamini 2026-10-06).
     const rawAsk = input.trim();
-    const isRealQuestion = (onboardingStep === -1 || onboardingStep === -2) && (
+    const inIntro = onboardingStep >= -3 && onboardingStep <= 4 && !uploadedImage;
+    const introL = askLang(rawAsk, (() => { try { return localStorage.getItem("app-language"); } catch { return ""; } })());
+    if (inIntro && isSkip(rawAsk) && onboardingStep !== 4) { // step 4 has its own "skip" (no buyers named)
+      setMessages((prev) => [...prev, { from: "user", text: rawAsk }, { from: "bot", text: introSkipped(introL) }]);
+      setInput(""); setOnboardingStep(99);
+      return;
+    }
+    // A question at any step of the intro is answered first (records, with the PAs' privacy rules), never taken as a
+    // name or a number. At the setup steps the intro's own question then comes back; before them the intro is over.
+    if (inIntro && introQuestion(rawAsk, onboardingStep)) {
+      const step = onboardingStep;
+      if (step < 0) setOnboardingStep(99);
+      askThePAs(rawAsk).then(() => {
+        if (step < 0) return;
+        setMessages((prev) => [...prev, { from: "bot", text: introHint(introL) }]);
+        askNextOnboarding(step, onboardingDraft, visitorName);
+      });
+      return;
+    }
+    const isRealQuestion = (onboardingStep === -1 || onboardingStep === -2) && !NAME_LINE.test(rawAsk) && (
       /[?？]/.test(rawAsk)
       || /^(what|which|why|how|when|where|who|is|are|can|could|do|does|did|tell|show|give|list|check|find|explain)\b/i.test(rawAsk)
       || /\b[A-Z]{2,}[-\s]?[A-Z]*-?\d{3,}/.test(rawAsk)

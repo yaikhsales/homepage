@@ -10,6 +10,8 @@
  *  • No skill for the question: the PA's figures go to the M4 as FACTS; if it is busy, the PA's overview answers.
  * No outside AI is called. All data is fake demo data. */
 import { BASE, localizeLabels } from "./pa-skill-kit";
+import { phrases } from "./pa-words";
+import { m4Words, generalReply } from "./m4-gate";
 
 export const LANGS6 = ["en", "km", "zh", "vi", "tl", "ms"];
 const VI = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/;
@@ -60,29 +62,6 @@ export const clip = (s, n = 80) => { const t = String(s || "").replace(/\s+/g, "
 export const num = (v, d = 0) => (typeof v === "number" && Number.isFinite(v) ? v.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 }) : v == null || v === "" ? "—" : String(v));
 export const linkOf = (T, lang, label, path) => `\n\n[${T(lang, "open")} → ${label}](${BASE}${path})`;
 
-/* ───────────── M4 wording, with the figure guard ───────────── */
-export async function askM4(pa, question, facts, lang, history, ms, pageName) {
-  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), ms);
-  try {
-    const r = await fetch("/api/m1/pa/query", {
-      method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pa, question, lang, facts, page: { page: pageName || pa }, history: (history || []).slice(-6).map((m) => ({ from: m.from === "user" ? "user" : "bot", text: typeof m.text === "string" ? m.text.slice(0, 600) : "" })) }),
-    });
-    const j = r.ok ? await r.json() : null;
-    const a = typeof j?.answer === "string" ? j.answer.trim() : "";
-    return a && !/busy|រវល់|很忙|正忙|đang bận|abala|sibuk/i.test(a.slice(0, 120)) && !/busy|records-only/.test(j?.source || "") ? a : null;
-  } catch (e) { return null; } finally { clearTimeout(timer); }
-}
-const nums = (x) => (String(x).replace(/\[[^\]]*\]\([^)]*\)/g, "").match(/\d[\d,.]*/g) || []).map((n) => n.replace(/[,.]$/, "").replace(/,/g, ""));
-/** The M4 wording is kept only when it is in the asked language, carries every headline figure and adds none. */
-export function m4Ok(w, headText, facts, lang) {
-  if (!w) return false;
-  const script = lang === "km" ? /[\u1780-\u17FF]/ : lang === "zh" ? /[\u4E00-\u9FFF]/ : null;
-  const english = w.match(/\b(the|and|of|which|is|are|waiting|repair|machines|open|overdue|days)\b/gi) || [];
-  const head = nums(String(headText).split("\n")[0]); const known = new Set(nums(facts)); const said = nums(w);
-  return (script ? script.test(w) : true) && english.length < 3 && head.every((n) => said.includes(n)) && said.every((n) => known.has(n));
-}
-
 /**
  * One PA's answer flow.
  *  cfg = { pa, T, vocab, route(t, lang) → key | null, skills: { key: async (lang, t, raw) → { text, fn, path } },
@@ -93,7 +72,7 @@ export async function skillAnswer(cfg, message, history = [], uiLang = "en", opt
   const raw = String(message || "").trim().replace(/^\[Topic: ([^\]]+)\]\s*/, (m, t) => `${t} `).trim();
   if (!raw || /^(tasks? and alerts|my tasks?|tasks?)$|\bto approve\b|\bmy approvals?\b|កិច្ចការ|任务|nhiệm vụ|gawain|tugas/i.test(raw)) return null;
   const lang = lang6(raw, uiLang);
-  const loc = (s) => localizeLabels(cfg.vocab ? cfg.vocab(s, lang) : s, lang);
+  const loc = (s) => localizeLabels(cfg.vocab ? cfg.vocab(phrases(s, lang), lang) : s, lang);
   const t = raw.toLowerCase();
   const key = cfg.route(t, lang, raw);
   if (key && cfg.skills[key]) {
@@ -101,19 +80,16 @@ export async function skillAnswer(cfg, message, history = [], uiLang = "en", opt
     if (sk) {
       const link = sk.path ? linkOf(cfg.T, lang, sk.fn, sk.path) : "";
       if (lang === "en") return { text: sk.text + link, source: "records", skill: key };
-      if (opts.onFast) opts.onFast(loc(sk.text) + link);
-      const en = await cfg.skills[key]("en", t, raw).catch(() => null);
-      const facts = `ANSWER FROM THE RECORDS (${cfg.pageName || cfg.pa} — use these figures, dates and names exactly, translate faithfully, keep codes):\n${loc((en || sk).text.replace(/\*\*/g, ""))}`;
-      const w = await askM4(cfg.pa, raw, facts, lang, history, 4000, cfg.pageName);
-      const good = m4Ok(w, sk.text.replace(/\*\*/g, ""), facts, lang);
-      return { text: (good ? w : loc(sk.text)) + link, source: good ? "m4" : "template", skill: key };
+      return { text: loc(sk.text) + link, source: "template", skill: key }; // our own words: no M4 job for what the records answer
     }
   }
   if (opts.skillOnly) return null;
+  const gen = await generalReply(raw, lang);
+  if (gen) return gen;
   // no skill for it: every figure of this PA goes to the M4; the overview in the asker's language if it is busy
   const parts = await Promise.all((cfg.factsKeys || []).map((k) => cfg.skills[k]("en", "", "").catch(() => null)));
   const facts = `ANSWER FROM THE RECORDS (${cfg.pageName || cfg.pa} of TEST FACTORY CO LTD, demo data; answer the question from these only):\n${parts.filter(Boolean).map((p) => p.text.replace(/\*\*/g, "")).join("\n\n").slice(0, 8500)}`;
-  const w = await askM4(cfg.pa, raw, lang === "en" ? facts : loc(facts), lang, history, lang === "en" ? 9000 : 6000, cfg.pageName);
+  const w = await m4Words({ pa: cfg.pa, page: cfg.pageName || cfg.pa, question: raw, facts: lang === "en" ? facts : loc(facts), lang });
   if (w) return { text: w, source: "m4", skill: null };
   const o = await cfg.skills[cfg.overview](lang, "", "").catch(() => null);
   if (!o) return null;

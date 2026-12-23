@@ -13,6 +13,7 @@ import { devicesOf, DEVICE_VIEWS, TYPES } from "../../csr/devices";
 import { BASE, getJ, localizeLabels } from "../pa-skill-kit";
 import { translateSiteText } from "../../translate/siteText";
 import { tr, csrLang } from "./csr-i18n";
+import { m4Words, generalReply } from "../m4-gate";
 import ESG_WORDS from "../../translate/siteTranslationsESG.json";
 import { plantFacts, probeFacts, lastSample, PARAMS, KH, LAB, limitText, show } from "../../csr/waterFacts";
 import { envRoute, envSkills, ENV_KEYS } from "./csr-env-skills";
@@ -388,20 +389,6 @@ export async function routeSkill(raw, ctx = {}) {
   return a ? { text: a.text, fn: a.fn, link: linkOf(lang, a.fn, a.path), pic: a.pic || "", skill: key, lang, t } : null;
 }
 
-/* ───────────── M4 wording ───────────── */
-async function askM4(question, facts, lang, history, ms) {
-  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), ms);
-  try {
-    const r = await fetch("/api/m1/pa/query", {
-      method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pa: "csr", question, lang, facts, page: { page: "CSR — Compliance & Sustainability/ESG" }, history: (history || []).slice(-6).map((m) => ({ from: m.from === "user" ? "user" : "bot", text: typeof m.text === "string" ? m.text.slice(0, 600) : "" })) }),
-    });
-    const j = r.ok ? await r.json() : null;
-    const a = typeof j?.answer === "string" ? j.answer.trim() : "";
-    return a && !/busy|រវល់|很忙|正忙|đang bận|abala|sibuk/i.test(a.slice(0, 120)) && !/busy|records-only/.test(j?.source || "") ? a : null;
-  } catch (e) { return null; } finally { clearTimeout(timer); }
-}
-
 /** Every CSR figure in one FACTS block, for questions no skill covers (the M4 words the answer). */
 async function allFacts() {
   const keys = ["compOverview", "adReady", "auditProg", "certificates", "audits", "caps", "inspections", "legal", "visits", "calendar", "esg", "devices", "energy", "air", "water", "wastewater", "waterSensors", "waste", "chemical"];
@@ -409,10 +396,9 @@ async function allFacts() {
   return parts.filter(Boolean).map((p) => p.text.replace(/\*\*/g, "")).join("\n\n").slice(0, 8500);
 }
 
-const EXACT = new Set(["wastewater", "waterSensors", "devices", "chemical", ...ENV_KEYS]);
 const WORDED = new Set(["water", "air", "waste", "energy", "solar", "meters", "chemical", ...ENV_KEYS]); // every label is translated already: a word-by-word pass would only mix languages in the product names
 /** Answer one CSR PA message. Returns { text, source }, or null for greetings / tasks (the shared PA path answers). */
-// opts (Big Brain, records-first.js): skillOnly = null when no skill fits; onFast(text) = our template before the M4 words it.
+// opts (Big Brain, records-first.js): skillOnly = null when no skill fits.
 export async function csrPaAnswer(message, history = [], uiLang = "en", opts = {}) {
   const raw = String(message || "").trim().replace(/^\[Topic: ([^\]]+)\]\s*/, (m, t) => `${t} `).trim();
   if (!raw || /\btasks?\b|to approve|approvals?|កិច្ចការ|任务|nhiệm vụ|gawain|tugas/i.test(raw)) return null;
@@ -422,28 +408,15 @@ export async function csrPaAnswer(message, history = [], uiLang = "en", opts = {
     // the photo of the device type, drawn by the PA chat only (Big Brain and the others show text)
     if (sk.pic && !opts.skillOnly) sk.link = `\n![${word(lang, sk.fn)}](${BASE.replace(/\/dashboard$/, "")}/IMG/aiot/${sk.pic}.webp)${sk.link.replace(/^\n+/, "\n")}`;
     if (lang === "en") return { text: sk.text + sk.link, source: "records" };
-    // a legal limit must reach the person exactly as checked: our own translated text, no rewording by a model
-    if (EXACT.has(sk.skill)) return { text: (WORDED.has(sk.skill) ? sk.text : localizeLabels(sk.text, lang)) + sk.link, source: "template" };
-    if (opts.onFast) opts.onFast(localizeLabels(sk.text, lang) + sk.link);
-    // the M4 words the exact answer in the person's language; our own template in that language if it takes over 6 s
-    const en = await SK[sk.skill]("en", sk.t).catch(() => null);
-    const facts = `ANSWER FROM THE RECORDS (Compliance records — use these figures, dates and names exactly, translate faithfully, keep codes):\n${localizeLabels((en || sk).text.replace(/\*\*/g, ""), lang)}`;
-    const w = await askM4(raw, facts, lang, history, 6000);
-    // keep the M4 wording only when it is really in the asked language (a small model sometimes leaves labels in English)
-    const script = lang === "km" ? /[\u1780-\u17FF]/ : lang === "zh" ? /[\u4E00-\u9FFF]/ : null;
-    const english = (w || "").match(/\b(the|and|of|expires|owner|due|overdue|days|which|is|are)\b/gi) || [];
-    // and only when its figures are right: every figure of the headline is in it, and it adds no figure of its own
-    // (a small model sometimes miscounts — "3 zones" for 6 — so the exact template wins then)
-    const nums = (x) => (String(x).replace(/\[[^\]]*\]\([^)]*\)/g, "").match(/\d[\d,.]*/g) || []).map((n) => n.replace(/[,.]$/, "").replace(/,/g, ""));
-    const head = nums(sk.text.split("\n")[0]); const known = new Set(nums(facts)); const said = nums(w || "");
-    const figuresOk = head.every((n) => said.includes(n)) && said.every((n) => known.has(n));
-    const good = w && (script ? script.test(w) : true) && english.length < 3 && figuresOk;
-    return { text: (good ? w : localizeLabels(sk.text, lang)) + sk.link, source: good ? "m4" : "template" }; // template words left in English get our own translation
+    // our own translated text, exactly as checked: nothing the records answer goes to the M4 for rewording (m4-gate.js)
+    return { text: (WORDED.has(sk.skill) ? sk.text : localizeLabels(sk.text, lang)) + sk.link, source: "template" };
   }
   if (opts.skillOnly) return null;
+  const gen = await generalReply(raw, lang);
+  if (gen) return gen;
   // No skill for it: every CSR figure goes to the M4 as FACTS; the Compliance + ESG overview if the M4 is busy.
   const facts = `ANSWER FROM THE RECORDS (Compliance records + Sustainability/ESG (energy, air, water, waste, chemicals; AiOT = the connected devices) of TEST FACTORY CO LTD; answer the question from these only):\n${await allFacts()}`;
-  const w = await askM4(raw, facts, lang, history, 9000); // never a long wait (Gemma can queue 25–40 s under load)
+  const w = await m4Words({ pa: "csr", page: "CSR — Compliance & Sustainability/ESG", question: raw, facts, lang }); // never a long wait (Gemma can queue 25–40 s under load)
   if (w) return { text: w, source: "m4" };
   const [o, e] = await Promise.all([SK.compOverview(lang), SK.esg(lang)]);
   return { text: `${tr(lang, "freeNote")}\n\n${o.text}\n\n${e.text}${linkOf(lang, "Compliance Overview", `${C}/overview`)}`, source: "template" };

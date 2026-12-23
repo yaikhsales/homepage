@@ -8,6 +8,7 @@
  * Every answer ends with an "Open →" link. No outside AI; all data is fake demo data. */
 import { BASE, langOf6, localizeLabels } from "./pa-skill-kit";
 import { getPaPageContext } from "./page-context";
+import { m4Words, generalReply } from "./m4-gate";
 
 /* ---------- language: the kit's detector plus the words people use with these PAs ---------- */
 const TL_MORE = /\b(magkano|ilan|sino|alin|kailan|mga|ngayong|bayarin|singil|kontrata|kliyente|pulong|tiket|sasakyan|komento|benta|hiling|aprubahan|naghihintay|listahan|ipakita)\b/i;
@@ -77,18 +78,6 @@ export const makeTr = (D) => (lang, key, vars = {}) => String((D[lang] && D[lang
 export const bulletsOf = (tr) => (lang, xs, n = 8) => (xs.length ? xs.slice(0, n).map((x) => `• ${x}`).join("\n") + (xs.length > n ? `\n${tr(lang, "more", { n: xs.length - n })}` : "") : `• ${tr(lang, "none")}`);
 
 /* ---------- M4 wording ---------- */
-async function askM4(pa, pageName, question, facts, lang, history, ms) {
-  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), ms);
-  try {
-    const r = await fetch("/api/m1/pa/query", {
-      method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pa, question, lang, facts, page: { page: pageName }, history: (history || []).slice(-6).map((m) => ({ from: m.from === "user" ? "user" : "bot", text: typeof m.text === "string" ? m.text.slice(0, 600) : "" })) }),
-    });
-    const j = r.ok ? await r.json() : null;
-    const a = typeof j?.answer === "string" ? j.answer.trim() : "";
-    return a && !/busy|រវល់|很忙|正忙|đang bận|abala|sibuk/i.test(a.slice(0, 120)) && !/busy|records-only/.test(j?.source || "") ? a : null;
-  } catch (e) { return null; } finally { clearTimeout(timer); }
-}
 const nums = (x) => (String(x).replace(/\[[^\]]*\]\([^)]*\)/g, "").match(/\d[\d,.]*/g) || []).map((n) => n.replace(/[,.]$/, "").replace(/,/g, ""));
 /** Keep the M4 wording only when it is in the asked language and its figures are the records' figures. */
 function wordingOk(w, lang, headline, facts) {
@@ -150,16 +139,13 @@ export function makePaAnswer({ pa, pageName, SK, route: route0, tr, overview, fa
     if (sk) {
       if (sk.failed) return { text: sk.text, source: "busy", skill: sk.skill };
       if (lang === "en") return { text: sk.text + sk.link, source: "records", skill: sk.skill };
-      if (opts.onFast) opts.onFast(localize(sk.text, lang) + sk.link);
-      const en = await run(sk.skill, "en", sk.t);
-      const facts = `ANSWER FROM THE RECORDS (${pageName} — use these figures, dates and names exactly, translate faithfully, keep codes):\n${localize((en || sk).text.replace(/\*\*/g, ""), lang)}`;
-      const w = await askM4(pa, pageName, raw, facts, lang, history, 4000);
-      const good = wordingOk(w, lang, sk.text.split("\n")[0], facts);
-      return { text: (good ? w : localize(sk.text, lang)) + sk.link, source: good ? "m4" : "template", skill: sk.skill };
+      return { text: localize(sk.text, lang) + sk.link, source: "template", skill: sk.skill }; // our own words: no M4 job for what the records answer
     }
     if (opts.skillOnly) return null;
+    const gen = await generalReply(raw, lang);
+    if (gen) return gen;
     const facts = `ANSWER FROM THE RECORDS (${pageName} of TEST FACTORY CO LTD, demo data; answer the question from these only):\n${await allFacts()}`;
-    const w = await askM4(pa, pageName, raw, facts, lang, history, 9000);
+    const w = await m4Words({ pa, page: pageName, question: raw, facts, lang });
     if (w && (lang === "en" || wordingOk(w, lang, "", facts))) return { text: w, source: "m4", skill: null };
     const o = await run(overview, lang, "");
     return { text: `${tr(lang, "freeNote")}\n\n${localize(o?.text || "", lang)}${o ? linkOf(lang, o) : ""}`, source: "template", skill: overview };

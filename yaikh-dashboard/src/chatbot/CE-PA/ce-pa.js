@@ -5,11 +5,14 @@
  *    Operation Breakdowns, Line Balancing, Machine Layout + Attendance, Machine Inventory. Edits made on a screen
  *    show in the PA at once.
  * 2. A question the PA recognises is answered straight from those records — exact, always matching the page.
- * 3. Khmer / Chinese, and anything else: a FACTS block from the same records, focused on the page you are on,
+ * 3. Other languages: the same answer with our own translations. Anything no skill covers: a FACTS block from the same records, focused on the page you are on,
  *    worded by the M4 (/api/m1/pa/query → Yai Cloud ask → Gemma / Apple on-device). No outside AI.
  * The CE screens load lazily; the PA pulls the same modules only when it needs them.
  */
 import { getPaPageContext } from "../page-context";
+import { localizeLabels } from "../pa-skill-kit";
+import { m4Words, generalReply } from "../m4-gate";
+import { vocab } from "./ce-i18n";
 
 const fmt = (v, d = 1) => (v == null || Number.isNaN(v) ? "—" : Number(v).toFixed(d));
 const list = (xs, n = 8) => (xs.length ? xs.slice(0, n).join("\n") + (xs.length > n ? `\n• … and ${xs.length - n} more` : "") : "• none");
@@ -151,18 +154,6 @@ function factsBlock(d, page) {
   ].filter(Boolean).join("\n\n").slice(0, 9000);
 }
 
-async function askM4(question, facts, history, lang, page) {
-  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 58000);
-  try {
-    const r = await fetch("/api/m1/pa/query", {
-      method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pa: "ce", question, lang, facts, page: { page: page.page, key: page.sub, month: null }, history: (history || []).slice(-6).map((m) => ({ from: m.from === "user" ? "user" : "bot", text: typeof m.text === "string" ? m.text.slice(0, 600) : "" })) }),
-    });
-    const j = r.ok ? await r.json() : null;
-    return typeof j?.answer === "string" && j.answer.trim() ? j.answer.trim() : null;
-  } catch (e) { return null; } finally { clearTimeout(timer); }
-}
-
 /* ---------------- chips ---------------- */
 const PAGE_CHIPS = {
   home: ["Summarize this page", "Ops pending AI", "Bottleneck station", "Machines under repair"],
@@ -263,11 +254,11 @@ export async function cePaAnswer(message, history = [], uiLang = "en") {
   else if (/standard time|smv|library/.test(t)) exact = A.stdSummary(d);
 
   if (exact && lang === "en") return { text: exact, source: "records" };
-  const facts = exact ? `ANSWER FROM THE RECORDS. Reply in the user's language. Every sentence, the first one too, must be in the user's language. Open with the FIRST LINE below, translated, as the direct answer; keep codes, names and numbers unchanged. Then the rest, briefly. Do not add or drop figures.\n${exact}` : factsBlock(d, page);
-  const worded = await askM4(raw, facts, history, lang, page);
+  if (exact) return { text: localizeLabels(vocab(exact, lang), lang), source: "template" }; // our own words: no M4 job for what the records answer
+  const gen = await generalReply(raw, lang);
+  if (gen) return gen;
+  const worded = await m4Words({ pa: "ce", page: { page: page.page, key: page.sub, month: null }, question: raw, facts: factsBlock(d, page), lang });
   if (worded) return { text: worded, source: "m4" };
   if (lang !== "en") return { text: BUSY_LINE[lang] || BUSY_LINE.en, source: "busy" };
-  return exact
-    ? { text: `${exact}\n\n_(The Yai Mac is busy — figures shown in English.)_`, source: "records" }
-    : { text: "The Yai Mac is busy right now. Try a chip, or ask about ops pending AI, SMV, GSD codes, styles, breakdowns, the bottleneck, line balance, machines under repair or attendance.", source: "none" };
+  return { text: "The Yai Mac is busy right now. Try a chip, or ask about ops pending AI, SMV, GSD codes, styles, breakdowns, the bottleneck, line balance, machines under repair or attendance.", source: "none" };
 }

@@ -5,6 +5,7 @@
    3. never a dead end: what Yai can answer, in the asker's language. */
 import { langOf6, localizeLabels, untranslated } from "./pa-skill-kit";
 import { recordsAnswer } from "./records-first";
+import { m4Job } from "./m4-gate";
 
 const BOT_SLUG = {
   "HR PA": "hr", "Finance PA": "accounting", "Accounting PA": "accounting", "Admin PA": "admin", "CE Assistant": "ce", "CE PA": "ce",
@@ -35,19 +36,11 @@ const HELP = {
 const uiLangNow = () => { try { return (localStorage.getItem("app-language") || "en").toLowerCase(); } catch (e) { return "en"; } };
 const capped = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r(null), ms))]);
 
-async function bigBrain(question, history, lang) {
-  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 19000); // server caps Big Brain at 18 s; the snapshot is already on screen
-  try {
-    const r = await fetch("/api/m1/boss/query", {
-      method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, lang, history: (history || []).slice(-6).map((m) => ({ from: m.from === "user" ? "user" : "bot", text: typeof m.text === "string" ? m.text.slice(0, 600) : "" })) }),
-    });
-    if (!r.ok || !/json/i.test(r.headers.get("content-type") || "")) return null; // an HTML error page is a failure at once
-    const j = await r.json().catch(() => null);
-    const a = typeof j?.answer === "string" && !j?.fallback ? j.answer.trim() : ""; // the busy line is not an answer
-    if (!a || /busy|រវល់|正忙|繁忙|đang bận|abala|sibuk/i.test(a.slice(0, 100))) return null;
-    return untranslated(a, lang) ? null : a; // English figures for a km/zh question: our translated snapshot stays
-  } catch (e) { return null; } finally { clearTimeout(tm); }
+async function bigBrain(question, lang) {
+  const j = await m4Job("boss/query", { question, lang }, 19000); // server caps Big Brain at 18 s; the snapshot is already on screen
+  const a = typeof j?.answer === "string" && !j?.fallback ? j.answer.trim() : ""; // the busy line is not an answer
+  if (!a || /busy|រវល់|正忙|繁忙|đang bận|abala|sibuk/i.test(a.slice(0, 100))) return null;
+  return untranslated(a, lang) ? null : a; // English figures for a km/zh question: our translated snapshot stays
 }
 
 /* The factory today from the department records (no model): HR attendance + leave, Compliance overview. */
@@ -75,7 +68,7 @@ export async function yaiGeneralAnswer(message, history = [], opts = {}) {
   let slug = BOT_SLUG[opts.botName] || null;
   if (!slug) { // the general assistant: the owning PA's own skill, the same way as Big Brain
     const r = await recordsAnswer(raw, history, { siteLang: opts.uiLang }).catch(() => null);
-    if (r) return { text: r.text, source: r.source, pa: r.pas[0] };
+    if (r) return { text: r.text, source: r.source, pa: r.pas[0] || "all" };
   }
   try {
     // CSR only for Compliance / ESG questions ("summary of the factory" is Big Brain, not the compliance overview)
@@ -94,7 +87,7 @@ export async function yaiGeneralAnswer(message, history = [], opts = {}) {
   // Big Brain (one M4 call, 9 s) races our own records snapshot: whichever is ready first is shown (the snapshot within
   // ~3 s), and a valid Big Brain answer that comes later replaces it in place (opts.onUpgrade).
   const snap = snapshot(lang);
-  const bb = bigBrain(raw, history, lang);
+  const bb = bigBrain(raw, lang);
   if (opts.onUpgrade) {
     const first = await capped(Promise.race([snap.then((x) => (x ? { k: "snap", x } : new Promise(() => {}))), bb.then((x) => (x ? { k: "bb", x } : new Promise(() => {})))]), 9000);
     if (first?.k === "bb") return { text: first.x, source: "m4", pa: "all" };

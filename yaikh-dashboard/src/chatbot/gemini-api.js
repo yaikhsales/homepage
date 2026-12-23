@@ -1,5 +1,7 @@
 // Gemini API Integration for Yaikh Dashboard
 // IMPORTANT: Never hard-code API keys or tokens in frontend code.
+import { m4Job, m4Busy, m4BusyLine } from "./m4-gate";
+import { langOf6 } from "./pa-skill-kit";
 const GEMINI_MODEL = "gemini-2.5-flash"; // Using gemini-2.5-flash model
 
 /* Google Gemini was removed on 2026-09-29 — Yai runs on its own M1
@@ -122,37 +124,11 @@ export const generateM1LocalResponse = async (
       ? botContext
       : `You are ${botName}, an AI assistant for the Yaikh platform.${botContext ? " Your specific role: " + botContext : ""} Keep responses SHORT and CONCISE (2-4 sentences unless asked). Be direct.`;
     const messages = [{ role: "system", content: systemMsg }];
-    // OpenAI-format history conversion
-    chatHistory.slice(-10).forEach((msg) => {
-      messages.push({
-        role: msg.from === "user" ? "user" : "assistant",
-        content: typeof msg.text === "string" ? msg.text : String(msg.text ?? ""),
-      });
-    });
+    // only the latest question goes (m4-gate.js): no chat history
     messages.push({ role: "user", content: String(userMessage ?? "") });
 
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), M1_LLM_TIMEOUT_MS);
-    const response = await fetch(`${M1_LLM_URL.replace(/\/$/, "")}/v1/chat/completions`, {
-      method: "POST",
-      signal: ctl.signal,
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        ...(M1_LLM_MODEL ? { model: M1_LLM_MODEL } : {}),
-        messages,
-        temperature: 0.7,
-        max_tokens: 512,
-      }),
-    });
-    clearTimeout(timer);
-    if (!response.ok) {
-      console.warn("M1 LLM non-200:", response.status);
-      m1SkipUntil = Date.now() + M1_COOLDOWN_MS;
-      return null;
-    }
-    const data = await response.json();
+    if (m4Busy()) return m4BusyLine(langOf6(userMessage)); // one job at a time per visitor
+    const data = await m4Job("v1/chat/completions", { ...(M1_LLM_MODEL ? { model: M1_LLM_MODEL } : {}), messages, temperature: 0.7, max_tokens: 512 }, M1_LLM_TIMEOUT_MS);
     const text = data?.choices?.[0]?.message?.content;
     if (!text) {
       console.warn("M1 LLM empty payload");
@@ -187,28 +163,9 @@ export const generatePAResponse = async (pa, userMessage, chatHistory = [], visi
   if (!M1_LLM_URL) return holdingMessage();
   if (Date.now() < m1SkipUntil) return holdingMessage();
   try {
-    const ctl = new AbortController();
-    // The M4 (Gemma) answers a PA question in 5–50 s; the old 12 s cut-off showed "heavy load" for every PA.
-    const timer = setTimeout(() => ctl.abort(), PA_QUERY_TIMEOUT_MS);
-    const r = await fetch(`${M1_LLM_URL.replace(/\/$/, "")}/pa/query`, {
-      method: "POST",
-      signal: ctl.signal,
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        pa: String(pa || "").toLowerCase(),
-        question: String(userMessage ?? ""),
-        history: (chatHistory || []).slice(-6).map((m) => ({
-          from: m.from === "user" ? "user" : "bot",
-          text: typeof m.text === "string" ? m.text : String(m.text ?? ""),
-        })),
-        visitor: visitor || undefined,
-      }),
-    });
-    clearTimeout(timer);
-    if (!r.ok) { m1SkipUntil = Date.now() + M1_COOLDOWN_MS; return holdingMessage(); }
-    const data = await r.json();
+    if (m4Busy()) return m4BusyLine(langOf6(userMessage)); // one job at a time per visitor, latest question only
+    const data = await m4Job("pa/query", { pa: String(pa || "").toLowerCase(), question: String(userMessage ?? ""), visitor: visitor || undefined }, PA_QUERY_TIMEOUT_MS);
+    if (!data) { m1SkipUntil = Date.now() + M1_COOLDOWN_MS; return holdingMessage(); }
     // Any real answer from the guard ships (exact records, or Qwen worded and number-checked).
     if (!isAnswerSource(data?.source)) return holdingMessage();
     return typeof data?.answer === "string" ? data.answer.trim() : holdingMessage();
@@ -353,71 +310,22 @@ export const askBossChart = async (request) => {
 /* ─── Big Brain asks the PAs: /boss/query with who answered ────────────
  * Local Qwen routes to at most 2 department PAs and merges (15–40 s; the
  * site proxy allows 55 s). Returns {answer, routed_to[]} or null. No Claude. */
-export const askBossQuery = async (question, chatHistory = []) => {
+export const askBossQuery = async (question) => {
   if (!M1_LLM_URL) return null;
-  try {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 58000);
-    const r = await fetch(`${M1_LLM_URL.replace(/\/$/, "")}/boss/query`, {
-      method: "POST",
-      signal: ctl.signal,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        question: String(question ?? ""),
-        history: (chatHistory || []).slice(-6).map((m) => ({
-          from: m.from === "user" ? "user" : "bot",
-          text: typeof m.text === "string" ? m.text : String(m.text ?? ""),
-        })),
-      }),
-    });
-    clearTimeout(timer);
-    if (!r.ok) return null;
-    const data = await r.json();
-    const answer = typeof data?.answer === "string" ? data.answer.trim() : "";
-    if (!answer) return null;
-    return { answer, routed_to: Array.isArray(data?.routed_to) ? data.routed_to : [], fallback: !!data?.fallback };
-  } catch (err) {
-    console.warn("askBossQuery failed:", err?.message || err);
-    return null;
-  }
+  const data = await m4Job("boss/query", { question: String(question ?? "") }, 58000);
+  const answer = typeof data?.answer === "string" ? data.answer.trim() : "";
+  if (!answer) return null;
+  return { answer, routed_to: Array.isArray(data?.routed_to) ? data.routed_to : [], fallback: !!data?.fallback };
 };
 
 /* ─── /boss/query — Big Brain routes to PAs and merges ──────────────── */
 export const generateBossResponse = async (userMessage, chatHistory = [], visitor = "", extra = {}) => {
   if (!M1_LLM_URL) return null;
-  if (Date.now() < m1SkipUntil) return null;
-  try {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 60000);  // local Qwen routes+merges slowly; proxy allows 55s, wait past it so we don't abort a valid answer and fall to Claude
-    const r = await fetch(`${M1_LLM_URL.replace(/\/$/, "")}/boss/query`, {
-      method: "POST",
-      signal: ctl.signal,
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        question: String(userMessage ?? ""),
-        history: (chatHistory || []).slice(-6).map((m) => ({
-          from: m.from === "user" ? "user" : "bot",
-          text: typeof m.text === "string" ? m.text : String(m.text ?? ""),
-        })),
-        visitor: visitor || undefined,
-        lang: extra.lang || undefined,
-        page: extra.page || undefined,
-        facts: extra.facts || undefined,
-      }),
-    });
-    clearTimeout(timer);
-    if (!r.ok) { m1SkipUntil = Date.now() + M1_COOLDOWN_MS; return null; }
-    const data = await r.json();
-    const answer = typeof data?.answer === "string" ? data.answer.trim() : null;
-    // extra.meta: also say whether this is only the site's short busy/headline fallback (not a real Big Brain answer)
-    return extra.meta ? (answer ? { answer, fallback: !!data?.fallback } : null) : answer;
-  } catch (err) {
-    console.warn("Boss query error, falling back:", err?.message || err);
-    m1SkipUntil = Date.now() + M1_COOLDOWN_MS;
-    return null;
-  }
+  // one job at a time per visitor, latest question only (m4-gate.js)
+  const data = await m4Job("boss/query", { question: String(userMessage ?? ""), visitor: visitor || undefined, lang: extra.lang || undefined, page: extra.page || undefined, facts: extra.facts || undefined }, 60000);
+  const answer = typeof data?.answer === "string" ? data.answer.trim() : null;
+  // extra.meta: also say whether this is only the site's short busy/headline fallback (not a real Big Brain answer)
+  return extra.meta ? (answer ? { answer, fallback: !!data?.fallback } : null) : answer;
 };
 
 /**

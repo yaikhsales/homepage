@@ -3,13 +3,13 @@
  * and YPI PAs (Production-PA/, MRP-PA/, 4DP-PA/, YPI-PA/):
  *  • every figure is read from the SAME screen data the pages show (POST /api/m1/sim/view {module, view}), so the
  *    PA's numbers match the screens — the page's own summary tiles first, then counts from its rows;
- *  • answers in the person's language (en · km · zh · vi · tl · ms): English at once; other languages ask the M4 to
- *    word the exact answer ("ANSWER FROM THE RECORDS", number guard) for up to 4 s, else our own template in that
- *    language (titles and labels below are our own translations — no outside AI);
+ *  • answers in the person's language (en · km · zh · vi · tl · ms), at once, from our own templates and the titles and
+ *    labels below (our own translations — no outside AI; the M4 only sees questions no skill covers, m4-gate.js);
  *  • every answer ends with "Open →" to the page; the chips' badges and the greeting's "Waiting now" use the same
  *    counts the chip answers lead with.
  * All data is fake demo data. */
 import { BASE, ppToday, localizeLabels, langOf6 } from "./pa-skill-kit";
+import { m4Words, generalReply } from "./m4-gate";
 
 const API = (process.env.REACT_APP_M1_LLM_URL || "/api/m1").replace(/\/$/, "");
 const vCache = new Map();
@@ -281,18 +281,6 @@ export const bullets = (xs, n = 8, lang = "en") => (xs.length
 export const kvLine = (pairs) => pairs.filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => `${k}: ${num(v)}`).join(" · ");
 
 /* ───────────── M4 wording (same rules as the HR and CSR PAs) ───────────── */
-async function askM4(pa, pageName, question, facts, lang, history, ms) {
-  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), ms);
-  try {
-    const r = await fetch(`${API}/pa/query`, {
-      method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pa, question, lang, facts, page: { page: pageName }, history: (history || []).slice(-6).map((m) => ({ from: m.from === "user" ? "user" : "bot", text: typeof m.text === "string" ? m.text.slice(0, 600) : "" })) }),
-    });
-    const j = r.ok ? await r.json() : null;
-    const a = typeof j?.answer === "string" ? j.answer.trim() : "";
-    return a && !/busy|រវល់|很忙|正忙|đang bận|abala|sibuk/i.test(a.slice(0, 120)) && !/busy|records-only/.test(j?.source || "") ? a : null;
-  } catch (e) { return null; } finally { clearTimeout(timer); }
-}
 const nums = (x) => (String(x).replace(/\[[^\]]*\]\([^)]*\)/g, "").match(/\d[\d,.]*/g) || []).map((n) => n.replace(/[,.]$/, "").replace(/,/g, ""));
 /** Keep the M4 wording only when it is in the asked language and its figures are the records' figures. */
 function m4Ok(w, lang, headline, facts) {
@@ -340,19 +328,17 @@ export function makeDeptPa({ slug, pageName, skills, overview, urgent }) {
       if (!a) return { text: (SLOW[lang] || SLOW.en).replace("{p}", s.fn) + linkOf(lang, s.fn, s.path), source: "slow" };
       const link = linkOf(lang, a.fn, a.path);
       if (lang === "en") return { text: textOf(a, "en") + link, source: "records" };
-      if (opts.onFast) opts.onFast(textOf(a, lang) + link);
-      const en = textOf(a, "en").replace(/\*\*/g, "");
-      const facts = `ANSWER FROM THE RECORDS (${pageName} screens of TEST FACTORY CO LTD — use these figures, dates and codes exactly, translate faithfully):\n${loc(en, lang)}`;
-      const w = await askM4(slug, pageName, raw, facts, lang, history, 4000);
-      const good = m4Ok(w, lang, a.head, facts);
-      return { text: (good ? w : textOf(a, lang)) + link, source: good ? "m4" : "template" };
+      return { text: textOf(a, lang) + link, source: "template" }; // our own words: no M4 job for what the records answer
     }
-    if (!overview || opts.skillOnly) return null;
+    if (opts.skillOnly) return null;
+    const gen = await generalReply(raw, lang);
+    if (gen) return gen;
+    if (!overview) return null;
     // No skill for it: the PA's overview figures go to the M4 as FACTS; the overview itself if the M4 is busy.
     const o = await run(byKey[overview], "");
     if (!o) return null;
     const facts = `ANSWER FROM THE RECORDS (${pageName} of TEST FACTORY CO LTD; answer the question from these only):\n${textOf(o, "en").replace(/\*\*/g, "")}`;
-    const w = await askM4(slug, pageName, raw, facts, lang, history, 6000);
+    const w = await m4Words({ pa: slug, page: pageName, question: raw, facts, lang });
     if (w && m4Ok(w, lang, "", facts)) return { text: w, source: "m4" };
     return { text: textOf(o, lang) + linkOf(lang, o.fn, o.path), source: "template" };
   }

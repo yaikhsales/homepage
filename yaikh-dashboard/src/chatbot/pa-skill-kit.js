@@ -3,6 +3,7 @@
  * date / money formatting, the 6-language detector, month / line parsing and the "Open →" deep link that
  * bot-modules.js renders as an in-app link. No outside AI is called from here. */
 
+import { phrases } from "./pa-words";
 import TITLE_TR from "../translate/siteTranslationsTITLE.json";
 export const BASE = "/experience/dashboard";
 const cache = new Map();
@@ -322,7 +323,7 @@ export function localizeLabels(text, lang) {
   const li = LBL_LI[lang];
   if (li === undefined) return String(text || "");
   // markdown links ("[Open → Leave Management](…)") stay as they are; only the text around them is translated
-  return String(text || "").split(/(\[[^\]]*\]\([^)]*\))/).map((part, i) => (i % 2 ? part : localizeText(part, li, lang))).join("");
+  return String(text || "").split(/(\[[^\]]*\]\([^)]*\))/).map((part, i) => (i % 2 ? part : localizeText(phrases(part, lang), li, lang))).join("");
 }
 function localizeText(text, li, lang) {
   return localizeDepts(text, lang).replace(LBL_RE, (m, _g, at, all) => {

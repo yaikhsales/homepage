@@ -13,6 +13,7 @@ import { getPaPageContext } from "../page-context";
 import { routeSkill, SKILL_HELP } from "./hr-skills";
 import { isLawQuestion, lawListError } from "./legal-docs-skill";
 import { langOf6, openLink, localizeLabels } from "../pa-skill-kit";
+import { m4Words, generalReply } from "../m4-gate";
 
 // every read capped at 8 s: one slow API must never leave the PA on "Still thinking" (2026-12-22)
 const get = (u) => { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000); return fetch(u, { signal: ctl.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null).finally(() => clearTimeout(tm)); };
@@ -295,19 +296,6 @@ async function factsBlock(d, page, t) {
   return parts.filter(Boolean).join("\n\n").slice(0, 9000);
 }
 
-/** Ask the M4 (via yaikh.com's proxy) to word an answer from FACTS. Returns null when it does not answer in time. */
-async function askM4(question, facts, history, lang, page, ms = 9000) {
-  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), ms);
-  try {
-    const r = await fetch("/api/m1/pa/query", {
-      method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pa: "hr", question, lang, facts, page: { page: page.page, key: page.key, month: page.month || null }, history: (history || []).slice(-6).map((m) => ({ from: m.from === "user" ? "user" : "bot", text: typeof m.text === "string" ? m.text.slice(0, 600) : "" })) }),
-    });
-    const j = r.ok ? await r.json() : null;
-    return typeof j?.answer === "string" && j.answer.trim() ? j.answer.trim() : null;
-  } catch (e) { return null; } finally { clearTimeout(timer); }
-}
-
 /* ---------------- chips ---------------- */
 const PAGE_CHIPS = {
   payroll: ["Summarize this page", "Payroll this month", "Payroll batch status", "TOS this month"],
@@ -388,8 +376,6 @@ const LINK = {
 };
 const linkOf = (k) => (LINK[k] ? openLink(LINK[k][0], LINK[k][1]) : "");
 const stripLink = (x) => String(x || "").replace(/\n*\[Open → [^\]]*\]\([^)]*\)/g, "").trim();
-/* What the M4 sees: no links, no "… and 31 more" lines (a model read "and 10 more" as the total), no whole-day line under a focused answer. */
-const forM4 = (x) => stripLink(x).replace(/• … and \d+ more/g, "• (the list is shortened — use the totals above)").replace(/\n*Whole day:[^\n]*/g, "");
 /* The guard (same rule as the CSR PA): keep the M4's wording only when it says every headline figure and adds no figure
    of its own. Dates, times, line numbers and staff codes are not figures. Khmer digits count as digits. */
 const KM_DIG = "០១២៣៤៥៦៧៨៩";
@@ -445,6 +431,15 @@ function locNow(exact, lang) {
   const body = lang === "km" ? Object.entries(KM_HR).reduce((a, [en, km]) => a.replace(new RegExp(`\\b${en}\\b`, "gi"), km), exact) : exact;
   return `${head}\n\n${DETAILS[lang] || ""}\n${localizeLabels(body, lang)}`;
 }
+
+/* Never a dead end: what the HR PA can answer, in the asker's language (English uses SKILL_HELP). */
+const NO_MATCH = {
+  km: "🤖 ខ្ញុំរកកំណត់ត្រា HR ដែលត្រូវនឹងសំណួរនេះមិនឃើញទេ។ អ្នកអាចសួរអំពី៖ វត្តមាន និងការមកយឺត ច្បាប់ឈប់សម្រាក ម៉ោងបន្ថែម កិច្ចសន្យា បៀវត្សរ៍ ការជ្រើសរើស ទិដ្ឋាការ ការបណ្តុះបណ្តាល និងកិច្ចការក្រសួង។ ឧទាហរណ៍៖ «ថ្ងៃនេះអ្នកណាមកយឺតនៅខ្សែ 3?»",
+  zh: "🤖 没有找到与这个问题对应的人事记录。您可以问：考勤和迟到、请假、加班、合同、工资、招聘、签证、培训和部委事务。例如：“今天3号线谁迟到？”",
+  vi: "🤖 Tôi chưa tìm thấy hồ sơ nhân sự khớp với câu hỏi này. Bạn có thể hỏi về: chấm công và đi muộn, nghỉ phép, tăng ca, hợp đồng, lương, tuyển dụng, thị thực, đào tạo và thủ tục với Bộ. Ví dụ: \"hôm nay ai đi muộn ở dây chuyền 3?\"",
+  tl: "🤖 Wala akong nakitang talaan ng HR na tugma sa tanong na ito. Maaari kang magtanong tungkol sa: pagdalo at pagkahuli, leave, overtime, kontrata, sahod, recruitment, visa, pagsasanay at mga gawain sa ministri. Halimbawa: \"sino ang huli ngayon sa linya 3?\"",
+  ms: "🤖 Saya tidak menemui rekod HR yang sepadan dengan soalan ini. Anda boleh bertanya tentang: kehadiran dan lewat, cuti, kerja lebih masa, kontrak, gaji, pengambilan, visa, latihan dan urusan kementerian. Contoh: \"siapa lewat hari ini di barisan 3?\"",
+};
 
 export async function hrPaAnswer(message, history = [], uiLang = "en", opts = {}) { // opts: see ../records-first.js
   const raw = String(message || "").trim();
@@ -504,20 +499,16 @@ export async function hrPaAnswer(message, history = [], uiLang = "en", opts = {}
 
   if (!exact && opts.skillOnly) return null;
   if (exact && lang === "en") return { text: `${exact}${link}`, source: "records" };
-  // Another language, or a question without a ready answer: FACTS → the M4 words it (only the M4, never an outside AI).
+  // Another language: our own translated template, at once. Nothing the records answer goes to the M4 (m4-gate.js).
+  if (exact) return { text: `${locNow(exact, lang)}${link}`, source: "template" };
+  const gen = await generalReply(raw, lang);
+  if (gen) return gen;
+  // An HR question without a ready answer: FACTS → the M4 words it (only the M4, never an outside AI).
   // Khmer: put the HR words into Khmer before the M4 sees them, so none stay half-English ("មaternity").
   const kmWords = (x) => (lang === "km" ? Object.entries(KM_HR).reduce((a, [en, km]) => a.replace(new RegExp(`\\b${en}\\b`, "gi"), km), x) : x);
-  // Khmer with an exact answer: our own Khmer headline at once (<4 s), not the M4's ~11 s Khmer model.
-  if (exact && lang === "km") return { text: `${locNow(exact, "km")}${link}`, source: "template" };
-  if (exact && opts.onFast) opts.onFast(`${locNow(exact, lang)}${link}`);
-  // Labels go already translated (the M4 copies English labels it sees); figures, names and codes stay as they are.
-  const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully; keep the translated words as given):\n${localizeLabels(kmWords(forM4(exact)), lang)}` : kmWords(await factsBlock(d, page, t));
-  // Never a long wait: Gemma can queue 25–40 s under load, so 6 s for an exact answer, 9 s free-form, then the template.
-  const worded = await askM4(raw, facts, history, lang, page, exact ? 4000 : 9000); // over 4 s → our own translated template
-  const okWords = worded && !/busy|រវល់|正忙|đang bận|abala|sibuk/i.test(worded.slice(0, 80)) && (!exact || numbersOk(worded, exact, facts));
-  if (okWords) return { text: `${worded}${link}`, source: "m4" };
-  // Never a dead end: the exact figures (with a line in the asker's language), or what the PA can answer.
-  if (exact) return { text: `${lang === "en" ? exact : locNow(exact, lang)}${link}`, source: "template" };
+  const worded = await m4Words({ pa: "hr", page: { page: page.page, key: page.key, month: page.month || null }, question: raw, facts: kmWords(await factsBlock(d, page, t)), lang });
+  if (worded) return { text: `${worded}${link}`, source: "m4" };
+  if (NO_MATCH[lang]) return { text: NO_MATCH[lang], source: "help" };
   return { text: `🤖 I could not match that to an HR record yet. ${SKILL_HELP}\n\nTry a chip below, or ask e.g. "who is late today on Line 3", "how many FDC contracts end this month", "OT hours this week by department".`, source: "help" };
 }
 

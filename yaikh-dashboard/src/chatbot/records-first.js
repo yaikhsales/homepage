@@ -5,11 +5,12 @@
  *  • the HR PA's worker view, and the Authorised HR / Other staff switch of Ministry Tasks, apply as they do in the HR PA;
  *  • pay, health, ID and named-person questions stay in the HR PA — they are never passed on to the general model;
  *  • Big Brain is read-only: it never switches the viewer's role and never writes a YTM board decision.
- * Our template shows at once (onFast); the M4 wording replaces it only through the PA's own figure + language check.
+ * The PA's template is the final text: nothing the records answer is sent to the M4 for rewording (m4-gate.js, 2026-12-23).
  * Used by BigBrainPanel, the full-screen chat (bot-version2), My Tasks and the general assistant (yai-general). */
 import { langOf6 } from "./pa-skill-kit";
 import { viewerRole } from "./pa-answer-runner";
 import { ministryKind } from "./HR-PA/ministry-skill";
+import { PRIVATE, MONEY, isGeneral, isHelpMe, generalAnswer } from "./m4-gate";
 
 /* Words that belong to one PA, in EN · KM · ZH · VI · TL · MS. Order matters: the first PA wins, and a second PA is
  * only added when the question joins two subjects ("audits and machines"). Loose words ("late", "status") are left out. */
@@ -29,10 +30,6 @@ const PAS = [
   ["production", /\bproduction\b|\boutput\b|\bwip\b|\bywip\b|line efficien|\bsewn\b|finished goods|ផលិតកម្ម|ទិន្នផល|产量|生产|在制|sản lượng|sản xuất|produksyon|pengeluaran|\bkeluaran\b/],
   ["social", /facebook|tik ?tok|instagram|youtube|linked ?in|social media|បណ្តាញសង្គម|ហ្វេសប៊ុក|社交|脸书|抖音|mạng xã hội|media sosial/],
 ];
-/* Personal matters: only ever answered by the HR PA (its rules decide what this person may see). */
-const PRIVATE = /pay ?slips?|payroll|salar(y|ies)|\bwages?\b|net pay|\bbonus|\bearns?\b|\bpaid\b|health (check|record|file|cert|problem|condition)|medical|\bsick|pregnan|maternity|injur|passport|\bid (card|number)|phone number|home address|bank account|date of birth|disciplin|warning letter|personal file|សុខភាព|ពេទ្យ|ឈឺ|មានផ្ទៃពោះ|លិខិតឆ្លងដែន|អត្តសញ្ញាណ|ប្រាក់ខែ|បៀវត្ស|ប្រាក់ឈ្នួល|体检|健康|病|怀孕|护照|身份证|工资|薪|奖金|银行账|lương|sức khỏe|y tế|mang thai|hộ chiếu|căn cước|sahod|suweldo|kalusugan|buntis|pasaporte|\bgaji\b|kesihatan|perubatan|hamil|pasport/;
-/* Company money: a worker's question about it stops here too (the Accounting PA refuses it the same way). */
-const MONEY = /\bpay\b|labou?r costs?|\bcash\b|\bbank\b|profit|revenue|financ|turnover|ចំណាយ|ចំណូល|ប្រាក់ចំណេញ|ហិរញ្ញវត្ថុ|成本|利润|收入|银行|现金|财务|lợi nhuận|doanh thu|chi phí|tài chính|kita ng|gastos|pananalapi|untung|hasil|kewangan/;
 const JOINS = /\band\b|&|\+|,|និង|ព្រមទាំង|和|以及|、|，|\bvà\b|\bat\b|\bdan\b/;
 /* "How do I…", "why…", "write…": advice, not a record. Big Brain answers it; the records only if Big Brain cannot. */
 const ADVICE = /^(please )?(how (do|can|should|could|would) (i|we|you)\b|how to\b|why\b|explain\b|write\b|draft\b|translate\b|what does .* mean|what is an? )|ហេតុអ្វី|ធ្វើដូចម្តេច|សរសេរ|បកប្រែ|为什么|如何|怎么(写|做|样才)|写一|翻译|^(tại sao|làm thế nào|làm sao|viết|dịch)|^(bakit|paano|isulat)|^(mengapa|kenapa|bagaimana|tulis)/;
@@ -83,8 +80,9 @@ const capped = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), ne
 /**
  * The PAs' own answer to a Big Brain question.
  *  → { text, source, pas } when a PA's skill has it, or when it may only be answered by the HR PA;
- *  → null when it is Big Brain's to answer (general question, advice, whole-factory question).
- * opts.siteLang · opts.onFast(text, pas): our template, before the M4 words it · opts.advice: Big Brain had no real
+ *  → { text, general: true, pas: [] } for a question that has nothing to do with the factory;
+ *  → null when it is Big Brain's to answer (advice, whole-factory question).
+ * opts.siteLang · opts.onFast(text, pas): the first of two PAs' answers, while the other one is read · opts.advice: Big Brain had no real
  * answer, so also answer advice questions, and whole-factory ones from the daily snapshot.
  */
 export async function recordsAnswer(message, history = [], opts = {}) {
@@ -103,6 +101,8 @@ export async function recordsAnswer(message, history = [], opts = {}) {
     if (personal) pas = ["hr"];
   }
   if (personal && !pas.includes("hr") && !pas.includes("accounting") && pas[0] !== "csr") pas = ["hr"];
+  // Nothing to do with the factory ("capital of France", "write a polite email"): a short prompt, no records, no history.
+  if (!personal && isGeneral(raw) && (!pas.length || isHelpMe(raw))) return { ...(await generalAnswer(raw, lang)), pas: [] };
   if (!personal && !(worker && MONEY.test(t)) && ADVICE.test(t) && !opts.advice) return null;
   const texts = []; const got = []; let source = "records";
   const parts = pas.map(() => "");

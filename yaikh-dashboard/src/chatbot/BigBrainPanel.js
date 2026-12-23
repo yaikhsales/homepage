@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { generateBossResponse, generateBossOrChat, getSkills } from "./gemini-api";
+import { generateBossResponse, getSkills } from "./gemini-api";
+import { m4BusyLine } from "./m4-gate";
 import StillThinking from "./StillThinking";
 import { getPaPageContext } from "./page-context";
 import { snapshot as recordsSnapshot } from "./yai-general";
@@ -145,9 +146,6 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
       const ctx = getPaPageContext();
       // This page's own figures (what the screen publishes) go with the question, so Big Brain answers about it.
       const facts = [ctx.page ? `PAGE: ${ctx.page}${ctx.month ? ` · ${ctx.month}` : ""}` : "", ctx.summary ? `ON SCREEN: ${ctx.summary}` : ""].filter(Boolean).join("\n");
-      const context =
-        `You are Yai (Big Brain) driving the "${page}" screen, across all 14 department agents. ` +
-        `Answer about this screen and the factory from the reference data; warm, short, direct. Never invent numbers or PAs.`;
       // Khmer / Chinese: our own records snapshot shows within 3 s while Big Brain (the demo service's guard) answers;
       // its answer then replaces the snapshot in place. No answer → the snapshot stays.
       const ql = { km: "km", kh: "km", zh: "zh", ch: "zh" }[L] || langOf6(text);
@@ -171,7 +169,7 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
         const late = await Promise.race([snapP, new Promise((r) => setTimeout(() => r(null), 10000))]);
         if (late) reply = late;
       }
-      if (reply == null && !shown) reply = await generateBossOrChat(text, "Big Brain", context, history, "");
+      if (reply == null && !shown) reply = m4BusyLine(ql); // an earlier question is still being answered: no second job
       const parts = String(reply || "").split("\n\n").map((x) => x.trim()).filter(Boolean);
       const bubbles = (parts.length ? parts : [String(reply || "").trim()]).filter(Boolean).map((x) => ({ from: "bot", text: x }));
       setMessages((prev) => {

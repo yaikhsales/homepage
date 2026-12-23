@@ -140,7 +140,6 @@ function bigBrainMessages(question: string, history: { from?: string; text?: str
   ];
 }
 
-/** POST to the M4 demo service; one retry on a failed or slow call. null = not set or no good answer. */
 /* Last good LIVE answer per sim/view screen (2026-12-22): when the demo service is slow, a screen is served from the
  * same day's live read (the simulation is seeded per day, so it is the same figures), never the old demo snapshot
  * mixed with live figures. Header x-yai-host "m4-demo-last" marks it. */
@@ -148,6 +147,22 @@ const LAST_LIVE = new Map<string, { day: string; v: unknown }>();
 const ppDay = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 const liveKey = (q: Record<string, unknown>) => JSON.stringify(Object.keys(q).sort().filter((k) => q[k] !== undefined && q[k] !== null && q[k] !== "").map((k) => [k, q[k]]));
 
+/** A question that has nothing to do with the factory: a short prompt, no records, no history (2026-12-23 — the capital
+ *  of France used to carry 9,230 characters of factory figures). The page only sends general:true after its privacy
+ *  rules passed, and this prompt holds no data, so there is nothing here a wrong flag could give away. */
+function generalMessages(question: string, lang: Lang): AiMessage[] {
+  return [
+    { role: "system", content:
+      `You are Yai, a helpful assistant. Reply ONLY in ${LANG_NAME[lang]}. Answer the question directly in 1 to 4 short sentences; ` +
+      `if asked to write or translate something, write it. If you are not sure, say so. You have no records of any company or person here: ` +
+      `if asked for those, say you do not have them and never make them up.` },
+    { role: "user", content: question.slice(0, 800) },
+  ];
+}
+const inScript = (text: string, lang: Lang) => (lang === "km" ? /[\u1780-\u17FF]/.test(text) : lang === "zh" ? /[\u4E00-\u9FFF]/.test(text) : true);
+
+/** POST to the M4 demo service; one retry on a failed call, never after a timeout (the M4 is still on that job, and it
+ *  runs one at a time: a second one only makes everybody wait longer). null = not set or no good answer. */
 async function demoCall(path: string, body: string, t0: number, firstMs = 30000, tries = 2): Promise<{ text: string; type: string } | null> {
   if (!DEMO_BASE) return null;
   for (let attempt = 0; attempt < tries; attempt++) {
@@ -167,6 +182,7 @@ async function demoCall(path: string, body: string, t0: number, firstMs = 30000,
       if (r.status === 503 && /offline/i.test(text)) return null; // the Yai Mac is offline: go straight to the fallback
     } catch (err) {
       console.error(`[api/m1/${path}] demo service failed (try ${attempt + 1}):`, err instanceof Error ? err.message : String(err));
+      if (err instanceof Error && err.name === "TimeoutError") return null;
     }
     if (attempt + 1 < tries) await new Promise((res) => setTimeout(res, 800));
   }
@@ -234,11 +250,13 @@ function cleanAnswer(t: string): string {
     .trim();
 }
 
-/** The M4 ask, with one shorter retry inside what is left of the budget. */
+const QUICK_MS = 5000; // a call that failed this fast was refused, not queued: the M4 has no job of ours running
+/** The M4 ask. A second one only when the first was refused at once — never on top of a job that is still running. */
 async function askM4Twice(messages: AiMessage[], t0: number, firstMs: number) {
+  const at = Date.now();
   const first = await askM4(messages, Math.min(firstMs, left(t0) - 2000));
   const ms = Math.min(15000, left(t0) - 2000);
-  const a = first || (ms >= 4000 ? await askM4(messages, ms) : null);
+  const a = first || (Date.now() - at < QUICK_MS && ms >= 4000 ? await askM4(messages, ms) : null);
   if (!a) return null;
   const text = cleanAnswer(a.text);
   return text ? { ...a, text } : null;
@@ -298,9 +316,11 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     // A page that already sent the exact answer ("ANSWER FROM THE RECORDS", e.g. the HR PA skills) only needs it
     // worded: the demo service would answer from its own snapshot instead (a headcount for a "late today" question).
     const exactSent = /ANSWER FROM THE RECORDS/i.test(String(q.facts));
+    const ft = Date.now(); let asked = false;
     if ((lang === "km" || lang === "zh") && !exactSent && String(q.pa).toLowerCase() !== "sales" && !/Compliance records/i.test(String(q.facts))) {
       // The M4 demo service's km/zh path (translate → records → headline in that language) is capped at 46 s.
       const d = await demoCall(path, body, t0, 24000, 1);
+      asked = !d && Date.now() - ft > QUICK_MS; // timed out: that job is still running, so no second one
       if (d) {
         // only an answer actually written in the asked language (the demo service still answers some km in English)
         const script = lang === "km" ? /[\u1780-\u17FF]/ : /[\u4E00-\u9FFF]/;
@@ -308,7 +328,7 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
       }
     }
     // km/zh: one M4 try of 15 s (so the person has an answer in ~25 s), English: the M4 with one retry.
-    if (m4Configured()) {
+    if (m4Configured() && !asked) {
       if (lang === "en") a = await askM4Twice(factsMessages(q), t0, 35000);
       else if (left(t0) > 8000) { a = await askM4(factsMessages(q), left(t0) - 3000, lang); if (a) a = { ...a, text: cleanAnswer(a.text) }; }
     }
@@ -332,6 +352,12 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     const question = String(q.question || "");
     const lang = pickLang(question, q.lang);
     const hist = Array.isArray(q.history) ? q.history : [];
+    if (q.general === true && question) {
+      const a = m4Configured() ? await askM4(generalMessages(question, lang), 36000, lang) : null;
+      const text = a ? cleanAnswer(a.text) : "";
+      if (a && text && inScript(text, lang)) return json({ routed_to: [], answer: text, pa_answers: [], source: a.source, general: true });
+      return json({ routed_to: [], answer: BUSY[lang], pa_answers: [], source: "busy", fallback: true, general: true });
+    }
     const pageFacts = q.facts ? `THIS PAGE (${String(q.page || "").slice(0, 60)}):\n${String(q.facts).slice(0, 3000)}\n\n` : "";
     // Compliance questions (certificates, audits, CAP, inspections): the Compliance Module records go into FACTS
     // and the M4 answers first — the demo service does not have those records.
@@ -352,12 +378,15 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     // The page's own figures or compliance records: the M4 with FACTS first (the demo service does not see them);
     // otherwise the demo service first.
     const m4First = !!pageFacts || lang !== "en" || !!compFacts;
+    const bt1 = Date.now();
     let a = m4First && question && m4Configured() ? await askM4Twice(msgs(), bt0, 14000) : null;
-    if (!a) {
+    // One job per question: the other service is asked only when the first refused at once, not when it is still working.
+    const at = Date.now();
+    if (!a && (!m4First || at - bt1 < QUICK_MS)) {
       const d = await demoCall(path, body, bt0, 15000, 1);
       if (d && /json/i.test(d.type)) return passThrough(d);
     }
-    if (!a && !m4First && question && m4Configured() && left(bt0) > 6000) a = await askM4Twice(msgs(), bt0, 25000);
+    if (!a && !m4First && Date.now() - at < QUICK_MS && question && m4Configured() && left(bt0) > 6000) a = await askM4Twice(msgs(), bt0, 25000);
     return json({ routed_to: [], answer: a ? a.text : factoryHeadline(lang) || BUSY[lang], pa_answers: [], source: a ? a.source : "records-only", ...(a ? {} : { fallback: true }) });
   }
 

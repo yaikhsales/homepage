@@ -7,6 +7,8 @@
  *    (/api/m1/pa/query facts path → Yai Cloud ask → Gemma / Apple). No outside AI. All data is fake demo data.
  * The HR PA has its own, deeper version (HR-PA/hr-pa.js); the Sales PA answers from sales-pa.js. */
 import { getPaPageContext } from "./page-context";
+import { localizeLabels } from "./pa-skill-kit";
+import { m4Words, generalReply } from "./m4-gate";
 import { isGreetingText, greetingReply } from "./PaGreeting";
 import { lowStockProducts, healthyStockProducts } from "../y-shop/y-shop-data";
 import { csrPaAnswer } from "./CSR-PA/csr-skills";
@@ -283,18 +285,6 @@ async function factsBlock(slug, d, page, topic) {
   return parts.filter(Boolean).join("\n\n").slice(0, 9000);
 }
 
-async function askM4(slug, question, facts, history, lang, page) {
-  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 58000);
-  try {
-    const r = await fetch("/api/m1/pa/query", {
-      method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pa: slug, question, lang, facts, page: { page: page.page, key: page.key, month: page.month || null }, history: (history || []).slice(-6).map((m) => ({ from: m.from === "user" ? "user" : "bot", text: typeof m.text === "string" ? m.text.slice(0, 600) : "" })) }),
-    });
-    const j = r.ok ? await r.json() : null;
-    return typeof j?.answer === "string" && j.answer.trim() ? j.answer.trim() : null;
-  } catch (e) { return null; } finally { clearTimeout(timer); }
-}
-
 /** Answer one message for a department PA. Returns { text, source }. */
 export async function paLiveAnswer(slug, message, history = [], uiLang = "en", opts = {}) { // opts: see records-first.js
   let raw = String(message || "").trim();
@@ -366,11 +356,12 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en", o
   } else if (/\b(summary|overview|everything)\b|^status\b/.test(t)) exact = skillsText(d.skills);
 
   if (exact && lang === "en") return { text: exact, source: "records" };
-  const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully, keep codes):\n${exact}` : await factsBlock(slug, d, page, topic);
-  const worded = await askM4(slug, raw, facts, history, lang, page);
+  if (exact) return { text: localizeLabels(exact, lang), source: "template" }; // our own words: no M4 job for what the records answer
+  const gen = await generalReply(raw, lang);
+  if (gen) return gen;
+  const facts = await factsBlock(slug, d, page, topic);
+  const worded = await m4Words({ pa: slug, page: { page: page.page, key: page.key, month: page.month || null }, question: raw, facts, lang, ms: 25000 });
   if (worded) return { text: worded, source: "m4" };
   if (lang !== "en") return { text: BUSY_LINE[lang] || BUSY_LINE.en, source: "busy" };
-  return exact
-    ? { text: `${exact}\n\n_(The Yai Mac is busy — shown in English.)_`, source: "records" }
-    : { text: `The Yai Mac is busy right now. Here is what is open:\n\n${skillsText(d.skills, "tasks")}`, source: "records" };
+  return { text: `The Yai Mac is busy right now. Here is what is open:\n\n${skillsText(d.skills, "tasks")}`, source: "records" };
 }

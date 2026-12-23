@@ -146,13 +146,8 @@ export default function MyTasksPanel({ onClose }) {
       const { recordsAnswer } = await import("../chatbot/records-first"); const { plainLinks } = await import("../chatbot/yai-general");
       const rec = await recordsAnswer(question, history, { siteLang: lang }).catch(() => null);
       if (rec) { setMsgs((m) => [...m, { from: "bot", text: plainLinks(rec.text).replace(/\*\*/g, "") }]); return; }
-      const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 58000);
-      const r = await fetch(`${API}/boss/query`, {
-        method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, lang, history: history.map((m) => ({ from: m.from === "user" ? "user" : "bot", text: m.text })), page: "My tasks & approvals", facts: `Open tasks: ${total} (${totalUrgent} urgent, ${totalAppr} approvals)\n${top}` }),
-      });
-      clearTimeout(timer);
-      const j = await r.json().catch(() => null);
+      const { m4Job } = await import("../chatbot/m4-gate"); // one M4 job at a time per visitor, latest question only
+      const j = await m4Job("boss/query", { question, lang, page: "My tasks & approvals", facts: `Open tasks: ${total} (${totalUrgent} urgent, ${totalAppr} approvals)\n${top}` }, 58000);
       const answer = j && typeof j.answer === "string" && j.answer.trim();
       setMsgs((m) => [...m, { from: "bot", text: answer || tr("busy", lang) }]);
     } catch {
