@@ -12,7 +12,8 @@
  *                                       audit_* record to compliance_backups first, removes uploaded files, puts the seed back
  *
  * Kinds: audit_req · audit_doc · audit_msg · audit_plan (Control Audit Document: requirements, Document Library, messages,
- * audit name / date / auditor) ·
+ * audit name / date / auditor) · audit_sched (Control Audit Document › Audit program: each planned audit — standard, type,
+ * dates, auditor body, owner, status, repeat) ·
  * audit (Audit Schedule) · program (Audit Program) · finding (CAP) · certificate · legal (Legal
  * Register) · ministry (Ministry / Supplier) · inspection (H&S / Environment / Technical plans) · visit
  * (Factory Visit) · event (Compliance Calendar reminders).
@@ -28,12 +29,12 @@ import { auditDocSeed } from "./audit-docs-seed";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const KINDS = ["audit", "program", "finding", "certificate", "legal", "ministry", "inspection", "visit", "event", "audit_req", "audit_doc", "audit_msg", "audit_plan"] as const;
-const AUDIT_KINDS = ["audit_req", "audit_doc", "audit_msg", "audit_plan"];
+const KINDS = ["audit", "program", "finding", "certificate", "legal", "ministry", "inspection", "visit", "event", "audit_req", "audit_doc", "audit_msg", "audit_plan", "audit_sched"] as const;
+const AUDIT_KINDS = ["audit_req", "audit_doc", "audit_msg", "audit_plan", "audit_sched"];
 type Kind = (typeof KINDS)[number];
 type Rec = Record<string, unknown> & { id: string; kind: Kind };
 
-const SEED_VERSION = 4; // v2 (2026-12-22): Control Audit Document — audit_req · audit_doc · audit_msg; v3: more GMP / BSCI documents; v4: audit_plan
+const SEED_VERSION = 5; // v5 (2026-12-23): audit_sched — the audit programme / schedule tab; v2 (2026-12-22): Control Audit Document — audit_req · audit_doc · audit_msg; v3: more GMP / BSCI documents; v4: audit_plan
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 /** Today in Phnom Penh (UTC+7). */

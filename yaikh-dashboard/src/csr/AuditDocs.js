@@ -7,7 +7,10 @@
 //                    donut, KPI cards, problem breakdown, priority actions and the requirements; a requirement drawer
 //                    to attach evidence, legal reference, explanation and review; "Run AI evidence check".
 //   Communication  — factory ↔ auditor threads per standard / clause with attach-from-library.
-// Records: /api/compliance kinds audit_req · audit_doc · audit_msg; files: /api/compliance/file (GridFS).
+//   Audit program  — (Gamini 2026-12-23) the year's audit schedule: year / month calendar and list, add / edit / delete,
+//                    repeat yearly or every 6 months, due-in-30-days and overdue flags, a countdown to the next audit
+//                    and "Prepare" → Audit readiness for that standard. Records: kind audit_sched.
+// Records: /api/compliance kinds audit_req · audit_doc · audit_msg · audit_sched; files: /api/compliance/file (GridFS).
 // Simulated TEST FACTORY CO LTD data only.
 import React, { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -16,7 +19,7 @@ import {
   Plus, Download, FileUp, RefreshCw, HelpCircle, ExternalLink, Sparkles, MessageSquare, Send, Paperclip, X, CheckCircle2, AlertTriangle, Cloud,
   CalendarClock, History, Filter, Wrench, Wand2, SkipForward, MoreHorizontal, RotateCcw,
 } from "lucide-react";
-import { STANDARDS, stdOf, PROBLEMS, PROBLEM, readiness, priorityActions, folders, categorise, pdfText, evidenceCheck, docOutOfDate, headOf, filterRows, TEMPLATES, templateReqs } from "./auditReadiness";
+import { STANDARDS, stdOf, PROBLEMS, PROBLEM, readiness, priorityActions, folders, categorise, pdfText, evidenceCheck, docOutOfDate, headOf, filterRows, TEMPLATES, templateReqs, FOLDER_ORDER, AUDIT_TYPES, SCHED_STATUS, REPEATS, projected, addMonths } from "./auditReadiness";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const fmt = (s) => { if (!s) return "—"; const [y, m, d] = String(s).slice(0, 10).split("-"); return `${+d} ${MON[+m - 1]} ${y}`; };
@@ -849,8 +852,229 @@ const Communication = ({ R, t, api }) => {
   );
 };
 
+
+// ───────────────────────────── Audit program (schedule) ─────────────────────────────
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const TYPE_SHORT = { Internal: "Internal", "2nd-party customer": "Customer", "3rd-party certification": "Certification", Surveillance: "Surveillance", "Re-certification": "Re-cert" };
+const stdLabel = (k) => stdOf(k)?.folder || k;
+// tone of one planned audit: overdue red · due within 30 days amber · done green · confirmed sky · planned slate · repeat (not saved) dashed
+const toneOfSched = (r) => r.projected ? "border border-dashed border-slate-300 bg-white text-slate-500"
+  : r.st === "Overdue" ? "bg-rose-100 text-rose-800 ring-1 ring-rose-300"
+  : r.st === "Done" ? "bg-emerald-50 text-emerald-700"
+  : r.days !== null && r.days <= 30 ? "bg-amber-100 text-amber-800 ring-1 ring-amber-300"
+  : r.st === "Confirmed" ? "bg-sky-50 text-sky-800" : "bg-slate-100 text-slate-700";
+const StPill = ({ r }) => {
+  const c = { Overdue: "bg-rose-600 text-white", Done: "bg-emerald-600 text-white", Confirmed: "bg-sky-600 text-white", Planned: "bg-slate-200 text-slate-700", Repeat: "border border-dashed border-slate-300 text-slate-500" }[r.st] || "bg-slate-200 text-slate-700";
+  return <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-black ${c}`}><span>{r.st === "Repeat" ? "Repeats" : r.st}</span></span>;
+};
+const SchedWhen = ({ r }) => {
+  if (r.projected || r.st === "Done" || r.days === null) return <span className="text-slate-300">—</span>;
+  if (r.st === "Overdue") return <span className="whitespace-nowrap text-[12px] font-black text-rose-600"><span className="tabular-nums">{-r.days}</span> <span>days late</span></span>;
+  return <span className={`whitespace-nowrap text-[12px] font-black ${r.days <= 30 ? "text-amber-600" : "text-slate-500"}`}>{r.days === 0 ? <span>today</span> : <><span>in</span> <span className="tabular-nums">{r.days}</span> <span>days</span></>}</span>;
+};
+const range = (r) => (r.end_date && r.end_date !== r.date ? `${fmt(r.date)} – ${fmt(r.end_date)}` : fmt(r.date));
+
+const SchedForm = ({ rec, R, t, api, onClose }) => {
+  const [f, setF] = useState(() => ({ std: "", type: "Internal", date: t, end_date: "", auditor: "", owner: "", status: "Planned", repeat: "none", notes: "", ...rec }));
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const a = R.audits.find((x) => x.k === f.std);
+  const put = (k, v) => { setErr(""); setF((x) => ({ ...x, [k]: v })); };
+  const save = async () => {
+    if (!f.std) return setErr("Choose the standard.");
+    if (!f.date) return setErr("Enter the start date.");
+    if (f.end_date && f.end_date < f.date) return setErr("The end date is before the start date.");
+    setBusy(true);
+    const body = { std: f.std, type: f.type, date: f.date, end_date: f.end_date || f.date, auditor: f.auditor.trim(), owner: f.owner.trim(), status: f.status, repeat: f.repeat, notes: f.notes.trim() };
+    if (rec?.id && !rec.projected) await api.update(rec.id, body); else await api.create("audit_sched", body, "Audit added to the program");
+    setBusy(false); onClose();
+  };
+  return (
+    <Modal title={rec?.id && !rec.projected ? "Edit audit" : "Add audit"} onClose={onClose}>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Standard"><select value={f.std} onChange={(e) => put("std", e.target.value)} className={inputCls}><option value="">Choose…</option>{FOLDER_ORDER.map((k) => <option key={k} value={k}>{stdLabel(k)} — {stdOf(k)?.full}</option>)}</select></Field>
+        <Field label="Audit type"><select value={f.type} onChange={(e) => put("type", e.target.value)} className={inputCls}>{AUDIT_TYPES.map((x) => <option key={x} value={x}>{x}</option>)}</select></Field>
+        <Field label="Start date"><input type="date" value={f.date} onChange={(e) => put("date", e.target.value)} className={inputCls} /></Field>
+        <Field label="End date"><input type="date" value={f.end_date} min={f.date} onChange={(e) => put("end_date", e.target.value)} className={inputCls} /></Field>
+        <Field label="Auditor / body"><input value={f.auditor} onChange={(e) => put("auditor", e.target.value)} placeholder="Auditor Firm 1" className={inputCls} /></Field>
+        <Field label="Owner"><input value={f.owner} onChange={(e) => put("owner", e.target.value)} placeholder="Compliance team" className={inputCls} /></Field>
+        <Field label="Status"><select value={f.status} onChange={(e) => put("status", e.target.value)} className={inputCls}>{SCHED_STATUS.map((x) => <option key={x} value={x}>{x}</option>)}</select></Field>
+        <Field label="Repeat"><select value={f.repeat} onChange={(e) => put("repeat", e.target.value)} className={inputCls}>{REPEATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        <div className="sm:col-span-2"><Field label="Notes"><textarea rows={2} value={f.notes} onChange={(e) => put("notes", e.target.value)} className={inputCls} /></Field></div>
+      </div>
+      {a && <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-[12px] text-slate-600"><span>Linked readiness</span> <b className="tabular-nums text-slate-900">{a.pct}%</b> · <b className="tabular-nums text-rose-600">{a.missing}</b> <span>missing evidence</span> · <b className="tabular-nums text-orange-600">{a.work}</b> <span>needs work</span></div>}
+      {err && <p role="alert" className="mt-2 text-[12px] font-bold text-rose-600">{err}</p>}
+      <div className="mt-4 flex justify-end gap-2">
+        <button onClick={onClose} className="rounded-lg border border-slate-200 px-4 py-2 text-[13px] font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
+        <button onClick={save} disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-[13px] font-black text-white hover:bg-indigo-700 disabled:opacity-60">{busy ? <RefreshCw size={13} className="animate-spin" /> : <CheckCircle2 size={14} />}<span>Save audit</span></button>
+      </div>
+    </Modal>
+  );
+};
+
+const AuditProgram = ({ R, t, api, setSel }) => {
+  const [view, setView] = useState("year");
+  const [year, setYear] = useState(+t.slice(0, 4));
+  const [month, setMonth] = useState(+t.slice(5, 7) - 1);
+  const [fStd, setFStd] = useState("");
+  const [fSt, setFSt] = useState("");
+  const [form, setForm] = useState(null);
+  const [del, setDel] = useState(null);
+  const [resetting, setResetting] = useState(false);
+  const sch = R.sch;
+  const shown = (r) => (!fStd || r.std === fStd) && (!fSt || r.st === fSt || (fSt === "Due30" && !r.projected && r.st !== "Done" && r.st !== "Overdue" && r.days !== null && r.days <= 30));
+  const all = useMemo(() => [...sch.rows, ...projected(sch.rows, `${year + 1}-12-31`)].sort((a, b) => String(a.date).localeCompare(String(b.date))), [sch.rows, year]);
+  const list = all.filter(shown);
+  const rd = (k) => R.audits.find((a) => a.k === k);
+  const nx = sch.next;
+  const nxa = nx && rd(nx.std);
+  const prepare = (k) => setSel(k);
+  const done = async (r) => {
+    await api.update(r.id, { status: "Done" });
+    const step = r.repeat === "yearly" ? 12 : r.repeat === "6m" ? 6 : 0;
+    if (step && !sch.rows.some((x) => x.id !== r.id && x.std === r.std && x.type === r.type && x.date > r.date))
+      await api.create("audit_sched", { std: r.std, type: r.type, date: addMonths(r.date, step), end_date: addMonths(r.end_date || r.date, step), auditor: r.auditor || "", owner: r.owner || "", status: "Planned", repeat: r.repeat, notes: "" }, "Done — next audit added to the program");
+  };
+  const reset = async () => { setResetting(true); try { await api.resetAudit(); api.toast("Demo data restored"); } catch { api.toast("Could not reset — try again"); } setResetting(false); };
+  const onDay = (ds) => list.filter((r) => r.date <= ds && (r.end_date || r.date) >= ds);
+  const Entry = ({ r, small }) => (
+    <button onClick={() => setForm(r.projected ? { ...r, id: undefined, projected: true, status: "Planned", notes: "" } : r)} title={`${stdLabel(r.std)} · ${r.type} · ${range(r)} · ${r.auditor || "—"}`}
+      className={`flex w-full items-center gap-1 truncate rounded px-1.5 py-0.5 text-left ${small ? "text-[10px]" : "text-[11px]"} font-bold ${toneOfSched(r)}`}>
+      {!small && <span className="tabular-nums">{+r.date.slice(8, 10)}</span>}<span className="truncate">{stdLabel(r.std)}</span><span className="truncate font-normal opacity-80">{TYPE_SHORT[r.type] || r.type}</span>
+    </button>
+  );
+  const chip = (k, label, n, tone) => <button key={k} onClick={() => setFSt(fSt === k ? "" : k)} className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${fSt === k ? "ring-2 ring-indigo-400" : ""} ${tone}`}><b className="tabular-nums">{n}</b> <span>{label}</span></button>;
+  const thisYear = sch.rows.filter((r) => String(r.date).startsWith(String(year)));
+  // month grid (Monday first)
+  const first = new Date(Date.UTC(year, month, 1));
+  const lead = (first.getUTCDay() + 6) % 7;
+  const dim = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const cells = [...Array(lead).fill(null), ...Array.from({ length: dim }, (_, i) => `${year}-${String(month + 1).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`)];
+  const stepMonth = (n) => { let m = month + n, y = year; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } setMonth(m); setYear(y); };
+  return (
+    <div className="space-y-3">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="rounded-2xl bg-white p-4 text-slate-900">
+          <div className="text-[11px] font-black uppercase tracking-wider text-indigo-700"><span>Next audit</span></div>
+          {nx ? (
+            <div className="mt-1 flex flex-wrap items-end gap-x-6 gap-y-2">
+              <div className="min-w-0">
+                <div className="text-[20px] font-black leading-tight">{stdLabel(nx.std)} <span className="text-[14px] font-bold text-slate-500">{nx.type}</span></div>
+                <div className="text-[13px] text-slate-600">{range(nx)} · {nx.auditor || "—"} · <span>owner</span> {nx.owner || "—"}</div>
+              </div>
+              <div className={`text-center ${nx.days <= 30 ? "text-amber-600" : "text-indigo-700"}`}><div className="text-[34px] font-black leading-none tabular-nums">{nx.days}</div><div className="text-[11px] font-bold"><span>days to go</span></div></div>
+              {nxa && <div className="text-[12px] text-slate-600"><div><span>Readiness</span> <b className="tabular-nums text-slate-900">{nxa.pct}%</b></div><div><b className="tabular-nums text-rose-600">{nxa.missing}</b> <span>missing evidence</span></div></div>}
+              <button onClick={() => prepare(nx.std)} className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-[13px] font-black text-white hover:bg-indigo-700"><Wrench size={14} /><span>Prepare</span></button>
+            </div>
+          ) : <p className="mt-1 text-[13px] text-slate-500">No audit planned yet — add one.</p>}
+        </div>
+        <div className="flex flex-wrap content-start gap-2 rounded-2xl bg-white p-4">
+          {chip("Overdue", "overdue", sch.overdue.length, "bg-rose-50 text-rose-700")}
+          {chip("Due30", "due within 30 days", sch.due30.length, "bg-amber-50 text-amber-700")}
+          {chip("Confirmed", "confirmed", sch.rows.filter((r) => r.st === "Confirmed").length, "bg-sky-50 text-sky-700")}
+          {chip("Planned", "planned", sch.rows.filter((r) => r.st === "Planned").length, "bg-slate-100 text-slate-700")}
+          {chip("Done", "done", sch.done.length, "bg-emerald-50 text-emerald-700")}
+          <div className="w-full text-[12px] text-slate-500"><span>Audits in</span> {year}: <b className="tabular-nums text-slate-800">{thisYear.length}</b> · <span>dashed = repeats, not saved yet</span></div>
+        </div>
+      </div>
+
+      <div className="rounded-2xl bg-white p-4 text-slate-900">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-lg bg-slate-100 p-0.5">
+            {[["year", "Year"], ["month", "Month"], ["list", "List"]].map(([k, l]) => <button key={k} onClick={() => setView(k)} className={`rounded-md px-3 py-1 text-[12px] font-bold ${view === k ? "bg-white text-slate-900 shadow" : "text-slate-600"}`}>{l}</button>)}
+          </div>
+          {view === "month"
+            ? <div className="inline-flex items-center gap-1"><button onClick={() => stepMonth(-1)} className="rounded p-1 hover:bg-slate-100" aria-label="Previous month"><ChevronRight size={16} className="rotate-180" /></button><b className="min-w-[8.5rem] text-center text-[14px]"><span>{MONTHS[month]}</span> {year}</b><button onClick={() => stepMonth(1)} className="rounded p-1 hover:bg-slate-100" aria-label="Next month"><ChevronRight size={16} /></button></div>
+            : <div className="inline-flex items-center gap-1"><button onClick={() => setYear(year - 1)} className="rounded p-1 hover:bg-slate-100" aria-label="Previous year"><ChevronRight size={16} className="rotate-180" /></button><b className="w-12 text-center text-[14px] tabular-nums">{year}</b><button onClick={() => setYear(year + 1)} className="rounded p-1 hover:bg-slate-100" aria-label="Next year"><ChevronRight size={16} /></button></div>}
+          <select value={fStd} onChange={(e) => setFStd(e.target.value)} className="rounded-lg border border-slate-200 px-2 py-1 text-[12px]"><option value="">All standards</option>{FOLDER_ORDER.map((k) => <option key={k} value={k}>{stdLabel(k)}</option>)}</select>
+          {fSt && <button onClick={() => setFSt("")} className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600"><X size={11} /><span>Clear filter</span></button>}
+          <div className="ml-auto flex gap-2">
+            <button onClick={reset} disabled={resetting} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[12px] font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-60">{resetting ? <RefreshCw size={12} className="animate-spin" /> : <RotateCcw size={12} />}<span>Reset demo</span></button>
+            <button onClick={() => setForm({})} className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-[12px] font-black text-white hover:bg-indigo-700"><Plus size={14} /><span>Add audit</span></button>
+          </div>
+        </div>
+
+        {view === "year" && (
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {MONTHS.map((m, i) => {
+              const key = `${year}-${String(i + 1).padStart(2, "0")}`;
+              const xs = list.filter((r) => String(r.date).startsWith(key));
+              const now = t.slice(0, 7) === key;
+              return (
+                <div key={m} className={`min-h-[6.5rem] rounded-xl border p-2 ${now ? "border-indigo-300 bg-indigo-50/40" : "border-slate-200"}`}>
+                  <button onClick={() => { setMonth(i); setView("month"); }} className="mb-1 flex w-full items-center text-[12px] font-black text-slate-700 hover:text-indigo-700"><span>{m}</span><span className="ml-auto rounded-full bg-slate-100 px-1.5 text-[10px] tabular-nums text-slate-500">{xs.length}</span></button>
+                  <div className="space-y-0.5">{xs.map((r) => <Entry key={r.id} r={r} />)}{!xs.length && <div className="pt-2 text-center text-[11px] text-slate-300">—</div>}</div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {view === "month" && (
+          <div className="overflow-x-auto">
+            <div className="grid min-w-[640px] grid-cols-7 gap-px rounded-xl border border-slate-200 bg-slate-200">
+              {WD.map((d) => <div key={d} className="bg-slate-50 py-1 text-center text-[11px] font-black text-slate-500"><span>{d}</span></div>)}
+              {cells.map((ds, i) => (
+                <div key={i} className={`min-h-[5.5rem] bg-white p-1 ${ds === t ? "ring-2 ring-inset ring-indigo-400" : ""}`}>
+                  {ds && <><div className={`text-[11px] font-bold tabular-nums ${ds === t ? "text-indigo-700" : "text-slate-400"}`}>{+ds.slice(8)}</div><div className="space-y-0.5">{onDay(ds).map((r) => <Entry key={r.id} r={r} small />)}</div></>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {view === "list" && (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[860px] text-[12px]">
+              <thead><tr className="border-b border-slate-200 text-left text-[11px] font-black uppercase tracking-wider text-slate-500">
+                <th className="py-2 pr-2">Dates</th><th className="pr-2">Standard</th><th className="pr-2">Type</th><th className="pr-2">Auditor / body</th><th className="pr-2">Owner</th><th className="pr-2">Status</th><th className="pr-2">When</th><th className="pr-2">Readiness</th><th className="text-right">Actions</th>
+              </tr></thead>
+              <tbody>
+                {list.filter((r) => String(r.date).startsWith(String(year))).map((r) => { const a = rd(r.std); return (
+                  <tr key={r.id} className={`border-b border-slate-100 ${r.st === "Overdue" ? "bg-rose-50/60" : !r.projected && r.st !== "Done" && r.days !== null && r.days <= 30 ? "bg-amber-50/60" : ""}`}>
+                    <td className="whitespace-nowrap py-2 pr-2 font-semibold tabular-nums">{range(r)}</td>
+                    <td className="pr-2 font-black">{stdLabel(r.std)}</td>
+                    <td className="pr-2">{r.type}</td>
+                    <td className="pr-2">{r.auditor || "—"}</td>
+                    <td className="pr-2">{r.owner || "—"}</td>
+                    <td className="pr-2"><StPill r={r} /></td>
+                    <td className="pr-2"><SchedWhen r={r} /></td>
+                    <td className="pr-2">{a ? <button onClick={() => prepare(r.std)} className="text-left hover:underline"><b className="tabular-nums">{a.pct}%</b> <span className="text-slate-500">·</span> <b className="tabular-nums text-rose-600">{a.missing}</b> <span className="text-slate-500">missing</span></button> : "—"}</td>
+                    <td className="whitespace-nowrap text-right">
+                      {r.projected ? <button onClick={() => setForm({ ...r, id: undefined, projected: true, status: "Planned", notes: "" })} className="rounded border border-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-600 hover:bg-slate-50"><span>Plan it</span></button> : <>
+                        <button onClick={() => prepare(r.std)} className="mr-1 rounded bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100"><span>Prepare</span></button>
+                        {r.st !== "Done" && <button onClick={() => done(r)} title="Mark done" aria-label="Mark done" className="rounded p-1 text-emerald-600 hover:bg-emerald-50"><CheckCircle2 size={14} /></button>}
+                        <button onClick={() => setForm(r)} title="Edit" aria-label="Edit" className="rounded p-1 text-slate-500 hover:bg-slate-100"><Pencil size={14} /></button>
+                        <button onClick={() => setDel(r)} title="Delete" aria-label="Delete" className="rounded p-1 text-rose-500 hover:bg-rose-50"><Trash2 size={14} /></button>
+                      </>}
+                    </td>
+                  </tr>
+                ); })}
+              </tbody>
+            </table>
+            {!list.some((r) => String(r.date).startsWith(String(year))) && <p className="py-6 text-center text-[13px] text-slate-400">No audits in {year} for this filter.</p>}
+          </div>
+        )}
+        <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-slate-500">
+          <span className="rounded bg-rose-100 px-1.5 text-rose-800"><span>Overdue</span></span><span className="rounded bg-amber-100 px-1.5 text-amber-800"><span>Due within 30 days</span></span><span className="rounded bg-sky-50 px-1.5 text-sky-800"><span>Confirmed</span></span><span className="rounded bg-slate-100 px-1.5 text-slate-700"><span>Planned</span></span><span className="rounded bg-emerald-50 px-1.5 text-emerald-700"><span>Done</span></span><span className="rounded border border-dashed border-slate-300 px-1.5"><span>Repeats</span></span>
+          <span className="ml-auto"><span>Click an audit to edit it · simulated factory, fake auditor bodies</span></span>
+        </div>
+      </div>
+      {form && <SchedForm rec={form} R={R} t={t} api={api} onClose={() => setForm(null)} />}
+      {del && (
+        <Modal title="Delete audit" onClose={() => setDel(null)}>
+          <p className="text-[13px] text-slate-600"><b>{stdLabel(del.std)} · {del.type}</b> · {range(del)}</p>
+          <p className="mt-1 text-[13px] text-slate-600">This removes it from the audit program.</p>
+          <div className="mt-4 flex justify-end gap-2"><button onClick={() => setDel(null)} className="rounded-lg border border-slate-200 px-4 py-2 text-[13px] font-bold text-slate-600">Cancel</button><button onClick={async () => { await api.remove(del.id); setDel(null); }} className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-4 py-2 text-[13px] font-black text-white"><Trash2 size={13} /><span>Delete</span></button></div>
+        </Modal>
+      )}
+    </div>
+  );
+};
+
 // ───────────────────────────── the function page ─────────────────────────────
-const TABS = [["library", "Library", FolderOpen], ["readiness", "Audit readiness", CheckCircle2], ["messages", "Communication", MessageSquare]];
+const TABS = [["library", "Library", FolderOpen], ["readiness", "Audit readiness", CheckCircle2], ["messages", "Communication", MessageSquare], ["program", "Audit program", CalendarClock]];
 export default function AuditDocs({ items, t, api }) {
   const [sp, setSp] = useSearchParams();
   const tab = TABS.some(([k]) => k === sp.get("tab")) ? sp.get("tab") : "library";
@@ -867,6 +1091,8 @@ export default function AuditDocs({ items, t, api }) {
           {TABS.map(([k, l, I]) => <button key={k} onClick={() => setTab(k)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-bold ${tab === k ? "bg-white text-slate-900 shadow" : "text-slate-200 hover:bg-white/10"}`}><I size={14} />{l}</button>)}
         </div>
         <div className="ml-auto flex flex-wrap gap-2 text-[12px]">
+          {R.sch.next && <button onClick={() => setTab("program")} className={`rounded-full px-2.5 py-1 ${R.sch.next.days <= 30 ? "bg-amber-400/20 text-amber-100" : "bg-white/10"}`}><span>Next audit</span> <b>{stdOf(R.sch.next.std)?.folder || R.sch.next.std}</b> · <b className="tabular-nums">{R.sch.next.days}</b> <span>days</span></button>}
+          {R.sch.overdue.length > 0 && <button onClick={() => setTab("program")} className="rounded-full bg-rose-500/25 px-2.5 py-1 text-rose-100"><b className="tabular-nums">{R.sch.overdue.length}</b> <span>audit overdue</span></button>}
           <span className="rounded-full bg-white/10 px-2.5 py-1"><span>Readiness</span> <b className="tabular-nums">{R.pct}%</b></span>
           <span className="rounded-full bg-white/10 px-2.5 py-1"><b className="tabular-nums text-rose-300">{R.missing}</b> <span>missing evidence</span></span>
           <span className="rounded-full bg-white/10 px-2.5 py-1"><b className="tabular-nums text-orange-300">{R.outOfDateDocs.length}</b> <span>documents out of date</span></span>
@@ -875,6 +1101,7 @@ export default function AuditDocs({ items, t, api }) {
       {tab === "library" && <Library R={R} t={t} api={api} openFolder={openFolder} setOpenFolder={setOpenFolder} />}
       {tab === "readiness" && <Readiness R={R} t={t} api={api} sel={sel} setSel={setSel} openReq={openReq} setOpenReq={setOpenReq} setTab={setTab} setOpenFolder={setOpenFolder} />}
       {tab === "messages" && <Communication R={R} t={t} api={api} />}
+      {tab === "program" && <AuditProgram R={R} t={t} api={api} setSel={setSel} />}
     </div>
   );
 }

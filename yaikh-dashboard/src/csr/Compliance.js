@@ -991,7 +991,7 @@ export default function Compliance({ onBack }) {
               <div className="min-w-0 flex-1">
                 <div className="text-[11px] font-black tracking-wider text-indigo-700">COMPLIANCE</div>
                 <h1 className="text-2xl font-black leading-tight">{fn ? FN[fn].label : "Compliance Overview"}</h1>
-                {fn === "audit-documents" && <p className="mt-1 max-w-3xl text-[14px] text-slate-600">Document library sorted by standard, audit evidence readiness and factory ↔ auditor communication.</p>}
+                {fn === "audit-documents" && <p className="mt-1 max-w-3xl text-[14px] text-slate-600">Document library sorted by standard, audit evidence readiness, factory ↔ auditor communication and the audit program for the year.</p>}
                 {!fn && <p className="mt-1 max-w-3xl text-[14px] text-slate-600">Audit management, legal requirements and certificates, inspections and factory visits in one place — what needs action now and what is coming in the next 60 days.</p>}
               </div>
               <button onClick={() => load(true)} className="mt-1 rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50" aria-label="Refresh"><RefreshCw size={15} className={st.loading ? "animate-spin" : ""} /></button>

@@ -55,11 +55,39 @@ export function problemOf(req, ev, t) {
 }
 
 /** Everything the readiness page and the PA show, from the compliance records. */
+// ───────────── Audit program (kind audit_sched) — shared by the Audit program tab, the header chip and the CSR PA ─────────────
+export const AUDIT_TYPES = ["Internal", "2nd-party customer", "3rd-party certification", "Surveillance", "Re-certification"];
+export const SCHED_STATUS = ["Planned", "Confirmed", "Done"];
+export const REPEATS = [["none", "Does not repeat"], ["yearly", "Every year"], ["6m", "Every 6 months"]];
+/** Overdue = not Done and its last day has passed; otherwise the stored status. */
+export const schedStatus = (s, t) => (s.status !== "Done" && (s.end_date || s.date) && dnum(s.end_date || s.date) < dnum(t) ? "Overdue" : s.status || "Planned");
+export const addMonths = (s, n) => { const d = new Date(String(s).slice(0, 10) + "T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10); };
+/** Every planned audit with its live status and days to go, the next one, what is due in 30 days and what is overdue. */
+export function schedule(items, t) {
+  const rows = items.filter((x) => x.kind === "audit_sched").map((s) => ({ ...s, st: schedStatus(s, t), days: s.date ? Math.round(dnum(s.date) - dnum(t)) : null }))
+    .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+  const upcoming = rows.filter((r) => r.st !== "Done" && r.st !== "Overdue" && r.days !== null && r.days >= 0);
+  return { rows, upcoming, next: upcoming[0] || null, due30: upcoming.filter((r) => r.days <= 30), overdue: rows.filter((r) => r.st === "Overdue"), done: rows.filter((r) => r.st === "Done") };
+}
+/** Repeating audits shown ahead in the calendar (not saved): the next occurrences up to `until`. */
+export function projected(rows, until) {
+  const out = [];
+  for (const r of rows) {
+    const step = r.repeat === "yearly" ? 12 : r.repeat === "6m" ? 6 : 0;
+    if (!step || !r.date) continue;
+    const later = rows.some((x) => x.id !== r.id && x.std === r.std && x.type === r.type && x.date > r.date);
+    if (later) continue;
+    for (let i = 1; i < 6; i++) { const dt = addMonths(r.date, step * i); if (dt > until) break; out.push({ ...r, id: `${r.id}~${i}`, date: dt, end_date: r.end_date ? addMonths(r.end_date, step * i) : dt, st: "Repeat", projected: true }); }
+  }
+  return out;
+}
+
 export function readiness(items, t) {
   const reqs = items.filter((x) => x.kind === "audit_req");
   const docs = items.filter((x) => x.kind === "audit_doc");
   const msgs = items.filter((x) => x.kind === "audit_msg");
   const plans = items.filter((x) => x.kind === "audit_plan");
+  const sch = schedule(items, t);
   const rows = reqs.map((r) => { const ev = evidenceOf(r, docs); return { ...r, ev, problem: problemOf(r, ev, t) }; });
   const keys = [...new Set([...STANDARDS.map((s) => s.k), ...reqs.map((r) => r.std), ...plans.map((p) => p.std)].filter(Boolean))];
   const audits = keys.map((k, i) => {
@@ -74,7 +102,9 @@ export function readiness(items, t) {
     });
     const outDocs = docs.filter((d) => d.std === k && docOutOfDate(d, t)).length;
     const plan = plans.find((p) => p.std === k) || null;
-    return { k, n: i + 1, name: plan?.name || k, full: plan?.full || stdOf(k)?.full || k, plan, date: plan?.audit_date || "", auditor: plan?.auditor || "", days: plan?.audit_date ? Math.round(dnum(plan.audit_date) - dnum(t)) : null,
+    const nx = sch.upcoming.find((r) => r.std === k); // the Audit program wins over the old one-date plan
+    const date = nx?.date || plan?.audit_date || "";
+    return { k, n: i + 1, name: plan?.name || k, full: plan?.full || stdOf(k)?.full || k, plan, date, auditor: nx?.auditor || plan?.auditor || "", days: date ? Math.round(dnum(date) - dnum(t)) : null, nextType: nx?.type || "",
       rows: rs, total: rs.length, count, complete, missing, work, outDocs, verified: count.verified, sections,
       pct: rs.length ? Math.round((complete / rs.length) * 1000) / 10 : 0 };
   }).filter((a) => a.total || a.plan);
@@ -82,7 +112,7 @@ export function readiness(items, t) {
   const allComplete = audits.reduce((s, a) => s + a.complete, 0);
   const outOfDateDocs = docs.filter((d) => d.std && docOutOfDate(d, t));
   return {
-    reqs: rows, docs, msgs, plans, audits,
+    reqs: rows, docs, msgs, plans, audits, sch,
     total: all, complete: allComplete, missing: audits.reduce((s, a) => s + a.missing, 0), work: audits.reduce((s, a) => s + a.work, 0),
     pct: all ? Math.round((allComplete / all) * 1000) / 10 : 0, outOfDateDocs, uncategorised: docs.filter((d) => !d.std),
   };

@@ -12,6 +12,7 @@
 import { BASE, getJ, localizeLabels } from "../pa-skill-kit";
 import { tr, csrLang } from "./csr-i18n";
 import { readiness as auditReadiness, priorityActions, PROBLEM } from "../../csr/auditReadiness";
+// Control Audit Document › Audit program (kind audit_sched) comes through R.sch — the same rows the tab shows.
 
 const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const num = (v, dd = 0) => (typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: dd }) : v == null || v === "" ? "—" : String(v));
@@ -244,6 +245,26 @@ const SK = {
     const rows = R.audits.map((x) => `${x.k} ${x.pct}% (${x.complete}/${x.total}) · ${tr(L, "adRow", { m: x.missing, w: x.work })}`);
     return { text: `📁 **${tr(L, "adTitle", { p: R.pct, c: R.complete, n: R.total })}**\n• ${tr(L, "adAll", { m: R.missing, o: R.outOfDateDocs.length, d: R.docs.length, u: R.uncategorised.length })}\n\n${bullets(L, rows, 12)}`, fn: "Control Audit Document", path: `${C}/audit-documents?tab=readiness` };
   },
+  /* Control Audit Document › Audit program — "when is the next audit", "what's due for WRAP audit" */
+  async auditProg(L, q) {
+    const c = await compliance(); const r = await getJ("/api/compliance", 30e3);
+    const R = auditReadiness(r?.ok ? r.items || [] : [], c.t);
+    const S = R.sch; const s = stdIn(q);
+    const rd = (k) => R.audits.find((a) => a.k === k);
+    const row = (x) => `${x.date}${x.end_date && x.end_date !== x.date ? `→${x.end_date}` : ""} · ${x.std} · ${x.type} · ${x.auditor || "—"} · ${x.st}${x.st === "Overdue" ? ` (${tr(L, "overdueBy", { n: -x.days })})` : x.st !== "Done" ? ` (${tr(L, "inDays", { n: x.days })})` : ""}`;
+    const ready = (k) => { const a = rd(k); return a ? tr(L, "apReady", { s: k, p: a.pct, m: a.missing, w: a.work }) : ""; };
+    const path = `${C}/audit-documents?tab=program`;
+    if (s) {
+      const xs = S.rows.filter((x) => x.std === s);
+      const nx = S.upcoming.find((x) => x.std === s); const late = xs.filter((x) => x.st === "Overdue");
+      const head = nx ? tr(L, "apStdNext", { s, type: nx.type, date: nx.date, d: nx.days, auditor: nx.auditor || "—", st: nx.st }) : tr(L, "apStdNone", { s });
+      return { text: `🗓️ **${head}**\n${ready(s) ? `• ${ready(s)}\n` : ""}${late.length ? `• ${tr(L, "apLate", { n: late.length })}\n` : ""}\n${tr(L, "apAll", { s })}:\n${bullets(L, xs.map(row), 8)}`, fn: "Audit program", path: `${path}` };
+    }
+    const nx = S.next;
+    const head = nx ? tr(L, "apNext", { s: nx.std, type: nx.type, date: nx.date, d: nx.days, auditor: nx.auditor || "—", st: nx.st }) : tr(L, "apNone");
+    const up = S.upcoming.filter((x) => x !== nx && x.days <= 90).map(row);
+    return { text: `🗓️ **${head}**\n${nx && ready(nx.std) ? `• ${ready(nx.std)}\n` : ""}• ${tr(L, "apKpi", { d30: S.due30.length, late: S.overdue.length, n: S.rows.length })}${S.overdue.length ? `\n\n${tr(L, "apLateList")}:\n${bullets(L, S.overdue.map(row), 5)}` : ""}${up.length ? `\n\n${tr(L, "apUp")}:\n${bullets(L, up, 6)}` : ""}`, fn: "Audit program", path };
+  },
   async adMissing(L, q) {
     const c = await compliance(); const r = await getJ("/api/compliance", 30e3);
     const R = auditReadiness(r?.ok ? r.items || [] : [], c.t);
@@ -274,6 +295,7 @@ const stdIn = (q) => { const t = String(q || "").toLowerCase(); const m = t.matc
 const ROUTES = [
   ["alerts", /^environmental alerts$|\balerts?\b|warning|ការជូនដំណឹង|ការព្រមាន|警报|预警|告警|cảnh báo|babala|alerto|amaran/],
   ["auditAction", /^compliance audits$/],
+  ["auditProg", /next audit|upcoming audits?|audits? (program|programme|schedule|plan|calendar)|when (is|are) (the |our )?(next )?.{0,24}audits?|due for .{0,16}audit|audits? (is |are )?(due|coming|overdue)|overdue audits?|សវនកម្មបន្ទាប់|កាលវិភាគសវនកម្ម|កម្មវិធីសវនកម្ម|សវនកម្ម.{0,12}(ពេលណា|នៅពេលណា)|下(一)?次(审核|审计)|(审核|审计)(计划|日程|安排|时间)|什么时候.{0,8}(审核|审计)|(kiểm toán|đánh giá) (tiếp theo|sắp tới)|lịch (kiểm toán|đánh giá)|khi nào.{0,16}(kiểm toán|đánh giá)|susunod na audit|iskedyul ng audit|kailan.{0,16}audit|audit seterusnya|jadual audit|bila.{0,16}audit/],
   ["adOutDocs", /(out.?of.?date|outdated|expired|old) (documents?|docs?|files?|evidence)|documents? (are |is )?out of date|ឯកសារ.*(ហួស|ផុត)|过期(的)?(文件|文档|证据)|(tài liệu|hồ sơ).*(hết hạn|quá hạn|cũ)|(lumang|expired na) (dokumento|file)|dokumen.*(lapuk|tamat|luput)/],
   ["adMissing", /missing evidence|no evidence|without evidence|evidence (is )?missing|no attachment|ខ្វះភស្តុតាង|គ្មានភស្តុតាង|缺(少)?证据|无证据|没有证据|thiếu bằng chứng|chưa có bằng chứng|walang ebidensya|kulang.{0,12}ebidensya|tiada bukti|kurang bukti/],
   ["adReady", /readiness|evidence|audit doc|document library|control audit|ready for (the |an )?audit|audit ready|ការត្រៀម|ភស្តុតាង|准备度|就绪|证据|文件库|审核文件|sẵn sàng|bằng chứng|kahandaan|ebidensya|kesediaan|bukti/],
@@ -331,7 +353,7 @@ async function askM4(question, facts, lang, history, ms) {
 
 /** Every CSR figure in one FACTS block, for questions no skill covers (the M4 words the answer). */
 async function allFacts() {
-  const keys = ["compOverview", "adReady", "certificates", "audits", "caps", "inspections", "legal", "visits", "calendar", "esg", "energy", "air", "water", "waste", "chemical"];
+  const keys = ["compOverview", "adReady", "auditProg", "certificates", "audits", "caps", "inspections", "legal", "visits", "calendar", "esg", "energy", "air", "water", "waste", "chemical"];
   const parts = await Promise.all(keys.map((k) => SK[k]("en", "").catch(() => null)));
   return parts.filter(Boolean).map((p) => p.text.replace(/\*\*/g, "")).join("\n\n").slice(0, 8500);
 }

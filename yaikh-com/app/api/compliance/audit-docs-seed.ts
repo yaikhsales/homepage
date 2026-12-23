@@ -154,5 +154,25 @@ export function auditDocSeed(d: (n: number) => string): { kind: string; list: R[
     P("GRS", 120, "Auditor Firm 5"), P("HIGG", 75, "Auditor Firm 1"), P("BPAF", 12, "Auditor Firm 2"), P("ISO 9001", 60, "Auditor Firm 4"),
     P("ISO 14001", 130, "Auditor Firm 4"), P("ISO 45001", 200, "Auditor Firm 4"),
   ];
-  return [{ kind: "audit_req", list: reqs }, { kind: "audit_doc", list: docs }, { kind: "audit_msg", list: msgs }, { kind: "audit_plan", list: plans }];
+  // audit_sched — the audit programme (Audit program tab): every planned audit of the year. Status Overdue is
+  // worked out on the page (not Done and the last day has passed). Fake auditor bodies and people.
+  const S = (std: string, type: string, start: number, len: number, auditor: string, owner: string, status: string, repeat = "none", notes = ""): R =>
+    ({ std, type, date: d(start), end_date: d(start + len - 1), auditor, owner, status, repeat, notes });
+  const sched: R[] = [
+    S("GMP", "Internal", -40, 1, "Internal audit team", "Ly Kanha (Production)", "Done", "6m", "Pre-audit walk-through, 3 minor findings closed"),
+    S("BSCI", "Internal", -5, 1, "Internal audit team", "Chea Sreymom (HR)", "Planned", "6m", "Social pre-check before the customer audit"),
+    S("BPAF", "3rd-party certification", 12, 1, "Auditor Firm 2", "Facility team", "Confirmed", "yearly", "Fire and electrical walk-through, all buildings"),
+    S("ISO 9001", "Internal", 20, 2, "Internal audit team", "Ly Kanha (Production)", "Planned", "6m", ""),
+    S("GMP", "3rd-party certification", 30, 2, "Auditor Firm 1", "Ly Kanha (Production)", "Confirmed", "yearly", "Customer-nominated certification body"),
+    S("ILO", "2nd-party customer", 45, 2, "Auditor Firm 1", "Chea Sreymom (HR)", "Planned", "yearly", "Customer A social compliance audit"),
+    S("ISO 9001", "Surveillance", 60, 2, "Auditor Firm 4", "Ly Kanha (Production)", "Planned", "yearly", ""),
+    S("HIGG", "3rd-party certification", 75, 1, "Auditor Firm 1", "Facility team", "Planned", "yearly", "FEM verification"),
+    S("BSCI", "2nd-party customer", 95, 2, "Auditor Firm 1", "Chea Sreymom (HR)", "Planned", "yearly", ""),
+    S("GRS", "Re-certification", 120, 2, "Auditor Firm 5", "Planning team", "Planned", "yearly", ""),
+    S("ISO 14001", "Surveillance", 130, 1, "Auditor Firm 4", "Facility team", "Planned", "yearly", ""),
+    S("WRAP", "Internal", 140, 1, "Internal audit team", "Chea Sreymom (HR)", "Planned", "none", "Mock audit before re-certification"),
+    S("WRAP", "Re-certification", 165, 2, "Auditor Firm 3", "Chea Sreymom (HR)", "Planned", "yearly", ""),
+    S("ISO 45001", "Surveillance", 200, 1, "Auditor Firm 4", "Facility team", "Planned", "yearly", ""),
+  ];
+  return [{ kind: "audit_req", list: reqs }, { kind: "audit_doc", list: docs }, { kind: "audit_msg", list: msgs }, { kind: "audit_plan", list: plans }, { kind: "audit_sched", list: sched }];
 }
