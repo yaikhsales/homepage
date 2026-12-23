@@ -20,6 +20,7 @@ import {
   Pencil, Trash2, Plus, RotateCcw, ExternalLink, ChevronLeft, ChevronRight, List, AlertTriangle, CheckCircle2, MessageCircle,
 } from "lucide-react";
 import { useTranslation } from "../translate/TranslationContext";
+import siteRows from "../translate/siteTranslationsHCH.json";
 import { Modal, askHrPa } from "./hr-ui";
 
 const API = "/api/hr-compliance-hub";
@@ -374,7 +375,8 @@ function LegalDocuments({ docs, save, del, showKm, setToast }) {
   const shown = docs.filter((d) => {
     if ((f.system && d.system !== f.system) || (f.type && (d.type || "Other") !== f.type) || (f.topic && (d.topic || "Other") !== f.topic) || (f.status && (d.status || "not_checked") !== f.status)) return false;
     if (!words.length) return true;
-    const hay = forSearch([d.title_km, d.title, d.number, d.type, d.system, d.topic, d.summary].join(" "));
+    // The topic and type are searched in all six languages, so "កូតា" finds the quota notices too.
+    const hay = forSearch([d.title_km, d.title, d.number, d.type, d.system, d.topic, d.summary, ...(siteRows[d.topic] || []), ...(siteRows[d.type] || [])].join(" "));
     return words.every((w) => hay.includes(w));
   });
   const rows = all ? shown : shown.slice(0, FIRST_ROWS);
@@ -427,7 +429,7 @@ function LegalDocuments({ docs, save, del, showKm, setToast }) {
       <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs font-black uppercase tracking-wide text-slate-500">
-            <tr><th className="px-3 py-2">Title</th><th className="px-3 py-2">Type and number</th><th className="px-3 py-2">Date issued</th><th className="px-3 py-2">System</th><th className="px-3 py-2">Topic</th><th className="px-3 py-2">Status</th><th className="px-3 py-2 text-right">Actions</th></tr>
+            <tr><th className="px-3 py-2">Title</th><th className="px-3 py-2">Type and number</th><th className="px-3 py-2">Date issued</th><th className="px-3 py-2">System</th><th className="px-3 py-2">Topic</th><th className="px-3 py-2">Status</th><th className="sticky right-0 bg-slate-50 px-3 py-2 text-right">Actions</th></tr>
           </thead>
           <tbody>
             {rows.map((d) => (
@@ -438,7 +440,7 @@ function LegalDocuments({ docs, save, del, showKm, setToast }) {
                 <td className="px-3 py-3"><Chip cls={SYS_CHIP[d.system] || SYS_CHIP.Other}>{d.system}</Chip></td>
                 <td className="px-3 py-3 text-xs text-slate-700 min-w-[110px]">{d.topic || "Other"}</td>
                 <td className="px-3 py-3"><div className="flex flex-col items-start gap-1"><DocChips d={d} /></div></td>
-                <td className="px-3 py-3"><div className="flex flex-col xl:flex-row items-stretch justify-end gap-1.5">{actions(d)}</div></td>
+                <td className="px-3 py-3 sticky right-0 bg-white"><div className="flex flex-col xl:flex-row items-stretch justify-end gap-1.5">{actions(d)}</div></td>
               </tr>
             ))}
           </tbody>
