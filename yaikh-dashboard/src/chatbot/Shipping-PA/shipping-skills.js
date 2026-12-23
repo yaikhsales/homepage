@@ -66,5 +66,5 @@ const ROUTES = [
 const route = (t) => (ROUTES.find(([re]) => re.test(t)) || [])[1] || null;
 
 const CFG = { pa: "shipping", pageName: "Shipping", T, vocab, route, skills: SK, overview: "overview", factsKeys: ["overview", "requests", "bills", "t0", "t1", "t2", "t3", "t4"] };
-export const shippingPaAnswer = (message, history, uiLang) => skillAnswer(CFG, message, history, uiLang);
+export const shippingPaAnswer = (message, history, uiLang, opts) => skillAnswer(CFG, message, history, uiLang, opts);
 if (typeof window !== "undefined") window.__yaiShippingPa = { ask: (q, l) => shippingPaAnswer(q, [], l || "en"), route };

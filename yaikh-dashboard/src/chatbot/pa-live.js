@@ -283,7 +283,7 @@ async function askM4(slug, question, facts, history, lang, page) {
 }
 
 /** Answer one message for a department PA. Returns { text, source }. */
-export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
+export async function paLiveAnswer(slug, message, history = [], uiLang = "en", opts = {}) { // opts: see records-first.js
   let raw = String(message || "").trim();
   let topic = null;
   const m = raw.match(/^\[Topic: ([^\]]+)\]\s*/); if (m) { topic = m[1]; raw = raw.slice(m[0].length); }
@@ -291,13 +291,14 @@ export async function paLiveAnswer(slug, message, history = [], uiLang = "en") {
   const lang = langOf(raw) !== "en" ? langOf(raw) : uiLang === "kh" ? "km" : uiLang === "ch" ? "zh" : "en"; // script first, then the PA's language switch
   if (isGreetingText(raw)) return { text: greetingReply(slug, PA_NAME[slug] || "PA", uiLang, raw), source: "local" };
   // CSR PA: every Compliance / ESG question answers from its own skills first (CSR-PA/csr-skills.js), in 6 languages.
-  if (slug === "csr") { const r = await csrPaAnswer(message, history, uiLang).catch(() => null); if (r) return r; }
+  if (slug === "csr") { const r = await csrPaAnswer(message, history, uiLang, opts).catch(() => null); if (r) return r; }
   // Accounting / Admin / Social PAs: the same skill method (pa-answer-runner.js) — records first, 6 languages, Open → link.
   const SKILL_PA = { accounting: accountingPa, admin: adminPa, social: socialPa };
-  if (SKILL_PA[slug]) { const r = await SKILL_PA[slug].answer(message, history, uiLang).catch(() => null); if (r) return r; }
+  if (SKILL_PA[slug]) { const r = await SKILL_PA[slug].answer(message, history, uiLang, opts).catch(() => null); if (r) return r; }
   // group B data skills (2026-12-22): YTM · QA · Shipping answer from the same data as their pages, in 6 languages
-  if (SKILL_PA_B[slug]) { const r = await SKILL_PA_B[slug]().then((f) => f(message, history, uiLang)).catch(() => null); if (r) return r; }
-  if (SKILL_PA_A[slug]) { const r = await SKILL_PA_A[slug]().then((pa) => pa.answer(message, history, uiLang)).catch(() => null); if (r) return r; }
+  if (SKILL_PA_B[slug]) { const r = await SKILL_PA_B[slug]().then((f) => f(message, history, uiLang, opts)).catch(() => null); if (r) return r; }
+  if (SKILL_PA_A[slug]) { const r = await SKILL_PA_A[slug]().then((pa) => pa.answer(message, history, uiLang, opts)).catch(() => null); if (r) return r; }
+  if (opts.skillOnly) return null;
   const page = getPaPageContext();
   const d = await loadPa(slug);
   const named = Object.keys(d.counts).find((k) => t.includes(k.toLowerCase())) || null; // the chip's own name, said in full

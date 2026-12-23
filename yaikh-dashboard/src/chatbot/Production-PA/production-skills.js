@@ -112,7 +112,7 @@ const skills = [
   },
   {
     key: "status", topic: "Production status", fn: "YWIP Flow", path: "/ywip",
-    re: /production status|status|overview|summary|ywip|flow|station|bottleneck|ស្ថានភាព|状态|概况|瓶颈|tình trạng|tổng quan|katayuan|buod|status|gambaran/,
+    re: /production status|status|overview|summary|ywip|flow|station|bottleneck|ស្ថានភាព|状态|概况|瓶颈|tình trạng|tổng quan|katayuan|buod|status|gambaran|\bproduction\b|ផលិតកម្ម|生产|sản xuất|produksyon|pengeluaran/,
     count: async () => notGreen(rowsOf(await flow())).length,
     async run() {
       const f = await flow(); if (!f) return null;

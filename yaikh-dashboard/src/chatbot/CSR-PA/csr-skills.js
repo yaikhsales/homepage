@@ -333,7 +333,7 @@ const stdIn = (q) => { const t = String(q || "").toLowerCase(); if (/c-?tpat/.te
 const ROUTES = [
   ["alerts", /^environmental alerts$|\balerts?\b|warning|ការជូនដំណឹង|ការព្រមាន|警报|预警|告警|cảnh báo|babala|alerto|amaran/],
   ["auditAction", /^compliance audits$/],
-  ["auditProg", /next audit|upcoming audits?|audits? (program|programme|schedule|plan|calendar)|when (is|are) (the |our )?(next )?.{0,24}audits?|due for .{0,16}audit|audits? (is |are )?(due|coming|overdue)|overdue audits?|សវនកម្មបន្ទាប់|កាលវិភាគសវនកម្ម|កម្មវិធីសវនកម្ម|សវនកម្ម.{0,12}(ពេលណា|នៅពេលណា)|下(一)?次(审核|审计)|(审核|审计)(计划|日程|安排|时间)|什么时候.{0,8}(审核|审计)|(kiểm toán|đánh giá) (tiếp theo|sắp tới)|lịch (kiểm toán|đánh giá)|khi nào.{0,16}(kiểm toán|đánh giá)|susunod na audit|iskedyul ng audit|kailan.{0,16}audit|audit seterusnya|jadual audit|bila.{0,16}audit/],
+  ["auditProg", /next audit|upcoming audits?|audits? (program|programme|schedule|plan|calendar)|when (is|are) (the |our )?(next )?.{0,24}audits?|due for .{0,16}audit|audits? (is |are )?(due|coming|overdue)|overdue audits?|សវនកម្មបន្ទាប់|កាលវិភាគសវនកម្ម|កម្មវិធីសវនកម្ម|សវនកម្ម.{0,12}(ពេលណា|នៅពេលណា)|下(一)?次(审核|审计)|(审核|审计)(计划|日程|安排|时间)|什么时候.{0,8}(审核|审计)|(kiểm toán|đánh giá) (tiếp theo|sắp tới)|lịch (kiểm toán|đánh giá)|khi nào.{0,16}(kiểm toán|đánh giá)|susunod na audit|iskedyul ng audit|kailan.{0,16}audit|audit seterusnya|jadual audit|bila.{0,16}audit|សវនកម្ម.{0,20}(ហួស|យឺត)|(ហួស|យឺត).{0,20}សវនកម្ម|(审核|审计|验厂).{0,8}(逾期|过期|超期)|(逾期|过期|超期).{0,8}(审核|审计|验厂)|(kiểm toán|đánh giá|audit).{0,16}(quá hạn|trễ)|audit.{0,20}(overdue|lampas|huli|tertunggak|lewat)|(tertunggak|lewat).{0,12}audit/],
   ["adOutDocs", /(out.?of.?date|outdated|expired|old) (documents?|docs?|files?|evidence)|documents? (are |is )?out of date|ឯកសារ.*(ហួស|ផុត)|过期(的)?(文件|文档|证据)|(tài liệu|hồ sơ).*(hết hạn|quá hạn|cũ)|(lumang|expired na) (dokumento|file)|dokumen.*(lapuk|tamat|luput)/],
   ["adMissing", /missing evidence|no evidence|without evidence|evidence (is )?missing|no attachment|ខ្វះភស្តុតាង|គ្មានភស្តុតាង|缺(少)?证据|无证据|没有证据|thiếu bằng chứng|chưa có bằng chứng|walang ebidensya|kulang.{0,12}ebidensya|tiada bukti|kurang bukti/],
   ["adReady", /readiness|evidence|audit doc|document library|control audit|ready for (the |an )?audit|audit ready|ការត្រៀម|ភស្តុតាង|准备度|就绪|证据|文件库|审核文件|sẵn sàng|bằng chứng|kahandaan|ebidensya|kesediaan|bukti/],
@@ -402,7 +402,8 @@ async function allFacts() {
 
 const EXACT = new Set(["wastewater", "waterSensors", "devices"]);
 /** Answer one CSR PA message. Returns { text, source }, or null for greetings / tasks (the shared PA path answers). */
-export async function csrPaAnswer(message, history = [], uiLang = "en") {
+// opts (Big Brain, records-first.js): skillOnly = null when no skill fits; onFast(text) = our template before the M4 words it.
+export async function csrPaAnswer(message, history = [], uiLang = "en", opts = {}) {
   const raw = String(message || "").trim().replace(/^\[Topic: ([^\]]+)\]\s*/, (m, t) => `${t} `).trim();
   if (!raw || /\btasks?\b|to approve|approvals?|កិច្ចការ|任务|nhiệm vụ|gawain|tugas/i.test(raw)) return null;
   const lang = csrLang(raw, uiLang);
@@ -411,6 +412,7 @@ export async function csrPaAnswer(message, history = [], uiLang = "en") {
     if (lang === "en") return { text: sk.text + sk.link, source: "records" };
     // a legal limit must reach the person exactly as checked: our own translated text, no rewording by a model
     if (EXACT.has(sk.skill)) return { text: localizeLabels(sk.text, lang) + sk.link, source: "template" };
+    if (opts.onFast) opts.onFast(localizeLabels(sk.text, lang) + sk.link);
     // the M4 words the exact answer in the person's language; our own template in that language if it takes over 6 s
     const en = await SK[sk.skill]("en", sk.t).catch(() => null);
     const facts = `ANSWER FROM THE RECORDS (Compliance records — use these figures, dates and names exactly, translate faithfully, keep codes):\n${localizeLabels((en || sk).text.replace(/\*\*/g, ""), lang)}`;
@@ -426,6 +428,7 @@ export async function csrPaAnswer(message, history = [], uiLang = "en") {
     const good = w && (script ? script.test(w) : true) && english.length < 3 && figuresOk;
     return { text: (good ? w : localizeLabels(sk.text, lang)) + sk.link, source: good ? "m4" : "template" }; // template words left in English get our own translation
   }
+  if (opts.skillOnly) return null;
   // No skill for it: every CSR figure goes to the M4 as FACTS; the Compliance + ESG overview if the M4 is busy.
   const facts = `ANSWER FROM THE RECORDS (Compliance records + Sustainability/ESG (energy, air, water, waste, chemicals; AiOT = the connected devices) of TEST FACTORY CO LTD; answer the question from these only):\n${await allFacts()}`;
   const w = await askM4(raw, facts, lang, history, 9000); // never a long wait (Gemma can queue 25–40 s under load)

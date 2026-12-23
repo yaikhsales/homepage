@@ -204,10 +204,10 @@ const route = (t) => (ROUTES.find(([re]) => re.test(t)) || [])[1] || null;
 
 const CFG = { pa: "ce", pageName: "CE — Industrial Engineering", T, vocab, route, skills: SK, overview: "std", factsKeys: ["std", "balance", "productivity", "costing", "centers", "downtime", "repair", "attendance"] };
 /** CE answers in six languages; null when no CE skill fits (then ce-pa.js answers as before). */
-export async function ceSkillAnswer(message, history, uiLang) {
+export async function ceSkillAnswer(message, history, uiLang, opts = {}) {
   const raw = String(message || "").replace(/^\[Topic: ([^\]]+)\]\s*/, "$1 ").trim().toLowerCase();
   if (!route(raw) && (lang6(raw, uiLang) === "en" || /summari[sz]e|this page|ទំព័រនេះ|这个页面/.test(raw))) return null; // English page summaries and open questions stay with ce-pa.js
   // "Versions to approve" is a CE question (Product Development), not the PA task list
-  return skillAnswer(CFG, String(message || "").replace(/\bto approve\b/i, "awaiting approval"), history, uiLang);
+  return skillAnswer(CFG, String(message || "").replace(/\bto approve\b/i, "awaiting approval"), history, uiLang, opts);
 }
 if (typeof window !== "undefined") window.__yaiCePa = { ask: (q, l) => ceSkillAnswer(q, [], l || "en"), route };

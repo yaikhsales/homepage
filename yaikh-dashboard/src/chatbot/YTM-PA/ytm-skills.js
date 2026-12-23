@@ -260,7 +260,8 @@ async function decideAnswer(message, uiLang) {
   const first = openRows[0] || rows[0];
   return out(`${xs.length ? `**${pt("paProposed")}**\n${xs.map((x) => `• ${x}`).join("\n")}${one}\n\n${pt("paHow", { code: first ? P.typeCode(first.sub) : "", n: first ? first.gap : 0 })}` : I.pt(lang, "allCovered")}\n\n${pt("paBoard", status())}`);
 }
-export const ytmPaAnswer = async (message, history, uiLang) => {
+export const ytmPaAnswer = async (message, history, uiLang, opts = {}) => {
+  if (opts.skillOnly) return skillAnswer(CFG, message, history, uiLang, opts); // Big Brain reads only: board decisions stay in this PA
   const d = await decideAnswer(message, uiLang).catch((e) => { if (typeof console !== "undefined") console.warn("YTM PA decide", e); return null; });
   return d || skillAnswer(CFG, message, history, uiLang);
 };

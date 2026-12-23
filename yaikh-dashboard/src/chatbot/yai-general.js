@@ -4,6 +4,7 @@
    2. otherwise Big Brain (/api/m1/boss/query: the M4 over every PA's records) — one call, 19 s cap (server 18 s);
    3. never a dead end: what Yai can answer, in the asker's language. */
 import { langOf6, localizeLabels, untranslated } from "./pa-skill-kit";
+import { recordsAnswer } from "./records-first";
 
 const BOT_SLUG = {
   "HR PA": "hr", "Finance PA": "accounting", "Accounting PA": "accounting", "Admin PA": "admin", "CE Assistant": "ce", "CE PA": "ce",
@@ -72,6 +73,10 @@ export async function yaiGeneralAnswer(message, history = [], opts = {}) {
   const uiLang = opts.uiLang || { km: "kh", zh: "ch" }[lang] || lang;
   if (!raw) return { text: HELP[lang] || HELP.en, source: "help" };
   let slug = BOT_SLUG[opts.botName] || null;
+  if (!slug) { // the general assistant: the owning PA's own skill, the same way as Big Brain
+    const r = await recordsAnswer(raw, history, { siteLang: opts.uiLang }).catch(() => null);
+    if (r) return { text: r.text, source: r.source, pa: r.pas[0] };
+  }
   try {
     // CSR only for Compliance / ESG questions ("summary of the factory" is Big Brain, not the compliance overview)
     if (!slug) { const { csrRoute } = await import("./CSR-PA/csr-skills"); const k = csrRoute(raw, lang)[0]; if (k && (k !== "compOverview" || /complian|អនុលោម|合规|tuân thủ|pagsunod|pematuhan/i.test(raw))) slug = "csr"; }
@@ -102,7 +107,7 @@ export async function yaiGeneralAnswer(message, history = [], opts = {}) {
   return { text: HELP[lang] || HELP.en, source: "help" };
 }
 /* The general panel does not render links: "[Open → Daily report](/experience/…)" becomes "📍 Daily report". */
-const plainLinks = (x) => String(x || "").replace(/\[Open → ([^\]]+)\]\((\/experience\/[^)\s]+)\)/g, "📍 $1");
+export const plainLinks = (x) => String(x || "").replace(/\[Open → ([^\]]+)\]\((\/experience\/[^)\s]+)\)/g, "📍 $1");
 export async function yaiGeneralText(message, history = [], opts = {}) {
   const o = opts.onUpgrade ? { ...opts, onUpgrade: (t) => opts.onUpgrade(plainLinks(t)) } : opts;
   return plainLinks((await yaiGeneralAnswer(message, history, o)).text);

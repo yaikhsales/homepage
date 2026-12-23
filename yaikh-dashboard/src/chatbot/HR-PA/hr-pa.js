@@ -446,7 +446,7 @@ function locNow(exact, lang) {
   return `${head}\n\n${DETAILS[lang] || ""}\n${localizeLabels(body, lang)}`;
 }
 
-export async function hrPaAnswer(message, history = [], uiLang = "en") {
+export async function hrPaAnswer(message, history = [], uiLang = "en", opts = {}) { // opts: see ../records-first.js
   const raw = String(message || "").trim();
   const t = raw.toLowerCase();
   // The question's own language wins (EN · KM · ZH · VI · TL · MS); otherwise the PA's language switch (kh / ch).
@@ -502,12 +502,14 @@ export async function hrPaAnswer(message, history = [], uiLang = "en") {
     exact = x; link = linkOf(k);
   }
 
+  if (!exact && opts.skillOnly) return null;
   if (exact && lang === "en") return { text: `${exact}${link}`, source: "records" };
   // Another language, or a question without a ready answer: FACTS → the M4 words it (only the M4, never an outside AI).
   // Khmer: put the HR words into Khmer before the M4 sees them, so none stay half-English ("មaternity").
   const kmWords = (x) => (lang === "km" ? Object.entries(KM_HR).reduce((a, [en, km]) => a.replace(new RegExp(`\\b${en}\\b`, "gi"), km), x) : x);
   // Khmer with an exact answer: our own Khmer headline at once (<4 s), not the M4's ~11 s Khmer model.
   if (exact && lang === "km") return { text: `${locNow(exact, "km")}${link}`, source: "template" };
+  if (exact && opts.onFast) opts.onFast(`${locNow(exact, lang)}${link}`);
   // Labels go already translated (the M4 copies English labels it sees); figures, names and codes stay as they are.
   const facts = exact ? `ANSWER FROM THE RECORDS (use these figures exactly, translate faithfully; keep the translated words as given):\n${localizeLabels(kmWords(forM4(exact)), lang)}` : kmWords(await factsBlock(d, page, t));
   // Never a long wait: Gemma can queue 25–40 s under load, so 6 s for an exact answer, 9 s free-form, then the template.

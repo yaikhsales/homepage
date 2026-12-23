@@ -142,6 +142,10 @@ export default function MyTasksPanel({ onClose }) {
     setQ(""); setAsking(true);
     const top = groups.flatMap((g) => g.tasks.slice(0, 3).map((t) => `${deptName(g.d, "en")}: ${t.title}${t.due ? ` (due ${t.due})` : ""}`)).slice(0, 15).join("\n");
     try {
+      // A PA's own records first (records-first.js); questions about these tasks go to Big Brain with the list.
+      const { recordsAnswer } = await import("../chatbot/records-first"); const { plainLinks } = await import("../chatbot/yai-general");
+      const rec = await recordsAnswer(question, history, { siteLang: lang }).catch(() => null);
+      if (rec) { setMsgs((m) => [...m, { from: "bot", text: plainLinks(rec.text).replace(/\*\*/g, "") }]); return; }
       const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 58000);
       const r = await fetch(`${API}/boss/query`, {
         method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },

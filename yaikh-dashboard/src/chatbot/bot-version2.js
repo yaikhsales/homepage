@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { generateGeminiResponse, generateChatResponse, generateBossOrChat, shouldUseGemini, askBossQuery } from "./gemini-api";
 import { snapshot as recordsSnapshot } from "./yai-general";
+import { recordsAnswer, pickPas } from "./records-first";
 import { langOf6, untranslated } from "./pa-skill-kit";
 import { KHMER_NEW_YEAR } from "../thems";
 import { useKhmerTTS } from "./useKhmerTTS";
@@ -704,6 +705,8 @@ const BotVersion2 = ({
 
     // Process other markdown formatting (but preserve table placeholders)
     let html = processedText
+      // "Open → page" links from the PAs' record answers: this site's own pages only
+      .replace(/\[([^\]]+)\]\((\/experience\/[^)\s"'<>]+)\)/g, '<a href="$2" class="inline-flex items-center mt-1 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-200 font-semibold no-underline border border-emerald-400/30 hover:bg-emerald-500/25">$1</a>')
       // Bold text
       .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold">$1</strong>')
       // Italic text (but not if it's part of bold)
@@ -1078,6 +1081,10 @@ const BotVersion2 = ({
     const askingText = ql === "km" ? `កំពុងសួរ ${who}…` : ql === "zh" ? `正在询问 ${who}…` : `Asking ${who}…`;
     setMessages((prev) => [...prev, { from: "user", text: q }, { from: "bot", id: asking, asking: true, text: askingText }]);
     setInput("");
+    // The records first: the owning PA's own skill answer, at once, in the asked language (records-first.js).
+    const putRec = (text, pas) => setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", id: asking, text: String(text).replace(/</g, "&lt;"), paChips: (pas || []).filter((s) => PA_LABEL[s]) } : m)));
+    const rec = await recordsAnswer(q, messages, { siteLang: appL, onFast: putRec }).catch(() => null);
+    if (rec) { putRec(rec.text, rec.pas); return; }
     const resP = askBossQuery(q, messages);
     let snapShown = false;
     const snapP = ql === "km" || ql === "zh" ? recordsSnapshot(ql).catch(() => null) : null;
@@ -1086,6 +1093,10 @@ const BotVersion2 = ({
       if (snap) { snapShown = true; setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", id: asking, text: snap } : m))); }
     }
     const res = await resP;
+    if (!res || res.fallback || /not in (our|the) records/i.test(res.answer)) { // no real answer: the records, if a PA has them
+      const r2 = await recordsAnswer(q, messages, { siteLang: appL, advice: true }).catch(() => null);
+      if (r2) { putRec(r2.text, r2.pas); return; }
+    }
     if (snapShown && (!res || res.fallback || untranslated(res.answer, ql))) return;
     // snapshot was late (>3 s) and Big Brain came back busy / in English: wait a little longer for our translated records
     if (snapP && !snapShown && (!res || res.fallback || untranslated(res && res.answer, ql))) {
@@ -1180,6 +1191,7 @@ const BotVersion2 = ({
       || /^(what|which|why|how|when|where|who|is|are|can|could|do|does|did|tell|show|give|list|check|find|explain)\b/i.test(rawAsk)
       || /\b[A-Z]{2,}[-\s]?[A-Z]*-?\d{3,}/.test(rawAsk)
       || rawAsk.split(/\s+/).length > 5
+      || (/[\u1780-\u17FF\u4E00-\u9FFF]/.test(rawAsk) && pickPas(rawAsk).length > 0) // Khmer / Chinese: no spaces, often no "?"
     );
     if (isRealQuestion) setOnboardingStep(99);
     if (!isRealQuestion && onboardingStep >= -3 && onboardingStep <= 4) {
@@ -1563,7 +1575,8 @@ const BotVersion2 = ({
     const looksQuestion = /[?？]/.test(paAsk)
       || /^(what|which|why|how|when|where|who|is|are|can|could|do|does|did|tell|show|give|list|check|find|explain)\b/i.test(paAsk)
       || /\b[A-Z]{2,}[-\s]?[A-Z]*-?\d{3,}/.test(paAsk)
-      || paAsk.split(/\s+/).length > 5;
+      || paAsk.split(/\s+/).length > 5
+      || pickPas(paAsk).length > 0; // "overdue audits", "ទឹក", "维修"
     if (!uploadedImage && !salesIntent && looksQuestion && (isRealQuestion || onboardingStep === 99)) {
       askThePAs(paAsk);
       return;

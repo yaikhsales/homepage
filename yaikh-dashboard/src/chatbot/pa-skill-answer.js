@@ -89,7 +89,7 @@ export function m4Ok(w, headText, facts, lang) {
  *          overview: key, factsKeys: [keys], pageName }
  * Returns { text, source } or null (greetings and the task list stay with the shared PA path).
  */
-export async function skillAnswer(cfg, message, history = [], uiLang = "en") {
+export async function skillAnswer(cfg, message, history = [], uiLang = "en", opts = {}) { // opts: see records-first.js
   const raw = String(message || "").trim().replace(/^\[Topic: ([^\]]+)\]\s*/, (m, t) => `${t} `).trim();
   if (!raw || /^(tasks? and alerts|my tasks?|tasks?)$|\bto approve\b|\bmy approvals?\b|កិច្ចការ|任务|nhiệm vụ|gawain|tugas/i.test(raw)) return null;
   const lang = lang6(raw, uiLang);
@@ -101,6 +101,7 @@ export async function skillAnswer(cfg, message, history = [], uiLang = "en") {
     if (sk) {
       const link = sk.path ? linkOf(cfg.T, lang, sk.fn, sk.path) : "";
       if (lang === "en") return { text: sk.text + link, source: "records", skill: key };
+      if (opts.onFast) opts.onFast(loc(sk.text) + link);
       const en = await cfg.skills[key]("en", t, raw).catch(() => null);
       const facts = `ANSWER FROM THE RECORDS (${cfg.pageName || cfg.pa} — use these figures, dates and names exactly, translate faithfully, keep codes):\n${loc((en || sk).text.replace(/\*\*/g, ""))}`;
       const w = await askM4(cfg.pa, raw, facts, lang, history, 4000, cfg.pageName);
@@ -108,6 +109,7 @@ export async function skillAnswer(cfg, message, history = [], uiLang = "en") {
       return { text: (good ? w : loc(sk.text)) + link, source: good ? "m4" : "template", skill: key };
     }
   }
+  if (opts.skillOnly) return null;
   // no skill for it: every figure of this PA goes to the M4; the overview in the asker's language if it is busy
   const parts = await Promise.all((cfg.factsKeys || []).map((k) => cfg.skills[k]("en", "", "").catch(() => null)));
   const facts = `ANSWER FROM THE RECORDS (${cfg.pageName || cfg.pa} of TEST FACTORY CO LTD, demo data; answer the question from these only):\n${parts.filter(Boolean).map((p) => p.text.replace(/\*\*/g, "")).join("\n\n").slice(0, 8500)}`;

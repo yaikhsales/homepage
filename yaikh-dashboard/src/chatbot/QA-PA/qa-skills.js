@@ -136,5 +136,5 @@ const route = (t) => {
 };
 
 const CFG = { pa: "qa", pageName: "YQMS — Quality", T, vocab, route, skills: SK, overview: "overview", factsKeys: ["overview", "rate", "defects", "cap", "holds", "topics"] };
-export const qaPaAnswer = (message, history, uiLang) => skillAnswer(CFG, message, history, uiLang);
+export const qaPaAnswer = (message, history, uiLang, opts) => skillAnswer(CFG, message, history, uiLang, opts);
 if (typeof window !== "undefined") window.__yaiQaPa = { ask: (q, l) => qaPaAnswer(q, [], l || "en"), route };

@@ -4,6 +4,7 @@ import StillThinking from "./StillThinking";
 import { getPaPageContext } from "./page-context";
 import { snapshot as recordsSnapshot } from "./yai-general";
 import { langOf6, untranslated } from "./pa-skill-kit";
+import { recordsAnswer } from "./records-first";
 
 /* Compact green Big Brain panel — drives the dashboard pages (Management
  * Dashboard / System Analysis / SOP) as a pop-up, not a full-screen takeover.
@@ -26,6 +27,9 @@ const lang = () => {
   try { return (localStorage.getItem("app-language") || "en").toLowerCase().slice(0, 2); }
   catch { return "en"; }
 };
+
+/** The model's "I do not have it" line: never the last word when a PA has the records. */
+const NO_RECORD = /not in (our|the) records|គ្មាន(នៅ)?ក្នុងកំណត់ត្រា|(不在|没有在).{0,6}记录/i;
 
 const T = {
   en: { alerts: "Alerts", reminders: "Reminders", forecasts: "Forecasts", ask: "Ask",
@@ -75,6 +79,16 @@ function MiniChart({ chart }) {
   );
 }
 
+/** A PA answer in a bubble: **bold** and its own "Open → page" links (in-app pages only). */
+function Rich({ text, onOpen }) {
+  const parts = String(text || "").split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(\/experience\/[^)\s]+\))/g);
+  return parts.map((p, i) => {
+    const link = p.match(/^\[([^\]]+)\]\((\/experience\/[^)\s]+)\)$/);
+    if (link) return <button key={i} type="button" onClick={() => onOpen(link[2].replace(/^\/experience/, ""))} className="mt-1 mr-1 px-2.5 py-1 rounded-full bg-emerald-600/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold hover:bg-emerald-600/40">{link[1]}</button>;
+    return /^\*\*[^*]+\*\*$/.test(p) ? <strong key={i}>{p.slice(2, -2)}</strong> : <React.Fragment key={i}>{p}</React.Fragment>;
+  });
+}
+
 export default function BigBrainPanel({ page = "this page", pa = "all", onClose, onNavigate }) {
   const L = lang();
   const t = T[L] || T.en;
@@ -85,6 +99,7 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
   const [isTyping, setIsTyping] = useState(false);
   const endRef = useRef(null);
   const inputRef = useRef(null);
+  const typingRef = useRef(false);
 
   const go = useCallback((path) => {
     if (!path) return;
@@ -104,7 +119,7 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
     getSkills(pa).then((s) => {
       if (!alive) return;
       setSkills(s);
-      if (s && s.badge > 0) setTab("alerts");
+      if (s && s.badge > 0 && !typingRef.current) setTab("alerts"); // never pull someone away from the question they are asking
     });
     return () => { alive = false; };
   }, [pa]);
@@ -122,6 +137,11 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
     setIsTyping(true);
     try {
       const history = messagesRef.current.map((m) => ({ from: m.from, text: m.text }));
+      // The records first: the owning PA's own skill answer, at once, in the asked language (records-first.js).
+      const recId = `rec-${Date.now()}`;
+      const put = (body) => setMessages((prev) => (prev.some((m) => m.id === recId) ? prev.map((m) => (m.id === recId ? { ...m, text: body } : m)) : [...prev, { from: "bot", id: recId, text: body }]));
+      const rec = await recordsAnswer(text, history, { siteLang: L, onFast: put }).catch(() => null);
+      if (rec) { put(rec.text); return; }
       const ctx = getPaPageContext();
       // This page's own figures (what the screen publishes) go with the question, so Big Brain answers about it.
       const facts = [ctx.page ? `PAGE: ${ctx.page}${ctx.month ? ` · ${ctx.month}` : ""}` : "", ctx.summary ? `ON SCREEN: ${ctx.summary}` : ""].filter(Boolean).join("\n");
@@ -140,6 +160,10 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
         if (snap) { shown = true; setMessages((prev) => [...prev, { from: "bot", id: snapId, text: snap }]); }
       }
       const res = await bossP;
+      if (!res || res.fallback || NO_RECORD.test(res.answer)) { // Big Brain had no real answer: the records, if a PA has them
+        const r2 = await recordsAnswer(text, history, { siteLang: L, advice: true }).catch(() => null);
+        if (r2) { setMessages((prev) => [...prev.filter((m) => m.id !== snapId || !snapId), { from: "bot", text: r2.text }]); return; }
+      }
       // never replace the snapshot with the busy line or an untranslated (English) answer to a km/zh question
       let reply = res && !(shown && (res.fallback || untranslated(res.answer, ql))) ? res.answer : null;
       // snapshot was late (>3 s) and Big Brain came back busy / in English: wait a little longer for our translated records
@@ -172,6 +196,7 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
     if (!text) return;
     setMessages((prev) => [...prev, { from: "user", text }]);
     setInput("");
+    typingRef.current = true; setTab("answers");
     if (busyRef.current) { queueRef.current.push(text); return; }
     ask(text);
   }, [input, ask]);
@@ -280,7 +305,7 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
               <div key={i} className={`flex ${m.from === "user" ? "justify-end" : "justify-start"}`}>
                 <div className={`max-w-[85%] px-3 py-2 rounded-2xl text-sm leading-snug whitespace-pre-wrap break-words ${
                   m.from === "user" ? "bg-emerald-600 text-white rounded-br-sm" : "bg-slate-800 text-slate-100 rounded-bl-sm"
-                }`}>{m.text}</div>
+                }`}>{m.from === "bot" ? <Rich text={m.text} onOpen={go} /> : m.text}</div>
               </div>
             ))}
             {isTyping && (
@@ -300,7 +325,7 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
           rows={1}
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          onFocus={() => setTab("answers")}
+          onFocus={() => { typingRef.current = true; setTab("answers"); }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
           placeholder={t.placeholder}
           className="flex-1 resize-none bg-slate-800 text-white placeholder:text-slate-500 text-sm rounded-xl px-3 py-2 outline-none max-h-28"

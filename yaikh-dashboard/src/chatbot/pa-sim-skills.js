@@ -330,7 +330,7 @@ export function makeDeptPa({ slug, pageName, skills, overview, urgent }) {
     await Promise.all(skills.filter((s) => s.topic && s.count).map(async (s) => { const n = await s.count().catch(() => null); if (Number.isFinite(n)) out[s.topic] = n; }));
     return out;
   }
-  async function answer(message, history = [], uiLang = "en") {
+  async function answer(message, history = [], uiLang = "en", opts = {}) { // opts: see records-first.js
     const raw = String(message || "").trim();
     if (!raw || /\btasks? (and|&) alerts\b|\bmy (tasks|approvals)\b|^tasks?\??$|កិច្ចការ|任务|nhiệm vụ|gawain|tugas/i.test(raw.replace(/^\[topic: [^\]]+\]/i, ""))) return null; // tasks & approvals: the shared PA path
     const lang = deptLang(raw.replace(/^\[topic: [^\]]+\]\s*/i, ""), uiLang);
@@ -340,13 +340,14 @@ export function makeDeptPa({ slug, pageName, skills, overview, urgent }) {
       if (!a) return { text: (SLOW[lang] || SLOW.en).replace("{p}", s.fn) + linkOf(lang, s.fn, s.path), source: "slow" };
       const link = linkOf(lang, a.fn, a.path);
       if (lang === "en") return { text: textOf(a, "en") + link, source: "records" };
+      if (opts.onFast) opts.onFast(textOf(a, lang) + link);
       const en = textOf(a, "en").replace(/\*\*/g, "");
       const facts = `ANSWER FROM THE RECORDS (${pageName} screens of TEST FACTORY CO LTD — use these figures, dates and codes exactly, translate faithfully):\n${loc(en, lang)}`;
       const w = await askM4(slug, pageName, raw, facts, lang, history, 4000);
       const good = m4Ok(w, lang, a.head, facts);
       return { text: (good ? w : textOf(a, lang)) + link, source: good ? "m4" : "template" };
     }
-    if (!overview) return null;
+    if (!overview || opts.skillOnly) return null;
     // No skill for it: the PA's overview figures go to the M4 as FACTS; the overview itself if the M4 is busy.
     const o = await run(byKey[overview], "");
     if (!o) return null;

@@ -142,7 +142,7 @@ export function makePaAnswer({ pa, pageName, SK, route: route0, tr, overview, fa
     return parts.filter(Boolean).map((p) => p.text.replace(/\*\*/g, "")).join("\n\n").slice(0, 8500);
   }
   /** One message → { text, source } (null for an empty message). */
-  async function answer(message, history = [], uiLang = "en") {
+  async function answer(message, history = [], uiLang = "en", opts = {}) { // opts: see records-first.js
     const raw = String(message || "").trim().replace(/^\[Topic: ([^\]]+)\]\s*/, (m, t) => `${t} `).trim();
     if (!raw) return null;
     const lang = langOfQ(raw, uiLang);
@@ -150,12 +150,14 @@ export function makePaAnswer({ pa, pageName, SK, route: route0, tr, overview, fa
     if (sk) {
       if (sk.failed) return { text: sk.text, source: "busy", skill: sk.skill };
       if (lang === "en") return { text: sk.text + sk.link, source: "records", skill: sk.skill };
+      if (opts.onFast) opts.onFast(localize(sk.text, lang) + sk.link);
       const en = await run(sk.skill, "en", sk.t);
       const facts = `ANSWER FROM THE RECORDS (${pageName} — use these figures, dates and names exactly, translate faithfully, keep codes):\n${localize((en || sk).text.replace(/\*\*/g, ""), lang)}`;
       const w = await askM4(pa, pageName, raw, facts, lang, history, 4000);
       const good = wordingOk(w, lang, sk.text.split("\n")[0], facts);
       return { text: (good ? w : localize(sk.text, lang)) + sk.link, source: good ? "m4" : "template", skill: sk.skill };
     }
+    if (opts.skillOnly) return null;
     const facts = `ANSWER FROM THE RECORDS (${pageName} of TEST FACTORY CO LTD, demo data; answer the question from these only):\n${await allFacts()}`;
     const w = await askM4(pa, pageName, raw, facts, lang, history, 9000);
     if (w && (lang === "en" || wordingOk(w, lang, "", facts))) return { text: w, source: "m4", skill: null };
