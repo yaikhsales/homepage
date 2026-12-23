@@ -897,6 +897,51 @@ QC Inspector|អ្នកត្រួតពិនិត្យ QC|QC 检验员|Nh
 Line Leader|ប្រធានក្រុមដេរ|产线组长|Tổ trưởng chuyền|Lider ng linya|Ketua barisan
 Factory Manager|អ្នកគ្រប់គ្រងរោងចក្រ|厂长|Giám đốc nhà máy|Factory manager|Pengurus kilang
 Admin (demo)|អ្នកគ្រប់គ្រង (សាកល្បង)|管理员（演示）|Quản trị (demo)|Admin (demo)|Pentadbir (demo)
+In warehouse|នៅក្នុងឃ្លាំង|仓库有货|Trong kho|Nasa bodega|Dalam gudang
+Short|ខ្វះ|短缺|Thiếu|Kulang|Kurang
+Borrow|ខ្ចី|借用|Mượn|Hiramin|Pinjam
+Borrowed|បានខ្ចី|已借用|Đã mượn|Nahiram na|Telah dipinjam
+On order|កំពុងបញ្ជាទិញ|已下单|Đang đặt|Naka-order|Dalam pesanan
+On line|នៅលើខ្សែ|在产线|Trên chuyền|Nasa linya|Di barisan
+Changeover|ការប្តូរម៉ូដ|换款|Chuyển mã|Pagpapalit ng style|Pertukaran gaya
+Style|ម៉ូដ|款式|Mã hàng|Estilo|Gaya
+Undo|មិនធ្វើវិញ|撤销|Hoàn tác|I-undo|Buat asal
+Stock check|ពិនិត្យស្តុក|库存核对|Kiểm tra tồn kho|Pagsusuri ng stock|Semakan stok
+· open requests vs machine warehouse and style changeovers|· សំណើបើក ធៀបនឹងឃ្លាំងម៉ាស៊ីន និងការប្តូរម៉ូដ|· 未结申请 对比 设备仓库与换款|· yêu cầu đang mở so với kho máy và chuyển mã|· bukas na kahilingan kumpara sa bodega ng makina at pagpapalit ng style|· permintaan terbuka berbanding gudang mesin dan pertukaran gaya
+Freed by changeover|បានពីការប្តូរម៉ូដ|换款释放|Có từ chuyển mã|Mula sa pagpapalit ng style|Daripada pertukaran gaya
+YAI|YAI|YAI|YAI|YAI|YAI
+YAI says|YAI ណែនាំ|YAI 建议|YAI đề xuất|Sabi ng YAI|Cadangan YAI
+Every open request is covered from the warehouse or a changeover.|សំណើបើកទាំងអស់មានម៉ាស៊ីនពីឃ្លាំង ឬការប្តូរម៉ូដ។|所有未结申请均由仓库或换款覆盖。|Mọi yêu cầu đang mở đã có máy từ kho hoặc chuyển mã.|Lahat ng bukas na kahilingan ay sakop ng bodega o pagpapalit ng style.|Semua permintaan terbuka dipenuhi dari gudang atau pertukaran gaya.
+Show short types only|បង្ហាញតែប្រភេទដែលខ្វះ|只显示短缺机型|Chỉ hiện loại thiếu|Ipakita lang ang kulang na uri|Tunjuk jenis yang kurang sahaja
+Show all machine types|បង្ហាញប្រភេទម៉ាស៊ីនទាំងអស់|显示全部机型|Hiện tất cả loại máy|Ipakita lahat ng uri ng makina|Tunjuk semua jenis mesin
+lasting gap|ខ្វះយូរ|长期缺口|thiếu lâu dài|pangmatagalang kakulangan|kekurangan berpanjangan
+fast, 2–3 days|លឿន ២–៣ ថ្ងៃ|快，2–3 天|nhanh, 2–3 ngày|mabilis, 2–3 araw|cepat, 2–3 hari
+style run only|សម្រាប់ម៉ូដនេះតែប៉ុណ្ណោះ|仅本款生产期|chỉ cho đợt mã hàng này|para sa takbo ng style lang|untuk tempoh gaya ini sahaja
+Create PR|បង្កើត PR|创建请购单|Tạo PR|Gumawa ng PR|Cipta PR
+By line & style|តាមខ្សែ និងម៉ូដ|按产线与款式|Theo chuyền & mã hàng|Ayon sa linya at style|Ikut barisan & gaya
+↺ Reset demo|↺ កំណត់ឡើងវិញ|↺ 重置演示|↺ Đặt lại demo|↺ I-reset ang demo|↺ Set semula demo
+New machine request — by style|សំណើម៉ាស៊ីនថ្មី — តាមម៉ូដ|新设备申请 — 按款式|Yêu cầu máy mới — theo mã hàng|Bagong kahilingan ng makina — ayon sa style|Permintaan mesin baharu — ikut gaya
+Running now|កំពុងដេរឥឡូវ|当前生产|Đang chạy|Tumatakbo ngayon|Sedang berjalan
+completes|បញ្ចប់|完成|xong|matatapos|siap
+Machines for this style|ម៉ាស៊ីនសម្រាប់ម៉ូដនេះ|本款所需设备|Máy cho mã hàng này|Mga makina para sa style na ito|Mesin untuk gaya ini
+Style machine list (operation breakdown, demo)|បញ្ជីម៉ាស៊ីនតាមម៉ូដ (ការបំបែកប្រតិបត្តិការ សាកល្បង)|款式设备清单（工序分解，演示）|Danh sách máy theo mã hàng (phân tích công đoạn, demo)|Listahan ng makina ng style (operation breakdown, demo)|Senarai mesin gaya (pecahan operasi, demo)
+This line's machine requests|សំណើម៉ាស៊ីនរបស់ខ្សែនេះ|本线设备申请|Yêu cầu máy của chuyền này|Mga kahilingan ng makina ng linyang ito|Permintaan mesin barisan ini
+To request|ត្រូវស្នើ|待申请|Cần yêu cầu|Hihilingin|Perlu diminta
+Style needs|ម៉ូដត្រូវការ|款式需求|Mã hàng cần|Kailangan ng style|Keperluan gaya
+In line now|នៅលើខ្សែឥឡូវ|产线现有|Đang có trên chuyền|Nasa linya ngayon|Di barisan sekarang
+Already requested|បានស្នើរួច|已申请|Đã yêu cầu|Nahiling na|Sudah diminta
+free in warehouse|ទំនេរក្នុងឃ្លាំង|仓库空闲|rảnh trong kho|libre sa bodega|kosong dalam gudang
+Type or pick a style to see its machines.|វាយ ឬជ្រើសម៉ូដ ដើម្បីមើលម៉ាស៊ីន។|输入或选择款式以查看所需设备。|Nhập hoặc chọn mã hàng để xem máy.|I-type o pumili ng style para makita ang mga makina.|Taip atau pilih gaya untuk melihat mesinnya.
+Short after warehouse and idle machines — YAI picks rent or buy once the request is in|ខ្វះក្រោយពីឃ្លាំង និងម៉ាស៊ីនទំនេរ — YAI ជ្រើសជួល ឬទិញ ពេលសំណើចូល|仓库与闲置设备之后仍短缺 — 申请提交后 YAI 判断租或买|Thiếu sau kho và máy rảnh — YAI chọn thuê hay mua khi gửi yêu cầu|Kulang pa matapos ang bodega at idle na makina — pipili ang YAI ng upa o bili kapag naipasok|Kurang selepas gudang dan mesin terbiar — YAI pilih sewa atau beli selepas permintaan dihantar
+Reserved in the machine warehouse|បានកក់ក្នុងឃ្លាំងម៉ាស៊ីន|已在设备仓库预留|Đã giữ trong kho máy|Nakareserba sa bodega ng makina|Ditempah dalam gudang mesin
+Free in the machine warehouse|ទំនេរក្នុងឃ្លាំងម៉ាស៊ីន|设备仓库有空闲|Còn trống trong kho máy|Libre sa bodega ng makina|Kosong dalam gudang mesin
+Needed for one style run only (< 60 days) — rent|ត្រូវការតែមួយម៉ូដ (< ៦០ ថ្ងៃ) — ជួល|仅本款需要（< 60 天）— 租|Chỉ cần cho một mã hàng (< 60 ngày) — thuê|Para sa isang style lang (< 60 araw) — upa|Untuk satu gaya sahaja (< 60 hari) — sewa
+Demo reset — PRs, borrows and new requests from this page removed|កំណត់ឡើងវិញ — PR ការខ្ចី និងសំណើថ្មីពីទំព័រនេះត្រូវបានលុប|演示已重置 — 已删除本页创建的请购单、借用和新申请|Đã đặt lại — xóa PR, mượn và yêu cầu mới từ trang này|Na-reset — tinanggal ang PR, hiram at bagong kahilingan mula sa pahinang ito|Demo diset semula — PR, pinjaman dan permintaan baharu dari halaman ini dibuang
+buy|ទិញ|购买|mua|bili|beli
+rent|ជួល|租用|thuê|upa|sewa
+Undone|បានមិនធ្វើវិញ|已撤销|Đã hoàn tác|Na-undo|Dibuat asal
+Pick the style|ជ្រើសម៉ូដ|请选择款式|Chọn mã hàng|Pumili ng style|Pilih gaya
+Nothing to request — the line already has these machines|គ្មានអ្វីត្រូវស្នើ — ខ្សែមានម៉ាស៊ីនទាំងនេះរួចហើយ|无需申请 — 产线已有这些设备|Không cần yêu cầu — chuyền đã có các máy này|Walang hihilingin — mayroon na ang linya ng mga makinang ito|Tiada untuk diminta — barisan sudah ada mesin ini
 Account menu|ម៉ឺនុយគណនី|账户菜单|Menu tài khoản|Menu ng account|Menu akaun
 `;
 
@@ -961,6 +1006,17 @@ const PATTERNS = [
   [/^(.+) — layout & machines$/, ["$1 — ប្លង់ និងម៉ាស៊ីន", "$1 — 布局与机器", "$1 — sơ đồ & máy", "$1 — layout at makina", "$1 — susun atur & mesin"]],
   [/^Edit bin (.+)$/, ["កែធុង $1", "编辑货位 $1", "Sửa ô $1", "I-edit ang bin $1", "Sunting tong $1"]],
   [/^(.+) · (Line \d+|Machine Warehouse [A-C]|Spare Area|Cutting|Heat Transfer|Packing|Sample Room|QA Room|Utility|Scrap)(?: (\S+))?$/, ["$1 · $2 $3", "$1 · $2 $3", "$1 · $2 $3", "$1 · $2 $3", "$1 · $2 $3"]],
+  [/^(\S+) stands idle on (Line \d+) — borrow it$/, ["$1 ទំនេរនៅ $2 — ខ្ចីវា", "$1 在 $2 闲置 — 借用", "$1 đang rảnh ở $2 — mượn máy này", "$1 ay idle sa $2 — hiramin ito", "$1 terbiar di $2 — pinjam"]],
+  [/^Freed when (Line \d+) changes style on (\S+)$/, ["ទំនេរពេល $1 ប្តូរម៉ូដនៅ $2", "$1 于 $2 换款时释放", "Có khi $1 chuyển mã ngày $2", "Malalaya kapag nagpalit ng style ang $1 sa $2", "Dikosongkan apabila $1 tukar gaya pada $2"]],
+  [/^Needed in (\d+) day\(s\) — renting is fastest \(2–3 days\)$/, ["ត្រូវការក្នុង $1 ថ្ងៃ — ជួលលឿនបំផុត (២–៣ ថ្ងៃ)", "$1 天内需要 — 租最快（2–3 天）", "Cần trong $1 ngày — thuê nhanh nhất (2–3 ngày)", "Kailangan sa loob ng $1 araw — pinakamabilis ang upa (2–3 araw)", "Perlu dalam $1 hari — sewa paling cepat (2–3 hari)"]],
+  [/^Rent covers the peak of this style run \(< 60 days\); (\d+) bought for the lasting gap$/, ["ជួលសម្រាប់ពេលខ្វះខ្លាំងនៃម៉ូដនេះ (< ៦០ ថ្ងៃ); ទិញ $1 សម្រាប់ការខ្វះយូរ", "租用覆盖本款高峰（< 60 天）；购买 $1 台补长期缺口", "Thuê cho cao điểm mã hàng này (< 60 ngày); mua $1 cho thiếu lâu dài", "Upa para sa peak ng style na ito (< 60 araw); bibili ng $1 para sa pangmatagalang kulang", "Sewa untuk puncak gaya ini (< 60 hari); beli $1 untuk kekurangan berpanjangan"]],
+  [/^Short on (\d+) lines \/ (\d+) styles — a lasting gap \(3\+ months\): buy$/, ["ខ្វះលើ $1 ខ្សែ / $2 ម៉ូដ — ខ្វះយូរ (៣+ ខែ)៖ ទិញ", "$1 条线 / $2 个款式短缺 — 长期缺口（3 个月以上）：购买", "Thiếu ở $1 chuyền / $2 mã hàng — thiếu lâu dài (3+ tháng): mua", "Kulang sa $1 linya / $2 style — pangmatagalan (3+ buwan): bili", "Kurang di $1 barisan / $2 gaya — kekurangan berpanjangan (3+ bulan): beli"]],
+  [/^Purchase request (\S+) raised$/, ["សំណើទិញ $1 បានបង្កើត", "已提交请购单 $1", "Đã tạo đề nghị mua $1", "Nagawa ang purchase request $1", "Permintaan belian $1 dicipta"]],
+  [/^Rent request (\S+) raised$/, ["សំណើជួល $1 បានបង្កើត", "已提交租赁申请 $1", "Đã tạo yêu cầu thuê $1", "Nagawa ang rent request $1", "Permintaan sewa $1 dicipta"]],
+  [/^Borrowed from (Line \d+)$/, ["បានខ្ចីពី $1", "借自 $1", "Mượn từ $1", "Hiniram mula sa $1", "Dipinjam dari $1"]],
+  [/^(\S+) raised — (buy|rent) (\d+) × (\S+) · see Purchase$/, ["$1 បានបង្កើត — $2 $3 × $4 · មើលការទិញ", "$1 已提交 — $2 $3 × $4 · 见采购", "Đã tạo $1 — $2 $3 × $4 · xem Mua hàng", "Nagawa ang $1 — $2 $3 × $4 · tingnan ang Pagbili", "$1 dicipta — $2 $3 × $4 · lihat Pembelian"]],
+  [/^(\d+) machine requests sent to the mechanics$/, ["សំណើម៉ាស៊ីន $1 បានផ្ញើទៅជាង", "已向机修发送 $1 项设备申请", "Đã gửi $1 yêu cầu máy cho thợ", "$1 kahilingan ng makina ang naipadala sa mekaniko", "$1 permintaan mesin dihantar kepada mekanik"]],
+  [/^(\S+) borrowed from (Line \d+) for (Line \d+) (\S+)$/, ["$1 បានខ្ចីពី $2 សម្រាប់ $3 $4", "$1 已从 $2 借给 $3 $4", "Đã mượn $1 từ $2 cho $3 $4", "Hiniram ang $1 mula sa $2 para sa $3 $4", "$1 dipinjam dari $2 untuk $3 $4"]],
   [/^Total: (\d+)$/, ["សរុប៖ $1", "合计：$1", "Tổng: $1", "Kabuuan: $1", "Jumlah: $1"]],
 ];
 export function ytmTr(lang, text) {

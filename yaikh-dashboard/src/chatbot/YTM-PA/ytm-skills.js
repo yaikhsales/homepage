@@ -79,7 +79,13 @@ const SK = {
     if (ln) {
       const xs = open.filter((r) => r.line === ln); const b = (xs[0] || m.mreqs.find((r) => r.line === ln) || {}).building;
       const sp = (m.styles || {})[`${b}|${ln}`] || {};
-      return { text: `🧵 **${T(lang, "mreqLine", { line: ln, n: xs.length, run: sp.running || "—", next: sp.next || "—", start: sp.start ? dm(sp.start) : "—" })}**\n${L(lang, xs.map(row), 16)}`, fn: "Machine request", path: `${B}/machine-request` };
+      // by style, then by machine type — the "By line & style" view of the Machine request page
+      const bySt = {}; xs.forEach((r) => { const k = r.style || "—"; (bySt[k] = bySt[k] || {}); bySt[k][r.sub] = (bySt[k][r.sub] || 0) + 1; });
+      const plan = sug.stockPlan(s, m, st.today0()); const src = {}; xs.forEach((r) => { const a = plan.alloc[r.id]; if (a) src[a.kind] = (src[a.kind] || 0) + 1; });
+      const NM = { wh: "warehouse", change: "changeover", borrow: "borrow", borrowed: "borrowed", buy: "buy", rent: "rent", order: "on order" };
+      const head = Object.entries(bySt).map(([k, t]) => `${k}: ${Object.values(t).reduce((a, n) => a + n, 0)} machines — ${Object.entries(t).sort((a, c) => c[1] - a[1]).map(([sub, n]) => `${n} × ${sug.typeCode(sub)}`).join(", ")}`);
+      if (Object.keys(src).length) head.push(`Stock: ${Object.entries(src).map(([k, n]) => `${NM[k] || k} ${n}`).join(" · ")}`);
+      return { text: `🧵 **${T(lang, "mreqLine", { line: ln, n: xs.length, run: sp.running || "—", next: sp.next || "—", start: sp.start ? dm(sp.start) : "—" })}**\n${L(lang, [...head, ...xs.map(row)], 18)}`, fn: "Machine request", path: `${B}/machine-request` };
     }
     const by = {}; open.forEach((r) => { by[r.line] = (by[r.line] || 0) + 1; });
     const xs = Object.entries(by).sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true })).map(([k, n]) => { const r = open.find((x) => x.line === k); return `${k}: ${n} machines · ${r.style} · need by ${dm(r.need)}`; });
@@ -106,7 +112,12 @@ const SK = {
   async suggest(lang) {
     const { st, mm, sug } = await load(); const s = st.getYtm(); const items = sug.machineSuggestions(s, mm.mmOf(s), st.today0());
     const short = items.filter((x) => x.kind === "short");
-    const xs = items.map((x) => x.text);
+    // the Machine request page's stock check strip — same stockPlan, so the figures match that screen
+    const plan = sug.stockPlan(s, mm.mmOf(s), st.today0());
+    const rows = plan.groups.map((g) => ({ g, sh: g.reqs.length - g.picked - g.change })).filter((x) => x.sh > 0).sort((a, b) => b.sh - a.sh);
+    const yai = (g) => [g.idleUse ? `borrow ${g.idleUse}` : "", g.buy ? `buy ${g.buy}` : "", g.rent ? `rent ${g.rent}` : "", g.borrowed ? `${g.borrowed} borrowed` : "", g.ordered ? `${g.ordered} on order` : ""].filter(Boolean).join(" + ") || "covered";
+    const stock = rows.map(({ g, sh }) => `Stock check ${sug.typeCode(g.sub)}: requested ${g.reqs.length} · warehouse ${g.picked} · changeover ${g.change} · short ${sh} → ${yai(g)}`);
+    const xs = [...stock, ...items.filter((x) => x.kind !== "short" || !rows.length).map((x) => x.text)];
     return { text: `💡 **${T(lang, "suggest", { short: short.length, buy: short.reduce((a, x) => a + x.buy, 0), rent: short.reduce((a, x) => a + x.rent, 0), ok: items.length - short.length })}**\n${L(lang, xs)}\nBuy ≈ $${sug.PRICE.buy} each · rent ≈ $${sug.PRICE.rentMonth} / month`, fn: "TV board", path: `${B}/machine-board` };
   },
   async board(lang) {
