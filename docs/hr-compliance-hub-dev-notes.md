@@ -1,6 +1,6 @@
 # HR Compliance Hub: developer notes
 
-**Status:** prototype, live at yaikh.com/experience/dashboard/hr-compliance-hub (tile: YHR, after LACMS).
+**Status:** prototype, live at yaikh.com/experience/dashboard/hr-compliance-hub (tile: YHR, after Visa and Work Permit; the separate FWCMS and LACMS tiles were removed on 23 Dec 2026).
 **Data:** sample data only, with fake names and "SAMPLE-…" numbers. It contains no real laws, Prakas numbers or official deadlines.
 
 This note lists what a developer must do to connect the page to the real YHR system and keep real data safely.
