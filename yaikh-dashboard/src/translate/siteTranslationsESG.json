@@ -272,5 +272,21 @@
 "Photo of two chemical containers on pallets": ["រូបថតធុងសារធាតុគីមីពីរលើបន្ទះដាក់ទំនិញ", "托盘上两个化学品容器的照片", "Ảnh hai bồn chứa hóa chất trên pallet", "Larawan ng dalawang lalagyan ng kemikal sa papag", "Foto dua bekas bahan kimia di atas palet"],
 "Photo of an open settling tank at a water treatment plant": ["រូបថតអាងរំងាប់កករនៅរោងចក្រប្រព្រឹត្តកម្មទឹក", "水处理厂敞开式沉淀池照片", "Ảnh bể lắng hở tại nhà máy xử lý nước", "Larawan ng bukas na settling tank sa planta ng paglilinis ng tubig", "Foto tangki enapan terbuka di loji rawatan air"],
 "Photo of a water analyser with its probe in a beaker": ["រូបថតឧបករណ៍វិភាគទឹក ជាមួយឧបករណ៍ចាប់សញ្ញាក្នុងកែវពិសោធន៍", "水质分析仪及烧杯中探头的照片", "Ảnh máy phân tích nước với đầu dò trong cốc thí nghiệm", "Larawan ng pansuri ng tubig na may probe sa beaker", "Foto penganalisis air dengan prob di dalam bikar"],
-"Photo of a water storage tank": ["រូបថតធុងស្តុកទឹក", "储水箱照片", "Ảnh bồn trữ nước", "Larawan ng imbakang tangke ng tubig", "Foto tangki simpanan air"]
+"Photo of a water storage tank": ["រូបថតធុងស្តុកទឹក", "储水箱照片", "Ảnh bồn trữ nước", "Larawan ng imbakang tangke ng tubig", "Foto tangki simpanan air"],
+"What needs attention now?": ["តើអ្វីត្រូវយកចិត្តទុកដាក់ឥឡូវនេះ?", "现在需要关注什么？", "Hiện cần chú ý điều gì?", "Ano ang kailangang pansinin ngayon?", "Apa yang perlu perhatian sekarang?"],
+"Which sensors need calibration?": ["ឧបករណ៍ចាប់សញ្ញាណាត្រូវក្រិត?", "哪些传感器需要校准？", "Cảm biến nào cần hiệu chuẩn?", "Aling sensor ang kailangang i-calibrate?", "Penderia mana perlu tentukuran?"],
+"Why are water in and out not the same?": ["ហេតុអ្វីទឹកចូល និងចេញមិនស្មើគ្នា?", "为什么进水和出水不一样？", "Vì sao nước vào và ra không bằng nhau?", "Bakit magkaiba ang pumasok at lumabas na tubig?", "Mengapa air masuk dan keluar tidak sama?"],
+"How much water this month?": ["ទឹកប្រើប៉ុន្មានខែនេះ?", "本月用水多少？", "Tháng này dùng bao nhiêu nước?", "Gaano karaming tubig ngayong buwan?", "Berapa air digunakan bulan ini?"],
+"Compare water with yesterday": ["ប្រៀបធៀបទឹកជាមួយម្សិលមិញ", "与昨天对比用水", "So sánh nước với hôm qua", "Ikumpara ang tubig sa kahapon", "Bandingkan air dengan semalam"],
+"What are the tank levels?": ["កម្រិតទឹកក្នុងធុងប៉ុន្មាន?", "水箱水位是多少？", "Mực nước các bồn là bao nhiêu?", "Ano ang antas ng mga tangke?", "Berapa paras tangki?"],
+"What is the wastewater tank level?": ["កម្រិតធុងទឹកកខ្វក់ប៉ុន្មាន?", "废水水箱水位是多少？", "Mực bồn nước thải là bao nhiêu?", "Ano ang antas ng tangke ng wastewater?", "Berapa paras tangki air sisa?"],
+"Is the wastewater within limits?": ["ទឹកកខ្វក់ស្ថិតក្នុងកម្រិតទេ?", "废水在限值内吗？", "Nước thải có trong giới hạn không?", "Pasok ba sa limit ang wastewater?", "Adakah air sisa dalam had?"],
+"What is the chlorine in the drinking water?": ["ក្លរក្នុងទឹកផឹកប៉ុន្មាន?", "饮用水的余氯是多少？", "Clo trong nước uống là bao nhiêu?", "Magkano ang chlorine sa inuming tubig?", "Berapa klorin dalam air minuman?"],
+"What is the boiler water pH?": ["pH ទឹកឡចំហាយប៉ុន្មាន?", "锅炉水的 pH 是多少？", "pH nước nồi hơi là bao nhiêu?", "Ano ang pH ng tubig ng boiler?", "Berapa pH air dandang?"],
+"Which chemicals have no eco-passport?": ["សារធាតុគីមីណាខ្វះ Eco-passport?", "哪些化学品没有 Eco-passport？", "Hóa chất nào thiếu Eco-passport?", "Aling kemikal ang walang Eco-passport?", "Bahan kimia mana tiada Eco-passport?"],
+"Which chemicals are low in stock?": ["សារធាតុគីមីណាជិតអស់ស្តុក?", "哪些化学品库存偏低？", "Hóa chất nào sắp hết?", "Aling kemikal ang paubos na?", "Bahan kimia mana stok rendah?"],
+"Do our chemicals meet ZDHC MRSL?": ["សារធាតុគីមីយើងត្រូវតាម ZDHC MRSL ទេ?", "我们的化学品符合 ZDHC MRSL 吗？", "Hóa chất của ta có đạt ZDHC MRSL không?", "Pasado ba sa ZDHC MRSL ang mga kemikal natin?", "Adakah bahan kimia kita memenuhi ZDHC MRSL?"],
+"Which chemicals expire soon?": ["សារធាតុគីមីណាជិតផុតកំណត់?", "哪些化学品即将到期？", "Hóa chất nào sắp hết hạn?", "Aling kemikal ang malapit nang mag-expire?", "Bahan kimia mana hampir luput?"],
+"under review — test report awaited": ["កំពុងពិនិត្យ — រង់ចាំរបាយការណ៍តេស្ត", "审核中，等待检测报告", "đang xem xét, chờ báo cáo thử nghiệm", "sinusuri pa, hinihintay ang test report", "dalam semakan, menunggu laporan ujian"],
+"conditional — SDS older than 3 years on 2 items": ["មានលក្ខខណ្ឌ — SDS លើសពី 3 ឆ្នាំ សម្រាប់ 2 មុខ", "有条件通过，2 项的 SDS 超过 3 年", "có điều kiện, SDS của 2 mặt hàng đã quá 3 năm", "may kondisyon, lampas 3 taon na ang SDS ng 2 item", "bersyarat, SDS bagi 2 item melebihi 3 tahun"]
 }

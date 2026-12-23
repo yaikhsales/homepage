@@ -15,6 +15,7 @@ import { translateSiteText } from "../../translate/siteText";
 import { tr, csrLang } from "./csr-i18n";
 import ESG_WORDS from "../../translate/siteTranslationsESG.json";
 import { plantFacts, probeFacts, lastSample, PARAMS, KH, LAB, limitText, show } from "../../csr/waterFacts";
+import { envRoute, envSkills, ENV_KEYS } from "./csr-env-skills";
 import { readiness as auditReadiness, auditFigures, stdName, priorityActions, PROBLEM } from "../../csr/auditReadiness";
 // Audits (kind audit_sched) come through auditFigures / R.sch — the same rows and figures as the Compliance pages.
 
@@ -75,10 +76,9 @@ const TEMP = ["សីតុណ្ហភាព", "温度", "Nhiệt độ", "Temp
 const word = (L, x) => (L in IDX ? (x === "Temperature" ? TEMP : ESG_WORDS[x] || [])[IDX[L]] || x : x);
 const reading = (L, k, v) => `${word(L, PARAMS[k][0])} ${show(k, v)} ${PARAMS[k][1]}`.trim();
 // the outlet sample in one line: the legal check and the voluntary ZDHC check, always both
-const verdicts = (L, s) => {
-  const over = (list) => (list.length ? ` (${list.map((k) => reading(L, k, s[k])).join(", ")})` : "");
-  return `${tr(L, s.kh.length ? "wwLawOver" : "wwLawOk")}${over(s.kh)}. ${tr(L, s.zdhc.length ? "wwZOver" : "wwZOk")}${over(s.zdhc)}`;
-};
+const overList = (L, s, list) => (list.length ? ` (${list.map((k) => reading(L, k, s[k])).join(", ")})` : "");
+const zdhcVerdict = (L, s) => `${tr(L, s.zdhc.length ? "wwZOver" : "wwZOk")}${overList(L, s, s.zdhc)}`;
+const verdicts = (L, s) => `${tr(L, s.kh.length ? "wwLawOver" : "wwLawOk")}${overList(L, s, s.kh)}. ${zdhcVerdict(L, s)}`;
 const SK = {
   async compOverview(L) {
     const c = await compliance();
@@ -268,7 +268,7 @@ const SK = {
     const v = await view("chemical");
     if (!v) return null;
     const miss = (v.rows || []).filter((r) => r.eco_passport === "no").map((r) => `${r.item} · ${r.used_for} · ${r.vendor}`);
-    const vend = [...new Map((v.rows || []).filter((r) => r.vendor_status && r.vendor_status !== "qualified").map((r) => [r.vendor, `${r.vendor} · ${r.vendor_status}`])).values()];
+    const vend = [...new Map((v.rows || []).filter((r) => r.vendor_status && r.vendor_status !== "qualified").map((r) => [r.vendor, `${r.vendor} · ${word(L, r.vendor_status)}`])).values()];
     return { text: `🧪 **${tr(L, "chemTitle", { n: S(v, "Chemicals"), p: S(v, "Production chemicals"), m: S(v, "Eco-passport missing"), low: S(v, "Low stock"), v: S(v, "Vendors not fully qualified") })}**\n\n${tr(L, "chemMissing")}:\n${bullets(L, miss)}\n\n${tr(L, "chemVendor")}:\n${bullets(L, vend)}`, fn: "Sustainability/ESG · Chemical", path: "/esg?tab=chemical" };
   },
   /* Control Audit Document (same rules as the page: csr/auditReadiness.js) */
@@ -327,6 +327,9 @@ const SK = {
   },
 };
 
+// named device, tanks, water month / compare / losses, chemicals, "what needs attention now?" (csr-env-skills.js)
+Object.assign(SK, envSkills({ view, word, num, reading, zdhcVerdict }));
+
 const stdIn = (q) => { const t = String(q || "").toLowerCase(); if (/c-?tpat/.test(t)) return "C-TPAT"; if (/oeko/.test(t)) return "OEKO-TEX"; if (/fslm/.test(t)) return "FSLM"; if (/\b6s\b/.test(t)) return "6S"; const m = t.match(/\b(gmp|ilo|wrap|bsci|grs|higg|bpaf)\b|(?:iso ?)?(9001|14001|45001)/); return m ? (m[1] ? m[1].toUpperCase() : `ISO ${m[2]}`) : ""; };
 
 /* Question → skill. Words in English, Khmer, Chinese, Vietnamese, Tagalog and Malay; the first match wins. */
@@ -347,7 +350,7 @@ const ROUTES = [
   ["visits", /visit|\bvip\b|ទស្សនា|来访|参观|访问|chuyến thăm|đến thăm|bisita|lawatan/],
   ["audits", /audit|សវនកម្ម|审核|审计|验厂|kiểm toán|đánh giá|pag-audit/],
   ["wastewater", /waste.?water|effluent|sewage|treatment plant|\betp\b|sludge|discharge limit|outlet (sample|test)|lab (sample|test)|\bbod\b|\bcod\b|\btss\b|zdhc|ទឹកកខ្វក់|ទឹកសំណល់|废水|污水|污泥|nước thải|bùn thải|maruming tubig|wastewater|(air|water) sisa|kumbahan|enap cemar/],
-  ["waterSensors", /water.{0,14}(sensor|probe|quality|device)|(sensor|probe).{0,24}water|drinking.?water|chlorine|turbidity|calibrat|(ឧបករណ៍|គុណភាព).{0,16}ទឹក|水质|饮用水|水.{0,4}传感器|(cảm biến|chất lượng).{0,8}nước|(sensor|kalidad).{0,10}tubig|(penderia|kualiti).{0,6}(air|water)\b/],
+  ["waterSensors", /water.{0,14}(sensor|probe|quality|device)|(sensor|probe).{0,24}water|drinking.?water|chlorine|turbidity|calibrat|ក្រិត(?!្យ)|校准|hiệu chuẩn|kalibr|tentukur|(ឧបករណ៍|គុណភាព).{0,16}ទឹក|水质|饮用水|水.{0,4}传感器|(cảm biến|chất lượng).{0,8}nước|(sensor|kalidad).{0,10}tubig|(penderia|kualiti).{0,6}(air|water)\b/],
   // devices of every kind; a question about air, water or energy only keeps its own answer
   ["devices", /\bai ?ot\b|\biot\b|smart device|connected device|device list|how many devices|^(?!.*(\bair\b|water|energy|co2|temperature|humid|ខ្យល់|ទឹក|空气|温|水|không khí|nước|nhiệt|hangin|tubig|udara|suhu)).*(offline|disconnect|not online|(device|sensor)s?.{0,20}(online|down)|ឧបករណ៍.{0,30}(ដាច់|អនឡាញ|បណ្តាញ)|离线|断开|设备.{0,6}(在线|列表)|多少.{0,4}设备|thiết bị.{0,24}(mất kết nối|ngoại tuyến|trực tuyến)|nakadiskonekta|peranti.{0,24}(luar talian|terputus|dalam talian))/],
   ["legal", /legal|\blaws?\b|requirement|\bgaps?\b|ច្បាប់|法规|法律|pháp lý|pháp luật|batas|undang/],
@@ -366,6 +369,9 @@ const ROUTES = [
 export function csrRoute(raw, lang) {
   let t = String(raw || "").toLowerCase().trim();
   if (lang === "ms") t = t.replace(/\bair\b/g, "water"); // Malay "air" = water ("udara" = air)
+  const [env, fixed] = envRoute(t); // the direct AiOT, water and chemical questions first; it also puts common misspellings right
+  if (env) return [env, fixed];
+  t = fixed;
   for (const [k, re] of ROUTES) if (re.test(t)) return [k, t];
   return [null, t];
 }
@@ -376,7 +382,7 @@ export async function routeSkill(raw, ctx = {}) {
   const [key, t] = csrRoute(raw, lang);
   if (!key) return null;
   const a = await SK[key](lang, t).catch(() => null);
-  return a ? { text: a.text, fn: a.fn, link: linkOf(lang, a.fn, a.path), skill: key, lang, t } : null;
+  return a ? { text: a.text, fn: a.fn, link: linkOf(lang, a.fn, a.path), pic: a.pic || "", skill: key, lang, t } : null;
 }
 
 /* ───────────── M4 wording ───────────── */
@@ -400,7 +406,8 @@ async function allFacts() {
   return parts.filter(Boolean).map((p) => p.text.replace(/\*\*/g, "")).join("\n\n").slice(0, 8500);
 }
 
-const EXACT = new Set(["wastewater", "waterSensors", "devices"]);
+const EXACT = new Set(["wastewater", "waterSensors", "devices", "chemical", ...ENV_KEYS]);
+const WORDED = new Set(["chemical", ...ENV_KEYS]); // every label is translated already: a word-by-word pass would only mix languages in the product names
 /** Answer one CSR PA message. Returns { text, source }, or null for greetings / tasks (the shared PA path answers). */
 // opts (Big Brain, records-first.js): skillOnly = null when no skill fits; onFast(text) = our template before the M4 words it.
 export async function csrPaAnswer(message, history = [], uiLang = "en", opts = {}) {
@@ -409,9 +416,11 @@ export async function csrPaAnswer(message, history = [], uiLang = "en", opts = {
   const lang = csrLang(raw, uiLang);
   const sk = await routeSkill(raw, { lang });
   if (sk) {
+    // the photo of the device type, drawn by the PA chat only (Big Brain and the others show text)
+    if (sk.pic && !opts.skillOnly) sk.link = `\n![${word(lang, sk.fn)}](${BASE.replace(/\/dashboard$/, "")}/IMG/aiot/${sk.pic}.webp)${sk.link.replace(/^\n+/, "\n")}`;
     if (lang === "en") return { text: sk.text + sk.link, source: "records" };
     // a legal limit must reach the person exactly as checked: our own translated text, no rewording by a model
-    if (EXACT.has(sk.skill)) return { text: localizeLabels(sk.text, lang) + sk.link, source: "template" };
+    if (EXACT.has(sk.skill)) return { text: (WORDED.has(sk.skill) ? sk.text : localizeLabels(sk.text, lang)) + sk.link, source: "template" };
     if (opts.onFast) opts.onFast(localizeLabels(sk.text, lang) + sk.link);
     // the M4 words the exact answer in the person's language; our own template in that language if it takes over 6 s
     const en = await SK[sk.skill]("en", sk.t).catch(() => null);

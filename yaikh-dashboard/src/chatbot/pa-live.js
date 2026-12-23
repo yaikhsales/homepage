@@ -215,6 +215,18 @@ const PAGE_CHIPS = {
   social: {},
 };
 
+/* CSR PA: the questions that fit the open Sustainability/ESG tab or Water page (answered by CSR-PA/csr-env-skills.js). */
+const CSR_TAB_CHIPS = {
+  aiot: ["What needs attention now?", "Which devices are offline?", "Which sensors need calibration?"],
+  water: ["Why are water in and out not the same?", "How much water this month?", "Compare water with yesterday", "What are the tank levels?", "Is the wastewater within limits?"],
+  wastewater: ["Is the wastewater within limits?", "Why are water in and out not the same?", "What is the wastewater tank level?"],
+  quality: ["Which sensors need calibration?", "What is the chlorine in the drinking water?", "What is the boiler water pH?"],
+  chemical: ["Which chemicals have no eco-passport?", "Which chemicals are low in stock?", "Do our chemicals meet ZDHC MRSL?", "Which chemicals expire soon?"],
+  air: ["What needs attention now?", "Which devices are offline?"],
+};
+const csrTab = (page) => (page.key === "esg" ? new URLSearchParams(window.location.search).get("tab") || "aiot" : page.key === "water" ? (/wastewater|quality/.exec(page.path) || ["water"])[0] : page.key);
+const CSR_CHIP_LABEL = { "Which devices are offline?": "Offline devices" };
+
 /** Live chips for one PA: the page's own first, then the PA's extras, then its topic chips (with badges). */
 export async function paLiveChips(slug) {
   const page = getPaPageContext();
@@ -230,10 +242,11 @@ export async function paLiveChips(slug) {
   const pageChips = onPage ? [{ text: "Summarize this page", label: "Summarize this page", live: true, page: true }] : [];
   // move this page's chips to the front, ringed
   const want = new Set(own || []);
+  const tab = slug === "csr" ? (CSR_TAB_CHIPS[csrTab(page)] || []).map((q) => ({ text: q, label: CSR_CHIP_LABEL[q] || q, live: true, page: true })) : [];
   const firstExtras = extras.filter((c) => want.has(c.text)).map((c) => ({ ...c, page: true }));
-  const restExtras = extras.filter((c) => !want.has(c.text));
+  const restExtras = extras.filter((c) => !want.has(c.text) && !tab.some((x) => x.text === c.text));
   const tasks = d.skills ? [{ text: "Tasks and alerts", label: `Tasks ${d.skills.tasks_count ?? (d.skills.tasks || []).length} · Alerts ${(d.skills.alerts || []).length}`, live: true, alert: (d.skills.alerts || []).some((a) => a.severity === "red") }] : [];
-  return { page, counts: d.counts, ...(sim ? { skillCounts: true, urgent: sim.urgent || "" } : {}), pageTopics: [...want], chips: [...pageChips, ...firstExtras, ...restExtras, ...(slug === "accounting" || slug === "admin" ? [] : tasks)] };
+  return { page, counts: d.counts, ...(sim ? { skillCounts: true, urgent: sim.urgent || "" } : {}), pageTopics: [...want], chips: [...pageChips, ...tab, ...firstExtras.filter((c) => !tab.some((x) => x.text === c.text)), ...restExtras, ...(slug === "accounting" || slug === "admin" ? [] : tasks)] };
 }
 
 /* ---------------- answers ---------------- */

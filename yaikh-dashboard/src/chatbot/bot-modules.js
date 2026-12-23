@@ -735,7 +735,7 @@ const PhoneFrame = ({
         load();
         window.addEventListener('yai:pa-page', load);
         return () => { alive = false; window.removeEventListener('yai:pa-page', load); };
-    }, [botId, notifSlug, routerLoc.pathname, atHome]);
+    }, [botId, notifSlug, routerLoc.pathname, routerLoc.search, atHome]);
     // Which of the three views shows: Chat (Icom or chat history), Task (approvals / skills) or PA (home + chat).
     const paView = icomOpen || isHistoryOpen ? 'chat' : skillsOpen ? 'task' : 'pa';
     // The blue Yai PA tile always goes home: close Chat / Task / history; tapped on home with a conversation open,
@@ -1349,6 +1349,8 @@ const PhoneFrame = ({
         
         // Process other markdown formatting (but preserve table placeholders)
         let html = processedText
+            // Photo of a device type from the CSR PA: our own files in /experience/IMG/aiot/ only
+            .replace(/!\[([^\]"<>]*)\]\((\/experience\/IMG\/aiot\/[a-z-]+\.webp)\)/g, '<img src="$2" alt="$1" class="mt-2 h-24 w-auto max-w-full rounded-lg border border-gray-200 bg-white object-contain p-1" />')
             // "Open →" deep links from the PA skills: [label](/experience/dashboard/…) — in-app only (click handled below)
             .replace(/\[([^\]]+)\]\((\/experience\/[^)\s"']+)\)/g, '<a href="$2" data-pa-link="1" class="inline-flex items-center mt-1 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold no-underline border border-indigo-200 hover:bg-indigo-100">$1</a>')
             // Source links of the HR Legal Documents list: official ministry sites and Open Development only, in a new tab
