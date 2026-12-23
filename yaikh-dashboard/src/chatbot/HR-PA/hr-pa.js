@@ -459,7 +459,7 @@ export async function hrPaAnswer(message, history = [], uiLang = "en", opts = {}
 
   let exact = null; let link = "";
   // 1. The skill layer: every YHR / Salary Bill function, with filters (department, line, contract type, month, person).
-  const sk = await Promise.race([routeSkill(raw, { page }).catch(() => null), new Promise((r) => setTimeout(() => r(null), 9000))]); // never a long "Still thinking"
+  const sk = await Promise.race([routeSkill(raw, { page, lang }).catch(() => null), new Promise((r) => setTimeout(() => r(null), 9000))]); // never a long "Still thinking"
   // Law answers are ready in the asker's language and never go to the M4, so no law can come from the model's memory.
   if (sk?.final) return { text: `${sk.text}${sk.link || ""}`, source: "records" };
   if (!sk && isLawQuestion(raw)) return { text: `📜 ${lawListError(raw)}`, source: "records" };
