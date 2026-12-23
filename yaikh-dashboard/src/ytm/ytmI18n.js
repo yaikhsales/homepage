@@ -939,7 +939,7 @@ const PATTERNS = [
   [/^(\d+) needles issued today$/, ["ម្ជុលចេញថ្ងៃនេះ $1", "今日发针 $1", "$1 kim cấp hôm nay", "$1 karayom naisyu ngayon", "$1 jarum dikeluarkan hari ini"]],
   [/^(\d+) parts below minimum$/, ["គ្រឿង $1 ក្រោមអប្បបរមា", "$1 种备件低于最低", "$1 phụ tùng dưới tối thiểu", "$1 piyesa ang kulang", "$1 alat bawah minimum"]],
   [/^(\d+) purchase requests open$/, ["សំណើទិញបើក $1", "$1 个采购申请未结", "$1 PR đang mở", "$1 bukas na PR", "$1 PR terbuka"]],
-  [/^(\d+) machines on lines · (\d+) bins$/, ["ម៉ាស៊ីន $1 លើខ្សែ · ធុង $2", "产线 $1 台 · 货位 $2", "$1 máy trên chuyền · $2 ô", "$1 makina sa linya · $2 bin", "$1 mesin di barisan · $2 tong"]],
+  [/^(\d+) machines on (?:sewing )?lines · (\d+) bins$/, ["ម៉ាស៊ីន $1 លើខ្សែ · ធុង $2", "产线 $1 台 · 货位 $2", "$1 máy trên chuyền · $2 ô", "$1 makina sa linya · $2 bin", "$1 mesin di barisan · $2 tong"]],
   [/^Blocks & bins · machine types · users$/, ["ប្លុក និងធុង · ប្រភេទម៉ាស៊ីន · អ្នកប្រើ", "区块与货位 · 设备类型 · 用户", "Khối & ô · loại máy · người dùng", "Blocks at bins · uri ng makina · users", "Blok & tong · jenis mesin · pengguna"]],
   [/^Showing (\d+) to (\d+) of (\d+) results$/, ["បង្ហាញ $1 ដល់ $2 នៃ $3", "显示第 $1 至 $2 条，共 $3 条", "Hiển thị $1 đến $2 / $3", "Ipinapakita $1 hanggang $2 ng $3", "Paparan $1 hingga $2 daripada $3"]],
   [/^(\d+) \/ page$/, ["$1 / ទំព័រ", "$1 条/页", "$1 / trang", "$1 / pahina", "$1 / halaman"]],

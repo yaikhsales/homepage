@@ -4,7 +4,7 @@
 import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Repeat, CheckCircle2, Play, Wrench } from "lucide-react";
-import { useYtm, useTick, mins, nextPm, pmState, placeOf, placeEn, acceptRepair, completeRepair, completePm, moveMachine, assignTemp, setTempStatus, removeTemp, startStockTake, scanStock, finishStockTake, reportOil, fixOil, reportProblem, ME, today0, slotsOf } from "./ytmStore";
+import { useYtm, useTick, mins, nextPm, pmState, placeOf, placeEn, acceptRepair, completeRepair, completePm, moveMachine, assignTemp, setTempStatus, removeTemp, startStockTake, scanStock, finishStockTake, reportOil, fixOil, reportProblem, ME, today0, isoD, slotsOf } from "./ytmStore";
 import { SUB, PROB, PROBLEMS, BUILDINGS, BUILDING, MECHANICS, REPORTERS, TYPES, STATIONS, st, SOLUTIONS, CONDITIONS, lineBuilding, blocksOf, isBinBlock } from "./ytmSeed";
 import { LocationMap, BinCount, ShowOnLayout, FloorPlan } from "./ytmLayout";
 import { Page, Tile, TileGrid, Card, Badge, Mono, Btn, Field, Input, Sel, Modal, Kv, Stat, Empty, DataTable, MachineScan, useToast, KM, fmtT, fmtD } from "./ytmUi";
@@ -286,7 +286,7 @@ export function MachineInfoModal({ m, onClose }) {
   const hist = s.repairs.filter((r) => r.machine === m.no).slice(-6).reverse();
   const open = s.repairs.find((r) => r.machine === m.no && r.status !== "Completed");
   return <Modal open onClose={onClose} title={m.no} width={640} foot={<><ShowOnLayout no={m.no} className="!py-1.5 !px-3" /><Btn onClick={() => nav("/dashboard/ytm/mechanic/machines/info?m=" + m.no)}>Full machine info</Btn><Btn onClick={onClose}>Close</Btn></>}>
-    <Kv rows={[["Machine", SUB[m.sub].en], ["ខ្មែរ", <span style={KM}>{SUB[m.sub].km}</span>], ["Brand / model", m.brand + " · " + m.model], ["Serial No", m.serial], ["Location", placeOf(m)], ["Status", <Badge v={m.state} />], ["Owned", m.owned + (m.owned === "Rent" ? ` · $${m.rate}/day` : "")], ["Last PM / next PM", m.lastPm + " → " + nextPm(m).toISOString().slice(0, 10)]]} />
+    <Kv rows={[["Machine", SUB[m.sub].en], ["ខ្មែរ", <span style={KM}>{SUB[m.sub].km}</span>], ["Brand / model", m.brand + " · " + m.model], ["Serial No", m.serial], ["Location", placeOf(m)], ["Status", <Badge v={m.state} />], ["Owned", m.owned + (m.owned === "Rent" ? ` · $${m.rate}/day` : "")], ["Last PM / next PM", m.lastPm + " → " + isoD(nextPm(m))]]} />
     {!open && SUB[m.sub].powered && <div className="mt-3 flex flex-wrap gap-2 items-end"><div className="flex-1 min-w-[220px]"><Field label="Report a problem on this machine"><Sel value={prob} onChange={setProb} placeholder="-- Choose problem --" options={PROBLEMS.filter((p) => (!p.oil || SUB[m.sub].oil) && (m.type === "SG" ? !p.cut : !p.sew && (!p.cut || m.type === "CG"))).map((p) => ({ value: p.code, label: p.name }))} /></Field></div><Btn tone="red" disabled={!prob} onClick={() => { reportProblem(m.no, prob, ME.name); toast("Reported — the machine shows Waiting Repair on the dashboard"); setProb(""); }}>Report</Btn></div>}
     <div className="mt-4 text-[12px] font-bold text-slate-600 uppercase">Recent repairs</div>
     {hist.length ? hist.map((r) => <div key={r.id} className="flex flex-wrap gap-2 text-[12.5px] py-1 border-b border-slate-100"><Mono v={r.id} /><span>{fmtT(r.reportedAt)}</span><span>{PROB[r.problem]?.en}</span><Badge v={r.status} />{r.completedAt && <span>{mins(r.completedAt - r.reportedAt)} min down</span>}</div>) : <div className="text-[12.5px] text-slate-400">No repairs.</div>}
@@ -343,7 +343,7 @@ export function ScanMaintenance() {
     <Page crumbs={[["Mechanic", "/mechanic"], ["Scan Maintenance"]]} title="Scan Maintenance" km="ត្រួតពិនិត្យម៉ាស៊ីនដោយប្រើ QR">
       <Card title="Scan the machine QR"><MachineScan onFound={(x) => { setM(x); setDone({}); }} filter={(x) => SUB[x.sub].powered && x.usage !== "Scrap"} /></Card>
       {m && <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
-        <Card title="Machine"><Kv rows={[["Machine No", <Mono v={m.no} />], ["Name", SUB[m.sub].en], ["Brand / model", m.brand + " · " + m.model], ["Serial No", m.serial], ["Location", placeOf(m)], ["Maintenance freq.", "Every " + m.pmDays + " days"], ["Last PM", m.lastPm], ["Scheduled", nextPm(m).toISOString().slice(0, 10)], ["PM status", <Badge v={pmState(m)} />], ["Checklist No", m.checklist]]} /></Card>
+        <Card title="Machine"><Kv rows={[["Machine No", <Mono v={m.no} />], ["Name", SUB[m.sub].en], ["Brand / model", m.brand + " · " + m.model], ["Serial No", m.serial], ["Location", placeOf(m)], ["Maintenance freq.", "Every " + m.pmDays + " days"], ["Last PM", m.lastPm], ["Scheduled", isoD(nextPm(m))], ["PM status", <Badge v={pmState(m)} />], ["Checklist No", m.checklist]]} /></Card>
         <Card title={"Checklist — " + (cl ? cl.name : m.checklist)}>
           {cl && cl.steps.map((x, i) => <label key={i} className="flex items-center gap-2 py-1.5 text-[13.5px] border-b border-slate-100"><input type="checkbox" className="w-4 h-4" checked={!!done[i]} onChange={() => setDone((d) => ({ ...d, [i]: !d[i] }))} />{i + 1}. {x}</label>)}
           <div className="grid grid-cols-2 gap-2 mt-3"><Field label="Mechanic"><Sel value={f.mechanicId} onChange={set("mechanicId")} options={MECHANICS.map((x) => ({ value: x.id, label: x.id + " " + x.name }))} /></Field><Field label="M/C efficiency %"><Input type="number" value={f.eff} onChange={(e) => set("eff")(e.target.value)} /></Field>
@@ -374,7 +374,7 @@ export function TempLine() {
 
 // ---------- Machine Stock Take ----------
 export function StockTake() {
-  const s = useYtm(); const [f, setF] = useState({ date: new Date(today0() + 12 * 3600000).toISOString().slice(0, 10), building: "", line: "", type: "" }); const [cur, setCur] = useState(null); const [msg, setMsg] = useState(""); const [binF, setBinF] = useState("");
+  const s = useYtm(); const [f, setF] = useState({ date: isoD(today0() + 12 * 3600000), building: "", line: "", type: "" }); const [cur, setCur] = useState(null); const [msg, setMsg] = useState(""); const [binF, setBinF] = useState("");
   const live = cur && s.stockTakes.find((x) => x.id === cur);
   return (
     <Page crumbs={[["Machine Stock Take"]]} title="Machine Stock Take" km="រាប់ស្តុកម៉ាស៊ីន">

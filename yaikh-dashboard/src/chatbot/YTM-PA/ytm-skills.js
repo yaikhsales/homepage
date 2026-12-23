@@ -65,7 +65,7 @@ const SK = {
     const k = (xs) => s.machines.filter((m) => xs.includes(st.pmState(m)));
     const today = k(["Today"]), week = k(["Today", "This Week"]), month = k(["Today", "This Week", "This Month"]);
     const xs = week.sort((a, b) => st.nextPm(a) - st.nextPm(b)).map((m) => `${m.no} · ${(seed.SUB[m.sub] || {}).en || m.sub} · ${m.line} ${m.station} · PM due ${day(st.nextPm(m))}`);
-    return { text: `🗓️ **${T(lang, "pmDue", { today: today.length, week: week.length, month: month.length })}**\n${L(lang, xs, 10)}`, fn: "Routine Maintenance calendar", path: `${B}/mechanic/maintenance` };
+    return { text: `🗓️ **${T(lang, "pmDue", { today: today.length, week: week.length, month: month.length, late: k(["Late"]).length })}**\n${L(lang, xs, 10)}`, fn: "Routine Maintenance calendar", path: `${B}/mechanic/maintenance` };
   },
   async oil(lang) {
     const { st } = await load(); const s = st.getYtm(); const open = s.oil.filter((o) => o.status !== "Completed");

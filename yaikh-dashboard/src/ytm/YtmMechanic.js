@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { Printer, Plus } from "lucide-react";
-import { useYtm, useTick, mins, nextPm, pmState, placeOf, moveMachine, upsert, act, reportProblem, ME, today0, placeMachine, slotsOf } from "./ytmStore";
+import { useYtm, useTick, mins, nextPm, pmState, placeOf, moveMachine, upsert, act, reportProblem, ME, today0, isoD, placeMachine, slotsOf } from "./ytmStore";
 import { SUB, PROB, PROBLEMS, BUILDINGS, BUILDING, MECHANICS, TYPES, SUPPLIERS, FACTORIES, blocksOf } from "./ytmSeed";
 import { ShowOnLayout } from "./ytmLayout";
 import { Page, Tile, TileGrid, Card, Badge, Mono, Btn, Field, Input, Sel, Modal, Kv, Stat, DataTable, MachineScan, useToast, KM, fmtT } from "./ytmUi";
@@ -31,7 +31,7 @@ const mcCols = [
   { key: "no", label: "Machine No", render: (m) => <Mono v={m.no} /> }, { key: "name", label: "Machine Name", value: (m) => SUB[m.sub].en }, { key: "model", label: "Model No" },
   { key: "type", label: "Type" }, { key: "sub", label: "Subtype" }, { key: "state", label: "Status", render: (m) => <Badge v={m.state} /> }, { key: "brand", label: "Brand" },
   { key: "motor", label: "Motor Type" }, { key: "owned", label: "Owned Type", render: (m) => <Badge v={m.owned} /> }, { key: "asset", label: "Asset No" }, { key: "payDate", label: "Payment Date" },
-  { key: "serial", label: "Serial No" }, { key: "active", label: "Machine Status", render: (m) => <Badge v={m.active} /> }, { key: "next", label: "Next Maintenance", value: (m) => (SUB[m.sub].powered ? nextPm(m).toISOString().slice(0, 10) : "—") },
+  { key: "serial", label: "Serial No" }, { key: "active", label: "Machine Status", render: (m) => <Badge v={m.active} /> }, { key: "next", label: "Next Maintenance", value: (m) => (SUB[m.sub].powered ? isoD(nextPm(m)) : "—") },
   { key: "building", label: "Building", value: (m) => BUILDING[m.building].en }, { key: "loc", label: "Location", value: (m) => m.line + " " + m.station },
   { key: "map", label: "Layout", csv: () => "", render: (m) => <ShowOnLayout no={m.no} /> },
 ];
@@ -79,7 +79,7 @@ export function MaintenanceSchedule() {
   return <Page crumbs={[["Mechanic", "/mechanic"], ["Schedule Maintenances"]]} title="Schedule Maintenances" km="កំណត់ត្រាត្រូវថែទាំម៉ាស៊ីន" right={sw}>
     <div className="flex flex-wrap gap-2 mb-3">{tabs.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={"rounded-lg px-3 py-1.5 text-[13px] font-semibold border " + (tab === k ? "bg-[#2469df] text-white border-[#2469df]" : "bg-white border-slate-300")}>{l} <span className={"ml-1 rounded-full px-1.5 text-[11px] " + (k === "Late" ? "bg-red-500 text-white" : "bg-slate-200 text-slate-700")}>{cnt(k)}</span></button>)}</div>
     <DataTable name={"pm-schedule-" + tab} rows={rows} filters={<><Sel className="!w-44" value={b} onChange={(v) => { setB(v); setLine(""); }} placeholder="All buildings" options={BUILDINGS.map((x) => ({ value: x.id, label: x.en }))} /><Sel className="!w-36" value={line} onChange={setLine} placeholder="All lines" options={b ? BUILDING[b].lines : []} /></>}
-      cols={[{ key: "no", label: "Machine No", render: (m) => <Mono v={m.no} /> }, { key: "brand", label: "Brand" }, { key: "model", label: "Model No" }, { key: "type", label: "Type" }, { key: "sub", label: "Subtype" }, { key: "payDate", label: "Payment Date" }, { key: "owned", label: "Owned Type" }, { key: "serial", label: "Serial No" }, { key: "f", label: "Maintenance Freq.", value: (m) => m.pmDays + " days" }, { key: "checklist", label: "Checklist No" }, { key: "sch", label: "Schedule", value: (m) => nextPm(m).toISOString().slice(0, 10) }, { key: "st", label: "Status", render: (m) => <Badge v={pmState(m)} />, value: (m) => pmState(m) }, { key: "loc", label: "Location", value: (m) => m.line + " " + m.station },
+      cols={[{ key: "no", label: "Machine No", render: (m) => <Mono v={m.no} /> }, { key: "brand", label: "Brand" }, { key: "model", label: "Model No" }, { key: "type", label: "Type" }, { key: "sub", label: "Subtype" }, { key: "payDate", label: "Payment Date" }, { key: "owned", label: "Owned Type" }, { key: "serial", label: "Serial No" }, { key: "f", label: "Maintenance Freq.", value: (m) => m.pmDays + " days" }, { key: "checklist", label: "Checklist No" }, { key: "sch", label: "Schedule", value: (m) => isoD(nextPm(m)) }, { key: "st", label: "Status", render: (m) => <Badge v={pmState(m)} />, value: (m) => pmState(m) }, { key: "loc", label: "Location", value: (m) => m.line + " " + m.station },
         { key: "go", label: "", csv: () => "", render: (m) => <Link className="text-orange-600 font-semibold text-[12px] whitespace-nowrap" to={"/dashboard/ytm/mechanic/scan-maintenance?m=" + m.no}>Do PM →</Link> }]} />
   </Page>;
 }
@@ -127,7 +127,7 @@ export function RepairHistories() {
 
 // ---------- transfers ----------
 function FactoryForm({ kind, onDone }) {
-  const [list, setList] = useState([]); const [f, setF] = useState({ type: kind === "out" ? "Return To Owner" : "", to: "", b: "WH", truck: "", invoice: "", date: new Date(today0() + 12 * 3600000).toISOString().slice(0, 10), ret: "", remark: "", cond: "Good" }); const [toast, toastNode] = useToast();
+  const [list, setList] = useState([]); const [f, setF] = useState({ type: kind === "out" ? "Return To Owner" : "", to: "", b: "WH", truck: "", invoice: "", date: isoD(today0() + 12 * 3600000), ret: "", remark: "", cond: "Good" }); const [toast, toastNode] = useToast();
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e && e.target ? e.target.value : e }));
   const ok = list.length && f.invoice && (kind === "out" ? f.to && f.type : f.to);
   const save = () => act((st) => {
@@ -178,7 +178,7 @@ export const MoveMachines = () => <Page crumbs={[["Mechanic", "/mechanic"], ["Mo
 
 // ---------- invoices ----------
 export function Invoices() {
-  const s = useYtm(); const [open, setOpen] = useState(false); const [sel, setSel] = useState(null); const [f, setF] = useState({ invoice: "", supplier: SUPPLIERS[0].name, date: new Date(today0() + 12 * 3600000).toISOString().slice(0, 10), machines: "", amount: "" });
+  const s = useYtm(); const [open, setOpen] = useState(false); const [sel, setSel] = useState(null); const [f, setF] = useState({ invoice: "", supplier: SUPPLIERS[0].name, date: isoD(today0() + 12 * 3600000), machines: "", amount: "" });
   return <Page crumbs={[["Mechanic", "/mechanic"], ["Machine Invoices"]]} title="Machine Invoices" km="វិក្កយបត្ររបស់ម៉ាស៊ីន">
     <DataTable name="machine-invoices" rows={s.invoices} onRow={setSel} toolbar={<Btn tone="orange" onClick={() => setOpen(true)}><Plus size={14} /> Create Invoice</Btn>} cols={[{ key: "n", label: "No", value: (r) => s.invoices.indexOf(r) + 1 }, { key: "invoice", label: "Invoice No" }, { key: "supplier", label: "Supplier" }, { key: "date", label: "Invoice Date" }, { key: "amount", label: "Total Amount", right: true, value: (r) => "$" + r.amount.toLocaleString() }, { key: "m", label: "Machines", right: true, value: (r) => r.machines.length }, { key: "receipts", label: "Receipts", right: true }]} />
     <Modal open={!!sel} onClose={() => setSel(null)} title={sel ? "Invoice " + sel.invoice : ""}>{sel && <><Kv rows={[["Supplier", sel.supplier], ["Date", sel.date], ["Amount", "$" + sel.amount.toLocaleString()], ["Receipts", sel.receipts]]} /><div className="mt-3 flex flex-wrap gap-1.5">{sel.machines.map((no) => <span key={no} className="rounded bg-slate-100 px-2 py-1 font-mono text-[12px]">{no}</span>)}</div></>}</Modal>
@@ -240,7 +240,7 @@ export function Evaluation() {
   </Page>;
 }
 export function MachineSale() {
-  const s = useYtm(); const [list, setList] = useState([]); const [f, setF] = useState({ invoice: "", buyer: SUPPLIERS[0].name, date: new Date(today0() + 12 * 3600000).toISOString().slice(0, 10), unit: "50", status: "Unpaid", note: "" }); const [tab, setTab] = useState("new"); const [toast, toastNode] = useToast();
+  const s = useYtm(); const [list, setList] = useState([]); const [f, setF] = useState({ invoice: "", buyer: SUPPLIERS[0].name, date: isoD(today0() + 12 * 3600000), unit: "50", status: "Unpaid", note: "" }); const [tab, setTab] = useState("new"); const [toast, toastNode] = useToast();
   return <Page crumbs={[["Mechanic", "/mechanic"], ["Machine Sale"]]} title="Machine Sale" km="លក់ម៉ាស៊ីន">
     <div className="flex gap-2 mb-3">{[["new", "Process Machine Sale"], ["hist", "Sales Records & History"]].map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={"rounded-lg px-3 py-1.5 text-[13px] font-semibold border " + (tab === k ? "bg-[#2469df] text-white border-[#2469df]" : "bg-white border-slate-300")}>{l}</button>)}</div>
     {tab === "new" ? <Card title="Process Machine Sale"><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

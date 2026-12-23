@@ -194,9 +194,10 @@ export function MachineMgmtHub() {
   const reqOpen = mm.mreqs.filter((r) => r.status !== "Done").length; const lowSp = mm.spares.filter((p) => p.qty < p.min).length;
   const lowNd = mm.needleStock.filter((p) => p.qty < p.min).length; const quarantine = mm.issues.filter((x) => x.status === "Quarantine").length;
   const prOpen = mm.prs.filter((p) => !["Received", "Rejected"].includes(p.status)).length;
-  const inLine = s.machines.filter((m) => m.usage === "In Used").length;
+  // same count as the TV board (sewing lines of Building A · B · C), so the hub and the board agree
+  const inLine = s.machines.filter((m) => ["A", "B", "C"].includes(m.building) && ((BUILDINGS.find((b) => b.id === m.building) || {}).lines || []).includes(m.line)).length;
   const NOTE = {
-    "/machine-board": [`${inLine} machines on lines · ${s.bins.length} bins`, 0], "/machine-request": [`${reqOpen} open requests`, reqOpen],
+    "/machine-board": [`${inLine} machines on sewing lines · ${s.bins.length} bins`, 0], "/machine-request": [`${reqOpen} open requests`, reqOpen],
     "/mechanic/repair": [`${open.length} machines down now`, open.length], "/mechanic/maintenance": [`${pmDue} PM due today / late`, pmDue],
     "/needle-control": [`${mm.issues.filter((x) => isToday(x.at)).length} needles issued today`, quarantine + lowNd], "/spare-parts": [`${lowSp} parts below minimum`, lowSp],
     "/purchase": [`${prOpen} purchase requests open`, prOpen], "/administration": ["Blocks & bins · machine types · users", 0],

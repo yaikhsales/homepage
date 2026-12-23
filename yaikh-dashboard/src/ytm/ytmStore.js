@@ -56,6 +56,7 @@ export function useTick(ms = 1000) {
 // ---------- derived ----------
 const DAY = 864e5;
 export const today0 = () => new Date(dayKey() + "T00:00:00").getTime();
+export const isoD = (t) => { const x = new Date(t); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); }; // local calendar day (toISOString gives yesterday east of UTC)
 export const nextPm = (m) => new Date(new Date(m.lastPm + "T00:00:00").getTime() + m.pmDays * DAY);
 export const pmState = (m) => {
   if (!SUB[m.sub].powered || m.usage === "Scrap") return "—";
@@ -92,8 +93,8 @@ function ytmItemsRaw(topic) {
   const tk = (r) => ({ no: r.id, title: r.machine, description: `${(PROB[r.problem] || {}).en} · ${r.line} ${r.station} · ${r.status} ${mins(now - r.reportedAt)} min · reported by ${r.reporter}${r.mechanic ? " · mechanic " + r.mechanic : ""}`, status: r.status, by: r.reporter, at: r.reportedAt });
   if (topic === "Machine downtime") return s.repairs.filter((r) => r.status !== "Completed").map(tk);
   if (topic === "Repair queue") return s.repairs.filter((r) => r.status === "Waiting Repair").map(tk);
-  if (topic === "Maintenance schedule") return s.machines.filter((m) => ["Today", "This Week"].includes(pmState(m))).map((m) => ({ no: m.no, description: `${SUB[m.sub].en} · ${m.line} ${m.station} · PM due ${nextPm(m).toISOString().slice(0, 10)} (${pmState(m)})`, status: pmState(m) }));
-  if (topic === "Late maintenance alerts") return s.machines.filter((m) => pmState(m) === "Late").map((m) => ({ no: m.no, description: `${SUB[m.sub].en} · ${m.line} ${m.station} · PM was due ${nextPm(m).toISOString().slice(0, 10)}, ${Math.round((today0() - nextPm(m).getTime()) / DAY)} days late`, status: "Late" }));
+  if (topic === "Maintenance schedule") return s.machines.filter((m) => ["Today", "This Week"].includes(pmState(m))).map((m) => ({ no: m.no, description: `${SUB[m.sub].en} · ${m.line} ${m.station} · PM due ${isoD(nextPm(m))} (${pmState(m)})`, status: pmState(m) }));
+  if (topic === "Late maintenance alerts") return s.machines.filter((m) => pmState(m) === "Late").map((m) => ({ no: m.no, description: `${SUB[m.sub].en} · ${m.line} ${m.station} · PM was due ${isoD(nextPm(m))}, ${Math.round((today0() - nextPm(m).getTime()) / DAY)} days late`, status: "Late" }));
   if (topic === "Oil leak reports") return s.oil.filter((o) => o.status !== "Completed").map((o) => ({ no: o.id, title: o.machine, description: `${o.problem} · ${o.line} ${o.station} · reported by ${o.reporter}`, status: o.status }));
   return [];
 }
@@ -149,7 +150,7 @@ export function completePm(no, f) {
   return act((s) => {
     const m = s.machines.find((x) => x.no === no); if (!m) return;
     const t = Date.now(); const me = MECHANICS.find((x) => x.id === f.mechanicId) || MECHANICS[4];
-    s.maint.unshift({ id: stamp("MT"), machine: no, sub: m.sub, date: t, scheduled: nextPm(m).toISOString().slice(0, 10), mechanic: me.name, mechanicId: me.id, checklist: m.checklist, mc: f.mc, oil: SUB[m.sub].oil ? f.oil : "N/A", motor: f.motor, eff: Number(f.eff) || 98, remark: f.remark || "", building: m.building, line: m.line, station: m.station });
+    s.maint.unshift({ id: stamp("MT"), machine: no, sub: m.sub, date: t, scheduled: isoD(nextPm(m)), mechanic: me.name, mechanicId: me.id, checklist: m.checklist, mc: f.mc, oil: SUB[m.sub].oil ? f.oil : "N/A", motor: f.motor, eff: Number(f.eff) || 98, remark: f.remark || "", building: m.building, line: m.line, station: m.station });
     m.lastPm = dayKey();
   });
 }

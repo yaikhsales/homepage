@@ -105,7 +105,7 @@ export function MaintenanceCalendar({ s, base }) {
         <DataTable name={"pm-day-" + sel} rows={selItems} pageSize={10} dense empty="No maintenance scheduled for this day." cols={[
           { key: "i", label: "#", right: true },
           { key: "no", label: "Machine", value: (x) => x.m.no, render: (x) => <div><Link to={BASE + "/mechanic/machines/info?m=" + x.m.no} className="font-mono text-[12px] font-semibold text-blue-700 hover:underline">{x.m.no}</Link><div className="text-[11px] text-slate-500">SN {x.m.serial}</div></div> },
-          { key: "type", label: "Type / subtype", value: (x) => `${x.m.type} · ${(SUB[x.m.sub] || {}).en || x.m.sub}` },
+          { key: "type", label: "Type / subtype", value: (x) => `${x.m.type} · ${(SUB[x.m.sub] || {}).en || x.m.sub}`, render: (x) => { const v = `${x.m.type} · ${(SUB[x.m.sub] || {}).en || x.m.sub}`; return <span className="block max-w-[230px] truncate" title={v}>{v}</span>; } },
           { key: "loc", label: "Location", value: (x) => `${(BUILDING[x.m.building] || {}).en} · ${x.m.line} ${x.m.station}` },
           { key: "status", label: "Status", value: (x) => x.status, render: (x) => <span className={"inline-block rounded-md px-2 py-0.5 text-[11.5px] font-semibold " + TONE[x.status]}>{x.status}</span> },
           { key: "go", label: "", csv: () => "", render: (x) => (x.status === "Done" ? <span className="text-emerald-700 text-[12px] font-semibold">✓</span> : <Link className="text-orange-600 font-semibold text-[12px] whitespace-nowrap" to={BASE + "/mechanic/scan-maintenance?m=" + x.m.no}>Do PM →</Link>) },

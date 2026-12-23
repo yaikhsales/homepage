@@ -172,7 +172,7 @@ export function DataTable({ cols, rows, name = "ytm-export", onRow, filters = nu
       <div className="flex flex-wrap items-center justify-between gap-2 mt-2 text-[12px] text-slate-500">
         <span>{`Showing ${filtered.length ? page * size + 1 : 0} to ${Math.min(filtered.length, page * size + size)} of ${filtered.length} results`}</span>
         <div className="flex items-center gap-1">
-          <select value={size} onChange={(e) => setSize(Number(e.target.value))} className="rounded border border-slate-300 px-1 py-1 mr-2">{[15, 25, 50, 100].map((n) => <option key={n} value={n}>{`${n} / page`}</option>)}</select>
+          <select value={size} onChange={(e) => setSize(Number(e.target.value))} className="rounded border border-slate-300 px-1 py-1 mr-2">{[...new Set([pageSize, 15, 25, 50, 100])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{`${n} / page`}</option>)}</select>
           <Btn className="!px-2 !py-1" disabled={page === 0} onClick={() => setPage(page - 1)}>« Prev</Btn>
           <span className="px-2">{`${page + 1} / ${pages}`}</span>
           <Btn className="!px-2 !py-1" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next »</Btn>
