@@ -50,7 +50,9 @@ const FACTORY = new RegExp([
 ].join("|"), "i");
 /* Writing and language help: the subject words ("supplier", "meeting") do not make it a records question. */
 const HELP_ME = /^(please )?(can you |could you )?(help me )?(write|draft|translate|how (do|can|should) (i|we|you) (write|say|word|reply|answer|spell|translate)|what (does|is the meaning of) .*(mean|word)|what does)\b|^(សូម)?(សរសេរ|បកប្រែ)|^(请)?(帮我)?(写|翻译)|怎么(写|说)|^(viết|dịch)\b|^(isulat|isalin)\b|^(tulis|terjemah)/i;
-export const isHelpMe = (raw) => HELP_ME.test(String(raw || "").trim());
+/* School science about water ("at what temperature does water boil?") is not the factory's water record. */
+const SCIENCE = /\bwater\b.{0,12}\b(boil|freeze|evaporate)s?\b|\b(boiling|freezing|melting) (point|temperature)\b|ទឹក(ពុះ|កក|រំពុះ)|水.{0,6}(沸腾|烧开|结冰)|沸点|冰点|nước.{0,8}(sôi|đóng băng)|\b(kumukulo|nagyeyelo)\b.{0,12}\btubig\b|\btubig\b.{0,12}\b(kumukulo|nagyeyelo)\b|\bair\b.{0,8}\b(mendidih|membeku)\b/i;
+export const isHelpMe = (raw) => HELP_ME.test(String(raw || "").trim()) || SCIENCE.test(String(raw || ""));
 const CODE = /\b[A-Z]{2,}[-\s]?[A-Z]*-?\d{2,}/; // an order, style, ticket or employee code
 /** Is this a complete question that has nothing to do with the factory? When in doubt: no. */
 export function isGeneral(raw) {
@@ -59,6 +61,7 @@ export function isGeneral(raw) {
   if (PRIVATE.test(t.toLowerCase()) || MONEY.test(t.toLowerCase())) return false; // never sent as a general question
   const whole = /[\u1780-\u17FF\u4E00-\u9FFF]/.test(t) ? t.length >= 6 : t.split(/\s+/).length >= 3;
   if (!whole) return false;
+  if (SCIENCE.test(t)) return true;
   return HELP_ME.test(t) ? !/\b(list|everyone|all (the )?(staff|workers|employees))\b/i.test(t) : !FACTORY.test(t);
 }
 

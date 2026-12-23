@@ -27,7 +27,7 @@ import { KHMER_NEW_YEAR } from "../thems";
 import { useKhmerTTS } from "./useKhmerTTS";
 import BigBrainPAChats, { PA_LABEL } from "./BigBrainPAChats";
 import { m4BusyLine } from "./m4-gate";
-import { introQuestion, isSkip, introHint, introSkipped, NAME_LINE } from "./intro-question";
+import { introQuestion, introNumber, isSkip, introHint, introSkipped, NAME_LINE } from "./intro-question";
 import { Volume2, VolumeX } from "lucide-react";
 import StillThinking from "./StillThinking";
 
@@ -1443,7 +1443,7 @@ const BotVersion2 = ({
       // Number parsing: take the FIRST number token, never concatenate digits
       // ("200 workers 1500" must not become 2001500). If the boss gives TWO
       // different numbers, don't silently pick one — ask which, stay on step.
-      const numTokens = (raw.replace(/,/g, "").match(/\d{1,5}/g) || []).map((s) => parseInt(s, 10));
+      const numTokens = (raw.replace(/[០-៩]/g, (c) => c.charCodeAt(0) - 0x17e0).replace(/,/g, "").match(/\d{1,5}/g) || []).map((s) => parseInt(s, 10));
       const distinctNums = [...new Set(numTokens)];
 
       if (onboardingStep === 0) {
@@ -1451,7 +1451,7 @@ const BotVersion2 = ({
           const [a, b] = distinctNums;
           const total = distinctNums.reduce((s, x) => s + x, 0);
           setTimeout(() => setMessages(prev => [...prev, { from: "bot", text:
-            `You mentioned ${a.toLocaleString()} and ${b.toLocaleString()} — is ${a.toLocaleString()} your office staff and ${b.toLocaleString()} your floor? Or should I take the total as ~${total.toLocaleString()}? One number is all I need.`,
+            introNumber("twoWorkers", introL, a.toLocaleString(), b.toLocaleString(), total.toLocaleString()),
           }]), 400);
           return; // wait for a clean number, don't advance
         }
@@ -1459,7 +1459,7 @@ const BotVersion2 = ({
         if (!Number.isFinite(n) || n <= 0) {
           // No number in the reply — never invent one, never advance.
           setTimeout(() => setMessages(prev => [...prev, { from: "bot", text:
-            "I couldn't catch a number there. Roughly how big is the floor — a hundred? A thousand? More? Just a rough count is fine.",
+            introNumber("noWorkers", introL),
           }]), 400);
           return;
         }
@@ -1468,7 +1468,7 @@ const BotVersion2 = ({
         if (distinctNums.length > 1) {
           const [a, b] = distinctNums;
           setTimeout(() => setMessages(prev => [...prev, { from: "bot", text:
-            `You said ${a} and ${b} — how many lines are actually moving most days? One number is all I need.`,
+            introNumber("twoLines", introL, a, b),
           }]), 400);
           return; // wait for a clean number, don't advance
         }
@@ -1476,7 +1476,7 @@ const BotVersion2 = ({
         if (!Number.isFinite(n) || n <= 0) {
           // No number — ask, don't guess a line count.
           setTimeout(() => setMessages(prev => [...prev, { from: "bot", text:
-            "How many lines is that in numbers — two? three? more? One number is all I need.",
+            introNumber("noLines", introL),
           }]), 400);
           return;
         }

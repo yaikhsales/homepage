@@ -48,3 +48,39 @@ const SKIPPED = {
 };
 export const introHint = (lang) => HINT[lang] || HINT.en;
 export const introSkipped = (lang) => SKIPPED[lang] || SKIPPED.en;
+/* The setup steps' "which number?" lines. */
+const NUM = {
+  noWorkers: {
+    en: "I couldn't catch a number there. Roughly how big is the floor — a hundred? A thousand? More? Just a rough count is fine.",
+    km: "ខ្ញុំមិនទាន់ឃើញចំនួនទេ។ កន្លែងផលិតមានប្រហែលប៉ុន្មាននាក់ — មួយរយ? មួយពាន់? ឬច្រើនជាងនេះ? ប្រាប់ប្រហែលក៏បាន។",
+    zh: "我没看到数字。车间大概多少人 — 一百？一千？还是更多？大概的数就行。",
+    vi: "Tôi chưa thấy con số nào. Xưởng khoảng bao nhiêu người — một trăm? Một nghìn? Hơn nữa? Con số ước chừng là được.",
+    tl: "Wala akong nakitang numero. Mga ilan ang tao sa floor — isang daan? Isang libo? Higit pa? Tantiya lang ay ayos na.",
+    ms: "Saya tidak nampak nombor. Lebih kurang berapa orang di lantai pengeluaran — seratus? Seribu? Lebih? Anggaran pun boleh.",
+  },
+  twoWorkers: {
+    en: (a, b, t) => `You mentioned ${a} and ${b} — is ${a} your office staff and ${b} your floor? Or should I take the total as ~${t}? One number is all I need.`,
+    km: (a, b, t) => `អ្នកបាននិយាយ ${a} និង ${b} — តើ ${a} ជាបុគ្គលិកការិយាល័យ ហើយ ${b} ជាកម្មករផលិតមែនទេ? ឬយកសរុបប្រហែល ${t}? ខ្ញុំត្រូវការតែចំនួនមួយ។`,
+    zh: (a, b, t) => `您提到 ${a} 和 ${b} — ${a} 是办公室人员、${b} 是车间工人吗？还是按总数约 ${t} 算？给我一个数字就行。`,
+    vi: (a, b, t) => `Bạn nói ${a} và ${b} — ${a} là nhân viên văn phòng và ${b} là công nhân xưởng? Hay lấy tổng khoảng ${t}? Tôi chỉ cần một con số.`,
+    tl: (a, b, t) => `Nabanggit mo ang ${a} at ${b} — ${a} ba ang nasa opisina at ${b} ang nasa floor? O kunin ko ang kabuuang ~${t}? Isang numero lang ang kailangan ko.`,
+    ms: (a, b, t) => `Anda sebut ${a} dan ${b} — adakah ${a} staf pejabat dan ${b} pekerja lantai? Atau ambil jumlah ~${t}? Saya perlukan satu nombor sahaja.`,
+  },
+  noLines: {
+    en: "How many lines is that in numbers — two? three? more? One number is all I need.",
+    km: "គិតជាលេខ មានប៉ុន្មានខ្សែ — ពីរ? បី? ឬច្រើនជាងនេះ? ខ្ញុំត្រូវការតែចំនួនមួយ។",
+    zh: "具体是几条线 — 两条？三条？还是更多？给我一个数字就行。",
+    vi: "Tính bằng số thì bao nhiêu chuyền — hai? ba? hơn nữa? Tôi chỉ cần một con số.",
+    tl: "Ilang linya iyon sa numero — dalawa? tatlo? higit pa? Isang numero lang ang kailangan ko.",
+    ms: "Berapa barisan dalam angka — dua? tiga? lebih? Saya perlukan satu nombor sahaja.",
+  },
+  twoLines: {
+    en: (a, b) => `You said ${a} and ${b} — how many lines are actually moving most days? One number is all I need.`,
+    km: (a, b) => `អ្នកបាននិយាយ ${a} និង ${b} — តាមធម្មតាមានខ្សែប៉ុន្មានដំណើរការ? ខ្ញុំត្រូវការតែចំនួនមួយ។`,
+    zh: (a, b) => `您说了 ${a} 和 ${b} — 平时实际开几条线？给我一个数字就行。`,
+    vi: (a, b) => `Bạn nói ${a} và ${b} — thường ngày thực tế chạy bao nhiêu chuyền? Tôi chỉ cần một con số.`,
+    tl: (a, b) => `Sinabi mong ${a} at ${b} — ilang linya ang talagang tumatakbo sa karaniwang araw? Isang numero lang ang kailangan ko.`,
+    ms: (a, b) => `Anda kata ${a} dan ${b} — berapa barisan yang benar-benar berjalan pada hari biasa? Saya perlukan satu nombor sahaja.`,
+  },
+};
+export const introNumber = (k, lang, ...v) => { const x = NUM[k][lang] || NUM[k].en; return typeof x === "function" ? x(...v) : x; };

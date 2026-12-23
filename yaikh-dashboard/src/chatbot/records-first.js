@@ -114,7 +114,7 @@ export async function recordsAnswer(message, history = [], opts = {}) {
   const parts = pas.map(() => "");
   const show = () => { const x = parts.filter(Boolean); if (x.length && opts.onFast) opts.onFast(x.join("\n\n"), pas.filter((_, i) => parts[i])); };
   const answers = await Promise.all(pas.map(async (slug, i) => {
-    const r = await capped(askPa(slug, raw, history, lang, { skillOnly: true, onFast: (x) => { parts[i] = x; show(); } }), 15000);
+    const r = await capped(askPa(slug, raw, history, lang, { skillOnly: true, onFast: (x) => { parts[i] = x; show(); } }), 25000); // a slow read is still cheaper than an M4 job
     if (r?.text) { parts[i] = r.text; if (pas.length > 1) show(); return r; }
     return parts[i] ? { text: parts[i], source: "template" } : null; // the wording was slow: our template stays
   }));
