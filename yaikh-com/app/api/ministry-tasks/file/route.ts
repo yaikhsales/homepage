@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     const s = (k: string) => String(form.get(k) || "").trim().slice(0, 60);
     const doc = s("doc"), def = Object.prototype.hasOwnProperty.call(MENU.docs, doc) ? MENU.docs[doc] : null;
     if (!def) return bad("Pick the document.");
-    const expires = s("expires_on");
+    const expires = def.from ? "" : s("expires_on"); // from: the date is kept on the foreigner / contract record
     if (expires && (!/^\d{4}-\d{2}-\d{2}$/.test(expires) || Number.isNaN(Date.parse(expires)))) return bad("Enter a correct expiry date.");
     const file = form.get("file");
     if (!(file instanceof File) || !file.size || file.size > MAX) return bad("Pick a file no larger than 5 MB.");

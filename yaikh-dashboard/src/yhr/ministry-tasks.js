@@ -36,6 +36,9 @@ const OPEN = ["Not started", "Preparing", "Rejected"];
 const DEPTS = ["Cutting", "Sewing", "Finishing", "QC", "Warehouse", "Shipping", "Maintenance", "Office"];
 const norm = (s) => String(s || "").normalize("NFC").replace(/\u200b/g, "").toLowerCase();
 
+/** Dates HR keeps on the Visa and Work Permit page and in the contracts. They are read from there, never typed again here. */
+const DATES = { passport: { km: "លិខិតឆ្លងដែន", en: "Passport" }, visa: { km: "ទិដ្ឋាការ", en: "Visa" }, work_permit: { km: "ប័ណ្ណការងារ", en: "Work permit" }, contract: { km: "កិច្ចសន្យាការងារ", en: "Contract" } };
+
 const Status = ({ s }) => <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-bold whitespace-nowrap ${ST[s] || ST["Not started"]}`}>{s}</span>;
 const NeedsChecking = () => <span className="inline-flex items-center gap-1 rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[11px] font-bold text-amber-800 whitespace-nowrap"><AlertTriangle size={11} /> <span>Needs checking</span></span>;
 /** Khmer name first, simple English under it. In Khmer only the Khmer name shows. */
@@ -235,7 +238,7 @@ function HomeView({ data, taskBy, recBy, personBy, showKm, hr, setOpen, menu }) 
   const lists = [
     { key: "todo", title: "To do this week", km: "ត្រូវធ្វើសប្ដាហ៍នេះ", icon: Clock, tone: "text-rose-700", none: "Nothing to do this week.", rows: todo.map((x) => ({ go: { task: x.task, record: x.record }, x: taskBy[x.task], sub: recBy[x.record]?.label, date: x.due_on, days: x.days })) },
     { key: "missing", title: "Missing documents", km: "ឯកសារខ្វះ", icon: FileWarning, tone: "text-amber-700", none: "No missing documents.", rows: missing.map((x) => ({ go: { task: x.task, record: x.record }, x: menu.docs[x.doc], person: who(x.employee), hidden: !!x.employee && !hr, task: taskBy[x.task], expired: x.expired })) },
-    { key: "expiring", title: "Expiring soon", km: "ជិតផុតសុពលភាព", icon: Hourglass, tone: "text-amber-700", none: "Nothing expires in the next 90 days.", rows: expiring.map((x) => ({ go: x.employee && hr && !x.record ? { employee: x.employee } : { task: x.task, record: x.record }, x: x.doc ? menu.docs[x.doc] : taskBy[x.task], person: who(x.employee), hidden: !!x.employee && !hr, sub: x.record ? recBy[x.record]?.label : "", date: x.expiry_on, days: x.days })) },
+    { key: "expiring", title: "Expiring soon", km: "ជិតផុតសុពលភាព", icon: Hourglass, tone: "text-amber-700", none: "Nothing expires in the next 90 days.", rows: expiring.map((x) => ({ go: x.employee && hr && !x.record ? { employee: x.employee } : { task: x.task, record: x.record }, x: x.kind ? DATES[x.kind] : x.doc ? menu.docs[x.doc] : taskBy[x.task], person: who(x.employee), hidden: !!x.employee && !hr, sub: x.record ? recBy[x.record]?.label : "", date: x.expiry_on, days: x.days })) },
   ];
   return <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">{lists.map((l) => <HomeList key={l.key} l={l} showKm={showKm} setOpen={setOpen} />)}</div>;
 }
@@ -372,6 +375,7 @@ function TaskWindow({ t, rec, data, menu, personBy, showKm, hr, post, setOpen, s
             {t.people && (hr ? <PeoplePicker who={t.people} nos={f.people} person={person} onAdd={(p) => { setNames((n) => ({ ...n, [p.no]: p })); setF((x) => ({ ...x, people: [...x.people, p.no] })); }} onDrop={(no) => setF((x) => ({ ...x, people: x.people.filter((y) => y !== no) }))} openProfile={(no) => leave(() => setOpen({ employee: no, back: { task: t.key, record: r?.id || null } }))} />
               : <div><Head>Employees</Head><p className="text-sm text-slate-600"><b data-no-i18n>{r?.people_count || 0}</b> <span>employees</span></p></div>)}
             <div><Head>Required documents</Head>
+              {!t.docs.length && !t.no_docs && <div className="mb-2"><NeedsChecking /></div>}
               {t.no_docs && <p className="text-sm text-slate-700 flex items-start gap-2 mb-2"><span className="flex-1">{t.no_docs.text}</span><Source id={t.no_docs.src} menu={menu} /></p>}
               <div className="space-y-2">
                 {[...t.docs, ["receipt", "own"]].map(([d, src]) => {
@@ -380,7 +384,7 @@ function TaskWindow({ t, rec, data, menu, personBy, showKm, hr, post, setOpen, s
                   return <div key={d} className="rounded-lg border border-slate-200 p-2.5">
                     <div className="flex items-start gap-2"><div className="flex-1 min-w-0"><Name x={def} showKm={showKm} /></div>{src !== "own" && <Source id={src} menu={menu} />}</div>
                     {hr && def.scope === "employee" && !who.length && <p className="text-xs text-slate-500 mt-1.5">Add the employees first. Each file is kept in the employee profile.</p>}
-                    {hr && who.map((no) => <DocLine key={no || "x"} who={no ? person(no).name_en : null} row={fileOf(d, no)} today={data.today} ready={def.scope !== "task" || !!r} optional={def.optional} onUpload={() => setUp({ doc: d, employee: no, record: r?.id })} onView={(v) => setView(v)} setToast={setToast} />)}
+                    {hr && who.map((no) => <DocLine key={no || "x"} who={no ? person(no).name_en : null} row={fileOf(d, no)} until={def.from ? data.dates.find((x) => x.no === no && x.kind === def.from)?.on || null : undefined} today={data.today} ready={def.scope !== "task" || !!r} optional={def.optional} onUpload={() => setUp({ doc: d, employee: no, record: r?.id })} onView={(v) => setView(v)} setToast={setToast} />)}
                   </div>;
                 })}
               </div></div>
@@ -416,17 +420,18 @@ function PeoplePicker({ who, nos, person, onAdd, onDrop, openProfile }) {
   );
 }
 
-function DocLine({ who, row, today, ready, optional, onUpload, onView, setToast }) {
+function DocLine({ who, row, today, ready, optional, onUpload, onView, setToast, until }) {
   const [old, setOld] = useState(false);
   const vs = row?.versions || [], v = vs[vs.length - 1];
-  const gone = v?.expires_on && v.expires_on < today;
+  const ends = until !== undefined ? until : v?.expires_on;
+  const gone = !!v && !!ends && ends < today;
   const save = (x) => openBlob(x, true).catch((e) => setToast(e.message));
   return (
     <div className="mt-2 pt-2 border-t border-slate-100 first:border-0">
       <div className="flex flex-wrap items-center gap-1.5">
         <div className="min-w-0 flex-1 basis-40 text-xs">
           {who && <div className="font-bold text-slate-800" data-no-i18n>{who}</div>}
-          {v ? <div className="text-slate-600 flex flex-wrap items-center gap-x-1.5"><CheckCircle2 size={12} className={gone ? "text-rose-600" : "text-emerald-600"} /><span className="break-all" data-no-i18n>{v.name}</span>{v.expires_on && <span className={gone ? "text-rose-700 font-bold" : ""}><span>{gone ? "Expired on" : "Expires on"}</span> <span data-no-i18n>{fmt(v.expires_on)}</span></span>}</div>
+          {v ? <div className="text-slate-600 flex flex-wrap items-center gap-x-1.5"><CheckCircle2 size={12} className={gone ? "text-rose-600" : "text-emerald-600"} /><span className="break-all" data-no-i18n>{v.name}</span>{ends && <span className={gone ? "text-rose-700 font-bold" : ""}><span>{gone ? "Expired on" : "Expires on"}</span> <span data-no-i18n>{fmt(ends)}</span></span>}</div>
             : <div className={optional ? "text-slate-500" : "text-amber-800 font-bold"}>{optional ? "No file yet" : "Missing"}</div>}
         </div>
         {v && <button onClick={() => onView(v)} className={small}><Eye size={13} /> <span>View</span></button>}
@@ -463,7 +468,8 @@ function UploadWindow({ up, menu, name, showKm, onClose, onDone }) {
         <Name x={def} showKm={showKm} />{name && <div className="text-sm text-slate-700 flex items-center gap-1"><User size={13} /> <span data-no-i18n>{name}</span></div>}
         <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800 font-bold">Do not upload a real ID card, passport, health result or company document. This is a public demo. Use a sample file.</div>
         <Lab l="File (PDF, JPG, PNG, DOCX or XLSX, up to 5 MB)"><input type="file" accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx" onChange={(e) => { setFile(e.target.files?.[0] || null); setMsg(""); }} className="block w-full text-sm" /></Lab>
-        {def.expires && <Lab l="Expiry date on the document"><input type="date" value={exp} onChange={(e) => setExp(e.target.value)} className={inp} /></Lab>}
+        {def.from && <p className="text-xs text-slate-600">The expiry date comes from the employee record, so you do not enter it here.</p>}
+        {def.expires && !def.from && <Lab l="Expiry date on the document"><input type="date" value={exp} onChange={(e) => setExp(e.target.value)} className={inp} /></Lab>}
         {def.scope !== "task" && <p className="text-xs text-slate-500">The file is stored once and used in every task that needs it. The older version is kept.</p>}
         {msg && <p className="text-sm font-bold text-rose-700" role="alert">{msg}</p>}
       </div>
@@ -508,7 +514,10 @@ function EmployeeProfile({ no, menu, data, taskBy, showKm, setToast, setOpen, re
         {x && <>
           <p className="text-xs text-slate-500">One profile for all ministry systems. The details come from the employee list, so they are entered once.</p>
           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">{[["Employee number", x.no], ["Position", x.position], ["Department", x.section], ["Line", x.line], ["Nationality", x.nationality], ["Start date", fmt(x.hire_date)]].map(([l, v]) => <div key={l}><dt className="text-xs font-bold text-slate-500">{l}</dt><dd className="text-slate-800" data-no-i18n>{v || "—"}</dd></div>)}</dl>
-          <div><Head>Documents</Head><div className="grid grid-cols-1 lg:grid-cols-2 gap-2">{docs.map(([k, d]) => <div key={k} className="rounded-lg border border-slate-200 p-2.5"><Name x={d} showKm={showKm} /><DocLine row={p.files.find((f) => f.doc === k)} today={data.today} ready optional={false} onUpload={() => setUp({ doc: k, employee: no })} onView={setView} setToast={setToast} /></div>)}</div></div>
+          {!!p.dates.length && <div><Head>Expiry dates</Head>
+            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">{p.dates.map((y) => <div key={y.kind}><dt><Name x={DATES[y.kind]} showKm={showKm} /></dt><dd className={y.on < data.today ? "text-rose-700 font-bold" : "text-slate-800"} data-no-i18n>{fmt(y.on)}</dd></div>)}</dl>
+            <a href="/experience/dashboard/visa-work-permit" className="inline-flex items-center gap-1 mt-2 text-xs font-bold text-lime-700 hover:underline"><ChevronRight size={12} /> <span>Change the dates in Visa and Work Permit</span></a></div>}
+          <div><Head>Documents</Head><div className="grid grid-cols-1 lg:grid-cols-2 gap-2">{docs.map(([k, d]) => <div key={k} className="rounded-lg border border-slate-200 p-2.5"><Name x={d} showKm={showKm} /><DocLine row={p.files.find((f) => f.doc === k)} until={d.from ? p.dates.find((y) => y.kind === d.from)?.on || null : undefined} today={data.today} ready optional={false} onUpload={() => setUp({ doc: k, employee: no })} onView={setView} setToast={setToast} /></div>)}</div></div>
           <div><Head>Tasks for this employee</Head>{mine.length ? <div className="space-y-1.5">{mine.map((r) => <button key={r.id} onClick={() => setOpen({ task: r.task, record: r.id })} className="w-full text-left rounded-lg border border-slate-200 px-3 py-2 hover:bg-slate-50 flex items-center gap-2"><Users size={14} className="text-slate-400" /><div className="flex-1 min-w-0"><Name x={taskBy[r.task]} showKm={showKm} /></div><Status s={r.status} /></button>)}</div> : <p className="text-sm text-slate-500">No tasks yet.</p>}</div>
         </>}
       </div>

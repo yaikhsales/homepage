@@ -565,6 +565,8 @@ export async function routeSkill(raw, ctx = {}) {
   const mk = ministryKind(t, ctx.page);
   if (mk) { const r = await run("ministry-tasks", () => ministrySkill(raw, mk)); if (r) return r; }
   if (!/fwcms|lacms/.test(t) && (W.hch.test(t) || (W.hchWeak.test(t) && !/visa|passport|permit|contract|evaluat|payroll|payslip|salary|leave|probation|nssf/.test(t)))) return run("compliance-hub", () => complianceHubSkill(c));
+  if (/fwcms/.test(t)) return run("fwcms", () => ministrySkill(raw, "all"));
+  if (/\bquota\b/.test(t)) return run("fwcms", () => ministrySkill(raw, "status"));
   if (W.fwcms.test(t)) return run("fwcms", () => govSkill(c, "fwcms"));
   if (W.lacms.test(t)) return run("lacms", () => ministrySkill(raw, "all"));
   if (W.nssf.test(t)) return run("nssf", () => nssfSkill(c));

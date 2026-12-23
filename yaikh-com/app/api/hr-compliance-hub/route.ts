@@ -89,7 +89,8 @@ function seed(today: string): Rec[] {
     doc_ref: `SAMPLE-****${String(1000 + i * 37).slice(-4)}`, expiry: d(Number(days)), sample: true,
   }));
   // Ministry systems with a live Ministry Tasks tab have their dates on the tasks, so no separate sample deadline for them.
-  return [...legalDocs(), ...deadlines.filter((r) => !LIVE.includes(r.system)), ...expiries];
+  // With FWCMS live, the tracker shows the dates of the demo's own foreign workers instead of the made-up rows.
+  return [...legalDocs(), ...deadlines.filter((r) => !LIVE.includes(r.system)), ...(LIVE.includes("FWCMS") ? [] : expiries)];
 }
 
 /** Version 1 → 2 and later: back up every record, refresh the researched documents, take out the old sample documents.

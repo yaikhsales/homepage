@@ -13,10 +13,11 @@
 import { NextResponse } from "next/server";
 import type { Db } from "mongodb";
 import { getDb } from "@/lib/mongo";
-import { todayPP } from "@/lib/contracts";
+import { CONTRACTS, todayPP } from "@/lib/contracts";
+import { FOREIGNERS, type Foreigner } from "@/lib/hr-visas";
 import { PERMITS } from "@/lib/hr-permits";
 import {
-  MENU, MT, MT_BACKUPS, MT_FILES, STATUS, TASK, WORKFORCE, ensureMinistry, fileOf, homeOf, keepOriginal, loadAll, missingOf, nextId, permitFields, publicMenu,
+  LIVE, MENU, MT, MT_BACKUPS, MT_FILES, STATUS, TASK, WORKFORCE, ensureMinistry, fileOf, foreignDates, homeOf, keepOriginal, loadAll, missingOf, nextId, permitFields, publicMenu,
   recOfPermit, resetMinistry, roleOf, stepText, systemOf, viewRec, type All, type FileRow, type PermitDoc, type Person, type Rec, type Role, type Status,
 } from "@/lib/ministry-tasks";
 import { dropBytes } from "@/lib/ministry-files";
@@ -39,7 +40,7 @@ function payload(a: All, role: Role) {
     today: a.today, role, menu: publicMenu(),
     records: a.recs.map((r) => viewRec(r, role)),
     home: hr ? home : { todo: home.todo, missing: home.missing.map((m) => ({ ...m, employee: m.employee ? "hidden" : null })), expiring: home.expiring.map((m) => ({ ...m, employee: m.employee ? "hidden" : null })) },
-    people: hr ? a.people : [], files: hr ? a.files : [],
+    people: hr ? a.people : [], dates: hr ? a.dates : [], files: hr ? a.files : [],
     runs: hr ? a.jobs.map((j) => ({ no: j.no, portal: j.portal, command: j.command, status: j.status, at: j.createdAt, receipt: j.result?.receipt || "", note: j.result?.error || j.result?.note || "", people: (j.items || []).length })) : [],
   };
 }
@@ -65,7 +66,10 @@ export async function GET(req: Request) {
       if (!person) return bad("Employee not found.", 404);
       await ensureMinistry(db);
       const files = await db.collection(MT_FILES).find({ kind: "employee", owner: no }, { projection: { _id: 0 } }).toArray();
-      return ok({ person, files });
+      const dates = person.nationality === "KH" || !LIVE.includes("FWCMS") ? [] : foreignDates(
+        (await db.collection(FOREIGNERS).find({ employee_no: no }).toArray()) as unknown as Foreigner[],
+        (await db.collection(CONTRACTS).find({ employee_no: no }, { projection: { employee_no: 1, end: 1 } }).toArray()) as unknown as { employee_no: string; end: string | null }[]);
+      return ok({ person, files, dates });
     }
     return ok(payload(await loadAll(db), role));
   } catch { return bad("Could not load the ministry tasks. Try again.", 503); }
@@ -205,7 +209,8 @@ function exportSheets(a: All, role: Role, ids: string[]) {
         rows: line.map(({ r, p }) => [r.id, TASK[r.task].en, p!.no, p!.name_en, p!.name_kh, p!.position, p!.section, p!.line, ...docs.map((d) => {
           if (!TASK[r.task].docs.some(([x]) => x === d)) return "";
           const f = fileOf(a.files, d, r.id, p!.no); const v = f?.versions[f.versions.length - 1];
-          return v ? (v.expires_on ? `On file, expires ${v.expires_on}` : "On file") : "Missing";
+          const kind = MENU.docs[d].from, until = kind ? a.dates.find((x) => x.no === p!.no && x.kind === kind)?.on : v?.expires_on;
+          return v ? (until ? `On file, expires ${until}` : "On file") : "Missing";
         })]),
       });
     }

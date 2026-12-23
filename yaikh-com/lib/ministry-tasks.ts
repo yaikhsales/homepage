@@ -8,6 +8,8 @@
  *   ministry_tasks          every other request
  *   workforce_master        the only employee list; a request keeps employee numbers, never names
  *   ministry_file_index     one row per document of one employee / the company / one request, with all its versions
+ *   hr_foreigners, contracts  passport, visa, work permit card and contract dates of foreign workers are READ from there (Visa and Work Permit
+ *                           page, Contracts page). They are never typed again here.
  *   gov_agent_jobs          the old simulated agent runs, shown as history of the matching task (read only)
  *   Deadline Calendar and Expiry Tracker rows are worked out from the task on every read (linkedRows), never stored.
  *
@@ -19,17 +21,19 @@ import type { Db } from "mongodb";
 import menuJson from "@/lib/ministry-menu.json";
 import lawsJson from "@/lib/hr-legal-docs.json";
 import { PERMITS, addDays, daysBetween, type Permit } from "@/lib/hr-permits";
-import { todayPP } from "@/lib/contracts";
+import { CONTRACTS, todayPP } from "@/lib/contracts";
+import { FOREIGNERS, ensureVisaSeed, type Foreigner } from "@/lib/hr-visas";
 import { dropBytes, putBytes } from "@/lib/ministry-files";
 
 export type Src = string | null;
+export type DateKind = "passport" | "visa" | "work_permit" | "contract";
 export type Fact = { text: string; src: Src } | null;
 export type TaskDef = {
   key: string; group: string; km: string; en: string; src: Src; steps: [string, Src][]; docs: [string, Src][]; no_docs?: Fact;
   fee: Fact; time: Fact; valid: Fact; deadline: Fact; laws: string[]; permit_type?: string; permits?: string[]; people?: "all" | "khmer" | "foreign";
   health?: boolean; scope_form?: boolean; km_src?: Src; agent?: string[];
 };
-export type DocDef = { scope: "employee" | "company" | "task"; km: string; en: string; health?: boolean; expires?: boolean; optional?: boolean };
+export type DocDef = { scope: "employee" | "company" | "task"; km: string; en: string; health?: boolean; expires?: boolean; optional?: boolean; from?: DateKind }; // from: the expiry date is read from the foreigner / contract record
 type Menu = {
   checked: string; live: string[]; sources: Record<string, { label: string; url: string; checked: string }>;
   systems: Record<string, { url: string; km: string; en: string }>; docs: Record<string, DocDef>; steps: Record<string, string>;
@@ -127,9 +131,9 @@ export function samplePdf(lines: string[]): Buffer {
 
 const HR1 = "Sok Dara (HR Officer)", HR2 = "Chea Malis (HR Manager)";
 type SeedRec = Partial<Rec> & { task: string; pick?: number[]; files?: string[]; done?: number };
-const SAMPLES: Record<string, { hub: string[]; permits?: Record<string, MtPart>; pool: "KH" | "foreign"; recs: (today: string) => SeedRec[]; people: [number, string, number | null][]; company: string[] }> = {
+const SAMPLES: Record<string, { hub: string[]; dues: number[]; expiries?: boolean; permits?: Record<string, MtPart & { next_cards?: boolean }>; pool: "KH" | "foreign"; recs: (today: string) => SeedRec[]; people: [number, string, number | null][]; company: string[] }> = {
   LACMS: {
-    hub: ["LACMS"], pool: "KH",
+    hub: ["LACMS"], dues: [17], pool: "KH",
     company: ["patent", "steward_letter", "steward_minutes"],
     // [person in the pool, document, days until it expires]
     people: [[0, "id_card", null], [0, "photo", null], [0, "medical_cert", 24], [1, "id_card", null], [1, "job_letter", null], [2, "id_card", null], [3, "medical_cert", 61], [3, "id_card", null], [4, "id_card", null], [4, "job_letter", null]],
@@ -145,6 +149,18 @@ const SAMPLES: Record<string, { hub: string[]; permits?: Record<string, MtPart>;
         { task: "lacms-dayoff", label: "Two Sundays, packing (sample)", status: "Rejected", submitted_on: addDays(t, -9), start_on: addDays(t, 18), expiry_on: addDays(t, 25), due_on: addDays(t, 14), responsible: HR1, notes: "Sample: the consent letter was missing.", done: 3, files: ["request_form"] },
       ];
     },
+  },
+  FWCMS: {
+    // The 12 made-up expiry rows are replaced by the dates of the demo's own foreign workers.
+    hub: ["FWCMS"], dues: [-4, 9], expiries: true, pool: "foreign", company: [],
+    permits: { "PM-2026-025": { task: "fwcms-quota", due_on: "2026-11-30" }, "PM-2026-026": { task: "fwcms-permit", next_cards: true } },
+    people: [[0, "foreign_contract", null], [0, "passport", null], [1, "passport", null], [2, "foreign_contract", null], [2, "passport", null], [2, "photo", null], [3, "passport", null]],
+    recs: (t) => [
+      { task: "fwcms-employer", label: "", status: "Approved", submitted_on: addDays(t, -160), responsible: HR2, done: 99 },
+      { task: "fwcms-contract", label: "New foreign workers (sample)", status: "Preparing", due_on: addDays(t, 6), responsible: HR1, pick: [0, 1, 2], done: 2 },
+      { task: "fwcms-card", label: "Lost card (sample)", status: "Submitted", submitted_on: addDays(t, -5), responsible: HR1, pick: [2], done: 3 },
+      { task: "fwcms-staff", label: "", status: "Not started", responsible: HR1 },
+    ],
   },
 };
 
@@ -173,36 +189,54 @@ async function openTab(db: Db, system: string, today: string) {
   const permits = (await db.collection(PERMITS).find({}).toArray()) as unknown as PermitDoc[];
   // The sample deadlines of this ministry system are now task dates. HR's own rows (sample: false) and edited ones stay.
   const moved = before.filter((r) => r.kind === "deadline" && r.sample && !r.updated_at && s.hub.includes(String(r.system)));
-  await db.collection(MT_BACKUPS).insertOne({ at: new Date(), reason: `${system} tab opened`, hub: before.map(strip), permits: permits.map(strip), counts: { hub: before.length, permits: permits.length, moved: moved.length } });
+  const swapped = s.expiries ? before.filter((r) => r.kind === "expiry" && r.sample && !r.updated_at) : [];
+  await db.collection(MT_BACKUPS).insertOne({ at: new Date(), reason: `${system} tab opened`, hub: before.map(strip), permits: permits.map(strip), counts: { hub: before.length, permits: permits.length, moved: moved.length, replaced: swapped.length } });
   if (system === "LACMS") await db.collection("hr_permit_types").updateOne({ key: "worker-reg" }, { $set: { link: { label: "Ministry Tasks", to: "/dashboard/hr-compliance-hub?ministry=lacms" } } });
-  if (moved.length) await hub.deleteMany({ id: { $in: moved.map((r) => r.id) } });
-  await seedTab(db, system, today, moved.map((r) => String(r.due)).sort()[0]);
+  if (system === "FWCMS") {
+    await db.collection("hr_permit_types").updateMany({ key: { $in: ["foreign-quota", "work-permits"] } }, { $set: { link: { label: "Ministry Tasks", to: "/dashboard/hr-compliance-hub?ministry=fwcms" } } });
+    await ensureVisaSeed(db, today);
+  }
+  const gone = [...moved, ...swapped].map((r) => r.id);
+  if (gone.length) await hub.deleteMany({ id: { $in: gone } });
+  await seedTab(db, system, today, moved.length === s.dues.length ? moved.map((r) => String(r.due)).sort() : s.dues.map((n) => addDays(today, n)));
 }
 
-async function seedTab(db: Db, system: string, today: string, movedDue?: string) {
+async function seedTab(db: Db, system: string, today: string, dues: string[]) {
   const s = SAMPLES[system];
   if (!s) return;
   const q = s.pool === "KH" ? { status: "active", nationality: "KH" } : { status: "active", nationality: { $ne: "KH" } };
   const pool = (await db.collection(WORKFORCE).find(q, { projection: personDoc }).sort({ hire_date: -1, no: 1 }).limit(40).toArray()).map((p) => String(p.no));
   for (const r of s.recs(today)) {
     const { pick, files, done, ...rest } = r;
-    const t = TASK[r.task], id = await nextId(db, today.slice(0, 4));
+    const t = TASK[r.task];
     const doc: Rec = {
-      id, system, label: "", status: "Not started", submitted_on: null, start_on: null, expiry_on: null, due_on: null, responsible: HR1, receipt_no: "", notes: "",
-      people: (pick || []).map((i) => pool[i]).filter(Boolean), ...rest, steps_done: t.steps.slice(0, done || 0).map(([x]) => stepText(x)),
+      id: "", system, label: "", status: "Not started", submitted_on: null, start_on: null, expiry_on: null, due_on: null, responsible: HR1, receipt_no: "", notes: "",
+      people: (pick || []).map((i) => pool[i]).filter(Boolean), ...rest, ...(r.task === "fwcms-staff" ? { due_on: dues[0] || null } : {}), steps_done: t.steps.slice(0, done || 0).map(([x]) => stepText(x)),
       history: [{ at: today, by: "Sample data", action: "added" }], sample: true,
     };
-    await db.collection(MT).insertOne({ ...doc, createdAt: new Date() });
-    for (const f of files || []) await putSample(db, "task", id, f, today, null);
+    for (let i = 0; !doc.id && i < 5; i += 1) {
+      const id = await nextId(db, today.slice(0, 4));
+      try { await db.collection(MT).insertOne({ ...doc, id, createdAt: new Date() }); doc.id = id; } catch (e) { if ((e as { code?: number }).code !== 11000) throw e; } // HR saved at the same moment
+    }
+    for (const f of files || []) await putSample(db, "task", doc.id, f, today, null);
   }
   for (const [i, doc, days] of s.people) {
     if (pool[i] && !(await db.collection(MT_FILES).findOne({ kind: "employee", owner: pool[i], doc }))) await putSample(db, "employee", pool[i], doc, today, days === null ? null : addDays(today, days));
   }
   for (const doc of s.company) if (!(await db.collection(MT_FILES).findOne({ kind: "company", owner: "company", doc }))) await putSample(db, "company", "company", doc, today, null);
   // The moved LACMS sample deadline becomes the date of the open hire / leave declaration.
-  if (system === "LACMS" && movedDue) {
+  if (system === "LACMS" && dues[0]) {
     const p = (await db.collection(PERMITS).find({ type: "worker-reg", status: "draft" }).toArray())[0] as unknown as PermitDoc | undefined;
-    if (p && !p.mt?.due_on) { await keepOriginal(db, p); await db.collection(PERMITS).updateOne({ no: p.no }, { $set: { mt: { ...(p.mt || {}), task: "lacms-staff", due_on: movedDue } } }); }
+    if (p && !p.mt?.due_on) { await keepOriginal(db, p); await db.collection(PERMITS).updateOne({ no: p.no }, { $set: { mt: { ...(p.mt || {}), task: "lacms-staff", due_on: dues[0] } } }); }
+  }
+  // The permits of this tab get their date and their people; the permit record itself stays where it is.
+  for (const [no, { next_cards, ...part }] of Object.entries(s.permits || {})) {
+    const p = (await db.collection(PERMITS).findOne({ no })) as unknown as PermitDoc | null;
+    if (!p || p.mt) continue;
+    const year = Number(today.slice(0, 4)) + 1;
+    const who = next_cards ? (await db.collection(FOREIGNERS).find({ "workPermits.year": year }, { projection: { employee_no: 1 } }).toArray()).map((f) => String(f.employee_no)) : null;
+    await keepOriginal(db, p);
+    await db.collection(PERMITS).updateOne({ no }, { $set: { mt: { ...part, ...(who ? { people: who, due_on: dues[1] || null } : {}) } } });
   }
 }
 
@@ -223,10 +257,10 @@ export async function ensureMinistry(db: Db) {
       await meta.createIndex({ key: 1 }, { unique: true });
       await db.collection(MT).createIndex({ id: 1 }, { unique: true });
       await db.collection(MT_FILES).createIndex({ kind: 1, owner: 1, doc: 1 }, { unique: true });
-      try { await meta.insertOne({ key: system, started: now }); } catch { continue; }
+      try { await meta.insertOne({ key: system, started: now }); } catch { return; } // the other request also opens the next tab
     } else {
       const again = await meta.updateOne({ key: system, ready: { $ne: true }, started: { $lt: now - 120_000 } }, { $set: { started: now } });
-      if (!again.modifiedCount) continue;
+      if (!again.modifiedCount) return;
       await db.collection(MT).deleteMany({ system, sample: true });
     }
     await openTab(db, system, today);
@@ -250,25 +284,40 @@ export async function resetMinistry(db: Db) {
   await db.collection(PERMITS).deleteMany({ via: "ministry" });
   for (const o of orig) await db.collection(PERMITS).replaceOne({ no: o.no }, o.doc);
   await db.collection("ministry_permit_originals").deleteMany({});
-  for (const system of LIVE) await seedTab(db, system, today, addDays(today, 17)); // 17 days: the date the moved sample deadline had
+  for (const system of LIVE) await seedTab(db, system, today, (SAMPLES[system]?.dues || []).map((n) => addDays(today, n))); // the dates the moved sample deadlines had
 }
 
 /* ---------------------------------------------------------------- reading ---------------------------------------------------------------- */
 
+export type PersonDate = { no: string; kind: DateKind; on: string };
+/** Passport, visa, work permit card and contract end of each foreign worker: read from the records HR already keeps. */
+export function foreignDates(list: Foreigner[], contracts: { employee_no: string; end: string | null }[]): PersonDate[] {
+  return list.flatMap((f) => {
+    const card = [...(f.workPermits || [])].filter((w) => w.status === "issued" || w.status === "renewing").sort((x, y) => x.year - y.year).pop();
+    const end = contracts.find((c) => c.employee_no === f.employee_no)?.end;
+    const all: [DateKind, string | null | undefined][] = [["passport", f.passport?.expiry], ["visa", f.visas?.[f.visas.length - 1]?.to], ["work_permit", card?.to], ["contract", end]];
+    return all.filter(([, on]) => on).map(([kind, on]) => ({ no: f.employee_no, kind, on: String(on).slice(0, 10) }));
+  });
+}
+const DATE_TASK: Record<DateKind, string> = { passport: "fwcms-permit", visa: "fwcms-permit", work_permit: "fwcms-permit", contract: "fwcms-contract" };
+
 export async function loadAll(db: Db) {
   await ensureMinistry(db);
   const today = todayPP();
-  const [own, permits, files, jobs] = await Promise.all([
+  const foreign = LIVE.includes("FWCMS");
+  const [own, permits, files, jobs, abroad, contracts] = await Promise.all([
     db.collection(MT).find({}).toArray(), db.collection(PERMITS).find({}).toArray(), db.collection(MT_FILES).find({}).toArray(),
     db.collection("gov_agent_jobs").find({ portal: { $in: LIVE.map((x) => x.toLowerCase()) } }).sort({ createdAt: -1 }).limit(60).toArray(),
+    foreign ? db.collection(FOREIGNERS).find({}).toArray() : [], foreign ? db.collection(CONTRACTS).find({}, { projection: { employee_no: 1, end: 1 } }).toArray() : [],
   ]);
+  const dates = foreignDates(abroad as unknown as Foreigner[], contracts as unknown as { employee_no: string; end: string | null }[]);
   const recs: Rec[] = [
     ...own.filter((r) => TASK[String(r.task)]).map((r) => { const x = strip(r) as unknown as Rec & { createdAt?: unknown; ckey?: unknown }; delete x.createdAt; delete x.ckey; return { ...x, status: live(x.status, x.expiry_on, today), period_only: x.task === "lacms-dayoff" }; }),
     ...permits.map((p) => recOfPermit(p as unknown as PermitDoc, today)).filter(Boolean) as Rec[],
   ];
-  const nos = new Set<string>([...recs.flatMap((r) => r.people), ...files.filter((f) => f.kind === "employee").map((f) => String(f.owner))]);
+  const nos = new Set<string>([...recs.flatMap((r) => r.people), ...files.filter((f) => f.kind === "employee").map((f) => String(f.owner)), ...dates.map((d) => d.no)]);
   const people = (await db.collection(WORKFORCE).find({ no: { $in: [...nos] } }, { projection: personDoc }).toArray()) as unknown as Person[];
-  return { today, recs, files: files.map((f) => strip(f)) as unknown as FileRow[], people, jobs };
+  return { today, recs, files: files.map((f) => strip(f)) as unknown as FileRow[], people, jobs, dates };
 }
 export type All = Awaited<ReturnType<typeof loadAll>>;
 
@@ -287,14 +336,16 @@ export function missingOf(r: Rec, a: All) {
     const who: (string | undefined)[] = MENU.docs[d].scope === "employee" ? r.people : [undefined];
     return who.map((emp) => {
       const v = current(fileOf(a.files, d, r.id, emp));
-      const expired = !!v?.expires_on && v.expires_on < a.today;
+      const kind = MENU.docs[d].from;
+      const until = kind ? a.dates.find((x) => x.no === emp && x.kind === kind)?.on : v?.expires_on;
+      const expired = !!v && !!until && until < a.today;
       return !v || expired ? { record: r.id, task: r.task, doc: d, employee: emp || null, expired } : null;
     }).filter(Boolean) as { record: string; task: string; doc: string; employee: string | null; expired: boolean }[];
   });
 }
 /** Documents of employees and the company that carry an expiry date (health certificates …). */
 export function fileExpiries(a: All) {
-  return a.files.filter((f) => f.kind !== "task").map((f) => ({ f, v: current(f)! })).filter((x) => x.v?.expires_on).map(({ f, v }) => {
+  return a.files.filter((f) => f.kind !== "task" && !MENU.docs[f.doc]?.from).map((f) => ({ f, v: current(f)! })).filter((x) => x.v?.expires_on).map(({ f, v }) => {
     const task = TASKS.find((t) => t.docs.some(([d]) => d === f.doc) && (f.kind !== "employee" || t.people))?.key || TASKS[0].key;
     return { doc: f.doc, employee: f.kind === "employee" ? f.owner : null, expiry_on: v.expires_on!, task };
   });
@@ -306,6 +357,7 @@ export function homeOf(a: All) {
   const expiring = [
     ...a.recs.filter((r) => r.status === "Approved" && !closed(r) && r.expiry_on && r.expiry_on >= a.today && r.expiry_on <= far).map((r) => ({ record: r.id as string | null, task: r.task, doc: null as string | null, employee: null as string | null, expiry_on: r.expiry_on! })),
     ...fileExpiries(a).filter((x) => x.expiry_on >= a.today && x.expiry_on <= far).map((x) => ({ record: null, ...x })),
+    ...a.dates.filter((x) => x.on >= a.today && x.on <= far).map((x) => ({ record: null, task: DATE_TASK[x.kind], doc: null, kind: x.kind, employee: x.no, expiry_on: x.on })),
   ].map((x) => ({ ...x, days: daysBetween(a.today, x.expiry_on) })).sort((x, y) => x.days - y.days);
   return { todo, missing, expiring };
 }
@@ -325,7 +377,11 @@ export function linkedRows(a: All, role: Role) {
     id: `file:${x.doc}:${role === "hr" ? x.employee : a.files.findIndex((f) => f.owner === x.employee && f.doc === x.doc)}`, kind: "expiry", linked: { task: x.task, employee: role === "hr" ? x.employee : null }, employee_name: name(x.employee), employee_no: role === "hr" ? x.employee || "" : "",
     doc_type: x.doc, doc_ref: "", expiry: x.expiry_on, sample: true,
   }));
-  return [...deadlines, ...permits, ...docs];
+  const own = a.dates.map((x, i) => ({
+    id: `person:${x.kind}:${role === "hr" ? x.no : i}`, kind: "expiry", linked: { task: DATE_TASK[x.kind], employee: role === "hr" ? x.no : null }, employee_name: name(x.no), employee_no: role === "hr" ? x.no : "",
+    doc_type: x.kind, doc_ref: "", expiry: x.on, sample: true,
+  }));
+  return [...deadlines, ...permits, ...docs, ...own];
 }
 
 /** What one role may see of a record. */

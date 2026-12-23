@@ -1,14 +1,17 @@
 {
   "_readme": "Ministry Tasks menu (HR Compliance Hub). THE ONE FILE to correct when the ministry menus change. src = a legal document id (lib/hr-legal-docs.json) or a key in `sources`; null = not confirmed on an official source, the page shows 'Needs checking'. English strings are translated in yaikh-dashboard/src/translate/siteTranslationsMIN.json.",
   "checked": "2026-12-23",
-  "live": ["LACMS"],
+  "live": ["LACMS", "FWCMS"],
   "sources": {
     "lacms": { "label": "LACMS public website", "url": "https://lacms.mlvt.gov.kh/", "checked": "2026-12-23" }
   },
   "systems": {
-    "LACMS": { "url": "https://lacms.mlvt.gov.kh/", "km": "ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យរួមពាក់ព័ន្ធវិស័យការងារ", "en": "Labour services" }
+    "LACMS": { "url": "https://lacms.mlvt.gov.kh/", "km": "ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យរួមពាក់ព័ន្ធវិស័យការងារ", "en": "Labour services" },
+    "FWCMS": { "url": "https://fwcms.mlvt.gov.kh/", "km": "ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យកម្លាំងពលកម្មបរទេស", "en": "Foreign workers" }
   },
   "docs": {
+    "passport": { "scope": "employee", "expires": true, "from": "passport", "km": "លិខិតឆ្លងដែន", "en": "Passport" },
+    "foreign_contract": { "scope": "employee", "expires": true, "from": "contract", "km": "កិច្ចសន្យាការងារ", "en": "Work contract, with a Khmer translation" },
     "id_card": { "scope": "employee", "km": "អត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ ឬ សៀវភៅគ្រួសារ ឬ សំបុត្រកំណើត", "en": "Khmer ID card, family book or birth certificate" },
     "photo": { "scope": "employee", "km": "រូបថត ៤X៦", "en": "Photo 4 x 6" },
     "job_letter": { "scope": "employee", "km": "លិខិតបញ្ជាក់មុខរបរ", "en": "Job letter from the employer" },
@@ -24,6 +27,8 @@
     "receipt": { "scope": "task", "optional": true, "km": "បង្កាន់ដៃ", "en": "Receipt or approval letter" }
   },
   "steps": {
+    "f_open": "Open the FWCMS website and sign in with the company account.",
+    "f_save": "Download the letter or card from FWCMS and save it here.",
     "open": "Open the LACMS website and pick this service.",
     "signin": "Sign in with the company email and password.",
     "form": "Download the request form, sign and stamp it, then upload it.",
@@ -39,7 +44,13 @@
     { "key": "payroll", "system": "LACMS", "km": "សៀវភៅបើកប្រាក់", "en": "Payroll", "src": "law-mlvt-3242" },
     { "key": "rules", "system": "LACMS", "km": "បទបញ្ជាផ្ទៃក្នុង", "en": "Internal rules", "src": "lacms" },
     { "key": "health", "system": "LACMS", "km": "ការពិនិត្យកាយសម្បទា", "en": "Health checks", "src": "law-mlvt-1542" },
-    { "key": "hours", "system": "LACMS", "km": "ការធ្វើការបន្ថែមម៉ោងក្រៅពីថិរវេលាធ្វើការធម្មតា", "en": "Working hours and overtime", "src": "law-mlvt-3243" }
+    { "key": "hours", "system": "LACMS", "km": "ការធ្វើការបន្ថែមម៉ោងក្រៅពីថិរវេលាធ្វើការធម្មតា", "en": "Working hours and overtime", "src": "law-mlvt-3243" },
+    { "key": "employer", "system": "FWCMS", "km": "ពត៌មានលម្អិតរបស់និយោជក", "en": "Employer details", "src": "law-lacms-19" },
+    { "key": "quota", "system": "FWCMS", "km": "ស្នើសុំកូតា", "en": "Quota", "src": "law-lacms-19" },
+    { "key": "contracts", "system": "FWCMS", "km": "បញ្ជីកិច្ចសន្យាការងារជនបរទេស", "en": "Foreign employment contracts", "src": "law-lacms-19" },
+    { "key": "cards", "system": "FWCMS", "km": "ការចេញលិខិតបញ្ជាក់ (ទុតិយតា)", "en": "Replacement cards", "src": null },
+    { "key": "permits", "system": "FWCMS", "km": "ស្នើសុំប័ណ្ណការងារជាក្រុម", "en": "Group work permits", "src": "law-lacms-19" },
+    { "key": "staff", "system": "FWCMS", "km": "បញ្ជីឈ្មោះបុគ្គលិក", "en": "Staff lists", "src": "law-lacms-19" }
   ],
   "tasks": [
     {
@@ -144,6 +155,55 @@
       "docs": [["request_form", "law-lacms-5"], ["consent", "law-lacms-5"]],
       "fee": { "text": "Free of charge.", "src": "lacms" }, "time": { "text": "The Ministry answers in 7 working days.", "src": "law-lacms-5" }, "valid": { "text": "One request covers the holidays of one month.", "src": "lacms" },
       "deadline": { "text": "At least 3 working days before the work starts (Prakas 112/25). The older LACMS guide says 7.", "src": "law-mlvt-3243" }, "laws": ["law-mlvt-3243", "law-mlvt-3349", "law-lacms-5"]
+    },
+    {
+      "key": "fwcms-employer", "group": "employer", "km": "ពត៌មានលម្អិតរបស់និយោជក", "en": "Employer details: link LACMS and FWCMS", "src": "law-lacms-19",
+      "steps": [["Copy the company's Unique ID and commercial registration number from LACMS.", "law-lacms-19"], ["f_open", "law-lacms-19"], ["Enter the two numbers on the main panel of FWCMS and press Save.", "law-lacms-19"], ["Check that the employer details are correct.", null]],
+      "docs": [],
+      "fee": null, "time": null, "valid": null,
+      "deadline": {"text": "Link the two systems before the quota request.", "src": "law-mlvt-3786"}, "laws": ["law-lacms-19", "law-mlvt-3786"]
+    },
+    {
+      "key": "fwcms-company", "group": "employer", "km": "ធ្វើបច្ចុប្បន្នភាពពត៌មានក្រុមហ៊ុន", "en": "Update the company information in FWCMS", "src": "law-lacms-19",
+      "steps": [["f_open", "law-lacms-19"], ["Correct what has changed, then save.", null]],
+      "docs": [],
+      "fee": null, "time": null, "valid": null,
+      "deadline": null, "laws": ["law-lacms-19"]
+    },
+    {
+      "key": "fwcms-quota", "group": "quota", "km": "ស្នើសុំកូតា", "en": "Ask for the foreign worker quota", "src": "law-lacms-19", "permit_type": "foreign-quota", "agent": ["quota_request", "login", "check_status"],
+      "steps": [["Check that LACMS and FWCMS are linked.", "law-mlvt-3786"], ["Count the Khmer workers. Foreign workers can be at most 10% of them.", "law-mlvt-2794"], ["f_open", "law-mlvt-3786"], ["Send the quota request for next year in FWCMS.", "law-mlvt-3786"], ["pay", "law-mlvt-1845"], ["wait", null], ["f_save", null]],
+      "docs": [],
+      "fee": {"text": "200,000 riel for the company (2020 price list). Check the amount in FWCMS before you pay.", "src": "law-mlvt-1845"}, "time": {"text": "The Ministry answers in 20 working days.", "src": "law-mlvt-1845"}, "valid": {"text": "1 year.", "src": "law-mlvt-1845"},
+      "deadline": {"text": "For 2027: from 1 September to 30 November 2026. A new company can apply as soon as it opens.", "src": "law-mlvt-3786"}, "laws": ["law-mlvt-3786", "law-mlvt-2794", "law-mlvt-1845"]
+    },
+    {
+      "key": "fwcms-contract", "group": "contracts", "km": "បញ្ជីកិច្ចសន្យាការងារជនបរទេស", "en": "Register the contracts of foreign workers", "src": "law-lacms-19", "people": "foreign",
+      "steps": [["Get the quota first.", "law-mlvt-2794"], ["Sign a written contract with each foreign worker, with or without an end date.", "law-mlvt-1122"], ["Add a Khmer translation when the contract is in another language.", "law-mlvt-1122"], ["Prepare 3 copies of the contract.", "law-mlvt-1122"], ["Register the contracts in FWCMS.", "law-mlvt-2794"], ["pay", "law-mlvt-1845"], ["wait", null], ["f_save", null]],
+      "docs": [["foreign_contract", "law-mlvt-1122"]],
+      "fee": {"text": "40,000 riel for each contract (2020 price list). Check the amount in FWCMS before you pay.", "src": "law-mlvt-1845"}, "time": {"text": "The Ministry answers in 15 working days.", "src": "law-mlvt-1845"}, "valid": {"text": "Until the contract ends or changes. Then register it again.", "src": "law-mlvt-1122"},
+      "deadline": {"text": "Before you ask for the work permit.", "src": "law-mlvt-2794"}, "laws": ["law-mlvt-1122", "law-mlvt-2794", "law-mlvt-1845"]
+    },
+    {
+      "key": "fwcms-card", "group": "cards", "km": "ការចេញលិខិតបញ្ជាក់ (ទុតិយតា) សម្រាប់កម្មករ និយោជិត (ជនបរទេស)", "en": "Replace a lost work permit card", "src": null, "people": "foreign",
+      "steps": [["f_open", null], ["Pick the worker and write why the card must be replaced.", null], ["pay", "law-mlvt-1845"], ["wait", null], ["f_save", null]],
+      "docs": [["passport", null], ["photo", null]],
+      "fee": {"text": "80,000 riel for each letter (2020 price list). Check the amount in FWCMS before you pay.", "src": "law-mlvt-1845"}, "time": {"text": "The Ministry answers in 15 working days.", "src": "law-mlvt-1845"}, "valid": null,
+      "deadline": null, "laws": ["law-mlvt-1845"]
+    },
+    {
+      "key": "fwcms-permit", "group": "permits", "km": "ស្នើសុំប័ណ្ណការងារជាក្រុម", "en": "Group request for work permits and books", "src": "law-lacms-19", "permit_type": "work-permits", "people": "foreign", "agent": ["renew_permit", "new_work_permit", "pay_fees", "download_permits"],
+      "steps": [["Check that the quota for the year is approved.", "law-mlvt-2794"], ["Check that every contract is registered.", "law-mlvt-2794"], ["Check that nobody works on a tourist visa. It is not allowed.", "law-mlvt-2794"], ["f_open", "law-mlvt-2794"], ["Pick the workers and send the group request.", null], ["pay", "law-mlvt-1845"], ["wait", null], ["f_save", null]],
+      "docs": [["foreign_contract", "law-mlvt-2794"], ["passport", null], ["photo", null]],
+      "fee": {"text": "520,000 riel for each worker, or 360,000 riel for a permanent resident (2020 price list). Check the amount in FWCMS before you pay.", "src": "law-mlvt-1845"}, "time": {"text": "The Ministry answers in 20 working days.", "src": "law-mlvt-1845"}, "valid": {"text": "1 year.", "src": "law-mlvt-1845"},
+      "deadline": {"text": "New worker: within 90 days after the first arrival in Cambodia. The last day to renew for 2027 needs checking; for 2026 it was 31 March.", "src": "law-mlvt-3465"}, "laws": ["law-mlvt-3786", "law-mlvt-3465", "law-mlvt-2794", "law-mlvt-1845"]
+    },
+    {
+      "key": "fwcms-staff", "group": "staff", "km": "បញ្ជីឈ្មោះបុគ្គលិក", "en": "Check the list of foreign staff in FWCMS", "src": "law-lacms-19", "people": "foreign",
+      "steps": [["Check that LACMS and FWCMS are linked, so the names come in by themselves.", "law-mlvt-3786"], ["f_open", "law-lacms-19"], ["Compare the list with the foreign employees in YHR.", null], ["Correct the names that are missing or wrong.", null]],
+      "docs": [],
+      "fee": null, "time": null, "valid": null,
+      "deadline": null, "laws": ["law-mlvt-3786", "law-lacms-19"]
     }
   ],
   "permit_map": { "PM-2019-001": "lacms-open" }

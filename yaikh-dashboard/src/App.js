@@ -302,6 +302,7 @@ export default function App() {
           <Route path="nssf" element={<ModuleFrame><NSSF onBack={handleBack} /></ModuleFrame>} />
           {/* LACMS is a tab of HR Compliance Hub › Ministry Tasks now; old links go there. */}
           <Route path="gov-agent/lacms" element={<Navigate to="/dashboard/hr-compliance-hub?ministry=lacms" replace />} />
+          <Route path="gov-agent/fwcms" element={<Navigate to="/dashboard/hr-compliance-hub?ministry=fwcms" replace />} />
           <Route path="gov-agent/:portal" element={<ModuleFrame><GovAgent onBack={handleBack} /></ModuleFrame>} />
           <Route
             path="salary-bill"
