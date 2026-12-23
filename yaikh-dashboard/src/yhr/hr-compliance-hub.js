@@ -15,7 +15,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, Scale, Globe, Building2, ClipboardCheck, FileText, CalendarDays, Hourglass, Upload, Download, Eye, Search,
+  Scale, Globe, Building2, ClipboardCheck, FileText, CalendarDays, Hourglass, Upload, Download, Eye, Search,
   Pencil, Trash2, Plus, RotateCcw, ExternalLink, ChevronLeft, ChevronRight, List, AlertTriangle, CheckCircle2, MessageCircle,
 } from "lucide-react";
 import { useTranslation } from "../translate/TranslationContext";
@@ -193,8 +193,10 @@ export default function HrComplianceHub({ onBack }) {
       <div className="max-w-[1400px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
         {/* Header */}
         <div className="flex flex-wrap items-start gap-3">
+          {/* ChevronLeft, not ArrowLeft: the top bar takes over (and hides) a page's ArrowLeft header; this page keeps its
+              own visible back button and title (Gamini's spec), and the top-bar arrow also goes up to YHR. */}
           <button onClick={goBack} className={`${btnGhost} shrink-0`} aria-label="Back to YHR">
-            <ArrowLeft size={16} /> <span>Back</span>
+            <ChevronLeft size={16} /> <span>Back to YHR</span>
           </button>
           <div className="flex items-start gap-3 min-w-0 flex-1">
             <div className="hidden sm:flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-green-500 to-lime-500 text-white shadow-lg shadow-lime-200 shrink-0">
