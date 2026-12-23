@@ -47,14 +47,17 @@ const DeviceList = ({ list, missing, note, loading }) => {
   const [type, setType] = useState(""), [state, setState] = useState("");
   const inType = list.filter((d) => !type || d.type === type), inState = list.filter((d) => !state || (state === "on") === d.online);
   const rows = inType.filter((d) => inState.includes(d));
+  // a kind of device that is still loading, or could not be read, is never shown as 0
+  const nOf = (n, known = true) => (loading && (!known || !type) ? "…" : !known && missing ? "—" : n);
+  const seen = (k) => list.some((d) => d.type === k);
   return (
     <>
       <HowItWorks />
       <Wall>
         <div className="mb-2 flex flex-wrap items-center gap-2"><span className="mr-2 text-[15px] font-black">Connected devices</span>
-          <Pill on={!state} onClick={() => setState("")} label="All" count={inType.length} /><Pill on={state === "on"} onClick={() => setState("on")} label="Online" count={inType.filter((d) => d.online).length} /><Pill on={state === "off"} onClick={() => setState("off")} label="Disconnected" count={inType.filter((d) => !d.online).length} /></div>
-        <div className="mb-3 flex flex-wrap gap-1.5"><Pill on={!type} onClick={() => setType("")} label="All types" count={inState.length} />
-          {Object.entries(TYPES).map(([k, [label]]) => <Pill key={k} on={type === k} onClick={() => setType(type === k ? "" : k)} label={label} count={inState.filter((d) => d.type === k).length} />)}</div>
+          <Pill on={!state} onClick={() => setState("")} label="All" count={nOf(inType.length, !type || seen(type))} /><Pill on={state === "on"} onClick={() => setState("on")} label="Online" count={nOf(inType.filter((d) => d.online).length, !type || seen(type))} /><Pill on={state === "off"} onClick={() => setState("off")} label="Disconnected" count={nOf(inType.filter((d) => !d.online).length, !type || seen(type))} /></div>
+        <div className="mb-3 flex flex-wrap gap-1.5"><Pill on={!type} onClick={() => setType("")} label="All types" count={loading ? "…" : inState.length} />
+          {Object.entries(TYPES).map(([k, [label]]) => <Pill key={k} on={type === k} onClick={() => setType(type === k ? "" : k)} label={label} count={seen(k) ? inState.filter((d) => d.type === k).length : nOf(0, false)} />)}</div>
         {note && <div className="mb-2 text-xs text-amber-700">{note}</div>}
         {missing && !loading && <div className="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">Some devices could not be read just now, so they are not counted.</div>}
         <div className={`hidden gap-x-3 border-b-2 border-slate-300 px-2 pb-1.5 text-[11px] font-bold text-slate-500 md:grid ${COLS}`}><span /><span>Device</span><span>Type</span><span>Status</span><span>Last reading</span><span /></div>

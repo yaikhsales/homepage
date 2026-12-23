@@ -438,6 +438,9 @@ const BotVersion2 = ({
     en: { demo: "Watch — Yai will hand over to you in a moment…", live: "Ask about the website… (Shift+Enter for new line)" },
     km: { demo: "សូមមើល — Yai នឹងប្រគល់ឲ្យលោកក្នុងពេលបន្តិចទៀត…", live: "សួរអំពីវេបសាយ… (Shift+Enter ដើម្បីចុះបន្ទាត់ថ្មី)" },
     zh: { demo: "请观看 — Yai 稍后就会交给您…", live: "问我关于网站的问题…（Shift+Enter 换行）" },
+    vi: { demo: "Hãy xem — Yai sẽ chuyển cho anh/chị ngay…", live: "Hỏi về trang web… (Shift+Enter để xuống dòng)" },
+    tl: { demo: "Panoorin — ibibigay ni Yai sa inyo mamaya…", live: "Magtanong tungkol sa website… (Shift+Enter para sa bagong linya)" },
+    ms: { demo: "Tonton — Yai akan serahkan kepada anda sebentar lagi…", live: "Tanya tentang laman web… (Shift+Enter untuk baris baharu)" },
   };
   const ph = PLACEHOLDERS[chatLang] || PLACEHOLDERS.en;
   useEffect(() => {
@@ -2721,7 +2724,7 @@ ANSWER RULES
                     </div>
                     {msg.from === "bot" && msg.paChips && msg.paChips.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5 px-1">
-                        <span className="text-[10px] text-white/40">Answered by</span>
+                        <span className="text-[10px] text-white/40">{tx("Answered by")}</span>
                         {msg.paChips.map((slug) => (
                           <button key={slug} onClick={() => openPAChat(slug)} title={`Open the ${PA_LABEL[slug]} chat`}
                             className="text-[11px] rounded-full px-2 py-0.5 bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 hover:bg-emerald-500/25">
