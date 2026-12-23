@@ -77,7 +77,7 @@ const SK = {
       `• ${tr(L, "ovInsp", { m: c.month, n: c.doneMonth.length, late: c.inspLate.length, f: c.failedItems })}`,
       `• ${tr(L, "ovLegal", { n: c.legalOpen.length, m: c.mins.length })}`,
       `• ${tr(L, "ovVisit", { n: c.visitsUp.length, miss: c.visitsMissing.length })}`,
-    ].join("\n"), fn: "Compliance Overview", path: C };
+    ].join("\n"), fn: "Compliance Overview", path: `${C}/overview` };
   },
   async certificates(L) {
     const c = await compliance();
@@ -285,7 +285,7 @@ const SK = {
     const comp = al.filter((a) => String(a.id || "").startsWith("comp-")); const env = al.filter((a) => !String(a.id || "").startsWith("comp-"));
     const envOnly = /environment|បរិស្ថាន|环境|môi trường|kapaligiran|alam sekitar/.test(q || "");
     if (envOnly) return { text: `🚨 **${tr(L, "alertsEnv", { n: env.length })}**\n${bullets(L, env.map(line), 12)}`, fn: "AiOT", path: "/esg" };
-    return { text: `🚨 **${tr(L, "alertsTitle", { n: al.length, r: al.filter((a) => a.severity === "red").length })}**\n\n${tr(L, "alertsEnv", { n: env.length })}\n${bullets(L, env.map(line), 10)}\n\n${tr(L, "alertsComp", { n: comp.length })}\n${bullets(L, comp.map(line), 8)}`, fn: "Compliance Overview", path: C };
+    return { text: `🚨 **${tr(L, "alertsTitle", { n: al.length, r: al.filter((a) => a.severity === "red").length })}**\n\n${tr(L, "alertsEnv", { n: env.length })}\n${bullets(L, env.map(line), 10)}\n\n${tr(L, "alertsComp", { n: comp.length })}\n${bullets(L, comp.map(line), 8)}`, fn: "Compliance Overview", path: `${C}/overview` };
   },
 };
 
@@ -386,7 +386,7 @@ export async function csrPaAnswer(message, history = [], uiLang = "en") {
   const w = await askM4(raw, facts, lang, history, 9000); // never a long wait (Gemma can queue 25–40 s under load)
   if (w) return { text: w, source: "m4" };
   const [o, e] = await Promise.all([SK.compOverview(lang), SK.esg(lang)]);
-  return { text: `${tr(lang, "freeNote")}\n\n${o.text}\n\n${e.text}${linkOf(lang, "Compliance Overview", C)}`, source: "template" };
+  return { text: `${tr(lang, "freeNote")}\n\n${o.text}\n\n${e.text}${linkOf(lang, "Compliance Overview", `${C}/overview`)}`, source: "template" };
 }
 
 /* Test hook (read-only): the CSR PA question set runs through the same answer path as the chat. */

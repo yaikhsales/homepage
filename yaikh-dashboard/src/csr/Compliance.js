@@ -18,7 +18,7 @@ import {
   BookOpen, RefreshCw, ListChecks, Factory, FolderOpen,
 } from "lucide-react";
 import AuditDocs from "./AuditDocs";
-import { readiness as auditReadiness } from "./auditReadiness";
+import { readiness as auditReadiness, stdOf } from "./auditReadiness";
 import { NavCover, useScreenTop } from "../components/ScreenTop";
 
 // ───────────────────────────── store (one load, shared by every page) ─────────────────────────────
@@ -787,6 +787,10 @@ const AREAS = [
   { k: "inspection", label: "Inspection", Icon: Search, head: "bg-emerald-50 text-emerald-800", ic: "bg-emerald-100 text-emerald-600", fns: ["inspection-dashboard", "health-safety", "environment", "technical"] },
   { k: "visit", label: "Factory Visit", Icon: Building2, head: "bg-yellow-50 text-yellow-800", ic: "bg-yellow-100 text-yellow-700", fns: ["visit-details"] },
 ];
+// Routes (Gamini 2026-12-23): /dashboard/compliance opens HOME (Control Audit Document); the overview lives at
+// /dashboard/compliance/overview; every other function keeps its own URL.
+const HOME = "audit-documents";
+const pathOf = (f) => (f === HOME ? "/dashboard/compliance" : `/dashboard/compliance/${f || "overview"}`);
 const FN = {
   "audit-schedule": { label: "Audit Schedule", Icon: CalendarDays, area: "audit" },
   "audit-program": { label: "Audit Program", Icon: ClipboardList, area: "audit" },
@@ -944,18 +948,36 @@ const Sidebar = ({ fn, go, F, collapsed, setCollapsed }) => {
   );
 };
 
+// The next audit of the year plan, in the header of Control Audit Document, with the way into the Audit program tab
+const NextAudit = ({ sch, open }) => {
+  const n = sch.next;
+  const soon = n && n.days <= 30;
+  return (
+    <div className={`flex flex-wrap items-center gap-3 rounded-xl border px-3 py-2 ${soon ? "border-amber-300 bg-amber-50" : "border-indigo-200 bg-indigo-50"}`}>
+      <div className="min-w-0 text-[12px] leading-tight text-slate-600">
+        <div className="font-bold">Next audit</div>
+        {n ? <>
+          <div className="text-[15px] font-black text-slate-900"><span>{stdOf(n.std)?.folder || n.std}</span> · <span className="tabular-nums">{fmt(n.date)}</span></div>
+          <div><b className={`tabular-nums ${soon ? "text-amber-700" : "text-indigo-700"}`}>{n.days}</b> <span>days to go</span></div>
+        </> : <div className="text-[14px] font-bold text-slate-900">No audit planned</div>}
+      </div>
+      <button onClick={open} className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-[14px] font-bold text-white shadow-sm hover:bg-indigo-700"><CalendarDays size={16} /><span>Audit program</span></button>
+    </div>
+  );
+};
+
 const TABS = [["", "Overview", Home], ["audit", "Audit Management", ClipboardCheck], ["legal", "Legal & Other Requirement", ShieldCheck], ["inspection", "Inspection", Search], ["visit", "Factory Visit", Building2]];
 
 export default function Compliance({ onBack }) {
   const { fn: fnParam } = useParams();
-  const fn = FN[fnParam] ? fnParam : "";
+  const fn = fnParam === "overview" ? "" : FN[fnParam] ? fnParam : HOME; // "" = the overview
   const navigate = useNavigate();
   const [topRef, topPad] = useScreenTop();
   const st = useStore();
   const [collapsed, setCollapsed] = useState(false);
   const t = st.today || new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
   const F = useMemo(() => figures(st.items, t), [st.items, t]);
-  const go = useCallback((f) => navigate(f ? `/dashboard/compliance/${f}` : "/dashboard/compliance"), [navigate]);
+  const go = useCallback((f) => navigate(pathOf(f)), [navigate]);
   useEffect(() => { window.__compNav = go; window.__compRoute = (p) => navigate(p); return () => { delete window.__compNav; delete window.__compRoute; }; }, [go, navigate]);
   const area = FN[fn]?.area || "";
   const back = () => (onBack ? onBack() : navigate(-1));
@@ -994,6 +1016,7 @@ export default function Compliance({ onBack }) {
                 {fn === "audit-documents" && <p className="mt-1 max-w-3xl text-[14px] text-slate-600">Document library sorted by standard, audit evidence readiness, factory ↔ auditor communication and the audit program for the year.</p>}
                 {!fn && <p className="mt-1 max-w-3xl text-[14px] text-slate-600">Audit management, legal requirements and certificates, inspections and factory visits in one place — what needs action now and what is coming in the next 60 days.</p>}
               </div>
+              {fn === HOME && st.loaded && <NextAudit sch={F.ad.sch} open={() => navigate("/dashboard/compliance?tab=program")} />}
               <button onClick={() => load(true)} className="mt-1 rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50" aria-label="Refresh"><RefreshCw size={15} className={st.loading ? "animate-spin" : ""} /></button>
             </div>
             <div className="mt-3 flex flex-wrap gap-1 border-t border-slate-100 bg-slate-50/60 px-4">

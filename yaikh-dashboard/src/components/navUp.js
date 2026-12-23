@@ -10,7 +10,10 @@
 import { parentOf } from "./TopbarPageControls";
 
 const KEY = "yai-up-parent";
-const strip = (p) => (p || "/").replace(/\/+$/, "") || "/";
+// Two addresses of one screen: Control Audit Document is the home of the Compliance module (2026-12-23), so its
+// long address counts as the hub itself — otherwise Back would only swap one address for the other.
+const ALIAS = { "/dashboard/compliance/audit-documents": "/dashboard/compliance" };
+const strip = (p) => { const s = (p || "/").replace(/\/+$/, "") || "/"; return ALIAS[s] || s; };
 const read = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "{}"); } catch { return {}; } };
 const write = (m) => { try { sessionStorage.setItem(KEY, JSON.stringify(m)); } catch { /* private mode */ } };
 
