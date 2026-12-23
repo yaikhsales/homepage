@@ -28,6 +28,7 @@ import { useKhmerTTS } from "./useKhmerTTS";
 import BigBrainPAChats, { PA_LABEL } from "./BigBrainPAChats";
 import { m4BusyLine } from "./m4-gate";
 import { introQuestion, introNumber, isSkip, introHint, introSkipped, NAME_LINE } from "./intro-question";
+import { warmSim } from "./pa-sim-skills";
 import { Volume2, VolumeX } from "lucide-react";
 import StillThinking from "./StillThinking";
 
@@ -130,6 +131,78 @@ const OB = {
     mattersCloser: `\n\n想先从其中一件开始吗（说编号）？说"next"看下 3 件，或者告诉我这周最让您睡不着的是什么。`,
     closer: `\n\n这周最让您睡不着的是什么？`,
   },
+  vi: {
+    ready: `Tốt. Tôi là Yai — còn anh/chị? Tôi nên gọi anh/chị là gì?`,
+    met: (n) => `Rất vui được gặp ${n}.`,
+    qWorkers: `Vậy — ngày bình thường xưởng có khoảng bao nhiêu người đi làm?`,
+    qLines: (w) => `${w.toLocaleString()} người — quy mô tốt. Có bao nhiêu chuyền đang chạy — hai, ba, hay nhiều hơn?`,
+    qProduct: (l, per) => `${l} chuyền${per ? `, khoảng ${per} người mỗi chuyền` : ""} — tôi hiểu rồi. Sản phẩm chính là gì — áo polo, áo khoác, quần, hay nhiều loại?`,
+    qPain: (p) => `${p || "Tôi hiểu rồi"} — đã ghi lại. Đội của anh/chị đau đầu nhất ở đâu — chất lượng, máy hỏng, chi phí và hiệu suất, tech-pack, tồn kho, hay theo dõi đơn hàng (merchandising)? (Trả lời "tất cả" cũng được.)`,
+    pains: {
+      "quality": `Chất lượng — QA PA của tôi theo dõi nguyên liệu, xả vải, 4-point và AQL, khiếu nại và Call-Out.`,
+      "maintenance": `Máy hỏng — YTM PA của tôi theo dõi từng máy, hàng chờ sửa, phụ tùng và dự báo hỏng hóc.`,
+      "cost-efficiency": `Chi phí và hiệu suất — CE PA của tôi quản lý thời gian chuẩn, năng suất từng chuyền, phân bổ máy và trung tâm chi phí.`,
+      "tech-details": `Tech-pack — YPI PA của tôi dùng ba ngôn ngữ, mỗi mã hàng một hồ sơ, hiển thị trên iPad và TV trong xưởng.`,
+      "inventory": `Tồn kho — MRP PA của tôi quản lý BOM, tồn kho, điểm đặt hàng lại, đơn nhà cung cấp và hải quan/GDT cho hàng nhập.`,
+      "merchandising": `Merchandising — YPI PA của tôi điều hành khâu tiền sản xuất: duyệt mẫu, tìm nguồn, PO, bàn giao cho 4DP.`,
+      "all": `Tất cả — đó là lý do có tôi. Mỗi PA trông phần việc của mình và chỉ báo lên những gì cần anh/chị quyết định.`,
+      "mixed": `Đã ghi lại — tôi sẽ trình bày qua vài PA để anh/chị thấy cách chúng làm việc.`,
+    },
+    qBuyer: (opener) => `${opener} Câu cuối — lấy một thương hiệu công khai làm ví dụ: khách của anh/chị gần với hàng phổ thông Mỹ kiểu GAP, thể thao (Adidas/Nike), cao cấp (Armani/Gucci), hay đồ bảo hộ lao động (Carhartt/Patagonia)? Một từ là đủ.`,
+    materialising: `Đang dựng nhà máy của anh/chị trên cả 14 PA…`,
+    welcomeLead: (n, w, p, l) => `Xong rồi ${n} — nhà máy ${p} với ${w.toLocaleString()} công nhân đã được tải (${l} chuyền).`,
+    mattersIntro: (t) => `\n\nKhi đi một vòng xưởng, tôi thấy 3 việc đáng xem trước (${t} việc đang mở trên cả 14 PA):\n\n`,
+    mattersCloser: `\n\nBắt đầu với một việc trong số đó nhé (nói số)? Nói "next" để xem 3 việc tiếp theo, hoặc cho tôi biết điều gì làm anh/chị lo nhất tuần này.`,
+    closer: `\n\nTuần này điều gì làm anh/chị lo nhất?`,
+  },
+  tl: {
+    ready: `Ayos. Ako si Yai — ikaw? Ano ang itatawag ko sa iyo?`,
+    met: (n) => `Ikinagagalak kitang makilala, ${n}.`,
+    qWorkers: `Kaya — mga ilang tao ang pumapasok sa floor sa karaniwang araw?`,
+    qLines: (w) => `${w.toLocaleString()} — magandang laki. Ilang production line ang tumatakbo — dalawa, tatlo, o higit pa?`,
+    qProduct: (l, per) => `${l} linya${per ? `, mga ${per} tao bawat linya` : ""} — nakuha ko. Ano ang pangunahing produkto — polo, jacket, pantalon, o halo-halo?`,
+    qPain: (p) => `${p || "Nakuha ko"} — naitala na. Saan pinakanahihirapan ang team mo — kalidad, sirang makina, gastos at efficiency, tech-pack, imbentaryo, o merchandising? (Puwede ring "lahat".)`,
+    pains: {
+      "quality": `Kalidad — binabantayan ng QA PA ko ang materyales, fabric relaxation, 4-point at AQL, mga reklamo at Call-Out.`,
+      "maintenance": `Sirang makina — sinusubaybayan ng YTM PA ko ang bawat makina, pila ng repair, at spare parts, at hinuhulaan ang pagkasira.`,
+      "cost-efficiency": `Gastos at efficiency — hawak ng CE PA ko ang standard time, productivity bawat linya, paglalaan ng makina, at cost centre.`,
+      "tech-details": `Tech-pack — tatlong wika ang YPI PA ko, isang record bawat style, na lumalabas sa mga iPad at TV sa floor.`,
+      "inventory": `Imbentaryo — hawak ng MRP PA ko ang BOM, stock, reorder point, order sa supplier, at customs/GDT para sa import.`,
+      "merchandising": `Merchandising — pinapatakbo ng YPI PA ko ang pre-production: approval ng sample, sourcing, PO, at pagpasa sa 4DP.`,
+      "all": `Lahat — kaya nga ako nandito. Bawat PA ay nagbabantay sa sarili nitong bahagi at itinataas lang ang kailangan ng desisyon mo.`,
+      "mixed": `Naitala na — ipapakita ko ang demo sa ilang PA para makita mo kung paano ito gumagana.`,
+    },
+    qBuyer: (opener) => `${opener} Huling tanong — gamit ang kilalang brand bilang halimbawa: mas malapit ba ang mundo mo sa US mass-market na tulad ng GAP, sports (Adidas/Nike), luxury (Armani/Gucci), o workwear (Carhartt/Patagonia)? Isang salita lang ay sapat na.`,
+    materialising: `Binubuo ang pabrika mo sa lahat ng 14 na PA…`,
+    welcomeLead: (n, w, p, l) => `Ayos ${n} — na-load na ang ${p} na pabrika mo na may ${w.toLocaleString()} manggagawa (${l} linya).`,
+    mattersIntro: (t) => `\n\nHabang nililibot ko ang floor, may 3 bagay akong nakita na dapat mong unahin (${t} ang bukas sa lahat ng 14 na PA):\n\n`,
+    mattersCloser: `\n\nGusto mo bang magsimula sa isa sa mga iyon (sabihin ang numero)? Sabihin ang "next" para sa susunod na 3, o sabihin kung ano ang inaalala mo ngayong linggo.`,
+    closer: `\n\nAno ang inaalala mo ngayong linggo?`,
+  },
+  ms: {
+    ready: `Baik. Saya Yai — dan anda? Apa yang patut saya panggil anda?`,
+    met: (n) => `Gembira berkenalan dengan anda, ${n}.`,
+    qWorkers: `Jadi — lebih kurang berapa orang datang bekerja di lantai pengeluaran pada hari biasa?`,
+    qLines: (w) => `${w.toLocaleString()} orang — saiz yang baik. Berapa barisan pengeluaran yang berjalan — dua, tiga, atau lebih?`,
+    qProduct: (l, per) => `${l} barisan${per ? `, kira-kira ${per} orang setiap barisan` : ""} — faham. Apakah produk utama — baju polo, jaket, seluar, atau campuran?`,
+    qPain: (p) => `${p || "Faham"} — sudah dicatat. Di mana pasukan anda paling risau — kualiti, mesin rosak, kos dan kecekapan, tech-pack, inventori, atau merchandising? ("Semua" pun boleh.)`,
+    pains: {
+      "quality": `Kualiti — QA PA saya memantau bahan, rehat fabrik, 4-point dan AQL, aduan dan Call-Out.`,
+      "maintenance": `Mesin rosak — YTM PA saya menjejak setiap mesin, giliran pembaikan dan alat ganti, serta meramal kerosakan.`,
+      "cost-efficiency": `Kos dan kecekapan — CE PA saya mengurus masa standard, produktiviti setiap barisan, agihan mesin dan pusat kos.`,
+      "tech-details": `Tech-pack — YPI PA saya menggunakan tiga bahasa, satu rekod setiap gaya, dipaparkan pada iPad dan TV di lantai pengeluaran.`,
+      "inventory": `Inventori — MRP PA saya mengurus BOM, stok, titik pesan semula, pesanan pembekal, dan kastam/GDT untuk import.`,
+      "merchandising": `Merchandising — YPI PA saya menjalankan pra-pengeluaran: kelulusan sampel, sumber bahan, PO, dan serahan kepada 4DP.`,
+      "all": `Semuanya — itulah sebab saya ada. Setiap PA menjaga bahagiannya dan hanya menaikkan perkara yang perlukan keputusan anda.`,
+      "mixed": `Sudah dicatat — saya akan tunjukkan demo melalui beberapa PA supaya anda nampak caranya.`,
+    },
+    qBuyer: (opener) => `${opener} Soalan terakhir — ambil jenama awam sebagai contoh: adakah dunia anda lebih dekat dengan pasaran umum AS seperti GAP, sukan (Adidas/Nike), mewah (Armani/Gucci), atau pakaian kerja (Carhartt/Patagonia)? Satu perkataan sudah cukup.`,
+    materialising: `Sedang membina kilang anda merentas 14 PA…`,
+    welcomeLead: (n, w, p, l) => `Baik ${n} — kilang ${p} anda dengan ${w.toLocaleString()} pekerja sudah dimuatkan (${l} barisan).`,
+    mattersIntro: (t) => `\n\nSemasa saya meninjau lantai pengeluaran, saya nampak 3 perkara yang patut dilihat dahulu (${t} masih terbuka merentas 14 PA):\n\n`,
+    mattersCloser: `\n\nMahu mula dengan salah satu (sebut nombornya)? Sebut "next" untuk 3 yang seterusnya, atau beritahu apa yang merisaukan anda minggu ini.`,
+    closer: `\n\nApa yang merisaukan anda minggu ini?`,
+  },
 };
 
 const BotVersion2 = ({
@@ -201,6 +274,7 @@ const BotVersion2 = ({
       .replace(/^(yes|yeah|yep|yup|sure|ok(ay)?|of course|absolutely)[,.!\s]+/i, "")
       .replace(/^(i am|i'm|my name is|it'?s|this is|call me|the name is|name is|i'm called)\s+/i, "")
       .replace(/^(ខ្ញុំឈ្មោះ|ខ្ញុំគឺ|ឈ្មោះ)\s*/, "")
+      .replace(/^(tôi tên là|tôi tên|tên tôi là|tôi là|mình là|ako po si|ako si|ang pangalan ko ay|nama saya ialah|nama saya|saya)\s+/i, "")
       .replace(/^(我是|我叫|我的名字(是|叫)?|叫我|叫)\s*/, "")
       .replace(/^[,.!\s]+/, "");
     return (stripped || raw).slice(0, 60).trim();
@@ -371,6 +445,7 @@ const BotVersion2 = ({
       localStorage.removeItem("yai_visitor_name");
       localStorage.removeItem("yai_factory_config");
     } catch { /* private mode */ }
+    warmSim();
     if (messages.length > 0) return;
     const persona = { title: "Mr", name: "Sam" };
     // Demo script in the 3 header languages. The flag (localStorage
@@ -418,6 +493,42 @@ const BotVersion2 = ({
         { pre: 900,  from: "bot",  text: `就这样，我可以带您了解我们全部 14 个 Ai agent。您准备好开始对话了吗？` },
       ],
     };
+    SCRIPTS.vi = [
+      { pre: 700,  from: "bot",  text: `Xin chào Sếp — tôi là Yai.` },
+      { pre: 700,  from: "bot",  text: `Còn anh/chị?` },
+      { pre: 1400, from: "user", text: `Tôi là ${persona.name}` },
+      { pre: 900,  from: "bot",  text: `Chào mừng ${persona.name} — chắc hẳn anh/chị đến để trải nghiệm khả năng của Yai Big Brain, đúng không?` },
+      { pre: 1400, from: "user", text: `Đúng — cho tôi xem anh có gì.` },
+      { pre: 900,  from: "bot",  text: `Rất tốt. Chúng tôi chuyên về ứng dụng Ai-Native cho ngành may mặc và các ngành sản xuất khác.` },
+      { pre: 800,  from: "bot",  text: `Hơn 40 ứng dụng cho hành chính. 30 cho vận hành. Anh/chị muốn xem hành chính, vận hành — hay một chủ đề riêng như Quản lý chất lượng?` },
+      { pre: 1600, from: "user", text: `QMS — chủ đề hay. Kể tôi nghe về QMS.` },
+      { pre: 1000, from: "bot",  text: `QMS đi từ chất lượng nguyên liệu đầu vào đến chất lượng hàng xuất — vải 4-point, AQL 2.5, theo dõi xả vải, kiểm bán thành phẩm cắt, khiếu nại, Call Out.` },
+      { pre: 900,  from: "bot",  text: `Cứ như vậy, tôi có thể giới thiệu cả 14 Ai agent. Anh/chị sẵn sàng trò chuyện chưa?` },
+    ];
+    SCRIPTS.tl = [
+      { pre: 700,  from: "bot",  text: `Hello Boss — ako si Yai.` },
+      { pre: 700,  from: "bot",  text: `Ikaw?` },
+      { pre: 1400, from: "user", text: `Ako si ${persona.name}` },
+      { pre: 900,  from: "bot",  text: `Maligayang pagdating, ${persona.name} — narito ka para subukan ang galing ng Yai Big Brain, tama ba?` },
+      { pre: 1400, from: "user", text: `Oo — ipakita mo ang kaya mo.` },
+      { pre: 900,  from: "bot",  text: `Mabuti. Eksperto kami sa mga Ai-Native na application para sa paggawa ng damit at iba pang produkto.` },
+      { pre: 800,  from: "bot",  text: `Mahigit 40 application para sa administrasyon. 30 para sa operasyon. Gusto mo bang tingnan ang administrasyon, operasyon — o isang paksa tulad ng Quality Management?` },
+      { pre: 1600, from: "user", text: `QMS — magandang paksa. Ikuwento mo ang QMS.` },
+      { pre: 1000, from: "bot",  text: `Saklaw ng QMS ang kalidad mula sa pagkuha ng materyales hanggang sa export — fabric 4-point, AQL 2.5, relaxation tracking, inspeksyon ng cut panel, mga reklamo, Call Out.` },
+      { pre: 900,  from: "bot",  text: `Ganoon ko maipapakilala ang lahat ng 14 naming Ai agent. Handa ka na bang makipag-usap?` },
+    ];
+    SCRIPTS.ms = [
+      { pre: 700,  from: "bot",  text: `Helo Bos — saya Yai.` },
+      { pre: 700,  from: "bot",  text: `Dan anda?` },
+      { pre: 1400, from: "user", text: `Saya ${persona.name}` },
+      { pre: 900,  from: "bot",  text: `Selamat datang, ${persona.name} — anda di sini untuk mencuba kemahiran Yai Big Brain, bukan?` },
+      { pre: 1400, from: "user", text: `Ya — tunjukkan apa yang anda ada.` },
+      { pre: 900,  from: "bot",  text: `Baik. Kami pakar aplikasi Ai-Native untuk pembuatan pakaian dan barangan lain.` },
+      { pre: 800,  from: "bot",  text: `Lebih 40 aplikasi untuk pentadbiran. 30 untuk operasi. Mahu lihat pentadbiran, operasi — atau topik khas seperti Pengurusan Kualiti?` },
+      { pre: 1600, from: "user", text: `QMS — topik yang bagus. Ceritakan tentang QMS.` },
+      { pre: 1000, from: "bot",  text: `QMS merangkumi kualiti sumber bahan hingga kualiti eksport — fabrik 4-point, AQL 2.5, rehat fabrik, pemeriksaan panel potong, aduan, Call Out.` },
+      { pre: 900,  from: "bot",  text: `Begitulah saya boleh memperkenalkan kesemua 14 Ai agent kami. Anda sedia untuk berbual?` },
+    ];
     const script = SCRIPTS[lang] || SCRIPTS.en;
     // English streams by word (space-joined); Khmer/Chinese have no word
     // spaces, so stream by character for the same "flowing in" feel.
@@ -2176,6 +2287,14 @@ ANSWER RULES
       };
       setOnboardingStep(-2);
     }
+    const NC = { // the opening pair and the first question, in the visitor's language
+      km: ["សួស្តី លោកម្ចាស់ — ខ្ញុំឈ្មោះ Yai វេទិកាបញ្ញាផលិតកម្ម Ai-Native សម្រាប់សម្លៀកបំពាក់ ស្បែកជើង កាបូប និងទំនិញទន់។", "តើខ្ញុំគួរហៅលោកយ៉ាងម៉េច?"],
+      zh: ["老板您好 — 我是 Yai，面向服装、鞋类、箱包和软品的 Ai-Native 制造智能平台。", "我该怎么称呼您？"],
+      vi: ["Xin chào Sếp — tôi là Yai, nền tảng trí tuệ sản xuất Ai-Native cho may mặc, giày dép, túi xách và hàng mềm.", "Tôi nên gọi anh/chị là gì?"],
+      tl: ["Hello Boss — ako si Yai, ang Ai-Native na platform para sa paggawa ng damit, sapatos, bag at softgoods.", "Ano ang itatawag ko sa iyo?"],
+      ms: ["Helo Bos — saya Yai, platform kecerdasan pembuatan Ai-Native untuk pakaian, kasut, beg dan barangan lembut.", "Apa yang patut saya panggil anda?"],
+    }[obLang()];
+    if (NC) { intro.text = NC[0]; followUp = { from: "bot", text: visitorName && !factoryConfig ? OB[obLang()].qWorkers : visitorName ? OB[obLang()].closer.trim() : NC[1] }; }
     const seeded = [intro, followUp];
 
     // Same bookkeeping as createNewChat — history entry appears lazily on

@@ -147,6 +147,63 @@ const LAST_LIVE = new Map<string, { day: string; v: unknown }>();
 const ppDay = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 const liveKey = (q: Record<string, unknown>) => JSON.stringify(Object.keys(q).sort().filter((k) => q[k] !== undefined && q[k] !== null && q[k] !== "").map((k) => [k, q[k]]));
 
+/* The PA chats' own readings (2026-12-23, chat:true): "Sewing line output today" needs 8 screens and the M4 works them out
+ * one after another, 1–9 s each. So one live read is shared by everybody asking, a reading under 2 minutes old is used
+ * as it is, and when the live one takes over 1.8 s the last reading of the SAME DAY is given with its time (read_at, shown
+ * in the answer) while the live one finishes and is kept for the next question. Kept in Mongo too: a deploy empties the memory. */
+type Reading = { day: string; at: number; v: Record<string, unknown> };
+const READINGS = new Map<string, Reading>();
+const READING_NOW = new Map<string, Promise<Reading | null>>();
+const READING_COL = "sim_chat_readings";
+async function keptReading(key: string): Promise<Reading | null> {
+  const m = READINGS.get(key);
+  if (m) return m.day === ppDay() ? m : null;
+  try {
+    const x = await (await getDb()).collection<{ _id: string; day: string; at: number; v: string }>(READING_COL).findOne({ _id: key }, { maxTimeMS: 1200 });
+    if (!x || x.day !== ppDay()) return null;
+    const r = { day: x.day, at: x.at, v: JSON.parse(x.v) };
+    if (!READINGS.has(key)) READINGS.set(key, r);
+    return r;
+  } catch { return null; }
+}
+function liveReading(key: string, q: Record<string, unknown>): Promise<Reading | null> {
+  const now = READING_NOW.get(key);
+  if (now) return now;
+  const p = (async () => {
+    const d = await demoCall("sim/view", JSON.stringify(q), Date.now(), 25000, 1);
+    if (!d) return null;
+    try {
+      const v = remapBuildings(JSON.parse(d.text));
+      if (!v || v.ok === false) return null;
+      const r: Reading = { day: ppDay(), at: Date.now(), v };
+      if (READINGS.size > 300) READINGS.clear();
+      READINGS.set(key, r);
+      void getDb().then((db) => db.collection<{ _id: string }>(READING_COL).updateOne({ _id: key }, { $set: { day: r.day, at: r.at, v: JSON.stringify(v) } }, { upsert: true })).catch(() => {});
+      return r;
+    } catch { return null; }
+  })().finally(() => READING_NOW.delete(key));
+  READING_NOW.set(key, p);
+  return p;
+}
+async function chatReading(q: Record<string, unknown>): Promise<Reading | null> {
+  const key = liveKey(q);
+  const kept = await keptReading(key);
+  if (kept && Date.now() - kept.at < 120_000) return kept;
+  const live = liveReading(key, q);
+  if (!kept) return live;
+  return (await Promise.race([live, new Promise<null>((r) => setTimeout(() => r(null), 1800))])) || kept;
+}
+/** Opening a chat reads the sewing-line screens ahead, at most once in 10 minutes for all visitors together. */
+let warmedAt = 0;
+function warmReadings() {
+  if (Date.now() - warmedAt < 600_000) return;
+  warmedAt = Date.now();
+  void (async () => {
+    const list: Record<string, unknown>[] = [{ module: "fc", view: "ywip-flow" }, ...["L01", "L02", "L03", "L04", "L05", "L06", "L07"].map((line) => ({ module: "4dp", view: "line-live", line }))];
+    for (const x of list) { const k = await keptReading(liveKey(x)); if (!k || Date.now() - k.at > 600_000) await liveReading(liveKey(x), x); } // one at a time: gentle on the M4
+  })().catch(() => {});
+}
+
 /** A question that has nothing to do with the factory: a short prompt, no records, no history (2026-12-23 — the capital
  *  of France used to carry 9,230 characters of factory figures). The page only sends general:true after its privacy
  *  rules passed, and this prompt holds no data, so there is nothing here a wrong flag could give away. */
@@ -417,6 +474,15 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     return json({ ok: false, error: NO_CHART[lang], answer: NO_CHART[lang], source: "busy" }, 200, "none");
   }
 
+  if (path === "sim/view" && q.warm === true) { warmReadings(); return json({ ok: true }, 200, "none"); }
+  if (path === "sim/view" && q.chat === true) {
+    const { chat: _chat, ...ask } = q;
+    if (String(ask.module || "") !== "icom" && ask.view !== "post") {
+      const r = await chatReading(ask);
+      if (r) return json({ ...r.v, read_at: r.at }, 200, "m4-demo");
+      return json({ ok: false, error: "no reading" }, 503, "none");
+    }
+  }
   // ── Read-only data (sim/view screens, pa/skills): the demo service first. pa/skills then falls back to the demo's
   //    own pa_tasks records, so a PA's Task view always lists its work; sim/view gets a clear 503 for its screen.
   const d = await demoCall(path, body, t0, q.view === "post" ? 40000 : 9000, 1); // screens: the snapshot answers fast if the M4 is slow

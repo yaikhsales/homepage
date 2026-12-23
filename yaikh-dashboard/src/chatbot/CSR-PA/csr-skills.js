@@ -82,7 +82,33 @@ const reading = (L, k, v) => `${word(L, PARAMS[k][0])} ${show(k, v)} ${PARAMS[k]
 const overList = (L, s, list) => (list.length ? ` (${list.map((k) => reading(L, k, s[k])).join(", ")})` : "");
 const zdhcVerdict = (L, s) => `${tr(L, s.zdhc.length ? "wwZOver" : "wwZOk")}${overList(L, s, s.zdhc)}`;
 const verdicts = (L, s) => `${tr(L, s.kh.length ? "wwLawOver" : "wwLawOk")}${overList(L, s, s.kh)}. ${zdhcVerdict(L, s)}`;
+/* One piece of equipment ("Boiler status"): its certificate, inspections, legal duty and open findings, from the compliance records. */
+const EQUIP = [
+  { re: /boiler|pressure vessel|ឡចំហាយ|锅炉|nồi hơi|dandang/, rec: /boiler/i, n: { en: "Boiler", km: "ឡចំហាយ", zh: "锅炉", vi: "Nồi hơi", tl: "Boiler", ms: "Dandang" } },
+  { re: /\b(lifts?|hoists?|elevators?)\b|ជណ្តើរយន្ត|电梯|升降机|thang máy|vận thăng/, rec: /\blift\b|hoist/i, n: { en: "Lift / hoist", km: "ជណ្តើរយន្ត", zh: "电梯 / 升降机", vi: "Thang máy / vận thăng", tl: "Lift / hoist", ms: "Lif / hois" } },
+  { re: /generator.{0,20}(status|permit|certif|inspect)|(status|permit|certif|inspect).{0,20}generator|ម៉ាស៊ីនភ្លើង|发电机/, rec: /generator/i, n: { en: "Generator", km: "ម៉ាស៊ីនភ្លើង", zh: "发电机", vi: "Máy phát điện", tl: "Generator", ms: "Penjana" } },
+];
+const EQ = {
+  en: { cert: "Certificate", till: "valid until", exp: "expired", noexp: "no expiry date", insp: "Last inspection", next: "next", late: "overdue", fail: (n) => `${n} failed items`, pass: "no failed items", law: "Legal duty", find: "Open finding", none: "No record of it in Compliance.", ev: { Compliant: "compliant", Gap: "gap", "Not evaluated": "not evaluated yet" } },
+  km: { cert: "វិញ្ញាបនបត្រ", till: "មានសុពលភាពដល់", exp: "ផុតកំណត់", noexp: "គ្មានថ្ងៃផុតកំណត់", insp: "ការត្រួតពិនិត្យចុងក្រោយ", next: "បន្ទាប់", late: "ហួសកំណត់", fail: (n) => `ចំណុចមិនជាប់ ${n}`, pass: "គ្មានចំណុចមិនជាប់", law: "កាតព្វកិច្ចច្បាប់", find: "ការរកឃើញមិនទាន់បិទ", none: "គ្មានកំណត់ត្រានៅក្នុងផ្នែកអនុលោមភាពទេ។", ev: { Compliant: "អនុលោម", Gap: "មានគម្លាត", "Not evaluated": "មិនទាន់វាយតម្លៃ" } },
+  zh: { cert: "证书", till: "有效期至", exp: "已过期", noexp: "无到期日", insp: "最近检查", next: "下次", late: "已逾期", fail: (n) => `${n} 项不合格`, pass: "无不合格项", law: "法律义务", find: "未关闭发现项", none: "合规记录中没有相关内容。", ev: { Compliant: "合规", Gap: "有差距", "Not evaluated": "尚未评估" } },
+  vi: { cert: "Chứng nhận", till: "có hiệu lực đến", exp: "đã hết hạn", noexp: "không có ngày hết hạn", insp: "Kiểm tra gần nhất", next: "lần tới", late: "quá hạn", fail: (n) => `${n} mục không đạt`, pass: "không có mục không đạt", law: "Nghĩa vụ pháp lý", find: "Phát hiện chưa đóng", none: "Không có hồ sơ nào trong phần Tuân thủ.", ev: { Compliant: "tuân thủ", Gap: "còn thiếu sót", "Not evaluated": "chưa đánh giá" } },
+  tl: { cert: "Sertipiko", till: "may bisa hanggang", exp: "expired na", noexp: "walang petsa ng pag-expire", insp: "Huling inspeksyon", next: "susunod", late: "lampas na", fail: (n) => `${n} item ang bagsak`, pass: "walang bagsak na item", law: "Tungkulin sa batas", find: "Bukas na finding", none: "Walang record nito sa Compliance.", ev: { Compliant: "sumusunod", Gap: "may kulang", "Not evaluated": "hindi pa nasusuri" } },
+  ms: { cert: "Sijil", till: "sah hingga", exp: "sudah tamat", noexp: "tiada tarikh tamat", insp: "Pemeriksaan terakhir", next: "seterusnya", late: "lewat", fail: (n) => `${n} perkara gagal`, pass: "tiada perkara gagal", law: "Kewajipan undang-undang", find: "Penemuan terbuka", none: "Tiada rekod dalam Pematuhan.", ev: { Compliant: "patuh", Gap: "ada jurang", "Not evaluated": "belum dinilai" } },
+};
+const equipOf = (q) => EQUIP.find((e) => e.re.test(String(q || "").toLowerCase()));
 const SK = {
+  async equipment(L, q) {
+    const e = equipOf(q); const c = await compliance(); if (!e || !c.ok) return null;
+    const W = EQ[L] || EQ.en; const has = (...xs) => xs.some((x) => e.rec.test(String(x || "")));
+    const xs = [
+      ...c.certs.filter((x) => has(x.name)).map((x) => `${certStatus(x, c.t) === "Expired" ? "🔴 " : ""}${W.cert}: ${!x.expires ? W.noexp : `${days(c.t, x.expires) < 0 ? W.exp : W.till} ${x.expires} (${when(L, c.t, x.expires)})`} · ${placeIn(L, x.building)}`),
+      ...c.insp.filter((x) => has(x.name, x.title, x.item, x.area)).map((x) => `${Number(x.failed_items) || days(c.t, x.next) < 0 ? "🔴 " : ""}${W.insp}: ${x.last || "—"} · ${Number(x.failed_items) ? W.fail(x.failed_items) : W.pass} · ${W.next} ${x.next || "—"}${x.next && days(c.t, x.next) < 0 ? ` (${W.late})` : ""}`),
+      ...c.legal.filter((x) => has(x.requirement)).map((x) => `${W.law}: ${W.ev[x.evaluation] || x.evaluation}`),
+      ...c.openF.filter((x) => has(x.finding)).map((x) => `${W.find}: ${x.ref} · ${tr(L, "due")} ${x.due || "—"}`),
+    ];
+    return { text: `⚙️ **${e.n[L] || e.n.en}**\n${xs.length ? xs.map((x) => `• ${x}`).join("\n") : `• ${W.none}`}`, fn: "Inspection Dashboard", path: `${C}/inspection-dashboard` };
+  },
   async compOverview(L) {
     const c = await compliance();
     const nx = c.upcoming[0];
@@ -373,6 +399,7 @@ const ROUTES = [
 export function csrRoute(raw, lang) {
   let t = String(raw || "").toLowerCase().trim();
   if (lang === "ms") t = t.replace(/\bair\b/g, "water"); // Malay "air" = water ("udara" = air)
+  if (equipOf(t) && !/water|tank|fuel|energy|meter|ទឹក|水/.test(t)) return ["equipment", t]; // "Boiler status": the machine, not its water or energy use
   const [env, fixed] = envRoute(t); // the direct AiOT, water and chemical questions first; it also puts common misspellings right
   if (env) return [env, fixed];
   t = fixed;
@@ -396,7 +423,7 @@ async function allFacts() {
   return parts.filter(Boolean).map((p) => p.text.replace(/\*\*/g, "")).join("\n\n").slice(0, 8500);
 }
 
-const WORDED = new Set(["water", "air", "waste", "energy", "solar", "meters", "chemical", ...ENV_KEYS]); // every label is translated already: a word-by-word pass would only mix languages in the product names
+const WORDED = new Set(["equipment", "water", "air", "waste", "energy", "solar", "meters", "chemical", ...ENV_KEYS]); // every label is translated already: a word-by-word pass would only mix languages in the product names
 /** Answer one CSR PA message. Returns { text, source }, or null for greetings / tasks (the shared PA path answers). */
 // opts (Big Brain, records-first.js): skillOnly = null when no skill fits.
 export async function csrPaAnswer(message, history = [], uiLang = "en", opts = {}) {

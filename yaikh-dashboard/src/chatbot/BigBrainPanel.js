@@ -1,3 +1,4 @@
+import { warmSim } from "./pa-sim-skills";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { generateBossResponse, getSkills } from "./gemini-api";
 import { m4BusyLine } from "./m4-gate";
@@ -111,6 +112,7 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
   // Floor reservation like the PA panels.
   useEffect(() => {
     document.body.classList.add("yai-pa-open");
+    warmSim();
     return () => document.body.classList.remove("yai-pa-open");
   }, []);
 

@@ -34,8 +34,7 @@ const skills = [
     key: "quality", fn: "Sewing lines live", path: "/4dp/line/L01",
     re: /defect|quality|reject|end.of.line|qc\b|ពិការភាព|គុណភាព|疵点|质量|lỗi|chất lượng|depekto|kalidad|kecacatan|kualiti/,
     async run() {
-      const ls = await allLive(); if (!ls.length) return null;
-      const f = await flow(); const eol = rowsOf(f).find((r) => Number(r.no) === 19);
+      const [ls, f] = await Promise.all([allLive(), flow()]); if (!ls.length) return null; const eol = rowsOf(f).find((r) => Number(r.no) === 19);
       const d = ls.reduce((s, x) => s + (Number(x.defects) || 0), 0);
       return {
         head: `✅ **Line quality** — defects today: ${d} on ${ls.length} lines`,
@@ -57,8 +56,8 @@ const skills = [
     re: /cutting|\bcut\b|lays?\b|marker|spread|relax|panel qc|កាត់|裁剪|裁片|cắt|pagputol|cut|potong/,
     count: async () => notGreen(station(await flow(), 7, 11)).length,
     async run() {
-      const f = await flow(); if (!f) return null;
-      const rs = station(f, 7, 11); const cp = await simView("ypi", "cut-plan");
+      const [f, cp] = await Promise.all([flow(), simView("ypi", "cut-plan")]); if (!f) return null;
+      const rs = station(f, 7, 11);
       const st = byCol(rowsOf(cp), "status").map(([k, n]) => `${k} ${n}`).join(" · ");
       return {
         head: `✂️ **Cutting throughput** — pieces cut today: ${num(tile(f, "Pieces cut today"))} · rolls issued to cutting today: ${num(tile(f, "Rolls issued to cutting today"))} · stations needing attention: ${notGreen(rs).length}`,
@@ -99,9 +98,11 @@ const skills = [
     count: async () => (await allLive()).filter(behind).length,
     async run(t) {
       const want = lineOf(t);
-      const ls = (await allLive()).filter((x) => !want || x.line === L(want.replace("Line-", "")));
+      const one = want && L(want.replace("Line-", ""));
+      const [all, f] = await Promise.all([one && LINES.includes(one) ? live(one).then((x) => [x].filter(Boolean)) : allLive(), want ? null : flow()]); // one line asked: one screen
+      const ls = all.filter((x) => !want || x.line === one);
       if (!ls.length) return null;
-      const f = await flow(); const sew = rowsOf(f).find((r) => Number(r.no) === 18); const trol = rowsOf(f).find((r) => Number(r.no) === 16);
+      const sew = rowsOf(f).find((r) => Number(r.no) === 18); const trol = rowsOf(f).find((r) => Number(r.no) === 16);
       const out = ls.reduce((s, x) => s + (Number(x.output_now) || 0), 0); const tgt = ls.reduce((s, x) => s + (Number(x.target_now) || 0), 0);
       return {
         head: `🧵 **WIP by line** — lines behind target: ${ls.filter(behind).length} of ${ls.length} · output so far ${num(out)} / target so far ${num(tgt)} pcs`,

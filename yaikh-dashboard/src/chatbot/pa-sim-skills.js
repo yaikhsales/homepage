@@ -16,10 +16,10 @@ const API = (process.env.REACT_APP_M1_LLM_URL || "/api/m1").replace(/\/$/, "");
 const vCache = new Map();
 /** One screen's data, exactly as the page asks for it (60 s cache; one retry so a slow read never becomes "0"). */
 export function simView(module, view, extra = {}) {
-  const body = { module, view, ...extra };
+  const body = { module, view, ...extra, chat: true }; // chat: our server gives today's last reading, with its time, when the live one is slow
   const key = JSON.stringify(body);
   const hit = vCache.get(key);
-  if (hit && Date.now() - hit.at < 60e3) return hit.p;
+  if (hit && Date.now() - hit.at < 60e3) return hit.p.then(noteRead);
   const once = () => {
     const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 25000);
     return fetch(`${API}/sim/view`, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
@@ -27,10 +27,24 @@ export function simView(module, view, extra = {}) {
       .then((r) => (r.headers.get("x-yai-host") === "snapshot" ? null : r.json())).then((j) => (j && j.ok !== false ? j : null)).catch(() => null).finally(() => clearTimeout(tm));
   };
   const p = once().then((v) => v || once());
-  vCache.set(key, { at: Date.now(), p });
-  p.then((v) => { if (!v) vCache.delete(key); });
-  return p;
+  const rec = { at: Date.now(), p };
+  vCache.set(key, rec);
+  p.then((v) => {
+    if (!v) { vCache.delete(key); return; }
+    if (v.read_at && Date.now() - v.read_at > 120e3) rec.at = Date.now() - 50e3; // an older reading: ask again after 10 s
+  });
+  return p.then(noteRead);
 }
+/* When each reading handed out was taken: an answer built on one older than 2 minutes says its time. */
+const USED = [];
+const noteRead = (v) => { if (v?.read_at) { USED.push([Date.now(), v.read_at]); if (USED.length > 200) USED.splice(0, 100); } return v; };
+const READ_LINE = {
+  en: "🕒 Figures read at {t} today. Ask again for the latest.", km: "🕒 តួលេខអាននៅម៉ោង {t} ថ្ងៃនេះ។ សូមសួរម្តងទៀតដើម្បីបានតួលេខចុងក្រោយ។", zh: "🕒 数据读取于今天 {t}。再问一次可获取最新数据。",
+  vi: "🕒 Số liệu đọc lúc {t} hôm nay. Hỏi lại để có số mới nhất.", tl: "🕒 Binasa ang mga numero noong {t} ngayong araw. Magtanong muli para sa pinakabago.", ms: "🕒 Angka dibaca pada {t} hari ini. Tanya semula untuk yang terkini.",
+};
+const readLine = (at, lang) => (at ? `${(READ_LINE[lang] || READ_LINE.en).replace("{t}", new Date(at + 7 * 3600e3).toISOString().slice(11, 16))}\n\n` : "");
+/** A chat was opened: our server reads the slow screens ahead (at most once in 10 minutes for everybody). */
+export const warmSim = () => { try { fetch(`${API}/sim/view`, { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"warm":true}' }).catch(() => {}); } catch { /* offline */ } };
 export const thisMonth = () => ppToday().slice(0, 7);
 /** A page's own summary tile value by its label. */
 export const tile = (v, label) => (v?.summary || []).find((x) => x.label === label)?.value;
@@ -308,9 +322,11 @@ export function makeDeptPa({ slug, pageName, skills, overview, urgent }) {
     return [null, t];
   }
   async function run(s, t) {
+    const t0 = Date.now();
     const a = await s.run(t).catch(() => null);
     if (!a) return null;
-    return { head: a.head, body: a.body || "", fn: a.fn || s.fn, path: a.path || s.path };
+    const oldest = Math.min(...USED.filter(([when]) => when >= t0).map(([, at]) => at));
+    return { head: a.head, body: a.body || "", fn: a.fn || s.fn, path: a.path || s.path, readAt: Number.isFinite(oldest) && Date.now() - oldest > 120e3 ? oldest : 0 };
   }
   const textOf = (a, lang) => { const en = `${a.head}${a.body ? `\n\n${a.body}` : ""}`; return lang === "en" ? en : loc(en, lang); };
   /** The badge / "Waiting now" figure of every topic chip — the same figure its answer leads with. */
@@ -328,8 +344,8 @@ export function makeDeptPa({ slug, pageName, skills, overview, urgent }) {
       const a = await run(s, t);
       if (!a) return { text: (SLOW[lang] || SLOW.en).replace("{p}", s.fn) + linkOf(lang, s.fn, s.path), source: "slow" };
       const link = linkOf(lang, a.fn, a.path);
-      if (lang === "en") return { text: textOf(a, "en") + link, source: "records" };
-      return { text: textOf(a, lang) + link, source: "template" }; // our own words: no M4 job for what the records answer
+      if (lang === "en") return { text: readLine(a.readAt, "en") + textOf(a, "en") + link, source: "records" };
+      return { text: readLine(a.readAt, lang) + textOf(a, lang) + link, source: "template" }; // our own words: no M4 job for what the records answer
     }
     if (opts.skillOnly) return null;
     const gen = await generalReply(raw, lang);
