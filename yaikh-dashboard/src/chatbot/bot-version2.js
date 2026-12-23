@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { generateGeminiResponse, generateChatResponse, generateBossOrChat, shouldUseGemini, askBossQuery } from "./gemini-api";
 import { snapshot as recordsSnapshot } from "./yai-general";
-import { langOf6 } from "./pa-skill-kit";
+import { langOf6, untranslated } from "./pa-skill-kit";
 import { KHMER_NEW_YEAR } from "../thems";
 import { useKhmerTTS } from "./useKhmerTTS";
 import BigBrainPAChats, { PA_LABEL, postToPA } from "./BigBrainPAChats";
@@ -1084,7 +1084,7 @@ const BotVersion2 = ({
       if (snap) { snapShown = true; setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", id: asking, text: snap } : m))); }
     }
     const res = await resP;
-    if (snapShown && (!res || res.fallback)) return;
+    if (snapShown && (!res || res.fallback || untranslated(res.answer, ql))) return;
     if (res) {
       const chips = (res.routed_to || []).filter((s) => PA_LABEL[s]);
       setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", text: res.answer, paChips: chips } : m)));

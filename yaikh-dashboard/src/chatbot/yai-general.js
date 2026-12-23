@@ -3,7 +3,7 @@
    1. a department's own skills answer first, from the exact records (HR, CSR, then the other PAs by their words);
    2. otherwise Big Brain (/api/m1/boss/query: the M4 over every PA's records) — one call, 19 s cap (server 18 s);
    3. never a dead end: what Yai can answer, in the asker's language. */
-import { langOf6, localizeLabels } from "./pa-skill-kit";
+import { langOf6, localizeLabels, untranslated } from "./pa-skill-kit";
 
 const BOT_SLUG = {
   "HR PA": "hr", "Finance PA": "accounting", "Accounting PA": "accounting", "Admin PA": "admin", "CE Assistant": "ce", "CE PA": "ce",
@@ -44,7 +44,8 @@ async function bigBrain(question, history, lang) {
     if (!r.ok || !/json/i.test(r.headers.get("content-type") || "")) return null; // an HTML error page is a failure at once
     const j = await r.json().catch(() => null);
     const a = typeof j?.answer === "string" && !j?.fallback ? j.answer.trim() : ""; // the busy line is not an answer
-    return a && !/busy|រវល់|正忙|đang bận|abala|sibuk/i.test(a.slice(0, 100)) ? a : null;
+    if (!a || /busy|រវល់|正忙|繁忙|đang bận|abala|sibuk/i.test(a.slice(0, 100))) return null;
+    return untranslated(a, lang) ? null : a; // English figures for a km/zh question: our translated snapshot stays
   } catch (e) { return null; } finally { clearTimeout(tm); }
 }
 

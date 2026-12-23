@@ -3,7 +3,7 @@ import { generateBossResponse, generateBossOrChat, getSkills } from "./gemini-ap
 import StillThinking from "./StillThinking";
 import { getPaPageContext } from "./page-context";
 import { snapshot as recordsSnapshot } from "./yai-general";
-import { langOf6 } from "./pa-skill-kit";
+import { langOf6, untranslated } from "./pa-skill-kit";
 
 /* Compact green Big Brain panel — drives the dashboard pages (Management
  * Dashboard / System Analysis / SOP) as a pop-up, not a full-screen takeover.
@@ -139,7 +139,8 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
         if (snap) { shown = true; setMessages((prev) => [...prev, { from: "bot", id: snapId, text: snap }]); }
       }
       const res = await bossP;
-      let reply = res && !(res.fallback && shown) ? res.answer : null; // never replace the snapshot with the busy line
+      // never replace the snapshot with the busy line or an untranslated (English) answer to a km/zh question
+      let reply = res && !(shown && (res.fallback || untranslated(res.answer, ql))) ? res.answer : null;
       if (reply == null && !shown) reply = await generateBossOrChat(text, "Big Brain", context, history, "");
       const parts = String(reply || "").split("\n\n").map((x) => x.trim()).filter(Boolean);
       const bubbles = (parts.length ? parts : [String(reply || "").trim()]).filter(Boolean).map((x) => ({ from: "bot", text: x }));

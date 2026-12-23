@@ -182,6 +182,107 @@ const LBL_MORE = {
   "expires": ["ផុតកំណត់", "到期", "hết hạn", "mapapaso", "tamat"],
   "expiring": ["ជិតផុតកំណត់", "即将到期", "sắp hết hạn", "mapapaso", "hampir tamat"],
   "next due": ["ដល់កំណត់បន្ទាប់", "下次到期", "hạn tiếp theo", "susunod na takdang petsa", "tarikh akhir seterusnya"],
+  // Attendance / leave lines (HR absent + attendance answers) — our own words
+  "on approved leave": ["ឈប់សម្រាកមានការអនុម័ត", "已批准请假", "nghỉ phép đã duyệt", "naka-leave na aprubado", "bercuti yang diluluskan"],
+  "without leave": ["គ្មានច្បាប់ឈប់", "未请假", "không phép", "walang paalam", "tanpa cuti"],
+  "not at work": ["មិននៅកន្លែងការងារ", "未到岗", "không đi làm", "wala sa trabaho", "tidak bekerja"],
+  "at work": ["នៅកន្លែងការងារ", "在岗", "đi làm", "nasa trabaho", "bekerja"],
+  "scheduled": ["តាមកាលវិភាគ", "应到", "theo lịch", "naka-iskedyul", "dijadualkan"],
+  "of": ["ក្នុងចំណោម", "/", "trên", "sa", "daripada"],
+  "on": ["នៅ", "于", "ngày", "noong", "pada"],
+  "daily report": ["របាយការណ៍ប្រចាំថ្ងៃ", "日报", "báo cáo ngày", "pang-araw-araw na ulat", "laporan harian"],
+  "leave": ["ច្បាប់ឈប់សម្រាក", "请假", "nghỉ phép", "bakasyon", "cuti"],
+  "gate scans": ["ការស្កេនច្រកទ្វារ", "门禁扫描", "quét cổng", "scan sa tarangkahan", "imbasan pintu pagar"],
+  "scans": ["ការស្កេន", "扫描", "lượt quét", "scan", "imbasan"],
+  "early": ["មុនម៉ោង", "早", "sớm", "maaga", "awal"],
+  "arrival": ["ការមកដល់", "到岗", "giờ đến", "pagdating", "ketibaan"],
+  "with the supervisor": ["នៅប្រធានក្រុម", "在主管处", "ở giám sát", "nasa superbisor", "pada penyelia"],
+  // Compliance overview (Yai Agent snapshot)
+  "overview": ["ទិដ្ឋភាពទូទៅ", "概览", "tổng quan", "pangkalahatang-tanaw", "gambaran keseluruhan"],
+  "in the next": ["ក្នុងរយៈពេល", "未来", "trong", "sa susunod na", "dalam tempoh"],
+  "in": ["ក្នុង", "在", "trong", "sa", "dalam"],
+  "security": ["សន្តិសុខ", "安全", "an ninh", "seguridad", "keselamatan"],
+  "open findings": ["បញ្ហារកឃើញមិនទាន់បិទ", "未关闭问题", "phát hiện còn mở", "bukas na natuklasan", "penemuan terbuka"],
+  "findings": ["បញ្ហារកឃើញ", "问题项", "phát hiện", "natuklasan", "penemuan"],
+  "awaiting verification": ["រង់ចាំការផ្ទៀងផ្ទាត់", "待验证", "chờ xác minh", "naghihintay ng beripikasyon", "menunggu pengesahan"],
+  "needing action": ["ត្រូវការចាត់វិធានការ", "需处理", "cần xử lý", "kailangang aksyunan", "perlu tindakan"],
+  "inspections": ["ការត្រួតពិនិត្យ", "检查", "kiểm tra", "inspeksyon", "pemeriksaan"],
+  "plans": ["ផែនការ", "计划", "kế hoạch", "plano", "pelan"],
+  "failed items": ["ចំណុចមិនជាប់", "不合格项", "mục không đạt", "bagsak na item", "item gagal"],
+  // Other HR detail words
+  "last": ["ចុងក្រោយ", "最近", "cuối", "huling", "terakhir"],
+  "latest": ["ចុងក្រោយបំផុត", "最新", "mới nhất", "pinakabago", "terkini"],
+  "probation": ["សាកល្បងការងារ", "试用期", "thử việc", "probasyon", "percubaan"],
+  "closes": ["បិទ", "截止", "đóng", "magsasara", "ditutup"],
+  "full": ["ពេញ", "全额", "đủ", "buo", "penuh"],
+  "partly": ["មួយផ្នែក", "部分", "một phần", "bahagya", "sebahagian"],
+  "bill": ["វិក្កយបត្រ", "账单", "hóa đơn", "singil", "bil"],
+  "bills": ["វិក្កយបត្រ", "账单", "hóa đơn", "singil", "bil"],
+  "receipt": ["បង្កាន់ដៃ", "收据", "biên lai", "resibo", "resit"],
+  "employer": ["និយោជក", "雇主", "chủ sử dụng lao động", "amo", "majikan"],
+  "employee": ["និយោជិត", "员工", "người lao động", "empleyado", "pekerja"],
+  "worker": ["កម្មករ", "工人", "công nhân", "manggagawa", "pekerja"],
+  "contract": ["កិច្ចសន្យា", "合同", "hợp đồng", "kontrata", "kontrak"],
+  "payroll": ["ប្រាក់បៀវត្ស", "工资", "bảng lương", "sahod", "gaji"],
+  "card": ["កាត", "卡", "thẻ", "kard", "kad"],
+  "cards": ["កាត", "卡", "thẻ", "kard", "kad"],
+  "new joiners": ["បុគ្គលិកថ្មី", "新员工", "nhân viên mới", "bagong empleyado", "pekerja baharu"],
+  "joiners": ["បុគ្គលិកថ្មី", "新员工", "nhân viên mới", "bagong empleyado", "pekerja baharu"],
+  "overtime": ["ម៉ោងបន្ថែម", "加班", "tăng ca", "overtime", "kerja lebih masa"],
+  "daily cap": ["កំណត់ប្រចាំថ្ងៃ", "每日上限", "giới hạn ngày", "arawang limit", "had harian"],
+  "checked": ["បានពិនិត្យ", "已核对", "đã kiểm tra", "nasuri", "disemak"],
+  "sent": ["បានផ្ញើ", "已发送", "đã gửi", "naipadala", "dihantar"],
+  "received": ["បានទទួល", "已收到", "đã nhận", "natanggap", "diterima"],
+  "recorded": ["បានកត់ត្រា", "已记录", "đã ghi", "naitala", "direkodkan"],
+  "months": ["ខែ", "个月", "tháng", "buwan", "bulan"],
+  "year": ["ឆ្នាំ", "年", "năm", "taon", "tahun"],
+  "rates": ["អត្រា", "费率", "mức", "rate", "kadar"],
+  "pension": ["សោធននិវត្តន៍", "养老金", "hưu trí", "pensiyon", "pencen"],
+  "occupational risk": ["ហានិភ័យការងារ", "职业风险", "rủi ro nghề nghiệp", "panganib sa trabaho", "risiko pekerjaan"],
+  "health": ["សុខភាព", "医疗", "y tế", "kalusugan", "kesihatan"],
+  "wage base": ["មូលដ្ឋានប្រាក់ឈ្នួល", "工资基数", "mức lương đóng", "batayang sahod", "asas gaji"],
+  "interview": ["សម្ភាសន៍", "面试", "phỏng vấn", "interbyu", "temu duga"],
+  "interviews": ["សម្ភាសន៍", "面试", "phỏng vấn", "interbyu", "temu duga"],
+  "onboarding": ["ការចូលធ្វើការ", "入职", "nhận việc", "onboarding", "kemasukan"],
+  "job posts": ["ការប្រកាសការងារ", "招聘岗位", "tin tuyển dụng", "job post", "iklan jawatan"],
+  "to print": ["ត្រូវបោះពុម្ព", "待打印", "cần in", "ipi-print", "untuk dicetak"],
+  "damaged": ["ខូច", "损坏", "hư hỏng", "sira", "rosak"],
+  "lost": ["បាត់", "遗失", "mất", "nawala", "hilang"],
+  "mandatory": ["ចាំបាច់", "必修", "bắt buộc", "sapilitan", "wajib"],
+  "training": ["វគ្គបណ្តុះបណ្តាល", "培训", "đào tạo", "pagsasanay", "latihan"],
+  "trainings": ["វគ្គបណ្តុះបណ្តាល", "培训", "đào tạo", "pagsasanay", "latihan"],
+  "trained": ["បានបណ្តុះបណ្តាល", "已培训", "đã đào tạo", "nasanay", "dilatih"],
+  "sessions": ["វគ្គ", "场次", "buổi", "sesyon", "sesi"],
+  "programs": ["កម្មវិធី", "项目", "chương trình", "programa", "program"],
+  "resignations": ["ការលាឈប់", "离职", "nghỉ việc", "pagbibitiw", "peletakan jawatan"],
+  "resigning": ["កំពុងលាឈប់", "即将离职", "sắp nghỉ việc", "magbibitiw", "akan berhenti"],
+  "renewed": ["បានបន្ត", "已续签", "đã gia hạn", "na-renew", "diperbaharui"],
+  "visa": ["ទិដ្ឋាការ", "签证", "thị thực", "visa", "visa"],
+  "visas": ["ទិដ្ឋាការ", "签证", "thị thực", "visa", "visa"],
+  "benefits": ["អត្ថប្រយោជន៍", "福利", "phúc lợi", "benepisyo", "faedah"],
+  "holidays": ["ថ្ងៃឈប់សម្រាក", "假日", "ngày lễ", "pista opisyal", "hari cuti"],
+  "report": ["របាយការណ៍", "报表", "báo cáo", "ulat", "laporan"],
+  "reports": ["របាយការណ៍", "报表", "báo cáo", "ulat", "laporan"],
+  "team": ["ក្រុម", "团队", "nhóm", "koponan", "pasukan"],
+  "turnover": ["អត្រាចេញពីការងារ", "流失率", "tỷ lệ nghỉ việc", "turnover", "pusing ganti"],
+  "seniority": ["អតីតភាព", "工龄", "thâm niên", "seniority", "kekananan"],
+  "indemnity": ["សំណង", "补偿金", "trợ cấp", "indemnity", "pampasan"],
+  "shifts": ["វេន", "班次", "ca", "shift", "syif"],
+  "transport": ["ការដឹកជញ្ជូន", "交通", "đi lại", "transportasyon", "pengangkutan"],
+  "meal": ["អាហារ", "餐", "bữa ăn", "pagkain", "makan"],
+  "incentive": ["ប្រាក់លើកទឹកចិត្ត", "奖金", "thưởng", "insentibo", "insentif"],
+  "evaluations": ["ការវាយតម្លៃ", "评估", "đánh giá", "pagsusuri", "penilaian"],
+  "review": ["ការវាយតម្លៃ", "评估", "đánh giá", "pagsusuri", "penilaian"],
+  "score": ["ពិន្ទុ", "得分", "điểm", "iskor", "skor"],
+  "average": ["មធ្យម", "平均", "trung bình", "average", "purata"],
+  "safety": ["សុវត្ថិភាព", "安全", "an toàn", "kaligtasan", "keselamatan"],
+  "fire drill": ["សមយុទ្ធអគ្គិភ័យ", "消防演习", "diễn tập PCCC", "fire drill", "latihan kebakaran"],
+  "minimum": ["អប្បបរមា", "最低", "tối thiểu", "minimum", "minimum"],
+  "none": ["គ្មាន", "无", "không có", "wala", "tiada"],
+  "cancelled": ["បានលុបចោល", "已取消", "đã hủy", "kinansela", "dibatalkan"],
+  "archived": ["បានរក្សាទុក", "已归档", "đã lưu trữ", "naka-archive", "diarkibkan"],
+  "applied": ["បានដាក់ពាក្យ", "已申请", "đã nộp", "nag-apply", "telah memohon"],
+  "returned": ["បានប្រគល់វិញ", "已归还", "đã trả", "naibalik", "dipulangkan"],
 };
 const LBL_MAP = {}; // English (lower case) → [km, zh, vi, tl, ms]
 LBL_KEYS.forEach((k, i) => { LBL_MAP[k] = ["km", "zh", "vi", "tl", "ms"].map((l) => LBL[l][i]); });
@@ -207,10 +308,24 @@ export function localizeDepts(text, lang) {
     return DEPT_MAP[m][li] || m;
   });
 }
+/** True when a km/zh reply is not really in that language (the M4's "translation busy" note, or English figures). */
+export function untranslated(answer, lang) {
+  const a = String(answer || "");
+  if (/翻译暂时繁忙|翻译.{0,4}忙|ការបកប្រែ.{0,6}រវល់|translation (is )?busy/i.test(a)) return true;
+  const re = lang === "km" ? /[\u1780-\u17FF]/g : lang === "zh" ? /[\u4E00-\u9FFF]/g : null;
+  if (!re) return false;
+  const own = (a.match(re) || []).length;
+  const lat = (a.replace(/\[[^\]]*\]\([^)]*\)/g, "").match(/[A-Za-z]/g) || []).length;
+  return own < lat * (lang === "zh" ? 0.25 : 0.5);
+}
 export function localizeLabels(text, lang) {
   const li = LBL_LI[lang];
   if (li === undefined) return String(text || "");
-  return localizeDepts(String(text || ""), lang).replace(LBL_RE, (m, _g, at, all) => {
+  // markdown links ("[Open → Leave Management](…)") stay as they are; only the text around them is translated
+  return String(text || "").split(/(\[[^\]]*\]\([^)]*\))/).map((part, i) => (i % 2 ? part : localizeText(part, li, lang))).join("");
+}
+function localizeText(text, li, lang) {
+  return localizeDepts(text, lang).replace(LBL_RE, (m, _g, at, all) => {
     if (/[/\w-]/.test(all[at - 1] || "") || /[-/_]/.test(all[at + m.length] || "") || all.slice(at + m.length, at + m.length + 2) === " →") return m; // links, codes, "Open →"
     const tr = LBL_MAP[m.toLowerCase().replace(/\s+/g, " ")];
     return tr ? tr[li] : m;
