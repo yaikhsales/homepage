@@ -73,6 +73,17 @@ const P = {
   "latest month": ["ខែចុងក្រោយ", "最近月份"], "on the salary bills": ["លើវិក្កយបត្រប្រាក់ខែ", "在工资单上"], "active staff without an nssf number on file": ["បុគ្គលិកសកម្មមិនទាន់មានលេខ NSSF", "在职员工缺 NSSF 编号"], "contracts ending in": ["កិច្ចសន្យាផុតកំណត់ក្នុង", "合同到期："], "contract management": ["ការគ្រប់គ្រងកិច្ចសន្យា", "合同管理"], "probation ends": ["ផុតកំណត់សាកល្បង", "试用期结束"], "intern": ["អ្នកហាត់ការ", "实习生"], "left": ["បានចាកចេញ", "已离职"], "resignations": ["ការលាលែង", "离职"], "resign tab": ["ផ្ទាំងលាលែង", "离职页"], "last day in": ["ថ្ងៃចុងក្រោយក្នុង", "最后工作日："], "last day": ["ថ្ងៃចុងក្រោយ", "最后工作日"], "incentive released for": ["ប្រាក់លើកទឹកចិត្តបើកសម្រាប់", "已发放奖金："], "line incentive": ["ប្រាក់លើកទឹកចិត្តខ្សែ", "产线奖金"], "released + paid weeks, paid with the final payment": ["សប្តាហ៍បានបើក + បានបង់ បង់ជាមួយការទូទាត់ចុងក្រោយ", "已发放 + 已支付周数，随最终付款支付"], "released": ["បានបើក", "已发放"], "no new joiners in the last": ["គ្មានបុគ្គលិកថ្មីក្នុង", "没有新员工，近"], "daily report": ["របាយការណ៍ប្រចាំថ្ងៃ", "日报"], "operator": ["ប្រតិបត្តិករ", "操作工"], "management": ["ការគ្រប់គ្រង", "管理层"], "payers": ["អ្នកបង់ពន្ធ", "纳税人"], "top": ["ខ្ពស់បំផុត", "最高"], "worked": ["បានធ្វើការ", "出勤"], "deductions": ["ការកាត់", "扣款"], "gross": ["សរុបមុនកាត់", "应发"],
   // --- CSR (the part the CSR PA does not word itself) ---
   "month to date": ["ពីដើមខែ", "本月至今"], "solar share": ["ចំណែកសូឡា", "太阳能占比"], "sensors online": ["សេនស័រភ្ជាប់", "个传感器在线"], "zones over a limit": ["តំបន់លើសកម្រិត", "个区域超标"], "eco-passport missing": ["ខ្វះ eco-passport", "缺少 eco-passport"], "legal register": ["បញ្ជីច្បាប់", "法规清单"], "gaps or awaiting evaluation": ["គម្លាត ឬរង់ចាំវាយតម្លៃ", "项差距或待评估"], "gaps": ["គម្លាត", "项差距"], "not evaluated": ["មិនទាន់វាយតម្លៃ", "未评估"], "factory visits": ["ដំណើរទស្សនារោងចក្រ", "来访"], "upcoming": ["ខាងមុខ", "即将到来"], "ministries & suppliers": ["ក្រសួង និងអ្នកផ្គត់ផ្គង់", "部委与供应商"], "audit evidence readiness": ["ការត្រៀមភស្តុតាងសវនកម្ម", "审核证据准备度"], "requirements complete": ["តម្រូវការរួចរាល់", "项要求已完成"], "missing evidence": ["ខ្វះភស្តុតាង", "缺少证据"], "documents out of date": ["ឯកសារហួសសម័យ", "份文件过期"], "documents in the library": ["ឯកសារក្នុងបណ្ណាល័យ", "份文件在库"], "uncategorised": ["មិនទាន់ចាត់ថ្នាក់", "未分类"], "action needed": ["ត្រូវចាត់វិធានការ", "需处理"], "incomplete": ["មិនទាន់ពេញលេញ", "未完成"], "failed this month": ["ធ្លាក់ខែនេះ", "本月不合格"], "facility": ["បរិក្ខារ", "设施"], "minor": ["ស្រាល", "轻微"], "fire police": ["នគរបាលអគ្គិភ័យ", "消防警察"], "buyer": ["អ្នកទិញ", "买家"], "government": ["រដ្ឋាភិបាល", "政府"], "above": ["លើស", "高于"],
+  // --- second pass: single words left in the lines ---
+  "verified": ["បានផ្ទៀងផ្ទាត់", "已核实"], "floors": ["ជាន់", "个楼层"], "sales": ["ផ្នែកលក់", "销售"], "container": ["កុងតឺន័រ", "集装箱"], "fire": ["អគ្គិភ័យ", "消防"], "emergency lights": ["ភ្លើងសង្គ្រោះ", "应急灯"], "emergency light": ["ភ្លើងសង្គ្រោះ", "应急灯"], "emergency exits": ["ច្រកចេញសង្គ្រោះបន្ទាន់", "紧急出口"], "fire extinguishers": ["បំពង់ពន្លត់អគ្គិភ័យ", "灭火器"], "wastewater": ["ទឹកសំណល់", "废水"], "chemical store": ["ឃ្លាំងសារធាតុគីមី", "化学品仓"],
+  "at the supplier": ["នៅអ្នកផ្គត់ផ្គង់", "在供应商处"], "at the port or border": ["នៅកំពង់ផែ ឬព្រំដែន", "在港口或边境"], "documents": ["ឯកសារ", "单证"], "coming": ["កំពុងមក", "在途"], "inspected": ["បានពិនិត្យ", "已检"], "breaking": ["ដាច់", "断线"], "fabric warehouse": ["ឃ្លាំងក្រណាត់", "面料仓"], "cooking oil": ["ប្រេងឆា", "食用油"], "fish sauce": ["ទឹកត្រី", "鱼露"], "instant noodles": ["មីកញ្ចប់", "方便面"], "printer": ["ម៉ាស៊ីនបោះពុម្ព", "打印机"], "chairs": ["កៅអី", "椅子"], "market": ["ផ្សារ", "市场"], "truck": ["ឡាន", "货车"], "seats": ["កៅអី", "个座位"], "villages": ["ភូមិ", "个村庄"],
+  "price": ["តម្លៃ", "价格"], "questions": ["សំណួរ", "个问题"], "jobs": ["ការងារ", "工作"], "wages": ["ប្រាក់ឈ្នួល", "工资"], "flagged": ["បានសម្គាល់", "已标记"], "progress": ["វឌ្ឍនភាព", "进度"], "evacuation": ["ការជម្លៀស", "疏散"], "defects": ["កំហុស", "疵点"], "sewing lines live": ["ខ្សែដេរកំពុងដំណើរការ", "在产缝纫线"], "throughput": ["លំហូរផលិត", "产出"], "capacity": ["សមត្ថភាព", "产能"], "starting": ["ចាប់ផ្តើម", "开始"], "now": ["ឥឡូវនេះ", "现在"],
+  "anti-harassment": ["ប្រឆាំងការបៀតបៀន", "反骚扰"], "code of conduct": ["ក្រមប្រតិបត្តិ", "行为守则"], "factory yard": ["ទីធ្លារោងចក្រ", "厂区空地"], "indirect": ["ប្រយោល", "间接"], "extension": ["ការបន្ត", "延期"], "invited": ["បានអញ្ជើញ", "已邀请"], "passes": ["ប័ណ្ណ", "张出门条"], "pending": ["កំពុងរង់ចាំ", "待处理"], "schedule": ["កាលវិភាគ", "排期"], "needs": ["ត្រូវការ", "需要"], "silence": ["គ្មានចម្លើយ", "无回应"], "report": ["របាយការណ៍", "报告"], "customer complaints": ["ពាក្យបណ្តឹងអតិថិជន", "客户投诉"], "third-party audits": ["សវនកម្មភាគីទីបី", "第三方审核"], "complaints": ["ពាក្យបណ្តឹង", "投诉"], "routine maintenance": ["ថែទាំតាមកាលកំណត់", "例行保养"], "oil leak report": ["របាយការណ៍លេចប្រេង", "漏油报告"], "spare parts": ["គ្រឿងបន្លាស់", "备件"],
+  // --- third pass: whole lines ---
+  "not working": ["មិនដំណើរការ", "不亮"], "records missing for": ["ខ្វះកំណត់ត្រាសម្រាប់", "缺少记录："], "new workers": ["កម្មករថ្មី", "名新员工"], "have no khmer safety data sheet": ["គ្មានសន្លឹកទិន្នន័យសុវត្ថិភាពជាភាសាខ្មែរ", "没有高棉语安全数据表"], "two chemicals without a khmer safety data sheet": ["សារធាតុគីមីពីរគ្មានសន្លឹកទិន្នន័យសុវត្ថិភាពជាខ្មែរ", "两种化学品没有高棉语安全数据表"], "voluntary": ["ស្ម័គ្រចិត្ត", "自愿"],
+  "fire extinguishers, alarms and drills twice a year": ["បំពង់ពន្លត់អគ្គិភ័យ រោទិ៍ និងសមយុទ្ធ ២ ដងក្នុងមួយឆ្នាំ", "灭火器、警报，每年两次演习"], "certificate expired; renewal filed": ["វិញ្ញាបនបត្រផុតកំណត់; បានដាក់សុំបន្ត", "证书已过期；已提交续期"], "emergency exits and lighting kept clear and working": ["ច្រកចេញ និងភ្លើងសង្គ្រោះបន្ទាន់ទំនេរ និងដំណើរការ", "紧急出口畅通、应急照明正常"], "solid & hazardous waste via licensed collector": ["សំណល់រឹង និងគ្រោះថ្នាក់ តាមអ្នកប្រមូលមានអាជ្ញាប័ណ្ណ", "固体与危险废物由持证单位收集"], "sub-decree on solid waste management": ["អនុក្រឹត្យស្តីពីការគ្រប់គ្រងសំណល់រឹង", "关于固体废物管理的次法令"], "boiler operator licensed": ["អ្នកបញ្ជាឡចំហាយមានអាជ្ញាប័ណ្ណ", "锅炉操作员持证"], "prakas on boilers & pressure vessels": ["ប្រកាសស្តីពីឡចំហាយ និងធុងសម្ពាធ", "关于锅炉与压力容器的部令 (Prakas)"],
+  "walk-through before c-tpat audit": ["ដើរពិនិត្យមុនសវនកម្ម C-TPAT", "C-TPAT 审核前巡查"], "wastewater permit renewal visit": ["ដំណើរពិនិត្យបន្តលិខិតអនុញ្ញាតទឹកសំណល់", "废水许可证续期来访"], "new season onboarding visit": ["ដំណើរចាប់ផ្តើមរដូវថ្មី", "新季合作来访"], "gm office": ["ការិយាល័យ GM", "总经理办公室"], "building": ["អគារ", "厂房"],
+  "gate passes waiting for approval": ["ប័ណ្ណចេញចូលរង់ចាំអនុម័ត", "张出门条待审批"], "expiring in 30 days": ["ផុតកំណត់ក្នុង 30 ថ្ងៃ", "30 天内到期"], "due in 30 days": ["ដល់កំណត់ក្នុង 30 ថ្ងៃ", "30 天内到期"], "not back": ["មិនទាន់ត្រឡប់", "未返回"],
+  "pass rate": ["អត្រាជាប់", "合格率"], "machines down": ["ម៉ាស៊ីនខូច", "停机设备"], "machines offline": ["ម៉ាស៊ីនដាច់", "离线设备"], "avg": ["មធ្យម", "平均"], "lots": ["ឡូត៍", "批"], "tuk-tuk": ["តុកតុក", "嘟嘟车"], "labels": ["ស្លាក", "标签"], "at the port or border, in customs clearance": ["នៅកំពង់ផែ ឬព្រំដែន កំពុងបោសសម្អាតគយ", "在港口或边境清关中"], "rolls inspected": ["រមូរបានពិនិត្យ", "已检布卷"], "delayed at the supplier": ["យឺតនៅអ្នកផ្គត់ផ្គង់", "供应商延迟"], "new eta": ["ETA ថ្មី", "新 ETA"], "delayed": ["យឺត", "延误"],
 };
 const M = [["ម.ក.", 1], ["កុម្ភៈ", 2], ["មីនា", 3], ["មេសា", 4], ["ឧសភា", 5], ["មិថុនា", 6], ["កក្កដា", 7], ["សីហា", 8], ["កញ្ញា", 9], ["តុលា", 10], ["វិច្ឆិកា", 11], ["ធ្នូ", 12]];
 M[0][0] = "មករា";
@@ -101,11 +112,27 @@ const S = [
   [/\bNew PO (\S+) pcs tailoring jacket, trousers and sportswear\b/gi, "PO ថ្មី $1 ឯកតា (អាវធំ ខោ និងសម្លៀកបំពាក់កីឡា)", "新 PO $1 件（西装外套、长裤和运动服）"],
   [/\bby IE (\w+)/g, "ដោយ IE $1", "IE $1"],
   [/\bby (\d+) days\b/gi, "$1 ថ្ងៃ", "$1 天"],
-  [/\bdelayed\b/gi, "យឺត", "延误"],
+  [/\bOT above (\d+) h a day on Line (\w+) in one week\b/gi, "OT លើស $1 ម៉ោងក្នុងមួយថ្ងៃ នៅខ្សែ $2 ក្នុងមួយសប្តាហ៍", "$2 线有一周每天加班超过 $1 小时"],
+  [/\bOne week above (\d+) h on Line (\w+)\b/gi, "មួយសប្តាហ៍លើស $1 ម៉ោង នៅខ្សែ $2", "$2 线有一周超过 $1 小时"],
+  [/\bOT ≤ (\d+) (?:h|hours?) a day, voluntary, paid\b/gi, "OT ≤ $1 ម៉ោងក្នុងមួយថ្ងៃ ស្ម័គ្រចិត្ត បង់", "加班每天 ≤ $1 小时，自愿，按以下加付"],
+  [/\bEmergency light not working near Line (\w+)\b/gi, "ភ្លើងសង្គ្រោះមិនដំណើរការ ជិតខ្សែ $1", "$1 线附近应急灯不亮"],
+  [/\bEmergency light near Line (\w+)\b/gi, "ភ្លើងសង្គ្រោះជិតខ្សែ $1", "$1 线附近应急灯"],
+  [/\bWastewater test report older than (\d+) months\b/gi, "របាយការណ៍តេស្តទឹកសំណល់ចាស់ជាង $1 ខែ", "废水检测报告已超过 $1 个月"],
+  [/\bTraining records missing for (\d+) new workers\b/gi, "ខ្វះកំណត់ត្រាបណ្តុះបណ្តាលសម្រាប់កម្មករថ្មី $1 នាក់", "缺少 $1 名新员工的培训记录"],
+  [/\bTwo chemicals (?:have no|without|missing) a? ?Khmer safety data sheet\b/gi, "សារធាតុគីមីពីរគ្មានសន្លឹកទិន្នន័យសុវត្ថិភាពជាខ្មែរ", "两种化学品没有高棉语安全数据表"],
+  [/\bfinishing lags plan (?:by )?(\d+) days\b/gi, "ផ្នែកបញ្ចប់យឺតជាងផែនការ $1 ថ្ងៃ", "后整落后计划 $1 天"],
+  [/\bWeekly comment report — week of\b/gi, "របាយការណ៍មតិប្រចាំសប្តាហ៍ — សប្តាហ៍ថ្ងៃទី", "每周评论报告 — 周起始"],
+  [/\bAnswer (\d+) flagged comments \(questions (?:on|about) jobs and wages\) across TikTok, Facebook and LinkedIn\b/gi, "ឆ្លើយមតិដែលបានសម្គាល់ $1 (សំណួរអំពីការងារ និងប្រាក់ឈ្នួល) លើ TikTok, Facebook និង LinkedIn", "回复 TikTok、Facebook 和 LinkedIn 上 $1 条已标记评论（关于工作和工资）"],
+  [/\bApprove the post: evacuation drill at Building (\w+)|\bApprove post: evacuation drill at Building (\w+)/gi, "អនុម័តការបង្ហោះ៖ សមយុទ្ធជម្លៀសនៅអគារ $1$2", "批准帖子：厂房 $1$2 疏散演习"],
+  [/\(worker-held camera, no faces close up\)/gi, "(កម្មករកាន់កាមេរ៉ា មិនថតមុខជិត)", "（员工手持拍摄，不近拍人脸）"],
 ];
 const KEYS = Object.keys(P).sort((a, b) => b.length - a.length);
 const esc = (k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+");
 const RE = new RegExp(`(?<![A-Za-z0-9_/-])(${KEYS.map(esc).join("|")})(?![A-Za-z0-9_])(?!-[A-Za-z0-9])`, "gi");
+/* "Tonlex Freight Co., Ltd." stays whole: an invisible joiner inside each word keeps every later pass off it; clean() takes it out. */
+const FIRM = /\b(?:[A-Z][\w&'-]*\s+){1,5}(?:Co\.|Ltd\b|Inc\b|Corp\b|Company\b)(?:,? ?Ltd\.?)?/g;
+const hold = (s) => s.replace(FIRM, (m) => m.replace(/([A-Za-z])(?=[A-Za-z])/g, "$1\u2060"));
+export const clean = (s) => String(s).replace(/\u2060/g, "");
 const LINK = /(\[[^\]]*\]\([^)]*\))/;
 /** Whole phrases and dates in Khmer / Chinese; the other languages and markdown links are untouched. */
 export function phrases(text, lang) {
@@ -113,7 +140,7 @@ export function phrases(text, lang) {
   if (li < 0) return String(text || "");
   return String(text || "").split(LINK).map((part, i) => {
     if (i % 2) return part;
-    let s = part;
+    let s = hold(part);
     for (const r of S) s = s.replace(r[0], r[li + 1]);
     s = datesIn(s, lang);
     return s.replace(RE, (m) => P[m.toLowerCase().replace(/\s+/g, " ")]?.[li] ?? m);

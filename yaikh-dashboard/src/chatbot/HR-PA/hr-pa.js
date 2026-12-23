@@ -12,7 +12,7 @@ import { loadMonth, buildLines, totalsOf, byDept, placeOf, API_RUNS, ymLabel } f
 import { getPaPageContext } from "../page-context";
 import { routeSkill, SKILL_HELP } from "./hr-skills";
 import { isLawQuestion, lawListError } from "./legal-docs-skill";
-import { langOf6, openLink, localizeLabels } from "../pa-skill-kit";
+import { langOf6, openLink, localizeLabels, missedReads, readsNote, answerLang } from "../pa-skill-kit";
 import { m4Words, generalReply } from "../m4-gate";
 
 // every read capped at 8 s: one slow API must never leave the PA on "Still thinking" (2026-12-22)
@@ -441,7 +441,11 @@ const NO_MATCH = {
   ms: "🤖 Saya tidak menemui rekod HR yang sepadan dengan soalan ini. Anda boleh bertanya tentang: kehadiran dan lewat, cuti, kerja lebih masa, kontrak, gaji, pengambilan, visa, latihan dan urusan kementerian. Contoh: \"siapa lewat hari ini di barisan 3?\"",
 };
 
-export async function hrPaAnswer(message, history = [], uiLang = "en", opts = {}) { // opts: see ../records-first.js
+export async function hrPaAnswer(message, history = [], uiLang = "en", opts = {}) {
+  const before = missedReads();
+  return readsNote(await hrAnswer(message, history, uiLang, opts), before, answerLang(message, uiLang));
+}
+async function hrAnswer(message, history = [], uiLang = "en", opts = {}) { // opts: see ../records-first.js
   const raw = String(message || "").trim();
   const t = raw.toLowerCase();
   // The question's own language wins (EN · KM · ZH · VI · TL · MS); otherwise the PA's language switch (kh / ch).

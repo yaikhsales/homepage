@@ -20,6 +20,7 @@ const PAS = [
   ["accounting", /bill claims?|expense claims?|salary bills?|reimburs|cash ?book|e-?invoice|\bvat\b|accounting|purchase (request|requisition)s?|ទាមទារ|គណនេយ្យ|សំណើទិញ|报销|会计|采购申请|hoàn ứng|kế toán|đề nghị mua|tuntutan|perakaunan/],
   ["hr", /headcount|\b(staff|employees?|workers?)\b|attendance|\babsen|on leave|(annual|sick|unpaid|maternity) leave|leave (balance|request|approval|today)s?|pay ?slips?|payroll|salar(y|ies)|\bwages?\b|overtime|\bot\b|incentives?|resign|recruit|candidates?|\bnssf\b|\bvisas?\b|work permits?|new joiners?|tax on salary|probation|\bfdc\b|\budc\b|\bid cards?\b|fwcms|lacms|sicms|ministry tasks?|hr compliance|pay ?day|public holidays?|(who (is|came) (in )?|\bpeople )late|late today|gate pass|training|fire drill|បុគ្គលិក|កម្មករ|វត្តមាន|មកយឺត|ឈប់សម្រាក|សុំច្បាប់|ប្រាក់ខែ|បៀវត្ស|ប្រាក់ឈ្នួល|លើកទឹកចិត្ត|ម៉ោងបន្ថែម|លាលែង|ទិដ្ឋាការ|បណ្តុះបណ្តាល|ពលករ|员工|工人|考勤|出勤|缺勤|迟到|请假|休假|工资|薪|加班|离职|辞职|招聘|社保|签证|工作证|培训|外籍|nhân viên|công nhân|chấm công|vắng mặt|đi muộn|nghỉ phép|lương|tăng ca|nghỉ việc|empleyado|manggagawa|\bliban\b|nahuli|naka-leave|sahod|pekerja|kakitangan|tidak hadir|kehadiran|\bcuti\b|\bgaji\b|kerja lebih masa/],
   ["ytm", /\bmachines?\b|mechanics?\b|needles?\b|spare parts?|downtime|\bytm\b|maintenance|forklift|ម៉ាស៊ីន|ម្ជុល|គ្រឿងបន្លាស់|ថែទាំ|机器|机修|断针|车针|机针|备件|停机|维修|保养|\bmáy\b|phụ tùng|bảo trì|makina|piyesa|karayom|\bmesin\b|jarum|alat ganti/],
+  ["csr", /\bdevices?\b|\bsensors?\b|\baiot\b|ឧបករណ៍(ចាប់|ណា|អ្វី|ទាំង|ដែល|.{0,12}ដាច់)|传感器|设备.{0,6}(离线|断开|在线)|(离线|断开).{0,6}设备|thiết bị.{0,20}(mất kết nối|ngoại tuyến|offline)|cảm biến|peranti/],
   ["csr", /\bwater\b|waste|effluent|\bsludge\b|\benergy\b|electric|\bkwh\b|solar|generator|\bco2\b|co₂|air quality|temperature|chemicals?|zdhc|\bmrsl\b|eco.?passport|\btank levels?\b|(?:water|fire|treatment) tanks?\b|calibration|\bsim-[a-z]{2}-|\besg\b|sustainab|\bai ?ot\b|\biot\b|sensors?\b|complian|certificates?|licen[cs]es?|\bpermits?\b|legal requirement|ទឹក(?!ប្រាក់|ចិត្ត|ដោះ|មុខ)|សំណល់|ថាមពល|អគ្គិសនី|គីមី|បរិស្ថាន|ខ្យល់|អនុលោម|វិញ្ញាបនបត្រ|អាជ្ញាប័ណ្ណ|用水|水(?!平)|废|能源|用电|电力|电费|太阳能|化学品|环境|温度|空气|合规|证书|许可证|传感器|\bnước(?! ngoài)|năng lượng|\bđiện(?! thoại)|không khí|hóa chất|chất thải|tuân thủ|chứng nhận|giấy phép|tubig|basura|kuryente|enerhiya|kemikal|sertipiko|pagsunod|\bair\b|\bsisa\b|tenaga|elektrik|kimia|\bsijil\b|pematuhan/],
   ["shipping", /shipments?|shipping|containers?|forwarder|\betd\b|\beta\b|vessels?|freight|customs\b|\bsb-\d|ដឹកជញ្ជូន|កុងតឺន័រ|គយ|នាំចេញ|出货|船务|集装箱|货柜|海关|清关|货运|vận chuyển|giao hàng|hải quan|lô hàng|kargamento|pagpapadala|aduana|penghantaran|kontena|kastam/],
   ["admin", /tickets?\b|meeting rooms?|visitors?|car bookings?|company cars?|fire alarms?|\bcctv\b|y ?shop|សំបុត្រ|បន្ទប់ប្រជុំ|ភ្ញៀវ|កាមេរ៉ា|រថយន្ត|工单|会议室|访客|用车|监控|火警|phòng họp|phiếu hỗ trợ|silid[- ]pulungan|bisita|bilik mesyuarat|pelawat|\btiket\b/],
@@ -82,7 +83,7 @@ const capped = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), ne
  *  → { text, source, pas } when a PA's skill has it, or when it may only be answered by the HR PA;
  *  → { text, general: true, pas: [] } for a question that has nothing to do with the factory;
  *  → null when it is Big Brain's to answer (advice, whole-factory question).
- * opts.siteLang · opts.onFast(text, pas): the first of two PAs' answers, while the other one is read · opts.advice: Big Brain had no real
+ * opts.visitor: asked during the full-screen chat's intro · opts.siteLang · opts.onFast(text, pas): the first of two PAs' answers, while the other one is read · opts.advice: Big Brain had no real
  * answer, so also answer advice questions, and whole-factory ones from the daily snapshot.
  */
 export async function recordsAnswer(message, history = [], opts = {}) {
@@ -99,6 +100,11 @@ export async function recordsAnswer(message, history = [], opts = {}) {
     const { personIn } = await import("./HR-PA/hr-skills");
     personal = !!(await capped(personIn(raw), 4000));
     if (personal) pas = ["hr"];
+  }
+  // Still in the visitor intro: nobody has said who they are, so personal, pay and money questions are refused outright.
+  if (opts.visitor) {
+    if (!personal && pas[0] === "hr") personal = !!(await capped(import("./HR-PA/hr-skills").then((m) => m.personIn(raw)), 4000));
+    if (personal || MONEY.test(t)) return { text: PRIVATE_LINE[lang] || PRIVATE_LINE.en, source: "records", pas: ["hr"] };
   }
   if (personal && !pas.includes("hr") && !pas.includes("accounting") && pas[0] !== "csr") pas = ["hr"];
   // Nothing to do with the factory ("capital of France", "write a polite email"): a short prompt, no records, no history.

@@ -7,7 +7,7 @@
  *    (/api/m1/pa/query facts path → Yai Cloud ask → Gemma / Apple). No outside AI. All data is fake demo data.
  * The HR PA has its own, deeper version (HR-PA/hr-pa.js); the Sales PA answers from sales-pa.js. */
 import { getPaPageContext } from "./page-context";
-import { localizeLabels } from "./pa-skill-kit";
+import { localizeLabels, missedReads, readsNote, answerLang } from "./pa-skill-kit";
 import { m4Words, generalReply } from "./m4-gate";
 import { isGreetingText, greetingReply } from "./PaGreeting";
 import { lowStockProducts, healthyStockProducts } from "../y-shop/y-shop-data";
@@ -286,7 +286,11 @@ async function factsBlock(slug, d, page, topic) {
 }
 
 /** Answer one message for a department PA. Returns { text, source }. */
-export async function paLiveAnswer(slug, message, history = [], uiLang = "en", opts = {}) { // opts: see records-first.js
+export async function paLiveAnswer(slug, message, history = [], uiLang = "en", opts = {}) {
+  const before = missedReads();
+  return readsNote(await liveAnswer(slug, message, history, uiLang, opts), before, answerLang(message, uiLang));
+}
+async function liveAnswer(slug, message, history = [], uiLang = "en", opts = {}) { // opts: see records-first.js
   let raw = String(message || "").trim();
   let topic = null;
   const m = raw.match(/^\[Topic: ([^\]]+)\]\s*/); if (m) { topic = m[1]; raw = raw.slice(m[0].length); }

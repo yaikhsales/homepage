@@ -3,17 +3,31 @@
  * date / money formatting, the 6-language detector, month / line parsing and the "Open →" deep link that
  * bot-modules.js renders as an in-app link. No outside AI is called from here. */
 
-import { phrases } from "./pa-words";
+import { phrases, clean } from "./pa-words";
 import TITLE_TR from "../translate/siteTranslationsTITLE.json";
 export const BASE = "/experience/dashboard";
 const cache = new Map();
+/* Reads that failed twice. An answer built while one failed says so (readsNote): "0 overdue" must not come from a lost read. */
+let misses = 0;
+export const missedReads = () => misses;
+const MISSED = {
+  en: "Some records did not load just now, so a figure here may be too low. Please ask again in a moment.",
+  km: "កំណត់ត្រាខ្លះមិនទាន់ផ្ទុកបានទេ ដូច្នេះតួលេខខ្លះអាចទាបជាងការពិត។ សូមសួរម្តងទៀតបន្តិចក្រោយ។",
+  zh: "刚才有部分记录没有加载成功，这里的数字可能偏低。请稍后再问一次。",
+  vi: "Một số hồ sơ vừa chưa tải được nên con số ở đây có thể thấp hơn thực tế. Vui lòng hỏi lại sau giây lát.",
+  tl: "May ilang rekord na hindi na-load ngayon, kaya maaaring mas mababa ang bilang dito. Pakitanong muli maya-maya.",
+  ms: "Sebahagian rekod tidak dapat dimuatkan sebentar tadi, jadi angka di sini mungkin terlalu rendah. Sila tanya semula sebentar lagi.",
+};
+/** The language to answer in: the script / words of the question, else the PA's language switch. */
+export const answerLang = (msg, ui) => { const l = langOf6(msg); return l !== "en" ? l : ({ kh: "km", km: "km", ch: "zh", zh: "zh", vi: "vi", vn: "vi", tl: "tl", ph: "tl", ms: "ms", my: "ms" }[String(ui || "")] || "en"); };
+export const readsNote = (r, before, lang) => (r && r.text && misses > before && (r.source === "records" || r.source === "template") ? { ...r, text: `⚠️ ${MISSED[lang] || MISSED.en}\n\n${r.text}` } : r);
 /** GET one of our /api routes with a short cache (a PA conversation asks many questions in a row). */
 export const getJ = (u, ttl = 60e3) => {
   const hit = cache.get(u);
   if (hit && Date.now() - hit.at < ttl) return hit.p;
   // 7 s cap and one retry: a slow or failed read must not turn into a "0" answer.
   const once = () => { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 7000); return fetch(u, { signal: ctl.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null).finally(() => clearTimeout(tm)); };
-  const p = once().then((v) => v || once());
+  const p = once().then((v) => v || once()).then((v) => { if (!v) misses += 1; return v; });
   cache.set(u, { at: Date.now(), p });
   p.then((v) => { if (!v) cache.delete(u); });
   return p;
@@ -323,7 +337,7 @@ export function localizeLabels(text, lang) {
   const li = LBL_LI[lang];
   if (li === undefined) return String(text || "");
   // markdown links ("[Open → Leave Management](…)") stay as they are; only the text around them is translated
-  return String(text || "").split(/(\[[^\]]*\]\([^)]*\))/).map((part, i) => (i % 2 ? part : localizeText(phrases(part, lang), li, lang))).join("");
+  return clean(String(text || "").split(/(\[[^\]]*\]\([^)]*\))/).map((part, i) => (i % 2 ? part : localizeText(phrases(part, lang), li, lang))).join(""));
 }
 function localizeText(text, li, lang) {
   return localizeDepts(text, lang).replace(LBL_RE, (m, _g, at, all) => {

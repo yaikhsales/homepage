@@ -9,6 +9,7 @@
  *    counts the chip answers lead with.
  * All data is fake demo data. */
 import { BASE, ppToday, localizeLabels, langOf6 } from "./pa-skill-kit";
+import { phrases } from "./pa-words";
 import { m4Words, generalReply } from "./m4-gate";
 
 const API = (process.env.REACT_APP_M1_LLM_URL || "/api/m1").replace(/\/$/, "");
@@ -258,7 +259,7 @@ const PH_RE = new RegExp(`(?<![A-Za-z0-9-])(${Object.keys(PH).sort((a, b) => b.l
 export function loc(text, lang) {
   const li = LI[lang];
   if (li === undefined) return String(text || "");
-  const out = String(text || "").replace(/\[[^\]]*\]\([^)]*\)|[^[]+|\[/g, (seg) => {
+  const out = phrases(text, lang).replace(/\[[^\]]*\]\([^)]*\)|[^[]+|\[/g, (seg) => {
     if (seg.startsWith("[") && seg.includes("](")) return seg; // links are rendered separately
     return seg.replace(PH_RE, (m, _g, at, all) => {
       if (all.slice(at + m.length, at + m.length + 2) === " →") return m;

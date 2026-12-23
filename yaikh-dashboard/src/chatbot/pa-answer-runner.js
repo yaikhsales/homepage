@@ -7,6 +7,7 @@
  *  • no skill for the question: every figure of the PA goes to the M4 as FACTS (9 s); the PA's overview if it is busy.
  * Every answer ends with an "Open →" link. No outside AI; all data is fake demo data. */
 import { BASE, langOf6, localizeLabels } from "./pa-skill-kit";
+import { phrases } from "./pa-words";
 import { getPaPageContext } from "./page-context";
 import { m4Words, generalReply } from "./m4-gate";
 
@@ -65,7 +66,7 @@ const MORE_RE = new RegExp(`\\b(${Object.keys(MORE).sort((a, b) => b.length - a.
 export function localize(text, lang) {
   const li = LI[lang];
   if (li === undefined) return String(text || "");
-  const s = String(text || "").replace(MORE_RE, (m, _g, at, all) => {
+  const s = phrases(text, lang).replace(MORE_RE, (m, _g, at, all) => {
     if (/[/\w-]/.test(all[at - 1] || "") || /[-/_]/.test(all[at + m.length] || "")) return m;
     const tr = MORE[m.toLowerCase().replace(/\s+/g, " ")];
     return tr ? tr[li] : m;

@@ -1072,7 +1072,7 @@ const BotVersion2 = ({
     return hits.slice(0, 2);
   };
 
-  const askThePAs = async (q) => {
+  const askThePAs = async (q, visitor = false) => {
     const asking = Date.now() + Math.random();
     const guess = guessPAs(q);
     // Khmer / Chinese: our own records snapshot replaces "Asking…" within 3 s while Big Brain answers; a real answer
@@ -1085,7 +1085,7 @@ const BotVersion2 = ({
     setInput("");
     // The records first: the owning PA's own skill answer, at once, in the asked language (records-first.js).
     const putRec = (text, pas) => setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", id: asking, text: String(text).replace(/</g, "&lt;"), paChips: (pas || []).filter((s) => PA_LABEL[s]) } : m)));
-    const rec = await recordsAnswer(q, messages, { siteLang: appL, onFast: putRec }).catch(() => null);
+    const rec = await recordsAnswer(q, messages, { siteLang: appL, onFast: putRec, visitor }).catch(() => null);
     if (rec) { putRec(rec.text, rec.pas); return; }
     const resP = askBossQuery(q);
     let snapShown = false;
@@ -1096,7 +1096,7 @@ const BotVersion2 = ({
     }
     const res = await resP;
     if (!res || res.fallback || /not in (our|the) records/i.test(res.answer)) { // no real answer: the records, if a PA has them
-      const r2 = await recordsAnswer(q, messages, { siteLang: appL, advice: true }).catch(() => null);
+      const r2 = await recordsAnswer(q, messages, { siteLang: appL, advice: true, visitor }).catch(() => null);
       if (r2) { putRec(r2.text, r2.pas); return; }
     }
     if (snapShown && (!res || res.fallback || untranslated(res.answer, ql))) return;
@@ -1191,7 +1191,7 @@ const BotVersion2 = ({
     if (inIntro && introQuestion(rawAsk, onboardingStep)) {
       const step = onboardingStep;
       if (step < 0) setOnboardingStep(99);
-      askThePAs(rawAsk).then(() => {
+      askThePAs(rawAsk, true).then(() => {
         if (step < 0) return;
         setMessages((prev) => [...prev, { from: "bot", text: introHint(introL) }]);
         askNextOnboarding(step, onboardingDraft, visitorName);
