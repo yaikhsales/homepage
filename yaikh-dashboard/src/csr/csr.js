@@ -175,7 +175,7 @@ export const Screen = ({ onBack, heading, sub, summary, loading, error, onReload
   const back = () => (onBack ? onBack() : navigate(-1));
   return (
     <div ref={topRef} style={{ paddingTop: topPad }} className={`yai-pa-aware csr-screen min-h-screen bg-slate-900 text-slate-200 px-3 md:px-5 pb-8 font-sans ${narrow ? "narrow" : ""}`}>
-      <style>{`@media (min-width: 768px) { body.yai-pa-open .yai-pa-aware.csr-screen { padding-right: 484px; } }
+      <style>{`@media (min-width: 768px) { body.yai-pa-open .yai-pa-aware.csr-screen { padding-right: 504px; } }
 .csr-screen.narrow .csr-cols { grid-template-columns: 1fr !important; }
 .csr-screen.narrow .csr-first { order: -1; }
 .csr-screen.narrow .csr-summary > span { border: 1px solid #334155; border-radius: 9999px; padding: 0 7px; font-size: 11px; line-height: 18px; background: rgba(15, 23, 42, 0.6); white-space: normal; }
