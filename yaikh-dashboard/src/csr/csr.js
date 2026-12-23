@@ -10,23 +10,38 @@ import { ArrowLeft, RefreshCw, Info as InfoIcon } from "lucide-react";
 import { NavCover, useScreenTop } from "../components/ScreenTop";
 
 export const API = (process.env.REACT_APP_M1_LLM_URL || "/api/m1").replace(/\/$/, "");
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const ask = (body) => fetch(API + "/sim/view", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ module: "csr", ...body }) });
+// a restart of the data server answers 502 for a few seconds: wait 4 s and ask once more
 export const post = async (body) => {
-  const r = await fetch(API + "/sim/view", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ module: "csr", ...body }) });
+  let r = await ask(body).catch(() => null);
+  if (!r || (r.status >= 502 && r.status <= 504)) { await wait(4000); r = await ask(body); }
   const j = await r.json();
   if (!r.ok || !j.ok) throw new Error(j.error || j.detail || "unavailable");
   return j;
 };
+// the last good answer of each plain view stays in this browser, shown with its time when the server does not answer
+const KEEP = "csr-last:";
+const keep = (key, d) => { if (Object.keys(JSON.parse(key)).length === 1) try { localStorage.setItem(KEEP + key, JSON.stringify(d)); } catch (e) { /* storage full or off: only the fallback is lost */ } };
+const kept = (key) => { try { return JSON.parse(localStorage.getItem(KEEP + key)); } catch (e) { return null; } };
+const LastGood = ({ d }) => <span><span>Showing the last good reading from</span> <b>{String(d.as_of || d.date || "").replace("T", " ").slice(0, 16)}</b></span>;
 // one view, re-fetched whenever the body changes
 export const useView = (body) => {
   const key = JSON.stringify(body);
   const [d, setD] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const turn = useRef(0);
   const load = useCallback(async () => {
+    const mine = (turn.current += 1), live = () => turn.current === mine; // a newer request (other date, other page) wins
+    const old = kept(key), fallBack = () => { if (live() && old) { setD(old); setError(<LastGood d={old} />); } };
     setLoading(true); setError("");
-    try { setD(await post(JSON.parse(key))); } catch (e) { setError("This CSR view is unavailable right now."); } finally { setLoading(false); }
+    const slow = setTimeout(fallBack, 5000); // no answer yet: show the last good one meanwhile
+    try { const r = await post(JSON.parse(key)); keep(key, r); if (live()) { setD(r); setError(""); } }
+    catch (e) { if (old) fallBack(); else if (live()) setError("This CSR view is unavailable right now."); }
+    finally { clearTimeout(slow); if (live()) setLoading(false); }
   }, [key]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); return () => { turn.current += 1; }; }, [load]);
   return { d: d || {}, error, loading, reload: load };
 };
 export const num = (v, dd = 0) => (typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: dd }) : v === null || v === undefined || v === "" ? "—" : String(v));
@@ -67,7 +82,9 @@ export const Tabs = ({ tabs, value, onChange }) => <div className="inline-flex r
 // one line in a cell, the whole text on hover
 export const Clip = ({ v, cls }) => (v === null || v === undefined || v === "" ? <span className="text-slate-600">—</span> : <span className={`block truncate ${cls || ""}`} title={typeof v === "string" ? v : undefined}>{v}</span>);
 // the key figures as one text line (the same look as the header's)
-export const Summary = ({ items, info }) => <div className="csr-summary flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-slate-400">{(items || []).map((x) => <span key={x.label} className="whitespace-nowrap">{x.label === "Discharge permit m³/day" ? "Discharge permit m³/day (simulated)" : x.label} <b className="text-white tabular-nums">{num(x.value)}</b></span>)}{info && <Info text={info} />}</div>;
+// the permit is demo data, and "within limits" is the legal check only (ZDHC is shown apart)
+const RELABEL = { "Discharge permit m³/day": "Discharge permit m³/day (simulated)", "Last outlet sample": "Last outlet sample (legal limit)" };
+export const Summary = ({ items, info }) => <div className="csr-summary flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-slate-400">{(items || []).map((x) => <span key={x.label} className="whitespace-nowrap">{RELABEL[x.label] || x.label} <b className="text-white tabular-nums">{num(x.value)}</b></span>)}{info && <Info text={info} />}</div>;
 // the state of a call: pending → "Loading…", failed → the error with Retry; never an empty state for those
 export const State = ({ loading, error, onRetry, empty, colSpan }) => {
   const body = error ? <span className="text-amber-200">{error} {onRetry && <button onClick={onRetry} className="ml-1 rounded border border-amber-400/50 px-2 py-0.5 text-xs font-bold text-amber-200 hover:bg-amber-500/10">Retry</button>}</span> : loading ? <span className="text-slate-400">Loading…</span> : <span className="text-slate-500">{empty || "No rows match."}</span>;

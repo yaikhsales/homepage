@@ -86,7 +86,7 @@ export const AreaChart = ({ t = [], series = [], unit = "", height = 170, limit,
           {[0, 1 / 3, 2 / 3, 1].map((f) => { const v = lo + (hi - lo) * f; return <g key={f}><line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} stroke="#e2e8f0" strokeDasharray="3 3" /><text x={L - 5} y={Y(v) + 3} textAnchor="end" fontSize={10} fill="#64748b">{num(v, hi - lo < 5 ? 2 : hi - lo < 30 ? 1 : 0)}</text></g>; })}
           {[...series].reverse().map((s) => { const i = series.indexOf(s); return runs(s.v).map((p, k) => p.length === 1 ? <circle key={`${s.k}-${k}`} cx={p[0][0]} cy={p[0][1]} r={3.5} fill={s.color} /> : <g key={`${s.k}-${k}`}><path d={`${line(p)} L${p[p.length - 1][0].toFixed(1)},${H - B} L${p[0][0].toFixed(1)},${H - B} Z`} fill={`url(#${id}-${i})`} /><path d={line(p)} fill="none" stroke={s.color} strokeWidth={1.8} /></g>); })}
           {limit !== undefined && <line x1={L} x2={W - R} y1={Y(limit)} y2={Y(limit)} stroke="#e11d48" strokeDasharray="5 3" />}
-          {t.map((x, i) => i % step === 0 && <text key={i} x={X(i)} y={H - 4} textAnchor="middle" fontSize={10} fill="#64748b">{x}</text>)}
+          {t.map((x, i) => i % step === 0 && <text key={i} x={X(i)} y={H - 4} textAnchor={i === t.length - 1 ? "end" : "middle"} fontSize={10} fill="#64748b">{x}</text>)}
           {at !== null && <line x1={X(at)} x2={X(at)} y1={T} y2={H - B} stroke="#94a3b8" />}
         </svg>
       ) : <div className="p-3 text-sm text-slate-500">No data</div>)}

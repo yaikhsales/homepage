@@ -39,7 +39,7 @@ const WaterMeters = ({ onBack, direction: dirProp }) => {
           <div className="mt-2"><Bar v={rec.permit_used_pct} /></div>
         </Panel>
         <Panel title="Last outlet sample">
-          <div className="text-sm text-slate-300 space-y-1"><div className="flex justify-between"><span>Sample</span><b className="text-white">{lab.sample || "—"}</b></div><div className="flex justify-between"><span>Date · lab</span><b className="text-white">{lab.date || "—"} · {lab.lab || "—"}</b></div><div className="flex justify-between"><span>Result</span><Chip tone={/within/i.test(lab.result || "") ? "green" : "red"}>{lab.result || "—"}</Chip></div></div>
+          <div className="text-sm text-slate-300 space-y-1"><div className="flex justify-between"><span>Sample</span><b className="text-white">{lab.sample || "—"}</b></div><div className="flex justify-between"><span>Date · lab</span><b className="text-white">{lab.date || "—"} · {lab.lab || "—"}</b></div><div className="flex justify-between"><span>Result (legal limit)</span><Chip tone={/within/i.test(lab.result || "") ? "green" : "red"}>{lab.result || "—"}</Chip></div></div>
         </Panel>
       </div>
       <Wall className="mb-3">{rows.length ? <Grid>{rows.map((r) => <DeviceCard key={r.meter} pic={PIC.water} name={r.name} id={r.meter} on={r.meter === f.meter} onClick={() => setF({ ...f, meter: f.meter === r.meter ? "" : r.meter })} badge={<Badge tone={r.direction === "in" ? "sky" : "amber"}>{r.direction === "in" ? "In" : "Out"}</Badge>} figs={[["m³ a day", num(r.m3_day, 1)]]} />)}</Grid> : <div className="p-3 text-sm text-slate-500">{error || (loading ? "Loading…" : "No devices match.")}</div>}</Wall>

@@ -1,31 +1,33 @@
-/* CSR · AiOT › Water — the waste-water plant and the water-quality sensors of the simulated factory, one source for
- * the three Water screens and the CSR PA (Gamini 2026-12-23: "of the part water i want to put the function wastewater,
- * water, water quality sensor … research about this and apply here").
- *  • What is METERED stays the M4's: intake, use, discharge (view water-meters), the outlet lab samples (view water)
- *    and the sludge kg (view waste-daily). Nothing here changes those figures.
- *  • The M4 has no probe or tank readings yet, so they are built here: the same date and hour always give the same
- *    reading, and the outlet probe sits on the last lab sample. All simulated; ids SIM-WQ-… / SIM-TK-… are not real.
- *  • LIMITS come only from documents opened and read on 2026-12-23. No confirmed number → "Set by factory".
+/* CSR · AiOT › Water — what the three Water screens and the CSR PA share (Gamini 2026-12-23: "of the part water i want
+ * to put the function wastewater, water, water quality sensor … research about this and apply here").
+ *  • EVERY FIGURE comes from the simulated factory on the M4, module "csr": water-meters (intake, use, discharge, permit),
+ *    water (days, outlet lab samples), waste-daily (sludge), water-quality (probes, one reading a day), water-tanks.
+ *    Nothing is made up here; this file only holds the limits and the checks against them.
+ *  • LIMITS come only from documents opened and read on 2026-12-23. Everything else is "Set by factory".
  *      kh   Sub-Decree 103 ANKr.BK (29 June 2021), Annex 2, public water category 2 (Khmer original, FAOLEX cam215477).
- *           The simulated factory is assumed to discharge to open water, category 2.
- *      zdhc ZDHC Wastewater Guidelines V2.2 (September 2024), Table 3, textiles, Foundational. A brand guideline, not law.
- *      who  WHO Guidelines for drinking-water quality, 4th ed. with 1st and 2nd addenda (2022), chlorine fact sheet. */
+ *           Category 2 (open water) is an ASSUMPTION; the factory must confirm the category on its own permit.
+ *      zdhc ZDHC Wastewater Guidelines V2.2 (September 2024), Table 3, textiles, Foundational. Voluntary, not law.
+ *      who  WHO Guidelines for drinking-water quality, 4th ed. with 1st and 2nd addenda (2022), chlorine fact sheet.
+ *      factory  the alarm bands of the M4's water-quality view for drinking and treated water. */
 import { post } from "./csr";
 
 export const SOURCES = {
   kh: { short: "Sub-Decree 103 (2021)", name: "Cambodia Sub-Decree 103 on Water Pollution Control (2021), Annex 2, category 2", url: "https://faolex.fao.org/docs/pdf/cam215477.pdf" },
   zdhc: { short: "ZDHC V2.2 (2024)", name: "ZDHC Wastewater Guidelines V2.2 (2024), Foundational", url: "https://downloads.roadmaptozero.com/output/ZDHC-Wastewater-Guidelines" },
   who: { short: "WHO (2022)", name: "WHO Guidelines for drinking-water quality (2022)", url: "https://cdn.who.int/media/docs/default-source/wash-documents/water-safety-and-quality/chemical-fact-sheets-2022/chlorine-fact-sheet-2022.pdf" },
+  factory: { short: "Set by factory" },
 };
-export const KH = { ph: [5.5, 9], temp: [null, 40], tss: [null, 100], bod: [null, 60], cod: [null, 120], oil: [null, 10], nh4: [null, 10] };
-export const ZDHC = { ph: [6, 9], tss: [null, 50], bod: [null, 30], cod: [null, 150], oil: [null, 10], nh4: [null, 10] };
-const WHO = { cl: [null, 5] };
+export const KH = { ph: [5.5, 9], temp: [null, 40], tss: [null, 100], bod: [null, 60], cod: [null, 120], oil: [null, 10], nh3: [null, 10] };
+export const ZDHC = { ph: [6, 9], tss: [null, 50], bod: [null, 30], cod: [null, 150], oil: [null, 10], nh3: [null, 10] };
+const BAND = { ph: [6.5, 8.5], turb: [null, 1], cl: [0.2, 1] }; // factory alarm bands, drinking and treated water
+export const WHO_CL = 5; // mg/L, guideline value for free chlorine
 export const LEAK_PCT = 5; // the factory's own alert line for losses, not a legal limit
 
 export const PARAMS = {
   ph: ["pH", "", 1], temp: ["Temperature", "°C", 1], cond: ["Conductivity", "µS/cm", 0], turb: ["Turbidity", "NTU", 2], cl: ["Free chlorine", "mg/L", 2],
-  do: ["Dissolved oxygen", "mg/L", 1], orp: ["ORP", "mV", 0], tss: ["Suspended solids (TSS)", "mg/L", 0], cod: ["COD", "mg/L", 0], nh4: ["Ammonia (N)", "mg/L", 1], bod: ["BOD₅", "mg/L", 0], oil: ["Oil & grease", "mg/L", 1],
+  do: ["Dissolved oxygen", "mg/L", 1], tss: ["Suspended solids (TSS)", "mg/L", 0], cod: ["COD", "mg/L", 0], nh3: ["Ammonia (NH₃-N)", "mg/L", 1], bod: ["BOD₅", "mg/L", 0], oil: ["Oil & grease", "mg/L", 1],
 };
+export const LAB = ["ph", "temp", "tss", "bod", "cod", "oil", "nh3"];
 export const STEPS = [
   ["collect", "Collection", "Drains from toilets, canteen, lab and cleaning meet in one pit. A screen takes out solids."],
   ["equalise", "Equalisation", "A mixing tank evens out flow, pH and temperature before treatment."],
@@ -33,62 +35,38 @@ export const STEPS = [
   ["settle", "Settling", "Sludge sinks and is taken away. Clear water moves on."],
   ["discharge", "Discharge", "The outlet meter and sensors check the water before it leaves the site."],
 ];
-export const TANKS = [["SIM-TK-01", "Raw water tank", 120, 0.78], ["SIM-TK-02", "Treated water tank", 60, 0.64], ["SIM-TK-03", "Drinking water tank", 10, 0.71], ["SIM-TK-04", "Fire water tank", 150, 0.97]];
-// [id, place, area, step or use, { parameter: usual reading }, days since calibration, calibrate every n days, offline since hour]
-const DEVICES = [
-  ["SIM-WQ-01", "Deep well", "Water supply", "raw", { ph: 6.9, cond: 482, turb: 2.4 }, 12, 90],
-  ["SIM-WQ-02", "Treated water tank", "Water supply", "clean", { ph: 7.3, turb: 0.62, cl: 0.52 }, 21, 90],
-  ["SIM-WQ-03", "Canteen drinking water", "Drinking water", "drink", { ph: 7.2, turb: 0.41, cl: 0.36 }, 8, 30],
-  ["SIM-WQ-04", "Sewing hall B drinking water", "Drinking water", "drink", { ph: 7.2, turb: 0.44, cl: 0.31 }, 18, 30, 5],
-  ["SIM-WQ-05", "Boiler feed water", "Water supply", "boiler", { ph: 8.6, cond: 655 }, 40, 90],
-  ["SIM-WQ-06", "Collection pit", "Waste-water plant", "collect", { ph: 8.3, temp: 34.6 }, 16, 30],
-  ["SIM-WQ-07", "Equalisation tank", "Waste-water plant", "equalise", { ph: 7.9, temp: 33.4, cond: 1240 }, 25, 30],
-  ["SIM-WQ-08", "Aeration tank", "Waste-water plant", "treat", { do: 2.3, orp: 118, ph: 7.4 }, 33, 30],
-  ["SIM-WQ-09", "Settling tank", "Waste-water plant", "settle", { turb: 11.5, tss: 31 }, 24, 90],
-  ["SIM-WQ-10", "Plant outlet", "Waste-water plant", "discharge", { ph: 7.2, temp: 31.3, tss: 23, cod: 75, nh4: 4.2 }, 6, 30],
-];
-const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i += 1) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; };
-const SWING = { ph: 0.025, temp: 0.03, cond: 0.05, turb: 0.12, cl: 0.12, do: 0.14, orp: 0.1, tss: 0.12, cod: 0.09, nh4: 0.12 };
-const pad = (n) => String(n).padStart(2, "0");
-const now = () => new Date(Date.now() + 7 * 3600e3); // Phnom Penh clock, as the M4 uses
-const shift = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
-const limitOf = (use, k) => (use === "discharge" && KH[k] ? { range: KH[k], src: "kh" } : (use === "drink" || use === "clean") && WHO[k] ? { range: WHO[k], src: "who" } : null);
-export const outside = (range, v) => typeof v === "number" && ((range[0] !== null && v < range[0]) || (range[1] !== null && v > range[1]));
-const near = (range, v) => typeof v === "number" && range[0] === null && range[1] !== null && v > range[1] * 0.9;
-export const limitText = (range) => (range[0] !== null && range[1] !== null ? `${range[0]}–${range[1]}` : range[1] !== null ? `< ${range[1]}` : `> ${range[0]}`);
+// `strict`: the law says "less than", so a reading on the line is over; ZDHC and the factory bands allow the value itself
+export const outside = (range, v, strict) => typeof v === "number" && ((range[0] !== null && v < range[0]) || (range[1] !== null && (strict && range[0] === null ? v >= range[1] : v > range[1])));
+export const limitText = (range, strict) => (range[0] !== null && range[1] !== null ? `${range[0]}–${range[1]}` : `${strict ? "<" : "≤"} ${range[1]}`);
 export const show = (k, v) => (typeof v !== "number" ? "—" : v.toLocaleString("en-US", { minimumFractionDigits: PARAMS[k][2], maximumFractionDigits: PARAMS[k][2] }));
 
-/** The ten probes at this hour. `sample` = the last outlet lab sample, which the outlet probe follows. */
-export function sensors(sample) {
-  const t = now(), day = t.toISOString().slice(0, 10), hour = t.getUTCHours();
-  return DEVICES.map(([id, name, area, use, base0, ago, every, offAt]) => {
-    const base = use === "discharge" && sample ? { ...base0, ph: sample.ph, temp: sample.temp, tss: sample.tss, cod: sample.cod } : base0;
-    const off = offAt !== undefined && hour >= offAt;
-    const end = off ? offAt : hour;
-    const series = { t: Array.from({ length: 24 }, (_, h) => `${pad(h)}:00`) };
-    const latest = {}, limits = {}, flags = {};
-    Object.keys(base).forEach((k) => {
-      const dd = PARAMS[k][2], s = SWING[k] || 0.05, ph = hash(id + k) * 3;
-      series[k] = series.t.map((_, h) => (h > end ? null : Number((base[k] * (1 + s * 0.6 * Math.sin(((h - 7) / 24) * 2 * Math.PI + ph) + s * 0.4 * (hash(`${id}${k}${day}${h}`) * 2 - 1))).toFixed(dd))));
-      latest[k] = series[k][end];
-      const l = limitOf(use, k);
-      if (l) { limits[k] = l; flags[k] = outside(l.range, latest[k]) ? "red" : near(l.range, latest[k]) ? "amber" : "green"; }
-    });
-    const calLate = ago > every, f = Object.values(flags);
-    return { id, name, area, use, online: !off, seen: `${day} ${pad(end)}:00`, series, latest, limits, flags, calLast: shift(day, -ago), calDue: shift(day, every - ago), calLate, calSoon: !calLate && every - ago <= 7,
-      status: off ? "grey" : f.includes("red") ? "red" : calLate || f.includes("amber") ? "amber" : "green" };
+const FIELD = { ph: "ph", temp: "temp_c", turb: "turbidity_ntu", cond: "conductivity_us", do: "do_mgl", cl: "chlorine_mgl" };
+export const readingOf = (row, k) => { const v = (row || {})[FIELD[k]]; return typeof v === "number" ? v : null; };
+const stepOf = (r) => (r.kind === "outlet" ? "discharge" : /equalis/i.test(r.location) ? "equalise" : /aerat/i.test(r.location) ? "treat" : /settl|clarif/i.test(r.location) ? "settle" : /collect|pit/i.test(r.location) ? "collect" : "");
+const limitOf = (kind, k) => (kind === "outlet" && KH[k] ? { range: KH[k], src: "kh", strict: true } : (kind === "drinking" || kind === "treated") && BAND[k] ? { range: BAND[k], src: "factory" } : null);
+/** The probes of the M4's water-quality view, each checked against its limits and its calibration date. */
+export const probesOf = (d) => ((d || {}).rows || []).map((r) => {
+  const latest = {}, limits = {}, flags = {}, day = d.date;
+  Object.keys(FIELD).forEach((k) => {
+    const v = readingOf(r, k); if (v === null) return;
+    latest[k] = v;
+    const l = limitOf(r.kind, k);
+    if (l) { limits[k] = l; flags[k] = outside(l.range, v, l.strict) ? "red" : l.range[0] === null && v > l.range[1] * 0.9 ? "amber" : "green"; }
   });
-}
+  const online = !/offline|disconnect/i.test(r.status), f = Object.values(flags);
+  const left = Math.round((Date.parse(r.calibration_due) - Date.parse(day)) / 864e5), calLate = left < 0, calSoon = !calLate && left <= 7;
+  return { id: r.probe, name: r.location, kind: r.kind, step: stepOf(r), online, day, latest, limits, flags, calLast: r.last_calibration, calDue: r.calibration_due, calLate, calSoon,
+    status: !online ? "grey" : f.includes("red") ? "red" : calLate || calSoon || f.includes("amber") || r.status !== "normal" ? "amber" : "green" };
+});
 
 const iso = (s) => { const d = new Date(`${s} 00:00:00 UTC`); return Number.isNaN(d.getTime()) ? String(s || "") : d.toISOString().slice(0, 10); };
-/** Lab rows of the outlet, each checked against both documents. */
-export const samplesOf = (water) => (((water || {}).tables || []).find((t) => t.key === "waste-water") || { rows: [] }).rows.map((r) => {
-  const over = (L) => Object.keys(L).filter((k) => outside(L[k], r[k]));
-  return { ...r, date: iso(r.date), kh: over(KH), zdhc: over(ZDHC) };
-});
+/** Lab rows of the outlet, each checked against the law and, apart from it, against ZDHC Foundational. */
+export const samplesOf = (water) => (((water || {}).tables || []).find((t) => t.key === "waste-water") || { rows: [] }).rows.map((r) => ({
+  ...r, date: iso(r.date), kh: Object.keys(KH).filter((k) => outside(KH[k], r[k], true)), zdhc: Object.keys(ZDHC).filter((k) => outside(ZDHC[k], r[k])),
+}));
 const cat = (m, c) => Number((m.rows.find((r) => r.category === c) || {}).m3_day) || 0;
-/** Yesterday's plant balance: in = the drains that reach the plant, out = the outlet meter, the rest is reused. */
+/** The plant balance of the metered day: in = the meters whose drains reach the plant, out = the outlet meter, the rest is reused. */
 export const balanceOf = (m) => {
   if (!((m || {}).rows || []).length) return null;
   const inflow = ["domestic", "canteen", "cleaning", "lab"].reduce((t, c) => t + cat(m, c), 0), discharge = cat(m, "discharge");
@@ -101,12 +79,12 @@ const USE = [["cooling", "Evaporative cooling"], ["domestic", "Toilets & washroo
 export const unusual = (water) => {
   const rows = (water || {}).rows || []; if (rows.length < 4) return null;
   const [y, ...rest] = rows, same = rest.filter((r) => (r.day === "Sun") === (y.day === "Sun")); if (!same.length) return null;
-  const high = USE.map(([k, name]) => { const avg = same.reduce((t, r) => t + (Number(r[k]) || 0), 0) / same.length; return { k, name, use: y[k], avg, pct: avg ? ((y[k] - avg) / avg) * 100 : 0 }; }).filter((x) => x.pct > 25);
+  const high = USE.map(([k, name]) => { const avg = same.reduce((t, r) => t + (Number(r[k]) || 0), 0) / same.length; return { k, name, use: y[k], pct: avg ? ((y[k] - avg) / avg) * 100 : 0 }; }).filter((x) => x.pct > 25);
   return { date: iso(y.date), loss: Number(y.loss_pct), leak: Number(y.loss_pct) > LEAK_PCT, high };
 };
-/** Everything the PA needs in one call. */
-export async function plantFacts() {
-  const [m, w, waste] = await Promise.all(["water-meters", "water", "waste-daily"].map((view) => post({ view }).catch(() => null)));
-  const lab = samplesOf(w);
-  return { ok: !!(m && w), lab, balance: balanceOf(m), sludge: sludgeOf(waste), use: unusual(w), devices: sensors(lab[0]) };
-}
+
+/* the same facts for the CSR PA */
+const get = (view) => post({ view }).catch(() => null);
+export const lastSample = async () => samplesOf(await get("water"))[0] || null;
+export const probeFacts = async () => probesOf(await get("water-quality"));
+export const plantFacts = async () => { const [m, sample, waste] = await Promise.all([get("water-meters"), lastSample(), get("waste-daily")]); return { sample, balance: balanceOf(m), sludge: sludgeOf(waste) }; };

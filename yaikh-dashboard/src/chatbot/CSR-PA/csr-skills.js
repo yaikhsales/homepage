@@ -11,7 +11,7 @@
  *    if the M4 is busy, the Compliance + ESG overview answers. All data is fake demo data. */
 import { BASE, getJ, localizeLabels } from "../pa-skill-kit";
 import { tr, csrLang } from "./csr-i18n";
-import { plantFacts, PARAMS, SOURCES, KH, limitText, show } from "../../csr/waterFacts";
+import { plantFacts, probeFacts, lastSample, PARAMS, KH, LAB, limitText, show } from "../../csr/waterFacts";
 import { readiness as auditReadiness, auditFigures, auditTitle, stdName, priorityActions, PROBLEM } from "../../csr/auditReadiness";
 // Audits (kind audit_sched) come through auditFigures / R.sch — the same rows and figures as the Compliance pages.
 
@@ -63,6 +63,11 @@ const bullets = (lang, xs, n = 8) => (xs.length ? xs.slice(0, n).map((x) => `•
 const when = (lang, t, d) => (days(t, d) < 0 ? tr(lang, "daysAgo", { n: -days(t, d) }) : tr(lang, "inDays", { n: days(t, d) }));
 const C = "/compliance";
 
+// the outlet sample in one line: the legal check and the voluntary ZDHC check, always both
+const verdicts = (L, s) => {
+  const over = (list) => (list.length ? ` (${list.map((k) => `${PARAMS[k][0]} ${show(k, s[k])} ${PARAMS[k][1]}`.trim()).join(", ")})` : "");
+  return `${tr(L, s.kh.length ? "wwLawOver" : "wwLawOk")}${over(s.kh)}. ${tr(L, s.zdhc.length ? "wwZOver" : "wwZOk")}${over(s.zdhc)}`;
+};
 const SK = {
   async compOverview(L) {
     const c = await compliance();
@@ -215,22 +220,23 @@ const SK = {
   async water(L) {
     const v = await view("water-meters");
     if (!v) return null;
+    const s = await lastSample();
     const rows = (v.rows || []).map((r) => `${r.name} · ${r.direction} · ${num(r.m3_day, 1)} m³`);
-    return { text: `💧 **${tr(L, "waterTitle", { d: dayOf(v), i: num(S(v, "Intake m³ (in)"), 1), u: num(S(v, "Metered use m³ (out)"), 1), l: num(S(v, "Losses m³"), 1), o: num(S(v, "Discharge m³"), 1), p: S(v, "Discharge permit m³/day") })}**\n${tr(L, "waterSample", { x: S(v, "Last outlet sample") })}\n${tr(L, "waterBy")}:\n${bullets(L, rows, 9)}`, fn: "Water", path: "/water/overview" };
+    return { text: `💧 **${tr(L, "waterTitle", { d: dayOf(v), i: num(S(v, "Intake m³ (in)"), 1), u: num(S(v, "Metered use m³ (out)"), 1), l: num(S(v, "Losses m³"), 1), o: num(S(v, "Discharge m³"), 1), p: S(v, "Discharge permit m³/day") })}**\n${tr(L, "waterSample", { x: s ? `${s.date} — ${verdicts(L, s)}` : S(v, "Last outlet sample") })}\n${tr(L, "waterBy")}:\n${bullets(L, rows, 9)}`, fn: "Water", path: "/water/overview" };
   },
   async wastewater(L) {
-    const f = await plantFacts(); const s = f.lab[0], b = f.balance;
+    const { sample: s, balance: b, sludge } = await plantFacts();
     if (!s || !b) return null;
-    const line = (src, over) => `${SOURCES[src].short}: ${tr(L, over.length ? "wwOver" : "wwWithin")}${over.length ? ` (${over.map((k) => `${PARAMS[k][0]} ${show(k, s[k])} ${PARAMS[k][1]}`).join(", ")})` : ""}`;
-    const read = ["ph", "temp", "tss", "bod", "cod", "oil"].map((k) => `${PARAMS[k][0]} ${show(k, s[k])} ${PARAMS[k][1]}`.trim() + ` (${tr(L, "wwLimit")} ${limitText(KH[k])})`);
-    return { text: `💧 **${tr(L, s.kh.length ? "wwTitleOver" : "wwTitleOk", { d: s.date, x: s.sample })}**\n${bullets(L, [line("kh", s.kh), line("zdhc", s.zdhc)])}\n\n${tr(L, "wwRead")}:\n${bullets(L, read)}\n\n${tr(L, "wwFlow", { d: b.date, i: num(b.inflow, 1), o: num(b.discharge, 1), r: `${num(b.share, 1)}%`, k: num(f.sludge?.total) })}\n${tr(L, "simNote")}`, fn: "Wastewater", path: "/water/wastewater" };
+    const read = LAB.filter((k) => typeof s[k] === "number").map((k) => `${PARAMS[k][0]} ${show(k, s[k])} ${PARAMS[k][1]}`.trim() + ` (${tr(L, "wwLimit")} ${limitText(KH[k], true)})`);
+    return { text: `💧 **${verdicts(L, s)}**\n${s.sample} · ${s.date}\n\n${tr(L, "wwRead")}:\n${bullets(L, read, 9)}\n${tr(L, "wwAssume")}\n\n${tr(L, "wwFlow", { d: b.date, i: num(b.inflow, 1), o: num(b.discharge, 1), r: `${num(b.share, 1)}%`, k: num(sludge?.total) })}\n${tr(L, "simNote")}`, fn: "Wastewater", path: "/water/wastewater" };
   },
   async waterSensors(L) {
-    const { devices } = await plantFacts();
+    const devices = await probeFacts();
+    if (!devices.length) return null;
     const name = (s) => `${s.id} · ${localizeLabels(s.name, L)}`;
-    const off = devices.filter((s) => !s.online), late = devices.filter((s) => s.calLate), red = devices.filter((s) => s.status === "red");
-    const now_ = devices.filter((s) => s.online).map((s) => `${name(s)}: ${Object.keys(s.latest).map((k) => `${PARAMS[k][0]} ${show(k, s.latest[k])} ${PARAMS[k][1]}`.trim()).join(", ")}`);
-    return { text: `💧 **${tr(L, "wqTitle", { n: devices.length, on: devices.length - off.length, off: off.length, z: red.length })}**\n\n${tr(L, "airOff")}:\n${bullets(L, off.map((s) => `${name(s)} · ${s.seen}`))}\n\n${tr(L, "wqCal")}:\n${bullets(L, late.map((s) => `${name(s)} · ${s.calDue}`))}\n\n${tr(L, "wqNow")}:\n${bullets(L, now_, 9)}\n${tr(L, "simNote")}`, fn: "Water quality sensors", path: "/water/quality" };
+    const off = devices.filter((s) => !s.online), due = devices.filter((s) => s.calLate || s.calSoon), red = devices.filter((s) => s.status === "red");
+    const read = (list) => list.map((s) => `${name(s)}: ${Object.keys(s.latest).map((k) => `${PARAMS[k][0]} ${show(k, s.latest[k])} ${PARAMS[k][1]}`.trim()).join(", ")}`);
+    return { text: `💧 **${tr(L, "wqTitle", { n: devices.length, on: devices.length - off.length, off: off.length, z: red.length })}**\n\n${tr(L, "airOff")}:\n${bullets(L, off.map((s) => `${name(s)} · ${s.day}`))}\n\n${tr(L, "wqCal")}:\n${bullets(L, due.map((s) => `${name(s)} · ${s.calDue}`))}\n\n${tr(L, "wqNow")} (${devices[0].day}):\n${bullets(L, read(devices.filter((s) => s.online)), 10)}\n${tr(L, "simNote")}`, fn: "Water quality sensors", path: "/water/quality" };
   },
   async waste(L) {
     const v = await view("waste-daily");
