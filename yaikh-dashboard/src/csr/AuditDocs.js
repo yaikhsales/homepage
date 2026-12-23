@@ -916,6 +916,11 @@ const SchedForm = ({ rec, R, t, api, onClose }) => {
 const AuditProgram = ({ R, t, api, setSel }) => {
   const [view, setView] = useState("year");
   const [year, setYear] = useState(+t.slice(0, 4));
+  // Year view and list: a rolling 12 months starting at `from` (this month first), moved 12 months at a time
+  const [from, setFrom] = useState(t.slice(0, 7) + "-01");
+  const until = addMonths(from, 12);
+  const win = (r) => String(r.date) >= from && String(r.date) < until;
+  const winLabel = `${MONTHS[+from.slice(5, 7) - 1].slice(0, 3)} ${from.slice(0, 4)} – ${MONTHS[+addMonths(from, 11).slice(5, 7) - 1].slice(0, 3)} ${addMonths(from, 11).slice(0, 4)}`;
   const [month, setMonth] = useState(+t.slice(5, 7) - 1);
   const [fStd, setFStd] = useState("");
   const [fSt, setFSt] = useState("");
@@ -924,7 +929,7 @@ const AuditProgram = ({ R, t, api, setSel }) => {
   const [resetting, setResetting] = useState(false);
   const sch = R.sch;
   const shown = (r) => (!fStd || r.std === fStd) && (!fSt || r.st === fSt || (fSt === "Due30" && !r.projected && r.st !== "Done" && r.st !== "Overdue" && r.days !== null && r.days <= 30));
-  const all = useMemo(() => [...sch.rows, ...projected(sch.rows, `${year + 1}-12-31`)].sort((a, b) => String(a.date).localeCompare(String(b.date))), [sch.rows, year]);
+  const all = useMemo(() => [...sch.rows, ...projected(sch.rows, `${year + 2}-12-31`)].sort((a, b) => String(a.date).localeCompare(String(b.date))), [sch.rows, year]);
   const list = all.filter(shown);
   const rd = (k) => R.audits.find((a) => a.k === k);
   const nx = sch.next;
@@ -945,7 +950,7 @@ const AuditProgram = ({ R, t, api, setSel }) => {
     </button>
   );
   const chip = (k, label, n, tone) => <button key={k} onClick={() => setFSt(fSt === k ? "" : k)} className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${fSt === k ? "ring-2 ring-indigo-400" : ""} ${tone}`}><b className="tabular-nums">{n}</b> <span>{label}</span></button>;
-  const thisYear = sch.rows.filter((r) => String(r.date).startsWith(String(year)));
+  const thisYear = sch.rows.filter(win);
   // month grid (Monday first)
   const first = new Date(Date.UTC(year, month, 1));
   const lead = (first.getUTCDay() + 6) % 7;
@@ -975,7 +980,7 @@ const AuditProgram = ({ R, t, api, setSel }) => {
           {chip("Confirmed", "confirmed", sch.rows.filter((r) => r.st === "Confirmed").length, "bg-sky-50 text-sky-700")}
           {chip("Planned", "planned", sch.rows.filter((r) => r.st === "Planned").length, "bg-slate-100 text-slate-700")}
           {chip("Done", "done", sch.done.length, "bg-emerald-50 text-emerald-700")}
-          <div className="w-full text-[12px] text-slate-500"><span>Audits in</span> {year}: <b className="tabular-nums text-slate-800">{thisYear.length}</b> · <span>dashed = repeats, not saved yet</span></div>
+          <div className="w-full text-[12px] text-slate-500"><span>Audits in</span> {winLabel}: <b className="tabular-nums text-slate-800">{thisYear.length}</b> · <span>dashed = repeats, not saved yet</span></div>
         </div>
       </div>
 
@@ -986,7 +991,7 @@ const AuditProgram = ({ R, t, api, setSel }) => {
           </div>
           {view === "month"
             ? <div className="inline-flex items-center gap-1"><button onClick={() => stepMonth(-1)} className="rounded p-1 hover:bg-slate-100" aria-label="Previous month"><ChevronRight size={16} className="rotate-180" /></button><b className="min-w-[8.5rem] text-center text-[14px]"><span>{MONTHS[month]}</span> {year}</b><button onClick={() => stepMonth(1)} className="rounded p-1 hover:bg-slate-100" aria-label="Next month"><ChevronRight size={16} /></button></div>
-            : <div className="inline-flex items-center gap-1"><button onClick={() => setYear(year - 1)} className="rounded p-1 hover:bg-slate-100" aria-label="Previous year"><ChevronRight size={16} className="rotate-180" /></button><b className="w-12 text-center text-[14px] tabular-nums">{year}</b><button onClick={() => setYear(year + 1)} className="rounded p-1 hover:bg-slate-100" aria-label="Next year"><ChevronRight size={16} /></button></div>}
+            : <div className="inline-flex items-center gap-1"><button onClick={() => { const f = addMonths(from, -12); setFrom(f); setYear(+f.slice(0, 4)); }} className="rounded p-1 hover:bg-slate-100" aria-label="Previous 12 months"><ChevronRight size={16} className="rotate-180" /></button><b className="min-w-[10.5rem] text-center text-[14px] tabular-nums">{winLabel}</b><button onClick={() => { const f = addMonths(from, 12); setFrom(f); setYear(+f.slice(0, 4)); }} className="rounded p-1 hover:bg-slate-100" aria-label="Next 12 months"><ChevronRight size={16} /></button></div>}
           <select value={fStd} onChange={(e) => setFStd(e.target.value)} className="rounded-lg border border-slate-200 px-2 py-1 text-[12px]"><option value="">All standards</option>{FOLDER_ORDER.map((k) => <option key={k} value={k}>{stdLabel(k)}</option>)}</select>
           {fSt && <button onClick={() => setFSt("")} className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600"><X size={11} /><span>Clear filter</span></button>}
           <div className="ml-auto flex gap-2">
@@ -997,13 +1002,13 @@ const AuditProgram = ({ R, t, api, setSel }) => {
 
         {view === "year" && (
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {MONTHS.map((m, i) => {
-              const key = `${year}-${String(i + 1).padStart(2, "0")}`;
+            {Array.from({ length: 12 }, (_, j) => addMonths(from, j)).map((mStart) => {
+              const key = mStart.slice(0, 7); const i = +key.slice(5, 7) - 1; const m = MONTHS[i];
               const xs = list.filter((r) => String(r.date).startsWith(key));
               const now = t.slice(0, 7) === key;
               return (
-                <div key={m} className={`min-h-[6.5rem] rounded-xl border p-2 ${now ? "border-indigo-300 bg-indigo-50/40" : "border-slate-200"}`}>
-                  <button onClick={() => { setMonth(i); setView("month"); }} className="mb-1 flex w-full items-center text-[12px] font-black text-slate-700 hover:text-indigo-700"><span>{m}</span><span className="ml-auto rounded-full bg-slate-100 px-1.5 text-[10px] tabular-nums text-slate-500">{xs.length}</span></button>
+                <div key={key} className={`min-h-[6.5rem] rounded-xl border p-2 ${now ? "border-indigo-300 bg-indigo-50/40" : "border-slate-200"}`}>
+                  <button onClick={() => { setMonth(i); setYear(+key.slice(0, 4)); setView("month"); }} className="mb-1 flex w-full items-center text-[12px] font-black text-slate-700 hover:text-indigo-700"><span>{m}</span> <span className="ml-1 font-bold text-slate-400 tabular-nums">{key.slice(0, 4)}</span><span className="ml-auto rounded-full bg-slate-100 px-1.5 text-[10px] tabular-nums text-slate-500">{xs.length}</span></button>
                   <div className="space-y-0.5">{xs.map((r) => <Entry key={r.id} r={r} />)}{!xs.length && <div className="pt-2 text-center text-[11px] text-slate-300">—</div>}</div>
                 </div>
               );
@@ -1031,7 +1036,7 @@ const AuditProgram = ({ R, t, api, setSel }) => {
                 <th className="py-2 pr-2">Dates</th><th className="pr-2">Standard</th><th className="pr-2">Type</th><th className="pr-2">Auditor / body</th><th className="pr-2">Owner</th><th className="pr-2">Status</th><th className="pr-2">When</th><th className="pr-2">Readiness</th><th className="text-right">Actions</th>
               </tr></thead>
               <tbody>
-                {list.filter((r) => String(r.date).startsWith(String(year))).map((r) => { const a = rd(r.std); return (
+                {list.filter(win).map((r) => { const a = rd(r.std); return (
                   <tr key={r.id} className={`border-b border-slate-100 ${r.st === "Overdue" ? "bg-rose-50/60" : !r.projected && r.st !== "Done" && r.days !== null && r.days <= 30 ? "bg-amber-50/60" : ""}`}>
                     <td className="whitespace-nowrap py-2 pr-2 font-semibold tabular-nums">{range(r)}</td>
                     <td className="pr-2 font-black">{stdLabel(r.std)}</td>
@@ -1053,7 +1058,7 @@ const AuditProgram = ({ R, t, api, setSel }) => {
                 ); })}
               </tbody>
             </table>
-            {!list.some((r) => String(r.date).startsWith(String(year))) && <p className="py-6 text-center text-[13px] text-slate-400">No audits in {year} for this filter.</p>}
+            {!list.some(win) && <p className="py-6 text-center text-[13px] text-slate-400"><span>No audits in these 12 months for this filter.</span></p>}
           </div>
         )}
         <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-slate-500">
