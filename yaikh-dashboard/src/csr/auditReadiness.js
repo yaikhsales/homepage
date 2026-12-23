@@ -17,8 +17,13 @@ export const STANDARDS = [
   { k: "ISO 9001", folder: "ISO 9001", full: "Quality Management", hint: "iso 9001 quality manual procedure shortage overage nonconforming calibration internal audit document control" },
   { k: "ISO 14001", folder: "ISO 14001", full: "Environmental Management", hint: "iso 14001 environmental compliance obligation aspect" },
   { k: "ISO 45001", folder: "ISO 45001", full: "Occupational Health & Safety", hint: "iso 45001 hazard risk incident accident occupational" },
+  // checklists written from the scheme owners' public material (api/compliance/audit-schemes-seed.ts); each point says how sure it is
+  { k: "C-TPAT", folder: "C-TPAT", full: "Supply-chain security (CTPAT)", hint: "ctpat tpat seal cargo smuggling" },
+  { k: "OEKO-TEX", folder: "OEKO-TEX", full: "OEKO-TEX STeP, responsible production", hint: "oeko oekotex step" },
+  { k: "FSLM", folder: "Higg FSLM", full: "Higg Facility Social & Labor Module", hint: "fslm slcp" },
+  { k: "6S", folder: "6S", full: "6S & housekeeping (house method)", hint: "housekeeping seiri seiton seiso" },
 ];
-export const FOLDER_ORDER = ["ISO 9001", "ISO 14001", "ISO 45001", "HIGG", "WRAP", "BSCI", "GRS", "ILO", "GMP", "BPAF"];
+export const FOLDER_ORDER = ["ISO 9001", "ISO 14001", "ISO 45001", "HIGG", "WRAP", "BSCI", "GRS", "ILO", "GMP", "BPAF", "C-TPAT", "OEKO-TEX", "FSLM", "6S"];
 export const stdOf = (k) => STANDARDS.find((s) => s.k === k);
 
 // most serious first · tone: risk chip
@@ -62,8 +67,8 @@ export const REPEATS = [["none", "Does not repeat"], ["yearly", "Every year"], [
 export const RESULTS = ["Pass", "Conditional", "Fail"];
 export const repeatMonths = (r) => ({ yearly: 12, "6m": 6, "3m": 3, "1m": 1 }[r?.repeat] || 0);
 // audited standards that have no document checklist (yet) in Control Audit Document
-export const EXTRA_STDS = { "C-TPAT": "Supply-chain security", "OEKO-TEX": "Chemical safety", FSLM: "Higg Facility Social & Labor Module", "6S": "6S & housekeeping" };
-export const stdName = (k) => stdOf(k)?.folder || (k === "FSLM" ? "Higg FSLM" : k);
+export const EXTRA_STDS = {}; // none since 2026-12-23: C-TPAT, OEKO-TEX, Higg FSLM and 6S have their checklist now
+export const stdName = (k) => stdOf(k)?.folder || k;
 const FINISHED = ["Done", "Closed", "Cancelled"];
 /** Overdue = not finished and its last day has passed; otherwise the stored status. */
 export const schedStatus = (s, t) => (!FINISHED.includes(s.status) && (s.end_date || s.date) && dnum(s.end_date || s.date) < dnum(t) ? "Overdue" : s.status || "Planned");
@@ -173,7 +178,7 @@ export function readiness(items, t) {
     const plan = plans.find((p) => p.std === k) || null;
     const nx = sch.upcoming.find((r) => r.std === k) || null; // the schedule wins over the old one-date plan
     const date = nx?.date || plan?.audit_date || "";
-    return { k, n: i + 1, name: plan?.name || k, full: plan?.full || stdOf(k)?.full || k, plan, date, auditor: nx?.auditor || plan?.auditor || "", days: date ? Math.round(dnum(date) - dnum(t)) : null, nextType: nx?.type || "", next: nx,
+    return { k, n: i + 1, name: plan?.name || stdName(k), full: plan?.full || stdOf(k)?.full || k, plan, date, auditor: nx?.auditor || plan?.auditor || "", days: date ? Math.round(dnum(date) - dnum(t)) : null, nextType: nx?.type || "", next: nx,
       rows: rs, total: rs.length, count, complete, missing, work, outDocs, verified: count.verified, sections,
       pct: rs.length ? Math.round((complete / rs.length) * 1000) / 10 : 0 };
   }).filter((a) => a.total || a.plan);
@@ -222,7 +227,7 @@ export function categorise(name, text, reqs) {
   let best = null;
   for (const s of STANDARDS) {
     let score = 0;
-    if (hay.includes(s.k.toLowerCase())) score += 4; // "iso 9001", "wrap", "bsci" in the name or text
+    if (s.k === "6S" ? /(^|[^a-z0-9])6s([^a-z0-9]|$)/.test(hay) : hay.includes(s.k.toLowerCase())) score += 4; // "iso 9001", "wrap", "bsci" in the name or text
     if (s.k.startsWith("ISO") && hay.includes(s.k.slice(4))) score += 3; // "9001" alone
     for (const w of new Set(toks(s.hint))) if (words.has(w)) score += 1;
     const clauses = [];

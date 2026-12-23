@@ -3575,5 +3575,362 @@
 "Chương trình xã hội amfori BSCI",
 "Programang panlipunan ng amfori BSCI",
 "Program sosial amfori BSCI"
+],
+"1. Company security": [
+"១. សន្តិសុខក្រុមហ៊ុន",
+"1. 公司安全",
+"1. An ninh công ty",
+"1. Seguridad ng kumpanya",
+"1. Keselamatan syarikat"
+],
+"2. Cargo and containers": [
+"២. ទំនិញ និងកុងតឺន័រ",
+"2. 货物与集装箱",
+"2. Hàng hóa và container",
+"2. Kargamento at container",
+"2. Kargo dan kontena"
+],
+"3. People and access": [
+"៣. បុគ្គលិក និងការចេញចូល",
+"3. 人员与出入管理",
+"3. Con người và ra vào",
+"3. Mga tao at pagpasok",
+"3. Orang dan akses"
+],
+"1. Chemicals": [
+"១. សារធាតុគីមី",
+"1. 化学品",
+"1. Hóa chất",
+"1. Mga kemikal",
+"1. Bahan kimia"
+],
+"2. Environment": [
+"២. បរិស្ថាន",
+"2. 环境",
+"2. Môi trường",
+"2. Kapaligiran",
+"2. Alam sekitar"
+],
+"3. Management and people": [
+"៣. ការគ្រប់គ្រង និងបុគ្គលិក",
+"3. 管理与人员",
+"3. Quản lý và con người",
+"3. Pamamahala at mga tao",
+"3. Pengurusan dan orang"
+],
+"1. Hiring and hours": [
+"១. ការជ្រើសរើស និងម៉ោងធ្វើការ",
+"1. 招聘与工时",
+"1. Tuyển dụng và giờ làm",
+"1. Pagkuha at oras ng trabaho",
+"1. Pengambilan dan waktu kerja"
+],
+"2. Treatment and voice": [
+"២. ការប្រព្រឹត្ត និងសំឡេងកម្មករ",
+"2. 待遇与员工意见",
+"2. Đối xử và tiếng nói",
+"2. Pagtrato at boses ng manggagawa",
+"2. Layanan dan suara pekerja"
+],
+"3. Safety and systems": [
+"៣. សុវត្ថិភាព និងប្រព័ន្ធ",
+"3. 安全与体系",
+"3. An toàn và hệ thống",
+"3. Kaligtasan at mga sistema",
+"3. Keselamatan dan sistem"
+],
+"6S checklist": [
+"បញ្ជីត្រួតពិនិត្យ 6S",
+"6S 检查表",
+"Danh mục kiểm tra 6S",
+"Checklist ng 6S",
+"Senarai semak 6S"
+],
+"Has top management signed a supply-chain security statement?": [
+"តើថ្នាក់ដឹកនាំកំពូលបានចុះហត្ថលេខាលើសេចក្តីថ្លែងការណ៍សន្តិសុខខ្សែសង្វាក់ផ្គត់ផ្គង់ឬទេ?",
+"最高管理层是否签署了供应链安全声明？",
+"Lãnh đạo cao nhất đã ký tuyên bố an ninh chuỗi cung ứng chưa?",
+"Pinirmahan ba ng pinakamataas na pamunuan ang pahayag sa seguridad ng supply chain?",
+"Adakah pengurusan tertinggi telah menandatangani kenyataan keselamatan rantaian bekalan?"
+],
+"Is the supply-chain risk assessment written down and reviewed every year?": [
+"តើការវាយតម្លៃហានិភ័យខ្សែសង្វាក់ផ្គត់ផ្គង់មានជាលាយលក្ខណ៍អក្សរ និងពិនិត្យឡើងវិញរាល់ឆ្នាំឬទេ?",
+"供应链风险评估是否有书面记录并每年复核？",
+"Đánh giá rủi ro chuỗi cung ứng có được lập văn bản và xem lại hằng năm không?",
+"Nakasulat ba ang risk assessment ng supply chain at nirerepaso taon-taon?",
+"Adakah penilaian risiko rantaian bekalan ditulis dan disemak setiap tahun?"
+],
+"Is there a written process for screening new business partners and checking current ones?": [
+"តើមាននីតិវិធីជាលាយលក្ខណ៍អក្សរសម្រាប់ពិនិត្យដៃគូអាជីវកម្មថ្មី និងតាមដានដៃគូបច្ចុប្បន្នឬទេ?",
+"是否有书面流程筛选新业务伙伴并检查现有伙伴？",
+"Có quy trình bằng văn bản để sàng lọc đối tác mới và kiểm tra đối tác hiện tại không?",
+"May nakasulat bang proseso sa pagsala ng bagong kasosyo at pagsusuri sa kasalukuyan?",
+"Adakah terdapat proses bertulis untuk menapis rakan niaga baharu dan menyemak yang sedia ada?"
+],
+"Are there written computer security rules, reviewed every year?": [
+"តើមានវិធានសន្តិសុខកុំព្យូទ័រជាលាយលក្ខណ៍អក្សរ ដែលពិនិត្យរាល់ឆ្នាំឬទេ?",
+"是否有书面的计算机安全规定并每年复核？",
+"Có quy định an ninh máy tính bằng văn bản, được xem lại hằng năm không?",
+"May nakasulat bang patakaran sa seguridad ng computer na nirerepaso taon-taon?",
+"Adakah terdapat peraturan keselamatan komputer bertulis yang disemak setiap tahun?"
+],
+"Is every empty container inspected before loading, with a checklist?": [
+"តើកុងតឺន័រទទេគ្រប់គ្រឿងត្រូវបានត្រួតពិនិត្យមុនផ្ទុក ដោយមានបញ្ជីត្រួតពិនិត្យឬទេ?",
+"每个空集装箱装货前是否按检查表检查？",
+"Mỗi container rỗng có được kiểm tra bằng danh mục trước khi xếp hàng không?",
+"Sinusuri ba ang bawat walang-lamang container bago kargahan, gamit ang checklist?",
+"Adakah setiap kontena kosong diperiksa sebelum memuat, dengan senarai semak?"
+],
+"Are high-security seals (ISO 17712) controlled by a written procedure and a seal log?": [
+"តើសៀលសុវត្ថិភាពខ្ពស់ (ISO 17712) ត្រូវបានគ្រប់គ្រងដោយនីតិវិធីជាលាយលក្ខណ៍អក្សរ និងបញ្ជីកត់ត្រាសៀលឬទេ?",
+"高安全封条（ISO 17712）是否有书面程序和封条登记？",
+"Niêm phong an ninh cao (ISO 17712) có được kiểm soát bằng quy trình văn bản và sổ niêm phong không?",
+"Kontrolado ba ang high-security seal (ISO 17712) ng nakasulat na pamamaraan at talaan ng seal?",
+"Adakah meterai keselamatan tinggi (ISO 17712) dikawal dengan prosedur bertulis dan log meterai?"
+],
+"Do the written inspection procedures also cover pests and plant or animal contamination?": [
+"តើនីតិវិធីត្រួតពិនិត្យជាលាយលក្ខណ៍អក្សរគ្របដណ្តប់សត្វល្អិត និងការចម្លងរោគពីរុក្ខជាតិ ឬសត្វឬទេ?",
+"书面检查程序是否也包括害虫及动植物污染？",
+"Quy trình kiểm tra bằng văn bản có bao gồm sâu hại và nhiễm bẩn từ thực vật, động vật không?",
+"Saklaw ba ng nakasulat na pamamaraan ng inspeksyon ang peste at kontaminasyon mula sa halaman o hayop?",
+"Adakah prosedur pemeriksaan bertulis turut meliputi perosak dan pencemaran tumbuhan atau haiwan?"
+],
+"Are employees, visitors and drivers identified at every entrance, with a visitor log?": [
+"តើបុគ្គលិក ភ្ញៀវ និងអ្នកបើកបរត្រូវបានកំណត់អត្តសញ្ញាណនៅគ្រប់ច្រកចូល ដោយមានបញ្ជីភ្ញៀវឬទេ?",
+"每个入口是否核实员工、访客和司机身份并登记访客？",
+"Nhân viên, khách và tài xế có được nhận diện ở mọi lối vào, có sổ khách không?",
+"Kinikilala ba ang mga empleyado, bisita at drayber sa bawat pasukan, na may talaan ng bisita?",
+"Adakah pekerja, pelawat dan pemandu dikenal pasti di setiap pintu masuk, dengan log pelawat?"
+],
+"Is there a written process for checking job applicants before hiring, within the law?": [
+"តើមាននីតិវិធីជាលាយលក្ខណ៍អក្សរសម្រាប់ពិនិត្យបេក្ខជនមុនជ្រើសរើស ស្របតាមច្បាប់ឬទេ?",
+"是否有合法的书面流程在录用前核查应聘者？",
+"Có quy trình bằng văn bản để kiểm tra ứng viên trước khi tuyển, đúng luật không?",
+"May nakasulat bang proseso sa pagsusuri ng aplikante bago tanggapin, ayon sa batas?",
+"Adakah terdapat proses bertulis untuk menyemak pemohon kerja sebelum diambil, mengikut undang-undang?"
+],
+"Is security training given to new and current staff, with dates, names and topics on record?": [
+"តើការបណ្តុះបណ្តាលសន្តិសុខត្រូវបានផ្តល់ដល់បុគ្គលិកថ្មី និងបច្ចុប្បន្ន ដោយកត់ត្រាកាលបរិច្ឆេទ ឈ្មោះ និងប្រធានបទឬទេ?",
+"是否对新老员工进行安全培训，并记录日期、姓名和主题？",
+"Có đào tạo an ninh cho nhân viên mới và hiện tại, ghi rõ ngày, tên và chủ đề không?",
+"May pagsasanay ba sa seguridad ang bago at kasalukuyang tauhan, na nakatala ang petsa, pangalan at paksa?",
+"Adakah latihan keselamatan diberi kepada staf baharu dan sedia ada, dengan tarikh, nama dan topik direkodkan?"
+],
+"Is there one list of all chemicals used on site, including cleaning and maintenance products?": [
+"តើមានបញ្ជីតែមួយនៃសារធាតុគីមីទាំងអស់ដែលប្រើក្នុងរោងចក្រ រួមទាំងផលិតផលសម្អាត និងថែទាំឬទេ?",
+"是否有一份现场所有化学品清单，包括清洁和维护用品？",
+"Có một danh sách mọi hóa chất dùng tại nhà máy, gồm cả chất tẩy rửa và bảo trì không?",
+"May isang listahan ba ng lahat ng kemikal sa pabrika, kasama ang panlinis at pang-maintenance?",
+"Adakah terdapat satu senarai semua bahan kimia di tapak, termasuk produk pembersihan dan penyelenggaraan?"
+],
+"Is a current safety data sheet kept for every chemical?": [
+"តើមានសន្លឹកទិន្នន័យសុវត្ថិភាព (SDS) បច្ចុប្បន្នសម្រាប់សារធាតុគីមីនីមួយៗឬទេ?",
+"每种化学品是否都有最新的安全数据表（SDS）？",
+"Mỗi hóa chất có phiếu an toàn (SDS) hiện hành không?",
+"May napapanahong safety data sheet ba ang bawat kemikal?",
+"Adakah helaian data keselamatan terkini disimpan bagi setiap bahan kimia?"
+],
+"Are the chemicals checked against the restricted substances list (MRSL)?": [
+"តើសារធាតុគីមីត្រូវបានផ្ទៀងផ្ទាត់ជាមួយបញ្ជីសារធាតុហាមឃាត់ (MRSL) ឬទេ?",
+"化学品是否已对照限用物质清单（MRSL）核查？",
+"Hóa chất có được đối chiếu với danh mục chất hạn chế (MRSL) không?",
+"Sinuri ba ang mga kemikal laban sa listahan ng ipinagbabawal na sangkap (MRSL)?",
+"Adakah bahan kimia disemak dengan senarai bahan terhad (MRSL)?"
+],
+"Is there a wastewater test report from the last 12 months (for sites with process water)?": [
+"តើមានរបាយការណ៍តេស្តទឹកសំណល់ក្នុងរយៈពេល ១២ ខែចុងក្រោយឬទេ (សម្រាប់រោងចក្រដែលមានទឹកពីដំណើរការផលិត)?",
+"是否有最近 12 个月的废水检测报告（适用于有工艺用水的工厂）？",
+"Có báo cáo thử nghiệm nước thải trong 12 tháng qua không (nơi có nước sản xuất)?",
+"May ulat ba ng pagsusuri ng wastewater sa huling 12 buwan (para sa may process water)?",
+"Adakah terdapat laporan ujian air sisa dalam 12 bulan lalu (bagi tapak dengan air proses)?"
+],
+"Are permits valid for air emissions, hazardous chemicals, waste, boilers and generators?": [
+"តើលិខិតអនុញ្ញាតសម្រាប់ការបញ្ចេញឧស្ម័ន សារធាតុគីមីគ្រោះថ្នាក់ កាកសំណល់ ឡចំហាយ និងម៉ាស៊ីនភ្លើងនៅមានសុពលភាពឬទេ?",
+"废气、危险化学品、废物、锅炉和发电机的许可证是否有效？",
+"Giấy phép về khí thải, hóa chất nguy hiểm, chất thải, nồi hơi và máy phát có còn hiệu lực không?",
+"May bisa ba ang mga permit para sa emisyon sa hangin, mapanganib na kemikal, basura, boiler at generator?",
+"Adakah permit sah bagi pelepasan udara, bahan kimia berbahaya, sisa, dandang dan penjana?"
+],
+"Are environmental targets and their progress written down?": [
+"តើគោលដៅបរិស្ថាន និងវឌ្ឍនភាពត្រូវបានកត់ត្រាឬទេ?",
+"环境目标及进展是否有书面记录？",
+"Mục tiêu môi trường và tiến độ có được ghi lại không?",
+"Nakasulat ba ang mga target sa kapaligiran at ang progreso nito?",
+"Adakah sasaran alam sekitar dan kemajuannya direkodkan?"
+],
+"Is a quality management system in place and documented?": [
+"តើមានប្រព័ន្ធគ្រប់គ្រងគុណភាព និងឯកសារយោងឬទេ?",
+"是否建立了有文件记录的质量管理体系？",
+"Có hệ thống quản lý chất lượng được lập thành văn bản không?",
+"May nakadokumentong sistema ba ng pamamahala ng kalidad?",
+"Adakah sistem pengurusan kualiti wujud dan didokumenkan?"
+],
+"Has top management signed a social policy or code of conduct?": [
+"តើថ្នាក់ដឹកនាំកំពូលបានចុះហត្ថលេខាលើគោលការណ៍សង្គម ឬក្រមប្រតិបត្តិឬទេ?",
+"最高管理层是否签署了社会责任政策或行为准则？",
+"Lãnh đạo cao nhất đã ký chính sách xã hội hoặc bộ quy tắc ứng xử chưa?",
+"Pinirmahan ba ng pinakamataas na pamunuan ang patakarang panlipunan o code of conduct?",
+"Adakah pengurusan tertinggi telah menandatangani dasar sosial atau tatakelakuan?"
+],
+"Are escape routes, emergency equipment and evacuation training checked and recorded?": [
+"តើផ្លូវគេចខ្លួន ឧបករណ៍សង្គ្រោះបន្ទាន់ និងការហ្វឹកហាត់ជម្លៀសត្រូវបានពិនិត្យ និងកត់ត្រាឬទេ?",
+"逃生路线、应急设备和疏散培训是否有检查和记录？",
+"Lối thoát hiểm, thiết bị khẩn cấp và tập huấn sơ tán có được kiểm tra và ghi lại không?",
+"Sinusuri at itinatala ba ang mga labasan, kagamitang pang-emergency at pagsasanay sa paglikas?",
+"Adakah laluan keluar, peralatan kecemasan dan latihan pengungsian disemak dan direkodkan?"
+],
+"Recruitment and hiring: contracts and age checks for every worker": [
+"ការជ្រើសរើស៖ កិច្ចសន្យា និងការពិនិត្យអាយុសម្រាប់កម្មករគ្រប់រូប",
+"招聘与录用：每位工人的合同和年龄核查",
+"Tuyển dụng: hợp đồng và kiểm tra tuổi của mọi công nhân",
+"Pagkuha ng tauhan: kontrata at pagsusuri ng edad ng bawat manggagawa",
+"Pengambilan: kontrak dan semakan umur setiap pekerja"
+],
+"Working hours: attendance and overtime records": [
+"ម៉ោងធ្វើការ៖ កំណត់ត្រាវត្តមាន និងថែមម៉ោង",
+"工时：考勤和加班记录",
+"Giờ làm việc: hồ sơ chấm công và tăng ca",
+"Oras ng trabaho: talaan ng attendance at overtime",
+"Waktu kerja: rekod kehadiran dan kerja lebih masa"
+],
+"Wages and benefits: payroll and payslip records": [
+"ប្រាក់ឈ្នួល និងអត្ថប្រយោជន៍៖ បញ្ជីបើកប្រាក់ និងប័ណ្ណបើកប្រាក់",
+"工资与福利：工资表和工资单记录",
+"Lương và phúc lợi: bảng lương và phiếu lương",
+"Sahod at benepisyo: talaan ng payroll at payslip",
+"Gaji dan faedah: rekod gaji dan slip gaji"
+],
+"Employee treatment: anti-harassment policy and complaint records": [
+"ការប្រព្រឹត្តចំពោះបុគ្គលិក៖ គោលការណ៍ប្រឆាំងការបៀតបៀន និងកំណត់ត្រាបណ្តឹង",
+"员工待遇：反骚扰政策和投诉记录",
+"Đối xử với nhân viên: chính sách chống quấy rối và hồ sơ khiếu nại",
+"Pagtrato sa empleyado: patakaran laban sa harassment at talaan ng reklamo",
+"Layanan pekerja: dasar anti-gangguan dan rekod aduan"
+],
+"Employee involvement: worker committee or union meeting minutes": [
+"ការចូលរួមរបស់បុគ្គលិក៖ កំណត់ហេតុប្រជុំគណៈកម្មាធិការកម្មករ ឬសហជីព",
+"员工参与：员工委员会或工会会议记录",
+"Sự tham gia của nhân viên: biên bản họp ủy ban công nhân hoặc công đoàn",
+"Pakikilahok ng empleyado: katitikan ng pulong ng komite o unyon",
+"Penglibatan pekerja: minit mesyuarat jawatankuasa pekerja atau kesatuan"
+],
+"Health and safety: risk assessment and training records": [
+"សុខភាព និងសុវត្ថិភាព៖ ការវាយតម្លៃហានិភ័យ និងកំណត់ត្រាបណ្តុះបណ្តាល",
+"健康与安全：风险评估和培训记录",
+"An toàn sức khỏe: đánh giá rủi ro và hồ sơ đào tạo",
+"Kalusugan at kaligtasan: risk assessment at talaan ng pagsasanay",
+"Kesihatan dan keselamatan: penilaian risiko dan rekod latihan"
+],
+"Termination: procedure and final payment records": [
+"ការបញ្ចប់កិច្ចសន្យា៖ នីតិវិធី និងកំណត់ត្រាទូទាត់ចុងក្រោយ",
+"离职：程序和最终结算记录",
+"Chấm dứt hợp đồng: quy trình và hồ sơ thanh toán cuối",
+"Pagtatapos ng trabaho: pamamaraan at talaan ng huling bayad",
+"Penamatan: prosedur dan rekod bayaran akhir"
+],
+"Management systems: legal register and responsible persons": [
+"ប្រព័ន្ធគ្រប់គ្រង៖ បញ្ជីច្បាប់ និងអ្នកទទួលខុសត្រូវ",
+"管理体系：法规清单和负责人",
+"Hệ thống quản lý: danh mục pháp luật và người phụ trách",
+"Sistema ng pamamahala: talaan ng batas at mga responsable",
+"Sistem pengurusan: daftar undang-undang dan orang bertanggungjawab"
+],
+"Sort: red tag register of items to remove": [
+"សម្រាំង៖ បញ្ជីស្លាកក្រហមនៃវត្ថុដែលត្រូវដកចេញ",
+"整理：待清除物品红牌登记",
+"Sàng lọc: sổ thẻ đỏ các vật cần loại bỏ",
+"Pagbukod: talaan ng red tag ng mga aalisin",
+"Isih: daftar tag merah barang untuk dibuang"
+],
+"Set in order: floor plan with marked aisles and storage places": [
+"រៀបចំ៖ ប្លង់ជាន់ដែលមានគំនូសផ្លូវដើរ និងកន្លែងទុកដាក់",
+"整顿：标明通道和存放位置的平面图",
+"Sắp xếp: sơ đồ mặt bằng có vạch lối đi và nơi để đồ",
+"Pag-aayos: plano ng sahig na may markang daanan at imbakan",
+"Susun: pelan lantai dengan laluan dan tempat simpanan bertanda"
+],
+"Shine: cleaning schedule and signed cleaning records": [
+"សម្អាត៖ កាលវិភាគសម្អាត និងកំណត់ត្រាសម្អាតដែលបានចុះហត្ថលេខា",
+"清扫：清洁计划和签字的清洁记录",
+"Sạch sẽ: lịch vệ sinh và hồ sơ vệ sinh có ký",
+"Paglilinis: iskedyul at pirmadong talaan ng paglilinis",
+"Sapu: jadual pembersihan dan rekod yang ditandatangani"
+],
+"Standardize: written 6S standard and area checklists": [
+"ធ្វើឱ្យមានស្តង់ដារ៖ ស្តង់ដារ 6S ជាលាយលក្ខណ៍អក្សរ និងបញ្ជីពិនិត្យតាមតំបន់",
+"清洁：书面 6S 标准和区域检查表",
+"Săn sóc: tiêu chuẩn 6S bằng văn bản và danh mục theo khu vực",
+"Pamantayan: nakasulat na pamantayang 6S at checklist ng bawat lugar",
+"Seragam: piawaian 6S bertulis dan senarai semak kawasan"
+],
+"Sustain: 6S training list and closed actions from the last check": [
+"រក្សា៖ បញ្ជីបណ្តុះបណ្តាល 6S និងសកម្មភាពដែលបានបិទពីការពិនិត្យលើកមុន",
+"素养：6S 培训名单和上次检查已关闭的整改",
+"Duy trì: danh sách đào tạo 6S và việc đã xong từ lần kiểm tra trước",
+"Pagpapanatili: listahan ng pagsasanay sa 6S at mga natapos na aksyon mula sa huling pagsusuri",
+"Sentiasa amal: senarai latihan 6S dan tindakan selesai daripada semakan lalu"
+],
+"Safety: hazard list, clear exits and protective equipment checks": [
+"សុវត្ថិភាព៖ បញ្ជីគ្រោះថ្នាក់ ច្រកចេញទំនេរ និងការពិនិត្យឧបករណ៍ការពារ",
+"安全：危险清单、出口畅通和防护用品检查",
+"An toàn: danh sách mối nguy, lối thoát thông thoáng và kiểm tra đồ bảo hộ",
+"Kaligtasan: listahan ng panganib, malinis na labasan at pagsusuri ng PPE",
+"Keselamatan: senarai bahaya, laluan keluar jelas dan semakan alat pelindung"
+],
+"Supply-chain security (CTPAT)": [
+"សន្តិសុខខ្សែសង្វាក់ផ្គត់ផ្គង់ (CTPAT)",
+"供应链安全（CTPAT）",
+"An ninh chuỗi cung ứng (CTPAT)",
+"Seguridad ng supply chain (CTPAT)",
+"Keselamatan rantaian bekalan (CTPAT)"
+],
+"OEKO-TEX STeP, responsible production": [
+"OEKO-TEX STeP ផលិតកម្មប្រកបដោយការទទួលខុសត្រូវ",
+"OEKO-TEX STeP，负责任生产",
+"OEKO-TEX STeP, sản xuất có trách nhiệm",
+"OEKO-TEX STeP, responsableng produksyon",
+"OEKO-TEX STeP, pengeluaran bertanggungjawab"
+],
+"6S & housekeeping (house method)": [
+"6S និងអនាម័យកន្លែងធ្វើការ (វិធីសាស្ត្ររបស់រោងចក្រ)",
+"6S 与现场管理（工厂自定方法）",
+"6S và vệ sinh nơi làm việc (phương pháp của nhà máy)",
+"6S at kalinisan (sariling paraan ng pabrika)",
+"6S dan kekemasan (kaedah kilang)"
+],
+"Needs checking": [
+"ត្រូវពិនិត្យ",
+"需要核实",
+"Cần kiểm tra",
+"Kailangang suriin",
+"Perlu disemak"
+],
+"Set by factory": [
+"កំណត់ដោយរោងចក្រ",
+"由工厂设定",
+"Do nhà máy đặt",
+"Itinakda ng pabrika",
+"Ditetapkan oleh kilang"
+],
+"Written in our own words from what the scheme owner publishes. This list is not complete: check the owner's own text before an audit.": [
+"សរសេរតាមពាក្យរបស់យើង ដោយផ្អែកលើអ្វីដែលម្ចាស់ស្តង់ដារផ្សព្វផ្សាយ។ បញ្ជីនេះមិនទាន់ពេញលេញទេ៖ សូមពិនិត្យអត្ថបទដើមមុនសវនកម្ម។",
+"根据标准制定方公开资料用我们自己的话编写。此清单并不完整：审核前请核对原文。",
+"Viết bằng lời của chúng tôi từ tài liệu công khai của chủ tiêu chuẩn. Danh sách này chưa đầy đủ: hãy xem văn bản gốc trước khi đánh giá.",
+"Isinulat sa sarili naming salita mula sa inilalathala ng may-ari ng pamantayan. Hindi kumpleto ang listahang ito: tingnan ang orihinal na teksto bago ang audit.",
+"Ditulis dengan kata-kata kami daripada bahan terbitan pemilik skim. Senarai ini tidak lengkap: semak teks asal pemilik sebelum audit."
+],
+"6S is a house method without one owner. These points are set by the factory, from its own 6S checklist.": [
+"6S គឺជាវិធីសាស្ត្រផ្ទៃក្នុង គ្មានម្ចាស់តែមួយទេ។ ចំណុចទាំងនេះកំណត់ដោយរោងចក្រ តាមបញ្ជីត្រួតពិនិត្យ 6S របស់ខ្លួន។",
+"6S 是内部方法，没有单一制定方。这些要点由工厂根据自己的 6S 检查表设定。",
+"6S là phương pháp nội bộ, không có một chủ sở hữu. Các điểm này do nhà máy đặt theo danh mục 6S của mình.",
+"Ang 6S ay panloob na paraan na walang iisang may-ari. Itinakda ng pabrika ang mga puntong ito mula sa sarili nitong checklist.",
+"6S ialah kaedah dalaman tanpa satu pemilik. Perkara ini ditetapkan oleh kilang daripada senarai semak 6S sendiri."
+],
+"points still need checking": [
+"ចំណុចនៅត្រូវពិនិត្យ",
+"项仍需核实",
+"điểm còn cần kiểm tra",
+"punto ang kailangan pang suriin",
+"perkara masih perlu disemak"
 ]
 }

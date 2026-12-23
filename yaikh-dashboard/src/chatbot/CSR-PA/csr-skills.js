@@ -25,6 +25,7 @@ import { readiness as auditReadiness, auditFigures, stdName, priorityActions, PR
 
 // an audit's type and demo name in the language of the answer (same words as the page)
 const tl = (L, s) => (L === "en" ? s : translateSiteText(L, s));
+const NOT_FULL = "Written in our own words from what the scheme owner publishes. This list is not complete: check the owner's own text before an audit."; // same words as the page
 const titleIn = (L, a) => (a.title ? tl(L, a.title) : `${stdName(a.std)} · ${tl(L, a.type)}`);
 const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const num = (v, dd = 0) => (typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: dd }) : v == null || v === "" ? "—" : String(v));
@@ -312,10 +313,10 @@ const SK = {
     const a = R.audits.find((x) => x.k === stdIn(q));
     if (a) {
       const g = priorityActions(a).map((x) => `${x.risk} · ${PROBLEM[x.k].label}: ${x.reqs.length} (${x.reqs.slice(0, 3).map((y) => y.clause).join(", ")}${x.reqs.length > 3 ? " …" : ""})`);
-      return { text: `📁 **${tr(L, "adStd", { s: a.k, p: a.pct, c: a.complete, n: a.total })}**\n• ${tr(L, "adKpi", { m: a.missing, nc: a.count.nc, w: a.work, o: a.outDocs, v: a.verified })}\n\n${tr(L, "adPrio")}:\n${bullets(L, g)}`, fn: "Control Audit Document", path: `${C}/audit-documents?tab=readiness&audit=${encodeURIComponent(a.k)}` };
+      return { text: `📁 **${tr(L, "adStd", { s: a.k, p: a.pct, c: a.complete, n: a.total })}**\n• ${tr(L, "adKpi", { m: a.missing, nc: a.count.nc, w: a.work, o: a.outDocs, v: a.verified })}\n\n${tr(L, "adPrio")}:\n${bullets(L, g)}${a.rows.some((x) => x.check && x.check !== "Set by factory") ? `\n\n${tl(L, NOT_FULL)}` : ""}`, fn: "Control Audit Document", path: `${C}/audit-documents?tab=readiness&audit=${encodeURIComponent(a.k)}` };
     }
     const rows = R.audits.map((x) => `${x.k} ${x.pct}% (${x.complete}/${x.total}) · ${tr(L, "adRow", { m: x.missing, w: x.work })}`);
-    return { text: `📁 **${tr(L, "adTitle", { p: R.pct, c: R.complete, n: R.total })}**\n• ${tr(L, "adAll", { m: R.missing, o: R.outOfDateDocs.length, d: R.docs.length, u: R.uncategorised.length })}\n\n${bullets(L, rows, 12)}`, fn: "Control Audit Document", path: `${C}/audit-documents?tab=readiness` };
+    return { text: `📁 **${tr(L, "adTitle", { p: R.pct, c: R.complete, n: R.total })}**\n• ${tr(L, "adAll", { m: R.missing, o: R.outOfDateDocs.length, d: R.docs.length, u: R.uncategorised.length })}\n\n${bullets(L, rows, 16)}`, fn: "Control Audit Document", path: `${C}/audit-documents?tab=readiness` };
   },
   /* Audit Schedule / Audit Program — "when is the next audit", "what's due for WRAP audit", with the step and open CAPs */
   async auditProg(L, q) {

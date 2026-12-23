@@ -28,6 +28,7 @@ import { GridFSBucket, ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongo";
 import { auditDocSeed } from "./audit-docs-seed";
 import { unifyAudits } from "./audit-unify";
+import { addSchemes } from "./audit-schemes-seed";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -37,7 +38,7 @@ const AUDIT_KINDS = ["audit_req", "audit_doc", "audit_msg", "audit_plan", "audit
 type Kind = (typeof KINDS)[number] | "audit" | "audit_merged"; // the last two: only read by the v6 merge
 type Rec = Record<string, unknown> & { id: string; kind: Kind };
 
-const SEED_VERSION = 6; // v6 (2026-12-23): one set of audit records (audit-unify.ts); v5 (2026-12-23): audit_sched — the audit programme / schedule tab; v2 (2026-12-22): Control Audit Document — audit_req · audit_doc · audit_msg; v3: more GMP / BSCI documents; v4: audit_plan
+const SEED_VERSION = 7; // v7 (2026-12-23): document checklists for C-TPAT, OEKO-TEX, Higg FSLM and 6S (audit-schemes-seed.ts); v6 (2026-12-23): one set of audit records (audit-unify.ts); v5 (2026-12-23): audit_sched — the audit programme / schedule tab; v2 (2026-12-22): Control Audit Document — audit_req · audit_doc · audit_msg; v3: more GMP / BSCI documents; v4: audit_plan
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 /** Today in Phnom Penh (UTC+7). */
@@ -203,7 +204,8 @@ function seedRows(t: string): Rec[] {
   const { changed } = unifyAudits(base);
   const by = new Map(base.map((r) => [r.id, r]));
   for (const r of changed as Rec[]) by.set(r.id, r);
-  return [...by.values()].filter((r) => r.kind !== "audit_merged" && r.kind !== "audit");
+  const rows = [...by.values()].filter((r) => r.kind !== "audit_merged" && r.kind !== "audit");
+  return [...rows, ...(addSchemes(rows, (n) => addDays(t, n)) as Rec[])];
 }
 
 type Meta = { _id: string; v: number; at: string; lock?: number; counts?: unknown };
@@ -220,17 +222,28 @@ async function mergeStoredAudits(c: Awaited<ReturnType<typeof col>>) {
   return counts;
 }
 
+/** v6 → v7: full copy to compliance_backups, then the four checklists are added. No stored record is changed. */
+async function addStoredSchemes(c: Awaited<ReturnType<typeof col>>, t: string) {
+  const cur = (await c.find({}, { projection: { _id: 0 } }).toArray()) as unknown as Rec[];
+  const add = addSchemes(cur, (n) => addDays(t, n)) as Rec[];
+  await (await getDb()).collection("compliance_backups").insertOne({ at: new Date(), reason: "Before v7: checklists for C-TPAT, OEKO-TEX, Higg FSLM and 6S", counts: { before: cur.length, added: add.length }, items: cur });
+  const now = new Date();
+  if (add.length) await c.bulkWrite(add.map((r) => ({ updateOne: { filter: { id: r.id }, update: { $setOnInsert: { ...r, createdAt: now, updatedAt: now } }, upsert: true } })) as never, { ordered: false });
+  return { before: cur.length, added: add.length };
+}
+
 /** First read: insert the seed (each record only if its id is not there yet) — a re-seed never overwrites edits. */
 async function ensureSeeded(c: Awaited<ReturnType<typeof col>>) {
   const meta = (await getDb()).collection<Meta>("compliance_meta");
   const m = await meta.findOne({ _id: "seed" });
   if (m && m.v >= SEED_VERSION) return;
   const t = todayPP();
-  if (m && m.v === 5) {
+  if (m && (m.v === 5 || m.v === 6)) {
     // one request does the merge; the others wait for it (a lock older than a minute is a crashed run and is taken over)
-    const got = await meta.findOneAndUpdate({ _id: "seed", v: 5, $or: [{ lock: { $exists: false } }, { lock: { $lt: Date.now() - 60_000 } }] }, { $set: { lock: Date.now() } });
+    const got = await meta.findOneAndUpdate({ _id: "seed", v: m.v, $or: [{ lock: { $exists: false } }, { lock: { $lt: Date.now() - 60_000 } }] }, { $set: { lock: Date.now() } });
     if (got) {
-      const counts = await mergeStoredAudits(c);
+      const merged = m.v === 5 ? await mergeStoredAudits(c) : m.counts;
+      const counts = { merged, schemes: await addStoredSchemes(c, t) };
       await meta.updateOne({ _id: "seed" }, { $set: { v: SEED_VERSION, at: t, counts }, $unset: { lock: "" } });
       return;
     }

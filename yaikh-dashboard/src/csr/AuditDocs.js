@@ -270,6 +270,7 @@ const ReqDrawer = ({ req, R, t, api, onClose }) => {
         </div>
         <textarea rows={2} value={v.question} onChange={(e) => setV({ ...v, question: e.target.value })} className="mt-1 w-full resize-none rounded-lg border border-transparent px-1 text-[17px] font-black leading-snug hover:border-slate-200 focus:border-indigo-400 focus:outline-none" aria-label="Question" />
         <div className="mt-1 flex flex-wrap items-center gap-2"><ProblemChip k={live.problem} />{p.fix && <span className="text-[12px] text-slate-500">{p.fix}</span>}</div>
+        {live.check && <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-slate-600"><CheckChip v={live.check} /><SrcLink r={live} /></div>}
         {blocks && <button onClick={() => { onClose(); openAudit(blocks); }} className={`mt-2 flex w-full flex-wrap items-center gap-x-1.5 rounded-lg px-3 py-2 text-left text-[12px] font-semibold ${blocks.days <= 30 ? "bg-amber-50 text-amber-900" : "bg-slate-50 text-slate-700"}`}><AlertTriangle size={13} /><span>Blocks this audit</span>: <b><AuditName r={blocks} /></b> · <span className="tabular-nums">{fmt(blocks.date)}</span></button>}
         <div className="mt-4">
           <div className="text-[12px] font-black uppercase tracking-wider text-slate-500"><span>Evidence</span> (<span className="tabular-nums">{live.ev.length}</span>)</div>
@@ -316,6 +317,23 @@ const ReqDrawer = ({ req, R, t, api, onClose }) => {
           <p className="mt-2 text-[11px] text-slate-400">Last updated <span className="tabular-nums">{fmt(String(live.updatedAt || "").slice(0, 10))}</span></p>
         </div>
       </aside>
+    </div>
+  );
+};
+
+const CheckChip = ({ v }) => <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${v === "Confirmed" ? "bg-emerald-100 text-emerald-800" : v === "Set by factory" ? "bg-slate-200 text-slate-700" : "bg-amber-100 text-amber-900"}`}>{v}</span>;
+const SrcLink = ({ r }) => (r.src_url ? <a href={r.src_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-indigo-700 hover:underline"><span>{r.src_name}</span><ExternalLink size={12} /></a> : <span className="font-semibold">{r.src_name}</span>);
+/** Where a checklist comes from, how many points are not confirmed, and that it is not complete. */
+const SchemeNote = ({ a }) => {
+  const xs = a.rows.filter((r) => r.check);
+  if (!xs.length) return null;
+  const own = xs.every((r) => r.check === "Set by factory"); const ask = xs.filter((r) => r.check === "Needs checking").length;
+  const src = [...new Map(xs.map((r) => [r.src_name, r])).values()];
+  return (
+    <div className="rounded-2xl bg-white px-4 py-3 text-[13px] text-slate-700 shadow-sm">
+      <div className="flex flex-wrap items-center gap-2">{own ? <CheckChip v="Set by factory" /> : ask > 0 && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900"><span className="tabular-nums">{ask}</span> <span>points still need checking</span></span>}
+        <span>{own ? "6S is a house method without one owner. These points are set by the factory, from its own 6S checklist." : "Written in our own words from what the scheme owner publishes. This list is not complete: check the owner's own text before an audit."}</span></div>
+      {!own && <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px]">{src.map((r) => <SrcLink key={r.src_name} r={r} />)}</div>}
     </div>
   );
 };
@@ -664,6 +682,7 @@ const Readiness = ({ R, t, api, sel, setSel, openReq, setOpenReq, setTab, setOpe
           <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-[14px] text-slate-900 shadow-sm"><span className="text-slate-500">My files</span><ChevronRight size={14} className="text-slate-400" /><b>{a.name}</b><span className="hidden text-[12px] text-slate-500 md:inline">— {a.full}</span>
             <Countdown a={a} />{a.auditor && <span className="text-[12px] text-slate-500">{a.auditor}</span>}
             <button onClick={() => api.toast("Google Drive opens in production — demo only")} className="ml-auto inline-flex items-center gap-1 rounded-full border border-slate-200 px-3 py-1 text-[12px] font-bold text-indigo-700 hover:bg-slate-50"><span>Open in Drive</span><ExternalLink size={12} /></button></div>
+          <SchemeNote a={a} />
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-[280px_1fr]">
             <div className="flex flex-col items-center rounded-2xl bg-white p-4 text-center text-slate-900 shadow-sm">
               <Donut pct={a.pct} />
@@ -743,6 +762,7 @@ const Readiness = ({ R, t, api, sel, setSel, openReq, setOpenReq, setTab, setOpe
                   <button key={r.id} onClick={() => setOpenReq(r)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-slate-50">
                     <span className="w-14 shrink-0 font-mono text-[12px] font-bold">{r.clause}</span>
                     <span className="min-w-0 flex-1 truncate text-[13px]">{r.question}</span>
+                    {r.check === "Needs checking" && <CheckChip v={r.check} />}
                     <span className="inline-flex items-center gap-1 text-[11px] text-slate-500"><Paperclip size={11} /><span className="tabular-nums">{r.ev.length}</span></span>
                     <span className="inline-flex w-44 items-center gap-1.5 text-[12px] font-semibold"><span className={`h-2 w-2 shrink-0 rounded-full ${PROBLEM[r.problem].dot}`} /><span className="truncate">{PROBLEM[r.problem].label}</span></span>
                   </button>
