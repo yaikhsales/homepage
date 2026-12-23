@@ -143,7 +143,7 @@ export function makePaAnswer({ pa, pageName, SK, route: route0, tr, overview, fa
       return { text: localize(sk.text, lang) + sk.link, source: "template", skill: sk.skill }; // our own words: no M4 job for what the records answer
     }
     if (opts.skillOnly) return null;
-    const gen = await generalReply(raw, lang);
+    const gen = await generalReply(raw, lang, history);
     if (gen) return gen;
     const facts = `ANSWER FROM THE RECORDS (${pageName} of TEST FACTORY CO LTD, demo data; answer the question from these only):\n${await allFacts()}`;
     const w = await m4Words({ pa, page: pageName, question: raw, facts, lang });

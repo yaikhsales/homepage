@@ -312,7 +312,7 @@ const SK = {
     const R = auditReadiness(r?.ok ? r.items || [] : [], c.t);
     const a = R.audits.find((x) => x.k === stdIn(q));
     if (a) {
-      const g = priorityActions(a).map((x) => `${x.risk} · ${PROBLEM[x.k].label}: ${x.reqs.length} (${x.reqs.slice(0, 3).map((y) => y.clause).join(", ")}${x.reqs.length > 3 ? " …" : ""})`);
+      const g = priorityActions(a).map((x) => `${tl(L, x.risk)} · ${tl(L, PROBLEM[x.k].label)}: ${x.reqs.length} (${x.reqs.slice(0, 3).map((y) => y.clause).join(", ")}${x.reqs.length > 3 ? " …" : ""})`);
       return { text: `📁 **${tr(L, "adStd", { s: a.k, p: a.pct, c: a.complete, n: a.total })}**\n• ${tr(L, "adKpi", { m: a.missing, nc: a.count.nc, w: a.work, o: a.outDocs, v: a.verified })}\n\n${tr(L, "adPrio")}:\n${bullets(L, g)}${a.rows.some((x) => x.check && x.check !== "Set by factory") ? `\n\n${tl(L, NOT_FULL)}` : ""}`, fn: "Control Audit Document", path: `${C}/audit-documents?tab=readiness&audit=${encodeURIComponent(a.k)}` };
     }
     const rows = R.audits.map((x) => `${x.k} ${x.pct}% (${x.complete}/${x.total}) · ${tr(L, "adRow", { m: x.missing, w: x.work })}`);
@@ -343,7 +343,7 @@ const SK = {
     const R = auditReadiness(r?.ok ? r.items || [] : [], c.t);
     const s = stdIn(q);
     const list = R.reqs.filter((x) => (x.problem === "nc" || x.problem === "noAttach" || x.problem === "noIssue") && (!s || x.std === s));
-    return { text: `📁 **${tr(L, "adMissTitle", { s: s || tr(L, "adAllAudits"), n: list.length })}**\n${bullets(L, list.map((x) => `${x.std} ${x.clause} · ${clip(x.question, 70)} · ${PROBLEM[x.problem].label}`), 10)}`, fn: "Control Audit Document", path: `${C}/audit-documents?tab=readiness${s ? `&audit=${encodeURIComponent(s)}` : ""}` };
+    return { text: `📁 **${tr(L, "adMissTitle", { s: s || tr(L, "adAllAudits"), n: list.length })}**\n${bullets(L, list.map((x) => `${x.std} ${x.clause} · ${clip(tl(L, x.question), 70)} · ${tl(L, PROBLEM[x.problem].label)}`), 10)}`, fn: "Control Audit Document", path: `${C}/audit-documents?tab=readiness${s ? `&audit=${encodeURIComponent(s)}` : ""}` };
   },
   async adOutDocs(L) {
     const c = await compliance(); const r = await getJ("/api/compliance", 30e3);
@@ -371,10 +371,10 @@ const stdIn = (q) => { const t = String(q || "").toLowerCase(); if (/c-?tpat/.te
 const ROUTES = [
   ["alerts", /^environmental alerts$|\balerts?\b|warning|ការជូនដំណឹង|ការព្រមាន|警报|预警|告警|cảnh báo|babala|alerto|amaran/],
   ["auditAction", /^compliance audits$/],
-  ["auditProg", /next audit|upcoming audits?|audits? (program|programme|schedule|plan|calendar)|when (is|are) (the |our )?(next )?.{0,24}audits?|due for .{0,16}audit|audits? (is |are )?(due|coming|overdue)|overdue audits?|សវនកម្មបន្ទាប់|កាលវិភាគសវនកម្ម|កម្មវិធីសវនកម្ម|សវនកម្ម.{0,12}(ពេលណា|នៅពេលណា)|下(一)?次(审核|审计)|(审核|审计)(计划|日程|安排|时间)|什么时候.{0,8}(审核|审计)|(kiểm toán|đánh giá) (tiếp theo|sắp tới)|lịch (kiểm toán|đánh giá)|khi nào.{0,16}(kiểm toán|đánh giá)|susunod na audit|iskedyul ng audit|kailan.{0,16}audit|audit seterusnya|jadual audit|bila.{0,16}audit|សវនកម្ម.{0,20}(ហួស|យឺត)|(ហួស|យឺត).{0,20}សវនកម្ម|(审核|审计|验厂).{0,8}(逾期|过期|超期)|(逾期|过期|超期).{0,8}(审核|审计|验厂)|(kiểm toán|đánh giá|audit).{0,16}(quá hạn|trễ)|audit.{0,20}(overdue|lampas|huli|tertunggak|lewat)|(tertunggak|lewat).{0,12}audit/],
+  ["auditProg", /next (\S+ ){0,2}audits?\b|upcoming audits?|audits? (program|programme|schedule|plan|calendar)|when (is|are) (the |our )?(next )?.{0,24}audits?|due for .{0,16}audit|audits? (is |are )?(due|coming|overdue)|overdue audits?|សវនកម្មបន្ទាប់|កាលវិភាគសវនកម្ម|កម្មវិធីសវនកម្ម|សវនកម្ម.{0,12}(ពេលណា|នៅពេលណា)|下(一)?次(审核|审计)|(审核|审计)(计划|日程|安排|时间)|什么时候.{0,8}(审核|审计)|(kiểm toán|đánh giá) (tiếp theo|sắp tới)|lịch (kiểm toán|đánh giá)|khi nào.{0,16}(kiểm toán|đánh giá)|susunod na audit|iskedyul ng audit|kailan.{0,16}audit|audit seterusnya|jadual audit|bila.{0,16}audit|សវនកម្ម.{0,20}(ហួស|យឺត)|(ហួស|យឺត).{0,20}សវនកម្ម|(审核|审计|验厂).{0,8}(逾期|过期|超期)|(逾期|过期|超期).{0,8}(审核|审计|验厂)|(kiểm toán|đánh giá|audit).{0,16}(quá hạn|trễ)|audit.{0,20}(overdue|lampas|huli|tertunggak|lewat)|(tertunggak|lewat).{0,12}audit/],
   ["adOutDocs", /(out.?of.?date|outdated|expired|old) (documents?|docs?|files?|evidence)|documents? (are |is )?out of date|ឯកសារ.*(ហួស|ផុត)|过期(的)?(文件|文档|证据)|(tài liệu|hồ sơ).*(hết hạn|quá hạn|cũ)|(lumang|expired na) (dokumento|file)|dokumen.*(lapuk|tamat|luput)/],
   ["adMissing", /missing evidence|no evidence|without evidence|evidence (is )?missing|no attachment|ខ្វះភស្តុតាង|គ្មានភស្តុតាង|缺(少)?证据|无证据|没有证据|thiếu bằng chứng|chưa có bằng chứng|walang ebidensya|kulang.{0,12}ebidensya|tiada bukti|kurang bukti/],
-  ["adReady", /readiness|evidence|audit doc|document library|control audit|ready for (the |an )?audit|audit ready|ការត្រៀម|ភស្តុតាង|准备度|就绪|证据|文件库|审核文件|sẵn sàng|bằng chứng|kahandaan|ebidensya|kesediaan|bukti/],
+  ["adReady", /readiness|evidence|how ready|(c-?tpat|oeko-?tex|fslm).{0,20}(checklist|documents?)|audit doc|document library|control audit|ready for (the |an )?audit|audit ready|ការត្រៀម|ភស្តុតាង|准备度|就绪|证据|文件库|审核文件|sẵn sàng|bằng chứng|kahandaan|ebidensya|kesediaan|bukti/],
   ["caps", /\bcaps?\b|corrective|finding|non.?conform|ការរកឃើញ|កែតម្រូវ|纠正|整改|发现项|khắc phục|phát hiện|pagwawasto|natuklasan|pembetulan|penemuan/],
   ["questionBank", /question bank|digital audit|\bwrap\b|bsci|higg|\bilo\b|\bgmp\b|ធនាគារសំណួរ|题库|ngân hàng câu hỏi|bank soalan/],
   ["sixS", /\b[5-8]s\b|housekeeping|សណ្តាប់ធ្នាប់|整理整顿|vệ sinh công nghiệp|kalinisan|kebersihan/],
@@ -452,7 +452,7 @@ export async function csrPaAnswer(message, history = [], uiLang = "en", opts = {
   // our subject, but its records did not load: say so — no "0", and no M4 job that would only make the wait longer
   if (csrRoute(raw, lang)[0]) return { text: SLOW[lang] || SLOW.en, source: "records" };
   if (opts.skillOnly) return null;
-  const gen = await generalReply(raw, lang);
+  const gen = await generalReply(raw, lang, history);
   if (gen) return gen;
   // No skill for it: every CSR figure goes to the M4 as FACTS; the Compliance + ESG overview if the M4 is busy.
   const facts = `ANSWER FROM THE RECORDS (Compliance records + Sustainability/ESG (energy, air, water, waste, chemicals; AiOT = the connected devices) of TEST FACTORY CO LTD; answer the question from these only):\n${await allFacts()}`;

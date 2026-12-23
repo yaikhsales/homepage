@@ -505,7 +505,7 @@ async function hrAnswer(message, history = [], uiLang = "en", opts = {}) { // op
   if (exact && lang === "en") return { text: `${exact}${link}`, source: "records" };
   // Another language: our own translated template, at once. Nothing the records answer goes to the M4 (m4-gate.js).
   if (exact) return { text: `${locNow(exact, lang)}${link}`, source: "template" };
-  const gen = await generalReply(raw, lang);
+  const gen = await generalReply(raw, lang, history);
   if (gen) return gen;
   // An HR question without a ready answer: FACTS → the M4 words it (only the M4, never an outside AI).
   // Khmer: put the HR words into Khmer before the M4 sees them, so none stay half-English ("មaternity").

@@ -361,7 +361,7 @@ async function liveAnswer(slug, message, history = [], uiLang = "en", opts = {})
 
   if (exact && lang === "en") return { text: exact, source: "records" };
   if (exact) return { text: localizeLabels(exact, lang), source: "template" }; // our own words: no M4 job for what the records answer
-  const gen = await generalReply(raw, lang);
+  const gen = await generalReply(raw, lang, history);
   if (gen) return gen;
   const facts = await factsBlock(slug, d, page, topic);
   const worded = await m4Words({ pa: slug, page: { page: page.page, key: page.key, month: page.month || null }, question: raw, facts, lang, ms: 25000 });

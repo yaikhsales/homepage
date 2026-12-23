@@ -79,17 +79,31 @@ const BUSY_LINE = {
   ms: "Yai masih menjawab soalan sebelum ini. Sila tanya semula dalam satu minit.",
 };
 export const m4BusyLine = (lang) => BUSY_LINE[lang] || BUSY_LINE.en;
-/** Answer a general question: short prompt, no records, no history, in the asked language. Never null. */
-export async function generalAnswer(question, lang) {
+/* A short follow-up to a general question ("And of Japan?"): the ONE question before it goes along, nothing else of the chat. */
+const FOLLOW = /^(and|or|also|what about|how about|same for)\b|^(ចុះ|និង|ហើយ)|^(那|还有)|呢[？?]?$|^(còn|thế còn|và|vậy còn) |^(at|eh|e|paano naman|ano naman) |^(dan|bagaimana pula|macam mana pula|bagaimana dengan) /i;
+const said = (m) => (m && [m.from, m.sender, m.role, m.type].includes("user") ? String(m.text || m.content || "").trim() : "");
+/** The question before `raw` when `raw` only makes sense with it and both are general; else "". Private and factory questions are never passed on. */
+export function followOf(raw, history) {
+  const t = String(raw || "").trim(), low = t.toLowerCase();
+  if (!FOLLOW.test(t) || (/[\u1780-\u17FF\u4E00-\u9FFF]/.test(t) ? t.length > 24 : t.split(/\s+/).length > 7)) return "";
+  if (CODE.test(t) || PRIVATE.test(low) || MONEY.test(low) || FACTORY.test(t)) return "";
+  const asked = (Array.isArray(history) ? history : []).map(said).filter(Boolean);
+  if (asked[asked.length - 1] === t) asked.pop();
+  const prev = asked[asked.length - 1] || "";
+  return prev.length <= 200 && isGeneral(prev) ? prev : "";
+}
+/** Answer a general question: short prompt, no records, in the asked language (`prev`: see followOf). Never null. */
+export async function generalAnswer(question, lang, prev = "") {
   const l = lang || langOf6(question);
-  const j = await m4Job("boss/query", { question: String(question).slice(0, 800), lang: l, general: true }, 40e3);
+  const j = await m4Job("boss/query", { question: String(question).slice(0, 800), lang: l, general: true, ...(prev ? { prev } : {}) }, 40e3);
   const a = typeof j?.answer === "string" && !j.fallback ? j.answer.trim() : "";
   return a ? { text: a, source: "m4", general: true } : { text: m4BusyLine(l), source: "busy", general: true };
 }
 /** For a PA whose skills do not cover the question: the general answer, or null when it is (or may be) about the factory or a person in it. */
-export async function generalReply(question, lang) {
-  if (!isGeneral(question)) return null;
+export async function generalReply(question, lang, history) {
+  const prev = followOf(question, history);
+  if (!prev && !isGeneral(question)) return null;
   const { personIn } = await import("./HR-PA/hr-skills");
   const person = await Promise.race([Promise.resolve().then(() => personIn(question)).catch(() => null), new Promise((r) => setTimeout(() => r(null), 4000))]);
-  return person ? null : generalAnswer(question, lang);
+  return person ? null : generalAnswer(question, lang, prev);
 }

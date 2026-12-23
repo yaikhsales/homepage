@@ -348,7 +348,7 @@ export function makeDeptPa({ slug, pageName, skills, overview, urgent }) {
       return { text: readLine(a.readAt, lang) + textOf(a, lang) + link, source: "template" }; // our own words: no M4 job for what the records answer
     }
     if (opts.skillOnly) return null;
-    const gen = await generalReply(raw, lang);
+    const gen = await generalReply(raw, lang, history);
     if (gen) return gen;
     if (!overview) return null;
     // No skill for it: the PA's overview figures go to the M4 as FACTS; the overview itself if the M4 is busy.

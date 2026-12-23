@@ -255,7 +255,7 @@ export async function cePaAnswer(message, history = [], uiLang = "en") {
 
   if (exact && lang === "en") return { text: exact, source: "records" };
   if (exact) return { text: localizeLabels(vocab(exact, lang), lang), source: "template" }; // our own words: no M4 job for what the records answer
-  const gen = await generalReply(raw, lang);
+  const gen = await generalReply(raw, lang, history);
   if (gen) return gen;
   const worded = await m4Words({ pa: "ce", page: { page: page.page, key: page.sub, month: null }, question: raw, facts: factsBlock(d, page), lang });
   if (worded) return { text: worded, source: "m4" };

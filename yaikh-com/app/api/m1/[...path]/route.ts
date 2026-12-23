@@ -239,13 +239,13 @@ function warmReadings() {
 /** A question that has nothing to do with the factory: a short prompt, no records, no history (2026-12-23 — the capital
  *  of France used to carry 9,230 characters of factory figures). The page only sends general:true after its privacy
  *  rules passed, and this prompt holds no data, so there is nothing here a wrong flag could give away. */
-function generalMessages(question: string, lang: Lang): AiMessage[] {
+function generalMessages(question: string, lang: Lang, prev = ""): AiMessage[] {
   return [
     { role: "system", content:
       `You are Yai, a helpful assistant. Reply ONLY in ${LANG_NAME[lang]}. Answer the question directly in 1 to 4 short sentences; ` +
       `if asked to write or translate something, write it. If you are not sure, say so. You have no records of any company or person here: ` +
       `if asked for those, say you do not have them and never make them up.` },
-    { role: "user", content: question.slice(0, 800) },
+    { role: "user", content: prev ? `The question before was: "${prev}"\nNow answer this follow-up to it: ${question.slice(0, 200)}` : question.slice(0, 800) },
   ];
 }
 const inScript = (text: string, lang: Lang) => (lang === "km" ? /[\u1780-\u17FF]/.test(text) : lang === "zh" ? /[\u4E00-\u9FFF]/.test(text) : true);
@@ -442,7 +442,7 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     const lang = pickLang(question, q.lang);
     const hist = Array.isArray(q.history) ? q.history : [];
     if (q.general === true && question) {
-      const a = m4Configured() ? await askM4(generalMessages(question, lang), 36000, lang) : null;
+      const a = m4Configured() ? await askM4(generalMessages(question, lang, typeof q.prev === "string" ? q.prev.slice(0, 200) : ""), 36000, lang) : null;
       const text = a ? cleanAnswer(a.text) : "";
       if (a && text && inScript(text, lang)) return json({ routed_to: [], answer: text, pa_answers: [], source: a.source, general: true });
       return json({ routed_to: [], answer: BUSY[lang], pa_answers: [], source: "busy", fallback: true, general: true });

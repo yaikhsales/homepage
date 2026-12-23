@@ -84,7 +84,7 @@ export async function skillAnswer(cfg, message, history = [], uiLang = "en", opt
     }
   }
   if (opts.skillOnly) return null;
-  const gen = await generalReply(raw, lang);
+  const gen = await generalReply(raw, lang, history);
   if (gen) return gen;
   // no skill for it: every figure of this PA goes to the M4; the overview in the asker's language if it is busy
   const parts = await Promise.all((cfg.factsKeys || []).map((k) => cfg.skills[k]("en", "", "").catch(() => null)));
