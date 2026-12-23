@@ -176,7 +176,7 @@ export function envSkills({ view, word, num, reading, zdhcVerdict }) {
   const vendors = (L, rows) => [...new Map(rows.filter((r) => r.vendor_status && r.vendor_status !== "qualified").map((r) => [r.vendor, `${r.vendor} · ${word(L, r.vendor_status)}`])).values()];
   const chemPage = { fn: "Sustainability/ESG · Chemical", path: "/esg?tab=chemical", pic: PICS.chem };
   const waterPage = { fn: "Water", path: "/water/overview", pic: PICS.water };
-  const chemicals = async () => { const v = await view("chemical"); return v?.rows?.length ? { rows: v.rows, date: v.date || String(v.as_of || "").slice(0, 10) } : null; };
+  const chemicals = async () => { const v = await view("chemical"); return v?.rows?.length ? { rows: v.rows, date: v.date || String(v.as_of || "").slice(0, 10), today: v.chem_today } : null; };
   // the chemicals a question names ("the softener", "chlorine"), or none
   const SKIP = /^(for|the|and|white|low|water|wash|tests?|room|boiler|machine|free|neutral|sample|fabric|marking|lab|stain|tables?|wwtp|chemicals?|stock)$/;
   const namedIn = (q, rows) => {
@@ -256,7 +256,7 @@ export function envSkills({ view, word, num, reading, zdhcVerdict }) {
       if (!rows.length) return null;
       if (one.length) return { text: `🧪 **${one.slice(0, 4).map(line).join("\n")}**\n${t(L, "smp")}`.replace(/\n(?=[\s\S]*\*\*)/g, "**\n**"), ...chemPage };
       const over = rows.filter((r) => expiryState(r) === "expired"), soon = rows.filter((r) => expiryState(r) === "soon"), next = rows.filter((r) => expiryState(r) === "ok").slice(0, 3);
-      return { text: `🧪 **${t(L, "exp", { a: over.length, b: soon.length, k: SOON_DAYS })}**${inDate(c.date)}\n${over.length + soon.length ? `${list([...over, ...soon].map(line), 12)}\n` : ""}\n${t(L, "expNext")}:\n${list(next.map(line))}\n${t(L, "smp")}`, ...chemPage };
+      return { text: `🧪 **${t(L, "exp", { a: over.length, b: soon.length, k: SOON_DAYS })}**${inDate(c.today)}\n${over.length + soon.length ? `${list([...over, ...soon].map(line), 12)}\n` : ""}\n${t(L, "expNext")}:\n${list(next.map(line))}\n${t(L, "smp")}`, ...chemPage };
     },
     async chemStock(L, q) {
       const c = await chemicals(); if (!c) return null;
