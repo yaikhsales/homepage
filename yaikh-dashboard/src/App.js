@@ -1,3 +1,4 @@
+import SimReadNote from "./simReadNote";
 import React, { Suspense } from "react";
 import lazyPage, { PageSpinner } from "./lazyPage";
 import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
@@ -199,6 +200,7 @@ export default function App() {
 
   return (
     <TranslationProvider>
+      <SimReadNote />
       <Suspense fallback={<PageSpinner />}>
       <Routes>
         <Route path="/quality-pad/:moduleKey" element={<QualityModule floor />} />

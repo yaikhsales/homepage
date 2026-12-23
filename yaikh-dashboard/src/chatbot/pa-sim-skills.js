@@ -42,7 +42,7 @@ const READ_LINE = {
   en: "🕒 Figures read at {t} today. Ask again for the latest.", km: "🕒 តួលេខអាននៅម៉ោង {t} ថ្ងៃនេះ។ សូមសួរម្តងទៀតដើម្បីបានតួលេខចុងក្រោយ។", zh: "🕒 数据读取于今天 {t}。再问一次可获取最新数据。",
   vi: "🕒 Số liệu đọc lúc {t} hôm nay. Hỏi lại để có số mới nhất.", tl: "🕒 Binasa ang mga numero noong {t} ngayong araw. Magtanong muli para sa pinakabago.", ms: "🕒 Angka dibaca pada {t} hari ini. Tanya semula untuk yang terkini.",
 };
-const readLine = (at, lang) => (at ? `${(READ_LINE[lang] || READ_LINE.en).replace("{t}", new Date(at + 7 * 3600e3).toISOString().slice(11, 16))}\n\n` : "");
+export const readLine = (at, lang) => (at ? `${(READ_LINE[lang] || READ_LINE.en).replace("{t}", new Date(at + 7 * 3600e3).toISOString().slice(11, 16))}\n\n` : "");
 /** A chat was opened: our server reads the slow screens ahead (at most once in 10 minutes for everybody). */
 export const warmSim = () => { try { fetch(`${API}/sim/view`, { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"warm":true}' }).catch(() => {}); } catch { /* offline */ } };
 export const thisMonth = () => ppToday().slice(0, 7);

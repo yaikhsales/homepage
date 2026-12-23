@@ -14,6 +14,8 @@ import { BASE, getJ, localizeLabels, pageName } from "../pa-skill-kit";
 import { translateSiteText } from "../../translate/siteText";
 import { tr, csrLang } from "./csr-i18n";
 import { m4Words, generalReply } from "../m4-gate";
+import { readLine } from "../pa-sim-skills";
+import { oldestReadSince } from "../../simReadNote";
 import { withSample } from "../../csr/chemicalFacts";
 import ESG_WORDS from "../../translate/siteTranslationsESG.json";
 import { plantFacts, probeFacts, lastSample, PARAMS, KH, LAB, limitText, show } from "../../csr/waterFacts";
@@ -58,9 +60,10 @@ const viewCache = new Map();
 async function view(name) {
   const hit = viewCache.get(name);
   if (hit && Date.now() - hit.at < 60e3) return hit.v;
+  const t0 = Date.now();
   const v = await post("/api/m1/sim/view", { module: "csr", view: name });
   const ok = v && v.ok !== false ? (name === "chemical" ? withSample(v) : v) : null; // the page adds the same sample fields
-  if (ok) viewCache.set(name, { at: Date.now(), v: ok });
+  if (ok && !oldestReadSince(t0)) viewCache.set(name, { at: Date.now(), v: ok });
   return ok;
 }
 const S = (v, label) => (v?.summary || []).find((x) => x.label === label)?.value;
@@ -424,6 +427,10 @@ async function allFacts() {
   return parts.filter(Boolean).map((p) => p.text.replace(/\*\*/g, "")).join("\n\n").slice(0, 8500);
 }
 
+const SLOW = {
+  en: "These records are slow to load right now. Please ask again in a moment.", km: "កំណត់ត្រាទាំងនេះផ្ទុកយឺតនៅពេលនេះ។ សូមសួរម្តងទៀតបន្តិចក្រោយ។", zh: "这些记录现在加载较慢，请稍后再问。",
+  vi: "Các hồ sơ này đang tải chậm. Vui lòng hỏi lại sau giây lát.", tl: "Mabagal mag-load ang mga record na ito ngayon. Pakitanong ulit mamaya.", ms: "Rekod ini lambat dimuatkan sekarang. Sila tanya semula sebentar lagi.",
+};
 const WORDED = new Set(["equipment", "water", "air", "waste", "energy", "solar", "meters", "chemical", ...ENV_KEYS]); // every label is translated already: a word-by-word pass would only mix languages in the product names
 /** Answer one CSR PA message. Returns { text, source }, or null for greetings / tasks (the shared PA path answers). */
 // opts (Big Brain, records-first.js): skillOnly = null when no skill fits.
@@ -431,14 +438,18 @@ export async function csrPaAnswer(message, history = [], uiLang = "en", opts = {
   const raw = String(message || "").trim().replace(/^\[Topic: ([^\]]+)\]\s*/, (m, t) => `${t} `).trim();
   if (!raw || /\btasks?\b|to approve|approvals?|កិច្ចការ|任务|nhiệm vụ|gawain|tugas/i.test(raw)) return null;
   const lang = csrLang(raw, uiLang);
+  const t0 = Date.now();
   const sk = await routeSkill(raw, { lang });
   if (sk) {
+    sk.text = readLine(oldestReadSince(t0), lang) + sk.text; // a stored reading says its time
     // the photo of the device type, drawn by the PA chat only (Big Brain and the others show text)
     if (sk.pic && !opts.skillOnly) sk.link = `\n![${word(lang, sk.fn)}](${BASE.replace(/\/dashboard$/, "")}/IMG/aiot/${sk.pic}.webp)${sk.link.replace(/^\n+/, "\n")}`;
     if (lang === "en") return { text: sk.text + sk.link, source: "records" };
     // our own translated text, exactly as checked: nothing the records answer goes to the M4 for rewording (m4-gate.js)
     return { text: (WORDED.has(sk.skill) ? sk.text : localizeLabels(sk.text, lang)) + sk.link, source: "template" };
   }
+  // our subject, but its records did not load: say so — no "0", and no M4 job that would only make the wait longer
+  if (csrRoute(raw, lang)[0]) return { text: SLOW[lang] || SLOW.en, source: "records" };
   if (opts.skillOnly) return null;
   const gen = await generalReply(raw, lang);
   if (gen) return gen;

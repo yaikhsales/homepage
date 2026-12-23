@@ -140,21 +140,27 @@ function bigBrainMessages(question: string, history: { from?: string; text?: str
   ];
 }
 
-/* Last good LIVE answer per sim/view screen (2026-12-22): when the demo service is slow, a screen is served from the
- * same day's live read (the simulation is seeded per day, so it is the same figures), never the old demo snapshot
- * mixed with live figures. Header x-yai-host "m4-demo-last" marks it. */
-const LAST_LIVE = new Map<string, { day: string; v: unknown }>();
+/* One door for every READ of the factory's data on the M4 (sim/view screens and the PAs' task feeds), 2026-12-23.
+ * At 19:36 many screens were asked at once, the M4 (about 90 calls a minute at most) answered in 17–55 s, and every
+ * caller gave up at 9 s and asked again. Now, for all visitors, pages, PAs and Big Brain together:
+ *  • one call per screen at a time: whoever asks for the same screen meanwhile gets the same answer;
+ *  • a good reading serves for a short time (freshFor), then the last one of the SAME DAY is shown with its time
+ *    (x-yai-read-at) while a new one is read behind it (the simulation is seeded per day, so yesterday's never is);
+ *  • after a failure that screen is not asked again for 30–40 s, and after 3 failures in a row nothing is, except one try;
+ *  • at most 4 calls run at once; the others wait their turn, and a full queue is refused instead of growing.
+ * A failed read is a 503 or the stored copy, never an empty screen. Kept in Mongo too: a deploy empties the memory. */
 const ppDay = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 const liveKey = (q: Record<string, unknown>) => JSON.stringify(Object.keys(q).sort().filter((k) => q[k] !== undefined && q[k] !== null && q[k] !== "").map((k) => [k, q[k]]));
-
-/* The PA chats' own readings (2026-12-23, chat:true): "Sewing line output today" needs 8 screens and the M4 works them out
- * one after another, 1–9 s each. So one live read is shared by everybody asking, a reading under 2 minutes old is used
- * as it is, and when the live one takes over 1.8 s the last reading of the SAME DAY is given with its time (read_at, shown
- * in the answer) while the live one finishes and is kept for the next question. Kept in Mongo too: a deploy empties the memory. */
 type Reading = { day: string; at: number; v: Record<string, unknown> };
 const READINGS = new Map<string, Reading>();
 const READING_NOW = new Map<string, Promise<Reading | null>>();
+const READING_SAVED = new Map<string, number>(); // when a screen was last written to Mongo
 const READING_COL = "sim_chat_readings";
+const READ_WAIT = new Map<string, number>(); // a screen that failed: not before this time
+const M4_READS = { running: 0, line: [] as (() => void)[], failed: 0, downUntil: 0 };
+const spread = () => 30_000 + Math.floor(Math.random() * 10_000);
+/** How long a reading serves as it is. The sewing-line screens move during the day; a fast-forward demo (speed) asks every few seconds. */
+const freshFor = (q: Record<string, unknown>) => (q.speed ? 2_000 : q.module === "icom" ? 5_000 : ["line-live", "ywip-flow", "floor"].includes(String(q.view || "")) ? 30_000 : 60_000);
 async function keptReading(key: string): Promise<Reading | null> {
   const m = READINGS.get(key);
   if (m) return m.day === ppDay() ? m : null;
@@ -166,33 +172,59 @@ async function keptReading(key: string): Promise<Reading | null> {
     return r;
   } catch { return null; }
 }
-function liveReading(key: string, q: Record<string, unknown>): Promise<Reading | null> {
+function keepReading(key: string, r: Reading, save: boolean) {
+  READINGS.delete(key); READINGS.set(key, r);
+  if (READINGS.size > 200) for (const k of READINGS.keys()) { if (READINGS.size <= 160) break; READINGS.delete(k); } // the oldest go first
+  if (!save || Date.now() - (READING_SAVED.get(key) || 0) < 300_000) return;
+  READING_SAVED.set(key, Date.now());
+  void getDb().then((db) => db.collection<{ _id: string }>(READING_COL).updateOne({ _id: key }, { $set: { day: r.day, at: r.at, v: JSON.stringify(r.v) } }, { upsert: true })).catch(() => {});
+}
+/** One read from the M4, shared. null at once while the screen (or the M4) is resting after a failure. */
+function liveReading(key: string, path: string, q: Record<string, unknown>): Promise<Reading | null> {
   const now = READING_NOW.get(key);
   if (now) return now;
+  const t = Date.now();
+  if (t < (READ_WAIT.get(key) || 0) || t < M4_READS.downUntil || M4_READS.line.length >= 40) return Promise.resolve(null);
+  const probe = M4_READS.failed >= 3; // resting is over: this one call finds out if the M4 is back
+  if (probe) M4_READS.downUntil = t + spread();
   const p = (async () => {
-    const d = await demoCall("sim/view", JSON.stringify(q), Date.now(), 25000, 1);
-    if (!d) return null;
+    const asked = Date.now();
+    if (M4_READS.running >= 4) await new Promise<void>((go) => M4_READS.line.push(go)); else M4_READS.running++; // a finished call hands its place on
     try {
-      const v = remapBuildings(JSON.parse(d.text));
-      if (!v || v.ok === false) return null;
+      if (Date.now() - asked > 20_000 || (!probe && Date.now() < M4_READS.downUntil)) return null; // nobody waits for it any more, or the M4 is resting
+      const d = await demoCall(path, JSON.stringify(q), Date.now(), 25000, 1);
+      const v = d ? remapBuildings(JSON.parse(d.text)) : null;
+      if (!v || typeof v !== "object") throw new Error("no answer");
+      M4_READS.failed = 0; M4_READS.downUntil = 0; READ_WAIT.delete(key);
+      if (v.ok === false) return null; // the M4 is well, this screen has no such record
       const r: Reading = { day: ppDay(), at: Date.now(), v };
-      if (READINGS.size > 300) READINGS.clear();
-      READINGS.set(key, r);
-      void getDb().then((db) => db.collection<{ _id: string }>(READING_COL).updateOne({ _id: key }, { $set: { day: r.day, at: r.at, v: JSON.stringify(v) } }, { upsert: true })).catch(() => {});
+      keepReading(key, r, path === "sim/view" && !q.speed && q.module !== "icom");
       return r;
-    } catch { return null; }
+    } catch {
+      if (READ_WAIT.size > 500) READ_WAIT.clear();
+      READ_WAIT.set(key, Date.now() + spread());
+      if (++M4_READS.failed >= 3) M4_READS.downUntil = Date.now() + spread();
+      return null;
+    } finally {
+      const next = M4_READS.line.shift();
+      if (next) next(); else M4_READS.running--;
+    }
   })().finally(() => READING_NOW.delete(key));
   READING_NOW.set(key, p);
   return p;
 }
-async function chatReading(q: Record<string, unknown>): Promise<Reading | null> {
-  const key = liveKey(q);
+const within = <T,>(p: Promise<T | null>, ms: number): Promise<T | null> => Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+/** What a page or a PA gets: a fresh reading, else the last one of today (a new one is read behind it), else up to waitMs for the first. */
+async function readData(path: string, q: Record<string, unknown>, waitMs: number): Promise<Reading | null> {
+  const key = (path === "sim/view" ? "" : `${path} `) + liveKey(q);
   const kept = await keptReading(key);
-  if (kept && Date.now() - kept.at < 120_000) return kept;
-  const live = liveReading(key, q);
-  if (!kept) return live;
-  return (await Promise.race([live, new Promise<null>((r) => setTimeout(() => r(null), 1800))])) || kept;
+  if (kept && Date.now() - kept.at < freshFor(q)) return kept;
+  const live = liveReading(key, path, q);
+  if (!kept) return within(live, waitMs);
+  return (await within(live, 700)) || kept;
 }
+/** Somebody decided a task or wrote in Icom: those screens are read again. */
+const forget = (word: string) => { for (const k of READINGS.keys()) if (k.includes(word)) READINGS.delete(k); };
 /** Opening a chat reads the sewing-line screens ahead, at most once in 10 minutes for all visitors together. */
 let warmedAt = 0;
 function warmReadings() {
@@ -200,7 +232,7 @@ function warmReadings() {
   warmedAt = Date.now();
   void (async () => {
     const list: Record<string, unknown>[] = [{ module: "fc", view: "ywip-flow" }, ...["L01", "L02", "L03", "L04", "L05", "L06", "L07"].map((line) => ({ module: "4dp", view: "line-live", line }))];
-    for (const x of list) { const k = await keptReading(liveKey(x)); if (!k || Date.now() - k.at > 600_000) await liveReading(liveKey(x), x); } // one at a time: gentle on the M4
+    for (const x of list) { const k = await keptReading(liveKey(x)); if (!k || Date.now() - k.at > 600_000) await liveReading(liveKey(x), "sim/view", x); } // one at a time: gentle on the M4
   })().catch(() => {});
 }
 
@@ -475,38 +507,37 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
   }
 
   if (path === "sim/view" && q.warm === true) { warmReadings(); return json({ ok: true }, 200, "none"); }
-  if (path === "sim/view" && q.chat === true) {
-    const { chat: _chat, ...ask } = q;
-    if (String(ask.module || "") !== "icom" && ask.view !== "post") {
-      const r = await chatReading(ask);
-      if (r) return json({ ...r.v, read_at: r.at }, 200, "m4-demo");
-      return json({ ok: false, error: "no reading" }, 503, "none");
+  // ── Read-only data (sim/view screens, pa/skills): one shared reading (readData above). pa/skills then falls back to the
+  //    demo's own pa_tasks records, so a PA's Task view always lists its work; sim/view gets a clear 503 for its screen.
+  const icom = path === "sim/view" && String(q.module || "") === "icom";
+  const post = (path === "sim/view" && q.view === "post") || (path === "pa/skills" && !!q.task_id); // writes are never shared
+  if ((path === "sim/view" || path === "pa/skills") && !post) {
+    const { chat, ...ask } = q;
+    const r = await readData(path, ask, chat === true ? 25000 : 9000);
+    if (r) {
+      const old = Date.now() - r.at > 120_000, pa = String(q.pa || "all").toLowerCase();
+      const v = path === "pa/skills" ? await withResignTasks(await withComplianceAlerts(structuredClone(r.v), pa), pa) : chat === true ? { ...r.v, read_at: r.at } : r.v;
+      return NextResponse.json(v, { headers: { "x-yai-host": old ? "m4-demo-last" : "m4-demo", "x-yai-read-at": String(r.at) } });
     }
+    if (chat === true) return json({ ok: false, error: "no reading" }, 503, "none");
   }
-  // ── Read-only data (sim/view screens, pa/skills): the demo service first. pa/skills then falls back to the demo's
-  //    own pa_tasks records, so a PA's Task view always lists its work; sim/view gets a clear 503 for its screen.
-  const d = await demoCall(path, body, t0, q.view === "post" ? 40000 : 9000, 1); // screens: the snapshot answers fast if the M4 is slow
+  const d = post ? await demoCall(path, body, t0, q.view === "post" ? 40000 : 9000, 1) : null;
+  if (post) forget(icom ? '"icom"' : "pa/skills ");
   if (d && (path === "sim/view" || path === "pa/skills")) {
     // F1–F4 → Buildings A–C (one factory): a safety net for any old F code in an M4 answer
     try {
       let v = remapBuildings(JSON.parse(d.text));
-      if (path === "sim/view" && String(q.module || "") === "icom" && q.view === "post" && v && v.ok !== false) {
+      if (icom && q.view === "post" && v && v.ok !== false) {
         // The teammate's reply is worded in the background: Gemma on Khmer can take 20–40 s, longer than this
         // request should keep the sender waiting. Icom re-reads the chat until the reply appears.
         void icomTeamReply(q, v, Date.now()).catch((err) => console.error("[icom-m4] reply failed:", err instanceof Error ? err.message : String(err)));
         v = { ...v, reply_pending: true };
       }
-      if (path === "sim/view" && String(q.module || "") !== "icom" && v && v.ok !== false) {
-        if (LAST_LIVE.size > 2000) LAST_LIVE.clear();
-        LAST_LIVE.set(liveKey(q), { day: ppDay(), v });
-      }
-      return json(path === "pa/skills" && !q.task_id ? await withResignTasks(await withComplianceAlerts(v, String(q.pa || "all").toLowerCase()), String(q.pa || "all").toLowerCase()) : v, 200, "m4-demo");
+      return json(v, 200, "m4-demo");
     } catch { /* not JSON: pass it on */ }
   }
   if (d) return passThrough(d);
   if (path === "sim/view") {
-    const last = String(q.module || "") !== "icom" ? LAST_LIVE.get(liveKey(q)) : undefined;
-    if (last && last.day === ppDay()) return json(last.v, 200, "m4-demo-last");
     const vid = visitorId(req);
     const v = String(q.module || "") === "icom" ? await icomView(q, vid) : simView(q);
     if (v) return json(v, 200, "snapshot");
