@@ -1671,5 +1671,257 @@
 "Thẻ bị mất (mẫu)",
 "Nawalang card (sample)",
 "Kad hilang (sampel)"
+],
+"Labour inspection": [
+"អធិការកិច្ចការងារ",
+"劳动监察",
+"Thanh tra lao động",
+"Inspeksyon sa paggawa",
+"Pemeriksaan buruh"
+],
+"Self-declaration, June and December": [
+"ស្វ័យប្រកាស ខែមិថុនា និងខែធ្នូ",
+"自我申报，六月和十二月",
+"Tự khai báo, tháng 6 và tháng 12",
+"Self-declaration, Hunyo at Disyembre",
+"Pengisytiharan kendiri, Jun dan Disember"
+],
+"Inspection results": [
+"លទ្ធផល",
+"监察结果",
+"Kết quả thanh tra",
+"Resulta ng inspeksyon",
+"Keputusan pemeriksaan"
+],
+"Corrections needed": [
+"របកគំហើញចំណុចមិនត្រឹមត្រូវ",
+"需要整改",
+"Cần khắc phục",
+"Mga kailangang itama",
+"Pembetulan diperlukan"
+],
+"Receipts": [
+"បង្កាន់ដៃ",
+"收据",
+"Biên lai",
+"Mga resibo",
+"Resit"
+],
+"Self-declaration report, signed and stamped on every page": [
+"របាយការណ៍ស្វ័យប្រកាស ចុះហត្ថលេខា និងបោះត្រាគ្រប់ទំព័រ",
+"自我申报报告，每页签字盖章",
+"Báo cáo tự khai báo, ký và đóng dấu mọi trang",
+"Ulat ng self-declaration, may pirma at selyo sa bawat pahina",
+"Laporan pengisytiharan kendiri, ditandatangani dan dicop pada setiap halaman"
+],
+"Inspection result": [
+"លទ្ធផលអធិការកិច្ចការងារ",
+"监察结果",
+"Kết quả thanh tra",
+"Resulta ng inspeksyon",
+"Keputusan pemeriksaan"
+],
+"Proof of the corrections": [
+"ឯកសារបញ្ជាក់ការកែតម្រូវ",
+"整改证明",
+"Bằng chứng khắc phục",
+"Patunay ng mga pagwawasto",
+"Bukti pembetulan"
+],
+"Labour inspection self-declaration (June and December)": [
+"ស្វ័យប្រកាសអធិការកិច្ចការងារ (ខែមិថុនា និងខែធ្នូ)",
+"劳动监察自我申报（六月和十二月）",
+"Tự khai báo thanh tra lao động (tháng 6 và tháng 12)",
+"Self-declaration ng inspeksyon sa paggawa (Hunyo at Disyembre)",
+"Pengisytiharan kendiri pemeriksaan buruh (Jun dan Disember)"
+],
+"Open the SICMS website and sign in with the LACMS email and password.": [
+"បើកគេហទំព័រ SICMS ហើយចូលប្រើដោយអ៊ីមែល និងពាក្យសម្ងាត់ LACMS។",
+"打开 SICMS 网站，用 LACMS 的邮箱和密码登录。",
+"Mở trang SICMS và đăng nhập bằng email và mật khẩu LACMS.",
+"Buksan ang SICMS website at mag-sign in gamit ang email at password ng LACMS.",
+"Buka laman web SICMS dan log masuk dengan e-mel dan kata laluan LACMS."
+],
+"Fill in the report: company, workers, company forms, contracts, working conditions, safety and health, NSSF and worker relations.": [
+"បំពេញរបាយការណ៍៖ សហគ្រាស កម្មករនិយោជិត បែបបទសហគ្រាស កិច្ចសន្យា លក្ខខណ្ឌការងារ សុវត្ថិភាពនិងសុខភាព ប.ស.ស និងទំនាក់ទំនងវិជ្ជាជីវៈ។",
+"填写报告：企业、员工、企业表格、合同、劳动条件、安全与健康、NSSF 和劳资关系。",
+"Điền báo cáo: công ty, người lao động, biểu mẫu, hợp đồng, điều kiện làm việc, an toàn và sức khỏe, NSSF và quan hệ lao động.",
+"Punan ang ulat: kompanya, manggagawa, mga form, kontrata, kondisyon sa trabaho, kaligtasan at kalusugan, NSSF at ugnayan sa manggagawa.",
+"Isi laporan: syarikat, pekerja, borang syarikat, kontrak, keadaan kerja, keselamatan dan kesihatan, NSSF dan hubungan pekerja."
+],
+"Scan the company forms to PDF, up to 5 MB each, and attach them.": [
+"ស្កេនបែបបទសហគ្រាសជា PDF មិនលើសពី 5 MB ក្នុងមួយ ហើយភ្ជាប់។",
+"将企业表格扫描为 PDF（每个不超过 5 MB）并上传。",
+"Quét biểu mẫu công ty thành PDF, mỗi tệp tối đa 5 MB, rồi đính kèm.",
+"I-scan ang mga form ng kompanya sa PDF, hanggang 5 MB bawat isa, at ilakip.",
+"Imbas borang syarikat ke PDF, sehingga 5 MB setiap satu, dan lampirkan."
+],
+"Download the draft and check it. After you press OK, you cannot change the report.": [
+"ទាញយកសេចក្តីព្រាង ហើយពិនិត្យ។ ក្រោយចុច OK មិនអាចកែរបាយការណ៍បានទៀតទេ។",
+"下载草稿并检查。按 OK 后报告不能再修改。",
+"Tải bản nháp và kiểm tra. Sau khi bấm OK, không thể sửa báo cáo.",
+"I-download ang draft at suriin. Pagkapindot ng OK, hindi na mababago ang ulat.",
+"Muat turun draf dan semak. Selepas menekan OK, laporan tidak boleh diubah."
+],
+"Finish the report before the month ends. SICMS then closes it by itself.": [
+"បញ្ចប់របាយការណ៍មុនដាច់ខែ។ បន្ទាប់មក SICMS បិទដោយស្វ័យប្រវត្តិ។",
+"月底前完成报告，之后 SICMS 会自动关闭。",
+"Hoàn tất báo cáo trước khi hết tháng. Sau đó SICMS tự đóng.",
+"Tapusin ang ulat bago matapos ang buwan. Kusang isasara ito ng SICMS.",
+"Siapkan laporan sebelum hujung bulan. Selepas itu SICMS menutupnya sendiri."
+],
+"Print the report. Sign and stamp every page.": [
+"បោះពុម្ពរបាយការណ៍។ ចុះហត្ថលេខា និងបោះត្រាគ្រប់ទំព័រ។",
+"打印报告，每页签字盖章。",
+"In báo cáo. Ký và đóng dấu mọi trang.",
+"I-print ang ulat. Pirmahan at selyuhan ang bawat pahina.",
+"Cetak laporan. Tandatangan dan cop setiap halaman."
+],
+"Scan it to PDF, up to 10 MB, and upload it to SICMS. Save a copy here.": [
+"ស្កេនជា PDF មិនលើសពី 10 MB ហើយបញ្ចូលក្នុង SICMS។ រក្សាទុកច្បាប់ចម្លងនៅទីនេះ។",
+"扫描为不超过 10 MB 的 PDF 并上传到 SICMS，在此保存一份。",
+"Quét thành PDF, tối đa 10 MB, và tải lên SICMS. Lưu một bản ở đây.",
+"I-scan sa PDF, hanggang 10 MB, at i-upload sa SICMS. Mag-save ng kopya dito.",
+"Imbas ke PDF, sehingga 10 MB, dan muat naik ke SICMS. Simpan satu salinan di sini."
+],
+"Twice a year: before the end of June and before the end of December.": [
+"ពីរដងក្នុងមួយឆ្នាំ៖ មុនដំណាច់ខែមិថុនា និងមុនដំណាច់ខែធ្នូ។",
+"每年两次：六月底前和十二月底前。",
+"Hai lần một năm: trước cuối tháng 6 và trước cuối tháng 12.",
+"Dalawang beses sa isang taon: bago matapos ang Hunyo at bago matapos ang Disyembre.",
+"Dua kali setahun: sebelum akhir Jun dan sebelum akhir Disember."
+],
+"Labour inspection results": [
+"លទ្ធផលអធិការកិច្ចការងារ",
+"劳动监察结果",
+"Kết quả thanh tra lao động",
+"Resulta ng inspeksyon sa paggawa",
+"Keputusan pemeriksaan buruh"
+],
+"Update the self-declaration report before the inspector visits.": [
+"ធ្វើបច្ចុប្បន្នភាពរបាយការណ៍ស្វ័យប្រកាស មុនពេលអធិការការងារចុះមក។",
+"监察员到访前更新自我申报报告。",
+"Cập nhật báo cáo tự khai báo trước khi thanh tra đến.",
+"I-update ang ulat ng self-declaration bago dumating ang inspektor.",
+"Kemas kini laporan pengisytiharan kendiri sebelum lawatan pemeriksa."
+],
+"Open the result page in SICMS.": [
+"បើកម៉ឺនុយលទ្ធផលក្នុង SICMS។",
+"在 SICMS 打开结果页面。",
+"Mở trang kết quả trong SICMS.",
+"Buksan ang pahina ng resulta sa SICMS.",
+"Buka halaman keputusan dalam SICMS."
+],
+"Save the result here and write the main points in the notes.": [
+"រក្សាទុកលទ្ធផលនៅទីនេះ ហើយសរសេរចំណុចសំខាន់ៗក្នុងកំណត់ចំណាំ។",
+"在此保存结果，并在备注写下要点。",
+"Lưu kết quả ở đây và ghi các điểm chính vào ghi chú.",
+"I-save ang resulta dito at isulat ang mahahalagang punto sa notes.",
+"Simpan keputusan di sini dan tulis perkara utama dalam nota."
+],
+"Start a correction task for each point that is not correct.": [
+"បង្កើតកិច្ចការកែតម្រូវសម្រាប់ចំណុចមិនត្រឹមត្រូវនីមួយៗ។",
+"为每个不合规项建立整改任务。",
+"Tạo một việc khắc phục cho mỗi điểm chưa đúng.",
+"Gumawa ng correction task para sa bawat puntong hindi tama.",
+"Mulakan tugasan pembetulan bagi setiap perkara yang tidak betul."
+],
+"1,000,000 riel a year for garment, textile, footwear and bag factories (2020 price list). Check the amount before you pay.": [
+"១.០០០.០០០ រៀលក្នុងមួយឆ្នាំ សម្រាប់រោងចក្រកាត់ដេរ វាយនភណ្ឌ ស្បែកជើង និងកាបូប (តារាងកម្រៃឆ្នាំ២០២០)។ ពិនិត្យចំនួនមុនពេលបង់។",
+"制衣、纺织、制鞋和箱包厂每年 1,000,000 瑞尔（2020 年价目表）。付款前请核对金额。",
+"1.000.000 riel mỗi năm cho nhà máy may, dệt, giày và túi (bảng giá 2020). Kiểm tra số tiền trước khi nộp.",
+"1,000,000 riel bawat taon para sa pabrika ng damit, tela, sapatos at bag (listahan ng presyo 2020). Tingnan ang halaga bago magbayad.",
+"1,000,000 riel setahun bagi kilang pakaian, tekstil, kasut dan beg (senarai harga 2020). Semak jumlah sebelum membayar."
+],
+"14 working days.": [
+"១៤ ថ្ងៃធ្វើការ។",
+"14 个工作日。",
+"14 ngày làm việc.",
+"14 araw ng trabaho.",
+"14 hari bekerja."
+],
+"The inspector makes one ordinary visit a year. The date of the visit needs checking.": [
+"អធិការការងារចុះធ្វើអធិការកិច្ចសាមញ្ញមួយលើកក្នុងមួយឆ្នាំ។ ថ្ងៃចុះត្រូវពិនិត្យ។",
+"监察员每年进行一次普通监察，到访日期待核实。",
+"Thanh tra đến kiểm tra thông thường một lần mỗi năm. Ngày đến cần kiểm tra.",
+"Isang ordinaryong pagbisita ang ginagawa ng inspektor bawat taon. Kailangang suriin ang petsa.",
+"Pemeriksa membuat satu lawatan biasa setahun. Tarikh lawatan perlu disemak."
+],
+"Correct the points that SICMS found": [
+"កែតម្រូវចំណុចមិនត្រឹមត្រូវដែល SICMS រកឃើញ",
+"整改 SICMS 发现的问题",
+"Khắc phục các điểm SICMS phát hiện",
+"Itama ang mga puntong nakita ng SICMS",
+"Betulkan perkara yang ditemui SICMS"
+],
+"Open the list of findings in SICMS.": [
+"បើកបញ្ជីរបកគំហើញក្នុង SICMS។",
+"在 SICMS 打开问题清单。",
+"Mở danh sách phát hiện trong SICMS.",
+"Buksan ang listahan ng mga natuklasan sa SICMS.",
+"Buka senarai penemuan dalam SICMS."
+],
+"First correct the points that bring a fine, before the inspector visits.": [
+"កែចំណុចដែលត្រូវផាកពិន័យជាមុន មុនពេលអធិការការងារចុះមក។",
+"监察员到访前，先整改会被罚款的问题。",
+"Khắc phục trước các điểm bị phạt, trước khi thanh tra đến.",
+"Itama muna ang mga puntong may multa, bago dumating ang inspektor.",
+"Betulkan dahulu perkara yang membawa denda, sebelum lawatan pemeriksa."
+],
+"Correct the points that bring a warning.": [
+"កែចំណុចដែលត្រូវដាក់កំហិត។",
+"整改会被警告的问题。",
+"Khắc phục các điểm bị cảnh cáo.",
+"Itama ang mga puntong may babala.",
+"Betulkan perkara yang membawa amaran."
+],
+"Do the ministry services that are on the list.": [
+"បំពេញសេវាសាធារណៈរបស់ក្រសួងដែលមានក្នុងបញ្ជី។",
+"办理清单上的劳工部服务。",
+"Làm các dịch vụ của Bộ có trong danh sách.",
+"Gawin ang mga serbisyo ng Ministry na nasa listahan.",
+"Lakukan perkhidmatan Kementerian yang ada dalam senarai."
+],
+"Save proof of each correction here.": [
+"រក្សាទុកឯកសារបញ្ជាក់ការកែតម្រូវនីមួយៗនៅទីនេះ។",
+"在此保存每项整改的证明。",
+"Lưu bằng chứng của từng khắc phục ở đây.",
+"I-save dito ang patunay ng bawat pagwawasto.",
+"Simpan bukti setiap pembetulan di sini."
+],
+"December 2026: within 45 days. June 2026: it was 30 days. Read the new notice each time.": [
+"ខែធ្នូ ២០២៦៖ ក្នុងរយៈពេល ៤៥ ថ្ងៃ។ ខែមិថុនា ២០២៦៖ ៣០ ថ្ងៃ។ សូមអានសេចក្តីជូនដំណឹងថ្មីរាល់លើក។",
+"2026 年 12 月：45 天内。2026 年 6 月为 30 天。每次请查看新通知。",
+"Tháng 12/2026: trong 45 ngày. Tháng 6/2026: 30 ngày. Đọc thông báo mới mỗi lần.",
+"Disyembre 2026: sa loob ng 45 araw. Hunyo 2026: 30 araw. Basahin ang bagong abiso bawat pagkakataon.",
+"Disember 2026: dalam 45 hari. Jun 2026: 30 hari. Baca notis baharu setiap kali."
+],
+"Receipts for labour inspection": [
+"បង្កាន់ដៃសម្រាប់អធិការកិច្ចការងារ",
+"劳动监察收据",
+"Biên lai thanh tra lao động",
+"Mga resibo para sa inspeksyon sa paggawa",
+"Resit pemeriksaan buruh"
+],
+"Save the receipt for each payment to the Ministry.": [
+"រក្សាទុកបង្កាន់ដៃសម្រាប់ការបង់ប្រាក់នីមួយៗទៅក្រសួង។",
+"保存每次向劳工部付款的收据。",
+"Lưu biên lai của mỗi lần nộp tiền cho Bộ.",
+"I-save ang resibo ng bawat bayad sa Ministry.",
+"Simpan resit bagi setiap bayaran kepada Kementerian."
+],
+"Check that the company name and the amount are correct.": [
+"ពិនិត្យថាឈ្មោះក្រុមហ៊ុន និងចំនួនទឹកប្រាក់ត្រឹមត្រូវ។",
+"确认公司名称和金额正确。",
+"Kiểm tra tên công ty và số tiền đã đúng.",
+"Tiyaking tama ang pangalan ng kompanya at ang halaga.",
+"Pastikan nama syarikat dan jumlah betul."
+],
+"Inspection fee (sample)": [
+"កម្រៃអធិការកិច្ច (គំរូ)",
+"监察费（样本）",
+"Phí thanh tra (mẫu)",
+"Bayad sa inspeksyon (sample)",
+"Yuran pemeriksaan (sampel)"
 ]
 }

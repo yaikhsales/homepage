@@ -16,7 +16,7 @@ const OTHER = /evaluat|probation review|payment|salary|payroll bill|contract|inv
 const STOP = new Set("the of a an for and or to in on is what how my our request requests task tasks status ministry update company worker workers new with that".split(" "));
 const words = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9\u1780-\u17ff\u4e00-\u9fff ]+/g, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w));
 const ALIAS = [[/\bot\b|ម៉ោងបន្ថែម|加班|tăng ca|kerja lebih masa/, "lacms-ot"], [/day off|sunday/, "lacms-dayoff"], [/holiday/, "lacms-holiday"], [/shop steward|ប្រតិភូ/, "lacms-steward"], [/internal (work )?(rules?|regulation)|បទបញ្ជាផ្ទៃក្នុង/, "lacms-rules"], [/labou?r book|worker card|សៀវភៅការងារ/, "lacms-labour-book"], [/health (check|cert)|medical|កាយសម្បទា/, "lacms-health"], [/payroll data/, "lacms-payroll-data"],
-  [/quota|កូតា|配额|hạn ngạch|kuota/, "fwcms-quota"], [/self.?declaration|ស្វ័យប្រកាស/, "sicms-declare"]];
+  [/quota|កូតា|配额|hạn ngạch|kuota/, "fwcms-quota"], [/correction|finding|ចំណុចមិនត្រឹមត្រូវ|整改/, "sicms-fix"], [/inspection result|លទ្ធផលអធិការកិច្ច|检查结果/, "sicms-results"], [/self.?declaration|ស្វ័យប្រកាស/, "sicms-declare"]];
 function findTask(t, tasks) {
   for (const [re, key] of ALIAS) if (re.test(t)) { const x = tasks.find((y) => y.key === key); if (x) return x; }
   const w = words(t); let best = null, top = 1;

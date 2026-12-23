@@ -1,15 +1,20 @@
 {
   "_readme": "Ministry Tasks menu (HR Compliance Hub). THE ONE FILE to correct when the ministry menus change. src = a legal document id (lib/hr-legal-docs.json) or a key in `sources`; null = not confirmed on an official source, the page shows 'Needs checking'. English strings are translated in yaikh-dashboard/src/translate/siteTranslationsMIN.json.",
   "checked": "2026-12-23",
-  "live": ["LACMS", "FWCMS"],
+  "live": ["LACMS", "FWCMS", "SICMS"],
   "sources": {
-    "lacms": { "label": "LACMS public website", "url": "https://lacms.mlvt.gov.kh/", "checked": "2026-12-23" }
+    "lacms": { "label": "LACMS public website", "url": "https://lacms.mlvt.gov.kh/", "checked": "2026-12-23" },
+    "sicms": { "label": "SICMS questions and answers", "url": "https://sicms.mlvt.gov.kh/outside/faq", "checked": "2026-12-23" }
   },
   "systems": {
     "LACMS": { "url": "https://lacms.mlvt.gov.kh/", "km": "ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យរួមពាក់ព័ន្ធវិស័យការងារ", "en": "Labour services" },
-    "FWCMS": { "url": "https://fwcms.mlvt.gov.kh/", "km": "ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យកម្លាំងពលកម្មបរទេស", "en": "Foreign workers" }
+    "FWCMS": { "url": "https://fwcms.mlvt.gov.kh/", "km": "ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យកម្លាំងពលកម្មបរទេស", "en": "Foreign workers" },
+    "SICMS": { "url": "https://sicms.mlvt.gov.kh/", "km": "របបស្វ័យប្រកាសអធិការកិច្ចការងារតាមប្រព័ន្ធស្វ័យប្រវត្តិកម្ម", "en": "Labour inspection" }
   },
   "docs": {
+    "signed_report": { "scope": "task", "km": "របាយការណ៍ស្វ័យប្រកាសអធិការកិច្ចការងារ", "en": "Self-declaration report, signed and stamped on every page" },
+    "result_report": { "scope": "task", "km": "លទ្ធផលអធិការកិច្ចការងារ", "en": "Inspection result" },
+    "fix_proof": { "scope": "task", "km": "ឯកសារបញ្ជាក់ការកែតម្រូវ", "en": "Proof of the corrections" },
     "passport": { "scope": "employee", "expires": true, "from": "passport", "km": "លិខិតឆ្លងដែន", "en": "Passport" },
     "foreign_contract": { "scope": "employee", "expires": true, "from": "contract", "km": "កិច្ចសន្យាការងារ", "en": "Work contract, with a Khmer translation" },
     "id_card": { "scope": "employee", "km": "អត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ ឬ សៀវភៅគ្រួសារ ឬ សំបុត្រកំណើត", "en": "Khmer ID card, family book or birth certificate" },
@@ -27,6 +32,7 @@
     "receipt": { "scope": "task", "optional": true, "km": "បង្កាន់ដៃ", "en": "Receipt or approval letter" }
   },
   "steps": {
+    "s_open": "Open the SICMS website and sign in with the LACMS email and password.",
     "f_open": "Open the FWCMS website and sign in with the company account.",
     "f_save": "Download the letter or card from FWCMS and save it here.",
     "open": "Open the LACMS website and pick this service.",
@@ -50,7 +56,11 @@
     { "key": "contracts", "system": "FWCMS", "km": "បញ្ជីកិច្ចសន្យាការងារជនបរទេស", "en": "Foreign employment contracts", "src": "law-lacms-19" },
     { "key": "cards", "system": "FWCMS", "km": "ការចេញលិខិតបញ្ជាក់ (ទុតិយតា)", "en": "Replacement cards", "src": null },
     { "key": "permits", "system": "FWCMS", "km": "ស្នើសុំប័ណ្ណការងារជាក្រុម", "en": "Group work permits", "src": "law-lacms-19" },
-    { "key": "staff", "system": "FWCMS", "km": "បញ្ជីឈ្មោះបុគ្គលិក", "en": "Staff lists", "src": "law-lacms-19" }
+    { "key": "staff", "system": "FWCMS", "km": "បញ្ជីឈ្មោះបុគ្គលិក", "en": "Staff lists", "src": "law-lacms-19" },
+    { "key": "declare", "system": "SICMS", "km": "ស្វ័យប្រកាសអធិការកិច្ចការងារ", "en": "Self-declaration, June and December", "src": "sicms" },
+    { "key": "results", "system": "SICMS", "km": "លទ្ធផល", "en": "Inspection results", "src": "sicms" },
+    { "key": "fixes", "system": "SICMS", "km": "របកគំហើញចំណុចមិនត្រឹមត្រូវ", "en": "Corrections needed", "src": "sicms" },
+    { "key": "receipts", "system": "SICMS", "km": "បង្កាន់ដៃ", "en": "Receipts", "src": null }
   ],
   "tasks": [
     {
@@ -204,6 +214,34 @@
       "docs": [],
       "fee": null, "time": null, "valid": null,
       "deadline": null, "laws": ["law-mlvt-3786", "law-lacms-19"]
+    },
+    {
+      "key": "sicms-declare", "group": "declare", "km": "ស្វ័យប្រកាសអធិការកិច្ចការងារ (ខែមិថុនា និងខែធ្នូ)", "en": "Labour inspection self-declaration (June and December)", "src": "sicms",
+      "steps": [["s_open", "sicms"], ["Fill in the report: company, workers, company forms, contracts, working conditions, safety and health, NSSF and worker relations.", "sicms"], ["Scan the company forms to PDF, up to 5 MB each, and attach them.", "sicms"], ["Download the draft and check it. After you press OK, you cannot change the report.", "sicms"], ["Finish the report before the month ends. SICMS then closes it by itself.", "sicms"], ["Print the report. Sign and stamp every page.", "sicms"], ["Scan it to PDF, up to 10 MB, and upload it to SICMS. Save a copy here.", "sicms"]],
+      "docs": [["signed_report", "sicms"]],
+      "fee": null, "time": null, "valid": null,
+      "deadline": {"text": "Twice a year: before the end of June and before the end of December.", "src": "sicms"}, "laws": ["law-mlvt-1804", "law-mlvt-3913", "law-mlvt-3668"]
+    },
+    {
+      "key": "sicms-results", "group": "results", "km": "លទ្ធផលអធិការកិច្ចការងារ", "en": "Labour inspection results", "src": "sicms",
+      "steps": [["Update the self-declaration report before the inspector visits.", "law-mlvt-1804"], ["Open the result page in SICMS.", "sicms"], ["Save the result here and write the main points in the notes.", null], ["Start a correction task for each point that is not correct.", null]],
+      "docs": [["result_report", null]],
+      "fee": {"text": "1,000,000 riel a year for garment, textile, footwear and bag factories (2020 price list). Check the amount before you pay.", "src": "law-mlvt-1845"}, "time": {"text": "14 working days.", "src": "law-mlvt-1845"}, "valid": {"text": "1 year.", "src": "law-mlvt-1845"},
+      "deadline": {"text": "The inspector makes one ordinary visit a year. The date of the visit needs checking.", "src": "law-mlvt-1804"}, "laws": ["law-mlvt-1804", "law-mlvt-1845"]
+    },
+    {
+      "key": "sicms-fix", "group": "fixes", "km": "របកគំហើញចំណុចមិនត្រឹមត្រូវដោយប្រព័ន្ធស្វ័យប្រកាសអធិការកិច្ចការងារ", "en": "Correct the points that SICMS found", "src": "sicms",
+      "steps": [["Open the list of findings in SICMS.", "sicms"], ["First correct the points that bring a fine, before the inspector visits.", "sicms"], ["Correct the points that bring a warning.", "sicms"], ["Do the ministry services that are on the list.", "sicms"], ["Save proof of each correction here.", null]],
+      "docs": [["fix_proof", null]],
+      "fee": null, "time": null, "valid": null,
+      "deadline": {"text": "December 2026: within 45 days. June 2026: it was 30 days. Read the new notice each time.", "src": "law-mlvt-3913"}, "laws": ["law-mlvt-3913", "law-mlvt-3668", "law-mlvt-1804"]
+    },
+    {
+      "key": "sicms-receipt", "group": "receipts", "km": "បង្កាន់ដៃ", "en": "Receipts for labour inspection", "src": null,
+      "steps": [["Save the receipt for each payment to the Ministry.", null], ["Check that the company name and the amount are correct.", null]],
+      "docs": [],
+      "fee": null, "time": null, "valid": null,
+      "deadline": null, "laws": ["law-mlvt-1845"]
     }
   ],
   "permit_map": { "PM-2019-001": "lacms-open" }

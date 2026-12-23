@@ -162,6 +162,22 @@ const SAMPLES: Record<string, { hub: string[]; dues: number[]; expiries?: boolea
       { task: "fwcms-staff", label: "", status: "Not started", responsible: HR1 },
     ],
   },
+  SICMS: {
+    hub: ["SICMS"], dues: [26], pool: "KH", company: [], people: [],
+    recs: (t) => {
+      // The half-year that is open now closes on 30 June or 31 December; the one before it is finished.
+      const y = Number(t.slice(0, 4)), first = t.slice(5, 7) <= "06";
+      const now = first ? `June ${y}` : `December ${y}`, last = first ? `December ${y - 1}` : `June ${y}`, sent = first ? `${y - 1}-12-22` : `${y}-06-24`;
+      return [
+        { task: "sicms-declare", label: now, status: "Preparing", due_on: first ? `${y}-06-30` : `${y}-12-31`, responsible: HR2, done: 2 },
+        { task: "sicms-declare", label: last, status: "Approved", submitted_on: sent, responsible: HR2, done: 99, files: ["signed_report"] },
+        { task: "sicms-results", label: last, status: "Approved", submitted_on: sent, responsible: HR2, done: 99, files: ["result_report"] },
+        { task: "sicms-fix", label: now, status: "Not started", responsible: HR2 },
+        { task: "sicms-fix", label: last, status: "Approved", submitted_on: addDays(sent, 21), responsible: HR1, done: 99, files: ["fix_proof"] },
+        { task: "sicms-receipt", label: "Inspection fee (sample)", status: "Approved", submitted_on: addDays(sent, 2), responsible: HR1, done: 99, files: ["receipt"] },
+      ];
+    },
+  },
 };
 
 const strip = <T extends object>(r: T) => { const { _id, ...x } = r as Record<string, unknown>; void _id; return x as unknown as T; };
@@ -211,7 +227,7 @@ async function seedTab(db: Db, system: string, today: string, dues: string[]) {
     const t = TASK[r.task];
     const doc: Rec = {
       id: "", system, label: "", status: "Not started", submitted_on: null, start_on: null, expiry_on: null, due_on: null, responsible: HR1, receipt_no: "", notes: "",
-      people: (pick || []).map((i) => pool[i]).filter(Boolean), ...rest, ...(r.task === "fwcms-staff" ? { due_on: dues[0] || null } : {}), steps_done: t.steps.slice(0, done || 0).map(([x]) => stepText(x)),
+      people: (pick || []).map((i) => pool[i]).filter(Boolean), ...rest, ...(r.task === "fwcms-staff" || (r.task === "sicms-fix" && r.status === "Not started") ? { due_on: dues[0] || null } : {}), steps_done: t.steps.slice(0, done || 0).map(([x]) => stepText(x)),
       history: [{ at: today, by: "Sample data", action: "added" }], sample: true,
     };
     for (let i = 0; !doc.id && i < 5; i += 1) {
