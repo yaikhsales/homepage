@@ -10,8 +10,8 @@ const B = "/ytm";
 let mods = null;
 const load = async () => {
   if (mods) return mods;
-  const [st, seed, mm, sug, board] = await Promise.all([import("../../ytm/ytmStore"), import("../../ytm/ytmSeed"), import("../../ytm/YtmMachineMgmt"), import("../../ytm/ytmSuggest"), import("../../ytm/YtmBoard")]);
-  mods = { st, seed, mm, sug, board };
+  const [st, seed, mm, sug, board, plan] = await Promise.all([import("../../ytm/ytmStore"), import("../../ytm/ytmSeed"), import("../../ytm/YtmMachineMgmt"), import("../../ytm/ytmSuggest"), import("../../ytm/YtmBoard"), import("../../ytm/ytmPlan")]);
+  mods = { st, seed, mm, sug, board, plan };
   return mods;
 };
 const day = (t) => new Date(t).toLocaleDateString("en-CA");
@@ -109,6 +109,16 @@ const SK = {
     const xs = m.prs.map((p) => `${p.id} · ${p.kind} · ${p.items.map((i) => `${i.qty} × ${i.name}`).join(", ")} · $${p.items.reduce((a, i) => a + i.qty * i.price, 0).toFixed(2)} · ${p.status}${p.po ? ` · ${p.po}` : ""}`);
     return { text: `🧾 **${T(lang, "purchase", { n: m.prs.length, open: m.prs.filter((p) => p.status !== "Received").length, rcv: m.prs.filter((p) => p.status === "Received").length })}**\n${L(lang, xs)}`, fn: "Purchase", path: `${B}/purchase` };
   },
+  async plan(lang) {
+    // the Machine request page's plan: sections 2 + 4 (same machinePlan, so the figures match that screen)
+    const { st, mm, plan } = await load(); const s = st.getYtm(); const p = plan.machinePlan(s, mm.mmOf(s), st.today0());
+    const need = p.rows.filter((r) => r.total > 0); const gap = need.filter((r) => r.gap > 0);
+    const ST = { short: "short", decide: "to decide", planned: "planned", covered: "covered" };
+    const xs = [...gap.map((r) => `${plan.typeCode(r.sub)} ${plan.shortName(r.sub)}: in use ${r.inUse} · next +${r.next}${r.then ? ` · then +${r.then}` : ""} · inside the factory ${r.internal + r.idle} · gap ${r.gap} → ${ST[r.status] || r.status}${r.status === "short" || r.status === "decide" ? ` ${r.statusN}` : ""} · YAI: internal ${r.yai.internal}, borrow ${r.yai.borrow}, rent ${r.yai.rent}, buy ${r.yai.buy}`),
+      ...p.weeks.map((w) => `${w.label}: internal ${w.internal} · borrow ${w.borrow} · rent ${w.rent} · buy ${w.buy} · total ${w.total}`)];
+    const n = (k) => need.reduce((a, r) => a + r[k], 0);
+    return { text: `🗓️ **${T(lang, "plan", { next: n("next"), d1: p.d1, then: n("then"), d2: p.d2, gap: n("gap"), types: gap.length, undec: p.rows.reduce((a, r) => a + (r.status === "short" || r.status === "decide" ? r.statusN : 0), 0), int: p.tot.internal, bor: p.tot.borrow, rent: p.tot.rent, buy: p.tot.buy })}**\n${L(lang, xs, 14)}`, fn: "Machine request", path: `${B}/machine-request` };
+  },
   async suggest(lang) {
     const { st, mm, sug } = await load(); const s = st.getYtm(); const items = sug.machineSuggestions(s, mm.mmOf(s), st.today0());
     const short = items.filter((x) => x.kind === "short");
@@ -150,6 +160,7 @@ const SK = {
 
 const ROUTES = [
   [/\btf-[a-z0-9]+(?:-[a-z0-9]+)*-\d{3,5}\b/, "machine"],
+  [/machine plan|adding plan|weekly plan|machine adding|next requirement|requirement|ផែនការ(?:បន្ថែម)?ម៉ាស៊ីន|ផែនការប្រចាំសប្តាហ៍|តម្រូវការបន្ទាប់|设备计划|加机计划|每周计划|后续需求|kế hoạch (?:thêm )?máy|kế hoạch tuần|nhu cầu tiếp theo|plano ng (?:dagdag na )?makina|lingguhang plano|pelan (?:tambah )?mesin|pelan mingguan|keperluan seterusnya/, "plan"],
   [/yai suggest|suggestion|advice|buy or rent|rent or buy|need to (buy|rent)|should (we|i) (buy|rent)|not enough machine|short(age)? of machine|machines? short|ការណែនាំ|ទិញ\s*ឬ\s*ជួល|ខ្វះម៉ាស៊ីន|建议|买还是租|租还是买|不够|gợi ý|mua hay thuê|thiếu máy|mungkahi|bumili o umupa|kulang na makina|cadangan|beli atau sewa|kekurangan mesin/, "suggest"],
   [/tv board|machine board|\bboard\b|ក្តារ|看板|bảng tv|papan tv/, "board"],
   [/changeover|change ?over|style change|ប្តូរម៉ូដ|换款|chuyển mã|pagpapalit ng estilo|pertukaran gaya/, "change"],
@@ -169,7 +180,7 @@ const ROUTES = [
 ];
 const route = (t) => (ROUTES.find(([re]) => re.test(t)) || [])[1] || null;
 
-const CFG = { pa: "ytm", pageName: "YTM — Machine Management", T, vocab, route, skills: SK, overview: "overview", factsKeys: ["overview", "downtime", "pmDue", "pmLate", "mreq", "needle", "spares", "purchase", "suggest", "board"] };
+const CFG = { pa: "ytm", pageName: "YTM — Machine Management", T, vocab, route, skills: SK, overview: "overview", factsKeys: ["overview", "downtime", "pmDue", "pmLate", "mreq", "needle", "spares", "purchase", "suggest", "plan", "board"] };
 export const ytmPaAnswer = (message, history, uiLang) => skillAnswer(CFG, message, history, uiLang);
 export const ytmRoute = route;
 if (typeof window !== "undefined") window.__yaiYtmPa = { ask: (q, l) => ytmPaAnswer(q, [], l || "en"), route };

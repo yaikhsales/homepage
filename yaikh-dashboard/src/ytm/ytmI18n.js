@@ -943,6 +943,64 @@ Undone|បានមិនធ្វើវិញ|已撤销|Đã hoàn tác|Na-undo
 Pick the style|ជ្រើសម៉ូដ|请选择款式|Chọn mã hàng|Pumili ng style|Pilih gaya
 Nothing to request — the line already has these machines|គ្មានអ្វីត្រូវស្នើ — ខ្សែមានម៉ាស៊ីនទាំងនេះរួចហើយ|无需申请 — 产线已有这些设备|Không cần yêu cầu — chuyền đã có các máy này|Walang hihilingin — mayroon na ang linya ng mga makinang ito|Tiada untuk diminta — barisan sudah ada mesin ini
 Account menu|ម៉ឺនុយគណនី|账户菜单|Menu tài khoản|Menu ng account|Menu akaun
+1 · Machine board by section|1 · ក្តារម៉ាស៊ីនតាមផ្នែក|1 · 按区域的设备看板|1 · Bảng máy theo khu|1 · Board ng makina ayon sa seksyon|1 · Papan mesin mengikut bahagian
+machine types only, no location|តែប្រភេទម៉ាស៊ីន គ្មានទីតាំង|仅显示机型，不显示位置|chỉ loại máy, không vị trí|uri ng makina lang, walang lokasyon|jenis mesin sahaja, tiada lokasi
+in use|កំពុងប្រើ|在用|đang dùng|ginagamit|digunakan
+new need|ត្រូវការថ្មី|新需求|cần mới|bagong kailangan|keperluan baharu
+stock|ស្តុក|库存|tồn kho|stock|stok
+reserved|បានកក់|已预留|đã giữ|nakareserba|ditempah
+free stock · reserved for requests|ស្តុកទំនេរ · កក់សម្រាប់សំណើ|空闲库存 · 为申请预留|tồn kho trống · giữ cho yêu cầu|libreng stock · nakareserba sa request|stok bebas · ditempah untuk permintaan
+waiting repair + repairing|រង់ចាំជួសជុល + កំពុងជួសជុល|待维修 + 维修中|chờ sửa + đang sửa|naghihintay + inaayos|menunggu baiki + sedang dibaiki
+2 · Total in use and next requirement|2 · សរុបកំពុងប្រើ និងតម្រូវការបន្ទាប់|2 · 在用总数与后续需求|2 · Tổng đang dùng và nhu cầu tiếp theo|2 · Kabuuang ginagamit at susunod na kailangan|2 · Jumlah digunakan dan keperluan seterusnya
+by style changeover date · click a row to decide it with the PA|តាមថ្ងៃប្តូរម៉ូដ · ចុចជួរដើម្បីសម្រេចជាមួយ PA|按换款日期 · 点击一行与 PA 一起决定|theo ngày chuyển mã · bấm dòng để quyết định cùng PA|ayon sa petsa ng palit-estilo · i-click ang row para magdesisyon kasama ang PA|ikut tarikh tukar gaya · klik baris untuk putuskan dengan PA
+In use|កំពុងប្រើ|在用|Đang dùng|Ginagamit|Digunakan
+Next need|តម្រូវការបន្ទាប់|下次需求|Cần tiếp theo|Susunod na kailangan|Keperluan seterusnya
+Then|បន្ទាប់មក|再之后|Sau đó|Pagkatapos|Kemudian
+Inside factory|ក្នុងរោងចក្រ|厂内可用|Trong nhà máy|Sa loob ng pabrika|Dalam kilang
+Gap|ខ្វះ|缺口|Thiếu|Kulang|Kekurangan
+Covered|គ្រប់គ្រាន់|已满足|Đủ|Sapat|Mencukupi
+Planned|បានគ្រោង|已计划|Đã lên kế hoạch|Naka-plano|Dirancang
+on order|កំពុងបញ្ជាទិញ|已下单|đang đặt|naka-order|dalam pesanan
+Show machine types with a need only|បង្ហាញតែប្រភេទដែលត្រូវការ|只显示有需求的机型|Chỉ hiện loại máy có nhu cầu|Ipakita lang ang may kailangan|Tunjuk jenis yang ada keperluan sahaja
+3 · Decide with YTM PA|3 · សម្រេចជាមួយ YTM PA|3 · 与 YTM PA 一起决定|3 · Quyết định cùng YTM PA|3 · Magdesisyon kasama ang YTM PA|3 · Putuskan dengan YTM PA
+the decision saves into the plan|ការសម្រេចរក្សាទុកក្នុងផែនការ|决定会保存到计划|quyết định được lưu vào kế hoạch|nai-save ang desisyon sa plano|keputusan disimpan dalam pelan
+4 · Weekly machine adding plan|4 · ផែនការបន្ថែមម៉ាស៊ីនប្រចាំសប្តាហ៍|4 · 每周加机计划|4 · Kế hoạch thêm máy theo tuần|4 · Lingguhang plano ng dagdag na makina|4 · Pelan tambah mesin mingguan
+from the decisions · types covered inside the factory are added automatically|ពីការសម្រេច · ប្រភេទដែលគ្រប់ក្នុងរោងចក្របញ្ចូលដោយស្វ័យប្រវត្តិ|来自决定 · 厂内可满足的机型自动加入|từ các quyết định · loại máy đủ trong nhà máy tự thêm|mula sa mga desisyon · awtomatikong idinadagdag ang sapat sa loob|daripada keputusan · jenis yang cukup dalam kilang ditambah automatik
+Raised|បានបង្កើត|已提交|Đã tạo|Nagawa|Dibuat
+Generate purchase request|បង្កើតសំណើទិញ|生成采购申请|Tạo đề nghị mua|Gumawa ng purchase request|Jana permintaan pembelian
+Week|សប្តាហ៍|周|Tuần|Linggo|Minggu
+Internal|ផ្ទៃក្នុង|内部|Nội bộ|Sa loob|Dalaman
+Cost|ថ្លៃ|费用|Chi phí|Gastos|Kos
+Still to decide|នៅត្រូវសម្រេច|待决定|Còn phải quyết định|Dedesisyunan pa|Belum diputuskan
+machines — decide them in the chat to fill the plan|ម៉ាស៊ីន — សម្រេចក្នុងការជជែកដើម្បីបំពេញផែនការ|台 — 在对话中决定以完成计划|máy — quyết định trong chat để hoàn thành kế hoạch|makina — magdesisyon sa chat para mapuno ang plano|mesin — putuskan dalam sembang untuk mengisi pelan
+5 · Request list|5 · បញ្ជីសំណើ|5 · 申请清单|5 · Danh sách yêu cầu|5 · Listahan ng request|5 · Senarai permintaan
+every machine request with its station, mechanic and stock|សំណើម៉ាស៊ីនទាំងអស់ ជាមួយស្ថានីយ ជាង និងស្តុក|每个设备申请及其工位、机修和库存|mọi yêu cầu máy với vị trí, thợ và tồn kho|bawat request ng makina kasama ang istasyon, mekaniko at stock|setiap permintaan mesin dengan stesen, mekanik dan stok
+Hide ▲|លាក់ ▲|收起 ▲|Ẩn ▲|Itago ▲|Sembunyi ▲
+Show ▼|បង្ហាញ ▼|展开 ▼|Hiện ▼|Ipakita ▼|Tunjuk ▼
+Decide rent or buy first|សូមសម្រេចជួល ឬទិញជាមុន|请先决定租用或购买|Hãy quyết định thuê hoặc mua trước|Magdesisyon muna kung upa o bili|Putuskan sewa atau beli dahulu
+Demo reset — decisions, PRs, borrows and new requests from this page removed|កំណត់សាកល្បងឡើងវិញ — ការសម្រេច PR ការខ្ចី និងសំណើថ្មីត្រូវបានលុប|演示已重置 — 已删除本页的决定、请购单、借用和新申请|Đã đặt lại demo — xóa quyết định, PR, máy mượn và yêu cầu mới|Na-reset ang demo — tinanggal ang mga desisyon, PR, hiram at bagong request|Demo diset semula — keputusan, PR, pinjaman dan permintaan baharu dibuang
+Flat-seamer 4N6T|ម៉ាស៊ីនអោបអំបោះ៦ 4N6T|四针六线 4N6T|Máy 4 kim 6 chỉ 4N6T|Flat-seamer 4N6T|Flat-seamer 4N6T
+Bartack|ម៉ាស៊ីនសាប់|打枣|Đính bọ|Bartack|Bartack
+Flatlock|ថ្នេរញឹក|密缝|Flatlock|Flatlock|Flatlock
+Coverstitch small|អូសក្បាលតូច|小头冚车|Viền nhỏ|Coverstitch maliit|Coverstitch kecil
+Coverstitch hemming|អូសជៀជើង|切刀冚车|Viền lai|Coverstitch hemming|Coverstitch kelim
+Coverstitch|ម៉ាស៊ីនអូស|冚车|Máy viền|Coverstitch|Coverstitch
+Coverstitch flat-bed|អូសម៉ាលី|拉冚车|Viền bàn phẳng|Coverstitch flat-bed|Coverstitch rata
+Overlock 4T small|ផុងអំបោះ៤ ក្បាលតូច|四线小嘴钑骨|Vắt sổ 4 chỉ nhỏ|Overlock 4T maliit|Obras 4T kecil
+Overlock 3T small|ផុងអំបោះ៣ ក្បាលតូច|三线小嘴钑骨|Vắt sổ 3 chỉ nhỏ|Overlock 3T maliit|Obras 3T kecil
+Overlock 4T|ផុងអំបោះ៤|四线钑骨|Vắt sổ 4 chỉ|Overlock 4T|Obras 4T
+Overlock 5T|ផុងអំបោះ៥|五线钑骨|Vắt sổ 5 chỉ|Overlock 5T|Obras 5T
+Lockstitch anti-nest|ម្ជុលមួយសំបុក|平车防鸟巢|Máy 1 kim chống rối|Lockstitch anti-nest|Jahitan kunci anti-sarang
+Lockstitch trimmer|ម្ជុល១ មានកាំបិត|带刀单针平车|Máy 1 kim xén|Lockstitch trimmer|Jahitan kunci pemotong
+Zigzag|ស៊ីសាក់|人字车|Zigzag|Zigzag|Zigzag
+Lockstitch 2N|ម្ជុល២|双针平车|Máy 2 kim|Lockstitch 2N|Jahitan kunci 2 jarum
+Lockstitch 1N|ម្ជុល១|平车|Máy 1 kim|Lockstitch 1N|Jahitan kunci 1 jarum
+Buttonhole|ស្រេះរន្ធឡេវ|钮门车|Thùa khuy|Buttonhole|Lubang butang
+Button sewing|វាយឡេវ|钉钮机|Đính nút|Button sewing|Jahit butang
+Waistband multi-needle|អូសចង្កេះ|裤头车|Máy lưng nhiều kim|Waistband multi-needle|Pinggang berbilang jarum
+Blind stitch|ឆឹត|挑脚车|Vắt lai|Blind stitch|Jahitan buta
+Chainstitch 2N|ផ្កាដូងម្ជុល២|双针锁链|Móc xích 2 kim|Chainstitch 2N|Rantai 2 jarum
+Elastic joining|ដេរកៅស៊ូអូតូ|自动接橡筋|Nối thun|Elastic joining|Sambung getah
 `;
 
 const LANG_IX = { km: 1, zh: 2, vi: 3, tl: 4, ms: 5 };
@@ -961,6 +1019,9 @@ BUILDINGS.forEach((b) => { if (!DICT.has(b.name)) DICT.set(b.name, [b.name, b.na
 const W = (k) => (DICT.get(k) || []);
 // text with numbers in it
 const PATTERNS = [
+  [/^Short (\d+)$/, ["ខ្វះ $1", "短缺 $1", "Thiếu $1", "Kulang $1", "Kurang $1"]],
+  [/^Decide (\d+)$/, ["ត្រូវសម្រេច $1", "待决定 $1", "Cần quyết định $1", "Dedesisyunan $1", "Perlu diputuskan $1"]],
+  [/^(\d+) purchase requests raised · see Purchase$/, ["សំណើទិញ $1 បានបង្កើត · មើលការទិញ", "已提交 $1 个采购申请 · 见采购", "Đã tạo $1 đề nghị mua · xem Mua hàng", "$1 purchase request ang nagawa · tingnan ang Pagbili", "$1 permintaan pembelian dibuat · lihat Pembelian"]],
   [/^Running (\S+) · completes (\S+)$/, ["កំពុងដេរ $1 · បញ្ចប់ $2", "生产中 $1 · 完成 $2", "Đang chạy $1 · xong $2", "Tumatakbo $1 · tapos $2", "Berjalan $1 · siap $2"]],
   [/^Start (\d\d\/\d\d\/\d{4})$/, ["ចាប់ផ្តើម $1", "开始 $1", "Bắt đầu $1", "Simula $1", "Mula $1"]],
   [/^Need (\d\d\/\d\d)( · .+)?$/, ["ត្រូវការ $1$2", "需要 $1$2", "Cần $1$2", "Kailangan $1$2", "Perlu $1$2"]],

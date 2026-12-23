@@ -7,6 +7,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { PRICE, stockPlan } from "./ytmSuggest";
+import { MachinePlanView, resetPlan } from "./YtmMachinePlan";
 import { Wrench, ShoppingCart, Plus, AlertTriangle, ArrowRight } from "lucide-react";
 import { useYtm, act, getYtm, moveMachine, openRepairs, pmState, nextPm, mins, slotsOf, ME, today0 } from "./ytmStore";
 import { SUB, SUBTYPES, PROB, MECHANICS, REPORTERS, SUPPLIERS, BUILDINGS, blocksOf, dayKey } from "./ytmSeed";
@@ -272,56 +273,6 @@ function undoActions(ids) {
   });
 }
 
-function StockStrip({ plan, onBuy, onRent }) {
-  const [all, setAll] = useState(false);
-  const rows = plan.groups.map((g) => ({ g, short: g.reqs.length - g.picked - g.change })).sort((a, b) => b.short - a.short || b.g.reqs.length - a.g.reqs.length);
-  const shortRows = rows.filter((x) => x.short > 0); const okRows = rows.filter((x) => x.short <= 0);
-  const show = all ? rows : shortRows;
-  const req = rows.reduce((a, x) => a + x.g.reqs.length, 0); const wh = rows.reduce((a, x) => a + x.g.picked, 0); const ch = rows.reduce((a, x) => a + x.g.change, 0);
-  const tot = (k) => rows.reduce((a, x) => a + x.g[k], 0);
-  return <Card className="mb-3" pad={false}>
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 border-b border-slate-100 bg-gradient-to-r from-fuchsia-50 to-white">
-      <span className="text-fuchsia-600 text-[15px]">✦</span><span className="font-bold text-[14px] text-slate-800">Stock check</span>
-      <span className="text-[12px] text-slate-500">· open requests vs machine warehouse and style changeovers</span>
-      <span className="ml-auto flex flex-wrap items-center gap-1.5 text-[12px]">
-        <span className="text-slate-500">Requested</span><b>{req}</b><span className="text-slate-300">|</span>
-        <span className="text-slate-500">In warehouse</span><b className="text-emerald-700">{wh}</b><span className="text-slate-300">|</span>
-        <span className="text-slate-500">Freed by changeover</span><b className="text-teal-700">{ch}</b><span className="text-slate-300">|</span>
-        <span className="text-slate-500">Short</span><b className="text-red-600">{req - wh - ch}</b>
-        <span className="text-slate-300">→</span><span className="font-semibold text-fuchsia-700">YAI</span>
-        {tot("idleUse") > 0 && <Chip k="borrow" n={tot("idleUse")} />}{tot("buy") > 0 && <Chip k="buy" n={tot("buy")} />}{tot("rent") > 0 && <Chip k="rent" n={tot("rent")} />}
-        {tot("borrowed") > 0 && <Chip k="borrowed" n={tot("borrowed")} />}{tot("ordered") > 0 && <Chip k="order" n={tot("ordered")} />}
-      </span>
-    </div>
-    <table className="w-full text-[12.5px]">
-      <thead><tr className="text-left text-[11px] uppercase tracking-wide text-slate-500 bg-slate-50"><th className="px-3 py-1.5 font-semibold">Machine type</th><th className="px-2 py-1.5 font-semibold text-right">Requested</th><th className="px-2 py-1.5 font-semibold text-right">In warehouse</th><th className="px-2 py-1.5 font-semibold text-right">Freed by changeover</th><th className="px-2 py-1.5 font-semibold text-right">Short</th><th className="px-3 py-1.5 font-semibold">YAI says</th><th className="px-3 py-1.5" /></tr></thead>
-      <tbody>{show.map(({ g, short }) => {
-        const buyRs = g.reqs.filter((r) => plan.alloc[r.id] && plan.alloc[r.id].kind === "buy"); const rentRs = g.reqs.filter((r) => plan.alloc[r.id] && plan.alloc[r.id].kind === "rent");
-        const why = (buyRs[0] && plan.alloc[buyRs[0].id].why) || (rentRs[0] && plan.alloc[rentRs[0].id].why) || "";
-        return <tr key={g.sub} className="border-t border-slate-100">
-          <td className="px-3 py-1"><span className="font-mono font-semibold text-slate-800">{typeShort(g.sub)}</span> <span className="text-slate-600">{(SUB[g.sub] || {}).en}</span></td>
-          <td className="px-2 py-1 text-right tabular-nums font-semibold">{g.reqs.length}</td>
-          <td className="px-2 py-1 text-right tabular-nums text-emerald-700">{g.picked}</td>
-          <td className="px-2 py-1 text-right tabular-nums text-teal-700">{g.change}</td>
-          <td className={"px-2 py-1 text-right tabular-nums font-bold " + (short > 0 ? "text-red-600" : "text-slate-400")}>{Math.max(0, short)}</td>
-          <td className="px-3 py-1"><span className="flex flex-wrap gap-1" title={why}>
-            {short <= 0 && <Chip k="wh" n={undefined} />}{g.idleUse > 0 && <Chip k="borrow" n={g.idleUse} />}{g.buy > 0 && <Chip k="buy" n={g.buy} />}{g.rent > 0 && <Chip k="rent" n={g.rent} />}
-            {g.borrowed > 0 && <Chip k="borrowed" n={g.borrowed} />}{g.ordered > 0 && <Chip k="order" n={g.ordered} />}
-            {g.buy > 0 && <span className="text-[11.5px] text-slate-500 self-center">{g.why === "lasting gap" ? "lasting gap" : g.why}</span>}
-            {!g.buy && g.rent > 0 && <span className="text-[11.5px] text-slate-500 self-center">{g.why}</span>}
-          </span></td>
-          <td className="px-3 py-1 text-right whitespace-nowrap">
-            {buyRs.length > 0 && <button onClick={() => onBuy(buyRs)} className="rounded border border-amber-400 px-1.5 py-0.5 text-[11.5px] font-semibold text-amber-800 hover:bg-amber-50 mr-1">Create PR (buy)</button>}
-            {rentRs.length > 0 && <button onClick={() => onRent(rentRs)} className="rounded border border-cyan-400 px-1.5 py-0.5 text-[11.5px] font-semibold text-cyan-800 hover:bg-cyan-50">Rent request</button>}
-          </td>
-        </tr>; })}
-        {!show.length && <tr><td colSpan={7} className="px-3 py-2 text-emerald-700 font-semibold">Every open request is covered from the warehouse or a changeover.</td></tr>}
-      </tbody>
-    </table>
-    {okRows.length > 0 && <button onClick={() => setAll(!all)} className="w-full border-t border-slate-100 px-3 py-1 text-left text-[12px] font-semibold text-[#2469df] hover:bg-slate-50">{all ? "Show short types only" : <><span>Show all machine types</span> <span>({rows.length})</span></>}</button>}
-  </Card>;
-}
-
 function StockCell({ r, a, onBorrow, onBuy, onRent, onUndo }) {
   const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
   if (!["Requested", "Mechanic Assigned"].includes(r.status)) return <span className="text-[12px] text-slate-500">{r.status === "Done" ? "On line" : "Moving"}</span>;
@@ -448,13 +399,13 @@ const isoDay = (t) => { const d = new Date(t); return d.getFullYear() + "-" + St
 
 export function MachineRequest() {
   const s = useYtm(); const mm = mmOf(s); const [toast, toastNode] = useToast();
-  const [tab, setTab] = useState("open"); const [sel, setSel] = useState(null); const [neu, setNeu] = useState(null); const [mech, setMech] = useState(MECH[0].id); const [pickNo, setPickNo] = useState("");
+  const [tab, setTab] = useState("open"); const [list, setList] = useState(false); const [sel, setSel] = useState(null); const [neu, setNeu] = useState(null); const [mech, setMech] = useState(MECH[0].id); const [pickNo, setPickNo] = useState("");
   const plan = useMemo(() => stockPlan(s, mm, today0()), [s, mm]);
   const rows = tab === "open" ? mm.mreqs.filter((r) => r.status !== "Done") : tab === "all" || tab === "byline" ? mm.mreqs : mm.mreqs.filter((r) => r.status === tab);
   const cur = sel ? mm.mreqs.find((r) => r.id === sel) : null;
   const spare = cur ? s.machines.filter((m) => m.sub === cur.sub && (m.building === "WH" || m.line === "Spare Area") && m.state === "Normal").slice(0, 30) : [];
   const acted = mm.mreqs.some((r) => r.src && ["Requested", "Mechanic Assigned"].includes(r.status));
-  const visitor = mm.mreqs.some((r) => r.visitor && r.status !== "Done");
+  const visitor = mm.mreqs.some((r) => r.visitor && r.status !== "Done") || !!(mm.plan && (Object.keys(mm.plan.dec || {}).length || (mm.plan.chat || []).length));
   const onBuy = (rs) => { const id = raiseFor(rs, "buy"); toast(`${id} raised — buy ${rs.length} × ${typeShort(rs[0].sub)} · see Purchase`); };
   const onRent = (rs) => { const id = raiseFor(rs, "rent"); toast(`${id} raised — rent ${rs.length} × ${typeShort(rs[0].sub)} · see Purchase`); };
   const step = (r) => {
@@ -466,12 +417,19 @@ export function MachineRequest() {
       actMM((x) => { const q = x.mreqs.find((y) => y.id === r.id); q.status = "Moved"; q.machine = no; }); toast(no + " moved to " + r.line + " " + r.station + " — layout updated"); setPickNo("");
     } else if (r.status === "Moved") { actMM((x) => { const q = x.mreqs.find((y) => y.id === r.id); q.status = "Done"; q.doneAt = Date.now(); }); toast("Line leader confirmed — request done"); setSel(null); }
   };
-  const resetDemo = () => { undoActions(null); actMM((x) => { x.mreqs = x.mreqs.filter((r) => !(r.visitor && ["Requested", "Mechanic Assigned"].includes(r.status))); }); toast("Demo reset — PRs, borrows and new requests from this page removed"); };
+  const resetDemo = () => { resetPlan(); undoActions(null); actMM((x) => { x.mreqs = x.mreqs.filter((r) => !(r.visitor && ["Requested", "Mechanic Assigned"].includes(r.status))); }); toast("Demo reset — decisions, PRs, borrows and new requests from this page removed"); };
   const cnt = (k) => mm.mreqs.filter((r) => r.status === k).length;
   const openNew = () => { const b = "A"; const line = "Line 1"; const sp = (mm.styles || {})[b + "|" + line] || {}; const st = [...new Set([...(STYLES[line] || []), sp.next].filter(Boolean))]; setNeu({ building: b, line, style: st[st.length > 1 ? 1 : 0] || "", need: sp.start ? isoDay(sp.start) : "", qty: {} }); };
   return <Page crumbs={[["Machine request"]]} title="Machine request" km="សំណើម៉ាស៊ីន" right={<div className="flex gap-2">{(acted || visitor) && <Btn onClick={resetDemo}>↺ Reset demo</Btn>}<Btn tone="orange" onClick={openNew}><Plus size={14} /> New request</Btn></div>}>
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">{FLOW.map((k, i) => <Stat key={k} label={(i + 1) + ". " + k} value={cnt(k)} tone={["amber", "blue", "slate", "green"][i]} />)}</div>
-    <StockStrip plan={plan} onBuy={onBuy} onRent={onRent} />
+    <MachinePlanView s={s} mm={mm} toast={toast} />
+    <Card pad={false} className="mb-3">
+      <button onClick={() => setList(!list)} className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-left hover:bg-slate-50">
+        <span className="font-bold text-[14px] text-slate-800">5 · Request list</span>
+        <span className="text-[12px] text-slate-500">every machine request with its station, mechanic and stock</span>
+        <span className="ml-auto flex flex-wrap gap-1.5 text-[12px]">{FLOW.map((k, i) => <span key={k} className={"rounded-md px-2 py-0.5 font-semibold " + ["bg-amber-100 text-amber-900", "bg-blue-100 text-blue-800", "bg-violet-100 text-violet-800", "bg-emerald-100 text-emerald-800"][i]}><span>{k}</span> {cnt(k)}</span>)}</span>
+        <span className="text-[12px] font-semibold text-[#2469df]">{list ? "Hide ▲" : "Show ▼"}</span>
+      </button>
+      {list && <div className="border-t border-slate-100 p-3">
     <Tabs at={tab} set={setTab} tabs={[["open", "Open", mm.mreqs.filter((r) => r.status !== "Done").length], ...FLOW.map((k) => [k, k, cnt(k)]), ["all", "All", mm.mreqs.length], ["byline", "By line & style", new Set(mm.mreqs.map((r) => r.building + r.line + r.style)).size]]} />
     {tab === "byline" ? <ByLineStyle mm={mm} plan={plan} /> : <DataTable name="machine-requests" rows={rows} onRow={(r) => setSel(r.id)} cols={[
       { key: "id", label: "Request No", render: (r) => <Mono v={r.id} /> }, { key: "at", label: "Requested", value: (r) => fmtT(r.at) },
@@ -482,6 +440,8 @@ export function MachineRequest() {
         onBorrow={() => { borrowFor(r, a); toast(`${a.no} borrowed from ${a.from} for ${r.line} ${r.station}`); }}
         onBuy={() => onBuy([r])} onRent={() => onRent([r])} onUndo={() => { undoActions([r.id]); toast("Undone"); }} />; } },
       { key: "status", label: "Status", render: (r) => <Pill v={r.status} /> }]} />}
+      </div>}
+    </Card>
     <Modal open={!!cur} onClose={() => setSel(null)} title={cur ? "Machine request " + cur.id : ""} foot={cur && cur.status !== "Done" ? <><Btn onClick={() => setSel(null)}>Close</Btn><Btn tone="green" onClick={() => step(cur)}>{cur.status === "Requested" ? "Assign mechanic" : cur.status === "Mechanic Assigned" ? "Machine moved" : "Confirm done"}</Btn></> : null}>
       {cur && <>
         <div className="flex items-center gap-1 mb-3 flex-wrap">{FLOW.map((k, i) => <React.Fragment key={k}><span className={"rounded-full px-2.5 py-1 text-[12px] font-semibold " + (FLOW.indexOf(cur.status) >= i ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500")}>{i + 1}. {k}</span>{i < 3 && <ArrowRight size={13} className="text-slate-400" />}</React.Fragment>)}</div>
@@ -590,7 +550,7 @@ export function SpareParts() {
 const PFLOW = ["PR Raised", "Approved", "PO Issued", "Received"];
 export function Purchase() {
   const s = useYtm(); const mm = mmOf(s); const [toast, toastNode] = useToast();
-  const [tab, setTab] = useState("open"); const [sel, setSel] = useState(null); const [neu, setNeu] = useState(null);
+  const [tab, setTab] = useState("open"); const [list, setList] = useState(false); const [sel, setSel] = useState(null); const [neu, setNeu] = useState(null);
   const rows = tab === "open" ? mm.prs.filter((p) => !["Received", "Rejected"].includes(p.status)) : tab === "all" ? mm.prs : mm.prs.filter((p) => p.status === tab);
   const cur = sel ? mm.prs.find((p) => p.id === sel) : null;
   const mtypes = SUBTYPES.filter((x) => x.type === "SG");
