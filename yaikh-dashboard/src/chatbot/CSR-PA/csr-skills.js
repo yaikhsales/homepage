@@ -74,6 +74,8 @@ const C = "/compliance";
 const IDX = { km: 0, zh: 1, vi: 2, tl: 3, ms: 4 };
 const TEMP = ["សីតុណ្ហភាព", "温度", "Nhiệt độ", "Temperatura", "Suhu"];
 const word = (L, x) => (L in IDX ? (x === "Temperature" ? TEMP : ESG_WORDS[x] || [])[IDX[L]] || x : x);
+// "Bldg A — Sewing hall A" in the person's language, as the pages show it
+const placeIn = (L, z) => String(z || "").split(" — ").map((x) => word(L, x)).join(" — ");
 const reading = (L, k, v) => `${word(L, PARAMS[k][0])} ${show(k, v)} ${PARAMS[k][1]}`.trim();
 // the outlet sample in one line: the legal check and the voluntary ZDHC check, always both
 const overList = (L, s, list) => (list.length ? ` (${list.map((k) => reading(L, k, s[k])).join(", ")})` : "");
@@ -198,20 +200,20 @@ const SK = {
   async energy(L) {
     const v = await view("energy-source");
     if (!v) return null;
-    const rows = (v.rows || []).map((r) => `${r.source} · ${num(r.kwh_day)} · ${num(r.kwh_month)} kWh · ${r.share}%`);
+    const rows = (v.rows || []).map((r) => `${word(L, r.source)} · ${num(r.kwh_day)} · ${num(r.kwh_month)} kWh · ${r.share}%`);
     return { text: `⚡ **${tr(L, "enTitle", { d: dayOf(v), m: num(S(v, "Main meter kWh")), g: num(S(v, "Grid kWh")), s: num(S(v, "Solar kWh")), sh: S(v, "Solar share"), gen: num(S(v, "Generator kWh")), mtd: num(S(v, "Month to date kWh")) })}**\n${tr(L, "enBy")}:\n${bullets(L, rows)}`, fn: "Sustainability/ESG · Energy", path: "/esg?tab=energy" };
   },
   async solar(L) {
     const v = await view("energy-source");
     if (!v) return null;
-    const sol = (v.rows || []).filter((r) => /solar/i.test(r.source)).map((r) => `${r.source} · ${num(r.kwh_day)} kWh · ${num(r.kwh_month)} kWh`);
+    const sol = (v.rows || []).filter((r) => /solar/i.test(r.source)).map((r) => `${word(L, r.source)} · ${num(r.kwh_day)} kWh · ${num(r.kwh_month)} kWh`);
     return { text: `☀️ **${tr(L, "solarTitle", { d: dayOf(v), s: num(S(v, "Solar kWh")), sh: S(v, "Solar share"), m: num(S(v, "Main meter kWh")), g: num(S(v, "Grid kWh")) })}**${sol.length ? `\n${bullets(L, sol)}` : ""}`, fn: "Solar Dashboard", path: "/energy/solar-dashboard" };
   },
   async meters(L) {
     const v = await view("energy-meters");
     if (!v) return null;
-    const imb = [...(v.rows || [])].sort((a, b) => (b.imbalance_pct || 0) - (a.imbalance_pct || 0)).slice(0, 4).map((r) => `${r.meter} · ${r.area} · ${num(r.kwh_total)} kWh · ${r.imbalance_pct}%`);
-    return { text: `📟 **${tr(L, "meterTitle", { n: S(v, "Meters"), k: num(S(v, "kWh (all meters)")), imb: S(v, "Highest phase imbalance") })}**\n${tr(L, "meterTop", { x: S(v, "Largest meter") })}\n${tr(L, "meterImb")}:\n${bullets(L, imb)}`, fn: "Meters", path: "/energy/meters" };
+    const imb = [...(v.rows || [])].sort((a, b) => (b.imbalance_pct || 0) - (a.imbalance_pct || 0)).slice(0, 4).map((r) => `${r.meter} · ${placeIn(L, r.area)} · ${num(r.kwh_total)} kWh · ${r.imbalance_pct}%`);
+    return { text: `📟 **${tr(L, "meterTitle", { n: S(v, "Meters"), k: num(S(v, "kWh (all meters)")), imb: S(v, "Highest phase imbalance") })}**\n${tr(L, "meterTop", { x: String(S(v, "Largest meter") || "—").replace(/ — (.+?)( \([\d,.]+ kWh\))?$/, (_, a, b) => ` — ${placeIn(L, a)}${b || ""}`) })}\n${tr(L, "meterImb")}:\n${bullets(L, imb)}`, fn: "Meters", path: "/energy/meters" };
   },
   async boards(L) {
     const v = await view("switch-boards");
@@ -228,20 +230,21 @@ const SK = {
     const keyOf = { "CO₂": "co2", "PM2.5": "pm25", PM10: "pm10", TVOC: "tvoc", Temperature: "temp", Humidity: "rh", "CH₂O": "ch2o" };
     const zones = new Map();
     (v.rows || []).filter((r) => r.over).forEach((r) => {
-      const k = keyOf[r.over]; const l = lim[k];
-      const txt = `${r.over} ${r[k] ?? "—"}${l ? ` (limit ${l.limit} ${l.unit})` : ""}`;
-      zones.set(r.zone, [...new Set([...(zones.get(r.zone) || []), txt])]);
+      // a device can be over two limits at once ("PM10, Humidity"): one figure for each
+      const txt = String(r.over).split(", ").map((x) => { const k = keyOf[x], l = lim[k]; return `${word(L, x)} ${r[k] ?? "—"}${l ? ` (${tr(L, "wwLimit")} ${l.limit} ${l.unit})` : ""}`; });
+      zones.set(r.zone, [...new Set([...(zones.get(r.zone) || []), ...txt])]);
     });
-    const zl = [...zones.entries()].map(([z, xs]) => `${z} · ${xs.join(" · ")}`);
-    const off = (v.rows || []).filter((r) => r.status !== "online").map((r) => `${r.device} · ${r.zone}${r.offline_since ? ` · ${r.offline_since}` : ""}`);
+    const zl = [...zones.entries()].map(([z, xs]) => `${placeIn(L, z)} · ${xs.join(" · ")}`);
+    const off = (v.rows || []).filter((r) => r.status !== "online").map((r) => `${r.device} · ${placeIn(L, r.zone)}${r.offline_since ? ` · ${r.offline_since}` : ""}`);
     return { text: `🌬️ **${tr(L, "airTitle", { dev: S(v, "Devices"), on: S(v, "Online"), off: S(v, "Offline"), z: S(v, "Zones over a limit") })}**\n\n${tr(L, "airZones")}:\n${bullets(L, zl)}\n\n${tr(L, "airOff")}:\n${bullets(L, off)}`, fn: "Sustainability/ESG · Air", path: "/esg?tab=air" };
   },
   async water(L) {
     const v = await view("water-meters");
     if (!v) return null;
     const s = await lastSample();
-    const rows = (v.rows || []).map((r) => `${r.name} · ${r.direction} · ${num(r.m3_day, 1)} m³`);
-    return { text: `💧 **${tr(L, "waterTitle", { d: dayOf(v), i: num(S(v, "Intake m³ (in)"), 1), u: num(S(v, "Metered use m³ (out)"), 1), l: num(S(v, "Losses m³"), 1), o: num(S(v, "Discharge m³"), 1), p: S(v, "Discharge permit m³/day") })}**\n${tr(L, "waterSample", { x: s ? `${s.date} — ${verdicts(L, s)}` : S(v, "Last outlet sample") })}\n${tr(L, "waterBy")}:\n${bullets(L, rows, 9)}`, fn: "Water", path: "/water/overview" };
+    const line = (r) => `${word(L, r.name)} · ${num(r.m3_day, 1)} m³`, out = (r) => r.direction !== "in";
+    const group = (label, f) => `${word(L, label)}:\n${bullets(L, (v.rows || []).filter(f).map(line), 9)}`;
+    return { text: `💧 **${tr(L, "waterTitle", { d: dayOf(v), i: num(S(v, "Intake m³ (in)"), 1), u: num(S(v, "Metered use m³ (out)"), 1), l: num(S(v, "Losses m³"), 1), o: num(S(v, "Discharge m³"), 1), p: S(v, "Discharge permit m³/day") })}**\n${tr(L, "waterSample", { x: s ? `${s.date} — ${verdicts(L, s)}` : S(v, "Last outlet sample") })}\n\n${group("Intake by source", (r) => !out(r))}\n${group("Use by area", (r) => out(r) && r.category !== "discharge")}\n${group("Discharge", (r) => r.category === "discharge")}`, fn: "Water", path: "/water/overview" };
   },
   async wastewater(L) {
     const { sample: s, balance: b, sludge } = await plantFacts();
@@ -260,14 +263,14 @@ const SK = {
   async waste(L) {
     const v = await view("waste-daily");
     if (!v) return null;
-    const by = ((v.tables || []).find((x) => x.key === "by_type")?.rows || []).map((r) => `${r.sub_category} (${r.main_category}) · ${num(r.kg)} kg`);
+    const by = ((v.tables || []).find((x) => x.key === "by_type")?.rows || []).map((r) => `${word(L, r.sub_category)} (${word(L, r.main_category)}) · ${num(r.kg)} kg`);
     const dir = String(S(v, "Trend (last 7 vs previous 7 days)") || v.trend?.direction || "");
     return { text: `♻️ **${tr(L, "wasteTitle", { from: v.from, to: v.to, k: num(S(v, "Total kg")), days: S(v, "Days tracked"), a: num(S(v, "Average kg a day")), dp: num(S(v, "Direct production kg")), gn: num(S(v, "General kg")), tr: tr(L, /up/.test(dir) ? "up" : /down/.test(dir) ? "down" : "flat") })}**\n${tr(L, "wasteBy")}:\n${bullets(L, by, 8)}`, fn: "Sustainability/ESG · Waste", path: "/esg?tab=waste" };
   },
   async chemical(L) {
     const v = await view("chemical");
     if (!v) return null;
-    const miss = (v.rows || []).filter((r) => r.eco_passport === "no").map((r) => `${r.item} · ${r.used_for} · ${r.vendor}`);
+    const miss = (v.rows || []).filter((r) => r.eco_passport === "no").map((r) => `${r.item} · ${word(L, r.used_for)} · ${r.vendor}`);
     const vend = [...new Map((v.rows || []).filter((r) => r.vendor_status && r.vendor_status !== "qualified").map((r) => [r.vendor, `${r.vendor} · ${word(L, r.vendor_status)}`])).values()];
     return { text: `🧪 **${tr(L, "chemTitle", { n: S(v, "Chemicals"), p: S(v, "Production chemicals"), m: S(v, "Eco-passport missing"), low: S(v, "Low stock"), v: S(v, "Vendors not fully qualified") })}**\n\n${tr(L, "chemMissing")}:\n${bullets(L, miss)}\n\n${tr(L, "chemVendor")}:\n${bullets(L, vend)}`, fn: "Sustainability/ESG · Chemical", path: "/esg?tab=chemical" };
   },
@@ -407,7 +410,7 @@ async function allFacts() {
 }
 
 const EXACT = new Set(["wastewater", "waterSensors", "devices", "chemical", ...ENV_KEYS]);
-const WORDED = new Set(["chemical", ...ENV_KEYS]); // every label is translated already: a word-by-word pass would only mix languages in the product names
+const WORDED = new Set(["water", "air", "waste", "energy", "solar", "meters", "chemical", ...ENV_KEYS]); // every label is translated already: a word-by-word pass would only mix languages in the product names
 /** Answer one CSR PA message. Returns { text, source }, or null for greetings / tasks (the shared PA path answers). */
 // opts (Big Brain, records-first.js): skillOnly = null when no skill fits; onFast(text) = our template before the M4 words it.
 export async function csrPaAnswer(message, history = [], uiLang = "en", opts = {}) {
