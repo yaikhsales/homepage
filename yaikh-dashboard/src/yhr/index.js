@@ -35,6 +35,7 @@ import {
   GraduationCap,
   ReceiptText,
   ClockPlus,
+  Scale,
 } from "lucide-react";
 import GeneralAIAgent from "../general-ag";
 import BotModules from "../chatbot/bot-modules";
@@ -61,6 +62,7 @@ const YHR_ICONS = {
   NSSF: ShieldPlus,                  // social security cover
   "Visa and Work Permit": BookUser,  // passport
   "OT Management": ClockPlus,        // overtime requests, actuals, cost, Labour Law checks
+  "HR Compliance Hub": Scale,        // ministry links, legal documents, deadlines, expiry tracker
   Canteen: CookingPot,
 };
 
@@ -230,6 +232,12 @@ const YHR = ({ onBack }) => {
       title: "LACMS",
       color: "bg-gradient-to-br from-sky-500 to-sky-600",
       shadow: "shadow-sky-200",
+    },
+    // HR Compliance Hub (Gamini 12-23): ministry links, legal documents, deadline calendar, expiry tracker (prototype, sample data).
+    {
+      title: "HR Compliance Hub",
+      color: "bg-gradient-to-br from-green-500 to-lime-500",
+      shadow: "shadow-lime-200",
     },
   ];
 
@@ -409,6 +417,7 @@ const YHR = ({ onBack }) => {
                                 "/dashboard/visa-work-permit",
                               "Leave Management": "/dashboard/hr-leave-management",
                               "OT Management": "/dashboard/hr-ot-management",
+                              "HR Compliance Hub": "/dashboard/hr-compliance-hub",
                             };
 
                             // Government portals open their agents (Gamini 12-16).

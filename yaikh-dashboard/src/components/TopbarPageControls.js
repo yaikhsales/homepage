@@ -13,7 +13,7 @@ import { learn, upTarget } from "./navUp";
 import { openCover } from "./ExperienceCover";
 import { ArrowLeft, Video } from "lucide-react";
 
-const YHR_CHILDREN = ["hr-leave", "hr-leave-management", "hr-ot-management", "my-resignation", "my-attendance", "attendance-hub", "checklist-attendance", "recruitment", "interview", "onboarding", "benefit-profile", "payroll", "payroll-bill", "visa-work-permit", "canteen", "nssf",
+const YHR_CHILDREN = ["hr-leave", "hr-leave-management", "hr-ot-management", "hr-compliance-hub", "my-resignation", "my-attendance", "attendance-hub", "checklist-attendance", "recruitment", "interview", "onboarding", "benefit-profile", "payroll", "payroll-bill", "visa-work-permit", "canteen", "nssf",
   "hr-settings", "tax-on-salary", "monthly-salary", "weekly-incentive", "permit-management", "permit-fee", "resign-payment", "hr-resign", "hr-benefit-deduction", "hr-perf-eval", "hr-idcards", "hr-reports", "hr-training", "hr-calendar", "gov-agent", "my-payslip", "my-team", "hr"];
 const PR_CHILDREN = ["purchase-requisition-form", "verify-pr", "approval-pr", "pay-pr", "show-list-request", "master-list", "my-confirm-received"];
 

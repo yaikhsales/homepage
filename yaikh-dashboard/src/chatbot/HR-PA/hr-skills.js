@@ -352,6 +352,25 @@ async function benefitSkill(c, p) {
   return { text, fn: "Benefit Profile", link: openLink("/benefit-profile", "Benefit Profile") };
 }
 
+/* HR Compliance Hub (prototype, sample data): deadlines due / overdue and document expiries at 90 / 60 / 30 days. */
+async function complianceHubSkill(c) {
+  const j = await getJ("/api/hr-compliance-hub");
+  if (!j?.ok) return null;
+  const today = j.today || c.today;
+  const dl = (j.items || []).filter((r) => r.kind === "deadline" && !r.done).map((r) => ({ ...r, n: daysBetween(today, r.due) })).sort((a, b) => a.n - b.n);
+  const ex = (j.items || []).filter((r) => r.kind === "expiry").map((r) => ({ ...r, n: daysBetween(today, r.expiry) })).sort((a, b) => a.n - b.n);
+  const TYPE = { passport: "passport", visa: "visa", work_permit: "work permit", contract: "contract" };
+  const over = dl.filter((d) => d.n < 0), soon = dl.filter((d) => d.n >= 0 && d.n <= 30);
+  const expired = ex.filter((e) => e.n < 0), in90 = ex.filter((e) => e.n >= 0 && e.n <= 90);
+  const text = `⚖️ HR Compliance Hub (sample data)\n\n` +
+    `Deadlines: ${over.length} overdue · ${soon.length} due within 30 days\n` +
+    list([...over, ...soon].map((d) => `• ${d.title} · ${d.system} · ${dShort(d.due)} · ${d.n < 0 ? `${-d.n} days overdue` : `${d.n} days left`}`), 6) +
+    `\n\nDocument expiry: ${expired.length} expired · ${in90.length} within 90 days\n` +
+    list([...expired, ...in90].map((e) => `• ${e.employee_name} · ${TYPE[e.doc_type] || e.doc_type} · ${dShort(e.expiry)} · ${e.n < 0 ? `expired ${-e.n} days ago` : `${e.n} days left`}`), 8) +
+    `\n\n(Prototype: sample records, not real laws or official deadlines.)`;
+  return { text, fn: "HR Compliance Hub", link: openLink("/hr-compliance-hub", "HR Compliance Hub") };
+}
+
 async function govSkill(c, portal) {
   const j = await getJ(`/api/gov-agents?portal=${portal}`);
   if (!j) return null;
@@ -475,6 +494,8 @@ const W = {
   otPermit: /ot permit|overtime permit/,
   perf: /evaluat|appraisal|performance|\brating|វាយតម្លៃ|考核|绩效|đánh giá|pagsusuri|penilaian/,
   benefit: /benefit|entitle|allowance|អត្ថប្រយោជន៍|福利|phúc lợi|benepisyo|faedah|elaun/,
+  hch: /compliance hub|hr compliance|legal doc|deadline|expiry tracker|sicms|កាលកំណត់|截止|hạn chót|tarikh akhir/,
+  hchWeak: /due soon|overdue|expir|ផុតកំណត់|到期|hết hạn|tamat tempoh/,
   fwcms: /fwcms|foreign work(er|force)|\bquota\b|ពលករបរទេស|外籍劳工/,
   lacms: /lacms|self-declaration/,
   payrollRuns: /payroll (management|run|batch|status|approv)|generate payroll|payroll batch/,
@@ -537,6 +558,7 @@ export async function routeSkill(raw, ctx = {}) {
   }
   if (W.team.test(t)) return run("my-team", () => myTeamSkill(c, v.me));
   if (W.resignPay.test(t) || W.otPermit.test(t)) return null;
+  if (W.hch.test(t) || (W.hchWeak.test(t) && !/visa|passport|permit|contract|evaluat|payroll|payslip|salary|leave|probation|nssf/.test(t))) return run("compliance-hub", () => complianceHubSkill(c));
   if (W.fwcms.test(t)) return run("fwcms", () => govSkill(c, "fwcms"));
   if (W.lacms.test(t)) return run("lacms", () => govSkill(c, "lacms"));
   if (W.nssf.test(t)) return run("nssf", () => nssfSkill(c));
@@ -562,4 +584,4 @@ export async function routeSkill(raw, ctx = {}) {
   return null;
 }
 
-export const SKILL_HELP = "I answer from every HR function: headcount, a person's profile, contracts (Probation / Intern / FDC / UDC), resignations, recruitment, ID cards, NSSF, attendance (late / early / absent by line), the review center, OT, leave and balances, training gaps, evaluations, benefits by contract type, visas, FWCMS / LACMS, payroll, payroll bills, incentive, permits, resign payments, TOS, HR reports (turnover), the HR Calendar and shifts.";
+export const SKILL_HELP = "I answer from every HR function: headcount, a person's profile, contracts (Probation / Intern / FDC / UDC), resignations, recruitment, ID cards, NSSF, attendance (late / early / absent by line), the review center, OT, leave and balances, training gaps, evaluations, benefits by contract type, visas, FWCMS / LACMS, payroll, payroll bills, incentive, permits, resign payments, TOS, HR reports (turnover), the HR Calendar and shifts, and the HR Compliance Hub (deadlines, document expiry).";
