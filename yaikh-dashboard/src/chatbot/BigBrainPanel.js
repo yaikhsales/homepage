@@ -6,7 +6,7 @@ import StillThinking from "./StillThinking";
 import { getPaPageContext } from "./page-context";
 import { snapshot as recordsSnapshot } from "./yai-general";
 import { langOf6, untranslated } from "./pa-skill-kit";
-import { recordsAnswer } from "./records-first";
+import { recordsAnswer, attentionNote } from "./records-first";
 
 /* Compact green Big Brain panel — drives the dashboard pages (Management
  * Dashboard / System Analysis / SOP) as a pop-up, not a full-screen takeover.
@@ -153,6 +153,7 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
       const ql = { km: "km", kh: "km", zh: "zh", ch: "zh" }[L] || langOf6(text);
       const snapId = ql === "km" || ql === "zh" ? `snap-${Date.now()}` : null;
       let shown = false;
+      const noteP = attentionNote(text, L).catch(() => "");
       const bossP = generateBossResponse(text, history, "", { lang: L, page: ctx.page || page, facts, meta: true });
       const snapP = snapId ? recordsSnapshot(ql).catch(() => null) : null;
       if (snapP) {
@@ -165,7 +166,7 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
         if (r2) { setMessages((prev) => [...prev.filter((m) => m.id !== snapId || !snapId), { from: "bot", text: r2.text }]); return; }
       }
       // never replace the snapshot with the busy line or an untranslated (English) answer to a km/zh question
-      let reply = res && !(shown && (res.fallback || untranslated(res.answer, ql))) ? res.answer : null;
+      let reply = res && !(shown && (res.fallback || untranslated(res.answer, ql))) ? `${res.answer}${await noteP}` : null;
       // snapshot was late (>3 s) and Big Brain came back busy / in English: wait a little longer for our translated records
       if (snapP && !shown && (!res || res.fallback || untranslated(res && res.answer, ql))) {
         const late = await Promise.race([snapP, new Promise((r) => setTimeout(() => r(null), 10000))]);

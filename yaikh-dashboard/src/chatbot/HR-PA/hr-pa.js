@@ -14,6 +14,7 @@ import { routeSkill, SKILL_HELP } from "./hr-skills";
 import { isLawQuestion, lawListError } from "./legal-docs-skill";
 import { openLink, localizeLabels, linksIn, missedReads, readsNote, answerLang } from "../pa-skill-kit";
 import { m4Words, generalReply } from "../m4-gate";
+import { healthDecline } from "./health-guard";
 
 // every read capped at 8 s: one slow API must never leave the PA on "Still thinking" (2026-12-22)
 const get = (u) => { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000); return fetch(u, { signal: ctl.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null).finally(() => clearTimeout(tm)); };
@@ -451,6 +452,8 @@ async function hrAnswer(message, history = [], uiLang = "en", opts = {}) { // op
   const t = raw.toLowerCase();
   // The question's own language wins (EN · KM · ZH · VI · TL · MS); otherwise the PA's language switch (kh / ch).
   const lang = answerLang(message, uiLang);
+  const health = await healthDecline(raw, lang); // every role; a person's health is never answered here
+  if (health) return health;
   const page = getPaPageContext();
   const d = await loadLight();
   const ym = monthOf(t, d.today, page.month);

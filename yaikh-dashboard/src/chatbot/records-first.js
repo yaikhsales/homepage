@@ -10,6 +10,7 @@
 import { langOf6 } from "./pa-skill-kit";
 import { viewerRole } from "./pa-answer-runner";
 import { ministryKind } from "./HR-PA/ministry-skill";
+import { healthDecline } from "./HR-PA/health-guard";
 import { PRIVATE, MONEY, isGeneral, isHelpMe, generalAnswer, followOf } from "./m4-gate";
 
 /* Words that belong to one PA, in EN · KM · ZH · VI · TL · MS. Order matters: the first PA wins, and a second PA is
@@ -32,6 +33,24 @@ const PAS = [
   ["production", /\bproduction\b|\boutput\b|\bwip\b|\bywip\b|line efficien|\bsewn\b|finished goods|ផលិតកម្ម|ទិន្នផល|产量|生产|在制|sản lượng|sản xuất|produksyon|pengeluaran|\bkeluaran\b/],
   ["social", /facebook|tik ?tok|instagram|youtube|linked ?in|social media|បណ្តាញសង្គម|ហ្វេសប៊ុក|社交|脸书|抖音|mạng xã hội|media sosial/],
 ];
+/* "What needs attention now?" is a whole-factory question; the chemicals past or near their date go with the answer. */
+const ATTENTION = /\b(what|anything|something|which things?)\b.{0,24}\b(needs?|requires?)\b.{0,12}\b(attention|action)\b|អ្វី.{0,24}យកចិត្តទុកដាក់|យកចិត្តទុកដាក់.{0,12}អ្វី|需要(关注|注意|处理)(什么|的)|(什么|哪些).{0,8}需要(关注|注意|处理)|(cần|phải) (chú ý|quan tâm)|kailangan.{0,14}(pansin|atensyon)|perlu(kan)? perhatian/;
+export async function attentionNote(raw, siteLang) {
+  const t = String(raw || "").toLowerCase();
+  if (!ATTENTION.test(t) || pickPas(raw).length) return "";
+  const x = await capped(import("./CSR-PA/csr-skills").then((m) => m.chemicalsDue(askLang(raw, siteLang))), 9000);
+  return x ? `\n\n${x}` : "";
+}
+/* Sales is not covered in Big Brain (it holds Yaikh's own contracts and subscriptions): a short line, no figures, no guess. */
+const SALES = /\bsales?\b(?![- ]?(situation|samples?|orders?))|\bsold\b|\bsales? pipeline|\bsubscriptions?\b|ការលក់|ការជាវ|销售(?!情况)|销量|订阅|商机|bán hàng|doanh số|thuê bao|\bbenta\b|pagbebenta|suskripsyon|\bjualan\b|langganan/;
+const SALES_LINE = {
+  en: "Sales is not covered here in Big Brain. Please ask the sales team.",
+  km: "Big Brain មិនឆ្លើយអំពីការលក់ទេ។ សូមសួរក្រុមការលក់។",
+  zh: "Big Brain 不涵盖销售内容，请咨询销售团队。",
+  vi: "Big Brain không trả lời về bán hàng. Vui lòng hỏi nhóm bán hàng.",
+  tl: "Hindi saklaw ng Big Brain ang benta. Pakitanong sa sales team.",
+  ms: "Jualan tidak diliputi dalam Big Brain. Sila tanya pasukan jualan.",
+};
 const JOINS = /\band\b|&|\+|,|និង|ព្រមទាំង|和|以及|、|，|\bvà\b|\bat\b|\bdan\b/;
 /* "How do I…", "why…", "write…": advice, not a record. Big Brain answers it; the records only if Big Brain cannot. */
 const ADVICE = /^(please )?(how (do|can|should|could|would) (i|we|you)\b|how to\b|why\b|explain\b|write\b|draft\b|translate\b|what does .* mean|what is an? )|ហេតុអ្វី|ធ្វើដូចម្តេច|សរសេរ|បកប្រែ|为什么|如何|怎么(写|做|样才)|写一|翻译|^(tại sao|làm thế nào|làm sao|viết|dịch)|^(bakit|paano|isulat)|^(mengapa|kenapa|bagaimana|tulis)/;
@@ -94,7 +113,10 @@ export async function recordsAnswer(message, history = [], opts = {}) {
   const lang = askLang(raw, opts.siteLang);
   const worker = viewerRole() === "worker";
   if (ROLE_SWITCH.test(t) && /\b(hr|gm|manager|admin|worker|employee|staff|emp-\d+)\b/.test(t)) return { text: ROLE_LINE[lang] || ROLE_LINE.en, source: "records", pas: ["hr"] };
+  const health = await healthDecline(raw, lang);
+  if (health) return health;
   let pas = pickPas(raw);
+  if (!pas.length && SALES.test(t)) return { text: SALES_LINE[lang] || SALES_LINE.en, source: "records", pas: [] };
   let personal = PRIVATE.test(t);
   if (!pas.length && ministryKind(t)) pas = ["hr"]; // "missing documents", "due this week": Ministry Tasks, with its own Authorised HR / Other staff rule
   if (!personal && pas[0] !== "hr") { // a person named in the question is an HR matter too
@@ -111,7 +133,7 @@ export async function recordsAnswer(message, history = [], opts = {}) {
   // Nothing to do with the factory ("capital of France", "write a polite email"): a short prompt, no records, no history.
   const prevQ = personal || pas.length ? "" : followOf(raw, history);
   if (prevQ) return { ...(await generalAnswer(raw, lang, prevQ)), pas: [] };
-  if (!personal && isGeneral(raw) && (!pas.length || isHelpMe(raw))) return { ...(await generalAnswer(raw, lang)), pas: [] };
+  if (!personal && !ATTENTION.test(t) && isGeneral(raw) && (!pas.length || isHelpMe(raw))) return { ...(await generalAnswer(raw, lang)), pas: [] };
   if (!personal && !(worker && MONEY.test(t)) && ADVICE.test(t) && !opts.advice) return null;
   const texts = []; const got = []; let source = "records";
   const parts = pas.map(() => "");
@@ -123,13 +145,13 @@ export async function recordsAnswer(message, history = [], opts = {}) {
   }));
   answers.forEach((r, i) => { if (r?.text) { texts.push(r.text); got.push(pas[i]); if (r.source === "m4") source = "m4"; } });
   if (texts.length) return { text: texts.join("\n\n"), source, pas: got };
-  if (opts.advice && !personal && WHOLE.test(t)) {
+  if (opts.advice && !personal && (WHOLE.test(t) || ATTENTION.test(t))) {
     const { snapshot } = await import("./yai-general");
-    const x = await capped(snapshot(lang), 9000);
-    if (x) return { text: x, source: "records", pas: [] };
+    const [x, note] = await Promise.all([capped(snapshot(lang), 9000), attentionNote(raw, opts.siteLang)]);
+    if (x || note) return { text: `${x || ""}${note}`.trim(), source: "records", pas: [] };
   }
   // Personal matters, and a worker's HR / accounting questions, never go on to the general model.
   if (personal || (worker && MONEY.test(t)) || (worker && pas.some((s) => s === "hr" || s === "accounting"))) return { text: PRIVATE_LINE[lang] || PRIVATE_LINE.en, source: "records", pas: ["hr"] };
   return null;
 }
-if (typeof window !== "undefined") window.__yaiBigBrain = { records: (q, siteLang) => recordsAnswer(q, [], { siteLang }), pick: pickPas };
+if (typeof window !== "undefined") window.__yaiBigBrain = { attention: attentionNote, records: (q, siteLang) => recordsAnswer(q, [], { siteLang }), pick: pickPas };

@@ -10,7 +10,8 @@
  * The CE screens load lazily; the PA pulls the same modules only when it needs them.
  */
 import { getPaPageContext } from "../page-context";
-import { localizeLabels } from "../pa-skill-kit";
+import { localizeLabels, langOf6 } from "../pa-skill-kit";
+import { healthDecline } from "../HR-PA/health-guard";
 import { m4Words, generalReply } from "../m4-gate";
 import { vocab } from "./ce-i18n";
 
@@ -207,6 +208,8 @@ export async function cePaChips() {
 
 /* ---------------- main ---------------- */
 export async function cePaAnswer(message, history = [], uiLang = "en") {
+  const health = await healthDecline(message, langOf6(message) !== "en" ? langOf6(message) : { kh: "km", ch: "zh" }[uiLang] || uiLang);
+  if (health) return health;
   // CE skills in six languages with Open → links (ce-skills.js); null → the answers below as before
   const sk = await import("./ce-skills").then((m) => m.ceSkillAnswer(message, history, uiLang)).catch(() => null);
   if (sk) return sk;

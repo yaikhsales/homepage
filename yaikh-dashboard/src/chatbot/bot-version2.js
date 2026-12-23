@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { generateGeminiResponse, generateChatResponse, generateBossOrChat, shouldUseGemini, askBossQuery } from "./gemini-api";
 import { snapshot as recordsSnapshot } from "./yai-general";
-import { recordsAnswer, pickPas, askLang } from "./records-first";
+import { recordsAnswer, attentionNote, pickPas, askLang } from "./records-first";
 import { langOf6, untranslated } from "./pa-skill-kit";
 import { KHMER_NEW_YEAR } from "../thems";
 import { useKhmerTTS } from "./useKhmerTTS";
@@ -1201,6 +1201,7 @@ const BotVersion2 = ({
     const putRec = (text, pas) => setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", id: asking, text: String(text).replace(/</g, "&lt;"), paChips: (pas || []).filter((s) => PA_LABEL[s]) } : m)));
     const rec = await recordsAnswer(q, messages, { siteLang: appL, onFast: putRec, visitor }).catch(() => null);
     if (rec) { putRec(rec.text, rec.pas); return; }
+    const noteP = attentionNote(q, appL).catch(() => "");
     const resP = askBossQuery(q);
     let snapShown = false;
     const snapP = ql === "km" || ql === "zh" ? recordsSnapshot(ql).catch(() => null) : null;
@@ -1221,7 +1222,8 @@ const BotVersion2 = ({
     }
     if (res) {
       const chips = (res.routed_to || []).filter((s) => PA_LABEL[s]);
-      setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", text: res.answer, paChips: chips } : m)));
+      const note = await noteP;
+      setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", text: `${res.answer}${note}`, paChips: chips } : m)));
       return;
     }
     setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", text: m4BusyLine(ql) } : m))); // an earlier question is still being answered: no second job

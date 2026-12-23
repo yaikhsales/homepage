@@ -462,5 +462,11 @@ export async function csrPaAnswer(message, history = [], uiLang = "en", opts = {
   return { text: `${tr(lang, "freeNote")}\n\n${o.text}\n\n${e.text}${linkOf(lang, "Compliance Overview", `${C}/overview`)}`, source: "template" };
 }
 
+/** Expired and soon expiring chemicals, for Big Brain's "What needs attention now?": the CSR PA's own answer without the later dates. "" when there are none. */
+export async function chemicalsDue(lang) {
+  const t0 = Date.now(), x = await SK.chemExpiry(lang, "").catch(() => null), top = String(x?.text || "").split("\n\n")[0];
+  return /🔴|🟠/.test(top) ? readLine(oldestReadSince(t0), lang) + top : "";
+}
+
 /* Test hook (read-only): the CSR PA question set runs through the same answer path as the chat. */
 if (typeof window !== "undefined") window.__yaiCsrPa = { ask: (q, uiLang = "en") => csrPaAnswer(q, [], uiLang), route: (q) => csrRoute(q, csrLang(q, "en")) };

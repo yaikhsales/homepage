@@ -7,8 +7,9 @@
  *    (/api/m1/pa/query facts path → Yai Cloud ask → Gemma / Apple). No outside AI. All data is fake demo data.
  * The HR PA has its own, deeper version (HR-PA/hr-pa.js); the Sales PA answers from sales-pa.js. */
 import { getPaPageContext } from "./page-context";
-import { localizeLabels, missedReads, readsNote, answerLang } from "./pa-skill-kit";
+import { localizeLabels, missedReads, readsNote, answerLang, langOf6 } from "./pa-skill-kit";
 import { m4Words, generalReply } from "./m4-gate";
+import { healthDecline } from "./HR-PA/health-guard";
 import { isGreetingText, greetingReply } from "./PaGreeting";
 import { lowStockProducts, healthyStockProducts } from "../y-shop/y-shop-data";
 import { csrPaAnswer } from "./CSR-PA/csr-skills";
@@ -297,6 +298,7 @@ async function liveAnswer(slug, message, history = [], uiLang = "en", opts = {})
   const t = raw.toLowerCase();
   const lang = langOf(raw) !== "en" ? langOf(raw) : uiLang === "kh" ? "km" : uiLang === "ch" ? "zh" : "en"; // script first, then the PA's language switch
   if (isGreetingText(raw)) return { text: greetingReply(slug, PA_NAME[slug] || "PA", uiLang, raw), source: "local" };
+  if (slug !== "hr") { const health = await healthDecline(raw, langOf6(raw) !== "en" ? langOf6(raw) : { kh: "km", ch: "zh" }[uiLang] || uiLang); if (health) return health; }
   // CSR PA: every Compliance / ESG question answers from its own skills first (CSR-PA/csr-skills.js), in 6 languages.
   if (slug === "csr") { const r = await csrPaAnswer(message, history, uiLang, opts).catch(() => null); if (r) return r; }
   // Accounting / Admin / Social PAs: the same skill method (pa-answer-runner.js) — records first, 6 languages, Open → link.

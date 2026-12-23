@@ -39,7 +39,7 @@ export const kindOf = (t) => Object.keys(KIND_RE).find((k) => KIND_RE[k].test(t)
 const KIND_LABEL = { probation: "Probation", intern: "Intern", fdc: "FDC", udc: "UDC" };
 
 /* ---------------- shared data ---------------- */
-const wfAll = () => getJ("/api/workforce-master").then((j) => j?.items || []);
+export const wfAll = () => getJ("/api/workforce-master").then((j) => j?.items || []);
 const wfActive = () => getJ("/api/workforce-master?status=active").then((j) => j?.items || []);
 async function kindFn() { const m = await import("../../yhr/EmployeeMaster"); return m.contractKind; }
 /** A person named in the question (English or Khmer name, or employee no). Longest name wins. */
