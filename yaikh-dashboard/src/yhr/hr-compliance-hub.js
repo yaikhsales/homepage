@@ -193,8 +193,8 @@ export default function HrComplianceHub({ onBack }) {
       <div className="max-w-[1400px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
         {/* Header */}
         <div className="flex flex-wrap items-start gap-3">
-          {/* ChevronLeft, not ArrowLeft: the top bar takes over (and hides) a page's ArrowLeft header; this page keeps its
-              own visible back button and title (Gamini's spec), and the top-bar arrow also goes up to YHR. */}
+          {/* The top bar hides every page's own back button and shows one round arrow instead (goes up to YHR). ChevronLeft,
+              not ArrowLeft, so that it does not also hide this page's title and Sample data badge. */}
           <button onClick={goBack} className={`${btnGhost} shrink-0`} aria-label="Back to YHR">
             <ChevronLeft size={16} /> <span>Back to YHR</span>
           </button>
