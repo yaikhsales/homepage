@@ -134,13 +134,19 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
       const snapId = ql === "km" || ql === "zh" ? `snap-${Date.now()}` : null;
       let shown = false;
       const bossP = generateBossResponse(text, history, "", { lang: L, page: ctx.page || page, facts, meta: true });
-      if (snapId) {
-        const snap = await Promise.race([recordsSnapshot(ql).catch(() => null), new Promise((r) => setTimeout(() => r(null), 3000))]);
+      const snapP = snapId ? recordsSnapshot(ql).catch(() => null) : null;
+      if (snapP) {
+        const snap = await Promise.race([snapP, new Promise((r) => setTimeout(() => r(null), 3000))]);
         if (snap) { shown = true; setMessages((prev) => [...prev, { from: "bot", id: snapId, text: snap }]); }
       }
       const res = await bossP;
       // never replace the snapshot with the busy line or an untranslated (English) answer to a km/zh question
       let reply = res && !(shown && (res.fallback || untranslated(res.answer, ql))) ? res.answer : null;
+      // snapshot was late (>3 s) and Big Brain came back busy / in English: wait a little longer for our translated records
+      if (snapP && !shown && (!res || res.fallback || untranslated(res && res.answer, ql))) {
+        const late = await Promise.race([snapP, new Promise((r) => setTimeout(() => r(null), 10000))]);
+        if (late) reply = late;
+      }
       if (reply == null && !shown) reply = await generateBossOrChat(text, "Big Brain", context, history, "");
       const parts = String(reply || "").split("\n\n").map((x) => x.trim()).filter(Boolean);
       const bubbles = (parts.length ? parts : [String(reply || "").trim()]).filter(Boolean).map((x) => ({ from: "bot", text: x }));

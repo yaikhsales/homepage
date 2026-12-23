@@ -57,6 +57,7 @@ Empty|ទំនេរ|空|Trống|Bakante|Kosong
 Building A|អគារ A|A 栋|Tòa A|Gusali A|Bangunan A
 Building B|អគារ B|B 栋|Tòa B|Gusali B|Bangunan B
 Building C|អគារ C|C 栋|Tòa C|Gusali C|Bangunan C
+Building D|អគារ D|D 栋|Tòa D|Gusali D|Bangunan D
 Building A · B · C|អគារ A · B · C|A · B · C 栋|Tòa A · B · C|Gusali A · B · C|Bangunan A · B · C
 Cutting & finishing|កាត់ និងបញ្ចប់|裁剪与后整|Cắt & hoàn thiện|Cutting at finishing|Potong & kemasan
 Style changeover|ប្តូរម៉ូដ|换款|Chuyển mã hàng|Pagpalit ng style|Pertukaran gaya
@@ -1019,6 +1020,7 @@ BUILDINGS.forEach((b) => { if (!DICT.has(b.name)) DICT.set(b.name, [b.name, b.na
 const W = (k) => (DICT.get(k) || []);
 // text with numbers in it
 const PATTERNS = [
+  [/^(Building [A-D]|Machine Warehouse|Scrap Warehouse) · (.+)$/, ["$1 · $2", "$1 · $2", "$1 · $2", "$1 · $2", "$1 · $2"]],
   [/^Short (\d+)$/, ["ខ្វះ $1", "短缺 $1", "Thiếu $1", "Kulang $1", "Kurang $1"]],
   [/^Decide (\d+)$/, ["ត្រូវសម្រេច $1", "待决定 $1", "Cần quyết định $1", "Dedesisyunan $1", "Perlu diputuskan $1"]],
   [/^(\d+) purchase requests raised · see Purchase$/, ["សំណើទិញ $1 បានបង្កើត · មើលការទិញ", "已提交 $1 个采购申请 · 见采购", "Đã tạo $1 đề nghị mua · xem Mua hàng", "$1 purchase request ang nagawa · tingnan ang Pagbili", "$1 permintaan pembelian dibuat · lihat Pembelian"]],

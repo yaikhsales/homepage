@@ -1070,21 +1070,28 @@ const BotVersion2 = ({
   const askThePAs = async (q) => {
     const asking = Date.now() + Math.random();
     const guess = guessPAs(q);
-    const who = guess.length ? guess.map((g) => PA_LABEL[g]).join(" · ") : "the department PAs";
-    setMessages((prev) => [...prev, { from: "user", text: q }, { from: "bot", id: asking, asking: true, text: `Asking ${who}…` }]);
-    setInput("");
     // Khmer / Chinese: our own records snapshot replaces "Asking…" within 3 s while Big Brain answers; a real answer
     // then replaces it in place, the busy/headline fallback never does.
     const appL = (() => { try { return (localStorage.getItem("app-language") || "").toLowerCase().slice(0, 2); } catch { return ""; } })();
     const ql = { km: "km", kh: "km", zh: "zh", ch: "zh" }[appL] || langOf6(q);
+    const who = guess.length ? guess.map((g) => PA_LABEL[g]).join(" · ") : ({ km: "PA ផ្នែក", zh: "各部门 PA" }[ql] || "the department PAs");
+    const askingText = ql === "km" ? `កំពុងសួរ ${who}…` : ql === "zh" ? `正在询问 ${who}…` : `Asking ${who}…`;
+    setMessages((prev) => [...prev, { from: "user", text: q }, { from: "bot", id: asking, asking: true, text: askingText }]);
+    setInput("");
     const resP = askBossQuery(q, messages);
     let snapShown = false;
-    if (ql === "km" || ql === "zh") {
-      const snap = await Promise.race([recordsSnapshot(ql).catch(() => null), new Promise((r) => setTimeout(() => r(null), 3000))]);
+    const snapP = ql === "km" || ql === "zh" ? recordsSnapshot(ql).catch(() => null) : null;
+    if (snapP) {
+      const snap = await Promise.race([snapP, new Promise((r) => setTimeout(() => r(null), 3000))]);
       if (snap) { snapShown = true; setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", id: asking, text: snap } : m))); }
     }
     const res = await resP;
     if (snapShown && (!res || res.fallback || untranslated(res.answer, ql))) return;
+    // snapshot was late (>3 s) and Big Brain came back busy / in English: wait a little longer for our translated records
+    if (snapP && !snapShown && (!res || res.fallback || untranslated(res && res.answer, ql))) {
+      const late = await Promise.race([snapP, new Promise((r) => setTimeout(() => r(null), 10000))]);
+      if (late) { setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", id: asking, text: late } : m))); return; }
+    }
     if (res) {
       const chips = (res.routed_to || []).filter((s) => PA_LABEL[s]);
       setMessages((prev) => prev.map((m) => (m.id === asking ? { from: "bot", text: res.answer, paChips: chips } : m)));

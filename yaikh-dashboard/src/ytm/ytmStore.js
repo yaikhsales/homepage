@@ -66,7 +66,8 @@ export const pmState = (m) => {
 export const findMachine = (no) => { const s = getYtm(); const k = String(no || "").trim().toUpperCase(); return s.machines.find((m) => m.no === k) || null; };
 export const openRepairs = () => getYtm().repairs.filter((r) => r.status !== "Completed");
 export const mins = (ms) => Math.max(0, Math.floor(ms / 60000));
-export const placeOf = (m) => (m ? (BUILDING[m.building] || {}).name + " · " + m.line + " " + m.station : "—");
+// English source; the YTM page translator turns it into the site language (it used to show the Khmer/Chinese sign in EN mode)
+export const placeOf = (m) => (m ? (BUILDING[m.building] || {}).en + " · " + m.line + " " + m.station : "—");
 export const placeEn = (m) => (m ? (BUILDING[m.building] || {}).en + " · " + m.line + " " + m.station : "—");
 
 /** Counts the YTM PA shows — the same numbers as the pages. */
