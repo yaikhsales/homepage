@@ -191,7 +191,7 @@ EXTRA.csr = {
     { text: "When is the next audit?", label: "Next audit" },
     { text: "Which CAP findings are overdue?", label: "Overdue CAPs" },
     { text: "Which inspections failed this month?", label: "Inspections this month" },
-    { text: "ESG overview", label: "ESG overview" },
+    { text: "AiOT overview", label: "AiOT overview" },
   ],
   answers: compAnswers,
 };
@@ -201,7 +201,7 @@ const PAGE_CHIPS = {
   accounting: { "salary-bill": ["Salary Bill"], "bill-claim": ["Bill Claim"], "shipping-bill": ["Shipping Bill"], "purchase-requisition-form": ["My requests"], "approval-pr": ["To approve"], "verify-pr": ["To approve"], "pay-pr": ["To approve"], accounting: [] },
   admin: { "y-shop": ["Below minimum stock", "Stock", "My shop orders"], ticket: ["Open support tickets"], "meeting-room": ["Meeting room bookings"], "car-booking": ["Car bookings"], "fire-alarm": ["Fire alarm"], cctv: ["CCTV incidents"], gatepass: ["Gate passes today"], admin: [] },
   qa: { yqms: ["On-site tests (4-pt / AQL)", "Customer complaints"], submenu: ["On-site tests (4-pt / AQL)"], "call-out": ["Call Out — silence"], "quality-pad": ["Material quality reports"] },
-  csr: { csr: [], energy: ["Energy consumption"], air: ["Air temperature today"], water: ["Water usage log"], chemical: ["Environmental alerts"], "compliance-certificate": ["Compliance audits"], "audit-plan": ["Compliance audits"], esg: ["ESG overview"], compliance: ["Compliance overview", "Which certificates expire soon?", "When is the next audit?", "Which CAP findings are overdue?", "Which inspections failed this month?"] },
+  csr: { csr: [], energy: ["Energy consumption"], air: ["Air temperature today"], water: ["Water usage log"], chemical: ["Environmental alerts"], "compliance-certificate": ["Compliance audits"], "audit-plan": ["Compliance audits"], esg: ["AiOT overview"], compliance: ["Compliance overview", "Which certificates expire soon?", "When is the next audit?", "Which CAP findings are overdue?", "Which inspections failed this month?"] },
   shipping: { shipping: ["Delivery schedule", "Customs clearance"], "shipping-bill": ["Container plan"] },
   mrp: { mrp: ["Material plan", "Stock alerts"] },
   ce: { ce: ["Standard time updates", "Productivity by line"], "standard-time": ["Standard time updates"], productivity: ["Productivity by line"], "machine-allocation": ["Machine allocation"], "skill-inventory": ["Skill inventory"], "cost-centers": ["Cost center summary"] },

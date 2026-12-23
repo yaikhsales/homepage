@@ -1223,7 +1223,7 @@ const BotVersion2 = ({
       // production, HR, planning, etc.), we route to the topical intercept
       // BEFORE the capability pitch, so "tell me about quality" gets a
       // quality answer, not a re-pitch of the whole platform.
-      const _topicRegex = /\b(production|floor|line|sewing|assembl|output|wip|throughput|quality|qa|qms|defect|inspection|aql|4[- ]?pt|call.?out|4dp|planning|capacity|schedule|sales.?situation|ypi|tech.?pack|measurement|trim|packing|sample.?stage|merchandis|sourc|bom.?fabric|mrp|material|warehouse|inventory|stock|reorder|purchase|supplier|shipping|container|customs|port|freight|delivery|inbound|outbound|ytm|machine|maintenance|downtime|repair|spare|compressor|ce|kaizen|standard.?time|productivity|cost.?center|efficien|ie|hr|yhr|worker|people|staff|attendance|payroll|union|speak.?up|admin|gate|canteen|fan|ac|dorm|y.?shop|org.?chart|accounting|finance|invoice|payment|bank|book|ledger|payable|receivable|social|tiktok|facebook|instagram|youtube|linkedin|comment|csr|esg|wrap|bsci|ilo|higg|grs|compliance|module|app|pa\b|agent|department|dept|tool|feature)s?\b/i;
+      const _topicRegex = /\b(production|floor|line|sewing|assembl|output|wip|throughput|quality|qa|qms|defect|inspection|aql|4[- ]?pt|call.?out|4dp|planning|capacity|schedule|sales.?situation|ypi|tech.?pack|measurement|trim|packing|sample.?stage|merchandis|sourc|bom.?fabric|mrp|material|warehouse|inventory|stock|reorder|purchase|supplier|shipping|container|customs|port|freight|delivery|inbound|outbound|ytm|machine|maintenance|downtime|repair|spare|compressor|ce|kaizen|standard.?time|productivity|cost.?center|efficien|ie|hr|yhr|worker|people|staff|attendance|payroll|union|speak.?up|admin|gate|canteen|fan|ac|dorm|y.?shop|org.?chart|accounting|finance|invoice|payment|bank|book|ledger|payable|receivable|social|tiktok|facebook|instagram|youtube|linkedin|comment|csr|esg|aiot|wrap|bsci|ilo|higg|grs|compliance|module|app|pa\b|agent|department|dept|tool|feature)s?\b/i;
       const hasTopic = _topicRegex.test(raw);
       const capabilityAsk = !hasTopic && /\b(what.*(can|do).*you|what.*you.*(got|can|do|offer)|capabilit|abilit|features?|show.*(me|us)|impress|explain|how.*(work|help)|what.*else|what.*for|tell me about|who are you|what are you|about yai|about yourself|introduce)\b/.test(rawLower);
       const tellMeMore = /\b(tell me more|fuller version|full version|full pitch|go deeper|long version)\b/i.test(rawLower);
@@ -1325,7 +1325,7 @@ const BotVersion2 = ({
         admin:      /\b(admin|gate|canteen|fan|ac|dorm|y.?shop|org.?chart)\b/i.test(raw),
         finance:    /\b(accounting|finance|invoice|payment|bank|book|ledger|payable|receivable)\b/i.test(raw),
         social:     /\b(social|tiktok|facebook|instagram|youtube|linkedin|comment)\b/i.test(raw),
-        csr:        /\b(csr|esg|wrap|bsci|ilo|higg|grs|compliance|audit.*(brand|buyer))\b/i.test(raw),
+        csr:        /\b(csr|esg|aiot|wrap|bsci|ilo|higg|grs|compliance|audit.*(brand|buyer))\b/i.test(raw),
         modulesAsk: /\b(module|app|pa\b|agent|department|dept|tool|feature)s?\b/i.test(raw),
       };
       const hitCount = Object.values(topicHits).filter(Boolean).length;
@@ -1355,7 +1355,7 @@ const BotVersion2 = ({
           if (topicHits.admin)    list.push("Admin — gate, fans/AC, canteen, Y Shop QR flow, org chart");
           if (topicHits.finance)  list.push("Accounting — books, invoices, payments, bank, tax");
           if (topicHits.social)   list.push("Social — TikTok / Facebook / IG / YouTube / LinkedIn comments");
-          if (topicHits.csr)      list.push("CSR — ESG, WRAP, BSCI, ILO, Higg, GRS, brand audits");
+          if (topicHits.csr)      list.push("CSR — AiOT, WRAP, BSCI, ILO, Higg, GRS, brand audits");
           bubbles.push(list.length === 1 ? list[0] + "." : list.map(s => `• ${s}`).join("\n"));
         }
         // Soft re-ask so onboarding still finishes

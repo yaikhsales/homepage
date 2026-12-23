@@ -4,6 +4,7 @@
 // Data: csr view switch-boards.
 import React, { useState } from "react";
 import { useView, num, Chip, Panel, Select, Table, Screen } from "./csr";
+import { PIC, Wall, Grid, DeviceCard, place } from "./aiot";
 
 const SwitchBoards = ({ onBack }) => {
   const [f, setF] = useState({ date: "", factory: "", board: "" });
@@ -19,6 +20,7 @@ const SwitchBoards = ({ onBack }) => {
         <Select label="Board" value={f.board} onChange={(v) => setF({ ...f, board: v })} options={(d.filters || {}).board} all="pick a board for its equipment" />
         {d.tie && <Chip tone={d.tie.match ? "green" : "red"}>boards {num(d.tie.boards_kwh)} = meters {num(d.tie.meters_kwh)} = Energy screen {num(d.tie.energy_view_kwh)} kWh</Chip>}
       </div>
+      <Wall className="mb-3">{rows.length ? <Grid min={200}>{rows.map((r) => { const [name, where] = place(r.area); return <DeviceCard key={r.board} pic={PIC.board} name={name} place={where} id={r.board} on={r.board === f.board} onClick={() => setF({ ...f, board: f.board === r.board ? "" : r.board })} figs={[["Peak", `${num(r.peak_amp, 1)} A`], ["Day", `${num(r.kwh_total)} kWh`]]} />; })}</Grid> : <div className="p-3 text-sm text-slate-500">{error || (loading ? "Loading…" : "No devices match.")}</div>}</Wall>
       <Table columns={d.columns} rows={rows} max={420} loading={loading} error={error} onRetry={reload} onRow={(r) => setF({ ...f, board: f.board === r.board ? "" : r.board })} labels={{ rated_kw: "Rated kW", peak_amp: "Peak A (avg, peak hour)", last_check: "Last check", kwh_total: "kWh (day)" }} widths={{ area: "18rem" }} render={{
         board: (v, r) => <span className={`font-bold ${v === f.board ? "text-sky-300" : "text-white"}`}>{v}<span className="text-slate-500 font-normal"> · {(r.meters || []).join(", ")}</span></span>,
         peak_amp: (v) => <span className="tabular-nums font-bold text-amber-300">{num(v, 1)} A</span>,

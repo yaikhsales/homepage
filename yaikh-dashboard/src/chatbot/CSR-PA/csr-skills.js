@@ -170,13 +170,13 @@ const SK = {
       `• ${tr(L, "esgWater", { i: num(S(wat, "Intake m³ (in)"), 1), o: num(S(wat, "Discharge m³"), 1) })}`,
       `• ${tr(L, "esgWaste", { k: num(S(was, "Total kg")), a: num(S(was, "Average kg a day")) })}`,
       `• ${tr(L, "esgChem", { n: S(ch, "Chemicals"), m: S(ch, "Eco-passport missing") })}`,
-    ].join("\n"), fn: "ESG", path: "/esg" };
+    ].join("\n"), fn: "AiOT", path: "/esg" };
   },
   async energy(L) {
     const v = await view("energy-source");
     if (!v) return null;
     const rows = (v.rows || []).map((r) => `${r.source} · ${num(r.kwh_day)} · ${num(r.kwh_month)} kWh · ${r.share}%`);
-    return { text: `⚡ **${tr(L, "enTitle", { d: dayOf(v), m: num(S(v, "Main meter kWh")), g: num(S(v, "Grid kWh")), s: num(S(v, "Solar kWh")), sh: S(v, "Solar share"), gen: num(S(v, "Generator kWh")), mtd: num(S(v, "Month to date kWh")) })}**\n${tr(L, "enBy")}:\n${bullets(L, rows)}`, fn: "ESG · Energy", path: "/esg?tab=energy" };
+    return { text: `⚡ **${tr(L, "enTitle", { d: dayOf(v), m: num(S(v, "Main meter kWh")), g: num(S(v, "Grid kWh")), s: num(S(v, "Solar kWh")), sh: S(v, "Solar share"), gen: num(S(v, "Generator kWh")), mtd: num(S(v, "Month to date kWh")) })}**\n${tr(L, "enBy")}:\n${bullets(L, rows)}`, fn: "AiOT · Energy", path: "/esg?tab=energy" };
   },
   async solar(L) {
     const v = await view("energy-source");
@@ -211,27 +211,27 @@ const SK = {
     });
     const zl = [...zones.entries()].map(([z, xs]) => `${z} · ${xs.join(" · ")}`);
     const off = (v.rows || []).filter((r) => r.status !== "online").map((r) => `${r.device} · ${r.zone}${r.offline_since ? ` · ${r.offline_since}` : ""}`);
-    return { text: `🌬️ **${tr(L, "airTitle", { dev: S(v, "Devices"), on: S(v, "Online"), off: S(v, "Offline"), z: S(v, "Zones over a limit") })}**\n\n${tr(L, "airZones")}:\n${bullets(L, zl)}\n\n${tr(L, "airOff")}:\n${bullets(L, off)}`, fn: "ESG · Air", path: "/esg?tab=air" };
+    return { text: `🌬️ **${tr(L, "airTitle", { dev: S(v, "Devices"), on: S(v, "Online"), off: S(v, "Offline"), z: S(v, "Zones over a limit") })}**\n\n${tr(L, "airZones")}:\n${bullets(L, zl)}\n\n${tr(L, "airOff")}:\n${bullets(L, off)}`, fn: "AiOT · Air", path: "/esg?tab=air" };
   },
   async water(L) {
     const v = await view("water-meters");
     if (!v) return null;
     const rows = (v.rows || []).map((r) => `${r.name} · ${r.direction} · ${num(r.m3_day, 1)} m³`);
-    return { text: `💧 **${tr(L, "waterTitle", { d: dayOf(v), i: num(S(v, "Intake m³ (in)"), 1), u: num(S(v, "Metered use m³ (out)"), 1), l: num(S(v, "Losses m³"), 1), o: num(S(v, "Discharge m³"), 1), p: S(v, "Discharge permit m³/day") })}**\n${tr(L, "waterSample", { x: S(v, "Last outlet sample") })}\n${tr(L, "waterBy")}:\n${bullets(L, rows, 9)}`, fn: "ESG · Water", path: "/esg?tab=water" };
+    return { text: `💧 **${tr(L, "waterTitle", { d: dayOf(v), i: num(S(v, "Intake m³ (in)"), 1), u: num(S(v, "Metered use m³ (out)"), 1), l: num(S(v, "Losses m³"), 1), o: num(S(v, "Discharge m³"), 1), p: S(v, "Discharge permit m³/day") })}**\n${tr(L, "waterSample", { x: S(v, "Last outlet sample") })}\n${tr(L, "waterBy")}:\n${bullets(L, rows, 9)}`, fn: "AiOT · Water", path: "/esg?tab=water" };
   },
   async waste(L) {
     const v = await view("waste-daily");
     if (!v) return null;
     const by = ((v.tables || []).find((x) => x.key === "by_type")?.rows || []).map((r) => `${r.sub_category} (${r.main_category}) · ${num(r.kg)} kg`);
     const dir = String(S(v, "Trend (last 7 vs previous 7 days)") || v.trend?.direction || "");
-    return { text: `♻️ **${tr(L, "wasteTitle", { from: v.from, to: v.to, k: num(S(v, "Total kg")), days: S(v, "Days tracked"), a: num(S(v, "Average kg a day")), dp: num(S(v, "Direct production kg")), gn: num(S(v, "General kg")), tr: tr(L, /up/.test(dir) ? "up" : /down/.test(dir) ? "down" : "flat") })}**\n${tr(L, "wasteBy")}:\n${bullets(L, by, 8)}`, fn: "ESG · Waste", path: "/esg?tab=waste" };
+    return { text: `♻️ **${tr(L, "wasteTitle", { from: v.from, to: v.to, k: num(S(v, "Total kg")), days: S(v, "Days tracked"), a: num(S(v, "Average kg a day")), dp: num(S(v, "Direct production kg")), gn: num(S(v, "General kg")), tr: tr(L, /up/.test(dir) ? "up" : /down/.test(dir) ? "down" : "flat") })}**\n${tr(L, "wasteBy")}:\n${bullets(L, by, 8)}`, fn: "AiOT · Waste", path: "/esg?tab=waste" };
   },
   async chemical(L) {
     const v = await view("chemical");
     if (!v) return null;
     const miss = (v.rows || []).filter((r) => r.eco_passport === "no").map((r) => `${r.item} · ${r.used_for} · ${r.vendor}`);
     const vend = [...new Map((v.rows || []).filter((r) => r.vendor_status && r.vendor_status !== "qualified").map((r) => [r.vendor, `${r.vendor} · ${r.vendor_status}`])).values()];
-    return { text: `🧪 **${tr(L, "chemTitle", { n: S(v, "Chemicals"), p: S(v, "Production chemicals"), m: S(v, "Eco-passport missing"), low: S(v, "Low stock"), v: S(v, "Vendors not fully qualified") })}**\n\n${tr(L, "chemMissing")}:\n${bullets(L, miss)}\n\n${tr(L, "chemVendor")}:\n${bullets(L, vend)}`, fn: "ESG · Chemical", path: "/esg?tab=chemical" };
+    return { text: `🧪 **${tr(L, "chemTitle", { n: S(v, "Chemicals"), p: S(v, "Production chemicals"), m: S(v, "Eco-passport missing"), low: S(v, "Low stock"), v: S(v, "Vendors not fully qualified") })}**\n\n${tr(L, "chemMissing")}:\n${bullets(L, miss)}\n\n${tr(L, "chemVendor")}:\n${bullets(L, vend)}`, fn: "AiOT · Chemical", path: "/esg?tab=chemical" };
   },
   /* Control Audit Document (same rules as the page: csr/auditReadiness.js) */
   async adReady(L, q) {
@@ -284,7 +284,7 @@ const SK = {
     const line = (a) => `${a.severity === "red" ? "🔴" : "🟠"} ${clip(a.label, 110)}`;
     const comp = al.filter((a) => String(a.id || "").startsWith("comp-")); const env = al.filter((a) => !String(a.id || "").startsWith("comp-"));
     const envOnly = /environment|បរិស្ថាន|环境|môi trường|kapaligiran|alam sekitar/.test(q || "");
-    if (envOnly) return { text: `🚨 **${tr(L, "alertsEnv", { n: env.length })}**\n${bullets(L, env.map(line), 12)}`, fn: "ESG", path: "/esg" };
+    if (envOnly) return { text: `🚨 **${tr(L, "alertsEnv", { n: env.length })}**\n${bullets(L, env.map(line), 12)}`, fn: "AiOT", path: "/esg" };
     return { text: `🚨 **${tr(L, "alertsTitle", { n: al.length, r: al.filter((a) => a.severity === "red").length })}**\n\n${tr(L, "alertsEnv", { n: env.length })}\n${bullets(L, env.map(line), 10)}\n\n${tr(L, "alertsComp", { n: comp.length })}\n${bullets(L, comp.map(line), 8)}`, fn: "Compliance Overview", path: C };
   },
 };
@@ -318,7 +318,7 @@ const ROUTES = [
   ["water", /water|intake|discharge|\bm3\b|m³|ទឹក|水|nước|tubig/],
   ["air", /\bair\b|co2|co₂|pm2|pm10|temperature|humid|sensor|\bzones?\b|ខ្យល់|សីតុណ្ហភាព|空气|温度|湿度|không khí|nhiệt độ|hangin|temperatura|udara|suhu/],
   ["energy", /energy|kwh|electric|power|\bgrid\b|generator|ថាមពល|អគ្គិសនី|能源|电|năng lượng|\bđiện\b|kuryente|enerhiya|tenaga|elektrik/],
-  ["esg", /\besg\b|environment|បរិស្ថាន|环境|môi trường|kapaligiran|alam sekitar/],
+  ["esg", /\besg\b|\bai ?ot\b|\biot\b|smart device|environment|បរិស្ថាន|环境|môi trường|kapaligiran|alam sekitar/],
   ["compOverview", /complian|overview|summary|អនុលោមភាព|合规|概况|tuân thủ|tổng quan|pagsunod|\bbuod\b|pematuhan|gambaran/],
 ];
 export function csrRoute(raw, lang) {
@@ -343,7 +343,7 @@ async function askM4(question, facts, lang, history, ms) {
   try {
     const r = await fetch("/api/m1/pa/query", {
       method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pa: "csr", question, lang, facts, page: { page: "CSR — Compliance & ESG" }, history: (history || []).slice(-6).map((m) => ({ from: m.from === "user" ? "user" : "bot", text: typeof m.text === "string" ? m.text.slice(0, 600) : "" })) }),
+      body: JSON.stringify({ pa: "csr", question, lang, facts, page: { page: "CSR — Compliance & AiOT" }, history: (history || []).slice(-6).map((m) => ({ from: m.from === "user" ? "user" : "bot", text: typeof m.text === "string" ? m.text.slice(0, 600) : "" })) }),
     });
     const j = r.ok ? await r.json() : null;
     const a = typeof j?.answer === "string" ? j.answer.trim() : "";
@@ -382,7 +382,7 @@ export async function csrPaAnswer(message, history = [], uiLang = "en") {
     return { text: (good ? w : localizeLabels(sk.text, lang)) + sk.link, source: good ? "m4" : "template" }; // template words left in English get our own translation
   }
   // No skill for it: every CSR figure goes to the M4 as FACTS; the Compliance + ESG overview if the M4 is busy.
-  const facts = `ANSWER FROM THE RECORDS (Compliance records + ESG of TEST FACTORY CO LTD; answer the question from these only):\n${await allFacts()}`;
+  const facts = `ANSWER FROM THE RECORDS (Compliance records + AiOT (energy, air, water, waste, chemicals; also called ESG) of TEST FACTORY CO LTD; answer the question from these only):\n${await allFacts()}`;
   const w = await askM4(raw, facts, lang, history, 9000); // never a long wait (Gemma can queue 25–40 s under load)
   if (w) return { text: w, source: "m4" };
   const [o, e] = await Promise.all([SK.compOverview(lang), SK.esg(lang)]);

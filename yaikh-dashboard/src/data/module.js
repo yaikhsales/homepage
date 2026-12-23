@@ -249,13 +249,13 @@ export const DASHBOARD_DATA = [
           },
           {
             id: "esg",
-            title: "ESG",
+            title: "AiOT",
             image: "IMG/avatars/agent-19.png",
             status: "active",
             iconSrc: "IMG/icons/energy.png",
             demoType: "SUBMENU_ESG",
             popupTitle: "ADMINISTRATION · CSR",
-            description: "I run ESG in one place — energy (kWh, solar share), air quality, water in / out and discharge, waste and recycling, and the chemical inventory with MRSL / ZDHC compliance."
+            description: "I run AiOT (was ESG) — smart devices for energy, air, water, waste and chemicals. Meters and sensors on site send their readings, the dashboard turns them into totals and hourly charts, a device that goes offline or a reading over its limit shows as an alert, and you can ask me for any figure."
           }
         ]
       },

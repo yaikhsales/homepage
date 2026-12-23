@@ -5,6 +5,7 @@
 import React, { useMemo } from "react";
 import { Sun, Zap, Leaf, CalendarDays } from "lucide-react";
 import { useView, num, pct, Chip, Panel, Table, Summary, Screen } from "../csr/csr";
+import { PIC, DeviceCard } from "../csr/aiot";
 
 const CO2_KG_PER_KWH = 0.55; // stated assumption for the avoided-emissions figure
 
@@ -63,6 +64,7 @@ const SolarDashboard = ({ onBack }) => {
           {rows.length ? <Bars rows={rows} /> : <div className="text-sm text-slate-400 p-3">{error ? <span className="text-amber-200">{error}</span> : loading ? "Loading…" : "No days."}</div>}
         </Panel>
         <div className="grid gap-3">
+          <DeviceCard pic={PIC.solar} name="Rooftop solar" id="SIM-EM-PV" figs={[["Capacity", capacity ? `${capacity} kWp` : "—"], ["Last metered day", m.today ? `${num(m.today.solar)} kWh` : "—"]]} />
           <Panel title="What the solar is worth" info="Saving = solar kWh to date × (grid tariff − solar tariff), tariffs from the view. CO₂ avoided = solar kWh × 0.55 kg/kWh, a stated factor, not a measurement.">
             <div className="space-y-1.5 text-sm text-slate-300">
               <div className="flex items-center gap-2"><Zap size={14} className="text-amber-300" /><span>Tariffs</span><b className="ml-auto text-white tabular-nums">{gridTariff ? `grid ${gridTariff} · solar ${solarTariff} USD/kWh` : "—"}</b></div>

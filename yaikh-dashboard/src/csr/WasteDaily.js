@@ -3,6 +3,7 @@
 // Data: csr view waste-daily.
 import React, { useState } from "react";
 import { useView, num, Chip, Panel, Select, Table, Screen } from "./csr";
+import { PIC, Wall, Grid, Badge, DeviceCard } from "./aiot";
 import { BarChart } from "./charts";
 
 const WasteDaily = ({ onBack }) => {
@@ -20,6 +21,7 @@ const WasteDaily = ({ onBack }) => {
         <Select label="Type" value={f.sub} onChange={(v) => setF({ ...f, sub: v })} options={(d.filters || {}).sub_category} />
         {tr.direction && <Chip tone={tr.direction === "up" ? "red" : tr.direction === "down" ? "green" : "grey"}>trend {tr.direction} · last 7 days {num(tr.last7_avg_kg)} kg/day vs {num(tr.prev7_avg_kg)} before</Chip>}
       </div>
+      {byType && <Wall className="mb-3"><Grid>{byType.rows.map((r) => <DeviceCard key={r.sub_category} pic={PIC.waste} name={r.sub_category} on={f.sub === r.sub_category} onClick={() => setF({ ...f, sub: f.sub === r.sub_category ? "" : r.sub_category })} badge={<Badge tone={/direct/i.test(r.main_category) ? "sky" : "amber"}>{/direct/i.test(r.main_category) ? "Direct" : "General"}</Badge>} figs={[["Total", `${num(r.kg)} kg`]]} />)}</Grid></Wall>}
       <div className="csr-cols grid gap-3 lg:grid-cols-[1fr,24rem] items-start mb-3">
         <Panel title="kg per day — direct production (blue) on general (amber)" right={`${num(d.days_tracked)} days tracked`}>
           {Array.isArray(tr.t) && tr.t.length ? <BarChart x={tr.t} y={tr.direct} y2={tr.general} unit="kg" every={1} label={(lab) => String(lab).slice(5)} /> : <div className="text-sm text-slate-500 p-2">{loading ? "Loading…" : "no days"}</div>}

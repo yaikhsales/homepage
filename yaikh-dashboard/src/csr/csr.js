@@ -153,7 +153,7 @@ export const Screen = ({ onBack, heading, sub, summary, loading, error, onReload
       <style>{`@media (min-width: 768px) { body.yai-pa-open .yai-pa-aware.csr-screen { padding-right: 484px; } }
 .csr-screen.narrow .csr-cols { grid-template-columns: 1fr !important; }
 .csr-screen.narrow .csr-first { order: -1; }
-.csr-screen.narrow .csr-summary > span { border: 1px solid #334155; border-radius: 9999px; padding: 0 7px; font-size: 11px; line-height: 18px; background: rgba(15, 23, 42, 0.6); }
+.csr-screen.narrow .csr-summary > span { border: 1px solid #334155; border-radius: 9999px; padding: 0 7px; font-size: 11px; line-height: 18px; background: rgba(15, 23, 42, 0.6); white-space: normal; }
 .csr-screen.narrow .csr-summary { gap: 4px; }`}</style>
       <div ref={boxRef} className="w-full" />
       <NavCover />

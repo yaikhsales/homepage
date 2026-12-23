@@ -6,6 +6,7 @@
 import React, { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useView, num, pct, Chip, Panel, Bar, Select, Table, Screen } from "./csr";
+import { PIC, Wall, Grid, Badge, DeviceCard } from "./aiot";
 import { LineChart } from "./charts";
 
 const WaterMeters = ({ onBack, direction: dirProp }) => {
@@ -41,6 +42,7 @@ const WaterMeters = ({ onBack, direction: dirProp }) => {
           <div className="text-sm text-slate-300 space-y-1"><div className="flex justify-between"><span>Sample</span><b className="text-white">{lab.sample || "—"}</b></div><div className="flex justify-between"><span>Date · lab</span><b className="text-white">{lab.date || "—"} · {lab.lab || "—"}</b></div><div className="flex justify-between"><span>Result</span><Chip tone={/within/i.test(lab.result || "") ? "green" : "red"}>{lab.result || "—"}</Chip></div></div>
         </Panel>
       </div>
+      <Wall className="mb-3">{rows.length ? <Grid>{rows.map((r) => <DeviceCard key={r.meter} pic={PIC.water} name={r.name} id={r.meter} on={r.meter === f.meter} onClick={() => setF({ ...f, meter: f.meter === r.meter ? "" : r.meter })} badge={<Badge tone={r.direction === "in" ? "sky" : "amber"}>{r.direction === "in" ? "In" : "Out"}</Badge>} figs={[["m³ a day", num(r.m3_day, 1)]]} />)}</Grid> : <div className="p-3 text-sm text-slate-500">{error || (loading ? "Loading…" : "No devices match.")}</div>}</Wall>
       {Array.isArray(s.m3) && <Panel title={`${sel ? sel.meter + " · " + sel.name : f.meter} — m³ per hour`} className="mb-3"><LineChart t={s.t} series={[{ k: "m3", label: "m³", v: s.m3, color: "#38bdf8" }]} unit="m³" /></Panel>}
       <Table columns={d.columns} rows={rows} max={420} loading={loading} error={error} onRetry={reload} onRow={(r) => setF({ ...f, meter: f.meter === r.meter ? "" : r.meter })} labels={{ m3_day: "m³ (day)" }} widths={{ name: "18rem" }} render={{
         meter: (v) => <span className={`font-bold ${v === f.meter ? "text-sky-300" : "text-white"}`}>{v}</span>,
