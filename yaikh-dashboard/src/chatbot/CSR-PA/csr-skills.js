@@ -14,6 +14,7 @@ import { BASE, getJ, localizeLabels } from "../pa-skill-kit";
 import { translateSiteText } from "../../translate/siteText";
 import { tr, csrLang } from "./csr-i18n";
 import { m4Words, generalReply } from "../m4-gate";
+import { withSample } from "../../csr/chemicalFacts";
 import ESG_WORDS from "../../translate/siteTranslationsESG.json";
 import { plantFacts, probeFacts, lastSample, PARAMS, KH, LAB, limitText, show } from "../../csr/waterFacts";
 import { envRoute, envSkills, ENV_KEYS } from "./csr-env-skills";
@@ -58,7 +59,7 @@ async function view(name) {
   const hit = viewCache.get(name);
   if (hit && Date.now() - hit.at < 60e3) return hit.v;
   const v = await post("/api/m1/sim/view", { module: "csr", view: name });
-  const ok = v && v.ok !== false ? v : null;
+  const ok = v && v.ok !== false ? (name === "chemical" ? withSample(v) : v) : null; // the page adds the same sample fields
   if (ok) viewCache.set(name, { at: Date.now(), v: ok });
   return ok;
 }
@@ -213,7 +214,7 @@ const SK = {
       `• ${tr(L, "esgAir", { on: S(air, "Online"), z: S(air, "Zones over a limit") })}`,
       `• ${tr(L, "esgWater", { i: num(S(wat, "Intake m³ (in)"), 1), o: num(S(wat, "Discharge m³"), 1) })}`,
       `• ${tr(L, "esgWaste", { k: num(S(was, "Total kg")), a: num(S(was, "Average kg a day")) })}`,
-      `• ${tr(L, "esgChem", { n: S(ch, "Chemicals"), m: S(ch, "Eco-passport missing") })}`,
+      `• ${tr(L, "esgChem", { n: S(ch, "Chemicals"), m: S(ch, "Eco-passport missing"), x: S(ch, "Expired"), s: S(ch, "Expiring in 30 days") })}`,
     ].join("\n"), fn: "Sustainability/ESG", path: "/esg" };
   },
   async devices(L) {
@@ -299,7 +300,7 @@ const SK = {
     if (!v) return null;
     const miss = (v.rows || []).filter((r) => r.eco_passport === "no").map((r) => `${r.item} · ${word(L, r.used_for)} · ${r.vendor}`);
     const vend = [...new Map((v.rows || []).filter((r) => r.vendor_status && r.vendor_status !== "qualified").map((r) => [r.vendor, `${r.vendor} · ${word(L, r.vendor_status)}`])).values()];
-    return { text: `🧪 **${tr(L, "chemTitle", { n: S(v, "Chemicals"), p: S(v, "Production chemicals"), m: S(v, "Eco-passport missing"), low: S(v, "Low stock"), v: S(v, "Vendors not fully qualified") })}**\n\n${tr(L, "chemMissing")}:\n${bullets(L, miss)}\n\n${tr(L, "chemVendor")}:\n${bullets(L, vend)}`, fn: "Sustainability/ESG · Chemical", path: "/esg?tab=chemical" };
+    return { text: `🧪 **${tr(L, "chemTitle", { n: S(v, "Chemicals"), p: S(v, "Production chemicals"), m: S(v, "Eco-passport missing"), low: S(v, "Low stock"), v: S(v, "Vendors not fully qualified") })}**\n${tr(L, "chemDates", { x: S(v, "Expired"), s: S(v, "Expiring in 30 days"), c: S(v, "MRSL not conformant"), q: S(v, "MRSL not checked") })}\n\n${tr(L, "chemMissing")}:\n${bullets(L, miss)}\n\n${tr(L, "chemVendor")}:\n${bullets(L, vend)}`, fn: "Sustainability/ESG · Chemical", path: "/esg?tab=chemical" };
   },
   /* Control Audit Document (same rules as the page: csr/auditReadiness.js) */
   async adReady(L, q) {
