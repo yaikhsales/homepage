@@ -15,7 +15,7 @@ const ASKS = new RegExp([
   "^(apa|apakah|berapa|siapa|bila|kenapa|mengapa|bagaimana|tunjukkan|adakah|senaraikan)\\b|\\bmana\\b",
 ].join("|"), "i");
 /* Words that only make sense about records ("mrsl status of our chemicals"), never in a name or a product. */
-const RECORD = /\b(status|overdue|today|yesterday|this (week|month|year)|levels?|readings?|offline|within limits?|expir(ing|ed|y))\b|ស្ថានភាព|ហួស|ថ្ងៃនេះ|ខែនេះ|សប្តាហ៍នេះ|កម្រិត|ផុតកំណត់|状态|逾期|今天|本月|本周|液位|读数|到期|超标|离线|tình trạng|quá hạn|hôm nay|tháng này|sắp hết hạn|\b(katayuan|ngayon|ngayong|hari ini|bulan ini|minggu ini|tertunggak|tamat tempoh)\b/i;
+const RECORD = /\b(status|overdue|today|yesterday|this (week|month|year)|levels?|readings?|offline|within limits?|expir(ing|ed|y))\b|ស្ថានភាព|ហួស|ថ្ងៃនេះ|ខែនេះ|សប្តាហ៍នេះ|កម្រិត|ផុតកំណត់|状态|逾期|今天|本月|本周|液位|读数|到期|超标|离线|trạng thái|tình trạng|quá hạn|hôm nay|tháng này|sắp hết hạn|\b(katayuan|kedudukan|ngayon|ngayong|hari ini|bulan ini|minggu ini|tertunggak|tamat tempoh)\b/i;
 export const NAME_LINE = /^(hi|hello|hey|hi there)?[,!. ]*(i am|i'm|im|my name|call me|this is|it's|name is|ខ្ញុំឈ្មោះ|ឈ្មោះ|ខ្ញុំជា|我叫|我是|我的名字|叫我|tôi tên|tên tôi|tôi là|mình là|ako si|ako po si|ang pangalan ko|nama saya|saya)(?=[\s,.:]|[^\x00-\x7F]|$)/i;
 const CODE = /\b[A-Z]{2,}[-\s]?[A-Z]*-?\d{3,}/;
 const SKIP = /^(skip|skip (it|this|intro|the intro)|រំលង|跳过|跳過|bỏ qua|laktawan|langkau)[.!។。]?$/i;
