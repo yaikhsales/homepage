@@ -2490,5 +2490,313 @@
 "Có chính sách chống hối lộ mà mọi quản lý đều biết không?",
 "May patakaran ba laban sa suhol na alam ng lahat ng manager?",
 "Adakah terdapat dasar anti-rasuah yang diketahui semua pengurus?"
+],
+"Audit program": [
+"កម្មវិធីសវនកម្ម",
+"审核计划",
+"Chương trình đánh giá",
+"Audit program",
+"Program audit"
+],
+"audit overdue": [
+"សវនកម្មហួសកំណត់",
+"审核逾期",
+"đánh giá quá hạn",
+"audit na lampas na",
+"audit lewat"
+],
+"days to go": [
+"ថ្ងៃទៀត",
+"天后",
+"ngày nữa",
+"araw pa",
+"hari lagi"
+],
+"owner": [
+"អ្នកទទួលខុសត្រូវ",
+"负责人",
+"người phụ trách",
+"may-ari",
+"pemilik"
+],
+"No audit planned yet — add one.": [
+"មិនទាន់មានសវនកម្មគ្រោងទុកទេ — សូមបន្ថែម។",
+"还没有安排审核——请添加。",
+"Chưa có đánh giá nào — hãy thêm.",
+"Wala pang nakaplanong audit — magdagdag.",
+"Belum ada audit dirancang — tambah satu."
+],
+"overdue": [
+"ហួសកំណត់",
+"逾期",
+"quá hạn",
+"lampas na",
+"lewat"
+],
+"due within 30 days": [
+"ដល់កំណត់ក្នុង 30 ថ្ងៃ",
+"30 天内到期",
+"đến hạn trong 30 ngày",
+"due sa loob ng 30 araw",
+"tamat dalam 30 hari"
+],
+"confirmed": [
+"បានបញ្ជាក់",
+"已确认",
+"đã xác nhận",
+"kumpirmado",
+"disahkan"
+],
+"Confirmed": [
+"បានបញ្ជាក់",
+"已确认",
+"Đã xác nhận",
+"Kumpirmado",
+"Disahkan"
+],
+"Audits in": [
+"សវនកម្មក្នុងឆ្នាំ",
+"审核年份",
+"Đánh giá năm",
+"Mga audit sa",
+"Audit pada"
+],
+"dashed = repeats, not saved yet": [
+"បន្ទាត់ដាច់ៗ = ធ្វើម្តងទៀត មិនទាន់រក្សាទុក",
+"虚线 = 重复，尚未保存",
+"nét đứt = lặp lại, chưa lưu",
+"putol-putol = umuulit, hindi pa naka-save",
+"garis putus = berulang, belum disimpan"
+],
+"All standards": [
+"ស្តង់ដារទាំងអស់",
+"全部标准",
+"Tất cả tiêu chuẩn",
+"Lahat ng pamantayan",
+"Semua standard"
+],
+"Add audit": [
+"បន្ថែមសវនកម្ម",
+"添加审核",
+"Thêm đánh giá",
+"Magdagdag ng audit",
+"Tambah audit"
+],
+"Auditor / body": [
+"សវនករ / ស្ថាប័ន",
+"审核员 / 机构",
+"Đánh giá viên / tổ chức",
+"Auditor / ahensya",
+"Juruaudit / badan"
+],
+"missing": [
+"ខ្វះ",
+"缺少",
+"thiếu",
+"kulang",
+"tiada"
+],
+"Plan it": [
+"គ្រោងទុក",
+"安排",
+"Lên kế hoạch",
+"Iplano",
+"Rancang"
+],
+"Repeats": [
+"ធ្វើម្តងទៀត",
+"重复",
+"Lặp lại",
+"Umuulit",
+"Berulang"
+],
+"Click an audit to edit it · simulated factory, fake auditor bodies": [
+"ចុចលើសវនកម្មដើម្បីកែ · រោងចក្រសាកល្បង ស្ថាប័នសវនករក្លែងក្លាយ",
+"点击审核即可编辑 · 模拟工厂，虚构审核机构",
+"Bấm vào đánh giá để sửa · nhà máy mô phỏng, tổ chức đánh giá giả định",
+"I-click ang audit para i-edit · simulated na pabrika, pekeng mga auditor",
+"Klik audit untuk edit · kilang simulasi, badan juruaudit rekaan"
+],
+"days late": [
+"ថ្ងៃយឺត",
+"天逾期",
+"ngày trễ",
+"araw na huli",
+"hari lewat"
+],
+"in": [
+"ក្នុង",
+"还有",
+"còn",
+"sa loob ng",
+"dalam"
+],
+"Edit audit": [
+"កែសវនកម្ម",
+"编辑审核",
+"Sửa đánh giá",
+"I-edit ang audit",
+"Edit audit"
+],
+"Audit type": [
+"ប្រភេទសវនកម្ម",
+"审核类型",
+"Loại đánh giá",
+"Uri ng audit",
+"Jenis audit"
+],
+"Repeat": [
+"ធ្វើម្តងទៀត",
+"重复",
+"Lặp lại",
+"Ulitin",
+"Ulang"
+],
+"Choose…": [
+"ជ្រើសរើស…",
+"请选择…",
+"Chọn…",
+"Pumili…",
+"Pilih…"
+],
+"Linked readiness": [
+"ការត្រៀមដែលភ្ជាប់",
+"关联准备度",
+"Mức sẵn sàng liên kết",
+"Kaugnay na kahandaan",
+"Kesediaan berkaitan"
+],
+"needs work": [
+"ត្រូវកែលម្អ",
+"需完善",
+"cần hoàn thiện",
+"kailangang ayusin",
+"perlu diperbaiki"
+],
+"Save audit": [
+"រក្សាទុកសវនកម្ម",
+"保存审核",
+"Lưu đánh giá",
+"I-save ang audit",
+"Simpan audit"
+],
+"Choose the standard.": [
+"សូមជ្រើសរើសស្តង់ដារ។",
+"请选择标准。",
+"Hãy chọn tiêu chuẩn.",
+"Piliin ang pamantayan.",
+"Pilih standard."
+],
+"Enter the start date.": [
+"សូមបញ្ចូលថ្ងៃចាប់ផ្តើម។",
+"请输入开始日期。",
+"Hãy nhập ngày bắt đầu.",
+"Ilagay ang petsa ng simula.",
+"Masukkan tarikh mula."
+],
+"The end date is before the start date.": [
+"ថ្ងៃបញ្ចប់នៅមុនថ្ងៃចាប់ផ្តើម។",
+"结束日期早于开始日期。",
+"Ngày kết thúc trước ngày bắt đầu.",
+"Ang petsa ng pagtatapos ay bago ang simula.",
+"Tarikh tamat sebelum tarikh mula."
+],
+"Delete audit": [
+"លុបសវនកម្ម",
+"删除审核",
+"Xóa đánh giá",
+"Burahin ang audit",
+"Padam audit"
+],
+"This removes it from the audit program.": [
+"វានឹងដកចេញពីកម្មវិធីសវនកម្ម។",
+"这会将其从审核计划中删除。",
+"Thao tác này sẽ xóa khỏi chương trình đánh giá.",
+"Aalisin ito sa audit program.",
+"Ini akan membuangnya daripada program audit."
+],
+"2nd-party customer": [
+"អតិថិជន (ភាគីទី 2)",
+"客户审核（第二方）",
+"Khách hàng (bên thứ 2)",
+"Customer (2nd-party)",
+"Pelanggan (pihak kedua)"
+],
+"3rd-party certification": [
+"វិញ្ញាបនកម្ម (ភាគីទី 3)",
+"认证审核（第三方）",
+"Chứng nhận (bên thứ 3)",
+"Sertipikasyon (3rd-party)",
+"Pensijilan (pihak ketiga)"
+],
+"Surveillance": [
+"សវនកម្មតាមដាន",
+"监督审核",
+"Giám sát",
+"Surveillance",
+"Pengawasan"
+],
+"Re-certification": [
+"វិញ្ញាបនកម្មឡើងវិញ",
+"再认证",
+"Tái chứng nhận",
+"Muling sertipikasyon",
+"Pensijilan semula"
+],
+"Certification": [
+"វិញ្ញាបនកម្ម",
+"认证",
+"Chứng nhận",
+"Sertipikasyon",
+"Pensijilan"
+],
+"Re-cert": [
+"វិញ្ញាបនកម្មឡើងវិញ",
+"再认证",
+"Tái chứng nhận",
+"Muling sertipikasyon",
+"Pensijilan semula"
+],
+"Does not repeat": [
+"មិនធ្វើម្តងទៀត",
+"不重复",
+"Không lặp lại",
+"Hindi umuulit",
+"Tidak berulang"
+],
+"Every year": [
+"រៀងរាល់ឆ្នាំ",
+"每年",
+"Hằng năm",
+"Bawat taon",
+"Setiap tahun"
+],
+"Every 6 months": [
+"រៀងរាល់ 6 ខែ",
+"每 6 个月",
+"Mỗi 6 tháng",
+"Bawat 6 buwan",
+"Setiap 6 bulan"
+],
+"Audit added to the program": [
+"បានបន្ថែមសវនកម្មទៅកម្មវិធី",
+"审核已加入计划",
+"Đã thêm đánh giá vào chương trình",
+"Naidagdag ang audit sa program",
+"Audit ditambah ke program"
+],
+"Done — next audit added to the program": [
+"រួចរាល់ — បានបន្ថែមសវនកម្មបន្ទាប់ទៅកម្មវិធី",
+"已完成——下一次审核已加入计划",
+"Xong — đã thêm đánh giá tiếp theo vào chương trình",
+"Tapos — naidagdag ang susunod na audit",
+"Selesai — audit seterusnya ditambah ke program"
+],
+"Document library sorted by standard, audit evidence readiness, factory ↔ auditor communication and the audit program for the year.": [
+"បណ្ណាល័យឯកសារតាមស្តង់ដារ ការត្រៀមភស្តុតាងសវនកម្ម ការទំនាក់ទំនងរោងចក្រ ↔ សវនករ និងកម្មវិធីសវនកម្មប្រចាំឆ្នាំ។",
+"按标准分类的文件库、审核证据准备度、工厂 ↔ 审核员沟通以及全年审核计划。",
+"Thư viện tài liệu theo tiêu chuẩn, mức sẵn sàng bằng chứng, trao đổi nhà máy ↔ đánh giá viên và chương trình đánh giá trong năm.",
+"Library ng dokumento ayon sa pamantayan, kahandaan ng ebidensya, komunikasyon ng pabrika ↔ auditor at ang audit program ng taon.",
+"Pustaka dokumen mengikut standard, kesediaan bukti audit, komunikasi kilang ↔ juruaudit dan program audit tahunan."
 ]
 }
