@@ -1,64 +1,32 @@
-// YTM demo — the Machine request page's planning view (Gamini 2026-12-23, his approved draft):
+// YTM demo — the Machine request page's planning view (Gamini 2026-12-23, his approved drafts):
 //   1 machine board by section (types only, no location) · 2 total in use + next / then requirement + gap ·
-//   3 decide with the YTM PA (chat; the decision saves into the plan) · 4 weekly machine adding plan → PRs.
-// Figures from ytmPlan.js (built on stockPlan, the same as the TV board, Stock column and YTM PA).
+//   3 Decision board — the results of the YTM PA chat on the right (proposals, decisions, Accept / Change / Ask PA),
+//     saved per factory with its history · 4 weekly machine adding plan (submitted once from the chat).
+// Figures from ytmPlan.js (built on stockPlan, the same as the TV board, Stock column and YTM PA); the decisions
+// from ytmDecide.js (the same engine the YTM PA uses).
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Send, ShoppingCart, Undo2 } from "lucide-react";
-import { today0, ME } from "./ytmStore";
-import { SUB, SUPPLIERS, dayKey } from "./ytmSeed";
+import { MessageCircle, Check, Pencil, Send } from "lucide-react";
+import { today0 } from "./ytmStore";
+import { SUB } from "./ytmSeed";
 import { PRICE } from "./ytmSuggest";
-import { machinePlan, boardSections, planOf, shortName, typeCode, runCost, payback } from "./ytmPlan";
-import { pt, typeName, parseDecision, typeIn } from "./ytmPlanI18n";
+import { machinePlan, boardSections, planOf, shortName, typeCode } from "./ytmPlan";
+import { pt, typeName } from "./ytmPlanI18n";
 import { Card, LangCtx, BASE, KM } from "./ytmUi";
-import { actMM } from "./YtmMachineMgmt";
+import { decide, acceptProposals, boardRows, hydratePlan, resetPlan } from "./ytmDecide";
 
-const stamp = (pre) => pre + "-" + dayKey().replace(/-/g, "").slice(2) + "-" + String(Math.floor(Math.random() * 9000) + 1000);
-const OPEN = ["Requested", "Mechanic Assigned"];
-
-// ---------- actions (demo, reversible) ----------
-export function decide(sub, d) {
-  actMM((x) => { const pl = planOf(x); pl.dec[sub] = { internal: d.internal || 0, borrow: d.borrow || 0, rent: d.rent || 0, buy: d.buy || 0, at: Date.now() }; });
-}
-function say(msgs) { actMM((x) => { const pl = planOf(x); pl.chat = [...(pl.chat || []), ...msgs].slice(-60); }); }
-/** Take back what the plan raised: its PRs, the requests they marked "on order" and the machines it borrowed. */
-function revert(x, sub) {
-  const pl = planOf(x);
-  const drop = new Set(x.prs.filter((p) => p.fromPlan && (!sub || p.sub === sub)).map((p) => p.id));
-  x.mreqs.forEach((r) => {
-    if (!r.src || !OPEN.includes(r.status)) return;
-    if (r.src.pr && drop.has(r.src.pr)) delete r.src;
-    else if (r.src.kind === "borrow" && r.src.fromPlan && (!sub || r.sub === sub)) { r.machine = r.src.prev || ""; r.unsourced = !!r.src.prevUnsourced; delete r.src; }
-  });
-  Object.keys(pl.ord2).forEach((k) => { if (drop.has(pl.ord2[k].pr)) delete pl.ord2[k]; });
-  x.prs = x.prs.filter((p) => !drop.has(p.id));
-}
-export function undoLast() {
-  let sub = null;
-  actMM((x) => { const pl = planOf(x); const last = Object.entries(pl.dec).sort((a, b) => b[1].at - a[1].at)[0]; if (!last) return; sub = last[0]; revert(x, sub); delete pl.dec[sub]; });
-  return sub;
-}
-export function resetPlan() { actMM((x) => { revert(x, null); x.plan = { v: 1, dec: {}, ord2: {}, chat: [], seq: 0 }; }); }
-/** Raise the machine purchase requests: one PR per machine type, mode (buy / rent) and wave; borrow the idle machines. */
-export function generatePRs(plan) {
-  const groups = {};
-  plan.toRaise.forEach((u) => { const k = u.sub + "|" + u.mode + "|" + u.wave; (groups[k] = groups[k] || []).push(u); });
-  const ids = [];
-  actMM((x) => {
-    const pl = planOf(x);
-    Object.values(groups).forEach((us) => {
-      const { sub, mode, wave } = us[0]; const id = stamp("PR"); ids.push(id); const nm = (SUB[sub] || {}).en || sub;
-      x.prs.unshift({ id, at: Date.now(), kind: mode === "buy" ? "Machine — Buy" : "Machine — Rent", supplier: mode === "buy" ? SUPPLIERS[0].name : SUPPLIERS[3].name,
-        items: [{ code: (mode === "buy" ? "M-BUY-" : "M-RENT-") + sub, name: nm + (mode === "buy" ? " (buy)" : " (rent, per month)"), qty: us.length, price: mode === "buy" ? PRICE.buy : PRICE.rentMonth }],
-        status: "PR Raised", po: "", by: ME.name, mr: us.filter((u) => u.wave === 1).map((u) => u.id), fromPlan: true, sub, wave, note: "Machine adding plan · " + (wave === 1 ? "next style" : "following style") });
-      us.forEach((u) => {
-        if (u.wave === 1) { const q = x.mreqs.find((r) => r.id === u.id); if (q) q.src = { kind: mode, pr: id }; }
-        else pl.ord2[u.id] = { mode, pr: id };
-      });
-    });
-    plan.toBorrow.forEach((u) => { const q = x.mreqs.find((r) => r.id === u.id); if (!q || !u.a || !u.a.no) return; q.src = { kind: "borrow", from: u.a.from, prev: q.machine, prevUnsourced: !!q.unsourced, fromPlan: true }; q.machine = u.a.no; q.unsourced = false; });
-  });
-  return ids;
+export { resetPlan };
+/** Open the YTM PA on the right and ask it something (shows in its chat like a typed question). */
+export function askYtmPa(text) {
+  const id = Date.now() + Math.random();
+  try { window.dispatchEvent(new CustomEvent("yai:open-pa", { detail: { bot: "ytm-bot" } })); } catch (e) { /* noop */ }
+  let n = 0;
+  const tick = () => {
+    if (window.__yaiPaAsked === id) return;
+    window.dispatchEvent(new CustomEvent("yai:pa-ask", { detail: { botId: "ytm-bot", text, id } }));
+    n += 1; if (n < 10 && window.__yaiPaAsked !== id) setTimeout(tick, 400);
+  };
+  setTimeout(tick, 300);
 }
 
 // ---------- 1 · machine board by section ----------
@@ -124,109 +92,100 @@ function Requirement({ plan, focus, onPick }) {
   </Card>;
 }
 
-// ---------- 3 · decide with the YTM PA ----------
-// a stored message: { from: "pa" | "me", k: [key, vars][] } (re-rendered in the current language) or { text }
-function render(m, lang) {
-  if (m.text) return m.text;
-  return (m.k || []).map(([key, v]) => {
-    const vv = { ...v }; if (v.sub) vv.type = typeName(lang, v.sub); if (v.thenN) vv.then = pt(lang, "then", { n: v.thenN, d: v.thenD });
-    if (v.subs) vv.list = v.subs.slice(0, 5).map((s) => typeName(lang, s) + (v.gaps ? ` ${v.gaps[s]}` : "")).join(", ") + (v.subs.length > 5 ? ` +${v.subs.length - 5}` : "");
+// ---------- 3 · decision board ----------
+const ST_TONE = { decided: "bg-emerald-100 text-emerald-800", prop: "bg-amber-100 text-amber-900", open: "bg-red-100 text-red-800" };
+const hm = (t) => { const d = new Date(t); return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+function histText(lang, h) {
+  return (h.k || []).map(([key, v = {}]) => {
+    const vv = { ...v };
+    if (v.sub) vv.type = typeName(lang, v.sub);
+    if (v.subs) vv.list = v.subs.map((x) => typeCode(x)).join(", ");
+    if (key === "hSubmitted") vv.ids = [v.pr, v.rr].filter(Boolean).join(", ") || "—";
     return pt(lang, key, vv);
-  }).join("\n");
+  }).join(" · ");
 }
-const explainK = (r, plan) => {
-  const v = { sub: r.sub, next: r.next, d1: plan.d1Of(r.sub), thenN: r.then, thenD: plan.d2Of(r.sub), total: r.total, wh: r.wh, ch: r.change, idle: r.idle, gap: r.gap, rm: PRICE.rentMonth, run: runCost(), buy: PRICE.buy, pb: payback(), i: r.yai.internal, b: r.yai.borrow, r: r.yai.rent, y: r.yai.buy };
-  if (!r.gap) return [["covered", { sub: r.sub, i: r.internal, b: r.idle }]];
-  return [["ex1", v], ["ex2", v], ["ex3", v], ["ex4", v], ["ex5", v]];
-};
-const mdLite = (t) => String(t).split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g).map((p, i) => {
-  const b = p.match(/^\*\*([^*]+)\*\*$/); if (b) return <b key={i}>{b[1]}</b>;
-  const a = p.match(/^\[([^\]]+)\]\(([^)]+)\)$/); if (a) { const to = a[2].replace(/^\/experience\/dashboard/, ""); return to.startsWith("/") ? <Link key={i} to={to} className="text-[#2469df] underline">{a[1]}</Link> : <a key={i} href={a[2]} className="text-[#2469df] underline">{a[1]}</a>; }
-  return <React.Fragment key={i}>{p}</React.Fragment>;
-});
-
-function PlanChat({ plan, chat, focus, setFocus, lang }) {
-  const [q, setQ] = useState(""); const [busy, setBusy] = useState(false); const box = useRef(null);
-  const gaps = plan.rows.filter((r) => r.gap > 0 && r.status !== "planned");
-  const subs = plan.rows.filter((r) => r.total > 0).map((r) => r.sub);
-  const fr = plan.rows.find((r) => r.sub === focus) || gaps[0] || null;
-  useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [chat.length, focus, busy]);
-  const head = gaps.length ? [["hello", { n: gaps.length, subs: gaps.map((r) => r.sub), gaps: Object.fromEntries(gaps.map((r) => [r.sub, r.statusN])) }]] : [["allCovered", {}]];
-  const intro = [{ from: "pa", k: head }, ...(fr && !chat.length ? [{ from: "pa", k: explainK(fr, plan) }] : [])];
-  const pick = (sub) => { setFocus(sub); const r = plan.rows.find((x) => x.sub === sub); if (r) say([{ from: "pa", k: explainK(r, plan) }]); };
-  const apply = (r, d, me) => {
-    const avail = r.internal; const avB = r.idle; const out = [];
-    let i = d.internal === "all" ? avail : d.internal; let b = d.borrow === "all" ? avB : d.borrow;
-    if (i === null || i === undefined) i = d.rent !== null || d.buy !== null || d.accept ? avail : 0;
-    if (b === null || b === undefined) b = d.rent !== null || d.buy !== null || d.accept ? avB : 0;
-    if (i > avail) { out.push(["capInt", { n: avail }]); i = avail; }
-    if (b > avB) b = avB;
-    const restAfter = Math.max(0, r.total - i - b);
-    let rent = d.rent === "all" ? restAfter : d.rent || 0; let buy = d.buy === "all" ? restAfter : d.buy || 0;
-    if (rent + buy > restAfter) { out.push(["capAll", { sub: r.sub, n: r.total }]); if (rent > restAfter) { rent = restAfter; buy = 0; } else buy = restAfter - rent; }
-    decide(r.sub, { internal: i, borrow: b, rent, buy });
-    const left = restAfter - rent - buy;
-    out.push(["saved", { sub: r.sub, i, b, r: rent, y: buy }]); if (left > 0) out.push(["left", { sub: r.sub, n: left }]);
-    say([...(me ? [{ from: "me", text: me }] : []), { from: "pa", k: out }]);
-    const nextGap = gaps.find((x) => x.sub !== r.sub);
-    if (!left && nextGap) setTimeout(() => pick(nextGap.sub), 250);
-    else if (!left && !nextGap) setTimeout(() => say([{ from: "pa", k: [["allDone", {}]] }]), 250);
-  };
-  const send = async (text) => {
-    const raw = String(text || "").trim(); if (!raw) return; setQ("");
-    const d = parseDecision(raw); const named = typeIn(raw, subs); const r = plan.rows.find((x) => x.sub === (named || (fr && fr.sub)));
-    if (d.undo) { const sub = undoLast(); say([{ from: "me", text: raw }, { from: "pa", k: [sub ? ["undone", { sub }] : ["noUndo", {}]] }]); return; }
-    if (d.reset) { resetPlan(); say([{ from: "me", text: raw }, { from: "pa", k: [["reset", {}]] }]); return; }
-    if (d.generate) { const ids = generatePRs(plan); say([{ from: "me", text: raw }, { from: "pa", k: [ids.length ? ["generated", { list: ids.join(", ") }] : ["noGen", {}]] }]); return; }
-    if (d.next && !d.any) { const n = gaps.find((x) => x.sub !== (fr && fr.sub)) || gaps[0]; say([{ from: "me", text: raw }]); if (n) pick(n.sub); return; }
-    if (d.any || d.accept) {
-      if (!r) { say([{ from: "me", text: raw }, { from: "pa", k: [["askType", { subs: gaps.map((x) => x.sub) }]] }]); return; }
-      if (named && named !== focus) setFocus(named);
-      apply(r, d.accept && !d.any ? { ...r.yai, accept: true } : d, raw); return;
-    }
-    if (named && r) { say([{ from: "me", text: raw }]); setFocus(named); say([{ from: "pa", k: explainK(r, plan) }]); return; }
-    // anything else: the YTM PA answers it (skills first; the M4 wording only when every figure matches)
-    say([{ from: "me", text: raw }]); setBusy(true);
-    try {
-      const { ytmPaAnswer } = await import("../chatbot/YTM-PA/ytm-skills");
-      const a = await ytmPaAnswer(raw, [], lang);
-      say([a && a.text ? { from: "pa", text: a.text } : { from: "pa", k: [["noNums", { i: fr ? fr.yai.internal : 0, gap: fr ? fr.gap : 0 }]] }]);
-    } catch (e) { say([{ from: "pa", k: [["noNums", { i: fr ? fr.yai.internal : 0, gap: fr ? fr.gap : 0 }]] }]); } finally { setBusy(false); }
-  };
-  const chip = "rounded-full border px-2.5 py-1 text-[12px] font-semibold whitespace-nowrap ";
-  const all = [...intro, ...chat];
+function Editor({ row, lang, onDone }) {
+  const v0 = row.v || row.r.yai;
+  const [v, setV] = useState({ internal: v0.internal || 0, borrow: v0.borrow || 0, rent: v0.rent || 0, buy: v0.buy || 0 });
+  const sum = v.internal + v.borrow + v.rent + v.buy; const ok = sum === row.need;
+  const K = [["internal", "bInternal"], ["borrow", "bBorrow"], ["rent", "bRent"], ["buy", "bBuy"]];
+  return <tr className="bg-sky-50/70"><td colSpan={8} className="px-3 py-2">
+    <div className="flex flex-wrap items-end gap-3" data-no-i18n style={lang === "km" ? KM : undefined}>
+      <span className="text-[12.5px] font-semibold text-slate-700">{typeName(lang, row.sub)}</span>
+      {K.map(([k, l]) => <label key={k} className="text-[11.5px] text-slate-600">{pt(lang, l)}
+        <input type="number" min={0} max={row.need} value={v[k]} onChange={(e) => setV({ ...v, [k]: Math.max(0, Math.min(999, Number(e.target.value) || 0)) })} className="ml-1 w-14 rounded border border-slate-300 px-1.5 py-0.5 text-right tabular-nums text-[12.5px]" /></label>)}
+      <span className={"text-[12px] " + (ok ? "text-emerald-700" : "text-red-600")}>{pt(lang, "eSum", { n: row.need, m: sum })}</span>
+      <span className="ml-auto flex gap-1.5">
+        <button onClick={() => onDone(null)} className="rounded-md border border-slate-300 px-2.5 py-1 text-[12px] font-semibold text-slate-600 hover:bg-white">{pt(lang, "eCancel")}</button>
+        <button disabled={!ok} onClick={() => onDone(v)} className="rounded-md bg-[#2469df] px-2.5 py-1 text-[12px] font-semibold text-white disabled:opacity-40">{pt(lang, "eSave")}</button>
+      </span>
+    </div>
+  </td></tr>;
+}
+function DecisionBoard({ plan, pl, lang, toast }) {
+  const rows = boardRows(plan, pl); const [edit, setEdit] = useState(null); const locked = !!pl.sub;
+  const c = (k) => rows.filter((r) => r.state === k).length;
+  const hist = [...(pl.hist || [])].reverse().slice(0, 7);
+  const th = "px-2 py-1.5 font-semibold text-right";
+  const num = (x, k) => (x.v ? <span className={"tabular-nums " + (x.v[k] ? "font-semibold text-slate-800" : "text-slate-300")}>{x.v[k]}</span> : <span className="text-slate-300">—</span>);
+  const btn = "rounded-md border px-2 py-0.5 text-[11.5px] font-semibold whitespace-nowrap ";
   return <Card pad={false} className="min-w-0 flex flex-col">
-    <div className="flex flex-wrap items-baseline gap-x-2 px-3 py-2 border-b border-slate-100"><span className="font-bold text-[14px] text-slate-800">3 · Decide with YTM PA</span><span className="text-[12px] text-slate-500">the decision saves into the plan</span></div>
-    <div ref={box} data-no-i18n className="h-[300px] overflow-y-auto px-3 py-2 space-y-1.5 bg-slate-50/60" style={lang === "km" ? KM : undefined}>
-      {all.map((m, i) => <div key={i} className={"max-w-[88%] rounded-xl px-3 py-1.5 text-[12.5px] leading-[1.55] whitespace-pre-line " + (m.from === "me" ? "ml-auto bg-[#2469df] text-white" : "bg-white border border-slate-200 text-slate-800")}>{m.from === "me" ? m.text : mdLite(render(m, lang))}</div>)}
-      {busy && <div className="text-[12px] text-slate-500">{pt(lang, "thinking")}</div>}
+    <div className="flex flex-wrap items-baseline gap-x-2 px-3 py-2 border-b border-slate-100" data-no-i18n style={lang === "km" ? KM : undefined}>
+      <span className="font-bold text-[14px] text-slate-800">{pt(lang, "bTitle")}</span><span className="text-[12px] text-slate-500">{pt(lang, "bSub")}</span>
+      {locked && <span className="ml-auto rounded-md bg-blue-100 px-2 py-0.5 text-[11.5px] font-semibold text-blue-800">{pt(lang, "locked")}</span>}
     </div>
-    <div data-no-i18n className="flex flex-wrap gap-1.5 px-3 pt-2" style={lang === "km" ? KM : undefined}>
-      {fr && fr.gap > 0 && <>
-        <button onClick={() => send(pt(lang, "accept"))} className={chip + "border-fuchsia-300 text-fuchsia-800 hover:bg-fuchsia-50"}>{pt(lang, "accept")} · {fr.yai.internal}+{fr.yai.borrow}+{fr.yai.rent}+{fr.yai.buy}</button>
-        <button onClick={() => apply(fr, { internal: "all", borrow: "all", rent: "all", buy: null }, pt(lang, "rentAll", { n: fr.gap }))} className={chip + "border-cyan-300 text-cyan-800 hover:bg-cyan-50"}>{pt(lang, "rentAll", { n: fr.gap })}</button>
-        <button onClick={() => apply(fr, { internal: "all", borrow: "all", rent: null, buy: "all" }, pt(lang, "buyAll", { n: fr.gap }))} className={chip + "border-amber-300 text-amber-900 hover:bg-amber-50"}>{pt(lang, "buyAll", { n: fr.gap })}</button>
-      </>}
-      {gaps.filter((r) => !fr || r.sub !== fr.sub).slice(0, 4).map((r) => <button key={r.sub} onClick={() => pick(r.sub)} className={chip + "border-slate-300 text-slate-700 hover:bg-slate-50"}>{typeCode(r.sub)} · {r.statusN}</button>)}
-      {Object.keys(plan.pl.dec || {}).length > 0 && <button onClick={() => send("undo")} className={chip + "border-slate-300 text-slate-600 hover:bg-slate-50"}><Undo2 size={12} className="inline -mt-0.5" /> {pt(lang, "undo")}</button>}
+    <div className="max-h-[300px] overflow-y-auto" data-no-i18n style={lang === "km" ? KM : undefined}>
+      {!rows.length ? <div className="px-3 py-6 text-center text-[12.5px] text-slate-500">{pt(lang, "bEmpty")}</div> :
+      <table className="w-full text-[12.5px]">
+        <thead className="sticky top-0 bg-slate-50 z-10"><tr className="text-left text-[11px] uppercase tracking-wide text-slate-500">
+          <th className="px-3 py-1.5 font-semibold">{pt(lang, "bType")}</th><th className={th}>{pt(lang, "bNeed")}</th><th className={th}>{pt(lang, "bInternal")}</th><th className={th}>{pt(lang, "bBorrow")}</th><th className={th}>{pt(lang, "bRent")}</th><th className={th}>{pt(lang, "bBuy")}</th><th className="px-2 py-1.5 font-semibold">{pt(lang, "bStatus")}</th><th className="px-2 py-1.5" /></tr></thead>
+        <tbody>{rows.map((x) => <React.Fragment key={x.sub}>
+          <tr className="border-t border-slate-100">
+            <td className="px-3 py-1"><span className="font-mono font-semibold text-slate-800">{typeCode(x.sub)}</span> <span className="text-slate-600">{lang === "en" ? shortName(x.sub) : ((SUB[x.sub] || {})[lang] || shortName(x.sub))}</span></td>
+            <td className="px-2 py-1 text-right tabular-nums font-semibold">{x.need}{x.gap > 0 && <div className="text-[10.5px] font-normal text-red-600">{pt(lang, "gapN", { n: x.gap })}</div>}</td>
+            <td className="px-2 py-1 text-right">{num(x, "internal")}</td><td className="px-2 py-1 text-right">{num(x, "borrow")}</td><td className="px-2 py-1 text-right">{num(x, "rent")}</td><td className="px-2 py-1 text-right">{num(x, "buy")}</td>
+            <td className="px-2 py-1"><span className={"inline-block rounded-md px-2 py-0.5 text-[11.5px] font-semibold whitespace-nowrap " + ST_TONE[x.state]}>{x.state === "decided" ? pt(lang, "sDecided") : x.state === "prop" ? pt(lang, "sProp") : pt(lang, "sOpen", { n: x.open })}</span>
+              {x.state === "decided" && <div className="text-[10.5px] text-slate-400">{x.by === "pa" ? pt(lang, "whoPa") : pt(lang, "whoYou")} · {x.via === "board" ? pt(lang, "viaBoard") : pt(lang, "viaChat")}</div>}</td>
+            <td className="px-2 py-1 text-right whitespace-nowrap">{!locked && <span className="inline-flex gap-1">
+              {x.state === "prop" && <button onClick={() => { acceptProposals([x.sub], "you", "board"); toast(pt(lang, "hAccepted", { list: typeCode(x.sub) })); }} className={btn + "border-emerald-300 text-emerald-800 hover:bg-emerald-50"}><Check size={11} className="inline -mt-0.5" /> {pt(lang, "aAccept")}</button>}
+              {x.state !== "open" && <button onClick={() => setEdit(edit === x.sub ? null : x.sub)} className={btn + "border-slate-300 text-slate-700 hover:bg-slate-50"}><Pencil size={11} className="inline -mt-0.5" /> {pt(lang, "aChange")}</button>}
+              {x.state === "open" && <button onClick={() => askYtmPa(pt(lang, "askAbout", { code: typeCode(x.sub) }))} className={btn + "border-sky-300 text-sky-800 hover:bg-sky-50"}><MessageCircle size={11} className="inline -mt-0.5" /> {pt(lang, "aAsk")}</button>}
+            </span>}</td>
+          </tr>
+          {edit === x.sub && <Editor row={x} lang={lang} onDone={(v) => { setEdit(null); if (v) { decide(x.sub, v, "you", "board"); toast(pt(lang, "hDecided", { type: typeCode(x.sub), i: v.internal, b: v.borrow, r: v.rent, y: v.buy })); } }} />}
+        </React.Fragment>)}</tbody>
+      </table>}
     </div>
-    <form onSubmit={(e) => { e.preventDefault(); send(q); }} className="flex gap-2 p-3">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={pt(lang, "ph")} data-no-i18n className="flex-1 min-w-0 rounded-lg border border-slate-300 px-3 py-1.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-sky-200" style={lang === "km" ? KM : undefined} />
-      <button type="submit" data-no-i18n className="rounded-lg bg-[#2469df] px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-[#1d57bd]"><Send size={13} className="inline -mt-0.5" /> {pt(lang, "send")}</button>
-    </form>
+    <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-3 py-1.5 text-[12px]" data-no-i18n style={lang === "km" ? KM : undefined}>
+      <span className="text-slate-500">{pt(lang, "bFoot", { d: c("decided"), p: c("prop"), o: c("open") })}</span>
+      <span className="ml-auto flex gap-1.5">
+        {!locked && c("open") > 0 && <button onClick={() => askYtmPa(pt(lang, "askAbout", { code: rows.filter((r) => r.state === "open").map((r) => typeCode(r.sub)).join(", ") }))} className={btn + "border-sky-300 text-sky-800 hover:bg-sky-50"}><MessageCircle size={11} className="inline -mt-0.5" /> {pt(lang, "aAsk")}</button>}
+        {!locked && c("prop") > 0 && <button onClick={() => { const d = acceptProposals(null, "you", "board"); toast(pt(lang, "hAccepted", { list: d.map(typeCode).join(", ") })); }} className={btn + "border-emerald-300 text-emerald-800 hover:bg-emerald-50"}><Check size={11} className="inline -mt-0.5" /> {pt(lang, "aAll")}</button>}
+      </span>
+    </div>
+    <div className="border-t border-slate-100 px-3 py-1.5" data-no-i18n style={lang === "km" ? KM : undefined}>
+      <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{pt(lang, "hHead")}</div>
+      {!hist.length ? <div className="text-[12px] text-slate-400 py-1">{pt(lang, "hNone")}</div> :
+        <div className="max-h-[118px] overflow-y-auto">{hist.map((h, i) => <div key={h.at + "-" + i} className="flex gap-2 text-[12px] leading-[19px]">
+          <span className="font-mono text-slate-500 whitespace-nowrap">{hm(h.at)}</span>
+          <span className={"whitespace-nowrap font-semibold " + (h.who === "pa" ? "text-teal-700" : "text-slate-700")}>{h.who === "pa" ? pt(lang, "whoPa") : pt(lang, "whoYou")}</span>
+          <span className="text-slate-700 min-w-0">{histText(lang, h)}</span>
+          <span className="ml-auto whitespace-nowrap text-slate-400">{h.via === "board" ? pt(lang, "viaBoard") : pt(lang, "viaChat")}</span>
+        </div>)}</div>}
+    </div>
   </Card>;
 }
 
 // ---------- 4 · weekly machine adding plan ----------
-function Weekly({ plan, onGenerate }) {
+function Weekly({ plan, lang }) {
   const C = [["internal", "Internal", "bg-sky-100 text-sky-900"], ["borrow", "Borrow", "bg-violet-100 text-violet-800"], ["rent", "Rent", "bg-amber-100 text-amber-900"], ["buy", "Buy", "bg-red-100 text-red-800"]];
-  const n = plan.toRaise.length; const prs = plan.prs;
+  const n = plan.toRaise.length;
   return <Card pad={false} className="mb-3">
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 border-b border-slate-100">
       <span className="font-bold text-[14px] text-slate-800">4 · Weekly machine adding plan</span><span className="text-[12px] text-slate-500">from the decisions · types covered inside the factory are added automatically</span>
       <span className="ml-auto flex items-center gap-2">
-        {prs.length > 0 && <span className="text-[12px] text-slate-600"><span>Raised</span> {prs.map((p) => <Link key={p.id} to={BASE + "/purchase"} className="font-mono text-blue-700 hover:underline mr-1">{p.id}</Link>)}</span>}
-        <button onClick={onGenerate} className={"inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-semibold " + (n ? "bg-[#f58b40] text-white hover:bg-[#e07a30]" : "bg-slate-100 text-slate-500")}><ShoppingCart size={14} /> <span>Generate purchase request</span>{n > 0 && <span className="rounded-full bg-white/25 px-1.5 text-[11px]">{n}</span>}</button>
+        {plan.pl.sub ? <span data-no-i18n style={lang === "km" ? KM : undefined} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-100 px-3 py-1.5 text-[13px] font-semibold text-blue-800"><Check size={14} /> {pt(lang, "subBadge", { id: "" }).replace(/ · $/, "")} · {[plan.pl.sub.pr, plan.pl.sub.rr].filter(Boolean).map((id) => <Link key={id} to={BASE + "/purchase"} className="font-mono underline">{id}</Link>).reduce((a, x, i) => (i ? [...a, ", ", x] : [x]), [])}</span>
+          : <button onClick={() => askYtmPa(pt(lang, "subOpen"))} data-no-i18n style={lang === "km" ? KM : undefined} className={"inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-semibold " + (n || plan.undecided ? "bg-[#f58b40] text-white hover:bg-[#e07a30]" : "bg-slate-100 text-slate-500")}><Send size={14} /> <span>{pt(lang, "subOpen")}</span>{n > 0 && <span className="rounded-full bg-white/25 px-1.5 text-[11px]">{n}</span>}</button>}
       </span>
     </div>
     <table className="w-full text-[12.5px]">
@@ -255,20 +214,16 @@ export function MachinePlanView({ s, mm, toast }) {
   }, [s, mm, t0]);
   const secs = useMemo(() => boardSections(s, mm, t0), [s, mm, t0]);
   const [focus, setFocus] = useState(null);
-  const chat = (planOf(mm).chat || []);
-  const onPick = (sub) => { setFocus(sub); const r = plan.rows.find((x) => x.sub === sub); if (r) say([{ from: "pa", k: explainK(r, plan) }]); };
-  const onGenerate = () => {
-    const ids = generatePRs(plan);
-    say([{ from: "pa", k: [ids.length ? ["generated", { list: ids.join(", ") }] : ["noGen", {}]] }]);
-    toast(ids.length ? `${ids.length} purchase requests raised · see Purchase` : "Decide rent or buy first");
-  };
+  useEffect(() => { hydratePlan(); }, []);
+  // a row in section 2 → the YTM PA on the right explains it and puts its proposal on the board
+  const onPick = (sub) => { setFocus(sub); askYtmPa(pt(lang, "askAbout", { code: typeCode(sub) })); };
   return <>
     <Sections secs={secs} />
-    <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-3 mb-3 items-start">
+    <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-3 mb-3 items-start">
       <Requirement plan={plan} focus={focus || (plan.rows.find((r) => r.gap > 0 && r.status !== "planned") || {}).sub} onPick={onPick} />
-      <PlanChat plan={plan} chat={chat} focus={focus} setFocus={setFocus} lang={lang} />
+      <DecisionBoard plan={plan} pl={plan.pl} lang={lang} toast={toast} />
     </div>
-    <Weekly plan={plan} onGenerate={onGenerate} />
+    <Weekly plan={plan} lang={lang} />
   </>;
 }
-export { OPEN as PLAN_OPEN };
+export const PLAN_OPEN = ["Requested", "Mechanic Assigned"];

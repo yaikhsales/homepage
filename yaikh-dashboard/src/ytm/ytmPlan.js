@@ -42,7 +42,12 @@ const dd = (t) => { const x = new Date(t); return String(x.getDate()).padStart(2
 export const weekLabel = (t) => { const k = isoWeek(t); return `W${k.w} · ${dd(k.mon)}–${dd(k.mon + 6 * D)}`; };
 export const span = (ts) => { const xs = ts.filter(Boolean); if (!xs.length) return ""; const a = Math.min(...xs); const b = Math.max(...xs); return a === b ? dd(a) : dd(a) + "–" + dd(b); };
 
-export const planOf = (mm) => (mm.plan && mm.plan.v === 1 ? mm.plan : (mm.plan = { v: 1, dec: {}, ord2: {}, chat: [], seq: 0 }));
+// dec = decisions (you), prop = the YTM PA's proposals, hist = decision history, sub = what "Submit all" raised
+export const planOf = (mm) => {
+  const p = mm.plan && mm.plan.v === 1 ? mm.plan : (mm.plan = { v: 1, dec: {}, ord2: {}, chat: [], seq: 0 });
+  if (!p.prop) p.prop = {}; if (!p.hist) p.hist = []; if (p.sub === undefined) p.sub = null;
+  return p;
+};
 
 /**
  * The whole plan. Every needed machine is a "unit" { id, wave 1|2, sub, line, b, date, nat, src, mode }.

@@ -155,6 +155,89 @@ const D = {
     ph: "Beritahu YTM PA keputusan anda, cth. ambil 10 dalaman, sewa 2", send: "Hantar", thinking: "YTM PA sedang menyemak…",
   },
 };
+
+// Decision board + the YTM PA chat on the right (Gamini 2026-12-23): board labels, history lines, the PA's answers.
+const D2 = {
+  en: {
+    bTitle: "3 · Decision board", bSub: "results from the YTM PA chat · saved for this factory", bType: "Machine type", bNeed: "Need", bInternal: "Internal", bBorrow: "Borrow", bRent: "Rent", bBuy: "Buy", bStatus: "Status",
+    sDecided: "Decided", sProp: "PA proposal", sOpen: "Open {n}", aChange: "Change", aAccept: "Accept", aAsk: "Ask PA", aAll: "Accept all proposals", gapN: "gap {n}",
+    eSave: "Save", eCancel: "Cancel", eSum: "Must add up to {n} (now {m})", bFoot: "Decided {d} · proposals {p} · open {o}", bEmpty: "Nothing to decide — every machine type is covered inside the factory.",
+    hHead: "Decision history · saved for this factory", whoYou: "you", whoPa: "YTM PA", viaChat: "via chat", viaBoard: "board", hNone: "No decisions yet — ask the YTM PA on the right.",
+    hProposed: "proposed {list}", hDecided: "{type} → internal {i}, borrow {b}, rent {r}, buy {y}", hAccepted: "accepted the PA proposals: {list}", hUndone: "took back {type}", hSubmitted: "submitted {ids} · {m} move orders",
+    subBadge: "Submitted from chat · {id}", subOpen: "Submit from chat", askAbout: "What should we do for {code}?", locked: "Submitted — reset the demo to change it",
+    paBoard: "Decision board: {d} decided · {p} PA proposals · {o} open.", paProposed: "I put my proposals on the decision board:", paLine: "{type}: internal {i} · borrow {b} · rent {r} · buy {y}",
+    paHow: "Reply e.g. “accept all”, “{code} rent {n}”, or change a row on the board.", paAccepted: "Accepted on the board: {list}.", paReady: "Every machine type is decided. Ready to submit in one go:",
+    subMoves: "Internal move orders {m} · borrow {b}", subPR: "Purchase request: buy {n} · ${c}", subRR: "Rent request: {n} · ${c}/month", subWeeks: "Weeks: {w}", subNoBuy: "Purchase request: none", subNoRent: "Rent request: none",
+    subBtn: "Submit all", paSubmitted: "Submitted: {ids}. {m} move orders went to the mechanics. Saved to the decision history.", paOpenLeft: "Not everything is decided yet — open: {list}. Decide them, or say “accept all”.",
+    paAlready: "Already submitted: {ids}. Reset the demo on the Machine request page to start again.", paNothing: "Nothing to submit — every machine type is covered inside the factory.", paUndone: "Took back the decision for {type}.", paLocked: "The plan is already submitted ({ids}); reset the demo to change it.",
+  },
+  km: {
+    bTitle: "3 · ក្តារសម្រេចចិត្ត", bSub: "លទ្ធផលពីការជជែកជាមួយ YTM PA · រក្សាទុកសម្រាប់រោងចក្រនេះ", bType: "ប្រភេទម៉ាស៊ីន", bNeed: "ត្រូវការ", bInternal: "ផ្ទៃក្នុង", bBorrow: "ខ្ចី", bRent: "ជួល", bBuy: "ទិញ", bStatus: "ស្ថានភាព",
+    sDecided: "បានសម្រេច", sProp: "សំណើ PA", sOpen: "នៅសល់ {n}", aChange: "កែ", aAccept: "យល់ព្រម", aAsk: "សួរ PA", aAll: "យល់ព្រមសំណើទាំងអស់", gapN: "ខ្វះ {n}",
+    eSave: "រក្សាទុក", eCancel: "បោះបង់", eSum: "ត្រូវតែសរុប {n} (ឥឡូវ {m})", bFoot: "បានសម្រេច {d} · សំណើ {p} · នៅសល់ {o}", bEmpty: "គ្មានអ្វីត្រូវសម្រេច — ប្រភេទម៉ាស៊ីនទាំងអស់មានគ្រប់ក្នុងរោងចក្រ។",
+    hHead: "ប្រវត្តិការសម្រេចចិត្ត · រក្សាទុកសម្រាប់រោងចក្រនេះ", whoYou: "អ្នក", whoPa: "YTM PA", viaChat: "តាមការជជែក", viaBoard: "ក្តារ", hNone: "មិនទាន់មានការសម្រេច — សួរ YTM PA នៅខាងស្តាំ។",
+    hProposed: "បានស្នើ {list}", hDecided: "{type} → ផ្ទៃក្នុង {i}, ខ្ចី {b}, ជួល {r}, ទិញ {y}", hAccepted: "បានយល់ព្រមសំណើ PA៖ {list}", hUndone: "បានដកវិញ {type}", hSubmitted: "បានដាក់ស្នើ {ids} · បញ្ជាផ្លាស់ទី {m}",
+    subBadge: "បានដាក់ស្នើពីការជជែក · {id}", subOpen: "ដាក់ស្នើពីការជជែក", askAbout: "តើយើងគួរធ្វើអ្វីសម្រាប់ {code}?", locked: "បានដាក់ស្នើ — កំណត់សាកល្បងឡើងវិញដើម្បីកែ",
+    paBoard: "ក្តារសម្រេចចិត្ត៖ បានសម្រេច {d} · សំណើ PA {p} · នៅសល់ {o}។", paProposed: "ខ្ញុំបានដាក់សំណើលើក្តារសម្រេចចិត្ត៖", paLine: "{type}៖ ផ្ទៃក្នុង {i} · ខ្ចី {b} · ជួល {r} · ទិញ {y}",
+    paHow: "ឆ្លើយ ឧ. «យល់ព្រមទាំងអស់», «{code} ជួល {n}» ឬកែជួរនៅលើក្តារ។", paAccepted: "បានយល់ព្រមលើក្តារ៖ {list}។", paReady: "ប្រភេទម៉ាស៊ីនទាំងអស់បានសម្រេច។ រួចរាល់ដាក់ស្នើម្តងតែមួយ៖",
+    subMoves: "បញ្ជាផ្លាស់ទីផ្ទៃក្នុង {m} · ខ្ចី {b}", subPR: "សំណើទិញ៖ ទិញ {n} · ${c}", subRR: "សំណើជួល៖ {n} · ${c}/ខែ", subWeeks: "សប្តាហ៍៖ {w}", subNoBuy: "សំណើទិញ៖ គ្មាន", subNoRent: "សំណើជួល៖ គ្មាន",
+    subBtn: "ដាក់ស្នើទាំងអស់", paSubmitted: "បានដាក់ស្នើ៖ {ids}។ បញ្ជាផ្លាស់ទី {m} បានផ្ញើទៅជាង។ រក្សាទុកក្នុងប្រវត្តិ។", paOpenLeft: "មិនទាន់សម្រេចទាំងអស់ — នៅសល់៖ {list}។ សូមសម្រេច ឬនិយាយ «យល់ព្រមទាំងអស់»។",
+    paAlready: "បានដាក់ស្នើរួចហើយ៖ {ids}។ កំណត់សាកល្បងឡើងវិញនៅទំព័រសំណើម៉ាស៊ីនដើម្បីចាប់ផ្តើមម្តងទៀត។", paNothing: "គ្មានអ្វីត្រូវដាក់ស្នើ — ប្រភេទម៉ាស៊ីនទាំងអស់មានគ្រប់ក្នុងរោងចក្រ។", paUndone: "បានដកការសម្រេចសម្រាប់ {type} វិញ។", paLocked: "ផែនការបានដាក់ស្នើរួច ({ids}); កំណត់សាកល្បងឡើងវិញដើម្បីកែ។",
+  },
+  zh: {
+    bTitle: "3 · 决策看板", bSub: "来自 YTM PA 对话的结果 · 已为本厂保存", bType: "机型", bNeed: "需要", bInternal: "厂内", bBorrow: "借用", bRent: "租用", bBuy: "购买", bStatus: "状态",
+    sDecided: "已决定", sProp: "PA 建议", sOpen: "待定 {n}", aChange: "修改", aAccept: "接受", aAsk: "问 PA", aAll: "接受全部建议", gapN: "缺 {n}",
+    eSave: "保存", eCancel: "取消", eSum: "合计必须为 {n}（现在 {m}）", bFoot: "已决定 {d} · 建议 {p} · 待定 {o}", bEmpty: "无需决定 — 所有机型都可在厂内满足。",
+    hHead: "决策记录 · 已为本厂保存", whoYou: "您", whoPa: "YTM PA", viaChat: "经对话", viaBoard: "看板", hNone: "还没有决定 — 请问右侧的 YTM PA。",
+    hProposed: "建议了 {list}", hDecided: "{type} → 厂内 {i}，借用 {b}，租用 {r}，购买 {y}", hAccepted: "接受了 PA 建议：{list}", hUndone: "撤回了 {type}", hSubmitted: "已提交 {ids} · 调机单 {m} 张",
+    subBadge: "已从对话提交 · {id}", subOpen: "从对话提交", askAbout: "{code} 应该怎么处理？", locked: "已提交 — 重置演示后才能修改",
+    paBoard: "决策看板：已决定 {d} · PA 建议 {p} · 待定 {o}。", paProposed: "我已把建议放到决策看板上：", paLine: "{type}：厂内 {i} · 借用 {b} · 租用 {r} · 购买 {y}",
+    paHow: "可回复例如“全部接受”、“{code} 租 {n}”，或在看板上修改一行。", paAccepted: "已在看板上接受：{list}。", paReady: "所有机型都已决定。可以一次提交：",
+    subMoves: "厂内调机单 {m} · 借用 {b}", subPR: "采购申请：购买 {n} 台 · ${c}", subRR: "租赁申请：{n} 台 · 每月 ${c}", subWeeks: "周次：{w}", subNoBuy: "采购申请：无", subNoRent: "租赁申请：无",
+    subBtn: "全部提交", paSubmitted: "已提交：{ids}。{m} 张调机单已发给机修。已存入决策记录。", paOpenLeft: "还有未决定的机型：{list}。请先决定，或说“全部接受”。",
+    paAlready: "已经提交过：{ids}。在机器申请页面重置演示后可重新开始。", paNothing: "无需提交 — 所有机型都可在厂内满足。", paUndone: "已撤回 {type} 的决定。", paLocked: "计划已提交（{ids}）；重置演示后才能修改。",
+  },
+  vi: {
+    bTitle: "3 · Bảng quyết định", bSub: "kết quả từ trò chuyện với YTM PA · đã lưu cho nhà máy", bType: "Loại máy", bNeed: "Cần", bInternal: "Nội bộ", bBorrow: "Mượn", bRent: "Thuê", bBuy: "Mua", bStatus: "Trạng thái",
+    sDecided: "Đã quyết định", sProp: "Đề xuất của PA", sOpen: "Còn {n}", aChange: "Sửa", aAccept: "Chấp nhận", aAsk: "Hỏi PA", aAll: "Chấp nhận tất cả đề xuất", gapN: "thiếu {n}",
+    eSave: "Lưu", eCancel: "Hủy", eSum: "Tổng phải bằng {n} (hiện {m})", bFoot: "Đã quyết định {d} · đề xuất {p} · còn {o}", bEmpty: "Không cần quyết định — mọi loại máy đều đủ trong nhà máy.",
+    hHead: "Lịch sử quyết định · đã lưu cho nhà máy", whoYou: "bạn", whoPa: "YTM PA", viaChat: "qua trò chuyện", viaBoard: "bảng", hNone: "Chưa có quyết định — hãy hỏi YTM PA bên phải.",
+    hProposed: "đã đề xuất {list}", hDecided: "{type} → nội bộ {i}, mượn {b}, thuê {r}, mua {y}", hAccepted: "đã chấp nhận đề xuất của PA: {list}", hUndone: "đã rút lại {type}", hSubmitted: "đã gửi {ids} · {m} lệnh chuyển máy",
+    subBadge: "Đã gửi từ trò chuyện · {id}", subOpen: "Gửi từ trò chuyện", askAbout: "Nên làm gì với {code}?", locked: "Đã gửi — đặt lại demo để sửa",
+    paBoard: "Bảng quyết định: đã quyết {d} · đề xuất PA {p} · còn {o}.", paProposed: "Tôi đã đưa đề xuất lên bảng quyết định:", paLine: "{type}: nội bộ {i} · mượn {b} · thuê {r} · mua {y}",
+    paHow: "Trả lời ví dụ “chấp nhận tất cả”, “{code} thuê {n}”, hoặc sửa một dòng trên bảng.", paAccepted: "Đã chấp nhận trên bảng: {list}.", paReady: "Mọi loại máy đã được quyết định. Sẵn sàng gửi một lần:",
+    subMoves: "Lệnh chuyển máy nội bộ {m} · mượn {b}", subPR: "Đề nghị mua: mua {n} · ${c}", subRR: "Đề nghị thuê: {n} · ${c}/tháng", subWeeks: "Tuần: {w}", subNoBuy: "Đề nghị mua: không có", subNoRent: "Đề nghị thuê: không có",
+    subBtn: "Gửi tất cả", paSubmitted: "Đã gửi: {ids}. {m} lệnh chuyển máy đã gửi cho thợ máy. Đã lưu vào lịch sử quyết định.", paOpenLeft: "Chưa quyết định hết — còn: {list}. Hãy quyết định, hoặc nói “chấp nhận tất cả”.",
+    paAlready: "Đã gửi rồi: {ids}. Đặt lại demo ở trang Yêu cầu máy để bắt đầu lại.", paNothing: "Không có gì để gửi — mọi loại máy đều đủ trong nhà máy.", paUndone: "Đã rút lại quyết định cho {type}.", paLocked: "Kế hoạch đã gửi ({ids}); đặt lại demo để sửa.",
+  },
+  tl: {
+    bTitle: "3 · Board ng desisyon", bSub: "mga resulta mula sa chat ng YTM PA · naka-save para sa pabrika", bType: "Uri ng makina", bNeed: "Kailangan", bInternal: "Sa loob", bBorrow: "Hiram", bRent: "Upa", bBuy: "Bili", bStatus: "Katayuan",
+    sDecided: "Napagpasyahan", sProp: "Mungkahi ng PA", sOpen: "Bukas {n}", aChange: "Baguhin", aAccept: "Tanggapin", aAsk: "Tanungin ang PA", aAll: "Tanggapin lahat ng mungkahi", gapN: "kulang {n}",
+    eSave: "I-save", eCancel: "Kanselahin", eSum: "Dapat {n} ang kabuuan (ngayon {m})", bFoot: "Napagpasyahan {d} · mungkahi {p} · bukas {o}", bEmpty: "Walang dapat pagpasyahan — sapat sa loob ng pabrika ang lahat ng uri ng makina.",
+    hHead: "Kasaysayan ng desisyon · naka-save para sa pabrika", whoYou: "ikaw", whoPa: "YTM PA", viaChat: "sa chat", viaBoard: "board", hNone: "Wala pang desisyon — tanungin ang YTM PA sa kanan.",
+    hProposed: "nagmungkahi ng {list}", hDecided: "{type} → sa loob {i}, hiram {b}, upa {r}, bili {y}", hAccepted: "tinanggap ang mga mungkahi ng PA: {list}", hUndone: "binawi ang {type}", hSubmitted: "isinumite ang {ids} · {m} utos ng paglipat",
+    subBadge: "Isinumite mula sa chat · {id}", subOpen: "Isumite mula sa chat", askAbout: "Ano ang gagawin natin sa {code}?", locked: "Naisumite na — i-reset ang demo para baguhin",
+    paBoard: "Board ng desisyon: napagpasyahan {d} · mungkahi ng PA {p} · bukas {o}.", paProposed: "Inilagay ko ang mga mungkahi sa board ng desisyon:", paLine: "{type}: sa loob {i} · hiram {b} · upa {r} · bili {y}",
+    paHow: "Sumagot hal. “tanggapin lahat”, “{code} upa {n}”, o baguhin ang isang hanay sa board.", paAccepted: "Tinanggap sa board: {list}.", paReady: "Napagpasyahan na ang lahat ng uri ng makina. Handa nang isumite nang minsanan:",
+    subMoves: "Utos ng paglipat sa loob {m} · hiram {b}", subPR: "Purchase request: bili {n} · ${c}", subRR: "Rent request: {n} · ${c}/buwan", subWeeks: "Mga linggo: {w}", subNoBuy: "Purchase request: wala", subNoRent: "Rent request: wala",
+    subBtn: "Isumite lahat", paSubmitted: "Naisumite: {ids}. {m} utos ng paglipat ang naipadala sa mga mekaniko. Naka-save sa kasaysayan.", paOpenLeft: "Hindi pa lahat napagpasyahan — bukas: {list}. Pagpasyahan muna, o sabihing “tanggapin lahat”.",
+    paAlready: "Naisumite na: {ids}. I-reset ang demo sa pahina ng Machine request para magsimula muli.", paNothing: "Walang isusumite — sapat sa loob ng pabrika ang lahat ng uri ng makina.", paUndone: "Binawi ang desisyon para sa {type}.", paLocked: "Naisumite na ang plano ({ids}); i-reset ang demo para baguhin.",
+  },
+  ms: {
+    bTitle: "3 · Papan keputusan", bSub: "hasil daripada sembang YTM PA · disimpan untuk kilang ini", bType: "Jenis mesin", bNeed: "Perlu", bInternal: "Dalaman", bBorrow: "Pinjam", bRent: "Sewa", bBuy: "Beli", bStatus: "Status",
+    sDecided: "Diputuskan", sProp: "Cadangan PA", sOpen: "Terbuka {n}", aChange: "Ubah", aAccept: "Terima", aAsk: "Tanya PA", aAll: "Terima semua cadangan", gapN: "kurang {n}",
+    eSave: "Simpan", eCancel: "Batal", eSum: "Jumlah mesti {n} (sekarang {m})", bFoot: "Diputuskan {d} · cadangan {p} · terbuka {o}", bEmpty: "Tiada apa untuk diputuskan — semua jenis mesin mencukupi dalam kilang.",
+    hHead: "Sejarah keputusan · disimpan untuk kilang ini", whoYou: "anda", whoPa: "YTM PA", viaChat: "melalui sembang", viaBoard: "papan", hNone: "Belum ada keputusan — tanya YTM PA di sebelah kanan.",
+    hProposed: "mencadangkan {list}", hDecided: "{type} → dalaman {i}, pinjam {b}, sewa {r}, beli {y}", hAccepted: "menerima cadangan PA: {list}", hUndone: "menarik balik {type}", hSubmitted: "menghantar {ids} · {m} arahan pindah",
+    subBadge: "Dihantar dari sembang · {id}", subOpen: "Hantar dari sembang", askAbout: "Apa patut kita buat untuk {code}?", locked: "Sudah dihantar — set semula demo untuk mengubah",
+    paBoard: "Papan keputusan: diputuskan {d} · cadangan PA {p} · terbuka {o}.", paProposed: "Saya letakkan cadangan saya pada papan keputusan:", paLine: "{type}: dalaman {i} · pinjam {b} · sewa {r} · beli {y}",
+    paHow: "Balas cth. “terima semua”, “{code} sewa {n}”, atau ubah satu baris pada papan.", paAccepted: "Diterima pada papan: {list}.", paReady: "Semua jenis mesin sudah diputuskan. Sedia dihantar sekali gus:",
+    subMoves: "Arahan pindah dalaman {m} · pinjam {b}", subPR: "Permintaan pembelian: beli {n} · ${c}", subRR: "Permintaan sewa: {n} · ${c}/bulan", subWeeks: "Minggu: {w}", subNoBuy: "Permintaan pembelian: tiada", subNoRent: "Permintaan sewa: tiada",
+    subBtn: "Hantar semua", paSubmitted: "Dihantar: {ids}. {m} arahan pindah dihantar kepada mekanik. Disimpan dalam sejarah keputusan.", paOpenLeft: "Belum semua diputuskan — terbuka: {list}. Putuskan dahulu, atau katakan “terima semua”.",
+    paAlready: "Sudah dihantar: {ids}. Set semula demo di halaman Permintaan mesin untuk bermula semula.", paNothing: "Tiada apa untuk dihantar — semua jenis mesin mencukupi dalam kilang.", paUndone: "Keputusan untuk {type} ditarik balik.", paLocked: "Pelan sudah dihantar ({ids}); set semula demo untuk mengubah.",
+  },
+};
+Object.keys(D2).forEach((l) => { D[l] = { ...(D[l] || {}), ...D2[l] }; });
 export const LANGS6 = ["en", "km", "zh", "vi", "tl", "ms"];
 export const pt = (lang, key, v = {}) => {
   const L = D[lang] || D.en; const s = L[key] !== undefined ? L[key] : D.en[key] || key;
@@ -197,6 +280,9 @@ export function parseDecision(raw) {
   out.reset = /\breset\b|កំណត់.*ឡើងវិញ|重置|đặt lại|i-reset|set semula/i.test(t);
   out.next = /\bnext\b|បន្ទាប់|下一|tiếp|susunod|seterusnya/i.test(t);
   out.generate = /generate|raise (the )?prs?|create (the )?prs?|បង្កើតសំណើទិញ|生成|tạo đề nghị|gumawa ng (purchase|pr)|jana/i.test(t);
+  out.acceptAll = /accept all|ok all|all ok|យល់ព្រម(?:សំណើ)?ទាំងអស់|全部接受|接受全部|đồng ý tất cả|chấp nhận tất cả|tanggapin (?:ang )?lahat|terima semua/i.test(t);
+  out.submit = /\bsubmit\b|ដាក់ស្នើ|提交|\bgửi\b|isumite|hantar/i.test(t);
+  out.confirm = /submit all|confirm|ដាក់ស្នើទាំងអស់|全部提交|确认提交|gửi tất cả|isumite lahat|hantar semua/i.test(t);
   return out;
 }
 const ALIAS = [

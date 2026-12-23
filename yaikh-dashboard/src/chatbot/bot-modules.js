@@ -710,6 +710,19 @@ const PhoneFrame = ({
         window.addEventListener('yai:pa-open', onOpen);
         return () => window.removeEventListener('yai:pa-open', onOpen);
     }, [botId]); // eslint-disable-line react-hooks/exhaustive-deps
+    // A page asks this PA a question (e.g. the YTM decision board's "Ask PA"): it shows in this chat like a typed one.
+    const sendRef = useRef(onSendMessage); sendRef.current = onSendMessage;
+    useEffect(() => {
+        const onAsk = (e) => {
+            const d = e.detail || {};
+            if (d.botId !== botId || !d.text) return;
+            window.__yaiPaAsked = d.id;
+            setIsHistoryOpen(false); setSampleView(null); setSkillsOpen(false); setIcomOpen(false);
+            sendRef.current(String(d.text));
+        };
+        window.addEventListener('yai:pa-ask', onAsk);
+        return () => window.removeEventListener('yai:pa-ask', onAsk);
+    }, [botId]); // eslint-disable-line react-hooks/exhaustive-deps
     // HR PA live chips (M4 method): page-aware first, then today's counts. Reloaded on every page change and
     // whenever the PA comes back home.
     const routerLoc = useLocation();
@@ -2045,7 +2058,7 @@ const PhoneFrame = ({
                                                             <div 
                                                                 className="prose prose-sm max-w-none text-current"
                                                                 style={{ color: msg.from === 'user' ? 'white' : undefined }}
-                                                                onClick={(e) => { const a = e.target.closest && e.target.closest('a[data-pa-link]'); if (a) { e.preventDefault(); navigateTo(a.getAttribute('href').replace(/^\/experience/, '')); } }}
+                                                                onClick={(e) => { const a = e.target.closest && e.target.closest('a[data-pa-link]'); if (a) { e.preventDefault(); const href = a.getAttribute('href'); const say = (href.match(/[?&]pa-say=([^&#]+)/) || [])[1]; if (say) { onSendMessage(decodeURIComponent(say)); return; } navigateTo(href.replace(/^\/experience/, '')); } }}
                                                                 dangerouslySetInnerHTML={renderMarkdownContent(msg.from === 'user' ? msg.text.replace(/\[IMAGE_DATA:.*?\]/g, '').trim() : msg.text)}
                                                             />
                                                         </div>

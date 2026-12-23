@@ -3,7 +3,7 @@
  * match the screens: Dashboard, Machine Management (request, TV board, needle control, spare parts, purchase),
  * Repair, Routine Maintenance (calendar), oil leaks, changeovers, machine look-up. Six languages, every answer
  * with an Open → link. Fake demo data only; no outside AI. */
-import { skillAnswer, bulletsOf, clip } from "../pa-skill-answer";
+import { skillAnswer, bulletsOf, clip, lang6 } from "../pa-skill-answer";
 import { T, vocab } from "./ytm-i18n";
 
 const B = "/ytm";
@@ -181,7 +181,89 @@ const ROUTES = [
 const route = (t) => (ROUTES.find(([re]) => re.test(t)) || [])[1] || null;
 
 const CFG = { pa: "ytm", pageName: "YTM — Machine Management", T, vocab, route, skills: SK, overview: "overview", factsKeys: ["overview", "downtime", "pmDue", "pmLate", "mreq", "needle", "spares", "purchase", "suggest", "plan", "board"] };
-export const ytmPaAnswer = (message, history, uiLang) => skillAnswer(CFG, message, history, uiLang);
+
+/* ───── Decision board (Gamini 2026-12-23): the chat on the right decides, the board on the Machine request page shows it ─────
+ * Decisions typed here ("take 4 inside, borrow 1, buy 11", "accept all", "DC2N rent 2") and the PA's proposals are
+ * written to the same plan the board shows (ytm/ytmDecide.js), saved per demo factory with their history. "Submit"
+ * shows one summary card; its "Submit all" pill raises the PR, the RR, the borrows and the move orders in one step.
+ * Our own templates in six languages — an action is never reworded by the M4. */
+const BOARD_WORDS = /decision board|proposals?|propose|\bdecide\b|what should we do for|ក្តារសម្រេច|សម្រេច|តើយើងគួរធ្វើអ្វីសម្រាប់|决策|决定|应该怎么处理|bảng quyết định|quyết định|nên làm gì với|desisyon|mungkahi ng pa|ano ang gagawin natin sa|papan keputusan|keputusan|apa patut kita buat untuk/i;
+const SAY = (text) => `/experience/dashboard/ytm/machine-request?pa-say=${encodeURIComponent(text)}`;
+async function decideAnswer(message, uiLang) {
+  const raw = String(message || "").trim().replace(/^\[Topic: ([^\]]+)\]\s*/, "$1 ").trim();
+  if (!raw) return null;
+  const [{ st, mm, plan: P, sug }, D, I] = await Promise.all([load(), import("../../ytm/ytmDecide"), import("../../ytm/ytmPlanI18n")]);
+  const lang = lang6(raw, uiLang); const pt = (k, v) => I.pt(lang, k, v); const tn = (sub) => I.typeName(lang, sub);
+  const s = st.getYtm(); mm.mmOf(s);
+  const p = I.parseDecision(raw);
+  const plan0 = D.currentPlan(); const subs = plan0.rows.filter((r) => r.total > 0).map((r) => r.sub);
+  const up = I.normDigits(raw).toUpperCase().replace(/[\s-]/g, "");
+  const code = subs.find((x) => up.includes(P.typeCode(x))) || null;
+  const named = code || I.typeIn(raw, subs);
+  const want = p.confirm || p.submit || p.acceptAll || (p.any && named) || (p.any && /\d/.test(raw) && !/\?|how many|ប៉ុន្មាន|多少|bao nhiêu|ilan|berapa/i.test(raw)) || code || BOARD_WORDS.test(raw) || (p.undo && Object.keys((s.mm.plan || {}).dec || {}).length);
+  if (!want) return null;
+  await Promise.race([D.hydratePlan(), new Promise((r) => setTimeout(r, 1500))]);
+  const pl = P.planOf(s.mm); const link = `\n\n[${T(lang, "open")} → ${lang === "en" ? "Decision board" : pt("bTitle").replace(/^3 · /, "")}](/experience/dashboard/ytm/machine-request)`;
+  const ids = (x) => [x.pr, x.rr].filter(Boolean).join(", ");
+  const out = (text) => ({ text: text + link, source: "records", skill: "decide" });
+  const status = () => { const rows = D.boardRows(D.currentPlan(), P.planOf(st.getYtm().mm)); const c = (k) => rows.filter((r) => r.state === k).length; return { rows, d: c("decided"), p: c("prop"), o: c("open") }; };
+  const card = () => {
+    const sm = D.submitSummary(D.currentPlan());
+    return `**${pt("paReady")}**\n• ${pt("subMoves", { m: sm.moves, b: sm.borrow })}\n• ${sm.buyN ? pt("subPR", { n: sm.buyN, c: sm.buyCost.toLocaleString("en-US") }) : pt("subNoBuy")}\n• ${sm.rentN ? pt("subRR", { n: sm.rentN, c: sm.rentCost.toLocaleString("en-US") }) : pt("subNoRent")}\n• ${pt("subWeeks", { w: sm.weeks.join(", ") || "—" })}\n\n[${pt("subBtn")}](${SAY(pt("subBtn"))})`;
+  };
+  const after = () => { const b = status(); return b.rows.length && !b.p && !b.o ? `\n\n${card()}` : `\n\n${pt("paBoard", b)}`; };
+  if (pl.sub && (p.any || p.acceptAll || p.undo)) return out(pt("paLocked", { ids: ids(pl.sub) }));
+  // submit — the card first, "Submit all" raises everything
+  if (p.confirm || p.submit) {
+    if (pl.sub) return out(pt("paAlready", { ids: ids(pl.sub) }));
+    const b = status();
+    if (!b.rows.length) return out(pt("paNothing"));
+    if (b.p || b.o) return out(pt("paOpenLeft", { list: b.rows.filter((r) => r.state !== "decided").map((r) => tn(r.sub)).join(", ") }));
+    if (!p.confirm) return out(card());
+    const x = D.submitAll();
+    return { text: `✅ **${pt("paSubmitted", { ids: ids(x) || "—", m: x.moves })}**\n\n[${T(lang, "open")} → ${lang === "en" ? "Purchase" : "PR / RR"}](/experience/dashboard/ytm/purchase)`, source: "records", skill: "decide" };
+  }
+  if (p.acceptAll) {
+    D.propose(plan0.rows);
+    const done = D.acceptProposals(null, "you", "chat");
+    return out(`${pt("paAccepted", { list: done.map(tn).join(", ") || "—" })}${after()}`);
+  }
+  if (p.undo) { const sub = D.undoLast("chat"); return out(sub ? `${pt("paUndone", { type: tn(sub) })}\n\n${pt("paBoard", status())}` : I.pt(lang, "noUndo")); }
+  // a decision for one machine type
+  const openRows = plan0.rows.filter((r) => r.gap > 0 && !(pl.dec[r.sub] && !pl.dec[r.sub].auto));
+  const r = plan0.rows.find((x) => x.sub === (named || (openRows.length === 1 ? openRows[0].sub : null)));
+  if (p.any || (p.accept && named)) {
+    if (!r) return out(I.pt(lang, "askType", { list: openRows.map((x) => tn(x.sub)).join(", ") }));
+    let d = p;
+    if (p.accept && !p.any) d = { ...r.yai };
+    const avail = r.internal; const avB = r.idle; const lines = [];
+    let i = d.internal === "all" ? avail : d.internal; let b = d.borrow === "all" ? avB : d.borrow;
+    const gave = d.rent !== null && d.rent !== undefined ? true : d.buy !== null && d.buy !== undefined;
+    if (i === null || i === undefined) i = gave ? avail : 0;
+    if (b === null || b === undefined) b = gave ? avB : 0;
+    if (i > avail) { lines.push(I.pt(lang, "capInt", { n: avail })); i = avail; }
+    if (b > avB) b = avB;
+    const rest = Math.max(0, r.total - i - b);
+    let rent = d.rent === "all" ? rest : d.rent || 0; let buy = d.buy === "all" ? rest : d.buy || 0;
+    if (rent + buy > rest) { lines.push(I.pt(lang, "capAll", { type: tn(r.sub), n: r.total })); if (rent > rest) { rent = rest; buy = 0; } else buy = rest - rent; }
+    D.decide(r.sub, { internal: i, borrow: b, rent, buy }, "you", "chat");
+    lines.push(I.pt(lang, "saved", { type: tn(r.sub), i, b, r: rent, y: buy }));
+    const left = rest - rent - buy; if (left > 0) lines.push(I.pt(lang, "left", { type: tn(r.sub), n: left }));
+    return out(`${lines.join("\n")}${after()}`);
+  }
+  // the board: proposals for every gap (or the named type), written onto the board
+  const rows = named ? plan0.rows.filter((x) => x.sub === named) : openRows;
+  D.propose(rows);
+  const pl2 = P.planOf(st.getYtm().mm);
+  const xs = rows.map((x) => { const v = (pl2.dec[x.sub] && !pl2.dec[x.sub].auto ? pl2.dec[x.sub] : pl2.prop[x.sub]) || x.yai; return pt("paLine", { type: tn(x.sub), i: v.internal, b: v.borrow, r: v.rent, y: v.buy }); });
+  const one = rows.length === 1 && rows[0].gap > 0 ? `\n${I.pt(lang, "ex1", { type: tn(rows[0].sub), next: rows[0].next, d1: P.span(rows[0].units.filter((u) => u.wave === 1).map((u) => u.date)), then: rows[0].then ? I.pt(lang, "then", { n: rows[0].then, d: P.span(rows[0].units.filter((u) => u.wave === 2).map((u) => u.date)) }) : "", total: rows[0].total })}\n${I.pt(lang, "ex2", { wh: rows[0].wh, ch: rows[0].change, idle: rows[0].idle })}\n${I.pt(lang, "ex3", { gap: rows[0].gap, rm: sug.PRICE.rentMonth, run: P.runCost(), buy: sug.PRICE.buy, pb: P.payback() })}` : "";
+  const first = openRows[0] || rows[0];
+  return out(`${xs.length ? `**${pt("paProposed")}**\n${xs.map((x) => `• ${x}`).join("\n")}${one}\n\n${pt("paHow", { code: first ? P.typeCode(first.sub) : "", n: first ? first.gap : 0 })}` : I.pt(lang, "allCovered")}\n\n${pt("paBoard", status())}`);
+}
+export const ytmPaAnswer = async (message, history, uiLang) => {
+  const d = await decideAnswer(message, uiLang).catch((e) => { if (typeof console !== "undefined") console.warn("YTM PA decide", e); return null; });
+  return d || skillAnswer(CFG, message, history, uiLang);
+};
 export const ytmRoute = route;
 if (typeof window !== "undefined") window.__yaiYtmPa = { ask: (q, l) => ytmPaAnswer(q, [], l || "en"), route };
 export { clip };
