@@ -247,7 +247,7 @@ const SK = {
     const { sample: s, balance: b, sludge } = await plantFacts();
     if (!s || !b) return null;
     const read = LAB.filter((k) => typeof s[k] === "number").map((k) => reading(L, k, s[k]) + ` (${tr(L, "wwLimit")} ${limitText(KH[k], true)})`);
-    return { text: `💧 **${verdicts(L, s)}**\n${s.sample} · ${s.date}\n\n${tr(L, "wwRead")}:\n${bullets(L, read, 9)}\n${tr(L, "wwAssume")}\n\n${tr(L, "wwFlow", { d: b.date, i: num(b.inflow, 1), o: num(b.discharge, 1), r: `${num(b.share, 1)}%`, k: num(sludge?.total) })}\n${tr(L, "simNote")}`, fn: "Wastewater", path: "/water/wastewater" };
+    return { text: `💧 **${verdicts(L, s)}**\n${s.sample} · ${s.date}\n\n${tr(L, "wwRead")}:\n${bullets(L, read, 9)}\n${tr(L, "wwAssume")}\n\n${tr(L, "wwFlow", { d: b.date, i: num(b.drained, 1), o: num(b.discharge, 1), r: `${num(b.rest, 1)} m³ (${num(b.share, 1)}%)`, k: num(sludge?.total) })}\n${tr(L, "simNote")}`, fn: "Wastewater", path: "/water/wastewater" };
   },
   async waterSensors(L) {
     const devices = await probeFacts();

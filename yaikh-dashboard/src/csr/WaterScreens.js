@@ -36,7 +36,7 @@ const useWeek = (s) => {
   useEffect(() => {
     let live = true;
     const days = Array.from({ length: 7 }, (_, i) => new Date(Date.parse(`${day}T00:00:00Z`) - (6 - i) * 864e5).toISOString().slice(0, 10));
-    Promise.all(days.map((date) => getSeries({ view: "water-quality", date }).then((d) => (d.rows || []).find((r) => r.probe === id), () => null))).then((r) => live && setRows({ t: days.map((d) => d.slice(5)), r }));
+    Promise.all(days.map((date) => getSeries({ view: "water-quality", date }).then((d) => (d.date === date ? (d.rows || []).find((r) => r.probe === id) : null), () => null))).then((r) => live && setRows({ t: days.map((d) => d.slice(5)), r }));
     return () => { live = false; };
   }, [id, day]);
   return rows;
@@ -104,9 +104,10 @@ export const Wastewater = ({ onBack }) => {
       {last && <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-slate-200"><b>Last lab sample</b><span>{last.sample} · {last.date}</span><Verdict src="kh" over={last.kh} names /><Verdict src="zdhc" over={last.zdhc} names /></div>}
       <Wall className="mb-3">
         {b ? <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          <Box label="Into the plant" value={`${num(b.inflow, 1)} m³`} note={b.date} /><Box label="Discharge" value={`${num(b.discharge, 1)} m³`} note={b.date} />
-          <Box label="Reused on site" value={pct(b.share)} note={`${num(b.reused, 1)} m³`} tone="text-emerald-700" /><Box label="Sludge this month" value={sl ? `${num(sl.total)} kg` : "—"} note={sl ? `${sl.last.date} · ${num(sl.last.kg)} kg` : undefined} />
+          <Box label="Drained to the plant" value={`${num(b.drained, 1)} m³`} note={b.date} /><Box label="Discharge" value={`${num(b.discharge, 1)} m³`} note={b.date} />
+          <Box label="Reused, sludge and losses" value={`${num(b.rest, 1)} m³`} note={pct(b.share)} /><Box label="Sludge this month" value={sl ? `${num(sl.total)} kg` : "—"} note={sl ? `${sl.last.date} · ${num(sl.last.kg)} kg` : undefined} />
           <Box label="Permit used" value={pct(b.permitUsed)} note={<><span>{num(b.permit)} m³</span> · <span>Simulated figure</span></>} /></div> : <Waiting v={m} />}
+        {b && <p className="mt-2 text-[12px] text-slate-500">Drained is the sum of the toilet, canteen, cleaning and lab meters. Drained minus discharge is what was reused, left as sludge or lost. No meter measures the reused part on its own yet.</p>}
       </Wall>
       <Wall className="mb-3">
         <div className="mb-3 flex items-center gap-3"><Pic src={PIC.plant} className="h-12" /><span className="text-[15px] font-black">Treatment steps</span></div>
@@ -114,7 +115,7 @@ export const Wastewater = ({ onBack }) => {
           <div key={k} className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-slate-50 p-3">
             <div className="flex items-center gap-2"><span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-600 text-xs font-black text-white">{i + 1}</span><b className="text-[14px]">{name}</b>{i < 4 && <><ArrowRight size={16} className="ml-auto hidden text-sky-600 md:block" /><ArrowDown size={16} className="ml-auto text-sky-600 md:hidden" /></>}</div>
             <p className="mb-2 mt-1 text-[12px] leading-snug text-slate-600">{text}</p>
-            <div className="grid gap-2">{ss.map((s) => <SensorCard key={s.id} s={s} onClick={() => setOpen(s.id)} />)}{k === "discharge" && outlet && <MeterCard r={outlet} onClick={() => setOpen(outlet.meter)} />}{!ss.length && (q.loading && !list.length ? <span className="text-xs text-slate-500">Loading…</span> : <div className="rounded-xl border border-dashed border-slate-300 p-3 text-center text-xs text-slate-500"><div>No sensor on this step</div>{k === "collect" && b && <div className="mt-1 text-slate-800"><span>Into the plant</span> <b>{num(b.inflow, 1)} m³</b></div>}{k === "settle" && sl && <div className="mt-1 text-slate-800"><span>Sludge this month</span> <b>{num(sl.total)} kg</b></div>}</div>)}</div>
+            <div className="grid gap-2">{ss.map((s) => <SensorCard key={s.id} s={s} onClick={() => setOpen(s.id)} />)}{k === "discharge" && outlet && <MeterCard r={outlet} onClick={() => setOpen(outlet.meter)} />}{!ss.length && (q.loading && !list.length ? <span className="text-xs text-slate-500">Loading…</span> : <div className="rounded-xl border border-dashed border-slate-300 p-3 text-center text-xs text-slate-500"><div>No sensor on this step</div>{k === "collect" && b && <div className="mt-1 text-slate-800"><span>Drained to the plant</span> <b>{num(b.drained, 1)} m³</b></div>}{k === "settle" && sl && <div className="mt-1 text-slate-800"><span>Sludge this month</span> <b>{num(sl.total)} kg</b></div>}</div>)}</div>
           </div>); })}</div>
       </Wall>
       <Panel title="Lab test records">

@@ -18,6 +18,8 @@ export const post = async (body) => {
   if (!r || (r.status >= 502 && r.status <= 504)) { await wait(4000); r = await ask(body); }
   const j = await r.json();
   if (!r.ok || !j.ok) throw new Error(j.error || j.detail || "unavailable");
+  // the server could not reach the data in time and sent its stored copy: the page says so, with the time of the copy
+  if (/snapshot|last/.test(r.headers.get("x-yai-host") || "")) j.stored = true;
   return j;
 };
 // the last good answer of each plain view stays in this browser, shown with its time when the server does not answer
@@ -39,7 +41,11 @@ export const useView = (body) => {
     const old = kept(key), fallBack = () => { if (live() && old) { setD(old); setError(<LastGood d={old} />); } };
     setLoading(true); setError("");
     const slow = setTimeout(fallBack, 5000); // no answer yet: show the last good one meanwhile
-    try { const r = await post(JSON.parse(key)); keep(key, r); if (live()) { setD(r); setError(""); } }
+    try { let r = await post(JSON.parse(key));
+      if (!r.stored) keep(key, r);
+      else if (old && String(old.as_of) > String(r.as_of)) r = { ...old, stored: true }; // this browser has a newer one
+      if (live()) { setD(r); setError(r.stored ? <LastGood d={r} /> : ""); }
+    }
     catch (e) { if (old) fallBack(); else if (live()) setError("This CSR view is unavailable right now."); }
     finally { clearTimeout(slow); if (live()) setLoading(false); }
   }, [key]);

@@ -66,12 +66,13 @@ export const samplesOf = (water) => (((water || {}).tables || []).find((t) => t.
   ...r, date: iso(r.date), kh: Object.keys(KH).filter((k) => outside(KH[k], r[k], true)), zdhc: Object.keys(ZDHC).filter((k) => outside(ZDHC[k], r[k])),
 }));
 const cat = (m, c) => Number((m.rows.find((r) => r.category === c) || {}).m3_day) || 0;
-/** The plant balance of the metered day: in = the meters whose drains reach the plant, out = the outlet meter, the rest is reused. */
+/** The plant balance of the metered day: drained = the use meters whose drains reach the plant, out = the
+ *  outlet meter. No meter says where the difference goes (reuse, sludge, losses), so it carries all three names, never "reused" alone. */
 export const balanceOf = (m) => {
   if (!((m || {}).rows || []).length) return null;
-  const inflow = ["domestic", "canteen", "cleaning", "lab"].reduce((t, c) => t + cat(m, c), 0), discharge = cat(m, "discharge");
-  const reused = Math.max(0, inflow - discharge), rec = m.reconciliation || {};
-  return { date: m.date, inflow, discharge, reused, share: inflow ? (reused / inflow) * 100 : 0, permit: rec.permit_limit_m3, permitUsed: rec.permit_used_pct };
+  const drained = ["domestic", "canteen", "cleaning", "lab"].reduce((t, c) => t + cat(m, c), 0), discharge = cat(m, "discharge");
+  const rest = Math.max(0, drained - discharge), rec = m.reconciliation || {};
+  return { date: m.date, drained, discharge, rest, share: drained ? (rest / drained) * 100 : 0, permit: rec.permit_limit_m3, permitUsed: rec.permit_used_pct };
 };
 export const sludgeOf = (w) => { const r = ((w || {}).rows || []).filter((x) => /sludge/i.test(x.sub_category)); return r.length ? { total: r.reduce((t, x) => t + x.kg, 0), last: r[r.length - 1] } : null; };
 /** Unusual use: an area more than a quarter above its own average on like days (working day or Sunday). Leak: losses above LEAK_PCT. */

@@ -172,9 +172,7 @@
 "Drinking water tank": ["ធុងទឹកផឹក", "饮用水箱", "Bể nước uống", "Tangke ng inuming tubig", "Tangki air minuman"],
 "Fire water tank": ["ធុងទឹកពន្លត់អគ្គិភ័យ", "消防水箱", "Bể nước chữa cháy", "Tangke ng tubig pang-sunog", "Tangki air bomba"],
 "Last lab sample": ["សំណាកមន្ទីរពិសោធន៍ចុងក្រោយ", "最近化验样品", "Mẫu thử gần nhất", "Huling sample sa lab", "Sampel makmal terakhir"],
-"Into the plant": ["ចូលរោងចក្រប្រព្រឹត្តកម្ម", "进入污水站", "Vào trạm xử lý", "Pasok sa planta", "Masuk ke loji"],
 "Discharge": ["ការបង្ហូរចេញ", "排放", "Xả thải", "Paglabas", "Pelepasan"],
-"Reused on site": ["ប្រើឡើងវិញក្នុងរោងចក្រ", "厂内回用", "Tái sử dụng tại chỗ", "Muling ginamit sa pabrika", "Diguna semula di tapak"],
 "Sludge this month": ["ល្បាប់ខែនេះ", "本月污泥", "Bùn tháng này", "Putik ngayong buwan", "Enap cemar bulan ini"],
 "Permit used": ["ប្រើកម្រិតអនុញ្ញាត", "许可使用率", "Đã dùng giấy phép", "Nagamit sa permit", "Permit digunakan"],
 "Simulated figure": ["តួលេខសាកល្បង", "模拟数字", "Số mô phỏng", "Simulated na numero", "Angka simulasi"],
@@ -257,5 +255,8 @@
 "Bldg B": ["អគារ B", "B 栋", "Tòa B", "Gusali B", "Bangunan B"],
 "Bldg C": ["អគារ C", "C 栋", "Tòa C", "Gusali C", "Bangunan C"],
 "Head office (shared)": ["ការិយាល័យកណ្តាល (រួម)", "总部（共用）", "Trụ sở (dùng chung)", "Head office (shared)", "Ibu pejabat (dikongsi)"],
-"How AiOT works": ["របៀបដំណើរការ AiOT", "AiOT 的工作原理", "AiOT hoạt động thế nào", "Paano gumagana ang AiOT", "Cara AiOT berfungsi"]
+"How AiOT works": ["របៀបដំណើរការ AiOT", "AiOT 的工作原理", "AiOT hoạt động thế nào", "Paano gumagana ang AiOT", "Cara AiOT berfungsi"],
+"Drained to the plant": ["ហូរចូលរោងចក្រប្រព្រឹត្តកម្ម", "排入污水站", "Thoát về trạm xử lý", "Umagos sa planta", "Mengalir ke loji"],
+"Reused, sludge and losses": ["ប្រើឡើងវិញ ល្បាប់ និងបាត់បង់", "回用、污泥和损耗", "Tái sử dụng, bùn và thất thoát", "Muling ginamit, putik at nawala", "Guna semula, enap cemar dan kehilangan"],
+"Drained is the sum of the toilet, canteen, cleaning and lab meters. Drained minus discharge is what was reused, left as sludge or lost. No meter measures the reused part on its own yet.": ["ទឹកហូរចូលជាផលបូកនៃកុងទ័របន្ទប់ទឹក អាហារដ្ឋាន ការសម្អាត និងមន្ទីរពិសោធន៍។ ទឹកហូរចូលដកទឹកបង្ហូរចេញ គឺជាទឹកដែលបានប្រើឡើងវិញ ក្លាយជាល្បាប់ ឬបាត់បង់។ មិនទាន់មានកុងទ័រវាស់តែផ្នែកប្រើឡើងវិញទេ។", "排入量是厕所、食堂、清洁和实验室水表的总和。排入量减去排放量，即回用、成为污泥或损耗的水。目前还没有单独计量回用量的水表。", "Lượng thoát về là tổng các đồng hồ nhà vệ sinh, căng tin, vệ sinh và phòng lab. Lượng thoát về trừ lượng xả là phần đã tái sử dụng, thành bùn hoặc thất thoát. Chưa có đồng hồ đo riêng phần tái sử dụng.", "Ang umagos ay kabuuan ng mga metro ng palikuran, kantina, paglilinis at lab. Ang umagos bawas ang labas ay ang muling ginamit, naging putik o nawala. Wala pang metro na sumusukat sa muling ginamit lang.", "Aliran masuk ialah jumlah meter tandas, kantin, pembersihan dan makmal. Aliran masuk tolak pelepasan ialah air yang diguna semula, menjadi enap cemar atau hilang. Belum ada meter yang mengukur bahagian guna semula sahaja."]
 }
