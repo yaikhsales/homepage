@@ -2407,36 +2407,13 @@ function PricingTease() {
 
 /* ── Inline SVG icons used by the staircase ── */
 /* ── Step 4 art: the two Ai Server boxes we install, and the two Ai add-ons ── */
+/* Real product photos (Wikimedia Commons), cut out of their backgrounds. Their
+   licences need the credit line under the staircase: keep it with the pictures. */
 const SC_ArtMacMini = (
-  <svg viewBox="0 0 120 62" className="h-auto w-[96px] drop-shadow-md" role="img" aria-label="Mac mini Ai server">
-    <defs>
-      <linearGradient id="scMmTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4f5f7" /><stop offset="1" stopColor="#d5d9df" /></linearGradient>
-      <linearGradient id="scMmFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#cfd3da" /><stop offset="1" stopColor="#a9afb9" /></linearGradient>
-    </defs>
-    <ellipse cx="60" cy="56" rx="50" ry="5" fill="#0f172a" opacity=".18" />
-    <path d="M22 6h76c4 0 7 2 8 5l8 19H6l8-19c1-3 4-5 8-5z" fill="url(#scMmTop)" />
-    <rect x="6" y="28" width="108" height="24" rx="7" fill="url(#scMmFront)" />
-    <rect x="6" y="28" width="108" height="3" rx="1.5" fill="#eef0f3" />
-    <rect x="68" y="38" width="9" height="4.5" rx="2.2" fill="#374151" />
-    <rect x="81" y="38" width="9" height="4.5" rx="2.2" fill="#374151" />
-    <circle cx="98" cy="40.2" r="2.6" fill="#374151" />
-    <circle cx="18" cy="40.2" r="1.4" fill="#f8fafc" />
-  </svg>
+  <img src="/images/server-mac-mini.webp" alt="Mac mini Ai server" width={440} height={273} className="h-auto w-[98px] drop-shadow-md" />
 );
 const SC_ArtSpark = (
-  <svg viewBox="0 0 120 66" className="h-auto w-[96px] drop-shadow-md" role="img" aria-label="Nvidia Spark Ai server">
-    <defs>
-      <linearGradient id="scSpTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f3dfae" /><stop offset="1" stopColor="#c9a560" /></linearGradient>
-      <linearGradient id="scSpSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d9b96f" /><stop offset="1" stopColor="#a8843f" /></linearGradient>
-      <pattern id="scSpMesh" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#2a2418" /><circle cx="2.5" cy="2.5" r="1.25" fill="#8d7a4d" /></pattern>
-    </defs>
-    <ellipse cx="60" cy="60" rx="50" ry="5" fill="#0f172a" opacity=".18" />
-    <path d="M20 6h80l10 16H10z" fill="url(#scSpTop)" />
-    <rect x="10" y="20" width="100" height="36" rx="5" fill="url(#scSpSide)" />
-    <rect x="16" y="25" width="88" height="26" rx="3" fill="url(#scSpMesh)" />
-    <rect x="16" y="25" width="88" height="26" rx="3" fill="none" stroke="#f3dfae" strokeWidth="1.2" />
-    <circle cx="100" cy="13" r="1.8" fill="#76b900" />
-  </svg>
+  <img src="/images/server-nvidia-spark.webp" alt="Nvidia Spark Ai server" width={440} height={320} className="h-auto w-[98px] drop-shadow-md" />
 );
 const SC_ArtServers = (
   <div className="flex flex-col items-center justify-center gap-1">
@@ -2924,6 +2901,9 @@ function PricingStaircase() {
 
       <p className="text-sm text-slate-700 italic mt-3">
         Steps 1–3 can be purchased online. For Step 4, select <span className="text-yai-blue font-semibold">Ai Server first</span>, then add Admin Ai or Operation Ai if needed. Steps 4–6 are handled by our team.
+      </p>
+      <p className="mt-1 text-[11px] leading-snug text-slate-500">
+        Photos, cut out from the originals: <a href="https://commons.wikimedia.org/wiki/File:Mac_mini_2024_(cropped).jpg" target="_blank" rel="noopener noreferrer" className="underline">Mac mini</a> by Seasider53, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Nvidia_DGX_Spark_oblique_view_dllu.jpg" target="_blank" rel="noopener noreferrer" className="underline">Nvidia Spark</a> by Daniel Lu, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY-SA 4.0</a>
       </p>
 
       <ContactInterestModal interest={contactInterest} onClose={() => setContactInterest(null)} />
