@@ -28,6 +28,9 @@ Videos in body/ — the factory's own floor recordings, supplied by GK SMART / Y
   Core Image before upload; re-encoded to 720p H.264.
   AS01.mp4, AS02.mp4 — AI Standing (QC line; cutting table)
   AF01.mp4, AF02.mp4 — AI Feeling (fabric spreading; spreading machine and cutting tables)
+  *.pose.json / *.face.json — the AI results for these clips: MediaPipe Pose (and Face Landmarker on head crops) run on
+  the ORIGINAL footage on our own computer, saved as landmarks per frame (15 per second) and replayed by the page over
+  the blurred video; *.study.json — the whole-clip summary of the same results. No face images are stored.
   The posture, emotion and fatigue labels shown on these clips are machine estimates for a software demo; they
   say nothing about the people filmed.
 

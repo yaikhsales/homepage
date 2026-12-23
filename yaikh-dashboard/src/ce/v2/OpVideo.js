@@ -420,16 +420,19 @@ const BodyStage = React.lazy(() => import("./BodyStage"));
 const OWN = { by: "faces blurred" };
 const SCENE_CLIPS = {
   pose: [
-    { id: "AS01", title: "QC line · walking & standing", dur: 7.8, mb: 2.0, saved: false, ...OWN },
-    { id: "AS02", title: "Cutting table · bundling cut parts", dur: 34.8, mb: 5.2, saved: false, ...OWN },
+    { id: "AS01", title: "QC line · walking & standing", dur: 7.8, mb: 2.0, saved: true, ...OWN },
+    { id: "AS02", title: "Cutting table · bundling cut parts", dur: 34.8, mb: 5.2, saved: true, ...OWN },
   ],
   face: [
-    { id: "AF01", title: "Fabric spreading · two operators", dur: 35.8, mb: 5.2, saved: false, ...OWN },
-    { id: "AF02", title: "Spreading machine & cutting tables", dur: 38.6, mb: 5.6, saved: false, ...OWN },
+    { id: "AF01", title: "Fabric spreading · two operators", dur: 35.8, mb: 5.2, saved: true, ...OWN },
+    { id: "AF02", title: "Spreading machine & cutting tables", dur: 38.6, mb: 5.6, saved: true, ...OWN },
   ],
 };
-Object.values(SCENE_CLIPS).forEach((l) => l.forEach((c) => Object.assign(c, { kind: "clip", file: c.id + ".mp4", url: PUB + "/cv/body/" + c.id + ".mp4", poster: PUB + "/cv/body/" + c.id + ".jpg", study: PUB + "/cv/body/" + c.id + ".study.json" })));
-const SLS = (sk, id) => "ce-ai-" + sk + "-study-" + id;
+// each clip carries the analysis of its ORIGINAL (unblurred) footage, recorded on our own computer with the same
+// MediaPipe models: <id>.pose.json (every clip) and <id>.face.json (AI Feeling clips) — replayed over the blurred video
+Object.values(SCENE_CLIPS).forEach((l) => l.forEach((c) => Object.assign(c, { kind: "clip", file: c.id + ".mp4", url: PUB + "/cv/body/" + c.id + ".mp4", poster: PUB + "/cv/body/" + c.id + ".jpg", study: PUB + "/cv/body/" + c.id + ".study.json",
+  tracks: { pose: PUB + "/cv/body/" + c.id + ".pose.json", ...(c.id.startsWith("AF") ? { face: PUB + "/cv/body/" + c.id + ".face.json" } : {}) } })));
+const SLS = (sk, id) => "ce-ai-" + sk + "-study2-" + id;   // study2: results from the saved original-clip analysis
 const readSL = (sk, id) => { try { return JSON.parse(localStorage.getItem(SLS(sk, id)) || "null"); } catch (e) { return null; } };
 const writeSL = (sk, id, v) => { try { localStorage.setItem(SLS(sk, id), JSON.stringify(v)); } catch (e) { /* full */ } };
 const secs = (s) => (s >= 60 ? Math.floor(s / 60) + "m " + String(Math.round(s % 60)).padStart(2, "0") + "s" : fmt(s, 1) + "s");
@@ -481,7 +484,7 @@ const SceneModule = ({ kind }) => {
 
   const open = (v, autostart = true, m = sk) => {
     liveSeen.current = false; setStudy(null); setTView(0); setSel(v);
-    setSrc({ kind: v.kind, url: v.url, poster: v.poster, autostart, sk: m });
+    setSrc({ kind: v.kind, url: v.url, poster: v.poster, autostart, sk: m, tracks: v.tracks });
     const saved = v.kind === "clip" && m === (kind === "standing" ? "pose" : "face") ? readSL(m, v.id) : null;
     if (saved) setStudy({ ...saved, live: false, saved: true });
     else if (v.kind === "clip" && v.saved && m === (kind === "standing" ? "pose" : "face")) fetch(v.study).then((r) => (r.ok ? r.json() : null)).then((s) => { if (s && !liveSeen.current) setStudy({ ...s, live: false, saved: true }); }).catch(() => {});
@@ -605,7 +608,7 @@ const SceneModule = ({ kind }) => {
           { key: "fat", label: "Fatigue", render: (r) => r.fatigue.level + " (" + Math.round(r.fatigue.idx) + ")" },
         ] })),
     h(StillPhoto, { kind }),
-    h("p", { className: "mt-3 text-[11px] text-gray-500" }, "Training demo — real factory clips (faces blurred, sound removed), analysed live in your browser; nothing is uploaded. ",
+    h("p", { className: "mt-3 text-[11px] text-gray-500" }, "Training demo — real factory clips (faces blurred, sound removed). Their AI results were measured on the original footage on our own computer and replay over the blurred video; your own upload or the live camera is analysed live in your browser, and nothing is uploaded. ",
       kind === "feeling" ? "Emotion and fatigue are machine estimates from facial muscle movement, not facts about a person — in a factory, face analysis needs the workers' informed consent and is for welfare, not discipline." : "RULA-style scores are a screening aid from 2-D video, not a full ergonomic assessment."),
     h("div", { className: "h-24" }));
 };

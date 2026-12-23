@@ -67,8 +67,12 @@ export function readPose(lm, prev, dt) {
   const walking = base === "standing" && net > (prev && prev.walking ? 0.35 : 0.6) && walkS > 0.2;
   const neck = angBetween(vec(sh, ear), trunkV);
   const bent = trunk > 25 || (base === "standing" && torso < 0.75 * maxTorso);
+  // a fall needs the whole body in view and lying flat: hips and shoulders clearly seen and the body wider than tall
+  // (a worker bent over a table, hips hidden behind it, is not a fall)
+  const seenPts = lm.filter((p) => p.v > 0.5), bw = seenPts.length ? (Math.max(...seenPts.map((p) => p.x)) - Math.min(...seenPts.map((p) => p.x))) * AR : 0, bh = seenPts.length ? Math.max(...seenPts.map((p) => p.y)) - Math.min(...seenPts.map((p) => p.y)) : 1;
+  const flat = Math.min(lm[23].v, lm[24].v, lm[11].v, lm[12].v) > 0.6 && bw > bh;
   let k = base;
-  if (trunk > 60 && Math.abs(hp.y - sh.y) < 0.35 * torso) k = "lying";
+  if (trunk > 60 && Math.abs(hp.y - sh.y) < 0.35 * torso && flat) k = "lying";
   else if (walking) k = "walking";
   else if (L.reach || R.reach || L.raised || R.raised) k = "reaching";
   else if (bent) k = "bending";
