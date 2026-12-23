@@ -1,22 +1,22 @@
 /* HR PA → Ministry Tasks (HR Compliance Hub). Answers "what is due this week?", "who is missing documents?" and "status of the … request"
  * from /api/ministry-tasks, the same data and the same counts as the page. Same role rule: when the page is set to "Other staff", or the
  * person asks as a worker, no employee name is requested or shown. Never states a fee, date or rule from the model. */
-import { daysBetween, dShort, langOf6, openLink } from "../pa-skill-kit";
+import { answerLang, daysBetween, dShort, openLink } from "../pa-skill-kit";
 import { translateSiteText } from "../../translate/siteText";
 import { ministryRole, roleHeaders } from "../../yhr/ministry-tasks";
 
 export const roleGet = (url) => fetch(url, { headers: roleHeaders(ministryRole()), cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
 const RE = {
-  missing: /missing (documents?|files?|papers?)|(documents?|files?|papers?) (are |is )?(still )?missing|ខ្វះឯកសារ|ឯកសារខ្វះ|缺(少)?.{0,4}(文件|资料|证件)|thiếu.{0,8}(giấy tờ|hồ sơ|tài liệu)|kulang.{0,12}(dokumento|papeles)|dokumen.{0,12}(hilang|kurang|belum)/,
-  week: /due (in )?this week|to do this week|this week'?s? tasks|tasks? (for )?this week|(កំណត់|ត្រូវធ្វើ).{0,14}សប្ដាហ៍នេះ|សប្តាហ៍នេះ.{0,14}(កំណត់|ត្រូវធ្វើ)|(本周|这周|这个星期).{0,8}(到期|要做|待办|截止)|(đến hạn|phải làm|cần làm).{0,10}tuần này|tuần này.{0,12}(đến hạn|phải làm|cần làm)|(due|gagawin|dapat gawin).{0,14}ngayong linggo|(perlu dibuat|tamat|tarikh akhir).{0,12}minggu ini/,
-  status: /status|approved yet|submitted yet|ស្ថានភាព|状态|进度|trạng thái|tình trạng|katayuan/,
-  whole: /ministry tasks?|កិច្ចការ.{0,8}ក្រសួង|部委任务/,
+  missing: /missing (documents?|files?|papers?)|(documents?|files?|papers?) (are |is )?(still )?missing|ខ្វះឯកសារ|ឯកសារខ្វះ|缺(少)?.{0,4}(文件|资料|证件)|thiếu.{0,8}(giấy tờ|hồ sơ|tài liệu)|kulang.{0,12}(dokumento|papeles)|dokumen.{0,12}(hilang|kurang|belum)|(belum ada|kurang|tiada|tidak cukup).{0,6}dokumen/,
+  week: /due (in )?this week|to do this week|this week'?s? tasks|tasks? (for )?this week|(កំណត់|ត្រូវធ្វើ|ក្រសួង).{0,18}សប្[តដ]ាហ៍នេះ|សប្[តដ]ាហ៍នេះ.{0,18}(កំណត់|ត្រូវធ្វើ|ក្រសួង)|(本周|这周|这个星期).{0,8}(到期|要做|要办|待办|截止|部委)|部委.{0,8}(本周|这周)|(đến hạn|phải làm|cần làm).{0,10}tuần này|tuần này.{0,12}(đến hạn|phải làm|cần làm)|(due|gagawin|dapat gawin|gawain|ministry).{0,20}ngayong linggo|(perlu dibuat|tamat|tarikh akhir|tugas kementerian).{0,12}minggu ini/,
+  status: /status|approved yet|submitted yet|ស្ថានភាព|状态|进度|trạng thái|tình trạng|katayuan|kedudukan/,
+  whole: /ministry tasks?|កិច្ចការ.{0,8}ក្រសួង|部委(任务|事项)|(công )?việc với bộ|gawain.{0,8}ministry|tugas kementerian/,
 };
 const OTHER = /evaluat|probation review|payment|salary|payroll bill|contract|invoice|order|shipment|gate pass|leave/;
 const STOP = new Set("the of a an for and or to in on is what how my our request requests task tasks status ministry update company worker workers new with that".split(" "));
 const words = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9\u1780-\u17ff\u4e00-\u9fff ]+/g, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w));
-const ALIAS = [[/\bot\b|ម៉ោងបន្ថែម|加班|tăng ca|kerja lebih masa/, "lacms-ot"], [/day off|sunday/, "lacms-dayoff"], [/holiday/, "lacms-holiday"], [/shop steward|ប្រតិភូ/, "lacms-steward"], [/internal (work )?(rules?|regulation)|បទបញ្ជាផ្ទៃក្នុង/, "lacms-rules"], [/labou?r book|worker card|សៀវភៅការងារ/, "lacms-labour-book"], [/health (check|cert)|medical|កាយសម្បទា/, "lacms-health"], [/payroll data/, "lacms-payroll-data"],
+const ALIAS = [[/\bot\b|ម៉ោងបន្ថែម|加班|tăng ca|obertaym|overtime|lebih masa/, "lacms-ot"], [/day off|sunday/, "lacms-dayoff"], [/holiday/, "lacms-holiday"], [/shop steward|ប្រតិភូ/, "lacms-steward"], [/internal (work )?(rules?|regulation)|បទបញ្ជាផ្ទៃក្នុង/, "lacms-rules"], [/labou?r book|worker card|សៀវភៅការងារ/, "lacms-labour-book"], [/health (check|cert)|medical|កាយសម្បទា/, "lacms-health"], [/payroll data/, "lacms-payroll-data"],
   [/quota|កូតា|配额|hạn ngạch|kuota/, "fwcms-quota"], [/correction|finding|ចំណុចមិនត្រឹមត្រូវ|整改/, "sicms-fix"], [/inspection result|លទ្ធផលអធិការកិច្ច|检查结果/, "sicms-results"], [/self.?declaration|ស្វ័យប្រកាស/, "sicms-declare"]];
 function findTask(t, tasks) {
   for (const [re, key] of ALIAS) if (re.test(t)) { const x = tasks.find((y) => y.key === key); if (x) return x; }
@@ -28,7 +28,7 @@ function findTask(t, tasks) {
 /** Returns the kind of question, or null when another skill should answer. */
 export function ministryKind(t, page) {
   const here = /compliance-hub/.test(page?.key || page?.path || "");
-  const named = /ministry|lacms|fwcms|sicms|ក្រសួង|部委/.test(t);
+  const named = /ministry|lacms|fwcms|sicms|ក្រសួង|部委|với bộ|kementerian/.test(t);
   if (RE.missing.test(t) && !/onboard|recruit|candidate|supplier|audit/.test(t)) return "missing";
   if (RE.week.test(t) && (here || named || !OTHER.test(t))) return "week";
   if (RE.status.test(t) && (here || named || ALIAS.some(([re]) => re.test(t)) ) && !OTHER.test(t)) return "status";
@@ -65,15 +65,26 @@ const T = {
     all: "Tugas Kementerian", reqs: (n) => `${n} permohonan`, sum: (a, b, c) => `Perlu dibuat minggu ini: ${a} · dokumen belum ada: ${b} · tamat dalam 90 hari: ${c} (semua sistem)`,
     hub: "Hab Pematuhan HR (data contoh)", dl: (a, b) => `Tarikh akhir: ${a} lewat · ${b} dalam 30 hari`, ex: (a, b) => `Dokumen tamat tempoh: ${a} sudah tamat · ${b} dalam 90 hari`, ago: (n) => `tamat ${n} hari lalu`, proto: "Prototaip: tarikh contoh, bukan tarikh akhir rasmi.", nothing: "tiada" },
 };
+const MON3 = { tl: "Ene Peb Mar Abr May Hun Hul Ago Set Okt Nob Dis".split(" "), ms: "Jan Feb Mac Apr Mei Jun Jul Ogos Sep Okt Nov Dis".split(" ") };
+const KM_MON = "មករា កុម្ភៈ មីនា មេសា ឧសភា មិថុនា កក្កដា សីហា កញ្ញា តុលា វិច្ឆិកា ធ្នូ".split(" ");
+/** 2026-12-08 as the reader writes it. */
+function dayIn(d, lang) {
+  if (!d || lang === "en") return dShort(d);
+  const [y, m, n] = String(d).slice(0, 10).split("-").map(Number);
+  if (lang === "km") return `${n} ${KM_MON[m - 1]} ${y}`;
+  if (lang === "zh") return `${y}年${m}月${n}日`;
+  if (lang === "vi") return `${String(n).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
+  return `${n} ${MON3[lang][m - 1]} ${y}`;
+}
 /** The six-language wording for one question: { lang, L, end, cut(), link() }. ctxLang = the PA's language switch for an English question. */
 export function hubWords(raw, ctxLang) {
-  const q = langOf6(raw), lang = q !== "en" ? q : T[ctxLang] ? ctxLang : "en", L = T[lang];
+  const lang = answerLang(raw, ctxLang), L = T[lang];
   const cut = (xs, n) => xs.slice(0, n).join("\n") + (xs.length > n ? `\n• … ${L.more(xs.length - n)}` : "");
-  return { lang, L, end: `\n\n(${L.end})`, cut, link: (path, label) => openLink(path, tr(lang, label)).replace("[Open →", `[${L.open} →`) };
+  return { lang, L, day: (d) => dayIn(d, lang), end: `\n\n(${L.end})`, cut, link: (path, label) => openLink(path, tr(lang, label)).replace("[Open →", `[${L.open} →`) };
 }
 
 export async function ministrySkill(raw, kind, ctxLang) {
-  const { lang, L, end, cut, link: openIn } = hubWords(raw, ctxLang), nm = (x) => (lang === "km" ? x.km : tr(lang, x.en)), stat = (s) => tr(lang, s), final = true;
+  const { lang, L, day, end, cut, link: openIn } = hubWords(raw, ctxLang), nm = (x) => (lang === "km" ? x.km : tr(lang, x.en)), stat = (s) => tr(lang, s), final = true;
   const j = await roleGet("/api/ministry-tasks");
   const link = openIn("/hr-compliance-hub?ministry=home", "Ministry Tasks"), fn = "Ministry Tasks";
   if (!j?.ok) return { text: L.retry, fn, link, final };
@@ -83,7 +94,7 @@ export async function ministrySkill(raw, kind, ctxLang) {
   const label = (r, k) => `${nm(task(k))}${r?.label ? ` (${tr(lang, r.label)})` : ""} · ${task(k).system}`;
   if (kind === "week") {
     const xs = j.home.todo;
-    return { fn, link, final, text: `📋 ${L.week}: ${xs.length}\n\n${xs.length ? cut(xs.map((x) => `• ${label(rec(x.record), x.task)} · ${dShort(x.due_on)} · ${x.days < 0 ? L.late(-x.days) : x.days === 0 ? L.today : L.left(x.days)}`), 10) : `• ${L.noWeek}`}${end}` };
+    return { fn, link, final, text: `📋 ${L.week}: ${xs.length}\n\n${xs.length ? cut(xs.map((x) => `• ${label(rec(x.record), x.task)} · ${day(x.due_on)} · ${x.days < 0 ? L.late(-x.days) : x.days === 0 ? L.today : L.left(x.days)}`), 10) : `• ${L.noWeek}`}${end}` };
   }
   if (kind === "missing") {
     const xs = j.home.missing, by = {};
@@ -94,7 +105,7 @@ export async function ministrySkill(raw, kind, ctxLang) {
     const x = findTask(t, j.menu.tasks) || j.menu.tasks.find((y) => lang !== "en" && t.includes(nm(y).toLowerCase()));
     if (x) {
       const rs = j.records.filter((r) => r.task === x.key).sort((a, b) => String(b.due_on || b.start_on || b.submitted_on || "").localeCompare(String(a.due_on || a.start_on || a.submitted_on || "")));
-      return { fn, link, final, text: `🏛️ ${nm(x)} · ${x.system}\n\n${rs.length ? cut(rs.map((r) => `• ${r.label ? tr(lang, r.label) : nm(x)}: **${stat(r.status)}**${r.submitted_on ? ` · ${L.sent} ${dShort(r.submitted_on)}` : ""}${r.expiry_on ? ` · ${r.expiry_on < j.today ? L.expired : L.expires} ${dShort(r.expiry_on)}` : ""}${r.due_on && ["Not started", "Preparing", "Rejected"].includes(r.status) ? ` · ${L.by} ${dShort(r.due_on)} (${L.days(daysBetween(j.today, r.due_on))})` : ""}`), 6) : `• ${L.none}`}${end}` };
+      return { fn, link, final, text: `🏛️ ${nm(x)} · ${x.system}\n\n${rs.length ? cut(rs.map((r) => `• ${r.label ? tr(lang, r.label) : nm(x)}: **${stat(r.status)}**${r.submitted_on ? ` · ${L.sent} ${day(r.submitted_on)}` : ""}${r.expiry_on ? ` · ${r.expiry_on < j.today ? L.expired : L.expires} ${day(r.expiry_on)}` : ""}${r.due_on && ["Not started", "Preparing", "Rejected"].includes(r.status) ? ` · ${L.by} ${day(r.due_on)} (${L.days(daysBetween(j.today, r.due_on))})` : ""}`), 6) : `• ${L.none}`}${end}` };
     }
   }
   const sys = (t.match(/lacms|fwcms|sicms/) || [""])[0].toUpperCase();

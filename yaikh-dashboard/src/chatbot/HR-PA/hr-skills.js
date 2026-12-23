@@ -362,13 +362,13 @@ async function complianceHubSkill(c) {
   const dl = (j.items || []).filter((r) => r.kind === "deadline" && !r.done).map((r) => ({ ...r, n: daysBetween(today, r.due) })).sort((a, b) => a.n - b.n);
   const ex = (j.items || []).filter((r) => r.kind === "expiry").map((r) => ({ ...r, n: daysBetween(today, r.expiry) })).sort((a, b) => a.n - b.n);
   const TYPE = { passport: "Passport", visa: "Visa", work_permit: "Work permit", contract: "Contract", approval: "Ministry approval", medical_cert: "Health check certificate" };
-  const { lang, L, cut, link } = hubWords(c.raw, c.lang), none = `• ${L.nothing}`; // written in the asker's language, so no model rewords it
+  const { lang, L, day, cut, link } = hubWords(c.raw, c.lang), none = `• ${L.nothing}`; // written in the asker's language, so no model rewords it
   const over = dl.filter((d) => d.n < 0), soon = dl.filter((d) => d.n >= 0 && d.n <= 30);
   const expired = ex.filter((e) => e.n < 0), in90 = ex.filter((e) => e.n >= 0 && e.n <= 90);
   const text = `⚖️ ${L.hub}\n\n${L.dl(over.length, soon.length)}\n` +
-    (cut([...over, ...soon].map((d) => `• ${tr(lang, d.title)} · ${tr(lang, d.system)} · ${dShort(d.due)} · ${d.n < 0 ? L.late(-d.n) : d.n === 0 ? L.today : L.left(d.n)}`), 6) || none) +
+    (cut([...over, ...soon].map((d) => `• ${tr(lang, d.title)} · ${tr(lang, d.system)} · ${day(d.due)} · ${d.n < 0 ? L.late(-d.n) : d.n === 0 ? L.today : L.left(d.n)}`), 6) || none) +
     `\n\n${L.ex(expired.length, in90.length)}\n` +
-    (cut([...expired, ...in90].map((e) => `• ${tr(lang, e.employee_name)} · ${tr(lang, TYPE[e.doc_type] || e.doc_type)} · ${dShort(e.expiry)} · ${e.n < 0 ? L.ago(-e.n) : L.left(e.n)}`), 8) || none) +
+    (cut([...expired, ...in90].map((e) => `• ${tr(lang, e.employee_name)} · ${tr(lang, TYPE[e.doc_type] || e.doc_type)} · ${day(e.expiry)} · ${e.n < 0 ? L.ago(-e.n) : L.left(e.n)}`), 8) || none) +
     `\n\n(${L.proto})`;
   return { text, fn: "HR Compliance Hub", final: true, link: link("/hr-compliance-hub", "HR Compliance Hub") };
 }
@@ -496,7 +496,7 @@ const W = {
   otPermit: /ot permit|overtime permit/,
   perf: /evaluat|appraisal|performance|\brating|វាយតម្លៃ|考核|绩效|đánh giá|pagsusuri|penilaian/,
   benefit: /benefit|entitle|allowance|អត្ថប្រយោជន៍|福利|phúc lợi|benepisyo|faedah|elaun/,
-  hch: /compliance hub|hr compliance|legal doc|deadline|expiry tracker|sicms|កាលកំណត់|截止|hạn chót|tarikh akhir/,
+  hch: /compliance hub|hr compliance|人事合规|អនុលោមភាពធនធានមនុស្ស|tuân thủ nhân sự|pematuhan hr|legal doc|deadline|expiry tracker|sicms|កាលកំណត់|截止|hạn chót|thời hạn|tarikh akhir|documents?.{0,16}expir|expir\w* documents?|ឯកសារ.{0,14}ផុតកំណត់|(证件|文件).{0,8}(到期|过期)|(giấy tờ|hồ sơ).{0,16}hết hạn|dokument?o.{0,20}(expire|expired)|dokumen.{0,16}tamat/,
   hchWeak: /due soon|overdue|expir|ផុតកំណត់|到期|hết hạn|tamat tempoh/,
   fwcms: /fwcms|foreign work(er|force)|\bquota\b|ពលករបរទេស|外籍劳工/,
   lacms: /lacms|self-declaration/,

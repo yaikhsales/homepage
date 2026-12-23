@@ -449,8 +449,7 @@ async function hrAnswer(message, history = [], uiLang = "en", opts = {}) { // op
   const raw = String(message || "").trim();
   const t = raw.toLowerCase();
   // The question's own language wins (EN · KM · ZH · VI · TL · MS); otherwise the PA's language switch (kh / ch).
-  const qLang = langOf6(raw);
-  const lang = qLang !== "en" ? qLang : uiLang === "kh" ? "km" : uiLang === "ch" ? "zh" : "en";
+  const lang = answerLang(message, uiLang);
   const page = getPaPageContext();
   const d = await loadLight();
   const ym = monthOf(t, d.today, page.month);

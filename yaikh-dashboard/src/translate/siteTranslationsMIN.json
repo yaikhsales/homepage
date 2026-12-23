@@ -1,1927 +1,2039 @@
 {
-"Declare the opening of the company": [
-"ការចុះបញ្ជិកាសេចក្ដីប្រកាសជូនដំណឹងបើកសហគ្រាស (MLVT)",
-"申报企业开业",
-"Khai báo mở công ty",
-"Ideklara ang pagbubukas ng kompanya",
-"Isytihar pembukaan syarikat"
-],
-"Open the LACMS website and pick this service.": [
-"បើកគេហទំព័រ LACMS ហើយជ្រើសរើសសេវានេះ។",
-"打开 LACMS 网站并选择此服务。",
-"Mở trang LACMS và chọn dịch vụ này.",
-"Buksan ang LACMS website at piliin ang serbisyong ito.",
-"Buka laman web LACMS dan pilih perkhidmatan ini."
-],
-"Sign in with the company email and password.": [
-"ចូលប្រើដោយអ៊ីមែល និងពាក្យសម្ងាត់របស់ក្រុមហ៊ុន។",
-"用公司邮箱和密码登录。",
-"Đăng nhập bằng email và mật khẩu của công ty.",
-"Mag-sign in gamit ang email at password ng kompanya.",
-"Log masuk dengan e-mel dan kata laluan syarikat."
-],
-"Fill in the business activity, head office, number of workers, working hours, machines and dangerous materials.": [
-"បំពេញសកម្មភាពអាជីវកម្ម ទីស្នាក់ការ ចំនួនកម្មករ ម៉ោងធ្វើការ ម៉ាស៊ីន និងសារធាតុគ្រោះថ្នាក់។",
-"填写经营业务、总部、员工人数、工作时间、机器和危险材料。",
-"Điền ngành nghề, trụ sở, số lao động, giờ làm việc, máy móc và vật liệu nguy hiểm.",
-"Punan ang uri ng negosyo, punong tanggapan, bilang ng manggagawa, oras ng trabaho, makina at mapanganib na materyales.",
-"Isi aktiviti perniagaan, ibu pejabat, bilangan pekerja, waktu kerja, mesin dan bahan berbahaya."
-],
-"Pay the service fee at a partner bank of the Ministry.": [
-"បង់កម្រៃសេវានៅធនាគារដៃគូរបស់ក្រសួង។",
-"在劳工部合作银行缴纳服务费。",
-"Nộp phí dịch vụ tại ngân hàng đối tác của Bộ.",
-"Bayaran ang service fee sa partner bank ng Ministry.",
-"Bayar yuran perkhidmatan di bank rakan Kementerian."
-],
-"Wait for the Ministry to answer. Check the company email for questions.": [
-"រង់ចាំចម្លើយពីក្រសួង។ ពិនិត្យអ៊ីមែលក្រុមហ៊ុន ក្រែងមានសំណួរ។",
-"等待劳工部答复。请查看公司邮箱是否有问题。",
-"Chờ Bộ trả lời. Kiểm tra email công ty xem có câu hỏi không.",
-"Hintayin ang sagot ng Ministry. Tingnan ang email ng kompanya kung may tanong.",
-"Tunggu jawapan Kementerian. Semak e-mel syarikat jika ada soalan."
-],
-"Download the letter from LACMS and save it here.": [
-"ទាញយកលិខិតពី LACMS ហើយរក្សាទុកនៅទីនេះ។",
-"从 LACMS 下载批文并保存在这里。",
-"Tải thư từ LACMS và lưu ở đây.",
-"I-download ang sulat mula sa LACMS at i-save dito.",
-"Muat turun surat dari LACMS dan simpan di sini."
-],
-"120,000 riel (2020 price list). Check the amount in LACMS before you pay.": [
-"១២០.០០០ រៀល (តារាងកម្រៃឆ្នាំ២០២០)។ ពិនិត្យចំនួនក្នុង LACMS មុនពេលបង់។",
-"120,000 瑞尔（2020 年价目表）。付款前请在 LACMS 核对金额。",
-"120.000 riel (bảng phí 2020). Kiểm tra số tiền trong LACMS trước khi nộp.",
-"120,000 riel (listahan ng 2020). Tingnan ang halaga sa LACMS bago magbayad.",
-"120,000 riel (senarai harga 2020). Semak jumlah di LACMS sebelum membayar."
-],
-"The Ministry answers in 1 working day.": [
-"ក្រសួងឆ្លើយតបក្នុងរយៈពេល ១ ថ្ងៃធ្វើការ។",
-"劳工部在 1 个工作日内答复。",
-"Bộ trả lời trong 1 ngày làm việc.",
-"Sasagot ang Ministry sa loob ng 1 araw ng trabaho.",
-"Kementerian menjawab dalam 1 hari bekerja."
-],
-"No expiry date.": [
-"គ្មានថ្ងៃផុតកំណត់។",
-"没有到期日。",
-"Không có ngày hết hạn.",
-"Walang petsa ng pagkawalang-bisa.",
-"Tiada tarikh tamat."
-],
-"Register the company register book": [
-"ការចុះបញ្ជិកាសៀវភៅបញ្ជីប្រចាំសហគ្រាស",
-"登记企业名册",
-"Đăng ký sổ đăng ký của công ty",
-"Irehistro ang register book ng kompanya",
-"Daftar buku daftar syarikat"
-],
-"Fill in the form: name, position and phone number of the person who asks.": [
-"បំពេញទម្រង់៖ ឈ្មោះ តួនាទី និងលេខទូរស័ព្ទរបស់អ្នកស្នើសុំ។",
-"填写表格：申请人的姓名、职位和电话。",
-"Điền mẫu: tên, chức vụ và số điện thoại của người xin.",
-"Punan ang form: pangalan, posisyon at telepono ng humihiling.",
-"Isi borang: nama, jawatan dan nombor telefon pemohon."
-],
-"Download the request form, sign and stamp it, then upload it.": [
-"ទាញយកពាក្យស្នើសុំ ចុះហត្ថលេខា បោះត្រា រួចបញ្ចូលវិញ។",
-"下载申请表，签字盖章后上传。",
-"Tải đơn, ký và đóng dấu, rồi tải lên.",
-"I-download ang request form, pirmahan at tatakan, saka i-upload.",
-"Muat turun borang permohonan, tandatangan dan cop, kemudian muat naik."
-],
-"Free of charge.": [
-"ឥតគិតថ្លៃ។",
-"免费。",
-"Miễn phí.",
-"Libre.",
-"Percuma."
-],
-"The Ministry answers in 7 working days.": [
-"ក្រសួងឆ្លើយតបក្នុងរយៈពេល ៧ ថ្ងៃធ្វើការ។",
-"劳工部在 7 个工作日内答复。",
-"Bộ trả lời trong 7 ngày làm việc.",
-"Sasagot ang Ministry sa loob ng 7 araw ng trabaho.",
-"Kementerian menjawab dalam 7 hari bekerja."
-],
-"Used until the book is full. Then ask for a new one.": [
-"ប្រើរហូតដល់អស់សៀវភៅ រួចស្នើសុំថ្មី។",
-"用到写满为止，然后申请新的。",
-"Dùng đến khi hết sổ, rồi xin sổ mới.",
-"Gamitin hanggang mapuno, saka humiling ng bago.",
-"Guna sehingga buku penuh, kemudian mohon yang baharu."
-],
-"Update the company information": [
-"ស្នើសុំធ្វើបច្ចុប្បន្នភាពព័ត៌មានសហគ្រាស",
-"更新企业信息",
-"Cập nhật thông tin công ty",
-"I-update ang impormasyon ng kompanya",
-"Kemas kini maklumat syarikat"
-],
-"Correct the company details and attach proof of the change.": [
-"កែព័ត៌មានក្រុមហ៊ុន ហើយភ្ជាប់ឯកសារបញ្ជាក់ការផ្លាស់ប្ដូរ។",
-"更正企业信息并附上变更证明。",
-"Sửa thông tin công ty và đính kèm giấy tờ chứng minh thay đổi.",
-"Itama ang detalye ng kompanya at ilakip ang patunay ng pagbabago.",
-"Betulkan butiran syarikat dan lampirkan bukti perubahan."
-],
-"Update the staff list: workers who join and leave": [
-"ការធ្វើបច្ចុប្បន្នភាពកម្មករនិយោជិត",
-"更新员工名单：入职和离职",
-"Cập nhật danh sách nhân viên: người vào và người nghỉ",
-"I-update ang listahan ng tauhan: pumasok at umalis",
-"Kemas kini senarai staf: pekerja masuk dan keluar"
-],
-"Workers who join: enter the wage, start date, position and phone number.": [
-"កម្មករចូលថ្មី៖ បញ្ចូលប្រាក់ឈ្នួល ថ្ងៃចូលធ្វើការ តួនាទី និងលេខទូរស័ព្ទ។",
-"入职员工：填写工资、入职日期、职位和电话。",
-"Người mới vào: nhập lương, ngày bắt đầu, vị trí và số điện thoại.",
-"Mga pumasok: ilagay ang sahod, petsa ng simula, posisyon at telepono.",
-"Pekerja masuk: isi gaji, tarikh mula, jawatan dan nombor telefon."
-],
-"Workers who leave: enter the last position, last wage, leaving date and reason.": [
-"កម្មករឈប់៖ បញ្ចូលតួនាទីចុងក្រោយ ប្រាក់ឈ្នួលចុងក្រោយ ថ្ងៃឈប់ និងមូលហេតុ។",
-"离职员工：填写最后职位、最后工资、离职日期和原因。",
-"Người nghỉ: nhập vị trí cuối, lương cuối, ngày nghỉ và lý do.",
-"Mga umalis: ilagay ang huling posisyon, huling sahod, petsa ng pag-alis at dahilan.",
-"Pekerja keluar: isi jawatan terakhir, gaji terakhir, tarikh keluar dan sebab."
-],
-"Within 7 days after a worker joins or leaves.": [
-"ក្នុងរយៈពេល ៧ ថ្ងៃ បន្ទាប់ពីកម្មករចូល ឬឈប់។",
-"员工入职或离职后 7 天内。",
-"Trong 7 ngày sau khi người lao động vào hoặc nghỉ.",
-"Sa loob ng 7 araw matapos pumasok o umalis ang manggagawa.",
-"Dalam 7 hari selepas pekerja masuk atau keluar."
-],
-"LACMS asks for no documents for this service.": [
-"LACMS មិនតម្រូវឯកសារសម្រាប់សេវានេះទេ។",
-"此服务 LACMS 不要求文件。",
-"LACMS không yêu cầu giấy tờ cho dịch vụ này.",
-"Walang hinihinging dokumento ang LACMS para sa serbisyong ito.",
-"LACMS tidak meminta dokumen untuk perkhidmatan ini."
-],
-"Labour book and worker card for Khmer workers": [
-"ការផ្តល់សៀវភៅការងារ និងបណ្ណសម្គាល់កម្មករនិយោជិតខ្មែរ",
-"柬籍员工劳动手册和工作证",
-"Sổ lao động và thẻ cho người lao động Khmer",
-"Labour book at worker card para sa manggagawang Khmer",
-"Buku buruh dan kad pekerja untuk pekerja Khmer"
-],
-"Check that each worker has a health check certificate.": [
-"ពិនិត្យថាកម្មករម្នាក់ៗមានវិញ្ញាបនបត្រពិនិត្យកាយសម្បទា។",
-"确认每位员工都有体检证明。",
-"Kiểm tra mỗi người lao động có giấy khám sức khỏe.",
-"Tiyaking may health check certificate ang bawat manggagawa.",
-"Semak setiap pekerja mempunyai sijil pemeriksaan kesihatan."
-],
-"Enter the place of birth, address, education, family and job details.": [
-"បញ្ចូលទីកន្លែងកំណើត អាសយដ្ឋាន ការសិក្សា គ្រួសារ និងការងារ។",
-"填写出生地、住址、学历、家庭和工作信息。",
-"Nhập nơi sinh, địa chỉ, học vấn, gia đình và công việc.",
-"Ilagay ang lugar ng kapanganakan, tirahan, edukasyon, pamilya at trabaho.",
-"Isi tempat lahir, alamat, pendidikan, keluarga dan butiran kerja."
-],
-"Print the book, or collect it at the Ministry or the provincial office.": [
-"បោះពុម្ពសៀវភៅ ឬទៅយកនៅក្រសួង ឬមន្ទីរខេត្ត។",
-"打印手册，或到劳工部或省级办公室领取。",
-"In sổ, hoặc nhận tại Bộ hay văn phòng tỉnh.",
-"I-print ang libro, o kunin sa Ministry o tanggapang panlalawigan.",
-"Cetak buku, atau ambil di Kementerian atau pejabat wilayah."
-],
-"20,000 riel for each worker.": [
-"២០.០០០ រៀល សម្រាប់កម្មករម្នាក់។",
-"每位员工 20,000 瑞尔。",
-"20.000 riel mỗi người lao động.",
-"20,000 riel bawat manggagawa.",
-"20,000 riel bagi setiap pekerja."
-],
-"Up to 10 working days (the 2020 list says 20).": [
-"រហូតដល់ ១០ ថ្ងៃធ្វើការ (តារាងឆ្នាំ២០២០ ចែងថា ២០)។",
-"最多 10 个工作日（2020 年价目表为 20 天）。",
-"Tối đa 10 ngày làm việc (bảng 2020 ghi 20).",
-"Hanggang 10 araw ng trabaho (20 sa listahan ng 2020).",
-"Sehingga 10 hari bekerja (senarai 2020 menyatakan 20)."
-],
-"Replace a lost labour book or worker card": [
-"ការផ្ដល់ទុតិយតាសៀវភៅការងារ និងបណ្ណសម្គាល់កម្មករនិយោជិតខ្មែរ",
-"补办遗失的劳动手册或工作证",
-"Cấp lại sổ lao động hoặc thẻ bị mất",
-"Palitan ang nawalang labour book o worker card",
-"Ganti buku buruh atau kad pekerja yang hilang"
-],
-"Report the lost book to the labour inspection office.": [
-"រាយការណ៍ការបាត់សៀវភៅទៅការិយាល័យអធិការកិច្ចការងារ។",
-"向劳动监察办公室报告手册遗失。",
-"Báo mất sổ cho văn phòng thanh tra lao động.",
-"Iulat ang nawalang libro sa tanggapan ng labour inspection.",
-"Laporkan buku hilang kepada pejabat pemeriksaan buruh."
-],
-"Up to 15 working days.": [
-"រហូតដល់ ១៥ ថ្ងៃធ្វើការ។",
-"最多 15 个工作日。",
-"Tối đa 15 ngày làm việc.",
-"Hanggang 15 araw ng trabaho.",
-"Sehingga 15 hari bekerja."
-],
-"Register the payroll book or computer payroll": [
-"ការចុះបញ្ជិកាសៀវភៅបើកប្រាក់/ផ្ដល់លិខិតអនុញ្ញាតបើកប្រាក់តាមប្រព័ន្ធកុំព្យូទ័រ",
-"登记工资册或电脑工资单",
-"Đăng ký sổ lương hoặc bảng lương máy tính",
-"Irehistro ang payroll book o computer payroll",
-"Daftar buku gaji atau gaji berkomputer"
-],
-"Choose the payroll book or the computer payroll.": [
-"ជ្រើសរើសសៀវភៅបើកប្រាក់ ឬបញ្ជីបើកប្រាក់តាមកុំព្យូទ័រ។",
-"选择工资册或电脑工资单。",
-"Chọn sổ lương hoặc bảng lương máy tính.",
-"Piliin ang payroll book o computer payroll.",
-"Pilih buku gaji atau gaji berkomputer."
-],
-"Download it, sign and stamp it, and upload the scan to get the QR code.": [
-"ទាញយក ចុះហត្ថលេខា បោះត្រា ហើយបញ្ចូលឯកសារស្កេន ដើម្បីទទួល QR code។",
-"下载、签字盖章并上传扫描件，以取得二维码。",
-"Tải về, ký, đóng dấu và tải bản quét lên để nhận mã QR.",
-"I-download, pirmahan at tatakan, saka i-upload ang scan para makuha ang QR code.",
-"Muat turun, tandatangan dan cop, kemudian muat naik imbasan untuk mendapat kod QR."
-],
-"Ask again when the payroll format changes. Keep the records for 3 years.": [
-"ស្នើសុំម្ដងទៀតពេលទម្រង់បញ្ជីប្រាក់ឈ្នួលប្ដូរ។ រក្សាទុកឯកសារ ៣ ឆ្នាំ។",
-"工资单格式改变时重新申请。记录保存 3 年。",
-"Xin lại khi mẫu bảng lương thay đổi. Lưu hồ sơ 3 năm.",
-"Humiling muli kapag nagbago ang format ng payroll. Itago ang rekord nang 3 taon.",
-"Mohon semula apabila format gaji berubah. Simpan rekod selama 3 tahun."
-],
-"Enter the monthly payroll data": [
-"បញ្ចូលទិន្នន័យពាក់ព័ន្ធនឹងបញ្ជីបើកប្រាក់ឈ្នួល",
-"填报每月工资数据",
-"Nhập dữ liệu lương hằng tháng",
-"Ilagay ang buwanang datos ng payroll",
-"Masukkan data gaji bulanan"
-],
-"Close the payroll of the month.": [
-"បិទបញ្ជីប្រាក់ឈ្នួលប្រចាំខែ។",
-"完成当月工资结算。",
-"Chốt bảng lương của tháng.",
-"Isara ang payroll ng buwan.",
-"Tutup gaji bulan itu."
-],
-"Sign in to LACMS and enter the payroll data of the month.": [
-"ចូល LACMS ហើយបញ្ចូលទិន្នន័យប្រាក់ឈ្នួលប្រចាំខែ។",
-"登录 LACMS 并填写当月工资数据。",
-"Đăng nhập LACMS và nhập dữ liệu lương của tháng.",
-"Mag-sign in sa LACMS at ilagay ang payroll data ng buwan.",
-"Log masuk ke LACMS dan masukkan data gaji bulan itu."
-],
-"Check the totals and save the confirmation here.": [
-"ពិនិត្យចំនួនសរុប ហើយរក្សាទុកការបញ្ជាក់នៅទីនេះ។",
-"核对总数并在此保存确认件。",
-"Kiểm tra tổng số và lưu xác nhận ở đây.",
-"Suriin ang kabuuan at i-save ang kumpirmasyon dito.",
-"Semak jumlah dan simpan pengesahan di sini."
-],
-"Keep the records for 3 years.": [
-"រក្សាទុកឯកសារ ៣ ឆ្នាំ។",
-"记录保存 3 年。",
-"Lưu hồ sơ 3 năm.",
-"Itago ang rekord nang 3 taon.",
-"Simpan rekod selama 3 tahun."
-],
-"By the 20th of the next month.": [
-"ត្រឹមថ្ងៃទី ២០ នៃខែបន្ទាប់។",
-"次月 20 日前。",
-"Trước ngày 20 của tháng sau.",
-"Hanggang ika-20 ng susunod na buwan.",
-"Sebelum 20 haribulan bulan berikutnya."
-],
-"Approval of the internal rules": [
-"ការចុះទិដ្ឋាការបទបញ្ជាផ្ទៃក្នុងរបស់សហគ្រាស",
-"内部规章审批",
-"Phê duyệt nội quy lao động",
-"Pag-apruba ng internal rules",
-"Kelulusan peraturan dalaman"
-],
-"Write the internal rules, or use the model of the Ministry.": [
-"សរសេរបទបញ្ជាផ្ទៃក្នុង ឬប្រើគំរូរបស់ក្រសួង។",
-"编写内部规章，或使用劳工部范本。",
-"Soạn nội quy, hoặc dùng mẫu của Bộ.",
-"Isulat ang internal rules, o gamitin ang modelo ng Ministry.",
-"Tulis peraturan dalaman, atau guna contoh Kementerian."
-],
-"Get the agreement of the shop stewards. If there are none, get it from half of the workers.": [
-"យកការឯកភាពពីប្រតិភូបុគ្គលិក។ បើគ្មាន យកពីកម្មករពាក់កណ្ដាល។",
-"取得员工代表同意；如无代表，须取得半数员工同意。",
-"Lấy sự đồng ý của đại biểu người lao động. Nếu không có, lấy của một nửa số lao động.",
-"Kunin ang pagsang-ayon ng shop stewards. Kung wala, kunin sa kalahati ng manggagawa.",
-"Dapatkan persetujuan wakil pekerja. Jika tiada, dapatkan daripada separuh pekerja."
-],
-"600,000 riel (2020 price list). Check the amount in LACMS before you pay.": [
-"៦០០.០០០ រៀល (តារាងកម្រៃឆ្នាំ២០២០)។ ពិនិត្យចំនួនក្នុង LACMS មុនពេលបង់។",
-"600,000 瑞尔（2020 年价目表）。付款前请在 LACMS 核对金额。",
-"600.000 riel (bảng phí 2020). Kiểm tra số tiền trong LACMS trước khi nộp.",
-"600,000 riel (listahan ng 2020). Tingnan ang halaga sa LACMS bago magbayad.",
-"600,000 riel (senarai harga 2020). Semak jumlah di LACMS sebelum membayar."
-],
-"The Ministry answers in 60 working days.": [
-"ក្រសួងឆ្លើយតបក្នុងរយៈពេល ៦០ ថ្ងៃធ្វើការ។",
-"劳工部在 60 个工作日内答复。",
-"Bộ trả lời trong 60 ngày làm việc.",
-"Sasagot ang Ministry sa loob ng 60 araw ng trabaho.",
-"Kementerian menjawab dalam 60 hari bekerja."
-],
-"Within 3 months after the company opens.": [
-"ក្នុងរយៈពេល ៣ ខែ បន្ទាប់ពីបើកក្រុមហ៊ុន។",
-"企业开业后 3 个月内。",
-"Trong 3 tháng sau khi công ty mở.",
-"Sa loob ng 3 buwan matapos magbukas ang kompanya.",
-"Dalam 3 bulan selepas syarikat dibuka."
-],
-"Letter that recognises the shop steward election": [
-"លិខិតទទួលស្គាល់ការបោះឆ្នោតជ្រើសរើសប្រតិភូបុគ្គលិក",
-"员工代表选举认可函",
-"Thư công nhận bầu đại biểu người lao động",
-"Sulat na kumikilala sa halalan ng shop steward",
-"Surat pengiktirafan pemilihan wakil pekerja"
-],
-"Hold the election and write the minutes.": [
-"រៀបចំការបោះឆ្នោត ហើយធ្វើកំណត់ហេតុ។",
-"举行选举并写会议记录。",
-"Tổ chức bầu cử và lập biên bản.",
-"Magdaos ng halalan at isulat ang minutes.",
-"Adakan pemilihan dan tulis minit."
-],
-"Enter the elected workers: name, sex, age, time in the job and votes.": [
-"បញ្ចូលអ្នកជាប់ឆ្នោត៖ ឈ្មោះ ភេទ អាយុ អតីតភាព និងសំឡេងឆ្នោត។",
-"填写当选员工：姓名、性别、年龄、工龄和票数。",
-"Nhập người trúng cử: tên, giới tính, tuổi, thâm niên và số phiếu.",
-"Ilagay ang mga nahalal: pangalan, kasarian, edad, tagal sa trabaho at boto.",
-"Masukkan pekerja terpilih: nama, jantina, umur, tempoh kerja dan undi."
-],
-"250,000 riel for a company with 101 workers or more.": [
-"២៥០.០០០ រៀល សម្រាប់ក្រុមហ៊ុនមានកម្មករ ១០១ នាក់ឡើង។",
-"101 人及以上企业 250,000 瑞尔。",
-"250.000 riel cho công ty từ 101 lao động trở lên.",
-"250,000 riel para sa kompanyang may 101 manggagawa pataas.",
-"250,000 riel bagi syarikat dengan 101 pekerja atau lebih."
-],
-"The term is 2 years.": [
-"អាណត្តិ ២ ឆ្នាំ។",
-"任期 2 年。",
-"Nhiệm kỳ 2 năm.",
-"2 taon ang termino.",
-"Tempoh perkhidmatan ialah 2 tahun."
-],
-"Hold the new election 15 days before the term ends.": [
-"រៀបចំការបោះឆ្នោតថ្មី ១៥ ថ្ងៃ មុនចប់អាណត្តិ។",
-"任期结束前 15 天举行新选举。",
-"Bầu lại 15 ngày trước khi hết nhiệm kỳ.",
-"Magdaos ng bagong halalan 15 araw bago matapos ang termino.",
-"Adakan pemilihan baharu 15 hari sebelum tempoh tamat."
-],
-"Health check certificate for Khmer workers": [
-"ការបញ្ជាក់វិញ្ញាបនបត្រពិនិត្យកាយសម្បទាកម្មករនិយោជិតខ្មែរ",
-"柬籍员工体检证明",
-"Giấy khám sức khỏe cho người lao động Khmer",
-"Health check certificate para sa manggagawang Khmer",
-"Sijil pemeriksaan kesihatan untuk pekerja Khmer"
-],
-"Send the worker to the Labour Health Department or a partner health centre.": [
-"បញ្ជូនកម្មករទៅនាយកដ្ឋានពេទ្យការងារ ឬមន្ទីរពេទ្យដៃគូ។",
-"送员工到劳动卫生部门或合作医疗机构。",
-"Đưa người lao động đến Cục Y tế lao động hoặc cơ sở y tế đối tác.",
-"Ipadala ang manggagawa sa Labour Health Department o partner health centre.",
-"Hantar pekerja ke Jabatan Kesihatan Buruh atau pusat kesihatan rakan."
-],
-"Attach the health check result. Keep all results secret.": [
-"ភ្ជាប់លទ្ធផលពិនិត្យសុខភាព។ រក្សាលទ្ធផលទាំងអស់ជាការសម្ងាត់។",
-"附上体检结果。所有结果必须保密。",
-"Đính kèm kết quả khám sức khỏe. Giữ bí mật mọi kết quả.",
-"Ilakip ang resulta ng health check. Panatilihing lihim ang lahat ng resulta.",
-"Lampirkan keputusan pemeriksaan kesihatan. Rahsiakan semua keputusan."
-],
-"Save the certificate in the employee profile and enter its expiry date.": [
-"រក្សាទុកវិញ្ញាបនបត្រក្នុងប្រវត្តិបុគ្គលិក ហើយបញ្ចូលថ្ងៃផុតកំណត់។",
-"将证明保存到员工档案并填写到期日。",
-"Lưu giấy vào hồ sơ nhân viên và nhập ngày hết hạn.",
-"I-save ang certificate sa employee profile at ilagay ang petsa ng expiry.",
-"Simpan sijil dalam profil pekerja dan masukkan tarikh tamat."
-],
-"20,000 riel for each worker (2020 price list). The employer pays.": [
-"២០.០០០ រៀល សម្រាប់កម្មករម្នាក់ (តារាងឆ្នាំ២០២០)។ និយោជកជាអ្នកបង់។",
-"每位员工 20,000 瑞尔（2020 年价目表），由雇主支付。",
-"20.000 riel mỗi người (bảng phí 2020). Chủ lao động trả.",
-"20,000 riel bawat manggagawa (listahan ng 2020). Employer ang magbabayad.",
-"20,000 riel setiap pekerja (senarai harga 2020). Majikan yang membayar."
-],
-"The Ministry answers in 3 working days.": [
-"ក្រសួងឆ្លើយតបក្នុងរយៈពេល ៣ ថ្ងៃធ្វើការ។",
-"劳工部在 3 个工作日内答复。",
-"Bộ trả lời trong 3 ngày làm việc.",
-"Sasagot ang Ministry sa loob ng 3 araw ng trabaho.",
-"Kementerian menjawab dalam 3 hari bekerja."
-],
-"2 years (Prakas 429/20). The 2020 price list says 1 year, so check the date on the certificate.": [
-"២ ឆ្នាំ (ប្រកាស ៤២៩/២០)។ តារាងកម្រៃឆ្នាំ២០២០ ចែងថា ១ ឆ្នាំ ដូច្នេះពិនិត្យថ្ងៃលើវិញ្ញាបនបត្រ។",
-"2 年（第 429/20 号部令）。2020 年价目表写 1 年，请以证明上的日期为准。",
-"2 năm (Prakas 429/20). Bảng phí 2020 ghi 1 năm, nên hãy xem ngày trên giấy.",
-"2 taon (Prakas 429/20). 1 taon sa listahan ng 2020, kaya tingnan ang petsa sa certificate.",
-"2 tahun (Prakas 429/20). Senarai harga 2020 menyatakan 1 tahun, jadi semak tarikh pada sijil."
-],
-"Before the worker starts, then every 2 years.": [
-"មុនពេលកម្មករចូលធ្វើការ បន្ទាប់មករៀងរាល់ ២ ឆ្នាំ។",
-"员工入职前，之后每 2 年一次。",
-"Trước khi người lao động bắt đầu, sau đó 2 năm một lần.",
-"Bago magsimula ang manggagawa, saka tuwing 2 taon.",
-"Sebelum pekerja mula, kemudian setiap 2 tahun."
-],
-"Safety and health data (OSH) and committee": [
-"ប្រព័ន្ធទិន្នន័យសុវត្ថិភាព និងសុខភាពការងារ (OSH)",
-"安全与健康数据（OSH）及委员会",
-"Dữ liệu an toàn và sức khỏe (OSH) và ủy ban",
-"Datos sa kaligtasan at kalusugan (OSH) at komite",
-"Data keselamatan dan kesihatan (OSH) dan jawatankuasa"
-],
-"List the members of the safety and health committee.": [
-"ធ្វើបញ្ជីសមាជិកគណៈកម្មាធិការសុវត្ថិភាព និងសុខភាព។",
-"列出安全与健康委员会成员。",
-"Lập danh sách thành viên ủy ban an toàn và sức khỏe.",
-"Ilista ang mga miyembro ng safety and health committee.",
-"Senaraikan ahli jawatankuasa keselamatan dan kesihatan."
-],
-"Enter the safety and health data in LACMS.": [
-"បញ្ចូលទិន្នន័យសុវត្ថិភាព និងសុខភាពក្នុង LACMS។",
-"在 LACMS 填写安全与健康数据。",
-"Nhập dữ liệu an toàn và sức khỏe vào LACMS.",
-"Ilagay ang datos ng kaligtasan at kalusugan sa LACMS.",
-"Masukkan data keselamatan dan kesihatan dalam LACMS."
-],
-"Overtime on normal working days": [
-"ការបំពេញព័ត៌មានធ្វើការបន្ថែមម៉ោងក្រៅពីថិរវេលាធ្វើការធម្មតា",
-"平日加班",
-"Làm thêm giờ ngày thường",
-"Overtime sa karaniwang araw ng trabaho",
-"Kerja lebih masa pada hari biasa"
-],
-"Enter the start and end dates, the number of workers, the number of women and the reason.": [
-"បញ្ចូលថ្ងៃចាប់ផ្ដើម ថ្ងៃបញ្ចប់ ចំនួនកម្មករ ចំនួនស្ត្រី និងមូលហេតុ។",
-"填写开始和结束日期、员工人数、女工人数和原因。",
-"Nhập ngày bắt đầu, ngày kết thúc, số lao động, số nữ và lý do.",
-"Ilagay ang petsa ng simula at tapos, bilang ng manggagawa, bilang ng babae at dahilan.",
-"Masukkan tarikh mula dan tamat, bilangan pekerja, bilangan wanita dan sebab."
-],
-"2 months.": [
-"២ ខែ។",
-"2 个月。",
-"2 tháng.",
-"2 buwan.",
-"2 bulan."
-],
-"At least 3 working days before the overtime starts (Prakas 112/25). The older LACMS guide says 7.": [
-"យ៉ាងតិច ៣ ថ្ងៃធ្វើការ មុនចាប់ផ្ដើមម៉ោងបន្ថែម (ប្រកាស ១១២/២៥)។ មគ្គុទ្ទេសក៍ LACMS ចាស់ចែងថា ៧។",
-"加班开始前至少 3 个工作日（第 112/25 号部令）。旧版 LACMS 指南写 7 天。",
-"Ít nhất 3 ngày làm việc trước khi làm thêm (Prakas 112/25). Hướng dẫn LACMS cũ ghi 7.",
-"Hindi bababa sa 3 araw ng trabaho bago ang overtime (Prakas 112/25). 7 sa lumang gabay ng LACMS.",
-"Sekurang-kurangnya 3 hari bekerja sebelum lebih masa bermula (Prakas 112/25). Panduan LACMS lama menyatakan 7."
-],
-"Work on the weekly day off": [
-"ការបំពេញព័ត៌មានធ្វើការនៅថ្ងៃឈប់សម្រាកប្រចាំសប្ដាហ៍",
-"每周休息日上班",
-"Làm việc ngày nghỉ hằng tuần",
-"Trabaho sa lingguhang araw ng pahinga",
-"Kerja pada hari rehat mingguan"
-],
-"Enter the two dates, the number of workers, the number of women and the reason.": [
-"បញ្ចូលថ្ងៃទាំងពីរ ចំនួនកម្មករ ចំនួនស្ត្រី និងមូលហេតុ។",
-"填写两个日期、员工人数、女工人数和原因。",
-"Nhập hai ngày, số lao động, số nữ và lý do.",
-"Ilagay ang dalawang petsa, bilang ng manggagawa, bilang ng babae at dahilan.",
-"Masukkan dua tarikh, bilangan pekerja, bilangan wanita dan sebab."
-],
-"Up to 2 days in one month, not two weekly days off in a row.": [
-"មិនលើស ២ ថ្ងៃក្នុងមួយខែ និងមិនជាប់គ្នាពីរសប្ដាហ៍ទេ។",
-"每月最多 2 天，且不得连续两个休息日。",
-"Tối đa 2 ngày một tháng, không phải hai ngày nghỉ tuần liền nhau.",
-"Hanggang 2 araw sa isang buwan, hindi magkasunod na araw ng pahinga.",
-"Sehingga 2 hari sebulan, bukan dua hari rehat berturut-turut."
-],
-"At least 3 working days before the work starts (Prakas 112/25). The older LACMS guide says 7.": [
-"យ៉ាងតិច ៣ ថ្ងៃធ្វើការ មុនចាប់ផ្ដើមការងារ (ប្រកាស ១១២/២៥)។ មគ្គុទ្ទេសក៍ LACMS ចាស់ចែងថា ៧។",
-"开工前至少 3 个工作日（第 112/25 号部令）。旧版 LACMS 指南写 7 天。",
-"Ít nhất 3 ngày làm việc trước khi bắt đầu (Prakas 112/25). Hướng dẫn LACMS cũ ghi 7.",
-"Hindi bababa sa 3 araw ng trabaho bago magsimula (Prakas 112/25). 7 sa lumang gabay ng LACMS.",
-"Sekurang-kurangnya 3 hari bekerja sebelum kerja bermula (Prakas 112/25). Panduan LACMS lama menyatakan 7."
-],
-"Work on paid public holidays": [
-"ការបំពេញព័ត៌មានធ្វើការនៅថ្ងៃឈប់បុណ្យដែលមានប្រាក់ឈ្នួល",
-"带薪公共假日上班",
-"Làm việc ngày lễ có lương",
-"Trabaho sa may-bayad na pista opisyal",
-"Kerja pada cuti umum berbayar"
-],
-"Enter the holiday dates, the number of workers, the number of women and the reason.": [
-"បញ្ចូលថ្ងៃបុណ្យ ចំនួនកម្មករ ចំនួនស្ត្រី និងមូលហេតុ។",
-"填写假日日期、员工人数、女工人数和原因。",
-"Nhập ngày lễ, số lao động, số nữ và lý do.",
-"Ilagay ang mga petsa ng pista, bilang ng manggagawa, bilang ng babae at dahilan.",
-"Masukkan tarikh cuti, bilangan pekerja, bilangan wanita dan sebab."
-],
-"One request covers the holidays of one month.": [
-"សំណើមួយ សម្រាប់ថ្ងៃបុណ្យក្នុងមួយខែ។",
-"一份申请涵盖一个月内的假日。",
-"Một đơn dùng cho các ngày lễ trong một tháng.",
-"Isang request para sa mga pista sa isang buwan.",
-"Satu permohonan meliputi cuti dalam sebulan."
-],
-"Company information": [
-"ព័ត៌មានសហគ្រាស",
-"企业信息",
-"Thông tin công ty",
-"Impormasyon ng kompanya",
-"Maklumat syarikat"
-],
-"Health checks": [
-"ការពិនិត្យកាយសម្បទា",
-"体检",
-"Khám sức khỏe",
-"Pagsusuri ng kalusugan",
-"Pemeriksaan kesihatan"
-],
-"Khmer ID card, family book or birth certificate": [
-"អត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ ឬ សៀវភៅគ្រួសារ ឬ សំបុត្រកំណើត",
-"柬埔寨身份证、户口本或出生证",
-"Thẻ căn cước Khmer, sổ gia đình hoặc giấy khai sinh",
-"Khmer ID card, family book o birth certificate",
-"Kad pengenalan Khmer, buku keluarga atau sijil lahir"
-],
-"Photo 4 x 6": [
-"រូបថត ៤X៦",
-"4 x 6 照片",
-"Ảnh 4 x 6",
-"Litrato 4 x 6",
-"Gambar 4 x 6"
-],
-"Job letter from the employer": [
-"លិខិតបញ្ជាក់មុខរបរ",
-"雇主出具的职业证明",
-"Giấy xác nhận việc làm của chủ lao động",
-"Sulat ng trabaho mula sa employer",
-"Surat pekerjaan daripada majikan"
-],
-"Health check result, not older than 6 months": [
-"លទ្ធផលពិនិត្យសុខភាព",
-"体检结果（6 个月内）",
-"Kết quả khám sức khỏe, không quá 6 tháng",
-"Resulta ng health check, hindi lalampas sa 6 buwan",
-"Keputusan pemeriksaan kesihatan, tidak melebihi 6 bulan"
-],
-"Health check certificate": [
-"វិញ្ញាបនបត្រពិនិត្យកាយសម្បទា",
-"体检证明",
-"Giấy khám sức khỏe",
-"Health check certificate",
-"Sijil pemeriksaan kesihatan"
-],
-"Patent tax certificate": [
-"ប័ណ្ណពន្ធប៉ាតង់",
-"专利税证书（Patent）",
-"Giấy thuế môn bài (Patent)",
-"Patent tax certificate",
-"Sijil cukai paten"
-],
-"Minutes of the shop steward election": [
-"កំណត់ហេតុស្តីពីការបោះឆ្នោតជ្រើសរើសប្រតិភូបុគ្គលិក",
-"员工代表选举记录",
-"Biên bản bầu đại biểu người lao động",
-"Minutes ng halalan ng shop steward",
-"Minit pemilihan wakil pekerja"
-],
-"Internal rules, signed and stamped": [
-"បទបញ្ជាផ្ទៃក្នុងរបស់សហគ្រាស",
-"已签字盖章的内部规章",
-"Nội quy đã ký và đóng dấu",
-"Internal rules, may pirma at tatak",
-"Peraturan dalaman, ditandatangani dan dicop"
-],
-"Request form, signed and stamped": [
-"ពាក្យស្នើសុំ",
-"已签字盖章的申请表",
-"Đơn xin đã ký và đóng dấu",
-"Request form, may pirma at tatak",
-"Borang permohonan, ditandatangani dan dicop"
-],
-"Agreement letter from the shop stewards, or from half of the workers": [
-"លិខិតបញ្ជាក់ឯកភាព",
-"员工代表或半数员工的同意书",
-"Thư đồng ý của đại biểu hoặc một nửa số lao động",
-"Sulat ng pagsang-ayon ng shop stewards o kalahati ng manggagawa",
-"Surat persetujuan wakil pekerja atau separuh pekerja"
-],
-"Computer payroll list, signed and stamped": [
-"បញ្ជីបើកប្រាក់ឈ្នួលតាមប្រព័ន្ធកុំព្យូទ័រ",
-"已签字盖章的电脑工资单",
-"Bảng lương máy tính đã ký và đóng dấu",
-"Computer payroll list, may pirma at tatak",
-"Senarai gaji berkomputer, ditandatangani dan dicop"
-],
-"Receipt or approval letter": [
-"បង្កាន់ដៃ",
-"收据或批文",
-"Biên lai hoặc thư phê duyệt",
-"Resibo o sulat ng pag-apruba",
-"Resit atau surat kelulusan"
-],
-"Labour services": [
-"ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យរួមពាក់ព័ន្ធវិស័យការងារ",
-"劳动服务",
-"Dịch vụ lao động",
-"Mga serbisyo sa paggawa",
-"Perkhidmatan buruh"
-],
-"Ministry Tasks": [
-"កិច្ចការជាមួយក្រសួង",
-"部委任务",
-"Công việc với Bộ",
-"Mga Gawain sa Ministry",
-"Tugas Kementerian"
-],
-"Prepare the task here, send it on the ministry website, then record the result here.": [
-"រៀបចំកិច្ចការនៅទីនេះ ផ្ញើតាមគេហទំព័រក្រសួង រួចកត់ត្រាលទ្ធផលនៅទីនេះ។",
-"在这里准备，到部委网站提交，再回来记录结果。",
-"Chuẩn bị ở đây, gửi trên trang của Bộ, rồi ghi kết quả ở đây.",
-"Ihanda dito, ipadala sa website ng Ministry, saka itala ang resulta dito.",
-"Sediakan di sini, hantar di laman web kementerian, kemudian rekod hasilnya di sini."
-],
-"Demo role. A real site uses the company login.": [
-"តួនាទីសាកល្បង។ គេហទំព័រពិតប្រើគណនីក្រុមហ៊ុន។",
-"演示角色。正式系统使用公司登录。",
-"Vai trò demo. Trang thật dùng đăng nhập của công ty.",
-"Demo role. Login ng kompanya ang gamit sa totoong site.",
-"Peranan demo. Laman sebenar guna log masuk syarikat."
-],
-"This page does not send anything to the ministry. The status only records what HR did on the ministry website.": [
-"ទំព័រនេះមិនផ្ញើអ្វីទៅក្រសួងទេ។ ស្ថានភាពគ្រាន់តែកត់ត្រាអ្វីដែល HR បានធ្វើលើគេហទំព័រក្រសួង។",
-"本页面不会向部委提交任何内容。状态只记录 HR 在部委网站上完成的操作。",
-"Trang này không gửi gì cho Bộ. Trạng thái chỉ ghi lại việc HR đã làm trên trang của Bộ.",
-"Walang ipinapadala sa Ministry ang page na ito. Itinatala lang ng status ang ginawa ng HR sa website ng Ministry.",
-"Halaman ini tidak menghantar apa-apa kepada kementerian. Status hanya merekod apa yang HR buat di laman web kementerian."
-],
-"Sample data only. This is a demonstration, so do not upload real personal or health files.": [
-"ទិន្នន័យគំរូប៉ុណ្ណោះ។ នេះជាការសាកល្បង សូមកុំបញ្ចូលឯកសារផ្ទាល់ខ្លួន ឬសុខភាពពិត។",
-"仅为示例数据。这是演示，请勿上传真实的个人或健康文件。",
-"Chỉ là dữ liệu mẫu. Đây là bản demo, đừng tải lên giấy tờ cá nhân hoặc sức khỏe thật.",
-"Sample data lang. Demo ito, kaya huwag mag-upload ng totoong personal o health files.",
-"Data contoh sahaja. Ini demonstrasi, jangan muat naik fail peribadi atau kesihatan sebenar."
-],
-"Open the ministry website": [
-"បើកគេហទំព័រក្រសួង",
-"打开部委网站",
-"Mở trang web của Bộ",
-"Buksan ang website ng Ministry",
-"Buka laman web kementerian"
-],
-"Export to Excel": [
-"នាំចេញជា Excel",
-"导出 Excel",
-"Xuất ra Excel",
-"I-export sa Excel",
-"Eksport ke Excel"
-],
-"Prepare by": [
-"រៀបចំត្រឹម",
-"准备截止",
-"Chuẩn bị trước",
-"Ihanda bago",
-"Sediakan sebelum"
-],
-"Submitted on": [
-"បានដាក់ថ្ងៃ",
-"提交于",
-"Đã nộp ngày",
-"Isinumite noong",
-"Dihantar pada"
-],
-"Expires on": [
-"ផុតកំណត់ថ្ងៃ",
-"到期于",
-"Hết hạn ngày",
-"Mag-e-expire sa",
-"Tamat pada"
-],
-"Expired on": [
-"បានផុតកំណត់ថ្ងៃ",
-"已过期于",
-"Đã hết hạn ngày",
-"Nag-expire noong",
-"Telah tamat pada"
-],
-"No tasks match. Clear the search or the filter.": [
-"គ្មានកិច្ចការត្រូវគ្នា។ សូមលុបការស្វែងរក ឬតម្រង។",
-"没有匹配的任务。请清除搜索或筛选。",
-"Không có công việc phù hợp. Xóa tìm kiếm hoặc bộ lọc.",
-"Walang tumugmang gawain. I-clear ang search o filter.",
-"Tiada tugas sepadan. Kosongkan carian atau penapis."
-],
-"Employee name for HR only": [
-"ឈ្មោះបុគ្គលិកសម្រាប់តែ HR",
-"员工姓名仅 HR 可见",
-"Tên nhân viên chỉ HR xem",
-"Pangalan ng empleyado para sa HR lang",
-"Nama pekerja untuk HR sahaja"
-],
-"Employee (HR only)": [
-"បុគ្គលិក (សម្រាប់តែ HR)",
-"员工（仅 HR 可见）",
-"Nhân viên (chỉ HR)",
-"Empleyado (HR lang)",
-"Pekerja (HR sahaja)"
-],
-"The file on record has expired.": [
-"ឯកសារដែលមានបានផុតកំណត់។",
-"现有文件已过期。",
-"Giấy tờ hiện có đã hết hạn.",
-"Expired na ang file na nakatala.",
-"Fail dalam rekod telah tamat."
-],
-"Only authorised HR can change this task or see names, files, notes and receipts.": [
-"មានតែ HR ដែលមានសិទ្ធិ អាចកែកិច្ចការ ឬមើលឈ្មោះ ឯកសារ កំណត់ចំណាំ និងបង្កាន់ដៃ។",
-"只有获授权的 HR 可以修改此任务或查看姓名、文件、备注和收据。",
-"Chỉ HR được phép mới sửa được việc này hoặc xem tên, tệp, ghi chú và biên lai.",
-"Awtorisadong HR lang ang makakabago ng gawain o makakakita ng pangalan, file, notes at resibo.",
-"Hanya HR yang dibenarkan boleh mengubah tugas ini atau melihat nama, fail, nota dan resit."
-],
-"Fees and dates": [
-"កម្រៃ និងកាលបរិច្ឆេទ",
-"费用和日期",
-"Phí và ngày",
-"Bayarin at petsa",
-"Yuran dan tarikh"
-],
-"Status and dates": [
-"ស្ថានភាព និងកាលបរិច្ឆេទ",
-"状态和日期",
-"Trạng thái và ngày",
-"Status at petsa",
-"Status dan tarikh"
-],
-"The date to prepare by is 3 working days before the first day (Prakas 112/25).": [
-"ថ្ងៃត្រូវរៀបចំ គឺ ៣ ថ្ងៃធ្វើការ មុនថ្ងៃដំបូង (ប្រកាស ១១២/២៥)។",
-"准备截止日为首日前 3 个工作日（第 112/25 号部令）。",
-"Ngày cần chuẩn bị là 3 ngày làm việc trước ngày đầu (Prakas 112/25).",
-"Ang petsa ng paghahanda ay 3 araw ng trabaho bago ang unang araw (Prakas 112/25).",
-"Tarikh sediakan ialah 3 hari bekerja sebelum hari pertama (Prakas 112/25)."
-],
-"Required documents": [
-"ឯកសារតម្រូវ",
-"所需文件",
-"Giấy tờ cần có",
-"Mga kailangang dokumento",
-"Dokumen diperlukan"
-],
-"Add the employees first. Each file is kept in the employee profile.": [
-"បន្ថែមបុគ្គលិកជាមុន។ ឯកសារនីមួយៗរក្សាទុកក្នុងប្រវត្តិបុគ្គលិក។",
-"请先添加员工。每份文件保存在员工档案中。",
-"Thêm nhân viên trước. Mỗi tệp được lưu trong hồ sơ nhân viên.",
-"Idagdag muna ang empleyado. Nasa employee profile ang bawat file.",
-"Tambah pekerja dahulu. Setiap fail disimpan dalam profil pekerja."
-],
-"Old agent runs (simulated)": [
-"ការដំណើរការភ្នាក់ងារចាស់ (សាកល្បង)",
-"旧的代理运行记录（模拟）",
-"Lần chạy agent cũ (mô phỏng)",
-"Lumang agent runs (simulated)",
-"Larian ejen lama (simulasi)"
-],
-"No employees yet.": [
-"មិនទាន់មានបុគ្គលិក។",
-"还没有员工。",
-"Chưa có nhân viên.",
-"Wala pang empleyado.",
-"Belum ada pekerja."
-],
-"No employee found.": [
-"រកមិនឃើញបុគ្គលិក។",
-"未找到员工。",
-"Không tìm thấy nhân viên.",
-"Walang nahanap na empleyado.",
-"Tiada pekerja ditemui."
-],
-"Employee not found.": [
-"រកមិនឃើញបុគ្គលិក។",
-"未找到员工。",
-"Không tìm thấy nhân viên.",
-"Hindi nahanap ang empleyado.",
-"Pekerja tidak ditemui."
-],
-"Save the request first, then add the file.": [
-"រក្សាទុកសំណើជាមុន រួចបន្ថែមឯកសារ។",
-"请先保存申请，再添加文件。",
-"Lưu đơn trước, rồi thêm tệp.",
-"I-save muna ang request, saka idagdag ang file.",
-"Simpan permohonan dahulu, kemudian tambah fail."
-],
-"Older versions": [
-"កំណែចាស់",
-"旧版本",
-"Phiên bản cũ",
-"Mga lumang bersyon",
-"Versi lama"
-],
-"Do not upload a real ID card, passport, health result or company document. This is a public demo. Use a sample file.": [
-"កុំបញ្ចូលអត្តសញ្ញាណប័ណ្ណ លិខិតឆ្លងដែន លទ្ធផលសុខភាព ឬឯកសារក្រុមហ៊ុនពិត។ នេះជាការសាកល្បងសាធារណៈ។ ប្រើឯកសារគំរូ។",
-"请勿上传真实的身份证、护照、体检结果或公司文件。这是公开演示，请使用示例文件。",
-"Đừng tải lên căn cước, hộ chiếu, kết quả sức khỏe hoặc giấy tờ công ty thật. Đây là demo công khai. Hãy dùng tệp mẫu.",
-"Huwag mag-upload ng totoong ID, pasaporte, resulta ng kalusugan o dokumento ng kompanya. Pampublikong demo ito. Gumamit ng sample file.",
-"Jangan muat naik kad pengenalan, pasport, keputusan kesihatan atau dokumen syarikat sebenar. Ini demo awam. Guna fail contoh."
-],
-"The file is stored once and used in every task that needs it. The older version is kept.": [
-"ឯកសាររក្សាទុកតែម្ដង ហើយប្រើក្នុងគ្រប់កិច្ចការដែលត្រូវការ។ កំណែចាស់ត្រូវបានរក្សាទុក។",
-"文件只存一次，供所有需要的任务使用。旧版本会保留。",
-"Tệp lưu một lần và dùng cho mọi việc cần đến. Phiên bản cũ được giữ lại.",
-"Isang beses iniimbak ang file at ginagamit sa lahat ng gawaing nangangailangan. Itinatago ang lumang bersyon.",
-"Fail disimpan sekali dan digunakan dalam setiap tugas yang memerlukannya. Versi lama disimpan."
-],
-"This file type cannot be shown here. Use Download.": [
-"ប្រភេទឯកសារនេះមិនអាចបង្ហាញនៅទីនេះទេ។ សូមទាញយក។",
-"此类文件无法在此显示，请下载。",
-"Không hiển thị được loại tệp này. Hãy tải xuống.",
-"Hindi maipapakita dito ang file na ito. Gamitin ang Download.",
-"Jenis fail ini tidak boleh dipaparkan. Guna Muat turun."
-],
-"One profile for all ministry systems. The details come from the employee list, so they are entered once.": [
-"ប្រវត្តិមួយសម្រាប់ប្រព័ន្ធក្រសួងទាំងអស់។ ព័ត៌មានមកពីបញ្ជីបុគ្គលិក ដូច្នេះបញ្ចូលតែម្ដង។",
-"一份档案供所有部委系统使用。资料来自员工名单，只需录入一次。",
-"Một hồ sơ cho mọi hệ thống của Bộ. Thông tin lấy từ danh sách nhân viên nên chỉ nhập một lần.",
-"Isang profile para sa lahat ng sistema ng Ministry. Galing sa listahan ng empleyado ang detalye kaya isang beses lang ilalagay.",
-"Satu profil untuk semua sistem kementerian. Butiran datang dari senarai pekerja, jadi dimasukkan sekali sahaja."
-],
-"Tasks for this employee": [
-"កិច្ចការសម្រាប់បុគ្គលិកនេះ",
-"该员工的任务",
-"Công việc của nhân viên này",
-"Mga gawain para sa empleyadong ito",
-"Tugas untuk pekerja ini"
-],
-"No tasks yet.": [
-"មិនទាន់មានកិច្ចការ។",
-"还没有任务。",
-"Chưa có công việc.",
-"Wala pang gawain.",
-"Belum ada tugas."
-],
-"more in the other tabs.": [
-"ទៀតនៅផ្ទាំងផ្សេង។",
-"个在其他标签页中。",
-"mục khác ở các thẻ khác.",
-"pa sa ibang tab.",
-"lagi di tab lain."
-],
-"documents missing": [
-"ឯកសារខ្វះ",
-"份文件缺失",
-"giấy tờ còn thiếu",
-"kulang na dokumento",
-"dokumen belum ada"
-],
-"Preparing": [
-"កំពុងរៀបចំ",
-"准备中",
-"Đang chuẩn bị",
-"Inihahanda",
-"Sedang disediakan"
-],
-"The file is unavailable. Try again.": [
-"ឯកសារមិនអាចបើកបាន។ សូមព្យាយាមម្ដងទៀត។",
-"文件暂时无法打开，请重试。",
-"Không mở được tệp. Hãy thử lại.",
-"Hindi mabuksan ang file. Subukan muli.",
-"Fail tidak tersedia. Cuba lagi."
-],
-"Could not load the ministry tasks. Try again.": [
-"មិនអាចបើកកិច្ចការបាន។ សូមព្យាយាមម្ដងទៀត។",
-"无法加载部委任务，请重试。",
-"Không tải được công việc. Hãy thử lại.",
-"Hindi ma-load ang mga gawain. Subukan muli.",
-"Tidak dapat memuatkan tugas. Cuba lagi."
-],
-"Could not save. Try again.": [
-"មិនអាចរក្សាទុកបាន។ សូមព្យាយាមម្ដងទៀត។",
-"无法保存，请重试。",
-"Không lưu được. Hãy thử lại.",
-"Hindi ma-save. Subukan muli.",
-"Tidak dapat menyimpan. Cuba lagi."
-],
-"Excel file saved.": [
-"បានរក្សាទុកឯកសារ Excel។",
-"Excel 文件已保存。",
-"Đã lưu tệp Excel.",
-"Na-save ang Excel file.",
-"Fail Excel disimpan."
-],
-"Demo role": [
-"តួនាទីសាកល្បង",
-"演示角色",
-"Vai trò demo",
-"Demo role",
-"Peranan demo"
-],
-"Authorised HR": [
-"HR ដែលមានសិទ្ធិ",
-"获授权的 HR",
-"HR được phép",
-"Awtorisadong HR",
-"HR dibenarkan"
-],
-"Other staff": [
-"បុគ្គលិកផ្សេង",
-"其他员工",
-"Nhân viên khác",
-"Ibang tauhan",
-"Staf lain"
-],
-"Search a task or an employee": [
-"ស្វែងរកកិច្ចការ ឬបុគ្គលិក",
-"搜索任务或员工",
-"Tìm công việc hoặc nhân viên",
-"Maghanap ng gawain o empleyado",
-"Cari tugas atau pekerja"
-],
-"Search a task": [
-"ស្វែងរកកិច្ចការ",
-"搜索任务",
-"Tìm công việc",
-"Maghanap ng gawain",
-"Cari tugas"
-],
-"To do this week": [
-"ត្រូវធ្វើសប្ដាហ៍នេះ",
-"本周待办",
-"Cần làm tuần này",
-"Gagawin ngayong linggo",
-"Perlu dibuat minggu ini"
-],
-"Nothing to do this week.": [
-"សប្ដាហ៍នេះគ្មានកិច្ចការ។",
-"本周没有待办。",
-"Tuần này không có việc.",
-"Walang gagawin ngayong linggo.",
-"Tiada tugas minggu ini."
-],
-"No missing documents.": [
-"គ្មានឯកសារខ្វះ។",
-"没有缺失文件。",
-"Không thiếu giấy tờ.",
-"Walang kulang na dokumento.",
-"Tiada dokumen yang kurang."
-],
-"Expiring soon": [
-"ជិតផុតសុពលភាព",
-"即将到期",
-"Sắp hết hạn",
-"Malapit nang mag-expire",
-"Akan tamat tempoh"
-],
-"Nothing expires in the next 90 days.": [
-"គ្មានអ្វីផុតកំណត់ក្នុង ៩០ ថ្ងៃខាងមុខ។",
-"未来 90 天内没有到期项。",
-"Không có gì hết hạn trong 90 ngày tới.",
-"Walang mag-e-expire sa susunod na 90 araw.",
-"Tiada yang tamat dalam 90 hari akan datang."
-],
-"Task saved.": [
-"បានរក្សាទុកកិច្ចការ។",
-"任务已保存。",
-"Đã lưu công việc.",
-"Na-save ang gawain.",
-"Tugas disimpan."
-],
-"Service fee": [
-"កម្រៃសេវា",
-"服务费",
-"Phí dịch vụ",
-"Bayad sa serbisyo",
-"Yuran perkhidmatan"
-],
-"Time for an answer": [
-"រយៈពេលឆ្លើយតប",
-"答复时间",
-"Thời gian trả lời",
-"Tagal ng sagot",
-"Masa untuk jawapan"
-],
-"How long it is valid": [
-"រយៈពេលមានសុពលភាព",
-"有效期",
-"Thời hạn hiệu lực",
-"Gaano katagal may bisa",
-"Tempoh sah"
-],
-"Person responsible": [
-"អ្នកទទួលខុសត្រូវ",
-"负责人",
-"Người phụ trách",
-"Taong responsable",
-"Orang bertanggungjawab"
-],
-"Name of this request": [
-"ឈ្មោះសំណើនេះ",
-"本申请名称",
-"Tên của đơn này",
-"Pangalan ng request na ito",
-"Nama permohonan ini"
-],
-"Example: January 2027": [
-"ឧទាហរណ៍៖ មករា ២០២៧",
-"例如：2027 年 1 月",
-"Ví dụ: Tháng 1 2027",
-"Halimbawa: Enero 2027",
-"Contoh: Januari 2027"
-],
-"Submission date": [
-"ថ្ងៃដាក់",
-"提交日期",
-"Ngày nộp",
-"Petsa ng pagsumite",
-"Tarikh hantar"
-],
-"First day": [
-"ថ្ងៃដំបូង",
-"首日",
-"Ngày đầu",
-"Unang araw",
-"Hari pertama"
-],
-"Receipt number": [
-"លេខបង្កាន់ដៃ",
-"收据编号",
-"Số biên lai",
-"Numero ng resibo",
-"Nombor resit"
-],
-"File saved.": [
-"បានរក្សាទុកឯកសារ។",
-"文件已保存。",
-"Đã lưu tệp.",
-"Na-save ang file.",
-"Fail disimpan."
-],
-"Add an employee: type a name or number": [
-"បន្ថែមបុគ្គលិក៖ វាយឈ្មោះ ឬលេខ",
-"添加员工：输入姓名或工号",
-"Thêm nhân viên: gõ tên hoặc mã số",
-"Magdagdag ng empleyado: i-type ang pangalan o numero",
-"Tambah pekerja: taip nama atau nombor"
-],
-"No file yet": [
-"មិនទាន់មានឯកសារ",
-"还没有文件",
-"Chưa có tệp",
-"Wala pang file",
-"Belum ada fail"
-],
-"Pick a file.": [
-"ជ្រើសរើសឯកសារ។",
-"请选择文件。",
-"Chọn một tệp.",
-"Pumili ng file.",
-"Pilih fail."
-],
-"Pick a file no larger than 5 MB.": [
-"ជ្រើសរើសឯកសារមិនលើស 5 MB។",
-"请选择不超过 5 MB 的文件。",
-"Chọn tệp không quá 5 MB.",
-"Pumili ng file na hindi lalampas sa 5 MB.",
-"Pilih fail tidak melebihi 5 MB."
-],
-"The file could not be stored. Try again.": [
-"មិនអាចរក្សាទុកឯកសារបាន។ សូមព្យាយាមម្ដងទៀត។",
-"文件无法保存，请重试。",
-"Không lưu được tệp. Hãy thử lại.",
-"Hindi naimbak ang file. Subukan muli.",
-"Fail tidak dapat disimpan. Cuba lagi."
-],
-"Upload a file": [
-"បញ្ចូលឯកសារ",
-"上传文件",
-"Tải tệp lên",
-"Mag-upload ng file",
-"Muat naik fail"
-],
-"File (PDF, JPG, PNG, DOCX or XLSX, up to 5 MB)": [
-"ឯកសារ (PDF, JPG, PNG, DOCX ឬ XLSX មិនលើស 5 MB)",
-"文件（PDF、JPG、PNG、DOCX 或 XLSX，最大 5 MB）",
-"Tệp (PDF, JPG, PNG, DOCX hoặc XLSX, tối đa 5 MB)",
-"File (PDF, JPG, PNG, DOCX o XLSX, hanggang 5 MB)",
-"Fail (PDF, JPG, PNG, DOCX atau XLSX, sehingga 5 MB)"
-],
-"Expiry date on the document": [
-"ថ្ងៃផុតកំណត់លើឯកសារ",
-"文件上的到期日",
-"Ngày hết hạn trên giấy tờ",
-"Petsa ng expiry sa dokumento",
-"Tarikh tamat pada dokumen"
-],
-"Employee number": [
-"លេខបុគ្គលិក",
-"工号",
-"Mã nhân viên",
-"Numero ng empleyado",
-"Nombor pekerja"
-],
-"Open task": [
-"បើកកិច្ចការ",
-"打开任务",
-"Mở công việc",
-"Buksan ang gawain",
-"Buka tugas"
-],
-"Ministry approval": [
-"ការអនុញ្ញាតពីក្រសួង",
-"部委批准",
-"Phê duyệt của Bộ",
-"Pag-apruba ng Ministry",
-"Kelulusan kementerian"
-],
-"Not started": [
-"មិនទាន់ចាប់ផ្ដើម",
-"未开始",
-"Chưa bắt đầu",
-"Hindi pa nasimulan",
-"Belum mula"
-],
-"Submitted": [
-"បានដាក់",
-"已提交",
-"Đã nộp",
-"Isinumite na",
-"Telah dihantar"
-],
-"Checklist": [
-"បញ្ជីពិនិត្យ",
-"检查清单",
-"Danh sách kiểm tra",
-"Checklist",
-"Senarai semak"
-],
-"New request": [
-"សំណើថ្មី",
-"新申请",
-"Đơn mới",
-"Bagong request",
-"Permohonan baharu"
-],
-"All statuses": [
-"ស្ថានភាពទាំងអស់",
-"所有状态",
-"Mọi trạng thái",
-"Lahat ng status",
-"Semua status"
-],
-"Last day": [
-"ថ្ងៃចុងក្រោយ",
-"末日",
-"Ngày cuối",
-"Huling araw",
-"Hari terakhir"
-],
-"Number of workers": [
-"ចំនួនកម្មករ",
-"员工人数",
-"Số lao động",
-"Bilang ng manggagawa",
-"Bilangan pekerja"
-],
-"Missing": [
-"ខ្វះ",
-"缺失",
-"Còn thiếu",
-"Kulang",
-"Tiada"
-],
-"Show all": [
-"បង្ហាញទាំងអស់",
-"显示全部",
-"Hiện tất cả",
-"Ipakita lahat",
-"Tunjuk semua"
-],
-"Show less": [
-"បង្ហាញតិច",
-"收起",
-"Thu gọn",
-"Ipakita nang kaunti",
-"Tunjuk kurang"
-],
-"Remove": [
-"ដកចេញ",
-"移除",
-"Bỏ",
-"Alisin",
-"Buang"
-],
-"Source": [
-"ប្រភព",
-"来源",
-"Nguồn",
-"Pinagmulan",
-"Sumber"
-],
-"Enter the date you submitted it on the ministry website.": [
-"បញ្ចូលថ្ងៃដែលអ្នកបានដាក់លើគេហទំព័រក្រសួង។",
-"请填写您在部委网站提交的日期。",
-"Nhập ngày bạn đã nộp trên trang của Bộ.",
-"Ilagay ang petsa ng pagsumite sa website ng Ministry.",
-"Masukkan tarikh anda menghantarnya di laman web kementerian."
-],
-"The submission date cannot be in the future.": [
-"ថ្ងៃដាក់មិនអាចជាថ្ងៃអនាគតទេ។",
-"提交日期不能是将来的日期。",
-"Ngày nộp không thể ở tương lai.",
-"Hindi puwedeng sa hinaharap ang petsa ng pagsumite.",
-"Tarikh hantar tidak boleh pada masa depan."
-],
-"For the status Expired, enter an expiry date in the past.": [
-"សម្រាប់ស្ថានភាពផុតកំណត់ សូមបញ្ចូលថ្ងៃផុតកំណត់ដែលកន្លងហួស។",
-"状态为“已过期”时，请填写过去的到期日。",
-"Với trạng thái Hết hạn, nhập ngày hết hạn trong quá khứ.",
-"Para sa status na Expired, maglagay ng nakaraang petsa.",
-"Untuk status Tamat, masukkan tarikh tamat yang lalu."
-],
-"The end date is before the start date.": [
-"ថ្ងៃបញ្ចប់នៅមុនថ្ងៃចាប់ផ្ដើម។",
-"结束日期早于开始日期。",
-"Ngày kết thúc trước ngày bắt đầu.",
-"Mas maaga ang petsa ng tapos kaysa simula.",
-"Tarikh tamat sebelum tarikh mula."
-],
-"Enter the start date, the end date and at least one department.": [
-"បញ្ចូលថ្ងៃចាប់ផ្ដើម ថ្ងៃបញ្ចប់ និងផ្នែកយ៉ាងតិចមួយ។",
-"请填写开始日期、结束日期和至少一个部门。",
-"Nhập ngày bắt đầu, ngày kết thúc và ít nhất một bộ phận.",
-"Ilagay ang petsa ng simula, tapos at kahit isang department.",
-"Masukkan tarikh mula, tarikh tamat dan sekurang-kurangnya satu jabatan."
-],
-"Prepared in Ministry Tasks": [
-"រៀបចំក្នុងកិច្ចការជាមួយក្រសួង",
-"在“部委任务”中准备",
-"Chuẩn bị trong Công việc với Bộ",
-"Inihahanda sa Mga Gawain sa Ministry",
-"Disediakan dalam Tugas Kementerian"
-],
-"document missing": [
-"ឯកសារខ្វះ",
-"份文件缺失",
-"giấy tờ còn thiếu",
-"kulang na dokumento",
-"dokumen belum ada"
-],
-"employee": [
-"បុគ្គលិក",
-"名员工",
-"nhân viên",
-"empleyado",
-"pekerja"
-],
-"employees": [
-"បុគ្គលិក",
-"名员工",
-"nhân viên",
-"empleyado",
-"pekerja"
-],
-"New workers (sample)": [
-"កម្មករថ្មី (គំរូ)",
-"新员工（示例）",
-"Người lao động mới (mẫu)",
-"Bagong manggagawa (sample)",
-"Pekerja baharu (contoh)"
-],
-"Two Sundays, packing (sample)": [
-"ថ្ងៃអាទិត្យពីរ ផ្នែកវេចខ្ចប់ (គំរូ)",
-"两个星期日，包装（示例）",
-"Hai Chủ nhật, đóng gói (mẫu)",
-"Dalawang Linggo, packing (sample)",
-"Dua hari Ahad, pembungkusan (contoh)"
-],
-"Foreign workers": [
-"ពលករបរទេស",
-"外籍员工",
-"Lao động nước ngoài",
-"Mga dayuhang manggagawa",
-"Pekerja asing"
-],
-"Employer details": [
-"ពត៌មានលម្អិតរបស់និយោជក",
-"雇主详情",
-"Thông tin người sử dụng lao động",
-"Detalye ng employer",
-"Butiran majikan"
-],
-"Foreign employment contracts": [
-"បញ្ជីកិច្ចសន្យាការងារជនបរទេស",
-"外籍员工合同",
-"Hợp đồng lao động nước ngoài",
-"Mga kontrata ng dayuhang manggagawa",
-"Kontrak pekerja asing"
-],
-"Replacement cards": [
-"ការចេញលិខិតបញ្ជាក់ (ទុតិយតា)",
-"补办卡证",
-"Cấp lại thẻ",
-"Mga kapalit na card",
-"Kad gantian"
-],
-"Group work permits": [
-"ស្នើសុំប័ណ្ណការងារជាក្រុម",
-"集体工作证",
-"Giấy phép lao động theo nhóm",
-"Work permit para sa grupo",
-"Permit kerja berkumpulan"
-],
-"Staff lists": [
-"បញ្ជីឈ្មោះបុគ្គលិក",
-"员工名单",
-"Danh sách nhân viên",
-"Listahan ng mga tauhan",
-"Senarai staf"
-],
-"Work contract, with a Khmer translation": [
-"កិច្ចសន្យាការងារ ជាមួយឯកសារបកប្រែជាភាសាខ្មែរ",
-"劳动合同，附柬文翻译",
-"Hợp đồng lao động, kèm bản dịch tiếng Khmer",
-"Kontrata sa trabaho, may salin sa Khmer",
-"Kontrak kerja, dengan terjemahan Khmer"
-],
-"Employer details: link LACMS and FWCMS": [
-"ពត៌មានលម្អិតរបស់និយោជក៖ ភ្ជាប់ LACMS និង FWCMS",
-"雇主详情：连接 LACMS 和 FWCMS",
-"Thông tin người sử dụng lao động: liên kết LACMS và FWCMS",
-"Detalye ng employer: i-link ang LACMS at FWCMS",
-"Butiran majikan: hubungkan LACMS dan FWCMS"
-],
-"Copy the company's Unique ID and commercial registration number from LACMS.": [
-"ចម្លង Unique ID និងលេខចុះបញ្ជីពាណិជ្ជកម្មរបស់ក្រុមហ៊ុនពី LACMS។",
-"从 LACMS 复制公司的 Unique ID 和商业登记号。",
-"Sao chép Unique ID và số đăng ký kinh doanh của công ty từ LACMS.",
-"Kopyahin ang Unique ID at commercial registration number ng kompanya mula sa LACMS.",
-"Salin Unique ID dan nombor pendaftaran perniagaan syarikat dari LACMS."
-],
-"Open the FWCMS website and sign in with the company account.": [
-"បើកគេហទំព័រ FWCMS ហើយចូលប្រើដោយគណនីក្រុមហ៊ុន។",
-"打开 FWCMS 网站，用公司账户登录。",
-"Mở trang FWCMS và đăng nhập bằng tài khoản công ty.",
-"Buksan ang FWCMS website at mag-sign in gamit ang account ng kompanya.",
-"Buka laman web FWCMS dan log masuk dengan akaun syarikat."
-],
-"Enter the two numbers on the main panel of FWCMS and press Save.": [
-"បញ្ចូលលេខទាំងពីរនៅផ្ទាំងមុខងាររបស់ FWCMS ហើយចុចរក្សាទុក។",
-"在 FWCMS 主面板输入这两个号码，然后按保存。",
-"Nhập hai số này ở bảng chính của FWCMS rồi bấm Lưu.",
-"Ilagay ang dalawang numero sa main panel ng FWCMS at pindutin ang Save.",
-"Masukkan dua nombor itu di panel utama FWCMS dan tekan Simpan."
-],
-"Check that the employer details are correct.": [
-"ពិនិត្យថាពត៌មាននិយោជកត្រឹមត្រូវ។",
-"确认雇主详情正确。",
-"Kiểm tra thông tin người sử dụng lao động đã đúng.",
-"Tiyaking tama ang detalye ng employer.",
-"Pastikan butiran majikan betul."
-],
-"Link the two systems before the quota request.": [
-"ភ្ជាប់ប្រព័ន្ធទាំងពីរ មុនពេលស្នើសុំកូតា។",
-"申请配额前先连接两个系统。",
-"Liên kết hai hệ thống trước khi xin hạn ngạch.",
-"I-link ang dalawang system bago humiling ng quota.",
-"Hubungkan dua sistem sebelum memohon kuota."
-],
-"Update the company information in FWCMS": [
-"ធ្វើបច្ចុប្បន្នភាពពត៌មានក្រុមហ៊ុនក្នុង FWCMS",
-"在 FWCMS 更新企业信息",
-"Cập nhật thông tin công ty trong FWCMS",
-"I-update ang impormasyon ng kompanya sa FWCMS",
-"Kemas kini maklumat syarikat dalam FWCMS"
-],
-"Correct what has changed, then save.": [
-"កែអ្វីដែលបានផ្លាស់ប្ដូរ រួចរក្សាទុក។",
-"更正有变动的内容，然后保存。",
-"Sửa những gì đã thay đổi, rồi lưu.",
-"Itama ang nagbago, saka i-save.",
-"Betulkan apa yang berubah, kemudian simpan."
-],
-"Ask for the foreign worker quota": [
-"ស្នើសុំកូតាពលករបរទេស",
-"申请外籍员工配额",
-"Xin hạn ngạch lao động nước ngoài",
-"Humiling ng quota para sa dayuhang manggagawa",
-"Mohon kuota pekerja asing"
-],
-"Check that LACMS and FWCMS are linked.": [
-"ពិនិត្យថា LACMS និង FWCMS បានភ្ជាប់គ្នា។",
-"确认 LACMS 和 FWCMS 已连接。",
-"Kiểm tra LACMS và FWCMS đã được liên kết.",
-"Tiyaking naka-link ang LACMS at FWCMS.",
-"Pastikan LACMS dan FWCMS telah dihubungkan."
-],
-"Count the Khmer workers. Foreign workers can be at most 10% of them.": [
-"រាប់ចំនួនកម្មករខ្មែរ។ ពលករបរទេសមិនត្រូវលើសពី ១០% នៃចំនួននេះទេ។",
-"统计柬籍员工人数。外籍员工最多为其 10%。",
-"Đếm số lao động Khmer. Lao động nước ngoài tối đa bằng 10% số đó.",
-"Bilangin ang mga manggagawang Khmer. Hanggang 10% lang nito ang dayuhang manggagawa.",
-"Kira pekerja Khmer. Pekerja asing paling banyak 10% daripada jumlah itu."
-],
-"Send the quota request for next year in FWCMS.": [
-"ផ្ញើសំណើកូតាសម្រាប់ឆ្នាំក្រោយក្នុង FWCMS។",
-"在 FWCMS 提交明年的配额申请。",
-"Gửi đơn xin hạn ngạch cho năm sau trong FWCMS.",
-"Ipadala sa FWCMS ang hiling na quota para sa susunod na taon.",
-"Hantar permohonan kuota tahun depan dalam FWCMS."
-],
-"Download the letter or card from FWCMS and save it here.": [
-"ទាញយកលិខិត ឬប័ណ្ណពី FWCMS ហើយរក្សាទុកនៅទីនេះ។",
-"从 FWCMS 下载批文或卡证并保存在这里。",
-"Tải thư hoặc thẻ từ FWCMS và lưu ở đây.",
-"I-download ang sulat o card mula sa FWCMS at i-save dito.",
-"Muat turun surat atau kad dari FWCMS dan simpan di sini."
-],
-"200,000 riel for the company (2020 price list). Check the amount in FWCMS before you pay.": [
-"២០០.០០០ រៀល សម្រាប់ក្រុមហ៊ុន (តារាងកម្រៃឆ្នាំ២០២០)។ ពិនិត្យចំនួនក្នុង FWCMS មុនពេលបង់។",
-"每家公司 200,000 瑞尔（2020 年价目表）。付款前请在 FWCMS 核对金额。",
-"200.000 riel cho công ty (bảng giá 2020). Kiểm tra số tiền trong FWCMS trước khi nộp.",
-"200,000 riel para sa kompanya (listahan ng presyo 2020). Tingnan ang halaga sa FWCMS bago magbayad.",
-"200,000 riel bagi syarikat (senarai harga 2020). Semak jumlah dalam FWCMS sebelum membayar."
-],
-"The Ministry answers in 20 working days.": [
-"ក្រសួងឆ្លើយតបក្នុងរយៈពេល ២០ ថ្ងៃធ្វើការ។",
-"劳工部在 20 个工作日内答复。",
-"Bộ trả lời trong 20 ngày làm việc.",
-"Sasagot ang Ministry sa loob ng 20 araw ng trabaho.",
-"Kementerian menjawab dalam 20 hari bekerja."
-],
-"1 year.": [
-"១ ឆ្នាំ។",
-"1 年。",
-"1 năm.",
-"1 taon.",
-"1 tahun."
-],
-"For 2027: from 1 September to 30 November 2026. A new company can apply as soon as it opens.": [
-"សម្រាប់ឆ្នាំ២០២៧៖ ពីថ្ងៃទី១ ខែកញ្ញា ដល់ថ្ងៃទី៣០ ខែវិច្ឆិកា ឆ្នាំ២០២៦។ ក្រុមហ៊ុនថ្មីអាចស្នើសុំភ្លាមៗ បន្ទាប់ពីបើកដំណើរការ។",
-"2027 年：2026 年 9 月 1 日至 11 月 30 日。新公司开业后即可申请。",
-"Cho năm 2027: từ 1 tháng 9 đến 30 tháng 11 năm 2026. Công ty mới có thể nộp ngay khi mở.",
-"Para sa 2027: mula 1 Setyembre hanggang 30 Nobyembre 2026. Puwedeng mag-apply agad ang bagong kompanya kapag nagbukas.",
-"Untuk 2027: dari 1 September hingga 30 November 2026. Syarikat baharu boleh memohon sebaik sahaja dibuka."
-],
-"Register the contracts of foreign workers": [
-"ចុះបញ្ជិកាកិច្ចសន្យាការងាររបស់ពលករបរទេស",
-"登记外籍员工合同",
-"Đăng ký hợp đồng của lao động nước ngoài",
-"Irehistro ang kontrata ng mga dayuhang manggagawa",
-"Daftar kontrak pekerja asing"
-],
-"Get the quota first.": [
-"ត្រូវមានកូតាជាមុនសិន។",
-"先取得配额。",
-"Phải có hạn ngạch trước.",
-"Kunin muna ang quota.",
-"Dapatkan kuota dahulu."
-],
-"Sign a written contract with each foreign worker, with or without an end date.": [
-"ចុះកិច្ចសន្យាជាលាយលក្ខណ៍អក្សរជាមួយពលករបរទេសម្នាក់ៗ មាន ឬគ្មានកាលកំណត់។",
-"与每位外籍员工签订书面合同，可以有期限或无期限。",
-"Ký hợp đồng bằng văn bản với từng lao động nước ngoài, có hoặc không có thời hạn.",
-"Pumirma ng nakasulat na kontrata sa bawat dayuhang manggagawa, may petsa ng pagtatapos man o wala.",
-"Tandatangani kontrak bertulis dengan setiap pekerja asing, dengan atau tanpa tarikh tamat."
-],
-"Add a Khmer translation when the contract is in another language.": [
-"ភ្ជាប់ការបកប្រែជាភាសាខ្មែរ បើកិច្ចសន្យាជាភាសាផ្សេង។",
-"合同为其他语言时，附上柬文翻译。",
-"Kèm bản dịch tiếng Khmer nếu hợp đồng bằng ngôn ngữ khác.",
-"Magdagdag ng salin sa Khmer kung nasa ibang wika ang kontrata.",
-"Sertakan terjemahan Khmer jika kontrak dalam bahasa lain."
-],
-"Prepare 3 copies of the contract.": [
-"រៀបចំកិច្ចសន្យា ៣ ច្បាប់។",
-"准备 3 份合同。",
-"Chuẩn bị 3 bản hợp đồng.",
-"Maghanda ng 3 kopya ng kontrata.",
-"Sediakan 3 salinan kontrak."
-],
-"Register the contracts in FWCMS.": [
-"ចុះបញ្ជិកាកិច្ចសន្យាក្នុង FWCMS។",
-"在 FWCMS 登记合同。",
-"Đăng ký hợp đồng trong FWCMS.",
-"Irehistro ang mga kontrata sa FWCMS.",
-"Daftar kontrak dalam FWCMS."
-],
-"40,000 riel for each contract (2020 price list). Check the amount in FWCMS before you pay.": [
-"៤០.០០០ រៀល សម្រាប់កិច្ចសន្យាមួយ (តារាងកម្រៃឆ្នាំ២០២០)។ ពិនិត្យចំនួនក្នុង FWCMS មុនពេលបង់។",
-"每份合同 40,000 瑞尔（2020 年价目表）。付款前请在 FWCMS 核对金额。",
-"40.000 riel mỗi hợp đồng (bảng giá 2020). Kiểm tra số tiền trong FWCMS trước khi nộp.",
-"40,000 riel bawat kontrata (listahan ng presyo 2020). Tingnan ang halaga sa FWCMS bago magbayad.",
-"40,000 riel setiap kontrak (senarai harga 2020). Semak jumlah dalam FWCMS sebelum membayar."
-],
-"The Ministry answers in 15 working days.": [
-"ក្រសួងឆ្លើយតបក្នុងរយៈពេល ១៥ ថ្ងៃធ្វើការ។",
-"劳工部在 15 个工作日内答复。",
-"Bộ trả lời trong 15 ngày làm việc.",
-"Sasagot ang Ministry sa loob ng 15 araw ng trabaho.",
-"Kementerian menjawab dalam 15 hari bekerja."
-],
-"Until the contract ends or changes. Then register it again.": [
-"រហូតដល់កិច្ចសន្យាចប់ ឬផ្លាស់ប្ដូរ រួចចុះបញ្ជិកាម្ដងទៀត។",
-"到合同结束或变更为止，之后重新登记。",
-"Đến khi hợp đồng kết thúc hoặc thay đổi, rồi đăng ký lại.",
-"Hanggang matapos o magbago ang kontrata, saka irehistro muli.",
-"Sehingga kontrak tamat atau berubah, kemudian daftar semula."
-],
-"Before you ask for the work permit.": [
-"មុនពេលស្នើសុំប័ណ្ណការងារ។",
-"在申请工作证之前。",
-"Trước khi xin giấy phép lao động.",
-"Bago humiling ng work permit.",
-"Sebelum memohon permit kerja."
-],
-"Replace a lost work permit card": [
-"ស្នើសុំជំនួសប័ណ្ណការងារដែលបាត់",
-"补办遗失的工作证",
-"Cấp lại thẻ giấy phép lao động bị mất",
-"Palitan ang nawalang work permit card",
-"Ganti kad permit kerja yang hilang"
-],
-"Pick the worker and write why the card must be replaced.": [
-"ជ្រើសរើសកម្មករ ហើយសរសេរមូលហេតុដែលត្រូវជំនួសប័ណ្ណ។",
-"选择员工，并写明补办原因。",
-"Chọn người lao động và ghi lý do cần cấp lại thẻ.",
-"Piliin ang manggagawa at isulat kung bakit papalitan ang card.",
-"Pilih pekerja dan tulis sebab kad perlu diganti."
-],
-"80,000 riel for each letter (2020 price list). Check the amount in FWCMS before you pay.": [
-"៨០.០០០ រៀល សម្រាប់លិខិតមួយ (តារាងកម្រៃឆ្នាំ២០២០)។ ពិនិត្យចំនួនក្នុង FWCMS មុនពេលបង់។",
-"每份证明 80,000 瑞尔（2020 年价目表）。付款前请在 FWCMS 核对金额。",
-"80.000 riel mỗi thư (bảng giá 2020). Kiểm tra số tiền trong FWCMS trước khi nộp.",
-"80,000 riel bawat sulat (listahan ng presyo 2020). Tingnan ang halaga sa FWCMS bago magbayad.",
-"80,000 riel setiap surat (senarai harga 2020). Semak jumlah dalam FWCMS sebelum membayar."
-],
-"Group request for work permits and books": [
-"ស្នើសុំប័ណ្ណ និងសៀវភៅការងារជាក្រុម",
-"集体申请工作证和劳动手册",
-"Xin giấy phép và sổ lao động theo nhóm",
-"Panggrupong hiling para sa work permit at labour book",
-"Permohonan berkumpulan untuk permit dan buku kerja"
-],
-"Check that the quota for the year is approved.": [
-"ពិនិត្យថាកូតាសម្រាប់ឆ្នាំនេះបានអនុម័ត។",
-"确认当年配额已获批准。",
-"Kiểm tra hạn ngạch của năm đã được duyệt.",
-"Tiyaking aprobado ang quota para sa taon.",
-"Pastikan kuota tahun itu telah diluluskan."
-],
-"Check that every contract is registered.": [
-"ពិនិត្យថាកិច្ចសន្យាទាំងអស់បានចុះបញ្ជិកា។",
-"确认每份合同都已登记。",
-"Kiểm tra mọi hợp đồng đã được đăng ký.",
-"Tiyaking nakarehistro ang bawat kontrata.",
-"Pastikan setiap kontrak telah didaftarkan."
-],
-"Check that nobody works on a tourist visa. It is not allowed.": [
-"ពិនិត្យថាគ្មានអ្នកណាធ្វើការដោយទិដ្ឋាការទេសចរណ៍ទេ។ វាមិនត្រូវបានអនុញ្ញាតឡើយ។",
-"确认没有人持旅游签证工作，这是不允许的。",
-"Kiểm tra không ai làm việc bằng thị thực du lịch. Điều đó không được phép.",
-"Tiyaking walang nagtatrabaho gamit ang tourist visa. Bawal ito.",
-"Pastikan tiada sesiapa bekerja dengan visa pelancong. Ia tidak dibenarkan."
-],
-"Pick the workers and send the group request.": [
-"ជ្រើសរើសកម្មករ ហើយផ្ញើសំណើជាក្រុម។",
-"选择员工并提交集体申请。",
-"Chọn người lao động và gửi đơn theo nhóm.",
-"Piliin ang mga manggagawa at ipadala ang panggrupong hiling.",
-"Pilih pekerja dan hantar permohonan berkumpulan."
-],
-"520,000 riel for each worker, or 360,000 riel for a permanent resident (2020 price list). Check the amount in FWCMS before you pay.": [
-"៥២០.០០០ រៀល សម្រាប់កម្មករម្នាក់ ឬ ៣៦០.០០០ រៀល សម្រាប់អ្នកស្នាក់នៅអចិន្ត្រៃយ៍ (តារាងកម្រៃឆ្នាំ២០២០)។ ពិនិត្យចំនួនក្នុង FWCMS មុនពេលបង់។",
-"每位员工 520,000 瑞尔，永久居民 360,000 瑞尔（2020 年价目表）。付款前请在 FWCMS 核对金额。",
-"520.000 riel mỗi người, hoặc 360.000 riel cho người thường trú (bảng giá 2020). Kiểm tra số tiền trong FWCMS trước khi nộp.",
-"520,000 riel bawat manggagawa, o 360,000 riel para sa permanent resident (listahan ng presyo 2020). Tingnan ang halaga sa FWCMS bago magbayad.",
-"520,000 riel setiap pekerja, atau 360,000 riel bagi pemastautin tetap (senarai harga 2020). Semak jumlah dalam FWCMS sebelum membayar."
-],
-"New worker: within 90 days after the first arrival in Cambodia. The last day to renew for 2027 needs checking; for 2026 it was 31 March.": [
-"កម្មករថ្មី៖ ក្នុងរយៈពេល ៩០ ថ្ងៃ បន្ទាប់ពីចូលមកកម្ពុជាដំបូង។ ថ្ងៃផុតកំណត់បន្តសម្រាប់ឆ្នាំ២០២៧ ត្រូវពិនិត្យ; សម្រាប់ឆ្នាំ២០២៦ គឺថ្ងៃទី៣១ ខែមីនា។",
-"新员工：首次入境柬埔寨后 90 天内。2027 年续期截止日待核实；2026 年为 3 月 31 日。",
-"Người mới: trong 90 ngày sau lần đầu đến Campuchia. Hạn gia hạn cho 2027 cần kiểm tra; cho 2026 là 31 tháng 3.",
-"Bagong manggagawa: sa loob ng 90 araw mula sa unang pagdating sa Cambodia. Kailangang suriin ang huling araw ng renewal para sa 2027; 31 Marso ito para sa 2026.",
-"Pekerja baharu: dalam 90 hari selepas ketibaan pertama di Kemboja. Tarikh akhir pembaharuan 2027 perlu disemak; bagi 2026 ialah 31 Mac."
-],
-"Check the list of foreign staff in FWCMS": [
-"ពិនិត្យបញ្ជីឈ្មោះបុគ្គលិកបរទេសក្នុង FWCMS",
-"在 FWCMS 核对外籍员工名单",
-"Kiểm tra danh sách nhân viên nước ngoài trong FWCMS",
-"Suriin ang listahan ng dayuhang tauhan sa FWCMS",
-"Semak senarai staf asing dalam FWCMS"
-],
-"Check that LACMS and FWCMS are linked, so the names come in by themselves.": [
-"ពិនិត្យថា LACMS និង FWCMS បានភ្ជាប់គ្នា ដើម្បីឱ្យឈ្មោះចូលដោយស្វ័យប្រវត្តិ។",
-"确认 LACMS 和 FWCMS 已连接，名单会自动导入。",
-"Kiểm tra LACMS và FWCMS đã liên kết để tên tự động được nhập.",
-"Tiyaking naka-link ang LACMS at FWCMS para kusang pumasok ang mga pangalan.",
-"Pastikan LACMS dan FWCMS dihubungkan supaya nama masuk secara automatik."
-],
-"Compare the list with the foreign employees in YHR.": [
-"ប្រៀបធៀបបញ្ជីជាមួយបុគ្គលិកបរទេសក្នុង YHR។",
-"将名单与 YHR 中的外籍员工核对。",
-"So sánh danh sách với nhân viên nước ngoài trong YHR.",
-"Ihambing ang listahan sa mga dayuhang empleyado sa YHR.",
-"Bandingkan senarai dengan pekerja asing dalam YHR."
-],
-"Correct the names that are missing or wrong.": [
-"កែឈ្មោះដែលខ្វះ ឬខុស។",
-"更正缺少或错误的姓名。",
-"Sửa những tên bị thiếu hoặc sai.",
-"Itama ang mga pangalang kulang o mali.",
-"Betulkan nama yang tiada atau salah."
-],
-"The expiry date comes from the employee record, so you do not enter it here.": [
-"ថ្ងៃផុតកំណត់យកពីកំណត់ត្រាបុគ្គលិក ដូច្នេះមិនចាំបាច់បញ្ចូលនៅទីនេះទេ។",
-"到期日取自员工记录，无需在此输入。",
-"Ngày hết hạn lấy từ hồ sơ nhân viên, nên không cần nhập ở đây.",
-"Galing sa record ng empleyado ang petsa ng pagkawalang-bisa, kaya hindi ito ilalagay dito.",
-"Tarikh tamat diambil daripada rekod pekerja, jadi tidak perlu dimasukkan di sini."
-],
-"Expiry dates": [
-"ថ្ងៃផុតកំណត់",
-"到期日期",
-"Ngày hết hạn",
-"Mga petsa ng pagkawalang-bisa",
-"Tarikh tamat"
-],
-"Change the dates in Visa and Work Permit": [
-"កែថ្ងៃនៅទំព័រទិដ្ឋាការ និងប័ណ្ណការងារ",
-"在“签证和工作证”页面修改日期",
-"Đổi ngày trong trang Thị thực và Giấy phép lao động",
-"Baguhin ang mga petsa sa Visa and Work Permit",
-"Tukar tarikh di Visa dan Permit Kerja"
-],
-"New foreign workers (sample)": [
-"ពលករបរទេសថ្មី (គំរូ)",
-"新外籍员工（样本）",
-"Lao động nước ngoài mới (mẫu)",
-"Mga bagong dayuhang manggagawa (sample)",
-"Pekerja asing baharu (sampel)"
-],
-"Lost card (sample)": [
-"ប័ណ្ណបាត់ (គំរូ)",
-"遗失卡证（样本）",
-"Thẻ bị mất (mẫu)",
-"Nawalang card (sample)",
-"Kad hilang (sampel)"
-],
-"Labour inspection": [
-"អធិការកិច្ចការងារ",
-"劳动监察",
-"Thanh tra lao động",
-"Inspeksyon sa paggawa",
-"Pemeriksaan buruh"
-],
-"Self-declaration, June and December": [
-"ស្វ័យប្រកាស ខែមិថុនា និងខែធ្នូ",
-"自我申报，六月和十二月",
-"Tự khai báo, tháng 6 và tháng 12",
-"Self-declaration, Hunyo at Disyembre",
-"Pengisytiharan kendiri, Jun dan Disember"
-],
-"Inspection results": [
-"លទ្ធផល",
-"监察结果",
-"Kết quả thanh tra",
-"Resulta ng inspeksyon",
-"Keputusan pemeriksaan"
-],
-"Corrections needed": [
-"របកគំហើញចំណុចមិនត្រឹមត្រូវ",
-"需要整改",
-"Cần khắc phục",
-"Mga kailangang itama",
-"Pembetulan diperlukan"
-],
-"Receipts": [
-"បង្កាន់ដៃ",
-"收据",
-"Biên lai",
-"Mga resibo",
-"Resit"
-],
-"Self-declaration report, signed and stamped on every page": [
-"របាយការណ៍ស្វ័យប្រកាស ចុះហត្ថលេខា និងបោះត្រាគ្រប់ទំព័រ",
-"自我申报报告，每页签字盖章",
-"Báo cáo tự khai báo, ký và đóng dấu mọi trang",
-"Ulat ng self-declaration, may pirma at selyo sa bawat pahina",
-"Laporan pengisytiharan kendiri, ditandatangani dan dicop pada setiap halaman"
-],
-"Inspection result": [
-"លទ្ធផលអធិការកិច្ចការងារ",
-"监察结果",
-"Kết quả thanh tra",
-"Resulta ng inspeksyon",
-"Keputusan pemeriksaan"
-],
-"Proof of the corrections": [
-"ឯកសារបញ្ជាក់ការកែតម្រូវ",
-"整改证明",
-"Bằng chứng khắc phục",
-"Patunay ng mga pagwawasto",
-"Bukti pembetulan"
-],
-"Labour inspection self-declaration (June and December)": [
-"ស្វ័យប្រកាសអធិការកិច្ចការងារ (ខែមិថុនា និងខែធ្នូ)",
-"劳动监察自我申报（六月和十二月）",
-"Tự khai báo thanh tra lao động (tháng 6 và tháng 12)",
-"Self-declaration ng inspeksyon sa paggawa (Hunyo at Disyembre)",
-"Pengisytiharan kendiri pemeriksaan buruh (Jun dan Disember)"
-],
-"Open the SICMS website and sign in with the LACMS email and password.": [
-"បើកគេហទំព័រ SICMS ហើយចូលប្រើដោយអ៊ីមែល និងពាក្យសម្ងាត់ LACMS។",
-"打开 SICMS 网站，用 LACMS 的邮箱和密码登录。",
-"Mở trang SICMS và đăng nhập bằng email và mật khẩu LACMS.",
-"Buksan ang SICMS website at mag-sign in gamit ang email at password ng LACMS.",
-"Buka laman web SICMS dan log masuk dengan e-mel dan kata laluan LACMS."
-],
-"Fill in the report: company, workers, company forms, contracts, working conditions, safety and health, NSSF and worker relations.": [
-"បំពេញរបាយការណ៍៖ សហគ្រាស កម្មករនិយោជិត បែបបទសហគ្រាស កិច្ចសន្យា លក្ខខណ្ឌការងារ សុវត្ថិភាពនិងសុខភាព ប.ស.ស និងទំនាក់ទំនងវិជ្ជាជីវៈ។",
-"填写报告：企业、员工、企业表格、合同、劳动条件、安全与健康、NSSF 和劳资关系。",
-"Điền báo cáo: công ty, người lao động, biểu mẫu, hợp đồng, điều kiện làm việc, an toàn và sức khỏe, NSSF và quan hệ lao động.",
-"Punan ang ulat: kompanya, manggagawa, mga form, kontrata, kondisyon sa trabaho, kaligtasan at kalusugan, NSSF at ugnayan sa manggagawa.",
-"Isi laporan: syarikat, pekerja, borang syarikat, kontrak, keadaan kerja, keselamatan dan kesihatan, NSSF dan hubungan pekerja."
-],
-"Scan the company forms to PDF, up to 5 MB each, and attach them.": [
-"ស្កេនបែបបទសហគ្រាសជា PDF មិនលើសពី 5 MB ក្នុងមួយ ហើយភ្ជាប់។",
-"将企业表格扫描为 PDF（每个不超过 5 MB）并上传。",
-"Quét biểu mẫu công ty thành PDF, mỗi tệp tối đa 5 MB, rồi đính kèm.",
-"I-scan ang mga form ng kompanya sa PDF, hanggang 5 MB bawat isa, at ilakip.",
-"Imbas borang syarikat ke PDF, sehingga 5 MB setiap satu, dan lampirkan."
-],
-"Download the draft and check it. After you press OK, you cannot change the report.": [
-"ទាញយកសេចក្តីព្រាង ហើយពិនិត្យ។ ក្រោយចុច OK មិនអាចកែរបាយការណ៍បានទៀតទេ។",
-"下载草稿并检查。按 OK 后报告不能再修改。",
-"Tải bản nháp và kiểm tra. Sau khi bấm OK, không thể sửa báo cáo.",
-"I-download ang draft at suriin. Pagkapindot ng OK, hindi na mababago ang ulat.",
-"Muat turun draf dan semak. Selepas menekan OK, laporan tidak boleh diubah."
-],
-"Finish the report before the month ends. SICMS then closes it by itself.": [
-"បញ្ចប់របាយការណ៍មុនដាច់ខែ។ បន្ទាប់មក SICMS បិទដោយស្វ័យប្រវត្តិ។",
-"月底前完成报告，之后 SICMS 会自动关闭。",
-"Hoàn tất báo cáo trước khi hết tháng. Sau đó SICMS tự đóng.",
-"Tapusin ang ulat bago matapos ang buwan. Kusang isasara ito ng SICMS.",
-"Siapkan laporan sebelum hujung bulan. Selepas itu SICMS menutupnya sendiri."
-],
-"Print the report. Sign and stamp every page.": [
-"បោះពុម្ពរបាយការណ៍។ ចុះហត្ថលេខា និងបោះត្រាគ្រប់ទំព័រ។",
-"打印报告，每页签字盖章。",
-"In báo cáo. Ký và đóng dấu mọi trang.",
-"I-print ang ulat. Pirmahan at selyuhan ang bawat pahina.",
-"Cetak laporan. Tandatangan dan cop setiap halaman."
-],
-"Scan it to PDF, up to 10 MB, and upload it to SICMS. Save a copy here.": [
-"ស្កេនជា PDF មិនលើសពី 10 MB ហើយបញ្ចូលក្នុង SICMS។ រក្សាទុកច្បាប់ចម្លងនៅទីនេះ។",
-"扫描为不超过 10 MB 的 PDF 并上传到 SICMS，在此保存一份。",
-"Quét thành PDF, tối đa 10 MB, và tải lên SICMS. Lưu một bản ở đây.",
-"I-scan sa PDF, hanggang 10 MB, at i-upload sa SICMS. Mag-save ng kopya dito.",
-"Imbas ke PDF, sehingga 10 MB, dan muat naik ke SICMS. Simpan satu salinan di sini."
-],
-"Twice a year: before the end of June and before the end of December.": [
-"ពីរដងក្នុងមួយឆ្នាំ៖ មុនដំណាច់ខែមិថុនា និងមុនដំណាច់ខែធ្នូ។",
-"每年两次：六月底前和十二月底前。",
-"Hai lần một năm: trước cuối tháng 6 và trước cuối tháng 12.",
-"Dalawang beses sa isang taon: bago matapos ang Hunyo at bago matapos ang Disyembre.",
-"Dua kali setahun: sebelum akhir Jun dan sebelum akhir Disember."
-],
-"Labour inspection results": [
-"លទ្ធផលអធិការកិច្ចការងារ",
-"劳动监察结果",
-"Kết quả thanh tra lao động",
-"Resulta ng inspeksyon sa paggawa",
-"Keputusan pemeriksaan buruh"
-],
-"Update the self-declaration report before the inspector visits.": [
-"ធ្វើបច្ចុប្បន្នភាពរបាយការណ៍ស្វ័យប្រកាស មុនពេលអធិការការងារចុះមក។",
-"监察员到访前更新自我申报报告。",
-"Cập nhật báo cáo tự khai báo trước khi thanh tra đến.",
-"I-update ang ulat ng self-declaration bago dumating ang inspektor.",
-"Kemas kini laporan pengisytiharan kendiri sebelum lawatan pemeriksa."
-],
-"Open the result page in SICMS.": [
-"បើកម៉ឺនុយលទ្ធផលក្នុង SICMS។",
-"在 SICMS 打开结果页面。",
-"Mở trang kết quả trong SICMS.",
-"Buksan ang pahina ng resulta sa SICMS.",
-"Buka halaman keputusan dalam SICMS."
-],
-"Save the result here and write the main points in the notes.": [
-"រក្សាទុកលទ្ធផលនៅទីនេះ ហើយសរសេរចំណុចសំខាន់ៗក្នុងកំណត់ចំណាំ។",
-"在此保存结果，并在备注写下要点。",
-"Lưu kết quả ở đây và ghi các điểm chính vào ghi chú.",
-"I-save ang resulta dito at isulat ang mahahalagang punto sa notes.",
-"Simpan keputusan di sini dan tulis perkara utama dalam nota."
-],
-"Start a correction task for each point that is not correct.": [
-"បង្កើតកិច្ចការកែតម្រូវសម្រាប់ចំណុចមិនត្រឹមត្រូវនីមួយៗ។",
-"为每个不合规项建立整改任务。",
-"Tạo một việc khắc phục cho mỗi điểm chưa đúng.",
-"Gumawa ng correction task para sa bawat puntong hindi tama.",
-"Mulakan tugasan pembetulan bagi setiap perkara yang tidak betul."
-],
-"1,000,000 riel a year for garment, textile, footwear and bag factories (2020 price list). Check the amount before you pay.": [
-"១.០០០.០០០ រៀលក្នុងមួយឆ្នាំ សម្រាប់រោងចក្រកាត់ដេរ វាយនភណ្ឌ ស្បែកជើង និងកាបូប (តារាងកម្រៃឆ្នាំ២០២០)។ ពិនិត្យចំនួនមុនពេលបង់។",
-"制衣、纺织、制鞋和箱包厂每年 1,000,000 瑞尔（2020 年价目表）。付款前请核对金额。",
-"1.000.000 riel mỗi năm cho nhà máy may, dệt, giày và túi (bảng giá 2020). Kiểm tra số tiền trước khi nộp.",
-"1,000,000 riel bawat taon para sa pabrika ng damit, tela, sapatos at bag (listahan ng presyo 2020). Tingnan ang halaga bago magbayad.",
-"1,000,000 riel setahun bagi kilang pakaian, tekstil, kasut dan beg (senarai harga 2020). Semak jumlah sebelum membayar."
-],
-"14 working days.": [
-"១៤ ថ្ងៃធ្វើការ។",
-"14 个工作日。",
-"14 ngày làm việc.",
-"14 araw ng trabaho.",
-"14 hari bekerja."
-],
-"The inspector makes one ordinary visit a year. The date of the visit needs checking.": [
-"អធិការការងារចុះធ្វើអធិការកិច្ចសាមញ្ញមួយលើកក្នុងមួយឆ្នាំ។ ថ្ងៃចុះត្រូវពិនិត្យ។",
-"监察员每年进行一次普通监察，到访日期待核实。",
-"Thanh tra đến kiểm tra thông thường một lần mỗi năm. Ngày đến cần kiểm tra.",
-"Isang ordinaryong pagbisita ang ginagawa ng inspektor bawat taon. Kailangang suriin ang petsa.",
-"Pemeriksa membuat satu lawatan biasa setahun. Tarikh lawatan perlu disemak."
-],
-"Correct the points that SICMS found": [
-"កែតម្រូវចំណុចមិនត្រឹមត្រូវដែល SICMS រកឃើញ",
-"整改 SICMS 发现的问题",
-"Khắc phục các điểm SICMS phát hiện",
-"Itama ang mga puntong nakita ng SICMS",
-"Betulkan perkara yang ditemui SICMS"
-],
-"Open the list of findings in SICMS.": [
-"បើកបញ្ជីរបកគំហើញក្នុង SICMS។",
-"在 SICMS 打开问题清单。",
-"Mở danh sách phát hiện trong SICMS.",
-"Buksan ang listahan ng mga natuklasan sa SICMS.",
-"Buka senarai penemuan dalam SICMS."
-],
-"First correct the points that bring a fine, before the inspector visits.": [
-"កែចំណុចដែលត្រូវផាកពិន័យជាមុន មុនពេលអធិការការងារចុះមក។",
-"监察员到访前，先整改会被罚款的问题。",
-"Khắc phục trước các điểm bị phạt, trước khi thanh tra đến.",
-"Itama muna ang mga puntong may multa, bago dumating ang inspektor.",
-"Betulkan dahulu perkara yang membawa denda, sebelum lawatan pemeriksa."
-],
-"Correct the points that bring a warning.": [
-"កែចំណុចដែលត្រូវដាក់កំហិត។",
-"整改会被警告的问题。",
-"Khắc phục các điểm bị cảnh cáo.",
-"Itama ang mga puntong may babala.",
-"Betulkan perkara yang membawa amaran."
-],
-"Do the ministry services that are on the list.": [
-"បំពេញសេវាសាធារណៈរបស់ក្រសួងដែលមានក្នុងបញ្ជី។",
-"办理清单上的劳工部服务。",
-"Làm các dịch vụ của Bộ có trong danh sách.",
-"Gawin ang mga serbisyo ng Ministry na nasa listahan.",
-"Lakukan perkhidmatan Kementerian yang ada dalam senarai."
-],
-"Save proof of each correction here.": [
-"រក្សាទុកឯកសារបញ្ជាក់ការកែតម្រូវនីមួយៗនៅទីនេះ។",
-"在此保存每项整改的证明。",
-"Lưu bằng chứng của từng khắc phục ở đây.",
-"I-save dito ang patunay ng bawat pagwawasto.",
-"Simpan bukti setiap pembetulan di sini."
-],
-"December 2026: within 45 days. June 2026: it was 30 days. Read the new notice each time.": [
-"ខែធ្នូ ២០២៦៖ ក្នុងរយៈពេល ៤៥ ថ្ងៃ។ ខែមិថុនា ២០២៦៖ ៣០ ថ្ងៃ។ សូមអានសេចក្តីជូនដំណឹងថ្មីរាល់លើក។",
-"2026 年 12 月：45 天内。2026 年 6 月为 30 天。每次请查看新通知。",
-"Tháng 12/2026: trong 45 ngày. Tháng 6/2026: 30 ngày. Đọc thông báo mới mỗi lần.",
-"Disyembre 2026: sa loob ng 45 araw. Hunyo 2026: 30 araw. Basahin ang bagong abiso bawat pagkakataon.",
-"Disember 2026: dalam 45 hari. Jun 2026: 30 hari. Baca notis baharu setiap kali."
-],
-"Receipts for labour inspection": [
-"បង្កាន់ដៃសម្រាប់អធិការកិច្ចការងារ",
-"劳动监察收据",
-"Biên lai thanh tra lao động",
-"Mga resibo para sa inspeksyon sa paggawa",
-"Resit pemeriksaan buruh"
-],
-"Save the receipt for each payment to the Ministry.": [
-"រក្សាទុកបង្កាន់ដៃសម្រាប់ការបង់ប្រាក់នីមួយៗទៅក្រសួង។",
-"保存每次向劳工部付款的收据。",
-"Lưu biên lai của mỗi lần nộp tiền cho Bộ.",
-"I-save ang resibo ng bawat bayad sa Ministry.",
-"Simpan resit bagi setiap bayaran kepada Kementerian."
-],
-"Check that the company name and the amount are correct.": [
-"ពិនិត្យថាឈ្មោះក្រុមហ៊ុន និងចំនួនទឹកប្រាក់ត្រឹមត្រូវ។",
-"确认公司名称和金额正确。",
-"Kiểm tra tên công ty và số tiền đã đúng.",
-"Tiyaking tama ang pangalan ng kompanya at ang halaga.",
-"Pastikan nama syarikat dan jumlah betul."
-],
-"Inspection fee (sample)": [
-"កម្រៃអធិការកិច្ច (គំរូ)",
-"监察费（样本）",
-"Phí thanh tra (mẫu)",
-"Bayad sa inspeksyon (sample)",
-"Yuran pemeriksaan (sampel)"
-]
+ "Declare the opening of the company": [
+  "ការចុះបញ្ជិកាសេចក្ដីប្រកាសជូនដំណឹងបើកសហគ្រាស (MLVT)",
+  "申报企业开业",
+  "Khai báo mở công ty",
+  "Ideklara ang pagbubukas ng kompanya",
+  "Isytihar pembukaan syarikat"
+ ],
+ "Open the LACMS website and pick this service.": [
+  "បើកគេហទំព័រ LACMS ហើយជ្រើសរើសសេវានេះ។",
+  "打开 LACMS 网站并选择此服务。",
+  "Mở trang LACMS và chọn dịch vụ này.",
+  "Buksan ang LACMS website at piliin ang serbisyong ito.",
+  "Buka laman web LACMS dan pilih perkhidmatan ini."
+ ],
+ "Sign in with the company email and password.": [
+  "ចូលប្រើដោយអ៊ីមែល និងពាក្យសម្ងាត់របស់ក្រុមហ៊ុន។",
+  "用公司邮箱和密码登录。",
+  "Đăng nhập bằng email và mật khẩu của công ty.",
+  "Mag-sign in gamit ang email at password ng kompanya.",
+  "Log masuk dengan e-mel dan kata laluan syarikat."
+ ],
+ "Fill in the business activity, head office, number of workers, working hours, machines and dangerous materials.": [
+  "បំពេញសកម្មភាពអាជីវកម្ម ទីស្នាក់ការ ចំនួនកម្មករ ម៉ោងធ្វើការ ម៉ាស៊ីន និងសារធាតុគ្រោះថ្នាក់។",
+  "填写经营业务、总部、员工人数、工作时间、机器和危险材料。",
+  "Điền ngành nghề, trụ sở, số lao động, giờ làm việc, máy móc và vật liệu nguy hiểm.",
+  "Punan ang uri ng negosyo, punong tanggapan, bilang ng manggagawa, oras ng trabaho, makina at mapanganib na materyales.",
+  "Isi aktiviti perniagaan, ibu pejabat, bilangan pekerja, waktu kerja, mesin dan bahan berbahaya."
+ ],
+ "Pay the service fee at a partner bank of the Ministry.": [
+  "បង់កម្រៃសេវានៅធនាគារដៃគូរបស់ក្រសួង។",
+  "在劳工部合作银行缴纳服务费。",
+  "Nộp phí dịch vụ tại ngân hàng đối tác của Bộ.",
+  "Bayaran ang service fee sa partner bank ng Ministry.",
+  "Bayar yuran perkhidmatan di bank rakan Kementerian."
+ ],
+ "Wait for the Ministry to answer. Check the company email for questions.": [
+  "រង់ចាំចម្លើយពីក្រសួង។ ពិនិត្យអ៊ីមែលក្រុមហ៊ុន ក្រែងមានសំណួរ។",
+  "等待劳工部答复。请查看公司邮箱是否有问题。",
+  "Chờ Bộ trả lời. Kiểm tra email công ty xem có câu hỏi không.",
+  "Hintayin ang sagot ng Ministry. Tingnan ang email ng kompanya kung may tanong.",
+  "Tunggu jawapan Kementerian. Semak e-mel syarikat jika ada soalan."
+ ],
+ "Download the letter from LACMS and save it here.": [
+  "ទាញយកលិខិតពី LACMS ហើយរក្សាទុកនៅទីនេះ។",
+  "从 LACMS 下载批文并保存在这里。",
+  "Tải thư từ LACMS và lưu ở đây.",
+  "I-download ang sulat mula sa LACMS at i-save dito.",
+  "Muat turun surat dari LACMS dan simpan di sini."
+ ],
+ "120,000 riel (2020 price list). Check the amount in LACMS before you pay.": [
+  "១២០.០០០ រៀល (តារាងកម្រៃឆ្នាំ២០២០)។ ពិនិត្យចំនួនក្នុង LACMS មុនពេលបង់។",
+  "120,000 瑞尔（2020 年价目表）。付款前请在 LACMS 核对金额。",
+  "120.000 riel (bảng phí 2020). Kiểm tra số tiền trong LACMS trước khi nộp.",
+  "120,000 riel (listahan ng 2020). Tingnan ang halaga sa LACMS bago magbayad.",
+  "120,000 riel (senarai harga 2020). Semak jumlah di LACMS sebelum membayar."
+ ],
+ "The Ministry answers in 1 working day.": [
+  "ក្រសួងឆ្លើយតបក្នុងរយៈពេល ១ ថ្ងៃធ្វើការ។",
+  "劳工部在 1 个工作日内答复。",
+  "Bộ trả lời trong 1 ngày làm việc.",
+  "Sasagot ang Ministry sa loob ng 1 araw ng trabaho.",
+  "Kementerian menjawab dalam 1 hari bekerja."
+ ],
+ "No expiry date.": [
+  "គ្មានថ្ងៃផុតកំណត់។",
+  "没有到期日。",
+  "Không có ngày hết hạn.",
+  "Walang petsa ng pagkawalang-bisa.",
+  "Tiada tarikh tamat."
+ ],
+ "Register the company register book": [
+  "ការចុះបញ្ជិកាសៀវភៅបញ្ជីប្រចាំសហគ្រាស",
+  "登记企业名册",
+  "Đăng ký sổ đăng ký của công ty",
+  "Irehistro ang register book ng kompanya",
+  "Daftar buku daftar syarikat"
+ ],
+ "Fill in the form: name, position and phone number of the person who asks.": [
+  "បំពេញទម្រង់៖ ឈ្មោះ តួនាទី និងលេខទូរស័ព្ទរបស់អ្នកស្នើសុំ។",
+  "填写表格：申请人的姓名、职位和电话。",
+  "Điền mẫu: tên, chức vụ và số điện thoại của người xin.",
+  "Punan ang form: pangalan, posisyon at telepono ng humihiling.",
+  "Isi borang: nama, jawatan dan nombor telefon pemohon."
+ ],
+ "Download the request form, sign and stamp it, then upload it.": [
+  "ទាញយកពាក្យស្នើសុំ ចុះហត្ថលេខា បោះត្រា រួចបញ្ចូលវិញ។",
+  "下载申请表，签字盖章后上传。",
+  "Tải đơn, ký và đóng dấu, rồi tải lên.",
+  "I-download ang request form, pirmahan at tatakan, saka i-upload.",
+  "Muat turun borang permohonan, tandatangan dan cop, kemudian muat naik."
+ ],
+ "Free of charge.": [
+  "ឥតគិតថ្លៃ។",
+  "免费。",
+  "Miễn phí.",
+  "Libre.",
+  "Percuma."
+ ],
+ "The Ministry answers in 7 working days.": [
+  "ក្រសួងឆ្លើយតបក្នុងរយៈពេល ៧ ថ្ងៃធ្វើការ។",
+  "劳工部在 7 个工作日内答复。",
+  "Bộ trả lời trong 7 ngày làm việc.",
+  "Sasagot ang Ministry sa loob ng 7 araw ng trabaho.",
+  "Kementerian menjawab dalam 7 hari bekerja."
+ ],
+ "Used until the book is full. Then ask for a new one.": [
+  "ប្រើរហូតដល់អស់សៀវភៅ រួចស្នើសុំថ្មី។",
+  "用到写满为止，然后申请新的。",
+  "Dùng đến khi hết sổ, rồi xin sổ mới.",
+  "Gamitin hanggang mapuno, saka humiling ng bago.",
+  "Guna sehingga buku penuh, kemudian mohon yang baharu."
+ ],
+ "Update the company information": [
+  "ស្នើសុំធ្វើបច្ចុប្បន្នភាពព័ត៌មានសហគ្រាស",
+  "更新企业信息",
+  "Cập nhật thông tin công ty",
+  "I-update ang impormasyon ng kompanya",
+  "Kemas kini maklumat syarikat"
+ ],
+ "Correct the company details and attach proof of the change.": [
+  "កែព័ត៌មានក្រុមហ៊ុន ហើយភ្ជាប់ឯកសារបញ្ជាក់ការផ្លាស់ប្ដូរ។",
+  "更正企业信息并附上变更证明。",
+  "Sửa thông tin công ty và đính kèm giấy tờ chứng minh thay đổi.",
+  "Itama ang detalye ng kompanya at ilakip ang patunay ng pagbabago.",
+  "Betulkan butiran syarikat dan lampirkan bukti perubahan."
+ ],
+ "Update the staff list: workers who join and leave": [
+  "ការធ្វើបច្ចុប្បន្នភាពកម្មករនិយោជិត",
+  "更新员工名单：入职和离职",
+  "Cập nhật danh sách nhân viên: người vào và người nghỉ",
+  "I-update ang listahan ng tauhan: pumasok at umalis",
+  "Kemas kini senarai staf: pekerja masuk dan keluar"
+ ],
+ "Workers who join: enter the wage, start date, position and phone number.": [
+  "កម្មករចូលថ្មី៖ បញ្ចូលប្រាក់ឈ្នួល ថ្ងៃចូលធ្វើការ តួនាទី និងលេខទូរស័ព្ទ។",
+  "入职员工：填写工资、入职日期、职位和电话。",
+  "Người mới vào: nhập lương, ngày bắt đầu, vị trí và số điện thoại.",
+  "Mga pumasok: ilagay ang sahod, petsa ng simula, posisyon at telepono.",
+  "Pekerja masuk: isi gaji, tarikh mula, jawatan dan nombor telefon."
+ ],
+ "Workers who leave: enter the last position, last wage, leaving date and reason.": [
+  "កម្មករឈប់៖ បញ្ចូលតួនាទីចុងក្រោយ ប្រាក់ឈ្នួលចុងក្រោយ ថ្ងៃឈប់ និងមូលហេតុ។",
+  "离职员工：填写最后职位、最后工资、离职日期和原因。",
+  "Người nghỉ: nhập vị trí cuối, lương cuối, ngày nghỉ và lý do.",
+  "Mga umalis: ilagay ang huling posisyon, huling sahod, petsa ng pag-alis at dahilan.",
+  "Pekerja keluar: isi jawatan terakhir, gaji terakhir, tarikh keluar dan sebab."
+ ],
+ "Within 7 days after a worker joins or leaves.": [
+  "ក្នុងរយៈពេល ៧ ថ្ងៃ បន្ទាប់ពីកម្មករចូល ឬឈប់។",
+  "员工入职或离职后 7 天内。",
+  "Trong 7 ngày sau khi người lao động vào hoặc nghỉ.",
+  "Sa loob ng 7 araw matapos pumasok o umalis ang manggagawa.",
+  "Dalam 7 hari selepas pekerja masuk atau keluar."
+ ],
+ "LACMS asks for no documents for this service.": [
+  "LACMS មិនតម្រូវឯកសារសម្រាប់សេវានេះទេ។",
+  "此服务 LACMS 不要求文件。",
+  "LACMS không yêu cầu giấy tờ cho dịch vụ này.",
+  "Walang hinihinging dokumento ang LACMS para sa serbisyong ito.",
+  "LACMS tidak meminta dokumen untuk perkhidmatan ini."
+ ],
+ "Labour book and worker card for Khmer workers": [
+  "ការផ្តល់សៀវភៅការងារ និងបណ្ណសម្គាល់កម្មករនិយោជិតខ្មែរ",
+  "柬籍员工劳动手册和工作证",
+  "Sổ lao động và thẻ cho người lao động Khmer",
+  "Labour book at worker card para sa manggagawang Khmer",
+  "Buku buruh dan kad pekerja untuk pekerja Khmer"
+ ],
+ "Check that each worker has a health check certificate.": [
+  "ពិនិត្យថាកម្មករម្នាក់ៗមានវិញ្ញាបនបត្រពិនិត្យកាយសម្បទា។",
+  "确认每位员工都有体检证明。",
+  "Kiểm tra mỗi người lao động có giấy khám sức khỏe.",
+  "Tiyaking may health check certificate ang bawat manggagawa.",
+  "Semak setiap pekerja mempunyai sijil pemeriksaan kesihatan."
+ ],
+ "Enter the place of birth, address, education, family and job details.": [
+  "បញ្ចូលទីកន្លែងកំណើត អាសយដ្ឋាន ការសិក្សា គ្រួសារ និងការងារ។",
+  "填写出生地、住址、学历、家庭和工作信息。",
+  "Nhập nơi sinh, địa chỉ, học vấn, gia đình và công việc.",
+  "Ilagay ang lugar ng kapanganakan, tirahan, edukasyon, pamilya at trabaho.",
+  "Isi tempat lahir, alamat, pendidikan, keluarga dan butiran kerja."
+ ],
+ "Print the book, or collect it at the Ministry or the provincial office.": [
+  "បោះពុម្ពសៀវភៅ ឬទៅយកនៅក្រសួង ឬមន្ទីរខេត្ត។",
+  "打印手册，或到劳工部或省级办公室领取。",
+  "In sổ, hoặc nhận tại Bộ hay văn phòng tỉnh.",
+  "I-print ang libro, o kunin sa Ministry o tanggapang panlalawigan.",
+  "Cetak buku, atau ambil di Kementerian atau pejabat wilayah."
+ ],
+ "20,000 riel for each worker.": [
+  "២០.០០០ រៀល សម្រាប់កម្មករម្នាក់។",
+  "每位员工 20,000 瑞尔。",
+  "20.000 riel mỗi người lao động.",
+  "20,000 riel bawat manggagawa.",
+  "20,000 riel bagi setiap pekerja."
+ ],
+ "Up to 10 working days (the 2020 list says 20).": [
+  "រហូតដល់ ១០ ថ្ងៃធ្វើការ (តារាងឆ្នាំ២០២០ ចែងថា ២០)។",
+  "最多 10 个工作日（2020 年价目表为 20 天）。",
+  "Tối đa 10 ngày làm việc (bảng 2020 ghi 20).",
+  "Hanggang 10 araw ng trabaho (20 sa listahan ng 2020).",
+  "Sehingga 10 hari bekerja (senarai 2020 menyatakan 20)."
+ ],
+ "Replace a lost labour book or worker card": [
+  "ការផ្ដល់ទុតិយតាសៀវភៅការងារ និងបណ្ណសម្គាល់កម្មករនិយោជិតខ្មែរ",
+  "补办遗失的劳动手册或工作证",
+  "Cấp lại sổ lao động hoặc thẻ bị mất",
+  "Palitan ang nawalang labour book o worker card",
+  "Ganti buku buruh atau kad pekerja yang hilang"
+ ],
+ "Report the lost book to the labour inspection office.": [
+  "រាយការណ៍ការបាត់សៀវភៅទៅការិយាល័យអធិការកិច្ចការងារ។",
+  "向劳动监察办公室报告手册遗失。",
+  "Báo mất sổ cho văn phòng thanh tra lao động.",
+  "Iulat ang nawalang libro sa tanggapan ng labour inspection.",
+  "Laporkan buku hilang kepada pejabat pemeriksaan buruh."
+ ],
+ "Up to 15 working days.": [
+  "រហូតដល់ ១៥ ថ្ងៃធ្វើការ។",
+  "最多 15 个工作日。",
+  "Tối đa 15 ngày làm việc.",
+  "Hanggang 15 araw ng trabaho.",
+  "Sehingga 15 hari bekerja."
+ ],
+ "Register the payroll book or computer payroll": [
+  "ការចុះបញ្ជិកាសៀវភៅបើកប្រាក់/ផ្ដល់លិខិតអនុញ្ញាតបើកប្រាក់តាមប្រព័ន្ធកុំព្យូទ័រ",
+  "登记工资册或电脑工资单",
+  "Đăng ký sổ lương hoặc bảng lương máy tính",
+  "Irehistro ang payroll book o computer payroll",
+  "Daftar buku gaji atau gaji berkomputer"
+ ],
+ "Choose the payroll book or the computer payroll.": [
+  "ជ្រើសរើសសៀវភៅបើកប្រាក់ ឬបញ្ជីបើកប្រាក់តាមកុំព្យូទ័រ។",
+  "选择工资册或电脑工资单。",
+  "Chọn sổ lương hoặc bảng lương máy tính.",
+  "Piliin ang payroll book o computer payroll.",
+  "Pilih buku gaji atau gaji berkomputer."
+ ],
+ "Download it, sign and stamp it, and upload the scan to get the QR code.": [
+  "ទាញយក ចុះហត្ថលេខា បោះត្រា ហើយបញ្ចូលឯកសារស្កេន ដើម្បីទទួល QR code។",
+  "下载、签字盖章并上传扫描件，以取得二维码。",
+  "Tải về, ký, đóng dấu và tải bản quét lên để nhận mã QR.",
+  "I-download, pirmahan at tatakan, saka i-upload ang scan para makuha ang QR code.",
+  "Muat turun, tandatangan dan cop, kemudian muat naik imbasan untuk mendapat kod QR."
+ ],
+ "Ask again when the payroll format changes. Keep the records for 3 years.": [
+  "ស្នើសុំម្ដងទៀតពេលទម្រង់បញ្ជីប្រាក់ឈ្នួលប្ដូរ។ រក្សាទុកឯកសារ ៣ ឆ្នាំ។",
+  "工资单格式改变时重新申请。记录保存 3 年。",
+  "Xin lại khi mẫu bảng lương thay đổi. Lưu hồ sơ 3 năm.",
+  "Humiling muli kapag nagbago ang format ng payroll. Itago ang rekord nang 3 taon.",
+  "Mohon semula apabila format gaji berubah. Simpan rekod selama 3 tahun."
+ ],
+ "Enter the monthly payroll data": [
+  "បញ្ចូលទិន្នន័យពាក់ព័ន្ធនឹងបញ្ជីបើកប្រាក់ឈ្នួល",
+  "填报每月工资数据",
+  "Nhập dữ liệu lương hằng tháng",
+  "Ilagay ang buwanang datos ng payroll",
+  "Masukkan data gaji bulanan"
+ ],
+ "Close the payroll of the month.": [
+  "បិទបញ្ជីប្រាក់ឈ្នួលប្រចាំខែ។",
+  "完成当月工资结算。",
+  "Chốt bảng lương của tháng.",
+  "Isara ang payroll ng buwan.",
+  "Tutup gaji bulan itu."
+ ],
+ "Sign in to LACMS and enter the payroll data of the month.": [
+  "ចូល LACMS ហើយបញ្ចូលទិន្នន័យប្រាក់ឈ្នួលប្រចាំខែ។",
+  "登录 LACMS 并填写当月工资数据。",
+  "Đăng nhập LACMS và nhập dữ liệu lương của tháng.",
+  "Mag-sign in sa LACMS at ilagay ang payroll data ng buwan.",
+  "Log masuk ke LACMS dan masukkan data gaji bulan itu."
+ ],
+ "Check the totals and save the confirmation here.": [
+  "ពិនិត្យចំនួនសរុប ហើយរក្សាទុកការបញ្ជាក់នៅទីនេះ។",
+  "核对总数并在此保存确认件。",
+  "Kiểm tra tổng số và lưu xác nhận ở đây.",
+  "Suriin ang kabuuan at i-save ang kumpirmasyon dito.",
+  "Semak jumlah dan simpan pengesahan di sini."
+ ],
+ "Keep the records for 3 years.": [
+  "រក្សាទុកឯកសារ ៣ ឆ្នាំ។",
+  "记录保存 3 年。",
+  "Lưu hồ sơ 3 năm.",
+  "Itago ang rekord nang 3 taon.",
+  "Simpan rekod selama 3 tahun."
+ ],
+ "By the 20th of the next month.": [
+  "ត្រឹមថ្ងៃទី ២០ នៃខែបន្ទាប់។",
+  "次月 20 日前。",
+  "Trước ngày 20 của tháng sau.",
+  "Hanggang ika-20 ng susunod na buwan.",
+  "Sebelum 20 haribulan bulan berikutnya."
+ ],
+ "Approval of the internal rules": [
+  "ការចុះទិដ្ឋាការបទបញ្ជាផ្ទៃក្នុងរបស់សហគ្រាស",
+  "内部规章审批",
+  "Phê duyệt nội quy lao động",
+  "Pag-apruba ng internal rules",
+  "Kelulusan peraturan dalaman"
+ ],
+ "Write the internal rules, or use the model of the Ministry.": [
+  "សរសេរបទបញ្ជាផ្ទៃក្នុង ឬប្រើគំរូរបស់ក្រសួង។",
+  "编写内部规章，或使用劳工部范本。",
+  "Soạn nội quy, hoặc dùng mẫu của Bộ.",
+  "Isulat ang internal rules, o gamitin ang modelo ng Ministry.",
+  "Tulis peraturan dalaman, atau guna contoh Kementerian."
+ ],
+ "Get the agreement of the shop stewards. If there are none, get it from half of the workers.": [
+  "យកការឯកភាពពីប្រតិភូបុគ្គលិក។ បើគ្មាន យកពីកម្មករពាក់កណ្ដាល។",
+  "取得员工代表同意；如无代表，须取得半数员工同意。",
+  "Lấy sự đồng ý của đại biểu người lao động. Nếu không có, lấy của một nửa số lao động.",
+  "Kunin ang pagsang-ayon ng shop stewards. Kung wala, kunin sa kalahati ng manggagawa.",
+  "Dapatkan persetujuan wakil pekerja. Jika tiada, dapatkan daripada separuh pekerja."
+ ],
+ "600,000 riel (2020 price list). Check the amount in LACMS before you pay.": [
+  "៦០០.០០០ រៀល (តារាងកម្រៃឆ្នាំ២០២០)។ ពិនិត្យចំនួនក្នុង LACMS មុនពេលបង់។",
+  "600,000 瑞尔（2020 年价目表）。付款前请在 LACMS 核对金额。",
+  "600.000 riel (bảng phí 2020). Kiểm tra số tiền trong LACMS trước khi nộp.",
+  "600,000 riel (listahan ng 2020). Tingnan ang halaga sa LACMS bago magbayad.",
+  "600,000 riel (senarai harga 2020). Semak jumlah di LACMS sebelum membayar."
+ ],
+ "The Ministry answers in 60 working days.": [
+  "ក្រសួងឆ្លើយតបក្នុងរយៈពេល ៦០ ថ្ងៃធ្វើការ។",
+  "劳工部在 60 个工作日内答复。",
+  "Bộ trả lời trong 60 ngày làm việc.",
+  "Sasagot ang Ministry sa loob ng 60 araw ng trabaho.",
+  "Kementerian menjawab dalam 60 hari bekerja."
+ ],
+ "Within 3 months after the company opens.": [
+  "ក្នុងរយៈពេល ៣ ខែ បន្ទាប់ពីបើកក្រុមហ៊ុន។",
+  "企业开业后 3 个月内。",
+  "Trong 3 tháng sau khi công ty mở.",
+  "Sa loob ng 3 buwan matapos magbukas ang kompanya.",
+  "Dalam 3 bulan selepas syarikat dibuka."
+ ],
+ "Letter that recognises the shop steward election": [
+  "លិខិតទទួលស្គាល់ការបោះឆ្នោតជ្រើសរើសប្រតិភូបុគ្គលិក",
+  "员工代表选举认可函",
+  "Thư công nhận bầu đại biểu người lao động",
+  "Sulat na kumikilala sa halalan ng shop steward",
+  "Surat pengiktirafan pemilihan wakil pekerja"
+ ],
+ "Hold the election and write the minutes.": [
+  "រៀបចំការបោះឆ្នោត ហើយធ្វើកំណត់ហេតុ។",
+  "举行选举并写会议记录。",
+  "Tổ chức bầu cử và lập biên bản.",
+  "Magdaos ng halalan at isulat ang minutes.",
+  "Adakan pemilihan dan tulis minit."
+ ],
+ "Enter the elected workers: name, sex, age, time in the job and votes.": [
+  "បញ្ចូលអ្នកជាប់ឆ្នោត៖ ឈ្មោះ ភេទ អាយុ អតីតភាព និងសំឡេងឆ្នោត។",
+  "填写当选员工：姓名、性别、年龄、工龄和票数。",
+  "Nhập người trúng cử: tên, giới tính, tuổi, thâm niên và số phiếu.",
+  "Ilagay ang mga nahalal: pangalan, kasarian, edad, tagal sa trabaho at boto.",
+  "Masukkan pekerja terpilih: nama, jantina, umur, tempoh kerja dan undi."
+ ],
+ "250,000 riel for a company with 101 workers or more.": [
+  "២៥០.០០០ រៀល សម្រាប់ក្រុមហ៊ុនមានកម្មករ ១០១ នាក់ឡើង។",
+  "101 人及以上企业 250,000 瑞尔。",
+  "250.000 riel cho công ty từ 101 lao động trở lên.",
+  "250,000 riel para sa kompanyang may 101 manggagawa pataas.",
+  "250,000 riel bagi syarikat dengan 101 pekerja atau lebih."
+ ],
+ "The term is 2 years.": [
+  "អាណត្តិ ២ ឆ្នាំ។",
+  "任期 2 年。",
+  "Nhiệm kỳ 2 năm.",
+  "2 taon ang termino.",
+  "Tempoh perkhidmatan ialah 2 tahun."
+ ],
+ "Hold the new election 15 days before the term ends.": [
+  "រៀបចំការបោះឆ្នោតថ្មី ១៥ ថ្ងៃ មុនចប់អាណត្តិ។",
+  "任期结束前 15 天举行新选举。",
+  "Bầu lại 15 ngày trước khi hết nhiệm kỳ.",
+  "Magdaos ng bagong halalan 15 araw bago matapos ang termino.",
+  "Adakan pemilihan baharu 15 hari sebelum tempoh tamat."
+ ],
+ "Health check certificate for Khmer workers": [
+  "ការបញ្ជាក់វិញ្ញាបនបត្រពិនិត្យកាយសម្បទាកម្មករនិយោជិតខ្មែរ",
+  "柬籍员工体检证明",
+  "Giấy khám sức khỏe cho người lao động Khmer",
+  "Health check certificate para sa manggagawang Khmer",
+  "Sijil pemeriksaan kesihatan untuk pekerja Khmer"
+ ],
+ "Send the worker to the Labour Health Department or a partner health centre.": [
+  "បញ្ជូនកម្មករទៅនាយកដ្ឋានពេទ្យការងារ ឬមន្ទីរពេទ្យដៃគូ។",
+  "送员工到劳动卫生部门或合作医疗机构。",
+  "Đưa người lao động đến Cục Y tế lao động hoặc cơ sở y tế đối tác.",
+  "Ipadala ang manggagawa sa Labour Health Department o partner health centre.",
+  "Hantar pekerja ke Jabatan Kesihatan Buruh atau pusat kesihatan rakan."
+ ],
+ "Attach the health check result. Keep all results secret.": [
+  "ភ្ជាប់លទ្ធផលពិនិត្យសុខភាព។ រក្សាលទ្ធផលទាំងអស់ជាការសម្ងាត់។",
+  "附上体检结果。所有结果必须保密。",
+  "Đính kèm kết quả khám sức khỏe. Giữ bí mật mọi kết quả.",
+  "Ilakip ang resulta ng health check. Panatilihing lihim ang lahat ng resulta.",
+  "Lampirkan keputusan pemeriksaan kesihatan. Rahsiakan semua keputusan."
+ ],
+ "Save the certificate in the employee profile and enter its expiry date.": [
+  "រក្សាទុកវិញ្ញាបនបត្រក្នុងប្រវត្តិបុគ្គលិក ហើយបញ្ចូលថ្ងៃផុតកំណត់។",
+  "将证明保存到员工档案并填写到期日。",
+  "Lưu giấy vào hồ sơ nhân viên và nhập ngày hết hạn.",
+  "I-save ang certificate sa employee profile at ilagay ang petsa ng expiry.",
+  "Simpan sijil dalam profil pekerja dan masukkan tarikh tamat."
+ ],
+ "20,000 riel for each worker (2020 price list). The employer pays.": [
+  "២០.០០០ រៀល សម្រាប់កម្មករម្នាក់ (តារាងឆ្នាំ២០២០)។ និយោជកជាអ្នកបង់។",
+  "每位员工 20,000 瑞尔（2020 年价目表），由雇主支付。",
+  "20.000 riel mỗi người (bảng phí 2020). Chủ lao động trả.",
+  "20,000 riel bawat manggagawa (listahan ng 2020). Employer ang magbabayad.",
+  "20,000 riel setiap pekerja (senarai harga 2020). Majikan yang membayar."
+ ],
+ "The Ministry answers in 3 working days.": [
+  "ក្រសួងឆ្លើយតបក្នុងរយៈពេល ៣ ថ្ងៃធ្វើការ។",
+  "劳工部在 3 个工作日内答复。",
+  "Bộ trả lời trong 3 ngày làm việc.",
+  "Sasagot ang Ministry sa loob ng 3 araw ng trabaho.",
+  "Kementerian menjawab dalam 3 hari bekerja."
+ ],
+ "2 years (Prakas 429/20). The 2020 price list says 1 year, so check the date on the certificate.": [
+  "២ ឆ្នាំ (ប្រកាស ៤២៩/២០)។ តារាងកម្រៃឆ្នាំ២០២០ ចែងថា ១ ឆ្នាំ ដូច្នេះពិនិត្យថ្ងៃលើវិញ្ញាបនបត្រ។",
+  "2 年（第 429/20 号部令）。2020 年价目表写 1 年，请以证明上的日期为准。",
+  "2 năm (Prakas 429/20). Bảng phí 2020 ghi 1 năm, nên hãy xem ngày trên giấy.",
+  "2 taon (Prakas 429/20). 1 taon sa listahan ng 2020, kaya tingnan ang petsa sa certificate.",
+  "2 tahun (Prakas 429/20). Senarai harga 2020 menyatakan 1 tahun, jadi semak tarikh pada sijil."
+ ],
+ "Before the worker starts, then every 2 years.": [
+  "មុនពេលកម្មករចូលធ្វើការ បន្ទាប់មករៀងរាល់ ២ ឆ្នាំ។",
+  "员工入职前，之后每 2 年一次。",
+  "Trước khi người lao động bắt đầu, sau đó 2 năm một lần.",
+  "Bago magsimula ang manggagawa, saka tuwing 2 taon.",
+  "Sebelum pekerja mula, kemudian setiap 2 tahun."
+ ],
+ "Safety and health data (OSH) and committee": [
+  "ប្រព័ន្ធទិន្នន័យសុវត្ថិភាព និងសុខភាពការងារ (OSH)",
+  "安全与健康数据（OSH）及委员会",
+  "Dữ liệu an toàn và sức khỏe (OSH) và ủy ban",
+  "Datos sa kaligtasan at kalusugan (OSH) at komite",
+  "Data keselamatan dan kesihatan (OSH) dan jawatankuasa"
+ ],
+ "List the members of the safety and health committee.": [
+  "ធ្វើបញ្ជីសមាជិកគណៈកម្មាធិការសុវត្ថិភាព និងសុខភាព។",
+  "列出安全与健康委员会成员。",
+  "Lập danh sách thành viên ủy ban an toàn và sức khỏe.",
+  "Ilista ang mga miyembro ng safety and health committee.",
+  "Senaraikan ahli jawatankuasa keselamatan dan kesihatan."
+ ],
+ "Enter the safety and health data in LACMS.": [
+  "បញ្ចូលទិន្នន័យសុវត្ថិភាព និងសុខភាពក្នុង LACMS។",
+  "在 LACMS 填写安全与健康数据。",
+  "Nhập dữ liệu an toàn và sức khỏe vào LACMS.",
+  "Ilagay ang datos ng kaligtasan at kalusugan sa LACMS.",
+  "Masukkan data keselamatan dan kesihatan dalam LACMS."
+ ],
+ "Overtime on normal working days": [
+  "ការបំពេញព័ត៌មានធ្វើការបន្ថែមម៉ោងក្រៅពីថិរវេលាធ្វើការធម្មតា",
+  "平日加班",
+  "Làm thêm giờ ngày thường",
+  "Overtime sa karaniwang araw ng trabaho",
+  "Kerja lebih masa pada hari biasa"
+ ],
+ "Enter the start and end dates, the number of workers, the number of women and the reason.": [
+  "បញ្ចូលថ្ងៃចាប់ផ្ដើម ថ្ងៃបញ្ចប់ ចំនួនកម្មករ ចំនួនស្ត្រី និងមូលហេតុ។",
+  "填写开始和结束日期、员工人数、女工人数和原因。",
+  "Nhập ngày bắt đầu, ngày kết thúc, số lao động, số nữ và lý do.",
+  "Ilagay ang petsa ng simula at tapos, bilang ng manggagawa, bilang ng babae at dahilan.",
+  "Masukkan tarikh mula dan tamat, bilangan pekerja, bilangan wanita dan sebab."
+ ],
+ "2 months.": [
+  "២ ខែ។",
+  "2 个月。",
+  "2 tháng.",
+  "2 buwan.",
+  "2 bulan."
+ ],
+ "At least 3 working days before the overtime starts (Prakas 112/25). The older LACMS guide says 7.": [
+  "យ៉ាងតិច ៣ ថ្ងៃធ្វើការ មុនចាប់ផ្ដើមម៉ោងបន្ថែម (ប្រកាស ១១២/២៥)។ មគ្គុទ្ទេសក៍ LACMS ចាស់ចែងថា ៧។",
+  "加班开始前至少 3 个工作日（第 112/25 号部令）。旧版 LACMS 指南写 7 天。",
+  "Ít nhất 3 ngày làm việc trước khi làm thêm (Prakas 112/25). Hướng dẫn LACMS cũ ghi 7.",
+  "Hindi bababa sa 3 araw ng trabaho bago ang overtime (Prakas 112/25). 7 sa lumang gabay ng LACMS.",
+  "Sekurang-kurangnya 3 hari bekerja sebelum lebih masa bermula (Prakas 112/25). Panduan LACMS lama menyatakan 7."
+ ],
+ "Work on the weekly day off": [
+  "ការបំពេញព័ត៌មានធ្វើការនៅថ្ងៃឈប់សម្រាកប្រចាំសប្ដាហ៍",
+  "每周休息日上班",
+  "Làm việc ngày nghỉ hằng tuần",
+  "Trabaho sa lingguhang araw ng pahinga",
+  "Kerja pada hari rehat mingguan"
+ ],
+ "Enter the two dates, the number of workers, the number of women and the reason.": [
+  "បញ្ចូលថ្ងៃទាំងពីរ ចំនួនកម្មករ ចំនួនស្ត្រី និងមូលហេតុ។",
+  "填写两个日期、员工人数、女工人数和原因。",
+  "Nhập hai ngày, số lao động, số nữ và lý do.",
+  "Ilagay ang dalawang petsa, bilang ng manggagawa, bilang ng babae at dahilan.",
+  "Masukkan dua tarikh, bilangan pekerja, bilangan wanita dan sebab."
+ ],
+ "Up to 2 days in one month, not two weekly days off in a row.": [
+  "មិនលើស ២ ថ្ងៃក្នុងមួយខែ និងមិនជាប់គ្នាពីរសប្ដាហ៍ទេ។",
+  "每月最多 2 天，且不得连续两个休息日。",
+  "Tối đa 2 ngày một tháng, không phải hai ngày nghỉ tuần liền nhau.",
+  "Hanggang 2 araw sa isang buwan, hindi magkasunod na araw ng pahinga.",
+  "Sehingga 2 hari sebulan, bukan dua hari rehat berturut-turut."
+ ],
+ "At least 3 working days before the work starts (Prakas 112/25). The older LACMS guide says 7.": [
+  "យ៉ាងតិច ៣ ថ្ងៃធ្វើការ មុនចាប់ផ្ដើមការងារ (ប្រកាស ១១២/២៥)។ មគ្គុទ្ទេសក៍ LACMS ចាស់ចែងថា ៧។",
+  "开工前至少 3 个工作日（第 112/25 号部令）。旧版 LACMS 指南写 7 天。",
+  "Ít nhất 3 ngày làm việc trước khi bắt đầu (Prakas 112/25). Hướng dẫn LACMS cũ ghi 7.",
+  "Hindi bababa sa 3 araw ng trabaho bago magsimula (Prakas 112/25). 7 sa lumang gabay ng LACMS.",
+  "Sekurang-kurangnya 3 hari bekerja sebelum kerja bermula (Prakas 112/25). Panduan LACMS lama menyatakan 7."
+ ],
+ "Work on paid public holidays": [
+  "ការបំពេញព័ត៌មានធ្វើការនៅថ្ងៃឈប់បុណ្យដែលមានប្រាក់ឈ្នួល",
+  "带薪公共假日上班",
+  "Làm việc ngày lễ có lương",
+  "Trabaho sa may-bayad na pista opisyal",
+  "Kerja pada cuti umum berbayar"
+ ],
+ "Enter the holiday dates, the number of workers, the number of women and the reason.": [
+  "បញ្ចូលថ្ងៃបុណ្យ ចំនួនកម្មករ ចំនួនស្ត្រី និងមូលហេតុ។",
+  "填写假日日期、员工人数、女工人数和原因。",
+  "Nhập ngày lễ, số lao động, số nữ và lý do.",
+  "Ilagay ang mga petsa ng pista, bilang ng manggagawa, bilang ng babae at dahilan.",
+  "Masukkan tarikh cuti, bilangan pekerja, bilangan wanita dan sebab."
+ ],
+ "One request covers the holidays of one month.": [
+  "សំណើមួយ សម្រាប់ថ្ងៃបុណ្យក្នុងមួយខែ។",
+  "一份申请涵盖一个月内的假日。",
+  "Một đơn dùng cho các ngày lễ trong một tháng.",
+  "Isang request para sa mga pista sa isang buwan.",
+  "Satu permohonan meliputi cuti dalam sebulan."
+ ],
+ "Company information": [
+  "ព័ត៌មានសហគ្រាស",
+  "企业信息",
+  "Thông tin công ty",
+  "Impormasyon ng kompanya",
+  "Maklumat syarikat"
+ ],
+ "Health checks": [
+  "ការពិនិត្យកាយសម្បទា",
+  "体检",
+  "Khám sức khỏe",
+  "Pagsusuri ng kalusugan",
+  "Pemeriksaan kesihatan"
+ ],
+ "Khmer ID card, family book or birth certificate": [
+  "អត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ ឬ សៀវភៅគ្រួសារ ឬ សំបុត្រកំណើត",
+  "柬埔寨身份证、户口本或出生证",
+  "Thẻ căn cước Khmer, sổ gia đình hoặc giấy khai sinh",
+  "Khmer ID card, family book o birth certificate",
+  "Kad pengenalan Khmer, buku keluarga atau sijil lahir"
+ ],
+ "Photo 4 x 6": [
+  "រូបថត ៤X៦",
+  "4 x 6 照片",
+  "Ảnh 4 x 6",
+  "Litrato 4 x 6",
+  "Gambar 4 x 6"
+ ],
+ "Job letter from the employer": [
+  "លិខិតបញ្ជាក់មុខរបរ",
+  "雇主出具的职业证明",
+  "Giấy xác nhận việc làm của chủ lao động",
+  "Sulat ng trabaho mula sa employer",
+  "Surat pekerjaan daripada majikan"
+ ],
+ "Health check result, not older than 6 months": [
+  "លទ្ធផលពិនិត្យសុខភាព",
+  "体检结果（6 个月内）",
+  "Kết quả khám sức khỏe, không quá 6 tháng",
+  "Resulta ng health check, hindi lalampas sa 6 buwan",
+  "Keputusan pemeriksaan kesihatan, tidak melebihi 6 bulan"
+ ],
+ "Health check certificate": [
+  "វិញ្ញាបនបត្រពិនិត្យកាយសម្បទា",
+  "体检证明",
+  "Giấy khám sức khỏe",
+  "Health check certificate",
+  "Sijil pemeriksaan kesihatan"
+ ],
+ "Patent tax certificate": [
+  "ប័ណ្ណពន្ធប៉ាតង់",
+  "专利税证书（Patent）",
+  "Giấy thuế môn bài (Patent)",
+  "Patent tax certificate",
+  "Sijil cukai paten"
+ ],
+ "Minutes of the shop steward election": [
+  "កំណត់ហេតុស្តីពីការបោះឆ្នោតជ្រើសរើសប្រតិភូបុគ្គលិក",
+  "员工代表选举记录",
+  "Biên bản bầu đại biểu người lao động",
+  "Minutes ng halalan ng shop steward",
+  "Minit pemilihan wakil pekerja"
+ ],
+ "Internal rules, signed and stamped": [
+  "បទបញ្ជាផ្ទៃក្នុងរបស់សហគ្រាស",
+  "已签字盖章的内部规章",
+  "Nội quy đã ký và đóng dấu",
+  "Internal rules, may pirma at tatak",
+  "Peraturan dalaman, ditandatangani dan dicop"
+ ],
+ "Request form, signed and stamped": [
+  "ពាក្យស្នើសុំ",
+  "已签字盖章的申请表",
+  "Đơn xin đã ký và đóng dấu",
+  "Request form, may pirma at tatak",
+  "Borang permohonan, ditandatangani dan dicop"
+ ],
+ "Agreement letter from the shop stewards, or from half of the workers": [
+  "លិខិតបញ្ជាក់ឯកភាព",
+  "员工代表或半数员工的同意书",
+  "Thư đồng ý của đại biểu hoặc một nửa số lao động",
+  "Sulat ng pagsang-ayon ng shop stewards o kalahati ng manggagawa",
+  "Surat persetujuan wakil pekerja atau separuh pekerja"
+ ],
+ "Computer payroll list, signed and stamped": [
+  "បញ្ជីបើកប្រាក់ឈ្នួលតាមប្រព័ន្ធកុំព្យូទ័រ",
+  "已签字盖章的电脑工资单",
+  "Bảng lương máy tính đã ký và đóng dấu",
+  "Computer payroll list, may pirma at tatak",
+  "Senarai gaji berkomputer, ditandatangani dan dicop"
+ ],
+ "Receipt or approval letter": [
+  "បង្កាន់ដៃ",
+  "收据或批文",
+  "Biên lai hoặc thư phê duyệt",
+  "Resibo o sulat ng pag-apruba",
+  "Resit atau surat kelulusan"
+ ],
+ "Labour services": [
+  "ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យរួមពាក់ព័ន្ធវិស័យការងារ",
+  "劳动服务",
+  "Dịch vụ lao động",
+  "Mga serbisyo sa paggawa",
+  "Perkhidmatan buruh"
+ ],
+ "Ministry Tasks": [
+  "កិច្ចការជាមួយក្រសួង",
+  "部委任务",
+  "Công việc với Bộ",
+  "Mga Gawain sa Ministry",
+  "Tugas Kementerian"
+ ],
+ "Prepare the task here, send it on the ministry website, then record the result here.": [
+  "រៀបចំកិច្ចការនៅទីនេះ ផ្ញើតាមគេហទំព័រក្រសួង រួចកត់ត្រាលទ្ធផលនៅទីនេះ។",
+  "在这里准备，到部委网站提交，再回来记录结果。",
+  "Chuẩn bị ở đây, gửi trên trang của Bộ, rồi ghi kết quả ở đây.",
+  "Ihanda dito, ipadala sa website ng Ministry, saka itala ang resulta dito.",
+  "Sediakan di sini, hantar di laman web kementerian, kemudian rekod hasilnya di sini."
+ ],
+ "Demo role. A real site uses the company login.": [
+  "តួនាទីសាកល្បង។ គេហទំព័រពិតប្រើគណនីក្រុមហ៊ុន។",
+  "演示角色。正式系统使用公司登录。",
+  "Vai trò demo. Trang thật dùng đăng nhập của công ty.",
+  "Demo role. Login ng kompanya ang gamit sa totoong site.",
+  "Peranan demo. Laman sebenar guna log masuk syarikat."
+ ],
+ "This page does not send anything to the ministry. The status only records what HR did on the ministry website.": [
+  "ទំព័រនេះមិនផ្ញើអ្វីទៅក្រសួងទេ។ ស្ថានភាពគ្រាន់តែកត់ត្រាអ្វីដែល HR បានធ្វើលើគេហទំព័រក្រសួង។",
+  "本页面不会向部委提交任何内容。状态只记录 HR 在部委网站上完成的操作。",
+  "Trang này không gửi gì cho Bộ. Trạng thái chỉ ghi lại việc HR đã làm trên trang của Bộ.",
+  "Walang ipinapadala sa Ministry ang page na ito. Itinatala lang ng status ang ginawa ng HR sa website ng Ministry.",
+  "Halaman ini tidak menghantar apa-apa kepada kementerian. Status hanya merekod apa yang HR buat di laman web kementerian."
+ ],
+ "Sample data only. This is a demonstration, so do not upload real personal or health files.": [
+  "ទិន្នន័យគំរូប៉ុណ្ណោះ។ នេះជាការសាកល្បង សូមកុំបញ្ចូលឯកសារផ្ទាល់ខ្លួន ឬសុខភាពពិត។",
+  "仅为示例数据。这是演示，请勿上传真实的个人或健康文件。",
+  "Chỉ là dữ liệu mẫu. Đây là bản demo, đừng tải lên giấy tờ cá nhân hoặc sức khỏe thật.",
+  "Sample data lang. Demo ito, kaya huwag mag-upload ng totoong personal o health files.",
+  "Data contoh sahaja. Ini demonstrasi, jangan muat naik fail peribadi atau kesihatan sebenar."
+ ],
+ "Open the ministry website": [
+  "បើកគេហទំព័រក្រសួង",
+  "打开部委网站",
+  "Mở trang web của Bộ",
+  "Buksan ang website ng Ministry",
+  "Buka laman web kementerian"
+ ],
+ "Export to Excel": [
+  "នាំចេញជា Excel",
+  "导出 Excel",
+  "Xuất ra Excel",
+  "I-export sa Excel",
+  "Eksport ke Excel"
+ ],
+ "Prepare by": [
+  "រៀបចំត្រឹម",
+  "准备截止",
+  "Chuẩn bị trước",
+  "Ihanda bago",
+  "Sediakan sebelum"
+ ],
+ "Submitted on": [
+  "បានដាក់ថ្ងៃ",
+  "提交于",
+  "Đã nộp ngày",
+  "Isinumite noong",
+  "Dihantar pada"
+ ],
+ "Expires on": [
+  "ផុតកំណត់ថ្ងៃ",
+  "到期于",
+  "Hết hạn ngày",
+  "Mag-e-expire sa",
+  "Tamat pada"
+ ],
+ "Expired on": [
+  "បានផុតកំណត់ថ្ងៃ",
+  "已过期于",
+  "Đã hết hạn ngày",
+  "Nag-expire noong",
+  "Telah tamat pada"
+ ],
+ "No tasks match. Clear the search or the filter.": [
+  "គ្មានកិច្ចការត្រូវគ្នា។ សូមលុបការស្វែងរក ឬតម្រង។",
+  "没有匹配的任务。请清除搜索或筛选。",
+  "Không có công việc phù hợp. Xóa tìm kiếm hoặc bộ lọc.",
+  "Walang tumugmang gawain. I-clear ang search o filter.",
+  "Tiada tugas sepadan. Kosongkan carian atau penapis."
+ ],
+ "Employee name for HR only": [
+  "ឈ្មោះបុគ្គលិកសម្រាប់តែ HR",
+  "员工姓名仅 HR 可见",
+  "Tên nhân viên chỉ HR xem",
+  "Pangalan ng empleyado para sa HR lang",
+  "Nama pekerja untuk HR sahaja"
+ ],
+ "Employee (HR only)": [
+  "បុគ្គលិក (សម្រាប់តែ HR)",
+  "员工（仅 HR 可见）",
+  "Nhân viên (chỉ HR)",
+  "Empleyado (HR lang)",
+  "Pekerja (HR sahaja)"
+ ],
+ "The file on record has expired.": [
+  "ឯកសារដែលមានបានផុតកំណត់។",
+  "现有文件已过期。",
+  "Giấy tờ hiện có đã hết hạn.",
+  "Expired na ang file na nakatala.",
+  "Fail dalam rekod telah tamat."
+ ],
+ "Only authorised HR can change this task or see names, files, notes and receipts.": [
+  "មានតែ HR ដែលមានសិទ្ធិ អាចកែកិច្ចការ ឬមើលឈ្មោះ ឯកសារ កំណត់ចំណាំ និងបង្កាន់ដៃ។",
+  "只有获授权的 HR 可以修改此任务或查看姓名、文件、备注和收据。",
+  "Chỉ HR được phép mới sửa được việc này hoặc xem tên, tệp, ghi chú và biên lai.",
+  "Awtorisadong HR lang ang makakabago ng gawain o makakakita ng pangalan, file, notes at resibo.",
+  "Hanya HR yang dibenarkan boleh mengubah tugas ini atau melihat nama, fail, nota dan resit."
+ ],
+ "Fees and dates": [
+  "កម្រៃ និងកាលបរិច្ឆេទ",
+  "费用和日期",
+  "Phí và ngày",
+  "Bayarin at petsa",
+  "Yuran dan tarikh"
+ ],
+ "Status and dates": [
+  "ស្ថានភាព និងកាលបរិច្ឆេទ",
+  "状态和日期",
+  "Trạng thái và ngày",
+  "Status at petsa",
+  "Status dan tarikh"
+ ],
+ "The date to prepare by is 3 working days before the first day (Prakas 112/25).": [
+  "ថ្ងៃត្រូវរៀបចំ គឺ ៣ ថ្ងៃធ្វើការ មុនថ្ងៃដំបូង (ប្រកាស ១១២/២៥)។",
+  "准备截止日为首日前 3 个工作日（第 112/25 号部令）。",
+  "Ngày cần chuẩn bị là 3 ngày làm việc trước ngày đầu (Prakas 112/25).",
+  "Ang petsa ng paghahanda ay 3 araw ng trabaho bago ang unang araw (Prakas 112/25).",
+  "Tarikh sediakan ialah 3 hari bekerja sebelum hari pertama (Prakas 112/25)."
+ ],
+ "Required documents": [
+  "ឯកសារតម្រូវ",
+  "所需文件",
+  "Giấy tờ cần có",
+  "Mga kailangang dokumento",
+  "Dokumen diperlukan"
+ ],
+ "Add the employees first. Each file is kept in the employee profile.": [
+  "បន្ថែមបុគ្គលិកជាមុន។ ឯកសារនីមួយៗរក្សាទុកក្នុងប្រវត្តិបុគ្គលិក។",
+  "请先添加员工。每份文件保存在员工档案中。",
+  "Thêm nhân viên trước. Mỗi tệp được lưu trong hồ sơ nhân viên.",
+  "Idagdag muna ang empleyado. Nasa employee profile ang bawat file.",
+  "Tambah pekerja dahulu. Setiap fail disimpan dalam profil pekerja."
+ ],
+ "Old agent runs (simulated)": [
+  "ការដំណើរការភ្នាក់ងារចាស់ (សាកល្បង)",
+  "旧的代理运行记录（模拟）",
+  "Lần chạy agent cũ (mô phỏng)",
+  "Lumang agent runs (simulated)",
+  "Larian ejen lama (simulasi)"
+ ],
+ "No employees yet.": [
+  "មិនទាន់មានបុគ្គលិក។",
+  "还没有员工。",
+  "Chưa có nhân viên.",
+  "Wala pang empleyado.",
+  "Belum ada pekerja."
+ ],
+ "No employee found.": [
+  "រកមិនឃើញបុគ្គលិក។",
+  "未找到员工。",
+  "Không tìm thấy nhân viên.",
+  "Walang nahanap na empleyado.",
+  "Tiada pekerja ditemui."
+ ],
+ "Employee not found.": [
+  "រកមិនឃើញបុគ្គលិក។",
+  "未找到员工。",
+  "Không tìm thấy nhân viên.",
+  "Hindi nahanap ang empleyado.",
+  "Pekerja tidak ditemui."
+ ],
+ "Save the request first, then add the file.": [
+  "រក្សាទុកសំណើជាមុន រួចបន្ថែមឯកសារ។",
+  "请先保存申请，再添加文件。",
+  "Lưu đơn trước, rồi thêm tệp.",
+  "I-save muna ang request, saka idagdag ang file.",
+  "Simpan permohonan dahulu, kemudian tambah fail."
+ ],
+ "Older versions": [
+  "កំណែចាស់",
+  "旧版本",
+  "Phiên bản cũ",
+  "Mga lumang bersyon",
+  "Versi lama"
+ ],
+ "Do not upload a real ID card, passport, health result or company document. This is a public demo. Use a sample file.": [
+  "កុំបញ្ចូលអត្តសញ្ញាណប័ណ្ណ លិខិតឆ្លងដែន លទ្ធផលសុខភាព ឬឯកសារក្រុមហ៊ុនពិត។ នេះជាការសាកល្បងសាធារណៈ។ ប្រើឯកសារគំរូ។",
+  "请勿上传真实的身份证、护照、体检结果或公司文件。这是公开演示，请使用示例文件。",
+  "Đừng tải lên căn cước, hộ chiếu, kết quả sức khỏe hoặc giấy tờ công ty thật. Đây là demo công khai. Hãy dùng tệp mẫu.",
+  "Huwag mag-upload ng totoong ID, pasaporte, resulta ng kalusugan o dokumento ng kompanya. Pampublikong demo ito. Gumamit ng sample file.",
+  "Jangan muat naik kad pengenalan, pasport, keputusan kesihatan atau dokumen syarikat sebenar. Ini demo awam. Guna fail contoh."
+ ],
+ "The file is stored once and used in every task that needs it. The older version is kept.": [
+  "ឯកសាររក្សាទុកតែម្ដង ហើយប្រើក្នុងគ្រប់កិច្ចការដែលត្រូវការ។ កំណែចាស់ត្រូវបានរក្សាទុក។",
+  "文件只存一次，供所有需要的任务使用。旧版本会保留。",
+  "Tệp lưu một lần và dùng cho mọi việc cần đến. Phiên bản cũ được giữ lại.",
+  "Isang beses iniimbak ang file at ginagamit sa lahat ng gawaing nangangailangan. Itinatago ang lumang bersyon.",
+  "Fail disimpan sekali dan digunakan dalam setiap tugas yang memerlukannya. Versi lama disimpan."
+ ],
+ "This file type cannot be shown here. Use Download.": [
+  "ប្រភេទឯកសារនេះមិនអាចបង្ហាញនៅទីនេះទេ។ សូមទាញយក។",
+  "此类文件无法在此显示，请下载。",
+  "Không hiển thị được loại tệp này. Hãy tải xuống.",
+  "Hindi maipapakita dito ang file na ito. Gamitin ang Download.",
+  "Jenis fail ini tidak boleh dipaparkan. Guna Muat turun."
+ ],
+ "One profile for all ministry systems. The details come from the employee list, so they are entered once.": [
+  "ប្រវត្តិមួយសម្រាប់ប្រព័ន្ធក្រសួងទាំងអស់។ ព័ត៌មានមកពីបញ្ជីបុគ្គលិក ដូច្នេះបញ្ចូលតែម្ដង។",
+  "一份档案供所有部委系统使用。资料来自员工名单，只需录入一次。",
+  "Một hồ sơ cho mọi hệ thống của Bộ. Thông tin lấy từ danh sách nhân viên nên chỉ nhập một lần.",
+  "Isang profile para sa lahat ng sistema ng Ministry. Galing sa listahan ng empleyado ang detalye kaya isang beses lang ilalagay.",
+  "Satu profil untuk semua sistem kementerian. Butiran datang dari senarai pekerja, jadi dimasukkan sekali sahaja."
+ ],
+ "Tasks for this employee": [
+  "កិច្ចការសម្រាប់បុគ្គលិកនេះ",
+  "该员工的任务",
+  "Công việc của nhân viên này",
+  "Mga gawain para sa empleyadong ito",
+  "Tugas untuk pekerja ini"
+ ],
+ "No tasks yet.": [
+  "មិនទាន់មានកិច្ចការ។",
+  "还没有任务。",
+  "Chưa có công việc.",
+  "Wala pang gawain.",
+  "Belum ada tugas."
+ ],
+ "more in the other tabs.": [
+  "ទៀតនៅផ្ទាំងផ្សេង។",
+  "个在其他标签页中。",
+  "mục khác ở các thẻ khác.",
+  "pa sa ibang tab.",
+  "lagi di tab lain."
+ ],
+ "documents missing": [
+  "ឯកសារខ្វះ",
+  "份文件缺失",
+  "giấy tờ còn thiếu",
+  "kulang na dokumento",
+  "dokumen belum ada"
+ ],
+ "Preparing": [
+  "កំពុងរៀបចំ",
+  "准备中",
+  "Đang chuẩn bị",
+  "Inihahanda",
+  "Sedang disediakan"
+ ],
+ "The file is unavailable. Try again.": [
+  "ឯកសារមិនអាចបើកបាន។ សូមព្យាយាមម្ដងទៀត។",
+  "文件暂时无法打开，请重试。",
+  "Không mở được tệp. Hãy thử lại.",
+  "Hindi mabuksan ang file. Subukan muli.",
+  "Fail tidak tersedia. Cuba lagi."
+ ],
+ "Could not load the ministry tasks. Try again.": [
+  "មិនអាចបើកកិច្ចការបាន។ សូមព្យាយាមម្ដងទៀត។",
+  "无法加载部委任务，请重试。",
+  "Không tải được công việc. Hãy thử lại.",
+  "Hindi ma-load ang mga gawain. Subukan muli.",
+  "Tidak dapat memuatkan tugas. Cuba lagi."
+ ],
+ "Could not save. Try again.": [
+  "មិនអាចរក្សាទុកបាន។ សូមព្យាយាមម្ដងទៀត។",
+  "无法保存，请重试。",
+  "Không lưu được. Hãy thử lại.",
+  "Hindi ma-save. Subukan muli.",
+  "Tidak dapat menyimpan. Cuba lagi."
+ ],
+ "Excel file saved.": [
+  "បានរក្សាទុកឯកសារ Excel។",
+  "Excel 文件已保存。",
+  "Đã lưu tệp Excel.",
+  "Na-save ang Excel file.",
+  "Fail Excel disimpan."
+ ],
+ "Demo role": [
+  "តួនាទីសាកល្បង",
+  "演示角色",
+  "Vai trò demo",
+  "Demo role",
+  "Peranan demo"
+ ],
+ "Authorised HR": [
+  "HR ដែលមានសិទ្ធិ",
+  "获授权的 HR",
+  "HR được phép",
+  "Awtorisadong HR",
+  "HR dibenarkan"
+ ],
+ "Other staff": [
+  "បុគ្គលិកផ្សេង",
+  "其他员工",
+  "Nhân viên khác",
+  "Ibang tauhan",
+  "Staf lain"
+ ],
+ "Search a task or an employee": [
+  "ស្វែងរកកិច្ចការ ឬបុគ្គលិក",
+  "搜索任务或员工",
+  "Tìm công việc hoặc nhân viên",
+  "Maghanap ng gawain o empleyado",
+  "Cari tugas atau pekerja"
+ ],
+ "Search a task": [
+  "ស្វែងរកកិច្ចការ",
+  "搜索任务",
+  "Tìm công việc",
+  "Maghanap ng gawain",
+  "Cari tugas"
+ ],
+ "To do this week": [
+  "ត្រូវធ្វើសប្ដាហ៍នេះ",
+  "本周待办",
+  "Cần làm tuần này",
+  "Gagawin ngayong linggo",
+  "Perlu dibuat minggu ini"
+ ],
+ "Nothing to do this week.": [
+  "សប្ដាហ៍នេះគ្មានកិច្ចការ។",
+  "本周没有待办。",
+  "Tuần này không có việc.",
+  "Walang gagawin ngayong linggo.",
+  "Tiada tugas minggu ini."
+ ],
+ "No missing documents.": [
+  "គ្មានឯកសារខ្វះ។",
+  "没有缺失文件。",
+  "Không thiếu giấy tờ.",
+  "Walang kulang na dokumento.",
+  "Tiada dokumen yang kurang."
+ ],
+ "Expiring soon": [
+  "ជិតផុតសុពលភាព",
+  "即将到期",
+  "Sắp hết hạn",
+  "Malapit nang mag-expire",
+  "Akan tamat tempoh"
+ ],
+ "Nothing expires in the next 90 days.": [
+  "គ្មានអ្វីផុតកំណត់ក្នុង ៩០ ថ្ងៃខាងមុខ។",
+  "未来 90 天内没有到期项。",
+  "Không có gì hết hạn trong 90 ngày tới.",
+  "Walang mag-e-expire sa susunod na 90 araw.",
+  "Tiada yang tamat dalam 90 hari akan datang."
+ ],
+ "Task saved.": [
+  "បានរក្សាទុកកិច្ចការ។",
+  "任务已保存。",
+  "Đã lưu công việc.",
+  "Na-save ang gawain.",
+  "Tugas disimpan."
+ ],
+ "Service fee": [
+  "កម្រៃសេវា",
+  "服务费",
+  "Phí dịch vụ",
+  "Bayad sa serbisyo",
+  "Yuran perkhidmatan"
+ ],
+ "Time for an answer": [
+  "រយៈពេលឆ្លើយតប",
+  "答复时间",
+  "Thời gian trả lời",
+  "Tagal ng sagot",
+  "Masa untuk jawapan"
+ ],
+ "How long it is valid": [
+  "រយៈពេលមានសុពលភាព",
+  "有效期",
+  "Thời hạn hiệu lực",
+  "Gaano katagal may bisa",
+  "Tempoh sah"
+ ],
+ "Person responsible": [
+  "អ្នកទទួលខុសត្រូវ",
+  "负责人",
+  "Người phụ trách",
+  "Taong responsable",
+  "Orang bertanggungjawab"
+ ],
+ "Name of this request": [
+  "ឈ្មោះសំណើនេះ",
+  "本申请名称",
+  "Tên của đơn này",
+  "Pangalan ng request na ito",
+  "Nama permohonan ini"
+ ],
+ "Example: January 2027": [
+  "ឧទាហរណ៍៖ មករា ២០២៧",
+  "例如：2027 年 1 月",
+  "Ví dụ: Tháng 1 2027",
+  "Halimbawa: Enero 2027",
+  "Contoh: Januari 2027"
+ ],
+ "Submission date": [
+  "ថ្ងៃដាក់",
+  "提交日期",
+  "Ngày nộp",
+  "Petsa ng pagsumite",
+  "Tarikh hantar"
+ ],
+ "First day": [
+  "ថ្ងៃដំបូង",
+  "首日",
+  "Ngày đầu",
+  "Unang araw",
+  "Hari pertama"
+ ],
+ "Receipt number": [
+  "លេខបង្កាន់ដៃ",
+  "收据编号",
+  "Số biên lai",
+  "Numero ng resibo",
+  "Nombor resit"
+ ],
+ "File saved.": [
+  "បានរក្សាទុកឯកសារ។",
+  "文件已保存。",
+  "Đã lưu tệp.",
+  "Na-save ang file.",
+  "Fail disimpan."
+ ],
+ "Add an employee: type a name or number": [
+  "បន្ថែមបុគ្គលិក៖ វាយឈ្មោះ ឬលេខ",
+  "添加员工：输入姓名或工号",
+  "Thêm nhân viên: gõ tên hoặc mã số",
+  "Magdagdag ng empleyado: i-type ang pangalan o numero",
+  "Tambah pekerja: taip nama atau nombor"
+ ],
+ "No file yet": [
+  "មិនទាន់មានឯកសារ",
+  "还没有文件",
+  "Chưa có tệp",
+  "Wala pang file",
+  "Belum ada fail"
+ ],
+ "Pick a file.": [
+  "ជ្រើសរើសឯកសារ។",
+  "请选择文件。",
+  "Chọn một tệp.",
+  "Pumili ng file.",
+  "Pilih fail."
+ ],
+ "Pick a file no larger than 5 MB.": [
+  "ជ្រើសរើសឯកសារមិនលើស 5 MB។",
+  "请选择不超过 5 MB 的文件。",
+  "Chọn tệp không quá 5 MB.",
+  "Pumili ng file na hindi lalampas sa 5 MB.",
+  "Pilih fail tidak melebihi 5 MB."
+ ],
+ "The file could not be stored. Try again.": [
+  "មិនអាចរក្សាទុកឯកសារបាន។ សូមព្យាយាមម្ដងទៀត។",
+  "文件无法保存，请重试。",
+  "Không lưu được tệp. Hãy thử lại.",
+  "Hindi naimbak ang file. Subukan muli.",
+  "Fail tidak dapat disimpan. Cuba lagi."
+ ],
+ "Upload a file": [
+  "បញ្ចូលឯកសារ",
+  "上传文件",
+  "Tải tệp lên",
+  "Mag-upload ng file",
+  "Muat naik fail"
+ ],
+ "File (PDF, JPG, PNG, DOCX or XLSX, up to 5 MB)": [
+  "ឯកសារ (PDF, JPG, PNG, DOCX ឬ XLSX មិនលើស 5 MB)",
+  "文件（PDF、JPG、PNG、DOCX 或 XLSX，最大 5 MB）",
+  "Tệp (PDF, JPG, PNG, DOCX hoặc XLSX, tối đa 5 MB)",
+  "File (PDF, JPG, PNG, DOCX o XLSX, hanggang 5 MB)",
+  "Fail (PDF, JPG, PNG, DOCX atau XLSX, sehingga 5 MB)"
+ ],
+ "Expiry date on the document": [
+  "ថ្ងៃផុតកំណត់លើឯកសារ",
+  "文件上的到期日",
+  "Ngày hết hạn trên giấy tờ",
+  "Petsa ng expiry sa dokumento",
+  "Tarikh tamat pada dokumen"
+ ],
+ "Employee number": [
+  "លេខបុគ្គលិក",
+  "工号",
+  "Mã nhân viên",
+  "Numero ng empleyado",
+  "Nombor pekerja"
+ ],
+ "Open task": [
+  "បើកកិច្ចការ",
+  "打开任务",
+  "Mở công việc",
+  "Buksan ang gawain",
+  "Buka tugas"
+ ],
+ "Ministry approval": [
+  "ការអនុញ្ញាតពីក្រសួង",
+  "部委批准",
+  "Phê duyệt của Bộ",
+  "Pag-apruba ng Ministry",
+  "Kelulusan kementerian"
+ ],
+ "Not started": [
+  "មិនទាន់ចាប់ផ្ដើម",
+  "未开始",
+  "Chưa bắt đầu",
+  "Hindi pa nasimulan",
+  "Belum mula"
+ ],
+ "Submitted": [
+  "បានដាក់",
+  "已提交",
+  "Đã nộp",
+  "Isinumite na",
+  "Telah dihantar"
+ ],
+ "Checklist": [
+  "បញ្ជីពិនិត្យ",
+  "检查清单",
+  "Danh sách kiểm tra",
+  "Checklist",
+  "Senarai semak"
+ ],
+ "New request": [
+  "សំណើថ្មី",
+  "新申请",
+  "Đơn mới",
+  "Bagong request",
+  "Permohonan baharu"
+ ],
+ "All statuses": [
+  "ស្ថានភាពទាំងអស់",
+  "所有状态",
+  "Mọi trạng thái",
+  "Lahat ng status",
+  "Semua status"
+ ],
+ "Last day": [
+  "ថ្ងៃចុងក្រោយ",
+  "末日",
+  "Ngày cuối",
+  "Huling araw",
+  "Hari terakhir"
+ ],
+ "Number of workers": [
+  "ចំនួនកម្មករ",
+  "员工人数",
+  "Số lao động",
+  "Bilang ng manggagawa",
+  "Bilangan pekerja"
+ ],
+ "Missing": [
+  "ខ្វះ",
+  "缺失",
+  "Còn thiếu",
+  "Kulang",
+  "Tiada"
+ ],
+ "Show all": [
+  "បង្ហាញទាំងអស់",
+  "显示全部",
+  "Hiện tất cả",
+  "Ipakita lahat",
+  "Tunjuk semua"
+ ],
+ "Show less": [
+  "បង្ហាញតិច",
+  "收起",
+  "Thu gọn",
+  "Ipakita nang kaunti",
+  "Tunjuk kurang"
+ ],
+ "Remove": [
+  "ដកចេញ",
+  "移除",
+  "Bỏ",
+  "Alisin",
+  "Buang"
+ ],
+ "Source": [
+  "ប្រភព",
+  "来源",
+  "Nguồn",
+  "Pinagmulan",
+  "Sumber"
+ ],
+ "Enter the date you submitted it on the ministry website.": [
+  "បញ្ចូលថ្ងៃដែលអ្នកបានដាក់លើគេហទំព័រក្រសួង។",
+  "请填写您在部委网站提交的日期。",
+  "Nhập ngày bạn đã nộp trên trang của Bộ.",
+  "Ilagay ang petsa ng pagsumite sa website ng Ministry.",
+  "Masukkan tarikh anda menghantarnya di laman web kementerian."
+ ],
+ "The submission date cannot be in the future.": [
+  "ថ្ងៃដាក់មិនអាចជាថ្ងៃអនាគតទេ។",
+  "提交日期不能是将来的日期。",
+  "Ngày nộp không thể ở tương lai.",
+  "Hindi puwedeng sa hinaharap ang petsa ng pagsumite.",
+  "Tarikh hantar tidak boleh pada masa depan."
+ ],
+ "For the status Expired, enter an expiry date in the past.": [
+  "សម្រាប់ស្ថានភាពផុតកំណត់ សូមបញ្ចូលថ្ងៃផុតកំណត់ដែលកន្លងហួស។",
+  "状态为“已过期”时，请填写过去的到期日。",
+  "Với trạng thái Hết hạn, nhập ngày hết hạn trong quá khứ.",
+  "Para sa status na Expired, maglagay ng nakaraang petsa.",
+  "Untuk status Tamat, masukkan tarikh tamat yang lalu."
+ ],
+ "The end date is before the start date.": [
+  "ថ្ងៃបញ្ចប់នៅមុនថ្ងៃចាប់ផ្ដើម។",
+  "结束日期早于开始日期。",
+  "Ngày kết thúc trước ngày bắt đầu.",
+  "Mas maaga ang petsa ng tapos kaysa simula.",
+  "Tarikh tamat sebelum tarikh mula."
+ ],
+ "Enter the start date, the end date and at least one department.": [
+  "បញ្ចូលថ្ងៃចាប់ផ្ដើម ថ្ងៃបញ្ចប់ និងផ្នែកយ៉ាងតិចមួយ។",
+  "请填写开始日期、结束日期和至少一个部门。",
+  "Nhập ngày bắt đầu, ngày kết thúc và ít nhất một bộ phận.",
+  "Ilagay ang petsa ng simula, tapos at kahit isang department.",
+  "Masukkan tarikh mula, tarikh tamat dan sekurang-kurangnya satu jabatan."
+ ],
+ "Prepared in Ministry Tasks": [
+  "រៀបចំក្នុងកិច្ចការជាមួយក្រសួង",
+  "在“部委任务”中准备",
+  "Chuẩn bị trong Công việc với Bộ",
+  "Inihahanda sa Mga Gawain sa Ministry",
+  "Disediakan dalam Tugas Kementerian"
+ ],
+ "document missing": [
+  "ឯកសារខ្វះ",
+  "份文件缺失",
+  "giấy tờ còn thiếu",
+  "kulang na dokumento",
+  "dokumen belum ada"
+ ],
+ "employee": [
+  "បុគ្គលិក",
+  "名员工",
+  "nhân viên",
+  "empleyado",
+  "pekerja"
+ ],
+ "employees": [
+  "បុគ្គលិក",
+  "名员工",
+  "nhân viên",
+  "empleyado",
+  "pekerja"
+ ],
+ "New workers (sample)": [
+  "កម្មករថ្មី (គំរូ)",
+  "新员工（示例）",
+  "Người lao động mới (mẫu)",
+  "Bagong manggagawa (sample)",
+  "Pekerja baharu (contoh)"
+ ],
+ "Two Sundays, packing (sample)": [
+  "ថ្ងៃអាទិត្យពីរ ផ្នែកវេចខ្ចប់ (គំរូ)",
+  "两个星期日，包装（示例）",
+  "Hai Chủ nhật, đóng gói (mẫu)",
+  "Dalawang Linggo, packing (sample)",
+  "Dua hari Ahad, pembungkusan (contoh)"
+ ],
+ "Foreign workers": [
+  "ពលករបរទេស",
+  "外籍员工",
+  "Lao động nước ngoài",
+  "Mga dayuhang manggagawa",
+  "Pekerja asing"
+ ],
+ "Employer details": [
+  "ពត៌មានលម្អិតរបស់និយោជក",
+  "雇主详情",
+  "Thông tin người sử dụng lao động",
+  "Detalye ng employer",
+  "Butiran majikan"
+ ],
+ "Foreign employment contracts": [
+  "បញ្ជីកិច្ចសន្យាការងារជនបរទេស",
+  "外籍员工合同",
+  "Hợp đồng lao động nước ngoài",
+  "Mga kontrata ng dayuhang manggagawa",
+  "Kontrak pekerja asing"
+ ],
+ "Replacement cards": [
+  "ការចេញលិខិតបញ្ជាក់ (ទុតិយតា)",
+  "补办卡证",
+  "Cấp lại thẻ",
+  "Mga kapalit na card",
+  "Kad gantian"
+ ],
+ "Group work permits": [
+  "ស្នើសុំប័ណ្ណការងារជាក្រុម",
+  "集体工作证",
+  "Giấy phép lao động theo nhóm",
+  "Work permit para sa grupo",
+  "Permit kerja berkumpulan"
+ ],
+ "Staff lists": [
+  "បញ្ជីឈ្មោះបុគ្គលិក",
+  "员工名单",
+  "Danh sách nhân viên",
+  "Listahan ng mga tauhan",
+  "Senarai staf"
+ ],
+ "Work contract, with a Khmer translation": [
+  "កិច្ចសន្យាការងារ ជាមួយឯកសារបកប្រែជាភាសាខ្មែរ",
+  "劳动合同，附柬文翻译",
+  "Hợp đồng lao động, kèm bản dịch tiếng Khmer",
+  "Kontrata sa trabaho, may salin sa Khmer",
+  "Kontrak kerja, dengan terjemahan Khmer"
+ ],
+ "Employer details: link LACMS and FWCMS": [
+  "ពត៌មានលម្អិតរបស់និយោជក៖ ភ្ជាប់ LACMS និង FWCMS",
+  "雇主详情：连接 LACMS 和 FWCMS",
+  "Thông tin người sử dụng lao động: liên kết LACMS và FWCMS",
+  "Detalye ng employer: i-link ang LACMS at FWCMS",
+  "Butiran majikan: hubungkan LACMS dan FWCMS"
+ ],
+ "Copy the company's Unique ID and commercial registration number from LACMS.": [
+  "ចម្លង Unique ID និងលេខចុះបញ្ជីពាណិជ្ជកម្មរបស់ក្រុមហ៊ុនពី LACMS។",
+  "从 LACMS 复制公司的 Unique ID 和商业登记号。",
+  "Sao chép Unique ID và số đăng ký kinh doanh của công ty từ LACMS.",
+  "Kopyahin ang Unique ID at commercial registration number ng kompanya mula sa LACMS.",
+  "Salin Unique ID dan nombor pendaftaran perniagaan syarikat dari LACMS."
+ ],
+ "Open the FWCMS website and sign in with the company account.": [
+  "បើកគេហទំព័រ FWCMS ហើយចូលប្រើដោយគណនីក្រុមហ៊ុន។",
+  "打开 FWCMS 网站，用公司账户登录。",
+  "Mở trang FWCMS và đăng nhập bằng tài khoản công ty.",
+  "Buksan ang FWCMS website at mag-sign in gamit ang account ng kompanya.",
+  "Buka laman web FWCMS dan log masuk dengan akaun syarikat."
+ ],
+ "Enter the two numbers on the main panel of FWCMS and press Save.": [
+  "បញ្ចូលលេខទាំងពីរនៅផ្ទាំងមុខងាររបស់ FWCMS ហើយចុចរក្សាទុក។",
+  "在 FWCMS 主面板输入这两个号码，然后按保存。",
+  "Nhập hai số này ở bảng chính của FWCMS rồi bấm Lưu.",
+  "Ilagay ang dalawang numero sa main panel ng FWCMS at pindutin ang Save.",
+  "Masukkan dua nombor itu di panel utama FWCMS dan tekan Simpan."
+ ],
+ "Check that the employer details are correct.": [
+  "ពិនិត្យថាពត៌មាននិយោជកត្រឹមត្រូវ។",
+  "确认雇主详情正确。",
+  "Kiểm tra thông tin người sử dụng lao động đã đúng.",
+  "Tiyaking tama ang detalye ng employer.",
+  "Pastikan butiran majikan betul."
+ ],
+ "Link the two systems before the quota request.": [
+  "ភ្ជាប់ប្រព័ន្ធទាំងពីរ មុនពេលស្នើសុំកូតា។",
+  "申请配额前先连接两个系统。",
+  "Liên kết hai hệ thống trước khi xin hạn ngạch.",
+  "I-link ang dalawang system bago humiling ng quota.",
+  "Hubungkan dua sistem sebelum memohon kuota."
+ ],
+ "Update the company information in FWCMS": [
+  "ធ្វើបច្ចុប្បន្នភាពពត៌មានក្រុមហ៊ុនក្នុង FWCMS",
+  "在 FWCMS 更新企业信息",
+  "Cập nhật thông tin công ty trong FWCMS",
+  "I-update ang impormasyon ng kompanya sa FWCMS",
+  "Kemas kini maklumat syarikat dalam FWCMS"
+ ],
+ "Correct what has changed, then save.": [
+  "កែអ្វីដែលបានផ្លាស់ប្ដូរ រួចរក្សាទុក។",
+  "更正有变动的内容，然后保存。",
+  "Sửa những gì đã thay đổi, rồi lưu.",
+  "Itama ang nagbago, saka i-save.",
+  "Betulkan apa yang berubah, kemudian simpan."
+ ],
+ "Ask for the foreign worker quota": [
+  "ស្នើសុំកូតាពលករបរទេស",
+  "申请外籍员工配额",
+  "Xin hạn ngạch lao động nước ngoài",
+  "Humiling ng quota para sa dayuhang manggagawa",
+  "Mohon kuota pekerja asing"
+ ],
+ "Check that LACMS and FWCMS are linked.": [
+  "ពិនិត្យថា LACMS និង FWCMS បានភ្ជាប់គ្នា។",
+  "确认 LACMS 和 FWCMS 已连接。",
+  "Kiểm tra LACMS và FWCMS đã được liên kết.",
+  "Tiyaking naka-link ang LACMS at FWCMS.",
+  "Pastikan LACMS dan FWCMS telah dihubungkan."
+ ],
+ "Count the Khmer workers. Foreign workers can be at most 10% of them.": [
+  "រាប់ចំនួនកម្មករខ្មែរ។ ពលករបរទេសមិនត្រូវលើសពី ១០% នៃចំនួននេះទេ។",
+  "统计柬籍员工人数。外籍员工最多为其 10%。",
+  "Đếm số lao động Khmer. Lao động nước ngoài tối đa bằng 10% số đó.",
+  "Bilangin ang mga manggagawang Khmer. Hanggang 10% lang nito ang dayuhang manggagawa.",
+  "Kira pekerja Khmer. Pekerja asing paling banyak 10% daripada jumlah itu."
+ ],
+ "Send the quota request for next year in FWCMS.": [
+  "ផ្ញើសំណើកូតាសម្រាប់ឆ្នាំក្រោយក្នុង FWCMS។",
+  "在 FWCMS 提交明年的配额申请。",
+  "Gửi đơn xin hạn ngạch cho năm sau trong FWCMS.",
+  "Ipadala sa FWCMS ang hiling na quota para sa susunod na taon.",
+  "Hantar permohonan kuota tahun depan dalam FWCMS."
+ ],
+ "Download the letter or card from FWCMS and save it here.": [
+  "ទាញយកលិខិត ឬប័ណ្ណពី FWCMS ហើយរក្សាទុកនៅទីនេះ។",
+  "从 FWCMS 下载批文或卡证并保存在这里。",
+  "Tải thư hoặc thẻ từ FWCMS và lưu ở đây.",
+  "I-download ang sulat o card mula sa FWCMS at i-save dito.",
+  "Muat turun surat atau kad dari FWCMS dan simpan di sini."
+ ],
+ "200,000 riel for the company (2020 price list). Check the amount in FWCMS before you pay.": [
+  "២០០.០០០ រៀល សម្រាប់ក្រុមហ៊ុន (តារាងកម្រៃឆ្នាំ២០២០)។ ពិនិត្យចំនួនក្នុង FWCMS មុនពេលបង់។",
+  "每家公司 200,000 瑞尔（2020 年价目表）。付款前请在 FWCMS 核对金额。",
+  "200.000 riel cho công ty (bảng giá 2020). Kiểm tra số tiền trong FWCMS trước khi nộp.",
+  "200,000 riel para sa kompanya (listahan ng presyo 2020). Tingnan ang halaga sa FWCMS bago magbayad.",
+  "200,000 riel bagi syarikat (senarai harga 2020). Semak jumlah dalam FWCMS sebelum membayar."
+ ],
+ "The Ministry answers in 20 working days.": [
+  "ក្រសួងឆ្លើយតបក្នុងរយៈពេល ២០ ថ្ងៃធ្វើការ។",
+  "劳工部在 20 个工作日内答复。",
+  "Bộ trả lời trong 20 ngày làm việc.",
+  "Sasagot ang Ministry sa loob ng 20 araw ng trabaho.",
+  "Kementerian menjawab dalam 20 hari bekerja."
+ ],
+ "1 year.": [
+  "១ ឆ្នាំ។",
+  "1 年。",
+  "1 năm.",
+  "1 taon.",
+  "1 tahun."
+ ],
+ "For 2027: from 1 September to 30 November 2026. A new company can apply as soon as it opens.": [
+  "សម្រាប់ឆ្នាំ២០២៧៖ ពីថ្ងៃទី១ ខែកញ្ញា ដល់ថ្ងៃទី៣០ ខែវិច្ឆិកា ឆ្នាំ២០២៦។ ក្រុមហ៊ុនថ្មីអាចស្នើសុំភ្លាមៗ បន្ទាប់ពីបើកដំណើរការ។",
+  "2027 年：2026 年 9 月 1 日至 11 月 30 日。新公司开业后即可申请。",
+  "Cho năm 2027: từ 1 tháng 9 đến 30 tháng 11 năm 2026. Công ty mới có thể nộp ngay khi mở.",
+  "Para sa 2027: mula 1 Setyembre hanggang 30 Nobyembre 2026. Puwedeng mag-apply agad ang bagong kompanya kapag nagbukas.",
+  "Untuk 2027: dari 1 September hingga 30 November 2026. Syarikat baharu boleh memohon sebaik sahaja dibuka."
+ ],
+ "Register the contracts of foreign workers": [
+  "ចុះបញ្ជិកាកិច្ចសន្យាការងាររបស់ពលករបរទេស",
+  "登记外籍员工合同",
+  "Đăng ký hợp đồng của lao động nước ngoài",
+  "Irehistro ang kontrata ng mga dayuhang manggagawa",
+  "Daftar kontrak pekerja asing"
+ ],
+ "Get the quota first.": [
+  "ត្រូវមានកូតាជាមុនសិន។",
+  "先取得配额。",
+  "Phải có hạn ngạch trước.",
+  "Kunin muna ang quota.",
+  "Dapatkan kuota dahulu."
+ ],
+ "Sign a written contract with each foreign worker, with or without an end date.": [
+  "ចុះកិច្ចសន្យាជាលាយលក្ខណ៍អក្សរជាមួយពលករបរទេសម្នាក់ៗ មាន ឬគ្មានកាលកំណត់។",
+  "与每位外籍员工签订书面合同，可以有期限或无期限。",
+  "Ký hợp đồng bằng văn bản với từng lao động nước ngoài, có hoặc không có thời hạn.",
+  "Pumirma ng nakasulat na kontrata sa bawat dayuhang manggagawa, may petsa ng pagtatapos man o wala.",
+  "Tandatangani kontrak bertulis dengan setiap pekerja asing, dengan atau tanpa tarikh tamat."
+ ],
+ "Add a Khmer translation when the contract is in another language.": [
+  "ភ្ជាប់ការបកប្រែជាភាសាខ្មែរ បើកិច្ចសន្យាជាភាសាផ្សេង។",
+  "合同为其他语言时，附上柬文翻译。",
+  "Kèm bản dịch tiếng Khmer nếu hợp đồng bằng ngôn ngữ khác.",
+  "Magdagdag ng salin sa Khmer kung nasa ibang wika ang kontrata.",
+  "Sertakan terjemahan Khmer jika kontrak dalam bahasa lain."
+ ],
+ "Prepare 3 copies of the contract.": [
+  "រៀបចំកិច្ចសន្យា ៣ ច្បាប់។",
+  "准备 3 份合同。",
+  "Chuẩn bị 3 bản hợp đồng.",
+  "Maghanda ng 3 kopya ng kontrata.",
+  "Sediakan 3 salinan kontrak."
+ ],
+ "Register the contracts in FWCMS.": [
+  "ចុះបញ្ជិកាកិច្ចសន្យាក្នុង FWCMS។",
+  "在 FWCMS 登记合同。",
+  "Đăng ký hợp đồng trong FWCMS.",
+  "Irehistro ang mga kontrata sa FWCMS.",
+  "Daftar kontrak dalam FWCMS."
+ ],
+ "40,000 riel for each contract (2020 price list). Check the amount in FWCMS before you pay.": [
+  "៤០.០០០ រៀល សម្រាប់កិច្ចសន្យាមួយ (តារាងកម្រៃឆ្នាំ២០២០)។ ពិនិត្យចំនួនក្នុង FWCMS មុនពេលបង់។",
+  "每份合同 40,000 瑞尔（2020 年价目表）。付款前请在 FWCMS 核对金额。",
+  "40.000 riel mỗi hợp đồng (bảng giá 2020). Kiểm tra số tiền trong FWCMS trước khi nộp.",
+  "40,000 riel bawat kontrata (listahan ng presyo 2020). Tingnan ang halaga sa FWCMS bago magbayad.",
+  "40,000 riel setiap kontrak (senarai harga 2020). Semak jumlah dalam FWCMS sebelum membayar."
+ ],
+ "The Ministry answers in 15 working days.": [
+  "ក្រសួងឆ្លើយតបក្នុងរយៈពេល ១៥ ថ្ងៃធ្វើការ។",
+  "劳工部在 15 个工作日内答复。",
+  "Bộ trả lời trong 15 ngày làm việc.",
+  "Sasagot ang Ministry sa loob ng 15 araw ng trabaho.",
+  "Kementerian menjawab dalam 15 hari bekerja."
+ ],
+ "Until the contract ends or changes. Then register it again.": [
+  "រហូតដល់កិច្ចសន្យាចប់ ឬផ្លាស់ប្ដូរ រួចចុះបញ្ជិកាម្ដងទៀត។",
+  "到合同结束或变更为止，之后重新登记。",
+  "Đến khi hợp đồng kết thúc hoặc thay đổi, rồi đăng ký lại.",
+  "Hanggang matapos o magbago ang kontrata, saka irehistro muli.",
+  "Sehingga kontrak tamat atau berubah, kemudian daftar semula."
+ ],
+ "Before you ask for the work permit.": [
+  "មុនពេលស្នើសុំប័ណ្ណការងារ។",
+  "在申请工作证之前。",
+  "Trước khi xin giấy phép lao động.",
+  "Bago humiling ng work permit.",
+  "Sebelum memohon permit kerja."
+ ],
+ "Replace a lost work permit card": [
+  "ស្នើសុំជំនួសប័ណ្ណការងារដែលបាត់",
+  "补办遗失的工作证",
+  "Cấp lại thẻ giấy phép lao động bị mất",
+  "Palitan ang nawalang work permit card",
+  "Ganti kad permit kerja yang hilang"
+ ],
+ "Pick the worker and write why the card must be replaced.": [
+  "ជ្រើសរើសកម្មករ ហើយសរសេរមូលហេតុដែលត្រូវជំនួសប័ណ្ណ។",
+  "选择员工，并写明补办原因。",
+  "Chọn người lao động và ghi lý do cần cấp lại thẻ.",
+  "Piliin ang manggagawa at isulat kung bakit papalitan ang card.",
+  "Pilih pekerja dan tulis sebab kad perlu diganti."
+ ],
+ "80,000 riel for each letter (2020 price list). Check the amount in FWCMS before you pay.": [
+  "៨០.០០០ រៀល សម្រាប់លិខិតមួយ (តារាងកម្រៃឆ្នាំ២០២០)។ ពិនិត្យចំនួនក្នុង FWCMS មុនពេលបង់។",
+  "每份证明 80,000 瑞尔（2020 年价目表）。付款前请在 FWCMS 核对金额。",
+  "80.000 riel mỗi thư (bảng giá 2020). Kiểm tra số tiền trong FWCMS trước khi nộp.",
+  "80,000 riel bawat sulat (listahan ng presyo 2020). Tingnan ang halaga sa FWCMS bago magbayad.",
+  "80,000 riel setiap surat (senarai harga 2020). Semak jumlah dalam FWCMS sebelum membayar."
+ ],
+ "Group request for work permits and books": [
+  "ស្នើសុំប័ណ្ណ និងសៀវភៅការងារជាក្រុម",
+  "集体申请工作证和劳动手册",
+  "Xin giấy phép và sổ lao động theo nhóm",
+  "Panggrupong hiling para sa work permit at labour book",
+  "Permohonan berkumpulan untuk permit dan buku kerja"
+ ],
+ "Check that the quota for the year is approved.": [
+  "ពិនិត្យថាកូតាសម្រាប់ឆ្នាំនេះបានអនុម័ត។",
+  "确认当年配额已获批准。",
+  "Kiểm tra hạn ngạch của năm đã được duyệt.",
+  "Tiyaking aprobado ang quota para sa taon.",
+  "Pastikan kuota tahun itu telah diluluskan."
+ ],
+ "Check that every contract is registered.": [
+  "ពិនិត្យថាកិច្ចសន្យាទាំងអស់បានចុះបញ្ជិកា។",
+  "确认每份合同都已登记。",
+  "Kiểm tra mọi hợp đồng đã được đăng ký.",
+  "Tiyaking nakarehistro ang bawat kontrata.",
+  "Pastikan setiap kontrak telah didaftarkan."
+ ],
+ "Check that nobody works on a tourist visa. It is not allowed.": [
+  "ពិនិត្យថាគ្មានអ្នកណាធ្វើការដោយទិដ្ឋាការទេសចរណ៍ទេ។ វាមិនត្រូវបានអនុញ្ញាតឡើយ។",
+  "确认没有人持旅游签证工作，这是不允许的。",
+  "Kiểm tra không ai làm việc bằng thị thực du lịch. Điều đó không được phép.",
+  "Tiyaking walang nagtatrabaho gamit ang tourist visa. Bawal ito.",
+  "Pastikan tiada sesiapa bekerja dengan visa pelancong. Ia tidak dibenarkan."
+ ],
+ "Pick the workers and send the group request.": [
+  "ជ្រើសរើសកម្មករ ហើយផ្ញើសំណើជាក្រុម។",
+  "选择员工并提交集体申请。",
+  "Chọn người lao động và gửi đơn theo nhóm.",
+  "Piliin ang mga manggagawa at ipadala ang panggrupong hiling.",
+  "Pilih pekerja dan hantar permohonan berkumpulan."
+ ],
+ "520,000 riel for each worker, or 360,000 riel for a permanent resident (2020 price list). Check the amount in FWCMS before you pay.": [
+  "៥២០.០០០ រៀល សម្រាប់កម្មករម្នាក់ ឬ ៣៦០.០០០ រៀល សម្រាប់អ្នកស្នាក់នៅអចិន្ត្រៃយ៍ (តារាងកម្រៃឆ្នាំ២០២០)។ ពិនិត្យចំនួនក្នុង FWCMS មុនពេលបង់។",
+  "每位员工 520,000 瑞尔，永久居民 360,000 瑞尔（2020 年价目表）。付款前请在 FWCMS 核对金额。",
+  "520.000 riel mỗi người, hoặc 360.000 riel cho người thường trú (bảng giá 2020). Kiểm tra số tiền trong FWCMS trước khi nộp.",
+  "520,000 riel bawat manggagawa, o 360,000 riel para sa permanent resident (listahan ng presyo 2020). Tingnan ang halaga sa FWCMS bago magbayad.",
+  "520,000 riel setiap pekerja, atau 360,000 riel bagi pemastautin tetap (senarai harga 2020). Semak jumlah dalam FWCMS sebelum membayar."
+ ],
+ "New worker: within 90 days after the first arrival in Cambodia. The last day to renew for 2027 needs checking; for 2026 it was 31 March.": [
+  "កម្មករថ្មី៖ ក្នុងរយៈពេល ៩០ ថ្ងៃ បន្ទាប់ពីចូលមកកម្ពុជាដំបូង។ ថ្ងៃផុតកំណត់បន្តសម្រាប់ឆ្នាំ២០២៧ ត្រូវពិនិត្យ; សម្រាប់ឆ្នាំ២០២៦ គឺថ្ងៃទី៣១ ខែមីនា។",
+  "新员工：首次入境柬埔寨后 90 天内。2027 年续期截止日待核实；2026 年为 3 月 31 日。",
+  "Người mới: trong 90 ngày sau lần đầu đến Campuchia. Hạn gia hạn cho 2027 cần kiểm tra; cho 2026 là 31 tháng 3.",
+  "Bagong manggagawa: sa loob ng 90 araw mula sa unang pagdating sa Cambodia. Kailangang suriin ang huling araw ng renewal para sa 2027; 31 Marso ito para sa 2026.",
+  "Pekerja baharu: dalam 90 hari selepas ketibaan pertama di Kemboja. Tarikh akhir pembaharuan 2027 perlu disemak; bagi 2026 ialah 31 Mac."
+ ],
+ "Check the list of foreign staff in FWCMS": [
+  "ពិនិត្យបញ្ជីឈ្មោះបុគ្គលិកបរទេសក្នុង FWCMS",
+  "在 FWCMS 核对外籍员工名单",
+  "Kiểm tra danh sách nhân viên nước ngoài trong FWCMS",
+  "Suriin ang listahan ng dayuhang tauhan sa FWCMS",
+  "Semak senarai staf asing dalam FWCMS"
+ ],
+ "Check that LACMS and FWCMS are linked, so the names come in by themselves.": [
+  "ពិនិត្យថា LACMS និង FWCMS បានភ្ជាប់គ្នា ដើម្បីឱ្យឈ្មោះចូលដោយស្វ័យប្រវត្តិ។",
+  "确认 LACMS 和 FWCMS 已连接，名单会自动导入。",
+  "Kiểm tra LACMS và FWCMS đã liên kết để tên tự động được nhập.",
+  "Tiyaking naka-link ang LACMS at FWCMS para kusang pumasok ang mga pangalan.",
+  "Pastikan LACMS dan FWCMS dihubungkan supaya nama masuk secara automatik."
+ ],
+ "Compare the list with the foreign employees in YHR.": [
+  "ប្រៀបធៀបបញ្ជីជាមួយបុគ្គលិកបរទេសក្នុង YHR។",
+  "将名单与 YHR 中的外籍员工核对。",
+  "So sánh danh sách với nhân viên nước ngoài trong YHR.",
+  "Ihambing ang listahan sa mga dayuhang empleyado sa YHR.",
+  "Bandingkan senarai dengan pekerja asing dalam YHR."
+ ],
+ "Correct the names that are missing or wrong.": [
+  "កែឈ្មោះដែលខ្វះ ឬខុស។",
+  "更正缺少或错误的姓名。",
+  "Sửa những tên bị thiếu hoặc sai.",
+  "Itama ang mga pangalang kulang o mali.",
+  "Betulkan nama yang tiada atau salah."
+ ],
+ "The expiry date comes from the employee record, so you do not enter it here.": [
+  "ថ្ងៃផុតកំណត់យកពីកំណត់ត្រាបុគ្គលិក ដូច្នេះមិនចាំបាច់បញ្ចូលនៅទីនេះទេ។",
+  "到期日取自员工记录，无需在此输入。",
+  "Ngày hết hạn lấy từ hồ sơ nhân viên, nên không cần nhập ở đây.",
+  "Galing sa record ng empleyado ang petsa ng pagkawalang-bisa, kaya hindi ito ilalagay dito.",
+  "Tarikh tamat diambil daripada rekod pekerja, jadi tidak perlu dimasukkan di sini."
+ ],
+ "Expiry dates": [
+  "ថ្ងៃផុតកំណត់",
+  "到期日期",
+  "Ngày hết hạn",
+  "Mga petsa ng pagkawalang-bisa",
+  "Tarikh tamat"
+ ],
+ "Change the dates in Visa and Work Permit": [
+  "កែថ្ងៃនៅទំព័រទិដ្ឋាការ និងប័ណ្ណការងារ",
+  "在“签证和工作证”页面修改日期",
+  "Đổi ngày trong trang Thị thực và Giấy phép lao động",
+  "Baguhin ang mga petsa sa Visa and Work Permit",
+  "Tukar tarikh di Visa dan Permit Kerja"
+ ],
+ "New foreign workers (sample)": [
+  "ពលករបរទេសថ្មី (គំរូ)",
+  "新外籍员工（样本）",
+  "Lao động nước ngoài mới (mẫu)",
+  "Mga bagong dayuhang manggagawa (sample)",
+  "Pekerja asing baharu (sampel)"
+ ],
+ "Lost card (sample)": [
+  "ប័ណ្ណបាត់ (គំរូ)",
+  "遗失卡证（样本）",
+  "Thẻ bị mất (mẫu)",
+  "Nawalang card (sample)",
+  "Kad hilang (sampel)"
+ ],
+ "Labour inspection": [
+  "អធិការកិច្ចការងារ",
+  "劳动监察",
+  "Thanh tra lao động",
+  "Inspeksyon sa paggawa",
+  "Pemeriksaan buruh"
+ ],
+ "Self-declaration, June and December": [
+  "ស្វ័យប្រកាស ខែមិថុនា និងខែធ្នូ",
+  "自我申报，六月和十二月",
+  "Tự khai báo, tháng 6 và tháng 12",
+  "Self-declaration, Hunyo at Disyembre",
+  "Pengisytiharan kendiri, Jun dan Disember"
+ ],
+ "Inspection results": [
+  "លទ្ធផល",
+  "监察结果",
+  "Kết quả thanh tra",
+  "Resulta ng inspeksyon",
+  "Keputusan pemeriksaan"
+ ],
+ "Corrections needed": [
+  "របកគំហើញចំណុចមិនត្រឹមត្រូវ",
+  "需要整改",
+  "Cần khắc phục",
+  "Mga kailangang itama",
+  "Pembetulan diperlukan"
+ ],
+ "Receipts": [
+  "បង្កាន់ដៃ",
+  "收据",
+  "Biên lai",
+  "Mga resibo",
+  "Resit"
+ ],
+ "Self-declaration report, signed and stamped on every page": [
+  "របាយការណ៍ស្វ័យប្រកាស ចុះហត្ថលេខា និងបោះត្រាគ្រប់ទំព័រ",
+  "自我申报报告，每页签字盖章",
+  "Báo cáo tự khai báo, ký và đóng dấu mọi trang",
+  "Ulat ng self-declaration, may pirma at selyo sa bawat pahina",
+  "Laporan pengisytiharan kendiri, ditandatangani dan dicop pada setiap halaman"
+ ],
+ "Inspection result": [
+  "លទ្ធផលអធិការកិច្ចការងារ",
+  "监察结果",
+  "Kết quả thanh tra",
+  "Resulta ng inspeksyon",
+  "Keputusan pemeriksaan"
+ ],
+ "Proof of the corrections": [
+  "ឯកសារបញ្ជាក់ការកែតម្រូវ",
+  "整改证明",
+  "Bằng chứng khắc phục",
+  "Patunay ng mga pagwawasto",
+  "Bukti pembetulan"
+ ],
+ "Labour inspection self-declaration (June and December)": [
+  "ស្វ័យប្រកាសអធិការកិច្ចការងារ (ខែមិថុនា និងខែធ្នូ)",
+  "劳动监察自我申报（六月和十二月）",
+  "Tự khai báo thanh tra lao động (tháng 6 và tháng 12)",
+  "Self-declaration ng inspeksyon sa paggawa (Hunyo at Disyembre)",
+  "Pengisytiharan kendiri pemeriksaan buruh (Jun dan Disember)"
+ ],
+ "Open the SICMS website and sign in with the LACMS email and password.": [
+  "បើកគេហទំព័រ SICMS ហើយចូលប្រើដោយអ៊ីមែល និងពាក្យសម្ងាត់ LACMS។",
+  "打开 SICMS 网站，用 LACMS 的邮箱和密码登录。",
+  "Mở trang SICMS và đăng nhập bằng email và mật khẩu LACMS.",
+  "Buksan ang SICMS website at mag-sign in gamit ang email at password ng LACMS.",
+  "Buka laman web SICMS dan log masuk dengan e-mel dan kata laluan LACMS."
+ ],
+ "Fill in the report: company, workers, company forms, contracts, working conditions, safety and health, NSSF and worker relations.": [
+  "បំពេញរបាយការណ៍៖ សហគ្រាស កម្មករនិយោជិត បែបបទសហគ្រាស កិច្ចសន្យា លក្ខខណ្ឌការងារ សុវត្ថិភាពនិងសុខភាព ប.ស.ស និងទំនាក់ទំនងវិជ្ជាជីវៈ។",
+  "填写报告：企业、员工、企业表格、合同、劳动条件、安全与健康、NSSF 和劳资关系。",
+  "Điền báo cáo: công ty, người lao động, biểu mẫu, hợp đồng, điều kiện làm việc, an toàn và sức khỏe, NSSF và quan hệ lao động.",
+  "Punan ang ulat: kompanya, manggagawa, mga form, kontrata, kondisyon sa trabaho, kaligtasan at kalusugan, NSSF at ugnayan sa manggagawa.",
+  "Isi laporan: syarikat, pekerja, borang syarikat, kontrak, keadaan kerja, keselamatan dan kesihatan, NSSF dan hubungan pekerja."
+ ],
+ "Scan the company forms to PDF, up to 5 MB each, and attach them.": [
+  "ស្កេនបែបបទសហគ្រាសជា PDF មិនលើសពី 5 MB ក្នុងមួយ ហើយភ្ជាប់។",
+  "将企业表格扫描为 PDF（每个不超过 5 MB）并上传。",
+  "Quét biểu mẫu công ty thành PDF, mỗi tệp tối đa 5 MB, rồi đính kèm.",
+  "I-scan ang mga form ng kompanya sa PDF, hanggang 5 MB bawat isa, at ilakip.",
+  "Imbas borang syarikat ke PDF, sehingga 5 MB setiap satu, dan lampirkan."
+ ],
+ "Download the draft and check it. After you press OK, you cannot change the report.": [
+  "ទាញយកសេចក្តីព្រាង ហើយពិនិត្យ។ ក្រោយចុច OK មិនអាចកែរបាយការណ៍បានទៀតទេ។",
+  "下载草稿并检查。按 OK 后报告不能再修改。",
+  "Tải bản nháp và kiểm tra. Sau khi bấm OK, không thể sửa báo cáo.",
+  "I-download ang draft at suriin. Pagkapindot ng OK, hindi na mababago ang ulat.",
+  "Muat turun draf dan semak. Selepas menekan OK, laporan tidak boleh diubah."
+ ],
+ "Finish the report before the month ends. SICMS then closes it by itself.": [
+  "បញ្ចប់របាយការណ៍មុនដាច់ខែ។ បន្ទាប់មក SICMS បិទដោយស្វ័យប្រវត្តិ។",
+  "月底前完成报告，之后 SICMS 会自动关闭。",
+  "Hoàn tất báo cáo trước khi hết tháng. Sau đó SICMS tự đóng.",
+  "Tapusin ang ulat bago matapos ang buwan. Kusang isasara ito ng SICMS.",
+  "Siapkan laporan sebelum hujung bulan. Selepas itu SICMS menutupnya sendiri."
+ ],
+ "Print the report. Sign and stamp every page.": [
+  "បោះពុម្ពរបាយការណ៍។ ចុះហត្ថលេខា និងបោះត្រាគ្រប់ទំព័រ។",
+  "打印报告，每页签字盖章。",
+  "In báo cáo. Ký và đóng dấu mọi trang.",
+  "I-print ang ulat. Pirmahan at selyuhan ang bawat pahina.",
+  "Cetak laporan. Tandatangan dan cop setiap halaman."
+ ],
+ "Scan it to PDF, up to 10 MB, and upload it to SICMS. Save a copy here.": [
+  "ស្កេនជា PDF មិនលើសពី 10 MB ហើយបញ្ចូលក្នុង SICMS។ រក្សាទុកច្បាប់ចម្លងនៅទីនេះ។",
+  "扫描为不超过 10 MB 的 PDF 并上传到 SICMS，在此保存一份。",
+  "Quét thành PDF, tối đa 10 MB, và tải lên SICMS. Lưu một bản ở đây.",
+  "I-scan sa PDF, hanggang 10 MB, at i-upload sa SICMS. Mag-save ng kopya dito.",
+  "Imbas ke PDF, sehingga 10 MB, dan muat naik ke SICMS. Simpan satu salinan di sini."
+ ],
+ "Twice a year: before the end of June and before the end of December.": [
+  "ពីរដងក្នុងមួយឆ្នាំ៖ មុនដំណាច់ខែមិថុនា និងមុនដំណាច់ខែធ្នូ។",
+  "每年两次：六月底前和十二月底前。",
+  "Hai lần một năm: trước cuối tháng 6 và trước cuối tháng 12.",
+  "Dalawang beses sa isang taon: bago matapos ang Hunyo at bago matapos ang Disyembre.",
+  "Dua kali setahun: sebelum akhir Jun dan sebelum akhir Disember."
+ ],
+ "Labour inspection results": [
+  "លទ្ធផលអធិការកិច្ចការងារ",
+  "劳动监察结果",
+  "Kết quả thanh tra lao động",
+  "Resulta ng inspeksyon sa paggawa",
+  "Keputusan pemeriksaan buruh"
+ ],
+ "Update the self-declaration report before the inspector visits.": [
+  "ធ្វើបច្ចុប្បន្នភាពរបាយការណ៍ស្វ័យប្រកាស មុនពេលអធិការការងារចុះមក។",
+  "监察员到访前更新自我申报报告。",
+  "Cập nhật báo cáo tự khai báo trước khi thanh tra đến.",
+  "I-update ang ulat ng self-declaration bago dumating ang inspektor.",
+  "Kemas kini laporan pengisytiharan kendiri sebelum lawatan pemeriksa."
+ ],
+ "Open the result page in SICMS.": [
+  "បើកម៉ឺនុយលទ្ធផលក្នុង SICMS។",
+  "在 SICMS 打开结果页面。",
+  "Mở trang kết quả trong SICMS.",
+  "Buksan ang pahina ng resulta sa SICMS.",
+  "Buka halaman keputusan dalam SICMS."
+ ],
+ "Save the result here and write the main points in the notes.": [
+  "រក្សាទុកលទ្ធផលនៅទីនេះ ហើយសរសេរចំណុចសំខាន់ៗក្នុងកំណត់ចំណាំ។",
+  "在此保存结果，并在备注写下要点。",
+  "Lưu kết quả ở đây và ghi các điểm chính vào ghi chú.",
+  "I-save ang resulta dito at isulat ang mahahalagang punto sa notes.",
+  "Simpan keputusan di sini dan tulis perkara utama dalam nota."
+ ],
+ "Start a correction task for each point that is not correct.": [
+  "បង្កើតកិច្ចការកែតម្រូវសម្រាប់ចំណុចមិនត្រឹមត្រូវនីមួយៗ។",
+  "为每个不合规项建立整改任务。",
+  "Tạo một việc khắc phục cho mỗi điểm chưa đúng.",
+  "Gumawa ng correction task para sa bawat puntong hindi tama.",
+  "Mulakan tugasan pembetulan bagi setiap perkara yang tidak betul."
+ ],
+ "1,000,000 riel a year for garment, textile, footwear and bag factories (2020 price list). Check the amount before you pay.": [
+  "១.០០០.០០០ រៀលក្នុងមួយឆ្នាំ សម្រាប់រោងចក្រកាត់ដេរ វាយនភណ្ឌ ស្បែកជើង និងកាបូប (តារាងកម្រៃឆ្នាំ២០២០)។ ពិនិត្យចំនួនមុនពេលបង់។",
+  "制衣、纺织、制鞋和箱包厂每年 1,000,000 瑞尔（2020 年价目表）。付款前请核对金额。",
+  "1.000.000 riel mỗi năm cho nhà máy may, dệt, giày và túi (bảng giá 2020). Kiểm tra số tiền trước khi nộp.",
+  "1,000,000 riel bawat taon para sa pabrika ng damit, tela, sapatos at bag (listahan ng presyo 2020). Tingnan ang halaga bago magbayad.",
+  "1,000,000 riel setahun bagi kilang pakaian, tekstil, kasut dan beg (senarai harga 2020). Semak jumlah sebelum membayar."
+ ],
+ "14 working days.": [
+  "១៤ ថ្ងៃធ្វើការ។",
+  "14 个工作日。",
+  "14 ngày làm việc.",
+  "14 araw ng trabaho.",
+  "14 hari bekerja."
+ ],
+ "The inspector makes one ordinary visit a year. The date of the visit needs checking.": [
+  "អធិការការងារចុះធ្វើអធិការកិច្ចសាមញ្ញមួយលើកក្នុងមួយឆ្នាំ។ ថ្ងៃចុះត្រូវពិនិត្យ។",
+  "监察员每年进行一次普通监察，到访日期待核实。",
+  "Thanh tra đến kiểm tra thông thường một lần mỗi năm. Ngày đến cần kiểm tra.",
+  "Isang ordinaryong pagbisita ang ginagawa ng inspektor bawat taon. Kailangang suriin ang petsa.",
+  "Pemeriksa membuat satu lawatan biasa setahun. Tarikh lawatan perlu disemak."
+ ],
+ "Correct the points that SICMS found": [
+  "កែតម្រូវចំណុចមិនត្រឹមត្រូវដែល SICMS រកឃើញ",
+  "整改 SICMS 发现的问题",
+  "Khắc phục các điểm SICMS phát hiện",
+  "Itama ang mga puntong nakita ng SICMS",
+  "Betulkan perkara yang ditemui SICMS"
+ ],
+ "Open the list of findings in SICMS.": [
+  "បើកបញ្ជីរបកគំហើញក្នុង SICMS។",
+  "在 SICMS 打开问题清单。",
+  "Mở danh sách phát hiện trong SICMS.",
+  "Buksan ang listahan ng mga natuklasan sa SICMS.",
+  "Buka senarai penemuan dalam SICMS."
+ ],
+ "First correct the points that bring a fine, before the inspector visits.": [
+  "កែចំណុចដែលត្រូវផាកពិន័យជាមុន មុនពេលអធិការការងារចុះមក។",
+  "监察员到访前，先整改会被罚款的问题。",
+  "Khắc phục trước các điểm bị phạt, trước khi thanh tra đến.",
+  "Itama muna ang mga puntong may multa, bago dumating ang inspektor.",
+  "Betulkan dahulu perkara yang membawa denda, sebelum lawatan pemeriksa."
+ ],
+ "Correct the points that bring a warning.": [
+  "កែចំណុចដែលត្រូវដាក់កំហិត។",
+  "整改会被警告的问题。",
+  "Khắc phục các điểm bị cảnh cáo.",
+  "Itama ang mga puntong may babala.",
+  "Betulkan perkara yang membawa amaran."
+ ],
+ "Do the ministry services that are on the list.": [
+  "បំពេញសេវាសាធារណៈរបស់ក្រសួងដែលមានក្នុងបញ្ជី។",
+  "办理清单上的劳工部服务。",
+  "Làm các dịch vụ của Bộ có trong danh sách.",
+  "Gawin ang mga serbisyo ng Ministry na nasa listahan.",
+  "Lakukan perkhidmatan Kementerian yang ada dalam senarai."
+ ],
+ "Save proof of each correction here.": [
+  "រក្សាទុកឯកសារបញ្ជាក់ការកែតម្រូវនីមួយៗនៅទីនេះ។",
+  "在此保存每项整改的证明。",
+  "Lưu bằng chứng của từng khắc phục ở đây.",
+  "I-save dito ang patunay ng bawat pagwawasto.",
+  "Simpan bukti setiap pembetulan di sini."
+ ],
+ "December 2026: within 45 days. June 2026: it was 30 days. Read the new notice each time.": [
+  "ខែធ្នូ ២០២៦៖ ក្នុងរយៈពេល ៤៥ ថ្ងៃ។ ខែមិថុនា ២០២៦៖ ៣០ ថ្ងៃ។ សូមអានសេចក្តីជូនដំណឹងថ្មីរាល់លើក។",
+  "2026 年 12 月：45 天内。2026 年 6 月为 30 天。每次请查看新通知。",
+  "Tháng 12/2026: trong 45 ngày. Tháng 6/2026: 30 ngày. Đọc thông báo mới mỗi lần.",
+  "Disyembre 2026: sa loob ng 45 araw. Hunyo 2026: 30 araw. Basahin ang bagong abiso bawat pagkakataon.",
+  "Disember 2026: dalam 45 hari. Jun 2026: 30 hari. Baca notis baharu setiap kali."
+ ],
+ "Receipts for labour inspection": [
+  "បង្កាន់ដៃសម្រាប់អធិការកិច្ចការងារ",
+  "劳动监察收据",
+  "Biên lai thanh tra lao động",
+  "Mga resibo para sa inspeksyon sa paggawa",
+  "Resit pemeriksaan buruh"
+ ],
+ "Save the receipt for each payment to the Ministry.": [
+  "រក្សាទុកបង្កាន់ដៃសម្រាប់ការបង់ប្រាក់នីមួយៗទៅក្រសួង។",
+  "保存每次向劳工部付款的收据。",
+  "Lưu biên lai của mỗi lần nộp tiền cho Bộ.",
+  "I-save ang resibo ng bawat bayad sa Ministry.",
+  "Simpan resit bagi setiap bayaran kepada Kementerian."
+ ],
+ "Check that the company name and the amount are correct.": [
+  "ពិនិត្យថាឈ្មោះក្រុមហ៊ុន និងចំនួនទឹកប្រាក់ត្រឹមត្រូវ។",
+  "确认公司名称和金额正确。",
+  "Kiểm tra tên công ty và số tiền đã đúng.",
+  "Tiyaking tama ang pangalan ng kompanya at ang halaga.",
+  "Pastikan nama syarikat dan jumlah betul."
+ ],
+ "Inspection fee (sample)": [
+  "កម្រៃអធិការកិច្ច (គំរូ)",
+  "监察费（样本）",
+  "Phí thanh tra (mẫu)",
+  "Bayad sa inspeksyon (sample)",
+  "Yuran pemeriksaan (sampel)"
+ ],
+ "OT permit Q1 2027 — Sewing & Finishing": [
+  "លិខិតអនុញ្ញាតម៉ោងបន្ថែម ត្រីមាសទី 1 ឆ្នាំ 2027 — ដេរ និងបញ្ចប់",
+  "2027 年第一季度加班许可 — 缝制与后整",
+  "Giấy phép tăng ca quý 1/2027 — May và Hoàn thiện",
+  "OT permit Q1 2027 — Sewing at Finishing",
+  "Permit OT suku 1 2027 — Jahitan & Kemasan"
+ ],
+ "OT permit Q3 — Sewing & Finishing": [
+  "លិខិតអនុញ្ញាតម៉ោងបន្ថែម ត្រីមាសទី 3 — ដេរ និងបញ្ចប់",
+  "第三季度加班许可 — 缝制与后整",
+  "Giấy phép tăng ca quý 3 — May và Hoàn thiện",
+  "OT permit Q3 — Sewing at Finishing",
+  "Permit OT suku 3 — Jahitan & Kemasan"
+ ],
+ "OT permit Q4 — Sewing & Finishing": [
+  "លិខិតអនុញ្ញាតម៉ោងបន្ថែម ត្រីមាសទី 4 — ដេរ និងបញ្ចប់",
+  "第四季度加班许可 — 缝制与后整",
+  "Giấy phép tăng ca quý 4 — May và Hoàn thiện",
+  "OT permit Q4 — Sewing at Finishing",
+  "Permit OT suku 4 — Jahitan & Kemasan"
+ ],
+ "OT permit — Cutting & Warehouse (peak season)": [
+  "លិខិតអនុញ្ញាតម៉ោងបន្ថែម — កាត់ និងឃ្លាំង (រដូវមមាញឹក)",
+  "加班许可 — 裁剪与仓库（旺季）",
+  "Giấy phép tăng ca — Cắt và Kho (mùa cao điểm)",
+  "OT permit — Cutting at Warehouse (peak season)",
+  "Permit OT — Pemotongan & Gudang (musim puncak)"
+ ],
+ "OT permit — Shipping & QC": [
+  "លិខិតអនុញ្ញាតម៉ោងបន្ថែម — ដឹកជញ្ជូន និង QC",
+  "加班许可 — 船务与 QC",
+  "Giấy phép tăng ca — Giao hàng và QC",
+  "OT permit — Shipping at QC",
+  "Permit OT — Penghantaran & QC"
+ ],
+ "Employment cards 2027 — renewal batch": [
+  "បណ្ណការងារ ឆ្នាំ 2027 — ក្រុមបន្តសុពលភាព",
+  "2027 年就业证 — 批量续期",
+  "Thẻ lao động 2027 — đợt gia hạn",
+  "Employment card 2027 — batch ng renewal",
+  "Kad pekerjaan 2027 — kumpulan pembaharuan"
+ ],
+ "Foreign employment quota 2026": [
+  "កូតាពលករបរទេស ឆ្នាំ 2026",
+  "2026 年外籍员工配额",
+  "Hạn ngạch lao động nước ngoài 2026",
+  "Quota ng dayuhang manggagawa 2026",
+  "Kuota pekerja asing 2026"
+ ],
+ "Foreign employment quota 2027": [
+  "កូតាពលករបរទេស ឆ្នាំ 2027",
+  "2027 年外籍员工配额",
+  "Hạn ngạch lao động nước ngoài 2027",
+  "Quota ng dayuhang manggagawa 2027",
+  "Kuota pekerja asing 2027"
+ ],
+ "Health & safety committee registration": [
+  "ការចុះបញ្ជីគណៈកម្មាធិការសុខភាព និងសុវត្ថិភាព",
+  "健康与安全委员会登记",
+  "Đăng ký ủy ban an toàn và sức khỏe",
+  "Pagrehistro ng komite sa kalusugan at kaligtasan",
+  "Pendaftaran jawatankuasa kesihatan & keselamatan"
+ ],
+ "Hire & leave declaration — December 2026": [
+  "ការប្រកាសបុគ្គលិកចូល និងចេញ — ធ្នូ 2026",
+  "入职离职申报 — 2026 年 12 月",
+  "Khai báo lao động vào và nghỉ — tháng 12/2026",
+  "Deklarasyon ng pumasok at umalis — Disyembre 2026",
+  "Pengisytiharan masuk & berhenti kerja — Disember 2026"
+ ],
+ "Hire & leave declaration — November 2026": [
+  "ការប្រកាសបុគ្គលិកចូល និងចេញ — វិច្ឆិកា 2026",
+  "入职离职申报 — 2026 年 11 月",
+  "Khai báo lao động vào và nghỉ — tháng 11/2026",
+  "Deklarasyon ng pumasok at umalis — Nobyembre 2026",
+  "Pengisytiharan masuk & berhenti kerja — November 2026"
+ ],
+ "Holiday work — International New Year (Shipping)": [
+  "ធ្វើការថ្ងៃឈប់សម្រាក — ចូលឆ្នាំសកល (ដឹកជញ្ជូន)",
+  "节假日上班 — 元旦（船务）",
+  "Làm việc ngày lễ — Tết Dương lịch (Giao hàng)",
+  "Trabaho sa holiday — Bagong Taon (Shipping)",
+  "Kerja cuti umum — Tahun Baru (Penghantaran)"
+ ],
+ "Holiday work — Victory Day (Maintenance)": [
+  "ធ្វើការថ្ងៃឈប់សម្រាក — ទិវាជ័យជម្នះ ៧ មករា (ថែទាំ)",
+  "节假日上班 — 胜利日（维修）",
+  "Làm việc ngày lễ — Ngày Chiến thắng (Bảo trì)",
+  "Trabaho sa holiday — Araw ng Tagumpay (Maintenance)",
+  "Kerja cuti umum — Hari Kemenangan (Penyelenggaraan)"
+ ],
+ "Holiday work — Water Festival (Shipping, Warehouse)": [
+  "ធ្វើការថ្ងៃឈប់សម្រាក — បុណ្យអុំទូក (ដឹកជញ្ជូន ឃ្លាំង)",
+  "节假日上班 — 送水节（船务、仓库）",
+  "Làm việc ngày lễ — Lễ hội Nước (Giao hàng, Kho)",
+  "Trabaho sa holiday — Water Festival (Shipping, Warehouse)",
+  "Kerja cuti umum — Pesta Air (Penghantaran, Gudang)"
+ ],
+ "December 2026": [
+  "ធ្នូ 2026",
+  "2026 年 12 月",
+  "Tháng 12/2026",
+  "Disyembre 2026",
+  "Disember 2026"
+ ],
+ "June 2026": [
+  "មិថុនា 2026",
+  "2026 年 6 月",
+  "Tháng 6/2026",
+  "Hunyo 2026",
+  "Jun 2026"
+ ]
 }

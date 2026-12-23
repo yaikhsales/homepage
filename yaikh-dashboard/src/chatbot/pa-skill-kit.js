@@ -53,8 +53,8 @@ export const weekStart = (today) => { const d = new Date(`${today}T00:00:00Z`); 
 
 /* ---------------- language: EN · KM · ZH · VI · TL · MS ---------------- */
 const VI_RE = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i;
-const TL_RE = /\b(ilan|sino|ngayon|mga|empleyado|manggagawa|kailan|saan|bakit|sahod|liban|ilang|ang mga)\b/i;
-const MS_RE = /\b(berapa|siapa|hari ini|pekerja|kakitangan|cuti|gaji|bulan ini|minggu ini|tidak hadir|kehadiran|senaraikan)\b/i;
+const TL_RE = /\b(ilan|sino|ngayon|mga|empleyado|manggagawa|kailan|saan|bakit|sahod|liban|ilang|ang mga|ng|katayuan|gawain|kulang|walang|mayroon)\b/i;
+const MS_RE = /\b(berapa|siapa|hari ini|pekerja|kakitangan|cuti|gaji|bulan ini|minggu ini|tidak hadir|kehadiran|senaraikan|tugas|kementerian|permohonan|tarikh akhir|dokumen|pematuhan|kedudukan|bagaimana|adakah)\b/i;
 export function langOf6(s) {
   const x = String(s || "");
   if (/[\u1780-\u17FF]/.test(x)) return "km";
