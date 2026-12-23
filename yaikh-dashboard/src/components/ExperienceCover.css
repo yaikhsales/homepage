@@ -137,3 +137,26 @@
   .yai-cover-head .yai-cover-btn.is-primary{grid-column:1 / 4}
   .yai-cover-head .yai-cover-btn:not(.is-primary){grid-column:4}
 }
+
+/* ── Points fill the column (Gamini 12-23) ──────────────────────────────────
+   The points used to follow the window's width only while their rows spread
+   over its full height, so a tall or narrow window showed tiny words with big
+   gaps. Sizes now follow both, and the outer min() keeps TV mode (--s 1.3)
+   from overflowing. The translation line wraps Khmer / Chinese instead of
+   widening the column, which leaves more room for the picture. */
+@media (min-width:768px){
+  .yai-cover-point{gap:clamp(12px,1.5vw,26px)}
+  .yai-cover-num{width:min(calc(var(--s,1)*clamp(30px,min(4.4vw,5.8vh),64px)),6.4vh);height:min(calc(var(--s,1)*clamp(30px,min(4.4vw,5.8vh),64px)),6.4vh);font-size:min(calc(var(--s,1)*clamp(16px,min(2.1vw,2.7vh),30px)),3vh)}
+  .yai-cover-text{font-size:min(calc(var(--s,1)*clamp(17px,min(3.1vw,3.8vh),44px)),3.95vh);line-height:1.2}
+  .yai-cover-point-tr{max-width:17.6em;color:#dbe3f5;font-size:min(calc(var(--s,1)*clamp(12px,min(1.7vw,2vh),23px)),2.15vh)}
+}
+/* The buttons share the first row with www.yaikh.com, and the titles get the
+   full width under them instead of a squeezed four-line stack. */
+@media (min-width:768px){
+  .yai-cover-mark{max-width:11.5vh;max-height:11.5vh}
+  .yai-cover-tools{position:absolute;top:0;right:0;flex-wrap:nowrap}
+  .yai-cover-topline{margin-bottom:.2em}
+  .yai-cover-site{flex:0 0 100%;line-height:44px}
+  .yai-cover-title{font-size:min(calc(var(--s,1)*min(3.3vw,5.4vh,52px)),3.3vw,6.2vh)}
+  .yai-cover-title-km,.yai-cover-title-zh{font-size:min(calc(var(--s,1)*clamp(13px,min(1.85vw,3vh),31px)),3.4vh)}
+}
