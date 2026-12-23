@@ -1,10 +1,11 @@
-/* YHR → HR Compliance Hub (Gamini 2026-12-23). PROTOTYPE with clearly marked SAMPLE data — demo factory
- * TEST FACTORY CO LTD, fake people, no real law / Prakas number / official deadline.
+/* YHR → HR Compliance Hub (Gamini 2026-12-23). PROTOTYPE, demo factory TEST FACTORY CO LTD. Deadlines and expiry rows are
+ * clearly marked SAMPLE data with fake people. Legal Documents are real public documents (yaikh-com/lib/hr-legal-docs.json).
  *
  *   1 Ministry Links     — FWCMS · LACMS · SICMS, plain links that open the official site in a new tab
  *                          (nothing here calls or automates those portals).
- *   2 Legal Documents    — title, number, date, system; search, filter by system, upload (PDF · DOCX · XLSX · JPG · PNG ≤ 10 MB),
- *                          View / Download.
+ *   2 Legal Documents    — Khmer + English title, type, number, date, system, topic, summary, legal status, source check;
+ *                          search (Khmer or English), filters for system / type / topic / status. View opens the source link,
+ *                          Download shows only when there is a real file. HR can upload missing documents (≤ 10 MB).
  *   3 Deadline Calendar  — add / edit / delete, days remaining; amber = due within 30 days, red = overdue; month view + list.
  *   4 Expiry Tracker     — passport / visa / work permit / contract expiry, alerts at 90 / 60 / 30 days and expired.
  *
@@ -24,6 +25,21 @@ import { Modal, askHrPa } from "./hr-ui";
 const API = "/api/hr-compliance-hub";
 const FILE_API = "/api/hr-compliance-hub/file";
 const SYSTEMS = ["FWCMS", "LACMS", "SICMS", "Internal", "Other"];
+/* Legal Documents: the values must match LAW_TYPES / LAW_STATUS / SYSTEMS in the API route. */
+const DOC_SYSTEMS = ["FWCMS", "LACMS", "SICMS", "General", "Internal", "Other"];
+const LAW_TYPES = ["Law", "Sub-Decree", "Prakas", "Joint Prakas", "Decision", "Circular", "Instruction", "Notice", "Guideline", "Letter", "Internal document", "Other"];
+const LAW_TOPICS = ["Labour Law", "Foreign workers", "Work permit and employment card", "Foreign worker quota", "Enterprise opening and closing", "Employee declaration and labour book",
+  "Employment contracts", "Payroll and wages", "Internal rules", "Working hours and overtime", "Public holidays", "Suspension of contracts", "Shop stewards", "Health check",
+  "Labour inspection", "Self-declaration", "Fines", "Online services and fees", "Other"];
+const LAW_STATUS = {
+  in_force: { label: "In force", chip: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  amended: { label: "Amended", chip: "bg-sky-50 text-sky-700 border-sky-200" },
+  replaced: { label: "Replaced", chip: "bg-rose-50 text-rose-700 border-rose-200" },
+  not_checked: { label: "Not checked", chip: "bg-slate-50 text-slate-600 border-slate-200" },
+};
+const KM_DIGITS = "០១២៣៤៥៦៧៨៩";
+/** Same text for "លេខ១១០/២៥" and "110/25"; ignores the invisible spaces that Khmer pages put between words. */
+const forSearch = (x) => String(x || "").replace(/[\u200b\u200c\u200d]/g, "").replace(/[០-៩]/g, (d) => KM_DIGITS.indexOf(d)).replace(/ស្ត/g, "ស្ដ").toLowerCase();
 const DOC_TYPES = [["passport", "Passport"], ["visa", "Visa"], ["work_permit", "Work permit"], ["contract", "Contract"]];
 const DOC_TYPE_LABEL = Object.fromEntries(DOC_TYPES);
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -46,6 +62,7 @@ const SYS_CHIP = {
   FWCMS: "bg-pink-50 text-pink-700 border-pink-200",
   LACMS: "bg-sky-50 text-sky-700 border-sky-200",
   SICMS: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  General: "bg-indigo-50 text-indigo-700 border-indigo-200",
   Internal: "bg-slate-50 text-slate-700 border-slate-200",
   Other: "bg-violet-50 text-violet-700 border-violet-200",
 };
@@ -162,7 +179,7 @@ export default function HrComplianceHub({ onBack }) {
     return j.item;
   };
   const del = async (rec, what) => {
-    if (!window.confirm(`Delete this ${what}?\n\n${rec.title || rec.employee_name || ""}`)) return;
+    if (!window.confirm(`Delete this ${what}?\n\n${rec.title || rec.title_km || rec.employee_name || ""}`)) return;
     const r = await fetch(`${API}?id=${encodeURIComponent(rec.id)}`, { method: "DELETE" });
     const j = await r.json().catch(() => ({}));
     if (!j?.ok) { setToast(j?.error || "Could not delete. Try again."); return; }
@@ -170,13 +187,13 @@ export default function HrComplianceHub({ onBack }) {
     setToast("Deleted.");
   };
   const reset = async () => {
-    if (!window.confirm("Reset the demo?\n\nAll records go back to the sample data. Your changes and uploaded files are removed (a backup copy is kept).")) return;
+    if (!window.confirm("Reset the demo?\n\nThe legal documents go back to the checked list, and the deadlines and expiry records go back to the sample data. Your changes and uploaded files are removed (a backup copy of the records is kept).")) return;
     setBusy(true);
     try {
       const j = await fetch(API, json("POST", { action: "reset" })).then((r) => r.json());
       if (!j?.ok) throw new Error(j?.error || "");
       setData((d) => ({ ...d, items: j.items }));
-      setToast("Demo reset to the sample data.");
+      setToast("Demo reset.");
     } catch (e) { setToast(`Could not reset. ${e.message || ""}`); }
     setBusy(false);
   };
@@ -222,7 +239,7 @@ export default function HrComplianceHub({ onBack }) {
         </div>
 
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          This page is a prototype. All records below are sample data with made-up names. They are not real laws, Prakas numbers or official deadlines.
+          This page is a prototype. The legal documents are real public documents. The deadlines and the expiry tracker are sample data with made-up names, not official deadlines.
         </div>
 
         {err && <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 flex items-center gap-2"><AlertTriangle size={16} /> <span>{err}</span> <button onClick={load} className="ml-auto underline font-bold">Try again</button></div>}
@@ -275,7 +292,7 @@ export default function HrComplianceHub({ onBack }) {
         {data && <Deadlines deadlines={deadlines} today={today} save={save} del={del} showKm={showKm} setToast={setToast} />}
         {data && <ExpiryTracker expiries={expiries} save={save} del={del} showKm={showKm} setToast={setToast} />}
 
-        <p className="text-[11px] text-slate-400 text-center pb-6">Prototype · TEST FACTORY CO LTD · sample data only</p>
+        <p className="text-[11px] text-slate-400 text-center pb-6">Prototype · TEST FACTORY CO LTD</p>
       </div>
       {toast && (
         <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[250] rounded-xl bg-slate-900 text-white text-sm font-bold px-4 py-2 shadow-xl" role="status">{toast}</div>
@@ -295,52 +312,133 @@ function SummaryCard({ n, label, tone, onClick }) {
 
 /* --------------------------------------------------------------- 2 Legal Documents --------------------------------------------------------------- */
 
+const FIRST_ROWS = 10;
+const smallBtn = btnGhost.replace("px-3 py-2", "px-2.5 py-1.5");
+
+/** View = the source link (or HR's uploaded file). Download = only when there is a real file. */
+const viewUrl = (d) => (d.file_id ? `${FILE_API}?id=${encodeURIComponent(d.file_id)}` : d.source_url || "");
+const downloadUrl = (d) => (d.file_id ? `${FILE_API}?id=${encodeURIComponent(d.file_id)}&dl=1` : d.file_url || "");
+
+function DocTitle({ d }) {
+  return (
+    <div className="min-w-0">
+      {d.title_km && <div className="font-bold text-slate-800 leading-relaxed" lang="km" data-no-i18n>{d.title_km}</div>}
+      {d.title && (
+        <div className={d.title_km ? "text-[13px] text-slate-600 leading-snug" : "font-bold text-slate-800"}>
+          <span data-no-i18n>{d.title}</span>
+          {d.title_unofficial && <span className="ml-1.5 inline-block text-[10px] font-bold text-slate-400 whitespace-nowrap">(<span>Unofficial translation</span>)</span>}
+        </div>
+      )}
+      {!d.title_km && <div className="text-[11px] text-amber-700">No Khmer title yet</div>}
+    </div>
+  );
+}
+
+function DocInfo({ d }) {
+  const hr = d.origin === "hr";
+  return (
+    <div className="mt-1 space-y-0.5 text-xs text-slate-500 leading-snug">
+      {d.summary && <p className="text-slate-600" data-no-i18n>{d.summary}</p>}
+      {d.status_note && <p data-no-i18n>{d.status_note}</p>}
+      {d.note && <p className={d.confirm === "check" ? "text-amber-800" : ""}><span>Note</span>: <span data-no-i18n>{d.note}</span></p>}
+      <p className="text-[11px] text-slate-400">
+        {hr && <><span className="font-bold text-lime-700">Added by HR</span> · </>}
+        {(d.source_name || d.source_url) && <><span>Source</span>: <span data-no-i18n className="break-words">{d.source_name || d.source_url.replace(/^https?:\/\//, "").split("/")[0]}</span></>}
+        {d.checked && <> · <span>Date checked</span>: <span>{fmt(d.checked)}</span></>}
+        {d.file_note && <> · <span>File</span>: <span data-no-i18n>{d.file_note}</span></>}
+        {d.file_name && <> · <span data-no-i18n>{d.file_name}</span></>}
+      </p>
+    </div>
+  );
+}
+
+function DocChips({ d }) {
+  const st = LAW_STATUS[d.status] || LAW_STATUS.not_checked;
+  const ok = d.confirm === "official";
+  return (
+    <>
+      <Chip cls={st.chip}><span>{st.label}</span></Chip>
+      <Chip cls={ok ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-amber-100 text-amber-800 border-amber-300"}>
+        {ok ? <CheckCircle2 size={12} /> : <AlertTriangle size={12} />} <span>{ok ? "Official source" : "Needs checking"}</span>
+      </Chip>
+    </>
+  );
+}
+
 function LegalDocuments({ docs, save, del, showKm, setToast }) {
   const [q, setQ] = useState("");
-  const [sys, setSys] = useState("");
+  const [f, setF] = useState({ system: "", type: "", topic: "", status: "" });
+  const [all, setAll] = useState(false);
   const [form, setForm] = useState(null); // null = closed; {} = new
-  const [view, setView] = useState(null); // sample doc without a file
-  const shown = docs.filter((d) => (!sys || d.system === sys) && (!q || `${d.title} ${d.number} ${d.system}`.toLowerCase().includes(q.toLowerCase())));
-  const open = (d, dl) => {
-    if (!d.file_id) { setView(d); return; }
-    window.open(`${FILE_API}?id=${encodeURIComponent(d.file_id)}${dl ? "&dl=1" : ""}`, "_blank", "noopener");
-  };
+  const words = forSearch(q).split(/\s+/).filter(Boolean);
+  const shown = docs.filter((d) => {
+    if ((f.system && d.system !== f.system) || (f.type && (d.type || "Other") !== f.type) || (f.topic && (d.topic || "Other") !== f.topic) || (f.status && (d.status || "not_checked") !== f.status)) return false;
+    if (!words.length) return true;
+    const hay = forSearch([d.title_km, d.title, d.number, d.type, d.system, d.topic, d.summary].join(" "));
+    return words.every((w) => hay.includes(w));
+  });
+  const rows = all ? shown : shown.slice(0, FIRST_ROWS);
+  const used = (key, order, dflt) => order.filter((v) => docs.some((d) => (d[key] || dflt) === v));
+  const filters = [
+    ["system", "Filter by system", "All systems", used("system", DOC_SYSTEMS, "Other").map((v) => [v, v])],
+    ["type", "Filter by type", "All types", used("type", LAW_TYPES, "Other").map((v) => [v, v])],
+    ["topic", "Filter by topic", "All topics", used("topic", LAW_TOPICS, "Other").map((v) => [v, v])],
+    ["status", "Filter by status", "All statuses", Object.entries(LAW_STATUS).map(([v, x]) => [v, x.label])],
+  ];
+  const filtered = q || Object.values(f).some(Boolean);
+  const clear = () => { setQ(""); setF({ system: "", type: "", topic: "", status: "" }); };
+  const actions = (d) => (
+    <>
+      {viewUrl(d) && <a href={viewUrl(d)} target="_blank" rel="noopener noreferrer" className={smallBtn}><Eye size={14} /> <span>View</span></a>}
+      {downloadUrl(d) && <a href={downloadUrl(d)} target="_blank" rel="noopener noreferrer" className={smallBtn}><Download size={14} /> <span>Download</span></a>}
+      {d.origin === "hr" && (
+        <>
+          <button onClick={() => setForm(d)} className={iconBtn} title="Edit" aria-label="Edit"><Pencil size={14} /></button>
+          <button onClick={() => del(d, "document")} className={iconBtn} title="Delete" aria-label="Delete"><Trash2 size={14} /></button>
+        </>
+      )}
+    </>
+  );
   return (
     <Section id="hch-docs" icon={FileText} title="2. Legal Documents" km="ឯកសារច្បាប់" showKm={showKm}
-      sub="Keep the company's legal papers here: ministry letters, receipts, policies and contract templates."
+      sub="Cambodian labour laws, Prakas, notices and guides for FWCMS, LACMS and SICMS. Upload a document if one is missing."
       right={<button onClick={() => setForm({})} className={btnMain}><Upload size={15} /> <span>Upload document</span></button>}>
-      <div className="flex flex-col sm:flex-row gap-2 mb-3">
-        <div className="relative flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title or number" className={`${inp} pl-9`} />
-        </div>
-        <select value={sys} onChange={(e) => setSys(e.target.value)} className={`${inp} sm:w-52`} aria-label="Filter by system">
-          <option value="">All systems</option>
-          {SYSTEMS.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
+      <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        This list is not complete and is not legal advice. Check with the Ministry of Labour before you use a document.
+      </p>
+      <div className="relative mb-2">
+        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search in Khmer or English, or by number" className={`${inp} pl-9`} />
+      </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
+        {filters.map(([key, aria, any, opts]) => (
+          <select key={key} value={f[key]} onChange={(e) => setF((x) => ({ ...x, [key]: e.target.value }))} className={inp} aria-label={aria}>
+            <option value="">{any}</option>
+            {opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        ))}
+      </div>
+      <div className="flex items-center gap-2 mb-3 text-xs text-slate-500">
+        <span><b>{shown.length}</b> / <b>{docs.length}</b> <span>documents</span></span>
+        {filtered && <button onClick={clear} className="font-bold text-blue-600 underline">Clear filters</button>}
       </div>
 
       {/* Desktop table */}
       <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs font-black uppercase tracking-wide text-slate-500">
-            <tr><th className="px-3 py-2">Title</th><th className="px-3 py-2">Document number</th><th className="px-3 py-2">Date</th><th className="px-3 py-2">System</th><th className="px-3 py-2 text-right">Actions</th></tr>
+            <tr><th className="px-3 py-2">Title</th><th className="px-3 py-2">Type and number</th><th className="px-3 py-2">Date issued</th><th className="px-3 py-2">System</th><th className="px-3 py-2">Topic</th><th className="px-3 py-2">Status</th><th className="px-3 py-2 text-right">Actions</th></tr>
           </thead>
           <tbody>
-            {shown.map((d) => (
-              <tr key={d.id} className="border-t border-slate-100 hover:bg-slate-50/60">
-                <td className="px-3 py-2"><div className="flex items-center gap-2 font-bold text-slate-800">{d.title}{d.sample && <SampleBadge />}</div>{d.file_name && <div className="text-[11px] text-slate-400" data-no-i18n>{d.file_name}</div>}</td>
-                <td className="px-3 py-2 font-mono text-xs text-slate-600" data-no-i18n>{d.number || "—"}</td>
-                <td className="px-3 py-2 whitespace-nowrap text-slate-700">{fmt(d.date)}</td>
-                <td className="px-3 py-2"><Chip cls={SYS_CHIP[d.system] || SYS_CHIP.Other}>{d.system}</Chip></td>
-                <td className="px-3 py-2">
-                  <div className="flex justify-end gap-1.5">
-                    <button onClick={() => open(d, false)} className={btnGhost.replace("px-3 py-2", "px-2.5 py-1.5")}><Eye size={14} /> <span>View</span></button>
-                    <button onClick={() => open(d, true)} className={btnGhost.replace("px-3 py-2", "px-2.5 py-1.5")}><Download size={14} /> <span>Download</span></button>
-                    <button onClick={() => setForm(d)} className={iconBtn} title="Edit" aria-label="Edit"><Pencil size={14} /></button>
-                    <button onClick={() => del(d, "document")} className={iconBtn} title="Delete" aria-label="Delete"><Trash2 size={14} /></button>
-                  </div>
-                </td>
+            {rows.map((d) => (
+              <tr key={d.id} className="border-t border-slate-100 hover:bg-slate-50/60 align-top">
+                <td className="px-3 py-3 min-w-[300px]"><DocTitle d={d} /><DocInfo d={d} /></td>
+                <td className="px-3 py-3"><div className="font-bold text-slate-700">{d.type || "Other"}</div><div className="font-mono text-xs text-slate-600 whitespace-nowrap" data-no-i18n>{d.number || "—"}</div></td>
+                <td className="px-3 py-3 whitespace-nowrap text-slate-700">{fmt(d.date)}</td>
+                <td className="px-3 py-3"><Chip cls={SYS_CHIP[d.system] || SYS_CHIP.Other}>{d.system}</Chip></td>
+                <td className="px-3 py-3 text-xs text-slate-700 min-w-[110px]">{d.topic || "Other"}</td>
+                <td className="px-3 py-3"><div className="flex flex-col items-start gap-1"><DocChips d={d} /></div></td>
+                <td className="px-3 py-3"><div className="flex flex-col xl:flex-row items-stretch justify-end gap-1.5">{actions(d)}</div></td>
               </tr>
             ))}
           </tbody>
@@ -348,62 +446,57 @@ function LegalDocuments({ docs, save, del, showKm, setToast }) {
       </div>
       {/* Phone cards */}
       <div className="md:hidden space-y-2">
-        {shown.map((d) => (
+        {rows.map((d) => (
           <div key={d.id} className="rounded-xl border border-slate-200 p-3">
-            <div className="flex items-start gap-2">
-              <div className="font-bold text-slate-800 flex-1 min-w-0">{d.title}</div>
-              {d.sample && <SampleBadge />}
+            <DocTitle d={d} />
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5 text-xs text-slate-600">
+              <span className="font-bold">{d.type || "Other"}</span>{d.number && <span className="font-mono" data-no-i18n>{d.number}</span>}<span>·</span><span>{fmt(d.date)}</span>
             </div>
-            <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-600">
-              <span className="font-mono" data-no-i18n>{d.number || "—"}</span><span>·</span><span>{fmt(d.date)}</span>
-              <Chip cls={SYS_CHIP[d.system] || SYS_CHIP.Other}>{d.system}</Chip>
+            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+              <Chip cls={SYS_CHIP[d.system] || SYS_CHIP.Other}>{d.system}</Chip><DocChips d={d} />
             </div>
-            <div className="grid grid-cols-4 gap-1.5 mt-2">
-              <button onClick={() => open(d, false)} className={`${btnGhost} col-span-2 py-1.5`}><Eye size={14} /> <span>View</span></button>
-              <button onClick={() => open(d, true)} className={`${btnGhost} py-1.5 px-2`} aria-label="Download"><Download size={14} /></button>
-              <div className="flex gap-1.5">
-                <button onClick={() => setForm(d)} className={`${iconBtn} flex-1`} aria-label="Edit"><Pencil size={14} /></button>
-                <button onClick={() => del(d, "document")} className={`${iconBtn} flex-1`} aria-label="Delete"><Trash2 size={14} /></button>
-              </div>
-            </div>
+            <div className="mt-1 text-xs text-slate-600"><span>Topic</span>: <span>{d.topic || "Other"}</span></div>
+            <DocInfo d={d} />
+            <div className="flex flex-wrap gap-1.5 mt-2">{actions(d)}</div>
           </div>
         ))}
       </div>
       {!shown.length && <div className="text-sm text-slate-500 py-6 text-center">No documents match. Clear the search or the filter.</div>}
+      {shown.length > FIRST_ROWS && (
+        <div className="text-center mt-3">
+          <button onClick={() => setAll((x) => !x)} className={btnGhost}>{all ? <span>Show fewer</span> : <><span>Show all</span> <span>({shown.length})</span></>}</button>
+        </div>
+      )}
 
       {form && <DocForm doc={form} onClose={() => setForm(null)} save={save} setToast={setToast} />}
-      {view && (
-        <Modal title={view.title} sub={view.number} onClose={() => setView(null)}
-          footer={<button onClick={() => { setForm(view); setView(null); }} className={btnMain}><Upload size={15} /> <span>Attach the real file</span></button>}>
-          <div className="p-4 space-y-2 text-sm text-slate-700">
-            <div className="flex items-center gap-2"><SampleBadge /> <span className="font-bold">This is a sample entry. No file is attached.</span></div>
-            <p>Upload the real document to replace it. You can open it here afterwards.</p>
-          </div>
-        </Modal>
-      )}
     </Section>
   );
 }
 
 function DocForm({ doc, onClose, save, setToast }) {
   const editing = !!doc.id;
-  const [f, setF] = useState({ title: doc.title || "", number: doc.number || "", date: doc.date || "", system: doc.system || "", note: doc.note || "" });
+  const [f, setF] = useState({
+    title_km: doc.title_km || "", title: doc.title || "", title_unofficial: !!doc.title_unofficial, type: doc.type || "", number: doc.number || "", date: doc.date || "", system: doc.system || "",
+    topic: doc.topic || "", summary: doc.summary || "", status: doc.status || "not_checked", source_url: doc.source_url || "", confirm: doc.confirm || "check", checked: doc.checked || "", note: doc.note || "",
+  });
   const [file, setFile] = useState(null);
   const [errs, setErrs] = useState({});
   const [busy, setBusy] = useState(false);
-  const set = (k) => (e) => { setF((x) => ({ ...x, [k]: e.target.value })); setErrs((x) => ({ ...x, [k]: "" })); };
+  const set = (k) => (e) => { const v = e.target.type === "checkbox" ? e.target.checked : e.target.value; setF((x) => ({ ...x, [k]: v })); setErrs((x) => ({ ...x, [k]: "" })); };
   const submit = async (e) => {
     e.preventDefault();
     const er = {};
-    if (!f.title.trim()) er.title = "Enter the document title.";
+    if (!f.title.trim() && !f.title_km.trim()) er.title_km = "Enter the document title.";
+    if (!f.type) er.type = "Pick the document type.";
     if (!f.date) er.date = "Pick the document date.";
     if (!f.system) er.system = "Pick the system.";
+    if (f.source_url && !/^https?:\/\/\S+$/i.test(f.source_url.trim())) er.source_url = "Enter a full web address that starts with https://";
     if (!editing && !file) er.file = "Choose the file to upload.";
     if (file && file.size > 10 * 1024 * 1024) er.file = "Use a file no larger than 10 MB.";
     if (Object.keys(er).length) { setErrs(er); return; }
     setBusy(true);
     try {
-      const payload = { kind: "doc", ...f };
+      const payload = { kind: "doc", ...f, source_url: f.source_url.trim() };
       if (file) {
         const fd = new FormData(); fd.append("file", file);
         const up = await fetch(FILE_API, { method: "POST", body: fd }).then((r) => r.json()).catch(() => null);
@@ -416,6 +509,12 @@ function DocForm({ doc, onClose, save, setToast }) {
     } catch (x) { setErrs({ form: x.message }); }
     setBusy(false);
   };
+  const pick = (k, opts) => (
+    <select value={f[k]} onChange={set(k)} className={inp}>
+      <option value="">Pick one</option>
+      {opts.map((s) => <option key={s} value={s}>{s}</option>)}
+    </select>
+  );
   return (
     <Modal title={editing ? "Edit document" : "Upload document"} sub="PDF, Word, Excel, JPG or PNG · up to 10 MB" onClose={onClose}
       footer={<>
@@ -423,18 +522,28 @@ function DocForm({ doc, onClose, save, setToast }) {
         <button onClick={submit} disabled={busy} className={btnMain}><Upload size={15} /> <span>{busy ? "Saving…" : editing ? "Save" : "Upload"}</span></button>
       </>}>
       <form onSubmit={submit} className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="sm:col-span-2"><Field label="Title" error={errs.title}><input value={f.title} onChange={set("title")} className={inp} placeholder="Example: Work permit receipt – March batch" /></Field></div>
+        <div className="sm:col-span-2"><Field label="Khmer title" error={errs.title_km}><input value={f.title_km} onChange={set("title_km")} className={inp} lang="km" /></Field></div>
+        <div className="sm:col-span-2">
+          <Field label="English title"><input value={f.title} onChange={set("title")} className={inp} /></Field>
+          <label className="mt-1.5 flex items-center gap-2 text-xs text-slate-600"><input type="checkbox" checked={f.title_unofficial} onChange={set("title_unofficial")} /> <span>The English title is an unofficial translation</span></label>
+        </div>
+        <Field label="Type" error={errs.type}>{pick("type", LAW_TYPES)}</Field>
         <Field label="Document number"><input value={f.number} onChange={set("number")} className={inp} placeholder="Example: REF-0123" /></Field>
-        <Field label="Date" error={errs.date}><input type="date" value={f.date} onChange={set("date")} className={inp} /></Field>
-        <Field label="System" error={errs.system}>
-          <select value={f.system} onChange={set("system")} className={inp}>
-            <option value="">Pick one</option>
-            {SYSTEMS.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
+        <Field label="Date issued" error={errs.date}><input type="date" value={f.date} onChange={set("date")} className={inp} /></Field>
+        <Field label="System" error={errs.system}>{pick("system", DOC_SYSTEMS)}</Field>
+        <Field label="Topic">{pick("topic", LAW_TOPICS)}</Field>
+        <Field label="Status">
+          <select value={f.status} onChange={set("status")} className={inp}>{Object.entries(LAW_STATUS).map(([v, x]) => <option key={v} value={v}>{x.label}</option>)}</select>
         </Field>
-        <Field label={editing ? "Replace file (optional)" : "File"} error={errs.file}>
+        <div className="sm:col-span-2"><Field label="Short summary (optional)"><textarea rows={2} value={f.summary} onChange={set("summary")} className={inp} /></Field></div>
+        <div className="sm:col-span-2"><Field label="Source link (optional)" error={errs.source_url}><input value={f.source_url} onChange={set("source_url")} className={inp} placeholder="https://" inputMode="url" /></Field></div>
+        <Field label="Source check">
+          <select value={f.confirm} onChange={set("confirm")} className={inp}><option value="check">Needs checking</option><option value="official">Official source</option></select>
+        </Field>
+        <Field label="Date checked (optional)"><input type="date" value={f.checked} onChange={set("checked")} className={inp} /></Field>
+        <div className="sm:col-span-2"><Field label={editing ? "Replace file (optional)" : "File"} error={errs.file}>
           <input type="file" accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png" onChange={(e) => { setFile(e.target.files?.[0] || null); setErrs((x) => ({ ...x, file: "" })); }} className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-lime-100 file:px-3 file:py-2 file:text-sm file:font-bold file:text-lime-800" />
-        </Field>
+        </Field></div>
         <div className="sm:col-span-2"><Field label="Note (optional)"><input value={f.note} onChange={set("note")} className={inp} /></Field></div>
         {errs.form && <div className="sm:col-span-2 text-sm text-rose-600">{errs.form}</div>}
       </form>

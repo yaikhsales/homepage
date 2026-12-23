@@ -1,7 +1,9 @@
 # HR Compliance Hub: developer notes
 
 **Status:** prototype, live at yaikh.com/experience/dashboard/hr-compliance-hub (tile: YHR, after Visa and Work Permit; the separate FWCMS and LACMS tiles were removed on 23 Dec 2026).
-**Data:** sample data only, with fake names and "SAMPLE-…" numbers. It contains no real laws, Prakas numbers or official deadlines.
+**Data:**
+- **Legal Documents:** real public documents since 23 Dec 2026. The list is not complete and is not legal advice. What is missing or not confirmed: [hr-legal-documents-open-items.md](hr-legal-documents-open-items.md).
+- **Deadlines and Expiry Tracker:** sample data only, with fake names. No official deadlines.
 
 This note lists what a developer must do to connect the page to the real YHR system and keep real data safely.
 
@@ -16,8 +18,9 @@ This note lists what a developer must do to connect the page to the real YHR sys
 | Route | `App.js` → `/dashboard/hr-compliance-hub` |
 | Records API | `yaikh-com/app/api/hr-compliance-hub/route.ts`: GET / POST / PATCH / DELETE, plus POST `{action:"reset"}` |
 | File API | `yaikh-com/app/api/hr-compliance-hub/file/route.ts`: upload / view / `?dl=1` download (GridFS bucket `hr_compliance_files`, 10 MB, PDF/DOCX/XLSX/JPG/PNG) |
+| Legal documents list | `yaikh-com/lib/hr-legal-docs.json` (source links, status, source check, date checked) |
 | Store | Mongo collection `hr_compliance_hub` (one collection, `kind` = `doc`, `deadline` or `expiry`); reset backups go to `hr_compliance_hub_backups` |
-| HR PA | `chatbot/HR-PA/hr-skills.js` → `complianceHubSkill`, which answers "what's due / overdue / expiring" from the same API |
+| HR PA | `chatbot/HR-PA/hr-skills.js` → `complianceHubSkill`, which answers "what's due / overdue / expiring" from the same API; `chatbot/HR-PA/legal-docs-skill.js` answers "find the Prakas on …" from the list only and never sends law answers to the AI model |
 | Translations | `translate/siteTranslationsHCH.json` (EN → km, zh, vi, tl, ms) |
 
 Alert rules are in the page (`deadlineState`, `expiryLevel`):
@@ -25,6 +28,12 @@ Alert rules are in the page (`deadlineState`, `expiryLevel`):
 - **Expiry:** expired, then within 30, 60 and 90 days.
 
 "Today" means Asia/Phnom_Penh.
+
+**Updating the legal documents list**
+1. Open the source yourself, then edit `yaikh-com/lib/hr-legal-docs.json`. Use `confirm: "official"` only for a government source, and `status` other than `not_checked` only when a source says so.
+2. Set `checked` to the day you opened the source.
+3. Raise `SEED_VERSION` in `route.ts`. The next page load backs up all records to `hr_compliance_hub_backups`, then refreshes only the list.
+4. Documents added by HR (`origin: "hr"`), deadlines and expiry rows are not touched. The list itself (`origin: "research"`) is read-only on the page and in the API.
 
 ---
 
@@ -81,7 +90,7 @@ Alert rules are in the page (`deadlineState`, `expiryLevel`):
 - Add a "History" view for each record.
 
 ### g. Replace the sample data
-- Every seeded record has `sample: true`, and the page shows a "Sample data" badge.
+- Every seeded deadline and expiry record has `sample: true`, and the page shows a "Sample data" badge.
 - To go live:
   1. turn off the seed (`SEED_VERSION` / `__meta` in route.ts);
   2. delete the `sample: true` rows, after taking a backup;

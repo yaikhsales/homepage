@@ -11,6 +11,7 @@
 import { loadMonth, buildLines, totalsOf, byDept, placeOf, API_RUNS, ymLabel } from "../../salary-bill/payroll-lines";
 import { getPaPageContext } from "../page-context";
 import { routeSkill, SKILL_HELP } from "./hr-skills";
+import { isLawQuestion, lawListError } from "./legal-docs-skill";
 import { langOf6, openLink, localizeLabels } from "../pa-skill-kit";
 
 // every read capped at 8 s: one slow API must never leave the PA on "Still thinking" (2026-12-22)
@@ -459,6 +460,9 @@ export async function hrPaAnswer(message, history = [], uiLang = "en") {
   let exact = null; let link = "";
   // 1. The skill layer: every YHR / Salary Bill function, with filters (department, line, contract type, month, person).
   const sk = await Promise.race([routeSkill(raw, { page }).catch(() => null), new Promise((r) => setTimeout(() => r(null), 9000))]); // never a long "Still thinking"
+  // Law answers are ready in the asker's language and never go to the M4, so no law can come from the model's memory.
+  if (sk?.final) return { text: `${sk.text}${sk.link || ""}`, source: "records" };
+  if (!sk && isLawQuestion(raw)) return { text: `📜 ${lawListError(raw)}`, source: "records" };
   if (sk?.defer && sk.person) { person = sk.person; exact = await personPay(d, t, ym, person); link = openLink(`/my-payslip?emp=${person.no}&m=${ym}`, `${person.name_en}'s payslip`); }
   else if (sk?.text) { exact = sk.text; link = sk.link || ""; }
   // 2. The original exact answers (payroll calc, TOS, incentive, gate, leave, visas, training, permits, fire drill…).

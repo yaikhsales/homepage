@@ -1351,6 +1351,8 @@ const PhoneFrame = ({
         let html = processedText
             // "Open →" deep links from the PA skills: [label](/experience/dashboard/…) — in-app only (click handled below)
             .replace(/\[([^\]]+)\]\((\/experience\/[^)\s"']+)\)/g, '<a href="$2" data-pa-link="1" class="inline-flex items-center mt-1 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold no-underline border border-indigo-200 hover:bg-indigo-100">$1</a>')
+            // Source links of the HR Legal Documents list: official ministry sites and Open Development only, in a new tab
+            .replace(/\[([^\]]+)\]\((https:\/\/(?:(?:www|fwcms|lacms|sicms)\.)?mlvt\.gov\.kh\/[^)\s"'<>]*|https:\/\/data\.opendevelopment(?:cambodia|mekong)\.net\/[^)\s"'<>]*)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 underline">$1</a>')
             // Bold text
             .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold">$1</strong>')
             // Italic text (but not if it's part of bold)

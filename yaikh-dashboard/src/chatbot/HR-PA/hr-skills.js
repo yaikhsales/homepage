@@ -13,6 +13,7 @@
  * Demo only: TEST FACTORY CO LTD, fake people. No outside AI is called from here.
  */
 import { getJ, ppToday, addDays, daysBetween, ymName, dShort, usd, usd0, pct, list, countBy, topCounts, maskId, openLink, monthIn, lineOf, weekStart } from "../pa-skill-kit";
+import { isLawQuestion, legalDocsSkill } from "./legal-docs-skill";
 
 /* ---------------- the viewer (demo has no login: HR by default; "view as worker" for self-service) ---------------- */
 export const DEMO_ME = "EMP-2026-0002"; // Long Sophal — the same default as Payslip and My Resignation
@@ -352,7 +353,7 @@ async function benefitSkill(c, p) {
   return { text, fn: "Benefit Profile", link: openLink("/benefit-profile", "Benefit Profile") };
 }
 
-/* HR Compliance Hub (prototype, sample data): deadlines due / overdue and document expiries at 90 / 60 / 30 days. */
+/* HR Compliance Hub (prototype; these two sections are sample data): deadlines due / overdue and document expiries at 90 / 60 / 30 days. */
 async function complianceHubSkill(c) {
   const j = await getJ("/api/hr-compliance-hub");
   if (!j?.ok) return null;
@@ -367,7 +368,7 @@ async function complianceHubSkill(c) {
     list([...over, ...soon].map((d) => `• ${d.title} · ${d.system} · ${dShort(d.due)} · ${d.n < 0 ? `${-d.n} days overdue` : `${d.n} days left`}`), 6) +
     `\n\nDocument expiry: ${expired.length} expired · ${in90.length} within 90 days\n` +
     list([...expired, ...in90].map((e) => `• ${e.employee_name} · ${TYPE[e.doc_type] || e.doc_type} · ${dShort(e.expiry)} · ${e.n < 0 ? `expired ${-e.n} days ago` : `${e.n} days left`}`), 8) +
-    `\n\n(Prototype: sample records, not real laws or official deadlines.)`;
+    `\n\n(Prototype: sample deadlines and expiry records, not official deadlines. For laws, ask "find the Prakas on …".)`;
   return { text, fn: "HR Compliance Hub", link: openLink("/hr-compliance-hub", "HR Compliance Hub") };
 }
 
@@ -530,6 +531,8 @@ export async function routeSkill(raw, ctx = {}) {
   }
   if (/(view|switch|act|log ?in|sign in) (user )?(as|to) (a |an )?(worker|employee|staff)|worker view/.test(t)) { setRole("worker"); const meP = (await wfAll()).find((p) => p.no === v.me); return { text: `👷 Viewing as a worker (**${meP?.name_en || v.me}**). I now show only your own payslip, leave, attendance, contract and benefits. Say "view as HR" to switch back.`, fn: "Role", skill: "role" }; }
   if (/(view|switch|act|log ?in|sign in) (user )?(as|to) (a |an )?(hr|gm|manager|admin)|hr view/.test(t)) { setRole("hr"); return { text: "🧑‍💼 Viewing as HR / GM — every person and department is visible.", fn: "Role", skill: "role" }; }
+  // Laws: only from the checked list, for every role (the documents are public). Never from the model.
+  if (isLawQuestion(raw)) return { ...(await legalDocsSkill(raw)), skill: "legal-docs" };
   const c = { t, raw, today, dept: deptOf(t), line: lineOf(t), kind: kindOf(t), month: monthIn(t, today), page: ctx.page };
   const named = await personIn(raw);
   const worker = v.role === "worker";
@@ -584,4 +587,4 @@ export async function routeSkill(raw, ctx = {}) {
   return null;
 }
 
-export const SKILL_HELP = "I answer from every HR function: headcount, a person's profile, contracts (Probation / Intern / FDC / UDC), resignations, recruitment, ID cards, NSSF, attendance (late / early / absent by line), the review center, OT, leave and balances, training gaps, evaluations, benefits by contract type, visas, FWCMS / LACMS, payroll, payroll bills, incentive, permits, resign payments, TOS, HR reports (turnover), the HR Calendar and shifts, and the HR Compliance Hub (deadlines, document expiry).";
+export const SKILL_HELP = "I answer from every HR function: headcount, a person's profile, contracts (Probation / Intern / FDC / UDC), resignations, recruitment, ID cards, NSSF, attendance (late / early / absent by line), the review center, OT, leave and balances, training gaps, evaluations, benefits by contract type, visas, FWCMS / LACMS, payroll, payroll bills, incentive, permits, resign payments, TOS, HR reports (turnover), the HR Calendar and shifts, and the HR Compliance Hub (deadlines, document expiry, and 'find the Prakas on …' from the Legal Documents list).";

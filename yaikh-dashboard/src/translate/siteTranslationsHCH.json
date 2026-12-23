@@ -55,13 +55,6 @@
 "I-reset ang demo",
 "Set semula demo"
 ],
-"This page is a prototype. All records below are sample data with made-up names. They are not real laws, Prakas numbers or official deadlines.": [
-"ទំព័រនេះជាគំរូសាកល្បង។ កំណត់ត្រាទាំងអស់ខាងក្រោមជាទិន្នន័យគំរូ ដែលមានឈ្មោះប្រឌិត។ វាមិនមែនជាច្បាប់ លេខប្រកាស ឬកាលកំណត់ផ្លូវការពិតប្រាកដទេ។",
-"本页为原型。以下所有记录均为示例数据，姓名均为虚构，并非真实的法律、部令（Prakas）编号或官方截止日期。",
-"Trang này là bản thử nghiệm. Mọi hồ sơ bên dưới là dữ liệu mẫu với tên giả. Đây không phải luật, số Prakas hay hạn chót chính thức thật.",
-"Prototype ang pahinang ito. Sample na datos ang lahat ng rekord sa ibaba, gawa-gawa ang mga pangalan. Hindi ito totoong batas, numero ng Prakas o opisyal na deadline.",
-"Halaman ini ialah prototaip. Semua rekod di bawah ialah data contoh dengan nama rekaan. Ia bukan undang-undang, nombor Prakas atau tarikh akhir rasmi yang sebenar."
-],
 "Try again": [
 "ព្យាយាមម្តងទៀត",
 "重试",
@@ -167,33 +160,12 @@
 "Prototype",
 "Prototaip"
 ],
-"sample data only": [
-"ទិន្នន័យគំរូតែប៉ុណ្ណោះ",
-"仅示例数据",
-"chỉ dữ liệu mẫu",
-"sample na datos lamang",
-"data contoh sahaja"
-],
-"Keep the company's legal papers here: ministry letters, receipts, policies and contract templates.": [
-"រក្សាឯកសារច្បាប់របស់ក្រុមហ៊ុននៅទីនេះ៖ លិខិតក្រសួង បង្កាន់ដៃ គោលការណ៍ និងគំរូកិច្ចសន្យា។",
-"在此保存公司法律文件：部委来函、收据、制度和合同模板。",
-"Lưu giấy tờ pháp lý của công ty tại đây: thư của Bộ, biên nhận, chính sách và mẫu hợp đồng.",
-"Itago rito ang mga legal na papeles ng kumpanya: sulat ng ministeryo, resibo, patakaran at template ng kontrata.",
-"Simpan kertas undang-undang syarikat di sini: surat kementerian, resit, dasar dan templat kontrak."
-],
 "Upload document": [
 "ផ្ទុកឯកសារឡើង",
 "上传文件",
 "Tải lên tài liệu",
 "Mag-upload ng dokumento",
 "Muat naik dokumen"
-],
-"Search title or number": [
-"ស្វែងរកចំណងជើង ឬលេខ",
-"搜索标题或编号",
-"Tìm tiêu đề hoặc số",
-"Hanapin ang pamagat o numero",
-"Cari tajuk atau nombor"
 ],
 "All systems": [
 "ប្រព័ន្ធទាំងអស់",
@@ -293,27 +265,6 @@
 "Walang tugmang dokumento. I-clear ang paghahanap o filter.",
 "Tiada dokumen sepadan. Kosongkan carian atau penapis."
 ],
-"Attach the real file": [
-"ភ្ជាប់ឯកសារពិត",
-"附上真实文件",
-"Đính kèm tệp thật",
-"Ilakip ang totoong file",
-"Lampirkan fail sebenar"
-],
-"This is a sample entry. No file is attached.": [
-"នេះជាកំណត់ត្រាគំរូ។ គ្មានឯកសារភ្ជាប់ទេ។",
-"这是示例记录，未附文件。",
-"Đây là mục mẫu. Không có tệp đính kèm.",
-"Sample na entry ito. Walang nakalakip na file.",
-"Ini ialah entri contoh. Tiada fail dilampirkan."
-],
-"Upload the real document to replace it. You can open it here afterwards.": [
-"ផ្ទុកឯកសារពិតឡើងដើម្បីជំនួស។ បន្ទាប់មកអ្នកអាចបើកវានៅទីនេះ។",
-"上传真实文件以替换，之后可在此打开。",
-"Tải lên tài liệu thật để thay thế. Sau đó bạn có thể mở ở đây.",
-"I-upload ang totoong dokumento para palitan ito. Mabubuksan mo ito rito pagkatapos.",
-"Muat naik dokumen sebenar untuk menggantikannya. Anda boleh membukanya di sini selepas itu."
-],
 "Edit document": [
 "កែសម្រួលឯកសារ",
 "编辑文件",
@@ -355,13 +306,6 @@
 "Tải lên",
 "I-upload",
 "Muat naik"
-],
-"Example: Work permit receipt – March batch": [
-"ឧទាហរណ៍៖ បង្កាន់ដៃប័ណ្ណការងារ – ជំនាន់ខែមីនា",
-"例如：工作许可证收据 – 三月批次",
-"Ví dụ: Biên nhận giấy phép lao động – đợt tháng 3",
-"Halimbawa: Resibo ng work permit – batch ng Marso",
-"Contoh: Resit permit kerja – kumpulan Mac"
 ],
 "Example: REF-0123": [
 "ឧទាហរណ៍៖ REF-0123",
@@ -902,13 +846,6 @@
 "Nabura na.",
 "Dipadam."
 ],
-"Demo reset to the sample data.": [
-"បានកំណត់សាកល្បងឡើងវិញទៅទិន្នន័យគំរូ។",
-"演示已重置为示例数据。",
-"Demo đã đặt lại về dữ liệu mẫu.",
-"Na-reset ang demo sa sample na datos.",
-"Demo diset semula kepada data contoh."
-],
 "Marked as done.": [
 "បានសម្គាល់ថារួចរាល់។",
 "已标记为完成。",
@@ -1056,62 +993,6 @@
 "Disyembre",
 "Disember"
 ],
-"Sample internal policy – leave": [
-"គោលការណ៍ផ្ទៃក្នុងគំរូ – ច្បាប់ឈប់សម្រាក",
-"示例内部制度 – 休假",
-"Chính sách nội bộ mẫu – nghỉ phép",
-"Sample na internal na patakaran – leave",
-"Contoh dasar dalaman – cuti"
-],
-"Sample notice – staff meeting": [
-"សេចក្តីជូនដំណឹងគំរូ – កិច្ចប្រជុំបុគ្គលិក",
-"示例通知 – 员工会议",
-"Thông báo mẫu – họp nhân viên",
-"Sample na paunawa – pulong ng staff",
-"Contoh notis – mesyuarat kakitangan"
-],
-"Sample foreign staff list (template)": [
-"បញ្ជីបុគ្គលិកបរទេសគំរូ (ពុម្ព)",
-"示例外籍员工名单（模板）",
-"Danh sách nhân viên nước ngoài mẫu (mẫu biểu)",
-"Sample na listahan ng dayuhang staff (template)",
-"Contoh senarai kakitangan asing (templat)"
-],
-"Sample work permit receipt (template)": [
-"បង្កាន់ដៃប័ណ្ណការងារគំរូ (ពុម្ព)",
-"示例工作许可证收据（模板）",
-"Biên nhận giấy phép lao động mẫu (mẫu biểu)",
-"Sample na resibo ng work permit (template)",
-"Contoh resit permit kerja (templat)"
-],
-"Sample labour services submission (template)": [
-"ការដាក់ស្នើសេវាការងារគំរូ (ពុម្ព)",
-"示例劳工服务申报（模板）",
-"Hồ sơ dịch vụ lao động mẫu (mẫu biểu)",
-"Sample na sumite sa labour services (template)",
-"Contoh penyerahan perkhidmatan buruh (templat)"
-],
-"Sample self-declaration checklist (template)": [
-"បញ្ជីត្រួតពិនិត្យការប្រកាសខ្លួនឯងគំរូ (ពុម្ព)",
-"示例自我申报清单（模板）",
-"Danh mục tự khai báo mẫu (mẫu biểu)",
-"Sample na checklist ng self-declaration (template)",
-"Contoh senarai semak pengisytiharan kendiri (templat)"
-],
-"Sample employment contract (template)": [
-"កិច្ចសន្យាការងារគំរូ (ពុម្ព)",
-"示例劳动合同（模板）",
-"Hợp đồng lao động mẫu (mẫu biểu)",
-"Sample na kontrata sa trabaho (template)",
-"Contoh kontrak pekerjaan (templat)"
-],
-"Sample letter from a ministry office (placeholder)": [
-"លិខិតគំរូពីការិយាល័យក្រសួង (កន្លែងដាក់ជំនួស)",
-"示例部委办公室来函（占位）",
-"Thư mẫu từ văn phòng Bộ (chỗ giữ chỗ)",
-"Sample na sulat mula sa tanggapan ng ministeryo (placeholder)",
-"Contoh surat dari pejabat kementerian (pemegang tempat)"
-],
 "Sample: update the foreign staff list": [
 "គំរូ៖ ធ្វើបច្ចុប្បន្នភាពបញ្ជីបុគ្គលិកបរទេស",
 "示例：更新外籍员工名单",
@@ -1188,5 +1069,495 @@
 "Quản lý nhân sự (mẫu)",
 "HR manager (sample)",
 "Pengurus HR (contoh)"
+],
+"This page is a prototype. The legal documents are real public documents. The deadlines and the expiry tracker are sample data with made-up names, not official deadlines.": [
+"ទំព័រនេះជាគំរូសាកល្បង។ ឯកសារច្បាប់ជាឯកសារសាធារណៈពិត។ កាលកំណត់ និងតារាងតាមដានការផុតសុពលភាព ជាទិន្នន័យគំរូដែលប្រើឈ្មោះប្រឌិត មិនមែនជាកាលកំណត់ផ្លូវការទេ។",
+"本页面为原型。法律文件是真实的公开文件。截止日期和到期跟踪为示例数据，使用虚构姓名，并非官方截止日期。",
+"Trang này là bản thử nghiệm. Các văn bản pháp lý là tài liệu công khai có thật. Hạn chót và phần theo dõi hết hạn là dữ liệu mẫu với tên không có thật, không phải hạn chót chính thức.",
+"Prototype ang pahinang ito. Totoong pampublikong dokumento ang mga legal na dokumento. Sample na datos na may gawa-gawang pangalan ang mga deadline at ang expiry tracker, hindi opisyal na deadline.",
+"Halaman ini ialah prototaip. Dokumen undang-undang ialah dokumen awam yang sebenar. Tarikh akhir dan penjejak tamat tempoh ialah data contoh dengan nama rekaan, bukan tarikh akhir rasmi."
+],
+"Cambodian labour laws, Prakas, notices and guides for FWCMS, LACMS and SICMS. Upload a document if one is missing.": [
+"ច្បាប់ការងារកម្ពុជា ប្រកាស សេចក្តីជូនដំណឹង និងមគ្គុទ្ទេសក៍ សម្រាប់ FWCMS, LACMS និង SICMS។ សូមផ្ទុកឯកសារឡើង ប្រសិនបើខ្វះ។",
+"柬埔寨劳动法律、部令、通知和指南，适用于 FWCMS、LACMS 和 SICMS。如有缺少的文件，请上传。",
+"Luật lao động, Prakas, thông báo và hướng dẫn của Campuchia về FWCMS, LACMS và SICMS. Hãy tải lên nếu thiếu tài liệu.",
+"Mga batas sa paggawa, Prakas, abiso at gabay ng Cambodia para sa FWCMS, LACMS at SICMS. Mag-upload ng dokumento kung may kulang.",
+"Undang-undang buruh, Prakas, notis dan panduan Kemboja untuk FWCMS, LACMS dan SICMS. Muat naik dokumen jika ada yang tiada."
+],
+"This list is not complete and is not legal advice. Check with the Ministry of Labour before you use a document.": [
+"បញ្ជីនេះមិនពេញលេញទេ ហើយមិនមែនជាការប្រឹក្សាផ្នែកច្បាប់ទេ។ សូមផ្ទៀងផ្ទាត់ជាមួយក្រសួងការងារ មុនពេលប្រើឯកសារណាមួយ។",
+"此清单并不完整，也不是法律意见。使用文件前，请先向劳工部核实。",
+"Danh sách này chưa đầy đủ và không phải là tư vấn pháp lý. Hãy kiểm tra với Bộ Lao động trước khi sử dụng văn bản.",
+"Hindi kumpleto ang listahang ito at hindi ito legal na payo. Magtanong muna sa Ministry of Labour bago gamitin ang isang dokumento.",
+"Senarai ini tidak lengkap dan bukan nasihat undang-undang. Semak dengan Kementerian Buruh sebelum menggunakan sesuatu dokumen."
+],
+"Search in Khmer or English, or by number": [
+"ស្វែងរកជាភាសាខ្មែរ ឬអង់គ្លេស ឬតាមលេខ",
+"用高棉语、英语或编号搜索",
+"Tìm bằng tiếng Khmer, tiếng Anh hoặc theo số",
+"Maghanap sa Khmer o English, o ayon sa numero",
+"Cari dalam bahasa Khmer atau Inggeris, atau mengikut nombor"
+],
+"All types": [
+"ប្រភេទទាំងអស់",
+"所有类型",
+"Tất cả loại",
+"Lahat ng uri",
+"Semua jenis"
+],
+"All topics": [
+"ប្រធានបទទាំងអស់",
+"所有主题",
+"Tất cả chủ đề",
+"Lahat ng paksa",
+"Semua topik"
+],
+"All statuses": [
+"ស្ថានភាពទាំងអស់",
+"所有状态",
+"Tất cả trạng thái",
+"Lahat ng katayuan",
+"Semua status"
+],
+"Filter by type": [
+"ច្រោះតាមប្រភេទ",
+"按类型筛选",
+"Lọc theo loại",
+"I-filter ayon sa uri",
+"Tapis mengikut jenis"
+],
+"Filter by topic": [
+"ច្រោះតាមប្រធានបទ",
+"按主题筛选",
+"Lọc theo chủ đề",
+"I-filter ayon sa paksa",
+"Tapis mengikut topik"
+],
+"Filter by status": [
+"ច្រោះតាមស្ថានភាព",
+"按状态筛选",
+"Lọc theo trạng thái",
+"I-filter ayon sa katayuan",
+"Tapis mengikut status"
+],
+"documents": [
+"ឯកសារ",
+"份文件",
+"văn bản",
+"dokumento",
+"dokumen"
+],
+"Clear filters": [
+"សម្អាតតម្រង",
+"清除筛选",
+"Xóa bộ lọc",
+"I-clear ang mga filter",
+"Kosongkan tapisan"
+],
+"Type and number": [
+"ប្រភេទ និងលេខ",
+"类型和编号",
+"Loại và số",
+"Uri at numero",
+"Jenis dan nombor"
+],
+"Date issued": [
+"ថ្ងៃចេញ",
+"签发日期",
+"Ngày ban hành",
+"Petsa ng paglabas",
+"Tarikh dikeluarkan"
+],
+"Topic": [
+"ប្រធានបទ",
+"主题",
+"Chủ đề",
+"Paksa",
+"Topik"
+],
+"Status": [
+"ស្ថានភាព",
+"状态",
+"Trạng thái",
+"Katayuan",
+"Status"
+],
+"Type": [
+"ប្រភេទ",
+"类型",
+"Loại",
+"Uri",
+"Jenis"
+],
+"Source": [
+"ប្រភព",
+"来源",
+"Nguồn",
+"Pinagmulan",
+"Sumber"
+],
+"Note": [
+"កំណត់សម្គាល់",
+"备注",
+"Ghi chú",
+"Tala",
+"Nota"
+],
+"Date checked": [
+"ថ្ងៃផ្ទៀងផ្ទាត់",
+"核查日期",
+"Ngày kiểm tra",
+"Petsa ng pagsuri",
+"Tarikh disemak"
+],
+"Unofficial translation": [
+"ការបកប្រែមិនផ្លូវការ",
+"非官方翻译",
+"Bản dịch không chính thức",
+"Hindi opisyal na salin",
+"Terjemahan tidak rasmi"
+],
+"No Khmer title yet": [
+"មិនទាន់មានចំណងជើងខ្មែរ",
+"暂无高棉语标题",
+"Chưa có tiêu đề tiếng Khmer",
+"Wala pang pamagat sa Khmer",
+"Belum ada tajuk Khmer"
+],
+"Added by HR": [
+"បន្ថែមដោយ HR",
+"由人事部添加",
+"Do HR thêm",
+"Idinagdag ng HR",
+"Ditambah oleh HR"
+],
+"Official source": [
+"ប្រភពផ្លូវការ",
+"官方来源",
+"Nguồn chính thức",
+"Opisyal na pinagmulan",
+"Sumber rasmi"
+],
+"Needs checking": [
+"ត្រូវផ្ទៀងផ្ទាត់",
+"需要核实",
+"Cần kiểm tra",
+"Kailangang suriin",
+"Perlu disemak"
+],
+"In force": [
+"នៅជាធរមាន",
+"现行有效",
+"Còn hiệu lực",
+"May bisa",
+"Berkuat kuasa"
+],
+"Amended": [
+"បានកែប្រែ",
+"已修订",
+"Đã sửa đổi",
+"Sinusugan",
+"Dipinda"
+],
+"Replaced": [
+"ត្រូវបានជំនួស",
+"已被取代",
+"Đã bị thay thế",
+"Napalitan na",
+"Telah diganti"
+],
+"Not checked": [
+"មិនទាន់ពិនិត្យ",
+"未核查",
+"Chưa kiểm tra",
+"Hindi pa nasusuri",
+"Belum disemak"
+],
+"Show all": [
+"បង្ហាញទាំងអស់",
+"显示全部",
+"Hiện tất cả",
+"Ipakita lahat",
+"Tunjuk semua"
+],
+"Show fewer": [
+"បង្ហាញតិចជាងមុន",
+"收起",
+"Thu gọn",
+"Mas kaunti",
+"Tunjuk kurang"
+],
+"General": [
+"ទូទៅ",
+"综合",
+"Chung",
+"Pangkalahatan",
+"Umum"
+],
+"Law": [
+"ច្បាប់",
+"法律",
+"Luật",
+"Batas",
+"Undang-undang"
+],
+"Sub-Decree": [
+"អនុក្រឹត្យ",
+"次法令",
+"Nghị định",
+"Sub-Decree",
+"Sub-Dekri"
+],
+"Prakas": [
+"ប្រកាស",
+"部令 (Prakas)",
+"Prakas",
+"Prakas",
+"Prakas"
+],
+"Joint Prakas": [
+"ប្រកាសអន្តរក្រសួង",
+"联合部令 (Prakas)",
+"Prakas liên bộ",
+"Magkasanib na Prakas",
+"Prakas Bersama"
+],
+"Decision": [
+"សេចក្តីសម្រេច",
+"决定",
+"Quyết định",
+"Desisyon",
+"Keputusan"
+],
+"Circular": [
+"សារាចរ",
+"通告",
+"Thông tư",
+"Sirkular",
+"Pekeliling"
+],
+"Instruction": [
+"សេចក្តីណែនាំ",
+"指示",
+"Chỉ thị",
+"Tagubilin",
+"Arahan"
+],
+"Notice": [
+"សេចក្តីជូនដំណឹង",
+"通知",
+"Thông báo",
+"Abiso",
+"Notis"
+],
+"Guideline": [
+"គោលការណ៍ណែនាំ",
+"指南",
+"Hướng dẫn",
+"Gabay",
+"Garis panduan"
+],
+"Letter": [
+"លិខិត",
+"函件",
+"Công văn",
+"Liham",
+"Surat"
+],
+"Internal document": [
+"ឯកសារផ្ទៃក្នុង",
+"内部文件",
+"Tài liệu nội bộ",
+"Panloob na dokumento",
+"Dokumen dalaman"
+],
+"Labour Law": [
+"ច្បាប់ស្តីពីការងារ",
+"劳动法",
+"Luật Lao động",
+"Batas sa Paggawa",
+"Undang-undang Buruh"
+],
+"Foreign workers": [
+"ពលករបរទេស",
+"外籍劳工",
+"Lao động nước ngoài",
+"Mga dayuhang manggagawa",
+"Pekerja asing"
+],
+"Work permit and employment card": [
+"ប័ណ្ណការងារ និងសៀវភៅការងារ",
+"工作许可证和就业证",
+"Giấy phép lao động và thẻ lao động",
+"Work permit at employment card",
+"Permit kerja dan kad pekerjaan"
+],
+"Foreign worker quota": [
+"កូតាពលករបរទេស",
+"外籍劳工配额",
+"Hạn ngạch lao động nước ngoài",
+"Quota ng dayuhang manggagawa",
+"Kuota pekerja asing"
+],
+"Enterprise opening and closing": [
+"ការបើក និងបិទសហគ្រាស",
+"企业开业和关闭",
+"Mở và đóng doanh nghiệp",
+"Pagbubukas at pagsasara ng negosyo",
+"Pembukaan dan penutupan perusahaan"
+],
+"Employee declaration and labour book": [
+"ការប្រកាសបុគ្គលិក និងសៀវភៅការងារ",
+"员工申报和劳动手册",
+"Khai báo nhân viên và sổ lao động",
+"Deklarasyon ng empleyado at labour book",
+"Pengisytiharan pekerja dan buku kerja"
+],
+"Employment contracts": [
+"កិច្ចសន្យាការងារ",
+"劳动合同",
+"Hợp đồng lao động",
+"Mga kontrata sa trabaho",
+"Kontrak pekerjaan"
+],
+"Payroll and wages": [
+"បញ្ជីបើកប្រាក់ និងប្រាក់ឈ្នួល",
+"工资单和工资",
+"Bảng lương và tiền lương",
+"Payroll at sahod",
+"Gaji dan upah"
+],
+"Internal rules": [
+"បទបញ្ជាផ្ទៃក្នុង",
+"内部规章",
+"Nội quy lao động",
+"Panloob na patakaran",
+"Peraturan dalaman"
+],
+"Working hours and overtime": [
+"ម៉ោងធ្វើការ និងម៉ោងបន្ថែម",
+"工作时间和加班",
+"Giờ làm việc và tăng ca",
+"Oras ng trabaho at overtime",
+"Waktu kerja dan kerja lebih masa"
+],
+"Public holidays": [
+"ថ្ងៃឈប់បុណ្យ",
+"公众假期",
+"Ngày nghỉ lễ",
+"Mga pista opisyal",
+"Cuti umum"
+],
+"Suspension of contracts": [
+"ការព្យួរកិច្ចសន្យាការងារ",
+"合同中止",
+"Tạm hoãn hợp đồng",
+"Pagsuspinde ng kontrata",
+"Penggantungan kontrak"
+],
+"Shop stewards": [
+"ប្រតិភូបុគ្គលិក",
+"员工代表",
+"Đại diện người lao động",
+"Mga shop steward",
+"Wakil pekerja"
+],
+"Health check": [
+"ការពិនិត្យសុខភាព",
+"体检",
+"Khám sức khỏe",
+"Medical check",
+"Pemeriksaan kesihatan"
+],
+"Labour inspection": [
+"អធិការកិច្ចការងារ",
+"劳动监察",
+"Thanh tra lao động",
+"Inspeksyon sa paggawa",
+"Pemeriksaan buruh"
+],
+"Self-declaration": [
+"ស្វ័យប្រកាស",
+"自我申报",
+"Tự khai báo",
+"Sariling deklarasyon",
+"Pengisytiharan kendiri"
+],
+"Fines": [
+"ការផាកពិន័យ",
+"罚款",
+"Tiền phạt",
+"Mga multa",
+"Denda"
+],
+"Online services and fees": [
+"សេវាអនឡាញ និងថ្លៃសេវា",
+"在线服务和费用",
+"Dịch vụ trực tuyến và phí",
+"Online na serbisyo at bayad",
+"Perkhidmatan dalam talian dan yuran"
+],
+"Khmer title": [
+"ចំណងជើងខ្មែរ",
+"高棉语标题",
+"Tiêu đề tiếng Khmer",
+"Pamagat sa Khmer",
+"Tajuk Khmer"
+],
+"English title": [
+"ចំណងជើងអង់គ្លេស",
+"英语标题",
+"Tiêu đề tiếng Anh",
+"Pamagat sa English",
+"Tajuk Inggeris"
+],
+"The English title is an unofficial translation": [
+"ចំណងជើងអង់គ្លេសជាការបកប្រែមិនផ្លូវការ",
+"英语标题为非官方翻译",
+"Tiêu đề tiếng Anh là bản dịch không chính thức",
+"Hindi opisyal na salin ang pamagat sa English",
+"Tajuk Inggeris ialah terjemahan tidak rasmi"
+],
+"Short summary (optional)": [
+"សេចក្តីសង្ខេបខ្លី (ស្រេចចិត្ត)",
+"简短摘要（可选）",
+"Tóm tắt ngắn (không bắt buộc)",
+"Maikling buod (opsyonal)",
+"Ringkasan pendek (pilihan)"
+],
+"Source link (optional)": [
+"តំណប្រភព (ស្រេចចិត្ត)",
+"来源链接（可选）",
+"Liên kết nguồn (không bắt buộc)",
+"Link ng pinagmulan (opsyonal)",
+"Pautan sumber (pilihan)"
+],
+"Source check": [
+"ការផ្ទៀងផ្ទាត់ប្រភព",
+"来源核实",
+"Kiểm tra nguồn",
+"Pagsuri ng pinagmulan",
+"Semakan sumber"
+],
+"Date checked (optional)": [
+"ថ្ងៃផ្ទៀងផ្ទាត់ (ស្រេចចិត្ត)",
+"核查日期（可选）",
+"Ngày kiểm tra (không bắt buộc)",
+"Petsa ng pagsuri (opsyonal)",
+"Tarikh disemak (pilihan)"
+],
+"Enter a full web address that starts with https://": [
+"បញ្ចូលអាសយដ្ឋានគេហទំព័រពេញលេញដែលចាប់ផ្តើមដោយ https://",
+"请输入以 https:// 开头的完整网址",
+"Nhập địa chỉ web đầy đủ bắt đầu bằng https://",
+"Ilagay ang buong web address na nagsisimula sa https://",
+"Masukkan alamat web penuh yang bermula dengan https://"
+],
+"Demo reset.": [
+"បានកំណត់សាកល្បងឡើងវិញ។",
+"演示已重置。",
+"Đã đặt lại demo.",
+"Na-reset na ang demo.",
+"Demo telah diset semula."
 ]
 }
