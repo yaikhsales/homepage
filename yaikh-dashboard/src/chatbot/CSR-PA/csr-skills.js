@@ -10,7 +10,7 @@
  *  • No skill for the question: every CSR figure goes to the M4 as FACTS (wording only, never outside AI);
  *    if the M4 is busy, the Compliance + ESG overview answers. All data is fake demo data. */
 import { devicesOf, DEVICE_VIEWS, TYPES } from "../../csr/devices";
-import { BASE, getJ, localizeLabels, pageName } from "../pa-skill-kit";
+import { BASE, getJ, localizeLabels, siteName } from "../pa-skill-kit";
 import { translateSiteText } from "../../translate/siteText";
 import { tr, csrLang } from "./csr-i18n";
 import { m4Words, generalReply } from "../m4-gate";
@@ -70,7 +70,7 @@ const S = (v, label) => (v?.summary || []).find((x) => x.label === label)?.value
 const dayOf = (v) => v?.date || String(v?.as_of || "").slice(0, 10) || "";
 
 /* ───────────── answers ───────────── */
-const linkOf = (lang, label, path) => `\n\n[${tr(lang, "open")} → ${pageName(lang, label)}](${BASE}${path})`;
+const linkOf = (lang, label, path) => `\n\n[${tr(lang, "open")} → ${siteName(lang, label)}](${BASE}${path})`;
 const bullets = (lang, xs, n = 8) => (xs.length ? xs.slice(0, n).map((x) => `• ${x}`).join("\n") + (xs.length > n ? `\n${tr(lang, "more", { n: xs.length - n })}` : "") : `• ${tr(lang, "none")}`);
 const when = (lang, t, d) => (days(t, d) < 0 ? tr(lang, "daysAgo", { n: -days(t, d) }) : tr(lang, "inDays", { n: days(t, d) }));
 const C = "/compliance";

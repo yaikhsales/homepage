@@ -52,9 +52,9 @@ export const maskId = (v) => { const s = String(v || ""); return s ? `•••�
 export const openLink = (path, label) => `\n\n[Open → ${label}](${BASE}${path})`;
 const OPEN_WORD = { km: "បើក", zh: "打开", vi: "Mở", tl: "Buksan", ms: "Buka" };
 /** A page's name as the site shows it in the person's language ("Audit Program · CAP" part by part). */
-export const pageName = (lang, label) => (!lang || lang === "en" ? label : String(label).split(" · ").map((x) => { const y = translateSiteText(lang, x); return y === x ? clean(phrases(x, lang)) : y; }).join(" · "));
+export const siteName = (lang, label) => (!lang || lang === "en" ? label : String(label).split(" · ").map((x) => { const y = translateSiteText(lang, x); return y === x ? clean(phrases(x, lang)) : y; }).join(" · "));
 /** The "Open → page" links of an answer in the person's language. */
-export const linksIn = (text, lang) => (OPEN_WORD[lang] ? String(text || "").replace(/\[Open → ([^\]]+)\]\(/g, (_, x) => `[${OPEN_WORD[lang]} → ${pageName(lang, x)}](`) : text);
+export const linksIn = (text, lang) => (OPEN_WORD[lang] ? String(text || "").replace(/\[Open → ([^\]]+)\]\(/g, (_, x) => `[${OPEN_WORD[lang]} → ${siteName(lang, x)}](`) : text);
 export const weekStart = (today) => { const d = new Date(`${today}T00:00:00Z`); return addDays(today, -((d.getUTCDay() + 6) % 7)); };
 
 /* ---------------- language: EN · KM · ZH · VI · TL · MS ---------------- */
