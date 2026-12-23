@@ -2550,7 +2550,7 @@ const PhoneFrame = ({
                                     <button onClick={reloadPaSkills} className="shrink-0 rounded-lg bg-amber-600 px-2.5 py-1 font-semibold text-white hover:bg-amber-700">↻ Retry</button>
                                 </div>
                             )}
-                            <PaSkills data={paSkills} loading={paSkillsLoading} onRefresh={reloadPaSkills} onTaskAction={paSkillsAct} onOpenLink={(l) => { setSkillsOpen(false); if (onClose) onClose(); navigateTo(l); }} />
+                            <PaSkills data={paSkills} loading={paSkillsLoading} onRefresh={reloadPaSkills} onTaskAction={paSkillsAct} onOpenLink={(l) => { setSkillsOpen(false); navigateTo(l); }} />
                         </>
                     ) : (
                         <div className="text-xs text-gray-400 text-center pt-10">Loading the department feed…</div>
