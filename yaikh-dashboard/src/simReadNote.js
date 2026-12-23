@@ -33,12 +33,12 @@ if (typeof window !== "undefined" && window.fetch && !window.__yaiReadNote) {
 export const oldestReadSince = (t0) => { const xs = [...old.values()].filter((x) => x.when >= t0 && x.at); return xs.length ? Math.min(...xs.map((x) => x.at)) : 0; };
 
 const T = {
-  en: { at: "Figures read at {t}. A newer reading is on its way.", saved: "The live figures are not available now. This is a saved sample.", go: "Refresh" },
-  km: { at: "តួលេខអាននៅម៉ោង {t}។ តួលេខថ្មីកំពុងមក។", saved: "តួលេខផ្ទាល់មិនទាន់មានទេឥឡូវនេះ។ នេះជាទិន្នន័យគំរូដែលបានរក្សាទុក។", go: "ផ្ទុកឡើងវិញ" },
-  zh: { at: "数据读取于 {t}，新数据正在读取。", saved: "目前无法获取实时数据，这是已保存的示例。", go: "刷新" },
-  vi: { at: "Số liệu đọc lúc {t}. Số mới đang được đọc.", saved: "Hiện chưa có số liệu trực tiếp. Đây là mẫu đã lưu.", go: "Tải lại" },
-  tl: { at: "Binasa ang mga numero noong {t}. Paparating na ang bago.", saved: "Wala pang live na numero ngayon. Naka-save na sample ito.", go: "I-refresh" },
-  ms: { at: "Angka dibaca pada {t}. Bacaan baharu sedang diambil.", saved: "Angka langsung tidak tersedia sekarang. Ini contoh yang disimpan.", go: "Muat semula" },
+  en: { at: "Figures read at {t}. Newer figures will follow.", saved: "The live figures are not available now. This is a saved sample.", go: "Refresh" },
+  km: { at: "តួលេខអាននៅម៉ោង {t}។ តួលេខថ្មីនឹងមកតាមក្រោយ។", saved: "តួលេខផ្ទាល់មិនទាន់មានទេឥឡូវនេះ។ នេះជាទិន្នន័យគំរូដែលបានរក្សាទុក។", go: "ផ្ទុកឡើងវិញ" },
+  zh: { at: "数据读取于 {t}，新数据稍后更新。", saved: "目前无法获取实时数据，这是已保存的示例。", go: "刷新" },
+  vi: { at: "Số liệu đọc lúc {t}. Số mới sẽ có sau.", saved: "Hiện chưa có số liệu trực tiếp. Đây là mẫu đã lưu.", go: "Tải lại" },
+  tl: { at: "Binasa ang mga numero noong {t}. Susunod ang mas bago.", saved: "Wala pang live na numero ngayon. Naka-save na sample ito.", go: "I-refresh" },
+  ms: { at: "Angka dibaca pada {t}. Angka baharu akan menyusul.", saved: "Angka langsung tidak tersedia sekarang. Ini contoh yang disimpan.", go: "Muat semula" },
 };
 const clock = (at) => new Date(at + 7 * 3600e3).toISOString().slice(11, 16);
 /** The note at the bottom of a screen that shows a stored reading. It goes when a fresh one arrives or the page changes. */
