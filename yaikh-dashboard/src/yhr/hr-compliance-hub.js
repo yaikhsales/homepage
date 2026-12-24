@@ -250,33 +250,7 @@ export default function HrComplianceHub({ onBack }) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          This page is a prototype. The legal documents are real public documents. The deadlines and the expiry tracker are sample data with made-up names, not official deadlines.
-        </div>
-
-        {err && <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 flex items-center gap-2"><AlertTriangle size={16} /> <span>{err}</span> <button onClick={load} className="ml-auto underline font-bold">Try again</button></div>}
-
-        {/* Summary + jump links */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <SummaryCard tone="text-rose-600" n={overdue} label="Deadlines overdue" onClick={() => jump("hch-deadlines")} />
-          <SummaryCard tone="text-amber-600" n={soon} label="Deadlines in 30 days" onClick={() => jump("hch-deadlines")} />
-          <SummaryCard tone="text-amber-600" n={expSoon} label="Documents expiring in 90 days" onClick={() => jump("hch-expiry")} />
-          <SummaryCard tone="text-rose-600" n={expired} label="Documents expired" onClick={() => jump("hch-expiry")} />
-        </div>
-        <nav className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1" aria-label="Sections">
-          <button onClick={() => jump("hch-ministry")} className="shrink-0 rounded-full border border-lime-500 bg-lime-50 px-3 py-1.5 text-xs font-bold text-slate-800 hover:border-lime-600">Ministry Tasks</button>
-          {[["hch-links", "Ministry Links"], ["hch-docs", "Legal Documents"], ["hch-deadlines", "Deadline Calendar"], ["hch-expiry", "Expiry Tracker"]].map(([id, label], i) => (
-            <button key={id} onClick={() => jump(id)} className="shrink-0 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-lime-400">
-              <span>{i + 1}</span> · <span>{label}</span>
-            </button>
-          ))}
-        </nav>
-
-        {!data && !err && <div className="text-sm text-slate-500 py-10 text-center">Loading…</div>}
-
-        <MinistryTasks showKm={showKm} setToast={setToast} role={role} setRole={setRole} onChanged={load} open={openTask} setOpen={setOpenTask} reloadKey={resetKey} />
-
-        {/* 1 Ministry Links */}
+        {/* 1 Ministry Links: first on the page */}
         <Section id="hch-links" icon={Globe} title="1. Ministry Links" km="តំណភ្ជាប់ក្រសួង" showKm={showKm}
           sub="Each card opens the official website in a new tab. Sign in there with your own account.">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -302,6 +276,33 @@ export default function HrComplianceHub({ onBack }) {
             })}
           </div>
         </Section>
+
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          This page is a prototype. The legal documents are real public documents. The deadlines and the expiry tracker are sample data with made-up names, not official deadlines.
+        </div>
+
+        {err && <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 flex items-center gap-2"><AlertTriangle size={16} /> <span>{err}</span> <button onClick={load} className="ml-auto underline font-bold">Try again</button></div>}
+
+        {/* Summary + jump links */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <SummaryCard tone="text-rose-600" n={overdue} label="Deadlines overdue" onClick={() => jump("hch-deadlines")} />
+          <SummaryCard tone="text-amber-600" n={soon} label="Deadlines in 30 days" onClick={() => jump("hch-deadlines")} />
+          <SummaryCard tone="text-amber-600" n={expSoon} label="Documents expiring in 90 days" onClick={() => jump("hch-expiry")} />
+          <SummaryCard tone="text-rose-600" n={expired} label="Documents expired" onClick={() => jump("hch-expiry")} />
+        </div>
+        <nav className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1" aria-label="Sections">
+          <button onClick={() => jump("hch-links")} className="shrink-0 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-lime-400"><span>1</span> · <span>Ministry Links</span></button>
+          <button onClick={() => jump("hch-ministry")} className="shrink-0 rounded-full border border-lime-500 bg-lime-50 px-3 py-1.5 text-xs font-bold text-slate-800 hover:border-lime-600">Ministry Tasks</button>
+          {[["hch-docs", "Legal Documents"], ["hch-deadlines", "Deadline Calendar"], ["hch-expiry", "Expiry Tracker"]].map(([id, label], i) => (
+            <button key={id} onClick={() => jump(id)} className="shrink-0 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-lime-400">
+              <span>{i + 2}</span> · <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {!data && !err && <div className="text-sm text-slate-500 py-10 text-center">Loading…</div>}
+
+        <MinistryTasks showKm={showKm} setToast={setToast} role={role} setRole={setRole} onChanged={load} open={openTask} setOpen={setOpenTask} reloadKey={resetKey} />
 
         {data && <LegalDocuments docs={docs} save={save} del={del} showKm={showKm} setToast={setToast} />}
         {data && <Deadlines deadlines={deadlines} today={today} save={save} del={del} openLinked={openLinked} showKm={showKm} setToast={setToast} />}
