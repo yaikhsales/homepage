@@ -25,9 +25,9 @@ const BUSY_LINE = { km: "ម៉ាស៊ីន Yai កំពុងរវល់�
 /* ---------------- which CE screen ---------------- */
 const SUB = [
   [/\/ce\/settings\/gsd-codes/, "gsd-codes", "GSD Code Master"], [/\/ce\/(settings|ie-master)/, "settings", "IE Master Settings"],
-  [/\/ce\/standard-time-library/, "standard-time-library", "Standard Time Library"], [/\/ce\/operation-video\/analysis/, "ai-motion", "AI Motion"],
-  [/\/ce\/operation-video\/work-hours/, "work-hours", "Work Hour Video"], [/\/ce\/operation-video\/ai-standing/, "ai-standing", "AI Standing"],
-  [/\/ce\/operation-video\/ai-feeling/, "ai-feeling", "AI Feeling"], [/\/ce\/operation-video/, "operation-video", "Operation Video"],
+  [/\/ce\/standard-time-library/, "standard-time-library", "Standard Time Library"], [/\/ce\/operation-video\/analysis/, "ai-motion", "AI Motion Analysis"],
+  [/\/ce\/operation-video\/work-hours/, "work-hours", "Video Comparison"], [/\/ce\/operation-video\/ai-standing/, "ai-standing", "AI Standing Analysis"],
+  [/\/ce\/operation-video\/ai-feeling/, "ai-feeling", "AI Feeling Analysis"], [/\/ce\/operation-video/, "operation-video", "Operation Video"],
   [/\/ce\/product-development/, "product-development", "Product Development"], [/\/ce\/operation-breakdown/, "operation-breakdown", "Operation Breakdown"],
   [/\/ce\/line-balancing/, "line-balancing", "Line Balancing"], [/\/ce\/machine-layout\/\d+\/attendance/, "attendance", "Attendance"],
   [/\/ce\/machine-layout\/\d+\/assign-line/, "assign-line", "Assign Line"], [/\/ce\/machine-layout/, "machine-layout", "Machine Layout"],

@@ -4,6 +4,9 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+Video Comparison|ការប្រៀបធៀបវីដេអូ|视频对比|So sánh video|Paghahambing ng Video|Perbandingan Video
+AI Standing Analysis|ការវិភាគឥរិយាបថ AI|AI 姿势分析|Phân tích tư thế AI|AI Pagsusuri ng Postura|Analisis Postur AI
+AI Feeling Analysis|ការវិភាគអារម្មណ៍ AI|AI 情绪分析|Phân tích cảm xúc AI|AI Pagsusuri ng Damdamin|Analisis Perasaan AI
 Saved analysis of the original clip|ការវិភាគដែលបានរក្សាទុកនៃវីដេអូដើម|原始视频的已存分析|Phân tích đã lưu của video gốc|Naka-save na pagsusuri ng orihinal na video|Analisis tersimpan klip asal
 Loading the saved analysis…|កំពុងផ្ទុកការវិភាគដែលបានរក្សាទុក…|正在加载已存分析…|Đang tải phân tích đã lưu…|Nilo-load ang naka-save na pagsusuri…|Memuatkan analisis tersimpan…
 QC line · walking & standing|ខ្សែ QC · ដើរ និងឈរ|QC 线 · 行走与站立|Chuyền QC · đi lại & đứng|QC line · paglakad at pagtayo|Talian QC · berjalan & berdiri

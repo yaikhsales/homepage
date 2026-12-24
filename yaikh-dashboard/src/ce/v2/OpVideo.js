@@ -22,10 +22,10 @@ const PUB = process.env.PUBLIC_URL || "";
 // ===================================================================================================
 // HUB
 const MODULES = [
-  { path: "analysis", tag: "MOTION & IE STUDY", tone: "blue", title: "AI Motion", km: "ចលនា AI", sub: "Real-time hand tracking, 2-handed process chart & IE time study", icon: "ai-motion", color: "#2563eb" },
-  { path: "work-hours", go: "work-hours/TF-OP-0058/pk", tag: "WORK HOUR VIDEO", tone: "green", title: "Video", km: "វីដេអូម៉ោងធ្វើការ", sub: "Cycle time of every video: working-hours curve, scatter vs SMV, benchmark & PK compare", icon: "work-video", color: "#059669" },
-  { path: "ai-standing", tag: "POSTURE & ACTION", tone: "amber", title: "AI Standing", km: "ឥរិយាបថ AI", sub: "Worker posture analysis, ergonomics, sitting vs standing time tracking", icon: "ai-standing", color: "#d97706" },
-  { path: "ai-feeling", tag: "EMOTION & ATTENTION", tone: "violet", title: "AI Feeling", km: "អារម្មណ៍ AI", sub: "Facial expression analysis, worker attention & emotion tracking", icon: "ai-feeling", color: "#7c3aed" },
+  { path: "analysis", tag: "MOTION & IE STUDY", tone: "blue", title: "AI Motion Analysis", km: "ការវិភាគចលនា AI", sub: "Real-time hand tracking, 2-handed process chart & IE time study", icon: "ai-motion", color: "#2563eb" },
+  { path: "work-hours", go: "work-hours/TF-OP-0058/pk", tag: "WORK HOUR VIDEO", tone: "green", title: "Video Comparison", km: "ការប្រៀបធៀបវីដេអូ", sub: "Cycle time of every video: working-hours curve, scatter vs SMV, benchmark & PK compare", icon: "work-video", color: "#059669" },
+  { path: "ai-standing", tag: "POSTURE & ACTION", tone: "amber", title: "AI Standing Analysis", km: "ការវិភាគឥរិយាបថ AI", sub: "Worker posture analysis, ergonomics, sitting vs standing time tracking", icon: "ai-standing", color: "#d97706" },
+  { path: "ai-feeling", tag: "EMOTION & ATTENTION", tone: "violet", title: "AI Feeling Analysis", km: "ការវិភាគអារម្មណ៍ AI", sub: "Facial expression analysis, worker attention & emotion tracking", icon: "ai-feeling", color: "#7c3aed" },
 ];
 
 export const OpVideoHub = () => {
@@ -319,7 +319,7 @@ const WorkHourList = () => {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const rows = PROCS.filter((p) => !q || (p.code + p.op + p.machine).toLowerCase().includes(q.toLowerCase())).sort((a, b) => (a.last < b.last ? 1 : -1));
-  return h(Shell, { km: "វីដេអូម៉ោងធ្វើការ", title: "Work Hour Video" },
+  return h(Shell, { km: "ការប្រៀបធៀបវីដេអូ", title: "Video Comparison" },
     h(Heading, { chip: "Operation Video · Work Hour Video", chipTone: "green", km: "វីដេអូដំណើរការ", title: "Process Videos", sub: "Every recorded cycle of a process (operations with the same name and machine are one process). Open one to see its working-hours curve, scatter vs SMV, benchmark video and PK compare." }),
     h("div", { className: "mb-3 max-w-xs" }, h(Input, { value: q, onChange: (e) => setQ(e.target.value), placeholder: "Search code, operation, machine..." })),
     h("div", { className: "mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12.5px] text-amber-800" }, IE_MOBILE.length + " IE Mobile videos are not linked to an operation yet, so they are not shown here. Link them to an operation in ", h("a", { onClick: () => navigate(BASE + "/analysis"), className: "underline font-semibold cursor-pointer" }, "AI Motion"), "."),
@@ -365,7 +365,7 @@ const WorkHourDetail = ({ id }) => {
     h("line", { x1: P, x2: W - 10, y1: yV(p.smvS), y2: yV(p.smvS), stroke: "#6b7280", strokeDasharray: "5 4" }), labels);
   const togglePk = (vid) => setPk((x) => (x.includes(vid) ? x.filter((y) => y !== vid) : [...x, vid].slice(-2)));
 
-  return h(Shell, { km: "វីដេអូម៉ោងធ្វើការ", title: "Work Hour Video" },
+  return h(Shell, { km: "ការប្រៀបធៀបវីដេអូ", title: "Video Comparison" },
     toastNode,
     h("div", { className: "text-[11px] font-bold text-emerald-700" }, p.code),
     h("h1", { className: "text-[22px] font-extrabold text-gray-900" }, p.op + " — " + p.part + " · " + p.machine),
@@ -505,7 +505,7 @@ const SceneModule = ({ kind }) => {
     : done[v.id] ? h("span", { className: "rounded-full bg-emerald-100 text-emerald-700 px-1.5 text-[10px] font-semibold" }, "✓ analysed")
       : h("span", { className: "rounded-full bg-orange-100 text-orange-700 px-1.5 text-[10px] font-semibold" }, "● to analyse"));
   const dkBtn = (label, on, onClick) => h("button", { type: "button", onClick, className: "rounded-md border px-2 py-1 text-[11px] font-semibold " + (on ? "border-orange-500 bg-orange-500 text-white" : "border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700") }, label);
-  const title = kind === "standing" ? "AI Standing" : "AI Feeling";
+  const title = kind === "standing" ? "AI Standing Analysis" : "AI Feeling Analysis";
   const workers = D && D.kind === "pose" ? D.workers : [];
   const faces = D && D.kind === "face" ? D.faces : [];
   const alerts = D ? D.alerts || [] : [];
@@ -535,7 +535,7 @@ const SceneModule = ({ kind }) => {
       n && h("div", { className: "mt-1 text-[10px] text-slate-500 font-mono" }, "head yaw " + Math.round(n.yaw) + "° · pitch " + Math.round(n.pitch) + "° · eyes " + Math.round(n.blink * 100) + "% closed")); }),
     D && D.kind === "face" && h("div", { className: "text-[10.5px] text-slate-500" }, "Face not visible: " + secs(D.noFace || 0)));
 
-  return h(Shell, { km: kind === "standing" ? "ឥរិយាបថ AI" : "អារម្មណ៍ AI", title, wide: true },
+  return h(Shell, { km: kind === "standing" ? "ការវិភាគឥរិយាបថ AI" : "ការវិភាគអារម្មណ៍ AI", title, wide: true },
     toastNode,
     h(Heading, { chip: "Yai Vision Core", chipTone: "orange", title,
       sub: kind === "standing" ? "Live posture of every worker in view — standing, sitting, bending, reaching, walking — with time in each posture and a RULA-style ergonomic risk score, measured by MediaPipe Pose on this screen."

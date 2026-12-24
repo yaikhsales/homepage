@@ -118,7 +118,7 @@ const WorkHourList = () => {
   const [q, setQ] = useState("");
   const procs = useMemo(() => (clips ? PROCS.map((p) => buildProc(p, clips, 0)) : []), [clips]);
   const rows = procs.filter((p) => !q || (p.code + p.op + p.machine).toLowerCase().includes(q.toLowerCase()));
-  return h(Shell, { km: "វីដេអូម៉ោងធ្វើការ", title: "Work Hour Video" },
+  return h(Shell, { km: "ការប្រៀបធៀបវីដេអូ", title: "Video Comparison" },
     h("div", { className: "mb-3" }, h(Btn, { small: true, onClick: () => navigate(BASE) }, "BACK")),
     h(Heading, { chip: "Operation Video · Work Hour Video", chipTone: "green", title: "Process Videos", sub: "Every recorded cycle of a process (operations with the same name and machine are one process). Open one to see its working-hours curve, scatter vs SMV, benchmark video and PK compare." }),
     h("div", { className: "mb-3 max-w-xs" }, h(Input, { value: q, onChange: (e) => setQ(e.target.value), placeholder: "Search code, operation, machine..." })),
@@ -192,7 +192,7 @@ const WorkHourDetail = ({ id }) => {
   const [edit, setEdit] = useState(null);
   const pDef = PROCS.find((x) => x.id === id) || PROCS[0];
   const p = useMemo(() => (clips ? buildProc(pDef, clips, rev) : null), [clips, pDef, rev]);
-  if (!p) return h(Shell, { km: "វីដេអូម៉ោងធ្វើការ", title: "Work Hour Video" }, h(Loading));
+  if (!p) return h(Shell, { km: "ការប្រៀបធៀបវីដេអូ", title: "Video Comparison" }, h(Loading));
 
   const days = [...new Set(p.videos.map((v) => v.date))].sort();
   const workers = [...new Set(p.videos.map((v) => v.worker))];
@@ -217,7 +217,7 @@ const WorkHourDetail = ({ id }) => {
   const stdV = clips[p.std] ? clips[p.std].cycles : [];
   const anyDeleted = ls.get("deleted", []).some((x) => p.clips.some((c) => x.startsWith(c + "-")));
 
-  return h(Shell, { km: "វីដេអូម៉ោងធ្វើការ", title: "Work Hour Video" },
+  return h(Shell, { km: "ការប្រៀបធៀបវីដេអូ", title: "Video Comparison" },
     toastNode,
     h("div", { className: "mb-3" }, h(Btn, { small: true, onClick: () => navigate(BASE + "/work-hours") }, "BACK")),
     h("div", { className: "text-[11px] font-bold text-emerald-700 tracking-wide" }, p.code),
