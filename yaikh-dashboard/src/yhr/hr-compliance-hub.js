@@ -232,8 +232,8 @@ export default function HrComplianceHub({ onBack }) {
         <div className="flex flex-wrap items-start gap-3">
           {/* The top bar hides every page's own back button and shows one round arrow instead (goes up to YHR). ChevronLeft,
               not ArrowLeft, so that it does not also hide this page's title and Sample data badge. */}
-          <button onClick={goBack} className={`${btnGhost} shrink-0`} aria-label="Back to YHR">
-            <ChevronLeft size={16} /> <span>Back to YHR</span>
+          <button onClick={goBack} className={`${btnGhost} shrink-0`} aria-label={part ? "All 5 points" : "Back to YHR"}>
+            <ChevronLeft size={16} /> <span>{part ? "All 5 points" : "Back to YHR"}</span>
           </button>
           <div className="flex items-start gap-3 min-w-0 flex-1">
             <div className="hidden sm:flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-green-500 to-lime-500 text-white shadow-lg shadow-lime-200 shrink-0">
@@ -333,7 +333,7 @@ function Overview({ show, showKm, tasks, docs, deadlines, expiries, today, ready
     <span className="flex min-w-0 items-center gap-2.5">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-green-500 to-lime-500 text-white"><Icon className="h-5 w-5" strokeWidth={1.9} /></span>
       <span className="min-w-0"><span className="block text-base font-black leading-tight text-slate-800 sm:text-lg"><span>{i + 1}</span>. <span>{label}</span></span>
-        {showKm && <span className="block truncate text-xs leading-tight text-slate-500 sm:text-sm" lang="km" data-no-i18n>{km}</span>}</span>
+        {showKm && <span className="block truncate pb-0.5 text-xs leading-relaxed text-slate-500 sm:text-sm" lang="km" data-no-i18n>{km}</span>}</span>
     </span>); };
   return (
     <div className="grid gap-2 sm:gap-3 md:grid-cols-2" data-hch-overview>
