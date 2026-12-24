@@ -117,10 +117,10 @@ function DaysLeft({ n, done }) {
   return <span><b>{n}</b> <span>{n === 1 ? "day left" : "days left"}</span></span>;
 }
 
-function Section({ id, icon: Icon, title, km, sub, right, children, showKm }) {
+function Section({ id, icon: Icon, title, km, sub, right, children, showKm, compact }) {
   return (
-    <section id={id} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm scroll-mt-4">
-      <div className="flex flex-wrap items-start gap-3 mb-4">
+    <section id={id} className={`rounded-2xl border border-slate-200 bg-white shadow-sm scroll-mt-4 ${compact ? "h-full p-3" : "p-4 sm:p-5"}`}>
+      <div className={`flex flex-wrap items-start gap-3 ${compact ? "mb-2" : "mb-4"}`}>
         <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-green-500 to-lime-500 text-white shrink-0">
           <Icon className="w-5 h-5" strokeWidth={1.9} />
         </div>
@@ -269,7 +269,8 @@ export default function HrComplianceHub({ onBack }) {
               </button>
             ))}
           </nav>
-        ) : <Overview {...{ show, showKm, tasks, docs, deadlines, expiries, today, ready: !!data }} counts={{ overdue, soon, expSoon, expired }} />}
+        ) : <Overview {...{ show, showKm, tasks, docs, deadlines, expiries, today, ready: !!data }} counts={{ overdue, soon, expSoon, expired }}
+          calendar={data && <Deadlines compact onOpen={() => show("deadlines")} {...{ deadlines, today, save, del, openLinked, showKm, setToast }} />} />}
 
         {part && part !== "links" && !data && !err && <div className="text-sm text-slate-500 py-10 text-center">Loading…</div>}
 
@@ -317,8 +318,9 @@ export default function HrComplianceHub({ onBack }) {
   );
 }
 
-/** The opening screen: all five points on one screen, each with its live figures. A click opens that point. */
-function Overview({ show, showKm, tasks, docs, deadlines, expiries, today, ready, counts }) {
+/** The opening screen: all five points on one screen, each with its live figures. A click opens that point.
+    From tablet size up the Deadline Calendar is the calendar itself (Gamini 2026-12-24); on a phone it is a card like the rest. */
+function Overview({ show, showKm, tasks, docs, deadlines, expiries, today, ready, counts, calendar }) {
   const open = deadlines.filter((d) => !d.done);
   const due = (n) => (n < 0 ? <span className="text-rose-700"><b>{-n}</b> <span>days overdue</span></span> : n === 0 ? <span>Today</span> : <span><b>{n}</b> <span>days</span></span>);
   const cards = {
@@ -336,7 +338,7 @@ function Overview({ show, showKm, tasks, docs, deadlines, expiries, today, ready
         {showKm && <span className="block truncate pb-0.5 text-xs leading-relaxed text-slate-500 sm:text-sm" lang="km" data-no-i18n>{km}</span>}</span>
     </span>); };
   return (
-    <div className="grid gap-2 sm:gap-3 md:grid-cols-2" data-hch-overview>
+    <div className="grid gap-2 sm:gap-3 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" data-hch-overview>
       <section className="rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm sm:p-3 md:col-span-2 md:flex md:items-center md:gap-4">
         <button onClick={() => show("links")} className="mb-2 text-left md:mb-0 md:shrink-0"><Head i={0} /></button>
         <div className="grid flex-1 grid-cols-3 gap-2 sm:gap-3">
@@ -349,13 +351,14 @@ function Overview({ show, showKm, tasks, docs, deadlines, expiries, today, ready
         </div>
       </section>
       {PARTS.slice(1).map(([id], k) => { const c = cards[id]; return (
-        <button key={id} data-part={id} onClick={() => show(id)} className="group flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-2.5 text-left shadow-sm transition sm:p-3 hover:border-lime-400 hover:shadow-md">
+        <button key={id} data-part={id} onClick={() => show(id)} className={`${id === "deadlines" ? "md:hidden" : ""} group flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-2.5 text-left shadow-sm transition sm:p-3 hover:border-lime-400 hover:shadow-md`}>
           <span className="flex w-full items-center gap-2"><Head i={k + 1} /><ChevronRight size={20} className="ml-auto shrink-0 text-slate-300 group-hover:text-lime-600" /></span>
           {!c ? <span className="mt-2 text-xs text-slate-400">Loading…</span> : <>
             <span className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1 sm:mt-2 sm:gap-x-4">{c.figs.map(([n, l, tone]) => <span key={l} className="inline-flex items-baseline gap-1.5"><b className={`text-xl font-black leading-none tabular-nums sm:text-2xl ${n ? tone : "text-slate-300"}`}>{n}</b><span className="text-xs font-bold text-slate-600">{l}</span></span>)}</span>
             <span className="mt-2 hidden w-full border-t border-slate-100 sm:block">{c.rows.map(([key, what, when]) => <span key={key} className="flex items-baseline gap-3 border-b border-slate-50 py-1 text-xs last:border-0"><span className="min-w-0 flex-1 truncate text-slate-700">{what}</span><span className="shrink-0 tabular-nums text-slate-500">{when}</span></span>)}</span>
           </>}
         </button>); })}
+      <div className="hidden min-w-0 md:col-start-2 md:row-span-3 md:row-start-2 md:block">{calendar}</div>
     </div>
   );
 }
@@ -584,7 +587,7 @@ function DocForm({ doc, onClose, save, setToast }) {
 
 /* --------------------------------------------------------------- 3 Deadline Calendar --------------------------------------------------------------- */
 
-function Deadlines({ deadlines, today, save, del, showKm, setToast, openLinked }) {
+function Deadlines({ deadlines, today, save, del, showKm, setToast, openLinked, compact, onOpen }) {
   const [mode, setMode] = useState("calendar");
   const [form, setFormOnly] = useState(null);
   const setForm = (d) => (d?.linked ? openLinked(d.linked) : setFormOnly(d));
@@ -604,17 +607,18 @@ function Deadlines({ deadlines, today, save, del, showKm, setToast, openLinked }
   );
   return (
     <Section id="hch-deadlines" icon={CalendarDays} title="4. Deadline Calendar" km="ប្រតិទិនកាលកំណត់" showKm={showKm}
-      sub="Add the dates HR must not miss. Amber = due within 30 days. Red = overdue."
+      sub={compact ? "" : "Add the dates HR must not miss. Amber = due within 30 days. Red = overdue."} compact={compact}
       right={<>
         <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden">
           <button onClick={() => setMode("calendar")} className={`px-3 py-2 text-sm font-bold inline-flex items-center gap-1.5 ${mode === "calendar" ? "bg-slate-800 text-white" : "bg-white text-slate-700"}`}><CalendarDays size={15} /> <span>Calendar</span></button>
           <button onClick={() => setMode("list")} className={`px-3 py-2 text-sm font-bold inline-flex items-center gap-1.5 ${mode === "list" ? "bg-slate-800 text-white" : "bg-white text-slate-700"}`}><List size={15} /> <span>List</span></button>
         </div>
         <button onClick={() => setForm({ due: pickDay || "" })} className={btnMain}><Plus size={15} /> <span>Add deadline</span></button>
+        {onOpen && <button onClick={onOpen} className={iconBtn} title="Open" aria-label="Open"><ChevronRight size={18} /></button>}
       </>}>
       {legend}
       {mode === "calendar" ? (
-        <MonthCalendar month={month} setMonth={setMonth} today={today} deadlines={deadlines} pickDay={pickDay} setPickDay={setPickDay} onOpen={setForm} />
+        <MonthCalendar month={month} setMonth={setMonth} today={today} deadlines={deadlines} pickDay={pickDay} setPickDay={setPickDay} onOpen={setForm} compact={compact} />
       ) : (
         <>
           <label className="inline-flex items-center gap-2 text-xs text-slate-600 mb-2"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> <span>Show done</span></label>
@@ -632,7 +636,8 @@ function Deadlines({ deadlines, today, save, del, showKm, setToast, openLinked }
   );
 }
 
-function MonthCalendar({ month, setMonth, today, deadlines, pickDay, setPickDay, onOpen }) {
+function MonthCalendar({ month, setMonth, today, deadlines, pickDay, setPickDay, onOpen, compact }) {
+  const cell = compact ? "min-h-[62px]" : "min-h-[44px] sm:min-h-[92px]";
   const y = Number(month.slice(0, 4)), m = Number(month.slice(5, 7));
   const first = new Date(Date.UTC(y, m - 1, 1));
   const lead = (first.getUTCDay() + 6) % 7; // Monday first
@@ -655,13 +660,13 @@ function MonthCalendar({ month, setMonth, today, deadlines, pickDay, setPickDay,
       </div>
       <div className="grid grid-cols-7 gap-1">
         {cells.map((day, i) => {
-          if (!day) return <div key={`e${i}`} className="min-h-[44px] sm:min-h-[92px]" />;
+          if (!day) return <div key={`e${i}`} className={cell} />;
           const list = byDay[day] || [];
           const isToday = day === today;
           const sel = day === pickDay;
           return (
             <button key={day} onClick={() => setPickDay(sel ? "" : day)}
-              className={`min-h-[44px] sm:min-h-[92px] rounded-lg border p-1 text-left align-top flex flex-col transition-colors ${sel ? "border-lime-500 ring-2 ring-lime-300" : "border-slate-200 hover:border-lime-300"} ${isToday ? "bg-lime-50" : "bg-white"}`}>
+              className={`${cell} rounded-lg border p-1 text-left align-top flex flex-col transition-colors ${sel ? "border-lime-500 ring-2 ring-lime-300" : "border-slate-200 hover:border-lime-300"} ${isToday ? "bg-lime-50" : "bg-white"}`}>
               <span className={`text-xs font-bold ${isToday ? "text-lime-700" : "text-slate-500"}`}>{Number(day.slice(8))}</span>
               {/* phone: dots · desktop: titles */}
               <span className="flex flex-wrap gap-0.5 mt-0.5 sm:hidden">
