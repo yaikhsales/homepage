@@ -86,6 +86,7 @@ export const StationChart = ({ stations, takt }) => {
       return h("g", { key: i }, h("rect", { x: P + i * bw + 1.5, y: y(s.load), width: Math.max(2, bw - 3), height: H - 20 - y(s.load), rx: 2, fill: c }, h("title", null, "Station " + s.n + " · " + fmt(s.load * 60, 1) + " s")),
         (stations.length <= 24 || i % 2 === 0) && h("text", { x: P + i * bw + bw / 2, y: H - 6, fontSize: 9, textAnchor: "middle", fill: "#6b7280" }, s.n)); }),
     h("line", { x1: P, x2: W - 8, y1: y(takt), y2: y(takt), stroke: "#334155", strokeDasharray: "6 4", strokeWidth: 1.5 }),
-    h("text", { x: W - 10, y: y(takt) - 5, fontSize: 10, textAnchor: "end", fill: "#334155" }, "takt " + fmt(takt * 60, 1) + " s"),
+    h("rect", { x: W - 84, y: y(takt) - 18, width: 76, height: 15, rx: 3, fill: "#fff", stroke: "#cbd5e1" }),
+    h("text", { x: W - 46, y: y(takt) - 7, fontSize: 10, fontWeight: 700, textAnchor: "middle", fill: "#334155" }, "takt " + fmt(takt * 60, 1) + " s"),
     h("text", { x: 2, y: 12, fontSize: 9, fill: "#6b7280" }, "sec")));
 };
