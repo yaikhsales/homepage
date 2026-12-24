@@ -1,7 +1,8 @@
 // CE v2 · Standard Time — Standard Time Library ("Multi Motion Analysis"), IE Master Catalog & Taxonomy and
 // the GSD Code Master, laid out like the CE Dashboard V2 screens. Training demo: TEST FACTORY CO LTD,
 // every op, study and code is made up; changes live only in this browser tab (nothing is stored).
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { TwoHandChart } from "./TwoHand";
 import { usePaPageContext } from "../../chatbot/page-context";
 import { useNavigate } from "react-router-dom";
 import { Search, Pencil, Trash2, PlayCircle } from "lucide-react";
@@ -90,7 +91,7 @@ export const StdTimeLibrary = () => {
             { key: "date", label: "Date", render: (r) => (r.date ? h("span", { className: "whitespace-nowrap" }, h("span", { className: "text-emerald-500" }, "● "), r.date) : "-") },
             { key: "video", label: "Video", render: (r) => h("button", { onClick: () => navigate(OV + "/analysis"), className: "inline-flex items-center gap-0.5 text-blue-600", title: "Open in AI Motion" }, h(PlayCircle, { size: 16 }), r.videos > 1 ? h("span", { className: "text-[10px]" }, "+" + (r.videos - 1)) : null) },
             { key: "act", label: "Action", render: (r) => h("div", { className: "flex gap-1" },
-              h("button", { onClick: () => setModal({ kind: "study", row: r }), className: "rounded-md bg-violet-600 px-2 py-1 text-[11px] font-semibold text-white leading-tight" }, "Time Study"),
+              h("button", { onClick: () => setModal({ kind: "ai", row: r }), className: "rounded-md bg-violet-600 px-2 py-1 text-[11px] font-semibold text-white leading-tight whitespace-nowrap" }, "AI Study"),
               h("button", { onClick: () => setModal({ kind: "edit", row: r }), className: "rounded-md bg-emerald-600 px-2 py-1 text-[11px] font-semibold text-white" }, "Edit"),
               h("button", { onClick: () => setModal({ kind: "del", row: r }), className: "rounded-md bg-red-500 px-2 py-1 text-[11px] font-semibold text-white" }, "Delete")) },
           ],
@@ -99,6 +100,7 @@ export const StdTimeLibrary = () => {
     modal && (modal.kind === "add" || modal.kind === "edit") && h(OpForm, { row: modal.row, nextCode, onClose: () => setModal(null), onSave: (o) => {
       setRows((rs) => (modal.row ? rs.map((r) => (r.id === modal.row.id ? { ...r, ...o } : r)) : [{ ...o, id: o.code, smv: null, cycles: 0, obs: null, allow: null, pph: null, date: null, videos: 0, sel: false }, ...rs]));
       setModal(null); toast(modal.row ? "Operation updated (demo)" : "Operation " + o.code + " added (demo)"); } }),
+    modal && modal.kind === "ai" && h(AiStudy, { row: modal.row, onClose: () => setModal(null), onManual: () => setModal({ kind: "study", row: modal.row }) }),
     modal && modal.kind === "study" && h(StudyForm, { row: modal.row, onClose: () => setModal(null), onSave: (s) => {
       setRows((rs) => rs.map((r) => (r.id === modal.row.id ? { ...r, ...s, date: today(), ai: false } : r))); setModal(null); toast("Measurement saved — previous study archived (demo)"); } }),
     h(Modal, { open: !!modal && modal.kind === "del", onClose: () => setModal(null), title: "Delete operation" },
@@ -122,6 +124,46 @@ const OpForm = ({ row, nextCode, onClose, onSave }) => {
         h("div", { className: "col-span-2" }, h(Field, { label: "Videos (select multiple)", opt: true }, h("div", { className: "rounded-md border border-gray-300 px-2 py-1.5 text-[12px] text-gray-500" }, "Videos come from AI Motion / the IE phone app in the factory — not in the training demo.")))),
       h(Field, { label: "Method Description", opt: true }, h("textarea", { value: f.method, onChange: set("method"), rows: 2, placeholder: "Describe the exact method / conditions…", className: "w-full rounded-md border border-gray-300 px-2.5 py-1.5 text-[13px]" })),
       h("div", { className: "grid grid-cols-2 gap-2 pt-1" }, h(Btn, { onClick: onClose }, "Cancel"), h("button", { disabled: !f.code || !f.op, onClick: () => onSave({ ...f, freq: Number(f.freq) || 1 }), className: "rounded-md bg-blue-600 py-2 text-[13px] font-semibold text-white disabled:opacity-40" }, "Save Operation"))));
+};
+
+
+// AI Study (Gamini 2026-12-24): the operation's station video beside the Two-Handed Process Chart that the hand tracker
+// measured on it (the engine's saved study, /cv/ie/IE*.study.json, as in AI Motion Analysis). A row plays its moment.
+const PUB = process.env.PUBLIC_URL || "";
+const AI_CLIPS = { "TF-OP-0058": ["IE19", "IE20"], "TF-OP-0061": ["IE17"], "TF-OP-0064": ["IE21"] };
+const AiStudy = ({ row, onClose, onManual }) => {
+  const clips = AI_CLIPS[row.code] || [];
+  const [clip, setClip] = useState(clips[0] || null);
+  const [study, setStudy] = useState(null);
+  const [err, setErr] = useState("");
+  const [t, setT] = useState(0);
+  const vid = useRef(null);
+  useEffect(() => {
+    if (!clip) return undefined;
+    let dead = false; setStudy(null); setErr(""); setT(0);
+    fetch(PUB + "/cv/ie/" + clip + ".study.json").then((r) => (r.ok ? r.json() : Promise.reject(new Error("saved analysis " + r.status))))
+      .then((d) => { if (!dead) setStudy(d); }).catch((e) => { if (!dead) setErr(String(e.message || e)); });
+    return () => { dead = true; };
+  }, [clip]);
+  const seek = (s) => { const v = vid.current; if (v) { v.currentTime = Math.max(0, s); v.play().catch(() => {}); } };
+  return h(Modal, { open: true, onClose, title: "⚡ AI Study · " + row.code, width: clips.length ? 1180 : 560 },
+    h("div", { className: "text-[12.5px] text-gray-700 mb-3" }, h("b", null, row.op), row.machine ? " · " + row.machine : "", row.garment ? " · " + row.garment : ""),
+    !clips.length
+      ? h("div", { className: "text-[13px]" },
+          h("p", { className: "text-gray-700" }, "This operation has no station video analysed by the hand tracker yet, so there is no Two-Handed Process Chart to show."),
+          h("p", { className: "mt-1 text-gray-500 text-[12px]" }, "Analyse its video in AI Motion Analysis, or take a manual time study."),
+          h("div", { className: "mt-4 flex justify-end gap-2" }, h(Btn, { onClick: onClose }, "Close"), h(Btn, { tone: "dark", onClick: onManual }, "Manual time study")))
+      : h("div", null,
+          clips.length > 1 && h("div", { className: "mb-2 flex gap-1.5" }, clips.map((c) => h("button", { key: c, type: "button", onClick: () => setClip(c), className: "rounded-md border px-2 py-1 text-[11.5px] font-semibold " + (c === clip ? "border-violet-600 bg-violet-600 text-white" : "border-gray-300 bg-white text-gray-700") }, "Video " + c))),
+          h("div", { className: "grid gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start" },
+            h("div", null,
+              h("video", { key: clip, ref: vid, src: PUB + "/cv/ie/" + clip + ".mp4", poster: PUB + "/cv/ie/" + clip + ".jpg", controls: true, muted: true, playsInline: true, onTimeUpdate: (e) => setT(e.currentTarget.currentTime), className: "w-full rounded-lg bg-black" }),
+              study && h("div", { className: "mt-2 grid grid-cols-3 gap-2 text-center" },
+                [["Video", fmt(study.len, 1) + " s"], ["Cycles found", String((study.cycles || []).length)], ["Avg cycle", study.period ? fmt(study.period, 1) + " s" : "—"]].map(([k, v]) => h("div", { key: k, className: "rounded-lg border border-gray-200 bg-gray-50 py-1.5" }, h("div", { className: "text-[10.5px] text-gray-500" }, k), h("div", { className: "text-[14px] font-bold text-gray-900" }, v)))),
+              h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Measured by MediaPipe hand tracking on this station video (saved analysis). Click a chart row to play that moment.")),
+            err ? h("div", { className: "text-[12.5px] text-red-600" }, err)
+              : !study ? h("div", { className: "text-[12.5px] text-gray-500 py-10 text-center" }, "Loading the saved analysis…")
+              : h(TwoHandChart, { lEl: study.lEl, rEl: study.rEl, t, onSeek: seek, live: true, len: study.len, side: true, maxH: "min(52vh, 520px)" }))));
 };
 
 const StudyForm = ({ row, onClose, onSave }) => {

@@ -4,6 +4,12 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+Manual time study|ការសិក្សាពេលវេលាដោយដៃ|人工工时测定|Bấm giờ thủ công|Manual na time study|Kajian masa manual
+Cycles found|វដ្តដែលរកឃើញ|找到的周期|Chu kỳ tìm thấy|Mga cycle na nakita|Kitaran ditemui
+Avg cycle|វដ្តមធ្យម|平均周期|Chu kỳ TB|Avg cycle|Purata kitaran
+This operation has no station video analysed by the hand tracker yet, so there is no Two-Handed Process Chart to show.|ប្រតិបត្តិការនេះមិនទាន់មានវីដេអូស្ថានីយ៍ដែលបានវិភាគដោយការតាមដានដៃនៅឡើយ ដូច្នេះមិនមានតារាងដំណើរការដៃទាំងពីរទេ។|该工序还没有经手部追踪分析的工位视频，因此没有双手作业图。|Công đoạn này chưa có video trạm được theo dõi tay phân tích, nên chưa có biểu đồ hai tay.|Wala pang station video na nasuri ng hand tracker ang operasyong ito, kaya walang Two-Handed Process Chart.|Operasi ini belum ada video stesen yang dianalisis penjejak tangan, jadi tiada Carta Proses Dua Tangan.
+Analyse its video in AI Motion Analysis, or take a manual time study.|វិភាគវីដេអូរបស់វាក្នុង ការវិភាគចលនា AI ឬធ្វើការសិក្សាពេលវេលាដោយដៃ។|请在 AI 动作分析中分析其视频，或进行人工工时测定。|Phân tích video trong Phân tích chuyển động AI, hoặc bấm giờ thủ công.|Suriin ang video sa AI Motion Analysis, o gumawa ng manual na time study.|Analisis videonya dalam Analisis Gerakan AI, atau buat kajian masa manual.
+Measured by MediaPipe hand tracking on this station video (saved analysis). Click a chart row to play that moment.|វាស់ដោយការតាមដានដៃ MediaPipe លើវីដេអូស្ថានីយ៍នេះ (ការវិភាគដែលបានរក្សាទុក)។ ចុចជួរមួយក្នុងតារាង ដើម្បីចាក់ពេលនោះ។|由 MediaPipe 手部追踪在此工位视频上测得（已存分析）。点击图表中的一行即可播放该时刻。|Đo bằng theo dõi tay MediaPipe trên video trạm này (phân tích đã lưu). Bấm một dòng để phát đoạn đó.|Sinukat ng MediaPipe hand tracking sa station video na ito (saved analysis). I-click ang isang row para i-play ang sandaling iyon.|Diukur oleh penjejakan tangan MediaPipe pada video stesen ini (analisis disimpan). Klik satu baris untuk main detik itu.
 Video Comparison|ការប្រៀបធៀបវីដេអូ|视频对比|So sánh video|Paghahambing ng Video|Perbandingan Video
 AI Standing Analysis|ការវិភាគឥរិយាបថ AI|AI 姿势分析|Phân tích tư thế AI|AI Pagsusuri ng Postura|Analisis Postur AI
 AI Feeling Analysis|ការវិភាគអារម្មណ៍ AI|AI 情绪分析|Phân tích cảm xúc AI|AI Pagsusuri ng Damdamin|Analisis Perasaan AI
