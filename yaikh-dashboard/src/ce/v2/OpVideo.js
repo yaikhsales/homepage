@@ -415,17 +415,17 @@ const WorkHourDetail = ({ id }) => {
 // ===================================================================================================
 // AI STANDING / AI FEELING — real analysis in the browser (BodyStage.js + bodyEngine.js + bodyCore.js):
 // MediaPipe Pose → posture + RULA-style risk per worker; MediaPipe Face Landmarker → emotion, attention, fatigue.
-// Library = the factory's own floor clips (faces and the client logo blurred on-device, sound removed) + your own upload or the live camera.
+// Library = the factory's own floor clips (faces shown with the workers' consent; ID badges and the client logo blurred on-device, sound removed) + your own upload or the live camera.
 const BodyStage = React.lazy(() => import("./BodyStage"));
-const OWN = { by: "faces blurred" };
+const OWN = { by: "shown with consent" };
 const SCENE_CLIPS = {
   pose: [
-    { id: "AS01", title: "Packing table · folding & bagging", dur: 36, mb: 5.3, saved: true, ...OWN },
-    { id: "AS02", title: "Pressing station · ironing panels", dur: 40, mb: 5.7, saved: true, ...OWN },
+    { id: "AS01", title: "Packing table · folding & bagging", dur: 36, mb: 5.7, saved: true, ...OWN },
+    { id: "AS02", title: "Pressing station · ironing panels", dur: 40, mb: 6.4, saved: true, ...OWN },
   ],
   face: [
-    { id: "AF01", title: "Finishing table · labels & hand iron", dur: 36, mb: 5.3, saved: true, ...OWN },
-    { id: "AF02", title: "Fusing press · feeding cut parts", dur: 25.6, mb: 3.5, saved: true, ...OWN },
+    { id: "AF01", title: "Finishing table · labels & hand iron", dur: 36, mb: 6.1, saved: true, ...OWN },
+    { id: "AF02", title: "Fusing press · feeding cut parts", dur: 25.6, mb: 3.8, saved: true, ...OWN },
   ],
 };
 // each clip carries the analysis of its ORIGINAL (unblurred) footage, recorded on our own computer with the same
@@ -642,7 +642,7 @@ const SceneModule = ({ kind }) => {
         ] })),
     h(IEValue, { kind, workers, faces }),
     h(StillPhoto, { kind }),
-    h("p", { className: "mt-3 text-[11px] text-gray-500" }, "Training demo — real factory clips (faces blurred, sound removed). Their AI results were measured on the original footage on our own computer and replay over the blurred video; your own upload or the live camera is analysed live in your browser, and nothing is uploaded. ",
+    h("p", { className: "mt-3 text-[11px] text-gray-500" }, "Training demo — real factory clips, shown with the workers' consent (ID badges and logo blurred, sound removed). Their AI results were measured on the original footage on our own computer and replay over the video; your own upload or the live camera is analysed live in your browser, and nothing is uploaded. ",
       kind === "feeling" ? "Emotion and fatigue are machine estimates from facial muscle movement, not facts about a person — in a factory, face analysis needs the workers' informed consent and is for welfare, not discipline." : "RULA-style scores are a screening aid from 2-D video, not a full ergonomic assessment."),
     h("div", { className: "h-24" }));
 };
