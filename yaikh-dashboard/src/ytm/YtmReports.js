@@ -1,4 +1,5 @@
 // YTM demo — Dashboard Analytics and the Reports menu (15 reports), all computed from the same demo state.
+import { RepairReport } from "./ytmRepair";
 import React, { useMemo, useState } from "react";
 import { useYtm, mins, nextPm, pmState, upsert, today0, isoD } from "./ytmStore";
 import { SUB, SUBTYPES, PROB, PROBLEMS, BUILDINGS, BUILDING, MECHANICS, TYPES } from "./ytmSeed";
@@ -108,9 +109,7 @@ export function WorkingHourByLine() {
   return <R title="Working Hour By Line Report" km="របាយការណ៍ម៉ោងធ្វើការ តាមក្រុមដេរ"><DataTable name="working-hour-by-line" rows={rows} cols={[{ key: "line", label: "Line" }, { key: "month", label: "Month" }, { key: "hours", label: "Working Hour (machine-hours)", right: true, value: (r) => r.hours.toLocaleString() }]} /></R>;
 }
 export function RepairTicketList() {
-  const s = useYtm();
-  const rows = useMemo(() => s.repairs.slice().reverse().map((r) => { const m = s.machines.find((x) => x.no === r.machine) || {}; return { ...r, m }; }), [s]);
-  return <R title="Repair Ticket List" km="បញ្ជីសំបុត្រជួសជុល"><DataTable name="repair-ticket-list" rows={rows} initialHidden={["serial", "model", "motor", "pd", "asset", "last"]} cols={[{ key: "n", label: "No.", value: (r) => rows.indexOf(r) + 1 }, { key: "id", label: "Ticket No", render: (r) => <Mono v={r.id} /> }, { key: "b", label: "Building", value: (r) => (BUILDING[r.building] || {}).en }, { key: "line", label: "Area/Line" }, { key: "rl", label: "Reported Location", value: (r) => r.line + " " + r.station }, { key: "cl", label: "Current Location", value: (r) => r.m.line + " " + r.m.station }, { key: "machine", label: "Machine No" }, { key: "type", label: "Type", value: (r) => r.m.type }, { key: "sub", label: "Subtype" }, { key: "brand", label: "Brand", value: (r) => r.m.brand }, { key: "serial", label: "Serial No", value: (r) => r.m.serial }, { key: "model", label: "Model No", value: (r) => r.m.model }, { key: "motor", label: "Motor Type", value: (r) => r.m.motor }, { key: "pd", label: "Date of Purchase", value: (r) => r.m.payDate }, { key: "asset", label: "Asset No", value: (r) => r.m.asset }, { key: "p", label: "Problem", value: (r) => PROB[r.problem]?.en }, { key: "reporter", label: "Reported By" }, { key: "rt", label: "Reported Time", value: (r) => fmtT(r.reportedAt) }, { key: "rd", label: "Reported Duration (min)", right: true, value: (r) => (r.arrivedAt ? mins(r.arrivedAt - r.reportedAt) : "") }, { key: "mechanic", label: "Repaired By" }, { key: "ct", label: "Repaired Time", value: (r) => fmtT(r.completedAt) }, { key: "ird", label: "In-Repair Durations (min)", right: true, value: (r) => (r.completedAt ? mins(r.completedAt - r.arrivedAt) : "") }, { key: "status", label: "Status", render: (r) => <Badge v={r.status} />, value: (r) => r.status }]} /></R>;
+  return <R title="Repair Ticket List" km="បញ្ជីសំបុត្រជួសជុល"><RepairReport name="repair-ticket-list" highlight={new URLSearchParams(window.location.search).get("hl") || ""} initialHidden={["model", "serial", "pd", "asset", "last", "remark"]} /></R>;
 }
 export function MaintenanceTicketList() {
   const s = useYtm();

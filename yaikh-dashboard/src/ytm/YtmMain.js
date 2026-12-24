@@ -4,8 +4,9 @@
 import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Repeat, CheckCircle2, Play, Wrench } from "lucide-react";
-import { useYtm, useTick, mins, nextPm, pmState, placeOf, placeEn, acceptRepair, completeRepair, completePm, moveMachine, assignTemp, setTempStatus, removeTemp, startStockTake, scanStock, finishStockTake, reportOil, fixOil, reportProblem, ME, today0, isoD, slotsOf } from "./ytmStore";
+import { useYtm, useTick, mins, nextPm, pmState, placeOf, placeEn, acceptRepair, completeRepair, completePm, moveMachine, assignTemp, setTempStatus, removeTemp, startStockTake, scanStock, finishStockTake, reportOil, fixOil, reportProblem, probText, ME, today0, isoD, slotsOf } from "./ytmStore";
 import { SUB, PROB, PROBLEMS, BUILDINGS, BUILDING, MECHANICS, REPORTERS, TYPES, STATIONS, st, SOLUTIONS, CONDITIONS, lineBuilding, blocksOf, isBinBlock } from "./ytmSeed";
+import { RepairWindow, ProblemPicker, MachineFacts } from "./ytmRepair";
 import { LocationMap, BinCount, ShowOnLayout, FloorPlan } from "./ytmLayout";
 import { Page, Tile, TileGrid, Card, Badge, Mono, Btn, Field, Input, Sel, Modal, Kv, Stat, Empty, DataTable, MachineScan, useToast, KM, fmtT, fmtD } from "./ytmUi";
 
@@ -15,35 +16,8 @@ const timerCell = (r, now) => {
   return <span className="inline-flex items-center gap-2"><Badge v={r.status} /><span className="tabular-nums text-slate-700">({r.status === "Repairing" ? repM : waitM} min)</span><span className="font-mono text-[11.5px] text-slate-500">{r.status === "Repairing" ? r.mechanicId : r.reporterId || "TF0001"}</span></span>;
 };
 
-// ---------- repair window (accept → complete) — used by the dashboard, TV board and Scan Repair ----------
-export function RepairWindow({ repair, onClose }) {
-  const s = useYtm(); const now = useTick(); const [toast, toastNode] = useToast();
-  const r = repair && s.repairs.find((x) => x.id === repair.id);
-  const m = r && s.machines.find((x) => x.no === r.machine);
-  const mechs = MECHANICS.filter((x) => !m || x.building === m.building || x.building === "All" || x.building === "D");
-  const [mech, setMech] = useState(""); const [f, setF] = useState({ solution: SOLUTIONS[0], mc: "Good", oil: "Good", motor: "Good", eff: 98, remark: "" });
-  if (!r) return null;
-  const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
-  return (
-    <Modal open onClose={onClose} title={"Repair ticket " + r.id} width={640}
-      foot={r.status === "Waiting Repair" ? <><Btn onClick={onClose}>Close</Btn><Btn tone="orange" disabled={!mech} onClick={() => { acceptRepair(r.id, mech); toast("Mechanic arrived — repair timer started"); }}><Play size={14} /> Accept & start repair</Btn></>
-        : r.status === "Repairing" ? <><Btn onClick={onClose}>Close</Btn><Btn tone="green" onClick={() => { completeRepair(r.id, f); toast("Repair completed — machine back to Normal"); setTimeout(onClose, 700); }}><CheckCircle2 size={14} /> Complete repair</Btn></> : <Btn onClick={onClose}>Close</Btn>}>
-      <Kv rows={[["Machine", <Mono v={r.machine} />], ["Subtype", m ? SUB[m.sub].en : r.sub], ["Location", placeOf(m)], ["Problem", PROB[r.problem]?.name], ["Reported by", r.reporter + " · " + fmtT(r.reportedAt)], ["Status", <Badge v={r.status} />],
-        ["Waiting repair time", mins((r.arrivedAt || (r.status === "Completed" ? r.completedAt : now)) - r.reportedAt) + " min"], r.arrivedAt && ["Repair time", mins((r.completedAt || now) - r.arrivedAt) + " min"], r.mechanic && ["Mechanic", r.mechanic + " (" + r.mechanicId + ")"],
-        r.status === "Completed" && ["Downtime", mins(r.completedAt - r.reportedAt) + " min"], r.status === "Completed" && ["Solution", r.solution], r.status === "Completed" && ["Conditions", `M/C ${r.mc} · Oil ${r.oil} · Motor ${r.motor} · Efficiency ${r.eff}%`]]} />
-      {r.status === "Waiting Repair" && <div className="mt-4"><Field label="Mechanic who takes the job" req><Sel value={mech} onChange={setMech} placeholder="-- Choose mechanic --" options={mechs.map((x) => ({ value: x.id, label: `${x.id} ${x.name} — ${x.role}` }))} /></Field></div>}
-      {r.status === "Repairing" && <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <Field label="Solution" req><Sel value={f.solution} onChange={set("solution")} options={SOLUTIONS} /></Field>
-        <Field label="Machine efficiency %"><Input type="number" min="50" max="100" value={f.eff} onChange={(e) => set("eff")(e.target.value)} /></Field>
-        <Field label="M/C condition"><Sel value={f.mc} onChange={set("mc")} options={CONDITIONS} /></Field>
-        <Field label="Oil condition"><Sel value={f.oil} onChange={set("oil")} options={m && SUB[m.sub].oil ? CONDITIONS : ["N/A"]} /></Field>
-        <Field label="Motor condition"><Sel value={f.motor} onChange={set("motor")} options={CONDITIONS} /></Field>
-        <Field label="Remark"><Input value={f.remark} onChange={(e) => set("remark")(e.target.value)} placeholder="Optional" /></Field>
-      </div>}
-      {toastNode}
-    </Modal>
-  );
-}
+// ---------- repair window — now in ytmRepair.js (timeline, multi-solution, supervisor close) ----------
+export { RepairWindow };
 
 // ---------- Dashboard ----------
 export const DASH_TILES = [
@@ -289,7 +263,7 @@ export function MachineInfoModal({ m, onClose }) {
     <Kv rows={[["Machine", SUB[m.sub].en], ["ខ្មែរ", <span style={KM}>{SUB[m.sub].km}</span>], ["Brand / model", m.brand + " · " + m.model], ["Serial No", m.serial], ["Location", placeOf(m)], ["Status", <Badge v={m.state} />], ["Owned", m.owned + (m.owned === "Rent" ? ` · $${m.rate}/day` : "")], ["Last PM / next PM", m.lastPm + " → " + isoD(nextPm(m))]]} />
     {!open && SUB[m.sub].powered && <div className="mt-3 flex flex-wrap gap-2 items-end"><div className="flex-1 min-w-[220px]"><Field label="Report a problem on this machine"><Sel value={prob} onChange={setProb} placeholder="-- Choose problem --" options={PROBLEMS.filter((p) => (!p.oil || SUB[m.sub].oil) && (m.type === "SG" ? !p.cut : !p.sew && (!p.cut || m.type === "CG"))).map((p) => ({ value: p.code, label: p.name }))} /></Field></div><Btn tone="red" disabled={!prob} onClick={() => { reportProblem(m.no, prob, ME.name); toast("Reported — the machine shows Waiting Repair on the dashboard"); setProb(""); }}>Report</Btn></div>}
     <div className="mt-4 text-[12px] font-bold text-slate-600 uppercase">Recent repairs</div>
-    {hist.length ? hist.map((r) => <div key={r.id} className="flex flex-wrap gap-2 text-[12.5px] py-1 border-b border-slate-100"><Mono v={r.id} /><span>{fmtT(r.reportedAt)}</span><span>{PROB[r.problem]?.en}</span><Badge v={r.status} />{r.completedAt && <span>{mins(r.completedAt - r.reportedAt)} min down</span>}</div>) : <div className="text-[12.5px] text-slate-400">No repairs.</div>}
+    {hist.length ? hist.map((r) => <div key={r.id} className="flex flex-wrap gap-2 text-[12.5px] py-1 border-b border-slate-100"><Mono v={r.id} /><span>{fmtT(r.reportedAt)}</span><span>{probText(r)}</span><Badge v={r.status} />{r.completedAt && <span>{mins(r.completedAt - r.reportedAt)} min down</span>}</div>) : <div className="text-[12.5px] text-slate-400">No repairs.</div>}
     {toastNode}
   </Modal>;
 }
@@ -418,13 +392,21 @@ export function ReporterHub() {
   return <Page crumbs={[["Reporter"]]} title="Reporter" km="អ្នករាយការណ៍"><TileGrid><Tile to="/reporter/scan-machine-oil-leak-problem" icon="oilScan" title="Scan Machine Oil Leak Problem" km="ស្កេនម៉ាស៊ីនបញ្ហាហូរប្រេង" /><Tile to="/reporter/report-problem" icon="wrench" title="Report Broken Machine" km="រាយការណ៍ម៉ាស៊ីនខូច" /></TileGrid></Page>;
 }
 export function ReportProblem() {
-  const [m, setM] = useState(null); const [prob, setProb] = useState(""); const [who, setWho] = useState(REPORTERS[1].name); const [toast, toastNode] = useToast(); const nav = useNavigate();
-  return <Page crumbs={[["Reporter", "/reporter"], ["Report Broken Machine"]]} title="Report Broken Machine" km="រាយការណ៍ម៉ាស៊ីនខូច">
-    <Card title="Scan the machine QR"><MachineScan filter={(x) => SUB[x.sub].powered && x.usage === "In Used"} onFound={setM} />
-      {m && <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2 items-end"><div className="text-[13px]"><Mono v={m.no} /><div className="text-slate-500">{SUB[m.sub].en} · {m.line} {m.station}</div></div>
-        <Field label="Problem" req><Sel value={prob} onChange={setProb} placeholder="-- Choose --" options={PROBLEMS.filter((p) => (!p.oil || SUB[m.sub].oil) && (m.type === "SG" ? !p.cut : !p.sew && (!p.cut || m.type === "CG"))).map((p) => ({ value: p.code, label: p.name }))} /></Field>
-        <Field label="Reported by"><Sel value={who} onChange={setWho} options={REPORTERS.map((r) => r.name)} /></Field>
-        <Btn tone="red" className="sm:col-span-3" disabled={!prob} onClick={() => { const r = reportProblem(m.no, prob, who); if (r === "open") toast("This machine already has an open ticket"); else { toast("Reported — Waiting Repair"); setTimeout(() => nav("/dashboard/ytm"), 900); } }}>Report</Btn></div>}</Card>{toastNode}
+  const s = useYtm(); const [m, setM] = useState(null); const [probs, setProbs] = useState([]); const [remark, setRemark] = useState(""); const [who, setWho] = useState(REPORTERS[1].name); const [done, setDone] = useState(null); const [toast, toastNode] = useToast(); const nav = useNavigate();
+  const open = m && s.repairs.find((r) => r.machine === m.no && r.status !== "Completed");
+  const pickSample = () => { const x = s.machines.find((y) => y.type === "SG" && SUB[y.sub].powered && y.usage === "In Used" && y.building === "A" && !s.repairs.some((r) => r.machine === y.no && r.status !== "Completed")); if (x) { setM(x); setProbs([]); setDone(null); } };
+  const submit = () => { const r = reportProblem(m.no, probs, who, remark); if (r === "open") toast("This machine already has an open repair ticket"); else if (r) { setDone(r); setProbs([]); setRemark(""); } };
+  return <Page crumbs={[["Reporter", "/reporter"], ["Report Broken Machine"]]} title="Report Broken Machine" km="រាយការណ៍ម៉ាស៊ីនខូច" right={<Link to={"/dashboard/ytm/mechanic/repair?demo=repair"}><Btn tone="navy"><Play size={14} /> Repair Demo</Btn></Link>}>
+    <div className="max-w-3xl">
+    <Card title="1 · Scan the machine QR"><MachineScan filter={(x) => SUB[x.sub].powered && x.usage === "In Used"} onFound={(x) => { setM(x); setProbs([]); setDone(null); }} />
+      <div className="mt-2"><Btn onClick={pickSample}>Use a sample machine</Btn></div></Card>
+    {done && <Card title="Reported" className="mt-3"><div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-[13.5px]"><div className="font-bold text-emerald-800 flex items-center gap-2"><CheckCircle2 size={18} /> Ticket {done.id} — Waiting Repair</div><div className="mt-1 text-slate-700">{fmtT(done.reportedAt)} · {done.machine} · {done.line} {done.station}. The mechanics on this building see it now (demo — no real message is sent).</div><div className="mt-2 flex gap-2"><Btn onClick={() => { setM(null); setDone(null); }}>Report another</Btn><Btn tone="navy" onClick={() => nav("/dashboard/ytm/mechanic/scan-repair")}>Open mechanic view</Btn></div></div></Card>}
+    {m && !done && <Card title="2 · Machine" className="mt-3"><MachineFacts m={m} reporter={who} /></Card>}
+    {m && !done && (open ? <Card title="Already reported" className="mt-3"><div className="text-[13.5px] text-red-700 font-semibold">Ticket {open.id} is still {open.status} for this machine — no second ticket is opened.</div></Card>
+      : <Card title="3 · What is wrong?" className="mt-3"><ProblemPicker m={m} value={probs} onChange={setProbs} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3"><Field label="Remark"><Input value={remark} onChange={(e) => setRemark(e.target.value)} placeholder="Optional — what you saw" /></Field><Field label="Reported by"><Sel value={who} onChange={setWho} options={REPORTERS.map((r) => r.name)} /></Field></div>
+        <Btn tone="red" className="mt-3 w-full !py-2.5" disabled={!probs.length} onClick={submit}>{probs.length ? "Report " + probs.length + " problem" + (probs.length > 1 ? "s" : "") : "Tick at least one problem"}</Btn></Card>)}
+    </div>{toastNode}
   </Page>;
 }
 export const fmtDay = fmtD;

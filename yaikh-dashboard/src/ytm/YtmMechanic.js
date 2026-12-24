@@ -1,16 +1,26 @@
 // YTM demo — Mechanic menu: transfers in/out, scan transfer, machine list & info, invoices, PM schedule and
 // history, scan repair, repair history, machine report, analytics, broken needles, stock-in check, evaluation, sale.
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, Suspense, lazy } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
-import { Printer, Plus } from "lucide-react";
-import { useYtm, useTick, mins, nextPm, pmState, placeOf, moveMachine, upsert, act, reportProblem, ME, today0, isoD, placeMachine, slotsOf } from "./ytmStore";
+import { Printer, Plus, Play } from "lucide-react";
+import { useYtm, useTick, mins, nextPm, pmState, placeOf, moveMachine, upsert, act, reportProblem, probText, ME, today0, isoD, placeMachine, slotsOf } from "./ytmStore";
 import { SUB, PROB, PROBLEMS, BUILDINGS, BUILDING, MECHANICS, TYPES, SUPPLIERS, FACTORIES, blocksOf } from "./ytmSeed";
 import { ShowOnLayout } from "./ytmLayout";
 import { Page, Tile, TileGrid, Card, Badge, Mono, Btn, Field, Input, Sel, Modal, Kv, Stat, DataTable, MachineScan, useToast, KM, fmtT } from "./ytmUi";
 import { RepairWindow, MachineInfoModal } from "./YtmMain";
 import { MaintenanceCalendar } from "./YtmPmCalendar";
 import { CalendarDays, List } from "lucide-react";
+import { TicketBoard, RepairReport, StatusChip, ProblemPicker } from "./ytmRepair";
+// the guided demos load only when a visitor opens one
+const RepairDemo = lazy(() => import("./demo/RepairDemo"));
+const PmDemo = lazy(() => import("./demo/PmDemo"));
+const DemoLoading = () => <div className="fixed inset-0 z-[500] bg-slate-900/70 flex items-center justify-center text-white text-[14px]">Loading the demo…</div>;
+/** ?demo=repair / ?demo=pm opens a guided demo; closing it drops the parameter (Back closes it too). */
+function useDemoParam(kind = "repair") {
+  const [sp, setSp] = useSearchParams();
+  return [sp.get("demo") === kind, (on) => { const n = new URLSearchParams(sp); if (on) n.set("demo", kind); else n.delete("demo"); setSp(n, { replace: !on }); }];
+}
 
 export const MECH_TILES = [
   ["/mechanic/machine-transfer-factory", "truckOut", "Machine Transfer Out", "ផ្លាស់ប្ដូរម៉ាស៊ីនទៅរោងចក្រ"], ["/mechanic/machine-receive-factory", "truckIn", "Machine Receive In", "ទទួលម៉ាស៊ីនពីរោងចក្រ"],
@@ -67,16 +77,22 @@ export function MachineInfo() {
 export function MaintenanceSchedule() {
   const s = useYtm(); const [tab, setTab] = useState("Late"); const [b, setB] = useState(""); const [line, setLine] = useState("");
   const [view, setView] = useState(() => (new URLSearchParams(window.location.search).get("view") === "list" ? "list" : "cal"));
+  const [demo, setDemo] = useDemoParam("pm"); const [lastDemo, setLastDemo] = useState(null);
   const base = s.machines.filter((m) => SUB[m.sub].powered && m.usage !== "Scrap" && (!b || m.building === b) && (!line || m.line === line));
   const cnt = (k) => base.filter((m) => (k === "This Month" ? ["Today", "This Week", "This Month"].includes(pmState(m)) : k === "This Week" ? ["Today", "This Week"].includes(pmState(m)) : pmState(m) === k)).length;
   const rows = base.filter((m) => (tab === "This Month" ? ["Today", "This Week", "This Month"].includes(pmState(m)) : tab === "This Week" ? ["Today", "This Week"].includes(pmState(m)) : pmState(m) === tab)).sort((x, y) => nextPm(x) - nextPm(y));
   const tabs = [["Late", "Not Yet Complete"], ["Today", "Today"], ["This Week", "This Week"], ["This Month", "This Month"]];
   const sw = <div className="inline-flex rounded-lg border border-[#41536d] bg-[#162337] p-0.5">{[["cal", CalendarDays, "Calendar"], ["list", List, "List"]].map(([k, Ico, l]) => <button key={k} onClick={() => setView(k)} className={"inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-semibold " + (view === k ? "bg-[#f58b40] text-white" : "text-[#c6d4e8] hover:text-white")}><Ico size={15} />{l}</button>)}</div>;
-  if (view === "cal") return <Page crumbs={[["Mechanic", "/mechanic"], ["Schedule Maintenances"]]} title="Schedule Maintenances" km="កំណត់ត្រាត្រូវថែទាំម៉ាស៊ីន" right={sw}>
+  const demoDone = lastDemo && s.maint.find((x) => x.id === lastDemo);
+  const demoPanel = <>{demo && <Suspense fallback={<DemoLoading />}><PmDemo onClose={(id) => { setDemo(false); if (typeof id === "string") setLastDemo(id); }} /></Suspense>}
+    {demoDone && <div className="mb-3 rounded-lg border-2 border-emerald-400 bg-emerald-50 px-3 py-2 text-[13px] flex flex-wrap items-center gap-3"><b className="text-emerald-800">PM Demo saved</b><span><Mono v={demoDone.machine} /> done {fmtT(demoDone.date)} by {demoDone.mechanic} — today's cell shows it Done; next PM {isoD(nextPm(s.machines.find((m) => m.no === demoDone.machine) || {}))}</span><Link className="ml-auto text-blue-700 font-semibold" to={"/dashboard/ytm/mechanic/maintenance-histories?hl=" + demoDone.id}>Open Maintenance Histories →</Link><button className="text-slate-500" onClick={() => setLastDemo(null)}>✕</button></div>}</>;
+  if (view === "cal") return <Page crumbs={[["Mechanic", "/mechanic"], ["Schedule Maintenances"]]} title="Schedule Maintenances" km="កំណត់ត្រាត្រូវថែទាំម៉ាស៊ីន" right={<div className="flex flex-wrap items-center gap-2"><Btn tone="navy" onClick={() => setDemo(true)}><Play size={14} /> PM Demo</Btn>{sw}</div>}>
+    {demoPanel}
     <div className="flex flex-wrap gap-2 mb-3">{tabs.map(([k, l]) => <button key={k} onClick={() => { setTab(k); setView("list"); }} className="rounded-lg px-3 py-1.5 text-[13px] font-semibold border bg-white border-slate-300 hover:border-[#2469df]">{l} <span className={"ml-1 rounded-full px-1.5 text-[11px] " + (k === "Late" ? "bg-red-500 text-white" : "bg-slate-200 text-slate-700")}>{cnt(k)}</span></button>)}</div>
     <MaintenanceCalendar s={s} base={base} />
   </Page>;
-  return <Page crumbs={[["Mechanic", "/mechanic"], ["Schedule Maintenances"]]} title="Schedule Maintenances" km="កំណត់ត្រាត្រូវថែទាំម៉ាស៊ីន" right={sw}>
+  return <Page crumbs={[["Mechanic", "/mechanic"], ["Schedule Maintenances"]]} title="Schedule Maintenances" km="កំណត់ត្រាត្រូវថែទាំម៉ាស៊ីន" right={<div className="flex flex-wrap items-center gap-2"><Btn tone="navy" onClick={() => setDemo(true)}><Play size={14} /> PM Demo</Btn>{sw}</div>}>
+    {demoPanel}
     <div className="flex flex-wrap gap-2 mb-3">{tabs.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={"rounded-lg px-3 py-1.5 text-[13px] font-semibold border " + (tab === k ? "bg-[#2469df] text-white border-[#2469df]" : "bg-white border-slate-300")}>{l} <span className={"ml-1 rounded-full px-1.5 text-[11px] " + (k === "Late" ? "bg-red-500 text-white" : "bg-slate-200 text-slate-700")}>{cnt(k)}</span></button>)}</div>
     <DataTable name={"pm-schedule-" + tab} rows={rows} filters={<><Sel className="!w-44" value={b} onChange={(v) => { setB(v); setLine(""); }} placeholder="All buildings" options={BUILDINGS.map((x) => ({ value: x.id, label: x.en }))} /><Sel className="!w-36" value={line} onChange={setLine} placeholder="All lines" options={b ? BUILDING[b].lines : []} /></>}
       cols={[{ key: "no", label: "Machine No", render: (m) => <Mono v={m.no} /> }, { key: "brand", label: "Brand" }, { key: "model", label: "Model No" }, { key: "type", label: "Type" }, { key: "sub", label: "Subtype" }, { key: "payDate", label: "Payment Date" }, { key: "owned", label: "Owned Type" }, { key: "serial", label: "Serial No" }, { key: "f", label: "Maintenance Freq.", value: (m) => m.pmDays + " days" }, { key: "checklist", label: "Checklist No" }, { key: "sch", label: "Schedule", value: (m) => isoD(nextPm(m)) }, { key: "st", label: "Status", render: (m) => <Badge v={pmState(m)} />, value: (m) => pmState(m) }, { key: "loc", label: "Location", value: (m) => m.line + " " + m.station },
@@ -84,44 +100,39 @@ export function MaintenanceSchedule() {
   </Page>;
 }
 export function MaintenanceHistories() {
-  const s = useYtm();
+  const s = useYtm(); const hl = new URLSearchParams(window.location.search).get("hl") || "";
   return <Page crumbs={[["Mechanic", "/mechanic"], ["Maintenance Histories"]]} title="Maintenance Histories" km="កំណត់ត្រាថែទាំម៉ាស៊ីន">
-    <DataTable name="maintenance-histories" rows={s.maint} cols={[{ key: "d", label: "Maintenance Date", value: (x) => fmtT(x.date) }, { key: "machine", label: "Machine No", render: (x) => <Mono v={x.machine} /> }, { key: "brand", label: "Brand", value: (x) => (s.machines.find((m) => m.no === x.machine) || {}).brand }, { key: "sub", label: "Subtype" }, { key: "mechanic", label: "Mechanic" }, { key: "scheduled", label: "Scheduled Date" }, { key: "checklist", label: "Checklist No" }, { key: "mc", label: "M/C Condition", render: (x) => <Badge v={x.mc} /> }, { key: "oil", label: "Oil Condition" }, { key: "motor", label: "Motor Condition" }, { key: "eff", label: "M/C Efficiency %", right: true }, { key: "remark", label: "Remark" }, { key: "loc", label: "Location", value: (x) => x.line + " " + x.station }]} />
+    {hl && s.maint.some((x) => x.id === hl) && <div className="mb-2 rounded-lg border-2 border-emerald-400 bg-emerald-50 px-3 py-2 text-[13px]"><b>New record {hl}</b> — highlighted at the top of the table.</div>}
+    <DataTable name="maintenance-histories" rows={s.maint} rowClass={(x) => (x.id === hl ? "!bg-emerald-100 ring-2 ring-inset ring-emerald-400" : "")} cols={[{ key: "d", label: "Maintenance Date", value: (x) => fmtT(x.date) }, { key: "machine", label: "Machine No", render: (x) => <Mono v={x.machine} /> }, { key: "brand", label: "Brand", value: (x) => (s.machines.find((m) => m.no === x.machine) || {}).brand }, { key: "sub", label: "Subtype" }, { key: "mechanic", label: "Mechanic" }, { key: "scheduled", label: "Scheduled Date" }, { key: "checklist", label: "Checklist No" }, { key: "mc", label: "M/C Condition", render: (x) => <Badge v={x.mc} /> }, { key: "oil", label: "Oil Condition" }, { key: "motor", label: "Motor Condition" }, { key: "eff", label: "M/C Efficiency %", right: true }, { key: "remark", label: "Remark" }, { key: "loc", label: "Location", value: (x) => x.line + " " + x.station }]} />
   </Page>;
 }
 
 // ---------- Scan Repair ----------
 export function ScanRepair() {
-  const s = useYtm(); const [m, setM] = useState(null); const [rep, setRep] = useState(null); const [prob, setProb] = useState(""); const [toast, toastNode] = useToast();
+  const s = useYtm(); const [m, setM] = useState(null); const [rep, setRep] = useState(null); const [probs, setProbs] = useState([]); const [toast, toastNode] = useToast(); const [demo, setDemo] = useDemoParam();
   const open = m && s.repairs.find((r) => r.machine === m.no && r.status !== "Completed");
-  return <Page crumbs={[["Mechanic", "/mechanic"], ["Scan Repair"]]} title="Scan Repair" km="ស្កេន QR ដើម្បីជួសជុលម៉ាស៊ីន">
-    <Card title="Scan the broken machine"><MachineScan filter={(x) => SUB[x.sub].powered} onFound={setM} />
-      {m && <div className="mt-3">{open ? <div className="flex flex-wrap items-center gap-3 text-[13.5px]"><Mono v={m.no} /><Badge v={open.status} /><span>{PROB[open.problem]?.name}</span><Btn tone="orange" onClick={() => setRep(open)}>{open.status === "Waiting Repair" ? "Accept & start" : "Complete repair"}</Btn></div>
-        : <div className="flex flex-wrap items-end gap-2"><div className="text-[13px] mr-3"><Mono v={m.no} /> · no open ticket</div><div className="w-72"><Field label="Report a problem"><Sel value={prob} onChange={setProb} placeholder="-- Choose problem --" options={PROBLEMS.filter((p) => (!p.oil || SUB[m.sub].oil) && (m.type === "SG" ? !p.cut : !p.sew && (!p.cut || m.type === "CG"))).map((p) => ({ value: p.code, label: p.name }))} /></Field></div><Btn tone="red" disabled={!prob} onClick={() => { reportProblem(m.no, prob, ME.name); toast("Saved — Waiting Repair"); }}>Report</Btn></div>}</div>}
+  return <Page crumbs={[["Mechanic", "/mechanic"], ["Scan Repair"]]} title="Scan Repair" km="ស្កេន QR ដើម្បីជួសជុលម៉ាស៊ីន" right={<Btn tone="navy" onClick={() => setDemo(true)}><Play size={14} /> Repair Demo</Btn>}>
+    <Card title="Scan the broken machine"><MachineScan filter={(x) => SUB[x.sub].powered} onFound={(x) => { setM(x); setProbs([]); }} />
+      {m && <div className="mt-3">{open ? <div className="flex flex-wrap items-center gap-3 text-[13.5px]"><Mono v={m.no} /><StatusChip r={open} /><span>{probText(open)}</span><Btn tone={open.status === "Waiting Repair" ? "orange" : "green"} onClick={() => setRep(open)}>{open.status === "Waiting Repair" ? "Accept & Start Repair" : "Complete repair"}</Btn></div>
+        : <div><div className="text-[13px] mb-2"><Mono v={m.no} /> · no open ticket — report it here</div><ProblemPicker m={m} value={probs} onChange={setProbs} /><Btn tone="red" className="mt-2" disabled={!probs.length} onClick={() => { const r = reportProblem(m.no, probs, ME.name); if (r === "open") toast("This machine already has an open ticket"); else { toast("Saved — Waiting Repair"); setProbs([]); } }}>Report</Btn></div>}</div>}
     </Card>
-    <div className="mt-4"><OpenTickets onPick={setRep} /></div>
+    <div className="mt-4"><TicketBoard onPick={setRep} /></div>
     <RepairWindow repair={rep} onClose={() => setRep(null)} />{toastNode}
+    {demo && <Suspense fallback={<DemoLoading />}><RepairDemo onClose={() => setDemo(false)} /></Suspense>}
   </Page>;
-}
-function OpenTickets({ onPick }) {
-  const s = useYtm(); const now = useTick();
-  const rows = s.repairs.filter((r) => r.status !== "Completed");
-  return <Card title={"Open tickets (" + rows.length + ")"} pad={false}><div className="divide-y divide-slate-100">{rows.map((r) => <button key={r.id} onClick={() => onPick(r)} className="w-full text-left px-4 py-2 hover:bg-orange-50 flex flex-wrap items-center gap-3 text-[13px]"><Mono v={r.machine} /><Badge v={r.status} /><span>{PROB[r.problem]?.en}</span><span className="text-slate-500">{r.line} {r.station}</span><span className="ml-auto tabular-nums">{mins(now - r.reportedAt)} min</span></button>)}{!rows.length && <div className="p-4 text-slate-400 text-[13px]">No open tickets.</div>}</div></Card>;
 }
 export const repairCols = (s) => [
   { key: "id", label: "Ticket No", render: (r) => <Mono v={r.id} /> }, { key: "machine", label: "Machine No" }, { key: "brand", label: "Brand", value: (r) => (s.machines.find((m) => m.no === r.machine) || {}).brand }, { key: "type", label: "Type", value: (r) => SUB[r.sub].type }, { key: "sub", label: "Subtype" },
   { key: "reporter", label: "Reported By" }, { key: "mechanic", label: "Mechanic" }, { key: "completedBy", label: "Completed By" },
   { key: "w", label: "Waiting Repair Time", right: true, value: (r) => (r.arrivedAt ? mins(r.arrivedAt - r.reportedAt) + " m" : "—") }, { key: "rt", label: "Repair Time", right: true, value: (r) => (r.completedAt ? mins(r.completedAt - r.arrivedAt) + " m" : "—") }, { key: "dt", label: "Downtime", right: true, value: (r) => (r.completedAt ? mins(r.completedAt - r.reportedAt) + " m" : "—") },
   { key: "mc", label: "Machine Condition" }, { key: "oil", label: "Oil Condition" }, { key: "motor", label: "Motor Condition" }, { key: "eff", label: "Machine Efficiency", right: true },
-  { key: "p", label: "Problems", value: (r) => PROB[r.problem]?.name }, { key: "solution", label: "Solutions" }, { key: "remark", label: "Remark" }, { key: "status", label: "Status", render: (r) => <Badge v={r.status} />, value: (r) => r.status }, { key: "loc", label: "Location", value: (r) => r.line + " " + r.station }, { key: "at", label: "Reported Time", value: (r) => fmtT(r.reportedAt) },
+  { key: "p", label: "Problems", value: (r) => probText(r) }, { key: "solution", label: "Solutions" }, { key: "remark", label: "Remark" }, { key: "status", label: "Status", render: (r) => <Badge v={r.status} />, value: (r) => r.status }, { key: "loc", label: "Location", value: (r) => r.line + " " + r.station }, { key: "at", label: "Reported Time", value: (r) => fmtT(r.reportedAt) },
 ];
 export function RepairHistories() {
-  const s = useYtm(); const [rep, setRep] = useState(null); const [p, setP] = useState(""); const [b, setB] = useState("");
-  const rows = useMemo(() => s.repairs.filter((r) => (!p || r.problem === p) && (!b || r.building === b)).slice().reverse(), [s, p, b]);
-  return <Page crumbs={[["Mechanic", "/mechanic"], ["Repair Histories"]]} title="Repair Histories" km="កំណត់ត្រាជួសជុលម៉ាស៊ីន">
-    <DataTable name="repair-histories" rows={rows} cols={repairCols(s)} onRow={setRep} initialHidden={["completedBy", "mc", "oil", "motor", "eff", "remark", "brand"]}
-      filters={<><Sel className="!w-56" value={p} onChange={setP} placeholder="All problems" options={PROBLEMS.map((x) => ({ value: x.code, label: x.name }))} /><Sel className="!w-40" value={b} onChange={setB} placeholder="All buildings" options={BUILDINGS.map((x) => ({ value: x.id, label: x.en }))} /></>} />
-    <RepairWindow repair={rep} onClose={() => setRep(null)} />
+  const [demo, setDemo] = useDemoParam();
+  return <Page crumbs={[["Mechanic", "/mechanic"], ["Repair Histories"]]} title="Repair Histories" km="កំណត់ត្រាជួសជុលម៉ាស៊ីន" right={<Btn tone="navy" onClick={() => setDemo(true)}><Play size={14} /> Repair Demo</Btn>}>
+    <RepairReport name="repair-histories" highlight={new URLSearchParams(window.location.search).get("hl") || ""} />
+    {demo && <Suspense fallback={<DemoLoading />}><RepairDemo onClose={() => setDemo(false)} /></Suspense>}
   </Page>;
 }
 

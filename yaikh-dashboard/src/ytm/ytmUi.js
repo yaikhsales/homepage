@@ -135,7 +135,7 @@ export function exportRows(name, rows, cols, kind = "xlsx") {
 }
 
 // ---------- data table ----------
-export function DataTable({ cols, rows, name = "ytm-export", onRow, filters = null, pageSize = 15, search = true, exportable = true, empty, dense, toolbar = null, initialHidden = [] }) {
+export function DataTable({ cols, rows, name = "ytm-export", onRow, filters = null, pageSize = 15, search = true, exportable = true, empty, dense, toolbar = null, initialHidden = [], rowClass }) {
   const [q, setQ] = useState(""); const [page, setPage] = useState(0); const [size, setSize] = useState(pageSize);
   const [hidden, setHidden] = useState(() => new Set(initialHidden)); const [showCols, setShowCols] = useState(false);
   const [sort, setSort] = useState(null);
@@ -165,7 +165,7 @@ export function DataTable({ cols, rows, name = "ytm-export", onRow, filters = nu
           <thead><tr className="bg-gradient-to-r from-[#2469df] to-[#3b82f6] text-white text-[11px] uppercase tracking-wide">{vis.map((c) => <th key={c.key} onClick={() => setSort((s) => (s && s.key === c.key ? { key: c.key, dir: -s.dir } : { key: c.key, dir: 1 }))} className={"px-3 py-2.5 font-semibold whitespace-nowrap cursor-pointer select-none " + (c.right ? "text-right" : "")}>{c.label}{sort && sort.key === c.key ? (sort.dir > 0 ? " ▲" : " ▼") : ""}</th>)}</tr></thead>
           <tbody>
             {cur.length === 0 ? <tr><td colSpan={vis.length} className="px-3 py-10 text-center text-slate-400">{empty || "No records found."}</td></tr>
-              : cur.map((r, i) => <tr key={r.id || r.no || i} onClick={onRow ? () => onRow(r) : undefined} className={"border-t border-slate-100 " + (i % 2 ? "bg-slate-50/50 " : "") + (onRow ? "cursor-pointer hover:bg-orange-50" : "")}>{vis.map((c) => <td key={c.key} className={(dense ? "px-3 py-1.5 " : "px-3 py-2 ") + "align-middle whitespace-nowrap " + (c.right ? "text-right tabular-nums" : "")}>{c.render ? c.render(r) : cell(c, r)}</td>)}</tr>)}
+              : cur.map((r, i) => <tr key={r.id || r.no || i} onClick={onRow ? () => onRow(r) : undefined} className={"border-t border-slate-100 " + (i % 2 ? "bg-slate-50/50 " : "") + (onRow ? "cursor-pointer hover:bg-orange-50 " : "") + (rowClass ? rowClass(r) || "" : "")}>{vis.map((c) => <td key={c.key} className={(dense ? "px-3 py-1.5 " : "px-3 py-2 ") + "align-middle whitespace-nowrap " + (c.right ? "text-right tabular-nums" : "")}>{c.render ? c.render(r) : cell(c, r)}</td>)}</tr>)}
           </tbody>
         </table>
       </div>

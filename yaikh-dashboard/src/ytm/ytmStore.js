@@ -104,26 +104,46 @@ function ytmItemsRaw(topic) {
 const stamp = (pre) => pre + "-" + dayKey().replace(/-/g, "").slice(2) + "-" + String(Math.floor(Math.random() * 9000) + 1000);
 export const ME = DEMO_USER;
 
-export function reportProblem(no, problem, reporter, remark = "") {
+/** The problem codes of a ticket (one or several); older tickets carry one `problem`. */
+export const probsOf = (r) => (r && r.problems && r.problems.length ? r.problems : r && r.problem ? [r.problem] : []);
+export const probText = (r, k = "en") => probsOf(r).map((c) => (PROB[c] || {})[k] || c).join(", ");
+/** The solutions of a ticket (several ticked, or the one `solution` of older tickets). */
+export const solsOf = (r) => (r && r.solutions && r.solutions.length ? r.solutions : r && r.solution ? [r.solution] : []);
+export const WAIT_PART = "Waiting Spare Part";
+
+/** problem: one code or a list. opts.at = when (the guided demo's clock), opts.demo = a demo record (Reset Demo removes it). */
+export function reportProblem(no, problem, reporter, remark = "", opts = {}) {
   return act((s) => {
     const m = s.machines.find((x) => x.no === no); if (!m) return null;
     if (s.repairs.some((r) => r.machine === no && r.status !== "Completed")) return "open";
-    const r = { id: stamp("RT"), machine: no, sub: m.sub, problem, solution: "", reporter: reporter || ME.name, reporterId: "", mechanic: "", mechanicId: "", completedBy: "", reportedAt: Date.now(), arrivedAt: null, completedAt: null, building: m.building, line: m.line, station: m.station, mc: "", oil: "", motor: "", eff: null, status: "Waiting Repair", remark };
+    const problems = (Array.isArray(problem) ? problem : [problem]).filter(Boolean); if (!problems.length) return null;
+    const at = opts.at || Date.now();
+    const r = { id: stamp("RT"), machine: no, sub: m.sub, problem: problems[0], problems, solution: "", reporter: reporter || ME.name, reporterId: "", mechanic: "", mechanicId: "", completedBy: "", reportedAt: at, arrivedAt: null, completedAt: null, building: m.building, line: m.line, station: m.station, mc: "", oil: "", motor: "", eff: null, status: "Waiting Repair", remark, ttype: "Breakdown", ...(opts.demo ? { demo: true, prevState: m.state } : {}) };
     s.repairs.push(r); m.state = "Waiting Repair";
-    s.notifications.unshift({ id: Date.now(), at: Date.now(), text: `Waiting Repair — ${no} (${(PROB[problem] || {}).en}) at ${m.line} ${m.station}`, link: "/", seen: false });
+    s.notifications.unshift({ id: Date.now(), at, text: `Waiting Repair — ${no} (${problems.map((c) => (PROB[c] || {}).en).join(", ")}) at ${m.line} ${m.station}`, link: "/mechanic/scan-repair", seen: false, ...(opts.demo ? { demo: true } : {}) });
     return r;
   });
 }
-export function acceptRepair(id, mechanicId) {
-  return act((s) => { const r = s.repairs.find((x) => x.id === id); if (!r) return; const me = MECHANICS.find((x) => x.id === mechanicId) || MECHANICS[4]; r.mechanic = me.name; r.mechanicId = me.id; r.arrivedAt = Date.now(); r.status = "Repairing"; const m = s.machines.find((x) => x.no === r.machine); if (m) m.state = "Repairing"; });
+export function acceptRepair(id, mechanicId, opts = {}) {
+  return act((s) => { const r = s.repairs.find((x) => x.id === id); if (!r || r.status !== "Waiting Repair") return; const me = MECHANICS.find((x) => x.id === mechanicId) || MECHANICS[4]; r.mechanic = me.name; r.mechanicId = me.id; r.arrivedAt = Math.max(opts.at || Date.now(), r.reportedAt); r.status = "Repairing"; const m = s.machines.find((x) => x.no === r.machine); if (m) m.state = "Repairing"; });
 }
-export function completeRepair(id, f) {
+/** f.solutions (list) or f.solution. "Waiting Spare Part" keeps the ticket Repairing (the machine is not back yet). */
+export function completeRepair(id, f, opts = {}) {
   return act((s) => {
     const r = s.repairs.find((x) => x.id === id); if (!r) return;
-    Object.assign(r, { solution: f.solution, mc: f.mc, oil: f.oil, motor: f.motor, eff: Number(f.eff) || 95, remark: f.remark || "", completedAt: Date.now(), completedBy: r.mechanic || ME.name, status: "Completed" });
-    if (!r.arrivedAt) r.arrivedAt = Date.now();
-    const m = s.machines.find((x) => x.no === r.machine); if (m) m.state = "Normal";
-    if (r.problem === "SM4") s.needles.unshift({ id: stamp("BN"), machine: r.machine, line: r.line, station: r.station, at: r.reportedAt, pieces: "All pieces found", reporter: r.reporter, mechanic: r.mechanic, qc: REPORTERS[0].name });
+    const sols = (f.solutions && f.solutions.length ? f.solutions : [f.solution]).filter(Boolean);
+    const at = Math.max(opts.at || Date.now(), r.arrivedAt || r.reportedAt);
+    const m = s.machines.find((x) => x.no === r.machine);
+    if (sols.includes(WAIT_PART)) {
+      Object.assign(r, { solutions: sols, solution: sols.join(", "), waitingPart: at, remark: f.remark || r.remark || "" });
+      if (!r.arrivedAt) { r.arrivedAt = at; r.status = "Repairing"; }
+      if (m) m.state = "Repairing";
+      return "waiting-part";
+    }
+    Object.assign(r, { solutions: sols, solution: sols.join(", "), mc: f.mc, oil: f.oil, motor: f.motor, eff: Number(f.eff) || 95, remark: f.remark || "", completedAt: at, completedBy: r.mechanic || ME.name, status: "Completed", waitingPart: null });
+    if (!r.arrivedAt) r.arrivedAt = at;
+    if (m) m.state = "Normal";
+    if (probsOf(r).includes("SM4")) s.needles.unshift({ id: stamp("BN"), machine: r.machine, line: r.line, station: r.station, at: r.reportedAt, pieces: "All pieces found", reporter: r.reporter, mechanic: r.mechanic, qc: REPORTERS[0].name });
   });
 }
 /** First bin of a block with room left (the last bin when all are full). */
@@ -147,12 +167,32 @@ export function moveMachine(no, building, line, station, reason = "Transfer", by
     s.moves.unshift({ id: stamp("MV"), machine: no, sub: m.sub, from, to: (BUILDING[building] || {}).en + " · " + line + " " + stn, by, at: Date.now(), reason });
   });
 }
-export function completePm(no, f) {
+/** The line leader / supervisor confirms a completed repair: the ticket is closed (optional step). */
+export function confirmRepair(id, by, opts = {}) {
+  return act((s) => { const r = s.repairs.find((x) => x.id === id); if (!r || r.status !== "Completed" || r.closedAt) return; r.closedAt = Math.max(opts.at || Date.now(), r.completedAt); r.closedBy = by || ME.name; });
+}
+export function completePm(no, f, opts = {}) {
   return act((s) => {
     const m = s.machines.find((x) => x.no === no); if (!m) return;
-    const t = Date.now(); const me = MECHANICS.find((x) => x.id === f.mechanicId) || MECHANICS[4];
-    s.maint.unshift({ id: stamp("MT"), machine: no, sub: m.sub, date: t, scheduled: isoD(nextPm(m)), mechanic: me.name, mechanicId: me.id, checklist: m.checklist, mc: f.mc, oil: SUB[m.sub].oil ? f.oil : "N/A", motor: f.motor, eff: Number(f.eff) || 98, remark: f.remark || "", building: m.building, line: m.line, station: m.station });
+    const t = opts.at || Date.now(); const me = MECHANICS.find((x) => x.id === f.mechanicId) || MECHANICS[4];
+    const rec = { id: stamp("MT"), machine: no, sub: m.sub, date: t, scheduled: isoD(nextPm(m)), mechanic: me.name, mechanicId: me.id, checklist: m.checklist, mc: f.mc, oil: SUB[m.sub].oil ? f.oil : "N/A", motor: f.motor, eff: Number(f.eff) || 98, remark: f.remark || "", photo: f.photo || "", building: m.building, line: m.line, station: m.station, ...(opts.demo ? { demo: true, prevLastPm: m.lastPm } : {}) };
+    s.maint.unshift(rec);
     m.lastPm = dayKey();
+    return rec;
+  });
+}
+/** Reset Demo: take out only what the guided demos added (tickets, PM records, notifications) and put the machines back. */
+export function resetDemoRecords(kind) {
+  return act((s) => {
+    if (kind !== "pm") {
+      s.repairs.filter((r) => r.demo).forEach((r) => { const m = s.machines.find((x) => x.no === r.machine); if (m) m.state = r.prevState || "Normal"; });
+      s.repairs = s.repairs.filter((r) => !r.demo);
+    }
+    if (kind !== "repair") {
+      s.maint.filter((x) => x.demo).reverse().forEach((x) => { const m = s.machines.find((y) => y.no === x.machine); if (m && x.prevLastPm) m.lastPm = x.prevLastPm; });
+      s.maint = s.maint.filter((x) => !x.demo);
+    }
+    s.notifications = s.notifications.filter((n) => !n.demo);
   });
 }
 export function reportOil(no, problem, reporter) {
