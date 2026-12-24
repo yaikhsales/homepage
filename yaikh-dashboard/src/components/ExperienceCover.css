@@ -160,3 +160,16 @@
   .yai-cover-title{font-size:min(calc(var(--s,1)*min(3.3vw,5.4vh,52px)),3.3vw,6.2vh)}
   .yai-cover-title-km,.yai-cover-title-zh{font-size:min(calc(var(--s,1)*clamp(13px,min(1.85vw,3vh),31px)),3.4vh)}
 }
+
+/* Let's experience in three languages at once (Gamini 12-24): small Khmer and
+   Chinese on top, English under them. The row's 40 / 44 px height is kept. */
+.yai-cover-head .yai-cover-cta{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.2;white-space:nowrap}
+.yai-cover-cta-tr{display:flex;align-items:center;gap:8px;font-size:11px;line-height:1.45;font-weight:700}
+@media (min-width:768px){
+  .yai-cover-tools .yai-cover-cta{height:48px;padding:0 20px;font-size:14px}
+  .yai-cover-cta-tr{font-size:12px}
+}
+/* Small tablets: the switch drops its word so the row clears www.yaikh.com. */
+@media (min-width:768px) and (max-width:959px){
+  .yai-cover-switch>span:first-child{display:none}
+}

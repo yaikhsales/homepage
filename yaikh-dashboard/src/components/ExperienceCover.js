@@ -427,7 +427,14 @@ export default function ExperienceCover() {
               </>
             ) : (
               <>
-                <button type="button" className="yai-cover-btn is-primary" onClick={close}>{copy.cta}</button>
+                {/* Khmer and Chinese sit small above the English, as on the title and points. */}
+                <button type="button" className="yai-cover-btn is-primary yai-cover-cta" onClick={close}>
+                  <span className="yai-cover-cta-tr">
+                    <span className="yai-cover-point-km" lang="km">{COPY.km.cta.replace(/\s*\u2192$/, "")}</span>
+                    <span lang="zh">{COPY.zh.cta.replace(/\s*\u2192$/, "")}</span>
+                  </span>
+                  <span>{COPY.en.cta}</span>
+                </button>
                 <button type="button" className="yai-cover-btn" onClick={close}>{copy.exit}</button>
               </>
             )}
