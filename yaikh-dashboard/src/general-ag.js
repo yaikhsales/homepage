@@ -811,7 +811,8 @@ RESPONSE FORMATTING RULES:
   // Handle send message with enhanced features (tools, files, etc.)
   const handleSend = useCallback(
     async (manualMessage = null) => {
-      const messageToSubmit = manualMessage || input.trim();
+      // a string only: the Send button used to pass its click event here, which blanked the whole site
+      const messageToSubmit = (typeof manualMessage === "string" && manualMessage) || input.trim();
       if ((!messageToSubmit && attachedFiles.length === 0) || isTyping) return;
 
       const userMessage = messageToSubmit || "Analyze the attached files";
@@ -1557,7 +1558,7 @@ RESPONSE FORMATTING RULES:
                     <Mic className="w-4 h-4" />
                   </button>
                   <button
-                    onClick={handleSend}
+                    onClick={() => handleSend()}
                     disabled={!input.trim() || isTyping}
                     className={`p-1.5 text-white rounded-full transition-all disabled:opacity-50 disabled:cursor-not-allowed ${KHMER_NEW_YEAR.isActive ? 'bg-gradient-to-r from-red-600 to-yellow-500 hover:from-red-500 hover:to-yellow-400 shadow-[0_0_10px_rgba(239,68,68,0.4)]' : 'bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600'}`}
                     aria-label="Send"
