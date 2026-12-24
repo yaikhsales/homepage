@@ -58,7 +58,7 @@ const ROUTES = [
   [/shipping request|request|approv|\bgm\b|សំណើ|អនុម័ត|申请|审批|yêu cầu|duyệt|hiling|aprub|permintaan|kelulusan/, "requests"],
   [/customs|clearance|held|duty|fumigation|hs[- ]?code|គយ|海关|清关|hải quan|thông quan|aduana|kastam/, "t1"],
   [/container|\beta\b|\betd\b|vessel|delay|កុងតឺន័រ|集装箱|货柜|延误|container|lalagyan|naantala|kontena|lewat/, "t0"],
-  [/deliver|schedule|shipments?\b|ship date|late (po|order)|ការដឹកជញ្ជូន|交货|交期|giao hàng|lịch giao|paghahatid|iskedyul|penghantaran|jadual/, "t2"],
+  [/deliver|schedule|shipments?\b|ship date|late (po|order)|ដឹកជញ្ជូន|交货|交期|出货|发货|货物|giao hàng|lịch giao|paghahatid|iskedyul|penghantaran|jadual/, "t2"],
   [/inventory|fabric lot|stock|run out|សារពើភ័ណ្ឌ|ស្តុក|库存|面料|tồn kho|lô vải|imbentaryo|stok|inventori/, "t3"],
   [/material plan|bom|tech-?pack|new po|ផែនការសម្ភារៈ|物料计划|kế hoạch nguyên liệu|plano ng materyales|pelan bahan/, "t4"],
   [/overview|summary|status|today|shipping|export|សង្ខេប|ថ្ងៃនេះ|概况|今天|船务|tổng quan|hôm nay|vận chuyển|buod|ngayon|ringkasan|hari ini/, "overview"],

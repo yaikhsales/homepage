@@ -25,6 +25,7 @@ import { recordsAnswer, attentionNote } from "./records-first";
  *                  onNavigate={(path) => navigate(path)} />
  */
 
+const ABOUT_PAGE = /\b(this|these|here|page|screen|shown|above|chart|table|card)\b|នេះ|这|此页|页面|\bnày\b|\bito\b|\bini\b/i;
 const lang = () => {
   try { return (localStorage.getItem("app-language") || "en").toLowerCase().slice(0, 2); }
   catch { return "en"; }
@@ -146,8 +147,9 @@ export default function BigBrainPanel({ page = "this page", pa = "all", onClose,
       const rec = await recordsAnswer(text, history, { siteLang: L, onFast: put }).catch(() => null);
       if (rec) { put(rec.text); return; }
       const ctx = getPaPageContext();
-      // This page's own figures (what the screen publishes) go with the question, so Big Brain answers about it.
-      const facts = [ctx.page ? `PAGE: ${ctx.page}${ctx.month ? ` · ${ctx.month}` : ""}` : "", ctx.summary ? `ON SCREEN: ${ctx.summary}` : ""].filter(Boolean).join("\n");
+      // This page's own figures (what the screen publishes) go with a question about this page. Not with the others: with
+      // figures attached the guard skips its ready answers ("What needs attention now?" took 14 s instead of 2 s).
+      const facts = !ABOUT_PAGE.test(text) ? "" : [ctx.page ? `PAGE: ${ctx.page}${ctx.month ? ` · ${ctx.month}` : ""}` : "", ctx.summary ? `ON SCREEN: ${ctx.summary}` : ""].filter(Boolean).join("\n");
       // Khmer / Chinese: our own records snapshot shows within 3 s while Big Brain (the demo service's guard) answers;
       // its answer then replaces the snapshot in place. No answer → the snapshot stays.
       const ql = { km: "km", kh: "km", zh: "zh", ch: "zh" }[L] || langOf6(text);

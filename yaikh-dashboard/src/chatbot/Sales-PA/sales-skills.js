@@ -131,7 +131,7 @@ const ROUTES = [
   ["liveContracts", /contract|កិច្ចសន្យា|合同|hợp đồng|kontrata|kontrak/],
   ["overdue", /overdue|outstanding|collect|owe|late pay|receivable|ហួសកំណត់|逾期|欠款|quá hạn|atrasado|tertunggak/],
   ["meetings", /meeting|visit|this week|agenda|ការប្រជុំ|ប្រជុំ|会议|会面|cuộc họp|lịch họp|pulong|mesyuarat/],
-  ["followups", /follow|chase|remind|តាមដាន|跟进|theo dõi|susulan/],
+  ["followups", /\bcall\b.{0,20}\b(first|today|next|now)\b|(who|which client).{0,20}\bcall\b|follow|chase|remind|តាមដាន|跟进|theo dõi|susulan/],
   ["top", /top|best|biggest|largest|rank|កំពូល|最大|前列|排名|hàng đầu|lớn nhất|nangungunang|teratas/],
   ["forecast", /forecast|202[7-9]|next year|ព្យាករណ៍|预测|dự báo|pagtataya|ramalan/],
   ["board", /board|sales force|funnel|ផ្ទាំង|看板|漏斗|bảng/],
