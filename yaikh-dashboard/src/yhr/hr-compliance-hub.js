@@ -351,10 +351,12 @@ function Overview({ show, showKm, tasks, docs, deadlines, expiries, today, ready
         </div>
       </section>
       {PARTS.slice(1).map(([id], k) => { const c = cards[id]; return (
-        <button key={id} data-part={id} onClick={() => show(id)} className={`${id === "deadlines" ? "md:hidden" : ""} group flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-2.5 text-left shadow-sm transition sm:p-3 hover:border-lime-400 hover:shadow-md`}>
-          <span className="flex w-full items-center gap-2"><Head i={k + 1} /><ChevronRight size={20} className="ml-auto shrink-0 text-slate-300 group-hover:text-lime-600" /></span>
+        <button key={id} data-part={id} onClick={() => show(id)} className={`${id === "deadlines" ? "md:hidden" : ""} group relative flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-2.5 text-left shadow-sm transition sm:p-3 hover:border-lime-400 hover:shadow-md`}>
+          <ChevronRight size={20} className="absolute right-2.5 top-5 text-slate-300 group-hover:text-lime-600" />
+          <span className="flex w-full flex-wrap items-center gap-x-4 gap-y-1.5 pr-6"><Head i={k + 1} />
+            {c && <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 sm:ml-auto sm:gap-x-5">{c.figs.map(([n, l, tone]) => <span key={l} className="inline-flex items-baseline gap-1.5 sm:flex-col sm:items-center sm:gap-1"><b className={`text-xl font-black leading-none tabular-nums sm:text-2xl sm:leading-none ${n ? tone : "text-slate-300"}`}>{n}</b><span className="text-xs font-bold leading-tight text-slate-600">{l}</span></span>)}</span>}
+          </span>
           {!c ? <span className="mt-2 text-xs text-slate-400">Loading…</span> : <>
-            <span className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1 sm:mt-2 sm:gap-x-4">{c.figs.map(([n, l, tone]) => <span key={l} className="inline-flex items-baseline gap-1.5"><b className={`text-xl font-black leading-none tabular-nums sm:text-2xl ${n ? tone : "text-slate-300"}`}>{n}</b><span className="text-xs font-bold text-slate-600">{l}</span></span>)}</span>
             <span className="mt-2 hidden w-full border-t border-slate-100 sm:block">{c.rows.map(([key, what, when]) => <span key={key} className="flex items-baseline gap-3 border-b border-slate-50 py-1 text-xs last:border-0"><span className="min-w-0 flex-1 truncate text-slate-700">{what}</span><span className="shrink-0 tabular-nums text-slate-500">{when}</span></span>)}</span>
           </>}
         </button>); })}
@@ -598,7 +600,7 @@ function Deadlines({ deadlines, today, save, del, showKm, setToast, openLinked, 
 
   const listRows = deadlines.filter((d) => showDone || !d.done);
   const legend = (
-    <div className="flex flex-wrap gap-2 text-xs mb-3">
+    <div className={`flex flex-wrap text-xs ${compact ? "ml-auto gap-1" : "gap-2 mb-3"}`}>
       <Chip cls={DL_STYLE.overdue.chip}><span className={`w-2 h-2 rounded-full ${DL_STYLE.overdue.dot}`} /> <span>Overdue</span></Chip>
       <Chip cls={DL_STYLE.soon.chip}><span className={`w-2 h-2 rounded-full ${DL_STYLE.soon.dot}`} /> <span>Due within 30 days</span></Chip>
       <Chip cls={DL_STYLE.later.chip}><span className={`w-2 h-2 rounded-full ${DL_STYLE.later.dot}`} /> <span>Later</span></Chip>
@@ -616,9 +618,9 @@ function Deadlines({ deadlines, today, save, del, showKm, setToast, openLinked, 
         <button onClick={() => setForm({ due: pickDay || "" })} className={btnMain}><Plus size={15} /> <span>Add deadline</span></button>
         {onOpen && <button onClick={onOpen} className={iconBtn} title="Open" aria-label="Open"><ChevronRight size={18} /></button>}
       </>}>
-      {legend}
+      {!(compact && mode === "calendar") && legend}
       {mode === "calendar" ? (
-        <MonthCalendar month={month} setMonth={setMonth} today={today} deadlines={deadlines} pickDay={pickDay} setPickDay={setPickDay} onOpen={setForm} compact={compact} />
+        <MonthCalendar month={month} setMonth={setMonth} today={today} deadlines={deadlines} pickDay={pickDay} setPickDay={setPickDay} onOpen={setForm} compact={compact} legend={compact && legend} />
       ) : (
         <>
           <label className="inline-flex items-center gap-2 text-xs text-slate-600 mb-2"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> <span>Show done</span></label>
@@ -636,8 +638,8 @@ function Deadlines({ deadlines, today, save, del, showKm, setToast, openLinked, 
   );
 }
 
-function MonthCalendar({ month, setMonth, today, deadlines, pickDay, setPickDay, onOpen, compact }) {
-  const cell = compact ? "min-h-[62px]" : "min-h-[44px] sm:min-h-[92px]";
+function MonthCalendar({ month, setMonth, today, deadlines, pickDay, setPickDay, onOpen, compact, legend }) {
+  const cell = compact ? "min-h-[58px]" : "min-h-[44px] sm:min-h-[92px]";
   const y = Number(month.slice(0, 4)), m = Number(month.slice(5, 7));
   const first = new Date(Date.UTC(y, m - 1, 1));
   const lead = (first.getUTCDay() + 6) % 7; // Monday first
@@ -649,11 +651,12 @@ function MonthCalendar({ month, setMonth, today, deadlines, pickDay, setPickDay,
   const shift = (n) => { const d = new Date(Date.UTC(y, m - 1 + n, 1)); setMonth(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`); setPickDay(""); };
   return (
     <div>
-      <div className="flex items-center gap-2 mb-2">
+      <div className="flex flex-wrap items-center gap-2 mb-2">
         <button onClick={() => shift(-1)} className={iconBtn} aria-label="Previous month"><ChevronLeft size={16} /></button>
         <div className="font-black text-slate-800 min-w-[150px] text-center"><span>{MONTHS_LONG[m - 1]}</span> {y}</div>
         <button onClick={() => shift(1)} className={iconBtn} aria-label="Next month"><ChevronRight size={16} /></button>
         {month !== today.slice(0, 7) && <button onClick={() => { setMonth(today.slice(0, 7)); setPickDay(""); }} className="text-xs font-bold text-lime-700 underline ml-1">Today</button>}
+        {legend}
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-black uppercase text-slate-400 mb-1">
         {WEEK.map((w) => <div key={w}>{w}</div>)}
@@ -683,7 +686,7 @@ function MonthCalendar({ month, setMonth, today, deadlines, pickDay, setPickDay,
           );
         })}
       </div>
-      <p className="text-[11px] text-slate-400 mt-1">Tap a day to see what is due. Tap a deadline to edit it.</p>
+      {!compact && <p className="text-[11px] text-slate-400 mt-1">Tap a day to see what is due. Tap a deadline to edit it.</p>}
     </div>
   );
 }
