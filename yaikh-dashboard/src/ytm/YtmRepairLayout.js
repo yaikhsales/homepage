@@ -35,13 +35,14 @@ function Cell({ m, w, side, focus, onPick }) {
   if (!m) return <span className="text-slate-600">–</span>;
   const k = statusOf(m); const hot = focus === m.no;
   return <button type="button" data-no-i18n data-machine={m.no} data-status={k} title={m.no + " · " + (SUB[m.sub] || {}).en} onClick={() => onPick(m)}
-    className={"min-w-0 truncate rounded px-0.5 font-mono font-bold hover:underline " + (hot ? "ring-2 ring-white bg-white/15 " : "") + (k === "run" ? "" : "animate-pulse ")} style={{ color: COLOR[k], textAlign: side === "l" ? "right" : "left" }}>
+    className={"min-w-0 truncate rounded px-0.5 font-mono font-bold hover:underline " + (hot ? "ring-2 ring-white bg-white/15 " : "") + (k === "red" ? "ytr-pulse " : "")} style={{ color: COLOR[k], textAlign: side === "l" ? "right" : "left" }}>
     {w >= 330 ? m.no : short(m)}{w >= 640 && <span className="ml-2 font-sans font-normal text-[.8em] text-slate-400">{(SUB[m.sub] || {}).en}</span>}</button>;
 }
 
-function LineBox({ b, line, ms, open, w, stretch, focus, now, onPick }) {
+function LineBox({ b, line, ms, open, w, longest, stretch, focus, now, onPick }) {
   const by = useMemo(() => new Map(ms.map((m) => [m.station, m])), [ms]);
-  const fs = w >= 330 ? 15 : w >= 235 ? 14 : w >= 205 ? 12.5 : 11;
+  // letters as big as the longest number on this board allows, so no machine number is cut off
+  const side = (w - 14 - 12 - 8) / 2; const fs = Math.max(8.5, Math.min(w >= 640 ? 14 : 15, (side - 5) / ((longest + 3) * 0.6)));
   const cell = (m, side) => <Cell m={m} w={w} side={side} focus={focus} onPick={onPick} />;
   const down = ms.map((m) => open.get(m.no)).filter(Boolean).sort((x, y) => x.reportedAt - y.reportedAt);
   const row = "flex-1 min-h-[20px] max-h-[34px] flex items-center min-w-0 ";
@@ -96,6 +97,8 @@ export function RepairLayout() {
   const GAP = 6; const each = (box - GAP * (lines.length - 1)) / Math.max(1, lines.length); const one = each >= 168;
   const cols = one ? lines.length : Math.max(1, Math.floor((box + GAP) / 246)); const w = (box - GAP * (cols - 1)) / cols;
 
+  const longest = lines.some((x) => x.b !== "D") ? Math.max(8, ...all.map((m) => (w >= 330 ? m.no : short(m)).length)) : 8;
+
   // window: the open ticket of the machine (accept, complete, confirm), else the machine's details + report a problem
   const [tid, setTid] = useState(null); const openId = pick && open.get(pick) ? open.get(pick).id : null;
   useEffect(() => { if (openId) setTid(openId); }, [openId]);
@@ -106,7 +109,8 @@ export function RepairLayout() {
   const pickLines = LINES.filter((x) => (unit === "ALL" ? x.b !== "D" : x.b === unit));
 
   return (
-    <div ref={root} className={"bg-black text-white flex flex-col p-2 md:p-3 " + (full ? "h-screen w-screen overflow-y-auto" : "rounded-xl mx-1.5 md:mx-2 mt-1.5 border border-[#334155] " + (one ? "lg:h-[calc(100vh-96px)] lg:min-h-[600px]" : "")) + (demo ? " lg:!w-auto lg:mr-[404px] pb-[60vh] lg:pb-3" : "")}>
+    <div ref={root} className={"bg-black text-white flex flex-col p-2 md:p-3 " + (full ? "h-screen w-screen overflow-y-auto" : "rounded-xl mx-1.5 md:mx-2 mt-1.5 border border-[#334155] " + (one ? "lg:h-[calc(100vh-136px)] lg:min-h-[600px]" : "")) + (demo ? " lg:!w-auto lg:mr-[404px] pb-[60vh] lg:pb-3" : "")}>
+      <style>{"@keyframes ytr-p{50%{opacity:.6}}.ytr-pulse{animation:ytr-p 1.6s ease-in-out infinite}"}</style>
       <div className="grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-start gap-x-3 gap-y-2">
         <Clock />
         <div className="order-3 lg:order-none col-span-2 lg:col-span-1 text-center">
@@ -126,7 +130,7 @@ export function RepairLayout() {
           <div key={k} data-kpi={k} className="min-w-0"><div className="text-[12.5px] xl:text-[14px] font-semibold truncate" style={{ color: c }}>{l}</div><div className="flex items-baseline gap-2 tabular-nums" data-no-i18n><b className="text-[24px] xl:text-[30px] leading-none" style={{ color: c }}>{v}</b><span className="text-[13px] xl:text-[15px] text-slate-300">{k === "total" ? pc(all.length) : pc(v)}</span></div></div>)}
       </div>
       <div ref={area} className={"grid min-w-0 " + (one ? "flex-1 min-h-0" : "")} style={{ gap: GAP, gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
-        {lines.map(({ b, l }) => <LineBox key={b + l} b={b} line={l} ms={byLine.get(b + "|" + l) || []} open={open} w={w} stretch={one} focus={focus} now={now} onPick={(m) => { setTid(null); setPick(m.no); }} />)}
+        {lines.map(({ b, l }) => <LineBox key={b + l} b={b} line={l} ms={byLine.get(b + "|" + l) || []} open={open} w={w} longest={longest} stretch={one} focus={focus} now={now} onPick={(m) => { setTid(null); setPick(m.no); }} />)}
       </div>
       <div className="mt-1.5 flex flex-wrap justify-center gap-x-4 text-[12.5px] font-semibold">{[["Machine Running", GREEN], ["Waiting Repair", RED], ["Under Repair", YELLOW]].map(([l, c]) => <span key={l} className="inline-flex items-center gap-1.5" style={{ color: c }}><i className="h-2 w-2 rounded-full" style={{ background: c }} /><span>{l}</span></span>)}</div>
       <div className="text-slate-800">

@@ -71,7 +71,7 @@ const TILE_COLOR = {
   "TOS": "#6f7000",
   "HR Reports": "#1b2433",
 };
-const tileStyle = (title) => { const c = TILE_COLOR[title] || "#59606e"; return { background: `linear-gradient(135deg, transparent, rgba(0,0,0,.18)), ${c}`, boxShadow: `0 8px 16px -6px ${c}66` }; };
+const tileStyle = (title) => { const c = TILE_COLOR[title] || "#59606e"; return { background: `linear-gradient(135deg, transparent, rgba(0,0,0,.1)), ${c}`, boxShadow: `0 8px 16px -6px ${c}66` }; };
 
 const YHR_ICONS = {
   Recruitment: UserSearch,           // looking for people
