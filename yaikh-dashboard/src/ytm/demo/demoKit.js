@@ -143,7 +143,7 @@ export function SewingStation({ x = 0, y = 0, light = "green", running = false, 
       <g clipPath="none"><rect x="-6" y="-82" width="58" height="3" fill="#a5b4fc" opacity=".9" style={running ? { animation: "ytd-fabric 1.2s linear infinite" } : null} /></g>
       <QR x={-26} y={-104} s={1.1} />
       {scanning && <rect x="-28" y="-101" width="17" height="2" fill="#22d3ee" style={{ animation: "ytd-beam .8s ease-in-out infinite alternate" }} />}
-      {stopped && <g><rect x="-46" y="-226" width="92" height="18" rx="4" fill="#7c3aed" /><text x="0" y="-213" fontSize="10" fontWeight="700" fill="#fff" textAnchor="middle">PM — MACHINE STOPPED</text></g>}
+      {stopped && <g><rect x="-170" y="-150" width="92" height="18" rx="4" fill="#7c3aed" /><text x="-124" y="-137" fontSize="10" fontWeight="700" fill="#fff" textAnchor="middle">PM — MACHINE STOPPED</text></g>}
       {label && <text x="0" y="16" fontSize="9" fill="#334155" textAnchor="middle" fontFamily="monospace" fontWeight="700">{label}</text>}
     </g>
   );
@@ -152,9 +152,9 @@ function FarRow({ y, n = 7, dx = 0, sc = 0.55, op = 0.5 }) {
   return <g opacity={op} filter="url(#ytd-far)">{Array.from({ length: n }, (_, i) => <g key={i} transform={`translate(${70 + dx + i * 110} ${y}) scale(${sc})`}><rect x="-60" y="-78" width="120" height="6" fill="#bfae8c" /><rect x="-40" y="-120" width="60" height="40" rx="6" fill="#d9dedb" /><rect x="-60" y="-72" width="3" height="72" fill="#6b7280" /><rect x="57" y="-72" width="3" height="72" fill="#6b7280" /><path d="M-90,-150 q8,-10 16,0 v46 h-16 Z" fill={["#2f9c94", "#d9667f", "#7c6fd6", "#e3a23b"][i % 4]} /><circle cx="-82" cy="-160" r="8" fill="#a86f4b" /></g>)}</g>;
 }
 /** The production floor (background) — place: floor | office | mroom */
-export function Stage({ place = "floor", children, sign = "BUILDING A · LINE A-03", caption }) {
+export function Stage({ place = "floor", children, sign = "BUILDING A · LINE A-03", caption, view = "0 0 800 450" }) {
   return (
-    <><svg viewBox="0 0 800 450" className="w-full h-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label={caption || "Factory scene"}>
+    <><svg viewBox={view} className="w-full h-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label={caption || "Factory scene"}>
       <Defs />
       <rect width="800" height="300" fill="url(#ytd-wall)" />
       <rect y="300" width="800" height="150" fill="url(#ytd-floor)" />

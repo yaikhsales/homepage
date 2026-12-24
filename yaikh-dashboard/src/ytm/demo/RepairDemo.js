@@ -94,7 +94,7 @@ export default function RepairDemo({ onClose }) {
       <Desk x={560} y={400} screen={<MiniDash tk={tk} />} />
       <Person kind="supervisor" pose="point" x={400} y={402} s={1.15} />
     </Stage>;
-    return <Stage place={st.scene === 1 ? "mroom" : "floor"} sign={sign} caption={"Scene " + (st.scene + 1) + " · " + SCENES[st.scene]}>
+    return <Stage place={st.scene === 1 ? "mroom" : "floor"} view={st.scene === 1 ? "60 100 740 416" : "60 130 600 338"} sign={sign} caption={"Scene " + (st.scene + 1) + " · " + SCENES[st.scene]}>
       {station()}
       {/* operator: sits and sews, stands to scan, waits, test-sews */}
       {p.i === 0 || st.view === "confirm" ? <Person kind="operator" pose="sit" x={205} y={402} s={1.05} />
@@ -107,7 +107,7 @@ export default function RepairDemo({ onClose }) {
       </g>}
       {/* supervisor arrives to confirm */}
       {st.view === "confirm" && <Person kind="supervisor" flip pose="tablet" x={560} y={402} s={1.08} tool="tablet" />}
-      {st.view === "repairing" && <g><rect x="470" y="150" width="200" height="74" rx="12" fill="#0f172ae6" /><text x="570" y="176" fontSize="12" fill="#fcd34d" textAnchor="middle" fontWeight="700">REPAIRING · {m.no}</text><text x="570" y="210" fontSize="30" fill="#fff" textAnchor="middle" fontWeight="800" fontFamily="monospace">{mm(timer * (T.done - T.accept) * MIN)}</text></g>}
+      {st.view === "repairing" && <g><rect x="440" y="150" width="200" height="74" rx="12" fill="#0f172ae6" /><text x="540" y="176" fontSize="12" fill="#fcd34d" textAnchor="middle" fontWeight="700">REPAIRING · {m.no}</text><text x="540" y="210" fontSize="30" fill="#fff" textAnchor="middle" fontWeight="800" fontFamily="monospace">{mm(timer * (T.done - T.accept) * MIN)}</text></g>}
       {st.view === "reported" && <g><rect x="410" y="160" width="230" height="56" rx="12" fill="#b91c1ce6" /><text x="525" y="184" fontSize="13" fill="#fff" textAnchor="middle" fontWeight="800">WAITING REPAIR</text><text x="525" y="204" fontSize="11" fill="#fee2e2" textAnchor="middle">{tk ? tk.id : ""} · mechanics notified</text></g>}
     </Stage>;
   })();

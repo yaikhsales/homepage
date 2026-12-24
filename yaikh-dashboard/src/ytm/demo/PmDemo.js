@@ -55,7 +55,7 @@ export default function PmDemo({ onClose }) {
   const fRef = useRef(f); fRef.current = f;
   const apply = (j) => { if (!m) return; if (STEPS[j] && STEPS[j].view === "done" && !rec.current) { const r = completePm(m.no, fRef.current, { demo: true }); if (r) rec.current = r.id; } };
   const p = usePlayer(STEPS, apply); const st = STEPS[p.i];
-  useEffect(() => { setRole(null); if (st.view === "check") { const t = setTimeout(() => setTicks((x) => ({ ...x, [st.k]: true })), 2600); return () => clearTimeout(t); } if (st.view === "form") setTicks(Object.fromEntries(stepsCl.map((_, k) => [k, true]))); return undefined; }, [p.i]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setRole(null); if (st.view === "check") { setTicks((x) => ({ ...x, ...Object.fromEntries(stepsCl.slice(0, st.k).map((_, k) => [k, true])) })); const t = setTimeout(() => setTicks((x) => ({ ...x, [st.k]: true })), 2600); return () => clearTimeout(t); } if (st.view === "form") setTicks(Object.fromEntries(stepsCl.map((_, k) => [k, true]))); return undefined; }, [p.i]); // eslint-disable-line react-hooks/exhaustive-deps
   const allTicked = stepsCl.length > 0 && stepsCl.every((_, k) => ticks[k]);
   const reset = () => { resetDemoRecords("pm"); rec.current = null; setTicks({}); setF((x) => ({ ...x, remark: "", photo: "" })); p.restart(); };
   const close = () => onClose(rec.current);
@@ -73,7 +73,7 @@ export default function PmDemo({ onClose }) {
       {st.view === "task" && <><Person kind="mechanic" flip pose="scan" x={720} y={404} s={1.05} phone /><g transform="translate(706 106)"><circle r="11" fill="#7c3aed" style={{ animation: "ytd-pulse .6s ease-in-out infinite" }} /><text y="4" fontSize="12" fill="#fff" textAnchor="middle" fontWeight="800">PM</text></g></>}
     </Stage>;
     const mx = st.view === "scan" ? 420 : tool === "torch" ? 385 : tool === "sew" ? 205 : 400;
-    return <Stage place="floor" sign={`BUILDING ${m.building} · ${m.line.toUpperCase()}`} caption={"Scene " + (st.scene + 1) + " · " + SCENES[st.scene] + (st.view === "check" ? " · " + (st.k + 1) + "/" + stepsCl.length : "")}>
+    return <Stage place="floor" view="60 140 560 315" sign={`BUILDING ${m.building} · ${m.line.toUpperCase()}`} caption={"Scene " + (st.scene + 1) + " · " + SCENES[st.scene] + (st.view === "check" ? " · " + (st.k + 1) + "/" + stepsCl.length : "")}>
       <SewingStation x={300} y={400} light={stopped ? "off" : "green"} running={tool === "sew"} flat label={m.no} stopped={stopped && tool !== "sew"} scanning={st.view === "scan"} />
       {tool === "brush" && [0, 1, 2, 3, 4].map((k) => <circle key={k} cx={300 + k * 6} cy={300 - (k % 2) * 6} r="2.2" fill="#e5e7eb" style={{ animation: `ytd-dust 1.1s ${k * 0.2}s ease-out infinite` }} />)}
       {tool === "oil" && [0, 1, 2].map((k) => <ellipse key={k} cx="322" cy="290" rx="1.8" ry="2.6" fill="#b45309" style={{ animation: `ytd-drop 1s ${k * 0.33}s ease-in infinite` }} />)}
@@ -81,7 +81,7 @@ export default function PmDemo({ onClose }) {
       <g style={{ transform: `translate(${mx}px, 0px)`, transition: "transform 2.6s ease-in-out" }}>
         <Person kind="mechanic" flip={tool !== "sew"} pose={tool === "sew" ? "sit" : tool === "torch" ? "bend" : tool ? "work" : "scan"} x={0} y={402} s={1.08} phone={!tool} tool={tool === "sew" ? null : tool} />
       </g>
-      {st.view === "form" && <g><rect x="470" y="150" width="220" height="56" rx="12" fill="#065f46e6" /><text x="580" y="174" fontSize="13" fill="#fff" textAnchor="middle" fontWeight="800">ALL {stepsCl.length} STEPS DONE</text><text x="580" y="193" fontSize="11" fill="#d1fae5" textAnchor="middle">fill the form to complete the PM</text></g>}
+      {st.view === "form" && <g><rect x="390" y="146" width="220" height="56" rx="12" fill="#065f46e6" /><text x="500" y="170" fontSize="13" fill="#fff" textAnchor="middle" fontWeight="800">ALL {stepsCl.length} STEPS DONE</text><text x="500" y="189" fontSize="11" fill="#d1fae5" textAnchor="middle">fill the form to complete the PM</text></g>}
     </Stage>;
   })();
 
