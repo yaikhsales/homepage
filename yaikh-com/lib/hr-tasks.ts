@@ -76,7 +76,7 @@ async function build(origin: string): Promise<R[]> {
   const ended = num(cs, (x) => x.status === "Expired"), soon = num(cs, (x) => x.status === "Expiring soon" && x.days_left >= 0 && x.days_left <= 30);
   add("contracts", "todo", ended + soon, { a: ended, b: soon }, "/dashboard/onboarding?view=contracts", "Contract Management", { high: ended > 0 });
 
-  const fs = items(visa), vs = fs.filter((f) => f.visa?.state !== "submitted" && f.visa?.submit_by <= today).sort((a, b) => a.visa.days_left - b.visa.days_left);
+  const fs = items(visa), vs = fs.filter((f) => f.visa?.state !== "submitted" && f.visa?.days_left <= 30).sort((a, b) => a.visa.days_left - b.visa.days_left);
   if (vs[0]) add("visas", "todo", vs.length, { w: vs[0].name_en, d: vs[0].visa.to }, `${HUB}?part=expiry&view=staff`, "HR Compliance Hub", { high: true, due: vs[0].visa.submit_by });
   const pb = (visa?.batches || []).filter((b: R) => b.status !== "returned");
   add("passports", "todo", pb.length, { a: pb.reduce((s: number, b: R) => s + b.people.filter((p: R) => !p.collected).length, 0) }, `${HUB}?part=expiry&view=batches`, "HR Compliance Hub", { due: pb.map((b: R) => b.submit_date).sort()[0] });
