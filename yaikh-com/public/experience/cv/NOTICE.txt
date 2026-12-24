@@ -24,14 +24,14 @@ AI Standing / AI Feeling (loaded from Google model storage at run time, not stor
     https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
 
 Videos in body/ — the factory's own floor recordings, supplied by GK SMART / Yaikh for this training demo. Not for reuse.
-  Trimmed, sound removed, and every face (plus the client logo on uniforms) blurred on this Mac with Apple Vision +
-  Core Image before upload; re-encoded to 720p H.264.
+  Trimmed and sound removed; re-encoded to 720p H.264. Faces are shown: the workers filmed agreed to appear in this
+  public demo (confirmed by GK SMART / Yaikh, 2026-12-24).
   AS01.mp4, AS02.mp4 — AI Standing (packing table; pressing station)
   AF01.mp4, AF02.mp4 — AI Feeling (finishing table, labels and hand iron; fusing press)
-  Faces, ID badges and chest logos are blurred (Apple Vision + MediaPipe Pose boxes, OpenCV), 720p H.264.
+  ID badges and the client logo on uniforms are blurred (Apple Vision + MediaPipe Pose boxes, OpenCV).
   *.pose.json / *.face.json — the AI results for these clips: MediaPipe Pose (and Face Landmarker on head crops) run on
   the ORIGINAL footage on our own computer, saved as landmarks per frame (15 per second) and replayed by the page over
-  the blurred video; *.study.json — the whole-clip summary of the same results. No face images are stored.
+  the video; *.study.json — the whole-clip summary of the same results. No face images are stored.
   The posture, emotion and fatigue labels shown on these clips are machine estimates for a software demo; they
   say nothing about the people filmed.
 
