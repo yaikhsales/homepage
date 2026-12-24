@@ -42,7 +42,7 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
   const [website, setWebsite] = useState(""); // honeypot
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ code: string; day: string; name: string; recovered: boolean } | null>(null);
+  const [done, setDone] = useState<{ code: string; day: string; name: string; recovered: boolean; token: string } | null>(null);
   // New sign-up, or getting back the card of an earlier one.
   const [mode, setMode] = useState<"new" | "recover">("new");
   // A new sign-up that looks like an earlier one: ask once before saving.
@@ -100,6 +100,7 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
         day: (data.attendDays && data.attendDays[0]) || attend || days[0],
         name: String(data.name || name).trim(),
         recovered: Boolean(data.recovered),
+        token: String(data.cardToken || ""),
       });
     } catch {
       setError(t("network"));
@@ -109,7 +110,7 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
   };
 
   if (done && done.code) {
-    return <AttendanceCard ev={ev} name={done.name} code={done.code} day={done.day} lang={lang} recovered={done.recovered} />;
+    return <AttendanceCard ev={ev} name={done.name} code={done.code} day={done.day} lang={lang} recovered={done.recovered} token={done.token} />;
   }
 
   if (done) {

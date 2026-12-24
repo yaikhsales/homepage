@@ -12,7 +12,7 @@
 import { matchRegistration } from "@/lib/registration-match";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { randomBytes } from "crypto";
+import { randomBytes, randomUUID } from "crypto";
 import { getDb } from "@/lib/mongo";
 import { sendEventConfirmation } from "@/lib/event-email";
 import { sendEventTelegram } from "@/lib/event-telegram";
@@ -137,7 +137,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
     const regs = db.collection("event_registrations");
     const sameDay = await regs
       .find({ eventId: params.id, $or: [{ chosenDate: date }, { attendDays: date }] })
-      .project({ name: 1, email: 1, phone: 1, telegram: 1, checkInCode: 1 })
+      .project({ name: 1, email: 1, phone: 1, telegram: 1, checkInCode: 1, cardToken: 1 })
       .toArray();
     const m = matchRegistration(name, { email, phone, telegram }, sameDay);
     const mode = clean(body.mode, 10) === "recover" ? "recover" : "new";
@@ -148,10 +148,12 @@ export async function POST(request: Request, { params }: { params: { id: string 
       if (!reg || typeof reg.checkInCode !== "string" || !reg.checkInCode) {
         return NextResponse.json({ ok: false, notFound: true }, { status: 404 });
       }
-      await regs.updateOne({ _id: reg._id }, { $set: { recoveredAt: new Date() } });
+      // Sign-ups from before cards had an address get their token here.
+      const cardToken = typeof reg.cardToken === "string" && reg.cardToken ? reg.cardToken : randomUUID();
+      await regs.updateOne({ _id: reg._id }, { $set: { recoveredAt: new Date(), cardToken } });
       return NextResponse.json({
         ok: true, registered: true, recovered: true, attendDays: [date],
-        checkInCode: reg.checkInCode, name: String(reg.name || name),
+        checkInCode: reg.checkInCode, name: String(reg.name || name), cardToken,
       });
     }
 
@@ -174,6 +176,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
     }
     if (!checkInCode) throw new Error("Could not make a check-in code. Please try again.");
 
+    const cardToken = randomUUID();
     const inserted = await regs.insertOne({
       eventId: params.id,
       eventTitle: event.title,
@@ -188,6 +191,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
       attendDays,
       note,
       checkInCode,
+      cardToken,
       createdAt: new Date(),
       updatedAt: new Date(),
       status: "new",
@@ -223,7 +227,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
         .catch(() => {});
     }
 
-    return NextResponse.json({ ok: true, registered: true, attendDays, checkInCode, name });
+    return NextResponse.json({ ok: true, registered: true, attendDays, checkInCode, name, cardToken });
   } catch (err) {
     return NextResponse.json(
       { ok: false, error: err instanceof Error ? err.message : String(err) },

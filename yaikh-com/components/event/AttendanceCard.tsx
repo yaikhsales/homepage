@@ -7,9 +7,12 @@
  * against the Yai events list. Khmer sits above English, Chinese small
  * underneath, as everywhere on Yai pages.
  *
- * The save starts on its own. Some phones block a download that was not
- * started by a tap, so the card is also shown as an image (long-press to
- * save) with a Save button underneath.
+ * A computer or Android browser is offered the file straight away, but
+ * phones and the browsers inside Telegram, Facebook and WeChat block a save
+ * nobody tapped, so the page never says "saved". It asks for a tap:
+ *   iPhone / iPad   → the share sheet, which has "Save Image"
+ *   everything else → a normal download, from the card's own web address
+ * Pressing and holding the picture works too, for the same reason.
  */
 
 import { sessionPlatform } from "@/lib/event-sessions";
@@ -226,17 +229,27 @@ async function drawCard(ev: EventViewData, name: string, code: string, day: stri
   return canvas;
 }
 
-export function AttendanceCard({ ev, name, code, day, lang, recovered = false }: {
-  ev: EventViewData; name: string; code: string; day: string; lang: EvLang; recovered?: boolean;
+const isApple = () =>
+  /iP(hone|ad|od)/.test(navigator.userAgent) ||
+  (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+/** The browser inside a chat or social app, where a page cannot save on its own. */
+const inApp = () =>
+  /FBAN|FBAV|FB_IAB|Instagram|Telegram|MicroMessenger|Line\/|; wv\)/i.test(navigator.userAgent) ||
+  "TelegramWebview" in window || "TelegramWebviewProxy" in window;
+
+export function AttendanceCard({ ev, name, code, day, lang, recovered = false, token = "" }: {
+  ev: EventViewData; name: string; code: string; day: string; lang: EvLang; recovered?: boolean; token?: string;
 }) {
   const t = (k: Parameters<typeof evT>[1]) => evT(lang, k);
-  const [url, setUrl] = useState<string | null>(null);
-  const saved = useRef(false);
+  const [url, setUrl] = useState<string | null>(null);     // the picture inside this page
+  const [remote, setRemote] = useState<string | null>(null); // the same picture at its own address
+  const file = useRef<File | null>(null);
+  const offered = useRef(false);
   const fileName = `yai-attendance-${code}.png`;
   const join = sessionOn(ev, day)?.join;
   const platform = sessionPlatform(join?.link);
 
-  const save = (href: string) => {
+  const click = (href: string) => {
     const a = document.createElement("a");
     a.href = href;
     a.download = fileName;
@@ -244,17 +257,41 @@ export function AttendanceCard({ ev, name, code, day, lang, recovered = false }:
     a.click();
     a.remove();
   };
+  const download = () => {
+    // An iPhone app's inner browser cannot download at all: open the plain
+    // picture instead, where press-and-hold saves it.
+    if (remote && isApple() && inApp()) window.location.href = remote;
+    else if (remote) click(`${remote}&dl=1`);
+    else if (url) click(url);
+  };
+  const save = () => {
+    const f = file.current;
+    if (f && isApple() && navigator.canShare?.({ files: [f] })) {
+      navigator.share({ files: [f] }).catch((err) => {
+        if ((err as Error)?.name !== "AbortError") download();
+      });
+      return;
+    }
+    download();
+  };
 
   useEffect(() => {
     let alive = true;
-    const link = `${window.location.host}${window.location.pathname}`;
-    drawCard(ev, name, code, day, link).then((canvas) => {
-      if (!alive) return;
-      const href = canvas.toDataURL("image/png");
-      setUrl(href);
-      if (!saved.current) { saved.current = true; save(href); }
-    });
-    return () => { alive = false; };
+    let objectUrl = "";
+    (async () => {
+      const canvas = await drawCard(ev, name, code, day, `${window.location.host}${window.location.pathname}`);
+      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
+      if (!alive || !blob) return;
+      file.current = new File([blob], fileName, { type: "image/png" });
+      objectUrl = URL.createObjectURL(blob);
+      setUrl(objectUrl);
+      if (!offered.current && !isApple() && !inApp()) { offered.current = true; click(objectUrl); }
+      if (!token) return;
+      const address = `/api/events/${ev.id}/card/${token}`;
+      const res = await fetch(address, { method: "POST", headers: { "Content-Type": "image/png" }, body: blob }).catch(() => null);
+      if (alive && res?.ok) setRemote(`${address}?c=${code}`);
+    })();
+    return () => { alive = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
 
@@ -262,15 +299,20 @@ export function AttendanceCard({ ev, name, code, day, lang, recovered = false }:
     <div className="rounded-2xl border border-white/20 bg-white/10 p-4 text-center backdrop-blur-md sm:p-6">
       <p className="text-xl font-bold text-white">{t("doneTitle")}</p>
       {recovered && <p className="mt-1 text-[15px] font-semibold text-yai-amber">{t("recovered")}</p>}
-      <p className="mt-1 text-[14px] text-white/75">{t("cardSaved")}</p>
       <p className="mt-3 text-[12px] font-semibold uppercase tracking-wider text-white/60">{t("checkIn")}</p>
       <p className="text-4xl font-black tracking-[0.3em] text-yai-orange">{code}</p>
+      <button type="button" disabled={!url} onClick={save}
+        className="mt-4 w-full max-w-sm rounded-full bg-yai-orange px-6 py-3.5 text-lg font-bold text-white shadow-lg disabled:opacity-50">
+        ⬇ {t("saveCard")}
+      </button>
+      <p className="mt-2 text-[14px] text-white/85">{t("saveHint")}</p>
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={`${t("card")} ${code}`} className="mx-auto mt-4 w-full max-w-sm rounded-xl shadow-2xl" />
+        <img src={remote || url} alt={`${t("card")} ${code}`} className="mx-auto mt-4 w-full max-w-sm rounded-xl shadow-2xl" />
       ) : (
         <p className="mt-4 text-white/60">…</p>
       )}
+      {url && <p className="mt-2 text-[14px] text-white/85">{t("holdHint")}</p>}
       {join && (
         // The card is a picture, so its link cannot be tapped; these can.
         <div className="mx-auto mt-4 grid max-w-sm gap-3 text-left">
@@ -297,10 +339,6 @@ export function AttendanceCard({ ev, name, code, day, lang, recovered = false }:
           )}
         </div>
       )}
-      <button type="button" disabled={!url} onClick={() => url && save(url)}
-        className="mt-4 rounded-full bg-yai-orange px-6 py-2.5 text-[15px] font-bold text-white shadow-lg disabled:opacity-50">
-        {t("saveCard")}
-      </button>
     </div>
   );
 }
