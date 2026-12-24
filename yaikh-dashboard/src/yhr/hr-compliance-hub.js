@@ -19,7 +19,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Scale, Globe, Building2, ClipboardCheck, FileText, CalendarDays, Hourglass, Upload, Download, Eye, Search,
-  Pencil, Trash2, Plus, RotateCcw, ExternalLink, ChevronLeft, ChevronRight, List, AlertTriangle, CheckCircle2, MessageCircle,
+  Pencil, Trash2, Plus, RotateCcw, ExternalLink, ChevronLeft, ChevronRight, ChevronDown, List, AlertTriangle, CheckCircle2, MessageCircle,
 } from "lucide-react";
 import { useTranslation } from "../translate/TranslationContext";
 import siteRows from "../translate/siteTranslationsHCH.json";
@@ -334,21 +334,6 @@ const smallBtn = btnGhost.replace("px-3 py-2", "px-2.5 py-1.5");
 const viewUrl = (d) => (d.file_id ? `${FILE_API}?id=${encodeURIComponent(d.file_id)}` : d.source_url || "");
 const downloadUrl = (d) => (d.file_id ? `${FILE_API}?id=${encodeURIComponent(d.file_id)}&dl=1` : d.file_url || "");
 
-function DocTitle({ d }) {
-  return (
-    <div className="min-w-0">
-      {d.title_km && <div className="font-bold text-slate-800 leading-relaxed" lang="km" data-no-i18n>{d.title_km}</div>}
-      {d.title && (
-        <div className={d.title_km ? "text-[13px] text-slate-600 leading-snug" : "font-bold text-slate-800"}>
-          <span data-no-i18n>{d.title}</span>
-          {d.title_unofficial && <span className="ml-1.5 inline-block text-[10px] font-bold text-slate-400 whitespace-nowrap">(<span>Unofficial translation</span>)</span>}
-        </div>
-      )}
-      {!d.title_km && <div className="text-[11px] text-amber-700">No Khmer title yet</div>}
-    </div>
-  );
-}
-
 function DocInfo({ d }) {
   const hr = d.origin === "hr";
   return (
@@ -384,6 +369,7 @@ function LegalDocuments({ docs, save, del, showKm, setToast }) {
   const [q, setQ] = useState("");
   const [f, setF] = useState({ system: "", type: "", topic: "", status: "" });
   const [all, setAll] = useState(false);
+  const [open, setOpen] = useState(null); // the one document whose details are shown
   const [form, setForm] = useState(null); // null = closed; {} = new
   const words = forSearch(q).split(/\s+/).filter(Boolean);
   const shown = docs.filter((d) => {
@@ -439,43 +425,37 @@ function LegalDocuments({ docs, save, del, showKm, setToast }) {
         {filtered && <button onClick={clear} className="font-bold text-blue-600 underline">Clear filters</button>}
       </div>
 
-      {/* Desktop table */}
-      <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs font-black uppercase tracking-wide text-slate-500">
-            <tr><th className="px-3 py-2">Title</th><th className="px-3 py-2">Type and number</th><th className="px-3 py-2">Date issued</th><th className="px-3 py-2">System</th><th className="px-3 py-2">Topic</th><th className="px-3 py-2">Status</th><th className="sticky right-0 bg-slate-50 px-3 py-2 text-right">Actions</th></tr>
-          </thead>
-          <tbody>
-            {rows.map((d) => (
-              <tr key={d.id} className="border-t border-slate-100 hover:bg-slate-50/60 align-top">
-                <td className="px-3 py-3 min-w-[300px]"><DocTitle d={d} /><DocInfo d={d} /></td>
-                <td className="px-3 py-3"><div className="font-bold text-slate-700">{d.type || "Other"}</div><div className="font-mono text-xs text-slate-600 whitespace-nowrap" data-no-i18n>{d.number || "—"}</div></td>
-                <td className="px-3 py-3 whitespace-nowrap text-slate-700">{fmt(d.date)}</td>
-                <td className="px-3 py-3"><Chip cls={SYS_CHIP[d.system] || SYS_CHIP.Other}>{d.system}</Chip></td>
-                <td className="px-3 py-3 text-xs text-slate-700 min-w-[110px]">{d.topic || "Other"}</td>
-                <td className="px-3 py-3"><div className="flex flex-col items-start gap-1"><DocChips d={d} /></div></td>
-                <td className="px-3 py-3 sticky right-0 bg-white"><div className="flex flex-col xl:flex-row items-stretch justify-end gap-1.5">{actions(d)}</div></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {/* Phone cards */}
-      <div className="md:hidden space-y-2">
-        {rows.map((d) => (
-          <div key={d.id} className="rounded-xl border border-slate-200 p-3">
-            <DocTitle d={d} />
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5 text-xs text-slate-600">
-              <span className="font-bold">{d.type || "Other"}</span>{d.number && <span className="font-mono" data-no-i18n>{d.number}</span>}<span>·</span><span>{fmt(d.date)}</span>
+      {/* Title-only list: click a title to open its details */}
+      <div className="rounded-xl border border-slate-200 divide-y divide-slate-100">
+        {rows.map((d) => {
+          const isOpen = open === d.id;
+          return (
+            <div key={d.id} className={isOpen ? "bg-slate-50/60" : ""}>
+              <button type="button" onClick={() => setOpen(isOpen ? null : d.id)} aria-expanded={isOpen}
+                className="w-full flex items-start gap-3 px-3 py-2.5 text-left hover:bg-slate-50">
+                <div className="min-w-0 flex-1">
+                  <div className={`font-bold text-slate-800 leading-relaxed ${isOpen ? "" : "truncate"}`} lang={d.title_km ? "km" : undefined} data-no-i18n>{d.title_km || d.title}</div>
+                  {d.title_km && d.title && <div className={`text-[13px] text-slate-500 leading-snug ${isOpen ? "" : "truncate"}`} data-no-i18n>{d.title}</div>}
+                </div>
+                <ChevronDown size={18} className={`mt-1 shrink-0 text-slate-400 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+              </button>
+              {isOpen && (
+                <div className="px-3 pb-3">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
+                    <span className="font-bold">{d.type || "Other"}</span>{d.number && <span className="font-mono" data-no-i18n>{d.number}</span>}
+                    <span>·</span><span>{fmt(d.date)}</span><span>·</span><span>{d.topic || "Other"}</span>
+                    {d.title_unofficial && <span className="text-[10px] font-bold text-slate-400">(<span>Unofficial translation</span>)</span>}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                    <Chip cls={SYS_CHIP[d.system] || SYS_CHIP.Other}>{d.system}</Chip><DocChips d={d} />
+                  </div>
+                  <DocInfo d={d} />
+                  <div className="flex flex-wrap gap-1.5 mt-2">{actions(d)}</div>
+                </div>
+              )}
             </div>
-            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-              <Chip cls={SYS_CHIP[d.system] || SYS_CHIP.Other}>{d.system}</Chip><DocChips d={d} />
-            </div>
-            <div className="mt-1 text-xs text-slate-600"><span>Topic</span>: <span>{d.topic || "Other"}</span></div>
-            <DocInfo d={d} />
-            <div className="flex flex-wrap gap-1.5 mt-2">{actions(d)}</div>
-          </div>
-        ))}
+          );
+        })}
       </div>
       {!shown.length && <div className="text-sm text-slate-500 py-6 text-center">No documents match. Clear the search or the filter.</div>}
       {shown.length > FIRST_ROWS && (
