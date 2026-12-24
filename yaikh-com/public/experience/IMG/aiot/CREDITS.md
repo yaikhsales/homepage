@@ -13,3 +13,4 @@ The photos show the type of device only. No maker or author uses, supplies or en
 | treatment-tank.webp | Tallulah Water Plant clarifier 01.jpg | Ktkvtsh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://commons.wikimedia.org/wiki/File:Tallulah_Water_Plant_clarifier_01.jpg |
 | water-analyser.webp | PH Meter.jpg | Datamax | Public domain | https://commons.wikimedia.org/wiki/File:PH_Meter.jpg |
 | water-tank.webp | Water Tank Kerala House.JPG | Ranjithsiji | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | https://commons.wikimedia.org/wiki/File:Water_Tank_Kerala_House.JPG |
+| waste-bins.webp (licence page opened and read on 2026-12-24; also made a little lighter) | Trash cans in row.jpg | Creidieki (assumed by Wikimedia Commons from the copyright claim) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | https://commons.wikimedia.org/wiki/File:Trash_cans_in_row.jpg |
