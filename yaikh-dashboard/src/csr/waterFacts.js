@@ -65,6 +65,21 @@ const iso = (s) => { const d = new Date(`${s} 00:00:00 UTC`); return Number.isNa
 export const samplesOf = (water) => (((water || {}).tables || []).find((t) => t.key === "waste-water") || { rows: [] }).rows.map((r) => ({
   ...r, date: iso(r.date), kh: Object.keys(KH).filter((k) => outside(KH[k], r[k], true)), zdhc: Object.keys(ZDHC).filter((k) => outside(ZDHC[k], r[k])),
 }));
+/** Two lab samples, one row per parameter, judged against one set of limits ("kh" or "zdhc"). A maximum: lower is better. A range:
+ *  nearer its middle is better. Within 2% = the same. Crossing the limit always counts, however small the change. */
+export const compareLab = (from, to, law) => LAB.map((k) => {
+  const a = typeof from[k] === "number" ? from[k] : null, b = typeof to[k] === "number" ? to[k] : null;
+  const range = (law === "kh" ? KH : ZDHC)[k] || null, fails = (v) => (range && v !== null ? outside(range, v, law === "kh") : null);
+  const fromFail = fails(a), toFail = fails(b), pct = a !== null && b !== null && a !== 0 ? ((b - a) / Math.abs(a)) * 100 : null;
+  const off = (v) => (range[0] !== null ? Math.abs(v - (range[0] + range[1]) / 2) : v);
+  const result = a === null && b === null ? "untested" : a === null || b === null ? "one" : !range ? "noLimit" : !fromFail && toFail ? "nowFailing" : fromFail && !toFail ? "nowPassing"
+    : a === b || (pct !== null && Math.abs(pct) <= 2) || off(a) === off(b) ? "same" : off(b) < off(a) ? "better" : "worse";
+  return { k, from: a, to: b, range, fromFail, toFail, pct, result };
+});
+export const compareCounts = (rows) => {
+  const n = (...x) => rows.filter((r) => x.includes(r.result)).length;
+  return { better: n("better", "nowPassing"), worse: n("worse", "nowFailing"), same: n("same"), nowFailing: n("nowFailing"), nowPassing: n("nowPassing") };
+};
 const cat = (m, c) => Number((m.rows.find((r) => r.category === c) || {}).m3_day) || 0;
 /** The plant balance of the metered day: drained = the use meters whose drains reach the plant, out = the
  *  outlet meter. No meter says where the difference goes (reuse, sludge, losses), so it carries all three names, never "reused" alone. */

@@ -9,6 +9,7 @@ import { ArrowRight, ArrowDown, AlertTriangle, CheckCircle2, ExternalLink } from
 import { useView, useDeviceParam, num, pct, Chip, Panel, Table, Screen } from "./csr";
 import { PIC, Pic, Wall, Grid, Badge, DeviceCard, Modal, AreaChart, Dots, LazySeries, getSeries, PhotoCredits } from "./aiot";
 import { probesOf, readingOf, samplesOf, balanceOf, sludgeOf, unusual, STEPS, LAB, PARAMS, SOURCES, KH, ZDHC, WHO_CL, LEAK_PCT, limitText, outside, show } from "./waterFacts";
+import LabCompare from "./LabCompare";
 
 const COLOR = { ph: "#7c3aed", temp: "#ea580c", cond: "#0f766e", turb: "#b45309", cl: "#0284c7", do: "#0d9488" };
 const STATUS = { green: ["green", "Good"], amber: ["amber", "Check"], red: ["red", "Over limit"], grey: ["grey", "Disconnected"] };
@@ -119,6 +120,7 @@ export const Wastewater = ({ onBack }) => {
             <div className="grid gap-2">{ss.map((s) => <SensorCard key={s.id} s={s} onClick={() => setOpen(s.id)} />)}{k === "discharge" && outlet && <MeterCard r={outlet} onClick={() => setOpen(outlet.meter)} />}{!ss.length && (q.loading && !list.length ? <span className="text-xs text-slate-500">Loading…</span> : <div className="rounded-xl border border-dashed border-slate-300 p-3 text-center text-xs text-slate-500"><div>No sensor on this step</div>{k === "collect" && b && <div className="mt-1 text-slate-800"><span>Drained to the plant</span> <b>{num(b.drained, 1)} m³</b></div>}{k === "settle" && sl && <div className="mt-1 text-slate-800"><span>Sludge this month</span> <b>{num(sl.total)} kg</b></div>}</div>)}</div>
           </div>); })}</div>
       </Wall>
+      <LabCompare samples={lab} />
       <Panel title="Lab test records">
         <Table columns={[["sample", "Lab sample"], ["date", "Date"], ...LAB.map((k) => [k, <span key={k}><span>{PARAMS[k][0]}</span> {PARAMS[k][1]}</span>]), ["kh", SOURCES.kh.short], ["zdhc", SOURCES.zdhc.short]]} rows={lab} max={420} loading={w.loading} error={w.error} onRetry={w.reload} render={{
           sample: (v) => <b className="text-white">{v}</b>,
