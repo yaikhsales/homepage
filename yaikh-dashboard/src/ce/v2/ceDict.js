@@ -4,6 +4,13 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+IE Std SAM|SAM ស្តង់ដារ IE|IE 标准 SAM|SAM chuẩn IE|IE Std SAM|SAM piawai IE
+AI SMV|SMV AI|AI SMV|SMV AI|AI SMV|SMV AI
+AI vs IE Std|AI ធៀបនឹងស្តង់ដារ IE|AI 对比 IE 标准|AI so với chuẩn IE|AI vs IE Std|AI berbanding piawai IE
+AI P/H|AI ដុំ/ម៉ោង|AI 件/时|AI sp/giờ|AI P/H|AI helai/j
+On IE standard (±5%)|តាមស្តង់ដារ IE (±5%)|符合 IE 标准（±5%）|Đạt chuẩn IE (±5%)|Nasa IE standard (±5%)|Menepati piawai IE (±5%)
+on standard|តាមស្តង់ដារ|符合标准|đạt chuẩn|nasa standard|menepati piawai
+IE Standard SAM (min)|SAM ស្តង់ដារ IE (នាទី)|IE 标准 SAM（分钟）|SAM chuẩn IE (phút)|IE Standard SAM (min)|SAM piawai IE (minit)
 SAM ladder · minutes per piece|ជណ្ដើរ SAM · នាទីក្នុងមួយដុំ|SAM 阶梯 · 每件分钟|Thang SAM · phút mỗi sản phẩm|SAM ladder · minuto bawat piraso|Tangga SAM · minit setiap helai
 From the engineered time to the buyer's quote|ពីពេលវេលាវិស្វកម្ម ដល់តម្លៃសម្រង់របស់អ្នកទិញ|从工程工时到客户报价|Từ thời gian kỹ thuật đến báo giá của khách|Mula sa engineered time hanggang sa quote ng buyer|Dari masa kejuruteraan ke sebut harga pembeli
 GSD · engineered|GSD · វិស្វកម្ម|GSD · 工程|GSD · kỹ thuật|GSD · engineered|GSD · kejuruteraan
