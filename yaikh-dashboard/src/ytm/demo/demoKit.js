@@ -18,7 +18,7 @@ export const CSS = `
 @keyframes ytd-drop { 0% { transform: translateY(0); opacity: 1 } 100% { transform: translateY(26px); opacity: 0 } }
 @keyframes ytd-dust { 0% { transform: translate(0,0); opacity: .9 } 100% { transform: translate(18px,-26px); opacity: 0 } }
 @keyframes ytd-pulse { 0%,100% { opacity: .35 } 50% { opacity: .95 } }
-@keyframes ytd-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@keyframes ytd-in { from { transform: translateY(6px) } to { transform: none } }
 @keyframes ytd-buzz { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-6deg) } 75% { transform: rotate(6deg) } }
 @keyframes ytd-fabric { from { transform: translateX(0) } to { transform: translateX(-24px) } }
 .ytd-walk .ytd-legA { animation: ytd-legA .9s ease-in-out infinite; }
@@ -56,30 +56,29 @@ export function Defs() {
  *  pose: stand | walk | sit | scan | work | bend | point | tablet */
 export function Person({ kind = "operator", pose = "stand", x = 0, y = 0, s = 1, flip = false, phone = false, tool = null, style }) {
   const l = LOOK[kind]; const sk = "url(#ytd-skin-" + kind + ")", tp = "url(#ytd-top-" + kind + ")", lw = "url(#ytd-low-" + kind + ")";
-  const sit = pose === "sit"; const bend = pose === "bend" || pose === "work";
+  const walk = pose === "walk"; const sit = pose === "sit"; const bend = pose === "bend" || pose === "work";
   const hipY = sit ? -64 : -92;
   // arm angles (degrees forward from hanging): [upper, fore]
   const A = { stand: [[6, 8], [-6, 6]], walk: [[0, 10], [0, 10]], sit: [[48, 40], [40, 46]], scan: [[70, 35], [-4, 8]], work: [[62, 22], [40, 30]], bend: [[55, 15], [35, 20]], point: [[85, 0], [-4, 8]], tablet: [[40, 70], [30, 72]] }[pose] || [[6, 8], [-6, 6]];
   const leg = (cls, dx, shade, k) => sit
     ? <g key={k}><path d={`M${dx - 7},${hipY} L${dx + 32},${hipY - 2} L${dx + 33},${hipY + 11} L${dx - 6},${hipY + 13} Z`} fill={lw} opacity={shade} /><path d={`M${dx + 24},${hipY + 4} L${dx + 34},${hipY + 4} L${dx + 32},-7 L${dx + 23},-7 Z`} fill={lw} opacity={shade} /><path d={`M${dx + 21},-8 h14 q8,0 9,6 v2 h-23 Z`} fill={l.shoe} /></g>
-    : <g key={k} className={cls} style={{ transformOrigin: `${dx}px ${hipY}px`, transformBox: "view-box" }}><path d={`M${dx - 7},${hipY} L${dx + 7},${hipY} L${dx + 6},${hipY + 46} L${dx + 4},-7 L${dx - 5},-7 L${dx - 6},${hipY + 46} Z`} fill={lw} opacity={shade} /><path d={`M${dx - 6},-8 h12 q9,0 11,6 v2 h-23 Z`} fill={l.shoe} /></g>;
+    : <g key={k} className={cls} style={{ transformOrigin: "50% 0%", transformBox: "fill-box" }}><path d={`M${dx - 7},${hipY} L${dx + 7},${hipY} L${dx + 6},${hipY + 46} L${dx + 4},-7 L${dx - 5},-7 L${dx - 6},${hipY + 46} Z`} fill={lw} opacity={shade} /><path d={`M${dx - 6},-8 h12 q9,0 11,6 v2 h-23 Z`} fill={l.shoe} /></g>;
   const arm = (cls, [u, f], shade, front, k) => (
-    <g key={k} className={cls} style={{ transformOrigin: "0px -140px", transformBox: "view-box" }} transform={`rotate(${-u} 0 -140)`}>
+    <g key={k} className={cls} style={walk ? { transformOrigin: "50% 0%", transformBox: "fill-box" } : null} transform={`rotate(${-u} 0 -140)`}>
       <path d="M-5,-142 q5,-3 10,0 l-1,31 h-8 Z" fill={tp} opacity={shade} />
       <g transform={`rotate(${-f} 0 -111)`}>
         <path d="M-4,-112 h8 l-1,26 h-6 Z" fill={l.female || kind === "supervisor" ? sk : tp} opacity={shade} />
         {kind === "mechanic" && <path d="M-4,-112 h8 l-1,10 h-6 Z" fill={tp} opacity={shade} />}
         <ellipse cx="0" cy="-82" rx="4.2" ry="5.5" fill={sk} opacity={shade} />
         {front && phone && <g transform="translate(2,-86) rotate(-10)"><rect x="-1" y="-11" width="7" height="13" rx="1.6" fill="#111827" /><rect x="0" y="-10" width="5" height="10" rx="1" fill="#60a5fa" /></g>}
-        {front && tool === "screwdriver" && <g style={{ animation: "ytd-tool .7s ease-in-out infinite", transformOrigin: "0px -82px", transformBox: "view-box" }}><rect x="-1.5" y="-84" width="3" height="10" rx="1" fill="#f59e0b" /><rect x="-.6" y="-74" width="1.2" height="12" fill="#9ca3af" /></g>}
-        {front && tool === "brush" && <g style={{ animation: "ytd-tool .5s ease-in-out infinite", transformOrigin: "0px -82px", transformBox: "view-box" }}><rect x="-1.2" y="-84" width="2.4" height="12" fill="#92400e" /><rect x="-3.5" y="-72" width="7" height="6" rx="1" fill="#fcd34d" /></g>}
+        {front && tool === "screwdriver" && <g style={{ animation: "ytd-tool .7s ease-in-out infinite", transformOrigin: "50% 0%", transformBox: "fill-box" }}><rect x="-1.5" y="-84" width="3" height="10" rx="1" fill="#f59e0b" /><rect x="-.6" y="-74" width="1.2" height="12" fill="#9ca3af" /></g>}
+        {front && tool === "brush" && <g style={{ animation: "ytd-tool .5s ease-in-out infinite", transformOrigin: "50% 0%", transformBox: "fill-box" }}><rect x="-1.2" y="-84" width="2.4" height="12" fill="#92400e" /><rect x="-3.5" y="-72" width="7" height="6" rx="1" fill="#fcd34d" /></g>}
         {front && tool === "oil" && <g><path d="M-3,-80 h9 l2,9 h-12 Z" fill="#b45309" /><path d="M6,-79 l9,-3 l0,2 l-8,3 Z" fill="#78350f" /></g>}
-        {front && tool === "wrench" && <g style={{ animation: "ytd-tool .9s ease-in-out infinite", transformOrigin: "0px -82px", transformBox: "view-box" }}><rect x="-1.2" y="-86" width="2.4" height="16" fill="#9ca3af" /><circle cx="0" cy="-70" r="3" fill="none" stroke="#9ca3af" strokeWidth="2" /></g>}
+        {front && tool === "wrench" && <g style={{ animation: "ytd-tool .9s ease-in-out infinite", transformOrigin: "50% 0%", transformBox: "fill-box" }}><rect x="-1.2" y="-86" width="2.4" height="16" fill="#9ca3af" /><circle cx="0" cy="-70" r="3" fill="none" stroke="#9ca3af" strokeWidth="2" /></g>}
         {front && tool === "torch" && <g><rect x="-2" y="-86" width="4" height="11" rx="1" fill="#374151" /><path d="M-2,-75 L-14,-40 L14,-40 L2,-75 Z" fill="#fef9c3" opacity=".35" /></g>}
         {front && tool === "tablet" && <g transform="translate(6,-90) rotate(-8)"><rect x="-2" y="-12" width="17" height="22" rx="2" fill="#111827" /><rect x="0" y="-10" width="13" height="18" rx="1" fill="#93c5fd" /></g>}
       </g>
     </g>);
-  const walk = pose === "walk";
   return (
     <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`} className={walk ? "ytd-walk" : ""} style={style}>
       <ellipse cx="2" cy="0" rx="26" ry="4" fill="#000" opacity=".18" filter="url(#ytd-soft)" />
@@ -155,7 +154,7 @@ function FarRow({ y, n = 7, dx = 0, sc = 0.55, op = 0.5 }) {
 /** The production floor (background) — place: floor | office | mroom */
 export function Stage({ place = "floor", children, sign = "BUILDING A · LINE A-03", caption }) {
   return (
-    <svg viewBox="0 0 800 450" className="w-full h-full" preserveAspectRatio="xMidYMid slice" role="img" aria-label={caption || "Factory scene"}>
+    <><svg viewBox="0 0 800 450" className="w-full h-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label={caption || "Factory scene"}>
       <Defs />
       <rect width="800" height="300" fill="url(#ytd-wall)" />
       <rect y="300" width="800" height="150" fill="url(#ytd-floor)" />
@@ -175,8 +174,8 @@ export function Stage({ place = "floor", children, sign = "BUILDING A · LINE A-
       </>}
       {place === "mroom" && <g><rect x="600" y="160" width="170" height="140" fill="#cbd5e1" stroke="#94a3b8" /><text x="685" y="178" fontSize="11" fontWeight="700" fill="#334155" textAnchor="middle">MECHANIC ROOM</text>{[0, 1, 2].map((i) => <rect key={i} x={612} y={190 + i * 32} width="146" height="5" fill="#64748b" />)}{[0, 1, 2, 3, 4].map((i) => <rect key={i} x={620 + i * 26} y={198} width="10" height="18" fill={["#f59e0b", "#ef4444", "#2563eb", "#10b981", "#6b7280"][i]} />)}</g>}
       {children}
-      {caption && <g><rect x="12" y="12" width={Math.min(560, 22 + caption.length * 6.6)} height="26" rx="13" fill="#0f172acc" /><text x="25" y="29" fontSize="12" fontWeight="700" fill="#fff">{caption}</text></g>}
     </svg>
+    {caption && <div className="absolute left-3 top-3 rounded-full bg-slate-900/80 px-3 py-1 text-[12px] font-bold text-white">{caption}</div>}</>
   );
 }
 /** Office desk with a monitor; screen: ReactNode drawn in the monitor (SVG). */
@@ -196,8 +195,8 @@ export function Phone({ children, title = "YTM", role, notice }) {
       <div className="relative rounded-[24px] bg-[#f3f6fb] overflow-hidden" style={{ height: 600 }}>
         <div className="flex items-center justify-between px-4 pt-2 pb-1 text-[10.5px] font-semibold text-slate-700 bg-white"><span>09:41</span><span className="h-4 w-20 rounded-full bg-slate-900" /><span>5G ▮▮▮</span></div>
         <div className="flex items-center gap-2 bg-gradient-to-r from-[#2469df] to-[#3b82f6] px-3 py-2 text-white"><b className="text-[14px]">{title}</b>{role && <span className="ml-auto rounded-full bg-white/20 px-2 py-0.5 text-[10.5px] font-semibold">{role}</span>}</div>
-        {notice && <div className="ytd-in absolute left-2 right-2 top-[58px] z-10 rounded-xl bg-slate-900/95 text-white px-3 py-2 text-[12px] shadow-xl" style={{ animation: "ytd-in .35s ease-out both, ytd-buzz .3s 3" }}>{notice}</div>}
-        <div className="h-[calc(100%-62px)] overflow-y-auto p-3 text-[12.5px]">{children}</div>
+        {notice && <div className="ytd-in mx-2 mt-2 rounded-xl bg-[#0f172a] text-white px-3 py-2 text-[12px] shadow-xl" style={{ animation: "ytd-buzz .3s 3" }}>{notice}</div>}
+        <div className="h-[calc(100%-62px)] overflow-y-auto p-3 text-[12.5px] text-slate-800">{children}</div>
       </div>
     </div>
   );
@@ -251,7 +250,7 @@ export function DemoShell({ title, tag, scene, phone, roles, role, onRole, subti
       <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
         <div className="h-full grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-3 p-3 sm:p-4">
           <div className="flex flex-col gap-2 min-h-0">
-            <div className="relative rounded-2xl overflow-hidden bg-slate-200 aspect-[16/9] lg:aspect-auto lg:flex-1 shadow-xl">{scene}</div>
+            <div className="relative rounded-2xl overflow-hidden aspect-[16/9] lg:aspect-auto lg:flex-1 shadow-xl" style={{ background: "linear-gradient(#dfe5ea 0 55%, #7d8891 55%)" }}>{scene}</div>
             {subtitle}
             {side}
           </div>

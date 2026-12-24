@@ -34,6 +34,7 @@ export function Timeline({ r, now, compact }) {
     ["Closed", r.closedAt, r.closedBy, "#047857"],
   ];
   const durs = [null, waitMin(r, now), repairMin(r, now), closeMin(r), null];
+  if (compact) return <ol className="space-y-1">{steps.map(([k, t, who, col], i) => <li key={k} className="flex items-center gap-2 text-[12px]"><span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: t ? col : "#cbd5e1" }} /><b className={t ? "text-slate-800" : "text-slate-400"}>{k}</b><span className="text-slate-500 truncate">{t ? new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "—"}{who ? " · " + who : ""}</span>{durs[i] != null && <span className="ml-auto rounded bg-slate-100 px-1.5 text-[10.5px] font-semibold tabular-nums">{durs[i]} min</span>}</li>)}</ol>;
   return (
     <div>
       <ol className={"grid gap-2 " + (compact ? "grid-cols-5" : "grid-cols-1 sm:grid-cols-5")}>
@@ -54,15 +55,15 @@ export function Timeline({ r, now, compact }) {
 
 // ---------- ticket window ----------
 const solOpts = SOLUTIONS.map((x) => ({ v: x, l: x.startsWith("Adjust") ? "Adjust / Re-set" : x === "Clean & oil" ? "Clean & Oil" : x === "Re-thread & tension set" ? "Re-thread & Tension Adjustment" : x }));
-export function RepairForm({ m, f, setF, err }) {
+export function RepairForm({ m, f, setF, err, narrow }) {
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
   const tog = (v) => setF((x) => ({ ...x, solutions: x.solutions.includes(v) ? x.solutions.filter((y) => y !== v) : [...x.solutions, v] }));
   const wait = f.solutions.includes(WAIT_PART);
   return (
     <div className="space-y-3">
-      <Field label="Solution (tick all that were done)" req><div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">{solOpts.map((o) => <label key={o.v} className={"flex items-center gap-2 rounded-lg border px-2.5 py-2 text-[13px] cursor-pointer " + (f.solutions.includes(o.v) ? "border-blue-400 bg-blue-50" : "border-slate-200 hover:bg-slate-50")}><input type="checkbox" className="w-4 h-4" checked={f.solutions.includes(o.v)} onChange={() => tog(o.v)} />{o.l}</label>)}</div></Field>
+      <Field label="Solution (tick all that were done)" req><div className={"grid grid-cols-1 gap-1.5 " + (narrow ? "" : "sm:grid-cols-2")}>{solOpts.map((o) => <label key={o.v} className={"flex items-center gap-2 rounded-lg border px-2.5 py-2 text-[13px] cursor-pointer " + (f.solutions.includes(o.v) ? "border-blue-400 bg-blue-50" : "border-slate-200 hover:bg-slate-50")}><input type="checkbox" className="w-4 h-4" checked={f.solutions.includes(o.v)} onChange={() => tog(o.v)} />{o.l}</label>)}</div></Field>
       {wait && <div className="rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-[12.5px] text-orange-800 flex gap-2"><AlertTriangle size={16} className="shrink-0 mt-0.5" />Waiting spare part: the ticket stays Repairing and the machine stays down until the part is fitted. Complete it again then.</div>}
-      {!wait && <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      {!wait && <div className={"grid grid-cols-2 gap-2 " + (narrow ? "" : "sm:grid-cols-4")}>
         <Field label="Machine efficiency %" req><Input type="number" min="1" max="100" value={f.eff} onChange={(e) => set("eff")(e.target.value)} /></Field>
         <Field label="Machine condition" req><Sel value={f.mc} onChange={set("mc")} options={CONDITIONS} /></Field>
         <Field label="Oil condition" req><Sel value={f.oil} onChange={set("oil")} options={m && SUB[m.sub].oil ? CONDITIONS : ["N/A"]} /></Field>
@@ -237,7 +238,7 @@ const GROUPS = [["Sewing & stitch", ["SM1", "SM2", "SM3", "SM4", "SM5", "SM6", "
 /** The problems that fit this machine (sewing ones for sewing machines, oil only with an oil head, blade only for cutters). */
 export const problemsFor = (m) => PROBLEMS.filter((p) => !m || ((!p.oil || SUB[m.sub].oil) && (m.type === "SG" ? !p.cut : !p.sew && (!p.cut || m.type === "CG"))));
 /** Searchable, grouped multi-select of machine problems. */
-export function ProblemPicker({ m, value, onChange }) {
+export function ProblemPicker({ m, value, onChange, narrow }) {
   const [q, setQ] = useState(""); const ok = new Set(problemsFor(m).map((p) => p.code)); const k = q.trim().toLowerCase();
   const tog = (c) => onChange(value.includes(c) ? value.filter((x) => x !== c) : [...value, c]);
   return (
@@ -246,7 +247,7 @@ export function ProblemPicker({ m, value, onChange }) {
       <div className="max-h-72 overflow-y-auto p-2 space-y-2">
         {GROUPS.map(([g, codes]) => { const ps = codes.map((c) => PROB[c]).filter((p) => p && ok.has(p.code) && (!k || (p.name + " " + p.en + " " + p.code).toLowerCase().includes(k))); if (!ps.length) return null; return (
           <div key={g}><div className="text-[10.5px] font-bold uppercase tracking-wide text-slate-500 mb-1">{g}</div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">{ps.map((p) => <label key={p.code} className={"flex items-start gap-2 rounded-md border px-2 py-1.5 text-[12.5px] cursor-pointer " + (value.includes(p.code) ? "border-red-300 bg-red-50" : "border-slate-200 hover:bg-slate-50")}><input type="checkbox" className="w-4 h-4 mt-0.5" checked={value.includes(p.code)} onChange={() => tog(p.code)} /><span><b>{p.code}</b> {p.en}<span className="block text-[11px] text-slate-500" data-no-i18n>{p.name.replace(/^[A-Z]+\d+-?/, "")}</span></span></label>)}</div></div>); })}
+            <div className={"grid grid-cols-1 gap-1 " + (narrow ? "" : "sm:grid-cols-2")}>{ps.map((p) => <label key={p.code} className={"flex items-start gap-2 rounded-md border px-2 py-1.5 text-[12.5px] cursor-pointer " + (value.includes(p.code) ? "border-red-300 bg-red-50" : "border-slate-200 hover:bg-slate-50")}><input type="checkbox" className="w-4 h-4 mt-0.5" checked={value.includes(p.code)} onChange={() => tog(p.code)} /><span><b>{p.code}</b> {p.en}<span className="block text-[11px] text-slate-500" data-no-i18n>{p.name.replace(/^[A-Z]+\d+-?/, "")}</span></span></label>)}</div></div>); })}
       </div>
     </div>
   );
