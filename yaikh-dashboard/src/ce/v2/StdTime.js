@@ -28,6 +28,9 @@ const WH_OPS = [["TF-OP-0058", "Topstitch – Front Piece – Single Needle Lock
 const IE_STD = { "TF-OP-0058": 0.205, "TF-OP-0061": 0.18, "TF-OP-0064": 0.115 };
 const stdOf = (o) => IE_STD[o.code] || +((o.smv || rnd(o.code + "b", 0.12, 0.42)) * rnd(o.code + "s", 0.9, 1.08)).toFixed(4);
 // AI / studied SMV against the IE standard: + = slower than the standard
+const GTONE = { violet: "bg-violet-600", emerald: "bg-emerald-600", orange: "bg-orange-500" };
+// column header with its group on top: IE STANDARD (given by IE) · AI ANALYSIS (from the video) · COMPARE
+const GH = (grp, tone, label) => h("div", { className: "leading-tight" }, h("div", { className: "mb-0.5 inline-block rounded px-1 text-[8.5px] font-bold tracking-wide text-white " + GTONE[tone] }, grp), h("div", null, label));
 export const vsStd = (r) => (r.smv && r.std ? ((r.smv - r.std) / r.std) * 100 : null);
 const VsChip = ({ d }) => {
   if (d == null) return h("span", { className: "text-gray-400" }, "-");
@@ -85,6 +88,10 @@ export const StdTimeLibrary = () => {
         h("span", { className: "ml-auto flex gap-2" },
           h("button", { onClick: analyse, className: "rounded-lg bg-violet-600 px-3 py-2 text-[12.5px] font-semibold text-white hover:bg-violet-700" }, "▦ Analyse Videos"),
           h("button", { onClick: () => setModal({ kind: "add" }), className: "rounded-lg bg-blue-600 px-3 py-2 text-[12.5px] font-semibold text-white hover:bg-blue-700" }, "+ Add Standard Time"))),
+      h("div", { className: "mb-2 grid gap-2 md:grid-cols-3 text-[11.5px]" },
+        h("div", { className: "rounded-lg border-l-4 border-violet-600 bg-violet-50 px-3 py-1.5" }, h("b", { className: "text-violet-700" }, "IE STANDARD"), h("span", { className: "text-gray-600" }, " — the time IE gives for the operation (GSD / PTS). Std SAM = minutes per piece; Std P/H = 60 ÷ Std SAM.")),
+        h("div", { className: "rounded-lg border-l-4 border-emerald-600 bg-emerald-50 px-3 py-1.5" }, h("b", { className: "text-emerald-700" }, "AI ANALYSIS"), h("span", { className: "text-gray-600" }, " — measured from the worker's video: observed time × (1 + allowance) = AI SMV; AI P/H = 60 ÷ AI SMV.")),
+        h("div", { className: "rounded-lg border-l-4 border-orange-500 bg-orange-50 px-3 py-1.5" }, h("b", { className: "text-orange-700" }, "COMPARE"), h("span", { className: "text-gray-600" }, " — Diff = seconds lost (+) or saved (−) per piece; Efficiency = Std SAM ÷ AI SMV. Within ±5% = on standard."))),
       h(Card, { pad: false },
         h(Table, {
           rows: shown,
@@ -95,13 +102,19 @@ export const StdTimeLibrary = () => {
             { key: "cat", label: "Category" }, { key: "dept", label: "Department" },
             { key: "machine", label: "Machine", render: (r) => r.machine || "-" }, { key: "garment", label: "Garment" },
             { key: "freq", label: "Freq.", render: (r) => h("span", { className: "text-gray-500" }, "x" + r.freq) },
-            { key: "cycles", label: "Obs #", render: (r) => (r.cycles ? h("span", { className: "rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700" }, r.cycles + " cycles") : "-") },
-            { key: "obs", label: "Obs. Time", render: (r) => (r.obs ? h("div", { className: "leading-tight" }, h("span", { className: "rounded bg-sky-50 px-1.5 font-mono font-semibold text-sky-800" }, fmt(r.obs, 4) + " min"), h("div", { className: "text-[10px] text-gray-400" }, fmt(r.obs * 60, 1) + "s")) : "-") },
-            { key: "allow", label: "Allow%", render: (r) => (r.allow ? r.allow + "%" : "-") },
-            { key: "std", label: h("span", { className: "text-violet-600" }, "IE Std SAM"), render: (r) => (r.std ? h("div", { className: "leading-tight" }, h("span", { className: "rounded bg-violet-50 px-1.5 font-mono font-bold text-violet-700 whitespace-nowrap" }, fmt(r.std, 4) + " min"), h("div", { className: "text-[10px] text-gray-400" }, fmt(r.std * 60, 1) + "s · " + fmt(60 / r.std, 1) + " P/H")) : "-") },
-            { key: "smv", label: h("span", { className: "text-emerald-600" }, "AI SMV"), render: (r) => (r.smv ? h("div", { className: "leading-tight" }, h("span", { className: "rounded bg-emerald-50 px-1.5 font-mono font-bold text-emerald-700" }, fmt(r.smv, 4) + " min"), h("div", null, h("span", { className: "rounded bg-violet-50 px-1 text-[10px] font-semibold text-violet-700" }, r.ai ? "⚡ AI Study" : "⏱ Manual study"))) : h("span", { className: "rounded bg-gray-100 px-1.5 py-0.5 text-[11px] text-gray-500" }, "Pending AI")) },
-            { key: "vs", label: "AI vs IE Std", render: (r) => h(VsChip, { d: vsStd(r) }) },
-            { key: "pph", label: h("span", { className: "text-orange-500" }, "AI P/H"), render: (r) => (r.pph ? h("span", { className: "rounded bg-amber-50 px-1.5 font-mono font-semibold text-amber-700" }, fmt(r.pph, 1)) : "-") },
+            // ── IE STANDARD (given by IE: GSD / PTS) ──
+            { key: "std", label: GH("IE STANDARD", "violet", "Std SAM"), render: (r) => (r.std ? h("div", { className: "leading-tight" }, h("span", { className: "rounded bg-violet-50 px-1.5 font-mono font-bold text-violet-700 whitespace-nowrap" }, fmt(r.std, 4) + " min"), h("div", { className: "text-[10px] text-gray-400" }, fmt(r.std * 60, 1) + " s / piece")) : h("span", { className: "text-[11px] text-gray-400" }, "not set")) },
+            { key: "stdph", label: GH("IE STANDARD", "violet", "Std P/H"), render: (r) => (r.std ? h("span", { className: "rounded bg-violet-50 px-1.5 font-mono font-semibold text-violet-700" }, fmt(60 / r.std, 1)) : "-") },
+            // ── AI ANALYSIS (measured from the worker's video) ──
+            { key: "cycles", label: GH("AI ANALYSIS", "emerald", "Obs #"), render: (r) => (r.cycles ? h("span", { className: "rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 whitespace-nowrap" }, r.cycles + " cycles") : "-") },
+            { key: "obs", label: GH("AI ANALYSIS", "emerald", "Obs. Time"), render: (r) => (r.obs ? h("div", { className: "leading-tight" }, h("span", { className: "rounded bg-sky-50 px-1.5 font-mono font-semibold text-sky-800 whitespace-nowrap" }, fmt(r.obs, 4) + " min"), h("div", { className: "text-[10px] text-gray-400" }, fmt(r.obs * 60, 1) + "s")) : "-") },
+            { key: "allow", label: GH("AI ANALYSIS", "emerald", "Allow%"), render: (r) => (r.allow ? r.allow + "%" : "-") },
+            { key: "smv", label: GH("AI ANALYSIS", "emerald", "AI SMV"), render: (r) => (r.smv ? h("div", { className: "leading-tight" }, h("span", { className: "rounded bg-emerald-50 px-1.5 font-mono font-bold text-emerald-700 whitespace-nowrap" }, fmt(r.smv, 4) + " min"), h("div", { className: "text-[10px] text-gray-400 whitespace-nowrap" }, fmt(r.smv * 60, 1) + " s · " + (r.ai ? "⚡ AI Study" : "⏱ Manual"))) : h("span", { className: "rounded bg-gray-100 px-1.5 py-0.5 text-[11px] text-gray-500 whitespace-nowrap" }, "Pending AI")) },
+            { key: "pph", label: GH("AI ANALYSIS", "emerald", "AI P/H"), render: (r) => (r.pph ? h("span", { className: "rounded bg-amber-50 px-1.5 font-mono font-semibold text-amber-700" }, fmt(r.pph, 1)) : "-") },
+            // ── COMPARE (AI result against the IE standard) ──
+            { key: "diff", label: GH("COMPARE", "orange", "Diff / piece"), render: (r) => (r.smv && r.std ? h("span", { className: "font-mono font-semibold whitespace-nowrap " + (r.smv > r.std ? "text-red-600" : "text-emerald-600") }, (r.smv > r.std ? "+" : "") + fmt((r.smv - r.std) * 60, 1) + " s") : "-") },
+            { key: "eff", label: GH("COMPARE", "orange", "Efficiency"), render: (r) => (r.smv && r.std ? h("span", { className: "font-mono font-bold " + (r.std / r.smv >= 0.95 ? "text-emerald-600" : r.std / r.smv >= 0.85 ? "text-amber-600" : "text-red-600") }, Math.round((r.std / r.smv) * 100) + "%") : "-") },
+            { key: "vs", label: GH("COMPARE", "orange", "Result"), render: (r) => h(VsChip, { d: vsStd(r) }) },
             { key: "date", label: "Date", render: (r) => (r.date ? h("span", { className: "whitespace-nowrap" }, h("span", { className: "text-emerald-500" }, "● "), r.date) : "-") },
             { key: "video", label: "Video", render: (r) => h("button", { onClick: () => navigate(OV + "/analysis"), className: "inline-flex items-center gap-0.5 text-blue-600", title: "Open in AI Motion" }, h(PlayCircle, { size: 16 }), r.videos > 1 ? h("span", { className: "text-[10px]" }, "+" + (r.videos - 1)) : null) },
             { key: "act", label: "Action", render: (r) => h("div", { className: "flex gap-1" },

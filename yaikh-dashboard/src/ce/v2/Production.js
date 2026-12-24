@@ -66,6 +66,10 @@ const StyleList = () => {
   const [q, setQ] = useState(""), [qq, setQq] = useState("");
   const [add, setAdd] = useState(false);
   const rows = st.styles.filter((s) => !qq || (s.buyer + s.bsn + s.fsn + s.po).toLowerCase().includes(qq.toLowerCase()));
+  // the style sheet of the picked style shows under the list (click a row to switch; Open for the full style)
+  const [selId, setSelId] = useState(null);
+  const cur = rows.find((r) => r.id === selId) || rows[0];
+  const curOps = cur ? cur.versions[cur.versions.length - 1].ops : [];
   return h(Shell, { km: "ការអភិវឌ្ឍផលិតផល", title: "Product Development" },
     toastNode,
     h("div", { className: "flex flex-wrap items-center gap-2 mb-3" },
@@ -75,8 +79,8 @@ const StyleList = () => {
       h("span", { className: "ml-auto" }, h("button", { onClick: () => setAdd(true), className: "rounded-lg bg-blue-600 px-3 py-2 text-[12.5px] font-semibold text-white" }, "+ New Style"))),
     h("div", { className: "grid grid-cols-2 md:grid-cols-4 gap-2 mb-3" }, [["Styles", st.styles.length], ["In development", st.styles.filter((s) => s.status === "Development").length], ["Sampling", st.styles.filter((s) => s.status === "Sampling").length], ["Approved → breakdown", st.styles.filter((s) => s.status === "Approved").length]].map(([l, v]) =>
       h("div", { key: l, className: "rounded-xl border border-gray-200 bg-white px-3 py-2" }, h("div", { className: "text-[10.5px] font-semibold uppercase text-gray-500" }, l), h("div", { className: "text-[20px] font-bold" }, v)))),
-    h(Card, { pad: false }, h(Table, { rows, onRow: (r) => navigate(CE + "/product-development/" + r.id), cols: [
-      { key: "fsn", label: "Factory Style", render: (r) => h("b", { className: "text-blue-700" }, r.fsn) }, { key: "buyer", label: "Buyer / Style No.", render: (r) => h("div", null, r.buyer, h("div", { className: "text-[11px] text-gray-500" }, r.bsn)) },
+    h(Card, { pad: false }, h(Table, { rows, onRow: (r) => setSelId(r.id), cols: [
+      { key: "fsn", label: "Factory Style", render: (r) => h("b", { className: cur && r.id === cur.id ? "rounded bg-blue-600 px-1.5 py-0.5 text-white" : "text-blue-700" }, (cur && r.id === cur.id ? "▶ " : "") + r.fsn) }, { key: "buyer", label: "Buyer / Style No.", render: (r) => h("div", null, r.buyer, h("div", { className: "text-[11px] text-gray-500" }, r.bsn)) },
       { key: "po", label: "PO" }, { key: "garment", label: "Garment", render: (r) => h("div", null, r.garment, h("div", { className: "text-[11px] text-gray-500" }, r.fabric + " · " + r.weight)) },
       { key: "qty", label: "Qty", right: true, render: (r) => r.qty.toLocaleString() }, { key: "colors", label: "Colorways", right: true },
       { key: "v", label: "Op versions", render: (r) => { const last = r.versions[r.versions.length - 1]; return h("span", { className: "text-[12px]" }, "v" + last.v + " · " + last.ops.length + " ops"); } },
@@ -86,6 +90,14 @@ const StyleList = () => {
       { key: "status", label: "Status", render: (r) => h(Chip, { tone: STATUS_TONE[r.status] }, r.status) },
     ] })),
     h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Training demo — TEST FACTORY CO LTD; buyers and styles are invented. Approving an operation version creates its Operation Breakdown."),
+    cur && h("div", { className: "mt-4" },
+      h("div", { className: "flex flex-wrap items-center gap-2 mb-2" },
+        h("b", { className: "text-[15px] text-gray-900" }, "Style sheet · " + cur.fsn + " · " + cur.garment),
+        h(Chip, { tone: STATUS_TONE[cur.status] }, cur.status),
+        h("span", { className: "text-[11.5px] text-gray-500" }, "Click a style above to switch"),
+        h("span", { className: "ml-auto flex gap-2" }, h(Btn, { onClick: () => window.print() }, "Print / PDF"),
+          h(Btn, { tone: "blue", onClick: () => navigate(CE + "/product-development/" + cur.id) }, "Open style · operations →"))),
+      h(StyleSheet, { s: cur, ops: curOps })),
     add && h(StyleForm, { onClose: () => setAdd(false), onSave: (s) => { setStore((x) => ({ ...x, styles: [{ ...s, id: s.fsn, status: "Development", created: today(), versions: [{ v: 1, by: IE_TEAM[0], date: today(), status: "Draft", ops: [] }] }, ...x.styles] })); setAdd(false); toast("Style " + s.fsn + " added (demo)"); } }));
 };
 

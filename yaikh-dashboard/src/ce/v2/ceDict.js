@@ -4,6 +4,23 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+Std SAM|SAM ស្តង់ដារ|标准 SAM|SAM chuẩn|Std SAM|SAM piawai
+Std P/H|ស្តង់ដារ ដុំ/ម៉ោង|标准 件/时|Chuẩn sp/giờ|Std P/H|Piawai helai/j
+Diff / piece|ខុសគ្នា / ដុំ|差异 / 件|Chênh lệch / sp|Diff / piraso|Beza / helai
+Result|លទ្ធផល|结果|Kết quả|Resulta|Keputusan
+IE STANDARD|ស្តង់ដារ IE|IE 标准|CHUẨN IE|IE STANDARD|PIAWAI IE
+AI ANALYSIS|ការវិភាគ AI|AI 分析|PHÂN TÍCH AI|AI ANALYSIS|ANALISIS AI
+not set|មិនទាន់កំណត់|未设置|chưa đặt|hindi pa naka-set|belum ditetapkan
+How this helps IE|របៀបដែលវាជួយ IE|这如何帮助 IE|Điều này giúp IE thế nào|Paano ito nakakatulong sa IE|Bagaimana ini membantu IE
+Click a style above to switch|ចុចម៉ូដខាងលើដើម្បីប្តូរ|点击上方款式切换|Bấm một mã hàng ở trên để đổi|I-click ang isang style sa itaas para magpalit|Klik gaya di atas untuk tukar
+Open style · operations →|បើកម៉ូដ · ប្រតិបត្តិការ →|打开款式 · 工序 →|Mở mã hàng · công đoạn →|Buksan ang style · mga operasyon →|Buka gaya · operasi →
+Fatigue allowance in the SMV|ពេលបន្ថែមសម្រាប់ការអស់កម្លាំងក្នុង SMV|SMV 中的疲劳宽放|Thời gian bù mệt mỏi trong SMV|Fatigue allowance sa SMV|Elaun keletihan dalam SMV
+Workstation design|ការរចនាកន្លែងធ្វើការ|工位设计|Thiết kế vị trí làm việc|Disenyo ng workstation|Reka bentuk stesen kerja
+Rotation & rest|ការផ្លាស់ប្តូរវេន និងការសម្រាក|轮岗与休息|Luân chuyển & nghỉ ngơi|Rotation at pahinga|Giliran & rehat
+Attention = real working time|ការយកចិត្តទុកដាក់ = ពេលធ្វើការពិត|专注 = 实际工作时间|Tập trung = thời gian làm việc thực|Atensyon = tunay na oras ng trabaho|Perhatian = masa kerja sebenar
+Fatigue → rest and allowance|អស់កម្លាំង → សម្រាក និងពេលបន្ថែម|疲劳 → 休息与宽放|Mệt mỏi → nghỉ & thời gian bù|Pagod → pahinga at allowance|Keletihan → rehat & elaun
+Feeling → efficiency and quality|អារម្មណ៍ → ប្រសិទ្ធភាព និងគុណភាព|情绪 → 效率与质量|Cảm xúc → hiệu suất & chất lượng|Damdamin → kahusayan at kalidad|Perasaan → kecekapan & kualiti
+Welfare, not discipline|សុខុមាលភាព មិនមែនការដាក់វិន័យ|关怀，而非处罚|Phúc lợi, không phải kỷ luật|Kapakanan, hindi disiplina|Kebajikan, bukan disiplin
 IE Std SAM|SAM ស្តង់ដារ IE|IE 标准 SAM|SAM chuẩn IE|IE Std SAM|SAM piawai IE
 AI SMV|SMV AI|AI SMV|SMV AI|AI SMV|SMV AI
 AI vs IE Std|AI ធៀបនឹងស្តង់ដារ IE|AI 对比 IE 标准|AI so với chuẩn IE|AI vs IE Std|AI berbanding piawai IE

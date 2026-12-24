@@ -464,6 +464,39 @@ const EmotionTrend = ({ bins, len, t, onSeek }) => {
       h("span", null, h("span", { className: "text-violet-500" }, "■ "), "eyes closed (bottom strip)")));
 };
 
+// what the IE team does with the result: allowance, workstation, line balance, rest (estimates from this clip)
+const IEValue = ({ kind, workers, faces }) => {
+  const row = (icon, head, txt, val) => h("div", { key: head, className: "rounded-lg border border-slate-200 bg-white p-2.5" },
+    h("div", { className: "flex items-center gap-2" }, h("span", { className: "text-[16px]" }, icon), h("b", { className: "text-[12.5px] text-slate-800" }, head), val ? h("span", { className: "ml-auto rounded bg-orange-50 text-orange-700 px-1.5 py-0.5 text-[11px] font-bold" }, val) : null),
+    h("p", { className: "mt-1 text-[11.5px] leading-snug text-slate-600" }, txt));
+  let items;
+  if (kind === "standing") {
+    const tot = workers.reduce((a, w) => a + POSTURES.reduce((b, k) => b + (w.per[k] || 0), 0), 0) || 0;
+    const awk = workers.reduce((a, w) => a + (w.per.bending || 0) + (w.per.reaching || 0), 0);
+    const share = tot ? Math.round((awk / tot) * 100) : null;
+    const peak = workers.reduce((a, w) => Math.max(a, w.maxRisk || 0), 0);
+    const extra = share == null ? null : (share > 30 ? 4 : share > 15 ? 2 : 0) + (peak >= 5 ? 2 : 0);
+    items = [
+      row("⏱", "Fatigue allowance in the SMV", "Time spent bending or reaching adds strain. IE sets the fatigue (PFD) allowance from this, instead of one flat % for every operation.", extra == null ? "" : "bend/reach " + share + "% → +" + extra + "% allowance"),
+      row("🛠", "Workstation design", "Long reaching means the bundle or table is too far; bending means the table is too low. Fix the layout and the SMV drops without the worker going faster.", peak ? "peak RULA " + peak : ""),
+      row("⚖", "Line balance", "Stations with high RULA and long awkward time are slower over a shift. Give them fewer seconds of work, or a second operator, when balancing the line."),
+      row("🔄", "Rotation & rest", "Workers who stand at RULA 5 or above for long periods rotate to a lighter station or take a short break. This cuts injury, absence and turnover."),
+    ];
+  } else {
+    const seen = faces.reduce((a, f) => a + (f.onT || 0) + (f.awayT || 0), 0), on = faces.reduce((a, f) => a + (f.onT || 0), 0);
+    const onPct = seen ? Math.round((on / seen) * 100) : null;
+    const tired = faces.filter((f) => f.fatigue && f.fatigue.level !== "alert").length;
+    items = [
+      row("👀", "Attention = real working time", "The time eyes are on the work compared with the time looking away. When looking away is high, check the method, the material supply or waiting time, not only the worker.", onPct == null ? "" : "on work " + onPct + "%"),
+      row("😴", "Fatigue → rest and allowance", "Blinking, eyes closing and yawning rise before output falls. IE plans rest breaks and the fatigue allowance from the hour when this starts, not from a guess.", faces.length ? tired + " of " + faces.length + " watch/fatigued" : ""),
+      row("🙂", "Feeling → efficiency and quality", "Stress or frustration at one operation often means a hard method, bad tools or a training gap. Fix the cause, and both quality and SMV improve."),
+      row("🤝", "Welfare, not discipline", "Use these results for the team (break plan, training, workstation), never to punish one person. Face analysis needs the workers' informed consent."),
+    ];
+  }
+  return h(Card, { title: "How this helps IE", sub: kind === "standing" ? "Posture results feed the SMV, workstation design and line balance." : "Feeling results feed rest planning, attention (real working time) and the method.", className: "mt-3" },
+    h("div", { className: "grid gap-2 sm:grid-cols-2" }, items));
+};
+
 const SceneModule = ({ kind }) => {
   const [toast, toastNode] = useToast();
   const [mode, setMode] = useState(kind === "standing" ? "pose" : "face");
@@ -607,6 +640,7 @@ const SceneModule = ({ kind }) => {
           { key: "on", label: "On work", right: true, render: (r) => (r.onT + r.awayT ? Math.round((r.onT / (r.onT + r.awayT)) * 100) + "%" : "—") },
           { key: "fat", label: "Fatigue", render: (r) => r.fatigue.level + " (" + Math.round(r.fatigue.idx) + ")" },
         ] })),
+    h(IEValue, { kind, workers, faces }),
     h(StillPhoto, { kind }),
     h("p", { className: "mt-3 text-[11px] text-gray-500" }, "Training demo — real factory clips (faces blurred, sound removed). Their AI results were measured on the original footage on our own computer and replay over the blurred video; your own upload or the live camera is analysed live in your browser, and nothing is uploaded. ",
       kind === "feeling" ? "Emotion and fatigue are machine estimates from facial muscle movement, not facts about a person — in a factory, face analysis needs the workers' informed consent and is for welfare, not discipline." : "RULA-style scores are a screening aid from 2-D video, not a full ergonomic assessment."),
