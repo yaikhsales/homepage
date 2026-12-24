@@ -420,19 +420,19 @@ const BodyStage = React.lazy(() => import("./BodyStage"));
 const OWN = { by: "faces blurred" };
 const SCENE_CLIPS = {
   pose: [
-    { id: "AS01", title: "QC line · walking & standing", dur: 7.8, mb: 2.0, saved: true, ...OWN },
-    { id: "AS02", title: "Cutting table · bundling cut parts", dur: 34.8, mb: 5.2, saved: true, ...OWN },
+    { id: "AS01", title: "Packing table · folding & bagging", dur: 36, mb: 5.3, saved: true, ...OWN },
+    { id: "AS02", title: "Pressing station · ironing panels", dur: 40, mb: 5.7, saved: true, ...OWN },
   ],
   face: [
-    { id: "AF01", title: "Fabric spreading · two operators", dur: 35.8, mb: 5.2, saved: true, ...OWN },
-    { id: "AF02", title: "Spreading machine & cutting tables", dur: 38.6, mb: 5.6, saved: true, ...OWN },
+    { id: "AF01", title: "Finishing table · labels & hand iron", dur: 36, mb: 5.3, saved: true, ...OWN },
+    { id: "AF02", title: "Fusing press · feeding cut parts", dur: 25.6, mb: 3.5, saved: true, ...OWN },
   ],
 };
 // each clip carries the analysis of its ORIGINAL (unblurred) footage, recorded on our own computer with the same
 // MediaPipe models: <id>.pose.json (every clip) and <id>.face.json (AI Feeling clips) — replayed over the blurred video
 Object.values(SCENE_CLIPS).forEach((l) => l.forEach((c) => Object.assign(c, { kind: "clip", file: c.id + ".mp4", url: PUB + "/cv/body/" + c.id + ".mp4", poster: PUB + "/cv/body/" + c.id + ".jpg", study: PUB + "/cv/body/" + c.id + ".study.json",
   tracks: { pose: PUB + "/cv/body/" + c.id + ".pose.json", ...(c.id.startsWith("AF") ? { face: PUB + "/cv/body/" + c.id + ".face.json" } : {}) } })));
-const SLS = (sk, id) => "ce-ai-" + sk + "-study2-" + id;   // study2: results from the saved original-clip analysis
+const SLS = (sk, id) => "ce-ai-" + sk + "-study3-" + id;   // study3: the Dec 2026 clips (packing, pressing, finishing, fusing)
 const readSL = (sk, id) => { try { return JSON.parse(localStorage.getItem(SLS(sk, id)) || "null"); } catch (e) { return null; } };
 const writeSL = (sk, id, v) => { try { localStorage.setItem(SLS(sk, id), JSON.stringify(v)); } catch (e) { /* full */ } };
 const secs = (s) => (s >= 60 ? Math.floor(s / 60) + "m " + String(Math.round(s % 60)).padStart(2, "0") + "s" : fmt(s, 1) + "s");

@@ -26,8 +26,9 @@ AI Standing / AI Feeling (loaded from Google model storage at run time, not stor
 Videos in body/ — the factory's own floor recordings, supplied by GK SMART / Yaikh for this training demo. Not for reuse.
   Trimmed, sound removed, and every face (plus the client logo on uniforms) blurred on this Mac with Apple Vision +
   Core Image before upload; re-encoded to 720p H.264.
-  AS01.mp4, AS02.mp4 — AI Standing (QC line; cutting table)
-  AF01.mp4, AF02.mp4 — AI Feeling (fabric spreading; spreading machine and cutting tables)
+  AS01.mp4, AS02.mp4 — AI Standing (packing table; pressing station)
+  AF01.mp4, AF02.mp4 — AI Feeling (finishing table, labels and hand iron; fusing press)
+  Faces, ID badges and chest logos are blurred (Apple Vision + MediaPipe Pose boxes, OpenCV), 720p H.264.
   *.pose.json / *.face.json — the AI results for these clips: MediaPipe Pose (and Face Landmarker on head crops) run on
   the ORIGINAL footage on our own computer, saved as landmarks per frame (15 per second) and replayed by the page over
   the blurred video; *.study.json — the whole-clip summary of the same results. No face images are stored.
