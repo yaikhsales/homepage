@@ -420,7 +420,7 @@ export async function routeSkill(raw, ctx = {}) {
   const lang = ctx.lang || csrLang(raw, ctx.uiLang);
   const [key, t] = csrRoute(raw, lang);
   // the exact record the question names first (building, person, clause, room, chemical, day …); the page answers after it
-  const pack = (a, skill) => ({ text: a.text, fn: a.fn, link: linkOf(lang, a.fn, a.path), pic: a.pic || (/^\/waste/.test(a.path || "") ? "waste-bins" : ""), skill, lang, t });
+  const pack = (a, skill) => ({ text: a.text, fn: a.fn, link: linkOf(lang, a.fn, a.path), pic: a.pic || (/^\/waste/.test(a.path || "") ? "waste-sorted-bins" : ""), skill, lang, t });
   let unknown = "";
   if (!RECORDS_AFTER.has(key) || (key === "waterMonth" && monthEnd(t, ppToday())) || /\bash\b|\bfuel\b|ផេះ|灰渣|chemicals?.*\bused (in|for|by)\b/.test(t)) {
     const r = await getJ("/api/compliance", 30e3);

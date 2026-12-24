@@ -3,7 +3,7 @@
 // Data: csr view waste-daily.
 import React, { useState } from "react";
 import { useView, num, Chip, Panel, Select, Table, Screen } from "./csr";
-import { PIC, Wall, Grid, Badge, DeviceCard, PhotoCredits } from "./aiot";
+import { PIC, Wall, Grid, Badge, DeviceCard } from "./aiot";
 import { BarChart } from "./charts";
 
 const WasteDaily = ({ onBack }) => {
@@ -33,7 +33,6 @@ const WasteDaily = ({ onBack }) => {
         main_category: (v) => <Chip tone={/direct/i.test(v) ? "sky" : "amber"}>{v}</Chip>,
         kg: (v) => <span className="tabular-nums font-bold text-white">{num(v)}</span>,
       }} />
-      <PhotoCredits />
     </Screen>
   );
 };
