@@ -25,7 +25,7 @@ import { recordsAnswer, attentionNote } from "./records-first";
  *                  onNavigate={(path) => navigate(path)} />
  */
 
-const ABOUT_PAGE = /\b(this|these|here|page|screen|shown|above|chart|table|card)\b|នេះ|这|此页|页面|\bnày\b|\bito\b|\bini\b/i;
+const ABOUT_PAGE = /\b(this|these)\b(?! (week|month|year|morning|afternoon|season|quarter|time)\b)|\b(page|screen|chart|table)\b|ទំព័រ|អេក្រង់|តារាង|页|屏幕|图表|\btrang (này|đang)|màn hình|pahina|halaman|skrin/i; // not "this week"
 const lang = () => {
   try { return (localStorage.getItem("app-language") || "en").toLowerCase().slice(0, 2); }
   catch { return "en"; }
