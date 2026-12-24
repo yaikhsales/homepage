@@ -192,7 +192,7 @@ export default function YtmApp() {
     <LangCtx.Provider value={lang}>
       {/* YTM draws its own navy frame — hide the shared light module-frame around it (no white rim on top). */}
       <style>{`.module-frame:has(> .module-body > [data-ytm-i18n]){background:transparent!important;box-shadow:none!important;padding-top:0!important;}`}</style>
-      <div ref={i18nRef} data-ytm-i18n className={"bg-[#0f172a] rounded-2xl " + (/\/machine-board\/?$/.test(pathname) ? "pb-0" : "min-h-[calc(100vh-80px)] pb-6")}>
+      <div ref={i18nRef} data-ytm-i18n className={"bg-[#0f172a] rounded-2xl " + (/\/(machine-board|mechanic\/repair)\/?$/.test(pathname) ? "pb-0" : "min-h-[calc(100vh-80px)] pb-6")}>
         {/* keyed by language: a language switch draws fresh text, so no word is left from the last language */}
         <React.Fragment key={lang}>
         <TopNav lang={lang} setLang={setLang} />

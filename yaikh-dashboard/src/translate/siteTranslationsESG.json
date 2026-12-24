@@ -371,5 +371,21 @@
   "animal feed": ["ចំណីសត្វ", "动物饲料", "thức ăn chăn nuôi", "pakain sa hayop", "makanan haiwan"],
   "licensed treatment": ["ព្យាបាលដោយអ្នកមានអាជ្ញាប័ណ្ណ", "持证单位处理", "xử lý bởi đơn vị có phép", "paggamot ng lisensyado", "rawatan berlesen"],
   "Fan and pump switches": ["កុងតាក់កង្ហារ និងស្នប់", "风扇与水泵开关", "Công tắc quạt và bơm", "Mga switch ng bentilador at bomba", "Suis kipas dan pam"],
-  "Boiler ash": ["ផេះឡចំហាយ", "锅炉灰渣", "Tro nồi hơi", "Abo ng boiler", "Abu dandang"]
+  "Boiler ash": ["ផេះឡចំហាយ", "锅炉灰渣", "Tro nồi hơi", "Abo ng boiler", "Abu dandang"],
+  "All waste categories": ["ប្រភេទសំណល់ទាំងអស់", "全部废物类别", "Tất cả loại rác thải", "Lahat ng kategorya ng basura", "Semua kategori sisa"],
+  "Share of all waste": ["ចំណែកនៃសំណល់ទាំងអស់", "各类废物占比", "Tỷ lệ trong tổng rác thải", "Bahagi sa lahat ng basura", "Bahagian daripada semua sisa"],
+  "Waste per day (kg)": ["សំណល់ក្នុងមួយថ្ងៃ (គីឡូក្រាម)", "每日废物量（公斤）", "Rác thải mỗi ngày (kg)", "Basura bawat araw (kg)", "Sisa setiap hari (kg)"],
+  "Direct production": ["ផលិតកម្មផ្ទាល់", "直接生产", "Sản xuất trực tiếp", "Direktang produksyon", "Pengeluaran langsung"],
+  "Scale": ["មាត្រដ្ឋាន", "刻度", "Thang đo", "Iskala", "Skala"],
+  "Size": ["ទំហំ", "大小", "Cỡ", "Laki", "Saiz"],
+  "Linear": ["លីនេអ៊ែរ", "线性", "Tuyến tính", "Linear", "Linear"],
+  "Logarithmic": ["លោការីត", "对数", "Logarit", "Logarithmic", "Logaritma"],
+  "Auto": ["ស្វ័យប្រវត្តិ", "自动", "Tự động", "Auto", "Auto"],
+  "Compact": ["តូច", "紧凑", "Gọn", "Siksik", "Padat"],
+  "Tall": ["ខ្ពស់", "高", "Cao", "Mataas", "Tinggi"],
+  "Quantity (kg)": ["បរិមាណ (គីឡូក្រាម)", "数量（公斤）", "Khối lượng (kg)", "Dami (kg)", "Kuantiti (kg)"],
+  "Quantity (kg), logarithmic scale": ["បរិមាណ (គីឡូក្រាម) មាត្រដ្ឋានលោការីត", "数量（公斤），对数刻度", "Khối lượng (kg), thang logarit", "Dami (kg), logarithmic na iskala", "Kuantiti (kg), skala logaritma"],
+  "Share": ["ចំណែក", "占比", "Tỷ lệ", "Bahagi", "Bahagian"],
+  "Waste is recorded on a tablet, cage by cage": ["សំណល់ត្រូវបានកត់ត្រាលើថេប្លេត ម្តងមួយទ្រុង", "废物逐笼在平板上登记", "Rác thải được ghi trên máy tính bảng, từng lồng một", "Itinatala ang basura sa tablet, bawat kulungan", "Sisa direkodkan pada tablet, sangkar demi sangkar"],
+  "Worker recording a cage of cutting waste on a tablet": ["កម្មករកំពុងកត់ត្រាសំណល់កាត់ក្នុងទ្រុងលើថេប្លេត", "工人在平板上登记一笼裁剪废料", "Công nhân ghi một lồng phế liệu cắt trên máy tính bảng", "Manggagawang nagtatala ng basura mula sa cutting sa tablet", "Pekerja merekod sesangkar sisa pemotongan pada tablet"]
 }

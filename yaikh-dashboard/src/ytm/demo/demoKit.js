@@ -189,10 +189,10 @@ export function Desk({ x = 0, y = 0, screen }) {
 }
 
 // ---------- phone frame ----------
-export function Phone({ children, title = "YTM", role, notice }) {
+export function Phone({ children, title = "YTM", role, notice, fill }) {
   return (
-    <div className="mx-auto w-full max-w-[340px] rounded-[34px] border-[10px] border-slate-900 bg-slate-900 shadow-2xl">
-      <div className="relative rounded-[24px] bg-[#f3f6fb] overflow-hidden" style={{ height: 600 }}>
+    <div className={"mx-auto w-full max-w-[340px] rounded-[34px] border-[10px] " + (fill ? "h-[430px] lg:h-full " : "") + " border-slate-900 bg-slate-900 shadow-2xl"}>
+      <div className="relative rounded-[24px] bg-[#f3f6fb] overflow-hidden" style={{ height: fill ? "100%" : 600 }}>
         <div className="flex items-center justify-between px-4 pt-2 pb-1 text-[10.5px] font-semibold text-slate-700 bg-white"><span>09:41</span><span className="h-4 w-20 rounded-full bg-slate-900" /><span>5G ▮▮▮</span></div>
         <div className="flex items-center gap-2 bg-gradient-to-r from-[#2469df] to-[#3b82f6] px-3 py-2 text-white"><b className="text-[14px]">{title}</b>{role && <span className="ml-auto rounded-full bg-white/20 px-2 py-0.5 text-[10.5px] font-semibold">{role}</span>}</div>
         {notice && <div className="ytd-in mx-2 mt-2 rounded-xl bg-[#0f172a] text-white px-3 py-2 text-[12px] shadow-xl" style={{ animation: "ytd-buzz .3s 3" }}>{notice}</div>}
@@ -236,9 +236,27 @@ export function Controls({ p, steps, onReset, onClose, scenes }) {
 }
 export const BTN_CSS = `.ytd-b{display:inline-flex;align-items:center;gap:4px;border-radius:9px;padding:6px 10px;font-size:13px;font-weight:600;background:#ffffff1a;color:#fff;border:1px solid #ffffff33}.ytd-b:hover{background:#ffffff2e}.ytd-b:disabled{opacity:.4}.ytd-p{background:#f58b40;border-color:#f58b40}.ytd-p:hover{background:#e47a2f}`;
 
-/** The full-screen shell: header, scene (left) + phone (right), subtitle, controls. Esc closes. */
-export function DemoShell({ title, tag, scene, phone, roles, role, onRole, subtitle, controls, lang, setLang, clock, side, onClose }) {
-  useEffect(() => { const k = (e) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { window.removeEventListener("keydown", k); document.body.style.overflow = o; }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+/** The full-screen shell: header, scene (left) + phone (right), subtitle, controls. Esc closes.
+ *  dock: a panel at the right (bottom on a phone) instead, so the live page beside it stays visible and usable. */
+export function DemoShell({ title, tag, scene, phone, roles, role, onRole, subtitle, controls, lang, setLang, clock, side, onClose, dock }) {
+  useEffect(() => { const k = (e) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); const o = document.body.style.overflow; if (!dock) document.body.style.overflow = "hidden"; return () => { window.removeEventListener("keydown", k); document.body.style.overflow = o; }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (dock) return (
+    <div className="fixed z-[250] inset-x-0 bottom-0 h-[58vh] lg:h-auto lg:inset-y-0 lg:left-auto lg:right-0 lg:w-[396px] bg-gradient-to-br from-[#0b1a33] to-[#13294d] text-white flex flex-col border-t lg:border-t-0 lg:border-l border-white/20 shadow-2xl" role="region" aria-label={title}>
+      <style>{CSS + BTN_CSS + ".ytd-dock .ytd-b{padding:4px 7px;font-size:12px}"}</style>
+      <div className="flex flex-wrap items-center gap-1.5 px-3 py-1.5 border-b border-white/10">
+        <b className="text-[14px]">{title}</b>
+        <div className="ml-auto flex items-center gap-1">{SUB_LANGS.map(([k, l]) => <button key={k} onClick={() => setLang(k)} className={"rounded px-1.5 py-0.5 text-[11px] font-semibold " + (lang === k ? "bg-white text-slate-900" : "bg-white/10")}>{l}</button>)}</div>
+        {clock && <span className="basis-full text-[11px] tabular-nums text-white/70">⏱ {clock}</span>}
+      </div>
+      <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden flex flex-col gap-1.5 p-2">
+        <div className="order-3 lg:order-none shrink-0 relative rounded-xl overflow-hidden aspect-[16/9]" style={{ background: "linear-gradient(#dfe5ea 0 55%, #7d8891 55%)" }}>{scene}</div>
+        <div className="shrink-0 [&>div]:!text-[13px] [&>div]:!px-3 [&>div]:!py-1.5">{subtitle}</div>
+        {roles && <div className="shrink-0 flex justify-center gap-1">{roles.map((r) => <button key={r} onClick={() => onRole(r)} className={"rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold " + (role === r ? "bg-white text-slate-900" : "bg-white/10")}>{r}</button>)}</div>}
+        <div className="shrink-0 lg:shrink lg:flex-1 lg:min-h-0">{phone}</div>
+      </div>
+      <div className="ytd-dock px-2 py-1.5 border-t border-white/10">{controls}</div>
+    </div>
+  );
   return (
     <div className="fixed inset-0 z-[450] bg-gradient-to-br from-[#0b1a33] to-[#13294d] text-white flex flex-col" role="dialog" aria-modal="true" aria-label={title}>
       <style>{CSS + BTN_CSS}</style>

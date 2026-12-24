@@ -77,8 +77,9 @@ export function RepairForm({ m, f, setF, err, narrow }) {
 export const newRepairForm = (m) => ({ solutions: [], mc: "Good", oil: m && SUB[m.sub].oil ? "Good" : "N/A", motor: "Good", eff: 98, remark: "" });
 export const checkRepairForm = (f) => (!f.solutions.length ? "Tick at least one solution." : f.solutions.includes(WAIT_PART) ? "" : !(Number(f.eff) >= 1 && Number(f.eff) <= 100) ? "Machine efficiency must be 1–100 %." : !f.mc || !f.oil || !f.motor ? "Choose the machine, oil and motor condition." : "");
 
-export function RepairWindow({ repair, onClose }) {
-  const s = useYtm(); const now = useTick(); const [toast, toastNode] = useToast();
+/** at: the clock to count with (the guided demo's own time); without it, now. */
+export function RepairWindow({ repair, onClose, at = 0 }) {
+  const s = useYtm(); const tick = useTick(); const now = at || tick; const [toast, toastNode] = useToast();
   const r = repair && s.repairs.find((x) => x.id === repair.id);
   const m = r && s.machines.find((x) => x.no === r.machine);
   const mechs = MECHANICS.filter((x) => !m || x.building === m.building || x.building === "All" || x.building === "D");

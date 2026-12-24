@@ -59,6 +59,10 @@ Building B|អគារ B|B 栋|Tòa B|Gusali B|Bangunan B
 Building C|អគារ C|C 栋|Tòa C|Gusali C|Bangunan C
 Building D|អគារ D|D 栋|Tòa D|Gusali D|Bangunan D
 Building A · B · C|អគារ A · B · C|A · B · C 栋|Tòa A · B · C|Gusali A · B · C|Bangunan A · B · C
+All Lines|ក្រុមដេរទាំងអស់|全部产线|Tất cả chuyền|Lahat ng linya|Semua barisan
+Machine Running|ម៉ាស៊ីនកំពុងដំណើរការ|机器运行中|Máy đang chạy|Tumatakbong makina|Mesin berjalan
+Repair Demo|សាកល្បងជួសជុល|维修演示|Demo sửa chữa|Demo ng pag-aayos|Demo pembaikan
+Show on the live layout|បង្ហាញលើប្លង់ផ្ទាល់|在实时布局上显示|Xem trên sơ đồ trực tiếp|Ipakita sa live layout|Tunjuk pada susun atur langsung
 Cutting & finishing|កាត់ និងបញ្ចប់|裁剪与后整|Cắt & hoàn thiện|Cutting at finishing|Potong & kemasan
 Style changeover|ប្តូរម៉ូដ|换款|Chuyển mã hàng|Pagpalit ng style|Pertukaran gaya
 Full screen|ពេញអេក្រង់|全屏|Toàn màn hình|Full screen|Skrin penuh

@@ -4,6 +4,8 @@
 // Repair Ticket List and dashboards update; Reset Demo takes out only what the demo added. No real message is sent.
 // The demo clock is sped up: the ticket's times are set inside the last half hour so every duration is real and
 // none is in the future.
+// On the live repair layout the demo runs docked beside the board (dock): the same steps, and onLive tells the board
+// which machine and ticket to follow and the demo clock, so its colour, counters and timer move with the story.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle2, ScanLine, Bell, Wrench, ShieldCheck, ClipboardList, BarChart3 } from "lucide-react";
@@ -28,9 +30,9 @@ const STEPS = [
   { scene: 1, role: "Mechanic", ms: 6500, view: "notify", t: 1, say: { en: "In the mechanic room, Piseth's phone buzzes: a new Waiting Repair ticket on Line A-03. The waiting time is already counting.", km: "នៅបន្ទប់ជាង ទូរស័ព្ទរបស់ ពិសិដ្ឋ រោទ៍៖ មានសំបុត្ររង់ចាំជួសជុលថ្មីនៅខ្សែ A-03។ ពេលរង់ចាំកំពុងរាប់។", zh: "在机修房，Piseth 的手机响起：A-03 线有新的待维修工单，等待时间已经开始计算。" } },
   { scene: 1, role: "Mechanic", ms: 6000, view: "ticket", t: 4, say: { en: "He walks to the line. The operator waits beside her machine.", km: "គាត់ដើរទៅខ្សែដេរ។ ប្រតិបត្តិកររង់ចាំនៅក្បែរម៉ាស៊ីន។", zh: "他走到生产线，操作员在机器旁等待。" } },
   { scene: 1, role: "Mechanic", ms: 6500, view: "accept", t: 6, say: { en: "He scans the same QR, checks the problem and taps Accept & Start Repair. The waiting time stops and the repair timer starts.", km: "គាត់ស្កេន QR ដដែល ពិនិត្យបញ្ហា ហើយចុច ទទួល និងចាប់ផ្តើមជួសជុល។ ពេលរង់ចាំឈប់ ហើយម៉ោងជួសជុលចាប់ផ្តើម។", zh: "他扫描同一个二维码，查看问题，点击“接受并开始维修”。等待计时停止，维修计时开始。" } },
-  { scene: 2, role: "Mechanic", ms: 8000, view: "repairing", t: 6, say: { en: "Repairing (amber). He re-threads, sets the tension and adjusts the machine — the timer shows how long it is down.", km: "កំពុងជួសជុល (ពណ៌លឿង)។ គាត់ដាក់អំបោះឡើងវិញ កែតឹងអំបោះ និងកែតម្រូវម៉ាស៊ីន — ម៉ោងបង្ហាញរយៈពេលម៉ាស៊ីនឈប់។", zh: "维修中（黄色）。他重新穿线、调整线张力并校正机器——计时器显示停机时长。" } },
+  { scene: 2, role: "Mechanic", ms: 8000, view: "repairing", t: 6, say: { en: "Repairing (yellow). He re-threads, sets the tension and adjusts the machine — the timer shows how long it is down.", km: "កំពុងជួសជុល (ពណ៌លឿង)។ គាត់ដាក់អំបោះឡើងវិញ កែតឹងអំបោះ និងកែតម្រូវម៉ាស៊ីន — ម៉ោងបង្ហាញរយៈពេលម៉ាស៊ីនឈប់។", zh: "维修中（黄色）。他重新穿线、调整线张力并校正机器——计时器显示停机时长。" } },
   { scene: 3, role: "Mechanic", ms: 7500, view: "complete", t: 23, say: { en: "Fixed. He scans again and fills in the completion form: solutions, efficiency, and the machine, oil and motor condition.", km: "ជួសជុលរួច។ គាត់ស្កេនម្តងទៀត ហើយបំពេញទម្រង់បញ្ចប់៖ ដំណោះស្រាយ ប្រសិទ្ធភាព និងស្ថានភាពម៉ាស៊ីន ប្រេង និងម៉ូទ័រ។", zh: "修好了。他再次扫码，填写完工表：解决方法、效率，以及机器、油和马达状况。" } },
-  { scene: 3, role: "Supervisor", ms: 7000, view: "confirm", t: 23, say: { en: "The operator test-sews and the supervisor confirms the repair on the phone. The machine is back to Normal (green).", km: "ប្រតិបត្តិករដេរសាកល្បង ហើយអ្នកគ្រប់គ្រងបញ្ជាក់ការជួសជុលនៅលើទូរស័ព្ទ។ ម៉ាស៊ីនត្រឡប់មកធម្មតាវិញ (បៃតង)។", zh: "操作员试车缝，主管在手机上确认维修。机器恢复正常（绿色）。" } },
+  { scene: 3, role: "Supervisor", ms: 7000, view: "confirm", t: 23, say: { en: "The operator test-sews and the supervisor confirms the repair on the phone. The machine is running again (green).", km: "ប្រតិបត្តិករដេរសាកល្បង ហើយអ្នកគ្រប់គ្រងបញ្ជាក់ការជួសជុលនៅលើទូរស័ព្ទ។ ម៉ាស៊ីនត្រឡប់មកធម្មតាវិញ (បៃតង)។", zh: "操作员试车缝，主管在手机上确认维修。机器恢复正常（绿色）。" } },
   { scene: 4, role: "Supervisor", ms: 9000, view: "report", t: 26, say: { en: "Ticket closed. Management sees it at once: the new ticket in the Repair Ticket List with waiting, repair and total time, and the dashboard updated.", km: "សំបុត្រត្រូវបានបិទ។ ថ្នាក់គ្រប់គ្រងឃើញភ្លាមៗ៖ សំបុត្រថ្មីក្នុងបញ្ជីសំបុត្រជួសជុល ជាមួយពេលរង់ចាំ ពេលជួសជុល និងពេលសរុប ហើយផ្ទាំងគ្រប់គ្រងបានធ្វើបច្ចុប្បន្នភាព។", zh: "工单已关闭。管理层立即看到：新工单出现在维修工单列表中，显示等待、维修和总时长，仪表板同步更新。" } },
 ];
 
@@ -46,7 +48,10 @@ function useProgress(active, ms) {
   return v;
 }
 
-export default function RepairDemo({ onClose }) {
+/** The story says "Line A-03"; name the line the demo machine really stands on, as the board shows it. */
+const onLine = (say, line) => { const n = String(line).replace(/^Line /, ""); return { en: say.en.replace(/Line A-03/g, line), km: say.km.replace(/A-03/g, n), zh: say.zh.replace(/A-03/g, n) }; };
+
+export default function RepairDemo({ onClose, dock = false, onLive }) {
   const s = useYtm(); const nav = useNavigate(); const [lang, setLang] = useSubLang();
   const [m, setM] = useState(() => pickMachine(getYtm()));
   useEffect(() => { resetDemoRecords("repair"); }, []); // start clean: only earlier demo tickets go
@@ -80,9 +85,15 @@ export default function RepairDemo({ onClose }) {
   const close = () => onClose(tid.current);
   const timer = useProgress(st.view === "repairing", (st.ms || 8000) - 800);
   const scanP = useProgress(st.view === "scan" || st.view === "accept", 1600);
+  // the board beside a docked demo: machine, ticket and the demo's own time (it runs on while the mechanic works)
+  const nowDemo = S.current ? S.current + (st.view === "repairing" ? T.accept + timer * (T.done - T.accept) : Math.max(0, st.t)) * MIN : 0;
+  const no = m ? m.no : null; const nowSec = S.current + Math.floor((nowDemo - S.current) / 1000) * 1000; // whole demo seconds since the report
+  useEffect(() => { if (onLive) onLive({ no, ticket: tid.current, now: nowSec }); }, [no, nowSec, p.i]); // eslint-disable-line react-hooks/exhaustive-deps
+  // leaving in the middle must not leave a made-up breakdown on the live board
+  useEffect(() => () => { if (dock && tid.current && getYtm().repairs.some((r) => r.id === tid.current && r.status !== "Completed")) resetDemoRecords("repair"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const clock = st.t >= 0 && S.current ? fmtClock(S.current + st.t * MIN) + " (demo clock)" : "";
 
-  if (!m) return <DemoShell title="Repair Demo" tag="DEMO" onClose={close} scene={<div className="p-6 text-slate-700">No free machine for the demo — press Reset Demo.</div>} phone={null} subtitle={null} lang={lang} setLang={setLang} controls={<Controls p={p} steps={STEPS} scenes={SCENES} onReset={reset} onClose={close} />} />;
+  if (!m) return <DemoShell dock={dock} title="Repair Demo" tag="DEMO" onClose={close} scene={<div className="p-6 text-slate-700">No free machine for the demo — press Reset Demo.</div>} phone={null} subtitle={null} lang={lang} setLang={setLang} controls={<Controls p={p} steps={STEPS} scenes={SCENES} onReset={reset} onClose={close} />} />;
 
   // ---------- the factory ----------
   const light = !tk ? (st.scene === 0 && p.i < 3 ? "green" : "red") : tk.status === "Waiting Repair" ? "red" : tk.status === "Repairing" ? "amber" : "green";
@@ -115,7 +126,7 @@ export default function RepairDemo({ onClose }) {
   // ---------- the phone ----------
   const myRole = role || st.role;
   const banner = st.view === "notify" && myRole === "Mechanic" ? <span className="flex items-start gap-2"><Bell size={16} className="text-amber-300 shrink-0" /><span><b>Waiting Repair — {m.no}</b><br />{tk ? probText(tk) : ""} · {m.line} {m.station}<br /><span className="text-slate-400 text-[10.5px]">Demo notification — nothing is sent</span></span></span> : null;
-  const phone = <Phone role={myRole} notice={banner}><div key={p.i + myRole} className="ytd-in space-y-2">{role && role !== st.role ? <RoleView role={role} tk={tk} m={live || m} /> : stepView(st.view)}</div></Phone>;
+  const phone = <Phone fill={dock} role={myRole} notice={banner}><div key={p.i + myRole} className="ytd-in space-y-2">{role && role !== st.role ? <RoleView role={role} tk={tk} m={live || m} /> : stepView(st.view)}</div></Phone>;
 
   function stepView(v) {
     const box = "rounded-xl bg-white border border-slate-200 p-3";
@@ -137,13 +148,13 @@ export default function RepairDemo({ onClose }) {
       <button disabled={!!tk.closedAt} onClick={() => p.go(p.i + 1)} className="w-full rounded-lg bg-[#2469df] text-white font-bold py-2.5 flex items-center justify-center gap-1 disabled:opacity-60"><ShieldCheck size={15} /> Confirm & close ticket</button><div className="text-[11px] text-slate-500 text-center">Signed in as {SUP.name} · {SUP.role}</div></>;
     if (v === "report") return tk && <><div className={box}><div className="flex items-center gap-2"><Mono v={tk.id} /><StatusChip r={tk} /></div><div className="mt-2 grid grid-cols-3 gap-1 text-center text-[11px]">{[["Waiting", waitMin(tk)], ["Repair", repairMin(tk)], ["Total", totalMin(tk)]].map(([k, v2]) => <div key={k} className="rounded bg-slate-50 p-1.5">{k}<br /><b className="text-[15px]">{v2} min</b></div>)}</div></div><div className={box}><Timeline r={tk} compact /></div>
       <button onClick={() => { close(); nav("/dashboard/ytm/report/repair-ticket-list?hl=" + tk.id); }} className="w-full rounded-lg bg-[#2469df] text-white font-bold py-2.5 flex items-center justify-center gap-1"><ClipboardList size={15} /> Open Repair Ticket List</button>
-      <button onClick={() => { close(); nav("/dashboard/ytm/mechanic/repair?hl=" + tk.id); }} className="w-full rounded-lg bg-white border border-slate-300 font-bold py-2.5 flex items-center justify-center gap-1"><BarChart3 size={15} /> Open repair dashboard</button></>;
+      <button onClick={() => { close(); nav("/dashboard/ytm/mechanic/repair?hl=" + tk.id); }} className="w-full rounded-lg bg-white border border-slate-300 font-bold py-2.5 flex items-center justify-center gap-1"><BarChart3 size={15} /> Show on the live layout</button></>;
     return null;
   }
 
-  return <DemoShell title="YTM · Machine Repair Demo" tag="DEMO · your own sample data" onClose={close} clock={clock} lang={lang} setLang={setLang}
+  return <DemoShell dock={dock} title="YTM · Machine Repair Demo" tag="DEMO · your own sample data" onClose={close} clock={clock} lang={lang} setLang={setLang}
     scene={stage} phone={phone} roles={["Reporter", "Mechanic", "Supervisor"]} role={myRole} onRole={(r) => setRole(r === st.role ? null : r)}
-    subtitle={<Subtitle step={st} lang={lang} />}
+    subtitle={<Subtitle step={{ ...st, say: onLine(st.say, m.line) }} lang={lang} />}
     side={<div className="hidden lg:flex items-center gap-2 text-[11.5px] text-white/60">Machine <span className="font-mono text-white/90">{m.no}</span> · {SUB[m.sub].en} · {m.line} {m.station}{tk && <> · ticket <span className="font-mono text-white/90">{tk.id}</span></>}<span className="ml-auto">Step {p.i + 1} / {STEPS.length}</span></div>}
     controls={<Controls p={p} steps={STEPS} scenes={SCENES} onReset={reset} onClose={close} />} />;
 }

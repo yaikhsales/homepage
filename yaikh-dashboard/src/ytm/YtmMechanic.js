@@ -11,7 +11,8 @@ import { Page, Tile, TileGrid, Card, Badge, Mono, Btn, Field, Input, Sel, Modal,
 import { RepairWindow, MachineInfoModal } from "./YtmMain";
 import { MaintenanceCalendar } from "./YtmPmCalendar";
 import { CalendarDays, List } from "lucide-react";
-import { TicketBoard, RepairReport, StatusChip, ProblemPicker } from "./ytmRepair";
+import { TicketBoard, StatusChip, ProblemPicker } from "./ytmRepair";
+import { RepairLayout } from "./YtmRepairLayout";
 // the guided demos load only when a visitor opens one
 const RepairDemo = lazy(() => import("./demo/RepairDemo"));
 const PmDemo = lazy(() => import("./demo/PmDemo"));
@@ -128,13 +129,8 @@ export const repairCols = (s) => [
   { key: "mc", label: "Machine Condition" }, { key: "oil", label: "Oil Condition" }, { key: "motor", label: "Motor Condition" }, { key: "eff", label: "Machine Efficiency", right: true },
   { key: "p", label: "Problems", value: (r) => probText(r) }, { key: "solution", label: "Solutions" }, { key: "remark", label: "Remark" }, { key: "status", label: "Status", render: (r) => <Badge v={r.status} />, value: (r) => r.status }, { key: "loc", label: "Location", value: (r) => r.line + " " + r.station }, { key: "at", label: "Reported Time", value: (r) => fmtT(r.reportedAt) },
 ];
-export function RepairHistories() {
-  const [demo, setDemo] = useDemoParam();
-  return <Page crumbs={[["Mechanic", "/mechanic"], ["Repair Histories"]]} title="Repair Histories" km="កំណត់ត្រាជួសជុលម៉ាស៊ីន" right={<Btn tone="navy" onClick={() => setDemo(true)}><Play size={14} /> Repair Demo</Btn>}>
-    <RepairReport name="repair-histories" highlight={new URLSearchParams(window.location.search).get("hl") || ""} />
-    {demo && <Suspense fallback={<DemoLoading />}><RepairDemo onClose={() => setDemo(false)} /></Suspense>}
-  </Page>;
-}
+/** The Repair page is the live repair layout only (Gamini 2026-12-24); the old dashboard is the Repair Ticket List report. */
+export const RepairHistories = () => <RepairLayout />;
 
 // ---------- transfers ----------
 function FactoryForm({ kind, onDone }) {

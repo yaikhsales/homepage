@@ -16,3 +16,5 @@ The photos show the type of device only. No maker or author uses, supplies or en
 | waste-bins.webp (not shown on any page now; licence page opened and read on 2026-12-24; also made a little lighter) | Trash cans in row.jpg | Creidieki (assumed by Wikimedia Commons from the copyright claim) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | https://commons.wikimedia.org/wiki/File:Trash_cans_in_row.jpg |
 
 `waste-sorted-bins.webp` (Waste tile, from 2026-12-24) is a picture Gamini supplied, background removed and resized. It is not from Wikimedia Commons. Its source and licence are not recorded.
+
+`waste-recording.webp` (Waste by day page, from 2026-12-24) is a factory photo Gamini supplied: a worker recording a cage of cutting waste on a tablet. Cropped and resized only. It is not from Wikimedia Commons.
