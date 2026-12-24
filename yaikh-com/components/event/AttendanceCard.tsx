@@ -245,6 +245,7 @@ export function AttendanceCard({ ev, name, code, day, lang, recovered = false, t
   const [remote, setRemote] = useState<string | null>(null); // the same picture at its own address
   const file = useRef<File | null>(null);
   const offered = useRef(false);
+  const top = useRef<HTMLDivElement | null>(null);
   const fileName = `yai-attendance-${code}.png`;
   const join = sessionOn(ev, day)?.join;
   const platform = sessionPlatform(join?.link);
@@ -275,6 +276,10 @@ export function AttendanceCard({ ev, name, code, day, lang, recovered = false, t
     download();
   };
 
+  // The long form was just replaced by this shorter card: without this a
+  // phone stays scrolled past the Save button.
+  useEffect(() => { top.current?.scrollIntoView({ block: "start", behavior: "instant" }); }, []);
+
   useEffect(() => {
     let alive = true;
     let objectUrl = "";
@@ -296,7 +301,7 @@ export function AttendanceCard({ ev, name, code, day, lang, recovered = false, t
   }, [code]);
 
   return (
-    <div className="rounded-2xl border border-white/20 bg-white/10 p-4 text-center backdrop-blur-md sm:p-6">
+    <div ref={top} className="scroll-mt-4 rounded-2xl border border-white/20 bg-white/10 p-4 text-center backdrop-blur-md sm:p-6">
       <p className="text-xl font-bold text-white">{t("doneTitle")}</p>
       {recovered && <p className="mt-1 text-[15px] font-semibold text-yai-amber">{t("recovered")}</p>}
       <p className="mt-3 text-[12px] font-semibold uppercase tracking-wider text-white/60">{t("checkIn")}</p>
