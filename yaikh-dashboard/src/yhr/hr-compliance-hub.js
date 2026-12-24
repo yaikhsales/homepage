@@ -137,10 +137,10 @@ function useSplit() {
 }
 
 function Section({ id, icon: Icon, title, km, sub, right, children, showKm }) {
-  const { tight } = useContext(Layout);
+  const { split, tight } = useContext(Layout);
   return (
-    <section id={id} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm scroll-mt-4">
-      <div className="flex flex-wrap items-start gap-3 mb-4">
+    <section id={id} className={`rounded-2xl border border-slate-200 bg-white p-4 ${split ? "" : "sm:p-5"} shadow-sm scroll-mt-4`}>
+      <div className={`flex flex-wrap items-start gap-3 ${split ? "mb-3" : "mb-4"}`}>
         <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-green-500 to-lime-500 text-white shrink-0">
           <Icon className="w-5 h-5" strokeWidth={1.9} />
         </div>
@@ -242,7 +242,7 @@ export default function HrComplianceHub({ onBack }) {
   return (
     <Layout.Provider value={layout}>
     <div className="min-h-full bg-gradient-to-b from-gray-50 to-gray-100">
-      <div ref={pageRef} className="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
+      <div ref={pageRef} className={`max-w-[1600px] mx-auto px-3 sm:px-6 py-4 ${split ? "space-y-3" : "sm:py-6 space-y-4 sm:space-y-5"}`}>
         {/* Header */}
         <div className="flex flex-wrap items-start gap-3">
           {/* The top bar hides every page's own back button and shows one round arrow instead (goes up to YHR). ChevronLeft,
@@ -281,7 +281,7 @@ export default function HrComplianceHub({ onBack }) {
               const Icon = m.icon;
               return (
                 <a key={m.code} href={m.url} target="_blank" rel="noopener noreferrer"
-                  className="group rounded-xl border border-slate-200 bg-white p-4 flex items-start gap-3 hover:border-lime-400 hover:shadow-md transition-all">
+                  className={`group rounded-xl border border-slate-200 bg-white ${split ? "p-3" : "p-4"} flex items-start gap-3 hover:border-lime-400 hover:shadow-md transition-all`}>
                   <div className={`flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-br ${m.color} text-white shrink-0`}>
                     <Icon className="w-6 h-6" strokeWidth={1.75} />
                   </div>
@@ -351,10 +351,11 @@ export default function HrComplianceHub({ onBack }) {
 }
 
 function SummaryCard({ n, label, tone, onClick }) {
+  const { split } = useContext(Layout); // two-part screen: one low row, so both parts start higher
   return (
-    <button onClick={onClick} className="text-left rounded-xl border border-slate-200 bg-white px-3 py-3 hover:border-lime-400 transition-colors">
-      <div className={`text-2xl sm:text-3xl font-black leading-none ${n ? tone : "text-slate-300"}`}>{n}</div>
-      <div className="text-xs font-bold text-slate-600 mt-1 leading-tight">{label}</div>
+    <button onClick={onClick} className={`text-left rounded-xl border border-slate-200 bg-white px-3 hover:border-lime-400 transition-colors ${split ? "py-2 flex items-center gap-2.5" : "py-3"}`}>
+      <div className={`font-black leading-none ${split ? "text-2xl" : "text-2xl sm:text-3xl"} ${n ? tone : "text-slate-300"}`}>{n}</div>
+      <div className={`text-xs font-bold text-slate-600 leading-tight ${split ? "" : "mt-1"}`}>{label}</div>
     </button>
   );
 }
@@ -771,11 +772,13 @@ const Who = ({ e }) => (e.company || (e.linked && !e.linked.employee) ? <span>{e
 function ExpiryTracker({ expiries, save, del, showKm, setToast, openLinked }) {
   const { split, tight } = useContext(Layout);
   const [level, setLevel] = useState("");
+  const [all, setAll] = useState(false);
   const [type, setType] = useState("");
   const [q, setQ] = useState("");
   const [form, setForm] = useState(null);
   const counts = useMemo(() => { const c = {}; expiries.forEach((e) => { const k = expiryLevel(e.days); c[k] = (c[k] || 0) + 1; }); return c; }, [expiries]);
   const shown = expiries.filter((e) => (!level || expiryLevel(e.days) === level) && (!type || e.doc_type === type) && (!q || `${e.employee_name} ${e.employee_no}`.toLowerCase().includes(q.toLowerCase())));
+  const rows = all ? shown : shown.slice(0, split ? 5 : FIRST_ROWS); // soonest first
   return (
     <Section id="hch-expiry" icon={Hourglass} title="4. Expiry Tracker" km="តាមដានការផុតសុពលភាពឯកសារ" showKm={showKm}
       sub="Passports, visas, work permits and contracts. Alerts at 90, 60 and 30 days before the expiry date."
@@ -808,7 +811,7 @@ function ExpiryTracker({ expiries, save, del, showKm, setToast, openLinked }) {
             <tr><th className="px-3 py-2">Employee</th><th className="px-3 py-2">Document type</th><th className="px-3 py-2">Expiry date</th><th className="px-3 py-2">Days left</th><th className="px-3 py-2">Alert</th><th className="px-3 py-2 text-right">Actions</th></tr>
           </thead>
           <tbody>
-            {shown.map((e) => {
+            {rows.map((e) => {
               const lv = EXP_BY_KEY[expiryLevel(e.days)];
               return (
                 <tr key={e.id} className={`border-t border-slate-100 ${e.days < 0 ? "bg-rose-50/50" : e.days <= 30 ? "bg-rose-50/30" : ""}`}>
@@ -830,7 +833,7 @@ function ExpiryTracker({ expiries, save, del, showKm, setToast, openLinked }) {
         </table>
       </div>
       <div className={`space-y-2 ${split ? "" : "md:hidden"}`}>
-        {shown.map((e) => {
+        {rows.map((e) => {
           const lv = EXP_BY_KEY[expiryLevel(e.days)];
           return (
             <div key={e.id} className={`rounded-xl border border-slate-200 p-3 ${e.days < 0 ? "bg-rose-50/50" : ""}`}>
@@ -854,6 +857,11 @@ function ExpiryTracker({ expiries, save, del, showKm, setToast, openLinked }) {
         })}
       </div>
       {!shown.length && <div className="text-sm text-slate-500 py-6 text-center">No records match. Clear the search or the filter.</div>}
+      {shown.length > (split ? 5 : FIRST_ROWS) && (
+        <div className="text-center mt-3">
+          <button onClick={() => setAll((x) => !x)} className={btnGhost}>{all ? <span>Show fewer</span> : <><span>Show all</span> <span>({shown.length})</span></>}</button>
+        </div>
+      )}
       {form && <ExpiryForm e={form} onClose={() => setForm(null)} save={save} setToast={setToast} />}
     </Section>
   );
