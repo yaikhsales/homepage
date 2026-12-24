@@ -41,6 +41,38 @@ import DocumentViewer from "../components/DocumentViewer";
 import { useTranslation } from "../translate/TranslationContext";
 
 // One icon per topic, picked to say what the tile is about at a glance.
+/* Tile colours (Gamini 12-24): every function has its own colour, and only the same function in two parts shares one —
+ * Payslip = Payroll, Leave = Leave Management, My Attendance = Attendance Hub, Resign = Resign Payment. White text reads
+ * on all of them (contrast 4:1 or more); no two functions are close to each other. */
+const TILE_COLOR = {
+  "My Team": "#6d1ff2",
+  "Payslip": "#2563eb",
+  "Payroll": "#2563eb",
+  "Leave": "#e8303f",
+  "Leave Management": "#e8303f",
+  "My Attendance": "#1e8700",
+  "Attendance Hub": "#1e8700",
+  "HR Calendar": "#a86400",
+  "Settings": "#59606e",
+  "Resign": "#6b1010",
+  "Resign Payment": "#6b1010",
+  "Recruitment": "#1c86bd",
+  "Employee Profile": "#9410bd",
+  "ID Card": "#704600",
+  "NSSF": "#0b4f1e",
+  "OT Management": "#c927ec",
+  "Training Record": "#e0149b",
+  "Performance Evaluation": "#5a3ca5",
+  "Benefit Profile": "#a55a78",
+  "HR Compliance Hub": "#10109c",
+  "Payroll Bill": "#007d6e",
+  "Incentive": "#960f69",
+  "Permit Management": "#53075f",
+  "TOS": "#6f7000",
+  "HR Reports": "#1b2433",
+};
+const tileStyle = (title) => { const c = TILE_COLOR[title] || "#59606e"; return { background: `linear-gradient(135deg, transparent, rgba(0,0,0,.18)), ${c}`, boxShadow: `0 8px 16px -6px ${c}66` }; };
+
 const YHR_ICONS = {
   Recruitment: UserSearch,           // looking for people
   Interview: MessagesSquare,         // two-way conversation
@@ -128,25 +160,25 @@ const YHR = ({ onBack }) => {
   // Common to every HR team member, whatever their level. The other tiles
   // will later show per role (salary bill only, attendance only, permits…).
   const commonModules = [
-    { title: "My Team", icon: Users, color: "from-indigo-500 to-violet-600", shadow: "shadow-indigo-200",
+    { title: "My Team", icon: Users,
       onClick: () => navigate("/dashboard/my-team") },
     // The person's own payslip (Gamini 12-16): not payroll, so it sits here.
-    { title: "Payslip", icon: Wallet, color: "from-blue-500 to-blue-600", shadow: "shadow-blue-200",
+    { title: "Payslip", icon: Wallet,
       onClick: () => navigate("/dashboard/my-payslip") },
-    { title: "Leave", icon: CalendarX2, color: "from-blue-500 to-blue-600", shadow: "shadow-blue-200",
+    { title: "Leave", icon: CalendarX2,
       onClick: () => navigate("/dashboard/hr-leave") },
     // My Attendance (Gamini 12-16): the person's own days; the HR-wide checklist is a button on that page.
-    { title: "My Attendance", icon: Fingerprint, color: "from-orange-500 to-orange-600", shadow: "shadow-orange-200",
+    { title: "My Attendance", icon: Fingerprint,
       onClick: () => navigate("/dashboard/my-attendance") },
     // The general factory calendar for everyone (Gamini 12-16) + "My training".
-    { title: "HR Calendar", icon: CalendarDays, color: "from-green-500 to-green-600", shadow: "shadow-green-200",
+    { title: "HR Calendar", icon: CalendarDays,
       onClick: () => navigate("/dashboard/hr-calendar") },
     // Demo: everyone can open Settings ("for the demo, we show all").
-    { title: "Settings", icon: Settings, color: "from-slate-600 to-slate-700", shadow: "shadow-slate-300",
+    { title: "Settings", icon: Settings,
       onClick: () => navigate("/dashboard/hr-settings") },
     // Resign (Gamini 12-21): the employee's own resignation request (self-service), right below Settings.
     // HR decides in Settings › Resign → Resignation requests.
-    { title: "Resign", icon: DoorOpen, color: "from-rose-600 to-red-700", shadow: "shadow-rose-200",
+    { title: "Resign", icon: DoorOpen,
       onClick: () => navigate("/dashboard/my-resignation") },
   ];
 
@@ -154,61 +186,41 @@ const YHR = ({ onBack }) => {
   const yhrModules = [
     {
       title: "Recruitment",
-      color: "bg-gradient-to-br from-blue-500 to-blue-600",
-      shadow: "shadow-blue-200",
     },
     // Interview lives in Recruitment → Interview Schedule (Gamini 12-21); Onboarding is now Employee Profile.
     {
       title: "Employee Profile",
-      color: "bg-gradient-to-br from-purple-500 to-purple-600",
-      shadow: "shadow-purple-200",
     },
     // ID Card Hub: request → HR prints → issued.
     {
       title: "ID Card",
-      color: "bg-gradient-to-br from-cyan-500 to-cyan-600",
-      shadow: "shadow-cyan-200",
     },
     {
       title: "NSSF",
-      color: "bg-gradient-to-br from-teal-500 to-teal-600",
-      shadow: "shadow-teal-200",
     },
     // Attendance Hub (Gamini 12-17): HR / management — department by department, late / early at the CCTV gate,
     // leave, gate passes, possible deduction hours for HR to confirm.
     {
       title: "Attendance Hub",
-      color: "bg-gradient-to-br from-teal-600 to-emerald-600",
-      shadow: "shadow-teal-200",
     },
     // OT Management (Gamini 12-21): OT requests, actuals from the face scan, cost by line, Labour Law alerts.
     {
       title: "OT Management",
-      color: "bg-gradient-to-br from-fuchsia-500 to-purple-700",
-      shadow: "shadow-fuchsia-200",
     },
     // Leave Management (Gamini 12-21) takes Resign's slot; Resign moved under Settings.
     {
       title: "Leave Management",
-      color: "bg-gradient-to-br from-rose-500 to-rose-600",
-      shadow: "shadow-rose-200",
     },
     // The whole factory's training record (Gamini 12-16); materials live in the Training module.
     {
       title: "Training Record",
-      color: "bg-gradient-to-br from-amber-500 to-amber-600",
-      shadow: "shadow-amber-200",
     },
     // Performance Evaluation (TexLink gap, mac.tl keys): an increase flows into Benefit Profile → Payroll.
     {
       title: "Performance Evaluation",
-      color: "bg-gradient-to-br from-violet-500 to-violet-600",
-      shadow: "shadow-violet-200",
     },
     {
       title: "Benefit Profile",
-      color: "bg-gradient-to-br from-indigo-500 to-indigo-600",
-      shadow: "shadow-indigo-200",
       hasSubMenu: true,
     },
     // Visa and Work Permit tile removed (Gamini 12-24): it is point 5 of the HR Compliance Hub now.
@@ -217,41 +229,27 @@ const YHR = ({ onBack }) => {
     // HR Compliance Hub (Gamini 12-23): ministry links, legal documents, deadline calendar, expiry tracker (prototype, sample data).
     {
       title: "HR Compliance Hub",
-      color: "bg-gradient-to-br from-green-500 to-lime-500",
-      shadow: "shadow-lime-200",
     },
   ];
 
   const salaryBillModules = [
     {
       title: "Payroll",
-      color: "bg-gradient-to-br from-yellow-500 to-yellow-600",
-      shadow: "shadow-yellow-200",
     },
     {
       title: "Payroll Bill",
-      color: "bg-gradient-to-br from-amber-600 to-orange-600",
-      shadow: "shadow-amber-200",
     },
     {
       title: "Incentive",
-      color: "bg-gradient-to-br from-green-500 to-green-600",
-      shadow: "shadow-green-200",
     },
     {
       title: "Permit Management",
-      color: "bg-gradient-to-br from-purple-500 to-purple-600",
-      shadow: "shadow-purple-200",
     },
     {
       title: "Resign Payment",
-      color: "bg-gradient-to-br from-orange-500 to-orange-600",
-      shadow: "shadow-orange-200",
     },
     {
       title: "TOS",
-      color: "bg-gradient-to-br from-teal-500 to-teal-600",
-      shadow: "shadow-teal-200",
     },
   ];
 
@@ -338,7 +336,7 @@ const YHR = ({ onBack }) => {
           <div className="max-w-[1500px] flex flex-col lg:flex-row gap-8 lg:gap-0">
             {/* Common column — the same for every HR team member */}
             <div className="lg:w-[150px] shrink-0 lg:pr-6 lg:border-r lg:border-black">
-              <h2 className="text-2xl font-bold text-black mb-6 opacity-0 hidden lg:block select-none" aria-hidden="true">.</h2>
+              <h2 className="text-2xl font-bold text-black mb-6">USER</h2>
               <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-1 gap-3">
                 {commonModules.map((m) => {
                   const Icon = m.icon;
@@ -346,7 +344,8 @@ const YHR = ({ onBack }) => {
                     <button
                       key={m.title}
                       onClick={m.onClick}
-                      className={`bg-gradient-to-br ${m.color} ${m.shadow} text-white rounded-xl shadow-lg hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 flex flex-col items-center justify-center gap-1.5 h-[88px] w-full relative overflow-hidden group`}
+                      style={tileStyle(m.title)}
+                      className={`text-white rounded-xl hover:brightness-110 hover:scale-105 active:scale-95 transition-all duration-300 flex flex-col items-center justify-center gap-1.5 h-[88px] w-full relative overflow-hidden group`}
                     >
                       <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                       <div className="relative z-10 flex items-center justify-center w-10 h-10 bg-white/15 rounded-xl ring-1 ring-white/25">
@@ -412,14 +411,12 @@ const YHR = ({ onBack }) => {
                             }
                           }
                         }}
+                        style={tileStyle(module.title)}
                         className={`
-                          ${module.color} 
                           text-white 
                           p-4 
                           rounded-xl 
-                          shadow-lg 
-                          ${module.shadow}
-                          hover:shadow-2xl 
+                          hover:brightness-110
                           transition-all 
                           duration-300
                           hover:scale-105 
@@ -476,14 +473,12 @@ const YHR = ({ onBack }) => {
                       <button
                         key={idx}
                         onClick={() => handleSalaryBillClick(module)}
+                        style={tileStyle(module.title)}
                         className={`
-                          ${module.color} 
                           text-white 
                           p-4 
                           rounded-xl 
-                          shadow-lg 
-                          ${module.shadow}
-                          hover:shadow-2xl 
+                          hover:brightness-110
                           transition-all 
                           duration-300
                           hover:scale-105 
@@ -528,7 +523,8 @@ const YHR = ({ onBack }) => {
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-4 auto-rows-fr">
                   <button
                     onClick={() => navigate("/dashboard/hr-reports")}
-                    className="bg-gradient-to-br from-slate-600 to-slate-700 text-white p-4 rounded-xl shadow-lg shadow-slate-300 hover:shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 flex flex-col items-center justify-center gap-4 h-[136px] w-full relative overflow-hidden group"
+                    style={tileStyle("HR Reports")}
+                    className="text-white p-4 rounded-xl hover:brightness-110 transition-all duration-300 hover:scale-105 active:scale-95 flex flex-col items-center justify-center gap-4 h-[136px] w-full relative overflow-hidden group"
                   >
                     <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     <div className="relative z-10 flex items-center justify-center w-14 h-14 bg-white/15 rounded-2xl backdrop-blur-sm ring-1 ring-white/25 shadow-inner">
