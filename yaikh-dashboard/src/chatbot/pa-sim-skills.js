@@ -38,7 +38,7 @@ export function simView(module, view, extra = {}) {
 /* When each reading handed out was taken: an answer built on one older than 2 minutes says its time. */
 const USED = [];
 const noteRead = (v) => { if (v?.read_at) { USED.push([Date.now(), v.read_at]); if (USED.length > 200) USED.splice(0, 100); } return v; };
-const READ_LINE = {
+export const READ_LINE = {
   en: "🕒 Figures read at {t} today. Ask again for the latest.", km: "🕒 តួលេខអាននៅម៉ោង {t} ថ្ងៃនេះ។ សូមសួរម្តងទៀតដើម្បីបានតួលេខចុងក្រោយ។", zh: "🕒 数据读取于今天 {t}。再问一次可获取最新数据。",
   vi: "🕒 Số liệu đọc lúc {t} hôm nay. Hỏi lại để có số mới nhất.", tl: "🕒 Binasa ang mga numero noong {t} ngayong araw. Magtanong muli para sa pinakabago.", ms: "🕒 Angka dibaca pada {t} hari ini. Tanya semula untuk yang terkini.",
 };

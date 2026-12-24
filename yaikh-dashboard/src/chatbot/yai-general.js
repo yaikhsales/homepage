@@ -6,6 +6,7 @@
 import { langOf6, localizeLabels, untranslated } from "./pa-skill-kit";
 import { recordsAnswer } from "./records-first";
 import { m4Job } from "./m4-gate";
+import { READ_LINE } from "./pa-sim-skills";
 
 const BOT_SLUG = {
   "HR PA": "hr", "Finance PA": "accounting", "Accounting PA": "accounting", "Admin PA": "admin", "CE Assistant": "ce", "CE PA": "ce",
@@ -43,15 +44,18 @@ async function bigBrain(question, lang) {
   return untranslated(a, lang) ? null : a; // English figures for a km/zh question: our translated snapshot stays
 }
 
+const READ_AT = /🕒 Figures read at (\d\d:\d\d) today\..*/;
 /* The factory today from the department records (no model): HR attendance + leave, Compliance overview. */
 export async function snapshot(lang) {
-  const first = (x, n = 1) => String(x?.text || "").replace(/\[Open → [^\]]*\]\([^)]*\)/g, "").split("\n").filter(Boolean).slice(0, n).join("\n");
+  const first = (x, n = 1) => String(x?.text || "").replace(/\[Open → [^\]]*\]\([^)]*\)/g, "").split("\n").filter((l) => l && !READ_AT.test(l)).slice(0, n).join("\n");
   const [att, lv, comp] = await Promise.all([
     import("./HR-PA/hr-pa").then((m) => m.hrPaAnswer("Attendance today", [], "en")).catch(() => null),
     import("./HR-PA/hr-pa").then((m) => m.hrPaAnswer("Pending leave approvals", [], "en")).catch(() => null),
     import("./CSR-PA/csr-skills").then((m) => m.csrPaAnswer("compliance overview", [], "en")).catch(() => null),
   ]);
   const parts = [first(att), first(lv), first(comp, 4)].filter(Boolean);
+  const read = [att, lv, comp].map((x) => (String(x?.text || "").match(READ_AT) || [])[1]).filter(Boolean).sort()[0]; // the oldest stored reading, said once, in the asked language
+  if (read) parts.push((READ_LINE[lang] || READ_LINE.en).replace("{t}", read));
   if (!parts.length) return null;
   const head = { en: "🏭 The factory today (from the records):", km: "🏭 រោងចក្រថ្ងៃនេះ (ពីកំណត់ត្រា)៖", zh: "🏭 今日工厂概况（来自记录）：", vi: "🏭 Nhà máy hôm nay (từ hồ sơ):", tl: "🏭 Ang pabrika ngayon (mula sa talaan):", ms: "🏭 Kilang hari ini (daripada rekod):" }[lang] || "🏭 The factory today (from the records):";
   return localizeLabels(`${head}\n\n${parts.join("\n\n")}`, lang);
