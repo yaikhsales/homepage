@@ -24,6 +24,17 @@ const PENDING = [["OP-0029", "Pocket hem", "SNLS", "Jogger", "Pocket"], ["OP-003
 const WH_OPS = [["TF-OP-0058", "Topstitch – Front Piece – Single Needle Lockstitch (SNLS) – 10–12 Stitches", "SNLS", "Polo", "Front", 0.2197, 2],
   ["TF-OP-0061", "Hem – Sleeve – Cylinder-bed Coverstitch (Kingtex) – 3 Needle", "FL", "T-Shirt", "Sleeve", 0.1736, 4],
   ["TF-OP-0064", "Topstitch – Neck Binding – Cylinder-bed Coverstitch (Kingtex) – 2 Needle", "FL", "T-Shirt", "Neck", 0.1091, 10]];
+// the IE standard SAM each operation was given (GSD / IE sheet), so a study can be read against it
+const IE_STD = { "TF-OP-0058": 0.205, "TF-OP-0061": 0.18, "TF-OP-0064": 0.115 };
+const stdOf = (o) => IE_STD[o.code] || +((o.smv || rnd(o.code + "b", 0.12, 0.42)) * rnd(o.code + "s", 0.9, 1.08)).toFixed(4);
+// AI / studied SMV against the IE standard: + = slower than the standard
+export const vsStd = (r) => (r.smv && r.std ? ((r.smv - r.std) / r.std) * 100 : null);
+const VsChip = ({ d }) => {
+  if (d == null) return h("span", { className: "text-gray-400" }, "-");
+  const a = Math.abs(d), t = a <= 5 ? "bg-emerald-50 text-emerald-700 border-emerald-200" : d < 0 ? "bg-sky-50 text-sky-700 border-sky-200" : a <= 15 ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-red-50 text-red-700 border-red-200";
+  return h("div", { className: "leading-tight" }, h("span", { className: "inline-block rounded border px-1.5 font-mono text-[11.5px] font-bold whitespace-nowrap " + t }, (d > 0 ? "+" : "") + fmt(d, 1) + "%"),
+    h("div", { className: "text-[10px] text-gray-500 whitespace-nowrap" }, a <= 5 ? "on standard" : d > 0 ? "slower than standard" : "faster than standard"));
+};
 const seedLib = () => [
   ...WH_OPS.map(([code, op, mc, garment, part, smv, n]) => ({ code, op, mc, machine: "Cylinder-bed Coverstitch (Kingtex)", garment, part, smv, wh: n, src: "Standard Time Library (from AI Motion study)" })).map((o) => (o.mc === "SNLS" ? { ...o, machine: "Single Needle Lockstitch (SNLS)" } : o)),
   ...PENDING.map(([code, op, mc, garment, part]) => ({ code, op, mc, machine: (MACHINES.find((m) => m.code === mc) || {}).name, garment, part, smv: null })),
@@ -33,7 +44,7 @@ const seedLib = () => [
   const cycles = studied ? 3 + Math.floor(rnd(o.code + "c", 0, 6)) : 0;
   const allow = studied ? (rnd(o.code + "a", 0, 1) > 0.8 ? 12 : 15) : null;
   const obs = studied ? o.smv / (1 + allow / 100) : null;
-  return { ...o, id: o.code, cat: catOf(o.op), dept: deptOf(o), freq: /x3/.test(o.op) ? 3 : 1, cycles: o.wh || cycles, obs: o.wh ? o.smv / 1.15 : obs, allow: o.wh ? 15 : allow, pph: studied ? 60 / o.smv : null,
+  return { ...o, id: o.code, std: stdOf(o), cat: catOf(o.op), dept: deptOf(o), freq: /x3/.test(o.op) ? 3 : 1, cycles: o.wh || cycles, obs: o.wh ? o.smv / 1.15 : obs, allow: o.wh ? 15 : allow, pph: studied ? 60 / o.smv : null,
     date: studied ? daysAgo(o.wh ? 0 : Math.floor(rnd(o.code + "d", 1, 48))) : null, ai: !!o.wh || (studied && rnd(o.code + "m", 0, 1) > 0.3), videos: studied ? 1 + Math.floor(rnd(o.code + "v", 0, 4)) : Math.floor(rnd(o.code, 0, 2)), sel: false, idx: i };
 });
 
@@ -61,8 +72,9 @@ export const StdTimeLibrary = () => {
   return h(Shell, { km: "ការវិភាគចលនាច្រើន · បណ្ណាល័យពេលវេលាស្តង់ដារ", title: "Multi Motion Analysis", wide: true },
     toastNode,
     h("div", { className: "max-w-none mx-auto" },
-      h("div", { className: "grid grid-cols-2 md:grid-cols-4 gap-2 mb-3" },
-        [["Operations", rows.length, "text-gray-900"], ["Studied (SMV set)", studied.length, "text-emerald-600"], ["Pending AI study", rows.length - studied.length, "text-orange-600"], ["Avg SMV (min)", fmt(studied.reduce((a, r) => a + r.smv, 0) / studied.length, 3), "text-blue-600"]].map(([l, v, c]) =>
+      h("div", { className: "grid grid-cols-2 md:grid-cols-5 gap-2 mb-3" },
+        [["Operations", rows.length, "text-gray-900"], ["Studied (SMV set)", studied.length, "text-emerald-600"], ["Pending AI study", rows.length - studied.length, "text-orange-600"], ["Avg SMV (min)", fmt(studied.reduce((a, r) => a + r.smv, 0) / studied.length, 3), "text-blue-600"],
+          ["On IE standard (±5%)", studied.filter((r) => Math.abs(vsStd(r)) <= 5).length + " / " + studied.length, "text-violet-600"]].map(([l, v, c]) =>
           h("div", { key: l, className: "rounded-xl border border-gray-200 bg-white px-3 py-2" }, h("div", { className: "text-[10.5px] font-semibold uppercase tracking-wide text-gray-500" }, l), h("div", { className: "text-[20px] font-bold " + c }, v)))),
       h("div", { className: "flex flex-wrap items-center gap-2 mb-3" },
         h("div", { className: "flex items-center rounded-lg border border-gray-300 bg-white pl-2 pr-1 py-0.5 w-full sm:w-auto" }, h(Search, { size: 14, className: "text-gray-400" }),
@@ -86,8 +98,10 @@ export const StdTimeLibrary = () => {
             { key: "cycles", label: "Obs #", render: (r) => (r.cycles ? h("span", { className: "rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700" }, r.cycles + " cycles") : "-") },
             { key: "obs", label: "Obs. Time", render: (r) => (r.obs ? h("div", { className: "leading-tight" }, h("span", { className: "rounded bg-sky-50 px-1.5 font-mono font-semibold text-sky-800" }, fmt(r.obs, 4) + " min"), h("div", { className: "text-[10px] text-gray-400" }, fmt(r.obs * 60, 1) + "s")) : "-") },
             { key: "allow", label: "Allow%", render: (r) => (r.allow ? r.allow + "%" : "-") },
-            { key: "smv", label: h("span", { className: "text-emerald-600" }, "SMV"), render: (r) => (r.smv ? h("div", { className: "leading-tight" }, h("span", { className: "rounded bg-emerald-50 px-1.5 font-mono font-bold text-emerald-700" }, fmt(r.smv, 4) + " min"), h("div", null, h("span", { className: "rounded bg-violet-50 px-1 text-[10px] font-semibold text-violet-700" }, r.ai ? "⚡ AI Study" : "⏱ Manual study"))) : h("span", { className: "rounded bg-gray-100 px-1.5 py-0.5 text-[11px] text-gray-500" }, "Pending AI")) },
-            { key: "pph", label: h("span", { className: "text-orange-500" }, "P/H"), render: (r) => (r.pph ? h("span", { className: "rounded bg-amber-50 px-1.5 font-mono font-semibold text-amber-700" }, fmt(r.pph, 1)) : "-") },
+            { key: "std", label: h("span", { className: "text-violet-600" }, "IE Std SAM"), render: (r) => (r.std ? h("div", { className: "leading-tight" }, h("span", { className: "rounded bg-violet-50 px-1.5 font-mono font-bold text-violet-700 whitespace-nowrap" }, fmt(r.std, 4) + " min"), h("div", { className: "text-[10px] text-gray-400" }, fmt(r.std * 60, 1) + "s · " + fmt(60 / r.std, 1) + " P/H")) : "-") },
+            { key: "smv", label: h("span", { className: "text-emerald-600" }, "AI SMV"), render: (r) => (r.smv ? h("div", { className: "leading-tight" }, h("span", { className: "rounded bg-emerald-50 px-1.5 font-mono font-bold text-emerald-700" }, fmt(r.smv, 4) + " min"), h("div", null, h("span", { className: "rounded bg-violet-50 px-1 text-[10px] font-semibold text-violet-700" }, r.ai ? "⚡ AI Study" : "⏱ Manual study"))) : h("span", { className: "rounded bg-gray-100 px-1.5 py-0.5 text-[11px] text-gray-500" }, "Pending AI")) },
+            { key: "vs", label: "AI vs IE Std", render: (r) => h(VsChip, { d: vsStd(r) }) },
+            { key: "pph", label: h("span", { className: "text-orange-500" }, "AI P/H"), render: (r) => (r.pph ? h("span", { className: "rounded bg-amber-50 px-1.5 font-mono font-semibold text-amber-700" }, fmt(r.pph, 1)) : "-") },
             { key: "date", label: "Date", render: (r) => (r.date ? h("span", { className: "whitespace-nowrap" }, h("span", { className: "text-emerald-500" }, "● "), r.date) : "-") },
             { key: "video", label: "Video", render: (r) => h("button", { onClick: () => navigate(OV + "/analysis"), className: "inline-flex items-center gap-0.5 text-blue-600", title: "Open in AI Motion" }, h(PlayCircle, { size: 16 }), r.videos > 1 ? h("span", { className: "text-[10px]" }, "+" + (r.videos - 1)) : null) },
             { key: "act", label: "Action", render: (r) => h("div", { className: "flex gap-1" },
@@ -111,7 +125,7 @@ export const StdTimeLibrary = () => {
 const Field = ({ label, opt, children, extra }) => h("label", { className: "block text-[12px]" }, h("div", { className: "mb-0.5 flex items-center justify-between font-semibold text-gray-700" }, h("span", null, label, opt ? h("i", { className: "font-normal text-gray-400" }, " (optional)") : h("span", { className: "text-red-500" }, " *")), extra || null), children);
 
 const OpForm = ({ row, nextCode, onClose, onSave }) => {
-  const [f, setF] = useState(row ? { code: row.code, op: row.op, cat: row.cat, dept: row.dept, garment: row.garment, machine: row.machine || "", fabric: "", seam: "", freq: row.freq, method: "" } : { code: nextCode, op: "", cat: "", dept: "", garment: "", machine: "", fabric: "", seam: "", freq: 1, method: "" });
+  const [f, setF] = useState(row ? { code: row.code, op: row.op, cat: row.cat, dept: row.dept, garment: row.garment, machine: row.machine || "", fabric: "", seam: "", freq: row.freq, method: "", std: row.std || "" } : { code: nextCode, op: "", cat: "", dept: "", garment: "", machine: "", fabric: "", seam: "", freq: 1, method: "", std: "" });
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v && v.target ? v.target.value : v }));
   const sel = (k, opts) => h(Select, { value: f[k], onChange: set(k), className: "w-full", options: [{ value: "", label: "Select" }, ...opts] });
   const plus = h("span", { className: "text-[10px] font-normal text-blue-600" }, "+ Settings");
@@ -121,9 +135,10 @@ const OpForm = ({ row, nextCode, onClose, onSave }) => {
       h("div", { className: "grid grid-cols-3 gap-3" }, h(Field, { label: "Category", opt: true }, sel("cat", CATS)), h(Field, { label: "Department", opt: true }, sel("dept", DEPTS)), h(Field, { label: "Garment Type", opt: true, extra: plus }, sel("garment", GTYPES.concat(f.garment && !GTYPES.includes(f.garment) ? [f.garment] : [])))),
       h("div", { className: "grid grid-cols-3 gap-3" }, h(Field, { label: "Machine", opt: true, extra: plus }, sel("machine", MASTER.machines.map((m) => m.name).concat(f.machine && !MASTER.machines.some((m) => m.name === f.machine) ? [f.machine] : []))), h(Field, { label: "Fabric Type", opt: true, extra: plus }, sel("fabric", FABRICS)), h(Field, { label: "Seam Type", opt: true, extra: plus }, sel("seam", SEAMS))),
       h("div", { className: "grid grid-cols-3 gap-3" }, h(Field, { label: "Frequency / Garment", opt: true }, h(Input, { type: "number", value: f.freq, onChange: set("freq") })),
-        h("div", { className: "col-span-2" }, h(Field, { label: "Videos (select multiple)", opt: true }, h("div", { className: "rounded-md border border-gray-300 px-2 py-1.5 text-[12px] text-gray-500" }, "Videos come from AI Motion / the IE phone app in the factory — not in the training demo.")))),
+        h(Field, { label: "IE Standard SAM (min)", opt: true }, h(Input, { type: "number", step: "0.0001", min: 0, value: f.std, onChange: set("std"), className: "font-mono" })),
+        h("div", { className: "col-span-1" }, h(Field, { label: "Videos (select multiple)", opt: true }, h("div", { className: "rounded-md border border-gray-300 px-2 py-1.5 text-[12px] text-gray-500" }, "Videos come from AI Motion / the IE phone app in the factory — not in the training demo.")))),
       h(Field, { label: "Method Description", opt: true }, h("textarea", { value: f.method, onChange: set("method"), rows: 2, placeholder: "Describe the exact method / conditions…", className: "w-full rounded-md border border-gray-300 px-2.5 py-1.5 text-[13px]" })),
-      h("div", { className: "grid grid-cols-2 gap-2 pt-1" }, h(Btn, { onClick: onClose }, "Cancel"), h("button", { disabled: !f.code || !f.op, onClick: () => onSave({ ...f, freq: Number(f.freq) || 1 }), className: "rounded-md bg-blue-600 py-2 text-[13px] font-semibold text-white disabled:opacity-40" }, "Save Operation"))));
+      h("div", { className: "grid grid-cols-2 gap-2 pt-1" }, h(Btn, { onClick: onClose }, "Cancel"), h("button", { disabled: !f.code || !f.op, onClick: () => onSave({ ...f, freq: Number(f.freq) || 1, std: Number(f.std) > 0 ? Number(f.std) : null }), className: "rounded-md bg-blue-600 py-2 text-[13px] font-semibold text-white disabled:opacity-40" }, "Save Operation"))));
 };
 
 
