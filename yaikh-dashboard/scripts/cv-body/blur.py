@@ -26,6 +26,7 @@ cap = cv2.VideoCapture(src)
 W, H, fps = int(cap.get(3)), int(cap.get(4)), cap.get(5) or 30
 n = int(cap.get(7))
 boxes = [[] for _ in range(n)]
+heads = [[] for _ in range(n)]  # --keep-faces: each visible face (x0, x1, chin y) — a badge / logo box never reaches above the chin
 def add(t, b, pad):  # b = x,y,w,h in 0..1; hold ±0.5 s
     x, y, w, h = b; cx, cy = x + w / 2, y + h / 2; s = max(w * W, h * H) * pad
     r = (cx * W - s / 2, cy * H - s * 0.6, s, s * 1.15)
@@ -44,6 +45,9 @@ if pose:
             nk = math.hypot((lm[0][0] - (lm[11][0] + lm[12][0]) / 2) * W, (lm[0][1] - (lm[11][1] + lm[12][1]) / 2) * H)
             s = max(ew * 2.4, sw * 0.75, nk * 1.1, 28)
             if not keep: add(F["t"], (cx - s / 2 / W, cy - s / 2 / H, s / W, s / H), 1.0)
+            else:
+                chin = (max(lm[9][1], lm[10][1]) + 0.9 * max(0.01, max(lm[9][1], lm[10][1]) - lm[0][1])) * H
+                for k in range(max(0, int((F["t"] - 0.5) * fps)), min(n, int((F["t"] + 0.5) * fps) + 1)): heads[k].append((cx * W - s * 0.7, cx * W + s * 0.7, chin))
             if chest and min(lm[11][3], lm[12][3]) > 0.4:
                 if min(lm[23][3], lm[24][3]) > 0.4:
                     xs = [lm[k][0] for k in (11, 12, 23, 24)]; ys = [lm[k][1] for k in (11, 12, 23, 24)]
@@ -68,6 +72,14 @@ def merge(bs):  # boxes held ±0.5 s pile up (~30 per face): join overlapping on
         else: out.append((x0, y0, x1, y1))
     return [(a, c, b - a, d - c) for a, c, b, d in out]
 boxes = [merge(b) for b in boxes]
+if keep:  # push a badge box down below any face it overlaps
+    for k in range(n):
+        out = []
+        for (x, y, w, h) in boxes[k]:
+            for (a0, a1, chin) in heads[k]:
+                if x < a1 and a0 < x + w and y < chin < y + h: h -= chin - y; y = chin
+            if h > 8: out.append((x, y, w, h))
+        boxes[k] = out
 ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
                        "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart", f"{d}/{cid}.mp4"], stdin=subprocess.PIPE)
 hit = 0
