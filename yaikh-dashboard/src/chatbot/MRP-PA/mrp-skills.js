@@ -13,6 +13,16 @@ const failLot = (r) => /^fail|on hold/.test(String(r.result || r.status || ""));
 
 const skills = [
   {
+    key: "warehouse", fn: "Warehouse Map", path: "/fc/warehouse-tracking",
+    re: /warehouse|how much (fabric|stock)|fabric stock|in stock|ឃ្លាំង|仓库|库存|trong kho|tồn kho|bodega|gudang/,
+    async run() {
+      const v = await FC("warehouse"); if (!v) return null;
+      const by = {}; (v.cages || []).forEach((c) => { if (!c.fabric) return; const b = (by[c.fabric] = by[c.fabric] || { r: 0, kg: 0 }); b.r += Number(c.rolls) || 0; b.kg += Number(c.kg) || 0; });
+      return { head: `🏬 **Fabric warehouse** — rolls in the warehouse: ${num(tile(v, "Rolls in the warehouse"))} · tonnes: ${num(tile(v, "Tonnes"))}`,
+        body: `${kvLine(tiles(v, ["Rolls in the warehouse", "Tonnes"]))}\n\n${bullets(Object.entries(by).sort((a, b) => b[1].kg - a[1].kg).map(([k, b]) => `${k} · ${num(b.r)} rolls · ${num(Math.round(b.kg))} kg`), 8)}` };
+    },
+  },
+  {
     key: "plan", topic: "Material plan", fn: "Material Orders", path: "/mrp/orders",
     re: /material plan|material orders?|materials?\b(?!.*(supplier|po))|deliveries received|ផែនការសម្ភារៈ|物料计划|kế hoạch vật tư|plano ng materyales|pelan bahan/,
     count: async () => rowsOf(await M("orders")).filter(notFull).length,

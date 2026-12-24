@@ -115,7 +115,7 @@ const ROUTES = [
   [/third[- ]party|សវនកម្មភាគីទីបី|第三方|bên thứ ba|ikatlong partido|pihak ketiga/, tIdx(/third/)],
   [/call ?out|silence|ស្ងាត់|呼叫|im lặng|katahimikan|senyap/, tIdx(/call out/)],
   [/tech[- ]?pack|ឯកសារបច្ចេកទេស|工艺单|技术包|hồ sơ kỹ thuật|teknikal na pakete|pek teknikal/, tIdx(/tech-pack/)],
-  [/\bcap\b|corrective|preventive|root cause|វិធានការកែតម្រូវ|纠正|预防|khắc phục|pagwawasto|pembetulan/, "cap"],
+  [/\bcaps?\b|corrective|preventive|root cause|វិធានការកែតម្រូវ|纠正|预防|khắc phục|pagwawasto|pembetulan/, "cap"],
   [/floor issue|issue on the floor|បញ្ហានៅរោងចក្រ|现场问题|vấn đề tại xưởng|isyu sa sahig|isu lantai/, "floor"],
   [/defect rate|reject rate|percentage|% defect|អត្រាខូច|次品率|不良率|tỷ lệ lỗi|rate ng depekto|kadar (kecacatan|tolakan)/, "rate"],
   [/top defect|common defect|most defect|which defect|defect type|កំហុសញឹកញាប់|最常见.*缺陷|缺陷类型|lỗi (thường gặp|phổ biến)|madalas na depekto|kecacatan (paling )?kerap/, "defects"],

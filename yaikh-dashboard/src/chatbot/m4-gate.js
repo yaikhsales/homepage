@@ -3,7 +3,8 @@
  * The M4 runs one job at a time, and a job we stop waiting for still runs to its end. Every reworded answer used to
  * send one, so eleven of our own rewording jobs made a simple question wait 75 s. The rules now:
  *  • a question the records answer is never sent: our own template, in the person's language, is the answer;
- *  • one job at a time per visitor (all tabs): no new one while one is unanswered, or for 30 s after the server gave up on it;
+ *  • one job at a time per visitor (all tabs): no new one while one is unanswered, or for 30 s after a job was lost (2 s when the server
+ *    answered from the records: it stops the M4 job itself, so nothing is still running);
  *  • only the latest question goes — no chat history;
  *  • a general question ("capital of France") goes with a short prompt and no factory records (general: true).
  */
@@ -12,7 +13,8 @@ import { langOf6 } from "./pa-skill-kit";
 const API = (process.env.REACT_APP_M1_LLM_URL || "/api/m1").replace(/\/$/, "");
 const KEY = "yai-m4-busy-until"; // shared by this visitor's tabs; always a time, so a closed tab can never lock it for good
 const MAX_MS = 60e3; // the server answers within 55 s
-const AFTER_GIVE_UP = 30e3; // the server gave up, but the M4 is still finishing that job
+const AFTER_GIVE_UP = 30e3; // no answer came back: the M4 may still be finishing that job
+const AFTER_RECORDS = 2e3; // the guard gave up, stopped the M4 job and answered from the records
 let until = 0;
 const stored = () => { try { return Number(localStorage.getItem(KEY)) || 0; } catch (e) { return 0; } };
 const hold = (t) => { until = t; try { if (t) localStorage.setItem(KEY, String(t)); else localStorage.removeItem(KEY); } catch (e) { /* private mode */ } };
@@ -27,7 +29,7 @@ export async function m4Job(path, body, ms) {
   // Not aborted at `ms`: the M4 would go on anyway, and the door must stay shut until this job is really answered.
   const job = fetch(`${API}/${path}`, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, history: [] }) })
     .then(async (r) => (r.ok && /json/i.test(r.headers.get("content-type") || "") ? r.json() : null)).catch(() => null)
-    .then((j) => { clearTimeout(stop); const gaveUp = !j || j.fallback || /^(busy|records-only)$/.test(j.source || ""); hold(gaveUp ? Date.now() + AFTER_GIVE_UP : 0); return j; });
+    .then((j) => { clearTimeout(stop); const gaveUp = !j || j.fallback || /^(busy|records-only)$/.test(j.source || ""); hold(gaveUp ? Date.now() + (j?.source === "records-only" ? AFTER_RECORDS : AFTER_GIVE_UP) : 0); return j; });
   return Promise.race([job, new Promise((r) => setTimeout(() => r(null), ms))]);
 }
 
@@ -41,7 +43,7 @@ export async function m4Words({ pa, page, question, facts, lang, ms = 9000 }) {
 /* ---------- general questions: nothing to do with this factory ---------- */
 /* Any of these words means the question may be about the factory, its people or its records, so it is NOT general. */
 const FACTORY = new RegExp([
-  "\\b(we|our|us|my|mine|me|your?|yai|yaikh|big brain|texlink|factory|company|compan(y|ies)'s|boss|buyers?|customers?|suppliers?|vendors?|orders?|styles?|lines?|shifts?|depart?ments?|buildings?|floors?|warehouse|stock|invoices?|bills?|payments?|budget|costs?|staff|workers?|employees?|operators?|supervisors?|managers?|mechanics?)\\b",
+  "\\b(we|our|us|my|mine|me|your?|yai|yaikh|big brain|texlink|clients?|contracts?|factory|company|compan(y|ies)'s|boss|buyers?|customers?|suppliers?|vendors?|orders?|styles?|lines?|shifts?|depart?ments?|buildings?|floors?|warehouse|stock|invoices?|bills?|payments?|budget|costs?|staff|workers?|employees?|operators?|supervisors?|managers?|mechanics?)\\b",
   "\\b(tasks?|approv\\w*|pending|waiting|overdue|due|late|urgent|alerts?|reminders?|forecasts?|status|reports?|records?|documents?|plans?|schedules?|meetings?|today|yesterday|tomorrow|tonight|this (week|month|year|page)|next (week|month|year)|last (week|month|year)|target|output|efficiency|summary|summari[sz]e|attention|problems?|open|missing|expir\\w*)\\b",
   "រោងចក្រ|ក្រុមហ៊ុន|យើង|ខ្ញុំ|អ្នកទិញ|អតិថិជន|អ្នកផ្គត់ផ្គង់|បញ្ជាទិញ|ខ្សែ|ផ្នែក|អគារ|ឃ្លាំង|ស្តុក|វិក្កយបត្រ|បុគ្គលិក|កម្មករ|កិច្ចការ|អនុម័ត|រង់ចាំ|ហួស|យឺត|បន្ទាន់|របាយការណ៍|ឯកសារ|ផែនការ|ប្រជុំ|ថ្ងៃនេះ|ម្សិលមិញ|ស្អែក|សប្តាហ៍|ខែនេះ|ខែមុន|ឆ្នាំនេះ|ស្ថានភាព|សង្ខេប|បញ្ហា|ខ្វះ|ផុតកំណត់",
   "工厂|公司|我们|我的|我|买家|客户|供应商|订单|款式|产线|车间|部门|仓库|库存|发票|账单|付款|员工|工人|主管|经理|任务|审批|待办|待处理|逾期|到期|过期|紧急|预警|提醒|报告|记录|文件|计划|会议|今天|昨天|明天|本周|本月|下周|下月|上周|上月|今年|状态|概况|总结|问题|缺少",

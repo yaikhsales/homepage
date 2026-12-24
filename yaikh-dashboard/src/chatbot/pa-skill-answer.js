@@ -32,12 +32,12 @@ export function lang6(raw, uiLang) {
 
 /* words every PA answer uses */
 const COMMON = {
-  en: { open: "Open", none: "none", more: "… and {n} more", busy: "The Yai Mac is busy — here is the overview from the records:" },
-  km: { open: "បើក", none: "គ្មាន", more: "… និង {n} ទៀត", busy: "ម៉ាស៊ីន Yai កំពុងរវល់ — នេះជាទិដ្ឋភាពទូទៅពីកំណត់ត្រា៖" },
-  zh: { open: "打开", none: "无", more: "… 还有 {n} 项", busy: "Yai Mac 正忙 — 以下是记录中的概况：" },
-  vi: { open: "Mở", none: "không có", more: "… và {n} mục nữa", busy: "Yai Mac đang bận — đây là tổng quan từ hồ sơ:" },
-  tl: { open: "Buksan", none: "wala", more: "… at {n} pa", busy: "Abala ang Yai Mac — narito ang buod mula sa mga talaan:" },
-  ms: { open: "Buka", none: "tiada", more: "… dan {n} lagi", busy: "Yai Mac sedang sibuk — ini gambaran keseluruhan daripada rekod:" },
+  en: { open: "Open", none: "none", more: "… and {n} more", busy: "Here is the overview from the records:" },
+  km: { open: "បើក", none: "គ្មាន", more: "… និង {n} ទៀត", busy: "នេះជាទិដ្ឋភាពទូទៅពីកំណត់ត្រា៖" },
+  zh: { open: "打开", none: "无", more: "… 还有 {n} 项", busy: "以下是记录中的概况：" },
+  vi: { open: "Mở", none: "không có", more: "… và {n} mục nữa", busy: "Đây là tổng quan từ hồ sơ:" },
+  tl: { open: "Buksan", none: "wala", more: "… at {n} pa", busy: "Narito ang buod mula sa mga talaan:" },
+  ms: { open: "Buka", none: "tiada", more: "… dan {n} lagi", busy: "Ini gambaran keseluruhan daripada rekod:" },
 };
 /** tr(lang, key, vars) over a PA's own dictionary { en:{…}, km:{…}, … } (English when a key is missing). */
 export const makeTr = (D) => (lang, key, vars = {}) => {
@@ -68,13 +68,15 @@ export const linkOf = (T, lang, label, path) => `\n\n[${T(lang, "open")} → ${s
  *          overview: key, factsKeys: [keys], pageName }
  * Returns { text, source } or null (greetings and the task list stay with the shared PA path).
  */
+/* "Summarize this page" (a chip on every page) is the PA's overview: the records have it, no M4 job (2026-12-24: it waited 12 s and then said "busy"). */
+const PAGE_Q = /summari[sz]e|this page|what page|which page|ទំព័រនេះ|这个页面|本页|trang này|pahinang ito|halaman ini/i;
 export async function skillAnswer(cfg, message, history = [], uiLang = "en", opts = {}) { // opts: see records-first.js
   const raw = String(message || "").trim().replace(/^\[Topic: ([^\]]+)\]\s*/, (m, t) => `${t} `).trim();
   if (!raw || /^(tasks? and alerts|my tasks?|tasks?)$|\bto approve\b|\bmy approvals?\b|កិច្ចការ|任务|nhiệm vụ|gawain|tugas/i.test(raw)) return null;
   const lang = lang6(raw, uiLang);
   const loc = (s) => localizeLabels(cfg.vocab ? cfg.vocab(phrases(s, lang), lang) : s, lang);
   const t = raw.toLowerCase();
-  const key = cfg.route(t, lang, raw);
+  const key = cfg.route(t, lang, raw) || (PAGE_Q.test(raw) ? cfg.overview : null);
   if (key && cfg.skills[key]) {
     const sk = await cfg.skills[key](lang, t, raw).catch((e) => { if (typeof console !== "undefined") console.warn("PA skill", cfg.pa, key, e); return null; });
     if (sk) {

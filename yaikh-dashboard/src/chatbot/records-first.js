@@ -56,6 +56,9 @@ const JOINS = /\band\b|&|\+|,|និង|ព្រមទាំង|和|以及|、|
 const ADVICE = /^(please )?(how (do|can|should|could|would) (i|we|you)\b|how to\b|why\b|explain\b|write\b|draft\b|translate\b|what does .* mean|what is an? )|ហេតុអ្វី|ធ្វើដូចម្តេច|សរសេរ|បកប្រែ|为什么|如何|怎么(写|做|样才)|写一|翻译|^(tại sao|làm thế nào|làm sao|viết|dịch)|^(bakit|paano|isulat)|^(mengapa|kenapa|bagaimana|tulis)/;
 /* The whole factory ("how is the factory today?"): Big Brain's own subject; our daily snapshot when it has no real answer. */
 const WHOLE = /(factory|everything|overall|departments?).{0,30}(today|now|doing|status|summary|overview)|(how is|status of|summary of|overview of).{0,20}(factory|everything|company)|(daily|morning|factory) (summary|brief|overview|report|status)|រោងចក្រ.{0,24}(ថ្ងៃនេះ|យ៉ាងណា|សង្ខេប)|(ថ្ងៃនេះ|សង្ខេប).{0,24}រោងចក្រ|工厂.{0,12}(今天|今日|情况|概况|怎么样)|(今天|今日).{0,8}工厂|nhà máy.{0,20}(hôm nay|thế nào)|pabrika.{0,20}(ngayon|kumusta)|kumusta.{0,16}pabrika|kilang.{0,20}(hari ini|bagaimana)|bagaimana.{0,16}kilang/;
+/* "What is Yai?", "what can you do?": who it is and what to ask, no M4 job (it answered "that is not in our records"). */
+const WHO = /^((hi|hello|hey)[ ,!.]*)?((who|what) (is|are) (you|yai|(the )?big brain)( and (what|how) .{0,30})?|(yai[, ]+)?what can (you|yai|big brain) (do|help( me| us)? with)( for (me|us))?)[ ?!.]*$|^(តើ)?(អ្នក|yai) ?(ជានរណា|ជាអ្វី|អាចធ្វើអ្វី|អាចជួយអ្វី)|^(你是谁|你能做什么|你会做什么|yai ?是什么)|^(bạn|yai) (là ai|là gì|làm được gì|có thể làm gì)|^(sino ka|ano ang (yai|kaya mong gawin))|^(siapa (awak|kamu|anda)|apa (itu yai|yang (awak|anda) boleh (buat|lakukan)))/;
+const I_AM = { en: "I am Yai.", km: "ខ្ញុំគឺ Yai។", zh: "我是 Yai。", vi: "Tôi là Yai.", tl: "Ako si Yai.", ms: "Saya Yai." };
 const ROLE_SWITCH = /(view|switch|act|log ?in|sign in) (user )?(as|to) |^i am |^i'm /;
 const EN_PLAIN = /\b(the|is|are|was|what|which|how|who|when|where|show|list|any|do|does|today|this|many|much|our|my|in|of|for|with|and|need|needs)\b/i;
 const ROLE_LINE = {
@@ -113,6 +116,7 @@ export async function recordsAnswer(message, history = [], opts = {}) {
   const lang = askLang(raw, opts.siteLang);
   const worker = viewerRole() === "worker";
   if (ROLE_SWITCH.test(t) && /\b(hr|gm|manager|admin|worker|employee|staff|emp-\d+)\b/.test(t)) return { text: ROLE_LINE[lang] || ROLE_LINE.en, source: "records", pas: ["hr"] };
+  if (WHO.test(t)) { const { HELP } = await import("./yai-general"); return { text: `${I_AM[lang] || I_AM.en} ${HELP[lang] || HELP.en}`, source: "help", pas: [] }; }
   const health = await healthDecline(raw, lang);
   if (health) return health;
   let pas = pickPas(raw);
@@ -134,6 +138,12 @@ export async function recordsAnswer(message, history = [], opts = {}) {
   const prevQ = personal || pas.length ? "" : followOf(raw, history);
   if (prevQ) return { ...(await generalAnswer(raw, lang, prevQ)), pas: [] };
   if (!personal && !ATTENTION.test(t) && isGeneral(raw) && (!pas.length || isHelpMe(raw))) return { ...(await generalAnswer(raw, lang)), pas: [] };
+  // "How is the factory today?": the daily snapshot at once. Big Brain took 9 s, had no time to word it, and showed this same snapshot.
+  if (!opts.advice && !personal && !pas.length && WHOLE.test(t) && !ATTENTION.test(t) && !ADVICE.test(t)) {
+    const { snapshot } = await import("./yai-general");
+    const x = await capped(snapshot(lang), 9000);
+    if (x) return { text: x, source: "records", pas: [] };
+  }
   if (!personal && !(worker && MONEY.test(t)) && ADVICE.test(t) && !opts.advice) return null;
   const texts = []; const got = []; let source = "records";
   const parts = pas.map(() => "");

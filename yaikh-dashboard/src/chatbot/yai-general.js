@@ -25,13 +25,13 @@ const SLUG_WORDS = [
   ["accounting", /accounting|bill claim|expense|cash ?book|bank|e-?invoice|vat/i],
   ["ce", /\bce\b|standard time|\bgsd\b|smv|line balanc|style breakdown/i],
 ];
-const HELP = {
-  en: "I answer from the factory's own records. Try: \"how many workers are absent today\", \"payroll this month\", \"certificates expiring\", \"machines in repair\", \"shipments this week\", or open a department PA from the left menu.",
-  km: "ខ្ញុំឆ្លើយពីកំណត់ត្រារបស់រោងចក្រ។ សាកសួរ៖ \"ថ្ងៃនេះបុគ្គលិកអវត្តមានប៉ុន្មាននាក់\" \"បៀវត្សរ៍ខែនេះ\" \"វិញ្ញាបនបត្រជិតផុតកំណត់\" ឬបើក PA របស់ផ្នែកពីម៉ឺនុយខាងឆ្វេង។",
-  zh: "我根据工厂自己的记录回答。可以问：“今天有多少人缺勤”“本月工资”“即将到期的证书”，或从左侧菜单打开部门 PA。",
-  vi: "Tôi trả lời từ hồ sơ của nhà máy. Hãy hỏi: \"hôm nay có bao nhiêu người vắng mặt\", \"bảng lương tháng này\", \"chứng chỉ sắp hết hạn\", hoặc mở PA của bộ phận ở menu bên trái.",
-  tl: "Sumasagot ako mula sa sariling talaan ng pabrika. Subukan: \"ilan ang liban ngayon\", \"payroll ngayong buwan\", \"mga sertipikong mapapaso\", o buksan ang PA ng departamento sa kaliwang menu.",
-  ms: "Saya menjawab daripada rekod kilang sendiri. Cuba: \"berapa pekerja tidak hadir hari ini\", \"gaji bulan ini\", \"sijil hampir tamat\", atau buka PA jabatan di menu kiri.",
+export const HELP = {
+  en: "I answer from the factory's own records. Try: \"how many workers are absent today\", \"certificates expiring\", \"machines in repair\", \"shipments this week\", or open a department PA from the left menu.",
+  km: "ខ្ញុំឆ្លើយពីកំណត់ត្រារបស់រោងចក្រ។ សាកសួរ៖ \"ថ្ងៃនេះបុគ្គលិកអវត្តមានប៉ុន្មាននាក់\" \"វិញ្ញាបនបត្រជិតផុតកំណត់\" ឬបើក PA របស់ផ្នែកពីម៉ឺនុយខាងឆ្វេង។",
+  zh: "我根据工厂自己的记录回答。可以问：“今天有多少人缺勤”“即将到期的证书”，或从左侧菜单打开部门 PA。",
+  vi: "Tôi trả lời từ hồ sơ của nhà máy. Hãy hỏi: \"hôm nay có bao nhiêu người vắng mặt\", \"chứng chỉ sắp hết hạn\", hoặc mở PA của bộ phận ở menu bên trái.",
+  tl: "Sumasagot ako mula sa sariling talaan ng pabrika. Subukan: \"ilan ang liban ngayon\", \"mga sertipikong mapapaso\", o buksan ang PA ng departamento sa kaliwang menu.",
+  ms: "Saya menjawab daripada rekod kilang sendiri. Cuba: \"berapa pekerja tidak hadir hari ini\", \"sijil hampir tamat\", atau buka PA jabatan di menu kiri.",
 };
 const uiLangNow = () => { try { return (localStorage.getItem("app-language") || "en").toLowerCase(); } catch (e) { return "en"; } };
 const capped = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r(null), ms))]);

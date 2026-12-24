@@ -25,7 +25,7 @@ const exSoon = (r) => r.status !== "shipped" && dayNo(r.ex_factory) - todayNo() 
 const skills = [
   {
     key: "capacity", topic: "Capacity plan", fn: "Line Plan", path: "/4dp/line-plan",
-    re: /capacity|free line|open line|loaded|load\b|សមត្ថភាព|产能|năng lực|kapasidad|kapasiti/,
+    re: /capacity|new order|(take|accept)\b.{0,24}\border|free line|lines?\b.{0,12}\bfree|open line|loaded|load\b|សមត្ថភាព|产能|năng lực|kapasidad|kapasiti/,
     count: async () => lineLoad(rowsOf(await V("line-plan"))).filter((x) => x.free).length,
     async run() {
       const v = await V("line-plan"); if (!v) return null;
@@ -38,7 +38,7 @@ const skills = [
   },
   {
     key: "factory", topic: "Factory plan", fn: "Master Plan", path: "/4dp/master-plan",
-    re: /factory plan|master plan|building|bldg|waiting for fabric|ផែនការរោងចក្រ|总计划|工厂计划|kế hoạch tổng|plano ng pabrika|pelan induk|pelan kilang/,
+    re: /factory plan|master plan|\brisk|(late|delayed) orders?|orders?\b.{0,20}\b(late|delay\w*|behind)|យឺត|延误|延迟|building|bldg|waiting for fabric|ផែនការរោងចក្រ|总计划|工厂计划|kế hoạch tổng|plano ng pabrika|pelan induk|pelan kilang/,
     count: async () => rowsOf(await V("master-plan")).filter(atRisk).length,
     async run() {
       const v = await V("master-plan"); if (!v) return null;

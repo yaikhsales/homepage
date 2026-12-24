@@ -369,5 +369,5 @@ async function liveAnswer(slug, message, history = [], uiLang = "en", opts = {})
   const worded = await m4Words({ pa: slug, page: { page: page.page, key: page.key, month: page.month || null }, question: raw, facts, lang, ms: 25000 });
   if (worded) return { text: worded, source: "m4" };
   if (lang !== "en") return { text: BUSY_LINE[lang] || BUSY_LINE.en, source: "busy" };
-  return { text: `The Yai Mac is busy right now. Here is what is open:\n\n${skillsText(d.skills, "tasks")}`, source: "records" };
+  return { text: `Here is what is open in the records:\n\n${skillsText(d.skills, "tasks")}`, source: "records" };
 }

@@ -227,6 +227,14 @@ const PH = {
   "materials (bom lines)": ["សម្ភារៈ (ជួរ BOM)", "物料（BOM 行）", "vật tư (dòng BOM)", "materyales (linya ng BOM)", "bahan (baris BOM)"],
   "documents missing": ["ឯកសារខ្វះ", "缺少单据", "thiếu chứng từ", "kulang ang dokumento", "dokumen tiada"],
   "status": ["ស្ថានភាព", "状态", "trạng thái", "katayuan", "status"],
+  "fabric warehouse": ["ឃ្លាំងក្រណាត់", "面料仓库", "kho vải", "bodega ng tela", "gudang kain"],
+  "rolls in the warehouse": ["រមូរក្នុងឃ្លាំង", "仓库内卷数", "số cuộn trong kho", "mga rolyo sa bodega", "gulungan dalam gudang"],
+  "cages in use / free": ["ទ្រុងកំពុងប្រើ / ទំនេរ", "使用中 / 空闲笼位", "lồng đang dùng / trống", "mga cage na gamit / bakante", "sangkar diguna / kosong"],
+  "tonnes": ["តោន", "吨", "tấn", "tonelada", "tan"],
+  "total value": ["តម្លៃសរុប", "总价值", "tổng giá trị", "kabuuang halaga", "jumlah nilai"],
+  "value on hold": ["តម្លៃផ្អាក", "暂扣价值", "giá trị bị giữ", "halagang naka-hold", "nilai ditahan"],
+  "value of returned fabric": ["តម្លៃក្រណាត់ត្រឡប់", "退回面料价值", "giá trị vải trả lại", "halaga ng ibinalik na tela", "nilai kain dipulangkan"],
+  "value of damaged fabric": ["តម្លៃក្រណាត់ខូច", "损坏面料价值", "giá trị vải hỏng", "halaga ng sirang tela", "nilai kain rosak"],
   "by status": ["តាមស្ថានភាព", "按状态", "theo trạng thái", "ayon sa katayuan", "mengikut status"],
   "by factory": ["តាមអគារ", "按厂房", "theo nhà xưởng", "ayon sa gusali", "mengikut bangunan"],
   "by customer": ["តាមអតិថិជន", "按客户", "theo khách hàng", "ayon sa customer", "mengikut pelanggan"],
@@ -312,6 +320,7 @@ function m4Ok(w, lang, headline, facts) {
  * count?(): number } — `head` is the headline (English, with the figures), `body` the detail lines.
  * Returns { answer, counts, route, ask }.
  */
+const PAGE_Q = /summari[sz]e|this page|what page|which page|ទំព័រនេះ|这个页面|本页|trang này|pahinang ito|halaman ini/i;
 export function makeDeptPa({ slug, pageName, skills, overview, urgent }) {
   const byKey = Object.fromEntries(skills.map((s) => [s.key, s]));
   function route(raw) {
@@ -339,7 +348,8 @@ export function makeDeptPa({ slug, pageName, skills, overview, urgent }) {
     const raw = String(message || "").trim();
     if (!raw || /\btasks? (and|&) alerts\b|\bmy (tasks|approvals)\b|^tasks?\??$|កិច្ចការ|任务|nhiệm vụ|gawain|tugas/i.test(raw.replace(/^\[topic: [^\]]+\]/i, ""))) return null; // tasks & approvals: the shared PA path
     const lang = deptLang(raw.replace(/^\[topic: [^\]]+\]\s*/i, ""), uiLang);
-    const [s, t] = route(raw);
+    const [hit, t] = route(raw);
+    const s = hit || (PAGE_Q.test(raw) ? byKey[overview] : null); // "Summarize this page": the overview, no M4 job
     if (s) {
       const a = await run(s, t);
       if (!a) return { text: (SLOW[lang] || SLOW.en).replace("{p}", s.fn) + linkOf(lang, s.fn, s.path), source: "slow" };

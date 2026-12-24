@@ -138,7 +138,7 @@ const ROUTES = [
   ["pipeline", /pipeline|stage|deal|quotation|sampling|negotiat|បំពង់|管道|商机|kênh bán|cơ hội|saluran/],
   ["requests", /request|rfq|enquir|inquir|new order|សំណើ|询价|报价请求|yêu cầu báo giá|hiling|sebut harga|permohonan/],
   ["expenses", /expense|cost|spend|commission|expo|hosting|ចំណាយ|费用|成本|chi phí|gastos|kos|perbelanjaan/],
-  ["today", /today|summary|overview|status|sales|ថ្ងៃនេះ|សង្ខេប|ការលក់|今天|今日|概况|销售|hôm nay|tổng quan|bán hàng|ngayong araw|buod|benta|hari ini|ringkasan|jualan/],
+  ["today", /today|summary|overview|status|sales|ថ្ងៃនេះ|សង្ខេប|លក់|今天|今日|概况|销售|hôm nay|tổng quan|bán hàng|ngayong araw|buod|benta|hari ini|ringkasan|jualan/],
 ];
 const route = (raw) => { const t = String(raw || "").toLowerCase().trim(); for (const [k, re] of ROUTES) if (re.test(t)) return [k, t]; return [null, t]; };
 

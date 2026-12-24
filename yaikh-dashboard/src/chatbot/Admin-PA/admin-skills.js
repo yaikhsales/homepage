@@ -79,7 +79,7 @@ const SK = {
 
 /* Question → skill, in English, Khmer, Chinese, Vietnamese, Tagalog and Malay; the first match wins. */
 const ROUTES = [
-  ["belowMin", /below min|low stock|reorder|need (to )?buy|ក្រោមអប្បបរមា|ស្តុកទាប|低于最低|低库存|补货|dưới mức tối thiểu|sắp hết hàng|mababa sa minimum|bawah (paras )?minimum|stok rendah/],
+  ["belowMin", /below min|low stock|(running|are|is) low\b|reorder|need (to )?buy|ក្រោមអប្បបរមា|ស្តុកទាប|低于最低|低库存|补货|dưới mức tối thiểu|sắp hết hàng|mababa sa minimum|bawah (paras )?minimum|stok rendah/],
   ["shopOrders", /shop orders?|y shop order|ការបញ្ជាទិញ y shop|y shop 订单|đơn y shop|order sa y shop|pesanan y shop/],
   ["stock", /\bstock\b|inventory|y shop|ស្តុក|库存|tồn kho|imbentaryo|stok/],
   ["tickets", /ticket|support|helpdesk|សំបុត្រ|ជំនួយ|工单|支持|phiếu hỗ trợ|yêu cầu hỗ trợ|tiket|sokongan/],
