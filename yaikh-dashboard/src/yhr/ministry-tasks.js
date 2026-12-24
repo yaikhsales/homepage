@@ -62,7 +62,7 @@ async function openBlob(v, dl) {
   return url;
 }
 
-export default function MinistryTasks({ showKm, setToast, role, setRole, onChanged, open, setOpen, reloadKey }) {
+export default function MinistryTasks({ showKm, setToast, role, setRole, onChanged, open, setOpen, reloadKey, split = false, tight = false }) {
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
   const [tab, setTab] = useState(() => (new URLSearchParams(window.location.search).get("ministry") || "").toUpperCase());
@@ -151,7 +151,7 @@ export default function MinistryTasks({ showKm, setToast, role, setRole, onChang
           {showKm && <div className="text-sm text-slate-500 leading-tight" lang="km">កិច្ចការជាមួយក្រសួង</div>}
           <p className="text-xs text-slate-500 mt-1">Prepare the task here, send it on the ministry website, then record the result here.</p>
         </div>
-        <div className="w-full sm:w-auto">
+        <div className={`w-full ${tight ? "" : "sm:w-auto"}`}>
           <div className="inline-flex rounded-lg border border-slate-300 p-0.5 bg-slate-50" role="group" aria-label="Demo role">
             {[["hr", "Authorised HR", ShieldCheck], ["staff", "Other staff", Lock]].map(([k, l, I]) => (
               <button key={k} aria-pressed={role === k} onClick={() => role !== k && changeRole(k)} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold ${role === k ? "bg-slate-800 text-white" : "text-slate-600 hover:bg-white"}`}><I size={13} /> <span>{l}</span></button>
@@ -169,7 +169,7 @@ export default function MinistryTasks({ showKm, setToast, role, setRole, onChang
       {err && <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 mb-3 flex items-center gap-2"><AlertTriangle size={16} /> <span>{err}</span> <button onClick={load} className="ml-auto underline font-bold">Try again</button></div>}
       {!data && !err && <div className="py-10 text-center text-sm text-slate-500">Loading…</div>}
       {data && <>
-        <HomeView {...{ data, taskBy, recBy, personBy, showKm, hr, setOpen, menu }} />
+        <HomeView {...{ data, taskBy, recBy, personBy, showKm, hr, setOpen, menu, split }} />
 
         <div className="flex gap-1 border-b border-slate-200 mt-5 overflow-x-auto" role="tablist">
           {menu.live.map((s) => (
@@ -182,10 +182,10 @@ export default function MinistryTasks({ showKm, setToast, role, setRole, onChang
           <div className="min-w-0 flex-1 basis-60"><Name x={menu.systems[system]} showKm={showKm} /></div>
           <a href={menu.systems[system].url} target="_blank" rel="noopener noreferrer" className={btnGhost}><ExternalLink size={14} /> <span>Open the ministry website</span></a>
         </div>
-        <div className="flex flex-col sm:flex-row gap-2 mb-4">
+        <div className={`flex flex-col gap-2 mb-4 ${tight ? "" : "sm:flex-row"}`}>
           <div className="relative flex-1"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={hr ? "Search a task or an employee" : "Search a task"} aria-label="Search a task or an employee" className={`${inp} pl-9`} /></div>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className={`${inp} sm:w-48`} aria-label="Filter by status"><option value="">All statuses</option>{menu.statuses.map((s) => <option key={s} value={s}>{s}</option>)}</select>
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className={`${inp} ${tight ? "" : "sm:w-48"}`} aria-label="Filter by status"><option value="">All statuses</option>{menu.statuses.map((s) => <option key={s} value={s}>{s}</option>)}</select>
           <button onClick={exportXlsx} disabled={busy || !shown.length} className={btnGhost}><Download size={14} /> <span>Export to Excel</span></button>
         </div>
 
@@ -201,11 +201,11 @@ export default function MinistryTasks({ showKm, setToast, role, setRole, onChang
                   const late = OPEN.includes(r.status) && r.due_on && r.due_on < data.today;
                   return (
                     <div key={r.id} className="flex items-stretch hover:bg-slate-50">
-                      <button onClick={() => setOpen({ task: t.key, record: r.blank ? null : r.id })} className="flex-1 min-w-0 text-left px-3 py-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_7rem_19rem] lg:items-center lg:gap-4">
+                      <button onClick={() => setOpen({ task: t.key, record: r.blank ? null : r.id })} className={`flex-1 min-w-0 text-left px-3 py-2.5 ${split ? "" : "lg:grid lg:grid-cols-[minmax(0,1fr)_7rem_19rem] lg:items-center lg:gap-4"}`}>
                         <div className="min-w-0"><Name x={t} showKm={showKm} />
                           {r.label && <div className="text-xs text-slate-500 mt-0.5 break-words">{r.label}</div>}</div>
-                        <div className="mt-1.5 lg:mt-0"><Status s={r.status} /></div>
-                        <div className="mt-1.5 lg:mt-0 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
+                        <div className={`mt-1.5 ${split ? "" : "lg:mt-0"}`}><Status s={r.status} /></div>
+                        <div className={`mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600 ${split ? "" : "lg:mt-0"}`}>
                           {r.due_on && OPEN.includes(r.status) && <span className={late ? "text-rose-700 font-bold" : ""}><span>Prepare by</span> <b data-no-i18n>{fmt(r.due_on)}</b></span>}
                           {r.submitted_on && <span><span>Submitted on</span> <b data-no-i18n>{fmt(r.submitted_on)}</b></span>}
                           {r.expiry_on && <span><span>Expires on</span> <b data-no-i18n>{fmt(r.expiry_on)}</b></span>}
@@ -232,7 +232,7 @@ export default function MinistryTasks({ showKm, setToast, role, setRole, onChang
 
 /* ---------------------------------------------------------------- home view ---------------------------------------------------------------- */
 
-function HomeView({ data, taskBy, recBy, personBy, showKm, hr, setOpen, menu }) {
+function HomeView({ data, taskBy, recBy, personBy, showKm, hr, setOpen, menu, split }) {
   const who = (no) => (no ? (hr ? personBy[no]?.name_en || no : null) : null);
   const { todo, missing, expiring } = data.home;
   const lists = [
@@ -240,7 +240,7 @@ function HomeView({ data, taskBy, recBy, personBy, showKm, hr, setOpen, menu }) 
     { key: "missing", title: "Missing documents", km: "ឯកសារខ្វះ", icon: FileWarning, tone: "text-amber-700", none: "No missing documents.", rows: missing.map((x) => ({ go: { task: x.task, record: x.record }, x: menu.docs[x.doc], person: who(x.employee), hidden: !!x.employee && !hr, task: taskBy[x.task], expired: x.expired })) },
     { key: "expiring", title: "Expiring soon", km: "ជិតផុតសុពលភាព", icon: Hourglass, tone: "text-amber-700", none: "Nothing expires in the next 90 days.", rows: expiring.map((x) => ({ go: x.employee && hr && !x.record ? { employee: x.employee } : { task: x.task, record: x.record }, x: x.kind ? DATES[x.kind] : x.doc ? menu.docs[x.doc] : taskBy[x.task], person: who(x.employee), hidden: !!x.employee && !hr, sub: x.record ? recBy[x.record]?.label : "", date: x.expiry_on, days: x.days })) },
   ];
-  return <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">{lists.map((l) => <HomeList key={l.key} l={l} showKm={showKm} setOpen={setOpen} />)}</div>;
+  return <div className={`grid grid-cols-1 gap-3 ${split ? "" : "lg:grid-cols-3"}`}>{lists.map((l) => <HomeList key={l.key} l={l} showKm={showKm} setOpen={setOpen} />)}</div>;
 }
 function HomeList({ l, showKm, setOpen }) {
   const [all, setAll] = useState(false);

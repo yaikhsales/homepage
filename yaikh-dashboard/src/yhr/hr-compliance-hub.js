@@ -15,7 +15,7 @@
  * Simple English for HR staff, a Khmer label under each main heading; the site language switch translates the rest
  * (rows in translate/siteTranslationsHCH.json). Developer notes: docs/hr-compliance-hub-dev-notes.md.
  */
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Scale, Globe, Building2, ClipboardCheck, FileText, CalendarDays, Hourglass, Upload, Download, Eye, Search,
@@ -117,7 +117,27 @@ function DaysLeft({ n, done }) {
   return <span><b>{n}</b> <span>{n === 1 ? "day left" : "days left"}</span></span>;
 }
 
+/* Two-part screen. Measured on the page itself, not the window: the HR PA chat takes a third of it when open.
+   split = two columns side by side; tight = each column is narrow, so sections use their phone layout. */
+const Layout = createContext({ split: false, tight: false });
+function useSplit() {
+  const [el, ref] = useState(null);
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    if (!el) return undefined;
+    const read = () => setW(el.clientWidth);
+    read();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  const split = w >= 740, tight = split && w < 1200;
+  return [ref, useMemo(() => ({ split, tight }), [split, tight])];
+}
+
 function Section({ id, icon: Icon, title, km, sub, right, children, showKm }) {
+  const { tight } = useContext(Layout);
   return (
     <section id={id} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm scroll-mt-4">
       <div className="flex flex-wrap items-start gap-3 mb-4">
@@ -129,7 +149,7 @@ function Section({ id, icon: Icon, title, km, sub, right, children, showKm }) {
           {showKm && <div className="text-sm text-slate-500 leading-tight" lang="km">{km}</div>}
           {sub && <p className="text-xs text-slate-500 mt-1">{sub}</p>}
         </div>
-        {right && <div className="w-full sm:w-auto sm:ml-auto flex flex-wrap gap-2">{right}</div>}
+        {right && <div className={`w-full flex flex-wrap gap-2 ${tight && id !== "hch-links" ? "" : "sm:w-auto sm:ml-auto"}`}>{right}</div>}
       </div>
       {children}
     </section>
@@ -213,13 +233,16 @@ export default function HrComplianceHub({ onBack }) {
   const soon = deadlines.filter((d) => deadlineState(d, today) === "soon").length;
   const expSoon = expiries.filter((e) => e.days >= 0 && e.days <= 90).length;
   const expired = expiries.filter((e) => e.days < 0).length;
+  const [pageRef, layout] = useSplit();
+  const { split, tight } = layout;
   const goBack = () => (onBack ? onBack() : navigate("/dashboard/yhr"));
   const openLinked = (l) => setOpenTask(l.employee ? { employee: l.employee } : { task: l.task, record: l.record || null });
   const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
+    <Layout.Provider value={layout}>
     <div className="min-h-full bg-gradient-to-b from-gray-50 to-gray-100">
-      <div className="max-w-[1400px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
+      <div ref={pageRef} className="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
         {/* Header */}
         <div className="flex flex-wrap items-start gap-3">
           {/* The top bar hides every page's own back button and shows one round arrow instead (goes up to YHR). ChevronLeft,
@@ -277,7 +300,7 @@ export default function HrComplianceHub({ onBack }) {
           </div>
         </Section>
 
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] leading-snug text-amber-900">
           This page is a prototype. The legal documents are real public documents. The deadlines and the expiry tracker are sample data with made-up names, not official deadlines.
         </div>
 
@@ -302,11 +325,20 @@ export default function HrComplianceHub({ onBack }) {
 
         {!data && !err && <div className="text-sm text-slate-500 py-10 text-center">Loading…</div>}
 
-        <MinistryTasks showKm={showKm} setToast={setToast} role={role} setRole={setRole} onChanged={load} open={openTask} setOpen={setOpenTask} reloadKey={resetKey} />
-
-        {data && <LegalDocuments docs={docs} save={save} del={del} showKm={showKm} setToast={setToast} />}
-        {data && <Deadlines deadlines={deadlines} today={today} save={save} del={del} openLinked={openLinked} showKm={showKm} setToast={setToast} />}
-        {data && <ExpiryTracker expiries={expiries} save={save} del={del} openLinked={openLinked} showKm={showKm} setToast={setToast} />}
+        {/* Two parts side by side: documents and tasks | dates. One column on a phone, in the order tasks, documents, dates.
+            The same elements in both, so a resize or opening the chat never loses what is typed. */}
+        <div className={split ? "grid grid-cols-2 gap-4 items-start" : "flex flex-col gap-4 sm:gap-5"}>
+          <div className={split ? "flex flex-col gap-4 min-w-0" : "contents"}>
+            <div className="min-w-0" style={{ order: split ? 2 : 1 }}>
+              <MinistryTasks showKm={showKm} setToast={setToast} role={role} setRole={setRole} onChanged={load} open={openTask} setOpen={setOpenTask} reloadKey={resetKey} split={split} tight={tight} />
+            </div>
+            {data && <div className="min-w-0" style={{ order: split ? 1 : 2 }}><LegalDocuments docs={docs} save={save} del={del} showKm={showKm} setToast={setToast} /></div>}
+          </div>
+          <div className={split ? "flex flex-col gap-4 min-w-0" : "contents"}>
+            {data && <div className="min-w-0" style={{ order: 3 }}><Deadlines deadlines={deadlines} today={today} save={save} del={del} openLinked={openLinked} showKm={showKm} setToast={setToast} /></div>}
+            {data && <div className="min-w-0" style={{ order: 4 }}><ExpiryTracker expiries={expiries} save={save} del={del} openLinked={openLinked} showKm={showKm} setToast={setToast} /></div>}
+          </div>
+        </div>
 
         <p className="text-[11px] text-slate-400 text-center pb-6">Prototype · TEST FACTORY CO LTD</p>
       </div>
@@ -314,6 +346,7 @@ export default function HrComplianceHub({ onBack }) {
         <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[250] rounded-xl bg-slate-900 text-white text-sm font-bold px-4 py-2 shadow-xl" role="status">{toast}</div>
       )}
     </div>
+    </Layout.Provider>
   );
 }
 
@@ -367,6 +400,7 @@ function DocChips({ d }) {
 }
 
 function LegalDocuments({ docs, save, del, showKm, setToast }) {
+  const { split } = useContext(Layout);
   const [q, setQ] = useState("");
   const [f, setF] = useState({ system: "", type: "", topic: "", status: "" });
   const [all, setAll] = useState(false);
@@ -413,7 +447,7 @@ function LegalDocuments({ docs, save, del, showKm, setToast }) {
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search in Khmer or English, or by number" className={`${inp} pl-9`} />
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
+      <div className={`grid grid-cols-2 gap-2 mb-2 ${split ? "" : "lg:grid-cols-4"}`}>
         {filters.map(([key, aria, any, opts]) => (
           <select key={key} value={f[key]} onChange={(e) => setF((x) => ({ ...x, [key]: e.target.value }))} className={inp} aria-label={aria}>
             <option value="">{any}</option>
@@ -599,6 +633,8 @@ function Deadlines({ deadlines, today, save, del, showKm, setToast, openLinked }
 }
 
 function MonthCalendar({ month, setMonth, today, deadlines, pickDay, setPickDay, onOpen }) {
+  const { tight } = useContext(Layout); // narrow column: dots, as on a phone
+  const cell = tight ? "min-h-[52px]" : "min-h-[44px] sm:min-h-[92px]";
   const y = Number(month.slice(0, 4)), m = Number(month.slice(5, 7));
   const first = new Date(Date.UTC(y, m - 1, 1));
   const lead = (first.getUTCDay() + 6) % 7; // Monday first
@@ -621,19 +657,19 @@ function MonthCalendar({ month, setMonth, today, deadlines, pickDay, setPickDay,
       </div>
       <div className="grid grid-cols-7 gap-1">
         {cells.map((day, i) => {
-          if (!day) return <div key={`e${i}`} className="min-h-[44px] sm:min-h-[92px]" />;
+          if (!day) return <div key={`e${i}`} className={cell} />;
           const list = byDay[day] || [];
           const isToday = day === today;
           const sel = day === pickDay;
           return (
             <button key={day} onClick={() => setPickDay(sel ? "" : day)}
-              className={`min-h-[44px] sm:min-h-[92px] rounded-lg border p-1 text-left align-top flex flex-col transition-colors ${sel ? "border-lime-500 ring-2 ring-lime-300" : "border-slate-200 hover:border-lime-300"} ${isToday ? "bg-lime-50" : "bg-white"}`}>
+              className={`${cell} rounded-lg border p-1 text-left align-top flex flex-col transition-colors ${sel ? "border-lime-500 ring-2 ring-lime-300" : "border-slate-200 hover:border-lime-300"} ${isToday ? "bg-lime-50" : "bg-white"}`}>
               <span className={`text-xs font-bold ${isToday ? "text-lime-700" : "text-slate-500"}`}>{Number(day.slice(8))}</span>
               {/* phone: dots · desktop: titles */}
-              <span className="flex flex-wrap gap-0.5 mt-0.5 sm:hidden">
+              <span className={`flex flex-wrap gap-0.5 mt-0.5 ${tight ? "" : "sm:hidden"}`}>
                 {list.map((d) => <span key={d.id} className={`w-2 h-2 rounded-full ${DL_STYLE[deadlineState(d, today)].dot}`} />)}
               </span>
-              <span className="hidden sm:flex flex-col gap-0.5 mt-0.5 min-w-0">
+              <span className={`hidden flex-col gap-0.5 mt-0.5 min-w-0 ${tight ? "" : "sm:flex"}`}>
                 {list.slice(0, 3).map((d) => (
                   <span key={d.id} onClick={(e) => { e.stopPropagation(); onOpen(d); }} title={d.title}
                     className={`block truncate rounded border px-1 py-0.5 text-[10px] font-bold leading-tight cursor-pointer ${DL_STYLE[deadlineState(d, today)].cell}`}>{d.title}</span>
@@ -650,6 +686,7 @@ function MonthCalendar({ month, setMonth, today, deadlines, pickDay, setPickDay,
 }
 
 function DeadlineList({ rows, today, onEdit, onDelete, onToggle, empty = "No deadlines yet. Add one with “Add deadline”." }) {
+  const { tight } = useContext(Layout);
   if (!rows.length) return <div className="text-sm text-slate-500 py-4 text-center">{empty}</div>;
   return (
     <div className="space-y-2">
@@ -657,7 +694,7 @@ function DeadlineList({ rows, today, onEdit, onDelete, onToggle, empty = "No dea
         const st = deadlineState(d, today);
         const n = daysBetween(today, d.due);
         return (
-          <div key={d.id} className={`rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center gap-2 ${DL_STYLE[st].row}`}>
+          <div key={d.id} className={`rounded-xl border border-slate-200 p-3 flex flex-col gap-2 ${tight ? "" : "sm:flex-row sm:items-center"} ${DL_STYLE[st].row}`}>
             <div className="flex items-start gap-2 flex-1 min-w-0">
               <input type="checkbox" checked={!!d.done} disabled={!!d.linked} onChange={() => onToggle(d)} className="mt-1 w-4 h-4 accent-lime-600" aria-label="Done" />
               <div className="min-w-0">
@@ -732,6 +769,7 @@ const OpenTask = ({ onClick }) => <button onClick={onClick} className="inline-fl
 const Who = ({ e }) => (e.company || (e.linked && !e.linked.employee) ? <span>{e.employee_name}</span> : <span data-no-i18n>{e.employee_name}</span>);
 
 function ExpiryTracker({ expiries, save, del, showKm, setToast, openLinked }) {
+  const { split, tight } = useContext(Layout);
   const [level, setLevel] = useState("");
   const [type, setType] = useState("");
   const [q, setQ] = useState("");
@@ -753,18 +791,18 @@ function ExpiryTracker({ expiries, save, del, showKm, setToast, openLinked }) {
           </button>
         ))}
       </div>
-      <div className="flex flex-col sm:flex-row gap-2 mb-3">
+      <div className={`flex flex-col gap-2 mb-3 ${tight ? "" : "sm:flex-row"}`}>
         <div className="relative flex-1">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search employee name or number" className={`${inp} pl-9`} />
         </div>
-        <select value={type} onChange={(e) => setType(e.target.value)} className={`${inp} sm:w-52`} aria-label="Filter by document type">
+        <select value={type} onChange={(e) => setType(e.target.value)} className={`${inp} ${tight ? "" : "sm:w-52"}`} aria-label="Filter by document type">
           <option value="">All document types</option>
           {[...DOC_TYPES, ...LINKED_TYPES.filter(([k]) => expiries.some((e) => e.doc_type === k))].map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
       </div>
 
-      <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200">
+      <div className={`hidden overflow-x-auto rounded-xl border border-slate-200 ${split ? "" : "md:block"}`}>
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs font-black uppercase tracking-wide text-slate-500">
             <tr><th className="px-3 py-2">Employee</th><th className="px-3 py-2">Document type</th><th className="px-3 py-2">Expiry date</th><th className="px-3 py-2">Days left</th><th className="px-3 py-2">Alert</th><th className="px-3 py-2 text-right">Actions</th></tr>
@@ -791,7 +829,7 @@ function ExpiryTracker({ expiries, save, del, showKm, setToast, openLinked }) {
           </tbody>
         </table>
       </div>
-      <div className="md:hidden space-y-2">
+      <div className={`space-y-2 ${split ? "" : "md:hidden"}`}>
         {shown.map((e) => {
           const lv = EXP_BY_KEY[expiryLevel(e.days)];
           return (
