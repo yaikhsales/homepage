@@ -15,10 +15,10 @@
  * Simple English for HR staff, a Khmer label under each main heading; the site language switch translates the rest
  * (rows in translate/siteTranslationsHCH.json). Developer notes: docs/hr-compliance-hub-dev-notes.md.
  */
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
-  Scale, Globe, Building2, ClipboardCheck, FileText, CalendarDays, Hourglass, Upload, Download, Eye, Search,
+  Scale, Landmark, LayoutGrid, Globe, Building2, ClipboardCheck, FileText, CalendarDays, Hourglass, Upload, Download, Eye, Search,
   Pencil, Trash2, Plus, RotateCcw, ExternalLink, ChevronLeft, ChevronRight, ChevronDown, List, AlertTriangle, CheckCircle2, MessageCircle,
 } from "lucide-react";
 import { useTranslation } from "../translate/TranslationContext";
@@ -117,30 +117,10 @@ function DaysLeft({ n, done }) {
   return <span><b>{n}</b> <span>{n === 1 ? "day left" : "days left"}</span></span>;
 }
 
-/* Two-part screen. Measured on the page itself, not the window: the HR PA chat takes a third of it when open.
-   split = two columns side by side; tight = each column is narrow, so sections use their phone layout. */
-const Layout = createContext({ split: false, tight: false });
-function useSplit() {
-  const [el, ref] = useState(null);
-  const [w, setW] = useState(0);
-  useEffect(() => {
-    if (!el) return undefined;
-    const read = () => setW(el.clientWidth);
-    read();
-    if (typeof ResizeObserver === "undefined") return undefined;
-    const ro = new ResizeObserver(read);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [el]);
-  const split = w >= 740, tight = split && w < 1200;
-  return [ref, useMemo(() => ({ split, tight }), [split, tight])];
-}
-
 function Section({ id, icon: Icon, title, km, sub, right, children, showKm }) {
-  const { split, tight } = useContext(Layout);
   return (
-    <section id={id} className={`rounded-2xl border border-slate-200 bg-white p-4 ${split ? "" : "sm:p-5"} shadow-sm scroll-mt-4`}>
-      <div className={`flex flex-wrap items-start gap-3 ${split ? "mb-3" : "mb-4"}`}>
+    <section id={id} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm scroll-mt-4">
+      <div className="flex flex-wrap items-start gap-3 mb-4">
         <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-green-500 to-lime-500 text-white shrink-0">
           <Icon className="w-5 h-5" strokeWidth={1.9} />
         </div>
@@ -149,7 +129,7 @@ function Section({ id, icon: Icon, title, km, sub, right, children, showKm }) {
           {showKm && <div className="text-sm text-slate-500 leading-tight" lang="km">{km}</div>}
           {sub && <p className="text-xs text-slate-500 mt-1">{sub}</p>}
         </div>
-        {right && <div className={`w-full flex flex-wrap gap-2 ${tight && id !== "hch-links" ? "" : "sm:w-auto sm:ml-auto"}`}>{right}</div>}
+        {right && <div className="w-full sm:w-auto sm:ml-auto flex flex-wrap gap-2">{right}</div>}
       </div>
       {children}
     </section>
@@ -166,6 +146,10 @@ function Field({ label, children, error }) {
   );
 }
 
+const PARTS = [["links", "Ministry Links", "តំណភ្ជាប់ក្រសួង", Globe], ["tasks", "Ministry Tasks", "កិច្ចការជាមួយក្រសួង", Landmark], ["docs", "Legal Documents", "ឯកសារច្បាប់", FileText],
+  ["deadlines", "Deadline Calendar", "ប្រតិទិនកាលកំណត់", CalendarDays], ["expiry", "Expiry Tracker", "តាមដានការផុតសុពលភាពឯកសារ", Hourglass]];
+const PART_IDS = PARTS.map(([id]) => id);
+
 /* ------------------------------------------------------------------ page ------------------------------------------------------------------ */
 
 export default function HrComplianceHub({ onBack }) {
@@ -178,6 +162,8 @@ export default function HrComplianceHub({ onBack }) {
   const [toast, setToast] = useState("");
   const [role, setRole] = useState(ministryRole);
   const [openTask, setOpenTask] = useState(null);
+  const [tasks, setTasks] = useState(null); // the Ministry Tasks figures for the opening screen
+  const [sp, setSp] = useSearchParams();
   const [resetKey, setResetKey] = useState(0);
 
   const load = useCallback(() => {
@@ -233,16 +219,15 @@ export default function HrComplianceHub({ onBack }) {
   const soon = deadlines.filter((d) => deadlineState(d, today) === "soon").length;
   const expSoon = expiries.filter((e) => e.days >= 0 && e.days <= 90).length;
   const expired = expiries.filter((e) => e.days < 0).length;
-  const [pageRef, layout] = useSplit();
-  const { split, tight } = layout;
-  const goBack = () => (onBack ? onBack() : navigate("/dashboard/yhr"));
+  // The opening screen shows all five points at once; ?part=… is the one that is open. ?ministry=… (old links, HR PA) = the tasks.
+  const part = PART_IDS.includes(sp.get("part")) ? sp.get("part") : sp.has("ministry") ? "tasks" : "";
+  const show = (id) => { setSp(id ? { part: id } : {}); window.scrollTo(0, 0); };
+  const goBack = () => (part ? show("") : onBack ? onBack() : navigate("/dashboard/yhr"));
   const openLinked = (l) => setOpenTask(l.employee ? { employee: l.employee } : { task: l.task, record: l.record || null });
-  const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
-    <Layout.Provider value={layout}>
     <div className="min-h-full bg-gradient-to-b from-gray-50 to-gray-100">
-      <div ref={pageRef} className={`max-w-[1600px] mx-auto px-3 sm:px-6 py-4 ${split ? "space-y-3" : "sm:py-6 space-y-4 sm:space-y-5"}`}>
+      <div className="max-w-[1400px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-3 sm:space-y-4">
         {/* Header */}
         <div className="flex flex-wrap items-start gap-3">
           {/* The top bar hides every page's own back button and shows one round arrow instead (goes up to YHR). ChevronLeft,
@@ -260,7 +245,7 @@ export default function HrComplianceHub({ onBack }) {
                 <span className="inline-flex items-center px-2 py-0.5 rounded-md border-2 border-dashed border-amber-400 bg-amber-50 text-amber-700 text-xs font-black uppercase tracking-wide">Sample data</span>
               </div>
               {showKm && <div className="text-sm text-slate-500" lang="km">មជ្ឈមណ្ឌលអនុលោមភាពធនធានមនុស្ស</div>}
-              <p className="text-sm text-slate-600 mt-1">Ministry systems, legal documents and deadlines in one place.</p>
+              <p className="hidden sm:block text-sm text-slate-600 mt-1">Ministry systems, legal documents and deadlines in one place.</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-2 w-full sm:w-auto">
@@ -273,15 +258,31 @@ export default function HrComplianceHub({ onBack }) {
           </div>
         </div>
 
-        {/* 1 Ministry Links: first on the page */}
-        <Section id="hch-links" icon={Globe} title="1. Ministry Links" km="តំណភ្ជាប់ក្រសួង" showKm={showKm}
+        {err && <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 flex items-center gap-2"><AlertTriangle size={16} /> <span>{err}</span> <button onClick={load} className="ml-auto underline font-bold">Try again</button></div>}
+
+        {part ? (
+          <nav className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1" aria-label="Sections">
+            <button onClick={() => show("")} className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-700"><LayoutGrid size={13} /> <span>All 5 points</span></button>
+            {PARTS.map(([id, label], i) => (
+              <button key={id} onClick={() => show(id)} aria-current={part === id ? "page" : undefined} className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold ${part === id ? "border-lime-500 bg-lime-50 text-slate-900" : "border-slate-300 bg-white text-slate-700 hover:border-lime-400"}`}>
+                <span>{i + 1}</span> · <span>{label}</span>
+              </button>
+            ))}
+          </nav>
+        ) : <Overview {...{ show, showKm, tasks, docs, deadlines, expiries, today, ready: !!data }} counts={{ overdue, soon, expSoon, expired }} />}
+
+        {part && part !== "links" && !data && !err && <div className="text-sm text-slate-500 py-10 text-center">Loading…</div>}
+
+        <MinistryTasks showKm={showKm} setToast={setToast} role={role} setRole={setRole} onChanged={load} open={openTask} setOpen={setOpenTask} reloadKey={resetKey} hidden={part !== "tasks"} onSummary={setTasks} />
+
+        {part === "links" && <Section id="hch-links" icon={Globe} title="1. Ministry Links" km="តំណភ្ជាប់ក្រសួង" showKm={showKm}
           sub="Each card opens the official website in a new tab. Sign in there with your own account.">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {MINISTRY_LINKS.map((m) => {
               const Icon = m.icon;
               return (
                 <a key={m.code} href={m.url} target="_blank" rel="noopener noreferrer"
-                  className={`group rounded-xl border border-slate-200 bg-white ${split ? "p-3" : "p-4"} flex items-start gap-3 hover:border-lime-400 hover:shadow-md transition-all`}>
+                  className="group rounded-xl border border-slate-200 bg-white p-4 flex items-start gap-3 hover:border-lime-400 hover:shadow-md transition-all">
                   <div className={`flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-br ${m.color} text-white shrink-0`}>
                     <Icon className="w-6 h-6" strokeWidth={1.75} />
                   </div>
@@ -298,65 +299,64 @@ export default function HrComplianceHub({ onBack }) {
               );
             })}
           </div>
-        </Section>
+        </Section>}
+
+        {part === "docs" && data && <LegalDocuments docs={docs} save={save} del={del} showKm={showKm} setToast={setToast} />}
+        {part === "deadlines" && data && <Deadlines deadlines={deadlines} today={today} save={save} del={del} openLinked={openLinked} showKm={showKm} setToast={setToast} />}
+        {part === "expiry" && data && <ExpiryTracker expiries={expiries} save={save} del={del} openLinked={openLinked} showKm={showKm} setToast={setToast} />}
 
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] leading-snug text-amber-900">
           This page is a prototype. The legal documents are real public documents. The deadlines and the expiry tracker are sample data with made-up names, not official deadlines.
         </div>
-
-        {err && <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 flex items-center gap-2"><AlertTriangle size={16} /> <span>{err}</span> <button onClick={load} className="ml-auto underline font-bold">Try again</button></div>}
-
-        {/* Summary + jump links */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <SummaryCard tone="text-rose-600" n={overdue} label="Deadlines overdue" onClick={() => jump("hch-deadlines")} />
-          <SummaryCard tone="text-amber-600" n={soon} label="Deadlines in 30 days" onClick={() => jump("hch-deadlines")} />
-          <SummaryCard tone="text-amber-600" n={expSoon} label="Documents expiring in 90 days" onClick={() => jump("hch-expiry")} />
-          <SummaryCard tone="text-rose-600" n={expired} label="Documents expired" onClick={() => jump("hch-expiry")} />
-        </div>
-        <nav className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1" aria-label="Sections">
-          <button onClick={() => jump("hch-links")} className="shrink-0 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-lime-400"><span>1</span> · <span>Ministry Links</span></button>
-          <button onClick={() => jump("hch-ministry")} className="shrink-0 rounded-full border border-lime-500 bg-lime-50 px-3 py-1.5 text-xs font-bold text-slate-800 hover:border-lime-600">Ministry Tasks</button>
-          {[["hch-docs", "Legal Documents"], ["hch-deadlines", "Deadline Calendar"], ["hch-expiry", "Expiry Tracker"]].map(([id, label], i) => (
-            <button key={id} onClick={() => jump(id)} className="shrink-0 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-lime-400">
-              <span>{i + 2}</span> · <span>{label}</span>
-            </button>
-          ))}
-        </nav>
-
-        {!data && !err && <div className="text-sm text-slate-500 py-10 text-center">Loading…</div>}
-
-        {/* Two parts side by side: documents and tasks | dates. One column on a phone, in the order tasks, documents, dates.
-            The same elements in both, so a resize or opening the chat never loses what is typed. */}
-        <div className={split ? "grid grid-cols-2 gap-4 items-start" : "flex flex-col gap-4 sm:gap-5"}>
-          <div className={split ? "flex flex-col gap-4 min-w-0" : "contents"}>
-            <div className="min-w-0" style={{ order: split ? 2 : 1 }}>
-              <MinistryTasks showKm={showKm} setToast={setToast} role={role} setRole={setRole} onChanged={load} open={openTask} setOpen={setOpenTask} reloadKey={resetKey} split={split} tight={tight} />
-            </div>
-            {data && <div className="min-w-0" style={{ order: split ? 1 : 2 }}><LegalDocuments docs={docs} save={save} del={del} showKm={showKm} setToast={setToast} /></div>}
-          </div>
-          <div className={split ? "flex flex-col gap-4 min-w-0" : "contents"}>
-            {data && <div className="min-w-0" style={{ order: 3 }}><Deadlines deadlines={deadlines} today={today} save={save} del={del} openLinked={openLinked} showKm={showKm} setToast={setToast} /></div>}
-            {data && <div className="min-w-0" style={{ order: 4 }}><ExpiryTracker expiries={expiries} save={save} del={del} openLinked={openLinked} showKm={showKm} setToast={setToast} /></div>}
-          </div>
-        </div>
-
-        <p className="text-[11px] text-slate-400 text-center pb-6">Prototype · TEST FACTORY CO LTD</p>
+        <p className="text-[11px] text-slate-400 text-center sm:pb-2">Prototype · TEST FACTORY CO LTD</p>
       </div>
       {toast && (
         <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[250] rounded-xl bg-slate-900 text-white text-sm font-bold px-4 py-2 shadow-xl" role="status">{toast}</div>
       )}
     </div>
-    </Layout.Provider>
   );
 }
 
-function SummaryCard({ n, label, tone, onClick }) {
-  const { split } = useContext(Layout); // two-part screen: one low row, so both parts start higher
+/** The opening screen: all five points on one screen, each with its live figures. A click opens that point. */
+function Overview({ show, showKm, tasks, docs, deadlines, expiries, today, ready, counts }) {
+  const open = deadlines.filter((d) => !d.done);
+  const due = (n) => (n < 0 ? <span className="text-rose-700"><b>{-n}</b> <span>days overdue</span></span> : n === 0 ? <span>Today</span> : <span><b>{n}</b> <span>days</span></span>);
+  const cards = {
+    tasks: tasks && { figs: [[tasks.todo, "To do this week", "text-rose-600"], [tasks.missing, "Missing documents", "text-amber-600"], [tasks.expiring, "Expiring soon", "text-amber-600"]],
+      rows: tasks.next.map((x, i) => [i, <span data-no-i18n={showKm ? true : undefined}>{showKm ? x.en : x.km || x.en}</span>, x.date ? due(x.days) : null]) },
+    docs: ready && { figs: [[docs.length, "documents", "text-slate-800"]], rows: docs.slice(0, 3).map((d) => [d.id, <span data-no-i18n>{showKm ? d.title || d.title_km : d.title_km || d.title}</span>, <span>{fmt(d.date)}</span>]) },
+    deadlines: ready && { figs: [[counts.overdue, "Overdue", "text-rose-600"], [counts.soon, "Due within 30 days", "text-amber-600"]], rows: open.slice(0, 3).map((d) => [d.id, <span>{d.title}</span>, due(daysBetween(today, d.due))]) },
+    expiry: ready && { figs: [[counts.expired, "Expired", "text-rose-600"], [counts.expSoon, "Within 90 days", "text-amber-600"]],
+      rows: expiries.slice(0, 3).map((e) => [e.id, <><Who e={e} /> · <span>{DOC_TYPE_LABEL[e.doc_type] || e.doc_type}</span></>, e.days < 0 ? <span className="text-rose-700"><b>{-e.days}</b> <span>days ago</span></span> : <span><b>{e.days}</b> <span>days</span></span>]) },
+  };
+  const Head = ({ i }) => { const [, label, km, Icon] = PARTS[i]; return (
+    <span className="flex min-w-0 items-center gap-2.5">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-green-500 to-lime-500 text-white"><Icon className="h-5 w-5" strokeWidth={1.9} /></span>
+      <span className="min-w-0"><span className="block text-base font-black leading-tight text-slate-800 sm:text-lg"><span>{i + 1}</span>. <span>{label}</span></span>
+        {showKm && <span className="block truncate text-xs leading-tight text-slate-500 sm:text-sm" lang="km" data-no-i18n>{km}</span>}</span>
+    </span>); };
   return (
-    <button onClick={onClick} className={`text-left rounded-xl border border-slate-200 bg-white px-3 hover:border-lime-400 transition-colors ${split ? "py-2 flex items-center gap-2.5" : "py-3"}`}>
-      <div className={`font-black leading-none ${split ? "text-2xl" : "text-2xl sm:text-3xl"} ${n ? tone : "text-slate-300"}`}>{n}</div>
-      <div className={`text-xs font-bold text-slate-600 leading-tight ${split ? "" : "mt-1"}`}>{label}</div>
-    </button>
+    <div className="grid gap-3 md:grid-cols-2" data-hch-overview>
+      <section className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm md:col-span-2 md:flex md:items-center md:gap-4">
+        <button onClick={() => show("links")} className="mb-2.5 text-left md:mb-0 md:shrink-0"><Head i={0} /></button>
+        <div className="grid flex-1 grid-cols-3 gap-2 sm:gap-3">
+          {MINISTRY_LINKS.map((m) => { const Icon = m.icon; return (
+            <a key={m.code} href={m.url} target="_blank" rel="noopener noreferrer" title={m.url} className="group flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-200 px-2.5 py-2 hover:border-lime-400 hover:shadow-md">
+              <span className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white sm:flex ${m.color}`}><Icon className="h-5 w-5" strokeWidth={1.75} /></span>
+              <span className="min-w-0"><span className="flex items-center gap-1.5 text-sm font-black text-slate-800"><span data-no-i18n>{m.code}</span> <ExternalLink size={13} className="text-slate-400 group-hover:text-lime-600" /></span>
+                <span className="hidden text-xs leading-snug text-slate-600 sm:line-clamp-2">{m.what}</span></span>
+            </a>); })}
+        </div>
+      </section>
+      {PARTS.slice(1).map(([id], k) => { const c = cards[id]; return (
+        <button key={id} data-part={id} onClick={() => show(id)} className="group flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-sm transition hover:border-lime-400 hover:shadow-md">
+          <span className="flex w-full items-center gap-2"><Head i={k + 1} /><ChevronRight size={20} className="ml-auto shrink-0 text-slate-300 group-hover:text-lime-600" /></span>
+          {!c ? <span className="mt-2 text-xs text-slate-400">Loading…</span> : <>
+            <span className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">{c.figs.map(([n, l, tone]) => <span key={l} className="inline-flex items-baseline gap-1.5"><b className={`text-xl font-black leading-none tabular-nums sm:text-2xl ${n ? tone : "text-slate-300"}`}>{n}</b><span className="text-xs font-bold text-slate-600">{l}</span></span>)}</span>
+            <span className="mt-2 hidden w-full border-t border-slate-100 sm:block">{c.rows.map(([key, what, when]) => <span key={key} className="flex items-baseline gap-3 border-b border-slate-50 py-1 text-xs last:border-0"><span className="min-w-0 flex-1 truncate text-slate-700">{what}</span><span className="shrink-0 tabular-nums text-slate-500">{when}</span></span>)}</span>
+          </>}
+        </button>); })}
+    </div>
   );
 }
 
@@ -401,7 +401,6 @@ function DocChips({ d }) {
 }
 
 function LegalDocuments({ docs, save, del, showKm, setToast }) {
-  const { split } = useContext(Layout);
   const [q, setQ] = useState("");
   const [f, setF] = useState({ system: "", type: "", topic: "", status: "" });
   const [all, setAll] = useState(false);
@@ -438,7 +437,7 @@ function LegalDocuments({ docs, save, del, showKm, setToast }) {
     </>
   );
   return (
-    <Section id="hch-docs" icon={FileText} title="2. Legal Documents" km="ឯកសារច្បាប់" showKm={showKm}
+    <Section id="hch-docs" icon={FileText} title="3. Legal Documents" km="ឯកសារច្បាប់" showKm={showKm}
       sub="Cambodian labour laws, Prakas, notices and guides for FWCMS, LACMS and SICMS. Upload a document if one is missing."
       right={<button onClick={() => setForm({})} className={btnMain}><Upload size={15} /> <span>Upload document</span></button>}>
       <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
@@ -448,7 +447,7 @@ function LegalDocuments({ docs, save, del, showKm, setToast }) {
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search in Khmer or English, or by number" className={`${inp} pl-9`} />
       </div>
-      <div className={`grid grid-cols-2 gap-2 mb-2 ${split ? "" : "lg:grid-cols-4"}`}>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
         {filters.map(([key, aria, any, opts]) => (
           <select key={key} value={f[key]} onChange={(e) => setF((x) => ({ ...x, [key]: e.target.value }))} className={inp} aria-label={aria}>
             <option value="">{any}</option>
@@ -604,7 +603,7 @@ function Deadlines({ deadlines, today, save, del, showKm, setToast, openLinked }
     </div>
   );
   return (
-    <Section id="hch-deadlines" icon={CalendarDays} title="3. Deadline Calendar" km="ប្រតិទិនកាលកំណត់" showKm={showKm}
+    <Section id="hch-deadlines" icon={CalendarDays} title="4. Deadline Calendar" km="ប្រតិទិនកាលកំណត់" showKm={showKm}
       sub="Add the dates HR must not miss. Amber = due within 30 days. Red = overdue."
       right={<>
         <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden">
@@ -634,8 +633,6 @@ function Deadlines({ deadlines, today, save, del, showKm, setToast, openLinked }
 }
 
 function MonthCalendar({ month, setMonth, today, deadlines, pickDay, setPickDay, onOpen }) {
-  const { tight } = useContext(Layout); // narrow column: dots, as on a phone
-  const cell = tight ? "min-h-[52px]" : "min-h-[44px] sm:min-h-[92px]";
   const y = Number(month.slice(0, 4)), m = Number(month.slice(5, 7));
   const first = new Date(Date.UTC(y, m - 1, 1));
   const lead = (first.getUTCDay() + 6) % 7; // Monday first
@@ -658,19 +655,19 @@ function MonthCalendar({ month, setMonth, today, deadlines, pickDay, setPickDay,
       </div>
       <div className="grid grid-cols-7 gap-1">
         {cells.map((day, i) => {
-          if (!day) return <div key={`e${i}`} className={cell} />;
+          if (!day) return <div key={`e${i}`} className="min-h-[44px] sm:min-h-[92px]" />;
           const list = byDay[day] || [];
           const isToday = day === today;
           const sel = day === pickDay;
           return (
             <button key={day} onClick={() => setPickDay(sel ? "" : day)}
-              className={`${cell} rounded-lg border p-1 text-left align-top flex flex-col transition-colors ${sel ? "border-lime-500 ring-2 ring-lime-300" : "border-slate-200 hover:border-lime-300"} ${isToday ? "bg-lime-50" : "bg-white"}`}>
+              className={`min-h-[44px] sm:min-h-[92px] rounded-lg border p-1 text-left align-top flex flex-col transition-colors ${sel ? "border-lime-500 ring-2 ring-lime-300" : "border-slate-200 hover:border-lime-300"} ${isToday ? "bg-lime-50" : "bg-white"}`}>
               <span className={`text-xs font-bold ${isToday ? "text-lime-700" : "text-slate-500"}`}>{Number(day.slice(8))}</span>
               {/* phone: dots · desktop: titles */}
-              <span className={`flex flex-wrap gap-0.5 mt-0.5 ${tight ? "" : "sm:hidden"}`}>
+              <span className="flex flex-wrap gap-0.5 mt-0.5 sm:hidden">
                 {list.map((d) => <span key={d.id} className={`w-2 h-2 rounded-full ${DL_STYLE[deadlineState(d, today)].dot}`} />)}
               </span>
-              <span className={`hidden flex-col gap-0.5 mt-0.5 min-w-0 ${tight ? "" : "sm:flex"}`}>
+              <span className="hidden sm:flex flex-col gap-0.5 mt-0.5 min-w-0">
                 {list.slice(0, 3).map((d) => (
                   <span key={d.id} onClick={(e) => { e.stopPropagation(); onOpen(d); }} title={d.title}
                     className={`block truncate rounded border px-1 py-0.5 text-[10px] font-bold leading-tight cursor-pointer ${DL_STYLE[deadlineState(d, today)].cell}`}>{d.title}</span>
@@ -687,7 +684,6 @@ function MonthCalendar({ month, setMonth, today, deadlines, pickDay, setPickDay,
 }
 
 function DeadlineList({ rows, today, onEdit, onDelete, onToggle, empty = "No deadlines yet. Add one with “Add deadline”." }) {
-  const { tight } = useContext(Layout);
   if (!rows.length) return <div className="text-sm text-slate-500 py-4 text-center">{empty}</div>;
   return (
     <div className="space-y-2">
@@ -695,7 +691,7 @@ function DeadlineList({ rows, today, onEdit, onDelete, onToggle, empty = "No dea
         const st = deadlineState(d, today);
         const n = daysBetween(today, d.due);
         return (
-          <div key={d.id} className={`rounded-xl border border-slate-200 p-3 flex flex-col gap-2 ${tight ? "" : "sm:flex-row sm:items-center"} ${DL_STYLE[st].row}`}>
+          <div key={d.id} className={`rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center gap-2 ${DL_STYLE[st].row}`}>
             <div className="flex items-start gap-2 flex-1 min-w-0">
               <input type="checkbox" checked={!!d.done} disabled={!!d.linked} onChange={() => onToggle(d)} className="mt-1 w-4 h-4 accent-lime-600" aria-label="Done" />
               <div className="min-w-0">
@@ -770,7 +766,6 @@ const OpenTask = ({ onClick }) => <button onClick={onClick} className="inline-fl
 const Who = ({ e }) => (e.company || (e.linked && !e.linked.employee) ? <span>{e.employee_name}</span> : <span data-no-i18n>{e.employee_name}</span>);
 
 function ExpiryTracker({ expiries, save, del, showKm, setToast, openLinked }) {
-  const { split, tight } = useContext(Layout);
   const [level, setLevel] = useState("");
   const [all, setAll] = useState(false);
   const [type, setType] = useState("");
@@ -778,9 +773,9 @@ function ExpiryTracker({ expiries, save, del, showKm, setToast, openLinked }) {
   const [form, setForm] = useState(null);
   const counts = useMemo(() => { const c = {}; expiries.forEach((e) => { const k = expiryLevel(e.days); c[k] = (c[k] || 0) + 1; }); return c; }, [expiries]);
   const shown = expiries.filter((e) => (!level || expiryLevel(e.days) === level) && (!type || e.doc_type === type) && (!q || `${e.employee_name} ${e.employee_no}`.toLowerCase().includes(q.toLowerCase())));
-  const rows = all ? shown : shown.slice(0, split ? 5 : FIRST_ROWS); // soonest first
+  const rows = all ? shown : shown.slice(0, FIRST_ROWS); // soonest first
   return (
-    <Section id="hch-expiry" icon={Hourglass} title="4. Expiry Tracker" km="តាមដានការផុតសុពលភាពឯកសារ" showKm={showKm}
+    <Section id="hch-expiry" icon={Hourglass} title="5. Expiry Tracker" km="តាមដានការផុតសុពលភាពឯកសារ" showKm={showKm}
       sub="Passports, visas, work permits and contracts. Alerts at 90, 60 and 30 days before the expiry date."
       right={<button onClick={() => setForm({})} className={btnMain}><Plus size={15} /> <span>Add record</span></button>}>
       <div className="flex flex-wrap gap-2 mb-3">
@@ -794,18 +789,18 @@ function ExpiryTracker({ expiries, save, del, showKm, setToast, openLinked }) {
           </button>
         ))}
       </div>
-      <div className={`flex flex-col gap-2 mb-3 ${tight ? "" : "sm:flex-row"}`}>
+      <div className="flex flex-col sm:flex-row gap-2 mb-3">
         <div className="relative flex-1">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search employee name or number" className={`${inp} pl-9`} />
         </div>
-        <select value={type} onChange={(e) => setType(e.target.value)} className={`${inp} ${tight ? "" : "sm:w-52"}`} aria-label="Filter by document type">
+        <select value={type} onChange={(e) => setType(e.target.value)} className={`${inp} sm:w-52`} aria-label="Filter by document type">
           <option value="">All document types</option>
           {[...DOC_TYPES, ...LINKED_TYPES.filter(([k]) => expiries.some((e) => e.doc_type === k))].map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
       </div>
 
-      <div className={`hidden overflow-x-auto rounded-xl border border-slate-200 ${split ? "" : "md:block"}`}>
+      <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs font-black uppercase tracking-wide text-slate-500">
             <tr><th className="px-3 py-2">Employee</th><th className="px-3 py-2">Document type</th><th className="px-3 py-2">Expiry date</th><th className="px-3 py-2">Days left</th><th className="px-3 py-2">Alert</th><th className="px-3 py-2 text-right">Actions</th></tr>
@@ -832,7 +827,7 @@ function ExpiryTracker({ expiries, save, del, showKm, setToast, openLinked }) {
           </tbody>
         </table>
       </div>
-      <div className={`space-y-2 ${split ? "" : "md:hidden"}`}>
+      <div className="md:hidden space-y-2">
         {rows.map((e) => {
           const lv = EXP_BY_KEY[expiryLevel(e.days)];
           return (
@@ -857,7 +852,7 @@ function ExpiryTracker({ expiries, save, del, showKm, setToast, openLinked }) {
         })}
       </div>
       {!shown.length && <div className="text-sm text-slate-500 py-6 text-center">No records match. Clear the search or the filter.</div>}
-      {shown.length > (split ? 5 : FIRST_ROWS) && (
+      {shown.length > FIRST_ROWS && (
         <div className="text-center mt-3">
           <button onClick={() => setAll((x) => !x)} className={btnGhost}>{all ? <span>Show fewer</span> : <><span>Show all</span> <span>({shown.length})</span></>}</button>
         </div>
