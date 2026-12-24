@@ -62,6 +62,9 @@ const MiniChart = ({ chart }) => {
   );
 };
 
+const WORD = {
+  from: { en: "from ", km: "ពី ", zh: "来自 ", vi: "từ ", tl: "mula sa ", ms: "dari " }, since: { en: "since ", km: "តាំងពី ", zh: "自 ", vi: "từ ngày ", tl: "mula noong ", ms: "sejak " }, due: { en: "due ", km: "ត្រឹម ", zh: "截止 ", vi: "hạn ", tl: "hanggang ", ms: "sebelum " },
+};
 const PaSkills = ({ data, loading, onRefresh, onOpenLink, onTaskAction }) => {
   const [showAll, setShowAll] = useState(false);
   const [allTasks, setAllTasks] = useState(false);
@@ -107,7 +110,7 @@ const PaSkills = ({ data, loading, onRefresh, onOpenLink, onTaskAction }) => {
                 {tk.ref && <button onClick={() => go(tk.link)} className="flex-shrink-0 rounded bg-gray-100 border border-gray-200 text-[9px] font-bold px-1.5 leading-4 hover:bg-gray-200">{tk.ref}</button>}
               </div>
               <div className="pl-4 text-[10px] text-gray-500 mt-0.5">
-                {tk.from && <>from {tk.from} · </>}{tk.since && <>since {tk.since} · </>}{tk.due && <>due {tk.due}</>}
+                {[tk.from && `${WORD.from[L] ?? WORD.from.en}${tk.from}`, tk.since && `${WORD.since[L] ?? WORD.since.en}${tk.since}`, tk.due && `${WORD.due[L] ?? WORD.due.en}${tk.due}`].filter(Boolean).join(" · ")}
                 {tk.blocks && <div className="text-amber-700">blocks {tk.blocks}</div>}
               </div>
               {Array.isArray(tk.actions) && tk.actions.length > 0 && onTaskAction && (

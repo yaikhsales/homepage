@@ -127,7 +127,7 @@ function Section({ id, icon: Icon, title, km, sub, right, children, showKm, comp
         <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-green-500 to-lime-500 text-white shrink-0">
           <Icon className="w-5 h-5" strokeWidth={1.9} />
         </div>
-        <div className="min-w-0 flex-1">
+        <div className={`flex-1 ${compact ? "min-w-[190px]" : "min-w-0"}`}>
           <h2 className="text-lg sm:text-xl font-black text-slate-800 leading-tight">{title}</h2>
           {showKm && <div className="text-sm text-slate-500 leading-tight" lang="km">{km}</div>}
           {sub && <p className="text-xs text-slate-500 mt-1">{sub}</p>}

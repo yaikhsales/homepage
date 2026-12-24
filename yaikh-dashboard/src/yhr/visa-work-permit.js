@@ -20,6 +20,35 @@ import {
   Users, Clock, ChevronDown, ChevronRight, ChevronLeft, AlertTriangle, Sparkles, BookUser, ShieldCheck, Plus, X, Search,
 } from "lucide-react";
 import { usePaPageContext } from "../chatbot/page-context";
+import { useTranslation } from "../translate/TranslationContext";
+
+// lines with a number or a date in them: the page translator matches whole texts only, so these are written here [en, km, zh, vi, tl, ms]
+const LC = { kh: 1, ch: 2, vn: 3, ph: 4, my: 5, km: 1, zh: 2, vi: 3, tl: 4, ms: 5 };
+const VT = {
+  weeks: ["{n} weeks", "{n} សប្តាហ៍", "{n} 周", "{n} tuần", "{n} linggo", "{n} minggu"],
+  quota: ["quota {a}/{b} · {c} Cambodian staff", "កូតា {a}/{b} · បុគ្គលិកខ្មែរ {c}", "配额 {a}/{b} · 柬埔寨员工 {c}", "hạn ngạch {a}/{b} · {c} nhân viên Campuchia", "quota {a}/{b} · {c} Cambodian staff", "kuota {a}/{b} · {c} kakitangan Kemboja"],
+  notsub: ["{n} not submitted", "មិនទាន់ដាក់ {n}", "{n} 份未提交", "{n} chưa nộp", "{n} hindi pa naisusumite", "{n} belum dihantar"],
+  renewed: ["{a}/{b} renewed for {y}", "បានបន្តសម្រាប់ {y}៖ {a}/{b}", "{y} 年已续 {a}/{b}", "đã gia hạn cho {y}: {a}/{b}", "{a}/{b} na-renew para sa {y}", "{a}/{b} dibaharui untuk {y}"],
+  visas: ["{n} visas · {e} extensions", "ទិដ្ឋាការ {n} · ការបន្ត {e}", "签证 {n} · 延期 {e}", "{n} thị thực · {e} lần gia hạn", "{n} visa · {e} extension", "{n} visa · {e} lanjutan"],
+  next: ["{y}: {s}", "{y}៖ {s}", "{y}：{s}", "{y}: {s}", "{y}: {s}", "{y}: {s}"],
+  withHr: ["with HR", "នៅ HR", "在人事部", "ở phòng nhân sự", "nasa HR", "di HR"], withImm: ["with immigration", "នៅអន្តោប្រវេសន៍", "在移民局", "ở cơ quan xuất nhập cảnh", "nasa immigration", "di imigresen"],
+  applied: ["applied", "បានដាក់ស្នើ", "已申请", "đã nộp", "naka-apply na", "telah dimohon"], notapplied: ["not applied", "មិនទាន់ដាក់ស្នើ", "未申请", "chưa nộp", "hindi pa naka-apply", "belum dimohon"], issued: ["issued", "បានចេញ", "已发", "đã cấp", "naibigay na", "dikeluarkan"],
+  a1: ["Visa expired {n} days ago", "ទិដ្ឋាការផុតកំណត់ {n} ថ្ងៃមុន", "签证已过期 {n} 天", "Thị thực đã hết hạn {n} ngày trước", "Nag-expire ang visa {n} araw na ang nakalipas", "Visa tamat {n} hari lalu"],
+  a2: ["Visa ends in {n} days — not submitted (submit by {d})", "ទិដ្ឋាការផុតក្នុង {n} ថ្ងៃ — មិនទាន់ដាក់ (ដាក់ត្រឹម {d})", "签证 {n} 天后到期 — 未提交（须在 {d} 前提交）", "Thị thực hết hạn sau {n} ngày — chưa nộp (nộp trước {d})", "Matatapos ang visa sa loob ng {n} araw — hindi pa naisusumite (isumite bago {d})", "Visa tamat dalam {n} hari — belum dihantar (hantar sebelum {d})"],
+  a3: ["Passport expires {d} ({n} days) — renew at the embassy before the next visa", "លិខិតឆ្លងដែនផុតកំណត់ {d} ({n} ថ្ងៃ) — បន្តនៅស្ថានទូតមុនទិដ្ឋាការបន្ទាប់", "护照 {d} 到期（{n} 天）— 下次签证前到使馆续期", "Hộ chiếu hết hạn {d} ({n} ngày) — gia hạn tại đại sứ quán trước lần thị thực tới", "Mag-e-expire ang passport sa {d} ({n} araw) — i-renew sa embahada bago ang susunod na visa", "Pasport tamat {d} ({n} hari) — baharui di kedutaan sebelum visa seterusnya"],
+  a4: ["No valid {n} work permit", "គ្មានប័ណ្ណការងារ {n} ដែលមានសុពលភាព", "没有有效的 {n} 年工作证", "Không có giấy phép lao động {n} còn hiệu lực", "Walang valid na work permit para sa {n}", "Tiada permit kerja {n} yang sah"],
+  a5: ["{n} work permit applied {d} — card not issued yet", "បានដាក់ស្នើប័ណ្ណការងារ {n} នៅ {d} — មិនទាន់ចេញប័ណ្ណ", "{n} 年工作证已于 {d} 申请 — 尚未发证", "Giấy phép lao động {n} đã nộp {d} — chưa được cấp thẻ", "Naka-apply ang work permit {n} noong {d} — wala pang card", "Permit kerja {n} dimohon {d} — kad belum dikeluarkan"],
+  a6: ["{n} work permit renewal not applied yet", "មិនទាន់ដាក់ស្នើបន្តប័ណ្ណការងារ {n}", "{n} 年工作证续期尚未申请", "Chưa nộp gia hạn giấy phép lao động {n}", "Hindi pa naka-apply ang renewal ng work permit {n}", "Pembaharuan permit kerja {n} belum dimohon"],
+};
+const fill = (lang, k, v = {}) => VT[k][LC[lang] || 0].replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
+/** An alert line from /api/hr-visas in the page's language; a line of another shape stays as it came. */
+const alertText = (lang, text) => {
+  for (const k of ["a1", "a2", "a3", "a4", "a5", "a6"]) {
+    const names = [...VT[k][0].matchAll(/\{(\w)\}/g)].map((m) => m[1]), m = text.match(new RegExp(`^${VT[k][0].replace(/[()]/g, "\\$&").replace(/\{\w\}/g, "(.*?)")}$`));
+    if (m) return fill(lang, k, Object.fromEntries(names.map((n, i) => [n, m[i + 1]])));
+  }
+  return text;
+};
 
 const COMPANY = "TEST FACTORY CO LTD";
 const API = "/api/hr-visas";
@@ -52,6 +81,7 @@ function Card({ title, sub, children, className = "" }) {
 }
 
 export default function VisaWorkPermit({ view: tab, setView: setTab, onData }) {
+  const { language } = useTranslation(), vt = (k, v) => fill(language, k, v);
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
   const [open, setOpen] = useState(null);
@@ -149,10 +179,10 @@ export default function VisaWorkPermit({ view: tab, setView: setTab, onData }) {
 
   const inputCls = "rounded-lg border border-slate-200 px-2 py-1.5 text-xs bg-white";
   const kpis = data ? [
-    { icon: Users, label: "Foreign staff", value: items.length, sub: `quota ${data.quota.usedTotal}/${data.quota.cap} · ${data.headcount.cambodian} Cambodian staff`, tone: data.quota.usedTotal >= data.quota.cap ? "text-rose-600" : "text-slate-800" },
-    { icon: Clock, label: "Visas end ≤ 30 days", value: items.filter((f) => f.visa.days_left <= 30).length, sub: `${items.filter((f) => f.visa.days_left <= 30 && f.visa.state !== "submitted").length} not submitted`, tone: "text-amber-600" },
+    { icon: Users, label: "Foreign staff", value: items.length, sub: vt("quota", { a: data.quota.usedTotal, b: data.quota.cap, c: data.headcount.cambodian }), tone: data.quota.usedTotal >= data.quota.cap ? "text-rose-600" : "text-slate-800" },
+    { icon: Clock, label: "Visas end ≤ 30 days", value: items.filter((f) => f.visa.days_left <= 30).length, sub: vt("notsub", { n: items.filter((f) => f.visa.days_left <= 30 && f.visa.state !== "submitted").length }), tone: "text-amber-600" },
     { icon: BookUser, label: "Passports away", value: items.filter((f) => f.passport.holder !== "Employee").length, sub: "with HR or immigration", tone: "text-indigo-600" },
-    { icon: ShieldCheck, label: `Work permit ${today?.slice(0, 4)}`, value: items.filter((f) => f.permit.state === "valid" || f.permit.state === "expiring").length, sub: `${items.filter((f) => f.permit.next_year).length}/${items.length} renewed for ${Number(today?.slice(0, 4)) + 1}`, tone: "text-emerald-600" },
+    { icon: ShieldCheck, label: `Work permit ${today?.slice(0, 4)}`, value: items.filter((f) => f.permit.state === "valid" || f.permit.state === "expiring").length, sub: vt("renewed", { a: items.filter((f) => f.permit.next_year).length, b: items.length, y: Number(today?.slice(0, 4)) + 1 }), tone: "text-emerald-600" },
   ] : [];
 
   return (
@@ -161,7 +191,7 @@ export default function VisaWorkPermit({ view: tab, setView: setTab, onData }) {
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-1.5 text-xs text-slate-600" title="Renewal submission date = visa expiry minus this">Submit
             <select value={data.settings.submit_days_before} onChange={(e) => act("set", "PATCH", { settings: { submit_days_before: Number(e.target.value) } })} className={inputCls}>
-              {[14, 21, 28, 35, 42].map((n) => <option key={n} value={n}>{n / 7} weeks</option>)}
+              {[14, 21, 28, 35, 42].map((n) => <option key={n} value={n}>{vt("weeks", { n: n / 7 })}</option>)}
             </select>before expiry
           </label>
           <button onClick={askPa} className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"><Sparkles size={14} /> <span>Ask HR PA about visas</span></button>
@@ -186,7 +216,7 @@ export default function VisaWorkPermit({ view: tab, setView: setTab, onData }) {
                   {alerts.slice(0, showAll ? 99 : 6).map((a, i) => (
                     <button key={i} onClick={() => setOpen(a.f.employee_no)} className="flex items-start gap-2 text-left text-xs hover:bg-slate-50 rounded px-1 py-0.5">
                       <AlertTriangle size={13} className={`mt-0.5 shrink-0 ${a.level === "red" ? "text-rose-500" : "text-amber-500"}`} />
-                      <span><b>{a.f.name_en}</b> — {a.text}</span>
+                      <span><b>{a.f.name_en}</b> — {alertText(language, a.text)}</span>
                     </button>
                   ))}
                 </div>
@@ -229,18 +259,18 @@ export default function VisaWorkPermit({ view: tab, setView: setTab, onData }) {
                           <td className="px-2 py-1.5">
                             <div className="font-mono text-[11px]">{f.passport.no}</div>
                             <div className={`text-[10px] whitespace-nowrap ${f.passport.days_left <= 183 ? "text-rose-600 font-bold" : "text-slate-400"}`}>exp {fmt(f.passport.expiry)}</div>
-                            {f.passport.holder !== "Employee" && <div className="text-[10px] text-indigo-600 font-bold whitespace-nowrap">with {f.passport.holder === "Immigration agent" ? "immigration" : f.passport.holder}</div>}
+                            {f.passport.holder !== "Employee" && <div className="text-[10px] text-indigo-600 font-bold whitespace-nowrap">{f.passport.holder === "Immigration agent" ? vt("withImm") : f.passport.holder === "HR" ? vt("withHr") : `with ${f.passport.holder}`}</div>}
                           </td>
                           <td className="px-2 py-1.5 text-slate-600 whitespace-nowrap">{fmt(f.join_date)}</td>
                           <td className="px-2 py-1.5">
                             <div className="whitespace-nowrap"><b>{f.visa.type}</b> {f.visa.months} mo · {fmtShort(f.visa.from)} → {fmt(f.visa.to)}</div>
-                            <div className="text-[10px] text-slate-400">{f.visas.length} visas · {f.extensions} extension{f.extensions === 1 ? "" : "s"}</div>
+                            <div className="text-[10px] text-slate-400">{vt("visas", { n: f.visas.length, e: f.extensions })}</div>
                           </td>
                           <td className="px-2 py-1.5 text-right"><Chip s={f.visa.state}>{f.visa.days_left < 0 ? "expired" : `${f.visa.days_left} d`}</Chip>{f.visa.state === "submitted" && <div className="text-[10px] text-indigo-600">submitted</div>}</td>
                           <td className={`px-2 py-1.5 ${f.visa.state !== "submitted" && f.visa.submit_by <= today ? "text-rose-600 font-bold" : "text-slate-600"}`}>{f.visa.state === "submitted" ? "—" : <span className="whitespace-nowrap">{fmt(f.visa.submit_by)}</span>}</td>
                           <td className="px-2 py-1.5">
                             <Chip s={f.permit.state}>{f.permit.state}</Chip>
-                            <div className="text-[10px] text-slate-400 whitespace-nowrap">{f.permit.next_year ? `${f.permit.next_year.year}: ${f.permit.next_year.status}` : `${Number(today.slice(0, 4)) + 1}: not applied`}</div>
+                            <div className="text-[10px] text-slate-400 whitespace-nowrap">{vt("next", { y: f.permit.next_year?.year || Number(today.slice(0, 4)) + 1, s: f.permit.next_year ? (VT[f.permit.next_year.status] ? vt(f.permit.next_year.status) : f.permit.next_year.status) : vt("notapplied") })}</div>
                           </td>
                           <td className="px-2 py-1.5 text-slate-600 capitalize">{f.quota_cat}</td>
                         </tr>
