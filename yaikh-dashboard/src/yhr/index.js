@@ -13,7 +13,6 @@ import {
   FileBarChart2,
   HeartHandshake,
   HandCoins,
-  BookUser,
   ShieldPlus,
   Fingerprint,
   ScanFace,
@@ -56,7 +55,6 @@ const YHR_ICONS = {
   Resign: DoorOpen,                  // leaving the company (now under Settings)
   "Leave Management": CalendarCheck2, // HR side: requests, balances, policy, team calendar
   NSSF: ShieldPlus,                  // social security cover
-  "Visa and Work Permit": BookUser,  // passport
   "OT Management": ClockPlus,        // overtime requests, actuals, cost, Labour Law checks
   "HR Compliance Hub": Scale,        // ministry links, legal documents, deadlines, expiry tracker
   Canteen: CookingPot,
@@ -213,11 +211,7 @@ const YHR = ({ onBack }) => {
       shadow: "shadow-indigo-200",
       hasSubMenu: true,
     },
-    {
-      title: "Visa and Work Permit",
-      color: "bg-gradient-to-br from-red-500 to-red-600",
-      shadow: "shadow-red-200",
-    },
+    // Visa and Work Permit tile removed (Gamini 12-24): it is point 5 of the HR Compliance Hub now.
     // FWCMS and LACMS tiles removed (Gamini 12-23): the ministry links are inside HR Compliance Hub. Their agent pages
     // moved into its Ministry Tasks section (/dashboard/gov-agent/lacms and /fwcms go there).
     // HR Compliance Hub (Gamini 12-23): ministry links, legal documents, deadline calendar, expiry tracker (prototype, sample data).
@@ -397,8 +391,6 @@ const YHR = ({ onBack }) => {
                               "HR Reports": "/dashboard/hr-reports",
                               "Benefit Profile": "/dashboard/benefit-profile",
                               Payroll: "/dashboard/payroll",
-                              "Visa and Work Permit":
-                                "/dashboard/visa-work-permit",
                               "Leave Management": "/dashboard/hr-leave-management",
                               "OT Management": "/dashboard/hr-ot-management",
                               "HR Compliance Hub": "/dashboard/hr-compliance-hub",

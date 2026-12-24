@@ -9,7 +9,9 @@
  *                          search (Khmer or English), filters for system / type / topic / status. View opens the source link,
  *                          Download shows only when there is a real file. HR can upload missing documents (≤ 10 MB).
  *   3 Deadline Calendar  — add / edit / delete, days remaining; amber = due within 30 days, red = overdue; month view + list.
- *   4 Expiry Tracker     — passport / visa / work permit / contract expiry, alerts at 90 / 60 / 30 days and expired.
+ *   5 Visas, Permits & Expiry — tab 1: passport / visa / work permit / contract expiry, alerts at 90 / 60 / 30 days and expired.
+ *                          Tabs 2–5 (Gamini 2026-12-24) are the former Visa and Work Permit page (visa-work-permit.js, /api/hr-visas):
+ *                          foreign staff with visa history, visa calendar, passport batches, quota and permits. Authorised HR only.
  *
  * API: /api/hr-compliance-hub (GET · POST · PATCH · DELETE · POST { action: "reset" }) and /api/hr-compliance-hub/file.
  * Simple English for HR staff, a Khmer label under each main heading; the site language switch translates the rest
@@ -25,6 +27,7 @@ import { useTranslation } from "../translate/TranslationContext";
 import siteRows from "../translate/siteTranslationsHCH.json";
 import MinistryTasks, { ministryRole, roleHeaders } from "./ministry-tasks";
 import { Modal, askHrPa } from "./hr-ui";
+import VisaWorkPermit from "./visa-work-permit";
 
 const API = "/api/hr-compliance-hub";
 const FILE_API = "/api/hr-compliance-hub/file";
@@ -147,8 +150,10 @@ function Field({ label, children, error }) {
 }
 
 const PARTS = [["links", "Ministry Links", "តំណភ្ជាប់ក្រសួង", Globe], ["tasks", "Ministry Tasks", "កិច្ចការជាមួយក្រសួង", Landmark], ["docs", "Legal Documents", "ឯកសារច្បាប់", FileText],
-  ["deadlines", "Deadline Calendar", "ប្រតិទិនកាលកំណត់", CalendarDays], ["expiry", "Expiry Tracker", "តាមដានការផុតសុពលភាពឯកសារ", Hourglass]];
+  ["deadlines", "Deadline Calendar", "ប្រតិទិនកាលកំណត់", CalendarDays], ["expiry", "Visas, Permits & Expiry", "ទិដ្ឋាការ ប័ណ្ណការងារ និងការផុតសុពលភាព", Hourglass]];
 const PART_IDS = PARTS.map(([id]) => id);
+// Tabs of point 5: the address says ?part=expiry&view=…; the second value is the tab name inside visa-work-permit.js.
+const VISA_VIEWS = [["staff", "list", "Foreign staff"], ["calendar", "cal", "Visa calendar"], ["batches", "batch", "Passport batches"], ["quota", "quota", "Quota & permits"]];
 
 /* ------------------------------------------------------------------ page ------------------------------------------------------------------ */
 
@@ -163,6 +168,7 @@ export default function HrComplianceHub({ onBack }) {
   const [role, setRole] = useState(ministryRole);
   const [openTask, setOpenTask] = useState(null);
   const [tasks, setTasks] = useState(null); // the Ministry Tasks figures for the opening screen
+  const [visas, setVisas] = useState(null); // foreign staff, quota and passport batches (same records as the visa tabs)
   const [sp, setSp] = useSearchParams();
   const [resetKey, setResetKey] = useState(0);
 
@@ -174,6 +180,7 @@ export default function HrComplianceHub({ onBack }) {
     }).catch((e) => setErr(`Could not load the records. ${e.message || "Check the connection and try again."}`));
   }, [role]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (role === "hr") fetch("/api/hr-visas").then((r) => r.json()).then((j) => { if (j?.ok) setVisas(j); }).catch(() => {}); }, [role]);
   useEffect(() => { if (!toast) return undefined; const t = setTimeout(() => setToast(""), 3500); return () => clearTimeout(t); }, [toast]);
 
   const today = data?.today || new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
@@ -222,6 +229,8 @@ export default function HrComplianceHub({ onBack }) {
   // The opening screen shows all five points at once; ?part=… is the one that is open. ?ministry=… (old links, HR PA) = the tasks.
   const part = PART_IDS.includes(sp.get("part")) ? sp.get("part") : sp.has("ministry") ? "tasks" : "";
   const show = (id) => { setSp(id ? { part: id } : {}); window.scrollTo(0, 0); };
+  const view = part === "expiry" ? VISA_VIEWS.find(([k]) => k === sp.get("view")) : null;
+  const setView = (k) => setSp(k ? { part: "expiry", view: k } : { part: "expiry" });
   const goBack = () => (part ? show("") : onBack ? onBack() : navigate("/dashboard/yhr"));
   const openLinked = (l) => setOpenTask(l.employee ? { employee: l.employee } : { task: l.task, record: l.record || null });
 
@@ -269,7 +278,7 @@ export default function HrComplianceHub({ onBack }) {
               </button>
             ))}
           </nav>
-        ) : <Overview {...{ show, showKm, tasks, docs, deadlines, expiries, today, ready: !!data }} counts={{ overdue, soon, expSoon, expired }}
+        ) : <Overview {...{ show, showKm, tasks, docs, deadlines, expiries, today, ready: !!data, visas: role === "hr" ? visas : null }} counts={{ overdue, soon, expSoon, expired }}
           calendar={data && <Deadlines compact onOpen={() => show("deadlines")} {...{ deadlines, today, save, del, openLinked, showKm, setToast }} />} />}
 
         {part && part !== "links" && !data && !err && <div className="text-sm text-slate-500 py-10 text-center">Loading…</div>}
@@ -304,10 +313,18 @@ export default function HrComplianceHub({ onBack }) {
 
         {part === "docs" && data && <LegalDocuments docs={docs} save={save} del={del} showKm={showKm} setToast={setToast} />}
         {part === "deadlines" && data && <Deadlines deadlines={deadlines} today={today} save={save} del={del} openLinked={openLinked} showKm={showKm} setToast={setToast} />}
-        {part === "expiry" && data && <ExpiryTracker expiries={expiries} save={save} del={del} openLinked={openLinked} showKm={showKm} setToast={setToast} />}
+        {part === "expiry" && (
+          <div className="flex gap-1.5 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm" role="tablist" aria-label="Visas, Permits & Expiry">
+            {[["", "", "Expiry list"], ...VISA_VIEWS].map(([k, , label]) => { const on = (view ? view[0] : "") === k; const n = !visas || role !== "hr" ? null : k === "staff" ? visas.items.length : k === "batches" ? visas.batches.filter((b) => b.status !== "returned").length : null; return (
+              <button key={k || "list"} role="tab" aria-selected={on} onClick={() => setView(k)} className={`shrink-0 rounded-lg px-3 py-2 text-sm font-bold ${on ? "bg-gradient-to-br from-green-500 to-lime-500 text-white" : "text-slate-700 hover:bg-slate-100"}`}><span>{label}</span>{n !== null && <span className="ml-1.5 opacity-75">{n}</span>}</button>); })}
+          </div>
+        )}
+        {part === "expiry" && !view && data && <ExpiryTracker expiries={expiries} save={save} del={del} openLinked={openLinked} showKm={showKm} setToast={setToast} />}
+        {view && (role === "hr" ? <VisaWorkPermit view={view[1]} setView={(t) => setView(VISA_VIEWS.find(([, v]) => v === t)?.[0])} onData={setVisas} />
+          : <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">Passport and visa details are for authorised HR only.</div>)}
 
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] leading-snug text-amber-900">
-          This page is a prototype. The legal documents are real public documents. The deadlines and the expiry tracker are sample data with made-up names, not official deadlines.
+          This page is a prototype. The legal documents are real public documents. The deadlines, visas, permits and expiry dates are sample data with made-up names, not official deadlines.
         </div>
         <p className="text-[11px] text-slate-400 text-center sm:pb-2">Prototype · TEST FACTORY CO LTD</p>
       </div>
@@ -320,7 +337,7 @@ export default function HrComplianceHub({ onBack }) {
 
 /** The opening screen: all five points on one screen, each with its live figures. A click opens that point.
     From tablet size up the Deadline Calendar is the calendar itself (Gamini 2026-12-24); on a phone it is a card like the rest. */
-function Overview({ show, showKm, tasks, docs, deadlines, expiries, today, ready, counts, calendar }) {
+function Overview({ show, showKm, tasks, docs, deadlines, expiries, today, ready, visas, counts, calendar }) {
   const open = deadlines.filter((d) => !d.done);
   const due = (n) => (n < 0 ? <span className="text-rose-700"><b>{-n}</b> <span>days overdue</span></span> : n === 0 ? <span>Today</span> : <span><b>{n}</b> <span>days</span></span>);
   const cards = {
@@ -328,7 +345,7 @@ function Overview({ show, showKm, tasks, docs, deadlines, expiries, today, ready
       rows: tasks.next.map((x, i) => [i, <span data-no-i18n={showKm ? true : undefined}>{showKm ? x.en : x.km || x.en}</span>, x.date ? due(x.days) : null]) },
     docs: ready && { figs: [[docs.length, "documents", "text-slate-800"]], rows: docs.slice(0, 3).map((d) => [d.id, <span data-no-i18n>{showKm ? d.title || d.title_km : d.title_km || d.title}</span>, <span>{fmt(d.date)}</span>]) },
     deadlines: ready && { figs: [[counts.overdue, "Overdue", "text-rose-600"], [counts.soon, "Due within 30 days", "text-amber-600"]], rows: open.slice(0, 3).map((d) => [d.id, <span>{d.title}</span>, due(daysBetween(today, d.due))]) },
-    expiry: ready && { figs: [[counts.expired, "Expired", "text-rose-600"], [counts.expSoon, "Within 90 days", "text-amber-600"]],
+    expiry: ready && { figs: [[counts.expired, "Expired", "text-rose-600"], [counts.expSoon, "Within 90 days", "text-amber-600"], ...(visas ? [[visas.items.length, "Foreign staff", "text-slate-800"]] : [])],
       rows: expiries.slice(0, 3).map((e) => [e.id, <><Who e={e} /> · <span>{DOC_TYPE_LABEL[e.doc_type] || e.doc_type}</span></>, e.days < 0 ? <span className="text-rose-700"><b>{-e.days}</b> <span>days ago</span></span> : <span><b>{e.days}</b> <span>days</span></span>]) },
   };
   const Head = ({ i }) => { const [, label, km, Icon] = PARTS[i]; return (
@@ -783,7 +800,7 @@ function ExpiryTracker({ expiries, save, del, showKm, setToast, openLinked }) {
   const shown = expiries.filter((e) => (!level || expiryLevel(e.days) === level) && (!type || e.doc_type === type) && (!q || `${e.employee_name} ${e.employee_no}`.toLowerCase().includes(q.toLowerCase())));
   const rows = all ? shown : shown.slice(0, FIRST_ROWS); // soonest first
   return (
-    <Section id="hch-expiry" icon={Hourglass} title="5. Expiry Tracker" km="តាមដានការផុតសុពលភាពឯកសារ" showKm={showKm}
+    <Section id="hch-expiry" icon={Hourglass} title="5. Expiry list" km="បញ្ជីផុតសុពលភាព" showKm={showKm}
       sub="Passports, visas, work permits and contracts. Alerts at 90, 60 and 30 days before the expiry date."
       right={<button onClick={() => setForm({})} className={btnMain}><Plus size={15} /> <span>Add record</span></button>}>
       <div className="flex flex-wrap gap-2 mb-3">

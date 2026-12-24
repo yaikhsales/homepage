@@ -9,7 +9,7 @@ const ROUTE_LABEL = {
   yhr: "YHR home", "my-team": "My Team", "my-payslip": "Payslip", "hr-leave": "Leave", "hr-leave-management": "Leave Management", "hr-ot-management": "OT Management", "hr-compliance-hub": "HR Compliance Hub", "my-resignation": "My Resignation", "my-attendance": "My Attendance",
   "hr-calendar": "HR Calendar", "hr-settings": "HR Settings", "hr-training": "Training Record", training: "Training Record",
   "hr-perf-eval": "Performance Evaluation", "hr-idcards": "ID Card", "hr-reports": "HR Reports", "hr-resign": "Resign",
-  "visa-work-permit": "Visa & Work Permit", nssf: "NSSF", "benefit-profile": "Benefit Profile", "hr-benefit-deduction": "Benefit & Deduction Entry",
+  "visa-work-permit": "HR Compliance Hub", nssf: "NSSF", "benefit-profile": "Benefit Profile", "hr-benefit-deduction": "Benefit & Deduction Entry",
   payroll: "Payroll", "payroll-bill": "Payroll Bill", "weekly-incentive": "Incentive", "permit-management": "Permit Management",
   "resign-payment": "Resign Payment", "tax-on-salary": "TOS (Tax on Salary)", "salary-bill": "Salary Bill", "monthly-salary": "Monthly Salary",
   recruitment: "Recruitment", interview: "Interview", onboarding: "Employee Profile", lacms: "LACMS", fwcms: "FWCMS",

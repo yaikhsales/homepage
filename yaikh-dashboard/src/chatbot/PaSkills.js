@@ -6,6 +6,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { RefreshCw, CheckCircle2, Bell, CalendarDays, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { salesSkills } from "./sales-pa";
+import { useTranslation } from "../translate/TranslationContext";
 
 const API = (process.env.REACT_APP_M1_LLM_URL || "/api/m1").replace(/\/$/, "");
 
@@ -63,12 +64,16 @@ const MiniChart = ({ chart }) => {
 
 const PaSkills = ({ data, loading, onRefresh, onOpenLink, onTaskAction }) => {
   const [showAll, setShowAll] = useState(false);
+  const [allTasks, setAllTasks] = useState(false);
+  const { language } = useTranslation();
+  const L = { kh: "km", ch: "zh", vn: "vi", ph: "tl", my: "ms" }[language] || language;
   if (!data) return null;
   const alerts = [...(data.alerts || [])].sort((a, b) => (a.severity === "red" ? -1 : 1) - (b.severity === "red" ? -1 : 1));
   const shown = showAll ? alerts.slice(0, 20) : alerts.slice(0, 6);
   const reminders = (data.reminders || []).slice(0, 5);
   const forecasts = (data.forecasts || []).slice(0, 4);
-  const tasks = (data.tasks || []).slice(0, 12);
+  const everyTask = data.tasks || [];
+  const tasks = allTasks ? everyTask : everyTask.slice(0, 12);
   const empty = tasks.length === 0 && alerts.length === 0 && reminders.length === 0 && forecasts.length === 0;
   const go = (link) => { if (link && onOpenLink) onOpenLink(link); };
 
@@ -96,7 +101,9 @@ const PaSkills = ({ data, loading, onRefresh, onOpenLink, onTaskAction }) => {
             <div key={tk.id} className="rounded-lg px-2.5 py-2 bg-white border border-gray-200 text-[11px] leading-snug">
               <div className="flex items-start gap-2">
                 <span className={`mt-1 inline-block w-2 h-2 rounded-full flex-shrink-0 ${tk.priority === "high" ? "bg-rose-500 animate-pulse" : "bg-sky-400"}`} />
-                <span className="flex-1 text-gray-800 font-semibold">{tk.title}</span>
+                {tk.link && !tk.ref
+                  ? <button onClick={() => go(tk.link)} className="flex-1 text-left text-gray-800 font-semibold hover:underline" data-no-i18n={tk.titles ? true : undefined}>{tk.titles?.[L] || tk.title}</button>
+                  : <span className="flex-1 text-gray-800 font-semibold">{tk.titles?.[L] || tk.title}</span>}
                 {tk.ref && <button onClick={() => go(tk.link)} className="flex-shrink-0 rounded bg-gray-100 border border-gray-200 text-[9px] font-bold px-1.5 leading-4 hover:bg-gray-200">{tk.ref}</button>}
               </div>
               <div className="pl-4 text-[10px] text-gray-500 mt-0.5">
@@ -112,6 +119,7 @@ const PaSkills = ({ data, loading, onRefresh, onOpenLink, onTaskAction }) => {
               )}
             </div>
           ))}
+          {everyTask.length > 12 && <button onClick={() => setAllTasks(!allTasks)} className="px-2 text-[10px] font-bold text-gray-500 hover:text-gray-700">{allTasks ? "show less" : `+${everyTask.length - 12} more`}</button>}
         </div>
       )}
 

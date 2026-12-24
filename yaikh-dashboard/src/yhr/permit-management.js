@@ -197,7 +197,7 @@ export default function PermitManagement() {
                   {dept === "HR" && (
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <button onClick={() => navigate(data.links.visa.to)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-left hover:border-indigo-200">
-                        <div className="flex items-center text-[10px] font-bold uppercase text-slate-400">Foreigners · Visa & Work Permit<ExternalLink size={11} className="ml-auto" /></div>
+                        <div className="flex items-center text-[10px] font-bold uppercase text-slate-400">Foreigners · HR Compliance Hub<ExternalLink size={11} className="ml-auto" /></div>
                         <div className="text-sm font-black text-slate-800">{data.links.visa.foreigners} foreign staff</div>
                         <div className="text-[10px] text-slate-500">{data.links.visa.permits_applied}/{data.links.visa.foreigners} employment cards applied for {data.links.visa.next_year}</div>
                       </button>

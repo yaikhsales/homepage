@@ -26,6 +26,7 @@ import { remapBuildings } from "@/lib/buildings";
 import { getDb } from "@/lib/mongo";
 import { complianceFacts, withComplianceAlerts, COMPLIANCE_Q } from "@/lib/compliance-facts";
 import { withResignTasks } from "@/lib/resign-requests";
+import { withHrTasks } from "@/lib/hr-tasks";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -51,6 +52,8 @@ const PA_NAME: Record<string, string> = {
 };
 const LANG_NAME: Record<string, string> = { km: "Khmer", zh: "Chinese", en: "English", vi: "Vietnamese", tl: "Filipino (Tagalog)", ms: "Malay" };
 type Lang = "km" | "zh" | "en" | "vi" | "tl" | "ms";
+/** The PA Task feed plus what the demo's own records add: resignations and one task per YHR module. */
+const hrFeed = async (v: Record<string, any>, pa: string) => withHrTasks(await withResignTasks(v, pa), pa); // eslint-disable-line @typescript-eslint/no-explicit-any
 
 const BUSY: Record<Lang, string> = {
   en: "The Yai Mac is busy right now, so I could not finish this answer. Please send it again in a moment.",
@@ -516,7 +519,7 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
     const r = await readData(path, ask, chat === true ? 25000 : 9000);
     if (r) {
       const old = Date.now() - r.at > 120_000, pa = String(q.pa || "all").toLowerCase();
-      const v = path === "pa/skills" ? await withResignTasks(await withComplianceAlerts(structuredClone(r.v), pa), pa) : chat === true ? { ...r.v, read_at: r.at } : r.v;
+      const v = path === "pa/skills" ? await hrFeed(await withComplianceAlerts(structuredClone(r.v), pa), pa) : chat === true ? { ...r.v, read_at: r.at } : r.v;
       return NextResponse.json(v, { headers: { "x-yai-host": old ? "m4-demo-last" : "m4-demo", "x-yai-read-at": String(r.at) } });
     }
     if (chat === true) return json({ ok: false, error: "no reading" }, 503, "none");
@@ -545,7 +548,7 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
   if (path === "pa/skills" && !q.task_id) {
     const pa = String(q.pa || "all").toLowerCase();
     const local = await localSkills(pa, `http://127.0.0.1:${process.env.PORT || 3000}`);
-    if (local.tasks?.length) return json(await withResignTasks(await withComplianceAlerts(local, pa), pa), 200, "records");
+    if (local.tasks?.length) return json(await hrFeed(await withComplianceAlerts(local, pa), pa), 200, "records");
     const snap = snapSkills(pa);
     if (snap) {
       const done = await decidedIds(visitorId(req));
@@ -555,9 +558,9 @@ export async function POST(req: Request, { params }: { params: { path: string[] 
         snap.approvals_count = snap.tasks.filter((t: { kind?: string }) => t.kind === "approval").length;
         snap.badge = Math.min(snap.badge || 0, snap.tasks_count);
       }
-      return json(await withResignTasks(await withComplianceAlerts(snap, pa), pa), 200, "snapshot");
+      return json(await hrFeed(await withComplianceAlerts(snap, pa), pa), 200, "snapshot");
     }
-    return json(await withResignTasks(await withComplianceAlerts(local, pa), pa), 200, "records");
+    return json(await hrFeed(await withComplianceAlerts(local, pa), pa), 200, "records");
   }
   if (path === "pa/skills" && q.task_id) {
     const r = await localTaskAction(String(q.task_id), String(q.action || ""), q.by);

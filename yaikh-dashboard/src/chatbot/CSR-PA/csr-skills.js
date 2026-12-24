@@ -10,7 +10,7 @@
  *  • No skill for the question: every CSR figure goes to the M4 as FACTS (wording only, never outside AI);
  *    if the M4 is busy, the Compliance + ESG overview answers. All data is fake demo data. */
 import { devicesOf, DEVICE_VIEWS, TYPES } from "../../csr/devices";
-import { BASE, getJ, localizeLabels, siteName } from "../pa-skill-kit";
+import { BASE, getJ, localizeLabels, ppToday, siteName } from "../pa-skill-kit";
 import { translateSiteText } from "../../translate/siteText";
 import { tr, csrLang } from "./csr-i18n";
 import { m4Words, generalReply } from "../m4-gate";
@@ -20,6 +20,7 @@ import { withSample } from "../../csr/chemicalFacts";
 import ESG_WORDS from "../../translate/siteTranslationsESG.json";
 import { plantFacts, probeFacts, lastSample, PARAMS, KH, LAB, limitText, show } from "../../csr/waterFacts";
 import { envRoute, envSkills, ENV_KEYS } from "./csr-env-skills";
+import { recordsSkill, searchRecords, unknownLine, monthEnd } from "./csr-records";
 import { readiness as auditReadiness, auditFigures, stdName, priorityActions, PROBLEM } from "../../csr/auditReadiness";
 // Audits (kind audit_sched) come through auditFigures / R.sch — the same rows and figures as the Compliance pages.
 
@@ -58,13 +59,14 @@ async function compliance() {
 
 /* ───────────── ESG (the same simulated-factory views the ESG page shows) ───────────── */
 const viewCache = new Map();
-async function view(name) {
-  const hit = viewCache.get(name);
+async function view(name, opts) {
+  const key = opts ? `${name} ${JSON.stringify(opts)}` : name;
+  const hit = viewCache.get(key);
   if (hit && Date.now() - hit.at < 60e3) return hit.v;
   const t0 = Date.now();
-  const v = await post("/api/m1/sim/view", { module: "csr", view: name });
+  const v = await post("/api/m1/sim/view", { module: "csr", view: name, ...(opts || {}) });
   const ok = v && v.ok !== false ? (name === "chemical" ? withSample(v) : v) : null; // the page adds the same sample fields
-  if (ok && !oldestReadSince(t0)) viewCache.set(name, { at: Date.now(), v: ok });
+  if (ok && !oldestReadSince(t0)) viewCache.set(key, { at: Date.now(), v: ok });
   return ok;
 }
 const S = (v, label) => (v?.summary || []).find((x) => x.label === label)?.value;
@@ -412,13 +414,28 @@ export function csrRoute(raw, lang) {
   return [null, t];
 }
 
+const RECORDS_AFTER = new Set([...ENV_KEYS, "equipment", "alerts", "auditAction"]); // these already answer one named thing
 /** The HR-PA/hr-skills.js shape: { text, fn, link, skill } in the person's language, or null. */
 export async function routeSkill(raw, ctx = {}) {
   const lang = ctx.lang || csrLang(raw, ctx.uiLang);
   const [key, t] = csrRoute(raw, lang);
+  // the exact record the question names first (building, person, clause, room, chemical, day …); the page answers after it
+  const pack = (a, skill) => ({ text: a.text, fn: a.fn, link: linkOf(lang, a.fn, a.path), pic: a.pic || (/^\/waste/.test(a.path || "") ? "waste-bins" : ""), skill, lang, t });
+  let unknown = "";
+  if (!RECORDS_AFTER.has(key) || (key === "waterMonth" && monthEnd(t, ppToday())) || /\bash\b|\bfuel\b|ផេះ|灰渣|chemicals?.*\bused (in|for|by)\b/.test(t)) {
+    const r = await getJ("/api/compliance", 30e3);
+    const ctx2 = { items: r?.ok ? r.items || [] : [], today: r?.today, view, word, tl, std: stdIn(t) };
+    if (ctx2.items.length) {
+      const a = await recordsSkill(t, lang, ctx2).catch((e) => { console.error("[csr-pa]", e); return null; });
+      if (a?.text) return pack(a, "records");
+      if (a?.note) { const p = await SK[a.then](lang, t).catch(() => null); if (p) return { ...pack(p, "records"), text: `ℹ️ ${a.note}\n\n${p.text}` }; }
+      if (a?.unknown) unknown = a.unknown;
+      if (!key) { const s = searchRecords(t, lang, ctx2); if (s) return pack(s, "records"); }
+    }
+  }
   if (!key) return null;
   const a = await SK[key](lang, t).catch(() => null);
-  return a ? { text: a.text, fn: a.fn, link: linkOf(lang, a.fn, a.path), pic: a.pic || "", skill: key, lang, t } : null;
+  return a ? { ...pack(a, key), text: unknown ? `ℹ️ ${unknownLine(lang, unknown)}\n\n${a.text}` : a.text } : null;
 }
 
 /** Every CSR figure in one FACTS block, for questions no skill covers (the M4 words the answer). */
@@ -432,7 +449,7 @@ const SLOW = {
   en: "These records are slow to load right now. Please ask again in a moment.", km: "កំណត់ត្រាទាំងនេះផ្ទុកយឺតនៅពេលនេះ។ សូមសួរម្តងទៀតបន្តិចក្រោយ។", zh: "这些记录现在加载较慢，请稍后再问。",
   vi: "Các hồ sơ này đang tải chậm. Vui lòng hỏi lại sau giây lát.", tl: "Mabagal mag-load ang mga record na ito ngayon. Pakitanong ulit mamaya.", ms: "Rekod ini lambat dimuatkan sekarang. Sila tanya semula sebentar lagi.",
 };
-const WORDED = new Set(["equipment", "water", "air", "waste", "energy", "solar", "meters", "chemical", ...ENV_KEYS]); // every label is translated already: a word-by-word pass would only mix languages in the product names
+const WORDED = new Set(["records", "equipment", "water", "air", "waste", "energy", "solar", "meters", "chemical", ...ENV_KEYS]); // every label is translated already: a word-by-word pass would only mix languages in the product names
 /** Answer one CSR PA message. Returns { text, source }, or null for greetings / tasks (the shared PA path answers). */
 // opts (Big Brain, records-first.js): skillOnly = null when no skill fits.
 export async function csrPaAnswer(message, history = [], uiLang = "en", opts = {}) {

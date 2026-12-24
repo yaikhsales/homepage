@@ -9,11 +9,11 @@ import { post, num } from "./csr";
 const P = (process.env.PUBLIC_URL || "") + "/IMG/aiot/";
 export const PIC = {
   meter: P + "meter.webp", monitor: P + "air-monitor.webp", switch: P + "switch.webp", water: P + "water-meter.webp",
-  tap: P + "water-pipe-meter.webp", waste: P + "waste.webp", boiler: P + "boiler.webp", chemical: P + "chemical-containers.webp",
+  tap: P + "water-pipe-meter.webp", waste: P + "waste-bins.webp", boiler: P + "boiler.webp", chemical: P + "chemical-containers.webp",
   board: P + "board.svg", hub: P + "gateway.webp", probe: P + "water-analyser.webp", tank: P + "water-tank.webp", plant: P + "treatment-tank.webp", solar: P + "solar.svg", transformer: P + "transformer.svg", generator: P + "generator.svg",
 };
 // what each photo shows; the page translator covers aria-label, which a screen reader reads before alt
-const ALT = { [PIC.hub]: "Photo of an industrial gateway with an antenna", [PIC.tap]: "Photo of a water meter and a valve on a pipe", [PIC.chemical]: "Photo of two chemical containers on pallets", [PIC.plant]: "Photo of an open settling tank at a water treatment plant", [PIC.probe]: "Photo of a water analyser with its probe in a beaker", [PIC.tank]: "Photo of a water storage tank" };
+const ALT = { [PIC.hub]: "Photo of an industrial gateway with an antenna", [PIC.tap]: "Photo of a water meter and a valve on a pipe", [PIC.chemical]: "Photo of two chemical containers on pallets", [PIC.plant]: "Photo of an open settling tank at a water treatment plant", [PIC.probe]: "Photo of a water analyser with its probe in a beaker", [PIC.tank]: "Photo of a water storage tank", [PIC.waste]: "Photo of four bins for sorted waste" };
 export const Pic = ({ src, className = "h-24", alt = ALT[src] || "" }) => <img src={src} alt={alt} aria-label={alt || undefined} loading="lazy" draggable={false} className={`${className} max-w-full object-contain select-none`} />;
 
 // Free-licence photos (public/IMG/aiot/CREDITS.md holds the full record); the licences ask for this line on the pages that show them
@@ -21,7 +21,7 @@ const COMMONS = "https://commons.wikimedia.org/wiki/File:", CC = "https://creati
 const CREDITS = [
   ["Gateway", "MUC.png", "Sebastian 93", "CC BY-SA 3.0", "by-sa/3.0/"], ["Water meter", "15mm_Metal_Valve_and_15mm_A_Class,_Krishna_Water_Meter-IMG_1064.jpg", "Bijay Chaurasia", "CC BY-SA 4.0", "by-sa/4.0/"],
   ["Chemical containers", "Intermediate_bulk_containers.jpg", "Cjp24", "CC BY-SA 3.0", "by-sa/3.0/"], ["Treatment tank", "Tallulah_Water_Plant_clarifier_01.jpg", "Ktkvtsh", "CC BY 4.0", "by/4.0/"],
-  ["Water analyser", "PH_Meter.jpg", "Datamax", "Public domain"], ["Water tank", "Water_Tank_Kerala_House.JPG", "Ranjithsiji", "CC BY-SA 3.0", "by-sa/3.0/"],
+  ["Water analyser", "PH_Meter.jpg", "Datamax", "Public domain"], ["Water tank", "Water_Tank_Kerala_House.JPG", "Ranjithsiji", "CC BY-SA 3.0", "by-sa/3.0/"], ["Waste bins", "Trash_cans_in_row.jpg", "Creidieki", "CC BY-SA 3.0", "by-sa/3.0/"],
 ];
 export const PhotoCredits = () => (
   <details className="mt-3 text-[11px] text-slate-400"><summary className="cursor-pointer">Photo credits</summary>

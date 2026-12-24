@@ -14,6 +14,7 @@
  */
 import { getJ, ppToday, addDays, daysBetween, ymName, dShort, usd, usd0, pct, list, countBy, topCounts, maskId, openLink, monthIn, lineOf, weekStart } from "../pa-skill-kit";
 import { isLawQuestion, legalDocsSkill } from "./legal-docs-skill";
+import { hrRecords, legalList, personVisa } from "./hr-records";
 import { hubWords, ministryKind, ministrySkill, roleGet, tr } from "./ministry-skill";
 
 /* ---------------- the viewer (demo has no login: HR by default; "view as worker" for self-service) ---------------- */
@@ -251,7 +252,7 @@ async function otSkill(c) {
     `This week (from ${dShort(ws)}): **${wk.reduce((s, a) => s + Number(a.ot_h || 0), 0)} h** · ${new Set(wk.map((a) => a.no)).size} people · cost ${usd(wk.reduce((s, a) => s + Number(a.cost || 0), 0))}\n` +
     `By department: ${Object.entries(byDept).sort((a, b) => b[1] - a[1]).map(([d, h]) => `${d} ${h} h`).join(" · ") || "no OT this week"}\n\n` +
     `This month: ${k.month_h ?? "—"} h · cost ${usd(k.month_cost)} · ${k.today_staff ?? 0} staff on OT today\n` +
-    `Requests waiting for approval: **${pend.length}** · at the ${j.cap_h || 2} h daily cap on 5+ days: ${k.near_cap ?? 0} people`;
+    `Requests waiting for approval: **${k.pending ?? pend.length}** · at the ${j.cap_h || 2} h daily cap on 5+ days: ${k.near_cap ?? 0} people`;
   return { text, fn: "OT Management", link: openLink("/hr-ot-management?tab=actuals", "OT Management") };
 }
 
@@ -464,7 +465,7 @@ async function myTeamSkill(c, me) {
   const worker = viewer().role === "worker";
   const team = worker && meP ? wf.filter((p) => p.section === meP.section && (p.line || "") === (meP.line || "")) : wf.filter((p) => p.section === "HR");
   const label = worker && meP ? `${meP.section}${meP.line ? ` ${meP.line}` : ""}` : "HR department";
-  return { text: `👥 My Team · ${label}: ${team.length} people\n\n${list(team.map((p) => `• ${p.name_en} · ${p.position || ""}`), 12)}`, fn: "My Team", link: openLink("/my-team", "My Team") };
+  return { text: `👥 My Team · ${label}: ${team.length} people\n\n${list(team.map((p) => `• ${p.name_en} · ${p.position || p.role || "—"}`), 12)}`, fn: "My Team", link: openLink("/my-team", "My Team") };
 }
 
 async function personAttendanceSkill(c, p) {
@@ -533,6 +534,7 @@ export async function routeSkill(raw, ctx = {}) {
   if (/(view|switch|act|log ?in|sign in) (user )?(as|to) (a |an )?(worker|employee|staff)|worker view/.test(t)) { setRole("worker"); const meP = (await wfAll()).find((p) => p.no === v.me); return { text: `👷 Viewing as a worker (**${meP?.name_en || v.me}**). I now show only your own payslip, leave, attendance, contract and benefits. Say "view as HR" to switch back.`, fn: "Role", skill: "role" }; }
   if (/(view|switch|act|log ?in|sign in) (user )?(as|to) (a |an )?(hr|gm|manager|admin)|hr view/.test(t)) { setRole("hr"); return { text: "🧑‍💼 Viewing as HR / GM — every person and department is visible.", fn: "Role", skill: "role" }; }
   // Laws: only from the checked list, for every role (the documents are public). Never from the model.
+  { const n = await legalList(t, ctx.lang); if (n) return { ...n, skill: "legal-list" }; }
   if (isLawQuestion(raw)) return { ...(await legalDocsSkill(raw)), skill: "legal-docs" };
   const c = { t, raw, today, dept: deptOf(t), line: lineOf(t), kind: kindOf(t), month: monthIn(t, today), page: ctx.page, lang: ctx.lang };
   const named = await personIn(raw);
@@ -543,9 +545,10 @@ export async function routeSkill(raw, ctx = {}) {
   const deny = (what) => ({ text: `🔒 As a worker you can only see your own records${what ? ` — not ${what}` : ""}. Ask "my payslip", "my leave balance", "my attendance", "my contract" or "my benefits".`, fn: "Permissions", skill: "deny" });
   if (worker && named && named.no !== v.me) return deny(`${named.name_en}'s data`);
   const run = async (skill, fn) => { const r = await fn(); return r ? { ...r, skill } : null; };
-  if (/new joiner|new hire|newly joined|បុគ្គលិកថ្មី|新员工|nhân viên mới|bagong empleyado|pekerja baru/.test(t) && !c.dept && !c.line) return null; // hr-pa.js newJoiners
+  if (/new joiner|new hire|newly joined|who joined|joined this (month|week)|បុគ្គលិកថ្មី|新员工|nhân viên mới|bagong empleyado|pekerja baru/.test(t) && !c.dept && !c.line) return null; // hr-pa.js newJoiners
 
   if (person && (named || mine)) {
+    { const r = await run("person-visa", async () => personVisa({ ...c, L: c.lang || "en" }, person)); if (r) return r; }
     if (W.pay.test(t)) return { skill: "person-pay", person, defer: true };
     if (W.leave.test(t) && !W.resign.test(t)) return run("leave-balance", () => leaveBalanceSkill(c, person));
     if (W.att.test(t) || W.ot.test(t)) return run("person-attendance", () => personAttendanceSkill(c, person));
@@ -561,10 +564,11 @@ export async function routeSkill(raw, ctx = {}) {
     return deny("company-wide figures");
   }
   if (W.team.test(t)) return run("my-team", () => myTeamSkill(c, v.me));
+  { const r = await run("records", () => hrRecords(c)); if (r) return r; }
   if (W.resignPay.test(t) || W.otPermit.test(t)) return null;
   const mk = ministryKind(t, ctx.page);
   if (mk) { const r = await run("ministry-tasks", () => ministrySkill(raw, mk, ctx.lang)); if (r) return r; }
-  if (!/fwcms|lacms/.test(t) && (W.hch.test(t) || (W.hchWeak.test(t) && !/visa|passport|permit|contract|evaluat|payroll|payslip|salary|leave|probation|nssf/.test(t)))) return run("compliance-hub", () => complianceHubSkill(c));
+  if (!/fwcms|lacms/.test(t) && (W.hch.test(t) || (W.hchWeak.test(t) && !/visa|passport|permit|contract|evaluat|payroll|payslip|salary|leave|probation|nssf|training|certificate|course|បណ្តុះបណ្តាល|培训|đào tạo|pagsasanay|latihan/.test(t)))) return run("compliance-hub", () => complianceHubSkill(c));
   if (/fwcms/.test(t)) return run("fwcms", () => ministrySkill(raw, "all", ctx.lang));
   if (/\bquota\b/.test(t)) return run("fwcms", () => ministrySkill(raw, "status", ctx.lang));
   if (W.fwcms.test(t)) return run("fwcms", () => govSkill(c, "fwcms"));
@@ -588,8 +592,9 @@ export async function routeSkill(raw, ctx = {}) {
   if (W.training.test(t) && (c.dept || c.line)) return run("training", () => trainingDeptSkill(c));
   if (W.calendar.test(t) && !/fire drill/.test(t)) return run("calendar", () => calendarSkill(c));
   if (W.settings.test(t)) return run("settings", () => settingsSkill(c));
+  if (/employee (profile|information|master|data)|workforce (summary|master)|profile summary|staff (list|summary|information)|ព័ត៌មានបុគ្គលិក|员工(信息|资料)|thông tin nhân viên|maklumat pekerja/.test(t)) return run("headcount", () => headcountSkill(c));
   if (W.headcount.test(t) && (c.dept || c.line || c.kind || /female|male|women|\bmen\b|foreign|ស្រី|ប្រុស|女|男|外籍/.test(t))) return run("headcount", () => headcountSkill(c));
   return null;
 }
 
-export const SKILL_HELP = "I answer from every HR function: headcount, a person's profile, contracts (Probation / Intern / FDC / UDC), resignations, recruitment, ID cards, NSSF, attendance (late / early / absent by line), the review center, OT, leave and balances, training gaps, evaluations, benefits by contract type, visas, FWCMS / LACMS, payroll, payroll bills, incentive, permits, resign payments, TOS, HR reports (turnover), the HR Calendar and shifts, and the HR Compliance Hub (deadlines, document expiry, and 'find the Prakas on …' from the Legal Documents list).";
+export const SKILL_HELP = "I answer from every HR function: headcount, a person's profile, contracts (Probation / Intern / FDC / UDC), resignations, recruitment, ID cards, NSSF, attendance (late / early / absent by line), the review center, OT, leave and balances, training gaps, evaluations, benefits by contract type, visas, passports, work permits and the foreign quota, pay grades and allowances, skill grades, job titles, interviews, onboarding files, face machines and cameras, the HR task list, FWCMS / LACMS, payroll, payroll bills, incentive, permits, resign payments, TOS, HR reports (turnover), the HR Calendar and shifts, and the HR Compliance Hub (deadlines, document expiry, and 'find the Prakas on …' from the Legal Documents list).";

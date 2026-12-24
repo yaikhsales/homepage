@@ -305,15 +305,15 @@ const PAGE_CHIPS = {
   "weekly-incentive": ["Incentive released for Sewing A", "Incentive released this month"],
   "resign-payment": ["Resign payments pending"],
   "permit-management": ["Any OT permit missing?", "Permits expiring"],
-  "visa-work-permit": ["Summarize this page", "Visas expiring this month"],
+  "hr-compliance-hub": ["Compliance deadlines due soon", "Visas expiring this month", "Passports expiring", "Work permits not applied", "Foreign staff quota", "Passport batches", "How many legal documents"],
   "hr-training": ["Mandatory trainings expired", "Training gaps in Sewing", "Next fire drill"], training: ["Mandatory trainings expired", "Next fire drill"],
   "hr-calendar": ["Upcoming holidays", "Next fire drill"], "hr-leave": ["My leave balance", "On leave today", "Pending leave approvals"],
   "hr-leave-management": ["Leave this month", "Pending leave approvals", "On leave today"],
   "attendance-hub": ["Who is absent today", "Late today", "Missed scans to review", "Gate passes to approve"], "my-attendance": ["My attendance", "Late today"],
-  "hr-perf-eval": ["Evaluations due", "Gate test results this month"], "hr-ot-management": ["OT this week by department", "Any OT permit missing?"],
-  onboarding: ["Headcount by department", "Contracts ending this month", "Resignations this month"], recruitment: ["Recruitment status"],
+  "hr-perf-eval": ["Evaluations due", "Gate test results this month"], "hr-ot-management": ["OT requests waiting for approval", "OT this week by department", "Any OT permit missing?"],
+  onboarding: ["Headcount by department", "Contracts ending this month", "Resignations this month"], recruitment: ["Recruitment status", "Interviews this week"],
   "hr-idcards": ["ID cards to print"], nssf: ["NSSF status"], "benefit-profile": ["Benefits by contract type", "Benefits for an Intern"],
-  "hr-reports": ["Turnover last 12 months"], "hr-settings": ["Shifts and departments"], "my-team": ["My team"], "my-payslip": ["My payslip"],
+  "hr-reports": ["Turnover last 12 months"], "hr-settings": ["Pay grades", "Skill grades", "Job titles", "Shifts and departments", "Face machines and cameras"], canteen: ["Canteen meals today"], "speak-up": ["Speak Up cases"], "my-team": ["My team"], "my-payslip": ["My payslip"],
   "my-resignation": ["My resignation status"],
   "org-chart-master": ["Headcount", "Late today", "Mandatory trainings expired", "New joiners", "Attendance today"],
 };
@@ -329,7 +329,10 @@ export async function hrPaChips() {
   const resignPay = d ? (d.resign?.items || []).filter((x) => ["pending", "approved"].includes(x.status)).length : 0;
   const resignWait = (rq?.items || []).filter((x) => ["pending_supervisor", "pending_hr"].includes(x.status)).length;
   const mon = d ? ymLabel(d.ym).slice(0, 3) : "";
+  const f = typeof window !== "undefined" ? window.__yaiPaFeed?.hr?.v : null;
   const home = [
+    { text: "HR tasks to approve", label: `To approve${f ? ` ${f.approvals_count}` : ""}`, alert: f?.approvals_count > 0 },
+    { text: "HR tasks", label: `Tasks${f ? ` ${f.tasks_count}` : ""}` },
     { text: "Headcount", label: `Headcount${n(d?.people.length)}` },
     { text: "On leave today", label: `On leave${n(d?.onLeave.length)}` },
     { text: "Pending leave approvals", label: `Leave to approve${n(d?.pendLeave.length)}`, alert: d?.pendLeave.length > 0 },
@@ -338,6 +341,10 @@ export async function hrPaChips() {
     { text: "Who is absent today", label: `Absent${ng(g?.absent.length)}` },
     { text: "Gate passes to approve", label: `Gate pass to approve${ng(g?.toApprove.length)}`, alert: g?.toApprove.length > 0 },
     { text: "Visas expiring this month", label: `Visas ≤30d${n(visaSoon)}`, alert: visaSoon > 0 },
+    { text: "Work permits not applied", label: `Work permits${n((d?.visas?.items || []).filter((x) => !x.permit?.next_year).length)}` },
+    { text: "Passports expiring", label: "Passports" },
+    { text: "Foreign staff quota", label: "Foreign quota" },
+    { text: "Compliance deadlines due soon", label: "Compliance deadlines" },
     { text: "Mandatory trainings expired", label: "Training gaps" },
     { text: "Any OT permit missing?", label: `OT permit missing${n(missingOt)}`, alert: missingOt > 0 },
     { text: "Resignations waiting for approval", label: `Resign pending${rq ? ` ${resignWait}` : ""}`, alert: resignWait > 0 },
@@ -348,6 +355,18 @@ export async function hrPaChips() {
     { text: "Payroll bill this month", label: "Payroll Bill" },
     { text: "TOS this month", label: "TOS" },
     { text: "Recruitment status", label: "Recruitment" },
+    { text: "Interviews this week", label: "Interviews" },
+    { text: "Onboarding status", label: "Onboarding" },
+    { text: "OT requests waiting for approval", label: "OT to approve" },
+    { text: "Missed scans to review", label: "Missed scans" },
+    { text: "ID cards to print", label: "ID cards" },
+    { text: "NSSF status", label: "NSSF" },
+    { text: "Permits expiring", label: "Permits" },
+    { text: "Pay grades", label: "Pay grades" },
+    { text: "Skill grades", label: "Skill grades" },
+    { text: "Job titles", label: "Job titles" },
+    { text: "Face machines and cameras", label: "Face machines" },
+    { text: "Leave rules", label: "Leave rules" },
     { text: "Evaluations due", label: "Evaluations due" },
     { text: "Benefits by contract type", label: "Benefits" },
     { text: "Next fire drill", label: "Fire drill" },
@@ -371,7 +390,7 @@ const KM_HR = {
 /* Deep link per hr-pa.js answer (the skills in hr-skills.js carry their own). */
 const LINK = {
   pay: ["/payroll", "Payroll"], tos: ["/tax-on-salary", "TOS"], inc: ["/weekly-incentive", "Incentive"], gate: ["/attendance-hub?view=gp", "Gate passes"],
-  late: ["/attendance-hub", "Attendance Hub"], leave: ["/hr-leave-management", "Leave Management"], visa: ["/visa-work-permit", "Visa & Work Permit"],
+  late: ["/attendance-hub", "Attendance Hub"], leave: ["/hr-leave-management", "Leave Management"], visa: ["/hr-compliance-hub?part=expiry&view=staff", "HR Compliance Hub · Foreign staff"],
   drill: ["/hr-calendar", "HR Calendar"], train: ["/hr-training", "Training Record"], otp: ["/permit-management", "Permit Management"],
   rpay: ["/resign-payment", "Resign Payment"], gtest: ["/hr-perf-eval", "Performance Evaluation"], head: ["/onboarding", "Employee Information"],
 };
@@ -442,6 +461,11 @@ const NO_MATCH = {
   ms: "🤖 Saya tidak menemui rekod HR yang sepadan dengan soalan ini. Anda boleh bertanya tentang: kehadiran dan lewat, cuti, kerja lebih masa, kontrak, gaji, pengambilan, visa, latihan dan urusan kementerian. Contoh: \"siapa lewat hari ini di barisan 3?\"",
 };
 
+const SLOW = {
+  en: "The HR records are answering slowly right now. Please ask again in a moment.", km: "កំណត់ត្រា HR ឆ្លើយតបយឺតនៅពេលនេះ។ សូមសួរម្តងទៀតបន្តិចក្រោយ។", zh: "人事记录现在响应较慢，请稍后再问一次。",
+  vi: "Hồ sơ nhân sự đang phản hồi chậm. Vui lòng hỏi lại sau giây lát.", tl: "Mabagal ang HR records ngayon. Pakiulit ang tanong maya-maya.", ms: "Rekod HR lambat memberi respons sekarang. Sila tanya semula sebentar lagi.",
+};
+
 export async function hrPaAnswer(message, history = [], uiLang = "en", opts = {}) {
   const before = missedReads();
   const lang = answerLang(message, uiLang); const r = await hrAnswer(message, history, uiLang, opts);
@@ -461,7 +485,9 @@ async function hrAnswer(message, history = [], uiLang = "en", opts = {}) { // op
 
   let exact = null; let link = "";
   // 1. The skill layer: every YHR / Salary Bill function, with filters (department, line, contract type, month, person).
-  const sk = await Promise.race([routeSkill(raw, { page, lang }).catch(() => null), new Promise((r) => setTimeout(() => r(null), 9000))]); // never a long "Still thinking"
+  // A slow read says so. It never falls through to an answer about something else (2026-12-24).
+  const sk = await Promise.race([routeSkill(raw, { page, lang }).catch(() => null), new Promise((r) => setTimeout(() => r({ slow: true }), 18000))]);
+  if (sk?.slow) return { text: `⏳ ${SLOW[lang] || SLOW.en}`, source: "busy" };
   // Law answers are ready in the asker's language and never go to the M4, so no law can come from the model's memory.
   if (sk?.final) return { text: `${sk.text}${sk.link || ""}`, source: "records" };
   if (!sk && isLawQuestion(raw)) return { text: `📜 ${lawListError(raw)}`, source: "records" };
@@ -471,7 +497,7 @@ async function hrAnswer(message, history = [], uiLang = "en", opts = {}) { // op
   if (!exact && /what page|which page|this page|summari[sz]e|ទំព័រនេះ|这个页面/.test(t)) {
     const pm = page.month || d.ym;
     const ofPage = {
-      "visa-work-permit": () => visasDue(d, pm), "hr-leave": () => `${leaveToday(d)}\n\n${leavePending(d)}`, "hr-training": () => trainingGaps(d, true),
+      "hr-compliance-hub": () => visasDue(d, pm), "hr-leave": () => `${leaveToday(d)}\n\n${leavePending(d)}`, "hr-training": () => trainingGaps(d, true),
       training: () => trainingGaps(d, true), "permit-management": () => otPermits(d), "resign-payment": () => resignPending(d), "hr-perf-eval": () => gateTests(d, pm),
       "hr-calendar": () => fireDrill(d), payroll: () => payrollTotal(d, "", pm), "payroll-bill": () => payrollTotal(d, "", pm), "tax-on-salary": () => tosTotal(d, pm),
       "weekly-incentive": () => incentive(d, "", pm),
@@ -496,7 +522,7 @@ async function hrAnswer(message, history = [], uiLang = "en", opts = {}) { // op
       if (/\bot\b|overtime|permit|ម៉ោងបន្ថែម|加班/.test(t)) return ["otp", otPermits(d)];
       if (/resign|final pay|លាលែង|离职/.test(t)) return ["rpay", resignPending(d)];
       if (/gate|skill test|តេស្តជំនាញ|技能测试/.test(t)) return ["gtest", gateTests(d, ym)];
-      if (/new joiner|new hire|newly joined|បុគ្គលិកថ្មី|新员工|nhân viên mới|bagong empleyado|pekerja baru/.test(t)) return ["head", newJoiners(d)];
+      if (/new joiner|new hire|newly joined|who joined|joined this (month|week)|បុគ្គលិកថ្មី|新员工|nhân viên mới|bagong empleyado|pekerja baru/.test(t)) return ["head", newJoiners(d)];
       if (/headcount|how many (staff|people|workers|employees)|ចំនួនបុគ្គលិក|បុគ្គលិកសរុប|បុគ្គលិក(ទាំងអស់)?ប៉ុន្មាន|人数|多少员工|员工总数|bao nhiêu nhân viên|ilan ang empleyado|berapa pekerja/.test(t)) return ["head", headcount(d)];
       return [null, null];
     };

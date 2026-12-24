@@ -62,7 +62,6 @@ const HrCalendar = lazyPage(() => import("./yhr/hr-calendar"));
 const Payroll = lazyPage(() => import("./salary-bill/payroll"));
 const PayrollBill = lazyPage(() => import("./salary-bill/payroll-bill"));
 const SalesModule = lazyPage(() => import("./sales/SalesModule"));
-const VisaWorkPermit = lazyPage(() => import("./yhr/visa-work-permit"));
 const Canteen = lazyPage(() => import("./yhr/canteen"));
 const NSSF = lazyPage(() => import("./yhr/NSSF"));
 const BenefitDeduction = lazyPage(() => import("./yhr/benefit-deduction"));
@@ -298,7 +297,7 @@ export default function App() {
           <Route path="sales/*" element={<ModuleFrame><SalesModule /></ModuleFrame>} />
           <Route
             path="visa-work-permit"
-            element={<ModuleFrame><VisaWorkPermit onBack={handleBack} /></ModuleFrame>}
+            element={<Navigate to="/dashboard/hr-compliance-hub?part=expiry&view=staff" replace />}
           />
           <Route path="canteen" element={<ModuleFrame><Canteen onBack={handleBack} /></ModuleFrame>} />
           <Route path="nssf" element={<ModuleFrame><NSSF onBack={handleBack} /></ModuleFrame>} />

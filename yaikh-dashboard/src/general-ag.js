@@ -526,7 +526,7 @@ ADMIN Module (Admin PA):
 
 HR Module (HR PA):
 - YHR: Human resources management system
-  Sub-modules: Recruitment, Interview, Onboarding, Attendant, Benefit Profile, Payroll, NSSF, Visa and Work Permit, HR Compliance Hub, Canteen
+  Sub-modules: Recruitment, Interview, Onboarding, Attendant, Benefit Profile, Payroll, NSSF, HR Compliance Hub (ministry tasks, legal documents, deadlines, visas and work permits), Canteen
 - Salary Bill: Salary and payment management
 - Org Chart: Organizational chart visualization
 - Training: Department-based training programs

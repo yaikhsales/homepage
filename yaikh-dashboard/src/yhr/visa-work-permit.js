@@ -1,4 +1,6 @@
-/* YHR → Visa and Work Permit (Gamini 2026-12-16), demo company TEST FACTORY CO LTD.
+/* YHR → HR Compliance Hub → point 5 (Gamini 2026-12-16; moved into the hub 2026-12-24: one place, no separate tile).
+ * The hub draws the title and the tab row and passes `view`; /dashboard/visa-work-permit opens the hub here.
+ * Demo company TEST FACTORY CO LTD.
  * Tabs:
  *   Foreigners       — every foreign employee: FAKE passport, join date, current visa
  *                      (type, from–to, months, days left, submit-by), work permit, quota.
@@ -14,12 +16,9 @@
  * API: /api/hr-visas.
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, FileText, Video, Users, Clock, ChevronDown, ChevronRight, ChevronLeft, AlertTriangle, Sparkles, BookUser, ShieldCheck, Plus, X, Search,
+  Users, Clock, ChevronDown, ChevronRight, ChevronLeft, AlertTriangle, Sparkles, BookUser, ShieldCheck, Plus, X, Search,
 } from "lucide-react";
-import VideoViewer from "../components/VideoViewer";
-import DocumentViewer from "../components/DocumentViewer";
 import { usePaPageContext } from "../chatbot/page-context";
 
 const COMPANY = "TEST FACTORY CO LTD";
@@ -52,12 +51,9 @@ function Card({ title, sub, children, className = "" }) {
   );
 }
 
-export default function VisaWorkPermit({ onBack }) {
-  const navigate = useNavigate();
-  const handleBack = () => (onBack ? onBack() : navigate(-1));
+export default function VisaWorkPermit({ view: tab, setView: setTab, onData }) {
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
-  const [tab, setTab] = useState("list");
   const [open, setOpen] = useState(null);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState("");
@@ -65,16 +61,14 @@ export default function VisaWorkPermit({ onBack }) {
   const [day, setDay] = useState(null);
   const [newBatch, setNewBatch] = useState(null);
   const [showAll, setShowAll] = useState(false);
-  const [selectedVideo, setSelectedVideo] = useState(null);
-  const [selectedDocument, setSelectedDocument] = useState(null);
 
   const load = useCallback(() => {
     fetch(API).then((r) => r.json()).then((d) => {
       if (!d.ok) throw new Error(d.error || "Could not load");
-      setData(d); setErr("");
+      setData(d); setErr(""); onData?.(d);
       setMonth((m) => m || d.today.slice(0, 7));
     }).catch((e) => setErr(`Could not load the visa list — ${e.message}`));
-  }, []);
+  }, [onData]);
   useEffect(() => { load(); }, [load]);
 
   const act = async (key, method, body) => {
@@ -139,7 +133,7 @@ export default function VisaWorkPermit({ onBack }) {
   }, [items, today]);
 
   usePaPageContext(data ? {
-    page: "Visa & Work Permit", tab,
+    page: "HR Compliance Hub · Visas, Permits & Expiry", tab,
     summary: `Visa & work permit, ${today}: ${items.length} foreign staff, quota ${data.quota?.usedTotal}/${data.quota?.cap} (10% rule). Alerts: ${alerts.slice(0, 8).map((a) => `${a.f.name_en}: ${a.text}`).join("; ") || "none"}.`,
   } : null);
   const askPa = () => {
@@ -162,40 +156,17 @@ export default function VisaWorkPermit({ onBack }) {
   ] : [];
 
   return (
-    <div className="fixed inset-0 bg-white flex flex-col z-[50] font-sans text-slate-900 overflow-hidden">
-      <div className="px-6 lg:px-8 py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
-        <div className="flex items-center gap-4">
-          <button onClick={handleBack} className="p-2 hover:bg-slate-50 rounded-full text-slate-400 hover:text-slate-600 border border-slate-100 shadow-sm"><ArrowLeft size={20} /></button>
-          <div>
-            <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase">Visa & Work Permit</h2>
-            <div className="text-xs text-slate-400">{COMPANY}</div>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <button onClick={() => setSelectedVideo("/assets/short-video-training/new-updated-vd/YHR.mp4")} className="p-2 hover:bg-slate-200 rounded-lg border border-slate-300 bg-white" title="Video Training"><Video size={18} className="text-blue-600" /></button>
-          <button onClick={() => setSelectedDocument("/assets/report-training/yhr-report.xlsx")} className="p-2 hover:bg-slate-200 rounded-lg border border-slate-300 bg-white" title="Report Training"><FileText size={18} className="text-blue-600" /></button>
-        </div>
-      </div>
-
-      {/* Same bar as Resign: pill tabs, settings and Ask HR PA on one row (wraps, never hides under the PA panel). */}
-      <div className="px-4 lg:px-6 py-2 border-b border-slate-100 bg-white shrink-0 flex flex-wrap items-center gap-2">
-        {[["list", `Foreigners (${items.length})`], ["cal", "Calendar"], ["batch", `Passport batches (${(data?.batches || []).filter((b) => b.status !== "returned").length})`], ["quota", "Quota & permits"]].map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} className={`px-3 py-1.5 rounded-lg text-sm font-bold ${tab === k ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100"}`}>{l}</button>
-        ))}
-        {data && (
-          <label className="ml-2 flex items-center gap-1.5 text-xs text-slate-500" title="Renewal submission date = visa expiry minus this">Submit
+    <div className="space-y-3 text-slate-900">
+      {data && (
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-1.5 text-xs text-slate-600" title="Renewal submission date = visa expiry minus this">Submit
             <select value={data.settings.submit_days_before} onChange={(e) => act("set", "PATCH", { settings: { submit_days_before: Number(e.target.value) } })} className={inputCls}>
               {[14, 21, 28, 35, 42].map((n) => <option key={n} value={n}>{n / 7} weeks</option>)}
             </select>before expiry
           </label>
-        )}
-        <div className="ml-auto flex items-center gap-2">
-          <button onClick={askPa} disabled={!data} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold border border-indigo-200 text-indigo-700 hover:bg-indigo-50"><Sparkles size={15} /> Ask HR PA</button>
+          <button onClick={askPa} className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"><Sparkles size={14} /> <span>Ask HR PA about visas</span></button>
         </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto bg-slate-50 px-4 lg:px-6 py-3">
-        <div className="space-y-3">
+      )}
         {err && <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 flex items-center gap-3">{err}<button onClick={() => { setErr(""); load(); }} className="ml-auto px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">Retry</button></div>}
         {!data && !err && <div className="text-center text-slate-400 text-sm py-10">Loading…</div>}
 
@@ -301,7 +272,7 @@ export default function VisaWorkPermit({ onBack }) {
                                     ))}
                                   </div>
                                   <div className="rounded-lg border border-slate-200 bg-white p-2 flex flex-wrap gap-1.5">
-                                    {f.visa.state !== "submitted" && <button disabled={!!busy} onClick={(e) => { e.stopPropagation(); act("sub", "POST", { action: "submit", employee_no: f.employee_no }); }} className="px-2 py-1 rounded bg-indigo-600 text-white text-[11px] font-bold">Mark renewal submitted</button>}
+                                    {f.visa.state !== "submitted" && <button disabled={!!busy} onClick={(e) => { e.stopPropagation(); act("sub", "POST", { action: "submit", employee_no: f.employee_no }); }} className="px-2 py-1 rounded bg-lime-600 text-white text-[11px] font-bold">Mark renewal submitted</button>}
                                     {[6, 12].map((m) => <button key={m} disabled={!!busy} onClick={(e) => { e.stopPropagation(); if (window.confirm(`Record a new ${m}-month EB extension for ${f.name_en}, from ${fmt(addDays(f.visa.to, 1))}?`)) act("ren", "POST", { action: "renew", employee_no: f.employee_no, months: m }); }} className="px-2 py-1 rounded border border-slate-300 text-[11px] font-bold hover:bg-slate-50">+ {m}-month extension</button>)}
                                     {!f.permit.next_year && <button disabled={!!busy} onClick={(e) => { e.stopPropagation(); act("wp", "POST", { action: "permit", employee_no: f.employee_no, year: Number(today.slice(0, 4)) + 1 }); }} className="px-2 py-1 rounded border border-emerald-300 text-emerald-700 text-[11px] font-bold hover:bg-emerald-50">Apply {Number(today.slice(0, 4)) + 1} work permit</button>}
                                   </div>
@@ -331,7 +302,7 @@ export default function VisaWorkPermit({ onBack }) {
           return (
             <div className="space-y-3">
               <Card title="Visa expiries by month" sub="dark = visas ending · light = renewals to submit (not yet submitted)">
-                <div className="grid grid-cols-12 gap-1">
+                <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1">
                   {strip.map((s) => (
                     <button key={s.key} onClick={() => { setMonth(s.key); setDay(null); }} className={`rounded-lg border px-1 py-1 text-center ${s.key === month ? "border-indigo-500 bg-indigo-50" : "border-slate-200 hover:bg-slate-50"}`}>
                       <div className="text-[10px] text-slate-500">{s.label}</div>
@@ -399,7 +370,7 @@ export default function VisaWorkPermit({ onBack }) {
                     <span className="ml-auto text-[11px] text-slate-400">{b.people.filter((p) => p.collected).length}/{b.people.length} collected</span>
                   </div>
                   {b.note && <div className="px-3 pt-1.5 text-[11px] text-slate-500">{b.note}</div>}
-                  <table className="w-full text-xs">
+                  <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-xs">
                     <thead className="bg-slate-50 text-[10px] uppercase text-slate-500"><tr><th className="text-left font-bold px-3 py-2">Person</th><th className="text-left px-2">Passport</th><th className="text-left px-2">Visa ends</th><th className="text-center px-2">Collected</th><th className="text-center px-2">Handed over</th><th className="text-center px-2">Returned</th><th className="text-left px-3">Holds it now</th></tr></thead>
                     <tbody>
                       {b.people.map((p) => {
@@ -418,7 +389,7 @@ export default function VisaWorkPermit({ onBack }) {
                         );
                       })}
                     </tbody>
-                  </table>
+                  </table></div>
                 </div>
               ))}
             </div>
@@ -430,7 +401,7 @@ export default function VisaWorkPermit({ onBack }) {
                     <div key={i} className="rounded-lg border border-slate-200 p-2 text-xs">
                       <div className="flex items-center"><b>Hand over {fmt(g.submit)}</b><span className="ml-auto text-[10px] text-slate-400">{g.people.length} passport{g.people.length === 1 ? "" : "s"}</span></div>
                       <div className="text-[11px] text-slate-500 my-1">{g.people.map((f) => `${f.name_en} (visa ${fmtShort(f.visa.to)})`).join(", ")}</div>
-                      <button onClick={() => setNewBatch({ collect_date: g.collect, submit_date: g.submit, employee_nos: g.people.map((f) => f.employee_no) })} className="px-2 py-1 rounded bg-indigo-600 text-white text-[11px] font-bold flex items-center gap-1"><Plus size={12} /> Create batch</button>
+                      <button onClick={() => setNewBatch({ collect_date: g.collect, submit_date: g.submit, employee_nos: g.people.map((f) => f.employee_no) })} className="px-2 py-1 rounded bg-lime-600 text-white text-[11px] font-bold flex items-center gap-1"><Plus size={12} /> Create batch</button>
                     </div>
                   ))}
                 </div>
@@ -485,7 +456,7 @@ export default function VisaWorkPermit({ onBack }) {
               </div>
               <div className="xl:col-span-2 rounded-xl border border-slate-200 bg-white">
                 <div className="px-3 py-2 border-b border-slate-100 text-xs font-black uppercase tracking-wide text-slate-600">Work permit / employment card status</div>
-                <table className="w-full text-xs">
+                <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-xs">
                   <thead className="bg-slate-50 text-[10px] uppercase text-slate-500"><tr><th className="text-left font-bold px-3 py-2">Person</th><th className="text-left px-2">Quota</th><th className="text-left px-2">{yr} card</th><th className="text-left px-2">Status</th><th className="text-left px-2">Ends</th><th className="text-left px-2">{yr + 1} renewal</th><th></th></tr></thead>
                   <tbody>
                     {[...items].sort((a, b) => (a.permit.state === b.permit.state ? 0 : a.permit.state === "applied" || a.permit.state === "missing" ? -1 : 1)).map((f) => (
@@ -500,14 +471,12 @@ export default function VisaWorkPermit({ onBack }) {
                       </tr>
                     ))}
                   </tbody>
-                </table>
-                <div className="px-3 py-2 text-[10px] text-slate-400">Employment cards run to 31 Dec each year; the FWCMS agent page reads this list (/api/hr-visas) to file renewals.</div>
+                </table></div>
+                <div className="px-3 py-2 text-[10px] text-slate-400">Employment cards run to 31 Dec each year. The FWCMS tasks read this list to file renewals.</div>
               </div>
             </div>
           );
         })()}
-        </div>
-      </div>
 
       {newBatch && (
         <div className="fixed inset-0 z-[300] bg-black/30 flex items-center justify-center p-4" onClick={() => setNewBatch(null)}>
@@ -525,13 +494,10 @@ export default function VisaWorkPermit({ onBack }) {
                 </label>
               ))}
             </div>
-            <button disabled={!!busy || !newBatch.employee_nos.length} onClick={async () => { const d = await act("nb", "POST", { action: "batch", ...newBatch }); if (d?.ok) { setNewBatch(null); setTab("batch"); } }} className="w-full py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold disabled:opacity-50">Create batch ({newBatch.employee_nos.length})</button>
+            <button disabled={!!busy || !newBatch.employee_nos.length} onClick={async () => { const d = await act("nb", "POST", { action: "batch", ...newBatch }); if (d?.ok) { setNewBatch(null); setTab("batch"); } }} className="w-full py-2 rounded-lg bg-lime-600 text-white text-sm font-bold disabled:opacity-50">Create batch ({newBatch.employee_nos.length})</button>
           </div>
         </div>
       )}
-
-      {selectedVideo && <VideoViewer videoPath={selectedVideo} onClose={() => setSelectedVideo(null)} />}
-      {selectedDocument && <DocumentViewer documentUrl={selectedDocument} onClose={() => setSelectedDocument(null)} />}
     </div>
   );
 }

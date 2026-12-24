@@ -1566,5 +1566,17 @@
  "Cả 5 mục",
  "Lahat ng 5 punto",
  "Semua 5 bahagian"
-]
+],
+"Visas, Permits & Expiry": ["ទិដ្ឋាការ ប័ណ្ណការងារ និងការផុតសុពលភាព", "签证、工作证与到期", "Thị thực, giấy phép và hết hạn", "Visa, Permit at Expiry", "Visa, Permit & Tamat Tempoh"],
+"Expiry list": ["បញ្ជីផុតសុពលភាព", "到期列表", "Danh sách hết hạn", "Listahan ng expiry", "Senarai tamat tempoh"],
+"5. Expiry list": ["៥. បញ្ជីផុតសុពលភាព", "5. 到期列表", "5. Danh sách hết hạn", "5. Listahan ng expiry", "5. Senarai tamat tempoh"],
+"Visa calendar": ["ប្រតិទិនទិដ្ឋាការ", "签证日历", "Lịch thị thực", "Kalendaryo ng visa", "Kalendar visa"],
+"Passport batches": ["បាច់លិខិតឆ្លងដែន", "护照批次", "Lô hộ chiếu", "Mga batch ng pasaporte", "Kelompok pasport"],
+"Quota & permits": ["កូតា និងប័ណ្ណការងារ", "配额与工作证", "Hạn ngạch và giấy phép", "Quota at mga permit", "Kuota & permit"],
+"Ask HR PA about visas": ["សួរ HR PA អំពីទិដ្ឋាការ", "向 HR PA 询问签证", "Hỏi HR PA về thị thực", "Itanong sa HR PA ang visa", "Tanya HR PA tentang visa"],
+"Passport and visa details are for authorised HR only.": ["ព័ត៌មានលិខិតឆ្លងដែន និងទិដ្ឋាការ សម្រាប់តែ HR ដែលមានសិទ្ធិប៉ុណ្ណោះ។", "护照和签证信息仅限授权人事查看。", "Chi tiết hộ chiếu và thị thực chỉ dành cho nhân sự được ủy quyền.", "Para lamang sa awtorisadong HR ang detalye ng pasaporte at visa.", "Butiran pasport dan visa hanya untuk HR yang diberi kuasa."],
+"Change the dates in Foreign staff": ["កែថ្ងៃនៅ «បុគ្គលិកបរទេស»", "在“外籍员工”中修改日期", "Đổi ngày trong Nhân viên nước ngoài", "Baguhin ang mga petsa sa Dayuhang staff", "Tukar tarikh di Kakitangan asing"],
+"Foreigners · HR Compliance Hub": ["ជនបរទេស · មជ្ឈមណ្ឌលអនុលោមភាព HR", "外籍人员 · 人事合规中心", "Người nước ngoài · Trung tâm tuân thủ HR", "Mga dayuhan · HR Compliance Hub", "Warga asing · Hab Pematuhan HR"],
+"Employment cards run to 31 Dec each year. The FWCMS tasks read this list to file renewals.": ["ប័ណ្ណការងារមានសុពលភាពដល់ថ្ងៃទី ៣១ ធ្នូ រៀងរាល់ឆ្នាំ។ កិច្ចការ FWCMS អានបញ្ជីនេះដើម្បីដាក់បន្តសុពលភាព។", "工作证每年有效至 12 月 31 日。FWCMS 任务读取此列表办理续期。", "Thẻ lao động có hạn đến 31/12 hằng năm. Công việc FWCMS đọc danh sách này để nộp gia hạn.", "Hanggang 31 Dis bawat taon ang employment card. Binabasa ng mga gawain ng FWCMS ang listahang ito para sa renewal.", "Kad pekerjaan sah hingga 31 Dis setiap tahun. Tugasan FWCMS membaca senarai ini untuk pembaharuan."],
+"This page is a prototype. The legal documents are real public documents. The deadlines, visas, permits and expiry dates are sample data with made-up names, not official deadlines.": ["ទំព័រនេះជាគំរូសាកល្បង។ ឯកសារច្បាប់ជាឯកសារសាធារណៈពិត។ កាលកំណត់ ទិដ្ឋាការ ប័ណ្ណការងារ និងថ្ងៃផុតសុពលភាព ជាទិន្នន័យគំរូដែលប្រើឈ្មោះប្រឌិត មិនមែនជាកាលកំណត់ផ្លូវការទេ។", "本页面为原型。法律文件是真实的公开文件。截止日期、签证、工作证和到期日为示例数据，使用虚构姓名，并非官方截止日期。", "Trang này là bản thử nghiệm. Các văn bản pháp lý là tài liệu công khai có thật. Hạn chót, thị thực, giấy phép và ngày hết hạn là dữ liệu mẫu với tên không có thật, không phải hạn chót chính thức.", "Prototype ang pahinang ito. Totoong pampublikong dokumento ang mga legal na dokumento. Sample na datos na may gawa-gawang pangalan ang mga deadline, visa, permit at petsa ng expiry, hindi opisyal na deadline.", "Halaman ini ialah prototaip. Dokumen undang-undang ialah dokumen awam yang sebenar. Tarikh akhir, visa, permit dan tarikh tamat ialah data contoh dengan nama rekaan, bukan tarikh akhir rasmi."]
 }

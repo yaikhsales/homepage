@@ -36,7 +36,7 @@ const OPEN = ["Not started", "Preparing", "Rejected"];
 const DEPTS = ["Cutting", "Sewing", "Finishing", "QC", "Warehouse", "Shipping", "Maintenance", "Office"];
 const norm = (s) => String(s || "").normalize("NFC").replace(/\u200b/g, "").toLowerCase();
 
-/** Dates HR keeps on the Visa and Work Permit page and in the contracts. They are read from there, never typed again here. */
+/** Dates HR keeps in point 5 of the hub (Foreign staff) and in the contracts. They are read from there, never typed again here. */
 const DATES = { passport: { km: "លិខិតឆ្លងដែន", en: "Passport" }, visa: { km: "ទិដ្ឋាការ", en: "Visa" }, work_permit: { km: "ប័ណ្ណការងារ", en: "Work permit" }, contract: { km: "កិច្ចសន្យាការងារ", en: "Contract" } };
 
 const Status = ({ s }) => <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-bold whitespace-nowrap ${ST[s] || ST["Not started"]}`}>{s}</span>;
@@ -511,7 +511,7 @@ function EmployeeProfile({ no, menu, data, taskBy, showKm, setToast, setOpen, re
           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">{[["Employee number", x.no], ["Position", x.position], ["Department", x.section], ["Line", x.line], ["Nationality", x.nationality], ["Start date", fmt(x.hire_date)]].map(([l, v]) => <div key={l}><dt className="text-xs font-bold text-slate-500">{l}</dt><dd className="text-slate-800" data-no-i18n>{v || "—"}</dd></div>)}</dl>
           {!!p.dates.length && <div><Head>Expiry dates</Head>
             <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">{p.dates.map((y) => <div key={y.kind}><dt><Name x={DATES[y.kind]} showKm={showKm} /></dt><dd className={y.on < data.today ? "text-rose-700 font-bold" : "text-slate-800"} data-no-i18n>{fmt(y.on)}</dd></div>)}</dl>
-            <a href="/experience/dashboard/visa-work-permit" className="inline-flex items-center gap-1 mt-2 text-xs font-bold text-lime-700 hover:underline"><ChevronRight size={12} /> <span>Change the dates in Visa and Work Permit</span></a></div>}
+            <a href="/experience/dashboard/hr-compliance-hub?part=expiry&view=staff" className="inline-flex items-center gap-1 mt-2 text-xs font-bold text-lime-700 hover:underline"><ChevronRight size={12} /> <span>Change the dates in Foreign staff</span></a></div>}
           <div><Head>Documents</Head><div className="grid grid-cols-1 lg:grid-cols-2 gap-2">{docs.map(([k, d]) => <div key={k} className="rounded-lg border border-slate-200 p-2.5"><Name x={d} showKm={showKm} /><DocLine row={p.files.find((f) => f.doc === k)} until={d.from ? p.dates.find((y) => y.kind === d.from)?.on || null : undefined} today={data.today} ready optional={false} onUpload={() => setUp({ doc: k, employee: no })} onView={setView} setToast={setToast} /></div>)}</div></div>
           <div><Head>Tasks for this employee</Head>{mine.length ? <div className="space-y-1.5">{mine.map((r) => <button key={r.id} onClick={() => setOpen({ task: r.task, record: r.id })} className="w-full text-left rounded-lg border border-slate-200 px-3 py-2 hover:bg-slate-50 flex items-center gap-2"><Users size={14} className="text-slate-400" /><div className="flex-1 min-w-0"><Name x={taskBy[r.task]} showKm={showKm} /></div><Status s={r.status} /></button>)}</div> : <p className="text-sm text-slate-500">No tasks yet.</p>}</div>
         </>}
