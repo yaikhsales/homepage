@@ -9,6 +9,7 @@ import { ceProd, ceTotalSmv, balance } from "./Production";
 import { ceMachine, ceWorkerName } from "./Machine";
 import { usePaPageContext } from "../../chatbot/page-context";
 import { Sketch } from "../sketches";
+import { gradeOps, GRADE_TONE, StationChart } from "./Present";
 
 // ---------------------------------------------------------------------------------------------------
 // the shared demo world
@@ -84,28 +85,50 @@ const Lines = ({ series, xs, height = 170, max, min = 0, unit = "" }) => {
 // GARMENT ANALYSIS — SMV by part, section and machine for every style
 export const GarmentAnalysisV2 = () => {
   usePaPageContext({ page: "Garment Analysis" });
-  const { prod } = world();
+  const { prod, lines } = world();
   const [id, setId] = useState(prod.styles[0].fsn);
   const st = prod.styles.find((s) => s.fsn === id), ops = opsOf(st), t = ceTotalSmv(ops);
   const group = (k) => Object.entries(ops.reduce((a, o) => ({ ...a, [o[k]]: (a[o[k]] || 0) + o.smv }), {})).sort((a, b) => b[1] - a[1]);
   const parts = group("part"), secs = group("section"), mcs = group("mc");
-  const cx = Math.min(10, (ops.length / 13) * 5 + (t / 6) * 5);
+  // the line build: the style's line (else a 28-operator line) balanced at takt = total SMV ÷ operators
+  const line = lines.find((l) => l.style === st.fsn), opers = line ? line.opers : 28, eff = EFF_T / 100;
+  const takt = t / opers, stations = balance(ops, takt), loads = stations.map((s) => s.load).sort((a, b) => b - a), heavy = loads[0];
+  const bal = (t / (stations.length * heavy)) * 100, outH = (60 / heavy) * eff, perDay = Math.floor((opers * MIN_DAY * eff) / t);
+  const hs = stations.find((s) => s.load === heavy), fixH = (60 / Math.max(loads[1] || 0, heavy / 2)) * eff;
+  const grade = gradeOps(ops), gc = ["A", "B", "C", "D"].map((g) => [g, ops.filter((o) => grade.get(o) === g).length]);
+  const top = [...stations].sort((a, b) => b.load - a.load).slice(0, 5);
+  const gradeOfSt = (s) => grade.get(ops.find((o) => s.ops[0].startsWith(o.code))) || "C";
+  const row = (k, v, color, label) => h("div", { key: k, className: "mb-2" }, h("div", { className: "flex justify-between text-[12px]" }, h("span", null, label || k), h("b", { className: "tabular-nums" }, fmt(v, 2) + " · " + fmt((v / t) * 100, 0) + "%")),
+    h("div", { className: "h-2 rounded bg-gray-100" }, h("div", { className: "h-2 rounded", style: { width: (v / t) * 100 + "%", background: color } })));
   return h(Shell, { km: "ការវិភាគសម្លៀកបំពាក់", title: "Garment Analysis" },
-    h(Head, { km: "ការវិភាគ SMV តាមផ្នែកសម្លៀកបំពាក់", title: "Garment Analysis", sub: "Where the minutes go in each garment — by part, by section and by machine — from the style's latest operation version.",
-      right: h(Select, { value: id, onChange: setId, options: prod.styles.map((s) => ({ value: s.fsn, label: s.fsn + " · " + s.garment + " · " + s.status })) }) }),
-    h(Kpis, { items: [["Total SMV", fmt(t, 3), "blue", "minutes / piece"], ["Operations", ops.length], ["Pieces / hour @100%", fmt(60 / t, 1), null, "one operator"], ["Complexity", fmt(cx, 1) + " / 10", cx > 7 ? "red" : cx > 5 ? "amber" : "green"]] }),
-    h("div", { className: "grid md:grid-cols-[220px_1fr] gap-3 mb-3" },
-      h(Card, { title: st.fsn, sub: st.buyer + " · " + st.bsn }, h("div", { className: "flex justify-center" }, h(Sketch, { text: st.garment, size: 150, card: false, label: false })),
-        h("div", { className: "mt-2 text-[11.5px] text-gray-600 space-y-0.5" }, h("div", null, st.fabric + " · " + st.comp), h("div", null, st.weight + " · " + st.sizes + " · " + st.colors + " colours"), h("div", null, st.qty.toLocaleString() + " pcs · " + st.po))),
-      h(Card, { title: "SMV by garment part", sub: "minutes per piece" }, h(Bars, { bars: parts.map(([k, v]) => ({ label: k, v, tone: "#2563eb" })), fmtV: (v) => fmt(v, 2) }))),
-    h("div", { className: "grid md:grid-cols-2 gap-3 mb-3" },
-      h(Card, { title: "By section" }, secs.map(([k, v]) => h("div", { key: k, className: "mb-2" }, h("div", { className: "flex justify-between text-[12px]" }, h("span", null, k), h("b", { className: "tabular-nums" }, fmt(v, 3) + " · " + fmt((v / t) * 100, 0) + "%")),
-        h("div", { className: "h-2 rounded bg-gray-100" }, h("div", { className: "h-2 rounded bg-emerald-500", style: { width: (v / t) * 100 + "%" } }))))),
-      h(Card, { title: "By machine" }, mcs.map(([k, v]) => h("div", { key: k, className: "mb-2" }, h("div", { className: "flex justify-between text-[12px]" }, h("span", null, MC_NAME[k] || k), h("b", { className: "tabular-nums" }, fmt(v, 3) + " · " + fmt((v / t) * 100, 0) + "%")),
-        h("div", { className: "h-2 rounded bg-gray-100" }, h("div", { className: "h-2 rounded bg-orange-500", style: { width: (v / t) * 100 + "%" } })))))),
-    h(Card, { title: "Operations", pad: false, right: h(Btn, { small: true, onClick: () => csv(st.fsn + "-garment-analysis.csv", [["Seq", "Code", "Operation", "Part", "Section", "Machine", "SMV"], ...ops.map((o) => [o.seq, o.code, o.op, o.part, o.section, o.machine, o.smv])]) }, "Export CSV") },
+    h(Head, { km: "ការវិភាគ SMV តាមផ្នែកសម្លៀកបំពាក់", title: "Garment Analysis", sub: "Where the minutes go in the garment, and how the line is built to sew it.",
+      right: h("div", { className: "flex flex-wrap items-center gap-2" }, h(Select, { value: id, onChange: setId, options: prod.styles.map((s) => ({ value: s.fsn, label: s.fsn + " · " + s.garment + " · " + s.status })) }), h(Btn, { onClick: () => window.print() }, "Print / PDF")) }),
+    h("div", { className: "grid gap-3 mb-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]" },
+      h(Card, { title: st.fsn, sub: st.buyer + " · " + st.bsn }, h("div", { className: "flex justify-center" }, h(Sketch, { text: st.garment, size: 230, card: false, label: false })),
+        h("div", { className: "mt-2 text-[12px] text-gray-600" }, st.garment + " · " + st.fabric + " · " + st.comp + " · " + st.weight + " · " + st.qty.toLocaleString() + " pcs" + (line ? " · " + line.name : ""))),
+      h("div", { className: "grid grid-cols-2 md:grid-cols-3 gap-2 content-start" }, [["Total SAM", fmt(t, 2), "text-blue-700", "min / piece"], ["Operations", ops.length, "", "on " + stations.length + " stations"], ["Target", perDay.toLocaleString(), "", "pcs / day · " + opers + " operators"],
+        ["Bottleneck station", fmt(heavy * 60, 1) + " s", "text-orange-700", "S" + hs.n + " · " + (hs.names[0] || "")], ["Line balance", fmt(bal, 0) + "%", pctTone(bal), fmt(100 - bal, 0) + "% imbalance"], ["Expected output", fmt(outH, 0), "text-emerald-700", "pcs / hour"]].map(([l, v, tone, sub]) =>
+        h("div", { key: l, className: "rounded-xl border border-gray-200 bg-white px-3 py-2.5" }, h("div", { className: "text-[10.5px] font-semibold uppercase tracking-wide text-gray-500" }, l), h("div", { className: "text-[24px] font-extrabold tabular-nums " + (tone || "text-gray-900") }, v), h("div", { className: "text-[11px] text-gray-500 truncate" }, sub))))),
+    h("div", { className: "grid gap-3 mb-3 md:grid-cols-2 xl:grid-cols-4" },
+      h(Card, { title: "SAM by garment part" }, parts.map(([k, v]) => row(k, v, "#2563eb"))),
+      h(Card, { title: "SAM by section" }, secs.map(([k, v]) => row(k, v, "#db2777"))),
+      h(Card, { title: "SAM by machine type" }, mcs.map(([k, v]) => row(k, v, "#ea580c", MC_NAME[k] || k))),
+      h(Card, { title: "Skill grade mix", sub: "A = the hardest operations" },
+        h("div", { className: "flex h-7 overflow-hidden rounded-lg text-[11px] font-semibold text-white" }, gc.filter(([, n]) => n).map(([g, n]) => h("div", { key: g, className: "flex items-center justify-center", style: { width: (n / ops.length) * 100 + "%", background: GRADE_TONE[g] } }, g + " " + n))),
+        h("p", { className: "mt-3 text-[12px] text-gray-700" }, gc[0][1] + " of " + ops.length + " operations need a grade A operator: plan them first."),
+        h("p", { className: "mt-1 text-[12px] text-gray-500" }, "Fabric: " + st.fabric + " · " + st.comp))),
+    h(Card, { title: "Machine layout · seconds per station", sub: (line ? line.name : "A 28-operator line") + " · takt = total SAM ÷ operators", className: "mb-3",
+      right: h("div", { className: "flex flex-wrap gap-3 text-[11px] text-gray-600" }, [["#059669", "balanced"], ["#f59e0b", "heavy"], ["#dc2626", "bottleneck"]].map(([c, l]) => h("span", { key: l, className: "inline-flex items-center gap-1" }, h("span", { className: "w-2.5 h-2.5 rounded-sm", style: { background: c } }), l))) },
+      h(StationChart, { stations, takt }),
+      h("p", { className: "mt-2 rounded-lg bg-orange-50 px-3 py-2 text-[12px] text-orange-800" }, "Station " + hs.n + " (" + (hs.names[0] || "") + ", " + fmt(heavy * 60, 1) + " s) sets the pace at " + fmt(outH, 0) + " pcs/h. One more operator there lifts the line to about " + fmt(fixH, 0) + " pcs/h.")),
+    h(Card, { title: "Heaviest stations · who sews them", pad: false, className: "mb-3" },
+      h(Table, { dense: true, rows: top.map((s) => ({ ...s, id: s.n })), cols: [{ key: "n", label: "Station", render: (s) => "S" + s.n }, { key: "names", label: "Operation", render: (s) => [...new Set(s.names)].join(", ") }, { key: "mc", label: "Machine" },
+        { key: "load", label: "Time (s)", right: true, render: (s) => h("b", { className: s.load === heavy ? "text-red-700" : "" }, fmt(s.load * 60, 1)) }, { key: "pph", label: "Target pcs/h", right: true, render: (s) => fmt(60 / s.load, 0) },
+        { key: "worker", label: "Operator" }, { key: "eff", label: "Efficiency", right: true, render: (s) => { const e = rnd(st.fsn + "e" + s.n, 55, 135); return h("b", { className: e >= 85 ? "text-emerald-700" : "text-amber-700" }, fmt(e, 0) + "%"); } },
+        { key: "g", label: "Grade", render: (s) => { const g = gradeOfSt(s); return h("span", { className: "rounded px-1.5 py-0.5 text-[11px] font-bold text-white", style: { background: GRADE_TONE[g] } }, g); } }] })),
+    h(Card, { title: "Operations", pad: false, right: h(Btn, { small: true, onClick: () => csv(st.fsn + "-garment-analysis.csv", [["Seq", "Code", "Operation", "Part", "Section", "Machine", "SMV", "Grade"], ...ops.map((o) => [o.seq, o.code, o.op, o.part, o.section, o.machine, o.smv, grade.get(o)])]) }, "Export CSV") },
       h(Table, { dense: true, rows: ops, cols: [{ key: "seq", label: "#" }, { key: "code", label: "Code", render: (o) => h("b", { className: "text-blue-700" }, o.code) }, { key: "op", label: "Operation" }, { key: "part", label: "Part" }, { key: "section", label: "Section" }, { key: "machine", label: "Machine" },
-        { key: "smv", label: "SMV", right: true, render: (o) => fmt(o.smv, 3) }, { key: "p", label: "% of garment", right: true, render: (o) => fmt((o.smv / t) * 100, 1) + "%" }] })));
+        { key: "smv", label: "SMV", right: true, render: (o) => fmt(o.smv, 3) }, { key: "g", label: "Grade", render: (o) => h("b", { style: { color: GRADE_TONE[grade.get(o)] } }, grade.get(o)) }, { key: "p", label: "% of garment", right: true, render: (o) => fmt((o.smv / t) * 100, 1) + "%" }] })));
 };
 
 // ===================================================================================================

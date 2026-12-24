@@ -8,6 +8,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import { usePaPageContext } from "../../chatbot/page-context";
 import { h, Shell, Chip, Card, Btn, Input, Select, Table, Modal, useToast, ST_OPS, OPERATORS, IE_TEAM, rnd, fmt, daysAgo, today } from "./kit";
+import { StyleSheet, samOf, SecChip } from "./Present";
 
 const CE = "/dashboard/ce";
 const BUYERS = ["ALPHA SPORT (demo)", "BLUE OAK WEAR (demo)", "CITY BASICS (demo)", "NORTH TRAIL (demo)"];
@@ -78,7 +79,10 @@ const StyleList = () => {
       { key: "fsn", label: "Factory Style", render: (r) => h("b", { className: "text-blue-700" }, r.fsn) }, { key: "buyer", label: "Buyer / Style No.", render: (r) => h("div", null, r.buyer, h("div", { className: "text-[11px] text-gray-500" }, r.bsn)) },
       { key: "po", label: "PO" }, { key: "garment", label: "Garment", render: (r) => h("div", null, r.garment, h("div", { className: "text-[11px] text-gray-500" }, r.fabric + " · " + r.weight)) },
       { key: "qty", label: "Qty", right: true, render: (r) => r.qty.toLocaleString() }, { key: "colors", label: "Colorways", right: true },
-      { key: "v", label: "Op versions", render: (r) => { const last = r.versions[r.versions.length - 1]; return h("span", { className: "text-[12px]" }, "v" + last.v + " · " + last.ops.length + " ops · " + fmt(totalSmv(last.ops), 2) + " SMV"); } },
+      { key: "v", label: "Op versions", render: (r) => { const last = r.versions[r.versions.length - 1]; return h("span", { className: "text-[12px]" }, "v" + last.v + " · " + last.ops.length + " ops"); } },
+      { key: "gsd", label: "GSD SAM", right: true, render: (r) => { const t = totalSmv(r.versions[r.versions.length - 1].ops); return t ? h("b", { className: "text-blue-700" }, fmt(t, 2)) : "—"; } },
+      { key: "tg", label: "Target SAM", right: true, render: (r) => { const t = totalSmv(r.versions[r.versions.length - 1].ops); return t ? fmt(samOf(r, t).target, 2) : "—"; } },
+      { key: "qu", label: "Quote SAM", right: true, render: (r) => { const t = totalSmv(r.versions[r.versions.length - 1].ops); return t ? fmt(samOf(r, t).quote, 2) : "—"; } },
       { key: "status", label: "Status", render: (r) => h(Chip, { tone: STATUS_TONE[r.status] }, r.status) },
     ] })),
     h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Training demo — TEST FACTORY CO LTD; buyers and styles are invented. Approving an operation version creates its Operation Breakdown."),
@@ -126,7 +130,9 @@ const StyleDetail = ({ id }) => {
     h("div", { className: "flex flex-wrap items-start justify-between gap-2 mb-3" },
       h("div", null, h("div", { className: "text-[11px] text-gray-500" }, h("a", { onClick: () => navigate(CE + "/product-development"), className: "cursor-pointer hover:underline" }, "Product Development"), " / " + s.fsn),
         h("h1", { className: "text-[22px] font-extrabold" }, s.fsn + " · " + s.garment), h("div", { className: "flex gap-2 mt-1" }, h(Chip, { tone: STATUS_TONE[s.status] }, s.status), h("span", { className: "text-[12px] text-gray-500" }, s.buyer + " · " + s.bsn))),
-      s.status === "Approved" && h(Btn, { tone: "green", onClick: () => navigate(CE + "/operation-breakdown/" + (st.breakdowns.find((b) => b.style === s.fsn) || {}).id) }, "Open Operation Breakdown →")),
+      h("div", { className: "flex flex-wrap gap-2" }, h(Btn, { onClick: () => window.print() }, "Print / PDF"),
+        s.status === "Approved" && h(Btn, { tone: "green", onClick: () => navigate(CE + "/operation-breakdown/" + (st.breakdowns.find((b) => b.style === s.fsn) || {}).id) }, "Open Operation Breakdown →"))),
+    h(StyleSheet, { s, ops: ver.ops }),
     h("div", { className: "grid gap-3 lg:grid-cols-[300px_minmax(0,1fr)]" },
       h(Card, { title: "Style info" }, h("dl", { className: "text-[12.5px] space-y-1.5" }, info.map(([l, v]) => h("div", { key: l, className: "flex justify-between gap-2 border-b border-gray-50 pb-1" }, h("dt", { className: "text-gray-500" }, l), h("dd", { className: "font-semibold text-right" }, v)))),
         h("div", { className: "mt-3 rounded-lg bg-gray-50 p-2 text-[12px]" }, h("div", { className: "font-semibold text-gray-600 mb-0.5" }, "PD Details"), s.notes || "—")),
@@ -136,7 +142,8 @@ const StyleDetail = ({ id }) => {
           h("span", null, "Target @100% ", h("b", null, tot ? Math.round(60 / tot) + " pcs/h per operator" : "—"))),
         h(Table, { dense: true, rows: ver.ops, empty: "No operations yet — add them from the Standard Time Library below.", cols: [
           { key: "seq", label: "#" }, { key: "code", label: "Op Code", render: (r) => h("span", { className: "font-mono text-[11.5px] font-bold text-blue-700" }, r.code) }, { key: "op", label: "Operation", render: (r) => r.op + " - " + r.part },
-          { key: "section", label: "Section" }, { key: "machine", label: "Machine" }, { key: "smv", label: "SMV", right: true, render: (r) => fmt(r.smv, 3) },
+          { key: "section", label: "Section", render: (r) => h(SecChip, { s: r.section }) }, { key: "machine", label: "Machine" }, { key: "smv", label: "SMV", right: true, render: (r) => fmt(r.smv, 3) },
+          { key: "sec", label: "GSD sec", right: true, render: (r) => fmt(r.smv * 60, 1) }, { key: "pph", label: "Pcs/h", right: true, render: (r) => fmt(60 / r.smv, 0) },
           { key: "x", label: "", render: (r) => (editable ? h("button", { onClick: () => setOps(ver.ops.filter((o) => o !== r)), className: "text-red-500 text-[12px]" }, "Remove") : null) },
         ] }),
         editable ? h("div", { className: "mt-3 flex flex-wrap items-center gap-2" },

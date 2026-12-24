@@ -4,6 +4,41 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+SAM ladder · minutes per piece|ជណ្ដើរ SAM · នាទីក្នុងមួយដុំ|SAM 阶梯 · 每件分钟|Thang SAM · phút mỗi sản phẩm|SAM ladder · minuto bawat piraso|Tangga SAM · minit setiap helai
+From the engineered time to the buyer's quote|ពីពេលវេលាវិស្វកម្ម ដល់តម្លៃសម្រង់របស់អ្នកទិញ|从工程工时到客户报价|Từ thời gian kỹ thuật đến báo giá của khách|Mula sa engineered time hanggang sa quote ng buyer|Dari masa kejuruteraan ke sebut harga pembeli
+GSD · engineered|GSD · វិស្វកម្ម|GSD · 工程|GSD · kỹ thuật|GSD · engineered|GSD · kejuruteraan
+Production · measured|ផលិតកម្ម · បានវាស់|生产 · 实测|Sản xuất · đo thực tế|Produksyon · sinukat|Pengeluaran · diukur
+Target · line|គោលដៅ · ខ្សែ|目标 · 产线|Mục tiêu · chuyền|Target · linya|Sasaran · talian
+Quote · buyer|សម្រង់តម្លៃ · អ្នកទិញ|报价 · 客户|Báo giá · khách hàng|Quote · buyer|Sebut harga · pembeli
+Production|ផលិតកម្ម|生产|Sản xuất|Produksyon|Pengeluaran
+Quote|សម្រង់តម្លៃ|报价|Báo giá|Quote|Sebut harga
+Price per piece · USD|តម្លៃក្នុងមួយដុំ · USD|每件价格 · 美元|Giá mỗi sản phẩm · USD|Presyo bawat piraso · USD|Harga setiap helai · USD
+QU total price|តម្លៃសរុប QU|QU 总价|Tổng giá QU|QU kabuuang presyo|Jumlah harga QU
+Expense price|តម្លៃចំណាយ|费用价格|Giá chi phí|Presyo ng gastos|Harga perbelanjaan
+Target price / sec|តម្លៃគោលដៅ / វិនាទី|目标单价 / 秒|Giá mục tiêu / giây|Target na presyo / seg|Harga sasaran / saat
+Wash price|តម្លៃបោក|水洗价格|Giá giặt|Presyo ng laba|Harga basuhan
+Labour at target|កម្លាំងពលកម្មតាមគោលដៅ|目标人工|Nhân công theo mục tiêu|Labor sa target|Buruh pada sasaran
+Margin vs target|ចំណេញធៀបនឹងគោលដៅ|对比目标的利润|Biên lợi nhuận so với mục tiêu|Margin vs target|Margin berbanding sasaran
+Learning curve · first week on the line|ខ្សែកោងរៀនសូត្រ · សប្ដាហ៍ដំបូងលើខ្សែ|学习曲线 · 上线第一周|Đường cong học tập · tuần đầu trên chuyền|Learning curve · unang linggo sa linya|Lengkung pembelajaran · minggu pertama di talian
+Print / PDF|បោះពុម្ព / PDF|打印 / PDF|In / PDF|I-print / PDF|Cetak / PDF
+Target SAM|SAM គោលដៅ|目标 SAM|SAM mục tiêu|Target SAM|SAM sasaran
+Quote SAM|SAM សម្រង់តម្លៃ|报价 SAM|SAM báo giá|Quote SAM|SAM sebut harga
+GSD sec|GSD វិនាទី|GSD 秒|GSD giây|GSD seg|GSD saat
+SAM by garment part|SAM តាមផ្នែកសម្លៀកបំពាក់|按成衣部位的 SAM|SAM theo bộ phận sản phẩm|SAM ayon sa bahagi ng damit|SAM mengikut bahagian pakaian
+SAM by section|SAM តាមផ្នែកការងារ|按工段的 SAM|SAM theo công đoạn|SAM ayon sa seksyon|SAM mengikut seksyen
+SAM by machine type|SAM តាមប្រភេទម៉ាស៊ីន|按机器类型的 SAM|SAM theo loại máy|SAM ayon sa uri ng makina|SAM mengikut jenis mesin
+Skill grade mix|ការលាយកម្រិតជំនាញ|技能等级组合|Cơ cấu bậc tay nghề|Halo ng skill grade|Campuran gred kemahiran
+A = the hardest operations|A = ប្រតិបត្តិការពិបាកបំផុត|A = 最难的工序|A = công đoạn khó nhất|A = pinakamahirap na operasyon|A = operasi paling sukar
+Machine layout · seconds per station|ប្លង់ម៉ាស៊ីន · វិនាទីក្នុងមួយស្ថានីយ|机器排位 · 每工位秒数|Bố trí máy · giây mỗi trạm|Machine layout · segundo bawat istasyon|Susun atur mesin · saat setiap stesen
+balanced|មានតុល្យភាព|平衡|cân bằng|balanse|seimbang
+heavy|ធ្ងន់|偏重|nặng|mabigat|berat
+bottleneck|ចំណុចកកស្ទះ|瓶颈|điểm nghẽn|bottleneck|kesesakan
+Heaviest stations · who sews them|ស្ថានីយធ្ងន់បំផុត · អ្នកដេរ|最重工位 · 由谁缝制|Trạm nặng nhất · ai may|Pinakamabigat na istasyon · sino ang nagtatahi|Stesen paling berat · siapa menjahit
+Target pcs/h|គោលដៅ ដុំ/ម៉ោង|目标 件/时|Mục tiêu sp/giờ|Target pcs/h|Sasaran helai/j
+Expected output|ទិន្នផលរំពឹងទុក|预计产量|Sản lượng dự kiến|Inaasahang output|Output dijangka
+Where the minutes go in the garment, and how the line is built to sew it.|នាទីទៅណាខ្លះក្នុងសម្លៀកបំពាក់ និងរបៀបរៀបចំខ្សែដើម្បីដេរវា។|成衣的分钟花在哪里，以及产线如何搭建来缝制它。|Số phút nằm ở đâu trong sản phẩm, và chuyền được bố trí để may nó ra sao.|Saan napupunta ang mga minuto sa damit, at paano binuo ang linya para tahiin ito.|Ke mana minit pergi dalam pakaian, dan bagaimana talian dibina untuk menjahitnya.
+min / piece|នាទី / ដុំ|分钟 / 件|phút / sản phẩm|minuto / piraso|minit / helai
+pcs / hour|ដុំ / ម៉ោង|件 / 小时|sp / giờ|pcs / oras|helai / jam
 Manual time study|ការសិក្សាពេលវេលាដោយដៃ|人工工时测定|Bấm giờ thủ công|Manual na time study|Kajian masa manual
 Cycles found|វដ្តដែលរកឃើញ|找到的周期|Chu kỳ tìm thấy|Mga cycle na nakita|Kitaran ditemui
 Avg cycle|វដ្តមធ្យម|平均周期|Chu kỳ TB|Avg cycle|Purata kitaran
