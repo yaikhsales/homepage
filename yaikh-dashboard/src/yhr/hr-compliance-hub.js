@@ -244,7 +244,7 @@ export default function HrComplianceHub({ onBack }) {
                 <h1 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight">HR Compliance Hub</h1>
                 <span className="inline-flex items-center px-2 py-0.5 rounded-md border-2 border-dashed border-amber-400 bg-amber-50 text-amber-700 text-xs font-black uppercase tracking-wide">Sample data</span>
               </div>
-              {showKm && <div className="text-sm text-slate-500" lang="km">មជ្ឈមណ្ឌលអនុលោមភាពធនធានមនុស្ស</div>}
+              {showKm && <div className="hidden text-sm text-slate-500 sm:block" lang="km">មជ្ឈមណ្ឌលអនុលោមភាពធនធានមនុស្ស</div>}
               <p className="hidden sm:block text-sm text-slate-600 mt-1">Ministry systems, legal documents and deadlines in one place.</p>
             </div>
           </div>
@@ -336,9 +336,9 @@ function Overview({ show, showKm, tasks, docs, deadlines, expiries, today, ready
         {showKm && <span className="block truncate text-xs leading-tight text-slate-500 sm:text-sm" lang="km" data-no-i18n>{km}</span>}</span>
     </span>); };
   return (
-    <div className="grid gap-3 md:grid-cols-2" data-hch-overview>
-      <section className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm md:col-span-2 md:flex md:items-center md:gap-4">
-        <button onClick={() => show("links")} className="mb-2.5 text-left md:mb-0 md:shrink-0"><Head i={0} /></button>
+    <div className="grid gap-2 sm:gap-3 md:grid-cols-2" data-hch-overview>
+      <section className="rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm sm:p-3 md:col-span-2 md:flex md:items-center md:gap-4">
+        <button onClick={() => show("links")} className="mb-2 text-left md:mb-0 md:shrink-0"><Head i={0} /></button>
         <div className="grid flex-1 grid-cols-3 gap-2 sm:gap-3">
           {MINISTRY_LINKS.map((m) => { const Icon = m.icon; return (
             <a key={m.code} href={m.url} target="_blank" rel="noopener noreferrer" title={m.url} className="group flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-200 px-2.5 py-2 hover:border-lime-400 hover:shadow-md">
@@ -349,10 +349,10 @@ function Overview({ show, showKm, tasks, docs, deadlines, expiries, today, ready
         </div>
       </section>
       {PARTS.slice(1).map(([id], k) => { const c = cards[id]; return (
-        <button key={id} data-part={id} onClick={() => show(id)} className="group flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-sm transition hover:border-lime-400 hover:shadow-md">
+        <button key={id} data-part={id} onClick={() => show(id)} className="group flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-2.5 text-left shadow-sm transition sm:p-3 hover:border-lime-400 hover:shadow-md">
           <span className="flex w-full items-center gap-2"><Head i={k + 1} /><ChevronRight size={20} className="ml-auto shrink-0 text-slate-300 group-hover:text-lime-600" /></span>
           {!c ? <span className="mt-2 text-xs text-slate-400">Loading…</span> : <>
-            <span className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">{c.figs.map(([n, l, tone]) => <span key={l} className="inline-flex items-baseline gap-1.5"><b className={`text-xl font-black leading-none tabular-nums sm:text-2xl ${n ? tone : "text-slate-300"}`}>{n}</b><span className="text-xs font-bold text-slate-600">{l}</span></span>)}</span>
+            <span className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1 sm:mt-2 sm:gap-x-4">{c.figs.map(([n, l, tone]) => <span key={l} className="inline-flex items-baseline gap-1.5"><b className={`text-xl font-black leading-none tabular-nums sm:text-2xl ${n ? tone : "text-slate-300"}`}>{n}</b><span className="text-xs font-bold text-slate-600">{l}</span></span>)}</span>
             <span className="mt-2 hidden w-full border-t border-slate-100 sm:block">{c.rows.map(([key, what, when]) => <span key={key} className="flex items-baseline gap-3 border-b border-slate-50 py-1 text-xs last:border-0"><span className="min-w-0 flex-1 truncate text-slate-700">{what}</span><span className="shrink-0 tabular-nums text-slate-500">{when}</span></span>)}</span>
           </>}
         </button>); })}

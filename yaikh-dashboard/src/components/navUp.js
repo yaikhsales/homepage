@@ -79,6 +79,7 @@ export function upTarget(pathname, search) {
     const q = sp.toString();
     return p + (q ? `?${q}` : "");
   }
+  if (p === "/dashboard/hr-compliance-hub" && (sp.has("part") || sp.has("ministry"))) return p; // one open point → all five points
   const learned = read()[p]; // the hub this page was really opened from
   if (learned && strip(learned.split("?")[0]) !== p) return learned;
   const fixed = parentOf(p); // explicit parents (YHR family, YQMS, 4DP…)
