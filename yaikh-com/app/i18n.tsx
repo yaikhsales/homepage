@@ -203,6 +203,18 @@ const D: Record<string, string[]> = {
   "platform.full": ["Full Ai", "Ai ពេញលេញ", "全面Ai", "フルAi", "풀 Ai", "ফুল Ai", "फुल Ai"],
 
   /* ── LAYER CARDS ── */
+  /* Labels inside the layer drawings (shown translated in the ?embed=evolution panel) */
+  "draw.sensors":    ["AIoT sensors", "ឧបករណ៍ចាប់ AIoT", "AIoT 传感器"],
+  "draw.screens":    ["Smart UIs", "UI វៃឆ្លាត", "智能 UI"],
+  "draw.pads":       ["Pads", "ថេប្លេត", "平板"],
+  "draw.llms":       ["LLMs", "LLM", "LLM"],
+  "draw.production": ["Production", "ផលិតកម្ម", "生产"],
+  "draw.dashboard":  ["Dashboard", "ផ្ទាំងទិន្នន័យ", "看板"],
+  "draw.bd":         ["Bangladesh", "បង់ក្លាដែស", "孟加拉国"],
+  "draw.id":         ["Indonesia", "ឥណ្ឌូនេស៊ី", "印度尼西亚"],
+  "draw.in":         ["India", "ឥណ្ឌា", "印度"],
+  "draw.uz":         ["Uzbekistan", "អ៊ូសបេគីស្ថាន", "乌兹别克斯坦"],
+  "draw.mx":         ["Mexico", "ម៉ិកស៊ិក", "墨西哥"],
   "layer.today.tag":  ["Today", "បច្ចុប្បន្ន", "今天", "現在", "오늘", "আজ", "आज"],
   "layer.today.name": ["The old way", "របៀបចាស់", "旧方式", "従来のやり方", "기존 방식", "পুরনো পদ্ধতি", "पुराना तरीका"],
   "layer.today.sub":  ["Paper · ledgers · scattered chat", "ក្រដាស · សៀវភៅបញ្ជី · ឆាតរាយប៉ាយ", "纸张 · 账本 · 零散聊天", "紙 · 台帳 · バラバラのチャット", "종이 · 장부 · 흩어진 채팅", "কাগজ · খাতা · ছড়ানো চ্যাট", "कागज़ · बहीखाते · बिखरी चैट"],

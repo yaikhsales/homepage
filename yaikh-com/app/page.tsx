@@ -29,7 +29,8 @@ export default function Home() {
   if (embed === "evolution") {
     return (
       <LangProvider>
-        <main className="overflow-x-hidden min-h-screen bg-yai-bg">
+        <main className="relative overflow-x-hidden min-h-screen bg-yai-bg">
+          <PanelLangFlags />
           <LayerStory cardsOnly />
         </main>
       </LangProvider>
@@ -222,7 +223,33 @@ function Nav() {
  * Six round 3D flag buttons — Khmer, English, Chinese, Japanese, Bengali, Hindi.
  * 32px round, glossy domed look, lift on hover. Smaller than the Login pill
  * (~56px) so Login stays the primary CTA weight. */
-function LangFlags({ scrolled }: { scrolled: boolean }) {
+/* Khmer · Chinese · English flags on top of the ?embed=evolution panel. The
+ * choice lives in the panel only (its own LangProvider, its own session key),
+ * so neither the homepage nor the /experience cover changes language. */
+const PANEL_LANG_KEY = "yai-panel-lang";
+const PANEL_LANGS: Lang[] = ["km", "zh", "en"];
+function PanelLangFlags() {
+  const { setLang } = useLang();
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(PANEL_LANG_KEY) as Lang | null;
+      if (saved && PANEL_LANGS.includes(saved)) setLang(saved);
+    } catch {}
+  }, [setLang]);
+  return (
+    <div className="absolute inset-x-0 top-2 z-10 flex justify-center">
+      <LangFlags
+        scrolled
+        only={PANEL_LANGS}
+        onPick={(l) => {
+          try { sessionStorage.setItem(PANEL_LANG_KEY, l); } catch {}
+        }}
+      />
+    </div>
+  );
+}
+
+function LangFlags({ scrolled, only, onPick }: { scrolled: boolean; only?: Lang[]; onPick?: (l: Lang) => void }) {
   const { lang, setLang } = useLang();
   const langs: Array<{ code: Lang; label: string; svg: React.ReactNode }> = [
     { code: "km", label: "ខ្មែរ · Khmer",       svg: <FlagKH /> },
@@ -233,17 +260,18 @@ function LangFlags({ scrolled }: { scrolled: boolean }) {
     { code: "bn", label: "বাংলা · Bengali",     svg: <FlagBD /> },
     { code: "hi", label: "हिन्दी · Hindi",       svg: <FlagIN /> },
   ];
+  const shown = only ? only.map((c) => langs.find((l) => l.code === c)!) : langs;
   return (
-    <div className="hidden md:flex items-center gap-1 xl:gap-1.5">
-      {langs.map((l) => (
+    <div className={only ? "flex items-center gap-3" : "hidden md:flex items-center gap-1 xl:gap-1.5"}>
+      {shown.map((l) => (
         <button
           key={l.code}
           type="button"
           title={l.label}
           aria-label={`Switch to ${l.label}`}
           aria-pressed={lang === l.code}
-          onClick={() => setLang(l.code)}
-          className={`group relative w-7 h-7 rounded-full overflow-hidden transition-all hover:-translate-y-0.5 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-yai-amber ${
+          onClick={() => { setLang(l.code); onPick?.(l.code); }}
+          className={`group relative ${only ? "w-8 h-8" : "w-7 h-7"} rounded-full overflow-hidden transition-all hover:-translate-y-0.5 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-yai-amber ${
             lang === l.code ? "ring-2 ring-yai-amber scale-110" : ""
           }`}
           style={{
@@ -911,7 +939,7 @@ function LayerStory({ cardsOnly = false }: { cardsOnly?: boolean }) {
 
               {/* Layer animation — visually telegraphs what this stage IS */}
               <div className="px-5">
-                <LayerAnimation variant={l.variant} />
+                <LayerAnimation variant={l.variant} translated={cardsOnly} />
               </div>
 
               <div className="px-5 pb-5 mt-auto pt-3">
@@ -945,8 +973,10 @@ function LayerStory({ cardsOnly = false }: { cardsOnly?: boolean }) {
  *  - l1      · data streams flowing INTO a central glowing data hub
  *  - l2      · three Ai agents handing tasks between each other
  *  - l3      · a central Yai brain emitting signals to many factories */
-function LayerAnimation({ variant }: { variant: string }) {
+function LayerAnimation({ variant, translated = false }: { variant: string; translated?: boolean }) {
   const { t } = useLang();
+  // Labels inside the drawings: English on the homepage, translated in the panel.
+  const label = (key: string, en: string) => (translated ? t(key) : en);
   if (variant === "before") {
     /* The chaotic office scene — multiple stick figures, printer spitting
        paper, growing pile, scattered fluttering papers, non-stop chat. */
@@ -1197,25 +1227,25 @@ function LayerAnimation({ variant }: { variant: string }) {
           <IconSensor />
         </g>
         <text x="34" y="14" textAnchor="middle" fontSize="9" fontWeight="800" fill="#9A3412">
-          AIoT sensors
+          {label("draw.sensors", "AIoT sensors")}
         </text>
         <g transform="translate(186 34) scale(1.6)">
           <IconScreen />
         </g>
         <text x="186" y="14" textAnchor="middle" fontSize="9" fontWeight="800" fill="#9A3412">
-          Smart UIs
+          {label("draw.screens", "Smart UIs")}
         </text>
         <g transform="translate(34 96) scale(1.6)">
           <IconTablet />
         </g>
         <text x="34" y="120" textAnchor="middle" fontSize="9" fontWeight="800" fill="#9A3412">
-          Pads
+          {label("draw.pads", "Pads")}
         </text>
         <g transform="translate(186 96) scale(1.6)">
           <IconChip />
         </g>
         <text x="186" y="120" textAnchor="middle" fontSize="9" fontWeight="800" fill="#9A3412">
-          LLMs
+          {label("draw.llms", "LLMs")}
         </text>
         {/* central database — re-centred at (110, 65) for the wider viewBox */}
         <circle cx="110" cy="65" r="26" fill="#F37021" opacity="0.1" className="anim-pulse-bright" />
@@ -1236,9 +1266,9 @@ function LayerAnimation({ variant }: { variant: string }) {
        reference. Connected by dashed lines, each speaks in sequence: their
        portrait gets a bright amber ring + a labelled speech bubble pops in. */
     const AGENTS = [
-      { x: 15, y: 30, img: "/images/agent-9.png",  name: "Production", msg: t("agent.msg.request"), alert: false, anim: 1 },
+      { x: 15, y: 30, img: "/images/agent-9.png",  name: label("draw.production", "Production"), msg: t("agent.msg.request"), alert: false, anim: 1 },
       { x: 50, y: 22, img: "/images/agent-22.png", name: "QC",         msg: t("agent.msg.defects"), alert: true,  anim: 2 },
-      { x: 85, y: 30, img: "/images/agent-10.png", name: "Dashboard",  msg: t("agent.msg.toGM"),    alert: false, anim: 3 },
+      { x: 85, y: 30, img: "/images/agent-10.png", name: label("draw.dashboard", "Dashboard"),  msg: t("agent.msg.toGM"),    alert: false, anim: 3 },
       { x: 22, y: 72, img: "/images/agent-11.png", name: "YTM",        msg: t("agent.msg.machine"), alert: true,  anim: 4 },
       { x: 78, y: 72, img: "/images/agent-30.png", name: "MRP",        msg: t("agent.msg.fabric"),  alert: true,  anim: 5 },
     ];
@@ -1271,11 +1301,11 @@ function LayerAnimation({ variant }: { variant: string }) {
 
   // l3 — Full Ai: home (People + AI + Capital) → 5-country expansion tour
   const COUNTRIES = [
-    { x: 50,  name: "Bangladesh" },
-    { x: 82,  name: "Indonesia" },
-    { x: 114, name: "India" },
-    { x: 146, name: "Uzbekistan" },
-    { x: 178, name: "Mexico" },
+    { x: 50,  name: label("draw.bd", "Bangladesh") },
+    { x: 82,  name: label("draw.id", "Indonesia") },
+    { x: 114, name: label("draw.in", "India") },
+    { x: 146, name: label("draw.uz", "Uzbekistan") },
+    { x: 178, name: label("draw.mx", "Mexico") },
   ];
   return (
     <svg viewBox="0 0 200 110" className="w-full h-40">
