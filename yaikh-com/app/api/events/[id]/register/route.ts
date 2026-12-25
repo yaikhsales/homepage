@@ -10,6 +10,7 @@
  * registry that reads them back stays behind the session gate.
  */
 import { matchRegistration } from "@/lib/registration-match";
+import { dayIsOver } from "@/lib/event-sessions";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { randomBytes, randomUUID } from "crypto";
@@ -155,6 +156,14 @@ export async function POST(request: Request, { params }: { params: { id: string 
         ok: true, registered: true, recovered: true, attendDays: [date],
         checkInCode: reg.checkInCode, name: String(reg.name || name), cardToken,
       });
+    }
+
+    // No new seat on a day that has finished (the form locks it too).
+    if (dayIsOver(date, event as never)) {
+      return NextResponse.json(
+        { ok: false, dayOver: true, error: "This day is finished. Please pick a coming day." },
+        { status: 409 }
+      );
     }
 
     // A new sign-up that shares a contact with one already on this day asks

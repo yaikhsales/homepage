@@ -15,7 +15,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { evT, evDayShort, type EvLang } from "./strings";
 import { AttendanceCard } from "./AttendanceCard";
-import { sessionPlatform } from "@/lib/event-sessions";
+import { dayIsOver, sessionPlatform } from "@/lib/event-sessions";
 import type { EventViewData } from "./EventView";
 
 const FIELD =
@@ -38,7 +38,9 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
   // A one-day event needs no choice; a multi-day one asks which ONE day —
   // a registration is for a single day's seat.
   const multiDay = days.length > 1;
-  const [attend, setAttend] = useState<string>(multiDay ? "" : days[0] || "");
+  // Finished days stay on the list, stamped, but cannot be picked.
+  const open = days.filter((d) => !dayIsOver(d, ev));
+  const [attend, setAttend] = useState<string>(open.length === 1 ? open[0] : multiDay ? "" : days[0] || "");
   const [website, setWebsite] = useState(""); // honeypot
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -88,6 +90,11 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
       setAsk(false);
       if (data?.notFound) {
         setError(t("notFound"));
+        return;
+      }
+      if (data?.dayOver) {
+        setAttend("");
+        setError(t("dayOver"));
         return;
       }
       if (!res.ok || !data?.ok) {
@@ -171,23 +178,33 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
                     : venueName;
                   const isCgti = /\bCGTI\b/i.test(s?.venue || ev.venue || "");
                   const time = s?.time || ev.time;
+                  const over = !open.includes(d);
                   return (
-                    <label key={d}
-                      className={`flex flex-wrap cursor-pointer items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2.5 text-xl transition focus-within:ring-2 focus-within:ring-yai-orange ${
-                        on ? "border-white bg-white text-yai-blue-deep" : "border-white bg-white/5 text-white hover:bg-white/15"
+                    <label key={d} aria-disabled={over || undefined}
+                      className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2.5 text-xl transition focus-within:ring-2 focus-within:ring-yai-orange ${
+                        over ? "cursor-not-allowed border-white bg-white/5 text-white" : "cursor-pointer"
+                      } ${
+                        over ? "" : on ? "border-white bg-white text-yai-blue-deep" : "border-white bg-white/5 text-white hover:bg-white/15"
                       }`}>
-                      <input type="radio" name="rg-day" className="sr-only" checked={on} disabled={saving}
+                      <input type="radio" name="rg-day" className="sr-only" checked={on && !over} disabled={saving || over}
                         onChange={() => setAttend(d)} />
-                      <span className="flex shrink-0 items-center gap-1.5 text-2xl leading-none" aria-hidden="true">
+                      <span className={`flex shrink-0 items-center gap-1.5 text-2xl leading-none ${over ? "opacity-60" : ""}`} aria-hidden="true">
                         {online ? (
                           <>💻{platform === "Teams" && <TeamsIcon />}</>
                         ) : isCgti ? (
                           <>💻<img src="/cgti-icon.png" alt="" className="h-7 w-7 rounded-full" /></>
                         ) : "📍"}
                       </span>
-                      <span className="font-semibold">{evDayShort(lang, d, false)}</span>
-                      {time && <span className="font-medium">{time}</span>}
+                      <span className={`font-semibold ${over ? "opacity-60" : ""}`}>{evDayShort(lang, d, false)}</span>
+                      {time && <span className={`font-medium ${over ? "opacity-60" : ""}`}>{time}</span>}
                       {place && <span className="sr-only">{place}</span>}
+                      {over && (
+                        <span className={`ml-auto inline-block -rotate-3 whitespace-nowrap rounded-md border-2 border-emerald-300 px-2.5 py-1 text-sm font-extrabold leading-snug text-emerald-300 ${
+                          lang === "en" ? "uppercase tracking-wide" : ""
+                        }`}>
+                          ✓ {t("dayDone")}
+                        </span>
+                      )}
                     </label>
                   );
                 })}

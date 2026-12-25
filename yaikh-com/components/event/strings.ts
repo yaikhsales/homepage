@@ -95,6 +95,12 @@ const S = {
     km: "សូមជ្រើសរើសថ្ងៃដែលអ្នកនឹងចូលរួម។",
     zh: "请勾选您参加的日期。",
   },
+  dayDone: { en: "Successfully completed", km: "បានបញ្ចប់ដោយជោគជ័យ", zh: "圆满完成" },
+  dayOver: {
+    en: "This day is finished. Please pick a coming day.",
+    km: "ថ្ងៃនេះបានបញ្ចប់ហើយ។ សូមជ្រើសរើសថ្ងៃបន្ទាប់។",
+    zh: "这一天的活动已结束，请选择之后的日期。",
+  },
   handouts: { en: "Handout", km: "ឯកសារចែកជូន", zh: "宣传单" },
   slides: { en: "Slides", km: "ស្លាយ", zh: "演示文稿" },
   slidesSoon: { en: "Slides open on", km: "ស្លាយបើកនៅ", zh: "演示文稿开放日期" },

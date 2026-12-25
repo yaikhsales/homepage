@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from "react";
 import { RegisterForm } from "./RegisterForm";
-import { sessionPlatform } from "@/lib/event-sessions";
+import { dayIsOver, sessionPlatform } from "@/lib/event-sessions";
 import { FlagKH, FlagGB, FlagCN } from "./flags";
 import { evT, evDateRange, eventDays, EV_LANGS, type EvLang } from "./strings";
 
@@ -163,16 +163,13 @@ export function EventView({ ev }: { ev: EventViewData }) {
               : ev.dates && ev.dates.length > 1
               ? ev.dates
               : eventDays(ev.date, ev.endDate);
-          // Nobody can sign up for a session that already ran, so drop
-          // days in the past (Phnom Penh clock).
-          const today = new Intl.DateTimeFormat("en-CA", {
-            timeZone: "Asia/Phnom_Penh",
-          }).format(new Date());
-          const upcoming = all.filter((d) => d >= today);
-          // If every session is past, keep the original list so the form
-          // still renders rather than vanishing silently — the page body
-          // will say the event is closed.
-          return upcoming.length > 0 ? upcoming : all;
+          // Days still to come, after the latest finished one — the form
+          // stamps that one "Successfully completed" and locks it. Earlier
+          // finished days drop off the list.
+          const over = all.filter((d) => dayIsOver(d, ev));
+          const open = all.filter((d) => !over.includes(d));
+          // When every day is over, keep them all: each shows its stamp.
+          return open.length > 0 ? [...over.slice(-1), ...open] : all;
         })()}
         lang={lang}
       />

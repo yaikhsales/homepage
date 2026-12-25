@@ -116,3 +116,18 @@ export function deriveFromSessions(sessions: EventSessionDoc[]) {
     time: times.size === 1 ? first.time : "",
   };
 }
+
+/** True once a day of an event has finished, on the Phnom Penh clock (UTC+7,
+ *  no summer time). The finish is the last HH:MM in the session's own time,
+ *  else the event's; with no time given the day runs to midnight. */
+export function dayIsOver(
+  day: string,
+  ev: { time?: string; endTime?: string; sessions?: { date: string; endDate?: string; time?: string }[] | null },
+  now: number = Date.now()
+): boolean {
+  const s = ev.sessions?.find((x) => day >= x.date && day <= (x.endDate || x.date));
+  const times = (s?.time || ev.endTime || ev.time || "").match(/\d{1,2}:\d{2}/g);
+  const end = times ? times[times.length - 1].padStart(5, "0") : "23:59";
+  const at = Date.parse(`${day}T${end}:00+07:00`);
+  return !Number.isNaN(at) && now >= at;
+}
