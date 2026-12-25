@@ -169,18 +169,18 @@ function Nav() {
               {experienceOpen && (
                 <div role="menu" className="absolute left-0 top-full pt-3 min-w-[175px]">
                   <a href="/experience?cover=1" role="menuitem" onClick={() => setExperienceOpen(false)} className="block text-[13px] font-semibold hover:text-yai-orange transition whitespace-nowrap">
-                    Meet Yai Agents
+                    {t("nav.agents")}
                   </a>
                   <a href="https://main.yaikh.com/" role="menuitem" onClick={() => setExperienceOpen(false)} className="mt-2 block text-[13px] font-semibold hover:text-yai-orange transition whitespace-nowrap">
-                    Media &amp; Publications
+                    {t("nav.media")}
                   </a>
                   <a href="/task" role="menuitem" onClick={() => setExperienceOpen(false)} className="mt-2 block text-[13px] font-semibold hover:text-yai-orange transition whitespace-nowrap">
-                    Task
+                    {t("nav.task")}
                   </a>
                 </div>
               )}
             </div>
-            <a href="/ai-feed"   className="hover:text-yai-orange transition whitespace-nowrap">Ai feed</a>
+            <a href="/ai-feed"   className="hover:text-yai-orange transition whitespace-nowrap">{t("nav.feed")}</a>
             <span className="relative inline-flex flex-col items-center">
               <button type="button" onClick={openChat} className="hover:text-yai-orange transition whitespace-nowrap">{t("nav.chat")}</button>
               {/* The bubble sits under the link at all times, so the way in is
@@ -194,7 +194,7 @@ function Nav() {
                 <MessageCircle size={14} />
               </button>
             </span>
-            <a href="/events"    className="hover:text-yai-orange transition whitespace-nowrap">Events</a>
+            <a href="/events"    className="hover:text-yai-orange transition whitespace-nowrap">{t("nav.events")}</a>
             <a href="https://tl.yaikh.com/recruitment" className="hover:text-yai-orange transition font-semibold whitespace-nowrap">{t("nav.join")}</a>
           </div>
         </div>

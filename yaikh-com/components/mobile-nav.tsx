@@ -42,18 +42,18 @@ export default function MobileNav({
     { label: t("nav.customers"), href: "#customers" },
     { label: t("nav.partners"), href: "/SDTV" },
     { label: t("nav.pricing"), href: "#pricing" },
-    { label: "Subscription", href: "/subscribe" },
+    { label: t("nav.subscription"), href: "/subscribe" },
     {
-      label: "Experience",
+      label: t("nav.experience"),
       children: [
-        { label: "Meet Yai Agents", href: "/experience?cover=1" },
-        { label: "Media & Publications", href: "https://main.yaikh.com/" },
-        { label: "Task", href: "/task" },
+        { label: t("nav.agents"), href: "/experience?cover=1" },
+        { label: t("nav.media"), href: "https://main.yaikh.com/" },
+        { label: t("nav.task"), href: "/task" },
       ],
     },
-    { label: "Ai feed", href: "/ai-feed" },
-    { label: "Chat with us", href: "#chat" },
-    { label: "Events", href: "/events" },
+    { label: t("nav.feed"), href: "/ai-feed" },
+    { label: t("nav.chat"), href: "#chat" },
+    { label: t("nav.events"), href: "/events" },
   ];
 
   return (
@@ -172,7 +172,7 @@ export default function MobileNav({
               onClick={() => setOpen(false)}
               className="px-4 py-3 mt-4 rounded-lg bg-yai-orange text-white hover:bg-yai-orange/90 transition font-semibold text-center text-sm"
             >
-              Login · CUSTOMERS
+              {t("nav.login")} · {t("nav.loginSub")}
             </a>
           )}
         </nav>

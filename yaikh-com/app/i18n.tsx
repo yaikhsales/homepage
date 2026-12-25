@@ -20,6 +20,11 @@ const D: Record<string, string[]> = {
   "nav.pricing":    ["Pricing", "តម្លៃ", "价格", "料金", "가격", "মূল্য", "मूल्य"],
   "nav.subscription": ["Subscription", "ការជាវ",     "订阅",   "サブスク",        "구독",         "সাবস্ক্রিপশন",        "सदस्यता"],
   "nav.experience": ["Experience", "បទពិសោធន៍", "体验", "体験", "경험", "অভিজ্ঞতা", "अनुभव"],
+  "nav.agents":     ["Meet Yai Agents", "ស្គាល់ភ្នាក់ងារ Yai", "认识 Yai 智能体", "Yai エージェント紹介", "Yai 에이전트 만나기", "Yai এজেন্টদের সাথে পরিচয়", "Yai एजेंट से मिलें"],
+  "nav.media":      ["Media & Publications", "ព័ត៌មាន និងការបោះពុម្ពផ្សាយ", "媒体与出版物", "メディア・出版物", "미디어 및 간행물", "মিডিয়া ও প্রকাশনা", "मीडिया और प्रकाशन"],
+  "nav.task":       ["Task", "កិច្ចការ", "任务", "タスク", "작업", "কাজ", "कार्य"],
+  "nav.feed":       ["Ai feed", "ព័ត៌មាន Ai", "Ai 资讯", "Ai ニュース", "Ai 뉴스", "Ai খবর", "Ai समाचार"],
+  "nav.events":     ["Events", "ព្រឹត្តិការណ៍", "活动", "イベント", "이벤트", "ইভেন্ট", "कार्यक्रम"],
   "nav.portal":     ["Strategic DTV", "Strategic DTV", "Strategic DTV", "Strategic DTV", "Strategic DTV", "Strategic DTV", "Strategic DTV"],
   "nav.portalSub":  ["Strategic plan portal", "ផតថលផែនការយុទ្ធសាស្ត្រ", "战略计划门户", "戦略計画ポータル", "전략 계획 포털", "কৌশলগত পরিকল্পনা পোর্টাল", "रणनीतिक योजना पोर्टल"],
 
