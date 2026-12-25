@@ -896,3 +896,13 @@ body { top: 0 !important; }
   100% { opacity: 1; transform: translateY(0); }
 }
 .slideshow-slide-fade { animation: slideshow-slide-fade 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Event sign-up: the days still open glow, so the eye goes to them. */
+@keyframes day-glow {
+  0%, 100% { box-shadow: 0 0 6px 0 rgba(255, 255, 255, 0.35); }
+  50% { box-shadow: 0 0 20px 4px rgba(255, 190, 90, 0.9); }
+}
+.day-glow { animation: day-glow 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .day-glow { animation: none; box-shadow: 0 0 14px 2px rgba(255, 190, 90, 0.75); }
+}

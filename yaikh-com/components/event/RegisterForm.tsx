@@ -166,7 +166,7 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
                 <span>{year}</span>
                 <span className="h-px flex-1 bg-white" />
               </div>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-3">
                 {days.filter((d) => d.startsWith(year)).map((d) => {
                   const on = attend === d;
                   const s = ev.sessions?.find((x) => d >= x.date && d <= (x.endDate || x.date));
@@ -182,7 +182,7 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
                   return (
                     <label key={d} aria-disabled={over || undefined}
                       className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2.5 text-xl transition focus-within:ring-2 focus-within:ring-yai-orange ${
-                        over ? "cursor-not-allowed border-white bg-white/5 text-white" : "cursor-pointer"
+                        over ? "cursor-not-allowed border-white bg-white/5 text-white" : on ? "cursor-pointer" : "day-glow cursor-pointer"
                       } ${
                         over ? "" : on ? "border-white bg-white text-yai-blue-deep" : "border-white bg-white/5 text-white hover:bg-white/15"
                       }`}>
