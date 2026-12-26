@@ -6,7 +6,6 @@ export const MODULES={
  'pre-production-meeting':{title:'Pre Production Meeting',icon:'Pre Production Meeting',colour:'#b9363b',group:'PRE PRODUCTION',kind:'ppm',role:'Quality Manager / meeting chair'},
  'cut-panel-inspection':{title:'Cutting Panel Inspection',icon:'Cutting Panel Inspection',colour:'#7e42ce',group:'CUT',kind:'cut-panel',role:'Cutting quality leader / delegated supervisor',video:'/experience/assets/short-video-training/Cutting-panel.mp4'},
  'first-output-cutting':{title:'First Output Cutting',icon:'First Output Cutting',colour:'#a05b2a',group:'CUT',kind:'cut-audit',role:'Cutting quality leader / delegated supervisor'},
- 'qa-cutting':{title:'QA Cutting',icon:'QA Cutting',colour:'#316eb3',group:'CUT',kind:'cut-audit',role:'QA auditor with independent supervisor review'},
  'cutting-inspection':{title:'Cutting Inspection',icon:'Cutting Inspection',colour:'#7545c5',group:'CUT',kind:'bundle',role:'Cutting quality checker / quality leader'},
  'first-output-print':{title:'First Output Printing Embroidery',icon:'First Output Printing Embroidery',colour:'#a76525',group:'DECORATION',kind:'decoration',mode:'first',role:'Printing / embroidery quality leader'},
  'printing-inspection':{title:'Printing Inspection',icon:'Printing Inspection',colour:'#296aa9',group:'DECORATION',kind:'decoration',mode:'printing',role:'Printing quality checker / quality leader'},

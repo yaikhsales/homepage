@@ -8,7 +8,6 @@ import MeetingStudio from '../PPM/MeetingStudio';
 import {cuttingAudits} from '../CuttingAuditDetails';
 import CuttingFormTablet from '../CuttingFormTablet';
 import QCFilePad from './QCFilePad';
-import QACuttingPad from './QACuttingPad';
 import FinishingPackingPad from './FinishingPackingPad';
 import {useQualityOrganization} from '../quality-organization';
 import './preproduction-pad.css';
@@ -19,7 +18,6 @@ export default function ExistingPads({moduleKey,config,onRecord,records=[]}){
  if(config.kind==='fincheck')return <FincheckWorkspace embeddedPad workflowConfig={{...config,moduleKey}} onRecord={onRecord}/>;
  if(config.kind==='cut-panel')return <CuttingPanel embeddedPad onRecord={onRecord}/>;
  if(config.kind==='bundle')return <CuttingInspection embeddedPad onRecord={onRecord}/>;
- if(moduleKey==='qa-cutting')return <QACuttingPad onRecord={onRecord}/>;
  if(config.kind==='cut-audit')return <AuditPad first title={config.title} onRecord={onRecord}/>;
  if(config.kind==='ppm')return <MeetingPad onRecord={onRecord} records={records}/>;
  return <QCFilePad onRecord={onRecord} legacy={<QCFile onRecord={onRecord} onBack={()=>{}}/>}/>;

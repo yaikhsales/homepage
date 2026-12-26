@@ -8,7 +8,6 @@ const FLOWS = {
   "Pre Production Meeting": ["FileText", "Users", "CheckCircle"],
   "Cutting Panel Inspection": ["Layers", "Scissors", "ClipboardCheck"],
   "First Output Cutting": ["Scissors", "Shirt", "CheckCircle"],
-  "QA Cutting": ["Scissors", "Search", "FileCheck"],
   "Cutting Inspection": ["Layers", "Scissors", "FileCheck"],
   "First Output Printing Embroidery": ["Shirt", "GarmentDecoration", "CheckCircle"],
   "Printing Inspection": ["Shirt", "GarmentPrint", "FileCheck"],

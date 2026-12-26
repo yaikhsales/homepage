@@ -48,15 +48,6 @@ export const YQMS_CARDS = {
           action: "/dashboard/yqms/first-output-cutting",
         },
         {
-          title: "QA Cutting",
-          icon: "ClipboardCheck",
-          color:
-            "bg-white text-blue-600",
-          image:
-            "assets/yqms/qa-cutting.jpg",
-          action: "/dashboard/yqms/qa-cutting",
-        },
-        {
           title: "Cutting Inspection",
           icon: "Scissors",
           color:

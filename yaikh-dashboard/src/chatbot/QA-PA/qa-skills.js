@@ -20,7 +20,7 @@ async function all() {
 const sum = (recs, f) => recs.reduce((a, r) => a + (Number(r[f]) || 0), 0);
 const MOD_RE = [
   ["pre-final", /pre[- ]?final/], ["buyer-final", /buyer final/], ["final-inspection", /final inspection|\bfinal\b/], ["qc-file", /qc file/], ["pre-production-meeting", /pre[- ]?production|\bppm\b/],
-  ["cut-panel-inspection", /cut(ting)? panel/], ["first-output-cutting", /first output cut/], ["qa-cutting", /qa cutting/], ["cutting-inspection", /cutting/], ["first-output-print", /first output print|first output emb/],
+  ["cut-panel-inspection", /cut(ting)? panel|\bq[ac] cutting|cutting q[ac]\b/], ["first-output-cutting", /first output cut/], ["cutting-inspection", /cutting/], ["first-output-print", /first output print|first output emb/],
   ["qa-print", /qa print/], ["printing-inspection", /printing|print inspection/], ["embroidery-inspection", /embroidery/], ["fin-check", /fin ?check/], ["qa-audit-finishing", /qa audit finishing/], ["finishing-inspection", /finishing/],
   ["ironing-inspection", /ironing|iron/], ["aquaboy", /aquaboy|humidity/], ["offline-audit", /offline audit/], ["packing-inspection", /packing/]
 ];

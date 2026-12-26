@@ -202,6 +202,7 @@ export default function App() {
       <SimReadNote />
       <Suspense fallback={<PageSpinner />}>
       <Routes>
+        <Route path="/quality-pad/qa-cutting" element={<Navigate to="/quality-pad/cut-panel-inspection" replace />} />
         <Route path="/quality-pad/:moduleKey" element={<QualityModule floor />} />
         <Route path="/welcome" element={<WelcomePage />} />
         <Route path="/happy-new-year" element={<HappyNewYear />} />
@@ -745,7 +746,7 @@ export default function App() {
           />
           <Route
             path="yqms/qa-cutting"
-            element={<ModuleFrame><QualityModule key="qa-cutting" moduleKey="qa-cutting" onBack={handleBack} /></ModuleFrame>}
+            element={<Navigate to="/dashboard/yqms/cut-panel-inspection" replace />} /* QA Cutting removed 26 Dec 2026: old links open Cutting Panel Inspection */
           />
           <Route
             path="yqms/qa-print"
