@@ -426,6 +426,8 @@ const renderCard = (
     ? "w-full h-56" // Bigger cards for Accountant and Purchase Request (224px height)
     : isEGovModule
       ? "w-64 h-56" // Card size similar to the sample (256px × 224px)
+      : isYQMSHubCard
+        ? "w-[172px] min-h-[176px]" // wide enough for the longest name on two lines; grows instead of cutting it off
       : isCompact
         ? "w-[155px] h-[170px]"
         : isYQMSOrFC && card.color && card.color.includes("bg-white")
@@ -448,6 +450,8 @@ const renderCard = (
     ? "text-lg font-bold" // Standard size for colorful cards
     : isEGovModule
       ? "text-xl font-bold" // Bold text for clarity
+      : isYQMSHubCard
+        ? "text-[13px] font-bold"
       : isCompact
         ? "text-sm font-bold" // Increased to text-sm for compact
         : isYQMSOrFC && card.color && card.color.includes("bg-white")
@@ -466,7 +470,7 @@ const renderCard = (
         : "gap-3";
 
   return (
-    <div key={idx} className="relative">
+    <div key={idx} className="relative has-[>[data-yai-hide]]:hidden">
       <CardComponent
         onClick={
           isNonClickableModule
@@ -644,7 +648,7 @@ const renderCard = (
               }
             }
         }
-        className={`${cardSize} ${isColorfulCard ? "rounded-xl" : isEGovModule ? "rounded-2xl" : "rounded-xl"} shadow-xl flex flex-col items-center ${isYQMSOrFC && isCompact ? "justify-start" : "justify-center"} ${gapSize} ${isColorfulCard
+        className={`${cardSize} ${isColorfulCard ? "rounded-xl" : isEGovModule ? "rounded-2xl" : "rounded-xl"} shadow-xl flex flex-col items-center ${isYQMSHubCard || (isYQMSOrFC && isCompact) ? "justify-start" : "justify-center"} ${gapSize} ${isColorfulCard
           ? "border-0"
           : isEGovModule
             ? ""
@@ -656,7 +660,7 @@ const renderCard = (
             : isEGovModule
               ? "cursor-pointer"
               : "cursor-pointer"
-          } ${card.color ? card.color : isColorfulCard ? "bg-white" : isEGovModule ? "bg-white text-slate-800" : theme === "normal" ? "bg-white/90 text-slate-800 border-white/30" : "bg-white text-slate-800"} ${isColorfulCard ? "p-6" : isCompact ? (isYQMSOrFC ? (card.color && card.color.includes("bg-white") ? "p-3" : "p-2") : "p-1") : isEGovModule ? "p-6" : "p-4"} ${isYQMSOrFC ? "overflow-hidden" : ""}`}
+          } ${card.color ? card.color : isColorfulCard ? "bg-white" : isEGovModule ? "bg-white text-slate-800" : theme === "normal" ? "bg-white/90 text-slate-800 border-white/30" : "bg-white text-slate-800"} ${isColorfulCard ? "p-6" : isYQMSHubCard ? "p-2" : isCompact ? (isYQMSOrFC ? (card.color && card.color.includes("bg-white") ? "p-3" : "p-2") : "p-1") : isEGovModule ? "p-6" : "p-4"} ${isYQMSOrFC ? "overflow-hidden" : ""}`}
       >
         <div
           className={
@@ -785,8 +789,8 @@ const renderCard = (
             wordWrap: "break-word",
             overflowWrap: "break-word",
             display: "block",
-            maxHeight: isYQMSOrFC && isCompact ? "48px" : "none",
-            overflow: "hidden",
+            maxHeight: isYQMSOrFC && isCompact && !isYQMSHubCard ? "48px" : "none",
+            overflow: isYQMSHubCard ? "visible" : "hidden",
           }}
         >
           {translateModuleTitle(card.title)}
@@ -1040,7 +1044,11 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
               // Calculate column width - First Output takes 2x width for 2-column grid, others take equal width
               // Calculate column width - First Output takes 2x width for 2-column grid, others take equal width
               const isProminentModule = title === "YQMS" || title === "FC" || title === "MRP" || title === "YPI";
-              const columnWidth = isFirstOutput
+              // QC Work space: clear space between the tiles, down and across (Gamini 12-26)
+              const isYqmsHub = moduleId === "yqms" || moduleId === "yqms-workspace";
+              const columnWidth = isYqmsHub
+                ? "w-[calc(16.66%)] min-w-[188px]"
+                : isFirstOutput
                 ? isProminentModule
                   ? "w-[calc(23%)] min-w-[340px]"
                   : "w-[calc(20%)] min-w-[260px]"
@@ -1052,7 +1060,7 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
                 <div key={groupIdx} className={`${columnWidth} flex flex-col`}>
                   {/* Big Label - Always visible at top with rounded pill shape */}
                   <div
-                    className={`text-center ${isProminentModule ? "mb-3" : "mb-0.5"}`}
+                    className={`text-center ${isYqmsHub ? "mb-4" : isProminentModule ? "mb-3" : "mb-0.5"}`}
                   >
                     <h3
                       className={`${isProminentModule ? "text-sm px-4 py-1.5" : "text-sm px-3 py-1"} font-bold text-white uppercase tracking-tight drop-shadow-lg max-w-[94%] leading-tight ${theme === "normal" ? "bg-slate-700/80" : "bg-slate-700/60"} backdrop-blur-sm rounded-full border border-slate-500/50 inline-block`}
@@ -1065,7 +1073,7 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
                     className={
                       isFirstOutput
                         ? "grid grid-cols-2 gap-0.5 justify-items-center"
-                        : "flex flex-col gap-0.5 items-center"
+                        : `flex flex-col ${isYqmsHub ? "gap-5" : "gap-0.5"} items-center`
                     }
                   >
                     {group.cards.map((card, idx) => {
