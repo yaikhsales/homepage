@@ -7,3 +7,6 @@
 
 /* A single readable Back action below the profile; Home stays in the bottom bar. */
 .ym-workspace .ym-top-navigation{justify-content:flex-start;background:#f7f7f4;border-bottom:0;padding:3px 7px 5px}.ym-workspace .ym-top-navigation button{width:auto;height:auto;min-width:0;border-radius:5px;background:transparent;color:#b64e0c!important;opacity:1;font-size:10px;padding:3px 0;gap:4px}.ym-tablet .ym-top-navigation{padding:4px 12px 6px}.ym-tablet .ym-top-navigation button{font-size:13px;padding:3px 0}
+
+/* Flag button: one tap flips this device's language in place. */
+.ym-workspace .ym-profile>button.ym-flag{padding:0;overflow:hidden;width:20px;height:20px;flex-shrink:0;border:2px solid #fdfdfb}.ym-workspace.ym-tablet .ym-profile>button.ym-flag{width:27px;height:27px}.ym-flag .device-flag{border-radius:50%;width:100%;height:100%;object-fit:cover;display:block}.ym-panel form>button:disabled{opacity:.6}.ym-panel .ym-answer{white-space:pre-line;color:#25334b;overflow-wrap:anywhere}

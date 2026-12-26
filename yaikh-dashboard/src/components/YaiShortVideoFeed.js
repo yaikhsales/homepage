@@ -9,7 +9,7 @@ export const YAI_FEED_CLIPS = [
 ];
 const asset = path => `${process.env.PUBLIC_URL}/assets/yai-feed/${path}`;
 
-export default function YaiShortVideoFeed({ expanded = false, onExpand, onClose }) {
+export default function YaiShortVideoFeed({ lang, expanded = false, onExpand, onClose }) {
   const [fullscreen, setFullscreen] = useState(false);
   const resumeAt = useRef(0);
   const full = expanded || fullscreen;
@@ -73,5 +73,5 @@ export default function YaiShortVideoFeed({ expanded = false, onExpand, onClose 
     <div className="ysf-caption"><b>Yai</b><span>{clip.title}</span>{failed && <small>Video unavailable. Try the next clip.</small>}</div>
     <input className="ysf-progress" type="range" min="0" max="100" step="0.1" value={progress} aria-label="Video progress" onChange={event => { const el = video.current; if (Number.isFinite(el.duration)) { el.currentTime = el.duration * Number(event.target.value) / 100; setProgress(Number(event.target.value)); } }} />
   </div>;
-  return fullscreen ? createPortal(<div className="yai-video-fullscreen" role="dialog" aria-modal="true" aria-label="Full screen video">{feed}</div>, document.body) : feed;
+  return fullscreen ? createPortal(<div className="yai-video-fullscreen" data-lang={lang} role="dialog" aria-modal="true" aria-label="Full screen video">{feed}</div>, document.body) : feed;
 }

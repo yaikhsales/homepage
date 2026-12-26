@@ -28,6 +28,7 @@ import siteRowsORG from './siteTranslationsORG.json';
 import siteRowsTITLE from './siteTranslationsTITLE.json';
 import siteRowsHCH from './siteTranslationsHCH.json';
 import siteRowsMIN from './siteTranslationsMIN.json';
+import siteRowsDEV from './siteTranslationsDEV.json';
 
 const LANGS = ['km', 'zh', 'vi', 'tl', 'ms'];
 const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
@@ -47,7 +48,7 @@ for (const key of Object.keys(engTranslations)) {
 }
 for (const l of LANGS) Object.assign(dict[l], qualityTranslations[l] || {});
 // HCH first: its generic words (All, Done, View …) never override the rows other pages already use.
-for (const rows of [siteRowsMIN, siteRowsHCH, siteRowsORG, siteRowsVTM, siteRows1, siteRows2, siteRows3, siteRows4, siteRows5, siteRows6, siteRows7, siteRows8, siteRows9, siteRowsATT, siteRowsESG, siteRowsPAY, siteRowsLVM, siteRowsCOMP, siteRowsCAD, siteRowsICOM, siteRowsOTM, siteRowsBEN, siteRowsTITLE]) {
+for (const rows of [siteRowsDEV, siteRowsMIN, siteRowsHCH, siteRowsORG, siteRowsVTM, siteRows1, siteRows2, siteRows3, siteRows4, siteRows5, siteRows6, siteRows7, siteRows8, siteRows9, siteRowsATT, siteRowsESG, siteRowsPAY, siteRowsLVM, siteRowsCOMP, siteRowsCAD, siteRowsICOM, siteRowsOTM, siteRowsBEN, siteRowsTITLE]) {
   for (const [en, values] of Object.entries(rows)) put(en, values);
 }
 const lower = Object.fromEntries(LANGS.map((l) => [l, Object.fromEntries(Object.entries(dict[l]).map(([k, v]) => [k.toLowerCase(), v]))]));

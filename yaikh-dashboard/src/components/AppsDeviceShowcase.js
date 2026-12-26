@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import './AppsDeviceShowcase.css';
 import YaiMobileWorkspace from './YaiMobileWorkspace';
+import { DeviceFlag, DEVICE_FLAGS, useDeviceLang } from './deviceLang';
 
 const LOGO = `${process.env.PUBLIC_URL}/assets/modules-image/top-bot.png`;
 function Brand({ subtitle }) {
@@ -10,12 +11,13 @@ const departments = ['Planning', 'Warehouse', 'Cutting', 'Sewing', 'Quality', 'P
 
 export default function AppsDeviceShowcase({ onModuleClick }) {
   const [tvView, setTvView] = useState('Overview');
+  const [tvLang, setTvLang] = useDeviceLang();
   return <section className="apps-devices" aria-label="Apps cluster">
     <div className="apps-device-row">
       <article className="device-example device-example-tv">
         <h3 className="device-caption">Data TV</h3><p className="device-caption-sub">Factory overview · shared visibility</p>
-        <div className="tv-frame"><div className="tv-display">
-          <div className="tv-top"><Brand subtitle="Factory command centre" /><span className="device-demo-badge">Interface preview</span></div>
+        <div className="tv-frame"><div className="tv-display" data-lang={tvLang} lang={tvLang}>
+          <div className="tv-top"><Brand subtitle="Factory command centre" /><div className="tv-top-right"><div className="tv-flags" role="group" aria-label="Language">{DEVICE_FLAGS.map(f => <button key={f.code} type="button" title={f.title} aria-label={f.title} aria-pressed={tvLang === f.code} onClick={() => setTvLang(f.code)}><DeviceFlag code={f.code} /></button>)}</div><span className="device-demo-badge">Interface preview</span></div></div>
           <div className="device-tabbar">{['Overview', 'Production', 'Quality'].map(tab => <button key={tab} className={tvView === tab ? 'selected' : ''} onClick={() => setTvView(tab)}>{tab}</button>)}</div>
           <div className="tv-content"><div className="device-eyebrow">FACTORY OPERATIONS</div><h3>{tvView === 'Overview' ? 'One view. Every department.' : `${tvView} overview`}</h3>
             <div className="tv-summary">{(tvView === 'Quality' ? ['Inspections', 'Corrective actions', 'Buyer requirements'] : ['Production plan', 'Work in progress', 'Quality control']).map((title, i) => <div key={title}><span className="summary-symbol">{['▤', '▥', '✓'][i]}</span><b>{title}</b><small>{['Plan & coordinate', 'Track & follow up', 'Review & approve'][i]}</small></div>)}</div>

@@ -142,7 +142,8 @@ export const TranslationProvider = ({ children }) => {
     const siteAttrs = useRef(new WeakMap());
     useEffect(() => {
         if (!onSitePage || !siteModule) return;
-        const tr = (v) => siteModule.translateSiteText(language, v);
+        // A part of the page may carry its own language (data-lang): the demo TV, phone and pad flip on their own.
+        const tr = (v, el) => siteModule.translateSiteText(el?.closest('[data-lang]')?.dataset.lang || language, v);
         const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'NOSCRIPT', 'svg', 'SVG']);
         const skip = (el) => !el || SKIP_TAGS.has(el.tagName) || el.closest('[data-no-i18n], [contenteditable="true"], .z-\\[200\\], .yai-topbar');
         let frame = 0;
@@ -164,7 +165,7 @@ export const TranslationProvider = ({ children }) => {
                 if (node.parentElement?.tagName === 'OPTION' && !node.parentElement.hasAttribute('value')) {
                     node.parentElement.setAttribute('value', source.trim());
                 }
-                const result = tr(source);
+                const result = tr(source, node.parentElement);
                 siteText.current.set(node, { source, last: result });
                 if (result !== current) node.nodeValue = result;
             }
@@ -176,7 +177,7 @@ export const TranslationProvider = ({ children }) => {
                     if (current === null) continue;
                     const previous = entries[attribute];
                     const source = previous && current === previous.last ? previous.source : current;
-                    const result = tr(source);
+                    const result = tr(source, element);
                     entries[attribute] = { source, last: result };
                     if (result !== current) element.setAttribute(attribute, result);
                 }
@@ -185,7 +186,8 @@ export const TranslationProvider = ({ children }) => {
         };
         const schedule = () => { if (!frame) frame = window.requestAnimationFrame(localize); };
         const observer = new MutationObserver(schedule);
-        observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label'] });
+        observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label', 'data-lang'] });
+        // (data-lang is observed below: a device flag re-renders only from the remembered English.)
         // Switching back to English still needs one pass to restore the English sources.
         touched = true;
         schedule();
@@ -407,7 +409,11 @@ export const TranslationProvider = ({ children }) => {
         return title;
     };
 
+    // Same dictionary for code that compares text (a Khmer word typed in a demo search box).
+    const translateText = (lang, text) => (siteModule ? siteModule.translateSiteText(lang, text) : text);
+
     const value = {
+        translateText,
         language,
         translations: currentTranslations,
         t,
