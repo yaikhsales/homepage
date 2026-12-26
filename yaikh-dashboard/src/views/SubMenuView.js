@@ -833,6 +833,7 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
     if (!root) return undefined;
     let raf = 0;
     const fit = () => {
+      root.style.transition = "none"; // duration-300 (the fade-in) also animates zoom, and we would measure mid-way
       root.style.zoom = "";
       // Phones lay the tiles out for their own width (mobile.css, PhoneHome, AccountingSections): no zoom.
       if (window.innerWidth < 768) return;
@@ -1063,7 +1064,7 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
                     className={`text-center ${isYqmsHub ? "mb-4" : isProminentModule ? "mb-3" : "mb-0.5"}`}
                   >
                     <h3
-                      className={`${isProminentModule ? "text-sm px-4 py-1.5" : "text-sm px-3 py-1"} font-bold text-white uppercase tracking-tight drop-shadow-lg max-w-[94%] leading-tight ${theme === "normal" ? "bg-slate-700/80" : "bg-slate-700/60"} backdrop-blur-sm rounded-full border border-slate-500/50 inline-block`}
+                      className={`${isYqmsHub ? "text-[13px] px-1.5 py-1 whitespace-nowrap max-w-full" : isProminentModule ? "text-sm px-4 py-1.5 max-w-[94%]" : "text-sm px-3 py-1 max-w-[94%]"} font-bold text-white uppercase tracking-tight drop-shadow-lg leading-tight ${theme === "normal" ? "bg-slate-700/80" : "bg-slate-700/60"} backdrop-blur-sm rounded-full border border-slate-500/50 inline-block`}
                     >
                       {group.label}
                     </h3>
