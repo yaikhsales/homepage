@@ -1,17 +1,16 @@
 import React, { useRef } from 'react';
 import './AppsDeviceShowcase.css';
 import YaiMobileWorkspace from './YaiMobileWorkspace';
-import { LaptopAiot, WallTv, AiotDevices, useAiotLive, useOnScreen } from './DeviceDashboards';
+import { ComputerTower, AiotTower, useAiotLive, useOnScreen } from './DeviceDashboards';
 
 export default function AppsDeviceShowcase({ onModuleClick }) {
   const root = useRef(null);
   const on = useOnScreen(root);
   const live = useAiotLive(on);
   return <section ref={root} className="apps-devices" aria-label="Apps cluster">
-    <div className="apps-device-row is-wall">
-      <LaptopAiot live={live} />
-      <WallTv on={on} live={live} />
-      <AiotDevices live={live} />
+    {/* Three towers, left to right (Gamini 2026-12-27): computer · phone and pad · AiOT */}
+    <div className="apps-device-row is-towers">
+      <ComputerTower on={on} live={live} />
       <div className="hand-devices">
         <article className="device-example device-example-phone">
           <h3 className="device-caption">Mobile phone</h3><p className="device-caption-sub">Personal tasks · worker access</p>
@@ -22,6 +21,7 @@ export default function AppsDeviceShowcase({ onModuleClick }) {
           <div className="tablet-frame"><span className="tablet-camera" /><div className="tablet-display"><YaiMobileWorkspace variant="tablet" onModuleClick={onModuleClick} /></div></div>
         </article>
       </div>
+      <AiotTower live={live} />
     </div>
   </section>;
 }

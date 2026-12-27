@@ -54,3 +54,90 @@
 @media(max-width:900px){.apps-devices .apps-device-row.is-wall{grid-template-columns:minmax(0,1fr);gap:34px 0}.is-wall .aiot-send{order:0;margin-top:-34px}.is-wall .hand-devices{padding-top:0}}
 @media(max-width:640px){.is-wall .hand-devices{grid-template-columns:minmax(0,1fr)}.apps-devices .is-wall .phone-frame{max-width:250px}.aiot-cards{gap:8px}.aiot-card>strong{font-size:14px}.aiot-card>strong>span:last-child{font-size:10px}.aiot-lcd.is-co2{font-size:10px}.aiot-lcd.is-pm{font-size:5.5px}.aiot-send{max-width:100%}.mac-lid{width:94%}}
 @media(prefers-reduced-motion:reduce){.dd-screen *,.aiot-send *{animation:none!important}}
+
+/* ───────── Three towers (Gamini 2026-12-27): computer · phone + pad · AiOT ───────── */
+.apps-devices .apps-device-row.is-towers{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr) minmax(0,1.05fr);gap:0 30px;align-items:start;max-width:2200px}
+.is-towers .hand-devices{display:grid;grid-template-columns:1fr 1.45fr;gap:22px;align-items:start}
+.apps-devices .is-towers .phone-frame,.apps-devices .is-towers .tablet-frame{transform:none;margin-bottom:0}
+.is-towers .device-example{min-width:0}
+
+/* the computer: bigger lid, tabs in the head, one board at a time */
+.mac.is-big .mac-lid{width:100%}
+.mac.is-big .mac-screen{aspect-ratio:16/10.4}
+.pc-tabs{display:flex;gap:.3em;margin-left:.6em;min-width:0;overflow:hidden}
+.pc-tabs button{flex:0 1 auto;min-width:0;text-overflow:ellipsis}
+.pc-tabs button{position:relative;overflow:hidden;font:inherit;font-size:.92em;font-weight:700;color:#9eb4d0;background:#0c1726;border:1px solid #ffffff1a;border-radius:.5em;padding:.3em .75em;white-space:nowrap;cursor:pointer}
+.pc-tabs button[aria-pressed="true"]{color:#fff;background:#f58b40;border-color:#f58b40}
+.pc-tabs button i{position:absolute;left:0;bottom:0;height:.18em;background:#ffffffcc;animation:pcFill linear forwards}
+@keyframes pcFill{from{width:0}to{width:100%}}
+.mac.is-big .dd-head .dd-live{margin-left:auto}
+.mac.is-big .dd-head .tv-flags{margin-left:.4em}
+.pc-body{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;animation:pcIn .45s ease}
+@keyframes pcIn{from{opacity:0;transform:translateY(.6em)}to{opacity:1;transform:none}}
+.pc-body.is-quality{font-size:1.38cqw}
+.pc-body.is-quality .wt-body{flex:1;min-height:0}
+.dd-tiles.is-9{grid-template-columns:repeat(3,1fr);gap:.55em;padding-top:.7em}
+.dd-tiles.is-9 .dd-tile{padding:.4em .7em}
+.dd-tiles.is-4{grid-template-columns:repeat(4,1fr)}
+.dd-via{display:inline-flex;align-items:center;gap:.3em;font-size:.8em;color:#93a6c1;font-weight:600}
+.dd-via svg{width:1em;height:1em}
+
+/* WIP board */
+.wip-table{flex:1;min-height:0;margin:.6em 1.2em .3em;border:1px solid #ffffff14;border-radius:.6em;overflow:hidden;font-size:.86em}
+.wip-row{display:grid;grid-template-columns:.8fr 1fr .9fr .9fr 2fr .8fr;gap:.6em;align-items:center;padding:.42em .9em;border-top:1px solid #ffffff0f}
+.wip-row.is-head{border-top:0;background:#11243b;color:#93a6c1;font-weight:700;font-size:.85em;text-transform:uppercase;letter-spacing:.04em}
+.wip-row .is-low{color:#fbbf24}
+.wip-bar{display:flex;align-items:center;gap:.5em}
+.wip-bar i{flex:1;height:.55em;background:#ffffff14;border-radius:1em;overflow:hidden}
+.wip-bar u{display:block;height:100%;background:linear-gradient(90deg,#34d399,#38bdf8);border-radius:1em;transition:width .8s}
+
+/* Agent cluster */
+.ag-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5em;padding:.6em 1.2em .3em;align-content:start}
+.ag-card{position:relative;display:flex;align-items:center;gap:.5em;background:#14263d;border:1px solid #ffffff12;border-radius:.6em;padding:.4em .5em;min-width:0;transition:box-shadow .4s,border-color .4s}
+.ag-card.is-busy{border-color:#34d399;box-shadow:0 0 1.2em -.3em #34d399}
+.ag-card img{width:2.6em;height:2.6em;border-radius:50%;object-fit:cover;flex-shrink:0;background:#fff}
+.ag-card div{min-width:0}
+.ag-card b,.ag-card small,.ag-card em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-card b{font-size:.85em}
+.ag-card small{font-size:.68em;color:#93a6c1}
+.ag-card em{font-size:.68em;color:#cbd5e1;font-style:normal}
+.ag-dot{position:absolute;top:.4em;right:.4em;width:.5em;height:.5em;border-radius:50%;background:#34d399}
+
+/* AiOT tower: six devices → gateway → Yai */
+.device-example-aiot.aiot-send{max-width:none;width:100%}
+.aiot-cards.is-6{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:24px}
+.aiot-cards.is-6 .aiot-card{padding:8px 6px}
+.aiot-cards.is-6 .aiot-card>b{font-size:11.5px;line-height:1.2;min-height:2.4em}
+.aiot-cards.is-6 .aiot-card>small{font-size:9.5px}
+.aiot-cards.is-6 .aiot-pic{display:flex;align-items:center;justify-content:center;height:72px}
+.aiot-cards.is-6 .aiot-pic img{max-height:72px;max-width:100%;object-fit:contain}
+.aiot-cards.is-6 .aiot-pic img.is-photo{width:100%;height:72px;object-fit:cover;border-radius:8px}
+.aiot-cards.is-6 .aiot-photo img{max-height:72px}
+.aiot-cards.is-6 .aiot-card>strong{font-size:13px;white-space:normal;line-height:1.25}
+.aiot-cards.is-6 .aiot-card>strong>span{font-size:10.5px}
+.aiot-lcd.is-temp{left:79%;top:42%;width:14%;height:9%;font-size:7px}
+.aiot-lcd.is-rh{left:79%;top:52%;width:14%;height:9%;font-size:7px}
+.aiot-phone{display:inline-block;height:72px;aspect-ratio:1/2;border:3px solid #2b3240;border-radius:12px;background:#151820;padding:3px}
+.aiot-phone-screen{display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100%;background:#fff;border-radius:8px;padding:4px 3px;color:#1d2e48}
+.aiot-phone-screen small{font-size:7px;font-weight:700;color:#f43f5e}
+.aiot-phone-screen svg{width:82%;fill:#0f172a}
+.aiot-phone-screen b{font-size:6px;white-space:nowrap}
+.aiot-phone-screen em{font-size:8px;font-style:normal;font-weight:800}
+.device-example-aiot .aiot-up{margin:8px auto}
+.device-example-aiot .aiot-hub{margin:0 auto}
+.aiot-yai{display:inline-flex;align-items:center;gap:12px;background:linear-gradient(135deg,#f58b40,#e2561c);color:#fff;border-radius:14px;padding:8px 18px 8px 10px;text-align:left;box-shadow:0 0 30px -6px #f58b40}
+.aiot-yai img{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#fff}
+.aiot-yai b{display:block;font-size:16px}
+.aiot-yai span{font-size:12px;opacity:.9}
+
+/* narrower screens: computer on its own row, then phone + pad and AiOT side by side, then stacked */
+@media(max-width:1500px){.apps-devices .apps-device-row.is-towers{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 30px}
+.is-towers .device-example-computer{grid-column:1 / -1;max-width:1100px;width:100%;margin:0 auto}}
+@media(max-width:900px){.apps-devices .apps-device-row.is-towers{grid-template-columns:minmax(0,1fr)}
+.is-towers .device-example-computer{grid-column:auto}
+.pc-tabs button{padding:.3em .5em}
+.ag-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.is-towers .hand-devices{grid-template-columns:minmax(0,1fr)}
+.aiot-cards.is-6{grid-template-columns:repeat(2,minmax(0,1fr))}
+.apps-devices .is-towers .phone-frame{max-width:250px}
+.mac.is-big .dd-badge{display:none}}
