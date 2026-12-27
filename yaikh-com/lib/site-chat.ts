@@ -197,8 +197,8 @@ FACTS
 ${CORE}
 ${facts}
 
-TODAY: ${new Date().toISOString().slice(0, 10)}.
-THE VISITOR IS NOW on ${place.path === "/" ? `the homepage${place.section ? `, looking at the "${place.section}" part` : ""}` : place.path}. "This" or "here" means that.
+TODAY: ${new Date().toISOString().slice(0, 10)}. An event whose first day has passed has already started.
+THE VISITOR IS NOW on ${place.path === "/" ? `the homepage${place.section ? `, looking at the "${place.section}" part` : ""}` : place.path}. "This", "here", "these", "they" and "who are they" mean what is shown there (its names are in the facts), not you.
 LANGUAGE: reply only in ${LANG_NAME[lang]}. Keep names (Yai, Cloud Growth, Telegram) and $ prices as written.`;
   const messages: AiMessage[] = [
     { role: "system", content: sys },

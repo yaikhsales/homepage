@@ -1430,9 +1430,9 @@
  "E-Government": [
   "រដ្ឋាភិបាលអេឡិចត្រូនិក",
   "电子政务",
-  "",
-  "",
-  ""
+  "Chính phủ điện tử",
+  "E-Government",
+  "E-Kerajaan"
  ],
  "E-GOVERNMENT": [
   "រដ្ឋាភិបាលអេឡិចត្រូនិក",
@@ -1465,58 +1465,58 @@
  "Tax returns": [
   "លិខិតប្រកាសពន្ធ",
   "报税",
-  "",
-  "",
-  ""
+  "Tờ khai thuế",
+  "Mga tax return",
+  "Penyata cukai"
  ],
  "Tax account": [
   "គណនីពន្ធដារ",
   "税务账户",
-  "",
-  "",
-  ""
+  "Tài khoản thuế",
+  "Tax account",
+  "Akaun cukai"
  ],
  "Financial statements": [
   "របាយការណ៍ហិរញ្ញវត្ថុ",
   "财务报表",
-  "",
-  "",
-  ""
+  "Báo cáo tài chính",
+  "Financial statement",
+  "Penyata kewangan"
  ],
  "Labour administration": [
   "រដ្ឋបាលការងារ",
   "劳动管理",
-  "",
-  "",
-  ""
+  "Quản lý lao động",
+  "Pangasiwaan sa paggawa",
+  "Pentadbiran buruh"
  ],
  "Foreign work permits": [
   "ប័ណ្ណការងារជនបរទេស",
   "外籍劳工证",
-  "",
-  "",
-  ""
+  "Giấy phép lao động nước ngoài",
+  "Work permit ng dayuhan",
+  "Permit kerja asing"
  ],
  "Social security": [
   "សន្តិសុខសង្គម",
   "社会保障",
-  "",
-  "",
-  ""
+  "Bảo hiểm xã hội",
+  "Social security",
+  "Keselamatan sosial"
  ],
  "Foreigners' stay": [
   "វត្តមានស្នាក់នៅជនបរទេស",
   "外国人居留登记",
-  "",
-  "",
-  ""
+  "Lưu trú người nước ngoài",
+  "Paninirahan ng dayuhan",
+  "Penginapan warga asing"
  ],
  "Arrival card": [
   "សលាកបត្រចូលប្រទេស",
   "入境卡",
-  "",
-  "",
-  ""
+  "Tờ khai nhập cảnh",
+  "Arrival card",
+  "Kad ketibaan"
  ],
  "Single Portal": [
   "ច្រកតែមួយ",
@@ -1528,30 +1528,30 @@
  "Business registration": [
   "ចុះបញ្ជីអាជីវកម្ម",
   "企业注册",
-  "",
-  "",
-  ""
+  "Đăng ký kinh doanh",
+  "Rehistro ng negosyo",
+  "Pendaftaran perniagaan"
  ],
  "One Window Service": [
   "ច្រកចេញចូលតែមួយ",
   "一站式服务",
-  "",
-  "",
-  ""
+  "Dịch vụ một cửa",
+  "One Window Service",
+  "Perkhidmatan satu tetingkap"
  ],
  "Construction permits": [
   "លិខិតអនុញ្ញាតសាងសង់",
   "建筑许可",
-  "",
-  "",
-  ""
+  "Giấy phép xây dựng",
+  "Permit sa konstruksyon",
+  "Permit pembinaan"
  ],
  "Factory licence": [
   "អាជ្ញាបណ្ណរោងចក្រ",
   "工厂许可证",
-  "",
-  "",
-  ""
+  "Giấy phép nhà máy",
+  "Lisensya ng pabrika",
+  "Lesen kilang"
  ],
  "Environment": [
   "បរិស្ថាន",
@@ -1563,9 +1563,9 @@
  "Environmental permits": [
   "លិខិតអនុញ្ញាតបរិស្ថាន",
   "环境许可",
-  "",
-  "",
-  ""
+  "Giấy phép môi trường",
+  "Permit sa kapaligiran",
+  "Permit alam sekitar"
  ],
  "Customs": [
   "គយ",
@@ -1577,16 +1577,16 @@
  "Customs declaration": [
   "ប្រតិវេទន៍គយ",
   "海关申报",
-  "",
-  "",
-  ""
+  "Tờ khai hải quan",
+  "Deklarasyon sa customs",
+  "Pengisytiharan kastam"
  ],
  "Data before arrival": [
   "ទិន្នន័យមុនទំនិញមកដល់",
   "到货前数据",
-  "",
-  "",
-  ""
+  "Dữ liệu trước khi hàng đến",
+  "Datos bago dumating",
+  "Data sebelum ketibaan"
  ],
  "Single Window": [
   "បញ្ជរតែមួយជាតិ",
@@ -1598,9 +1598,9 @@
  "Consumer protection": [
   "កិច្ចការពារអ្នកប្រើប្រាស់",
   "消费者保护",
-  "",
-  "",
-  ""
+  "Bảo vệ người tiêu dùng",
+  "Proteksyon ng mamimili",
+  "Perlindungan pengguna"
  ],
  "CO Automation": [
   "ប្រព័ន្ធ CO",
@@ -1612,16 +1612,16 @@
  "Certificate of origin": [
   "វិញ្ញាបនបត្របញ្ជាក់ដើមកំណើត",
   "原产地证书",
-  "",
-  "",
-  ""
+  "Giấy chứng nhận xuất xứ",
+  "Sertipiko ng pinagmulan",
+  "Sijil asal"
  ],
  "Transport services": [
   "សេវាដឹកជញ្ជូន",
   "运输服务",
-  "",
-  "",
-  ""
+  "Dịch vụ vận tải",
+  "Serbisyo sa transportasyon",
+  "Perkhidmatan pengangkutan"
  ],
  "Sihanoukville Port": [
   "កំពង់ផែក្រុងព្រះសីហនុ",
@@ -1633,58 +1633,58 @@
  "Port services": [
   "សេវាកំពង់ផែ",
   "港口服务",
-  "",
-  "",
-  ""
+  "Dịch vụ cảng",
+  "Serbisyo sa pantalan",
+  "Servis pelabuhan"
  ],
  "No government system": [
   "គ្មានប្រព័ន្ធរដ្ឋាភិបាល",
   "无政府系统",
-  "",
-  "",
-  ""
+  "Không có hệ thống chính phủ",
+  "Walang sistema ng gobyerno",
+  "Tiada sistem kerajaan"
  ],
  "Fire certificate": [
   "វិញ្ញាបនបត្រអគ្គិភ័យ",
   "消防证书",
-  "",
-  "",
-  ""
+  "Chứng nhận phòng cháy",
+  "Sertipiko sa sunog",
+  "Sijil kebakaran"
  ],
  "No online login yet": [
   "មិនទាន់មានប្រព័ន្ធអនឡាញ",
   "暂无在线登录",
-  "",
-  "",
-  ""
+  "Chưa có trực tuyến",
+  "Wala pang online login",
+  "Belum ada log masuk dalam talian"
  ],
  "Status and tariff": [
   "ស្ថានភាព និងពន្ធគយ",
   "状态与关税",
-  "",
-  "",
-  ""
+  "Tình trạng và biểu thuế",
+  "Status at taripa",
+  "Status dan tarif"
  ],
  "Import/export permits": [
   "លិខិតនាំចូល/នាំចេញ",
   "进出口许可",
-  "",
-  "",
-  ""
+  "Giấy phép xuất nhập khẩu",
+  "Permit sa import/export",
+  "Permit import/eksport"
  ],
  "Data exchange": [
   "ផ្លាស់ប្តូរទិន្នន័យ",
   "数据交换",
-  "",
-  "",
-  ""
+  "Trao đổi dữ liệu",
+  "Palitan ng datos",
+  "Pertukaran data"
  ],
  "Digital reporting": [
   "របាយការណ៍ឌីជីថល",
   "数字报告",
-  "",
-  "",
-  ""
+  "Báo cáo số",
+  "Digital na pag-uulat",
+  "Pelaporan digital"
  ],
  "Cambodia E-Invoice": [
   "វិក្កយបត្រអេឡិចត្រូនិកកម្ពុជា",
@@ -1696,16 +1696,16 @@
  "CamInv e-invoicing": [
   "ប្រព័ន្ធ CamInv",
   "CamInv 电子发票",
-  "",
-  "",
-  ""
+  "Hóa đơn điện tử CamInv",
+  "CamInv e-invoicing",
+  "E-invois CamInv"
  ],
  "Other licences": [
   "អាជ្ញាបណ្ណផ្សេងទៀត",
   "其他许可证",
-  "",
-  "",
-  ""
+  "Giấy phép khác",
+  "Iba pang lisensya",
+  "Lesen lain"
  ],
  "CDC QIP": [
   "QIP ក.អ.ក.",
@@ -1717,9 +1717,9 @@
  "Investment project": [
   "គម្រោងវិនិយោគ",
   "投资项目",
-  "",
-  "",
-  ""
+  "Dự án đầu tư",
+  "Proyektong pamumuhunan",
+  "Projek pelaburan"
  ],
  "ACAR E-License": [
   "អាជ្ញាបណ្ណ ACAR",
@@ -1731,9 +1731,9 @@
  "Accounting licence": [
   "អាជ្ញាបណ្ណគណនេយ្យ",
   "会计许可证",
-  "",
-  "",
-  ""
+  "Giấy phép kế toán",
+  "Lisensya sa accounting",
+  "Lesen perakaunan"
  ],
  "National Bank": [
   "ធនាគារជាតិ",
@@ -1745,9 +1745,9 @@
  "Money changer licence": [
   "អាជ្ញាបណ្ណប្តូរប្រាក់",
   "货币兑换许可证",
-  "",
-  "",
-  ""
+  "Giấy phép đổi tiền",
+  "Lisensya sa palitan ng pera",
+  "Lesen pengurup wang"
  ],
  "Insurance Regulator": [
   "និយ័តករធានារ៉ាប់រង",
@@ -1759,9 +1759,9 @@
  "Insurance agent": [
   "ភ្នាក់ងារធានារ៉ាប់រង",
   "保险代理人",
-  "",
-  "",
-  ""
+  "Đại lý bảo hiểm",
+  "Ahente ng insurance",
+  "Ejen insurans"
  ],
  "Pawnshop": [
   "បញ្ចាំ",
@@ -1773,16 +1773,16 @@
  "Pawnshop licence": [
   "អាជ្ញាបណ្ណបញ្ចាំ",
   "典当许可证",
-  "",
-  "",
-  ""
+  "Giấy phép cầm đồ",
+  "Lisensya ng sanglaan",
+  "Lesen pajak gadai"
  ],
  "Vocational training": [
   "បណ្តុះបណ្តាលវិជ្ជាជីវៈ",
   "职业培训",
-  "",
-  "",
-  ""
+  "Đào tạo nghề",
+  "Pagsasanay bokasyonal",
+  "Latihan vokasional"
  ],
  "Criminal record": [
   "ព្រឹត្តិបត្រថ្កោលទោស",
@@ -1794,9 +1794,9 @@
  "Ministry of Justice": [
   "ក្រសួងយុត្តិធម៌",
   "司法部",
-  "",
-  "",
-  ""
+  "Bộ Tư pháp",
+  "Ministeryo ng Katarungan",
+  "Kementerian Kehakiman"
  ],
  "Education": [
   "អប់រំ",
@@ -1808,9 +1808,9 @@
  "Education licences": [
   "អាជ្ញាបណ្ណអប់រំ",
   "教育许可证",
-  "",
-  "",
-  ""
+  "Giấy phép giáo dục",
+  "Lisensya sa edukasyon",
+  "Lesen pendidikan"
  ],
  "E-Commerce": [
   "ពាណិជ្ជកម្មអេឡិចត្រូនិក",
@@ -1822,16 +1822,16 @@
  "Online selling licence": [
   "អាជ្ញាបណ្ណលក់អនឡាញ",
   "网上销售许可证",
-  "",
-  "",
-  ""
+  "Giấy phép bán hàng trực tuyến",
+  "Lisensya sa online selling",
+  "Lesen jualan dalam talian"
  ],
  "Bidder registration": [
   "ចុះបញ្ជីអ្នកដេញថ្លៃ",
   "公共采购投标注册",
-  "",
-  "",
-  ""
+  "Đăng ký nhà thầu",
+  "Rehistro ng bidder",
+  "Pendaftaran pembida"
  ],
  ".KH domain": [
   "ដែន .KH",
@@ -1843,9 +1843,9 @@
  "Website name": [
   "ឈ្មោះគេហទំព័រ",
   "网站名称",
-  "",
-  "",
-  ""
+  "Tên trang web",
+  "Pangalan ng website",
+  "Nama laman web"
  ],
  "Land information": [
   "ព័ត៌មានដីធ្លី",
@@ -1857,9 +1857,9 @@
  "Cadastral service": [
   "សេវាសុរិយោដី",
   "地籍服务",
-  "",
-  "",
-  ""
+  "Dịch vụ địa chính",
+  "Serbisyong kadastral",
+  "Perkhidmatan kadaster"
  ],
  "Real estate": [
   "អចលនវត្ថុ",
@@ -1871,9 +1871,9 @@
  "Real estate licence": [
   "អាជ្ញាបណ្ណអចលនវត្ថុ",
   "房地产许可证",
-  "",
-  "",
-  ""
+  "Giấy phép bất động sản",
+  "Lisensya sa real estate",
+  "Lesen hartanah"
  ],
  "Post and Telecom": [
   "ប្រៃសណីយ៍ និងទូរគមនាគមន៍",
@@ -1885,9 +1885,9 @@
  "Digital public service": [
   "សេវាសាធារណៈឌីជីថល",
   "数字公共服务",
-  "",
-  "",
-  ""
+  "Dịch vụ công số",
+  "Digital na serbisyong publiko",
+  "Perkhidmatan awam digital"
  ],
  "Telecom Regulator": [
   "និយ័តករទូរគមនាគមន៍",
@@ -1899,9 +1899,9 @@
  "Telecom licence": [
   "អាជ្ញាបណ្ណទូរគមនាគមន៍",
   "电信许可证",
-  "",
-  "",
-  ""
+  "Giấy phép viễn thông",
+  "Lisensya sa telecom",
+  "Lesen telekom"
  ],
  "Information": [
   "ព័ត៌មាន",
@@ -1913,9 +1913,9 @@
  "Media licences": [
   "អាជ្ញាបណ្ណប្រព័ន្ធផ្សព្វផ្សាយ",
   "媒体许可证",
-  "",
-  "",
-  ""
+  "Giấy phép truyền thông",
+  "Lisensya sa media",
+  "Lesen media"
  ],
  "Media pass": [
   "ប័ណ្ណសារព័ត៌មាន",
@@ -1927,9 +1927,9 @@
  "Press registration": [
   "ចុះបញ្ជីសារព័ត៌មាន",
   "新闻登记",
-  "",
-  "",
-  ""
+  "Đăng ký báo chí",
+  "Rehistro ng press",
+  "Pendaftaran akhbar"
  ],
  "Culture": [
   "វប្បធម៌",
@@ -1941,9 +1941,9 @@
  "Culture and arts licences": [
   "អាជ្ញាបណ្ណវប្បធម៌ និងសិល្បៈ",
   "文化艺术许可证",
-  "",
-  "",
-  ""
+  "Giấy phép văn hóa nghệ thuật",
+  "Lisensya sa kultura at sining",
+  "Lesen budaya dan seni"
  ],
  "Tourism": [
   "ទេសចរណ៍",
@@ -1955,9 +1955,9 @@
  "Tourism licence": [
   "អាជ្ញាបណ្ណទេសចរណ៍",
   "旅游许可证",
-  "",
-  "",
-  ""
+  "Giấy phép du lịch",
+  "Lisensya sa turismo",
+  "Lesen pelancongan"
  ],
  "Health": [
   "សុខាភិបាល",
@@ -1969,9 +1969,9 @@
  "Health licences": [
   "អាជ្ញាបណ្ណសុខាភិបាល",
   "卫生许可证",
-  "",
-  "",
-  ""
+  "Giấy phép y tế",
+  "Lisensya sa kalusugan",
+  "Lesen kesihatan"
  ],
  "Agriculture": [
   "កសិកម្ម",
@@ -1983,16 +1983,16 @@
  "Certificates and permits": [
   "វិញ្ញាបនបត្រ និងលិខិតអនុញ្ញាត",
   "证书与许可",
-  "",
-  "",
-  ""
+  "Chứng nhận và giấy phép",
+  "Mga sertipiko at permit",
+  "Sijil dan permit"
  ],
  "Personal ID verification": [
   "ផ្ទៀងផ្ទាត់អត្តសញ្ញាណផ្ទាល់ខ្លួន",
   "个人身份验证",
-  "",
-  "",
-  ""
+  "Xác minh danh tính cá nhân",
+  "Pag-verify ng personal ID",
+  "Pengesahan ID peribadi"
  ],
  "GDT E-Administration": [
   "រដ្ឋបាលអេឡិចត្រូនិកពន្ធដារ",
@@ -2004,8 +2004,50 @@
  "Letters and requests": [
   "លិខិត និងសំណើ",
   "信函与申请",
-  "",
-  "",
-  ""
+  "Thư và yêu cầu",
+  "Mga liham at kahilingan",
+  "Surat dan permohonan"
+ ],
+ "Labour inspection": [
+  "អធិការកិច្ចការងារ",
+  "劳动监察",
+  "Thanh tra lao động",
+  "Inspeksyon sa paggawa",
+  "Pemeriksaan buruh"
+ ],
+ "E-Government Agent": [
+  "ភ្នាក់ងាររដ្ឋាភិបាលអេឡិចត្រូនិក",
+  "电子政务助理",
+  "Trợ lý Chính phủ điện tử",
+  "E-Government Agent",
+  "Ejen E-Kerajaan"
+ ],
+ "Where do I file the tax return?": [
+  "តើខ្ញុំប្រកាសពន្ធនៅឯណា?",
+  "在哪里报税？",
+  "Khai thuế ở đâu?",
+  "Saan magpa-file ng tax return?",
+  "Di mana saya failkan penyata cukai?"
+ ],
+ "Import and export permits": [
+  "លិខិតនាំចូល និងនាំចេញ",
+  "进出口许可",
+  "Giấy phép nhập khẩu và xuất khẩu",
+  "Permit sa pag-import at pag-export",
+  "Permit import dan eksport"
+ ],
+ "Register or update the company": [
+  "ចុះបញ្ជី ឬកែប្រែព័ត៌មានក្រុមហ៊ុន",
+  "注册公司或更新资料",
+  "Đăng ký hoặc cập nhật công ty",
+  "Irehistro o i-update ang kumpanya",
+  "Daftar syarikat atau kemas kini"
+ ],
+ "Which systems does each department use?": [
+  "តើផ្នែកនីមួយៗប្រើប្រព័ន្ធអ្វីខ្លះ?",
+  "各部门使用哪些系统？",
+  "Mỗi bộ phận dùng hệ thống nào?",
+  "Aling sistema ang gamit ng bawat departamento?",
+  "Sistem apa digunakan setiap jabatan?"
  ]
 }

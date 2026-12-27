@@ -24,7 +24,7 @@ const SKILL_PA_A = {
   "4dp": () => import("./4DP-PA/fourdp-skills").then((m) => m.fourdpPa),
   ypi: () => import("./YPI-PA/ypi-skills").then((m) => m.ypiPa),
 };
-const SKILL_PA_B = { ytm: () => import("./YTM-PA/ytm-skills").then((m) => m.ytmPaAnswer), qa: () => import("./QA-PA/qa-skills").then((m) => m.qaPaAnswer), shipping: () => import("./Shipping-PA/shipping-skills").then((m) => m.shippingPaAnswer) };
+const SKILL_PA_B = { egov: () => import("./EGov-PA/egov-skills").then((m) => m.egovAnswer), ytm: () => import("./YTM-PA/ytm-skills").then((m) => m.ytmPaAnswer), qa: () => import("./QA-PA/qa-skills").then((m) => m.qaPaAnswer), shipping: () => import("./Shipping-PA/shipping-skills").then((m) => m.shippingPaAnswer) };
 
 const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -34,7 +34,7 @@ export const langOf = (s) => (/[ក-៿]/.test(s) ? "km" : /[一-鿿]/.test(s) ?
 const BUSY_LINE = { km: "ម៉ាស៊ីន Yai កំពុងរវល់ពេលនេះ។ សូមចុច Retry ឬសួរម្តងទៀតបន្តិចទៀត។", zh: "Yai Mac 现在很忙。请点击 Retry 或稍后再问。", en: "The Yai Mac is busy right now. Please tap Retry or ask again in a moment." };
 
 export const PA_NAME = {
-  accounting: "Accounting PA", admin: "Admin PA", csr: "CSR PA", shipping: "Shipping PA", mrp: "MRP PA", qa: "QA PA",
+  accounting: "Accounting PA", admin: "Admin PA", csr: "CSR PA", shipping: "Shipping PA", egov: "E-Government Agent", mrp: "MRP PA", qa: "QA PA",
   production: "Production PA", ce: "CE PA", ytm: "YTM PA", "4dp": "4DP PA", ypi: "YPI PA", social: "Social PA", sales: "Sales PA",
 };
 

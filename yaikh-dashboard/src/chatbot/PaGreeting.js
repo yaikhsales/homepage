@@ -2,6 +2,8 @@
 // summary from its own records (topic counts, tasks, approvals, alerts) and then its chips — never a blank body.
 // In the PA's selected language (en / kh / ch). Figures come from the same feeds as the chips and the Task view.
 import React from "react";
+import { D as EGOV, egovLang } from "./EGov-PA/egov-text";
+import { EGOV_CARDS } from "../data/egov";
 
 const ROLE = {
   hr: ["people, attendance, leave and training", "បុគ្គលិក វត្តមាន ការឈប់សម្រាក និងការបណ្តុះបណ្តាល", "人员、考勤、请假和培训"],
@@ -52,6 +54,15 @@ const TXT = [
 /* counts: {topic: n} from /api/notifications/<slug>; chips: the live chips (labels may carry counts, e.g. "On leave 5");
    skills: the Task view's feed. */
 export default function PaGreeting({ slug, name, langCode, counts, chips, skills, urgent: urgentLine, t = (s) => s }) {
+  if (slug === "egov") { // no records to count: who it is and what to ask, in the six site languages
+    const E = EGOV[egovLang(langCode)];
+    return (
+      <div className="pa-greeting rounded-2xl rounded-tl-sm bg-white/90 border border-slate-200 shadow-sm px-3.5 py-3 text-[13px] leading-snug text-slate-700 space-y-1.5">
+        <div className="font-semibold text-slate-800">{egovHi(E)}</div>
+        <div className="text-slate-500">{E.ask}</div>
+      </div>
+    );
+  }
   const i = L(langCode);
   const T = TXT[i];
   const role = (ROLE[slug] || [])[i] || "";
@@ -80,12 +91,18 @@ export default function PaGreeting({ slug, name, langCode, counts, chips, skills
 export const isGreetingText = (m) =>
   /^\s*(hi+|hello|hey|hiya|yo|good (morning|afternoon|evening)|morning|សួស្តី|ជំរាបសួរ|អរុណសួស្តី|你好|您好|嗨|哈喽)[\s!.,?។！。]*$/i.test(String(m || ""));
 
+const egovHi = (E) => E.hi.replace("{n}", new Set(EGOV_CARDS.map((c) => c.title)).size);
+
 const HELLO = [
   (n, r) => `Hi! I'm the ${n} — I look after ${r}. Ask me about anything open today, or tap a chip.`,
   (n, r) => `សួស្តី! ខ្ញុំជា ${n} — ខ្ញុំមើលការខុសត្រូវ ${r}។ សួរខ្ញុំអំពីការងារថ្ងៃនេះ ឬចុចប៊ូតុងខាងក្រោម។`,
   (n, r) => `您好！我是 ${n}，负责${r}。可以问我今天的待办事项，或点击下方按钮。`,
 ];
 export function greetingReply(slug, name, langCode, message) {
+  if (slug === "egov") {
+    const E = EGOV[/[\u1780-\u17FF]/.test(message || "") ? "km" : /[\u4E00-\u9FFF]/.test(message || "") ? "zh" : egovLang(langCode)];
+    return `${egovHi(E)} ${E.ask}`;
+  }
   const i = /[\u1780-\u17FF]/.test(message || "") ? 1 : /[\u4E00-\u9FFF]/.test(message || "") ? 2 : L(langCode);
   return HELLO[i](name, (ROLE[slug] || [])[i] || "");
 }

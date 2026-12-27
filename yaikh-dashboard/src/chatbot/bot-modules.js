@@ -6,7 +6,7 @@ import {
     X, Plus, Grid3x3, Mic, Send, Sparkles, Paperclip,
     Wallet, UserCog, HeartHandshake, Factory,
     BarChart3, Lightbulb, ClipboardCheck, MessageCircle,
-    Users, Truck, Package, TrendingUp, Heart, Leaf,
+    Users, Truck, Landmark, Package, TrendingUp, Heart, Leaf,
     Copy, Edit2, RefreshCw, MoreVertical,
     Menu, Trash2, ChevronRight, ChevronDown, Volume2
 } from 'lucide-react';
@@ -24,7 +24,7 @@ const retryIfBusy = (text, message) => (BUSY_RE.test(String(text || '')) ? { ret
 // Bot id → department PA on the guard (/pa/query). Module-level so every handler in this file can use it.
 const PA_SLUG_BY_BOT = {
     'accounting-bot': 'accounting', 'finance-bot': 'accounting', 'hr-bot': 'hr', 'admin-bot': 'admin', 'csr-bot': 'csr',
-    'shipping-bot': 'shipping', 'mrp-bot': 'mrp', 'qa-bot': 'qa', 'production-bot': 'production', 'ce-bot': 'ce',
+    'shipping-bot': 'shipping', 'egov-bot': 'egov', 'mrp-bot': 'mrp', 'qa-bot': 'qa', 'production-bot': 'production', 'ce-bot': 'ce',
     'ytm-bot': 'ytm', '4dp-bot': '4dp', 'ypi-bot': 'ypi', 'social-bot': 'social',
 };
 import { KHMER_NEW_YEAR } from '../thems';
@@ -47,6 +47,7 @@ const PA_FACE = {
     'admin-bot': ['Support Ticket', 'ដារ៉ា'],
     'csr-bot': ['Compliance', 'ម៉ាលីស'],
     'shipping-bot': ['Shipping', 'វិសាល'],
+    'egov-bot': ['E-Government', 'រដ្ឋា'],
     'qa-bot': ['YQMS', 'កញ្ញា'],
     'production-bot': ['FC', 'សុខា'],
     '4dp-bot': ['4DP', 'ចន្ថា'],
@@ -190,6 +191,26 @@ const PREDEFINED_BOTS = [
             { text: 'Delivery schedule' },
             { text: 'Inventory levels' },
             { text: 'Material plan' },
+        ],
+    },
+    {
+        // The E-Government page's own agent (Gamini 2026-12-27): EGov-PA/egov-skills.js. Shown on that page only.
+        id: 'egov-bot',
+        name: 'E-Government Agent',
+        description: 'Which official government system does the job, for which department',
+        icon: Landmark,
+        bgGradient: 'from-blue-700 to-indigo-600',
+        lightBg: 'bg-gradient-to-br from-blue-50 via-indigo-50 to-slate-50',
+        lightAccent: 'from-blue-200 to-indigo-200',
+        textColor: 'text-blue-900',
+        borderColor: 'border-blue-200',
+        pageOnly: true,
+        suggestedActions: [
+            { text: 'Where do I file the tax return?', highlight: true },
+            { text: 'Foreign work permits' },
+            { text: 'Import and export permits' },
+            { text: 'Register or update the company' },
+            { text: 'Which systems does each department use?' },
         ],
     },
     {
@@ -1354,7 +1375,7 @@ const PhoneFrame = ({
             // "Open →" deep links from the PA skills: [label](/experience/dashboard/…) — in-app only (click handled below)
             .replace(/\[([^\]]+)\]\((\/experience\/[^)\s"']+)\)/g, '<a href="$2" data-pa-link="1" class="inline-flex items-center mt-1 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold no-underline border border-indigo-200 hover:bg-indigo-100">$1</a>')
             // Source links of the HR Legal Documents list: official ministry sites and Open Development only, in a new tab
-            .replace(/\[([^\]]+)\]\((https:\/\/(?:(?:www|fwcms|lacms|sicms)\.)?mlvt\.gov\.kh\/[^)\s"'<>]*|https:\/\/data\.opendevelopment(?:cambodia|mekong)\.net\/[^)\s"'<>]*)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 underline">$1</a>')
+            .replace(/\[([^\]]+)\]\((https:\/\/(?:[a-z0-9-]+\.)+gov\.kh\/[^)\s"'<>]*|https:\/\/data\.opendevelopment(?:cambodia|mekong)\.net\/[^)\s"'<>]*)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 underline">$1</a>')
             // Bold text
             .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold">$1</strong>')
             // Italic text (but not if it's part of bold)
@@ -2733,7 +2754,7 @@ const BotModules = ({ onClose, moduleContext, onVersionChange, currentVersion = 
     // the right sub-module — no extra click needed.
     const visibleBots = botsFilter
         ? PREDEFINED_BOTS.filter(b => botsFilter.includes(b.id))
-        : PREDEFINED_BOTS;
+        : PREDEFINED_BOTS.filter(b => !b.pageOnly); // the E-Government agent lives on its own page
     const [isDropdownOpen, setDropdownOpen] = useState(false);
     const [isClosing, setIsClosing] = useState(false);
     // A single-PA panel (botsFilter) steps aside when Big Brain opens, so it never covers Big Brain

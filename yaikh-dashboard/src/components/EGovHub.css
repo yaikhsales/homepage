@@ -1,10 +1,12 @@
-.egov{width:100%;max-width:1480px;padding:0 12px 90px}
-.egov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px}
-.egov-box{min-width:0;border:1px solid #ffffff24;border-radius:14px;background:#ffffff0a;padding:14px}.egov-box.is-full{grid-column:1/-1}
-.egov-box h3{margin:0 0 14px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid rgba(30,77,170,.4);color:#fff;font-size:15px;font-weight:600;background-image:radial-gradient(ellipse at 95% 50%,rgba(243,112,33,.45) 0%,transparent 60%),linear-gradient(135deg,rgba(10,31,71,.8) 0%,rgba(30,77,170,.68) 50%,rgba(30,64,175,.55) 100%)}
-.egov-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));grid-auto-rows:1fr;gap:12px}
-.egov-tiles a{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 8px 12px;color:#1e293b;text-decoration:none;transition:border-color .2s,box-shadow .2s}.egov-tiles a:hover,.egov-tiles a:focus-visible{border-color:#f37021;box-shadow:0 0 0 1px #f37021;outline:0}
-.egov-tiles img{width:100%;height:72px;object-fit:contain;margin-bottom:10px}
-.egov-tiles b{font-size:13px;line-height:1.3}.egov-tiles span{font-size:11.5px;line-height:1.35;color:#526077;margin-top:2px}
-.egov-box p{margin:0;color:#a9b8cf;font-size:13px;text-align:center;padding:20px 8px}
-.egov-part{margin:44px 0 18px;text-align:center;color:#fff;font-size:20px;font-weight:700}
+.egov{width:100%;padding:0 8px 90px;container-type:inline-size}
+.egov-towers{--gap:8px;--tile:clamp(90px,calc((100cqw - 190px) / 11),150px);display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:28px}
+.egov-tower{width:calc(var(--n) * var(--tile) + (var(--n) - 1) * var(--gap));min-width:0}
+.egov-tower h3{margin:0 0 12px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid rgba(30,77,170,.4);color:#fff;font-size:15px;line-height:1.1;text-align:center;font-weight:600;background-image:radial-gradient(ellipse at 95% 50%,rgba(243,112,33,.45) 0%,transparent 60%),linear-gradient(135deg,rgba(10,31,71,.8) 0%,rgba(30,77,170,.68) 50%,rgba(30,64,175,.55) 100%)}
+.egov-tower h4{margin:10px 0 5px;color:#c3cfe2;font-size:12px;font-weight:600;text-align:center}
+.egov-tiles{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--gap)}
+.egov-tiles a{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;height:107px;overflow:hidden;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:7px 5px 4px;color:#1e293b;text-decoration:none;transition:border-color .2s,box-shadow .2s}.egov-tiles a:hover,.egov-tiles a:focus-visible{border-color:#f37021;box-shadow:0 0 0 1px #f37021;outline:0}
+.egov-tiles img{width:100%;height:42px;flex-shrink:0;object-fit:contain;margin-bottom:4px}
+.egov-tiles b{font-size:12.5px;line-height:1.2}.egov-tiles span{font-size:11px;line-height:1.2;color:#526077;margin-top:2px}
+@container (max-width:1560px){.egov-towers{gap:20px}.egov-tiles a{height:122px}}
+.egov-tower p{margin:0;border:1px dashed #ffffff40;border-radius:10px;color:#a9b8cf;font-size:12px;text-align:center;padding:18px 8px}
+@media(max-width:767px){.egov-tower{width:100%}.egov-tiles{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}

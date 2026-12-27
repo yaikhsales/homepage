@@ -47,7 +47,7 @@ const ALLOWED = new Set([
 ]);
 
 const PA_NAME: Record<string, string> = {
-  hr: "HR PA", accounting: "Accounting PA", admin: "Admin PA", sales: "Sales PA", csr: "CSR PA", shipping: "Shipping PA", mrp: "MRP PA",
+  hr: "HR PA", accounting: "Accounting PA", admin: "Admin PA", sales: "Sales PA", csr: "CSR PA", shipping: "Shipping PA", egov: "E-Government Agent", mrp: "MRP PA",
   qa: "QA PA", production: "Production PA", ce: "CE PA", ytm: "YTM PA", "4dp": "4DP PA", ypi: "YPI PA", social: "Social PA",
 };
 const LANG_NAME: Record<string, string> = { km: "Khmer", zh: "Chinese", en: "English", vi: "Vietnamese", tl: "Filipino (Tagalog)", ms: "Malay" };

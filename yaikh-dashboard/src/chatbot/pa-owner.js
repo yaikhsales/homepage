@@ -44,9 +44,10 @@ export const PA_BY_SUBMENU_TITLE = {
   "Water": "csr-bot",
   "Waste": "csr-bot",
   "Chemical": "csr-bot",
-  // Shipping PA — Shipping + E-GOV share one PA (Gamini: "Shipping, E-Gov 1 PA")
+  // Shipping PA
   "Shipping": "shipping-bot",
-  "E-Government": "shipping-bot",
+  // E-Government has its own agent, not the Shipping PA (Gamini 2026-12-27)
+  "E-Government": "egov-bot",
   // QA PA
   "YQMS": "qa-bot",
   "QC Work space": "qa-bot",
@@ -87,6 +88,7 @@ export const PA_NAME = {
   "admin-bot": "Admin PA",
   "csr-bot": "CSR PA",
   "shipping-bot": "Shipping PA",
+  "egov-bot": "E-Government Agent",
   "mrp-bot": "MRP PA",
   "qa-bot": "QA PA",
   "production-bot": "Production PA",
@@ -105,6 +107,7 @@ export const PA_GRADIENT = {
   "admin-bot": "from-blue-500 to-cyan-500",
   "csr-bot": "from-purple-500 to-pink-500",
   "shipping-bot": "from-cyan-500 to-sky-500",
+  "egov-bot": "from-blue-700 to-indigo-600",
   "mrp-bot": "from-red-500 to-orange-500",
   "qa-bot": "from-blue-600 to-blue-800",
   "production-bot": "from-orange-500 to-amber-500",
