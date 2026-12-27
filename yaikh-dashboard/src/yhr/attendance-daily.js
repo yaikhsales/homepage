@@ -5,6 +5,7 @@
  * Contract type uses the same rule as Employee Information (contractKind) → interns have no annual-leave entitlement.
  * Snapshots are placeholders only — no face photos in the demo.
  */
+import { AgentHero, AgentFindings } from "../components/AgentDesk";
 import { Link } from "react-router-dom";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as XLSX from "xlsx";
@@ -13,6 +14,25 @@ import { contractKind } from "./EmployeeMaster";
 import AttendanceReview from "./attendance-review";
 
 const COMPANY_CODE = "TFC";
+// AI-native top: who is late, who has no scan, who is on leave — then the full table below.
+function DayDesk({ rows, byNo, onFind, stepped, day }) {
+  const late = rows.filter((r) => r.late_min > 0).sort((a, b) => b.late_min - a.late_min), absent = rows.filter((r) => r.status === "absent"), leave = rows.filter((r) => r.status === "leave");
+  const here = rows.filter((r) => r.status === "present" || r.status === "late").length;
+  const rec = (r, value) => ({ id: r.no, label: byNo.get(r.no)?.name || r.no, value });
+  const names = (l) => l.slice(0, 5).map((r) => byNo.get(r.no)?.name || r.no).join(", ");
+  return (
+    <div className="p-4 space-y-4 bg-slate-50 border-b border-slate-200">
+      {stepped && <div className="rounded-xl bg-sky-50 ring-1 ring-sky-200 text-sky-900 text-[14px] font-semibold px-4 py-2.5"><span>Today is a day off. This is the last working day:</span> <b className="tabular-nums">{day}</b></div>}
+      <AgentHero agent="HR agent" checked={rows.length} checkedLabel="people checked." need={late.length + absent.length} needLabel="need you." stats={[{ value: here, label: "At work" }, { value: `${rows.length ? Math.round((here / rows.length) * 100) : 0}%`, label: "Attendance" }]} />
+      <AgentFindings bot="hr-bot" onOpen={onFind} findings={[
+        absent.length > 0 && { key: "absent", tone: "red", title: "No face scan and no leave", value: absent.length, why: "Call them today. If they are sick, open the leave request for them.", records: absent.map((r) => rec(r, byNo.get(r.no)?.line || "")), action: "Prepare the message", ask: `Write a short, kind message to ${names(absent)}: we did not see you at work on ${day}. Are you well?` },
+        late.length > 0 && { key: "late", tone: "amber", title: "Late at the gate", value: late.length, why: "The longest first, in minutes. Payroll already has them.", records: late.map((r) => rec(r, r.late_min)), action: "Find the reason", ask: `Who was late on ${day}, on which lines, and do the same people come late often?` },
+        leave.length > 0 && { key: "leave", tone: "blue", title: "On approved leave", value: leave.length, why: "Nothing to do. Their line leader already knows.", records: leave.map((r) => rec(r, byNo.get(r.no)?.line || "")), action: "Who covers for them?", ask: `Who covers for ${names(leave)} on ${day}?` },
+      ]} />
+    </div>
+  );
+}
+
 const ppToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 const addDays = (s, n) => new Date(Date.parse(`${s}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const hhmm = (h) => { if (!h) return "00:00"; const m = Math.round(Number(h) * 60); return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
@@ -122,6 +142,7 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
   const [applied, setApplied] = useState(form);
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
+  const [auto, setAuto] = useState(0); // first opening on a day off: step back to the last working day
   const [err, setErr] = useState("");
   const [wf, setWf] = useState(() => new Map());
 
@@ -130,9 +151,11 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
     setData(null); setErr("");
     const kind = view === "logs" ? "logs" : "daily";
     fetch(`/api/hr-attendance?${kind}=1&from=${applied.from}&to=${applied.to}`).then((r) => r.json())
-      .then((j) => { if (!j?.ok) throw new Error(j?.error || "Could not load."); setData({ ...j, kind }); })
+      .then((j) => { if (!j?.ok) throw new Error(j?.error || "Could not load.");
+        if (kind === "daily" && auto >= 0 && auto < 7 && applied.from === applied.to && (j.rows || []).length && j.rows.every((r) => r.status === "dayoff" || r.status === "holiday")) { const d = addDays(applied.from, -1); setAuto(auto + 1); setForm((f) => ({ ...f, from: d, to: d })); setApplied((f) => ({ ...f, from: d, to: d })); return; }
+        setData({ ...j, kind }); })
       .catch((e) => setErr(e.message || "Could not load."));
-  }, [view, applied.from, applied.to]);
+  }, [view, applied.from, applied.to]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [load]);
   useEffect(() => { fetch("/api/workforce-master?status=active").then((r) => r.json()).then((r) => setWf(new Map((r.items || []).map((p) => [p.no, p])))).catch(() => {}); }, []);
   useEffect(() => { setPage(1); }, [applied, view]);
@@ -178,8 +201,8 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
   const shown = list.slice((page - 1) * per, page * per);
   const multi = applied.from !== applied.to;
 
-  const apply = () => setApplied({ ...form });
-  const reset = (patch) => { const f = { ...form, ...patch }; setForm(f); setApplied(f); };
+  const apply = () => { setAuto(-1); setApplied({ ...form }); };
+  const reset = (patch) => { setAuto(-1); const f = { ...form, ...patch }; setForm(f); setApplied(f); };
 
   const exportXlsx = () => {
     if (!data) return;
@@ -265,6 +288,7 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
         <div className="flex-1 min-h-0 overflow-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
           {err && <div className="m-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 flex items-center gap-3">{err}<button onClick={load} className="ml-auto px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">Retry</button></div>}
           {!data && !err && <div className="text-center text-slate-400 text-sm py-16">Loading face-scan records…</div>}
+          {data && data.kind === "daily" && !multi && list.length > 0 && !applied.q && page === 1 && <DayDesk rows={list} byNo={byNo} day={applied.from} stepped={auto > 0} onFind={(no) => reset({ q: no })} />}
           {data && data.kind === "daily" && (
             <table className="w-full min-w-[1280px] border-collapse text-sm">
               <thead className="sticky top-0 z-10">

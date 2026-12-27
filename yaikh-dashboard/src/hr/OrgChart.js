@@ -26,6 +26,7 @@ import { EmployeeDrawer } from "../yhr/EmployeeMaster";
 import OrgTree, { defaultOpen } from "./OrgTree";
 import SewingQualityRoles from "./SewingQualityRoles";
 import YaiOrganization from "./YaiOrganization";
+import Committees from "./Committees";
 
 const DEPT_KEY = { "Accounting / Finance": "accounting", "Admin (office, canteen, dorm, drivers, Y-Shop)": "admin", "CSR — Compliance": "csr", Cutting: "cutting", Embroidery: "embroidery", "Factory management": "factory", Finishing: "finishing", "General management": "gm", HR: "hr", IT: "it", "Maintenance (YTM mechanics)": "ytm", "Merchandising (YPI, incl. sample room & CAD)": "ypi", Packaging: "packaging", "Planning (4DP, incl. MRP desk)": "4dp", Printing: "printing", "QC / QA": "qa" };
 const deptKey = (label, id) => DEPT_KEY[label] || (id ? String(id).split("/")[1] : "") || label;
@@ -97,7 +98,7 @@ const Box = ({ node, depth, open, toggle, showPeople, togglePeople, onPerson, gr
 
 const collect = (nodes, kinds, out = []) => { (nodes || []).forEach((n) => { if (kinds.includes(n.kind)) out.push(n.id); collect(n.children, kinds, out); }); return out; };
 
-const ORGS = [["factory", "TEST FACTORY · HQ"], ["yai", "YAIKH organization"], ["sewing", "Sewing quality roles"], ["mgmt", "Simulated factory (M1)"], ["dept", "Simulated departments (M1)"]];
+const ORGS = [["factory", "TEST FACTORY · HQ"], ["small", "Committees and lines"], ["yai", "YAIKH organization"], ["sewing", "Sewing quality roles"], ["mgmt", "Simulated factory (M1)"], ["dept", "Simulated departments (M1)"]];
 
 const OrgChart = () => {
   const navigate = useNavigate();
@@ -205,6 +206,7 @@ const OrgChart = () => {
           </div>
         )}
         <div className="flex-1" />
+        {(mode === "factory" || mode === "small") && <button onClick={() => setMode(mode === "small" ? "factory" : "small")} className="shrink-0 h-8 rounded-lg bg-orange-700 hover:bg-orange-600 px-3 text-xs font-bold text-white">{mode === "small" ? "Whole company" : "Committees and lines"}</button>}
         <HrViewSelect current="org-chart-master" />
         <select value={mode} onChange={(e) => setMode(e.target.value)} className="shrink-0 rounded-lg border border-white/10 bg-slate-800 px-1.5 py-1 text-xs font-bold text-sky-200 w-36" title="Organization">
           {ORGS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
@@ -275,6 +277,7 @@ const OrgChart = () => {
         </div>
       ) : (
         <div className="flex-1 min-h-0 overflow-auto bg-slate-900 text-slate-200 px-3 md:px-5 py-3">
+          {mode === "small" && <Committees people={people} onPerson={(p) => setDrawer(byNo.get(p.no) || p)} />}
           {mode === "yai" && <YaiOrganization />}
           {mode === "sewing" && <SewingQualityRoles />}
           {error && (mode === "mgmt" || mode === "dept") && <div className="mb-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-200 px-3 py-2 text-sm">{error}</div>}

@@ -22,6 +22,8 @@ import DocumentViewer from "../components/DocumentViewer";
 import GeneralAIAgent from "../general-ag";
 import BotModules from "../chatbot/bot-modules";
 import { lowStockProducts, healthyStockProducts } from "./y-shop-data";
+import { FullList } from "../components/AgentDesk";
+import ShopDesk from "./ShopDesk";
 import "../styles/yai-dark-skin.css";
 
 const YShop = ({ onBack }) => {
@@ -234,95 +236,6 @@ const YShop = ({ onBack }) => {
 
   return (
     <div className="yai-dark-skin fixed inset-0 bg-gray-100 overflow-y-auto">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div className="w-full px-6 py-4">
-          <div className="flex items-center justify-between">
-            {/* Left: Empty space for balance */}
-            <div className="w-32"></div>
-
-            {/* Center: Back Button, Home Button, and OFFICE Button */}
-            <div className="flex items-center gap-3 absolute left-1/2 transform -translate-x-1/2">
-              <button
-                onClick={() => navigate(-1)}
-                className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                <ArrowLeft size={20} />
-                <span className="font-medium">Back</span>
-              </button>
-              <button
-                onClick={() => navigate("/")}
-                className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden border-2 border-gray-300 hover:border-gray-400 transition-all hover:scale-110 cursor-pointer flex-shrink-0"
-                title="Home"
-              >
-                <img
-                  src="/logo.jpg"
-                  alt="Home"
-                  className="w-full h-full object-cover"
-                />
-              </button>
-              <button className="px-4 py-2 bg-blue-600 text-white rounded-full text-sm font-medium">
-                OFFICE
-              </button>
-            </div>
-
-            {/* Right: Icons and Search Controls */}
-            <div className="flex items-center gap-4">
-              <button
-            onClick={() => setSelectedVideo("/assets/short-video-training/new-updated-vd/y-shop.mp4",)}
-            className="p-2 hover:bg-slate-200 rounded-lg transition-colors flex items-center justify-center shrink-0 border border-slate-300"
-            title="Video Training"
-        >
-            <Video size={20} className="text-blue-600" />
-        </button>
-              <button
-                onClick={() =>
-                  setSelectedDocument(
-                    "/assets/report-training/Y-shop-report.xlsx",
-                  )
-                }
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                title="Report Training"
-              >
-                <FileText size={20} className="text-blue-600" />
-              </button>
-              <button
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                title="Shop"
-              >
-                <ShoppingBag size={20} className="text-gray-600" />
-              </button>
-              <button
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                title="Nurse"
-              >
-                <Stethoscope size={20} className="text-gray-600" />
-              </button>
-              <button
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                title="Mechanic"
-              >
-                <Wrench size={20} className="text-gray-600" />
-              </button>
-              <div className="flex items-center gap-2 border border-gray-300 rounded-lg px-3 py-2">
-                <Search size={16} className="text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  className="outline-none text-sm w-32"
-                />
-              </div>
-              <button className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
-                Search
-              </button>
-              <button className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-300">
-                Clear All
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Main Content */}
       <div className="w-full px-6 py-6">
         {/* Filter Section */}
@@ -389,6 +302,8 @@ const YShop = ({ onBack }) => {
                     </div>
                 </div> */}
 
+        <ShopDesk />
+        <FullList count={totalLowStock + totalHealthyStock}>
         {/* Two Column Layout */}
         <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 600px), 1fr))" }}>
           {/* Low Stock Products */}
@@ -455,6 +370,7 @@ const YShop = ({ onBack }) => {
             )}
           </div>
         </div>
+        </FullList>
       </div>
 
       {/* Image Viewer Modal */}

@@ -14,6 +14,7 @@ import { Inventory, History } from "./Chemical";
 import { useChemicals } from "./chemicalFacts";
 import { devicesOf, DEVICE_VIEWS } from "./devices";
 import DeviceList from "./DeviceList";
+import Ewaste from "./Ewaste";
 
 const AREAS = [
   { k: "aiot", label: "AiOT", Icon: Cpu, pic: PIC.hub, figs: ["Online", "Disconnected"] },
@@ -67,6 +68,7 @@ const AreaBody = ({ a, d }) => {
           ))}
         </div>
       </Wall>
+      {a.k === "waste" && <Ewaste />}
     </>
   );
 };

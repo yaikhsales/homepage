@@ -3,6 +3,7 @@ import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, BookOpen, FileText, Calendar } from "lucide-react";
 import { useTranslation } from "../translate/TranslationContext";
 import VideoViewer from "../components/VideoViewer";
+import TrainingDesk from "./TrainingDesk";
 
 /** Short clips in `public/assets/short-video-training/new-updated-vd` — full versions mapped in VideoViewer */
 const TRAINING_LIBRARY_VIDEOS = [
@@ -161,49 +162,25 @@ const Training = ({ onBack }) => {
   if (activeView === "main") {
     return (
       <div
-        className="fixed inset-0 bg-gray-100 flex flex-col animate-in fade-in duration-500 z-[200]"
+        className="fixed inset-0 bg-gray-100 flex flex-col animate-in fade-in duration-500"
         style={{ position: "relative" }}
       >
-        {/* Header */}
-        <div className="bg-white p-4 border-b flex items-center gap-4 flex-shrink-0 shadow-sm relative z-[201]">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => (onBack ? onBack() : navigate(-1))}
-              className="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 flex items-center gap-2"
-            >
-              <ArrowLeft size={20} />
-              {t("back")}
-            </button>
-            <button
-              onClick={() => navigate("/")}
-              className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden border-2 border-slate-300 hover:border-slate-400 transition-all hover:scale-110 cursor-pointer flex-shrink-0"
-              title={t("home")}
-            >
-              <img
-                src="/logo.jpg"
-                alt={t("home")}
-                className="w-full h-full object-cover"
-              />
-            </button>
-          </div>
-          <h1 className="text-3xl font-bold text-center flex-1 underline">
-            {translateModuleTitle(departmentName)}
-          </h1>
-          <div className="w-24"></div>
-        </div>
+        <h1 className="px-8 pt-6 text-2xl font-black text-slate-900"><span>{t("training") === "training" ? "Training" : t("training")}</span> · <span>{translateModuleTitle(departmentName)}</span></h1>
 
         {/* Content */}
         <div className="flex-1 overflow-auto p-8">
+          <TrainingDesk />
+          <h2 className="mt-8 mb-3 text-[17px] font-black text-slate-900">The library</h2>
           <div className="w-full flex-1 flex flex-col">
             {/* Three Cards */}
-            <div className="bg-white border-2 border-dashed border-gray-300 rounded-lg p-12 min-h-[500px] flex items-center justify-center">
-              <div className="grid grid-cols-3 gap-8 w-full max-w-4xl">
+            <div className="bg-white border-2 border-dashed border-gray-300 rounded-lg p-5 flex items-center justify-center">
+              <div className="grid grid-cols-3 gap-4 w-full max-w-4xl">
                 {/* Course Card */}
                 <button
                   onClick={() => setActiveView("course")}
-                  className="bg-white border-2 border-black rounded-lg p-8 hover:shadow-lg transition-shadow flex flex-col items-center gap-4"
+                  className="bg-white border border-slate-300 rounded-lg p-4 hover:shadow-lg transition-shadow flex flex-col items-center gap-4"
                 >
-                  <BookOpen size={64} className="text-black" />
+                  <BookOpen size={36} className="text-black" />
                   <span className="text-xl font-semibold text-black">
                     {t("course")}
                   </span>
@@ -212,9 +189,9 @@ const Training = ({ onBack }) => {
                 {/* Lessons (PDF) Card */}
                 <button
                   onClick={() => setActiveView("lessons")}
-                  className="bg-white border-2 border-black rounded-lg p-8 hover:shadow-lg transition-shadow flex flex-col items-center gap-4"
+                  className="bg-white border border-slate-300 rounded-lg p-4 hover:shadow-lg transition-shadow flex flex-col items-center gap-4"
                 >
-                  <FileText size={64} className="text-black" />
+                  <FileText size={36} className="text-black" />
                   <span className="text-xl font-semibold text-black">
                     {t("lessons")}
                   </span>
@@ -223,9 +200,9 @@ const Training = ({ onBack }) => {
                 {/* Activity Card */}
                 <button
                   onClick={() => setActiveView("activity")}
-                  className="bg-white border-2 border-black rounded-lg p-8 hover:shadow-lg transition-shadow flex flex-col items-center gap-4"
+                  className="bg-white border border-slate-300 rounded-lg p-4 hover:shadow-lg transition-shadow flex flex-col items-center gap-4"
                 >
-                  <Calendar size={64} className="text-black" />
+                  <Calendar size={36} className="text-black" />
                   <span className="text-xl font-semibold text-black">
                     {t("activity")}
                   </span>

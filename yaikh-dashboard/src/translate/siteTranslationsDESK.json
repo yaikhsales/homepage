@@ -1055,5 +1055,887 @@
 "Thử lại",
 "Subukan ulit",
 "Cuba lagi"
+],
+"items checked.": [
+"មុខទំនិញបានពិនិត្យ។",
+"件物品已检查。",
+"mặt hàng đã kiểm tra.",
+"item ang nasuri.",
+"barang disemak."
+],
+"Below minimum": [
+"ក្រោមកម្រិតអប្បបរមា",
+"低于最低库存",
+"Dưới mức tối thiểu",
+"Mababa sa minimum",
+"Di bawah minimum"
+],
+"Must come back": [
+"ត្រូវយកមកវិញ",
+"必须归还",
+"Phải trả lại",
+"Dapat ibalik",
+"Mesti dipulangkan"
+],
+"Scan a worker": [
+"ស្កេនកម្មករ",
+"扫描员工",
+"Quét công nhân",
+"I-scan ang manggagawa",
+"Imbas pekerja"
+],
+"Buy these now": [
+"ទិញទាំងនេះឥឡូវ",
+"现在就买这些",
+"Mua ngay những món này",
+"Bilhin na ang mga ito",
+"Beli ini sekarang"
+],
+"Below the minimum. Suppliers keep their prices up to date here, so you can order at once.": [
+"ក្រោមកម្រិតអប្បបរមា។ អ្នកផ្គត់ផ្គង់ធ្វើបច្ចុប្បន្នភាពតម្លៃនៅទីនេះ ដូច្នេះអ្នកអាចបញ្ជាទិញភ្លាម។",
+"低于最低库存。供应商在这里更新价格，您可以立即下单。",
+"Dưới mức tối thiểu. Nhà cung cấp cập nhật giá tại đây, nên bạn có thể đặt ngay.",
+"Mababa sa minimum. Ina-update ng mga supplier ang presyo rito, kaya makaka-order ka agad.",
+"Di bawah minimum. Pembekal mengemas kini harga di sini, jadi anda boleh memesan terus."
+],
+"Compare suppliers": [
+"ប្រៀបធៀបអ្នកផ្គត់ផ្គង់",
+"比较供应商",
+"So sánh nhà cung cấp",
+"Ikumpara ang mga supplier",
+"Bandingkan pembekal"
+],
+"The next one is given only when the old one, or the empty one, comes back.": [
+"របស់ថ្មីផ្តល់ឱ្យតែពេលរបស់ចាស់ ឬដបទទេ ត្រូវបានយកមកវិញ។",
+"旧的或空的归还后，才发下一个。",
+"Chỉ phát cái mới khi cái cũ hoặc vỏ rỗng được trả lại.",
+"Ibibigay lang ang bago kapag naibalik ang luma o ang walang laman.",
+"Yang baharu diberi hanya apabila yang lama atau yang kosong dipulangkan."
+],
+"Remind them": [
+"រំលឹកពួកគេ",
+"提醒他们",
+"Nhắc họ",
+"Paalalahanan sila",
+"Ingatkan mereka"
+],
+"Medicine and masks": [
+"ថ្នាំ និងម៉ាស",
+"药品和口罩",
+"Thuốc và khẩu trang",
+"Gamot at mask",
+"Ubat dan pelitup muka"
+],
+"The nurse gives them with the same scan, so nobody writes in a book.": [
+"គិលានុបដ្ឋាកផ្តល់ដោយស្កេនដូចគ្នា ដូច្នេះមិនចាំបាច់សរសេរក្នុងសៀវភៅ។",
+"护士用同样的扫码发放，不用再写登记本。",
+"Y tá phát bằng cách quét tương tự, không cần ghi sổ.",
+"Ibinibigay ng nurse sa parehong scan, kaya walang nagsusulat sa libro.",
+"Jururawat memberinya dengan imbasan yang sama, jadi tiada siapa menulis dalam buku."
+],
+"Open the clinic shelf": [
+"បើកធ្នើគ្លីនិក",
+"打开医务室货架",
+"Mở kệ phòng y tế",
+"Buksan ang istante ng klinika",
+"Buka rak klinik"
+],
+"The shelf now": [
+"ធ្នើឥឡូវនេះ",
+"现在的货架",
+"Kệ hàng hiện tại",
+"Ang istante ngayon",
+"Rak sekarang"
+],
+"Factory": [
+"រោងចក្រ",
+"工厂",
+"Nhà máy",
+"Pabrika",
+"Kilang"
+],
+"Clinic": [
+"គ្លីនិក",
+"医务室",
+"Phòng y tế",
+"Klinika",
+"Klinik"
+],
+"Sewing needles": [
+"ម្ជុលដេរ",
+"缝纫针",
+"Kim may",
+"Karayom sa pananahi",
+"Jarum jahit"
+],
+"Thread scissors": [
+"កន្ត្រៃកាត់អំបោះ",
+"线剪",
+"Kéo cắt chỉ",
+"Gunting sa sinulid",
+"Gunting benang"
+],
+"Machine oil": [
+"ប្រេងម៉ាស៊ីន",
+"机油",
+"Dầu máy",
+"Langis ng makina",
+"Minyak mesin"
+],
+"Printer toner": [
+"ទឹកខ្មៅម៉ាស៊ីនព្រីន",
+"打印机碳粉",
+"Mực máy in",
+"Toner ng printer",
+"Toner pencetak"
+],
+"Uniform": [
+"ឯកសណ្ឋាន",
+"工作服",
+"Đồng phục",
+"Uniporme",
+"Pakaian seragam"
+],
+"Masks": [
+"ម៉ាស",
+"口罩",
+"Khẩu trang",
+"Mask",
+"Pelitup muka"
+],
+"Headache tablets": [
+"ថ្នាំឈឺក្បាល",
+"头痛药",
+"Thuốc đau đầu",
+"Gamot sa sakit ng ulo",
+"Ubat sakit kepala"
+],
+"Bandages": [
+"បង់រុំរបួស",
+"绷带",
+"Băng gạc",
+"Benda",
+"Pembalut"
+],
+"Stomach medicine": [
+"ថ្នាំក្រពះ",
+"胃药",
+"Thuốc dạ dày",
+"Gamot sa tiyan",
+"Ubat perut"
+],
+"Old needle": [
+"ម្ជុលចាស់",
+"旧针",
+"Kim cũ",
+"Lumang karayom",
+"Jarum lama"
+],
+"Old scissors": [
+"កន្ត្រៃចាស់",
+"旧剪刀",
+"Kéo cũ",
+"Lumang gunting",
+"Gunting lama"
+],
+"Empty bottle": [
+"ដបទទេ",
+"空瓶",
+"Chai rỗng",
+"Walang lamang bote",
+"Botol kosong"
+],
+"Empty toner": [
+"ប្រអប់ទឹកខ្មៅទទេ",
+"空碳粉盒",
+"Hộp mực rỗng",
+"Walang lamang toner",
+"Toner kosong"
+],
+"Enough in stock": [
+"មានគ្រប់គ្រាន់ក្នុងស្តុក",
+"库存充足",
+"Đủ hàng trong kho",
+"Sapat ang stock",
+"Stok mencukupi"
+],
+"Minimum": [
+"អប្បបរមា",
+"最低",
+"Tối thiểu",
+"Minimum",
+"Minimum"
+],
+"Maximum": [
+"អតិបរមា",
+"最高",
+"Tối đa",
+"Maximum",
+"Maksimum"
+],
+"Point the phone at the QR code on the worker's card.": [
+"តម្រង់ទូរសព្ទទៅ QR កូដលើកាតកម្មករ។",
+"用手机对准员工卡上的二维码。",
+"Hướng điện thoại vào mã QR trên thẻ công nhân.",
+"Itutok ang telepono sa QR code sa card ng manggagawa.",
+"Halakan telefon ke kod QR pada kad pekerja."
+],
+"Sample workers. Tap a code to scan it.": [
+"កម្មករគំរូ។ ចុចកូដដើម្បីស្កេន។",
+"示例员工。点击二维码即可扫描。",
+"Công nhân mẫu. Chạm vào mã để quét.",
+"Halimbawang manggagawa. I-tap ang code para i-scan.",
+"Pekerja contoh. Ketik kod untuk mengimbas."
+],
+"It is back": [
+"បានយកមកវិញ",
+"已归还",
+"Đã trả lại",
+"Naibalik na",
+"Sudah dipulangkan"
+],
+"Give an item": [
+"ផ្តល់ទំនិញ",
+"发放物品",
+"Phát một món",
+"Magbigay ng item",
+"Beri barang"
+],
+"given at": [
+"បានផ្តល់នៅម៉ោង",
+"发放时间",
+"phát lúc",
+"ibinigay noong",
+"diberi pada"
+],
+"Factory Supply Market": [
+"ផ្សារផ្គត់ផ្គង់រោងចក្រ",
+"工厂物资市场",
+"Chợ vật tư nhà máy",
+"Pamilihan ng Supply sa Pabrika",
+"Pasar Bekalan Kilang"
+],
+"Sewing needles, 50 packs": [
+"ម្ជុលដេរ ៥០ កញ្ចប់",
+"缝纫针，50 包",
+"Kim may, 50 gói",
+"Karayom sa pananahi, 50 pakete",
+"Jarum jahit, 50 pek"
+],
+"Needle supplier A": [
+"អ្នកផ្គត់ផ្គង់ម្ជុល A",
+"针供应商 A",
+"Nhà cung cấp kim A",
+"Supplier ng karayom A",
+"Pembekal jarum A"
+],
+"Needle supplier B": [
+"អ្នកផ្គត់ផ្គង់ម្ជុល B",
+"针供应商 B",
+"Nhà cung cấp kim B",
+"Supplier ng karayom B",
+"Pembekal jarum B"
+],
+"Needle supplier C": [
+"អ្នកផ្គត់ផ្គង់ម្ជុល C",
+"针供应商 C",
+"Nhà cung cấp kim C",
+"Supplier ng karayom C",
+"Pembekal jarum C"
+],
+"Days to arrive": [
+"ថ្ងៃដឹកមកដល់",
+"到货天数",
+"Số ngày giao",
+"Araw bago dumating",
+"Hari untuk tiba"
+],
+"Lowest price": [
+"តម្លៃទាបបំផុត",
+"最低价",
+"Giá thấp nhất",
+"Pinakamababang presyo",
+"Harga terendah"
+],
+"Send for approval": [
+"ផ្ញើសុំការអនុម័ត",
+"送审批",
+"Gửi phê duyệt",
+"Ipadala para aprubahan",
+"Hantar untuk kelulusan"
+],
+"Supplier price": [
+"តម្លៃអ្នកផ្គត់ផ្គង់",
+"供应商报价",
+"Giá nhà cung cấp",
+"Presyo ng supplier",
+"Harga pembekal"
+],
+"Purchase request": [
+"សំណើទិញ",
+"采购申请",
+"Yêu cầu mua hàng",
+"Purchase request",
+"Permintaan pembelian"
+],
+"See all purchase requests": [
+"មើលសំណើទិញទាំងអស់",
+"查看所有采购申请",
+"Xem tất cả yêu cầu mua hàng",
+"Tingnan ang lahat ng purchase request",
+"Lihat semua permintaan pembelian"
+],
+"Sample suppliers and prices. Nothing is sent from this demo.": [
+"អ្នកផ្គត់ផ្គង់ និងតម្លៃគំរូ។ គ្មានអ្វីត្រូវបានផ្ញើពីការបង្ហាញនេះទេ។",
+"示例供应商和价格。本演示不会发送任何内容。",
+"Nhà cung cấp và giá mẫu. Bản demo này không gửi gì đi.",
+"Halimbawang supplier at presyo. Walang ipinapadala sa demo na ito.",
+"Pembekal dan harga contoh. Tiada apa dihantar dari demo ini."
+],
+"Electronic waste": [
+"សំណល់អេឡិចត្រូនិក",
+"电子废物",
+"Rác thải điện tử",
+"Elektronikong basura",
+"Sisa elektronik"
+],
+"Sample data": [
+"ទិន្នន័យគំរូ",
+"示例数据",
+"Dữ liệu mẫu",
+"Halimbawang data",
+"Data contoh"
+],
+"The licensed collector comes when the store is full.": [
+"អ្នកប្រមូលមានអាជ្ញាបណ្ណមកនៅពេលឃ្លាំងពេញ។",
+"存满后由持证回收商来收。",
+"Đơn vị thu gom có giấy phép đến khi kho đầy.",
+"Dumarating ang lisensyadong kolektor kapag puno na ang imbakan.",
+"Pengutip berlesen datang apabila stor penuh."
+],
+"Old computers": [
+"កុំព្យូទ័រចាស់",
+"旧电脑",
+"Máy tính cũ",
+"Lumang computer",
+"Komputer lama"
+],
+"Batteries": [
+"ថ្ម",
+"电池",
+"Pin",
+"Baterya",
+"Bateri"
+],
+"Cables and parts": [
+"ខ្សែ និងគ្រឿងបន្លាស់",
+"电缆和零件",
+"Dây cáp và linh kiện",
+"Mga kable at piyesa",
+"Kabel dan alat ganti"
+],
+"Lamps": [
+"អំពូល",
+"灯管",
+"Bóng đèn",
+"Mga lampara",
+"Lampu"
+],
+"Dangerous, keep apart": [
+"គ្រោះថ្នាក់ ទុកដាច់ដោយឡែក",
+"危险，单独存放",
+"Nguy hiểm, để riêng",
+"Mapanganib, ihiwalay",
+"Berbahaya, asingkan"
+],
+"Can be recycled": [
+"អាចកែច្នៃឡើងវិញ",
+"可回收",
+"Có thể tái chế",
+"Maaaring i-recycle",
+"Boleh dikitar semula"
+],
+"Committees and lines": [
+"គណៈកម្មការ និងខ្សែ",
+"委员会和生产线",
+"Ủy ban và chuyền",
+"Mga komite at linya",
+"Jawatankuasa dan barisan"
+],
+"Safety committee": [
+"គណៈកម្មការសុវត្ថិភាព",
+"安全委员会",
+"Ủy ban an toàn",
+"Komite sa kaligtasan",
+"Jawatankuasa keselamatan"
+],
+"First aid": [
+"សង្គ្រោះបឋម",
+"急救",
+"Sơ cứu",
+"Paunang lunas",
+"Pertolongan cemas"
+],
+"Union": [
+"សហជីព",
+"工会",
+"Công đoàn",
+"Unyon",
+"Kesatuan"
+],
+"Every line": [
+"ខ្សែនីមួយៗ",
+"每条生产线",
+"Từng chuyền",
+"Bawat linya",
+"Setiap barisan"
+],
+"Line leader": [
+"ប្រធានខ្សែ",
+"组长",
+"Chuyền trưởng",
+"Lider ng linya",
+"Ketua barisan"
+],
+"Chairperson": [
+"ប្រធាន",
+"主席",
+"Chủ tịch",
+"Tagapangulo",
+"Pengerusi"
+],
+"Vice chairperson": [
+"អនុប្រធាន",
+"副主席",
+"Phó chủ tịch",
+"Pangalawang tagapangulo",
+"Naib pengerusi"
+],
+"Secretary": [
+"លេខាធិការ",
+"秘书",
+"Thư ký",
+"Kalihim",
+"Setiausaha"
+],
+"Member": [
+"សមាជិក",
+"成员",
+"Thành viên",
+"Miyembro",
+"Ahli"
+],
+"Representative": [
+"តំណាង",
+"代表",
+"Đại diện",
+"Kinatawan",
+"Wakil"
+],
+"Officers": [
+"មន្ត្រី",
+"干事",
+"Ban cán sự",
+"Mga opisyal",
+"Pegawai"
+],
+"Line representatives": [
+"តំណាងខ្សែ",
+"生产线代表",
+"Đại diện chuyền",
+"Mga kinatawan ng linya",
+"Wakil barisan"
+],
+"Head of first aid": [
+"ប្រធានសង្គ្រោះបឋម",
+"急救负责人",
+"Trưởng nhóm sơ cứu",
+"Pinuno ng paunang lunas",
+"Ketua pertolongan cemas"
+],
+"First aider": [
+"អ្នកសង្គ្រោះបឋម",
+"急救员",
+"Người sơ cứu",
+"Tagapagbigay ng paunang lunas",
+"Pembantu cemas"
+],
+"Company side": [
+"ខាងក្រុមហ៊ុន",
+"公司方",
+"Phía công ty",
+"Panig ng kompanya",
+"Pihak syarikat"
+],
+"Worker side": [
+"ខាងកម្មករ",
+"员工方",
+"Phía người lao động",
+"Panig ng manggagawa",
+"Pihak pekerja"
+],
+"Whole company": [
+"ក្រុមហ៊ុនទាំងមូល",
+"全公司",
+"Toàn công ty",
+"Buong kompanya",
+"Seluruh syarikat"
+],
+"When a person leaves, the next one steps in. The seats are sample data.": [
+"នៅពេលមនុស្សម្នាក់ចាកចេញ អ្នកបន្ទាប់ចូលជំនួស។ តំណែងទាំងនេះជាទិន្នន័យគំរូ។",
+"有人离职时，由下一位接替。席位为示例数据。",
+"Khi một người nghỉ, người tiếp theo thay thế. Các vị trí là dữ liệu mẫu.",
+"Kapag may umalis, ang susunod ang papalit. Halimbawang data ang mga puwesto.",
+"Apabila seseorang berhenti, yang seterusnya mengganti. Tempat ini ialah data contoh."
+],
+"workers checked.": [
+"កម្មករបានពិនិត្យ។",
+"名员工已检查。",
+"công nhân đã kiểm tra.",
+"manggagawa ang nasuri.",
+"pekerja disemak."
+],
+"need training.": [
+"ត្រូវការបណ្តុះបណ្តាល។",
+"名需要培训。",
+"cần đào tạo.",
+"ang kailangan ng pagsasanay.",
+"perlu latihan."
+],
+"Passed": [
+"បានជាប់",
+"已通过",
+"Đã đạt",
+"Nakapasa",
+"Lulus"
+],
+"Certificates that end soon": [
+"វិញ្ញាបនបត្រជិតផុតកំណត់",
+"即将到期的证书",
+"Chứng chỉ sắp hết hạn",
+"Mga sertipikong malapit nang matapos",
+"Sijil yang hampir tamat"
+],
+"Who needs training?": [
+"អ្នកណាត្រូវការបណ្តុះបណ្តាល?",
+"谁需要培训？",
+"Ai cần đào tạo?",
+"Sino ang kailangan ng pagsasanay?",
+"Siapa perlu latihan?"
+],
+"Short video on the phone": [
+"វីដេអូខ្លីលើទូរសព្ទ",
+"手机短视频",
+"Video ngắn trên điện thoại",
+"Maikling video sa telepono",
+"Video pendek di telefon"
+],
+"One question at the end.": [
+"សំណួរមួយនៅចុងបញ្ចប់។",
+"最后有一道题。",
+"Một câu hỏi ở cuối.",
+"Isang tanong sa dulo.",
+"Satu soalan di akhir."
+],
+"Go to the question": [
+"ទៅកាន់សំណួរ",
+"去答题",
+"Đến câu hỏi",
+"Pumunta sa tanong",
+"Pergi ke soalan"
+],
+"How to take a new needle": [
+"របៀបយកម្ជុលថ្មី",
+"如何领取新针",
+"Cách nhận kim mới",
+"Paano kumuha ng bagong karayom",
+"Cara mengambil jarum baharu"
+],
+"Watch first": [
+"មើលជាមុនសិន",
+"先观看",
+"Xem trước đã",
+"Panoorin muna",
+"Tonton dahulu"
+],
+"What must you bring back first?": [
+"តើអ្នកត្រូវយកអ្វីមកវិញជាមុន?",
+"您必须先归还什么？",
+"Bạn phải trả lại gì trước?",
+"Ano ang dapat mong ibalik muna?",
+"Apa yang mesti anda pulangkan dahulu?"
+],
+"The old needle": [
+"ម្ជុលចាស់",
+"旧针",
+"Kim cũ",
+"Ang lumang karayom",
+"Jarum lama"
+],
+"Nothing": [
+"គ្មានអ្វីទេ",
+"什么都不用",
+"Không gì cả",
+"Wala",
+"Tiada apa-apa"
+],
+"A photo": [
+"រូបថត",
+"一张照片",
+"Một tấm ảnh",
+"Isang litrato",
+"Sekeping gambar"
+],
+"Correct, passed": [
+"ត្រឹមត្រូវ បានជាប់",
+"正确，已通过",
+"Đúng, đã đạt",
+"Tama, pasado",
+"Betul, lulus"
+],
+"Not correct, try again": [
+"មិនត្រឹមត្រូវ សូមព្យាយាមម្តងទៀត",
+"不正确，请再试",
+"Chưa đúng, thử lại",
+"Mali, subukan ulit",
+"Tidak betul, cuba lagi"
+],
+"Training in the classroom": [
+"ការបណ្តុះបណ្តាលក្នុងថ្នាក់",
+"课堂培训",
+"Đào tạo tại lớp",
+"Pagsasanay sa silid-aralan",
+"Latihan di bilik darjah"
+],
+"Scan in, scan out, and the certificate is in the app.": [
+"ស្កេនចូល ស្កេនចេញ ហើយវិញ្ញាបនបត្រនៅក្នុងកម្មវិធី។",
+"扫码进、扫码出，证书就在应用里。",
+"Quét vào, quét ra, và chứng chỉ có trong ứng dụng.",
+"Mag-scan papasok at palabas, at nasa app ang sertipiko.",
+"Imbas masuk, imbas keluar, dan sijil ada dalam aplikasi."
+],
+"Fire safety training": [
+"ការបណ្តុះបណ្តាលសុវត្ថិភាពអគ្គីភ័យ",
+"消防安全培训",
+"Đào tạo an toàn cháy nổ",
+"Pagsasanay sa kaligtasan sa sunog",
+"Latihan keselamatan kebakaran"
+],
+"The class is running": [
+"ថ្នាក់កំពុងដំណើរការ",
+"课程进行中",
+"Lớp đang diễn ra",
+"Nagaganap ang klase",
+"Kelas sedang berjalan"
+],
+"The code is on the classroom door": [
+"កូដនៅលើទ្វារថ្នាក់",
+"二维码在教室门上",
+"Mã ở trên cửa lớp",
+"Nasa pinto ng silid ang code",
+"Kod ada di pintu kelas"
+],
+"Scan in": [
+"ស្កេនចូល",
+"扫码进",
+"Quét vào",
+"Scan papasok",
+"Imbas masuk"
+],
+"Scan out": [
+"ស្កេនចេញ",
+"扫码出",
+"Quét ra",
+"Scan palabas",
+"Imbas keluar"
+],
+"In": [
+"ចូល",
+"进",
+"Vào",
+"Pasok",
+"Masuk"
+],
+"Out": [
+"ចេញ",
+"出",
+"Ra",
+"Labas",
+"Keluar"
+],
+"Start again": [
+"ចាប់ផ្តើមម្តងទៀត",
+"重新开始",
+"Bắt đầu lại",
+"Magsimula ulit",
+"Mula semula"
+],
+"Certificate": [
+"វិញ្ញាបនបត្រ",
+"证书",
+"Chứng chỉ",
+"Sertipiko",
+"Sijil"
+],
+"Outside courses": [
+"វគ្គសិក្សាខាងក្រៅ",
+"外部课程",
+"Khóa học bên ngoài",
+"Mga kurso sa labas",
+"Kursus luar"
+],
+"Training centres such as CGTI.": [
+"មជ្ឈមណ្ឌលបណ្តុះបណ្តាល ដូចជា CGTI។",
+"培训中心，例如 CGTI。",
+"Các trung tâm đào tạo như CGTI.",
+"Mga sentro ng pagsasanay tulad ng CGTI.",
+"Pusat latihan seperti CGTI."
+],
+"Sewing supervisor course": [
+"វគ្គប្រធានដេរ",
+"缝纫主管课程",
+"Khóa giám sát may",
+"Kurso para sa supervisor ng pananahi",
+"Kursus penyelia jahitan"
+],
+"Sewing machine repair": [
+"ជួសជុលម៉ាស៊ីនដេរ",
+"缝纫机维修",
+"Sửa máy may",
+"Pagkumpuni ng makinang panahi",
+"Pembaikan mesin jahit"
+],
+"Training centre": [
+"មជ្ឈមណ្ឌលបណ្តុះបណ្តាល",
+"培训中心",
+"Trung tâm đào tạo",
+"Sentro ng pagsasanay",
+"Pusat latihan"
+],
+"Supervisors": [
+"ប្រធានក្រុម",
+"主管",
+"Giám sát",
+"Mga supervisor",
+"Penyelia"
+],
+"Mechanics": [
+"ជាងម៉ាស៊ីន",
+"机修工",
+"Thợ máy",
+"Mga mekaniko",
+"Mekanik"
+],
+"Suggest who should go": [
+"ណែនាំអ្នកដែលគួរទៅ",
+"建议谁去参加",
+"Gợi ý ai nên đi",
+"Imungkahi kung sino ang pupunta",
+"Cadangkan siapa patut pergi"
+],
+"Sample data. The training centre decides the dates and seats.": [
+"ទិន្នន័យគំរូ។ មជ្ឈមណ្ឌលបណ្តុះបណ្តាលកំណត់កាលបរិច្ឆេទ និងកន្លែង។",
+"示例数据。日期和名额由培训中心决定。",
+"Dữ liệu mẫu. Trung tâm đào tạo quyết định ngày và số chỗ.",
+"Halimbawang data. Ang sentro ang nagpapasya sa petsa at upuan.",
+"Data contoh. Pusat latihan menentukan tarikh dan tempat."
+],
+"The library": [
+"បណ្ណាល័យ",
+"资料库",
+"Thư viện",
+"Ang aklatan",
+"Perpustakaan"
+],
+"people checked.": [
+"នាក់បានពិនិត្យ។",
+"人已检查。",
+"người đã kiểm tra.",
+"tao ang nasuri.",
+"orang disemak."
+],
+"At work": [
+"នៅកន្លែងធ្វើការ",
+"在岗",
+"Đang làm việc",
+"Nasa trabaho",
+"Di tempat kerja"
+],
+"Attendance": [
+"វត្តមាន",
+"出勤率",
+"Chuyên cần",
+"Attendance",
+"Kehadiran"
+],
+"Today is a day off. This is the last working day:": [
+"ថ្ងៃនេះជាថ្ងៃឈប់សម្រាក។ នេះជាថ្ងៃធ្វើការចុងក្រោយ៖",
+"今天休息。这是最近一个工作日：",
+"Hôm nay là ngày nghỉ. Đây là ngày làm việc gần nhất:",
+"Walang pasok ngayon. Ito ang huling araw ng trabaho:",
+"Hari ini cuti. Ini hari bekerja terakhir:"
+],
+"No face scan and no leave": [
+"គ្មានស្កេនមុខ និងគ្មានច្បាប់",
+"没有刷脸也没有请假",
+"Không quét mặt và không xin nghỉ",
+"Walang face scan at walang leave",
+"Tiada imbasan muka dan tiada cuti"
+],
+"Call them today. If they are sick, open the leave request for them.": [
+"ហៅពួកគេថ្ងៃនេះ។ បើពួកគេឈឺ សូមបើកសំណើច្បាប់ឱ្យពួកគេ។",
+"今天联系他们。如果生病，请帮他们提交请假。",
+"Gọi cho họ hôm nay. Nếu họ ốm, hãy mở đơn nghỉ giúp họ.",
+"Tawagan sila ngayon. Kung may sakit, buksan ang leave request para sa kanila.",
+"Hubungi mereka hari ini. Jika sakit, buka permohonan cuti untuk mereka."
+],
+"Prepare the message": [
+"រៀបចំសារ",
+"准备消息",
+"Chuẩn bị tin nhắn",
+"Ihanda ang mensahe",
+"Sediakan mesej"
+],
+"Late at the gate": [
+"មកយឺតនៅច្រកទ្វារ",
+"进门迟到",
+"Trễ ở cổng",
+"Huli sa gate",
+"Lewat di pintu masuk"
+],
+"The longest first, in minutes. Payroll already has them.": [
+"យូរបំផុតមុន គិតជានាទី។ ផ្នែកប្រាក់ខែមានទិន្នន័យរួចហើយ។",
+"按迟到分钟数从长到短。工资系统已有记录。",
+"Lâu nhất trước, tính bằng phút. Bảng lương đã có dữ liệu.",
+"Pinakamatagal muna, sa minuto. Nasa payroll na ito.",
+"Paling lama dahulu, dalam minit. Gaji sudah ada datanya."
+],
+"Find the reason": [
+"ស្វែងរកមូលហេតុ",
+"找出原因",
+"Tìm lý do",
+"Alamin ang dahilan",
+"Cari sebabnya"
+],
+"On approved leave": [
+"កំពុងឈប់ដោយមានច្បាប់",
+"已批准请假",
+"Đang nghỉ phép",
+"Naka-leave na aprubado",
+"Cuti diluluskan"
+],
+"Nothing to do. Their line leader already knows.": [
+"មិនចាំបាច់ធ្វើអ្វីទេ។ ប្រធានខ្សែដឹងរួចហើយ។",
+"无需处理，组长已知道。",
+"Không cần làm gì. Chuyền trưởng đã biết.",
+"Walang gagawin. Alam na ng lider ng linya.",
+"Tiada tindakan. Ketua barisan sudah tahu."
+],
+"Who covers for them?": [
+"អ្នកណាធ្វើជំនួសពួកគេ?",
+"谁来顶替他们？",
+"Ai làm thay họ?",
+"Sino ang hahalili sa kanila?",
+"Siapa menggantikan mereka?"
 ]
 }
