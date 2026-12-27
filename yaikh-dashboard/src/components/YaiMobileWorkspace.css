@@ -79,3 +79,9 @@
 .ym-workspace.ym-tablet .ym-hero{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 .ym-workspace.ym-tablet .ym-markets b{white-space:normal;overflow-wrap:normal;line-height:1.1;max-width:100%}
 .ym-workspace.ym-tablet .ym-markets button{min-width:0;padding:0 1px}
+
+/* pad header: name and company never run under the bell / flag / + */
+.ym-workspace.ym-tablet .ym-profile>div{overflow:hidden;min-width:0}
+.ym-workspace.ym-tablet .ym-profile b{font-size:12px}
+.ym-workspace.ym-tablet .ym-profile>div>span{font-size:8px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ym-workspace .ym-profile>div>span{overflow:hidden;text-overflow:ellipsis;min-width:0}

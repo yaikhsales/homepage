@@ -187,6 +187,19 @@ const QR = (() => { // a fixed QR-looking pattern (decoration, not a real code)
   }
   return cells;
 })();
+/* Wastewater: an online probe at the effluent channel with its transmitter (drawn — no licensed photo of a
+   real online effluent sensor was found; replace with a factory photo when one is supplied). */
+function WastewaterProbe({ ph }) {
+  return <svg className="aiot-probe" viewBox="0 0 120 80" aria-hidden="true">
+    <rect x="4" y="56" width="112" height="20" rx="3" fill="#cbd5e1" /><rect x="8" y="60" width="104" height="13" fill="#7dd3fc" /><path d="M8 63c10-3 18 3 28 0s18 3 28 0 18 3 28 0 14 3 20 0" stroke="#38bdf8" strokeWidth="1.5" fill="none" />
+    <rect x="58" y="6" width="5" height="62" rx="2" fill="#64748b" /><rect x="56" y="62" width="9" height="9" rx="2" fill="#334155" />
+    <path d="M63 16 C80 16 82 22 82 26" stroke="#0f172a" strokeWidth="1.6" fill="none" />
+    <rect x="70" y="24" width="40" height="26" rx="3" fill="#1e293b" /><rect x="74" y="28" width="32" height="13" rx="1.5" fill="#0b0c0e" />
+    <text x="90" y="37.5" textAnchor="middle" fontSize="8" fontFamily="ui-monospace,Menlo,monospace" fontWeight="700" fill="#a7f3d0">{ph}</text>
+    <circle cx="78" cy="45" r="1.6" fill="#34d399" /><circle cx="84" cy="45" r="1.6" fill="#64748b" />
+    <rect x="10" y="10" width="34" height="14" rx="3" fill="#fff" stroke="#cbd5e1" /><text x="27" y="20" textAnchor="middle" fontSize="7" fontWeight="700" fill="#7c3aed">pH · COD</text>
+  </svg>;
+}
 function ChemPhone({ count }) {
   return <span className="aiot-phone"><span className="aiot-phone-screen"><small>Chemical</small><svg viewBox="0 0 21 21" aria-hidden="true">{QR.map(([r, c]) => <rect key={`${r}-${c}`} x={c} y={r} width="1" height="1" />)}</svg><b>Issue · Receive</b><em><Flip value={count} /></em></span></span>;
 }
@@ -196,7 +209,7 @@ export function AiotTower({ live }) {
     ['energy', <img src={`${PUB}/IMG/aiot/meter.webp`} alt="" />, 'Electric meter', <><Flip value={Math.round(dev.kw).toLocaleString('en-US')} /> <span>kW</span></>],
     ['climate', <span className="aiot-photo"><img src={`${PUB}/IMG/aiot/air-monitor.webp`} alt="" /><span className="aiot-lcd is-temp"><Flip value={dev.temp.toFixed(1)} />°</span><span className="aiot-lcd is-rh"><Flip value={Math.round(dev.rh)} />%</span></span>, 'Temperature & humidity', <><Flip value={dev.temp.toFixed(1)} /> <span>°C ·</span> <Flip value={Math.round(dev.rh)} /> <span>%RH</span></>],
     ['water', <img src={`${PUB}/IMG/aiot/water-pipe-meter.webp`} alt="" />, 'Water meter', <><Flip value={dev.flow.toFixed(1)} /> <span>m³/h</span></>],
-    ['wastewater', <img src={`${PUB}/IMG/aiot/water-analyser.webp`} alt="" />, 'Wastewater sensor', <><span>pH</span> <Flip value={dev.ph.toFixed(2)} /> <span>· COD</span> <Flip value={Math.round(dev.cod)} /></>],
+    ['wastewater', <WastewaterProbe ph={dev.ph.toFixed(2)} />, 'Wastewater sensor', <><span>pH</span> <Flip value={dev.ph.toFixed(2)} /> <span>· COD</span> <Flip value={Math.round(dev.cod)} /></>],
     ['waste', <img src={`${PUB}/IMG/aiot/waste-recording.webp`} alt="" className="is-photo" />, 'Waste collection pad', <><Flip value={dev.wasteKg.toFixed(1)} /> <span>kg today</span></>],
     ['chemical', <ChemPhone count={dev.chem} />, 'Chemical QR (phone)', <><Flip value={dev.chem} /> <span>issued today</span></>],
   ];
@@ -209,7 +222,7 @@ export function AiotTower({ live }) {
     <div className={`aiot-hub ${sending ? 'is-on' : ''}`} style={{ '--c': c }}><img src={`${PUB}/IMG/aiot/gateway.webp`} alt="" /><div><b>LoRaWAN / MQTT gateway</b><span><Wifi /> {sending ? <span key="s">Sending…</span> : <span key="r">Received</span>}</span></div></div>
     <div className={`aiot-up ${sending ? 'is-on' : ''}`} style={{ '--c': c }} aria-hidden="true"><i /><i /><i /></div>
     <div className="aiot-yai"><img src={LOGO} alt="" /><div><b>Yai</b><span>Every reading on every screen</span></div></div>
-    <details className="aiot-credits"><summary>Photo credits</summary><span>Gateway: <a href="https://commons.wikimedia.org/wiki/File:MUC.png" target="_blank" rel="noopener noreferrer">Sebastian 93</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · Water meter: <a href="https://commons.wikimedia.org/wiki/File:15mm_Metal_Valve_and_15mm_A_Class,_Krishna_Water_Meter-IMG_1064.jpg" target="_blank" rel="noopener noreferrer">Bijay Chaurasia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> (background removed) · Wastewater sensor (pH meter): <a href="https://commons.wikimedia.org/wiki/File:PH_Meter.jpg" target="_blank" rel="noopener noreferrer">Datamax</a>, public domain · Waste pad: factory photo supplied by the owner · QA portraits: <a href={`${PUB}/assets/yqms/monitoring-photos/credits.html`} target="_blank" rel="noopener noreferrer">credits</a></span></details>
+    <details className="aiot-credits"><summary>Photo credits</summary><span>Gateway: <a href="https://commons.wikimedia.org/wiki/File:MUC.png" target="_blank" rel="noopener noreferrer">Sebastian 93</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · Water meter: <a href="https://commons.wikimedia.org/wiki/File:15mm_Metal_Valve_and_15mm_A_Class,_Krishna_Water_Meter-IMG_1064.jpg" target="_blank" rel="noopener noreferrer">Bijay Chaurasia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> (background removed) · Wastewater sensor: drawing · Waste pad: factory photo supplied by the owner · QA portraits: <a href={`${PUB}/assets/yqms/monitoring-photos/credits.html`} target="_blank" rel="noopener noreferrer">credits</a></span></details>
   </article>;
 }
 

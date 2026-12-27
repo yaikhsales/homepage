@@ -147,3 +147,5 @@
 .aiot-cards.is-6{grid-template-columns:repeat(2,minmax(0,1fr))}
 .apps-devices .is-towers .phone-frame{max-width:250px}
 .mac.is-big .dd-badge{display:none}}
+
+.aiot-probe{height:72px;width:auto;max-width:100%}
