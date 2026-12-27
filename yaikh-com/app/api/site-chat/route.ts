@@ -48,7 +48,7 @@ export async function POST(req: Request) {
       if (seen.size > 300) seen.clear();
       seen.set(key, { at: Date.now(), body: { reply, link, block } });
     }
-    return NextResponse.json({ ok: true, reply, link, block, ...(by === "slow" ? { slow: true } : {}) });
+    return NextResponse.json({ ok: true, reply, link, block, lang, ...(by === "slow" ? { slow: true } : by === "known" ? { known: true } : {}) });
   } catch (e) {
     console.error("[site-chat]", e instanceof Error ? e.message : e);
     return NextResponse.json({ ok: true, reply: slowReply(lang), slow: true });

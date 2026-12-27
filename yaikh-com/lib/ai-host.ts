@@ -64,7 +64,7 @@ function fit(messages: AiMessage[]): AiMessage[] {
 }
 
 /** Ask the M4. Returns null on any failure so the caller can fall back to the M1. */
-export async function askM4(messages: AiMessage[], budgetMs = TIMEOUT_MS, langHint?: string): Promise<M4Answer | null> {
+export async function askM4(messages: AiMessage[], budgetMs = TIMEOUT_MS, langHint?: string, big = false): Promise<M4Answer | null> {
   if (!m4Configured()) return null;
   const msgs = fit(messages);
   const lastUser = [...msgs].reverse().find((m) => m.role === "user")?.content || "";
@@ -73,7 +73,8 @@ export async function askM4(messages: AiMessage[], budgetMs = TIMEOUT_MS, langHi
   const lang = ["km", "zh", "vi", "tl", "ms", "en"].includes(hint) ? hint : langOf6(lastUser);
   const size = msgs.reduce((n, m) => n + m.content.length, 0);
   // Short English/Chinese questions go to Apple (~1.5 s); everything else to Gemma.
-  const engine = lang !== "km" && size < 3000 ? "apple" : undefined;
+  // `big`: always Gemma. Apple's small model reads a list of facts badly (site chat, 2026-12-27).
+  const engine = !big && lang !== "km" && size < 3000 ? "apple" : undefined;
   try {
     const res = await fetch(URL_, {
       method: "POST",

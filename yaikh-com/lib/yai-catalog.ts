@@ -283,4 +283,4 @@ export const PLANS: PlanRow[] = [
 /** What a chat answer can show under its text. */
 export type Block =
   | { type: "products" } | { type: "agents" } | { type: "agent"; id: string } | { type: "prices"; plan?: string }
-  | { type: "partners" } | { type: "demo" } | { type: "apps" } | { type: "person" };
+  | { type: "partners" } | { type: "demo" } | { type: "apps" } | { type: "person"; note?: string };

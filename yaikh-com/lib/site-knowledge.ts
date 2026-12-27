@@ -13,7 +13,7 @@ export const CORE = `Yai (yaikh.com) is an Ai-native manufacturing intelligence 
 Made in Cambodia, since 2024, by Texlink Technologies Co., Ltd., Phnom Penh, with about 20 Cambodian engineers.
 Three layers, one at a time, nothing gets ripped out: Layer 1 Digitalization (paper and Excel become one database), Layer 2 Agentic (Ai agents do the repeated work, people confirm), Layer 3 Full Ai (the boss sees and steers every factory).
 Cloud plans in US dollars, VAT added on top: Starter $120 a year for 5 key members; Growth $750 a year for 5 to 300 users; Enterprise $1,200 a year for 300 to 1,000 users. More than 1,000 users: an Ai Server in your factory, $2,500 one time. Plans are sized by the number of people who use Yai; for a price by machines or sensors, ask the team.
-Free demo, no sign-up: yaikh.com/experience (a sample factory with sample data). A 15-minute live walkthrough with the team is possible; the visitor asks for it with the "Talk to a person" button.
+Free demo, no sign-up: yaikh.com/experience (a sample factory; all its data is invented, none of it is real). A 15-minute live walkthrough with the team is possible; the visitor asks for it with the "Talk to a person" button.
 People to talk to: Telegram t.me/yaikh1 or email gamini@yaikh.com.`;
 
 export const TOPICS: Topic[] = [

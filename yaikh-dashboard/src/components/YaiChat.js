@@ -4,6 +4,9 @@ import "./YaiChat.css";
 /* The one Yai chat, the same as on yaikh.com: the page /yai-chat (yaikh-com/components/chat-bubble.tsx) in a frame.
    The conversation carries over from the homepage, because both use this tab's sessionStorage. The department PAs keep
    their own panels: they answer from the factory's records. `lang`: the demo's language code. */
+// Refreshing the demo starts the chat again from its greeting, as on yaikh.com.
+try { if (performance.getEntriesByType("navigation")[0]?.type === "reload") sessionStorage.removeItem("yai-site-chat-4"); } catch (e) { /* no storage */ }
+
 const CODE = { km: "km", zh: "zh", vi: "vi" }; // the chat has no Filipino or Malay screen: there it follows the computer
 
 export default function YaiChat({ lang, hidden }) {
