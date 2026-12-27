@@ -64,8 +64,8 @@
 /* the computer: bigger lid, tabs in the head, one board at a time */
 .mac.is-big .mac-lid{width:100%}
 .mac.is-big .mac-screen{aspect-ratio:16/10.4}
-.pc-tabs{display:flex;gap:.3em;margin-left:.6em;min-width:0;overflow:hidden}
-.pc-tabs button{flex:0 1 auto;min-width:0;text-overflow:ellipsis}
+.pc-tabs{display:flex;gap:.3em;margin-left:.6em;flex-shrink:0}
+.pc-tabs button{flex:0 0 auto}
 .pc-tabs button{position:relative;overflow:hidden;font:inherit;font-size:.92em;font-weight:700;color:#9eb4d0;background:#0c1726;border:1px solid #ffffff1a;border-radius:.5em;padding:.3em .75em;white-space:nowrap;cursor:pointer}
 .pc-tabs button[aria-pressed="true"]{color:#fff;background:#f58b40;border-color:#f58b40}
 .pc-tabs button i{position:absolute;left:0;bottom:0;height:.18em;background:#ffffffcc;animation:pcFill linear forwards}
