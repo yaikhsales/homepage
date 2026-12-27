@@ -28,7 +28,7 @@ import { ThemeBackground } from "./thems";
 
 import GMChat from "./chatbot/GMChat";
 import MyTasksPanel from "./components/MyTasksPanel";
-import GeneralAIAgent from "./general-ag";
+import YaiChat from "./components/YaiChat";
 import KhmerNewYearSplash from "./components/KhmerNewYearSplash";
 import ExperienceCover from "./components/ExperienceCover";
 import { YQMS_CARDS } from "./data/yqmsCards";
@@ -165,7 +165,6 @@ const AppLayout = () => {
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [isGeneralAIAgentOpen, setGeneralAIAgentOpen] = useState(false);
   const [yaiVersion, setYaiVersion] = useState("yai1"); // 'yai1' or 'yai2'
   const [botModuleContext, setBotModuleContext] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -1331,37 +1330,14 @@ const AppLayout = () => {
               <AppsDeviceShowcase onModuleClick={handleModuleClick} />
             </div>
             )}
-
-            {/* General AI Agent Button - Right Side Bottom.
-                Branded Yai logo whose color matches the active version —
-                Agent Collective uses the orange-textured Yai mark,
-                Big Brain uses the blue-textured one. Image IS the
-                button (no separate bg), with a brand-tinted ring to
-                read clearly against any backdrop. Hidden when the
-                Big Brain PA panel is open. */}
-            {isHome && !isYaiDataBotOpen && (
-              <button
-                onClick={() => setGeneralAIAgentOpen(true)}
-                className={`fixed bottom-6 right-6 z-50 w-16 h-16 rounded-full overflow-hidden shadow-2xl hover:shadow-3xl hover:scale-110 transition-all duration-300 ring-2 ring-offset-2 ring-offset-slate-900 ${yaiVersion === 'yai2' ? 'ring-yai-blue' : 'ring-yai-orange'}`}
-                aria-label="General AI Agent"
-              >
-                <img
-                  src={yaiVersion === 'yai2' ? '/assets/modules-image/yai1.png' : '/assets/modules-image/top-bot.png'}
-                  alt="Yai Agent"
-                  className="w-full h-full object-cover"
-                />
-              </button>
-            )}
           </>
         ) : (
           <Suspense fallback={<PageSpinner />}><Outlet /></Suspense>
         )}
       </main>
 
-      {/* General AI Agent Modal */}
-      {isGeneralAIAgentOpen && (
-        <GeneralAIAgent onClose={() => setGeneralAIAgentOpen(false)} />
-      )}
+      {/* The one Yai chat (same as yaikh.com), on the demo home. Department pages have their own PA. */}
+      {isHome && <YaiChat lang={language} hidden={isYaiDataBotOpen || bigBrainOpen} />}
     </div>
   );
 };

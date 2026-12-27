@@ -99,7 +99,7 @@ export default function ChatBubble({ side = "right", embed = false }: { side?: "
       if (Array.isArray(saved)) setMsgs(saved.slice(-40));
     } catch {}
     const asked = new URLSearchParams(window.location.search).get("lang") || "";
-    setLang([kept, asked].find((l) => (CHAT_LANGS as readonly string[]).includes(l)) as ChatUiLang | undefined ?? deviceLang());
+    setLang([asked, kept].find((l) => (CHAT_LANGS as readonly string[]).includes(l)) as ChatUiLang | undefined ?? deviceLang());
   }, []);
   const pick = useCallback((l: ChatUiLang) => {
     setLang(l);

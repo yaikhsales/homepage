@@ -1,0 +1,27 @@
+/* Same mark and panel as yaikh-com/app/globals.css (.yai-orb, .yai-launch, .yai-panel). */
+@property --yai-chat-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.yai-chat-button {
+  position: fixed; right: 20px; bottom: 20px; z-index: 50; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; isolation: isolate;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s;
+  background: conic-gradient(from var(--yai-chat-turn), #F37021, #FFD58A 22%, #F37021 42%, #1E4DAA 62%, #7FB2FF 78%, #F37021);
+  animation: yai-chat-turn 7s linear infinite, yai-chat-halo 3.2s ease-in-out infinite;
+}
+.yai-chat-button::before {
+  content: ""; position: absolute; inset: 5.5%; border-radius: 50%; z-index: -1;
+  background: radial-gradient(circle at 32% 22%, #3A6BD0 0%, #173A86 34%, #0A1F47 72%); box-shadow: inset 0 -6px 14px rgba(0, 0, 0, 0.35);
+}
+.yai-chat-button:hover { transform: scale(1.05); }
+.yai-chat-button:focus-visible { outline: 2px solid #F37021; outline-offset: 4px; }
+.yai-chat-button img { width: 68%; height: auto; max-width: none; transform: translateY(2%); }
+@keyframes yai-chat-turn { to { --yai-chat-turn: 360deg; } }
+@keyframes yai-chat-halo {
+  0%, 100% { box-shadow: 0 6px 20px rgba(4, 12, 32, 0.45), 0 0 16px 2px rgba(243, 112, 33, 0.45); }
+  50% { box-shadow: 0 6px 20px rgba(4, 12, 32, 0.45), 0 0 34px 10px rgba(255, 150, 70, 0.75); }
+}
+.yai-chat-frame {
+  display: none; position: fixed; right: 20px; bottom: 20px; z-index: 70; width: 432px; height: min(688px, calc(100dvh - 104px));
+  border: 1px solid #E5EAF1; border-radius: 24px; background: #fff; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+}
+.yai-chat-frame.is-open { display: block; }
+@media (max-width: 639px) { .yai-chat-frame { inset: 0; width: 100%; height: 100dvh; border: 0; border-radius: 0; } }
+@media (prefers-reduced-motion: reduce) { .yai-chat-button { animation: none; box-shadow: 0 0 26px 6px rgba(255, 150, 70, 0.6); } }
