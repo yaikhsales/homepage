@@ -15,15 +15,7 @@ export default function MobileNav({
 }) {
   const { t } = useLang();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [experienceOpen, setExperienceOpen] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 32);
-    window.addEventListener("scroll", onScroll);
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     if (open) {
@@ -39,9 +31,9 @@ export default function MobileNav({
   const navLinks = [
     { label: t("nav.about"), href: "/about" },
     { label: t("nav.product"), href: "/#product" },
-    { label: t("nav.customers"), href: "#customers" },
+    { label: t("nav.customers"), href: "/#partners" },
     { label: t("nav.partners"), href: "/SDTV" },
-    { label: t("nav.pricing"), href: "#pricing" },
+    { label: t("nav.pricing"), href: "/#pricing" },
     { label: t("nav.subscription"), href: "/subscribe" },
     {
       label: t("nav.experience"),
@@ -60,11 +52,7 @@ export default function MobileNav({
     <>
       {/* Mobile nav — visible only on small screens */}
       <div
-        className={`xl:hidden fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
-          scrolled
-            ? "bg-white/85 backdrop-blur-md border-b border-black/5"
-            : "bg-yai-navy/95 backdrop-blur-sm border-b border-white/10"
-        }`}
+        className={`xl:hidden fixed top-0 inset-x-0 z-40 transition-all duration-300 bg-yai-navy/95 backdrop-blur-sm border-b border-white/10`}
       >
         <div className="flex items-center justify-between px-4 py-3 h-20">
           {/* Logo + Slogan (matches desktop style) */}
@@ -79,7 +67,7 @@ export default function MobileNav({
               className="w-12 h-12 rounded-full drop-shadow-lg shrink-0"
             />
             <span className={`leading-tight transition-colors ${
-              scrolled ? "text-yai-navy" : "text-white"
+              "text-white"
             }`}>
               <span className="block font-serif font-semibold text-[13px] tracking-tight">
                 {t("slogan1")}
@@ -97,7 +85,7 @@ export default function MobileNav({
             aria-label="Toggle menu"
             aria-expanded={open}
             className={`xl:hidden flex items-center justify-center w-10 h-10 rounded-lg transition ${
-              scrolled ? "text-yai-navy hover:bg-black/5" : "text-white hover:bg-white/10"
+              "text-white hover:bg-white/10"
             }`}
           >
             {open ? <X size={24} /> : <Menu size={24} />}

@@ -348,7 +348,7 @@ export default function SubscribeClient({
   }
 
   return (
-    <main className="min-h-screen bg-yai-bg text-yai-navy">
+    <main className="min-h-screen mesh-hero text-white">
       {payState === "failed" && payMsg && (
         <button
           type="button"
@@ -388,10 +388,10 @@ export default function SubscribeClient({
       {/* Hero */}
       <div className="max-w-6xl mx-auto px-6 pt-10">
         <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-yai-orange">Subscribe</p>
-        <h1 className="font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-yai-navy mt-2">
+        <h1 className="font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-white mt-2">
           Every great march starts with one step.
         </h1>
-        <p className="text-base text-gray-600 mt-3 max-w-2xl">
+        <p className="text-base text-white/75 mt-3 max-w-2xl">
           Pick a starting plan. You can climb a step at any time — the same engineering base carries you from
           the simplest cloud tier to the full Big Ai Brain.
         </p>
@@ -408,7 +408,7 @@ export default function SubscribeClient({
                 key={p.name}
                 onClick={() => { setSelectedPlan(p.name); setInvoiceState("idle"); setOtpRequestId(""); setOtpCode(""); setContactRequestState("idle"); }}
                 className={`text-left p-4 rounded-xl border-2 transition bg-gradient-to-br ${p.accent} ${
-                  active ? "border-yai-navy shadow-lg scale-[1.02]" : "border-transparent hover:border-yai-navy/30 hover:shadow"
+                  active ? "border-yai-orange shadow-lg shadow-yai-orange/30 scale-[1.02]" : "border-transparent hover:border-white/60 hover:shadow"
                 }`}
               >
                 <div className="text-[10px] uppercase tracking-[0.15em] font-bold text-yai-navy/60">{p.step}</div>
@@ -430,7 +430,7 @@ export default function SubscribeClient({
 
       {/* Company / contact */}
       <div id="company" className="max-w-6xl mx-auto px-6 mt-10 scroll-mt-6">
-        <h2 className="font-serif text-2xl font-semibold text-yai-navy mb-4">1. Your company</h2>
+        <h2 className="font-serif text-2xl font-semibold text-white mb-4">1. Your company</h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <Field label="Company name">
             <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} className="input" placeholder="TexLink Technologies Co., Ltd." />
@@ -451,10 +451,10 @@ export default function SubscribeClient({
 
       {/* Steps 1–3 use ABA checkout; Steps 4–6 create a sales inquiry. */}
       <div id={isContactPlan ? "contact" : "payment"} className="max-w-6xl mx-auto px-6 mt-10 scroll-mt-6">
-        <h2 className="font-serif text-2xl font-semibold text-yai-navy mb-4">2. {isContactPlan ? "Contact us" : "Payment"}</h2>
+        <h2 className="font-serif text-2xl font-semibold text-white mb-4">2. {isContactPlan ? "Contact us" : "Payment"}</h2>
 
         {isContactPlan ? (
-          <div className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 max-w-md shadow-sm">
+          <div className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 max-w-md shadow-sm text-yai-navy">
             <div className="text-[11px] uppercase tracking-[0.14em] font-bold text-yai-orange">Talk to our team</div>
             <div className="mt-1 text-lg font-semibold text-yai-navy">{plan?.name}</div>
             <p className="mt-2 text-sm leading-6 text-gray-600">
@@ -471,7 +471,7 @@ export default function SubscribeClient({
             )}
           </div>
         ) : (
-        <div className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 max-w-md shadow-sm">
+        <div className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 max-w-md shadow-sm text-yai-navy">
           {/* header */}
           <div className="pb-4 border-b border-gray-100">
             <div className="text-[11px] uppercase tracking-[0.14em] font-bold text-gray-400">Choose way to pay</div>
@@ -531,8 +531,8 @@ export default function SubscribeClient({
 
       {/* Terms apply to both online checkout and contact-only plans. */}
       <div id="terms" className="max-w-6xl mx-auto px-6 mt-10 scroll-mt-6">
-        <h2 className="font-serif text-2xl font-semibold text-yai-navy mb-4">3. Terms &amp; conditions</h2>
-        <div className="bg-white border border-gray-200 rounded-xl p-5 max-w-3xl">
+        <h2 className="font-serif text-2xl font-semibold text-white mb-4">3. Terms &amp; conditions</h2>
+        <div className="bg-white border border-gray-200 rounded-xl p-5 max-w-3xl text-yai-navy">
           <p className="text-[12px] text-gray-500 italic mb-3">
             Working draft. Final MSA and Privacy Policy will be linked here before launch.
           </p>
@@ -569,16 +569,16 @@ export default function SubscribeClient({
       </div>
 
       {/* Summary */}
-      <div className="max-w-6xl mx-auto px-6 mt-8 mb-16 text-sm text-gray-600">
-        Selected: <span className="font-semibold text-yai-navy">{selectedPlan || "(none)"}</span>
+      <div className="max-w-6xl mx-auto px-6 pt-8 pb-16 text-sm text-white/75">
+        Selected: <span className="font-semibold text-white">{selectedPlan || "(none)"}</span>
           {plan && !isContactPlan && (
-            <span className="ml-2 text-yai-navy">
+            <span className="ml-2 text-white">
               · {formatKhr(totalKhrAmount)}
-              <span className="ml-1 text-xs text-yai-navy/55">(includes 10% VAT)</span>
-              <span className="ml-1 text-xs text-yai-navy/55">(${amount.toLocaleString()} USD)</span>
+              <span className="ml-1 text-xs text-white/60">(includes 10% VAT)</span>
+              <span className="ml-1 text-xs text-white/60">(${amount.toLocaleString()} USD)</span>
             </span>
           )}
-        {!allAgreed && <span className="ml-3 text-amber-600">· agree to all terms before continuing</span>}
+        {!allAgreed && <span className="ml-3 text-yai-amber">· agree to all terms before continuing</span>}
         {isContactPlan && <span className="ml-3 text-yai-orange">· contact our team to configure this plan</span>}
       </div>
 
@@ -605,7 +605,7 @@ export default function SubscribeClient({
 /* Shown on the result route while we confirm the payment server-side. */
 function VerifyingPayment() {
   return (
-    <main className="min-h-screen bg-yai-bg text-yai-navy flex flex-col">
+    <main className="min-h-screen mesh-hero text-white flex flex-col">
       <MobileNav hideLogin={true} />
       <div className="hidden lg:block bg-yai-navy text-white fixed top-0 inset-x-0 z-40 border-b border-white/10">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -615,9 +615,9 @@ function VerifyingPayment() {
       <div className="hidden lg:block h-16" />
       <div className="flex-1 flex items-center justify-center px-6 py-16">
         <div className="text-center">
-          <div className="mx-auto w-12 h-12 rounded-full border-[3px] border-yai-navy/15 border-t-yai-orange animate-spin" />
+          <div className="mx-auto w-12 h-12 rounded-full border-[3px] border-white/20 border-t-yai-orange animate-spin" />
           <p className="mt-6 text-xs font-extrabold uppercase tracking-[0.18em] text-yai-orange">Confirming payment</p>
-          <p className="mt-2 text-gray-600">Hold on a moment — we&apos;re verifying your transaction.</p>
+          <p className="mt-2 text-white/75">Hold on a moment — we&apos;re verifying your transaction.</p>
         </div>
       </div>
     </main>
@@ -626,11 +626,11 @@ function VerifyingPayment() {
 
 function PaymentResultFailure({ message, tranId }: { message: string; tranId: string }) {
   return (
-    <main className="min-h-screen bg-yai-bg text-yai-navy flex flex-col">
+    <main className="min-h-screen mesh-hero text-white flex flex-col">
       <MobileNav hideLogin={true} />
       <div className="hidden lg:block h-16 bg-yai-navy" />
       <div className="flex-1 flex items-center justify-center px-6 py-16">
-        <div className="w-full max-w-lg rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm sm:p-10">
+        <div className="w-full max-w-lg rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm sm:p-10 text-yai-navy">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-2xl font-bold text-amber-700">!</div>
           <p className="mt-6 text-xs font-extrabold uppercase tracking-[0.18em] text-yai-orange">Payment status</p>
           <h1 className="mt-2 font-serif text-3xl font-semibold">We could not confirm this payment.</h1>
@@ -651,7 +651,7 @@ function InvoiceRequestSuccess({
   plan: string | null; email: string; invoiceNumber: string;
 }) {
   return (
-    <main className="min-h-screen bg-yai-bg text-yai-navy flex flex-col">
+    <main className="min-h-screen mesh-hero text-white flex flex-col">
       <MobileNav hideLogin={false} />
       <div className="hidden lg:block bg-yai-navy text-white fixed top-0 inset-x-0 z-40 border-b border-white/10">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -661,7 +661,7 @@ function InvoiceRequestSuccess({
       </div>
       <div className="hidden lg:block h-16" />
       <div className="flex-1 flex items-center justify-center px-6 py-16">
-        <div className="w-full max-w-lg bg-white rounded-2xl border border-gray-200 shadow-sm p-8 sm:p-10 text-center">
+        <div className="w-full max-w-lg bg-white rounded-2xl border border-gray-200 shadow-sm p-8 sm:p-10 text-center text-yai-navy">
           <div className="mx-auto w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-6">
             <svg viewBox="0 0 24 24" className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" strokeWidth="2.5">
               <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
@@ -687,7 +687,7 @@ function PaymentSuccess({
   company: string; tranId: string; receipt: ReceiptState;
 }) {
   return (
-    <main className="min-h-screen bg-yai-bg text-yai-navy flex flex-col">
+    <main className="min-h-screen mesh-hero text-white flex flex-col">
       <MobileNav hideLogin={false} />
       <div className="hidden lg:block bg-yai-navy text-white fixed top-0 inset-x-0 z-40 border-b border-white/10">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -698,7 +698,7 @@ function PaymentSuccess({
       <div className="hidden lg:block h-16" />
 
       <div className="flex-1 flex items-center justify-center px-6 py-16">
-        <div className="w-full max-w-lg bg-white rounded-2xl border border-gray-200 shadow-sm p-8 sm:p-10 text-center">
+        <div className="w-full max-w-lg bg-white rounded-2xl border border-gray-200 shadow-sm p-8 sm:p-10 text-center text-yai-navy">
           {/* check mark */}
           <div className="mx-auto w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-6">
             <svg viewBox="0 0 24 24" className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -746,7 +746,7 @@ function Row({ label, value, mono }: { label: string; value: string; mono?: bool
 function Field({ label, children, cols }: { label: string; children: React.ReactNode; cols?: number }) {
   return (
     <label className={`block ${cols === 2 ? "sm:col-span-2" : ""}`}>
-      <span className="block text-xs font-semibold text-yai-navy/70 mb-1">{label}</span>
+      <span className="block text-xs font-semibold text-white/80 mb-1">{label}</span>
       {children}
     </label>
   );
@@ -766,7 +766,7 @@ function PayMethodRow({
       disabled={disabled}
       className="w-full flex items-center gap-3.5 text-left p-3.5 rounded-xl border border-gray-200 bg-white
                  hover:border-yai-navy hover:shadow-md transition disabled:opacity-50 disabled:cursor-wait
-                 focus:outline-none focus:ring-2 focus:ring-yai-navy/30 group"
+                 focus:outline-none focus:ring-2 focus:ring-yai-navy/30 group text-yai-navy"
     >
       <span className="shrink-0">{icon}</span>
       <span className="flex-1 min-w-0">

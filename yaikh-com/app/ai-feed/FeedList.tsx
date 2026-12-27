@@ -68,7 +68,7 @@ export default function FeedList({ items }: { items: FeedItem[] }) {
       {/* ---- Major Ai Players strip ---- */}
       {playersInFeed.length > 0 && (
         <div className="mb-8">
-          <div className="text-[10px] uppercase tracking-[0.18em] text-yai-navy/40 font-bold mb-2">
+          <div className="text-[10px] uppercase tracking-[0.18em] text-white/60 font-bold mb-2">
             Major Ai players in today&rsquo;s news — tap to follow one
           </div>
           <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1">
@@ -153,7 +153,7 @@ export default function FeedList({ items }: { items: FeedItem[] }) {
 
       {/* ---- Cards ---- */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-yai-border p-10 text-center text-yai-navy/60">
+        <div className="rounded-2xl border border-dashed border-white/25 p-10 text-center text-white/70">
           No stories match this filter right now — the feed refreshes every 15 minutes.
         </div>
       ) : (
@@ -198,7 +198,7 @@ function FilterRow({
   if (options.length === 0) return null;
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      <span className="text-[10px] uppercase tracking-[0.18em] text-yai-navy/40 font-bold w-14 shrink-0">
+      <span className="text-[10px] uppercase tracking-[0.18em] text-white/60 font-bold w-14 shrink-0">
         {label}
       </span>
       {options.map(({ k, n }) => (
@@ -225,7 +225,7 @@ function FeedCard({ item }: { item: FeedItem }) {
         href={item.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="group block rounded-2xl border border-yai-border bg-white/70 hover:bg-white hover:shadow-card-hover transition-all overflow-hidden"
+        className="group block rounded-2xl border border-yai-border bg-white text-yai-navy hover:shadow-card-hover transition-all overflow-hidden"
       >
         <div className="flex flex-col md:flex-row">
           <div className="md:w-64 md:shrink-0 bg-yai-navy/5">

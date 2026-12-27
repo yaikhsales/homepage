@@ -1,3 +1,4 @@
+import { SiteChat } from "@/components/chat-bubble";
 import Link from "next/link";
 import { fetchAiFeed, SOURCES } from "@/lib/ai-feed";
 import PodcastPlayer from "./PodcastPlayer";
@@ -17,7 +18,7 @@ export default async function AiFeedPage() {
   const { items, errors } = await fetchAiFeed({ perSourceLimit: 5, totalLimit: 20 });
 
   return (
-    <main className="min-h-screen bg-yai-bg text-yai-navy">
+    <main className="min-h-screen mesh-hero text-white">
       {/* Header bar */}
       <div className="bg-yai-navy text-white">
         <div className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
@@ -36,7 +37,7 @@ export default async function AiFeedPage() {
         <h1 className="mt-3 font-serif text-4xl md:text-5xl lg:text-6xl leading-tight">
           The world&rsquo;s top <em className="text-yai-amber not-italic font-serif italic">Ai</em> news.
         </h1>
-        <p className="mt-5 text-yai-navy/70 text-base md:text-lg max-w-2xl leading-relaxed">
+        <p className="mt-5 text-white/75 text-base md:text-lg max-w-2xl leading-relaxed">
           Live headlines from the labs and outlets shaping Ai — rewritten in the Yai
           editorial voice for factory operators. Browse by player, country or topic.
           Refreshes every 15 minutes; every card links back to the original source.
@@ -49,15 +50,15 @@ export default async function AiFeedPage() {
         <FeedList items={items} />
 
         {items.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-yai-border p-10 text-center">
-            <p className="text-yai-navy/70">
+          <div className="rounded-2xl border border-dashed border-white/25 p-10 text-center">
+            <p className="text-white/75">
               No headlines available right now. The feed refreshes on the next request.
             </p>
           </div>
         )}
 
         {items.length > 0 && errors.length > 0 && (
-          <p className="mt-8 text-[11px] text-yai-navy/40 text-center">
+          <p className="mt-8 text-[11px] text-white/55 text-center">
             Some sources unreachable: {errors.map((e) => e.split(":")[0]).join(", ")}
           </p>
         )}
@@ -65,6 +66,7 @@ export default async function AiFeedPage() {
 
       {/* Floating podcast player */}
       <PodcastPlayer />
+      <SiteChat side="left" />
     </main>
   );
 }
@@ -72,13 +74,13 @@ export default async function AiFeedPage() {
 function SourceStrip() {
   return (
     <div className="mt-8 flex flex-wrap items-center gap-2">
-      <span className="text-[10px] uppercase tracking-[0.18em] text-yai-navy/40 font-bold mr-2">
+      <span className="text-[10px] uppercase tracking-[0.18em] text-white/60 font-bold mr-2">
         Sources
       </span>
       {SOURCES.map((s) => (
         <span
           key={s.name}
-          className="text-[11px] px-2.5 py-1 rounded-full border border-yai-border bg-white/60 text-yai-navy/70"
+          className="text-[11px] px-2.5 py-1 rounded-full border border-white/25 bg-white/10 text-white/85"
         >
           {s.name}
         </span>

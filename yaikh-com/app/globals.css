@@ -289,6 +289,14 @@
       radial-gradient(at 50% 90%, rgba(255,213,138,0.25) 0px, transparent 55%),
       radial-gradient(at 30% 80%, rgba(20,60,140,0.50) 0px, transparent 50%);
   }
+  /* Yai colour for a whole section: navy with a blue and an orange glow. The glows fade out before the edges, so
+     sections in this class join without a line. */
+  .yai-band {
+    background-color: #0A1F47;
+    background-image:
+      radial-gradient(ellipse 45% 48% at 14% 50%, rgba(30,77,170,0.55) 0%, transparent 100%),
+      radial-gradient(ellipse 38% 46% at 88% 50%, rgba(243,112,33,0.26) 0%, transparent 100%);
+  }
   .text-balance { text-wrap: balance; }
   .text-pretty  { text-wrap: pretty; }
   .grain::before {
@@ -905,4 +913,17 @@ body { top: 0 !important; }
 .day-glow { animation: day-glow 1.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .day-glow { animation: none; box-shadow: 0 0 14px 2px rgba(255, 190, 90, 0.75); }
+}
+
+/* Chat with us: the glowing Yai logo and the typing dots. */
+@keyframes yai-glow {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(255,255,255,0.85), 0 0 10px 2px rgba(243,112,33,0.55), 0 0 22px 6px rgba(243,112,33,0.25); }
+  50%      { box-shadow: 0 0 0 2px rgba(255,255,255,0.95), 0 0 18px 6px rgba(255,150,70,0.95), 0 0 42px 16px rgba(243,112,33,0.5); }
+}
+.yai-glow { animation: yai-glow 2.4s ease-in-out infinite; }
+@keyframes yai-dot { 0%, 60%, 100% { transform: none; opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
+.yai-dot { animation: yai-dot 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .yai-glow, .yai-dot { animation: none; }
+  .yai-glow { box-shadow: 0 0 0 2px rgba(255,255,255,0.9), 0 0 18px 6px rgba(243,112,33,0.7); }
 }

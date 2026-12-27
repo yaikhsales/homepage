@@ -9,7 +9,6 @@ import Footer from "@/components/site-footer";
 import MobileNav from "@/components/mobile-nav";
 import ContactChatBubble from "@/components/chat-bubble";
 import JoinYai from "@/components/join/JoinYai";
-import { MessageCircle } from "lucide-react";
 
 /* yaikh.com home — modern, partner-review optimised single-page scroll.
  * Sections: Nav · Hero · Audience router · 3-layer story · Customers ·
@@ -24,7 +23,15 @@ export default function Home() {
   // /experience cover ("Industry Needs"), which has its own close.
   const [embed, setEmbed] = useState<string | null>(null);
   useEffect(() => {
-    setEmbed(new URLSearchParams(window.location.search).get("embed"));
+    const e = new URLSearchParams(window.location.search).get("embed");
+    setEmbed(e);
+    if (e) return;
+    // The page behind the sections is Yai navy too: a jump to a section showed white for a moment.
+    document.documentElement.style.backgroundColor = document.body.style.backgroundColor = "#0A1F47";
+    // Coming from another page with /#pricing: the browser looked for the section before it was drawn and stayed on top.
+    const target = window.location.hash.length > 1 ? document.getElementById(window.location.hash.slice(1)) : null;
+    const jump = target ? setTimeout(() => target.scrollIntoView({ behavior: "instant" as ScrollBehavior }), 150) : undefined;
+    return () => { clearTimeout(jump); document.documentElement.style.backgroundColor = document.body.style.backgroundColor = ""; };
   }, []);
   if (embed === "evolution") {
     return (
@@ -38,7 +45,7 @@ export default function Home() {
   }
   return (
     <LangProvider>
-      <main className="overflow-x-hidden">
+      <main className="overflow-x-hidden bg-yai-navy">
         {/* Mobile nav */}
         <MobileNav hideLogin={false} />
 
@@ -80,12 +87,12 @@ function Nav() {
   return (
     <header
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-white/85 backdrop-blur-md border-b border-black/5" : "bg-transparent"
+        scrolled ? "bg-yai-navy/95 backdrop-blur-md border-b border-white/10" : "bg-transparent"
       }`}
     >
-      <nav className="max-w-[1600px] mx-auto px-6 lg:px-8 h-16 flex items-center justify-between gap-3 xl:gap-10">
+      <nav className="max-w-[1600px] mx-auto px-6 lg:px-8 h-16 flex items-center justify-between gap-3 min-[1440px]:gap-10">
         {/* LEFT — logo + slogan + main nav links */}
-        <div className="flex items-center gap-3 xl:gap-8 min-w-0">
+        <div className="flex items-center gap-3 xl:gap-5 min-[1440px]:gap-8 min-w-0">
           <a href="#top" aria-label="Yai · home" className="flex items-center gap-3.5 shrink-0">
             <Image
               src="/images/yai-logo.jpg"
@@ -98,8 +105,8 @@ function Nav() {
             />
             {/* Measured at 1280: logo block 226 + links 747 + flags 252 +
                 login 110 = 1335 before padding, so something has to give.
-                Below 2xl the slogan goes and the mobile header still shows it. */}
-            <span className={`hidden sm:max-xl:block min-[1600px]:block leading-tight transition-colors ${scrolled ? "text-yai-navy" : "text-white"}`}>
+                Below 1760 the slogan goes and the mobile header still shows it. */}
+            <span className={`hidden sm:max-xl:block min-[1760px]:block leading-tight text-white`}>
               <span className="block font-serif font-semibold text-[15px] tracking-tight">
                 {t("slogan1")}
               </span>
@@ -109,13 +116,11 @@ function Nav() {
             </span>
           </a>
           <div
-            className={`hidden xl:flex shrink-0 items-center gap-4 2xl:gap-5 text-[13px] font-semibold transition-colors whitespace-nowrap ${
-              scrolled ? "text-yai-navy/80" : "text-white/90"
-            }`}
+            className={`hidden xl:flex shrink-0 items-center gap-3 min-[1440px]:gap-4 2xl:gap-5 text-[12.5px] min-[1440px]:text-[13px] font-semibold whitespace-nowrap text-white/90`}
           >
             <a href="/about" className="hover:text-yai-orange transition">{t("nav.about")}</a>
             <a href="/#product"  className="hover:text-yai-orange transition">{t("nav.product")}</a>
-            <a href="#customers" className="hover:text-yai-orange transition">{t("nav.customers")}</a>
+            <a href="#partners" className="hover:text-yai-orange transition">{t("nav.customers")}</a>
             {/* Partners — click opens a small submenu with Portal */}
             <div className="relative">
               <button
@@ -190,9 +195,10 @@ function Nav() {
                 type="button"
                 onClick={openChat}
                 aria-label={t("chat.open")}
-                className="absolute top-full mt-1 flex h-7 w-7 items-center justify-center rounded-full bg-yai-orange text-white shadow-lg ring-2 ring-white/80 transition hover:scale-110"
+                className="yai-glow absolute top-full mt-1.5 h-8 w-8 overflow-hidden rounded-full transition hover:scale-110"
               >
-                <MessageCircle size={14} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/yai-chat.webp" alt="" width={32} height={32} className="h-full w-full object-cover" draggable={false} />
               </button>
             </span>
             <a href="/events"    className="hover:text-yai-orange transition whitespace-nowrap">{t("nav.events")}</a>
@@ -202,7 +208,7 @@ function Nav() {
 
         {/* RIGHT — language flags + Login button */}
         <div className="flex items-center gap-3 shrink-0">
-          <LangFlags scrolled={scrolled} />
+          <LangFlags scrolled={false} />
           <a
             href="https://main.yaikh.com/login"
             target="_self"
@@ -271,7 +277,7 @@ function LangFlags({ scrolled, only, onPick }: { scrolled: boolean; only?: Lang[
           aria-label={`Switch to ${l.label}`}
           aria-pressed={lang === l.code}
           onClick={() => { setLang(l.code); onPick?.(l.code); }}
-          className={`group relative ${only ? "w-8 h-8" : "w-7 h-7"} rounded-full overflow-hidden transition-all hover:-translate-y-0.5 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-yai-amber ${
+          className={`group relative ${only ? "w-8 h-8" : "w-6 h-6 min-[1440px]:w-7 min-[1440px]:h-7"} rounded-full overflow-hidden transition-all hover:-translate-y-0.5 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-yai-amber ${
             lang === l.code ? "ring-2 ring-yai-amber scale-110" : ""
           }`}
           style={{
@@ -885,27 +891,27 @@ function LayerStory({ cardsOnly = false }: { cardsOnly?: boolean }) {
       : "bg-gradient-to-b from-yai-forest to-[#1A5742] border-2 border-[#0E3B2E] text-white";
 
   return (
-    <Section id="product" className="!pt-4 lg:!pt-6">
+    <Section id="product" className={`!pt-4 lg:!pt-6 ${cardsOnly ? "" : "yai-band"}`}>
       {!cardsOnly && (<>
       <SectionEyebrow>{t("platform.eyebrow")}</SectionEyebrow>
       {/* Title + subtitle in a 2-col row so the supporting copy sits to the
           right at the title's bottom level, leaving the layer cards to come
           up closer underneath. */}
       <div className="grid lg:grid-cols-[1.4fr_1fr] gap-x-10 gap-y-3 items-end">
-        <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-yai-navy text-balance">
+        <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white text-balance">
           {t("platform.title")}
         </h2>
-        <p className="text-base text-gray-600 leading-relaxed">
+        <p className="text-base text-white/75 leading-relaxed">
           {t("platform.para")}
         </p>
       </div>
       </>)}
 
       {/* Evolution rail */}
-      <div className="hidden md:flex items-center justify-center gap-3 mt-6 mb-4 text-yai-navy/50">
+      <div className={`hidden md:flex items-center justify-center gap-3 mt-6 mb-4 ${cardsOnly ? "text-yai-navy/50" : "text-white/70"}`}>
         <span className="text-[10px] font-bold tracking-[0.25em] uppercase">{t("platform.old")}</span>
         <div className="flex-1 h-px bg-gradient-to-r from-gray-300 via-yai-blue/40 to-yai-blue" />
-        <span className="text-[10px] font-bold tracking-[0.25em] uppercase text-yai-blue">{t("platform.evo")}</span>
+        <span className={`text-[10px] font-bold tracking-[0.25em] uppercase ${cardsOnly ? "text-yai-blue" : "text-yai-amber"}`}>{t("platform.evo")}</span>
         <div className="flex-1 h-px bg-gradient-to-r from-yai-blue via-yai-forest/60 to-yai-forest" />
         <span className="text-[10px] font-bold tracking-[0.25em] uppercase">{t("platform.full")}</span>
       </div>
@@ -1783,18 +1789,18 @@ function CustomersStrip() {
   ];
 
   return (
-    <Section id="customers" className="bg-yai-bg !pt-4 lg:!pt-6">
+    <Section id="journey" className="yai-band !pt-4 lg:!pt-6">
       <SectionEyebrow>{t("journey.eyebrow")}</SectionEyebrow>
       <div className="grid lg:grid-cols-[1.4fr_1fr] gap-x-10 gap-y-3 items-end">
         <div>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-yai-navy text-balance">
+          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white text-balance">
             {t("journey.title")}
           </h2>
           <div className="mt-3 text-[11px] uppercase tracking-[0.22em] font-extrabold text-yai-orange">
             {t("journey.stamp")}
           </div>
         </div>
-        <p className="text-base text-gray-600 leading-relaxed">
+        <p className="text-base text-white/75 leading-relaxed">
           {t("journey.para")}
         </p>
       </div>
@@ -1811,7 +1817,7 @@ function CustomersStrip() {
           </div>
         </div>
       </div>
-      <p className="text-xs text-gray-500 italic mt-4 max-w-3xl">
+      <p className="text-xs text-white/65 italic mt-4 max-w-3xl">
         {t("journey.note")}
       </p>
     </Section>
@@ -2367,13 +2373,15 @@ function PartnerStack() {
   ];
 
   return (
-    <Section id="partners" className="!pt-4 lg:!pt-6">
+    <Section id="partners" className="yai-band !pt-4 lg:!pt-6">
+      {/* The menu's Customers link lands here (Gamini, 2026-12-27); old /#customers links too. */}
+      <span id="customers" className="block scroll-mt-28" aria-hidden="true" />
       <SectionEyebrow>{t("partners.eyebrow")}</SectionEyebrow>
       <div className="grid lg:grid-cols-[1.4fr_1fr] gap-x-10 gap-y-3 items-end">
-        <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-yai-navy text-balance">
+        <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white text-balance">
           {t("partners.title")}
         </h2>
-        <p className="text-base text-gray-600 leading-relaxed">
+        <p className="text-base text-white/75 leading-relaxed">
           {t("partners.para")}
         </p>
       </div>
@@ -2417,13 +2425,13 @@ function PartnerStack() {
 function PricingTease() {
   const { t } = useLang();
   return (
-    <Section id="pricing" className="bg-gradient-to-b from-white to-yai-bg !pt-2 lg:!pt-3">
+    <Section id="pricing" className="yai-band !pt-2 lg:!pt-3">
       <SectionEyebrow>{t("pricing.eyebrow")}</SectionEyebrow>
       <div className="grid lg:grid-cols-[1.4fr_1fr] gap-x-10 gap-y-3 items-end">
-        <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-yai-navy text-balance">
+        <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white text-balance">
           {t("pricing.title")}
         </h2>
-        <p className="text-base text-gray-600 leading-relaxed">
+        <p className="text-base text-white/75 leading-relaxed">
           {t("pricing.para")}
         </p>
       </div>
@@ -2751,14 +2759,14 @@ function PricingStaircase() {
             <div className="flex items-end gap-4">
               {SC_BEFORE.map((s) => (
                 <div key={s.step} className="flex w-[132px] shrink-0 flex-col gap-1">
-                  <div className="flex h-8 items-center justify-center text-yai-blue" aria-hidden="true">
+                  <div className="flex h-8 items-center justify-center text-white/80" aria-hidden="true">
                     {SC_IconCloudArrow}
                   </div>
                   <SC_StepCard s={s} mode="buy" />
                 </div>
               ))}
               <div className="flex w-[132px] shrink-0 flex-col gap-1">
-                <div className="flex h-8 items-center justify-center text-yai-blue" aria-hidden="true">
+                <div className="flex h-8 items-center justify-center text-white/80" aria-hidden="true">
                   {SC_IconAiMachine}
                 </div>
                 <SC_ServerPillar selected={stepFour.active} onSelect={selectStepFour} onContact={contactStepFour} />
@@ -2789,11 +2797,11 @@ function PricingStaircase() {
             </div>
             {/* Phase labels spanning their pillars (towers 124w + 16px gaps · matches Journey ladder) */}
             <div className="flex gap-4 mt-3">
-              <div style={{ width: 6 * 132 + 5 * 16 }} className="shrink-0 rounded-md bg-yai-blue/10 border border-yai-blue/30 py-2 text-center">
-                <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-yai-blue">Chaos → Digitalization</span>
+              <div style={{ width: 6 * 132 + 5 * 16 }} className="shrink-0 rounded-md bg-white/10 border border-white/25 py-2 text-center">
+                <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-white">Chaos → Digitalization</span>
               </div>
-              <div style={{ width: 2 * 132 + 1 * 16 }} className="shrink-0 rounded-md bg-yai-orange/10 border border-yai-orange/30 py-2 text-center">
-                <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-yai-orange">Ai Vision → Unmanned Systems</span>
+              <div style={{ width: 2 * 132 + 1 * 16 }} className="shrink-0 rounded-md bg-yai-orange/20 border border-yai-orange/50 py-2 text-center">
+                <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-yai-amber">Ai Vision → Unmanned Systems</span>
               </div>
             </div>
 
@@ -2801,10 +2809,10 @@ function PricingStaircase() {
         </LayoutGroup>
       </div>
 
-      <p className="text-sm text-slate-700 italic mt-3">
-        Steps 1–3 can be purchased online. For Step 4, select <span className="text-yai-blue font-semibold">Ai Server first</span>, then add Admin Ai or Operation Ai if needed. Steps 4–6 are handled by our team.
+      <p className="text-sm text-white/80 italic mt-3">
+        Steps 1–3 can be purchased online. For Step 4, select <span className="text-yai-amber font-semibold">Ai Server first</span>, then add Admin Ai or Operation Ai if needed. Steps 4–6 are handled by our team.
       </p>
-      <p className="mt-1 text-[11px] leading-snug text-slate-500">
+      <p className="mt-1 text-[11px] leading-snug text-white/55">
         Photos, cut out from the originals: <a href="https://commons.wikimedia.org/wiki/File:Mac_mini_2024_(cropped).jpg" target="_blank" rel="noopener noreferrer" className="underline">Mac mini</a> by Seasider53, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Nvidia_DGX_Spark_oblique_view_dllu.jpg" target="_blank" rel="noopener noreferrer" className="underline">Nvidia Spark</a> by Daniel Lu, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY-SA 4.0</a> · <a href="https://commons.wikimedia.org/w/index.php?curid=165765158" target="_blank" rel="noopener noreferrer" className="underline">Drone</a> by A.BourgeoisP, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Boston_Dynamics_Spot_in_Milan.jpg" target="_blank" rel="noopener noreferrer" className="underline">Robot dog</a> by Saggittarius A, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY-SA 4.0</a>. Face terminal and thermal camera: Ai-made pictures.
       </p>
 
@@ -3209,8 +3217,8 @@ function AccAnalysisScene() {
 function CTA() {
   const { t } = useLang();
   return (
-    <Section id="contact" className="bg-white">
-      <div className="rounded-3xl bg-gradient-to-br from-yai-navy to-yai-blue text-white p-10 lg:p-16 relative overflow-hidden">
+    <Section id="contact" className="yai-band">
+      <div className="rounded-3xl bg-gradient-to-br from-yai-navy to-yai-blue border border-white/15 text-white p-10 lg:p-16 relative overflow-hidden">
         <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-yai-orange/40 blur-3xl pointer-events-none" />
         <div className="relative grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">
           <div>
@@ -3250,7 +3258,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className={`py-20 lg:py-28 ${className}`}>
+    <section id={id} className={`scroll-mt-20 py-20 lg:py-28 ${className}`}>
       <div className="max-w-[1600px] mx-auto px-6 lg:px-10">{children}</div>
     </section>
   );

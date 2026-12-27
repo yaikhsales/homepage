@@ -404,11 +404,11 @@ export default function JoinYai() {
 
   return (
     <>
-      <section id="join" className="border-t border-slate-200 bg-white">
+      <section id="join" className="border-t border-white/10 bg-yai-navy">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-4 px-5 py-6 lg:px-10">
           <div className="flex-1">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-yai-orange">JOIN Yai</p>
-            <p className="text-xl font-bold text-slate-900">ឱកាសការងារ · Jobs at factories on Yai</p>
+            <p className="text-xl font-bold text-white">ឱកាសការងារ · Jobs at factories on Yai</p>
           </div>
           <button onClick={show} className="rounded-full bg-yai-orange px-5 py-2.5 text-sm font-bold text-white shadow">
             {jobCount ? `${jobCount} jobs open · មើលការងារ` : "មើលការងារ · See jobs"}

@@ -1,6 +1,7 @@
 /* Server wrapper: reads ?paid=<tran> so the client renders the "Confirming…"
  * screen on the very first paint (SSR + client agree — no form flash, no
  * hydration mismatch) when ABA redirects back after the payer taps Continue. */
+import { SiteChat } from "@/components/chat-bubble";
 import SubscribeClient from "./subscribe-client";
 import SiteFooter from "@/components/site-footer";
 import { getSubscriptionKhrPerUsd } from "@/lib/subscription-pricing";
@@ -18,6 +19,7 @@ export default function SubscribePage({
         khrPerUsd={getSubscriptionKhrPerUsd()}
       />
       <SiteFooter />
+      <SiteChat />
     </>
   );
 }
