@@ -1937,5 +1937,103 @@
 "Ai làm thay họ?",
 "Sino ang hahalili sa kanila?",
 "Siapa menggantikan mereka?"
+],
+"NOT STAFF": [
+"មិនមែនបុគ្គលិក",
+"非员工",
+"KHÔNG PHẢI NHÂN VIÊN",
+"HINDI KAWANI",
+"BUKAN KAKITANGAN"
+],
+"Main Gate · Outbound": [
+"ច្រកទ្វារធំ · ចេញ",
+"大门 · 出口",
+"Cổng chính · Ra",
+"Pangunahing gate · Palabas",
+"Pintu utama · Keluar"
+],
+"Main Gate · Inbound": [
+"ច្រកទ្វារធំ · ចូល",
+"大门 · 入口",
+"Cổng chính · Vào",
+"Pangunahing gate · Papasok",
+"Pintu utama · Masuk"
+],
+"Main Gate Backup": [
+"ច្រកទ្វារធំ បម្រុង",
+"大门备用",
+"Cổng chính dự phòng",
+"Reserba sa pangunahing gate",
+"Sandaran pintu utama"
+],
+"MAIN GATE": [
+"ច្រកទ្វារធំ",
+"大门",
+"CỔNG CHÍNH",
+"PANGUNAHING GATE",
+"PINTU UTAMA"
+],
+"Reception": [
+"កន្លែងទទួលភ្ញៀវ",
+"前台",
+"Lễ tân",
+"Reception",
+"Penyambut tetamu"
+],
+"Cutting Floor": [
+"ជាន់កាត់",
+"裁剪车间",
+"Xưởng cắt",
+"Cutting floor",
+"Lantai pemotongan"
+],
+"Packing Floor": [
+"ជាន់វេចខ្ចប់",
+"包装车间",
+"Xưởng đóng gói",
+"Packing floor",
+"Lantai pembungkusan"
+],
+"Face-detection alert": [
+"ការជូនដំណឹងស្គាល់មុខ",
+"人脸识别警报",
+"Cảnh báo nhận diện khuôn mặt",
+"Alerto sa pagkilala ng mukha",
+"Amaran pengecaman wajah"
+],
+"perimeter": [
+"ព្រំបរិវេណ",
+"周界",
+"chu vi",
+"paligid",
+"perimeter"
+],
+"common": [
+"កន្លែងរួម",
+"公共区",
+"khu chung",
+"karaniwan",
+"kawasan umum"
+],
+"lobby": [
+"បន្ទប់ទទួលភ្ញៀវ",
+"大厅",
+"sảnh",
+"lobby",
+"lobi"
+],
+"Unknown — not in registered staff DB": [
+"មិនស្គាល់ — មិនមានក្នុងបញ្ជីបុគ្គលិក",
+"未知 — 不在员工名单中",
+"Không rõ — không có trong danh sách nhân viên",
+"Hindi kilala — wala sa listahan ng kawani",
+"Tidak dikenali — tiada dalam senarai kakitangan"
+],
+"Loitering near gate for 6 minutes — face not matched. Security dispatched.": [
+"ឈរនៅជិតច្រកទ្វារ 6 នាទី — មុខមិនត្រូវគ្នា។ បានបញ្ជូនសន្តិសុខ។",
+"在大门附近停留 6 分钟 — 人脸不匹配，已派保安。",
+"Lảng vảng gần cổng 6 phút — khuôn mặt không khớp. Đã cử bảo vệ.",
+"6 minuto malapit sa gate — hindi tugma ang mukha. May pinapuntang guard.",
+"Berlegar dekat pintu 6 minit — wajah tidak sepadan. Pengawal dihantar."
 ]
 }
