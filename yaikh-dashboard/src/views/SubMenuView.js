@@ -9,6 +9,8 @@ import BotModules from "../chatbot/bot-modules";
 import { PA_BY_SUBMENU_TITLE, PA_TITLE_TO_TOPIC, PA_GRADIENT, PA_NAME, paOpenPush, paOpenPop } from "../chatbot/pa-owner";
 import VideoViewer from "../components/VideoViewer";
 import AccountingSections from "../components/AccountingSections";
+import EGovHub from "../components/EGovHub";
+import { EGOV_CARDS } from "../data/egov";
 import { YQMS_CARDS } from "../data/yqmsCards";
 import { FC_CARDS } from "../data/fcCards";
 import { MRP_CARDS } from "../data/mrpCards";
@@ -83,6 +85,7 @@ const MODULE_ID_TO_CARDS = {
   "yqms": YQMS_CARDS,
   "yqms-workspace": YQMS_CARDS,
   "fc": FC_CARDS,
+  "e-government": EGOV_CARDS,
   "mrp": MRP_CARDS,
   "ypi": YPI_CARDS,
   // CSR hubs
@@ -1017,7 +1020,7 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
           {translateModuleTitle(title)}
         </h2>
       </div>
-      {hasNoData ? (
+      {moduleId === "e-government" ? <EGovHub /> : hasNoData ? (
         <div className="flex flex-col items-center justify-center gap-4 p-8 bg-white/10 backdrop-blur-sm rounded-lg border border-white/20">
           <p className="text-white text-lg font-semibold">
             No modules available

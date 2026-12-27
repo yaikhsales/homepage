@@ -32,6 +32,7 @@ import GeneralAIAgent from "./general-ag";
 import KhmerNewYearSplash from "./components/KhmerNewYearSplash";
 import ExperienceCover from "./components/ExperienceCover";
 import { YQMS_CARDS } from "./data/yqmsCards";
+import { EGOV_CARDS } from "./data/egov";
 import { FC_CARDS } from "./data/fcCards";
 import { MRP_CARDS } from "./data/mrpCards";
 import { YPI_CARDS } from "./data/ypiCards";
@@ -626,43 +627,7 @@ const AppLayout = () => {
                                   : demoType === "SUBMENU_YQMS"
                                     ? YQMS_CARDS
                                     : demoType === "SUBMENU_EGOV"
-                                      ? [
-                                          {
-                                            title: "CCF",
-                                            image:
-                                              process.env.PUBLIC_URL + "/egov/ccf.png",
-                                            url: "https://www.ccfdg.gov.kh/en/about-ccf/",
-                                            color: "bg-yellow-400 text-black",
-                                          },
-                                          {
-                                            title: "MISTI",
-                                            image:
-                                              process.env.PUBLIC_URL + "/egov/misti.png",
-                                            url: "https://www.misti.gov.kh/",
-                                            color: "bg-green-500 text-white",
-                                          },
-                                          {
-                                            title: "OWSO",
-                                            image:
-                                              process.env.PUBLIC_URL + "/egov/owso-emblem.png",
-                                            url: "https://www.owso.gov.kh/en/",
-                                            color: "bg-orange-500 text-white",
-                                          },
-                                          {
-                                            title: "E-Filing",
-                                            image:
-                                              process.env.PUBLIC_URL + "/egov/gdt.png",
-                                            url: "https://www.tax.gov.kh/km/e-service",
-                                            color: "bg-blue-500 text-white",
-                                          },
-                                          {
-                                            title: "NSSF",
-                                            image:
-                                              process.env.PUBLIC_URL + "/egov/nssf.png",
-                                            url: "https://www.nssf.gov.kh/",
-                                            color: "bg-purple-500 text-white",
-                                          },
-                                        ]
+                                      ? EGOV_CARDS
                                       : demoType === "SUBMENU_FC"
                                         ? FC_CARDS
                                         : demoType === "SUBMENU_4DP"
