@@ -137,7 +137,7 @@ export default function MobileNav({
               <button
                 key={link.href}
                 type="button"
-                onClick={() => { setOpen(false); window.dispatchEvent(new CustomEvent("yai-chat:open", { detail: { anchor: "float" } })); }}
+                onClick={() => { setOpen(false); window.dispatchEvent(new Event("yai-chat:open")); }}
                 className="px-4 py-3 rounded-lg text-left text-white/90 hover:text-yai-orange hover:bg-white/5 transition font-medium text-sm"
               >
                 {link.label}

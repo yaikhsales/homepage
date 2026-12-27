@@ -5,6 +5,8 @@
  * CORE always goes to the model; from TOPICS only the ones that fit the question and the part of the page the visitor
  * is looking at (the M4 answers faster on a short brief). When a page changes, change its topic here too. */
 
+import { AGENTS } from "@/lib/yai-catalog";
+
 export type Topic = { id: string; keys: RegExp; text: string; link?: { href: string; label: string } };
 
 export const CORE = `Yai (yaikh.com) is an Ai-native manufacturing intelligence platform for soft goods: garment, footwear and bag factories. One system, simple enough to run a factory from your phone. 70+ apps, 14 specialised Ai agents, and AIoT sensors. Works on Windows, iOS and Android.
@@ -23,7 +25,7 @@ export const TOPICS: Topic[] = [
   },
   {
     id: "subscribe",
-    keys: /subscri|buy|\bpay\b|paying|purchase|order|invoice|vat|refund|cancel|renew|khqr|aba|card|visa|payment|ជាវ|ទិញ|បង់|វិក្កយបត្រ|订阅|购买|付款|退款|发票|購入|支払|払|구독|결제|কিনতে|টাকা দেব|खरीद|भुगतान|mua|beli|bayar/i,
+    keys: /subscri|buy|\bpay\b|paying|purchase|order|invoice|vat|refund|cancel|renew|khqr|aba|card|visa|payment|ជាវ|(?<!អ្នក)ទិញ|បង់|វិក្កយបត្រ|订阅|购买|付款|退款|发票|購入|支払|払|구독|결제|কিনতে|টাকা দেব|खरीद|भुगतान|mua|beli|bayar/i,
     link: { href: "/subscribe", label: "subscribe" },
     text: `Subscription page (yaikh.com/subscribe): choose the plan, fill in the company, pay by scanning ABA KHQR with any banking app. The price is shown in riel and US dollars and 10% VAT is added. Cards are not accepted yet. Steps 4 to 6 are arranged by the team. Published terms (still a working draft): the year renews automatically unless cancelled with 30 days written notice; 14-day refund window for cloud plans from the first paid invoice; hardware cannot be refunded after shipping; server delivery in Phnom Penh includes installation by a Yai engineer; cloud data is kept in Singapore by default.`,
   },
@@ -32,6 +34,18 @@ export const TOPICS: Topic[] = [
     keys: /demo|try|trial|test|see it|show me|experience|walkthrough|agents?\b|សាកល្បង|មើល|បទពិសោធន៍|ភ្នាក់ងារ|演示|体验|试用|智能体|デモ|体験|試|데모|체험|ডেমো|डेमो|dùng thử|cuba/i,
     link: { href: "/experience?cover=1", label: "demo" },
     text: `Demo (yaikh.com/experience): a full sample factory anyone can walk through, free and without an account, on a phone or computer, in English, Khmer and Chinese and more. Every department has its own Ai assistant to ask questions: HR, Accounting, Admin, Sales, CSR, Shipping, MRP, QA, Production, CE, YTM (machines), 4DP (planning), YPI (tech-packs) and Social, and Big Brain answers for the boss across all of them. All people and numbers in it are sample data. For a live look, ask the team for the 15-minute walkthrough, Cambodia time or the visitor's time zone.`,
+  },
+  {
+    id: "meet",
+    keys: /meet (the |yai )?agents?|presentation|slideshow|cover page|industry need|ai.?nativ|let.?s experience|បទបង្ហាញ|ស្គាល់ភ្នាក់ងារ|演示文稿|幻灯|认识.*智能体|プレゼン|프레젠테이션|소개 자료|উপস্থাপনা|प्रस्तुति|bài giới thiệu/i,
+    link: { href: "/experience?cover=1", label: "demo" },
+    text: `"Meet Yai Agents" (menu: Experience, or yaikh.com/experience?cover=1) is a short presentation with six points: 1 Yai & Texlink, 2 Industry Needs, 3 Our Solution, 4 Ai Nativeness (built on Ai itself, not Ai added on top of an old system), 5 Administration, Operation and Top Management, 6 See It Real. It has a Slideshow button and Khmer, English and Chinese. The button "Let's experience" then opens the sample factory: the agents by department on top, and the same apps on a computer, a wall TV, a phone, a pad and AiOT sensors below them.`,
+  },
+  {
+    id: "apps",
+    keys: /\bapps?\b|screen|phone|mobile|tablet|\bpads?\b|ipad|\btv\b|laptop|computer|android|\bios\b|iphone|windows|device|កម្មវិធី|ទូរស័ព្ទ|កុំព្យូទ័រ|អេក្រង់|手机|平板|电脑|电视|设备上|应用|スマホ|タブレット|パソコン|画面|アプリ|휴대폰|태블릿|컴퓨터|화면|앱|ফোন|স্ক্রিন|অ্যাপ|फ़ोन|फोन|स्क्रीन|ऐप|điện thoại|máy tính|màn hình|ứng dụng/i,
+    link: { href: "/experience", label: "demo" },
+    text: `Screens: Yai runs on a computer (office work and dashboards), a Data TV on the factory wall (live numbers), a phone (personal tasks, scan, approve), a pad (checks and entries on the floor), and AiOT sensors (energy, air, water) that send readings by themselves. Windows, iOS and Android. All are shown at the bottom of the demo, below the agents.`,
   },
   {
     id: "admin-modules",
@@ -77,7 +91,7 @@ export const TOPICS: Topic[] = [
   {
     id: "language",
     keys: /language|khmer|chinese|english|translate|vietnam|bangla|hindi|japan|korea|country|countries|region|ភាសា|ខ្មែរ|语言|中文|国家|言語|日本|언어|한국|ভাষা|বাংলা|भाषा|हिन्दी|ngôn ngữ|bahasa/i,
-    text: `Languages: this website is in English, Khmer, Chinese, Japanese, Korean, Bengali and Hindi (flags at the top). The app itself works for mixed teams, with Khmer, English and Chinese first. Yai is built in Cambodia for ASEAN; the map on the site shows where it wants to go next: Bangladesh, Indonesia, India, Uzbekistan and Mexico.`,
+    text: `Languages: this website is in English, Khmer, Chinese, Japanese, Korean, Bengali and Hindi (flags at the top); this chat also speaks Vietnamese. The app itself works for mixed teams, with Khmer, English and Chinese first. Yai is built in Cambodia for ASEAN; the map on the site shows where it wants to go next: Bangladesh, Indonesia, India, Uzbekistan and Mexico.`,
   },
   {
     id: "other-pages",
@@ -104,3 +118,11 @@ export const PLACE_TOPIC: Record<string, string> = {
   product: "layers", journey: "layers", customers: "partners", partners: "partners", pricing: "pricing", impact: "layers",
   contact: "company", join: "jobs", "/about": "company", "/subscribe": "subscribe", "/events": "events", "/ai-feed": "other-pages",
 };
+
+/* One topic per agent: what it does and which apps it has. */
+export const AGENT_TOPICS: Topic[] = AGENTS.map((a) => ({
+  id: `agent:${a.id}`,
+  keys: a.keys,
+  text: `${a.name[0]} agent in Yai: ${a.does[0].split("|").join("; ")}.${a.apps.length ? ` Apps: ${a.apps.map(([n]) => n).join(", ")}.` : ""}`,
+}));
+export const AGENT_LIST = `Agents by department: ${AGENTS.map((a) => a.name[0]).join(", ")}.`;

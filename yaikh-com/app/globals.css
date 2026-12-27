@@ -915,15 +915,33 @@ body { top: 0 !important; }
   .day-glow { animation: none; box-shadow: 0 0 14px 2px rgba(255, 190, 90, 0.75); }
 }
 
-/* Chat with us: the glowing Yai logo and the typing dots. */
-@keyframes yai-glow {
-  0%, 100% { box-shadow: 0 0 0 2px rgba(255,255,255,0.85), 0 0 10px 2px rgba(243,112,33,0.55), 0 0 22px 6px rgba(243,112,33,0.25); }
-  50%      { box-shadow: 0 0 0 2px rgba(255,255,255,0.95), 0 0 18px 6px rgba(255,150,70,0.95), 0 0 42px 16px rgba(243,112,33,0.5); }
+/* Yai chat: the mark (white lettering on a navy glass orb, a light turning around it) and the panel. */
+@property --yai-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.yai-orb { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 50%; isolation: isolate;
+  background: conic-gradient(from var(--yai-turn), #F37021, #FFD58A 22%, #F37021 42%, #1E4DAA 62%, #7FB2FF 78%, #F37021);
+  animation: yai-turn 7s linear infinite; }
+.yai-orb::before { content: ""; position: absolute; inset: 5.5%; border-radius: 50%; z-index: -1;
+  background: radial-gradient(circle at 32% 22%, #3A6BD0 0%, #173A86 34%, #0A1F47 72%); box-shadow: inset 0 -6px 14px rgba(0,0,0,0.35); }
+.yai-orb svg { width: 68%; height: auto; transform: translateY(2%); }
+.yai-orb.is-still { animation: none; }
+.yai-orb.is-busy { animation-duration: 1.4s; }
+@keyframes yai-turn { to { --yai-turn: 360deg; } }
+.yai-launch { animation: yai-halo 3.2s ease-in-out infinite; }
+@keyframes yai-halo {
+  0%, 100% { box-shadow: 0 6px 20px rgba(4,12,32,0.45), 0 0 16px 2px rgba(243,112,33,0.45); }
+  50%      { box-shadow: 0 6px 20px rgba(4,12,32,0.45), 0 0 34px 10px rgba(255,150,70,0.75); }
 }
-.yai-glow { animation: yai-glow 2.4s ease-in-out infinite; }
-@keyframes yai-dot { 0%, 60%, 100% { transform: none; opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
-.yai-dot { animation: yai-dot 1.2s ease-in-out infinite; }
+.yai-launch .yai-orb { display: flex; }
+.yai-panel { animation: yai-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes yai-rise { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
+/* Khmer has no semi-bold on most computers; a faked one smears the letters. */
+[role="dialog"]:lang(km) :is(.font-semibold, .font-bold) { font-weight: 500; }
+.yai-in { animation: yai-in 0.4s ease-out; }
+@keyframes yai-in { from { opacity: 0; transform: translateY(6px); } }
+.yai-shimmer { color: transparent; background: linear-gradient(90deg, #64748b 35%, #0A1F47 50%, #64748b 65%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; animation: yai-shimmer 1.8s linear infinite; }
+@keyframes yai-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .yai-glow, .yai-dot { animation: none; }
-  .yai-glow { box-shadow: 0 0 0 2px rgba(255,255,255,0.9), 0 0 18px 6px rgba(243,112,33,0.7); }
+  .yai-orb, .yai-launch, .yai-panel, .yai-in, .yai-shimmer { animation: none; }
+  .yai-launch { box-shadow: 0 6px 20px rgba(4,12,32,0.45), 0 0 26px 6px rgba(255,150,70,0.6); }
+  .yai-shimmer { color: #475569; background: none; }
 }

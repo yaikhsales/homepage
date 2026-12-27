@@ -73,7 +73,7 @@ export default function Home() {
 /* ─────────────── NAV ─────────────── */
 function Nav() {
   const { t } = useLang();
-  const openChat = () => window.dispatchEvent(new CustomEvent("yai-chat:open", { detail: { anchor: "nav" } }));
+  const openChat = () => window.dispatchEvent(new Event("yai-chat:open"));
   const [scrolled, setScrolled] = useState(false);
   const [partnersOpen, setPartnersOpen] = useState(false);
   const [experienceOpen, setExperienceOpen] = useState(false);
@@ -90,7 +90,7 @@ function Nav() {
         scrolled ? "bg-yai-navy/95 backdrop-blur-md border-b border-white/10" : "bg-transparent"
       }`}
     >
-      <nav className="max-w-[1600px] mx-auto px-6 lg:px-8 h-16 flex items-center justify-between gap-3 min-[1440px]:gap-10">
+      <nav className="max-w-[1600px] min-[1900px]:max-w-[1800px] mx-auto px-6 lg:px-8 h-16 flex items-center justify-between gap-3 min-[1440px]:gap-10">
         {/* LEFT — logo + slogan + main nav links */}
         <div className="flex items-center gap-3 xl:gap-5 min-[1440px]:gap-8 min-w-0">
           <a href="#top" aria-label="Yai · home" className="flex items-center gap-3.5 shrink-0">
@@ -105,8 +105,9 @@ function Nav() {
             />
             {/* Measured at 1280: logo block 226 + links 747 + flags 252 +
                 login 110 = 1335 before padding, so something has to give.
-                Below 1760 the slogan goes and the mobile header still shows it. */}
-            <span className={`hidden sm:max-xl:block min-[1760px]:block leading-tight text-white`}>
+                Below 1900 the slogan goes and the mobile header still shows it;
+                from 1900 the bar is wider than the page, or the flags cover "JOIN Yai". */}
+            <span className={`hidden sm:max-xl:block min-[1900px]:block leading-tight text-white`}>
               <span className="block font-serif font-semibold text-[15px] tracking-tight">
                 {t("slogan1")}
               </span>
@@ -187,20 +188,7 @@ function Nav() {
               )}
             </div>
             <a href="/ai-feed"   className="hover:text-yai-orange transition whitespace-nowrap">{t("nav.feed")}</a>
-            <span className="relative inline-flex flex-col items-center">
-              <button type="button" onClick={openChat} className="hover:text-yai-orange transition whitespace-nowrap">{t("nav.chat")}</button>
-              {/* The bubble sits under the link at all times, so the way in is
-                  visible before anyone goes looking for it. */}
-              <button
-                type="button"
-                onClick={openChat}
-                aria-label={t("chat.open")}
-                className="yai-glow absolute top-full mt-1.5 h-8 w-8 overflow-hidden rounded-full transition hover:scale-110"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/images/yai-chat.webp" alt="" width={32} height={32} className="h-full w-full object-cover" draggable={false} />
-              </button>
-            </span>
+            <button type="button" onClick={openChat} className="hover:text-yai-orange transition whitespace-nowrap">{t("nav.chat")}</button>
             <a href="/events"    className="hover:text-yai-orange transition whitespace-nowrap">{t("nav.events")}</a>
             <a href="https://tl.yaikh.com/recruitment" className="hover:text-yai-orange transition font-semibold whitespace-nowrap">{t("nav.join")}</a>
           </div>

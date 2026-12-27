@@ -1,10 +1,9 @@
 /* /api/contact-chat
  *
- *   POST { name, message, website?, contact? }
+ *   POST { name, message, website?, contact?, lang? }
  *
- * The form asks for a name and a message only. Anyone who wants us to have
- * their number taps through to Telegram instead, which carries it; `contact`
- * stays accepted for a page a visitor already had open.
+ * The form asks for a name and a message, and optionally how to reply
+ * (phone, Telegram or email). `lang` is the language of the chat.
  *        → stores the message and pushes it to the Texlink Telegram chat.
  *
  * Telegram needs two server-side variables on Railway. Neither belongs in the
@@ -28,6 +27,10 @@ const TELEGRAM_API = "https://api.telegram.org";
 
 const clean = (value: unknown, max: number) =>
   typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "";
+
+/* The message keeps its lines (the chat that comes with it is one line per turn). */
+const cleanText = (value: unknown, max: number) =>
+  typeof value === "string" ? value.replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max) : "";
 
 /* Telegram parse_mode HTML understands only these three. */
 const escapeHtml = (value: string) =>
@@ -73,7 +76,8 @@ export async function POST(request: Request) {
 
     const name = clean(body?.name, 80);
     const contact = clean(body?.contact, 120);
-    const message = clean(body?.message, 2000);
+    const message = cleanText(body?.message, 2000);
+    const lang = clean(body?.lang, 5);
     const page = clean(body?.page, 200);
 
     if (name.length < 2) {
@@ -104,10 +108,10 @@ export async function POST(request: Request) {
        sender has no Telegram identity here, so nobody can just hit reply. */
     const text = [
       "<b>yaikh.com · chat</b>",
-      "<i>From the website form — not a Telegram user. Ask for an email or phone to reply on.</i>",
+      contact ? "" : "<i>From the website form, with no phone, Telegram or email to reply on.</i>",
       `<b>From:</b> ${escapeHtml(name)}`,
       contact ? `<b>Reach:</b> ${escapeHtml(contact)}` : "",
-      page ? `<b>Page:</b> ${escapeHtml(page)}` : "",
+      page ? `<b>Page:</b> ${escapeHtml(page)}${lang ? ` · ${escapeHtml(lang)}` : ""}` : "",
       "",
       escapeHtml(message),
     ]
