@@ -915,13 +915,13 @@ body { top: 0 !important; }
   .day-glow { animation: none; box-shadow: 0 0 14px 2px rgba(255, 190, 90, 0.75); }
 }
 
-/* Yai chat: the mark (white lettering on a navy glass orb, a light turning around it) and the panel. */
+/* Yai chat: the mark (white lettering on an orange orb, a light turning around it) and the panel. */
 @property --yai-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .yai-orb { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 50%; isolation: isolate;
-  background: conic-gradient(from var(--yai-turn), #F37021, #FFD58A 22%, #F37021 42%, #1E4DAA 62%, #7FB2FF 78%, #F37021);
+  background: conic-gradient(from var(--yai-turn), #FFB36B, #FFF3DC 16%, #FFB36B 34%, #E85F10 56%, #FFD58A 78%, #FFB36B);
   animation: yai-turn 7s linear infinite; }
 .yai-orb::before { content: ""; position: absolute; inset: 5.5%; border-radius: 50%; z-index: -1;
-  background: radial-gradient(circle at 32% 22%, #3A6BD0 0%, #173A86 34%, #0A1F47 72%); box-shadow: inset 0 -6px 14px rgba(0,0,0,0.35); }
+  background: radial-gradient(circle at 32% 20%, #FF9F55 0%, #F37021 42%, #CF4F08 100%); box-shadow: inset 0 -5px 12px rgba(120,36,0,0.35); }
 .yai-orb svg { width: 68%; height: auto; transform: translateY(2%); }
 .yai-orb.is-still { animation: none; }
 .yai-orb.is-busy { animation-duration: 1.4s; }

@@ -3,12 +3,12 @@
 .yai-chat-button {
   position: fixed; right: 20px; bottom: 20px; z-index: 50; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; isolation: isolate;
   display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s;
-  background: conic-gradient(from var(--yai-chat-turn), #F37021, #FFD58A 22%, #F37021 42%, #1E4DAA 62%, #7FB2FF 78%, #F37021);
+  background: conic-gradient(from var(--yai-chat-turn), #FFB36B, #FFF3DC 16%, #FFB36B 34%, #E85F10 56%, #FFD58A 78%, #FFB36B);
   animation: yai-chat-turn 7s linear infinite, yai-chat-halo 3.2s ease-in-out infinite;
 }
 .yai-chat-button::before {
   content: ""; position: absolute; inset: 5.5%; border-radius: 50%; z-index: -1;
-  background: radial-gradient(circle at 32% 22%, #3A6BD0 0%, #173A86 34%, #0A1F47 72%); box-shadow: inset 0 -6px 14px rgba(0, 0, 0, 0.35);
+  background: radial-gradient(circle at 32% 20%, #FF9F55 0%, #F37021 42%, #CF4F08 100%); box-shadow: inset 0 -5px 12px rgba(120, 36, 0, 0.35);
 }
 .yai-chat-button:hover { transform: scale(1.05); }
 .yai-chat-button:focus-visible { outline: 2px solid #F37021; outline-offset: 4px; }
