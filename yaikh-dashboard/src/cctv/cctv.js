@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import CamView from "./CamView";
 import { useNavigate } from 'react-router-dom';
 import {
     ArrowLeft, MessageCircle, Video, WifiOff, ShieldAlert, ScanFace,
@@ -106,7 +107,7 @@ const CCTV = ({ onBack }) => {
                                 <button
                                     key={cam.no}
                                     onClick={() => setSelectedCam(cam)}
-                                    className={`relative aspect-video rounded-xl overflow-hidden ring-2 ${hasAlert ? 'ring-red-500 animate-pulse' : STATUS_RING[cam.status] || 'ring-slate-700'} text-left transition hover:scale-[1.02]`}
+                                    className={`relative aspect-video rounded-xl overflow-hidden ring-2 ${hasAlert ? 'ring-red-500' : STATUS_RING[cam.status] || 'ring-slate-700'} text-left transition hover:scale-[1.02]`}
                                 >
                                     {/* Fake camera tile background — simulated feed */}
                                     <div className={`absolute inset-0 ${isOffline ? 'bg-slate-900' : 'bg-gradient-to-br from-slate-700 to-slate-900'}`}>
@@ -117,6 +118,7 @@ const CCTV = ({ onBack }) => {
                                             </div>
                                         ) : (
                                             <>
+                                                <CamView cam={cam} />
                                                 {/* CRT scan lines */}
                                                 <div className="absolute inset-0 opacity-20" style={{
                                                     background: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.05), rgba(255,255,255,0.05) 1px, transparent 1px, transparent 3px)',
@@ -132,21 +134,7 @@ const CCTV = ({ onBack }) => {
                                         {/* Face-alert overlay */}
                                         {hasAlert && (
                                             <>
-                                                <div className="absolute inset-0 bg-red-500/10" />
-                                                {/* Face-scan box (centered) */}
-                                                <svg viewBox="0 0 100 56" className="absolute inset-0 w-full h-full pointer-events-none">
-                                                    <rect x="36" y="14" width="28" height="28" fill="none" stroke="#f87171" strokeWidth="0.8" strokeDasharray="2,1.5">
-                                                        <animate attributeName="opacity" values="0.4;1;0.4" dur="1.6s" repeatCount="indefinite" />
-                                                    </rect>
-                                                    <line x1="40" y1="20" x2="44" y2="20" stroke="#f87171" strokeWidth="0.6" />
-                                                    <line x1="40" y1="20" x2="40" y2="24" stroke="#f87171" strokeWidth="0.6" />
-                                                    <line x1="60" y1="20" x2="56" y2="20" stroke="#f87171" strokeWidth="0.6" />
-                                                    <line x1="60" y1="20" x2="60" y2="24" stroke="#f87171" strokeWidth="0.6" />
-                                                    <line x1="40" y1="36" x2="44" y2="36" stroke="#f87171" strokeWidth="0.6" />
-                                                    <line x1="40" y1="36" x2="40" y2="32" stroke="#f87171" strokeWidth="0.6" />
-                                                    <line x1="60" y1="36" x2="56" y2="36" stroke="#f87171" strokeWidth="0.6" />
-                                                    <line x1="60" y1="36" x2="60" y2="32" stroke="#f87171" strokeWidth="0.6" />
-                                                </svg>
+                                                <div className="absolute inset-0 bg-red-500/10 pointer-events-none" />
                                                 <div className="absolute top-1.5 right-1.5 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1 shadow-lg">
                                                     <ScanFace size={10} /> ALERT
                                                 </div>
@@ -168,8 +156,8 @@ const CCTV = ({ onBack }) => {
 
             {/* Selected camera detail */}
             {selectedCam && (
-                <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setSelectedCam(null)}>
-                    <div className="bg-slate-900 border border-white/15 rounded-2xl max-w-lg w-full p-5 shadow-2xl" onClick={e => e.stopPropagation()}>
+                <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 lg:pr-[490px]" onClick={() => setSelectedCam(null)}>
+                    <div className="bg-slate-900 border border-white/15 rounded-2xl max-w-2xl w-full p-5 shadow-2xl" onClick={e => e.stopPropagation()}>
                         <div className="flex items-center justify-between mb-3">
                             <div className="flex items-center gap-2">
                                 <Video size={20} className="text-cyan-400" />
@@ -180,14 +168,14 @@ const CCTV = ({ onBack }) => {
                             </div>
                             <button onClick={() => setSelectedCam(null)} className="p-1 hover:bg-white/10 rounded">✕</button>
                         </div>
-                        <div className="aspect-video bg-slate-800 rounded-lg mb-3 flex items-center justify-center text-slate-500">
-                            {selectedCam.status === 'offline' ? <WifiOff size={48} /> : <Video size={48} />}
+                        <div className="relative overflow-hidden aspect-video bg-slate-800 rounded-lg mb-3 flex items-center justify-center text-slate-500">
+                            {selectedCam.status === 'offline' ? <WifiOff size={48} /> : <CamView cam={selectedCam} />}
                         </div>
                         <div className="space-y-1.5 text-sm">
                             <Row label="Zone"        value={selectedCam.zone} />
                             <Row label="Status"      value={selectedCam.status} />
                             <Row label="Resolution"  value={selectedCam.resolution} />
-                            <Row label="Last frame"  value={(selectedCam.lastFrameAt || '').replace('T', ' ').slice(0, 16)} />
+                            <Row label="Last frame"  value={selectedCam.lastFrameAt ? `${new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10)} ${selectedCam.lastFrameAt.slice(11, 16)}` : ''} />
                             {selectedCam.note && <Row label="Note" value={selectedCam.note} />}
                         </div>
                         {selectedCam.faceAlert && (
@@ -199,7 +187,7 @@ const CCTV = ({ onBack }) => {
                                     <div><span className="text-slate-400">ID:</span> <span className="font-mono">{selectedCam.faceAlert.id}</span></div>
                                     <div><span className="text-slate-400">Confidence:</span> {(selectedCam.faceAlert.confidence * 100).toFixed(1)}%</div>
                                     <div><span className="text-slate-400">Match:</span> {selectedCam.faceAlert.matchedAgainst}</div>
-                                    <div><span className="text-slate-400">Captured:</span> {(selectedCam.faceAlert.capturedAt || '').replace('T', ' ').slice(0, 16)}</div>
+                                    <div><span className="text-slate-400">Captured:</span> {`${new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10)} ${(selectedCam.faceAlert.capturedAt || '').slice(11, 16)}`}</div>
                                     <div className="text-slate-200 mt-1.5">{selectedCam.faceAlert.note}</div>
                                 </div>
                             </div>
