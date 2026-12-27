@@ -77,3 +77,5 @@
 /* YaiShortVideoFeed.css (loaded later) forces 9:16 on the pad: the pad's video card fills its wide column */
 .ym-workspace.ym-tablet .ym-hero .ym-video{aspect-ratio:auto;width:100%;max-height:none;height:104px}
 .ym-workspace.ym-tablet .ym-hero{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.ym-workspace.ym-tablet .ym-markets b{white-space:normal;overflow-wrap:normal;line-height:1.1;max-width:100%}
+.ym-workspace.ym-tablet .ym-markets button{min-width:0;padding:0 1px}
