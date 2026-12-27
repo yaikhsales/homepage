@@ -131,5 +131,929 @@
 "Đã yêu cầu hơn 30 ngày trước. Hãy thanh toán, hoặc đóng lại nếu hàng không về.",
 "Mahigit 30 araw na mula nang hilingin. Bayaran, o isara kung hindi dumating ang gamit.",
 "Diminta lebih 30 hari lalu. Bayar, atau tutup jika barang tidak tiba."
+],
+"Admin agent": [
+"ភ្នាក់ងាររដ្ឋបាល",
+"行政智能体",
+"Tác nhân Hành chính",
+"Admin agent",
+"Ejen Pentadbiran"
+],
+"HR agent": [
+"ភ្នាក់ងារធនធានមនុស្ស",
+"人事智能体",
+"Tác nhân Nhân sự",
+"HR agent",
+"Ejen HR"
+],
+"Shipping agent": [
+"ភ្នាក់ងារដឹកជញ្ជូន",
+"船务智能体",
+"Tác nhân Vận chuyển",
+"Shipping agent",
+"Ejen Penghantaran"
+],
+"trips checked.": [
+"ដំណើរបានពិនិត្យ។",
+"个行程已检查。",
+"chuyến đi đã kiểm tra.",
+"biyahe ang nasuri.",
+"perjalanan disemak."
+],
+"room bookings checked.": [
+"ការកក់បន្ទប់បានពិនិត្យ។",
+"个会议室预订已检查。",
+"lượt đặt phòng đã kiểm tra.",
+"booking ng silid ang nasuri.",
+"tempahan bilik disemak."
+],
+"gate movements checked.": [
+"ការចេញចូលច្រកទ្វារបានពិនិត្យ។",
+"条门禁记录已检查。",
+"lượt qua cổng đã kiểm tra.",
+"galaw sa gate ang nasuri.",
+"pergerakan pintu disemak."
+],
+"tickets checked.": [
+"សំបុត្រជួសជុលបានពិនិត្យ។",
+"张工单已检查。",
+"phiếu đã kiểm tra.",
+"ticket ang nasuri.",
+"tiket disemak."
+],
+"reports read.": [
+"របាយការណ៍បានអាន។",
+"份反映已阅读。",
+"báo cáo đã đọc.",
+"ulat ang nabasa.",
+"laporan dibaca."
+],
+"requests checked.": [
+"សំណើបានពិនិត្យ។",
+"个申请已检查。",
+"yêu cầu đã kiểm tra.",
+"request ang nasuri.",
+"permintaan disemak."
+],
+"shipments and bills checked.": [
+"ការដឹកជញ្ជូន និងវិក្កយបត្របានពិនិត្យ។",
+"批货物和账单已检查。",
+"lô hàng và hóa đơn đã kiểm tra.",
+"kargamento at bill ang nasuri.",
+"penghantaran dan bil disemak."
+],
+"Cars and drivers": [
+"រថយន្ត និងអ្នកបើកបរ",
+"车辆和司机",
+"Xe và tài xế",
+"Sasakyan at driver",
+"Kereta dan pemandu"
+],
+"Double bookings": [
+"កក់ជាន់គ្នា",
+"重复预订",
+"Đặt trùng",
+"Dobleng booking",
+"Tempahan bertindih"
+],
+"One car, two trips": [
+"រថយន្តមួយ ដំណើរពីរ",
+"一辆车，两个行程",
+"Một xe, hai chuyến",
+"Isang sasakyan, dalawang biyahe",
+"Satu kereta, dua perjalanan"
+],
+"These trips overlap with another trip on the same car. A free car with enough seats is ready.": [
+"ដំណើរទាំងនេះជាន់ម៉ោងគ្នាលើរថយន្តតែមួយ។ មានរថយន្តទំនេរដែលមានកៅអីគ្រប់គ្រាន់រួចហើយ។",
+"这些行程与同一辆车的其他行程时间重叠。已找到座位足够的空闲车辆。",
+"Các chuyến này trùng giờ trên cùng một xe. Đã có xe trống đủ chỗ.",
+"Nagsasabay ang mga biyaheng ito sa iisang sasakyan. May bakanteng sasakyan na sapat ang upuan.",
+"Perjalanan ini bertindih pada kereta yang sama. Ada kereta kosong yang cukup tempat duduk."
+],
+"Use the suggested cars": [
+"ប្រើរថយន្តដែលបានណែនាំ",
+"采用建议的车辆",
+"Dùng xe được đề xuất",
+"Gamitin ang mungkahing sasakyan",
+"Guna kereta yang dicadangkan"
+],
+"Cars changed": [
+"បានប្តូររថយន្ត",
+"车辆已调整",
+"Đã đổi xe",
+"Napalitan ang sasakyan",
+"Kereta ditukar"
+],
+"Each trip now has its own car and driver. Sample data: the change stays on this screen.": [
+"ដំណើរនីមួយៗមានរថយន្ត និងអ្នកបើកបររៀងខ្លួន។ ទិន្នន័យគំរូ៖ ការប្តូរមានតែលើអេក្រង់នេះ។",
+"每个行程都有自己的车辆和司机。示例数据：更改仅保留在本页面。",
+"Mỗi chuyến đã có xe và tài xế riêng. Dữ liệu mẫu: thay đổi chỉ ở màn hình này.",
+"May sariling sasakyan at driver na ang bawat biyahe. Sample data: dito lang sa screen ang pagbabago.",
+"Setiap perjalanan kini ada kereta dan pemandu sendiri. Data contoh: perubahan kekal di skrin ini sahaja."
+],
+"Undo": [
+"មិនធ្វើវិញ",
+"撤销",
+"Hoàn tác",
+"I-undo",
+"Buat asal"
+],
+"No free car at this time": [
+"គ្មានរថយន្តទំនេរនៅម៉ោងនេះ",
+"该时段没有空闲车辆",
+"Không có xe trống giờ này",
+"Walang bakanteng sasakyan sa oras na ito",
+"Tiada kereta kosong pada masa ini"
+],
+"Every car with enough seats is out. Ask to change the time.": [
+"រថយន្តដែលមានកៅអីគ្រប់គ្រាន់ចេញអស់ហើយ។ សូមស្នើប្តូរម៉ោង។",
+"座位足够的车辆都已外出。请申请更改时间。",
+"Mọi xe đủ chỗ đều đã đi. Hãy xin đổi giờ.",
+"Nasa labas ang lahat ng sasakyang sapat ang upuan. Humiling na baguhin ang oras.",
+"Semua kereta yang cukup tempat duduk sudah keluar. Minta tukar masa."
+],
+"Ask to change the time": [
+"ស្នើប្តូរម៉ោង",
+"申请更改时间",
+"Xin đổi giờ",
+"Humiling na baguhin ang oras",
+"Minta tukar masa"
+],
+"The car and driver are free. One approval confirms the trip.": [
+"រថយន្ត និងអ្នកបើកបរទំនេរ។ អនុម័តម្តង ដំណើរនឹងត្រូវបញ្ជាក់។",
+"车辆和司机都有空。批准一次即可确认行程。",
+"Xe và tài xế đều trống. Một phê duyệt là xác nhận chuyến.",
+"Bakante ang sasakyan at driver. Isang aprubal lang ang kailangan.",
+"Kereta dan pemandu kosong. Satu kelulusan mengesahkan perjalanan."
+],
+"Show me these trips": [
+"បង្ហាញដំណើរទាំងនេះ",
+"查看这些行程",
+"Xem các chuyến này",
+"Ipakita ang mga biyahe",
+"Tunjuk perjalanan ini"
+],
+"Every car, hour by hour": [
+"រថយន្តនីមួយៗ តាមម៉ោង",
+"每辆车的时间安排",
+"Từng xe theo giờ",
+"Bawat sasakyan, bawat oras",
+"Setiap kereta mengikut jam"
+],
+"Rooms free now": [
+"បន្ទប់ទំនេរឥឡូវ",
+"现在空闲的会议室",
+"Phòng đang trống",
+"Bakanteng silid ngayon",
+"Bilik kosong sekarang"
+],
+"Rooms booked twice": [
+"បន្ទប់កក់ជាន់គ្នា",
+"重复预订的会议室",
+"Phòng bị đặt trùng",
+"Silid na dobleng na-book",
+"Bilik ditempah dua kali"
+],
+"One room, two meetings": [
+"បន្ទប់មួយ ប្រជុំពីរ",
+"一间会议室，两个会议",
+"Một phòng, hai cuộc họp",
+"Isang silid, dalawang meeting",
+"Satu bilik, dua mesyuarat"
+],
+"These meetings overlap in the same room.": [
+"ការប្រជុំទាំងនេះជាន់ម៉ោងគ្នាក្នុងបន្ទប់តែមួយ។",
+"这些会议在同一会议室时间重叠。",
+"Các cuộc họp này trùng giờ trong cùng phòng.",
+"Nagsasabay ang mga meeting sa iisang silid.",
+"Mesyuarat ini bertindih di bilik yang sama."
+],
+"Find another room": [
+"រកបន្ទប់ផ្សេង",
+"寻找其他会议室",
+"Tìm phòng khác",
+"Humanap ng ibang silid",
+"Cari bilik lain"
+],
+"The room is free at this time. One approval confirms the meeting.": [
+"បន្ទប់ទំនេរនៅម៉ោងនេះ។ អនុម័តម្តង ការប្រជុំនឹងត្រូវបញ្ជាក់។",
+"该时段会议室空闲。批准一次即可确认会议。",
+"Phòng trống giờ này. Một phê duyệt là xác nhận cuộc họp.",
+"Bakante ang silid sa oras na ito. Isang aprubal lang ang kailangan.",
+"Bilik kosong pada masa ini. Satu kelulusan mengesahkan mesyuarat."
+],
+"Show me these meetings": [
+"បង្ហាញការប្រជុំទាំងនេះ",
+"查看这些会议",
+"Xem các cuộc họp này",
+"Ipakita ang mga meeting",
+"Tunjuk mesyuarat ini"
+],
+"Guests from outside": [
+"ភ្ញៀវពីខាងក្រៅ",
+"外来访客",
+"Khách bên ngoài",
+"Mga bisita mula sa labas",
+"Tetamu dari luar"
+],
+"Prepare the gate pass before they arrive, so security knows who is coming.": [
+"រៀបចំប័ណ្ណចេញចូលមុនពេលពួកគេមកដល់ ដើម្បីឱ្យសន្តិសុខដឹងថាអ្នកណានឹងមក។",
+"在访客到达前准备好出入证，让保安知道谁会来。",
+"Chuẩn bị giấy ra vào trước khi khách đến để bảo vệ biết ai sẽ tới.",
+"Ihanda ang gate pass bago sila dumating para alam ng security kung sino ang darating.",
+"Sediakan pas masuk sebelum mereka tiba supaya pengawal tahu siapa yang datang."
+],
+"Prepare the gate passes": [
+"រៀបចំប័ណ្ណចេញចូល",
+"准备出入证",
+"Chuẩn bị giấy ra vào",
+"Ihanda ang mga gate pass",
+"Sediakan pas masuk"
+],
+"Every room, hour by hour": [
+"បន្ទប់នីមួយៗ តាមម៉ោង",
+"每间会议室的时间安排",
+"Từng phòng theo giờ",
+"Bawat silid, bawat oras",
+"Setiap bilik mengikut jam"
+],
+"Free now": [
+"ទំនេរឥឡូវ",
+"现在空闲",
+"Đang trống",
+"Bakante ngayon",
+"Kosong sekarang"
+],
+"Busy now": [
+"កំពុងប្រើ",
+"使用中",
+"Đang dùng",
+"Ginagamit ngayon",
+"Sedang diguna"
+],
+"Tomorrow": [
+"ថ្ងៃស្អែក",
+"明天",
+"Ngày mai",
+"Bukas",
+"Esok"
+],
+"Visitors inside": [
+"ភ្ញៀវនៅខាងក្នុង",
+"厂内访客",
+"Khách đang ở trong",
+"Bisitang nasa loob",
+"Pelawat di dalam"
+],
+"Trucks today": [
+"ឡានដឹកទំនិញថ្ងៃនេះ",
+"今日货车",
+"Xe tải hôm nay",
+"Trak ngayon",
+"Lori hari ini"
+],
+"A gate camera has no picture": [
+"កាមេរ៉ាច្រកទ្វារគ្មានរូបភាព",
+"门口摄像头没有画面",
+"Camera cổng không có hình",
+"Walang larawan ang camera sa gate",
+"Kamera pintu tiada gambar"
+],
+"The camera saw a problem": [
+"កាមេរ៉ាឃើញបញ្ហា",
+"摄像头发现问题",
+"Camera phát hiện vấn đề",
+"May nakitang problema ang camera",
+"Kamera mengesan masalah"
+],
+"Nobody can see this gate now. Send a person there until the camera is back.": [
+"គ្មាននរណាមើលឃើញច្រកទ្វារនេះឥឡូវទេ។ សូមចាត់មនុស្សម្នាក់ទៅយាម រហូតដល់កាមេរ៉ាដំណើរការវិញ។",
+"现在没有人能看到这个门。请派人值守，直到摄像头恢复。",
+"Hiện không ai thấy cổng này. Hãy cử người đến canh cho đến khi camera hoạt động lại.",
+"Walang nakakakita sa gate na ito ngayon. Magpadala ng tao hanggang bumalik ang camera.",
+"Tiada siapa dapat melihat pintu ini sekarang. Hantar seseorang sehingga kamera pulih."
+],
+"Something at the gate does not match any pass. Send security to check.": [
+"មានអ្វីមួយនៅច្រកទ្វារមិនត្រូវនឹងប័ណ្ណណាមួយទេ។ សូមចាត់សន្តិសុខទៅពិនិត្យ។",
+"门口有情况与任何出入证都不符。请派保安查看。",
+"Có điều ở cổng không khớp giấy ra vào nào. Hãy cử bảo vệ kiểm tra.",
+"May hindi tugma sa anumang pass sa gate. Magpadala ng security.",
+"Ada sesuatu di pintu tidak sepadan dengan mana-mana pas. Hantar pengawal."
+],
+"Camera has no picture": [
+"កាមេរ៉ាគ្មានរូបភាព",
+"摄像头没有画面",
+"Camera không có hình",
+"Walang larawan ang camera",
+"Kamera tiada gambar"
+],
+"Camera alert": [
+"ការជូនដំណឹងពីកាមេរ៉ា",
+"摄像头警报",
+"Cảnh báo camera",
+"Alerto ng camera",
+"Amaran kamera"
+],
+"Show the camera alert": [
+"បង្ហាញការជូនដំណឹង",
+"查看摄像头警报",
+"Xem cảnh báo camera",
+"Ipakita ang alerto",
+"Tunjuk amaran kamera"
+],
+"Goods left, not closed": [
+"ទំនិញចេញហើយ តែមិនទាន់បិទ",
+"货物已出，未结单",
+"Hàng đã ra, chưa đóng phiếu",
+"Lumabas ang gamit, hindi pa sarado",
+"Barang keluar, belum ditutup"
+],
+"These goods went out and the pass is still open. Close it, or check that they came back.": [
+"ទំនិញទាំងនេះបានចេញ ហើយប័ណ្ណនៅបើក។ សូមបិទវា ឬពិនិត្យថាវាបានត្រឡប់មកវិញ។",
+"这些货物已外出，但出入证仍未关闭。请关闭，或确认货物已归还。",
+"Hàng đã ra và phiếu vẫn mở. Hãy đóng phiếu hoặc kiểm tra hàng đã về.",
+"Lumabas ang mga ito at bukas pa ang pass. Isara, o tiyaking naibalik.",
+"Barang ini sudah keluar dan pas masih dibuka. Tutup, atau semak ia sudah dipulangkan."
+],
+"Check with the owner": [
+"សួរម្ចាស់ទំនិញ",
+"询问负责人",
+"Hỏi người phụ trách",
+"Itanong sa may-ari",
+"Semak dengan pemilik"
+],
+"Late or sick today": [
+"យឺត ឬឈឺថ្ងៃនេះ",
+"今天迟到或生病",
+"Hôm nay trễ hoặc ốm",
+"Late o may sakit ngayon",
+"Lewat atau sakit hari ini"
+],
+"Their time at the gate goes to attendance, so nobody types it again.": [
+"ម៉ោងនៅច្រកទ្វារចូលទៅវត្តមានដោយស្វ័យប្រវត្តិ គ្មាននរណាត្រូវវាយម្តងទៀតទេ។",
+"门口的时间直接进入考勤，无需再次录入。",
+"Giờ qua cổng vào thẳng chấm công, không ai phải nhập lại.",
+"Diretso sa attendance ang oras nila sa gate, kaya walang magta-type ulit.",
+"Masa di pintu terus ke kehadiran, jadi tiada siapa perlu menaip semula."
+],
+"Tell HR": [
+"ប្រាប់ធនធានមនុស្ស",
+"通知人事",
+"Báo Nhân sự",
+"Sabihin sa HR",
+"Beritahu HR"
+],
+"Everyone and everything through the gate": [
+"មនុស្ស និងទំនិញទាំងអស់ឆ្លងកាត់ច្រកទ្វារ",
+"所有进出大门的人和物",
+"Mọi người và hàng qua cổng",
+"Lahat ng dumaan sa gate",
+"Semua yang melalui pintu"
+],
+"Trucks": [
+"ឡានដឹកទំនិញ",
+"货车",
+"Xe tải",
+"Mga trak",
+"Lori"
+],
+"Still open": [
+"នៅបើក",
+"未关闭",
+"Còn mở",
+"Bukas pa",
+"Masih dibuka"
+],
+"Scan a machine": [
+"ស្កេនម៉ាស៊ីន",
+"扫描机器",
+"Quét máy",
+"I-scan ang makina",
+"Imbas mesin"
+],
+"Safety first": [
+"សុវត្ថិភាពជាមុន",
+"安全第一",
+"An toàn trước hết",
+"Kaligtasan muna",
+"Keselamatan dahulu"
+],
+"Critical, or a danger to people. These go before everything else.": [
+"បន្ទាន់ ឬគ្រោះថ្នាក់ដល់មនុស្ស។ ត្រូវធ្វើមុនគេ។",
+"紧急或对人有危险。优先处理。",
+"Khẩn cấp hoặc nguy hiểm cho người. Làm trước tiên.",
+"Kritikal o delikado sa tao. Ito ang unahin.",
+"Kritikal atau bahaya kepada orang. Ini didahulukan."
+],
+"Push these first": [
+"ជំរុញរឿងទាំងនេះមុន",
+"优先处理这些",
+"Ưu tiên các phiếu này",
+"Unahin ang mga ito",
+"Dahulukan ini"
+],
+"Nobody has it yet": [
+"មិនទាន់មានអ្នកទទួល",
+"还没有人负责",
+"Chưa ai nhận",
+"Wala pang may hawak",
+"Belum ada yang ambil"
+],
+"No one is assigned, so no one will fix it.": [
+"មិនទាន់ចាត់តាំងនរណា ដូច្នេះគ្មាននរណាជួសជុលទេ។",
+"没有指派人员，就没有人维修。",
+"Chưa giao ai nên sẽ không ai sửa.",
+"Walang naka-assign kaya walang mag-aayos.",
+"Tiada siapa ditugaskan, jadi tiada siapa membaikinya."
+],
+"Suggest who can fix it": [
+"ណែនាំអ្នកដែលអាចជួសជុល",
+"建议维修人员",
+"Đề xuất người sửa",
+"Magmungkahi kung sino ang mag-aayos",
+"Cadangkan siapa boleh baiki"
+],
+"Fixed, please check": [
+"ជួសជុលរួច សូមពិនិត្យ",
+"已修好，请检查",
+"Đã sửa, hãy kiểm tra",
+"Naayos na, pakisuri",
+"Sudah dibaiki, sila semak"
+],
+"The repair is done. Close the ticket if it works.": [
+"ការជួសជុលរួចរាល់។ បិទសំបុត្រ ប្រសិនបើដំណើរការល្អ។",
+"维修已完成。如正常，请关闭工单。",
+"Đã sửa xong. Nếu chạy tốt, hãy đóng phiếu.",
+"Tapos na ang ayos. Isara ang ticket kung gumagana.",
+"Pembaikan selesai. Tutup tiket jika berfungsi."
+],
+"Ask the reporters": [
+"សួរអ្នករាយការណ៍",
+"询问报修人",
+"Hỏi người báo",
+"Itanong sa nag-ulat",
+"Tanya pelapor"
+],
+"Where every ticket is now": [
+"សំបុត្រនីមួយៗនៅឯណាឥឡូវ",
+"每张工单现在到哪一步",
+"Mỗi phiếu đang ở đâu",
+"Nasaan na ang bawat ticket",
+"Kedudukan setiap tiket"
+],
+"Point the phone at the QR code on the machine.": [
+"តម្រង់ទូរស័ព្ទទៅកូដ QR លើម៉ាស៊ីន។",
+"用手机对准机器上的二维码。",
+"Hướng điện thoại vào mã QR trên máy.",
+"Itutok ang phone sa QR code ng makina.",
+"Halakan telefon ke kod QR pada mesin."
+],
+"Sample machines. Tap a code to scan it.": [
+"ម៉ាស៊ីនគំរូ។ ចុចលើកូដដើម្បីស្កេន។",
+"示例机器。点击二维码即可扫描。",
+"Máy mẫu. Chạm mã để quét.",
+"Sample na makina. I-tap ang code para i-scan.",
+"Mesin contoh. Ketik kod untuk imbas."
+],
+"Air conditioner, cutting room": [
+"ម៉ាស៊ីនត្រជាក់ បន្ទប់កាត់",
+"裁剪车间空调",
+"Máy lạnh, phòng cắt",
+"Aircon, cutting room",
+"Penyaman udara, bilik potong"
+],
+"Juki sewing machine, line 3": [
+"ម៉ាស៊ីនដេរ Juki ខ្សែ៣",
+"Juki缝纫机，3线",
+"Máy may Juki, chuyền 3",
+"Juki sewing machine, line 3",
+"Mesin jahit Juki, barisan 3"
+],
+"Server room UPS": [
+"UPS បន្ទប់ម៉ាស៊ីនមេ",
+"机房UPS",
+"UPS phòng máy chủ",
+"UPS ng server room",
+"UPS bilik pelayan"
+],
+"Maintenance is late. This may be why it broke.": [
+"ការថែទាំយឺតហើយ។ នេះអាចជាមូលហេតុដែលខូច។",
+"保养已逾期。这可能是故障原因。",
+"Bảo trì đã trễ. Có thể vì vậy mà hỏng.",
+"Late ang maintenance. Baka ito ang dahilan ng pagkasira.",
+"Penyelenggaraan lewat. Mungkin ini puncanya rosak."
+],
+"Maintenance is on time.": [
+"ការថែទាំទាន់ពេល។",
+"保养按时完成。",
+"Bảo trì đúng hạn.",
+"Nasa oras ang maintenance.",
+"Penyelenggaraan tepat masa."
+],
+"Last maintenance": [
+"ថែទាំចុងក្រោយ",
+"上次保养",
+"Bảo trì lần cuối",
+"Huling maintenance",
+"Penyelenggaraan terakhir"
+],
+"Next maintenance": [
+"ថែទាំបន្ទាប់",
+"下次保养",
+"Bảo trì kế tiếp",
+"Susunod na maintenance",
+"Penyelenggaraan seterusnya"
+],
+"Done by": [
+"ធ្វើដោយ",
+"执行人",
+"Người làm",
+"Ginawa ni",
+"Dibuat oleh"
+],
+"Work done": [
+"ការងារបានធ្វើ",
+"工作内容",
+"Việc đã làm",
+"Ginawang trabaho",
+"Kerja dibuat"
+],
+"Filter cleaned, gas checked": [
+"លាងតម្រង ពិនិត្យហ្គាស",
+"清洗滤网，检查冷媒",
+"Vệ sinh lọc, kiểm tra gas",
+"Nilinis ang filter, sinuri ang gas",
+"Penapis dibersih, gas disemak"
+],
+"Needle bar and oil changed": [
+"ប្តូរដងម្ជុល និងប្រេង",
+"更换针杆和机油",
+"Thay trụ kim và dầu",
+"Pinalitan ang needle bar at langis",
+"Batang jarum dan minyak ditukar"
+],
+"Battery tested": [
+"បានសាកល្បងថ្ម",
+"已测试电池",
+"Đã thử pin",
+"Nasubok ang baterya",
+"Bateri diuji"
+],
+"Raise a ticket for this machine": [
+"បង្កើតសំបុត្រជួសជុលម៉ាស៊ីននេះ",
+"为此机器提交工单",
+"Tạo phiếu cho máy này",
+"Gumawa ng ticket para sa makinang ito",
+"Buat tiket untuk mesin ini"
+],
+"Solved": [
+"ដោះស្រាយរួច",
+"已解决",
+"Đã giải quyết",
+"Nalutas",
+"Selesai"
+],
+"Names shown": [
+"ឈ្មោះដែលបង្ហាញ",
+"显示的姓名",
+"Tên bị lộ",
+"Pangalang ipinakita",
+"Nama ditunjukkan"
+],
+"Serious reports": [
+"របាយការណ៍ធ្ងន់ធ្ងរ",
+"严重反映",
+"Báo cáo nghiêm trọng",
+"Seryosong ulat",
+"Laporan serius"
+],
+"Harassment, danger or unpaid work. Answer these today.": [
+"ការបៀតបៀន គ្រោះថ្នាក់ ឬការងារមិនបានបង់ប្រាក់។ សូមឆ្លើយថ្ងៃនេះ។",
+"骚扰、危险或欠薪。请今天答复。",
+"Quấy rối, nguy hiểm hoặc chưa trả lương. Hãy trả lời hôm nay.",
+"Harassment, panganib o hindi bayad na trabaho. Sagutin ngayong araw.",
+"Gangguan, bahaya atau kerja tidak dibayar. Jawab hari ini."
+],
+"Harassment, danger or unpaid work. All of them are solved.": [
+"ការបៀតបៀន គ្រោះថ្នាក់ ឬការងារមិនបានបង់ប្រាក់។ ដោះស្រាយអស់ហើយ។",
+"骚扰、危险或欠薪。已全部解决。",
+"Quấy rối, nguy hiểm hoặc chưa trả lương. Tất cả đã giải quyết.",
+"Harassment, panganib o hindi bayad na trabaho. Nalutas na lahat.",
+"Gangguan, bahaya atau kerja tidak dibayar. Semua selesai."
+],
+"Check it does not come back": [
+"ពិនិត្យកុំឱ្យកើតឡើងវិញ",
+"确认不会再发生",
+"Kiểm tra để không tái diễn",
+"Tiyaking hindi na mauulit",
+"Pastikan tidak berulang"
+],
+"Waiting for an answer": [
+"រង់ចាំចម្លើយ",
+"等待答复",
+"Chờ trả lời",
+"Naghihintay ng sagot",
+"Menunggu jawapan"
+],
+"The worker sees the answer under the hidden name.": [
+"កម្មករឃើញចម្លើយក្រោមឈ្មោះសម្ងាត់។",
+"员工以匿名身份查看答复。",
+"Công nhân thấy câu trả lời dưới tên ẩn.",
+"Makikita ng manggagawa ang sagot sa nakatagong pangalan.",
+"Pekerja melihat jawapan di bawah nama tersembunyi."
+],
+"Prepare an answer": [
+"រៀបចំចម្លើយ",
+"准备答复",
+"Chuẩn bị câu trả lời",
+"Maghanda ng sagot",
+"Sediakan jawapan"
+],
+"The same subject comes back": [
+"រឿងដដែលកើតឡើងវិញ",
+"同一问题反复出现",
+"Cùng một chủ đề lặp lại",
+"Bumabalik ang parehong paksa",
+"Perkara sama berulang"
+],
+"More than one worker wrote about this. Fix the cause, not only the case.": [
+"កម្មករលើសពីម្នាក់បានសរសេរអំពីរឿងនេះ។ សូមដោះស្រាយមូលហេតុ មិនមែនតែករណីទេ។",
+"不止一名员工反映此事。请解决根本原因，而不只是个案。",
+"Hơn một công nhân viết về việc này. Hãy sửa nguyên nhân, không chỉ từng vụ.",
+"Higit sa isang manggagawa ang sumulat tungkol dito. Ayusin ang sanhi, hindi lang ang kaso.",
+"Lebih seorang pekerja menulis tentang ini. Baiki punca, bukan kes sahaja."
+],
+"Find the cause": [
+"រកមូលហេតុ",
+"查找原因",
+"Tìm nguyên nhân",
+"Hanapin ang sanhi",
+"Cari punca"
+],
+"Where every report is now": [
+"របាយការណ៍នីមួយៗនៅឯណាឥឡូវ",
+"每份反映现在到哪一步",
+"Mỗi báo cáo đang ở đâu",
+"Nasaan na ang bawat ulat",
+"Kedudukan setiap laporan"
+],
+"Reviewing": [
+"កំពុងពិនិត្យ",
+"审查中",
+"Đang xem xét",
+"Sinusuri",
+"Sedang disemak"
+],
+"Resolved": [
+"ដោះស្រាយរួច",
+"已解决",
+"Đã giải quyết",
+"Nalutas",
+"Selesai"
+],
+"Hidden name": [
+"ឈ្មោះសម្ងាត់",
+"匿名",
+"Tên ẩn",
+"Nakatagong pangalan",
+"Nama tersembunyi"
+],
+"Workers waiting for approval": [
+"កម្មកររង់ចាំការអនុម័ត",
+"等待批准的工人",
+"Công nhân chờ duyệt",
+"Manggagawang naghihintay ng aprubal",
+"Pekerja menunggu kelulusan"
+],
+"Cost if all are approved": [
+"ចំណាយបើអនុម័តទាំងអស់",
+"全部批准后的费用",
+"Chi phí nếu duyệt hết",
+"Gastos kung aprubado lahat",
+"Kos jika semua diluluskan"
+],
+"Work starts in 2 days or less": [
+"ការងារចាប់ផ្តើមក្នុង២ថ្ងៃ ឬតិចជាង",
+"2天内开工",
+"Bắt đầu trong 2 ngày trở lại",
+"Magsisimula sa loob ng 2 araw",
+"Kerja bermula dalam 2 hari"
+],
+"These lines need people now, and the request is not approved yet. Tap one to approve it.": [
+"ខ្សែទាំងនេះត្រូវការមនុស្សឥឡូវ តែសំណើមិនទាន់អនុម័ត។ ចុចលើមួយដើម្បីអនុម័ត។",
+"这些部门急需人手，但申请尚未批准。点击即可批准。",
+"Các chuyền này cần người ngay nhưng chưa được duyệt. Chạm để duyệt.",
+"Kailangan na ng tao ang mga linyang ito pero hindi pa aprubado. I-tap para aprubahan.",
+"Barisan ini perlukan orang sekarang tetapi belum diluluskan. Ketik untuk luluskan."
+],
+"There is still time. Tap one to see the reason and the cost.": [
+"នៅមានពេល។ ចុចលើមួយដើម្បីមើលមូលហេតុ និងចំណាយ។",
+"还有时间。点击查看原因和费用。",
+"Vẫn còn thời gian. Chạm để xem lý do và chi phí.",
+"May oras pa. I-tap para makita ang dahilan at gastos.",
+"Masih ada masa. Ketik untuk lihat sebab dan kos."
+],
+"Show me these requests": [
+"បង្ហាញសំណើទាំងនេះ",
+"查看这些申请",
+"Xem các yêu cầu này",
+"Ipakita ang mga request",
+"Tunjuk permintaan ini"
+],
+"HR check": [
+"ធនធានមនុស្សពិនិត្យ",
+"人事检查",
+"Nhân sự kiểm tra",
+"Suri ng HR",
+"Semakan HR"
+],
+"HR approval": [
+"ធនធានមនុស្សអនុម័ត",
+"人事批准",
+"Nhân sự duyệt",
+"Aprubal ng HR",
+"Kelulusan HR"
+],
+"Next shipment leaves": [
+"ការដឹកបន្ទាប់ចេញ",
+"下一批出货",
+"Lô hàng kế tiếp đi",
+"Alis ng susunod na kargamento",
+"Penghantaran seterusnya"
+],
+"Export papers for each shipment": [
+"ឯកសារនាំចេញសម្រាប់ការដឹកនីមួយៗ",
+"每批货的出口文件",
+"Chứng từ xuất khẩu từng lô",
+"Papeles sa export ng bawat kargamento",
+"Dokumen eksport setiap penghantaran"
+],
+"Commercial invoice": [
+"វិក្កយបត្រពាណិជ្ជកម្ម",
+"商业发票",
+"Hóa đơn thương mại",
+"Commercial invoice",
+"Invois komersial"
+],
+"Packing list": [
+"បញ្ជីវេចខ្ចប់",
+"装箱单",
+"Phiếu đóng gói",
+"Packing list",
+"Senarai pembungkusan"
+],
+"Certificate of origin": [
+"វិញ្ញាបនបត្របញ្ជាក់ដើមកំណើត",
+"原产地证书",
+"Giấy chứng nhận xuất xứ",
+"Certificate of origin",
+"Sijil asal"
+],
+"Export declaration": [
+"ប្រតិវេទន៍នាំចេញ",
+"出口报关单",
+"Tờ khai xuất khẩu",
+"Export declaration",
+"Borang ikrar eksport"
+],
+"Bill of lading": [
+"ប័ណ្ណដឹកជញ្ជូន",
+"提单",
+"Vận đơn",
+"Bill of lading",
+"Bil muatan"
+],
+"Draft made": [
+"បានព្រាងរួច",
+"草稿已完成",
+"Đã soạn nháp",
+"May draft na",
+"Draf siap"
+],
+"Missing": [
+"ខ្វះ",
+"缺少",
+"Còn thiếu",
+"Kulang",
+"Tiada"
+],
+"Ready": [
+"រួចរាល់",
+"就绪",
+"Sẵn sàng",
+"Handa",
+"Sedia"
+],
+"The agent drafts the missing papers from the order. Your staff check them before they are sent.": [
+"ភ្នាក់ងារព្រាងឯកសារដែលខ្វះពីការបញ្ជាទិញ។ បុគ្គលិករបស់អ្នកពិនិត្យមុនពេលផ្ញើ។",
+"智能体根据订单起草缺少的文件。发送前由您的员工核对。",
+"Tác nhân soạn chứng từ còn thiếu từ đơn hàng. Nhân viên của bạn kiểm tra trước khi gửi.",
+"Gagawa ang agent ng draft ng kulang na papeles mula sa order. Susuriin ng staff mo bago ipadala.",
+"Ejen menyediakan draf dokumen yang tiada daripada pesanan. Kakitangan anda menyemak sebelum dihantar."
+],
+"All papers are drafted. Your staff check them before they are sent.": [
+"ឯកសារទាំងអស់បានព្រាងរួច។ បុគ្គលិករបស់អ្នកពិនិត្យមុនពេលផ្ញើ។",
+"所有文件已起草。发送前由您的员工核对。",
+"Mọi chứng từ đã soạn. Nhân viên của bạn kiểm tra trước khi gửi.",
+"May draft na ang lahat. Susuriin ng staff mo bago ipadala.",
+"Semua dokumen telah didraf. Kakitangan anda menyemak sebelum dihantar."
+],
+"Prepare the missing papers": [
+"រៀបចំឯកសារដែលខ្វះ",
+"准备缺少的文件",
+"Chuẩn bị chứng từ còn thiếu",
+"Ihanda ang kulang na papeles",
+"Sediakan dokumen yang tiada"
+],
+"Same charge, asked twice": [
+"ថ្លៃដដែល ស្នើពីរដង",
+"同一费用申请两次",
+"Cùng khoản phí, xin hai lần",
+"Parehong singil, dalawang beses hiningi",
+"Caj sama, diminta dua kali"
+],
+"Same charge on the same day. Check that you do not pay it two times.": [
+"ថ្លៃដដែលក្នុងថ្ងៃតែមួយ។ សូមពិនិត្យកុំឱ្យបង់ពីរដង។",
+"同一天的同一费用。请确认不要重复付款。",
+"Cùng khoản phí trong cùng ngày. Kiểm tra để không trả hai lần.",
+"Parehong singil sa parehong araw. Tiyaking hindi ito mababayaran nang dalawang beses.",
+"Caj sama pada hari yang sama. Pastikan tidak dibayar dua kali."
+],
+"Compare the two": [
+"ប្រៀបធៀបទាំងពីរ",
+"对比两笔",
+"So sánh hai khoản",
+"Ihambing ang dalawa",
+"Bandingkan kedua-duanya"
+],
+"Waiting for accounting": [
+"រង់ចាំគណនេយ្យ",
+"等待会计",
+"Chờ kế toán",
+"Naghihintay sa accounting",
+"Menunggu perakaunan"
+],
+"The manager approved. Accounting checks the bill, then it is paid.": [
+"អ្នកគ្រប់គ្រងបានអនុម័ត។ គណនេយ្យពិនិត្យវិក្កយបត្រ រួចបង់ប្រាក់។",
+"经理已批准。会计核对账单后付款。",
+"Quản lý đã duyệt. Kế toán kiểm tra hóa đơn rồi thanh toán.",
+"Inaprubahan ng manager. Susuriin ng accounting ang bill, saka babayaran.",
+"Pengurus telah luluskan. Perakaunan semak bil, kemudian dibayar."
+],
+"Remind accounting": [
+"រំលឹកគណនេយ្យ",
+"提醒会计",
+"Nhắc kế toán",
+"Paalalahanan ang accounting",
+"Ingatkan perakaunan"
+],
+"Waiting for the manager": [
+"រង់ចាំអ្នកគ្រប់គ្រង",
+"等待经理",
+"Chờ quản lý",
+"Naghihintay sa manager",
+"Menunggu pengurus"
+],
+"One approval moves it to accounting.": [
+"អនុម័តម្តង វានឹងទៅគណនេយ្យ។",
+"批准一次即可转到会计。",
+"Một phê duyệt là chuyển sang kế toán.",
+"Isang aprubal at mapupunta na sa accounting.",
+"Satu kelulusan memindahkannya ke perakaunan."
+],
+"Remind the manager": [
+"រំលឹកអ្នកគ្រប់គ្រង",
+"提醒经理",
+"Nhắc quản lý",
+"Paalalahanan ang manager",
+"Ingatkan pengurus"
+],
+"The agent is reading the records…": [
+"ភ្នាក់ងារកំពុងអានកំណត់ត្រា…",
+"智能体正在读取记录…",
+"Tác nhân đang đọc hồ sơ…",
+"Binabasa ng agent ang mga record…",
+"Ejen sedang membaca rekod…"
+],
+"The records did not load.": [
+"កំណត់ត្រាមិនបានផ្ទុកទេ។",
+"记录未能加载。",
+"Không tải được hồ sơ.",
+"Hindi na-load ang mga record.",
+"Rekod tidak dimuatkan."
+],
+"Nothing to check now.": [
+"គ្មានអ្វីត្រូវពិនិត្យឥឡូវទេ។",
+"目前没有需要检查的内容。",
+"Hiện không có gì cần kiểm tra.",
+"Walang susuriin ngayon.",
+"Tiada apa untuk disemak sekarang."
+],
+"Try again": [
+"ព្យាយាមម្តងទៀត",
+"重试",
+"Thử lại",
+"Subukan ulit",
+"Cuba lagi"
 ]
 }

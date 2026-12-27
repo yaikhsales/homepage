@@ -5,6 +5,8 @@ import {
     Briefcase, Landmark, Truck, Loader2, RefreshCw, Clock,
 } from 'lucide-react';
 import BotModules from '../chatbot/bot-modules';
+import { FullList, DeskWait } from '../components/AgentDesk';
+import { CarDesk } from '../components/AdminDesks';
 
 const CATEGORIES = [
     { key: 'buyer-visit', title: 'Buyer Visit',  icon: Briefcase,    color: 'bg-gradient-to-br from-emerald-500 to-emerald-600', blurb: 'Buyer airport pickups / returns' },
@@ -34,6 +36,7 @@ const CarBooking = ({ onBack }) => {
     }, []);
 
     const [items, setItems] = useState([]);
+    const [all, setAll] = useState([]); // unfiltered: what the agent reads
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [activeCategory, setActiveCategory] = useState(null);
@@ -47,6 +50,7 @@ const CarBooking = ({ onBack }) => {
             .then(d => {
                 if (!d?.ok) throw new Error(d?.error || 'Failed to load');
                 setItems(d.items || []);
+                if (!activeCategory) setAll(d.items || []);
             })
             .catch(err => setError(err.message || String(err)))
             .finally(() => setLoading(false));
@@ -62,7 +66,7 @@ const CarBooking = ({ onBack }) => {
     return (
         <div className="min-h-screen bg-slate-900 text-white">
             {/* Header */}
-            <div className="bg-slate-950/80 backdrop-blur px-6 py-4 flex items-center justify-between border-b border-white/10 sticky top-0 z-30">
+            <div className="hidden">
                 <div className="flex items-center gap-3">
                     <button onClick={onBack ? onBack : () => navigate(-1)} className="p-2 rounded-lg hover:bg-white/10 transition" aria-label="Back">
                         <ArrowLeft size={20} />
@@ -78,6 +82,10 @@ const CarBooking = ({ onBack }) => {
                 </button>
             </div>
 
+            {all.length > 0 ? <CarDesk items={all} /> : <div className="px-6 pt-6"><DeskWait loading={loading} error={error} onRetry={fetchItems} /></div>}
+            <div className="px-6 py-6">
+            <FullList count={all.length}>
+            <div className="-mx-6">
             {/* KPI strip */}
             <div className="px-6 pt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <Kpi label="Today"        value={todayCount} accent="from-cyan-600 to-cyan-700" />
@@ -172,6 +180,9 @@ const CarBooking = ({ onBack }) => {
                         </div>
                     )}
                 </div>
+            </div>
+            </div>
+            </FullList>
             </div>
 
             {/* Admin PA */}

@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Calendar, Check, X, Search, MessageCircle, FileBarChart, Download, Plus } from 'lucide-react';
 import BotModules from '../chatbot/bot-modules';
+import { FullList } from '../components/AgentDesk';
+import { TempDesk } from '../components/AdminDesks';
 import { loadRequests, saveRequests, stageOf, decide, dayOffset } from './store';
 
 // Temporary Worker Request list — HR check → HR approval → GM. Demo rows live in the browser (see ./store).
@@ -100,6 +102,11 @@ const RequestWorkerList = ({ onBack }) => {
             {/* Main Content */}
             <div className="flex-1 overflow-auto">
                 <div className="bg-white min-h-full p-3 md:p-6">
+                    <div className="mb-4 flex justify-end"><button onClick={() => navigate('/dashboard/temp-worker-request/form')} className="px-5 py-3 bg-orange-700 text-white rounded-xl font-bold hover:bg-orange-600 flex items-center gap-2"><Plus size={16} /> New request</button></div>
+                    <TempDesk rows={rows} stageOf={stageOf} onOpen={setView} />
+                    {flash && <div className="mb-3 rounded-lg bg-slate-800 text-white text-sm px-3 py-2">{flash}</div>}
+                    <FullList count={rows.length}>
+                    <div>
                     <div className="flex flex-col lg:flex-row justify-between items-start gap-3 mb-4">
                         <div className="flex items-center gap-2 flex-wrap">
                             <div className="relative">
@@ -123,7 +130,6 @@ const RequestWorkerList = ({ onBack }) => {
                         </div>
                     </div>
 
-                    {flash && <div className="mb-3 rounded-lg bg-slate-800 text-white text-sm px-3 py-2">{flash}</div>}
                     <div className="mb-2 text-xs text-slate-500">{shown.length} request{shown.length === 1 ? '' : 's'} · {shown.reduce((a, r) => a + r.male + r.female, 0)} workers asked · demo data, TEST FACTORY CO LTD</div>
 
                     <div className="overflow-x-auto">
@@ -169,6 +175,8 @@ const RequestWorkerList = ({ onBack }) => {
                             </tbody>
                         </table>
                     </div>
+                    </div>
+                    </FullList>
                 </div>
             </div>
 

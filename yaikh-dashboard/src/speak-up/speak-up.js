@@ -6,6 +6,8 @@ import {
     RefreshCw, Lock,
 } from 'lucide-react';
 import BotModules from '../chatbot/bot-modules';
+import { FullList, DeskWait } from '../components/AgentDesk';
+import { SpeakDesk } from '../components/AdminDesks';
 
 const CATEGORIES = [
     { key: 'Wage',        title: 'Wage',        icon: DollarSign,      color: 'bg-gradient-to-br from-amber-500 to-amber-600',   shadow: 'shadow-amber-200',  blurb: 'OT pay, attendance bonus, deductions' },
@@ -39,6 +41,7 @@ const SpeakUp = ({ onBack }) => {
     }, []);
 
     const [items, setItems] = useState([]);
+    const [all, setAll] = useState([]); // unfiltered: what the agent reads
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [activeCategory, setActiveCategory] = useState(null); // null = all
@@ -57,6 +60,7 @@ const SpeakUp = ({ onBack }) => {
             .then(d => {
                 if (!d?.ok) throw new Error(d?.error || 'Failed to load');
                 setItems(d.items || []);
+                if (!activeStatus && !activeCategory) setAll(d.items || []);
             })
             .catch(err => setError(err.message || String(err)))
             .finally(() => setLoading(false));
@@ -109,6 +113,10 @@ const SpeakUp = ({ onBack }) => {
                 </div>
             </div>
 
+            {all.length > 0 ? <SpeakDesk items={all} /> : <div className="px-6 pt-6"><DeskWait loading={loading} error={error} onRetry={fetchItems} /></div>}
+            <div className="px-6 py-6">
+            <FullList count={all.length}>
+            <div className="-mx-6">
             {/* KPI strip */}
             <div className="px-6 pt-6 grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <Kpi label="Total"     value={counts.total}     accent="from-slate-700 to-slate-800" />
@@ -228,6 +236,9 @@ const SpeakUp = ({ onBack }) => {
                     <Lock size={11} className="text-emerald-500" />
                     Workers submit by alias. HR sees the alias only — never the real identity. HR triages via the HR PA chat (right side) or by tapping rows here.
                 </p>
+            </div>
+            </div>
+            </FullList>
             </div>
 
             {/* HR PA — indigo bubble (hidden while panel open) */}

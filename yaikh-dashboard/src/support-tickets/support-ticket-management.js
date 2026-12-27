@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import GeneralAIAgent from "../general-ag";
 import BotModules from "../chatbot/bot-modules";
+import { FullList, DeskWait } from "../components/AgentDesk";
+import { TicketDesk } from "../components/AdminDesks";
 import { useTranslation } from "../translate/TranslationContext";
 import VideoViewer from "../components/VideoViewer";
 import DocumentViewer from "../components/DocumentViewer";
@@ -73,6 +75,9 @@ const SupportTicketManagement = ({ onBack, currentUser }) => {
   const [showActionModal, setShowActionModal] = useState(null);
 
   const [tickets, setTickets] = useState([]);
+  const [all, setAll] = useState([]); // unfiltered: what the agent reads
+  const [listOpen, setListOpen] = useState(false); // the filter column belongs to the full list
+  const [machine, setMachine] = useState(null); // scanned machine, fills the ticket form
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -90,6 +95,7 @@ const SupportTicketManagement = ({ onBack, currentUser }) => {
       const data = await r.json();
       if (!data.ok) throw new Error(data.error || `HTTP ${r.status}`);
       setTickets(data.items || []);
+      if (!selectedDept && !selectedNature) setAll(data.items || []);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -148,6 +154,7 @@ const SupportTicketManagement = ({ onBack, currentUser }) => {
       if (!data.ok) throw new Error(data.error || `HTTP ${r.status}`);
       await fetchTickets();
       setShowRaiseForm(false);
+      setMachine(null);
     } catch (e) {
       alert(`Could not raise ticket: ${e.message}`);
     }
@@ -185,9 +192,52 @@ const SupportTicketManagement = ({ onBack, currentUser }) => {
     }
   };
 
+  const listBlock = (
+    <>
+          {/* KPI tiles — live data, shown above all views */}
+          <div className="bg-white p-6 rounded-lg shadow-sm mb-6">
+            <h3 className="text-lg font-bold text-gray-800 mb-4">
+              {t("ticketsOverview")}{" "}
+              {(selectedDept || selectedNature) && (
+                <span className="text-sm text-gray-500 font-normal">
+                  · {selectedDept || "all depts"}
+                  {selectedNature ? ` · ${selectedNature}` : ""}
+                </span>
+              )}
+            </h3>
+            <div className="grid grid-cols-6 gap-4">
+              <KpiTile color="bg-blue-500" label={t("total") || "Total"} value={counts.total} />
+              <KpiTile color="bg-red-500" label="Open" value={counts.Open || 0} />
+              <KpiTile color="bg-gray-500" label="Assigned" value={counts.Assigned || 0} />
+              <KpiTile color="bg-yellow-500" label="In Progress" value={counts.InProgress || 0} />
+              <KpiTile color="bg-emerald-500" label="Fixed" value={counts.Fixed || 0} />
+              <KpiTile color="bg-green-500" label="Closed" value={counts.Closed || 0} />
+            </div>
+          </div>
+
+          {error && (
+            <div className="mb-4 p-3 bg-red-100 border border-red-300 rounded-lg text-red-800 text-sm">
+              {error}
+            </div>
+          )}
+
+          {activeView === "list" && (
+            <TicketsTable
+              tickets={tickets}
+              loading={loading}
+              getStatusButton={getStatusButton}
+              handleTimeline={handleTimeline}
+              handleAction={handleAction}
+              nextActionsFor={nextActionsFor}
+            />
+          )}
+    </>
+  );
+
   return (
     <div className="yai-dark-skin fixed inset-0 bg-gray-100 flex overflow-hidden">
       {/* Left Sidebar */}
+      {(listOpen || activeView !== "list") && (
       <div className="w-64 bg-gray-200 flex-shrink-0 flex flex-col border-r border-gray-300">
         <div className="p-4 border-b border-gray-300">
           <h2 className="text-lg font-bold text-gray-800">{t("scheduledTicket")}</h2>
@@ -247,6 +297,7 @@ const SupportTicketManagement = ({ onBack, currentUser }) => {
           </div>
         </div>
       </div>
+      )}
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden bg-gray-100">
@@ -326,43 +377,11 @@ const SupportTicketManagement = ({ onBack, currentUser }) => {
 
         {/* Content Area */}
         <div className="flex-1 overflow-y-auto p-6 bg-gray-100">
-          {/* KPI tiles — live data, shown above all views */}
-          <div className="bg-white p-6 rounded-lg shadow-sm mb-6">
-            <h3 className="text-lg font-bold text-gray-800 mb-4">
-              {t("ticketsOverview")}{" "}
-              {(selectedDept || selectedNature) && (
-                <span className="text-sm text-gray-500 font-normal">
-                  · {selectedDept || "all depts"}
-                  {selectedNature ? ` · ${selectedNature}` : ""}
-                </span>
-              )}
-            </h3>
-            <div className="grid grid-cols-6 gap-4">
-              <KpiTile color="bg-blue-500" label={t("total") || "Total"} value={counts.total} />
-              <KpiTile color="bg-red-500" label="Open" value={counts.Open || 0} />
-              <KpiTile color="bg-gray-500" label="Assigned" value={counts.Assigned || 0} />
-              <KpiTile color="bg-yellow-500" label="In Progress" value={counts.InProgress || 0} />
-              <KpiTile color="bg-emerald-500" label="Fixed" value={counts.Fixed || 0} />
-              <KpiTile color="bg-green-500" label="Closed" value={counts.Closed || 0} />
-            </div>
-          </div>
-
-          {error && (
-            <div className="mb-4 p-3 bg-red-100 border border-red-300 rounded-lg text-red-800 text-sm">
-              {error}
-            </div>
+          {activeView === "list" && all.length > 0 && (
+            <TicketDesk tickets={all} onOpen={handleTimeline} onRaise={(m) => { setMachine(m); setShowRaiseForm(true); }} />
           )}
-
-          {activeView === "list" && (
-            <TicketsTable
-              tickets={tickets}
-              loading={loading}
-              getStatusButton={getStatusButton}
-              handleTimeline={handleTimeline}
-              handleAction={handleAction}
-              nextActionsFor={nextActionsFor}
-            />
-          )}
+          {activeView === "list" && all.length === 0 && <div className="mb-6"><DeskWait loading={loading} error={error} onRetry={fetchTickets} /></div>}
+          {activeView === "list" ? <FullList count={all.length} onToggle={setListOpen}>{listBlock}</FullList> : listBlock}
           {activeView === "calendar" && (
             <CalendarView tickets={tickets} onTicketClick={handleTimeline} />
           )}
@@ -428,8 +447,9 @@ const SupportTicketManagement = ({ onBack, currentUser }) => {
 
       {showRaiseForm && (
         <RaiseTicketForm
+          machine={machine}
           actorName={actorName}
-          onCancel={() => setShowRaiseForm(false)}
+          onCancel={() => { setShowRaiseForm(false); setMachine(null); }}
           onSubmit={submitRaise}
         />
       )}
@@ -483,8 +503,8 @@ const KpiTile = ({ color, label, value }) => (
   </div>
 );
 
-const fallbackPhoto = (ticket) =>
-  `https://picsum.photos/seed/${encodeURIComponent(ticket.no || ticket._id || "ticket")}/240/180`;
+// The seed used random internet pictures (picsum.photos) that had nothing to do with the problem.
+const realPhoto = (ticket) => (ticket.photo && !/picsum\.photos/.test(ticket.photo) ? ticket.photo : null);
 
 const TicketsTable = ({
   tickets,
@@ -520,19 +540,9 @@ const TicketsTable = ({
               <div className="text-xs text-gray-500">{ticket.urgency}</div>
             </td>
             <td className="px-4 py-4">
-              <img
-                src={ticket.photo || fallbackPhoto(ticket)}
-                alt={ticket.subject}
-                className="w-20 h-16 object-cover rounded border border-gray-200"
-                onError={(e) => {
-                  if (e.target.src.indexOf("picsum.photos") === -1) {
-                    e.target.src = fallbackPhoto(ticket);
-                  } else {
-                    e.target.src =
-                      'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="80" height="64"%3E%3Crect width="80" height="64" fill="%23e5e7eb"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" dy=".3em" fill="%239ca3af" font-size="10"%3ENo Image%3C/text%3E%3C/svg%3E';
-                  }
-                }}
-              />
+              {realPhoto(ticket)
+                ? <img src={realPhoto(ticket)} alt={ticket.subject} className="w-20 h-16 object-cover rounded border border-gray-200" />
+                : <div className="w-20 h-16 rounded bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center text-center">{ticket.nature}</div>}
             </td>
             <td className="px-4 py-4">
               <div className="space-y-1">
@@ -867,12 +877,12 @@ const KpiView = ({ tickets }) => {
   );
 };
 
-const RaiseTicketForm = ({ actorName, onCancel, onSubmit }) => {
+const RaiseTicketForm = ({ machine, actorName, onCancel, onSubmit }) => {
   const [from, setFrom] = useState(actorName);
-  const [dept, setDept] = useState(DEPTS[0]);
-  const [nature, setNature] = useState(NATURES[0]);
+  const [dept, setDept] = useState(machine?.dept || DEPTS[0]);
+  const [nature, setNature] = useState(machine?.nature || NATURES[0]);
   const [urgency, setUrgency] = useState("Normal");
-  const [subject, setSubject] = useState("");
+  const [subject, setSubject] = useState(machine ? `${machine.name} (${machine.code})` : "");
   const [description, setDescription] = useState("");
   const [photo, setPhoto] = useState("");
   const [submitting, setSubmitting] = useState(false);

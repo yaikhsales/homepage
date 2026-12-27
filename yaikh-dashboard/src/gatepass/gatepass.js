@@ -5,6 +5,8 @@ import {
     Loader2, RefreshCw, Clock, MapPin, Video, AlertTriangle,
 } from 'lucide-react';
 import BotModules from '../chatbot/bot-modules';
+import { FullList, DeskWait } from '../components/AgentDesk';
+import { GateDesk } from '../components/AdminDesks';
 
 const TABS = [
     { key: 'workers',   title: 'Workers',     icon: Users,        color: 'bg-gradient-to-br from-emerald-500 to-emerald-600', types: ['worker-in', 'worker-out'] },
@@ -84,7 +86,7 @@ const GatePass = ({ onBack }) => {
     return (
         <div className="min-h-screen bg-slate-900 text-white">
             {/* Header */}
-            <div className="bg-slate-950/80 backdrop-blur px-6 py-4 flex items-center justify-between border-b border-white/10 sticky top-0 z-30">
+            <div className="hidden">
                 <div className="flex items-center gap-3">
                     <button
                         onClick={onBack ? onBack : () => navigate(-1)}
@@ -111,6 +113,10 @@ const GatePass = ({ onBack }) => {
                 </button>
             </div>
 
+            {passes.length > 0 ? <GateDesk passes={passes} cctv={cctv} /> : <div className="px-6 pt-6"><DeskWait loading={loading} error={error} onRetry={fetchAll} /></div>}
+            <div className="px-6 py-6">
+            <FullList count={passes.length + cctv.length}>
+            <div className="-mx-6">
             {/* KPI strip */}
             <div className="px-6 pt-6 grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <Kpi label="Workers in"     value={workersIn}      accent="from-emerald-600 to-emerald-700" />
@@ -253,6 +259,9 @@ const GatePass = ({ onBack }) => {
                         Suspicious-person and device-health alerts pulled from the CCTV channel. High-priority items appear at the top of the Admin PA chat.
                     </p>
                 )}
+            </div>
+            </div>
+            </FullList>
             </div>
 
             {/* Admin PA — blue/cyan bubble (hidden while panel open) */}

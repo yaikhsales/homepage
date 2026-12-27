@@ -4,6 +4,8 @@ import { Video, FileText } from 'lucide-react';
 import ShippingFormModal from './ShippingFormModal';
 import VideoViewer from '../components/VideoViewer';
 import DocumentViewer from '../components/DocumentViewer';
+import { FullList } from '../components/AgentDesk';
+import ShippingDesk from './ShippingDesk';
 
 // The demo request list — exported so the Shipping PA answers from the same rows as this page.
 export const SHIPPING_REQUESTS = [
@@ -109,6 +111,17 @@ export const SHIPPING_REQUESTS = [
   }
 ];
 
+// The rows were typed in for April 2026: move every date so the newest request is from yesterday.
+{
+  const DAY = 864e5, off = Math.round((Date.now() - DAY - new Date(2026, 3, 7).getTime()) / DAY), p2 = (n) => String(n).padStart(2, '0');
+  const move = (y, m, d) => new Date(new Date(y, m - 1, d, 12).getTime() + off * DAY);
+  SHIPPING_REQUESTS.forEach((r) => {
+    const [m, d, y] = r.date.split('-').map(Number); const x = move(y, m, d);
+    r.date = `${p2(x.getMonth() + 1)}-${p2(x.getDate())}-${x.getFullYear()}`;
+    ['gmDate', 'accDate'].forEach((k) => { if (r[k]) { const [a, t] = r[k].split(' '); const z = move(...a.split('-').map(Number)); r[k] = `${z.getFullYear()}-${p2(z.getMonth() + 1)}-${p2(z.getDate())} ${t}`; } });
+  });
+}
+
 const ShippingRequest = ({ onBack }) => {
   const navigate = useNavigate();
   const [showAddModal, setShowAddModal] = useState(false);
@@ -138,11 +151,11 @@ const ShippingRequest = ({ onBack }) => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#f1f3f4] overflow-hidden w-full absolute inset-0 z-50">
+    <div className="flex flex-col min-h-screen bg-[#f1f3f4] w-full">
       
       {/* Top Header - White */}
-      <div className="bg-white px-8 py-6 w-full shrink-0 flex items-center justify-between border-b shadow-sm z-30">
-        <h1 className="text-2xl font-black text-[#1e3a8a] ml-[100px] border-b-[3px] border-[#1e3a8a] pb-1">Shipping Request</h1>
+      <div className="bg-white px-8 py-3 w-full shrink-0 flex items-center justify-between border-b shadow-sm z-30">
+        <h1 className="text-2xl font-black text-[#1e3a8a] ">Shipping Request</h1>
         <div className="flex items-center gap-2">
             <button
                 onClick={() => setSelectedVideo(CE_VIDEO_PATH)}
@@ -161,7 +174,7 @@ const ShippingRequest = ({ onBack }) => {
         </div>
       </div>
 
-      <div className="w-full px-6 py-4 shrink-0">
+      <div className="hidden">
         <button
           onClick={handleBack}
           className="bg-white border border-slate-200 text-slate-700 px-5 py-2 rounded shadow-sm text-xs font-black uppercase hover:bg-slate-50 transition-colors"
@@ -171,7 +184,7 @@ const ShippingRequest = ({ onBack }) => {
       </div>
 
       <div className="flex-1 w-full overflow-auto px-6 pb-8">
-        <div className="bg-white rounded p-8 border border-slate-100 border-dashed min-h-[80vh] shadow-sm flex flex-col">
+        <div className="pt-6 flex flex-col">
           
           <div className="flex justify-end mb-6 shrink-0">
             <button 
@@ -182,6 +195,8 @@ const ShippingRequest = ({ onBack }) => {
             </button>
           </div>
 
+          <ShippingDesk requests={requests} rejected={rejected} onOpen={setDetail} />
+          <FullList count={requests.length}>
           <div className="w-full overflow-x-auto flex-1">
             <table className="w-full text-center border-collapse text-xs whitespace-nowrap">
                 <thead className="bg-[#e5e7eb] border-b-2 border-white">
@@ -275,6 +290,7 @@ const ShippingRequest = ({ onBack }) => {
                 </tbody>
             </table>
           </div>
+          </FullList>
 
           <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-6 px-4 shrink-0 text-xs font-bold text-slate-500">
             <div>
