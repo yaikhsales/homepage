@@ -16,6 +16,7 @@ const say = (lang, x) => (lang === "en" ? x : translateSiteText(lang, x) || x);
 
 /* What people ask for → the systems. More exact jobs first; the first two that match are used. */
 const JOBS = [
+  [/\bqr\b|(verif|check|genuine|fake|forged|real).{0,40}(certificate|document|diploma|degree|licen[cs]e|paper)|(certificate|document|diploma|degree|licen[cs]e).{0,40}(genuine|fake|forged|real\b|verif)|(ផ្ទៀងផ្ទាត់|ពិនិត្យ).{0,20}(ឯកសារ|វិញ្ញាបនបត្រ|សញ្ញាបត្រ)|(验证|核实|真伪).{0,10}(证书|文件|证件)|(证书|文件|证件).{0,10}(验证|核实|真伪|真假)|(xác minh|kiểm tra).{0,20}(chứng chỉ|giấy tờ|tài liệu|bằng)|(i-?verify|beripika|tunay|peke).{0,30}(sertipiko|dokumento)|(sahkan|semak|tulen|palsu).{0,30}(sijil|dokumen)/, ["verify"]],
   [/e-?invoic|caminv|វិក្កយបត្រអេឡិច|电子发票|hóa đơn điện tử|e-?invois/, ["caminv"]],
   [/financial statement|annual accounts|audited|accounting regulator|\bacar\b|របាយការណ៍ហិរញ្ញ|财务报表|báo cáo tài chính|penyata kewangan/, ["acar", "acar-dfr"]],
   [/(tax|gdt|ពន្ធ|税|thuế|buwis|cukai).{0,40}(letter|request|document|updat|certificate|patent|លិខិត|សំណើ|信函|申请|thư|yêu cầu|surat|permohonan|liham)|(letter|request|document|updat).{0,30}\b(tax|gdt)\b/, ["eadmin", "hometax"]],
@@ -50,7 +51,7 @@ const JOBS = [
   [/agricult|phytosanitary|fumigat|កសិកម្ម|农业|nông nghiệp|agrikultura|pertanian/, ["maff"]],
 ];
 const FEES = /\bfees?\b|how much|\bcosts?\b|price|deadline|due date|\bwhen\b|how long|what (papers|documents)|requirement|ថ្លៃ|កាលកំណត់|ឯកសារអ្វី|费用|多少钱|截止|什么材料|需要什么|phí|hạn chót|giấy tờ gì|magkano|bayad|takdang|yuran|tarikh akhir|dokumen apa/i;
-const DEPT_WORDS = { Accountant: /\baccount(ant|ing)\b|គណនេយ្យ|会计|kế toán|perakaunan/, Billing: /\bbilling\b/, HR: /\bhr\b|human resource|ធនធានមនុស្ស|人事|人力|nhân sự|sumber manusia/, ADMIN: /\badmin\b|រដ្ឋបាលទូទៅ|行政|hành chính|pentadbiran/, CSR: /\bcsr\b/, Shipping: /\bshipping\b|船务|vận chuyển|pagpapadala|penghantaran/ };
+const DEPT_WORDS = { Accountant: /\baccount(ant|ing)\b|\bbilling\b|គណនេយ្យ|会计|kế toán|perakaunan/, HR: /\bhr\b|human resource|ធនធានមនុស្ស|人事|人力|nhân sự|sumber manusia/, ADMIN: /\badmin\b|រដ្ឋបាលទូទៅ|行政|hành chính|pentadbiran/, CSR: /\bcsr\b/, Shipping: /\bshipping\b|船务|vận chuyển|pagpapadala|penghantaran/ };
 const ALL_Q = /overview|summar|this page|all (the )?(system|government)|which systems|list|សង្ខេប|ទាំងអស់|ទំព័រនេះ|概况|全部|所有|本页|tổng quan|tất cả|buod|lahat|ringkasan|semua/;
 
 const line = (lang) => (s) => `• [${say(lang, s.name)}](${s.url}) — ${say(lang, s.use)} · ${owners(s.id).map((d) => say(lang, d)).join(" + ")}`;

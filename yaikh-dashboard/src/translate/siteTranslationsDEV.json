@@ -2049,5 +2049,12 @@
   "Mỗi bộ phận dùng hệ thống nào?",
   "Aling sistema ang gamit ng bawat departamento?",
   "Sistem apa digunakan setiap jabatan?"
+ ],
+ "Certificate verification": [
+  "ផ្ទៀងផ្ទាត់វិញ្ញាបនបត្រ",
+  "证书验证",
+  "Xác minh chứng nhận",
+  "Pag-verify ng sertipiko",
+  "Pengesahan sijil"
  ]
 }

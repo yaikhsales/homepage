@@ -19,9 +19,9 @@ export const EGOV_COLUMNS = [
     { id: "irc", name: "Insurance Regulator", use: "Insurance agent", logo: "irc", url: "https://irc.gov.kh/en/agent/registration-menu", by: "Insurance Regulator of Cambodia" },
     { id: "pawn", name: "Pawnshop", use: "Pawnshop licence", logo: "rpr", url: "https://nbfsa.registrationservices.gov.kh/", by: "Real Estate Business and Pawnshop Regulator" },
   ] },
-  { title: "Billing", systems: [] },
   { title: "HR", systems: [
     KEY,
+    { id: "verify", name: "Verify.gov.kh", use: "Certificate verification", logo: "verify", url: "https://verify.gov.kh/", by: "Digital Government Committee. Scan the QR code on a government document or certificate to check that it is genuine." },
     { id: "lacms", name: "LACMS", use: "Labour administration", logo: "mlvt", url: "https://lacms.mlvt.gov.kh/", by: "Ministry of Labour and Vocational Training" },
     { id: "fwcms", name: "FWCMS", use: "Foreign work permits", logo: "mlvt", url: "https://fwcms.mlvt.gov.kh/", by: "Ministry of Labour and Vocational Training" },
     { id: "sicms", name: "SICMS", use: "Labour inspection", logo: "mlvt", url: "https://sicms.mlvt.gov.kh/", by: "Ministry of Labour and Vocational Training" },

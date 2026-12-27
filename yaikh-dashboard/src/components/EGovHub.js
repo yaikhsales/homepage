@@ -18,7 +18,7 @@ export default function EGovHub() {
   return <div className="egov"><div className="egov-towers">
     {EGOV_COLUMNS.map((c) => <section key={c.title} className="egov-tower" style={{ "--n": across(c) }} aria-label={c.title}>
       <h3>{c.title}</h3>
-      {c.systems.length ? <Tiles items={c.systems} /> : <p>No government system</p>}
+      <Tiles items={c.systems} />
       {c.more && <><h4>Other licences</h4><Tiles items={c.more} /></>}
     </section>)}
   </div></div>;
