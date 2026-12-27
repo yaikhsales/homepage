@@ -168,6 +168,13 @@ const AppLayout = () => {
   const [yaiVersion, setYaiVersion] = useState("yai1"); // 'yai1' or 'yai2'
   const [botModuleContext, setBotModuleContext] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
+  // Top-bar module search: keeps only the modules whose name, description or column matches.
+  const findModules = (section) => {
+    const q = searchTerm.trim().toLowerCase();
+    if (!q || !section) return section;
+    const hit = (v) => String(v || "").toLowerCase().includes(q) || String(t(v || "") || "").toLowerCase().includes(q);
+    return { ...section, groups: (section.groups || []).map((g) => ({ ...g, modules: (g.modules || []).filter((m) => hit(m.title) || hit(m.description) || hit(g.title)) })).filter((g) => g.modules.length) };
+  };
   const [showDragon, setShowDragon] = useState(false);
   const [dragonMode, setDragonMode] = useState("initial"); // eslint-disable-line no-unused-vars
   const yaiDataButtonRef = useRef(null);
@@ -1065,6 +1072,19 @@ const AppLayout = () => {
                 {t('Big Brain')}
               </span>
             </button>
+            {isHome && (
+              <label className="yai-topbar-search shrink-0 flex items-center gap-1.5 rounded-xl bg-white/10 border border-white/20 px-2.5 py-1.5 text-white focus-within:border-cyan-300/70">
+                <Search className="w-4 h-4 text-cyan-300 flex-shrink-0" />
+                <input
+                  type="search"
+                  placeholder={t('Search modules...')}
+                  aria-label={t('Search modules...')}
+                  className="bg-transparent border-none outline-none w-36 text-xs placeholder-cyan-100/60"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </label>
+            )}
         <TopbarPageControls part="tools" />
       </div>
       )}
@@ -1251,49 +1271,8 @@ const AppLayout = () => {
                 min-w strip), with explicit top clearance for the FIXED draggable
                 nav panel (default y=80, band ends ~y140). Fixed elements can't
                 be pushed by layout, so clearance is the only correct relation. */}
-            {/* Compact header row (2026-10-05, Gamini): the big centred hero and the
-                separate search row used to push the module grid ~240px down, so the
-                whole My Task Agent grid did not fit on screen during presentations.
-                The Yai orb + label and the search box now sit on ONE row, right-
-                aligned at the same height as the FIXED 3-mode nav (which occupies
-                the left side), and the grid starts directly under that band. */}
-            <div className="z-10 flex items-center justify-end gap-3 pr-6 max-md:justify-center max-md:pr-0" style={{ width: "min(100%, 100vw)", height: 56, marginBottom: 8 }}>
-              <button
-                onClick={() => setGMChatOpen(true)}
-                aria-label="Open My Task Agent"
-                className="flex items-center gap-2 transition-transform hover:scale-105 active:scale-95"
-              >
-                <span className="hidden xl:inline text-white font-bold text-base drop-shadow-lg">My</span>
-                <span
-                  className="yai-agent-avatar w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
-                  style={{
-                    background: "radial-gradient(circle at 30% 25%, #fed7aa 0%, #f97316 55%, #c2410c 100%)",
-                    boxShadow: "inset -4px -4px 8px rgba(0,0,0,0.30), inset 3px 3px 6px rgba(255,255,255,0.35), 0 4px 12px rgba(249,115,22,0.4)",
-                  }}
-                >
-                  <img
-                    src={process.env.PUBLIC_URL + "/assets/modules-image/top-bot.png"}
-                    alt="Yai"
-                    className="w-full h-full rounded-full object-cover"
-                  />
-                </span>
-                <span className="hidden xl:inline text-white font-bold text-base drop-shadow-lg">task agent</span>
-              </button>
-              <div
-                className={`flex items-center px-3 py-2 w-48 text-white transition-all duration-300 group light-effect ${isDropdownOpen ? "bg-white/10 backdrop-blur-md border border-white/20 rounded-lg" : "glass-effect-strong rounded-2xl shadow-xl hover:shadow-2xl"}`}
-              >
-                <Search
-                  className={`w-4 h-4 mr-2 transition-colors ${isDropdownOpen ? "text-cyan-300" : "text-cyan-300 group-hover:text-cyan-200"}`}
-                />
-                <input
-                  type="text"
-                  placeholder="Search modules..."
-                  className={`bg-transparent border-none outline-none w-full text-xs transition-colors ${isDropdownOpen ? "placeholder-cyan-100/50" : "placeholder-cyan-100/50 focus:placeholder-cyan-200/70"}`}
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </div>
-            </div>
+            {/* (2026-12-27, Gamini) The second white "My task agent" row is gone and the module search sits in the
+                top bar after Big Brain, so the towers start right under the bar. */}
             {isMobile ? (
               <div className="relative z-10 w-full flex flex-col gap-6">
                 <PhoneHome sections={DASHBOARD_DATA.slice(0, 3)} onModuleClick={handleModuleClick} />
@@ -1304,28 +1283,31 @@ const AppLayout = () => {
               {/* w-max + mx-auto + the width-fit zoom above: the whole grid always fits the
                   screen (justify-center used to push the first columns off the left edge). */}
               <div ref={gridRowRef} className="flex items-start gap-6 w-max mx-auto">
-                <SectionContainer
-                  section={DASHBOARD_DATA[0]}
+                {searchTerm.trim() && ![0, 1, 2].some((i) => findModules(DASHBOARD_DATA[i]).groups.length) && (
+                  <div className="text-white/80 text-sm py-6">{t('No module matches')} “{searchTerm.trim()}”.</div>
+                )}
+                {findModules(DASHBOARD_DATA[0]).groups.length > 0 && <SectionContainer
+                  section={findModules(DASHBOARD_DATA[0])}
                   onModuleClick={handleModuleClick}
                   onBotModuleClick={openBotForModule}
                   isDropdownOpen={isDropdownOpen}
                   isLightOn={false}
-                />
-                <SectionContainer
-                  section={DASHBOARD_DATA[1]}
+                />}
+                {findModules(DASHBOARD_DATA[1]).groups.length > 0 && <SectionContainer
+                  section={findModules(DASHBOARD_DATA[1])}
                   onModuleClick={handleModuleClick}
                   onGMChatClick={() => setGMChatOpen(true)}
                   onBotModuleClick={openBotForModule}
                   isDropdownOpen={isDropdownOpen}
                   isLightOn={false}
-                />
-                <SectionContainer
-                  section={DASHBOARD_DATA[2]}
+                />}
+                {findModules(DASHBOARD_DATA[2]).groups.length > 0 && <SectionContainer
+                  section={findModules(DASHBOARD_DATA[2])}
                   onModuleClick={handleModuleClick}
                   onBotModuleClick={openBotForModule}
                   isDropdownOpen={isDropdownOpen}
                   isLightOn={false}
-                />
+                />}
               </div>
               <AppsDeviceShowcase onModuleClick={handleModuleClick} />
             </div>

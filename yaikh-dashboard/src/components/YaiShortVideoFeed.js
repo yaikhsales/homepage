@@ -4,7 +4,6 @@ import { Play, Pause, Volume2, VolumeX, ChevronUp, ChevronDown, Maximize2, X } f
 import './YaiShortVideoFeed.css';
 
 export const YAI_FEED_CLIPS = [
-  { id: 'clip-1', title: 'The sewing machine mechanic' },
   { id: 'clip-2', title: 'The fabric warehouse' },
 ];
 const asset = path => `${process.env.PUBLIC_URL}/assets/yai-feed/${path}`;

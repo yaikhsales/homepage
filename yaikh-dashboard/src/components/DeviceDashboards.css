@@ -56,8 +56,13 @@
 @media(prefers-reduced-motion:reduce){.dd-screen *,.aiot-send *{animation:none!important}}
 
 /* ───────── Three towers (Gamini 2026-12-27): computer · phone + pad · AiOT ───────── */
-.apps-devices .apps-device-row.is-towers{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr) minmax(0,1.05fr);gap:0 30px;align-items:start;max-width:2200px}
-.is-towers .hand-devices{display:grid;grid-template-columns:1fr 1.45fr;gap:22px;align-items:start}
+.apps-devices .apps-device-row.is-towers{grid-template-columns:minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,.95fr);gap:0 28px;align-items:start;max-width:2200px}
+/* phone and pad as in the deck: two portrait devices of the same height, side by side */
+.is-towers .hand-devices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:18px;align-items:start}
+.apps-devices .is-towers .phone-frame{max-width:none;width:100%}
+.apps-devices .is-towers .tablet-frame{max-width:none;width:100%;margin-top:24px;padding:12px 9px;border-radius:22px;aspect-ratio:1 / 1.86;display:flex;flex-direction:column}
+.apps-devices .is-towers .tablet-camera{left:50%;top:5px;transform:translateX(-50%)}
+.apps-devices .is-towers .tablet-display{aspect-ratio:auto;flex:1;min-height:0;height:100%;display:flex;flex-direction:column;overflow:hidden}
 .apps-devices .is-towers .phone-frame,.apps-devices .is-towers .tablet-frame{transform:none;margin-bottom:0}
 .is-towers .device-example{min-width:0}
 
@@ -137,7 +142,8 @@
 .is-towers .device-example-computer{grid-column:auto}
 .pc-tabs button{padding:.3em .5em}
 .ag-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:640px){.is-towers .hand-devices{grid-template-columns:minmax(0,1fr)}
+@media(max-width:640px){.is-towers .hand-devices{grid-template-columns:minmax(0,1fr);justify-items:center}
+.apps-devices .is-towers .tablet-frame{max-width:290px}
 .aiot-cards.is-6{grid-template-columns:repeat(2,minmax(0,1fr))}
 .apps-devices .is-towers .phone-frame{max-width:250px}
 .mac.is-big .dd-badge{display:none}}

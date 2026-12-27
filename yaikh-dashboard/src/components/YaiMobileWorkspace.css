@@ -10,3 +10,70 @@
 
 /* Flag button: one tap flips this device's language in place. */
 .ym-workspace .ym-profile>button.ym-flag{padding:0;overflow:hidden;width:20px;height:20px;flex-shrink:0;border:2px solid #fdfdfb}.ym-workspace.ym-tablet .ym-profile>button.ym-flag{width:27px;height:27px}.ym-flag .device-flag{border-radius:50%;width:100%;height:100%;object-fit:cover;display:block}.ym-panel form>button:disabled{opacity:.6}.ym-panel .ym-answer{white-space:pre-line;color:#25334b;overflow-wrap:anywhere}
+
+/* ───────── Match the deck's "Yai Mobile AI" screens (Gamini 2026-12-27: "why not use the correct mobile ui?") ───────── */
+/* Home video tile: a factory staff clip card with handle, likes, comments and Share; tap opens the feed. */
+.ym-vcard{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:#142e45;overflow:hidden;color:#fff;text-align:left}
+.ym-vcard>img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+.ym-vcard::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#000a);pointer-events:none}
+.ym-vside{position:absolute;right:3px;bottom:30%;display:flex;flex-direction:column;gap:6px;z-index:1}
+.ym-vside>span{display:flex;flex-direction:column;align-items:center;font-size:5.4px;text-shadow:0 1px 3px #000}
+.ym-vside svg{width:10px;height:10px;filter:drop-shadow(0 1px 2px #0008)}
+.ym-vmeta{position:absolute;left:5px;right:18px;bottom:6px;z-index:1;text-shadow:0 1px 3px #000}
+.ym-vmeta b{display:block;font-size:6.4px;line-height:1.25}
+.ym-vmeta small{display:block;font-size:5.6px;margin-top:2px;opacity:.95}
+.ym-vplay{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#fff;color:#e57a27;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px #0006;z-index:1}
+.ym-vplay svg{width:11px;height:11px;margin-left:2px}
+.ym-attendance>span:nth-child(3){margin-left:auto}
+
+/* Phone: video and the four markets side by side, so the whole first screen (down to Corporate Services) shows. */
+.ym-phone .ym-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin:2px 0 6px}
+.ym-phone .ym-video{aspect-ratio:9/15}
+.ym-phone .ym-markets{gap:2px}
+.ym-phone .ym-markets button>span{width:26px;height:26px}
+.ym-phone .ym-section-title{margin:6px 0 4px}
+
+/* Pad: its own layout across the width — wide video + My Yai beside it, then the tools, Corporate Services and the
+   green Production row (QMS … YTM SHOP), all on the first screen. */
+.ym-tablet .ym-hero{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin:2px 0 8px;align-items:stretch}
+.ym-tablet .ym-video{aspect-ratio:auto;min-height:0;height:112px}
+.ym-tablet .ym-vcard>img{object-position:center 12%}
+.ym-tablet .ym-vmeta b{font-size:9px}
+.ym-tablet .ym-vmeta small{font-size:8px}
+.ym-tablet .ym-vside>span{font-size:7.5px}
+.ym-tablet .ym-vside svg{width:13px;height:13px}
+.ym-tablet .ym-markets{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;align-content:center}
+.ym-tablet .ym-markets button>span{width:30px;height:30px}
+.ym-tablet .ym-markets b{font-size:8.6px}
+.ym-tablet .ym-markets small{font-size:7.2px}
+.ym-tablet .ym-tools,.ym-tablet .ym-corporate{gap:6px}
+.ym-tablet .ym-tools button,.ym-tablet .ym-module{padding:6px 2px;gap:4px}
+.ym-tablet .ym-tools button>span,.ym-tablet .ym-module>span{width:30px;height:30px}
+.ym-tablet .ym-tools b,.ym-tablet .ym-module b{font-size:8.4px;white-space:nowrap;overflow-wrap:normal}
+.ym-tablet .ym-production{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.ym-tablet .ym-production .ym-module>span{width:27px;height:27px}
+.ym-tablet .ym-production .ym-module b{font-size:7.6px}
+.ym-tablet .ym-section-title{margin:7px 0 5px;font-size:9.6px}
+.ym-tablet .ym-interface-note{display:none}
+/* pad: compact top half so Production (two rows) is on the first screen */
+.ym-tablet .ym-hero{align-items:center;margin-bottom:6px}
+.ym-tablet .ym-video{height:104px}
+.ym-tablet .ym-markets{gap:3px 4px}
+.ym-tablet .ym-markets button>span{width:24px;height:24px}
+.ym-tablet .ym-markets button>span svg{width:13px;height:13px}
+.ym-tablet .ym-markets b{font-size:7px;line-height:1.15;white-space:nowrap;overflow-wrap:normal}
+.ym-tablet .ym-markets small{font-size:6px}
+.ym-tablet .ym-vmeta b{font-size:7px}
+.ym-tablet .ym-vmeta small{font-size:6.2px}
+.ym-tablet .ym-vplay{width:22px;height:22px}
+.ym-tablet .ym-tools button,.ym-tablet .ym-module{padding:5px 2px;gap:3px}
+.ym-tablet .ym-tools button>span,.ym-tablet .ym-corporate .ym-module>span{width:26px;height:26px}
+.ym-tablet .ym-tools b,.ym-tablet .ym-corporate .ym-module b{font-size:7.6px}
+.ym-tablet .ym-production .ym-module>span{width:24px;height:24px}
+.ym-tablet .ym-production .ym-module>span svg{width:13px;height:13px}
+.ym-tablet .ym-production .ym-module b{font-size:6.8px}
+.ym-tablet .ym-section-title{margin:5px 0 4px;font-size:8.6px}
+.ym-tablet .ym-scroll{padding:0 8px 6px}
+/* YaiShortVideoFeed.css (loaded later) forces 9:16 on the pad: the pad's video card fills its wide column */
+.ym-workspace.ym-tablet .ym-hero .ym-video{aspect-ratio:auto;width:100%;max-height:none;height:104px}
+.ym-workspace.ym-tablet .ym-hero{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
