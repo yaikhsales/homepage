@@ -1,0 +1,135 @@
+{
+"Accounting agent": [
+"ភ្នាក់ងារគណនេយ្យ",
+"会计智能体",
+"Tác nhân Kế toán",
+"Accounting agent",
+"Ejen Perakaunan"
+],
+"purchase requests checked.": [
+"សំណើទិញបានពិនិត្យ។",
+"个采购申请已检查。",
+"yêu cầu mua hàng đã kiểm tra.",
+"purchase request ang nasuri.",
+"permintaan pembelian disemak."
+],
+"need you.": [
+"ត្រូវការអ្នក។",
+"个需要您处理。",
+"cần bạn xử lý.",
+"ang kailangan ka.",
+"perlukan anda."
+],
+"Money waiting to go out": [
+"ប្រាក់រង់ចាំបង់",
+"待付款金额",
+"Tiền chờ chi",
+"Perang hinihintay bayaran",
+"Wang menunggu dibayar"
+],
+"Saved by choosing the lowest price": [
+"សន្សំបានដោយជ្រើសតម្លៃទាបបំផុត",
+"选择最低价节省",
+"Tiết kiệm nhờ chọn giá thấp nhất",
+"Natipid sa pinakamababang presyo",
+"Jimat dengan memilih harga terendah"
+],
+"Third quotation missing": [
+"ខ្វះសម្រង់តម្លៃទី៣",
+"缺少第三份报价",
+"Thiếu báo giá thứ ba",
+"Kulang ang ikatlong quotation",
+"Sebut harga ketiga tiada"
+],
+"These went past approval with fewer than three prices. Hold the payment until a third price is in.": [
+"សំណើទាំងនេះបានឆ្លងការអនុម័តដោយមានតម្លៃតិចជាងបី។ សូមផ្អាកការបង់ប្រាក់រហូតដល់មានតម្លៃទី៣។",
+"这些申请报价不足三份就通过了审批。请先暂停付款，等第三份报价。",
+"Các yêu cầu này đã qua phê duyệt với chưa đến ba báo giá. Hãy giữ thanh toán đến khi có báo giá thứ ba.",
+"Naaprubahan ang mga ito na kulang sa tatlong presyo. Ipagpaliban ang bayad hanggang dumating ang ikatlo.",
+"Ini diluluskan dengan kurang daripada tiga harga. Tahan bayaran sehingga harga ketiga diterima."
+],
+"Ask for a third price": [
+"សុំតម្លៃទី៣",
+"索取第三份报价",
+"Xin báo giá thứ ba",
+"Humingi ng ikatlong presyo",
+"Minta harga ketiga"
+],
+"Approved but still not paid": [
+"អនុម័តហើយ តែមិនទាន់បង់",
+"已批准但未付款",
+"Đã duyệt nhưng chưa trả",
+"Aprubado pero hindi pa bayad",
+"Diluluskan tetapi belum dibayar"
+],
+"Check with the cashier": [
+"សួរបេឡាករ",
+"询问出纳",
+"Hỏi thủ quỹ",
+"Itanong sa kahera",
+"Semak dengan juruwang"
+],
+"Waiting for approval": [
+"រង់ចាំការអនុម័ត",
+"等待批准",
+"Chờ phê duyệt",
+"Naghihintay ng aprubal",
+"Menunggu kelulusan"
+],
+"Prices are compared and ready. One approval moves them on.": [
+"តម្លៃបានប្រៀបធៀបរួចរាល់។ អនុម័តម្តងទៀត វានឹងបន្តទៅមុខ។",
+"报价已对比完成，再批准一次即可继续。",
+"Giá đã được so sánh. Chỉ cần một phê duyệt nữa.",
+"Naikumpara na ang mga presyo. Isang aprubal na lang.",
+"Harga sudah dibandingkan. Satu kelulusan lagi."
+],
+"Remind the approver": [
+"រំលឹកអ្នកអនុម័ត",
+"提醒审批人",
+"Nhắc người duyệt",
+"Paalalahanan ang mag-aapruba",
+"Ingatkan pelulus"
+],
+"Where every request is now": [
+"សំណើនីមួយៗនៅឯណាឥឡូវ",
+"每个申请现在到哪一步",
+"Mỗi yêu cầu đang ở đâu",
+"Nasaan na ang bawat request",
+"Kedudukan setiap permintaan"
+],
+"Prices side by side": [
+"ប្រៀបធៀបតម្លៃ",
+"报价对比",
+"So sánh giá",
+"Magkatabing presyo",
+"Harga sebelah-menyebelah"
+],
+"Ask the agent about this": [
+"សួរភ្នាក់ងារអំពីរឿងនេះ",
+"就此询问智能体",
+"Hỏi tác nhân về việc này",
+"Itanong ito sa agent",
+"Tanya ejen tentang ini"
+],
+"Show the full list": [
+"បង្ហាញបញ្ជីពេញ",
+"显示完整列表",
+"Hiện danh sách đầy đủ",
+"Ipakita ang buong listahan",
+"Tunjuk senarai penuh"
+],
+"Hide the full list": [
+"លាក់បញ្ជីពេញ",
+"隐藏完整列表",
+"Ẩn danh sách đầy đủ",
+"Itago ang buong listahan",
+"Sembunyi senarai penuh"
+],
+"Requested more than 30 days ago. Pay them, or close them if the goods never came.": [
+"ស្នើតាំងពីជាង៣០ថ្ងៃមុន។ សូមបង់ប្រាក់ ឬបិទវា ប្រសិនបើទំនិញមិនបានមក។",
+"申请已超过30天。请付款；如货物未到，请关闭。",
+"Đã yêu cầu hơn 30 ngày trước. Hãy thanh toán, hoặc đóng lại nếu hàng không về.",
+"Mahigit 30 araw na mula nang hilingin. Bayaran, o isara kung hindi dumating ang gamit.",
+"Diminta lebih 30 hari lalu. Bayar, atau tutup jika barang tidak tiba."
+]
+}

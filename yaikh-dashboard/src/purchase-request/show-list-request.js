@@ -8,6 +8,8 @@ import {
 import GeneralAIAgent from '../general-ag';
 import { useTranslation } from '../translate/TranslationContext';
 import CaptureField from '../components/CaptureField';
+import { FullList } from '../components/AgentDesk';
+import PurchaseDesk from './PurchaseDesk';
 
 /* Modernised Purchase Request module — matches the Bill Claim / Shipping Bill /
  * Salary Bill pattern (KPI strip + filter tiles + records table + create modal).
@@ -56,12 +58,11 @@ const ShowListRequest = ({ onBack }) => {
     const [activeStatus, setActiveStatus] = useState(null);
     const [showCreateModal, setShowCreateModal] = useState(false);
 
-    const fetchPRs = useCallback(async (status) => {
+    const fetchPRs = useCallback(async () => {
         setLoading(true);
         setError(null);
         try {
-            const url = status ? `/api/purchase-requests?status=${encodeURIComponent(status)}` : '/api/purchase-requests';
-            const res = await fetch(url);
+            const res = await fetch('/api/purchase-requests');
             const data = await res.json();
             if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
             setItems(data.items || []);
@@ -73,17 +74,15 @@ const ShowListRequest = ({ onBack }) => {
         }
     }, []);
 
-    useEffect(() => { fetchPRs(activeStatus); }, [fetchPRs, activeStatus]);
+    useEffect(() => { fetchPRs(); }, [fetchPRs]);
+    // The filter only narrows the full list; the agent reads every request.
+    const stageOf = (status) => (status === 'accounting_verified' ? 'manager_approved' : status);
+    const shown = activeStatus ? items.filter((i) => stageOf(i.status) === activeStatus) : items;
 
     const handleBack = () => (onBack ? onBack() : navigate(-1));
 
-    const statusBadge = (status) => `text-xs font-medium px-2.5 py-1 rounded-full ring-1 ${STATUS_BADGE[status] || STATUS_BADGE.draft}`;
-    const statusLabel = (status) => STATUS_FLOW.find(s => s.key === status)?.label || status;
-
-    const totalSubmittedMTD  = items.filter(i => i.status === 'submitted').reduce((s, i) => s + (i.totalAmount || 0), 0);
-    const totalPendingMTD    = items.filter(i => ['supervisor_approved','manager_approved','finance_approved'].includes(i.status)).reduce((s, i) => s + (i.totalAmount || 0), 0);
-    const totalPaidMTD       = items.filter(i => i.status === 'paid').reduce((s, i) => s + (i.totalAmount || 0), 0);
-    const totalAllMTD        = items.reduce((s, i) => s + (i.totalAmount || 0), 0);
+    const statusBadge = (status) => `text-xs font-medium px-2.5 py-1 rounded-full ring-1 ${STATUS_BADGE[stageOf(status)] || STATUS_BADGE.draft}`;
+    const statusLabel = (status) => STATUS_FLOW.find(s => s.key === stageOf(status))?.label || status;
 
     return (
         <div className="fixed inset-0 bg-gray-100 flex flex-col overflow-hidden z-[100]">
@@ -127,29 +126,12 @@ const ShowListRequest = ({ onBack }) => {
             <div className="flex-1 overflow-y-auto p-6 sm:p-8 bg-gradient-to-b from-gray-50 to-gray-100">
                 <div className="max-w-none mx-auto space-y-8">
 
-                    {/* KPI strip */}
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        {[
-                            { label: 'Submitted MTD',    value: totalSubmittedMTD, color: 'text-amber-700',  ring: 'ring-amber-200',  icon: Receipt },
-                            { label: 'Pending Approval', value: totalPendingMTD,   color: 'text-blue-700',   ring: 'ring-blue-200',   icon: Hourglass },
-                            { label: 'Paid MTD',         value: totalPaidMTD,      color: 'text-green-700',  ring: 'ring-green-200',  icon: BadgeDollarSign },
-                            { label: 'Total PRs MTD',    value: totalAllMTD,       color: 'text-slate-700',  ring: 'ring-slate-200',  icon: ClipboardCheck },
-                        ].map((kpi) => {
-                            const Icon = kpi.icon;
-                            return (
-                                <div key={kpi.label} className={`bg-white rounded-xl shadow-sm ring-1 ${kpi.ring} p-4 flex items-center gap-3`}>
-                                    <div className="p-2 rounded-lg bg-gray-50">
-                                        <Icon className={`w-5 h-5 ${kpi.color}`} />
-                                    </div>
-                                    <div>
-                                        <div className={`text-xl font-bold ${kpi.color}`}>${kpi.value.toFixed(2)}</div>
-                                        <div className="text-xs text-gray-500">{kpi.label}</div>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
+                    {loading && items.length === 0
+                        ? <div className="rounded-2xl bg-white p-10 text-center text-gray-500"><Loader2 className="inline-block w-5 h-5 animate-spin mr-2" /> Loading…</div>
+                        : <PurchaseDesk items={items} />}
 
+                    <FullList count={shown.length}>
+                    <div className="space-y-6">
                     {/* Status filter tiles */}
                     <div>
                         <div className="flex items-center justify-between mb-3">
@@ -196,7 +178,7 @@ const ShowListRequest = ({ onBack }) => {
                                 <p className="text-xs text-gray-500 mt-0.5">Formal supplier requests · ≥3-quotation SOP · multi-step approval ladder</p>
                             </div>
                             <div className="flex items-center gap-2">
-                                <button onClick={() => fetchPRs(activeStatus)}
+                                <button onClick={() => fetchPRs()}
                                     className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-50 rounded-lg transition-colors" title="Refresh">
                                     <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
                                 </button>
@@ -231,12 +213,12 @@ const ShowListRequest = ({ onBack }) => {
                                             <Loader2 className="inline-block w-5 h-5 animate-spin mr-2" /> Loading…
                                         </td></tr>
                                     )}
-                                    {!loading && items.length === 0 && !error && (
+                                    {!loading && shown.length === 0 && !error && (
                                         <tr><td colSpan={8} className="px-5 py-10 text-center text-gray-500">
                                             No purchase requests yet. Click <strong>New PR</strong> to raise one.
                                         </td></tr>
                                     )}
-                                    {items.map((pr) => {
+                                    {shown.map((pr) => {
                                         const id = String(pr._id || pr.prNo);
                                         const itemSummary = (pr.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
                                         return (
@@ -269,10 +251,12 @@ const ShowListRequest = ({ onBack }) => {
                             </table>
                         </div>
                         <div className="px-5 py-3 bg-gray-50 border-t border-gray-100 text-xs text-gray-500 flex justify-between">
-                            <span>Showing {items.length} PR{items.length === 1 ? '' : 's'}{activeStatus ? ` in stage ${statusLabel(activeStatus)}` : ''}</span>
+                            <span>Showing {shown.length} PR{shown.length === 1 ? '' : 's'}{activeStatus ? ` in stage ${statusLabel(activeStatus)}` : ''}</span>
                             <span>Currency: USD · Cambodia entity · Live from Mongo</span>
                         </div>
                     </div>
+                    </div>
+                    </FullList>
 
                     {/* SOP reminder */}
                     <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-5 text-sm text-yellow-900">
@@ -306,7 +290,7 @@ const ShowListRequest = ({ onBack }) => {
             {showCreateModal && (
                 <CreatePurchaseRequestModal
                     onClose={() => setShowCreateModal(false)}
-                    onCreated={() => { setShowCreateModal(false); fetchPRs(activeStatus); }}
+                    onCreated={() => { setShowCreateModal(false); fetchPRs(); }}
                 />
             )}
         </div>
