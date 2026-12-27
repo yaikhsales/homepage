@@ -3,6 +3,7 @@
    "site" = the official page (no public web login was found). `demo` = our own demo screen for that system.
    `more` = the other licences on the Single Portal menu (registrationservices.gov.kh), given to the department that would handle them. */
 const FIRE = { id: "fire", name: "Fire certificate", use: "No online login yet", logo: "moi", url: "https://www.interior.gov.kh/", go: "site", by: "Fire Police, Ministry of Interior. No online login found on the ministry site: apply at the office." };
+const KEY = { id: "camdigikey", name: "CamDigiKey", use: "Personal ID verification", logo: "camdigikey", url: "https://camdigikey.gov.kh/", go: "site", first: true, by: "Personal digital ID app. Get it first: it is the sign-in key for the Single Portal, Ministry of Environment, Ministry of Health and other portals." };
 const OWSO = { id: "owso", name: "OWSO", use: "One Window Service", logo: "owso", url: "https://online.owso.gov.kh/", go: "login", by: "One Window Service Office · capital and provinces" };
 
 export const EGOV_COLUMNS = [
@@ -20,6 +21,7 @@ export const EGOV_COLUMNS = [
   ] },
   { title: "Billing", systems: [] },
   { title: "HR", span: 2, systems: [
+    KEY,
     { id: "lacms", name: "LACMS", use: "Labour administration", logo: "mlvt", url: "https://lacms.mlvt.gov.kh/", go: "login", by: "Ministry of Labour and Vocational Training", demo: "/dashboard/hr-compliance-hub?ministry=lacms" },
     { id: "fwcms", name: "FWCMS", use: "Foreign work permits", logo: "mlvt", url: "https://fwcms.mlvt.gov.kh/", go: "login", by: "Ministry of Labour and Vocational Training", demo: "/dashboard/hr-compliance-hub?ministry=fwcms" },
     { id: "sicms", name: "SICMS", use: "Labour inspection", logo: "mlvt", url: "https://sicms.mlvt.gov.kh/", go: "login", by: "Ministry of Labour and Vocational Training", demo: "/dashboard/hr-compliance-hub?ministry=sicms" },
@@ -32,11 +34,11 @@ export const EGOV_COLUMNS = [
     { id: "moeys", name: "Education", use: "Education licences", logo: "moeys", url: "https://delp.moeys.gov.kh/", by: "Ministry of Education, Youth and Sport" },
   ] },
   { title: "ADMIN", span: 2, systems: [
+    KEY,
     { id: "obr", name: "Single Portal", use: "Business registration", logo: "moc", url: "https://obr.registrationservices.gov.kh/", go: "login", by: "Online Business Registration · Ministry of Commerce, GDT, Labour, CDC" },
     OWSO, FIRE,
     { id: "mlmupc", name: "MLMUPC", use: "Construction permits", logo: "mlmupc", url: "https://service.mlmupc.gov.kh/login", go: "login", by: "Ministry of Land Management, Urban Planning and Construction" },
     { id: "camdx", name: "CamDX", use: "Data exchange", logo: "camdx", url: "https://registration.camdx.gov.kh/login", go: "login", by: "Cambodia Data Exchange · membership portal" },
-    { id: "camdigikey", name: "CamDigiKey", use: "Portal sign-in key", logo: "camdigikey", url: "https://camdigikey.gov.kh/", go: "site", by: "Digital identity app used to sign in to the Single Portal, MoE, NSW and others" },
   ], more: [
     { id: "ecom", name: "E-Commerce", use: "Online selling licence", logo: "moc", url: "https://ecommercelicensing.moc.gov.kh/", by: "Ministry of Commerce · E-Commerce Licensing" },
     { id: "gdpp", name: "GDPP", use: "Bidder registration", logo: "mef", url: "https://bidder.gdpp.gov.kh/", by: "General Department of Public Procurement · Ministry of Economy and Finance" },

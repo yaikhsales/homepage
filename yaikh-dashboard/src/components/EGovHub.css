@@ -9,6 +9,7 @@
 .egov-tile b{font-size:13px;line-height:1.25;margin-top:5px}.egov-use{font-size:11px;line-height:1.3;color:#526077}
 .egov-go{position:absolute;top:6px;right:6px;color:#94a3b8;line-height:0}.egov-go svg{width:12px;height:12px}
 .egov-tile{display:flex;flex-direction:column}.egov-tile button{border:0;border-top:1px solid #fed7aa;background:#fff7ed;color:#b4460f;border-radius:0 0 9px 9px;font-size:11px;font-weight:700;padding:4px;line-height:1.3;cursor:pointer}.egov-tile button:hover,.egov-tile button:focus-visible{background:#f37021;color:#fff}
+.egov-tile.is-first{border-color:#f37021}.egov-first{display:block;background:#c2410c;color:#fff;border-radius:0 0 9px 9px;font-size:11px;font-style:normal;font-weight:700;line-height:1.3;padding:5px 4px;text-align:center}
 .egov-more{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:14px}.is-wide .egov-more{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
 .egov-more h4{grid-column:1/-1;margin:0;color:#c3cfe2;font-size:12px;font-weight:600}
 .egov-more a{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:6px 7px;color:#1e293b;text-decoration:none;transition:border-color .2s}.egov-more a:hover,.egov-more a:focus-visible{border-color:#f37021;outline:0;box-shadow:0 0 0 1px #f37021}

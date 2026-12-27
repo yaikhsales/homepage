@@ -15,12 +15,13 @@ export default function EGovHub() {
       {EGOV_COLUMNS.map((c) => <section key={c.title} className={`egov-col ${c.span === 2 ? "is-wide" : ""}`} aria-label={c.title}>
         <h3>{c.title}</h3>
         <div className="egov-tiles">
-          {c.systems.map((s) => <div key={s.id} className="egov-tile">
+          {c.systems.map((s) => <div key={s.id} className={`egov-tile ${s.first ? "is-first" : ""}`}>
             <a href={s.url} target="_blank" rel="noopener noreferrer" title={s.by}>
               <img src={`${LOGO}${s.logo}.webp`} alt="" className={s.wide ? "is-wide" : ""} />
               <b>{s.name}</b><span className="egov-use">{s.use}</span>
               <i className="egov-go" aria-hidden="true">{s.go === "login" ? <KeyRound /> : <ExternalLink />}</i>
             </a>
+            {s.first && <em className="egov-first">Get this first</em>}
             {s.demo && <button type="button" onClick={() => navigate(s.demo)}>Yai demo</button>}
           </div>)}
           {!c.systems.length && <p className="egov-none">No government system</p>}
