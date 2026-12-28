@@ -1,0 +1,254 @@
+{
+"User (Employee)": [
+"អ្នកប្រើ (បុគ្គលិក)",
+"用户（员工）",
+"Người dùng (Nhân viên)",
+"User (Empleyado)",
+"Pengguna (Pekerja)"
+],
+"Admin (HR)": [
+"អ្នកគ្រប់គ្រង (ធនធានមនុស្ស)",
+"管理（人事）",
+"Quản trị (Nhân sự)",
+"Admin (HR)",
+"Pentadbir (HR)"
+],
+"Employee services": [
+"សេវាបុគ្គលិក",
+"员工服务",
+"Dịch vụ nhân viên",
+"Serbisyo sa empleyado",
+"Perkhidmatan pekerja"
+],
+"Recruit": [
+"ជ្រើសរើស",
+"招聘",
+"Tuyển dụng",
+"Pagkuha ng tao",
+"Pengambilan"
+],
+"Employee": [
+"បុគ្គលិក",
+"员工",
+"Nhân viên",
+"Empleyado",
+"Pekerja"
+],
+"Attendance": [
+"វត្តមាន",
+"考勤",
+"Chấm công",
+"Attendance",
+"Kehadiran"
+],
+"Leave & OT": [
+"ច្បាប់ និងម៉ោងបន្ថែម",
+"休假与加班",
+"Nghỉ phép & tăng ca",
+"Leave at OT",
+"Cuti & kerja lebih masa"
+],
+"Payroll": [
+"បៀវត្សរ៍",
+"薪资",
+"Bảng lương",
+"Payroll",
+"Gaji"
+],
+"Report & setup": [
+"របាយការណ៍ និងការកំណត់",
+"报表与设置",
+"Báo cáo & thiết lập",
+"Ulat at setup",
+"Laporan & tetapan"
+],
+"Daily Presence": [
+"វត្តមានប្រចាំថ្ងៃ",
+"每日出勤",
+"Chấm công hằng ngày",
+"Araw-araw na pagpasok",
+"Kehadiran harian"
+],
+"Working Calendar": [
+"ប្រតិទិនការងារ",
+"工作日历",
+"Lịch làm việc",
+"Kalendaryo ng trabaho",
+"Kalendar kerja"
+],
+"Apply Leave": [
+"ស្នើសុំច្បាប់",
+"申请休假",
+"Xin nghỉ phép",
+"Mag-apply ng leave",
+"Mohon cuti"
+],
+"Leave Behavior (AL)": [
+"ការប្រើច្បាប់ប្រចាំឆ្នាំ (AL)",
+"年假使用情况 (AL)",
+"Tình hình nghỉ phép năm (AL)",
+"Paggamit ng leave (AL)",
+"Penggunaan cuti (AL)"
+],
+"OT Request": [
+"ស្នើសុំម៉ោងបន្ថែម",
+"加班申请",
+"Đăng ký tăng ca",
+"Kahilingan sa OT",
+"Permohonan kerja lebih masa"
+],
+"Smart PaySlip": [
+"ប័ណ្ណបើកប្រាក់ឆ្លាតវៃ",
+"智能工资单",
+"Phiếu lương thông minh",
+"Smart PaySlip",
+"Slip gaji pintar"
+],
+"Temporary Worker Request": [
+"ស្នើសុំកម្មករបណ្តោះអាសន្ន",
+"临时工申请",
+"Yêu cầu lao động tạm thời",
+"Kahilingan sa pansamantalang manggagawa",
+"Permohonan pekerja sementara"
+],
+"Request Resign": [
+"ស្នើសុំលាឈប់",
+"申请离职",
+"Xin thôi việc",
+"Humiling ng resign",
+"Mohon berhenti kerja"
+],
+"Recruitment": [
+"ការជ្រើសរើសបុគ្គលិក",
+"招聘",
+"Tuyển dụng",
+"Recruitment",
+"Pengambilan"
+],
+"Contract Center": [
+"មជ្ឈមណ្ឌលកិច្ចសន្យា",
+"合同中心",
+"Trung tâm hợp đồng",
+"Sentro ng kontrata",
+"Pusat kontrak"
+],
+"Training Management": [
+"ការគ្រប់គ្រងការបណ្តុះបណ្តាល",
+"培训管理",
+"Quản lý đào tạo",
+"Pamamahala ng training",
+"Pengurusan latihan"
+],
+"Employee Center": [
+"មជ្ឈមណ្ឌលបុគ្គលិក",
+"员工中心",
+"Trung tâm nhân viên",
+"Sentro ng empleyado",
+"Pusat pekerja"
+],
+"ID Card Hub": [
+"មជ្ឈមណ្ឌលកាតសម្គាល់",
+"工牌中心",
+"Trung tâm thẻ nhân viên",
+"ID Card Hub",
+"Hab kad ID"
+],
+"Face ID Center": [
+"មជ្ឈមណ្ឌល Face ID",
+"人脸识别中心",
+"Trung tâm Face ID",
+"Face ID Center",
+"Pusat Face ID"
+],
+"Employee Warning": [
+"ការព្រមានបុគ្គលិក",
+"员工警告",
+"Cảnh cáo nhân viên",
+"Babala sa empleyado",
+"Amaran pekerja"
+],
+"Resign Requests": [
+"សំណើលាឈប់",
+"离职申请",
+"Đơn xin thôi việc",
+"Mga kahilingan sa resign",
+"Permohonan berhenti"
+],
+"AI Cam": [
+"កាមេរ៉ា AI",
+"AI 摄像头",
+"Camera AI",
+"AI Cam",
+"Kamera AI"
+],
+"Working Schedule": [
+"កាលវិភាគការងារ",
+"排班表",
+"Lịch phân ca",
+"Iskedyul ng trabaho",
+"Jadual kerja"
+],
+"Public Holiday": [
+"ថ្ងៃឈប់សម្រាកសាធារណៈ",
+"公共假期",
+"Ngày lễ",
+"Pampublikong holiday",
+"Cuti umum"
+],
+"Manage AL Balance": [
+"គ្រប់គ្រងសមតុល្យច្បាប់ប្រចាំឆ្នាំ",
+"年假余额管理",
+"Quản lý số ngày phép năm",
+"Pamahalaan ang AL balance",
+"Urus baki cuti tahunan"
+],
+"Benefit & Deduction Entry": [
+"ការបញ្ចូលអត្ថប្រយោជន៍ និងការកាត់",
+"福利与扣款录入",
+"Nhập phúc lợi & khấu trừ",
+"Pagpasok ng benepisyo at kaltas",
+"Kemasukan faedah & potongan"
+],
+"Payroll Approval": [
+"ការអនុម័តបៀវត្សរ៍",
+"薪资审批",
+"Duyệt bảng lương",
+"Pag-apruba ng payroll",
+"Kelulusan gaji"
+],
+"Report": [
+"របាយការណ៍",
+"报表",
+"Báo cáo",
+"Ulat",
+"Laporan"
+],
+"Activity Hub": [
+"មជ្ឈមណ្ឌលសកម្មភាព",
+"活动中心",
+"Trung tâm hoạt động",
+"Sentro ng aktibidad",
+"Hab aktiviti"
+],
+"Approval Settings": [
+"ការកំណត់ការអនុម័ត",
+"审批设置",
+"Thiết lập phê duyệt",
+"Setting ng pag-apruba",
+"Tetapan kelulusan"
+],
+"Structure Management": [
+"ការគ្រប់គ្រងរចនាសម្ព័ន្ធ",
+"组织架构管理",
+"Quản lý cơ cấu",
+"Pamamahala ng istruktura",
+"Pengurusan struktur"
+],
+"YHR Settings": [
+"ការកំណត់ YHR",
+"YHR 设置",
+"Cài đặt YHR",
+"Settings ng YHR",
+"Tetapan YHR"
+]
+}

@@ -49,7 +49,7 @@ const VerifyPR = lazyPage(() => import("./accountant/verify-pr"));
 const ApprovalPR = lazyPage(() => import("./accountant/approval-pr"));
 const PayPR = lazyPage(() => import("./accountant/pay-pr"));
 const ChecklistAttendance = lazyPage(() => import("./yhr/checklist-attendance"));
-const YHR = lazyPage(() => import("./yhr/index"));
+const YHR = lazyPage(() => import("./yhr/demo/index")); // HR demo home + one screen per card (Gamini 2026-12-28); the old tile page is yhr/index.js
 const SpeakUp = lazyPage(() => import("./speak-up/speak-up"));
 const FireAlarm = lazyPage(() => import("./fire-alarm/fire-alarm"));
 const CCTV = lazyPage(() => import("./cctv/cctv"));
@@ -268,7 +268,8 @@ export default function App() {
             element={<ModuleFrame><ApprovalPR onBack={handleBack} /></ModuleFrame>}
           />
           <Route path="pay-pr" element={<ModuleFrame><PayPR onBack={handleBack} /></ModuleFrame>} />
-          <Route path="yhr" element={<ModuleFrame><YHR onBack={handleBack} /></ModuleFrame>} />
+          <Route path="yhr" element={<YHR />} />
+          <Route path="yhr/:card" element={<YHR />} />
           <Route path="speak-up" element={<ModuleFrame><SpeakUp onBack={handleBack} /></ModuleFrame>} />
           <Route path="fire-alarm" element={<ModuleFrame><FireAlarm onBack={handleBack} /></ModuleFrame>} />
           <Route path="cctv" element={<ModuleFrame><CCTV onBack={handleBack} /></ModuleFrame>} />

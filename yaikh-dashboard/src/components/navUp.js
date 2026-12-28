@@ -39,6 +39,7 @@ const FAMILY = [
   [/^\/dashboard\/(?:checklist-6s|digital-audit-questions|compliance-certificate|audit-plan)$/, "/dashboard/compliance"],
   [/^\/dashboard\/(?:air|water|waste|energy|chemical|sensors)(?:\/|$)/, "/dashboard/esg"],
   [/^\/dashboard\/ce\/operation-video\/work-hours\/[^/]+\/pk$/, "/dashboard/ce/operation-video"],
+  [/^\/dashboard\/yhr\/./, "/dashboard/yhr"],
   [/^\/dashboard\/ce\/./, "/dashboard/ce"],
   [/^\/dashboard\/ytm\/./, "/dashboard/ytm"],
   [/^\/dashboard\/4dp\/line/, "/dashboard/4dp/master-plan"],

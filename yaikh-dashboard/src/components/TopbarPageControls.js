@@ -62,6 +62,7 @@ function inOverlay(el, main) {
 }
 function isBackButton(b, main) {
   if (b.closest(".yai-topbar")) return false;
+  if (b.closest("[data-keep-back]")) return false; // HR demo cards show their own Back button too (Gamini 2026-12-28)
   const txt = (b.textContent || "").trim();
   const icon = b.querySelector(LEFT_ICON);
   if (!icon && !(txt.length <= 30 && BACK_TEXT.test(txt))) return false;
