@@ -322,7 +322,7 @@ const GOV_CHIPS = { fwcms: ["FWCMS due dates"], lacms: ["LACMS due dates"], nssf
 /** Live chips: the page's own first, then the HR home set with today's counts (mac.tl style "Not signed in 130"). */
 export async function hrPaChips() {
   const page = getPaPageContext();
-  if (!isOldHrPage(page)) return demoChips(page); // the HR demo's 21 people (2026-12-28)
+  if (!isOldHrPage(page)) return demoChips(page); // the HR demo's 370 people (2026-12-28)
   const [d, g, rq] = await Promise.all([loadLight().catch(() => null), loadGate().catch(() => null), get("/api/hr-resign-requests")]);
   const n = (x) => (d ? ` ${x}` : "");
   const ng = (x) => (g ? ` ${x}` : "");

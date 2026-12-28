@@ -16,7 +16,7 @@ const OFFLINE = (pa) => ({ ok: true, pa, offline: true, badge: 0, tasks: [], tas
 
 export const usePaSkills = (pa) => {
   const [data, setFeed] = useState(null);
-  // HR: the HR demo's own waiting items (21 people), the same numbers as its cards; they follow every approval at once (2026-12-28).
+  // HR: the HR demo's own waiting items (370 people), the same numbers as its cards; they follow every approval at once (2026-12-28).
   const setData = useCallback((v) => {
     if (pa !== "hr") { setFeed(v); return; }
     setFeed((prev) => { const f = demoFeed(typeof v === "function" ? prev : v); window.__yaiPaFeed = { ...(window.__yaiPaFeed || {}), hr: { at: Date.now(), v: f } }; return f; });

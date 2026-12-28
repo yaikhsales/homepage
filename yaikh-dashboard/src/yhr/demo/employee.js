@@ -1,7 +1,7 @@
 /* HR demo, "Employee services": what the employee does on the phone or the kiosk. */
 import React, { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Printer, ScanFace, Send } from "lucide-react";
-import { Screen, MePicker, useMe, Who, Chip, Kpi, Field, Table, Modal, Empty, Face, FaceArt, Bars, toast, fmt } from "./kit";
+import { Screen, MePicker, useMe, byPerson, Who, Chip, Kpi, Field, Table, Modal, Empty, Face, FaceArt, Bars, toast, fmt } from "./kit";
 import {
   change, newId, today, clock, addDays, fmtDay, ymOf, ymAdd, ymLabel, lastDay, usd, LEAVE_TYPES, leaveName, SHIFTS, DEPTS,
   person, active, alOf, dayState, scanOf, lastWorkDays, workDays, isWork, holidayOn, onLeave, otRate, otPay, payOf, noticeOf,
@@ -23,7 +23,7 @@ function MyTeam() {
       <div className="hrd-cols side">
         <div className="hrd-panel"><h2>My leader</h2>{boss ? <Who p={boss} size={64} /> : <Empty>No leader above.</Empty>}<p className="hrd-dim" style={{ marginBottom: 0 }}>Leave and OT requests go straight to HR.</p></div>
         <div className="hrd-panel"><h2>Today, {fmtDay(d)}</h2>
-          <Table empty="No one reports to the same leader." rows={rows} cols={[["Name", (r) => <Who p={r} />], ["Shift", (r) => SHIFTS[r.shift].join(" – ")], ["In", (r) => (scanOf(s, r.id, d) || {}).in || "—"], ["Today", (r) => <Chip>{r.st}</Chip>]]} />
+          <Table empty="No one reports to the same leader." rows={rows} find={byPerson(s)} cols={[["Name", (r) => <Who p={r} />], ["Shift", (r) => SHIFTS[r.shift].join(" – ")], ["In", (r) => (scanOf(s, r.id, d) || {}).in || "—"], ["Today", (r) => <Chip>{r.st}</Chip>]]} />
         </div>
       </div>
     </Screen>
@@ -125,7 +125,7 @@ function ApplyLeave() {
   const al = alOf(s, me.id);
   const days = f.from && f.to >= f.from ? workDays(s, f.from, f.to) : 0;
   const clash = s.leave.find((l) => l.emp === me.id && l.status !== "Rejected" && l.from <= f.to && l.to >= f.from);
-  const err = !f.from || !f.to ? "Choose the dates." : f.to < f.from ? "The last day is before the first day." : !days ? "These days are Sundays or public holidays, no leave is needed." : clash ? `You already have leave from ${fmt(clash.from)}.` : f.type === "annual" && days > al.left - al.pending ? `Only ${al.left - al.pending} days of annual leave are free.` : f.type === "special" && days > 7 ? "Special leave is up to 7 days." : "";
+  const err = !f.from || !f.to ? "Choose the dates." : f.to < f.from ? "The last day is before the first day." : !days ? "These days are Sundays or public holidays, no leave is needed." : clash ? `You already have leave from ${fmt(clash.from)}.` : f.type === "annual" && days > al.left - al.pending ? `Only ${al.left - al.pending} days of annual leave are free.` : f.type === "special" && days > 7 ? "Special leave is up to 7 days." : f.type === "maternity" && (Date.parse(f.to) - Date.parse(f.from)) / 864e5 > 89 ? "Maternity leave is 90 days." : "";
   const send = () => {
     change((n) => { n.leave.unshift({ id: newId(n, "LV"), emp: me.id, ...f, reason: f.reason.trim(), days, status: "Pending", at: today() }); }, me.name, `asked for ${days} day${days > 1 ? "s" : ""} of ${leaveName(f.type).toLowerCase()}`, "leave-management");
     setF({ ...f, reason: "" });
@@ -137,7 +137,7 @@ function ApplyLeave() {
       <div className="hrd-cols two">
         <div className="hrd-panel"><h2>New request</h2>
           <div className="hrd-form">
-            <Field wide label="Type of leave"><select value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}>{LEAVE_TYPES.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></Field>
+            <Field wide label="Type of leave"><select value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}>{LEAVE_TYPES.filter(([k]) => k !== "maternity" || me.sex === "F").map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></Field>
             <Field label="First day"><input type="date" value={f.from} min={today()} onChange={(e) => setF({ ...f, from: e.target.value, to: e.target.value > f.to ? e.target.value : f.to })} /></Field>
             <Field label="Last day"><input type="date" value={f.to} min={f.from} onChange={(e) => setF({ ...f, to: e.target.value })} /></Field>
             <Field wide label="Reason"><textarea value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>
@@ -208,7 +208,7 @@ function OtRequest() {
 
 export function PaySlip({ s, p, ym, line }) {
   const x = line || payOf(s, p, ym);
-  const plus = [["Basic salary", x.basic], [`OT 150% (${x.ot150_h} h)`, x.ot150], [`OT 200%, Sunday and holiday (${x.ot_sun_h + x.ot_hol_h} h)`, x.ot_sun + x.ot_hol], ["Attendance bonus", x.att_bonus], ["Seniority", x.seniority], ["Transport and housing", x.transport], ["Meals", x.meal], ...x.entries.filter((e) => e.kind === "benefit").map((e) => [e.name, Number(e.amount)])].filter((r) => r[1]);
+  const plus = [["Basic salary", x.basic], [`OT 150% (${x.ot150_h} h)`, x.ot150], [`OT 200%, Sunday and holiday (${x.ot_sun_h + x.ot_hol_h} h)`, x.ot_sun + x.ot_hol], ["Attendance bonus", x.att_bonus], ["Seniority", x.seniority], ["Transport and housing", x.transport], ["Meals", x.meal], ["Rice", x.rice], ["Position and skill allowance", x.other_allow], ...x.entries.filter((e) => e.kind === "benefit").map((e) => [e.name, Number(e.amount)])].filter((r) => r[1]);
   const minus = [[`Unpaid leave (${x.absent_days} days)`, x.absence_ded], ["NSSF pension 2%", x.nssf_emp], ["Tax on salary", x.tos], ...x.entries.filter((e) => e.kind === "deduction").map((e) => [e.name, Number(e.amount)]), ["Already paid on the 25th", x.advance]].filter((r) => r[1]);
   const Rows = ({ list }) => list.map(([k, v], i) => <tr key={k + i}><td>{k}</td><td className="hrd-num">{usd(v)}</td></tr>);
   return (

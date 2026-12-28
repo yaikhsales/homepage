@@ -1,7 +1,7 @@
 /* HR demo, Payroll: entries → calculate → approve → the employee sees the payslip. */
 import React, { useState } from "react";
 import { Calculator, Plus, Trash2, Check } from "lucide-react";
-import { Screen, AsHr, Who, Chip, Kpi, Field, Table, Modal, Decide, toast } from "./kit";
+import { Screen, AsHr, Who, Chip, Kpi, Field, Table, Modal, Decide, PickPerson, byPerson, toast } from "./kit";
 import { Steps, PaySlip } from "./employee";
 import { useHr, change, newId, today, clock, usd, HR, person, active, payLines, payOf, payable, totalsOf, nssfFor, ymOf, ymLabel, fmt } from "./store";
 
@@ -28,7 +28,7 @@ function BenefitDeduction() {
         <div className="hrd-panel"><h2>Add</h2>
           <div className="hrd-row" style={{ marginBottom: 14 }}>{["benefit", "deduction"].map((k) => <button key={k} type="button" aria-pressed={f.kind === k} className={`hrd-btn${f.kind === k ? " main" : ""}`} onClick={() => setF({ ...f, kind: k, name: NAMES[k][0] })}>{k === "benefit" ? "Benefit" : "Deduction"}</button>)}</div>
           <div className="hrd-form">
-            <Field wide label="Employee"><select value={f.emp} onChange={(e) => setF({ ...f, emp: e.target.value })}>{payable(s, ym).map((x) => <option key={x.id} value={x.id}>{x.name} · {x.pos}</option>)}</select></Field>
+            <div className="f wide"><PickPerson wide title="Employee" list={payable(s, ym)} value={f.emp} onPick={(emp) => setF({ ...f, emp })} /></div>
             <Field label="What for"><input list="hrd-names" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /><datalist id="hrd-names">{NAMES[f.kind].map((n) => <option key={n} value={n} />)}</datalist></Field>
             <Field label="Amount (USD)"><input type="number" min="0.5" step="0.5" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>
           </div>
@@ -36,7 +36,7 @@ function BenefitDeduction() {
           <div className="hrd-row end"><button type="button" className="hrd-btn main" disabled={st === "Approved" || !f.name.trim() || !(f.amount > 0)} onClick={add}><Plus size={19} /> Add</button></div>
         </div>
         <div className="hrd-panel"><h2>{ymLabel(ym)}</h2>
-          <Table empty="No entries this month." rows={rows} cols={[["Employee", (r) => <Who p={person(s, r.emp)} />], ["What for", (r) => r.name], ["", (r) => <Chip tone={r.kind === "benefit" ? "good" : "bad"}>{r.kind === "benefit" ? "Benefit" : "Deduction"}</Chip>], ["Amount", (r) => <b>{r.kind === "benefit" ? "+" : "−"}{usd(r.amount)}</b>, 1], ["", (r) => <button type="button" className="hrd-btn sm" disabled={st === "Approved"} aria-label={`Remove ${r.name}`} onClick={() => change((d) => { d.entries = d.entries.filter((e) => e.id !== r.id); }, HR, `removed ${r.name} of ${person(s, r.emp).name}`, "benefit-deduction")}><Trash2 size={17} /></button>]]} />
+          <Table empty="No entries this month." rows={rows} find={byPerson(s)} limit={15} cols={[["Employee", (r) => <Who p={person(s, r.emp)} />], ["What for", (r) => r.name], ["", (r) => <Chip tone={r.kind === "benefit" ? "good" : "bad"}>{r.kind === "benefit" ? "Benefit" : "Deduction"}</Chip>], ["Amount", (r) => <b>{r.kind === "benefit" ? "+" : "−"}{usd(r.amount)}</b>, 1], ["", (r) => <button type="button" className="hrd-btn sm" disabled={st === "Approved"} aria-label={`Remove ${r.name}`} onClick={() => change((d) => { d.entries = d.entries.filter((e) => e.id !== r.id); }, HR, `removed ${r.name} of ${person(s, r.emp).name}`, "benefit-deduction")}><Trash2 size={17} /></button>]]} />
         </div>
       </div>
     </Screen>
@@ -57,7 +57,7 @@ function Payroll() {
     <Screen id="payroll" sub={`${ymLabel(ym)}, from approved OT, leave and your entries`} right={<><Chip>{st}</Chip><button type="button" className="hrd-btn main" disabled={st === "Approved"} onClick={run}><Calculator size={19} /> {st === "Draft" ? "Calculate payroll" : "Calculate again"}</button></>}>
       <Flow st={st} />
       {st === "Draft" ? <div className="hrd-panel"><h2>Ready to calculate</h2><p>{payable(s, ym).length} employees, {s.ot.filter((o) => o.status === "Approved" && ymOf(o.date) === ym).length} approved OT requests and {s.entries.filter((e) => e.ym === ym).length} benefit or deduction entries for {ymLabel(ym)}.</p><p className="hrd-dim" style={{ marginBottom: 0 }}>Press Calculate payroll to see every line.</p></div> : (
-        <><Totals t={t} /><div className="hrd-panel"><h2>Employees <span className="hrd-dim" style={{ fontSize: 16, fontWeight: 400 }}>press a line to see the payslip</span></h2><Table rows={lines} onPick={setSee} cols={lineCols} /></div></>
+        <><Totals t={t} /><div className="hrd-panel"><h2>Employees <span className="hrd-dim" style={{ fontSize: 16, fontWeight: 400 }}>press a line to see the payslip</span></h2><Table rows={lines} find={byPerson(s)} onPick={setSee} cols={lineCols} /></div></>
       )}
       {l && <Modal wide title={`Payslip preview, ${l.name_en}`} onClose={() => setSee(null)}><PaySlip s={s} p={person(s, l.id)} ym={ym} line={l} /><div className="hrd-row end" style={{ marginTop: 14 }}><button type="button" className="hrd-btn" onClick={() => setSee(null)}>Close</button></div></Modal>}
     </Screen>
@@ -92,8 +92,8 @@ function NssfManagement() {
   return (
     <Screen id="nssf-management" sub={`Social security for ${ymLabel(ym)}`} right={<AsHr />}>
       <div className="hrd-kpis"><Kpi n={usd(sum("emp"))} label="Employees pay (pension 2%)" /><Kpi n={usd(sum("pension_er"))} label="Factory: pension 2%" /><Kpi n={usd(sum("health"))} label="Factory: health 2.6%" /><Kpi n={usd(sum("risk"))} label="Factory: work injury 0.8%" /><Kpi n={usd(sum("total"))} label="Total to NSSF" /></div>
-      {no.length > 0 && <div className="hrd-panel"><h2>To register</h2><Table rows={no} cols={[["Employee", (r) => <Who p={r} />], ["Started", (r) => fmt(r.hire)], ["", (r) => <div className="hrd-row end"><button type="button" className="hrd-btn sm main" onClick={() => { change((d) => { d.people.find((q) => q.id === r.id).nssf = true; }, HR, `registered ${r.name} with NSSF`, "nssf-management"); toast(`${r.name} is registered with NSSF (demo).`); }}>Register</button></div>]]} /></div>}
-      <div className="hrd-panel" style={no.length ? { marginTop: 18 } : undefined}><h2>Contributions</h2><Table rows={rows} cols={[["Employee", (r) => <Who p={r.p} />], ["Wage counted (KHR)", (r) => r.n.wage_khr.toLocaleString("en-US"), 1], ["Employee pays", (r) => usd(r.n.emp), 1], ["Factory pays", (r) => usd(r.n.er), 1], ["Total", (r) => <b>{usd(r.n.total)}</b>, 1]]} /></div>
+      {no.length > 0 && <div className="hrd-panel"><h2>To register</h2><Table rows={no} find={byPerson(s)} limit={8} cols={[["Employee", (r) => <Who p={r} />], ["Started", (r) => fmt(r.hire)], ["", (r) => <div className="hrd-row end"><button type="button" className="hrd-btn sm main" onClick={() => { change((d) => { d.people.find((q) => q.id === r.id).nssf = true; }, HR, `registered ${r.name} with NSSF`, "nssf-management"); toast(`${r.name} is registered with NSSF (demo).`); }}>Register</button></div>]]} /></div>}
+      <div className="hrd-panel" style={no.length ? { marginTop: 18 } : undefined}><h2>Contributions</h2><Table rows={rows} find={byPerson(s)} cols={[["Employee", (r) => <Who p={r.p} />], ["Wage counted (KHR)", (r) => r.n.wage_khr.toLocaleString("en-US"), 1], ["Employee pays", (r) => usd(r.n.emp), 1], ["Factory pays", (r) => usd(r.n.er), 1], ["Total", (r) => <b>{usd(r.n.total)}</b>, 1]]} /></div>
     </Screen>
   );
 }

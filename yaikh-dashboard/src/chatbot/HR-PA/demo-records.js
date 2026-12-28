@@ -1,6 +1,6 @@
 /* HR PA on the HR demo's own people (Gamini 2026-12-28: "Yes, match them").
  *
- * The HR demo (src/yhr/demo) keeps one set of sample data in this browser: 21 people and what visitors do with them.
+ * The HR demo (src/yhr/demo) keeps one set of sample data in this browser: the 370 people of TEST FACTORY CO LTD and what visitors do with them.
  * The HR PA reads that same store here, so its chat, chips and Task list say what the cards say, and follow at once when
  * HR approves something. Written in the asker's language (en · km · zh · vi · tl · ms), no model and no server read.
  *   demoAnswer(raw, ctx) → { text, link }  the answer
@@ -10,7 +10,7 @@
  * The old HR pages keep their own records, so the PA still reads those while one of them is on screen (isOldHrPage). */
 import {
   getHr, today, addDays, active, dayState, scanOf, lastWorkDays, alOf, person, ymOf, ymAdd, payLines, totalsOf, otPay, nssfFor, isWork,
-  SHIFTS, DEPTS, pending,
+  SHIFTS, DEPTS, pending, evalAvg, evalWho, leaveDaysIn,
 } from "../../yhr/demo/store";
 import { CARDS } from "../../yhr/demo/cards";
 import { dShort, ymName, usd, countBy, monthIn, lineOf, openLink } from "../pa-skill-kit";
@@ -31,6 +31,7 @@ const X = {
   att: ["Attendance", "វត្តមាន", "考勤", "Chấm công", "Attendance", "Kehadiran"], atwork: ["at work", "មកធ្វើការ", "在岗", "đi làm", "pumasok", "bekerja"], of: ["of", "ក្នុងចំណោម", "/", "trên", "sa", "daripada"],
   present: ["Present", "មានវត្តមាន", "出勤", "Có mặt", "Present", "Hadir"], late: ["Late", "យឺត", "迟到", "Đi muộn", "Huli", "Lewat"], leave: ["On leave", "ឈប់សម្រាក", "请假", "Nghỉ phép", "Naka-leave", "Bercuti"],
   absent: ["Absent", "អវត្តមាន", "缺勤", "Vắng mặt", "Liban", "Tidak hadir"], miss: ["Missing scan", "ខ្វះការស្កេន", "漏打卡", "Thiếu lần quét", "Kulang na scan", "Imbasan tertinggal"], noscan: ["No scan yet", "មិនទាន់ស្កេន", "尚未打卡", "Chưa quét", "Wala pang scan", "Belum imbas"],
+  soon: ["Starts later", "មិនទាន់ចូលធ្វើការ", "尚未入职", "Chưa bắt đầu làm", "Magsisimula pa lang", "Belum mula kerja"],
   dayoff: ["Day off", "ថ្ងៃឈប់", "休息日", "Ngày nghỉ", "Day off", "Hari rehat"], early: ["Left early", "ចេញមុនម៉ោង", "早退", "Về sớm", "Umalis nang maaga", "Balik awal"],
   in: ["in", "ចូល", "上班", "vào", "pasok", "masuk"], out: ["out", "ចេញ", "下班", "ra", "labas", "keluar"], last10: ["last 10 working days", "១០ ថ្ងៃធ្វើការចុងក្រោយ", "最近 10 个工作日", "10 ngày làm việc gần nhất", "huling 10 araw ng trabaho", "10 hari kerja lepas"], today: ["Today", "ថ្ងៃនេះ", "今天", "Hôm nay", "Ngayon", "Hari ini"],
   scans: ["Missing attendance to review", "វត្តមានខ្វះត្រូវពិនិត្យ", "待审核的漏打卡", "Chấm công thiếu cần xem", "Kulang na attendance na susuriin", "Kehadiran tertinggal untuk disemak"], camok: ["AI Cam checked", "AI Cam បានពិនិត្យ", "AI Cam 已查看", "Đã xem AI Cam", "Na-check sa AI Cam", "AI Cam disemak"], camno: ["AI Cam not checked yet", "មិនទាន់ពិនិត្យ AI Cam", "尚未查看 AI Cam", "Chưa xem AI Cam", "Hindi pa na-check sa AI Cam", "AI Cam belum disemak"],
@@ -62,13 +63,14 @@ const X = {
   ashr: ["Viewing as HR: every person and department is visible.", "កំពុងមើលជា HR៖ អាចមើលឃើញបុគ្គលិក និងផ្នែកទាំងអស់។", "以人事身份查看：可查看所有员工和部门。", "Đang xem với tư cách nhân sự: thấy mọi người và mọi phòng ban.", "Tinitingnan bilang HR: nakikita ang lahat ng tao at departamento.", "Melihat sebagai HR: semua orang dan jabatan kelihatan."],
   deny: ["As a worker you can only see your own records. Ask about your payslip, leave balance, attendance or contract.", "ក្នុងនាមជាកម្មករ អ្នកអាចមើលបានតែកំណត់ត្រារបស់ខ្លួនឯងប៉ុណ្ណោះ។ សូមសួរអំពីប័ណ្ណប្រាក់ខែ សមតុល្យច្បាប់ វត្តមាន ឬកិច្ចសន្យារបស់អ្នក។", "作为员工，您只能查看自己的记录。可以询问您的工资单、假期余额、考勤或合同。", "Là nhân viên, bạn chỉ xem được hồ sơ của mình. Hãy hỏi về phiếu lương, số ngày phép, chấm công hoặc hợp đồng của bạn.", "Bilang manggagawa, sariling rekord mo lang ang makikita mo. Magtanong tungkol sa iyong payslip, balanse ng leave, attendance o kontrata.", "Sebagai pekerja, anda hanya boleh melihat rekod sendiri. Tanya tentang slip gaji, baki cuti, kehadiran atau kontrak anda."],
 };
-const ST = { Present: "present", Late: "late", "On leave": "leave", Absent: "absent", "Missing scan": "miss", "Not yet": "noscan", "Day off": "dayoff" };
+const ST = { Present: "present", Late: "late", "On leave": "leave", Absent: "absent", "Missing scan": "miss", "Not yet": "noscan", "Day off": "dayoff", "Not started": "soon" };
 const STATUS = {
   Pending: ["waiting", "រង់ចាំ", "待批", "chờ duyệt", "naghihintay", "menunggu"], "In review": ["in review", "កំពុងពិនិត្យ", "审核中", "đang xem xét", "sinusuri", "dalam semakan"], Approved: ["approved", "បានអនុម័ត", "已批准", "đã duyệt", "aprubado", "diluluskan"], Rejected: ["rejected", "បានបដិសេធ", "已拒绝", "bị từ chối", "tinanggihan", "ditolak"],
   Applied: ["applied", "បានដាក់ពាក្យ", "已申请", "đã nộp đơn", "nag-apply", "memohon"], "Profile ready": ["profile ready", "ប្រវត្តិរូបរួចរាល់", "资料已齐", "hồ sơ đã xong", "handa ang profile", "profil siap"], Passed: ["passed", "ជាប់", "已通过", "đạt", "pasado", "lulus"], "Not passed": ["not passed", "មិនជាប់", "未通过", "không đạt", "hindi pumasa", "tidak lulus"], Contract: ["contract", "កិច្ចសន្យា", "合同", "hợp đồng", "kontrata", "kontrak"], Hired: ["hired", "បានជួល", "已录用", "đã nhận", "natanggap", "diambil"],
+  "Talent pool": ["talent pool", "បញ្ជីទុកសម្រាប់ពេលក្រោយ", "人才库", "nguồn ứng viên dự trữ", "talent pool", "senarai simpanan"], "Sent back": ["sent back", "បានផ្ញើត្រឡប់", "已退回", "đã trả lại", "ibinalik", "dikembalikan"], maternity: ["maternity", "សម្រាលកូន", "产假", "thai sản", "maternity", "bersalin"],
   annual: ["annual", "ប្រចាំឆ្នាំ", "年假", "phép năm", "annual", "tahunan"], sick: ["sick", "ឈឺ", "病假", "ốm", "sakit", "sakit"], special: ["special", "ពិសេស", "特别假", "đặc biệt", "espesyal", "khas"], unpaid: ["unpaid", "គ្មានប្រាក់ឈ្នួល", "无薪", "không lương", "walang bayad", "tanpa gaji"],
 };
-const DEPT_TR = { Packing: ["ផ្នែកវេចខ្ចប់", "包装", "Đóng gói", "Packing", "Pembungkusan"] };
+const DEPT_TR = { "Packing & Finishing": ["ផ្នែកវេចខ្ចប់ និងបញ្ចប់", "包装与后整", "Đóng gói và hoàn thiện", "Packing at Finishing", "Pembungkusan dan kemasan"] };
 
 const fill = (s, v) => String(s).replace(/\{(\w)\}/g, (_, k) => v[k] ?? "");
 /** The writer of one answer: words, names of departments and positions, short lists, all in one language. */
@@ -94,17 +96,19 @@ const roleOf = () => { try { return localStorage.getItem("yai-pa-role") === "wor
 const setAs = (role, id) => { try { localStorage.setItem("yai-pa-role", role); if (id) localStorage.setItem(ME, id); else if (role === "hr") localStorage.removeItem(ME); } catch (e) { /* private mode */ } };
 const PLAIN = new Set("is are was were does did do has have had can could will would should what who when where which how show tell give find for of about on and the my to hi hello please employee worker leader named called".split(" "));
 
-/** The people of the demo a question names: full name, code (EMP-0001), or a given name ("Is Bopha late?"). */
+/** The people of the demo a question names: full name (English or Khmer), code (EMP-2026-0001), or a given name ("Is Bopha late?"). */
 export function demoPeopleIn(raw, fullOnly) {
   const s = getHr(); const text = String(raw || ""); const t = text.toLowerCase();
-  const code = (text.match(/EMP-\d{4}(?![-\d])/i) || [])[0];
-  if (code) return s.people.filter((p) => p.id === code.toUpperCase());
-  const full = s.people.filter((p) => t.includes(p.name.toLowerCase()));
+  const code = (text.match(/EMP-(?:2026-)?(\d{4})(?![-\d])/i) || [])[1];
+  if (code) return s.people.filter((p) => p.id === `EMP-2026-${code}`);
+  const all = s.people.filter((p) => t.includes(p.name.toLowerCase()) || (p.kh && p.kh.length > 3 && text.includes(p.kh)));
+  const full = all.filter((p) => !all.some((q) => q.name.length > p.name.length && q.name.startsWith(p.name))); // "Sok Dara" is not "Sok Dararith"
   if (full.length || fullOnly) return full;
   return s.people.filter((p) => {
     const given = p.name.split(" ").slice(1).join(" ");
+    if (given.length < 3 || !t.includes(given.toLowerCase())) return false; // "na" is a word, not Li Na
     const m = text.match(new RegExp(`(?:([A-Za-z]+)\\s+)?\\b${given}\\b`, "i"));
-    return m && !(m[1] && /^[A-Z]/.test(m[1]) && !PLAIN.has(m[1].toLowerCase())); // "Sok Malis" is not our Nhem Malis
+    return m && !(m[1] && /^[A-Z]/.test(m[1]) && !PLAIN.has(m[1].toLowerCase())); // "Prum Malis" is not one of our Malis
   });
 }
 /** Is a person named in this question? For the callers that keep personal questions with the HR PA. */
@@ -129,10 +133,10 @@ function headcount(c) {
   if (c.kind) { xs = xs.filter((p) => p.contract === KIND[c.kind]); f.push(KIND[c.kind]); }
   const sex = countBy(xs, (p) => p.sex);
   const few = c.dept || c.line || c.kind;
-  return out(`👥 **${w("head")}${scope(c)}${f.map((x) => ` · ${x}`).join("")}: ${xs.length}** · ${sex.F || 0} ${w("female")}, ${sex.M || 0} ${w("male")}\n${few ? P.cut(xs.map((p) => `${p.name} · ${P.nm(p.pos)}${p.line && !c.line ? ` · ${p.line}` : ""}`), 12) : `• ${w("bydept")}: ${P.map(countBy(xs, (p) => p.dept))}`}\n• ${w("contract")}: ${P.map(countBy(xs, (p) => p.contract))}\n• ${w("joined")}: ${xs.filter((p) => p.hire >= addDays(c.d, -30)).length}`, "employee-center");
+  return out(`👥 **${w("head")}${scope(c)}${f.map((x) => ` · ${x}`).join("")}: ${xs.length}** · ${sex.F || 0} ${w("female")}, ${sex.M || 0} ${w("male")}\n${few ? P.cut(xs.map((p) => `${p.name} · ${P.nm(p.pos)}${p.line && !c.line ? ` · ${p.line}` : ""}`), 12) : `• ${w("bydept")}: ${P.map(countBy(xs, (p) => p.dept))}`}\n• ${w("contract")}: ${P.map(countBy(xs, (p) => p.contract))}\n• ${w("joined")}: ${xs.filter((p) => p.hire >= addDays(c.d, -30) && p.hire <= c.d).length}`, "employee-center");
 }
 function joiners(c) {
-  const xs = active(c.s).filter((p) => inScope(c, p) && p.hire >= addDays(c.d, -30)).sort((a, b) => b.hire.localeCompare(a.hire));
+  const xs = active(c.s).filter((p) => inScope(c, p) && p.hire >= addDays(c.d, -30) && p.hire <= c.d).sort((a, b) => b.hire.localeCompare(a.hire));
   return out(`🆕 **${c.P.w("joined")}: ${xs.length}**\n${c.P.cut(xs.map((p) => `${c.P.at(p)} · ${c.P.nm(p.pos)} · ${c.P.w("started")} ${dShort(p.hire)}`))}`, "employee-center");
 }
 function profile(c, p) {
@@ -184,7 +188,7 @@ function leaveMonth(c) {
   const { s, P } = c; const { w } = P; const ym = c.month || ymOf(c.d);
   const ok = mineIn(c, s.leave).filter((l) => l.status === "Approved" && (ymOf(l.from) === ym || ymOf(l.to) === ym));
   const bal = active(s).filter((p) => inScope(c, p)).map((p) => ({ p, ...alOf(s, p.id) })).sort((a, b) => a.left - b.left);
-  return out(`🌴 **${w("lvmon")} · ${ymName(ym)}${scope(c)}: ${ok.reduce((a, l) => a + l.days, 0)} ${w("days")}** · ${P.n(new Set(ok.map((l) => l.emp)).size)}\n${P.cut(ok.map((l) => `${P.at(person(s, l.emp))} · ${P.st(l.type)} · ${P.span(l.from, l.to)}`))}\n\n• ${w("lvwait")}: ${mineIn(c, wait(s.leave)).length}\n• ${w("al")} · ${w("left")}: ${bal.reduce((a, b) => a + b.left, 0)} ${w("days")} · ${w("low")}: ${bal.filter((b) => b.left <= 2).length}\n• ${w("lowest")}: ${bal.slice(0, 3).map((b) => `${b.p.name} ${b.left}`).join(" · ")}`, "manage-al-balance");
+  return out(`🌴 **${w("lvmon")} · ${ymName(ym)}${scope(c)}: ${ok.reduce((a, l) => a + leaveDaysIn(s, l, ym), 0)} ${w("days")}** · ${P.n(new Set(ok.map((l) => l.emp)).size)}\n${P.cut(ok.map((l) => `${P.at(person(s, l.emp))} · ${P.st(l.type)} · ${P.span(l.from, l.to)}`))}\n\n• ${w("lvwait")}: ${mineIn(c, wait(s.leave)).length}\n• ${w("al")} · ${w("left")}: ${bal.reduce((a, b) => a + b.left, 0)} ${w("days")} · ${w("low")}: ${bal.filter((b) => b.left <= 2).length}\n• ${w("lowest")}: ${bal.slice(0, 3).map((b) => `${b.p.name} ${b.left}`).join(" · ")}`, "manage-al-balance");
 }
 function leaveBalance(c, p) {
   const { s, P } = c; const { w } = P; const a = alOf(s, p.id); const mine = s.leave.filter((l) => l.emp === p.id);
@@ -195,7 +199,7 @@ function overtime(c, onlyWait) {
   const rows = P.cut(w8.map((o) => `${P.at(person(s, o.emp))} · ${dShort(o.date)} · ${o.hours} h · ${o.reason}`));
   if (onlyWait) return out(`⏱️ **${w("otwait")}${scope(c)}: ${w8.length}**\n${rows}`, "ot-management");
   const ok = mineIn(c, s.ot).filter((o) => o.status === "Approved" && ymOf(o.date) === ym); const by = {}; ok.forEach((o) => { const k = person(s, o.emp).dept; by[k] = (by[k] || 0) + o.hours; });
-  return out(`⏱️ **${w("ot")} · ${ymName(ym)}${scope(c)}: ${ok.reduce((a, o) => a + o.hours, 0)} h** · ${P.n(new Set(ok.map((o) => o.emp)).size)} · ${w("cost")} ${usd(ok.reduce((a, o) => a + otPay(s, o), 0))}\n• ${w("bydept")}: ${Object.entries(by).map(([k, h]) => `${P.nm(k)} ${h} h`).join(" · ") || w("none")}\n\n${w("otwait")}: ${w8.length}\n${rows}`, "ot-management");
+  return out(`⏱️ **${w("ot")} · ${ymName(ym)}${scope(c)}: ${ok.reduce((a, o) => a + o.hours, 0)} h** · ${P.n(new Set(ok.map((o) => o.emp)).size)} · ${w("cost")} ${usd(ok.reduce((a, o) => a + otPay(s, o), 0))}\n• ${w("bydept")}: ${Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, h]) => `${P.nm(k)} ${h} h`).join(" · ") || w("none")}${Object.keys(by).length > 8 ? " · …" : ""}\n\n${w("otwait")}: ${w8.length}\n${rows}`, "ot-management");
 }
 const payYm = (c) => (c.month && c.s.payroll[c.month] ? c.month : ymOf(c.d));
 const payNote = (c) => (c.month && !c.s.payroll[c.month] ? `\n\n${c.P.w("months")} ${Object.keys(c.s.payroll).sort().map(ymName).join(", ")}.` : "");
@@ -203,7 +207,7 @@ const payState = (c, ym) => { const x = (c.s.payroll[ym] || {}).status; return x
 function payroll(c) {
   const { s, P } = c; const { w } = P; const ym = payYm(c); const lines = payLines(s, ym).filter((l) => inScope(c, person(s, l.id))); const t = totalsOf(lines);
   const by = {}; lines.forEach((l) => { by[l.dept] = (by[l.dept] || 0) + l.gross; });
-  return out(`💰 **${w("pay")} · ${ymName(ym)}${scope(c)}: ${usd(t.gross)}** · ${P.n(lines.length)} · ${payState(c, ym)}\n• ${w("earned")} ${usd(t.gross)} · ${w("ded")} ${usd(t.total_ded)} · ${w("adv")} ${usd(t.advance)} · **${w("net")} ${usd(t.net)}**\n• ${w("bydept")}: ${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${P.nm(k)} ${usd(n)}`).join(" · ")}\n• ${w("payday")}: ${dShort(`${ymAdd(ym, 1)}-${String(s.settings.payDay).padStart(2, "0")}`)}${payNote(c)}`, "payroll");
+  return out(`💰 **${w("pay")} · ${ymName(ym)}${scope(c)}: ${usd(t.gross)}** · ${P.n(lines.length)} · ${payState(c, ym)}\n• ${w("earned")} ${usd(t.gross)} · ${w("ded")} ${usd(t.total_ded)} · ${w("adv")} ${usd(t.advance)} · **${w("net")} ${usd(t.net)}**\n• ${w("bydept")}: ${Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${P.nm(k)} ${usd(n)}`).join(" · ")}${Object.keys(by).length > 8 ? " · …" : ""}\n• ${w("payday")}: ${dShort(`${ymAdd(ym, 1)}-${String(s.settings.payDay).padStart(2, "0")}`)}${payNote(c)}`, "payroll");
 }
 function payslip(c, p) {
   const { s, P } = c; const { w } = P; const ym = payYm(c); const l = payLines(s, ym).find((x) => x.id === p.id);
@@ -217,11 +221,13 @@ function salaryTax(c) {
 }
 function nssf(c) {
   const { s, P } = c; const { w } = P; const ym = payYm(c); const rows = payLines(s, ym).map((l) => nssfFor(l.nssf_wage_khr / s.settings.rate, s.settings.rate, ym)); const sum = (k) => rows.reduce((a, r) => a + r[k], 0); const no = active(s).filter((p) => !p.nssf);
-  return out(`🛡️ **${w("nssf")} · ${ymName(ym)}: ${usd(sum("total"))}** · ${P.n(rows.length)}\n• ${w("emp")} ${usd(sum("emp"))} · ${w("fac")} ${usd(sum("er"))}\n• ${w("toreg")}: ${no.length}${no.length ? ` · ${no.map((p) => p.name).join(", ")}` : ""}${payNote(c)}`, "nssf-management");
+  return out(`🛡️ **${w("nssf")} · ${ymName(ym)}: ${usd(sum("total"))}** · ${P.n(rows.length)}\n• ${w("emp")} ${usd(sum("emp"))} · ${w("fac")} ${usd(sum("er"))}\n• ${w("toreg")}: ${no.length}${payNote(c)}${no.length ? `\n${P.cut(no.map(P.at))}` : ""}`, "nssf-management");
 }
 function entries(c, p) {
   const { s, P } = c; const { w } = P; const ym = payYm(c); const xs = s.entries.filter((e) => e.ym === ym && (!p || e.emp === p.id));
-  return out(`🎁 **${w("entries")} · ${ymName(ym)}${p ? ` · ${p.name}` : ""}: ${xs.length}**\n${P.cut(xs.map((e) => `${p ? "" : `${person(s, e.emp).name} · `}${w(e.kind === "benefit" ? "ben" : "dd")} · ${e.name} · ${usd(e.amount)}`))}${p ? `\n\n${w("allow")}: ${w("att10")} ${usd(p.allow.att)} · ${w("trans")} ${usd(p.allow.transport)} · ${w("meal")} ${usd(p.allow.meal)} · ${w("sen")} ${usd(p.allow.seniority)}` : ""}`, "benefit-deduction");
+  const by = {}; xs.forEach((e) => { const k = `${e.kind === "benefit" ? "+" : "−"}${e.name}`; by[k] = by[k] || [0, 0]; by[k][0] += 1; by[k][1] += Number(e.amount); });
+  const sum = !p && xs.length > 10 ? `${Object.entries(by).sort((a, b) => b[1][1] - a[1][1]).slice(0, 6).map(([k, [n, v]]) => `• ${tr(c.L, k.slice(1))}: ${n} · ${k[0]}${usd(v)}`).join("\n")}\n\n` : "";
+  return out(`🎁 **${w("entries")} · ${ymName(ym)}${p ? ` · ${p.name}` : ""}: ${xs.length}**\n${sum}${P.cut(xs.map((e) => `${p ? "" : `${person(s, e.emp).name} · `}${w(e.kind === "benefit" ? "ben" : "dd")} · ${tr(c.L, e.name)} · ${usd(e.amount)}`))}${p ? `\n\n${w("allow")}: ${w("att10")} ${usd(p.allow.att)} · ${w("trans")} ${usd(p.allow.transport)} · ${w("meal")} ${usd(p.allow.meal)} · ${w("sen")} ${usd(p.allow.seniority)}` : ""}`, "benefit-deduction");
 }
 function basicPay(c) {
   const { s, P } = c; const by = {}; active(s).filter((p) => inScope(c, p)).forEach((p) => { (by[p.pos] = by[p.pos] || []).push(p.basic); });
@@ -245,7 +251,7 @@ function contracts(c, p) {
 function resign(c, p) {
   const { s, P } = c; const { w } = P; const xs = mineIn(c, s.resign).filter((r) => !p || r.emp === p.id);
   if (p && !xs.length) return out(`🚪 **${p.name}** ${w("nores")}.`, "resign-requests");
-  return out(`🚪 **${w("res")}${scope(c)}: ${xs.length}** · ${wait(xs).length} ${w("wait")}\n${P.cut(xs.map((r) => `${P.at(person(s, r.emp))} · ${w("lastday")} ${dShort(r.last)} · ${P.st(r.status)}`))}`, "resign-requests");
+  return out(`🚪 **${w("res")}${scope(c)}: ${xs.length}** · ${wait(xs).length} ${w("wait")}\n${P.cut(xs.map((r) => `${P.at(person(s, r.emp))} · ${w("lastday")} ${dShort(r.last)} · ${P.st(r.status)}`))}${p ? "" : `\n\n• ${s.left.filter((x) => !c.dept || x.dept === c.dept).length} ${w("gone")}`}`, "resign-requests");
 }
 function cards(c) {
   const { s, P } = c; const { w } = P; const xs = active(s), no = xs.filter((p) => p.card !== "Issued");
@@ -256,8 +262,8 @@ function faces(c) {
   return out(`😀 **${w("face")}: ${xs.length - no.length} ${w("enrolled")} · ${no.length} ${w("toenrol")}**\n${P.cut(no.map(P.at))}`, "face-id-center");
 }
 function evaluations(c, p) {
-  const { s, P } = c; const { w } = P; const xs = mineIn(c, s.evals).filter((e) => !p || e.emp === p.id);
-  return out(`📊 **${w("ev")}: ${xs.length}** · ${wait(xs).length} ${w("wait")}\n${P.cut(xs.map((e) => `${P.at(person(s, e.emp))} · ${e.period} · ${w("score")} ${(e.scores.reduce((a, b) => a + b, 0) / e.scores.length).toFixed(1)} / 5 · ${P.st(e.status)}`))}`, "performance-evaluation");
+  const { s, P } = c; const { w } = P; const xs = s.evals.filter((e) => (p ? e.emp === p.id : inScope(c, evalWho(s, e))));
+  return out(`📊 **${w("ev")}: ${xs.length}** · ${wait(xs).length} ${w("wait")}\n${P.cut(xs.map((e) => `${P.at(evalWho(s, e))} · ${tr(c.L, e.review)} · ${e.period} · ${w("score")} ${evalAvg(e).toFixed(1)} / 5 ${e.rating} · ${P.st(e.status)}`))}`, "performance-evaluation");
 }
 function warnings(c, p) {
   const { s, P } = c; const { w } = P; const xs = mineIn(c, s.warnings).filter((e) => !p || e.emp === p.id);
@@ -266,7 +272,8 @@ function warnings(c, p) {
 function training(c, p) {
   const { s, P } = c; const { w } = P; let xs = s.training.filter((x) => (!p || x.who.includes(p.id)) && (!(c.dept || c.line) || x.who.some((id) => inScope(c, person(s, id)))));
   if (/fire|drill|សមយុទ្ធ|អគ្គិភ័យ|消防|cháy|sunog|kebakaran/.test(c.t)) xs = xs.filter((x) => /fire/i.test(x.title));
-  xs = [...xs].sort((a, b) => a.when.localeCompare(b.when)); const over = (x) => x.when < c.d;
+  const over = (x) => x.when < c.d;
+  xs = [...xs].sort((a, b) => over(a) - over(b) || (over(a) ? b.when.localeCompare(a.when) : a.when.localeCompare(b.when))); // the next ones first, then the latest
   return out(`🎓 **${w("tr")}${scope(c)}: ${xs.filter((x) => !over(x)).length} ${w("planned")} · ${xs.filter(over).length} ${w("done")}**\n${P.cut(xs.map((x) => `${dShort(x.when)} · ${x.title} · ${x.room} · ${over(x) ? `${x.done.length}/${x.who.length} ${w("done")}` : `${x.who.length} ${w("who")}`}`))}`, "training-management");
 }
 function holidays(c) {
@@ -289,7 +296,7 @@ function team(c, me) {
 }
 function structure(c) {
   const { s, P } = c; const xs = active(s); const top = xs.find((p) => !p.leader);
-  return out(`🏢 **${P.w("org")}: ${new Set(xs.map((p) => p.dept)).size} · ${P.n(xs.length)}**\n${top ? `• ${top.name} · ${P.nm(top.pos)}\n` : ""}${P.cut(DEPTS.map((d) => [d, xs.filter((p) => p.dept === d)]).filter(([, l]) => l.length).map(([d, l]) => `${P.nm(d)} (${l.length}): ${[...new Set(l.map((p) => P.nm(p.pos)))].join(", ")}`), 12)}`, "structure-management");
+  return out(`🏢 **${P.w("org")}: ${new Set(xs.map((p) => p.dept)).size} · ${P.n(xs.length)}**\n${top ? `• ${top.name} · ${P.nm(top.pos)}\n` : ""}${P.cut(DEPTS.map((d) => [d, xs.filter((p) => p.dept === d)]).filter(([, l]) => l.length).map(([d, l]) => `${P.nm(d)} (${l.length}): ${[...new Set(l.map((p) => P.nm(p.pos)))].slice(0, 5).join(", ")}`), 20)}`, "structure-management");
 }
 function approvers(c) {
   const { s, P } = c; const a = s.settings.approver;
@@ -297,8 +304,8 @@ function approvers(c) {
 }
 function report(c) {
   const { s, P } = c; const { w } = P; const ym = ymOf(c.d); const xs = active(s); const g = totalsOf(payLines(s, ym)).gross;
-  const lv = s.leave.filter((l) => l.status === "Approved" && ymOf(l.from) === ym).reduce((a, l) => a + l.days, 0), ot = s.ot.filter((o) => o.status === "Approved" && ymOf(o.date) === ym).reduce((a, o) => a + o.hours, 0);
-  return out(`📈 **${w("rep")} · ${ymName(ym)}**\n• ${w("head")} ${xs.length} · ${w("newm")} ${xs.filter((p) => ymOf(p.hire) === ym).length}\n• ${xs.filter((p) => p.hire > addDays(c.d, -365)).length} ${w("y12")} · ${s.people.length - xs.length} ${w("gone")} · ${w("res")} ${wait(s.resign).length}\n• ${w("lvmon")} ${lv} ${w("days")} · ${w("ot")} ${ot} h · ${w("pay")} ${usd(g)}`, "report");
+  const lv = s.leave.filter((l) => l.status === "Approved").reduce((a, l) => a + leaveDaysIn(s, l, ym), 0), ot = s.ot.filter((o) => o.status === "Approved" && ymOf(o.date) === ym).reduce((a, o) => a + o.hours, 0);
+  return out(`📈 **${w("rep")} · ${ymName(ym)}**\n• ${w("head")} ${xs.length} · ${w("newm")} ${xs.filter((p) => ymOf(p.hire) === ym).length}\n• ${xs.filter((p) => p.hire > addDays(c.d, -365)).length} ${w("y12")} · ${s.left.length} ${w("gone")} · ${w("res")} ${wait(s.resign).length}\n• ${w("lvmon")} ${lv} ${w("days")} · ${w("ot")} ${ot} h · ${w("pay")} ${usd(g)}`, "report");
 }
 const activity = (c) => out(`🗒️ **${c.P.w("log")}**\n${c.P.cut(c.s.log.slice(0, 6).map((l) => `${dShort(l.day)} ${l.at} · ${l.who} ${l.text}`), 6)}`, "activity-hub");
 const nothing = (c) => out(`🤖 ${c.P.w("nodata", { n: active(c.s).length })}`, null);
@@ -315,7 +322,7 @@ function demoTasks() {
   const line = (L, k) => {
     const P = pen(L); const [key] = TASKS[k];
     const lead = { "contract-center": `${P.w("contract")} · ${P.w("tosign")}`, "id-card-hub": `${P.w("id")} · ${P.w("toprint")}`, "face-id-center": `${P.w("face")} · ${P.w("toenrol")}`, "nssf-management": `${P.w("nssf")} · ${P.w("toreg")}`, "payroll-approval": `${P.w("pay")} ${ymName(ymOf(d))}` }[k] || P.w(key);
-    const names = from[k] ? [...new Set(wait(from[k]).map((x) => person(s, x.emp).name))].slice(0, 3).join(", ") : k === "payroll-approval" ? P.w("calc") : k === "activity-hub" ? wait(s.temp).map((r) => `${P.nm(r.dept)}, ${P.n(r.count)}`).join("; ") : "";
+    const names = from[k] ? [...new Set(wait(from[k]).map((x) => (k === "performance-evaluation" ? evalWho(s, x) : person(s, x.emp)).name))].slice(0, 3).join(", ") : k === "payroll-approval" ? P.w("calc") : k === "activity-hub" ? wait(s.temp).map((r) => `${P.nm(r.dept)}, ${P.n(r.count)}`).join("; ") : "";
     return `${lead}: ${k === "payroll-approval" ? names : `${n[k]}${names ? ` (${names})` : ""}`}`;
   };
   return Object.keys(TASKS).filter((k) => n[k] > 0).map((k) => ({
@@ -381,14 +388,14 @@ export async function demoChips(page) {
 const ctxOf = (raw, lang) => ({ s: getHr(), L: lang in IDX ? lang : "en", d: today(), t: String(raw || "").toLowerCase(), raw, P: pen(lang in IDX ? lang : "en"), month: null, dept: null, line: null, kind: null });
 /** What the M4 may use for a question without a ready answer: the demo's figures, in English. */
 export function demoFacts() {
-  const c = ctxOf("", "en"); const all = active(c.s).map((p) => `${p.name} (${p.id}): ${p.pos}, ${p.dept}${p.line ? ` ${p.line}` : ""}, since ${p.hire}`).join("; ");
-  return [`TODAY: ${c.d} (Phnom Penh). COMPANY: TEST FACTORY CO LTD, HR demo with ${active(c.s).length} made-up people.`, ...[headcount, attendance, leaveWaiting, leaveMonth, overtime, review, payroll, nssf, contracts, resign, recruitment, training, evaluations, warnings, temps, report].map((f) => f(c).text.replace(/\*\*/g, "")), `PEOPLE: ${all}`].join("\n\n").slice(0, 9000);
+  const c = ctxOf("", "en"); const all = active(c.s).filter((p) => /Manager|Supervisor/.test(p.pos)).map((p) => `${p.name}: ${p.pos}, ${p.dept}`).join("; ");
+  return [`TODAY: ${c.d} (Phnom Penh). COMPANY: TEST FACTORY CO LTD, HR demo with ${active(c.s).length} made-up people.`, ...[headcount, attendance, leaveWaiting, leaveMonth, overtime, review, payroll, nssf, contracts, resign, recruitment, training, evaluations, warnings, temps, report].map((f) => f(c).text.replace(/\*\*/g, "")), `MANAGERS AND SUPERVISORS: ${all}`].join("\n\n").slice(0, 9000);
 }
 
 /* ---------------- which answer ---------------- */
 const HUB = /visa|passport|work permit|employment card|\bquota\b|fwcms|lacms|sicms|foreign (staff|work|employ)|expat|ministry|compliance|legal doc|deadline|ទិដ្ឋាការ|លិខិតឆ្លងដែន|ប័ណ្ណការងារ|កូតា|បរទេស|ក្រសួង|អនុលោមភាព|ឯកសារច្បាប់|签证|护照|工作证|工作许可|配额|外籍|部委|合规|法律文件|thị thực|hộ chiếu|giấy phép lao động|hạn ngạch|nước ngoài|tuân thủ|văn bản pháp lý|pasaporte|dayuhan|pasport|permit kerja|kuota|kementerian|pematuhan/;
 const RULE = /speak.?up|grievance|canteen|meals? (today|count|served)|បណ្តឹង|អាហារដ្ឋាន|申诉|食堂|khiếu nại|căng tin|reklamo|kantin|leave (policy|rule|entitlement|type)|types? of leave|annual leave (rule|entitle|policy)|គោលការណ៍ច្បាប់|休假(政策|规定)|年假(规定|多少天)|chính sách nghỉ|dasar cuti|pay (rule|polic)|minimum wage|ot rate|overtime rate|night (work|shift) (rate|pay)|ប្រាក់ឈ្នួលអប្បបរមា|ប្រាក់ខែអប្បបរមា|最低工资|加班费率|lương tối thiểu|minimum na sahod|gaji minimum/;
-const NOT_HERE = /incentive|gate ?pass|skill (grade|matrix|test)|\bskills?\b|promotion|transfer request|(factory|ot|overtime|fire) permits?|permits? (expir|list|status|manage)|interview|union fee|leave the (gate|factory)|ប្រាក់លើកទឹកចិត្ត|លិខិតអនុញ្ញាតចេញ|កម្រិតជំនាញ|តម្លើងតំណែង|សម្ភាស|奖金|出门条|技能|晋升|面试|tiền thưởng|giấy ra cổng|kỹ năng|thăng chức|phỏng vấn|insentibo|kasanayan|insentif|kemahiran|kenaikan pangkat|temu ?duga/;
+const NOT_HERE = /gate ?pass|skill (grade|matrix|test)|\bskills?\b|promotion|transfer request|(factory|ot|overtime|fire) permits?|permits? (expir|list|status|manage)|leave the (gate|factory)|លិខិតអនុញ្ញាតចេញ|កម្រិតជំនាញ|តម្លើងតំណែង|出门条|技能|晋升|giấy ra cổng|kỹ năng|thăng chức|kasanayan|kemahiran|kenaikan pangkat/;
 const TASK_RE = /\b(tasks?|to.?do)\b|what (should|do) (i|hr|we) (do|approve)|what (is|are|'s) (waiting|pending)|waiting for (my|hr) approval|needs? my approval|កិច្ចការ|待办|任务|gawain|tugasan|việc cần làm/;
 const ADVICE = /how (should|can|could|do) (we|i|hr) (reduce|improve|lower|cut|stop|keep|raise|motivate|avoid|solve|fix)|\badvice\b|\bsuggest|\brecommend|\bideas?\b|\bwhy (is|are|do|did)\b|ធ្វើដូចម្តេច|怎么(减少|改善|降低)|如何(减少|改善|降低)|làm (sao|thế nào) để|paano (bawasan|mapapabuti)|bagaimana (mengurangkan|memperbaiki)/;
 const PAGE_RE = /what page|which page|this page|summari[sz]e|ទំព័រនេះ|这个页面|本页|trang này|pahinang ito|halaman ini/;
@@ -401,25 +408,30 @@ export async function demoAnswer(raw, { lang = "en", page = getPaPageContext(), 
   const named = demoPeopleIn(raw);
   if (/(view|switch|act|log ?in|sign in) (user )?(as|to) |^i am |^i'm |worker view/.test(t) && (named.length === 1 || /worker|employee|staff/.test(t))) {
     const p = named[0] || person(s, s.me);
-    if (p.dept === "HR" || p.pos === "Factory Manager") { setAs("hr", p.id); return out(`🧑‍💼 **${p.name}** · ${P.nm(p.pos)}\n${P.w("ashr")}`, null); }
+    if (p.dept === "HR" || /Manager/.test(p.pos)) { setAs("hr", p.id); return out(`🧑‍💼 **${p.name}** · ${P.nm(p.pos)}\n${P.w("ashr")}`, null); }
     setAs("worker", p.id); return out(`👷 ${P.w("asw", { x: `**${p.name}** (${p.id})` })}`, null);
   }
   const worker = roleOf() === "worker"; const me = meOf(s);
   // Subjects with their own checked page: answered from there, for every role.
   if (isLawQuestion(raw) || RULE.test(t)) return { keep: true };
   if (HUB.test(t) && !named.length) return worker ? out(`🔒 ${P.w("deny")}`, null) : /\bmy\b|របស់ខ្ញុំ|我的|của tôi|\bsaya\b/.test(t) && /visa|passport|permit|ទិដ្ឋាការ|លិខិតឆ្លងដែន|ប័ណ្ណ|签证|护照|工作证|thị thực|hộ chiếu|giấy phép|pasaporte|pasport/.test(t) ? profile(c, me) : { keep: true };
-  if (named.length > 1) return out(`👥 ${P.w("which")}\n${P.cut(named.map((p) => `${P.at(p)} · ${p.id}`))}`, null);
-  // A name that is not one of the 21 (an older sample list) is said so, never answered with somebody else's or the company's figures.
+  if (named.length && !worker && W.recruit.test(t) && s.applicants.some((a) => t.includes(a.name.toLowerCase()))) return recruitment(c);
+  if (named.length > 1) return out(`👥 ${P.w("which")}\n${P.cut(named.map((p) => `${P.at(p)} · ${P.nm(p.pos)} · ${p.id}`))}`, null);
+  // A name that is not one of the 370 is said so, never answered with somebody else's or the company's figures.
   if (!named.length && !c.s.applicants.some((a) => t.includes(a.name.toLowerCase())) && /EMP-\d{4}|\b[A-Z][a-z]+ [A-Z][a-z]+/.test(raw)) {
     const old = await Promise.race([Promise.resolve(personIn(raw)).catch(() => null), new Promise((r) => setTimeout(() => r(null), 3000))]);
-    const x = (raw.match(/EMP-\d{4}[-\d]*/i) || [])[0] || (old && old.name_en);
+    const word = (i) => new Set(s.people.map((p) => p.name.split(" ")[i]));
+    const fam = word(0); const given = word(1);
+    const pair = [...raw.matchAll(/\b([A-Z][a-z]+)(?= ([A-Z][a-z]+)\b)/g)].map((m) => [m[1], m[2]]).find(([a, b]) => !PLAIN.has(a.toLowerCase()) && !PLAIN.has(b.toLowerCase()) && (fam.has(a) || given.has(b))); // a name that looks like ours, but nobody has it
+    const x = (raw.match(/EMP-\d{4}[-\d]*/i) || [])[0] || (old && old.name_en) || (pair && pair.join(" "));
     if (x) return worker ? out(`🔒 ${P.w("deny")}`, null) : out(`🔎 ${P.w("noone", { x: `**${x}**`, n: all })}`, "employee-center");
   }
   c.month = monthIn(t, c.d); c.kind = kindOf(t);
-  const dp = /packing|វេចខ្ចប់|包装|đóng gói|pag-iimpake|pembungkusan/.test(t) ? "Packing" : deptOf(t); c.dept = dp === "QC" ? "Quality" : dp;
+  const dp = /(packing|mechanic) office/.test(t) ? (/packing o/.test(t) ? "Packing Office" : "Mechanic Office") : /packing|វេចខ្ចប់|包装|đóng gói|pag-iimpake|pembungkusan/.test(t) ? "Finishing" : /\bIT\b/.test(raw) ? "IT" : deptOf(t);
+  c.dept = { QC: "Quality", Finishing: "Packing & Finishing", Production: "Production Office" }[dp] || dp;
   if (c.dept === "HR" && !/(hr|human resources?) (dep|team|staff|people)|人事部|ផ្នែកធនធានមនុស្ស|phòng nhân sự|jabatan hr/.test(t)) c.dept = null; // "HR tasks" is not the HR department
   if ((c.dept === "Security" && W.nssf.test(t)) || (c.dept === "Quality" && /quality bonus/.test(t))) c.dept = null;
-  const ln = lineOf(t) || ((t.match(/\bl ?0?(\d{1,2})\b/) || [])[1] ? `Line-${Number(t.match(/\bl ?0?(\d{1,2})\b/)[1])}` : null); c.line = ln ? `L${ln.slice(5).padStart(2, "0")}` : null;
+  const ln = lineOf(t) || ((t.match(/\bl ?0?(\d{1,2})\b/) || [])[1] ? `Line-${Number(t.match(/\bl ?0?(\d{1,2})\b/)[1])}` : null); c.line = ln;
 
   const mine = W.my.test(t) || worker || /\b(do|have|am|can) i\b|\bi have\b/.test(t); const p = named[0] || (mine && !TASK_RE.test(t) ? me : null);
   if (worker && named[0] && named[0].id !== me.id) return out(`🔒 ${P.w("deny")}`, null);
@@ -450,16 +462,17 @@ export async function demoAnswer(raw, { lang = "en", page = getPaPageContext(), 
     return out(`🔒 ${P.w("deny")}`, null);
   }
   if (!plain && ADVICE.test(t)) return null; // advice is for the M4, with the demo's figures (plain: the M4 is busy, so the figures alone)
-  const role = active(s).filter((x) => t.includes(x.pos.toLowerCase()) || (c.L !== "en" && raw.includes(P.nm(x.pos)))); // "Who is our HR manager?"
-  if (role.length && (/who|name|ជានរណា|是谁|谁是|là ai|sino|siapa/.test(t) || W.headcount.test(t))) return role.length === 1 ? profile(c, role[0]) : out(`👥 **${P.nm(role[0].pos)}: ${role.length}**\n${P.cut(role.map((x) => `${P.at(x)}`))}`, "employee-center");
+  const long = Math.max(0, ...active(s).map((x) => (t.includes(x.pos.toLowerCase()) ? x.pos.length : 0)));
+  const role = active(s).filter((x) => (t.includes(x.pos.toLowerCase()) && x.pos.length === long) || (c.L !== "en" && raw.includes(P.nm(x.pos)))); // "Who is our HR manager?"
+  if (role.length && (/who|name|ជានរណា|是谁|谁是|là ai|sino|siapa/.test(t) || /how many/.test(t) || W.headcount.test(t))) return role.length === 1 ? profile(c, role[0]) : out(`👥 **${P.nm(role[0].pos)}: ${role.length}**\n${P.cut(role.map((x) => `${P.at(x)}`))}`, "employee-center");
   // A department or line the demo does not have.
   if (c.dept && !DEPTS.includes(c.dept)) return out(`🔎 ${P.w("noplace", { x: P.nm(c.dept) })}: ${DEPTS.map(P.nm).join(", ")}.`, "structure-management");
-  const lines = [...new Set(active(s).map((x) => x.line).filter(Boolean))].sort();
-  if (c.line && !lines.includes(c.line)) return out(`🔎 ${P.w("noplace", { x: c.line })}: ${lines.join(", ")}.`, "structure-management");
+  const lines = [...new Set(active(s).map((x) => x.line).filter((x) => /^Line-/.test(x)))].sort((a, b) => a.slice(5) - b.slice(5));
+  if (c.line && !lines.includes(c.line)) return out(`🔎 ${P.w("noplace", { x: c.line })}: ${lines[0]} – ${lines[lines.length - 1]}.`, "structure-management");
 
   if (TASK_RE.test(t)) return taskList(c);
   if (NOT_HERE.test(t)) return nothing(c);
-  if (s.applicants.some((a) => t.includes(a.name.toLowerCase())) || W.recruit.test(t)) return recruitment(c);
+  if (s.applicants.some((a) => t.includes(a.name.toLowerCase())) || W.recruit.test(t) || /interview|សម្ភាស|面试|phỏng vấn|temu ?duga/.test(t)) return recruitment(c);
   if (/new joiner|new hire|newly joined|who joined|joined this (month|week)|បុគ្គលិកថ្មី|新员工|nhân viên mới|bagong empleyado|pekerja baru/.test(t)) return joiners(c);
   if (/temp(orary)?.?(worker|staff)|agency worker|កម្មករបណ្តោះអាសន្ន|临时工|lao động tạm|công nhân thời vụ|pansamantalang|pekerja sementara/.test(t)) return temps(c);
   if (/face ?(id|machine|scan|recogn)|មុខ|人脸|khuôn mặt|muka/.test(t)) return faces(c);
@@ -470,7 +483,7 @@ export async function demoAnswer(raw, { lang = "en", page = getPaPageContext(), 
   if (/\btos\b|tax on salary|salary tax|ពន្ធ|个税|工资税|thuế|buwis|cukai/.test(t)) return salaryTax(c);
   if (/pay ?day|when.{0,20}(paid|salary)|ថ្ងៃបើកប្រាក់|发薪|ngày trả lương|araw ng sahod|hari gaji/.test(t)) return holidays(c);
   if (/pay grade|salary grade|pay scale|salary (range|scale)|basic (salary|pay|wage)|ប្រាក់ខែគោល|基本工资|薪级|lương cơ bản|gaji pokok/.test(t)) return basicPay(c);
-  if (W.benefit.test(t) || /deduction|bonus|ការកាត់|扣款|khấu trừ|kaltas|potongan/.test(t)) return entries(c);
+  if (W.benefit.test(t) || /deduction|bonus|incentive|union fee|ប្រាក់លើកទឹកចិត្ត|奖金|tiền thưởng|insentibo|insentif|ការកាត់|扣款|khấu trừ|kaltas|potongan/.test(t)) return entries(c);
   if (W.reports.test(t) || /\breports?\b|របាយការណ៍|报告|báo cáo|laporan/.test(t)) return report(c);
   if (W.resign.test(t)) return resign(c);
   if (W.pay.test(t) || /payroll|bank bill|salary/.test(t)) return payroll(c);
@@ -490,7 +503,7 @@ export async function demoAnswer(raw, { lang = "en", page = getPaPageContext(), 
   if (W.att.test(t) || /at work|who came|មកធ្វើការ|上班/.test(t)) return attendance(c, "all");
   if (W.calendar.test(t)) return holidays(c);
   if (W.settings.test(t)) return shifts(c);
-  if (/structure|org(ani[sz]ation)? ?chart|departments?\b|job titles?|positions?\b|រចនាសម្ព័ន្ធ|តារាងអង្គការ|មុខតំណែង|组织|职位|部门|cơ cấu|chức danh|phòng ban|jawatan|jabatan|carta organisasi/.test(t) && !W.headcount.test(t)) return structure(c);
+  if (/structure|org(ani[sz]ation)? ?chart|departments?\b|job titles?|positions?\b|រចនាសម្ព័ន្ធ|តារាងអង្គការ|មុខតំណែង|组织|职位|部门|cơ cấu|chức danh|phòng ban|jawatan|jabatan|carta organisasi/.test(t) && !W.headcount.test(t) && !c.dept) return structure(c);
   if (/activity|what happened|latest|recent|សកម្មភាព|动态|hoạt động gần|aktibidad|aktiviti/.test(t)) return activity(c);
   if (W.team.test(t)) return team(c, me);
   if (W.headcount.test(t) || /(បុគ្គលិក|កម្មករ).{0,12}ប៉ុន្មាន|多少人/.test(t) || c.dept || c.line || c.kind || /employee (profile|information|master|data|list|center)|staff (list|summary|information)|workforce|all employees|ព័ត៌មានបុគ្គលិក|员工(信息|资料|名单)|thông tin nhân viên|maklumat pekerja/.test(t)) return headcount(c);

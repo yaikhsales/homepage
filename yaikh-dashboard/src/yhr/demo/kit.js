@@ -1,7 +1,7 @@
 /* HR demo: the pieces every card screen uses. */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { MoveLeft, X, ArrowRight } from "lucide-react";
+import { MoveLeft, X, ArrowRight, ChevronDown, Search } from "lucide-react";
 import { CARDS } from "./cards";
 import { useHr, person, change, active, fmt } from "./store";
 import "./hrDemo.css";
@@ -68,44 +68,80 @@ export function FaceArt({ name, sex }) {
 export const Face = ({ name, sex, size = 44 }) => <svg className="hrd-face" width={size} height={size} viewBox="0 0 100 100" style={{ background: "#26365f" }} aria-hidden="true"><FaceArt name={name} sex={sex} /></svg>;
 export const Who = ({ p, sub, size }) => <div className="hrd-who"><Face name={p.name} sex={p.sex} size={size} /><div><b>{p.name}</b><small>{sub || `${p.pos}${p.line ? ` · ${p.line}` : ""}`}</small></div></div>;
 
-const TONE = { Pending: "wait", "In review": "wait", Approved: "good", Rejected: "bad", Present: "good", Late: "wait", Absent: "bad", "Missing scan": "bad", "On leave": "info", "Not yet": "wait", "Day off": "info", Signed: "good", "To sign": "wait", Active: "good", Leaving: "wait", Left: "bad", Issued: "good", "To print": "wait", Draft: "info", Calculated: "wait", Applied: "info", "Profile ready": "wait", Passed: "good", Hired: "good", "Not passed": "bad", Done: "good" };
+const TONE = { Pending: "wait", "In review": "wait", Approved: "good", Rejected: "bad", Present: "good", Late: "wait", Absent: "bad", "Missing scan": "bad", "On leave": "info", "Not yet": "wait", "Day off": "info", Signed: "good", "To sign": "wait", Active: "good", Leaving: "wait", Left: "bad", Issued: "good", "To print": "wait", Draft: "info", Calculated: "wait", Applied: "info", "Profile ready": "wait", Passed: "good", Hired: "good", "Not passed": "bad", "Talent pool": "info", Done: "good", "Not started": "info", "Mark who came": "wait", "Sent back": "wait", "Ends soon": "wait", Ended: "bad" };
 export const Chip = ({ children, tone }) => <span className={`hrd-chip ${tone || TONE[children] || "info"}`}>{children}</span>;
 export const Kpi = ({ n, label }) => <div className="hrd-kpi"><b>{n}</b><span>{label}</span></div>;
 export const Field = ({ label, wide, children }) => <label className={`f${wide ? " wide" : ""}`}><span>{label}</span>{children}</label>;
 export const Empty = ({ children }) => <p className="hrd-dim" style={{ margin: "10px 0" }}>{children}</p>;
 
 export function Modal({ title, onClose, children, wide }) {
-  useEffect(() => { const f = (e) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, [onClose]);
+  const box = useRef(null);
+  useEffect(() => { const f = (e) => { const all = document.querySelectorAll(".hrd-modal"); if (e.key === "Escape" && all[all.length - 1] === box.current) onClose(); }; window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, [onClose]);
   return (
     <div className="hrd-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="hrd-modal" role="dialog" aria-label={title} style={wide ? { width: "min(980px,100%)" } : undefined}><h2>{title}</h2>{children}</div>
+      <div ref={box} className="hrd-modal" role="dialog" aria-label={title} style={wide ? { width: "min(980px,100%)" } : undefined}><h2>{title}</h2>{children}</div>
     </div>
   );
 }
 
-/** Rows: [head, cell(row), number?]. */
-export function Table({ cols, rows, onPick, picked, empty = "Nothing here." }) {
-  if (!rows.length) return <Empty>{empty}</Empty>;
+const hit = (text, q) => q.toLowerCase().split(/\s+/).every((w) => text.toLowerCase().includes(w));
+const textOf = (p) => `${p.name} ${p.kh || ""} ${p.id} ${p.dept || ""} ${p.line || ""} ${p.pos || ""}`;
+/** What the search box of a list looks through: the person of the row, wherever the row keeps the id. */
+export const byPerson = (s) => (r) => { const p = person(s, r.emp || r.id); return textOf(p.pos ? p : r); };
+/** Rows: [head, cell(row), number?]. A long list shows its first rows, "Show more" adds; `find(row)` gives it a search box. */
+export function Table({ cols, rows: list, onPick, picked, empty = "Nothing here.", find, limit = 40 }) {
+  const [q, setQ] = useState("");
+  const [n, setN] = useState(limit);
+  if (!list.length) return <Empty>{empty}</Empty>;
+  const found = find && q.trim() ? list.filter((r) => hit(find(r), q.trim())) : list;
+  const rows = found.slice(0, n);
   return (
-    <div className="hrd-scroll"><table>
+    <>
+    {find && list.length > 12 && <div className="hrd-find"><Search size={18} aria-hidden="true" /><input placeholder="Search a name" aria-label="Search a name" value={q} onChange={(e) => { setQ(e.target.value); setN(limit); }} /><span className="hrd-dim">{found.length}</span></div>}
+    {!rows.length && <Empty>No one with this name.</Empty>}
+    {rows.length > 0 && <div className="hrd-scroll"><table>
       <thead><tr>{cols.map((c, i) => <th key={i} className={c[2] ? "hrd-num" : ""}>{c[0]}</th>)}</tr></thead>
       <tbody>{rows.map((r) => (
         <tr key={r.id} className={`${onPick ? "pick" : ""}${picked === r.id ? " on" : ""}`} onClick={onPick ? () => onPick(r.id) : undefined}>
           {cols.map((c, i) => <td key={i} className={c[2] ? "hrd-num" : ""}>{c[1](r)}</td>)}
         </tr>
       ))}</tbody>
-    </table></div>
+    </table></div>}
+    {found.length > n && <div className="hrd-row" style={{ justifyContent: "center", marginTop: 12 }}><button type="button" className="hrd-btn sm" onClick={() => setN(n + 100)}>Show more <span className="hrd-dim">{n} / {found.length}</span></button></div>}
+    </>
   );
 }
+
+/** One person out of 370: a button with the person on it, and a list to search in. */
+export function PickPerson({ title, list, value, onPick, label, wide }) {
+  const s = useHr();
+  const [q, setQ] = useState(null);
+  const p = value && person(s, value);
+  const found = q === null ? [] : list.filter((x) => !q.trim() || hit(textOf(x), q.trim()));
+  return (
+    <>
+      <button type="button" className={`hrd-btn hrd-pick${wide ? " wide" : ""}`} aria-label={title} aria-haspopup="dialog" onClick={() => setQ("")}>{p ? <span>{p.name} <small>{p.pos}</small></span> : <span>{label}</span>}<ChevronDown size={18} /></button>
+      {q !== null && (
+        <Modal title={title} onClose={() => setQ(null)}>
+          <div className="hrd-find"><Search size={18} aria-hidden="true" /><input autoFocus placeholder="Name, ID, department or position" aria-label="Search a name" value={q} onChange={(e) => setQ(e.target.value)} /><span className="hrd-dim">{found.length}</span></div>
+          {!found.length && <Empty>No one with this name.</Empty>}
+          <div className="hrd-people">{found.slice(0, 40).map((x) => <button key={x.id} type="button" aria-pressed={x.id === value} onClick={() => { setQ(null); onPick(x.id); }}><Who p={x} /><span className="hrd-dim">{x.id}<br />{x.dept}</span></button>)}</div>
+          <div className="hrd-row end" style={{ marginTop: 14 }}><button type="button" className="hrd-btn" onClick={() => setQ(null)}>Cancel</button></div>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+/** How sure the camera is, always the same for one person. */
+export const matchOf = (id) => 94 + (id.charCodeAt(id.length - 1) % 5);
 
 /** The employee whose screens we show: one choice for all of "Employee services". */
 export function MePicker() {
   const s = useHr();
   return (
     <div className="hrd-row"><span className="hrd-dim">Signed in as</span>
-      <select className="hrd-inline" aria-label="Signed in as" value={s.me} onChange={(e) => change((d) => { d.me = e.target.value; })}>
-        {active(s).map((p) => <option key={p.id} value={p.id}>{p.name} · {p.pos}</option>)}
-      </select>
+      <PickPerson title="Signed in as" list={active(s)} value={s.me} onPick={(id) => change((d) => { d.me = id; })} />
     </div>
   );
 }
@@ -151,7 +187,7 @@ export function CamArt({ title, time, date, who, match }) {
         <g>
           <svg x="176" y="66" width="128" height="128" viewBox="0 0 100 100"><FaceArt name={who.name} sex={who.sex} /></svg>
           <rect x="172" y="62" width="136" height="136" fill="none" stroke="#2ed8b6" strokeWidth="4" rx="6" />
-          <rect x="172" y="200" width="216" height="46" rx="6" fill="#2ed8b6" /><text x="182" y="220" fontSize="17" fontWeight="700" fill="#07231d">{who.name}</text><text x="182" y="239" fontSize="15" fill="#07231d">{who.id} · match {match}%</text>
+          <rect x="172" y="200" width="250" height="46" rx="6" fill="#2ed8b6" /><text x="182" y="220" fontSize="17" fontWeight="700" fill="#07231d">{who.name}</text><text x="182" y="239" fontSize="15" fill="#07231d">{who.id} · match {match}%</text>
         </g>
       )}
       {!who && [70, 230, 380].map((x, i) => <g key={x} opacity=".75"><circle cx={x} cy={118 + i * 9} r="15" fill="#6b7cae" /><rect x={x - 20} y={136 + i * 9} width="40" height="62" rx="15" fill="#54659a" /></g>)}
