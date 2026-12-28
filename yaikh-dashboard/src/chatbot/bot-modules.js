@@ -73,6 +73,7 @@ import { useTranslation } from '../translate/TranslationContext';
 import { ceTranslate } from '../ce/v2/ceI18n';
 import { useNavigate, useLocation } from 'react-router-dom';
 import PaSkills, { usePaSkills } from './PaSkills';
+import { onHrChange } from '../yhr/demo/store';
 import Icom, { useIcomUnread, ICOM_DEPT, ICOM_READY } from './Icom';
 import { paOpenPush, paOpenPop } from './pa-owner';
 import { useKhmerTTS } from "./useKhmerTTS";
@@ -755,7 +756,8 @@ const PhoneFrame = ({
         const load = () => (botId === 'hr-bot' ? hrPaChips() : botId === 'ce-bot' ? cePaChips() : paLiveChips(notifSlug)).then((r) => { if (alive) setLiveChips(r); }).catch(() => {});
         load();
         window.addEventListener('yai:pa-page', load);
-        return () => { alive = false; window.removeEventListener('yai:pa-page', load); };
+        const off = botId === 'hr-bot' ? onHrChange(load) : null; // HR demo: the chip numbers follow each approval
+        return () => { alive = false; window.removeEventListener('yai:pa-page', load); if (off) off(); };
     }, [botId, notifSlug, routerLoc.pathname, routerLoc.search, atHome]);
     // Which of the three views shows: Chat (Icom or chat history), Task (approvals / skills) or PA (home + chat).
     const paView = icomOpen || isHistoryOpen ? 'chat' : skillsOpen ? 'task' : 'pa';

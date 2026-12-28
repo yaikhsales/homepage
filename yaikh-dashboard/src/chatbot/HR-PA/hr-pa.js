@@ -15,6 +15,7 @@ import { isLawQuestion, lawListError } from "./legal-docs-skill";
 import { openLink, localizeLabels, linksIn, missedReads, readsNote, answerLang } from "../pa-skill-kit";
 import { m4Words, generalReply } from "../m4-gate";
 import { healthDecline } from "./health-guard";
+import { demoAnswer, demoChips, demoFacts, isOldHrPage } from "./demo-records";
 
 // every read capped at 8 s: one slow API must never leave the PA on "Still thinking" (2026-12-22)
 const get = (u) => { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000); return fetch(u, { signal: ctl.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null).finally(() => clearTimeout(tm)); };
@@ -165,7 +166,7 @@ function visasDue(d, ym) {
     `\n\nRenewals to submit this month: ${subm.length}${subm.length ? ` — ${subm.map((f) => `${f.name_en} by ${dShort(f.visa.submit_by)}`).join(", ")}` : ""}` +
     (soon.length ? `\nEnding within 30 days: ${soon.map((f) => `${f.name_en} ${dShort(f.visa.to)}`).join(", ")}` : "") +
     (permits.length ? `\nWork permits ending this month: ${permits.length} (${permits.filter((f) => f.permit.next_year?.status).length} renewals applied)` : "") +
-    `\n\n${d.visas?.headcount?.foreign || 0} foreign staff of ${d.visas?.headcount?.total || 0}.`;
+    `\n\nForeign staff in the HR Compliance Hub: ${d.visas?.headcount?.foreign || 0}.`;
 }
 const AUDIENCE = { chemical: ["Finishing", "Warehouse", "Maintenance", "QC"], machine_safety: ["Sewing", "Cutting", "Finishing", "Maintenance"] };
 function trainingGaps(d, onlyExpired) {
@@ -321,6 +322,7 @@ const GOV_CHIPS = { fwcms: ["FWCMS due dates"], lacms: ["LACMS due dates"], nssf
 /** Live chips: the page's own first, then the HR home set with today's counts (mac.tl style "Not signed in 130"). */
 export async function hrPaChips() {
   const page = getPaPageContext();
+  if (!isOldHrPage(page)) return demoChips(page); // the HR demo's 21 people (2026-12-28)
   const [d, g, rq] = await Promise.all([loadLight().catch(() => null), loadGate().catch(() => null), get("/api/hr-resign-requests")]);
   const n = (x) => (d ? ` ${x}` : "");
   const ng = (x) => (g ? ` ${x}` : "");
@@ -479,6 +481,23 @@ async function hrAnswer(message, history = [], uiLang = "en", opts = {}) { // op
   const health = await healthDecline(raw, lang); // every role; a person's health is never answered here
   if (health) return health;
   const page = getPaPageContext();
+  // The HR demo's own people answer first (2026-12-28). Only an older HR page on screen still reads its own records, so the PA always says what the page shows.
+  if (!isOldHrPage(page)) {
+    const a = await demoAnswer(raw, { lang, page });
+    if (a && !a.keep) return { text: `${a.text}${a.link}`, source: "records" };
+    if (!a) {
+      if (opts.skillOnly) return null;
+      const gen0 = await generalReply(raw, lang, history);
+      if (gen0) return gen0;
+      const said = await m4Words({ pa: "hr", page: { page: page.page, key: page.key, month: null }, question: raw, facts: demoFacts(), lang });
+      const empty = /not (contain|include|available|provide)|no information|does not have/i.test(said || ""); // "the facts do not say" helps nobody: show the figures
+      if (said && !empty) return { text: said, source: "m4" };
+      const figs0 = await demoAnswer(raw, { lang, page, plain: true });
+      if (figs0?.text && !figs0.keep) return { text: `${figs0.text}${figs0.link}`, source: "records" };
+      if (said) return { text: said, source: "m4" };
+      return { text: NO_MATCH[lang] || `🤖 I could not match that to an HR record yet. Try a chip below, or ask e.g. "who is late today", "Sok Chanthea's leave balance", "payroll this month".`, source: "help" };
+    }
+  }
   const d = await loadLight();
   const ym = monthOf(t, d.today, page.month);
   let person = d.people.find((p) => p.name_en && t.includes(p.name_en.toLowerCase())) || (/[ក-៿]/.test(raw) ? d.people.find((p) => p.name_kh && raw.includes(p.name_kh)) : null);

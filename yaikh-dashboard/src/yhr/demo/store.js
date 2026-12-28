@@ -145,6 +145,7 @@ const save = (next) => { S = next; try { localStorage.setItem(KEY, JSON.stringif
 if (typeof window !== "undefined") window.addEventListener("storage", (e) => { if (e.key === KEY) { S = load(); subs.forEach((f) => f()); } }); // employee and HR in two tabs
 export const useHr = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => S);
 export const getHr = () => S;
+export const onHrChange = (f) => { subs.add(f); return () => subs.delete(f); }; // the HR PA's chips and Task list
 /** change(draft => void, who, text, card): edits a copy, writes the activity line, saves. */
 export function change(fn, who, text, card) {
   const d = JSON.parse(JSON.stringify(S));

@@ -105,7 +105,7 @@ export async function generalAnswer(question, lang, prev = "") {
 export async function generalReply(question, lang, history) {
   const prev = followOf(question, history);
   if (!prev && !isGeneral(question)) return null;
-  const { personIn } = await import("./HR-PA/hr-skills");
-  const person = await Promise.race([Promise.resolve().then(() => personIn(question)).catch(() => null), new Promise((r) => setTimeout(() => r(null), 4000))]);
+  const { personNamed } = await import("./HR-PA/demo-records");
+  const person = await Promise.race([Promise.resolve().then(() => personNamed(question)).catch(() => null), new Promise((r) => setTimeout(() => r(null), 4000))]);
   return person ? null : generalAnswer(question, lang, prev);
 }

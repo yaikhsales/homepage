@@ -21,9 +21,10 @@ export async function healthDecline(raw, lang) {
   const no = { text: LINE[lang] || LINE.en, source: "records", pas: ["hr"] };
   if (THEY.test(q)) return no;
   try {
-    const { personIn, wfAll } = await import("./hr-skills");
+    const [{ wfAll }, { personNamed, demoPeopleIn }] = await Promise.all([import("./hr-skills"), import("./demo-records")]);
+    if (demoPeopleIn(q).length) return no;
     const late = new Promise((r) => setTimeout(() => r("late"), 6000));
-    const who = await Promise.race([personIn(q), late]);
+    const who = await Promise.race([personNamed(q), late]);
     const all = who ? [] : await wfAll();
     if (who || !all.length) return no; // a name, or no staff list to rule one out
     const words = new Set(q.split(/[^A-Za-z]+/).filter((w) => w.length >= 4 && !PLAIN.has(w.toLowerCase())).map((w) => w.toLowerCase())); // "Is Bopha sick?"

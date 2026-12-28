@@ -250,5 +250,159 @@
 "Cài đặt YHR",
 "Settings ng YHR",
 "Tetapan YHR"
+],
+"To approve": [
+"ត្រូវអនុម័ត",
+"待审批",
+"Chờ duyệt",
+"Aaprubahan",
+"Untuk diluluskan"
+],
+"Leave to approve": [
+"ច្បាប់ត្រូវអនុម័ត",
+"待批请假",
+"Nghỉ phép chờ duyệt",
+"Leave na aaprubahan",
+"Cuti untuk diluluskan"
+],
+"OT to approve": [
+"ម៉ោងបន្ថែមត្រូវអនុម័ត",
+"待批加班",
+"Tăng ca chờ duyệt",
+"OT na aaprubahan",
+"OT untuk diluluskan"
+],
+"Missed scans": [
+"ភ្លេចស្កេន",
+"漏打卡",
+"Thiếu lần quét",
+"Mga kulang na scan",
+"Imbasan tertinggal"
+],
+"Resign pending": [
+"លាលែងកំពុងរង់ចាំ",
+"待处理离职",
+"Nghỉ việc chờ duyệt",
+"Resign na naghihintay",
+"Berhenti menunggu"
+],
+"TOS": [
+"ពន្ធប្រាក់ខែ",
+"工资税",
+"Thuế lương",
+"Buwis sa sahod",
+"Cukai gaji"
+],
+"Benefits": [
+"អត្ថប្រយោជន៍",
+"福利",
+"Phúc lợi",
+"Mga benepisyo",
+"Faedah"
+],
+"ID cards": [
+"កាតបុគ្គលិក",
+"工牌",
+"Thẻ nhân viên",
+"Mga ID card",
+"Kad pekerja"
+],
+"Face ID": [
+"ស្កេនមុខ",
+"人脸识别",
+"Khuôn mặt",
+"Face ID",
+"ID muka"
+],
+"Evaluations": [
+"ការវាយតម្លៃ",
+"绩效评估",
+"Đánh giá",
+"Mga ebalwasyon",
+"Penilaian"
+],
+"Warnings": [
+"ការព្រមាន",
+"警告",
+"Cảnh cáo",
+"Mga babala",
+"Amaran"
+],
+"Temp workers": [
+"កម្មករបណ្តោះអាសន្ន",
+"临时工",
+"Lao động tạm",
+"Pansamantalang manggagawa",
+"Pekerja sementara"
+],
+"Leave this month": [
+"ច្បាប់ខែនេះ",
+"本月请假",
+"Nghỉ phép tháng này",
+"Leave ngayong buwan",
+"Cuti bulan ini"
+],
+"Overtime": [
+"ម៉ោងបន្ថែម",
+"加班",
+"Tăng ca",
+"Overtime",
+"Kerja lebih masa"
+],
+"Holidays": [
+"ថ្ងៃឈប់សម្រាក",
+"节假日",
+"Ngày lễ",
+"Mga holiday",
+"Cuti umum"
+],
+"Structure": [
+"រចនាសម្ព័ន្ធ",
+"组织结构",
+"Cơ cấu",
+"Istruktura",
+"Struktur"
+],
+"Leave rules": [
+"ច្បាប់ឈប់សម្រាក៖ គោលការណ៍",
+"休假规定",
+"Quy định nghỉ phép",
+"Mga patakaran sa leave",
+"Peraturan cuti"
+],
+"Compliance deadlines": [
+"កាលកំណត់អនុលោមភាព",
+"合规截止日期",
+"Hạn tuân thủ",
+"Mga deadline sa compliance",
+"Tarikh akhir pematuhan"
+],
+"Visas": [
+"ទិដ្ឋាការ",
+"签证",
+"Thị thực",
+"Mga visa",
+"Visa"
+],
+"Work permits": [
+"ប័ណ្ណការងារ",
+"工作证",
+"Giấy phép lao động",
+"Mga work permit",
+"Permit kerja"
+],
+"Passports": [
+"លិខិតឆ្លងដែន",
+"护照",
+"Hộ chiếu",
+"Mga pasaporte",
+"Pasport"
+],
+"Foreign quota": [
+"កូតាបុគ្គលិកបរទេស",
+"外籍配额",
+"Hạn ngạch người nước ngoài",
+"Quota ng dayuhan",
+"Kuota asing"
 ]
 }

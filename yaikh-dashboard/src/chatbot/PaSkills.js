@@ -6,6 +6,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { RefreshCw, CheckCircle2, Bell, CalendarDays, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { salesSkills } from "./sales-pa";
+import { demoFeed } from "./HR-PA/demo-records";
+import { onHrChange } from "../yhr/demo/store";
 import { useTranslation } from "../translate/TranslationContext";
 
 const API = (process.env.REACT_APP_M1_LLM_URL || "/api/m1").replace(/\/$/, "");
@@ -13,7 +15,13 @@ const API = (process.env.REACT_APP_M1_LLM_URL || "/api/m1").replace(/\/$/, "");
 const OFFLINE = (pa) => ({ ok: true, pa, offline: true, badge: 0, tasks: [], tasks_count: 0, approvals_count: 0, alerts: [], reminders: [], forecasts: [] });
 
 export const usePaSkills = (pa) => {
-  const [data, setData] = useState(null);
+  const [data, setFeed] = useState(null);
+  // HR: the HR demo's own waiting items (21 people), the same numbers as its cards; they follow every approval at once (2026-12-28).
+  const setData = useCallback((v) => {
+    if (pa !== "hr") { setFeed(v); return; }
+    setFeed((prev) => { const f = demoFeed(typeof v === "function" ? prev : v); window.__yaiPaFeed = { ...(window.__yaiPaFeed || {}), hr: { at: Date.now(), v: f } }; return f; });
+  }, [pa]);
+  useEffect(() => (pa === "hr" ? onHrChange(() => setData((p) => p)) : undefined), [pa, setData]);
   const [loading, setLoading] = useState(false);
   const load = useCallback(async () => {
     if (!pa) return;
@@ -28,10 +36,10 @@ export const usePaSkills = (pa) => {
       const j = await r.json();
       setData(r.ok && j && j.ok ? j : OFFLINE(pa));
       // the PA's answers read this same feed, so the intro, the Task view and the answers show one set of numbers
-      if (r.ok && j && j.ok && typeof window !== "undefined") window.__yaiPaFeed = { ...(window.__yaiPaFeed || {}), [pa]: { at: Date.now(), v: j } };
+      if (pa !== "hr" && r.ok && j && j.ok && typeof window !== "undefined") window.__yaiPaFeed = { ...(window.__yaiPaFeed || {}), [pa]: { at: Date.now(), v: j } };
     } catch (e) { setData((prev) => (prev && !prev.offline ? prev : OFFLINE(pa))); }
     finally { setLoading(false); }
-  }, [pa]);
+  }, [pa, setData]);
   useEffect(() => { load(); const t = setInterval(load, 60000); return () => clearInterval(t); }, [load]);
   const act = useCallback(async (taskId, action) => {
     if (pa === "sales") { load(); return; }

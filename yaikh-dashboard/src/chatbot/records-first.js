@@ -124,13 +124,13 @@ export async function recordsAnswer(message, history = [], opts = {}) {
   let personal = PRIVATE.test(t);
   if (!pas.length && ministryKind(t)) pas = ["hr"]; // "missing documents", "due this week": Ministry Tasks, with its own Authorised HR / Other staff rule
   if (!personal && pas[0] !== "hr") { // a person named in the question is an HR matter too
-    const { personIn } = await import("./HR-PA/hr-skills");
-    personal = !!(await capped(personIn(raw), 4000));
+    const { personNamed } = await import("./HR-PA/demo-records");
+    personal = !!(await capped(personNamed(raw), 4000));
     if (personal) pas = ["hr"];
   }
   // Still in the visitor intro: nobody has said who they are, so personal, pay and money questions are refused outright.
   if (opts.visitor) {
-    if (!personal && pas[0] === "hr") personal = !!(await capped(import("./HR-PA/hr-skills").then((m) => m.personIn(raw)), 4000));
+    if (!personal && pas[0] === "hr") personal = !!(await capped(import("./HR-PA/demo-records").then((m) => m.personNamed(raw)), 4000));
     if (personal || MONEY.test(t)) return { text: PRIVATE_LINE[lang] || PRIVATE_LINE.en, source: "records", pas: ["hr"] };
   }
   if (personal && !pas.includes("hr") && !pas.includes("accounting") && pas[0] !== "csr") pas = ["hr"];
