@@ -89,6 +89,11 @@ export const TOPICS: Topic[] = [
     text: `Data: cloud plans keep the data in the cloud (Singapore by default). With the Ai Server (Mac mini or Nvidia Spark) the Ai runs inside the factory. This chat itself runs on Yai's own computer. For security papers or a data agreement, the team answers directly.`,
   },
   {
+    id: "legacy",
+    keys: /legacy|old system|existing system|current system|old software|old data|historical|migrat|import|transfer (my|our|the) data|move (my|our|the) data|\d+\s*years?\s*(of\s*)?data|supplier.*(access|share|data)|no access|not willing|closed system|\berp\b|\bsap\b|excel|spreadsheet|ប្រព័ន្ធចាស់|ទិន្នន័យចាស់|旧系统|历史数据|数据迁移|旧データ|移行|기존 시스템|이전 데이터|마이그레이션|পুরনো সিস্টেম|पुराना सिस्टम|hệ thống cũ|dữ liệu cũ|sistem lama/i,
+    text: `Old (legacy) systems and past data: Yai does not need access to the old system, its supplier, an export or an API. Yai's agents can look at the old system's screens the way a person does and read the data straight off the screen, without touching the system itself or its settings. They can also keep typing new data back into the old system while it is still in use. So a factory can start Yai now and not worry about the old system at all; years of history come across this way. The setup is done together with the Texlink team, step by step, with the factory's own staff.`,
+  },
+  {
     id: "language",
     keys: /language|khmer|chinese|english|translate|vietnam|bangla|hindi|japan|korea|country|countries|region|ភាសា|ខ្មែរ|语言|中文|国家|言語|日本|언어|한국|ভাষা|বাংলা|भाषा|हिन्दी|ngôn ngữ|bahasa/i,
     text: `Languages: this website is in English, Khmer, Chinese, Japanese, Korean, Bengali and Hindi (flags at the top); this chat also speaks Vietnamese. The app itself works for mixed teams, with Khmer, English and Chinese first. Yai is built in Cambodia for ASEAN; the map on the site shows where it wants to go next: Bangladesh, Indonesia, India, Uzbekistan and Mexico.`,
