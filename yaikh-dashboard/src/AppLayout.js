@@ -1318,8 +1318,9 @@ const AppLayout = () => {
         )}
       </main>
 
-      {/* The one Yai chat (same as yaikh.com), on the demo home. Department pages have their own PA. */}
-      {isHome && <YaiChat lang={language} hidden={isYaiDataBotOpen || bigBrainOpen} />}
+      {/* The one Yai chat (same as yaikh.com), on every page (Gamini 2026-12-28). On the left where a department PA,
+          Big Brain or the Agent Collective has the right side. */}
+      <YaiChat lang={language} left={!isHome || isYaiDataBotOpen || bigBrainOpen} />
     </div>
   );
 };

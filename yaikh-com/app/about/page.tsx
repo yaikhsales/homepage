@@ -17,7 +17,6 @@
  * certificate JPGs/PNGs) so they stay in git rather than moving to
  * Drive/Mongo at this stage. */
 
-import { SiteChat } from "@/components/chat-bubble";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, FileText, X } from "lucide-react";
@@ -410,7 +409,6 @@ export default function CustomersPage() {
           <iframe src={selectedPdf} className="w-full max-w-5xl h-[90vh] bg-white" title="Document" />
         </div>
       )}
-      {!embedded && <SiteChat />}
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { LangProvider } from "@/app/i18n";
 import ChatBubble from "@/components/chat-bubble";
 
 /* The Yai chat on a page of its own. The demo (/experience) shows it in a frame, so the site and the demo have one
@@ -8,8 +7,6 @@ export const metadata: Metadata = { title: "Yai chat", robots: { index: false, f
 
 export default function YaiChatPage() {
   return (
-    <LangProvider>
-      <ChatBubble embed />
-    </LangProvider>
+    <ChatBubble embed />
   );
 }

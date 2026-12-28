@@ -507,7 +507,9 @@ type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (key: string) => string 
 const LangContext = createContext<Ctx>({ lang: "en", setLang: () => {}, t: (k) => D[k]?.[0] ?? k });
 
 export function LangProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Lang>("en");
+  const [lang, set] = useState<Lang>("en");
+  // The Yai chat lives above the pages (app/layout.tsx): a flag tells it too.
+  const setLang = (l: Lang) => { set(l); window.dispatchEvent(new CustomEvent("yai:lang", { detail: l })); };
   const idx = LANGS.indexOf(lang);
   const t = (key: string) => D[key]?.[idx] ?? D[key]?.[0] ?? key;
   return <LangContext.Provider value={{ lang, setLang, t }}>{children}</LangContext.Provider>;

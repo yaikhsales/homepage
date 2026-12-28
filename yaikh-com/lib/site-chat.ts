@@ -7,7 +7,7 @@ import "server-only";
 import { getDb } from "@/lib/mongo";
 import { askM4, langOf6, type AiMessage } from "@/lib/ai-host";
 import { CORE, TOPICS, AGENT_TOPICS, AGENT_LIST, PLACE_TOPIC, type Topic } from "@/lib/site-knowledge";
-import { AGENTS, CHAT_LANGS, PLANS, tr, type Block } from "@/lib/yai-catalog";
+import { AGENTS, CHAT_LANGS, PLANS, appHref, tr, type Block } from "@/lib/yai-catalog";
 
 export type Turn = { from: "user" | "yai"; text: string };
 export type ChatLang = "en" | "km" | "zh" | "ja" | "ko" | "bn" | "hi" | "vi" | "tl" | "ms";
@@ -152,7 +152,7 @@ export function pickTopics(turns: Turn[], place: string): Topic[] {
   const mine = turns.filter((t) => t.from === "user").map((t) => t.text);
   const last = mine[mine.length - 1] || "", prev = mine[mine.length - 2] || "";
   const count = (t: Topic, s: string) => (s.match(new RegExp(t.keys.source, "gi")) || []).length;
-  const scored = [...TOPICS, ...AGENT_TOPICS].map((t) => ({ t, s: count(t, last) * 4 + count(t, prev) + (PLACE_TOPIC[place] === t.id ? 1.5 : 0) }))
+  const scored = [...TOPICS, ...AGENT_TOPICS].map((t) => ({ t, s: count(t, last) * 4 + count(t, prev) + ((PLACE_TOPIC[place] ?? `agent:${agentAt(place)}`) === t.id ? 1.5 : 0) }))
     .filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3).map((x) => x.t);
   // Nothing matched: how a factory starts, and the demo. A short brief is answered faster.
   return scored.length ? scored : TOPICS.filter((t) => t.id === "layers" || t.id === "demo");
@@ -239,6 +239,35 @@ const REAL: Record<ChatLang, string> = {
   tl: "Hindi, Ai assistant ako ng Yai. Isang team ng mga inhinyero sa Phnom Penh ang gumagawa ng Yai, at maikokonekta kita sa kanila. Ano ang gusto mong malaman?",
   ms: "Bukan, saya pembantu Ai Yai. Yai dibina oleh pasukan jurutera di Phnom Penh, dan saya boleh hubungkan anda dengan mereka. Apa yang anda ingin tahu?",
 };
+/* ───────── where on the site or in the demo an answer belongs ───────── */
+export type Go = { href: string; label: string; /** asked for, so also when it is in the other app */ now?: boolean };
+const SHOW_Q = /\b(show|take|bring|lead|guide|open|go to|goto|see|view|visit|scroll|navigate|where can i (see|find))\b|បង្ហាញ|នាំ|បើក|ចង់មើល|带我|带路|打开|看看|想看|显示|去.{0,6}(页|页面)|在哪(里|儿)?.{0,3}看|見せ|見たい|開いて|案内|보여|열어|보고 싶|데려|দেখা|খুলুন|নিয়ে চল|दिखा|खोल|ले चल|cho (tôi|mình) xem|mở|đưa tôi|muốn xem|ipakita|buksan|tunjuk|buka/i;
+const SEE_OFFER = /(see|show|look|demo|walk you|open|take you|មើល|បង្ហាញ|看|演示|見|ご覧|デモ|보|데모|দেখ|ডেমো|देख|दिखा|डेमो|xem|demo)[^?？។]{0,140}[?？។]\s*$/iu;
+const DEMO: Go = { href: "/experience?cover=0", label: "demo" };
+const agentGo = (id: string): Go | undefined => {
+  const app = AGENTS.find((a) => a.id === id)?.apps.find(([, path]) => path);
+  return app ? { href: appHref(app[1]), label: `agent:${id}` } : undefined;
+};
+/** The page or section this message is about; nothing when it is only mentioned in passing. */
+function goFor(last: string, topics: Topic[], block: Block | undefined, aboutPrice: boolean): Go | undefined {
+  const show = SHOW_Q.test(last);
+  const hit = (g?: Go) => (g ? { ...g, ...(show ? { now: true } : {}) } : undefined);
+  if (aboutPrice) return hit({ href: "/#pricing", label: "pricing" });
+  if (block?.type === "agent") return hit(agentGo(block.id) ?? DEMO);
+  const about = topics.filter((t) => t.keys.test(last));
+  const top = about.find((t) => t.id !== "demo") ?? about[0]; // "show me the presentation" also matches the demo
+  if (top?.id === "meet") return hit({ href: "/experience?cover=1", label: "meet" });
+  if (top?.id === "apps") return hit({ href: "/experience?cover=0#devices", label: "devices" });
+  if (block?.type === "agents" || block?.type === "demo" || top?.link?.label === "demo") return hit(DEMO);
+  if (top?.id === "layers" && !show) return undefined; // "everything is on paper" is a problem, not a wish to see the page
+  return hit(top?.link);
+}
+/** The agent whose page is open in the demo. */
+const agentAt = (path: string) => {
+  const at = path.replace(/^\/experience\/dashboard\//, "");
+  return at === path ? "" : AGENTS.find((a) => a.apps.some(([, p]) => p && (at === p || at.startsWith(`${p}/`))))?.id ?? "";
+};
+
 /** "Yes" after Yai offered the team: open the form. */
 const YES = /^\W*(yes|yeah|yep|ok(ay)?|sure|please|go ahead|yes,? please|បាទ|ចាស|យល់ព្រម|បាន|好|好的|可以|行|是的|是|はい|お願いします|네|예|좋아요|হ্যাঁ|ঠিক আছে|हाँ|हां|ठीक है|vâng|có|được|đồng ý)[\s\S]{0,14}$/iu;
 const OFFER = /(telegram|our team|the team|to the team|ក្រុមការងារ|团队|チーム|팀|টিম|टीम|đội ngũ)[^?？។।]{0,90}[?？។।]?\s*$/iu;
@@ -253,19 +282,24 @@ const justAgent = (s: string) => (/\s/.test(s.trim()) ? s.trim().split(/\s+/).le
 
 export type ChatPlace = { path: string; section: string; siteLang: string };
 /** `quick`: only what needs no M4 (a ready answer, or the card that will go with the answer), so the panel can show it at once. */
-export async function answerVisitor(turns: Turn[], place: ChatPlace, quick = false): Promise<{ reply: string; link?: Topic["link"]; block?: Block; by: "m4" | "checked" | "slow" | "card" | "known" }> {
+export async function answerVisitor(turns: Turn[], place: ChatPlace, quick = false): Promise<{ reply: string; go?: Go; block?: Block; by: "m4" | "checked" | "slow" | "card" | "known" }> {
   const last = turns[turns.length - 1].text;
   const lang = chatLang(last, place.siteLang);
   const before = turns[turns.length - 2]?.from === "yai" ? turns[turns.length - 2].text : "";
   const first = turns.filter((t) => t.from === "user").length === 1;
   const ours = (CHAT_LANGS as readonly string[]).includes(lang); // the panel has the ready answers in these
   if (REAL_Q.test(last)) return { reply: REAL[lang], by: "checked" };
+  if (!first && YES.test(last) && !OFFER.test(before) && SEE_OFFER.test(before)) {
+    const mine = turns.filter((t) => t.from === "user");
+    return { reply: "This way.", go: { ...(agentGo(agentOf(before) || agentOf(mine[mine.length - 2]?.text ?? "")) ?? DEMO), now: true }, by: "known" };
+  }
   if (PERSON_Q.test(last) || MEET_Q.test(last) || (!first && YES.test(last) && OFFER.test(before))) return { reply: PERSON[lang] ?? PERSON.en, block: { type: "person" }, by: "known" };
   const dept = ours && before ? justAgent(last) : "";
   const known = agentCard(last) ?? (dept ? { type: "agent" as const, id: dept } : null) ?? (ours ? PLAIN.find(([re]) => re.test(last))?.[1] : null) ?? null;
   if (known) {
     const name = known.type === "agent" ? tr(AGENTS.find((a) => a.id === known.id)!.name, lang) : "";
-    return { reply: name ? AGENT_SAY[lang].replace("{x}", name) : AGENTS_SAY[lang], block: known, by: "known" };
+    const at = known.type === "products" ? { href: "/#product", label: "product" } : known.type === "partners" ? { href: "/#partners", label: "partners" } : goFor(last, [], known, false);
+    return { reply: name ? AGENT_SAY[lang].replace("{x}", name) : AGENTS_SAY[lang], block: known, go: at, by: "known" };
   }
   const where = place.path === "/" ? place.section : place.path;
   const topics = pickTopics(turns, where);
@@ -273,12 +307,19 @@ export async function answerVisitor(turns: Turn[], place: ChatPlace, quick = fal
   const aboutPrice = (TOPICS[0].keys.test(last) && !/portal|password|strateg|master plan|cut plan|audit plan|production plan/i.test(last)) || (!!n && headCount([turns[turns.length - 2] ?? turns[0], turns[turns.length - 1]]) === n && topics.some((t) => t.id === "pricing"));
   const plan = n ? planFor(n) : null;
   const block = cardFor(last, topics, plan, aboutPrice);
-  if (quick && !(HELLO_Q.test(last) && first)) return { reply: "", block, by: "card" };
+  const show = SHOW_Q.test(last) ? agentOf(last) : "";
+  const go = aboutPrice || !show ? goFor(last, topics, block, aboutPrice) : goFor(last, topics, { type: "agent", id: show }, false);
+  // "Take me to the partners", "open the machine page": they are taken there, no need to wait for the M4.
+  if (go?.now && !aboutPrice && last.length < 70) return { reply: "This way.", go, by: "known" };
+  if (quick && !(HELLO_Q.test(last) && first)) return { reply: "", block, go, by: "card" };
   const lf = topics.some((t) => t.id === "events" || t.id === "jobs") ? await liveFacts() : null;
   const facts = topics.map((t) => t.text + (lf && t.id === "events" ? ` ${lf.events}` : "") + (lf && t.id === "jobs" ? ` ${lf.jobs}` : "")).join("\n");
   if (HELLO_Q.test(last) && first) return { reply: HELLO[lang], by: "checked" };
   if (last.length < 40 && !n && PRICE_Q.test(last) && TOPICS.filter((t) => t.keys.test(last)).length <= 1)
-    return { reply: PRICE_LIST[lang], link: { href: "/#pricing", label: "pricing" }, block: { type: "prices" }, by: ours ? "known" : "checked" };
+    return { reply: PRICE_LIST[lang], go, block: { type: "prices" }, by: ours ? "known" : "checked" };
+
+  if (aboutPrice && plan && last.length < 60 && PRICE_Q.test(last) && TOPICS.filter((t) => t.keys.test(last)).length <= 1)
+    return { reply: PRICE_LINE[lang](plan), go, block: { type: "prices", plan: PLANS.find((p) => p.usd === plan.usd)?.id }, by: "checked" };
 
   // The fixed part comes first so the M4 can reuse it from one message to the next.
   const sys = `${RULES}
@@ -289,24 +330,22 @@ ${topics.some((t) => t.id.startsWith("agent:")) ? "" : AGENT_LIST}
 ${facts}
 
 TODAY: ${new Date().toISOString().slice(0, 10)}. An event whose first day has passed has already started.
-THE VISITOR IS NOW on ${place.path === "/" ? `the homepage${place.section ? `, looking at the "${place.section}" part` : ""}` : place.path}. "This", "here", "these", "they" and "who are they" mean what is shown there (its names are in the facts), not you.
+THE VISITOR IS NOW on ${place.path === "/" ? `the homepage${place.section ? `, looking at the "${place.section}" part` : ""}` : place.path.startsWith("/experience") ? `in the demo${agentAt(place.path) ? `, on a page of the ${AGENTS.find((a) => a.id === agentAt(place.path))!.name[0]} agent` : ""}` : place.path}.${go && !go.now && go.href.startsWith("/#") ? " The page is moving to the part your answer is about: speak as if they see it now." : ""} "This", "here", "these", "they" and "who are they" mean what is shown there (its names are in the facts), not you.
 ${block?.type === "prices" ? "The price table is shown under your reply: name only the plan that fits, no list.\n" : ""}LANGUAGE: reply only in ${LANG_NAME[lang]}. Keep names (Yai, Cloud Growth, Telegram) and $ prices as written.`;
   const messages: AiMessage[] = [
     { role: "system", content: sys },
     ...turns.slice(-7, -1).map((t) => ({ role: (t.from === "user" ? "user" : "assistant") as "user" | "assistant", content: t.text.slice(0, 320) })),
     { role: "user", content: last + (plan && !aboutPrice ? `\n\n[Note for you, not from the visitor: about ${n} people. Do not mention a plan or price now.]` : plan ? `\n\n[Note for you, not from the visitor: about ${n} people. The plan that fits is ${plan.name}, $${plan.usd.toLocaleString("en-US")} ${plan.once ? "one time" : "a year"}, for ${plan.range} users. Say this one.]` : "") },
   ];
-  // The partners, demo and screens cards carry their own links.
-  const link = block && ["demo", "agent", "apps", "partners", "products"].includes(block.type) ? undefined : topics.find((t) => t.link && t.keys.test(last))?.link;
   const a = await askM4(messages, 45000, lang, true);
   const [said, wish] = a ? a.text.split(/\[TEAM\]/i) : [""];
   // The form, with the visitor's request already written in it: they read it, change it and press Send themselves.
   if (wish !== undefined) return { reply: PERSON[lang] ?? PERSON.en, block: { type: "person", note: clean(wish).replace(/^[\s:：\-"“]+|["”\s]+$/g, "").slice(0, 300) }, by: "m4" };
   const reply = clean(said).slice(0, 900);
-  if (!reply) return aboutPrice ? { reply: plan ? PRICE_LINE[lang](plan) : PRICE_LIST[lang], link, block, by: "checked" } : { reply: SLOW[lang], block, by: "slow" };
+  if (!reply) return aboutPrice ? { reply: plan ? PRICE_LINE[lang](plan) : PRICE_LIST[lang], go, block, by: "checked" } : { reply: SLOW[lang], go, block, by: "slow" };
   if (!pricesOk(reply, n, aboutPrice)) {
     console.warn("[site-chat] price check replaced an answer");
-    return { reply: plan ? PRICE_LINE[lang](plan) : PRICE_LIST[lang], link: { href: "/#pricing", label: "pricing" }, block: { type: "prices", ...(plan ? { plan: PLANS.find((p) => p.usd === plan.usd)?.id } : {}) }, by: "checked" };
+    return { reply: plan ? PRICE_LINE[lang](plan) : PRICE_LIST[lang], go: { href: "/#pricing", label: "pricing" }, block: { type: "prices", ...(plan ? { plan: PLANS.find((p) => p.usd === plan.usd)?.id } : {}) }, by: "checked" };
   }
-  return { reply, link, block, by: "m4" };
+  return { reply, go, block, by: "m4" };
 }

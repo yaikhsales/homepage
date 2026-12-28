@@ -1,3 +1,4 @@
+import SiteChat from "@/components/site-chat";
 import type { Metadata } from "next";
 import { Inter, Allura, Fraunces } from "next/font/google";
 import "./globals.css";
@@ -98,6 +99,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
         />
         {children}
+        <SiteChat />
       </body>
     </html>
   );

@@ -1,4 +1,3 @@
-import { SiteChat } from "@/components/chat-bubble";
 import Link from "next/link";
 import { fetchAiFeed, SOURCES } from "@/lib/ai-feed";
 import PodcastPlayer from "./PodcastPlayer";
@@ -66,7 +65,6 @@ export default async function AiFeedPage() {
 
       {/* Floating podcast player */}
       <PodcastPlayer />
-      <SiteChat side="left" />
     </main>
   );
 }

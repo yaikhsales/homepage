@@ -1,7 +1,7 @@
 /* Same mark and panel as yaikh-com/app/globals.css (.yai-orb, .yai-launch, .yai-panel). */
 @property --yai-chat-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .yai-chat-button {
-  position: fixed; right: 20px; bottom: 20px; z-index: 50; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; isolation: isolate;
+  position: fixed; right: 20px; bottom: 20px; z-index: 230; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; isolation: isolate;
   display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s;
   background: conic-gradient(from var(--yai-chat-turn), #FFB36B, #FFF3DC 16%, #FFB36B 34%, #E85F10 56%, #FFD58A 78%, #FFB36B);
   animation: yai-chat-turn 7s linear infinite, yai-chat-halo 3.2s ease-in-out infinite;
@@ -19,9 +19,15 @@
   50% { box-shadow: 0 6px 20px rgba(4, 12, 32, 0.45), 0 0 34px 10px rgba(255, 150, 70, 0.75); }
 }
 .yai-chat-frame {
-  display: none; position: fixed; right: 20px; bottom: 20px; z-index: 70; width: 432px; height: min(688px, calc(100dvh - 104px));
+  display: none; position: fixed; right: 20px; bottom: 20px; z-index: 231; width: 464px; height: min(736px, calc(100dvh - 104px));
   border: 1px solid #E5EAF1; border-radius: 24px; background: #fff; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
 }
 .yai-chat-frame.is-open { display: block; }
-@media (max-width: 639px) { .yai-chat-frame { inset: 0; width: 100%; height: 100dvh; border: 0; border-radius: 0; } }
+.yai-chat-button.is-left { left: 16px; right: auto; bottom: 16px; width: 56px; height: 56px; }
+.yai-chat-frame.is-left { left: 16px; right: auto; }
+/* In front of the presentation too (ExperienceCover.css). */
+body:has(> .yai-cover) .yai-chat-button, body:has(> .yai-cover) .yai-chat-frame { z-index: 2147483001; left: auto; right: 20px; }
+@media (max-width: 639px) { .yai-chat-frame { inset: 0; width: 100%; height: 100dvh; border: 0; border-radius: 0; }
+  /* After Yai has moved the page: the lower part of the screen, so the page can be seen. */
+  .yai-chat-frame.is-sheet { inset: auto 0 0; height: 56dvh; border-radius: 24px 24px 0 0; } }
 @media (prefers-reduced-motion: reduce) { .yai-chat-button { animation: none; box-shadow: 0 0 26px 6px rgba(255, 150, 70, 0.6); } }

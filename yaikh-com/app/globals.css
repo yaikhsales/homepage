@@ -941,6 +941,9 @@ body { top: 0 !important; }
 .yai-dots i:nth-child(2) { animation-delay: 0.15s; }
 .yai-dots i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes yai-dot { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+/* The part of the page Yai has just brought into view. */
+.yai-here { animation: yai-here 2.4s ease-out; }
+@keyframes yai-here { 0%, 55% { box-shadow: inset 0 0 0 3px rgba(243, 112, 33, 0.9), inset 0 0 60px rgba(243, 112, 33, 0.35); } 100% { box-shadow: inset 0 0 0 3px rgba(243, 112, 33, 0), inset 0 0 60px rgba(243, 112, 33, 0); } }
 .yai-in { animation: yai-in 0.4s ease-out; }
 @keyframes yai-in { from { opacity: 0; transform: translateY(6px); } }
 .yai-shimmer { color: transparent; background: linear-gradient(90deg, #64748b 35%, #0A1F47 50%, #64748b 65%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; animation: yai-shimmer 1.8s linear infinite; }

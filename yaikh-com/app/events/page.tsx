@@ -7,7 +7,6 @@
  *
  * Shows our own events (origin "manual") dated today or later.
  */
-import { SiteChat } from "@/components/chat-bubble";
 import Link from "next/link";
 import { getDb } from "@/lib/mongo";
 import { backfillEventNumbers } from "@/lib/event-number";
@@ -101,7 +100,6 @@ export default async function EventsPage() {
           </Link>
         </div>
       </div>
-      <SiteChat />
     </main>
   );
 }

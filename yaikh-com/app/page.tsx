@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 import { LangProvider, useLang, type Lang } from "./i18n";
 import Footer from "@/components/site-footer";
 import MobileNav from "@/components/mobile-nav";
-import ContactChatBubble from "@/components/chat-bubble";
 import JoinYai from "@/components/join/JoinYai";
 
 /* yaikh.com home — modern, partner-review optimised single-page scroll.
@@ -64,7 +63,6 @@ export default function Home() {
         <CTA />
         <JoinYai />
         <Footer />
-        <ContactChatBubble />
       </main>
     </LangProvider>
   );

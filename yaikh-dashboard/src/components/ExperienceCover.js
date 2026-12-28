@@ -128,6 +128,11 @@ const OPEN_EVENT = "yai-cover-open";
 export function openCover() {
   window.dispatchEvent(new Event(OPEN_EVENT));
 }
+/* Yai takes the visitor somewhere behind the cover (YaiChat.js). */
+const CLOSE_EVENT = "yai-cover-close";
+export function closeCover() {
+  window.dispatchEvent(new Event(CLOSE_EVENT));
+}
 export function coverButtonLabel(language) {
   return (COPY[language] || COPY.en).cover;
 }
@@ -341,6 +346,12 @@ export default function ExperienceCover() {
     try { sessionStorage.setItem(SEEN_KEY, "1"); } catch { /* private window */ }
     setTimeout(() => { setVisible(false); setLeaving(false); }, 420);
   }, []);
+
+  useEffect(() => {
+    if (!visible) return undefined;
+    window.addEventListener(CLOSE_EVENT, close);
+    return () => window.removeEventListener(CLOSE_EVENT, close);
+  }, [visible, close]);
 
   /* Escape and the primary button: typing a point must not fire them. */
   const dismiss = useCallback(() => {
