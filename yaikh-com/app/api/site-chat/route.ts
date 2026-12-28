@@ -23,27 +23,28 @@ export async function POST(req: Request) {
   const path = /^\/[\w\-/]{0,90}$/.test(String(b?.path)) ? String(b.path) : "/";
   const section = /^[a-z]{0,20}$/.test(String(b?.section)) ? String(b.section) : "";
   const siteLang = /^(en|km|zh|ja|ko|bn|hi|vi)$/.test(String(b?.lang)) ? String(b.lang) : "en";
+  const cc = req.headers.get("cf-ipcountry") || "", country = /^[A-Z]{2}$/.test(cc) && cc !== "XX" ? cc : "";
   const last = turns[turns.length - 1].text;
   const lang = chatLang(last, siteLang);
 
   // { quick: true }: the card for this question, at once and without the M4 (the panel asks this alongside the answer).
   if (b?.quick === true) {
     if (!rateOk(req, "site-chat-quick", 40, 10 * 60e3)) return NextResponse.json({ ok: true });
-    const { block, go } = await answerVisitor(turns, { path, section, siteLang }, true);
+    const { block, go } = await answerVisitor(turns, { path, section, siteLang, country }, true);
     return NextResponse.json({ ok: true, block, go });
   }
 
   if (!rateOk(req, "site-chat", 25, 10 * 60e3)) return NextResponse.json({ ok: false, error: "limit" }, { status: 429 });
 
   // A first question many people ask (the suggestion buttons) is answered once, then kept 30 minutes.
-  const key = turns.filter((t) => t.from === "user").length === 1 && last.length < 120 ? `${lang}|${path}|${section}|${last.toLowerCase()}` : "";
+  const key = turns.filter((t) => t.from === "user").length === 1 && last.length < 120 ? `${lang}|${country}|${path}|${section}|${last.toLowerCase()}` : "";
   const hit = key ? seen.get(key) : undefined;
   if (hit && Date.now() - hit.at < 30 * 60e3) return NextResponse.json({ ok: true, ...hit.body });
 
   if (busy >= MAX_BUSY) return NextResponse.json({ ok: true, reply: slowReply(lang), slow: true });
   busy++;
   try {
-    const { reply, go, block, by } = await answerVisitor(turns, { path, section, siteLang });
+    const { reply, go, block, by } = await answerVisitor(turns, { path, section, siteLang, country });
     if (key && by === "m4") {
       if (seen.size > 300) seen.clear();
       seen.set(key, { at: Date.now(), body: { reply, go, block } });

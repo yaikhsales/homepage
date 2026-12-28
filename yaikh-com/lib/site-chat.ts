@@ -7,6 +7,7 @@ import "server-only";
 import { getDb } from "@/lib/mongo";
 import { askM4, langOf6, type AiMessage } from "@/lib/ai-host";
 import { CORE, TOPICS, AGENT_TOPICS, AGENT_LIST, PLACE_TOPIC, type Topic } from "@/lib/site-knowledge";
+import { hrCompare, hrCompareTopic, isHrCompare, isMovingData, saidCompare, systemsFor, VENDOR } from "@/lib/hr-compare";
 import { AGENTS, CHAT_LANGS, PLANS, appHref, tr, type Block } from "@/lib/yai-catalog";
 
 export type Turn = { from: "user" | "yai"; text: string };
@@ -280,7 +281,7 @@ const PLAIN: Array<[RegExp, Block]> = [
 /** Nothing but the name of a department ("HR", "质量"): an answer to "which department?". */
 const justAgent = (s: string) => (/\s/.test(s.trim()) ? s.trim().split(/\s+/).length <= 2 : s.trim().length <= (/[a-z]/i.test(s) ? 14 : /[\u1780-\u17FF\u0900-\u09FF]/.test(s) ? 12 : 4)) && !/[?？]/.test(s) ? agentOf(s) : "";
 
-export type ChatPlace = { path: string; section: string; siteLang: string };
+export type ChatPlace = { path: string; section: string; siteLang: string; /** two letters, from Cloudflare; "" when not known */ country?: string };
 /** `quick`: only what needs no M4 (a ready answer, or the card that will go with the answer), so the panel can show it at once. */
 export async function answerVisitor(turns: Turn[], place: ChatPlace, quick = false): Promise<{ reply: string; go?: Go; block?: Block; by: "m4" | "checked" | "slow" | "card" | "known" }> {
   const last = turns[turns.length - 1].text;
@@ -293,6 +294,11 @@ export async function answerVisitor(turns: Turn[], place: ChatPlace, quick = fal
     const mine = turns.filter((t) => t.from === "user");
     return { reply: "This way.", go: { ...(agentGo(agentOf(before) || agentOf(mine[mine.length - 2]?.text ?? "")) ?? DEMO), now: true }, by: "known" };
   }
+  // "What is the difference with our HR system?": first the systems they may know in their country, then the difference.
+  const asked = turns.filter((t) => t.from === "user").slice(0, -1).pop()?.text ?? "", onHr = agentAt(place.path) === "hr";
+  const compare = isHrCompare(last, asked, onHr), systems = systemsFor(turns.filter((t) => t.from === "user").map((t) => t.text).join(" "), place.country ?? "", lang);
+  const told = turns.some((t) => t.from === "yai" && saidCompare(t.text));
+  if (compare && !told) return { reply: hrCompare(lang, systems), go: onHr ? undefined : agentGo("hr"), by: "checked" };
   if (PERSON_Q.test(last) || MEET_Q.test(last) || (!first && YES.test(last) && OFFER.test(before))) return { reply: PERSON[lang] ?? PERSON.en, block: { type: "person" }, by: "known" };
   const dept = ours && before ? justAgent(last) : "";
   const known = agentCard(last) ?? (dept ? { type: "agent" as const, id: dept } : null) ?? (ours ? PLAIN.find(([re]) => re.test(last))?.[1] : null) ?? null;
@@ -302,13 +308,16 @@ export async function answerVisitor(turns: Turn[], place: ChatPlace, quick = fal
     return { reply: name ? AGENT_SAY[lang].replace("{x}", name) : AGENTS_SAY[lang], block: known, go: at, by: "known" };
   }
   const where = place.path === "/" ? place.section : place.path;
-  const topics = pickTopics(turns, where);
+  let topics = pickTopics(turns, where);
+  if (compare || VENDOR.test(last) || (told && turns.length < 8)) topics = [hrCompareTopic(systems), ...topics.filter((t) => t.id !== "legacy" || !compare).slice(0, 2)];
+  if (isMovingData(last)) topics = [TOPICS.find((t) => t.id === "legacy")!, ...topics.filter((t) => t.id !== "legacy").slice(0, 1)];
   const n = headCount(turns);
   const aboutPrice = (TOPICS[0].keys.test(last) && !/portal|password|strateg|master plan|cut plan|audit plan|production plan/i.test(last)) || (!!n && headCount([turns[turns.length - 2] ?? turns[0], turns[turns.length - 1]]) === n && topics.some((t) => t.id === "pricing"));
   const plan = n ? planFor(n) : null;
   const block = cardFor(last, topics, plan, aboutPrice);
   const show = SHOW_Q.test(last) ? agentOf(last) : "";
-  const go = aboutPrice || !show ? goFor(last, topics, block, aboutPrice) : goFor(last, topics, { type: "agent", id: show }, false);
+  // "Can we bring the data from our old system?" is a question, not "bring me there".
+  const go = isMovingData(last) && !aboutPrice ? undefined : aboutPrice || !show ? goFor(last, topics, block, aboutPrice) : goFor(last, topics, { type: "agent", id: show }, false);
   // "Take me to the partners", "open the machine page": they are taken there, no need to wait for the M4.
   if (go?.now && !aboutPrice && last.length < 70) return { reply: "This way.", go, by: "known" };
   if (quick && !(HELLO_Q.test(last) && first)) return { reply: "", block, go, by: "card" };
