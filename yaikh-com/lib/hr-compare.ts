@@ -20,15 +20,89 @@ const BY_LANG: Partial<Record<ChatLang, string>> = { km: "KH", vi: "VN" };
 export const systemsFor = (said: string, country: string, lang: ChatLang) =>
   SYSTEMS[NAMED.find(([re]) => re.test(said))?.[1] ?? (country || BY_LANG[lang] || "")] ?? [];
 
-const DIFF = /differen|\bvs\.?\b|versus|compar|better than|(big|any|no|what|real) change|same (as|thing)|what('s| is) new|(old|existing|current|traditional|normal|other) (hr |payroll )?(system|software|program)s?|why (yai|yhr|switch|change|should)|ខុសគ្នា|ខុសពី|ប្រៀបធៀប|ប្រព័ន្ធចាស់|区别|不同|不一样|对比|相比|旧系统|違い|違う|比較|차이|다른 점|비교|পার্থক্য|তুলনা|আলাদা|अंतर|फ़र्क|फर्क|तुलना|khác|so sánh|kaibahan|pagkakaiba|beza|banding/i;
+// People type fast: "diffrence", "difrent", "old and new systems" count too.
+const DIFF = /\bd[ie]f+\w*r\w*n\w*|\bold\b.{0,16}\bnew\b|\bnew\b.{0,16}\bold\b|\bvs\.?\b|versus|compar|better than|(big|any|no|what|real) change|same (as|thing)|what('s| is) new|(old|existing|current|traditional|normal|other) (\w+ )?(system|software|program)s?|why (yai|yhr|switch|change|should)|ខុសគ្នា|ខុសពី|ប្រៀបធៀប|ប្រព័ន្ធចាស់|区别|不同|不一样|对比|相比|旧系统|違い|違う|比較|차이|다른 점|비교|পার্থক্য|তুলনা|আলাদা|अंतर|फ़र्क|फर्क|तुलना|khác|so sánh|kaibahan|pagkakaiba|beza|banding/i;
+/** "It is almost the same as mine, why should I buy?" */
+const DOUBT = /\bsame\b|similar|nothing (\w+ )?(new|special|change)|\b(no|not|don'?t|cannot|can'?t)\b.{0,24}\b(new|change|changes|difference|different|special)\b|\bnot? need (it|this|that|yai|another|a new|to (buy|change|switch))\b|don'?t need (it|this|that|yai|another|a new|to (buy|change|switch))\b|why .{0,30}\b(buy|need|pay|switch|change|spend)\b|already (have|has|got|use|using)|ដូចគ្នា|ដូច.{0,10}ដែរ|គ្មានអ្វីថ្មី|មិនឃើញ.{0,14}(ខុស|ថ្មី)|ហេតុអ្វី.{0,24}(ទិញ|ត្រូវការ|ប្តូរ)|មាន.{0,16}រួចហើយ|差不多|一样(?!吗)|没(有)?(什么)?(新|区别|不同)|为什么.{0,10}(买|换|需要)|已经有|同じ|変わらない|なぜ.{0,12}(買|必要)|똑같|비슷|새로운 게 없|왜.{0,12}(사야|필요|바꿔)|একই|নতুন কিছু (নেই|না)|কেন.{0,16}কিন|एक जैसा|वही|कुछ नया नहीं|क्यों.{0,16}(खरीद|ज़रूरत)|giống|không có gì mới|tại sao.{0,16}(mua|cần|đổi)|pareho|walang bago|bakit.{0,16}(bibili|kailangan)|\bsama\b|tiada yang baru|kenapa.{0,16}(beli|perlu)/i;
 const HR = /\by?hr\b|human resource|payroll|attendance|face.?(scan|id)|recruit|ធនធានមនុស្ស|បុគ្គលិក|វត្តមាន|人事|人力|考勤|勤怠|인사|근태|এইচআর|হাজিরা|एचआर|हाज़िरी|nhân sự|chấm công/i;
 const MOVING_DATA = /\bdata\b|import|migrat|transfer|export|ទិន្នន័យ|数据|データ|데이터|ডেটা|डेटा|dữ liệu/i; // that is the "legacy" topic
 /** "Can we bring the data from our old HR system?" */
 export const isMovingData = (s: string) => MOVING_DATA.test(s) && /(old|existing|current|previous|legacy|past|other)\b.{0,24}(system|software|program|data)|(bring|move|import|migrat|transfer|load|copy)\w*.{0,30}\bdata|ប្រព័ន្ធចាស់|ទិន្នន័យចាស់|旧系统|历史数据|旧数据|導入|移行|기존|이전|পুরনো|पुरान|cũ\b|lama\b|luma/i.test(s);
 export const VENDOR = /checkin ?me|mihcm|better ?hr|zk ?teco|misa|base ?hrm|hr sheba|jibika|pihr|\bkeka\b|greythr|dingtalk|钉钉|yonyou|用友|kingdee|金蝶/i;
-export const isHrCompare = (last: string, before: string, onHrPage: boolean) => DIFF.test(last) && !MOVING_DATA.test(last) && (HR.test(last) || onHrPage || (HR.test(before) && last.length < 90));
+/** What this message is: a question about the difference, a doubt ("nothing new"), or neither. `talk`: HR was the subject just before. */
+export function hrTalk(last: string, talk: boolean, onHrPage: boolean): "compare" | "doubt" | "" {
+  if (isMovingData(last) || !(HR.test(last) || talk || onHrPage) || last.length > 240) return "";
+  return DOUBT.test(last) ? "doubt" : DIFF.test(last) ? "compare" : "";
+}
+export const aboutHr = (s: string) => HR.test(s);
 /** Already said in this conversation: the M4 goes on from there instead of repeating it. */
 export const saidCompare = (yai: string) => yai.includes("ZKTeco");
+
+/* The answer to a doubt: agree, then a test the visitor can hold against their own system. */
+const DOUBT_SAY: Record<ChatLang, string> = {
+  en: `Fair point. Records, leave and payslips look the same in every HR system. So test yours: if it already does these four, you do not need to buy.
+- **Unknown face on camera:** it warns security, not only scans at the gate.
+- **200 job applications:** it sorts them, and keeps the past ones ready to call back.
+- **Friday afternoon:** it shows who will be away on Monday, so you can balance the lines.
+- **Payday:** the salary bill is approved online and paid from the company bank account, with no Excel by email.
+The new part is who does this work: your HR team, or Yai. Which of the four does your team still do by hand?`,
+  km: `ត្រឹមត្រូវហើយ។ ឯកសារបុគ្គលិក ច្បាប់ឈប់សម្រាក និងប័ណ្ណប្រាក់ខែ មើលទៅដូចគ្នានៅគ្រប់ប្រព័ន្ធ HR។ ដូច្នេះសូមសាកល្បងប្រព័ន្ធរបស់អ្នក៖ បើវាធ្វើបួនចំណុចនេះរួចហើយ អ្នកមិនចាំបាច់ទិញទេ។
+- **មុខមិនស្គាល់នៅលើកាមេរ៉ា៖** វាជូនដំណឹងសន្តិសុខ មិនមែនត្រឹមតែស្កេននៅច្រកចូលទេ។
+- **ពាក្យសុំការងារ 200៖** វាតម្រៀបឱ្យ ហើយរក្សាទុកបេក្ខជនចាស់ៗ ដើម្បីហៅមកវិញ។
+- **រសៀលថ្ងៃសុក្រ៖** វាបង្ហាញថានរណានឹងអវត្តមាននៅថ្ងៃចន្ទ ដើម្បីរៀបចំខ្សែផលិតកម្មឱ្យមានតុល្យភាព។
+- **ថ្ងៃបើកប្រាក់ខែ៖** បញ្ជីប្រាក់ខែអនុម័តតាមអនឡាញ ហើយបើកពីគណនីធនាគារក្រុមហ៊ុន ដោយមិនផ្ញើ Excel តាមអ៊ីមែល។
+អ្វីដែលថ្មីគឺអ្នកណាធ្វើការងារនេះ៖ ក្រុម HR របស់អ្នក ឬ Yai។ ក្នុងបួនចំណុចនេះ ក្រុមរបស់អ្នកនៅធ្វើដោយដៃមួយណា?`,
+  zh: `您说得对。员工档案、请假和工资单，每套人事系统看起来都差不多。那就拿您的系统试一试：如果下面四件事它都已经能做，您就不需要买。
+- **摄像头看到陌生面孔：** 它会提醒保安，而不只是在门口刷脸。
+- **200 份求职申请：** 它自动整理，并保留以往的应聘者，随时可以再联系。
+- **周五下午：** 它告诉您周一谁不在，方便提前平衡产线。
+- **发薪日：** 工资单在线审批，从公司银行账户发放，不用再邮件传 Excel。
+真正新的是由谁来做这些事：您的人事团队，还是 Yai。这四件里，哪一件您的团队还在手工做？`,
+  ja: `おっしゃる通りです。従業員記録、休暇、給与明細は、どの人事システムでも似ています。では、いまのシステムで試してみてください。次の四つがもうできているなら、買う必要はありません。
+- **カメラに知らない顔：** 入口のスキャンだけでなく、警備に知らせる。
+- **200 件の応募：** 自動で整理し、過去の応募者にもまた声をかけられる。
+- **金曜の午後：** 月曜に誰がいないかが分かり、ラインを調整できる。
+- **給料日：** 給与をオンラインで承認し、会社の銀行口座から支払う。Excel のメールは不要。
+新しいのは、この仕事を誰がするかです。人事チームか、Yai か。四つのうち、いまも手作業なのはどれですか？`,
+  ko: `맞는 말씀입니다. 직원 기록, 휴가, 급여명세서는 어느 인사 시스템이나 비슷합니다. 그럼 지금 쓰시는 시스템을 시험해 보세요. 아래 네 가지를 이미 하고 있다면 사실 필요가 없습니다.
+- **카메라에 모르는 얼굴:** 출입구 스캔만이 아니라 보안 담당자에게 알려 줍니다.
+- **지원서 200장:** 알아서 정리하고, 지난 지원자도 남겨 두어 다시 연락할 수 있습니다.
+- **금요일 오후:** 월요일에 누가 없는지 보여 주어 라인을 미리 조정합니다.
+- **급여일:** 온라인으로 승인하고 회사 은행 계좌에서 지급합니다. Excel 메일은 없습니다.
+새로운 점은 이 일을 누가 하느냐입니다. 인사팀인지, Yai인지. 네 가지 중 아직 손으로 하는 일은 무엇인가요?`,
+  bn: `ঠিক বলেছেন। কর্মীর তথ্য, ছুটি আর পেস্লিপ সব HR সিস্টেমেই প্রায় একই রকম। তাহলে আপনারটা পরীক্ষা করুন: এই চারটি কাজ যদি আগেই করে, তবে কেনার দরকার নেই।
+- **ক্যামেরায় অচেনা মুখ:** শুধু গেটে স্ক্যান নয়, নিরাপত্তাকে জানায়।
+- **200টি চাকরির আবেদন:** সাজিয়ে দেয়, আর আগের প্রার্থীদের রেখে দেয় যাতে আবার ডাকা যায়।
+- **শুক্রবার বিকেল:** সোমবার কে থাকবে না তা দেখায়, যাতে লাইন ব্যালেন্স করা যায়।
+- **বেতনের দিন:** বেতনের বিল অনলাইনে অনুমোদন হয়ে কোম্পানির ব্যাংক অ্যাকাউন্ট থেকে যায়, Excel ইমেইল ছাড়াই।
+নতুন বিষয় হলো কাজটা কে করে: আপনার HR টিম, নাকি Yai। চারটির মধ্যে কোনটি এখনও হাতে করেন?`,
+  hi: `आपकी बात सही है। कर्मचारी रिकॉर्ड, छुट्टी और पेस्लिप हर HR सिस्टम में एक जैसे दिखते हैं। तो अपने सिस्टम को परखिए: अगर वह ये चार काम पहले से करता है, तो आपको खरीदने की ज़रूरत नहीं।
+- **कैमरे पर अनजान चेहरा:** सिर्फ़ गेट पर स्कैन नहीं, सुरक्षा को चेतावनी देता है।
+- **नौकरी के 200 आवेदन:** उन्हें छाँटता है, और पुराने उम्मीदवारों को रखता है ताकि फिर बुला सकें।
+- **शुक्रवार की दोपहर:** दिखाता है कि सोमवार को कौन नहीं आएगा, ताकि लाइन बैलेंस हो सके।
+- **वेतन का दिन:** सैलरी बिल ऑनलाइन मंज़ूर होता है और कंपनी के बैंक खाते से भुगतान होता है, Excel ईमेल के बिना।
+नई बात यह है कि यह काम कौन करता है: आपकी HR टीम, या Yai। इन चार में से कौन सा काम आपकी टीम अब भी हाथ से करती है?`,
+  vi: `Bạn nói đúng. Hồ sơ nhân viên, nghỉ phép và phiếu lương thì hệ thống nhân sự nào cũng giống nhau. Vậy hãy thử hệ thống của bạn: nếu nó đã làm được bốn việc này, bạn không cần mua.
+- **Khuôn mặt lạ trên camera:** báo cho bảo vệ, không chỉ quét ở cổng.
+- **200 hồ sơ xin việc:** tự sắp xếp, và giữ lại ứng viên cũ để gọi lại.
+- **Chiều thứ Sáu:** cho biết thứ Hai ai vắng, để bạn cân bằng chuyền.
+- **Ngày trả lương:** bảng lương duyệt trực tuyến và trả từ tài khoản ngân hàng công ty, không gửi Excel qua email.
+Điểm mới là ai làm những việc này: phòng nhân sự của bạn, hay Yai. Trong bốn việc, việc nào đội của bạn vẫn làm bằng tay?`,
+  tl: `Tama ka. Halos pare-pareho ang records, leave at payslip sa lahat ng HR system. Kaya subukan ang sa inyo: kung ginagawa na nito ang apat na ito, hindi ninyo kailangang bumili.
+- **Hindi kilalang mukha sa camera:** binabalaan ang security, hindi lang scan sa gate.
+- **200 aplikasyon:** inaayos nito, at itinatago ang mga dating aplikante para matawagan ulit.
+- **Biyernes ng hapon:** ipinapakita kung sino ang wala sa Lunes, para mabalanse ang mga linya.
+- **Araw ng sahod:** online ang pag-apruba at binabayaran mula sa bank account ng kumpanya, walang Excel sa email.
+Ang bago ay kung sino ang gumagawa nito: ang HR team ninyo, o si Yai. Alin sa apat ang mano-mano pa rin sa inyo?`,
+  ms: `Betul. Rekod pekerja, cuti dan slip gaji nampak sama dalam semua sistem HR. Jadi uji sistem anda: jika ia sudah buat empat perkara ini, anda tidak perlu membeli.
+- **Wajah tidak dikenali pada kamera:** ia memberi amaran kepada pengawal, bukan sekadar imbasan di pintu.
+- **200 permohonan kerja:** ia menyusunnya, dan menyimpan pemohon lama supaya boleh dihubungi semula.
+- **Petang Jumaat:** ia menunjukkan siapa yang tiada pada hari Isnin, supaya barisan pengeluaran boleh diimbangkan.
+- **Hari gaji:** bil gaji diluluskan dalam talian dan dibayar dari akaun bank syarikat, tanpa Excel melalui e-mel.
+Yang baharu ialah siapa yang membuat kerja ini: pasukan HR anda, atau Yai. Antara empat ini, yang mana masih dibuat secara manual?`,
+};
+export const hrDoubt = (lang: ChatLang) => DOUBT_SAY[lang];
+export const saidDoubt = (yai: string) => Object.values(DOUBT_SAY).some((t) => yai.startsWith(t.slice(0, 30)));
 
 const or = (xs: string[], sep: string, last: string) => (xs.length > 1 ? xs.slice(0, -1).join(sep) + last + xs[xs.length - 1] : xs[0]);
 type Say = { sep: string; or: string; known: string; none: string; rest: string };
@@ -130,8 +204,8 @@ export function hrCompare(lang: ChatLang, systems: string[]): string {
 }
 
 /** For the M4, when the talk goes on from there. */
-export const hrCompareTopic = (systems: string[]): Topic => ({
+export const hrCompareTopic = (systems: string[], told: boolean): Topic => ({
   id: "hr-compare", keys: DIFF,
   text: `Yai HR next to the HR systems a factory may already have${systems.length ? ` (sold in the visitor's country: ${systems.join(", ")}; also ZKTeco face machines and Excel)` : " (an HR program, a ZKTeco face machine, Excel)"}. Those usually record: a face or finger scan at one machine or phone, then reports. What Yai adds: (1) Ai vision on the factory's cameras: it knows the registered workers, a missed scan can be checked against the camera before it is approved, and security is warned about a face it does not know. (2) Hiring: the HR agent designs the job ad, posts it with an apply link for Facebook or Telegram, reads and sorts the applications; interviews and onboarding follow in the same place, and past applicants stay in a talent pool to be called back. (3) Leave on the phone: every worker asks for leave in the mobile app and the supervisor approves it in the system; the requests feed the reports, so management can estimate absence for the coming week and balance the lines before Monday. Sudden absence without notice can go down, as long as supervisors keep the discipline. (4) Payroll: attendance and leave flow into it, the salary bill is approved online, and pay goes out from the factory's business bank account; workers then have a clear pay record, which can help them get services from the bank (do not name a bank or promise a benefit). (5) Accountants and head office ask the HR agent for figures, analysis and budget instead of paperwork and Excel by email. (6) One factory that uses Yai grew from 1,000 to 3,000 workers with the same 4 people in HR (do not name it, say no more about it). A person at the factory always decides. In the demo, open YHR: AI Cam, Recruitment, Apply Leave, Payroll Approval.
-HOW TO GO ON: the visitor has already read the points above, so never list them again. If they name their system: say it can stay while they start, do not criticise it or claim to know what it lacks, then tell in one or two sentences what one normal morning looks like with Yai (who is away is known before work starts because leave was asked on the phone, a missed scan is checked on the camera, the salary bill waits for approval online), and ask ONE question about how they do one of these today. If they see no difference: agree honestly that records, leave and payslips look alike in every system, say the difference is who does the work, prove it with ONE of the points told as a small story, and ask ONE question. Statements first, then the question; never two choices in a question.`,
+${told ? `HOW TO GO ON: the visitor has already read the points above, so never list them again. If they name their system: say it can stay while they start, do not criticise it or claim to know what it lacks, then tell in one or two sentences what one normal morning looks like with Yai (who is away is known before work starts because leave was asked on the phone, a missed scan is checked on the camera, the salary bill waits for approval online), and ask ONE question about how they do one of these today. If they see no difference: agree honestly that records, leave and payslips look alike in every system, say the difference is who does the work, prove it with ONE of the points told as a small story, and ask ONE question. If they say their system already does all of this: be glad for them and honest that HR alone is then no reason to change; the difference left is that in Yai, HR sits in one system with production, quality, machines, compliance and accounting, so an absence on Monday is seen by the line plan and the payroll at once; ask which department still runs on paper or Excel. Never say Yai is not the right fit. Statements first, then the question; never two choices in a question.` : "Lead with what is new here, not with a list of modules: records, contracts and leave exist in every HR system."}`,
 });
