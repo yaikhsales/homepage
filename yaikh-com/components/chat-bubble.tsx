@@ -368,7 +368,7 @@ export default function ChatBubble({ side = "right", embed = false }: { side?: "
                 <button type="button" onClick={person} disabled={busy} className="inline-flex min-h-[38px] items-center rounded-full border border-slate-300 px-3.5 text-[13px] font-semibold text-yai-navy transition hover:border-yai-orange hover:text-yai-orange-dark disabled:opacity-50">{say("person")}</button>
                 {busy
                   ? <button type="button" onClick={stop} aria-label={say("stop")} title={say("stop")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-yai-navy text-white transition hover:bg-yai-blue"><Square size={14} fill="currentColor" /></button>
-                  : <button type="submit" disabled={!draft.trim()} aria-label={say("send")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-yai-orange text-white transition hover:bg-yai-orange-dark disabled:bg-slate-200 disabled:text-slate-400"><ArrowUp size={20} strokeWidth={2.5} /></button>}
+                  : <button type="submit" disabled={!draft.trim()} aria-label={say("send")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-yai-orange text-white transition shadow-[0_2px_8px_rgba(242,101,34,0.35)] hover:bg-yai-orange-dark disabled:opacity-60 disabled:shadow-none"><ArrowUp size={20} strokeWidth={2.5} /></button>}
               </div>
             </form>
             {!sheet && <p className="mt-2 text-center text-[12px] text-slate-500">{say("note")}</p>}
