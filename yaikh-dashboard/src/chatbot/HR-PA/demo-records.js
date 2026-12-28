@@ -186,7 +186,7 @@ function leaveOn(c) {
 }
 function leaveMonth(c) {
   const { s, P } = c; const { w } = P; const ym = c.month || ymOf(c.d);
-  const ok = mineIn(c, s.leave).filter((l) => l.status === "Approved" && (ymOf(l.from) === ym || ymOf(l.to) === ym));
+  const ok = mineIn(c, s.leave).filter((l) => l.status === "Approved" && leaveDaysIn(s, l, ym) > 0); // as the Report: a maternity leave over the whole month counts too
   const bal = active(s).filter((p) => inScope(c, p)).map((p) => ({ p, ...alOf(s, p.id) })).sort((a, b) => a.left - b.left);
   return out(`🌴 **${w("lvmon")} · ${ymName(ym)}${scope(c)}: ${ok.reduce((a, l) => a + leaveDaysIn(s, l, ym), 0)} ${w("days")}** · ${P.n(new Set(ok.map((l) => l.emp)).size)}\n${P.cut(ok.map((l) => `${P.at(person(s, l.emp))} · ${P.st(l.type)} · ${P.span(l.from, l.to)}`))}\n\n• ${w("lvwait")}: ${mineIn(c, wait(s.leave)).length}\n• ${w("al")} · ${w("left")}: ${bal.reduce((a, b) => a + b.left, 0)} ${w("days")} · ${w("low")}: ${bal.filter((b) => b.left <= 2).length}\n• ${w("lowest")}: ${bal.slice(0, 3).map((b) => `${b.p.name} ${b.left}`).join(" · ")}`, "manage-al-balance");
 }
