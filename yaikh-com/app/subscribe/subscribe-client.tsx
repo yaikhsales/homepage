@@ -293,6 +293,11 @@ export default function SubscribeClient({
     }
   };
 
+  useEffect(() => {
+    if (invoiceRequestState !== "sent") return;
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [invoiceRequestState]);
+
   // ABA just redirected back with ?paid — show a confirming screen while the
   // server-side check runs, so the subscription form never flashes.
   if (payState === "verifying") return <VerifyingPayment />;
