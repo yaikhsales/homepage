@@ -1,14 +1,14 @@
 /* /claude-exam — "Claude Certification Exam" in the top menu (Gamini, 2026-12-29).
  *
  * What the Claude certification exams are, and registering with Yai as the Claude partner. Facts come ONLY from
- * Anthropic's own announcement (SOURCE in exam-client.tsx, dated 23 July 2026, read 2026-12-29). Prices, pass marks and
- * question counts are left out on purpose: that page does not give them and other sites disagree. */
+ * Anthropic's own announcement and Pearson's exam page (SOURCE and PEARSON in exam-client.tsx, read 2026-12-29). Prices, pass marks and
+ * question counts are left out on purpose: those pages do not give them and other sites disagree. */
 import { LangProvider } from "../i18n";
 import ExamClient from "./exam-client";
 
 export const metadata = {
   title: "Claude Certification Exam",
-  description: "The four Claude certification exams by Anthropic: who each one is for, who can take them, and how to register with Yai.",
+  description: "The Claude certification exams by Anthropic in two paths, Architect and Developer: awareness, foundation, professional. Register with Yai. Free training for Cambodian citizens.",
 };
 
 export default function ClaudeExamPage() {

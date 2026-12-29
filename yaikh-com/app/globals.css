@@ -281,6 +281,12 @@
   .anim-ken-burns { animation: ken-burns 14s ease-in-out infinite; }
 
   /* Mesh gradient background — modern hero look */
+  /* One step of a path on /claude-exam: points down on a phone (steps are stacked), right from md up. */
+  .path-arrow { --tip: 26px; padding: 18px 20px calc(var(--tip) + 14px); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--tip)), 50% 100%, 0 calc(100% - var(--tip))); }
+  .path-arrow:focus-visible { outline: none; box-shadow: inset 0 0 0 4px #0A1F47; }
+  @media (min-width: 768px) {
+    .path-arrow { --tip: 44px; padding: 22px calc(var(--tip) + 8px) 22px 20px; clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%); }
+  }
   .mesh-hero {
     background-color: #0A1F47;
     background-image:
