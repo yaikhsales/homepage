@@ -1,0 +1,212 @@
+{
+"All order papers in one place": [
+"ឯកសារបញ្ជាទិញទាំងអស់នៅកន្លែងតែមួយ",
+"订单资料集中一处",
+"Mọi hồ sơ đơn hàng ở một nơi",
+"Lahat ng papeles ng order sa iisang lugar",
+"Semua dokumen pesanan di satu tempat"
+],
+"Agree the risks before bulk starts": [
+"ព្រមព្រៀងលើហានិភ័យ មុនចាប់ផ្ដើមផលិត",
+"大货前先确认风险",
+"Thống nhất rủi ro trước khi sản xuất",
+"Pagkasunduan ang mga panganib bago ang bulk",
+"Setujui risiko sebelum pengeluaran pukal"
+],
+"Cut panels against the pattern": [
+"ផ្ទៀងផ្ទាត់ផ្ទាំងកាត់ជាមួយគំរូ",
+"裁片与纸样对比",
+"So mảnh cắt với rập",
+"Ihambing ang ginupit na panel sa pattern",
+"Banding panel potong dengan pola"
+],
+"Approve the first cut before bulk": [
+"អនុម័តការកាត់ដំបូង មុនផលិតច្រើន",
+"大货前批准首件裁剪",
+"Duyệt lần cắt đầu trước khi cắt hàng loạt",
+"Aprubahan ang unang gupit bago ang bulk",
+"Luluskan potongan pertama sebelum pukal"
+],
+"Check shape, shade and number": [
+"ពិនិត្យរាង ពណ៌ និងលេខ",
+"检查形状、色差和编号",
+"Kiểm tra hình dạng, màu và số",
+"Suriin ang hugis, kulay at numero",
+"Periksa bentuk, warna dan nombor"
+],
+"Approve the first print or stitch": [
+"អនុម័តការបោះពុម្ព ឬប៉ាក់ដំបូង",
+"批准首件印花或绣花",
+"Duyệt bản in hoặc thêu đầu tiên",
+"Aprubahan ang unang print o burda",
+"Luluskan cetakan atau sulaman pertama"
+],
+"Check print colour and place": [
+"ពិនិត្យពណ៌ និងទីតាំងបោះពុម្ព",
+"检查印花颜色和位置",
+"Kiểm tra màu và vị trí in",
+"Suriin ang kulay at puwesto ng print",
+"Periksa warna dan kedudukan cetakan"
+],
+"Check stitches, front and back": [
+"ពិនិត្យថ្នេរប៉ាក់ ខាងមុខ និងខាងក្រោយ",
+"检查绣线正面和背面",
+"Kiểm tra mũi thêu mặt trước và sau",
+"Suriin ang tahi, harap at likod",
+"Periksa jahitan, depan dan belakang"
+],
+"QA decides on each decorated lot": [
+"QA សម្រេចលើឡូតិ៍បោះពុម្ព ឬប៉ាក់នីមួយៗ",
+"QA 判定每批印绣花",
+"QA quyết định từng lô in thêu",
+"QA ang nagpapasya sa bawat lote",
+"QA memutuskan setiap lot hiasan"
+],
+"Check the first pieces off the line": [
+"ពិនិត្យផលិតផលដំបូងចេញពីខ្សែ",
+"检查下线的首批成衣",
+"Kiểm tra các sản phẩm đầu chuyền",
+"Suriin ang unang piraso mula sa linya",
+"Periksa helaian pertama dari barisan"
+],
+"Every garment: pass or repair": [
+"សម្លៀកបំពាក់នីមួយៗ៖ ជាប់ ឬជួសជុល",
+"每件成衣：合格或返修",
+"Từng sản phẩm: đạt hoặc sửa",
+"Bawat damit: pasado o kukumpunihin",
+"Setiap pakaian: lulus atau baiki"
+],
+"Find where defects are made": [
+"រកកន្លែងដែលកើតកំហុស",
+"找出疵点产生的工序",
+"Tìm nơi phát sinh lỗi",
+"Hanapin kung saan nagmumula ang depekto",
+"Cari punca kecacatan"
+],
+"Walk line to line, catch issues early": [
+"ដើរពីខ្សែមួយទៅខ្សែមួយ រកបញ្ហាឱ្យបានមុន",
+"逐线巡查，及早发现",
+"Đi từng chuyền, phát hiện lỗi sớm",
+"Lumibot sa mga linya, maagang makita ang isyu",
+"Ronda setiap barisan, kesan isu awal"
+],
+"Only passed pieces go to finishing": [
+"មានតែផលិតផលជាប់ ទើបទៅផ្នែកបញ្ចប់",
+"只有合格品进入后整",
+"Chỉ hàng đạt mới sang hoàn thiện",
+"Pasado lang ang pupunta sa finishing",
+"Hanya yang lulus ke kemasan"
+],
+"QA audits 20 pieces from a line": [
+"QA សវនកម្ម ២០ ផលិតផលពីមួយខ្សែ",
+"QA 每线抽查 20 件",
+"QA kiểm 20 sản phẩm mỗi chuyền",
+"Sinusuri ng QA ang 20 piraso sa linya",
+"QA mengaudit 20 helai satu barisan"
+],
+"Check stains, trims, labels and size": [
+"ពិនិត្យស្នាមប្រឡាក់ គ្រឿងបន្សំ ស្លាក និងទំហំ",
+"检查污渍、辅料、标签和尺寸",
+"Kiểm tra vết bẩn, phụ liệu, nhãn, cỡ",
+"Suriin ang mantsa, trims, label at sukat",
+"Periksa kotoran, trim, label dan saiz"
+],
+"No scorch, no shine, good shape": [
+"គ្មានឆេះ គ្មានស្នាមរលោង រាងត្រឹមត្រូវ",
+"无烫焦、无极光、版型好",
+"Không cháy, không bóng, đúng dáng",
+"Walang sunog, walang kintab, tamang hugis",
+"Tiada hangus, tiada kilat, bentuk baik"
+],
+"Moisture at top, middle, bottom": [
+"សំណើមផ្នែកលើ កណ្ដាល និងក្រោម",
+"测上、中、下部湿度",
+"Độ ẩm ở trên, giữa, dưới",
+"Halumigmig sa itaas, gitna, ibaba",
+"Kelembapan atas, tengah, bawah"
+],
+"Audit garments away from the line": [
+"សវនកម្មសម្លៀកបំពាក់នៅក្រៅខ្សែ",
+"在产线外审核成衣",
+"Đánh giá hàng may ngoài chuyền",
+"I-audit ang damit sa labas ng linya",
+"Audit pakaian di luar barisan"
+],
+"Check sizes, barcode and carton": [
+"ពិនិត្យទំហំ បាកូដ និងកេស",
+"检查尺码、条码和纸箱",
+"Kiểm tra cỡ, mã vạch và thùng",
+"Suriin ang sukat, barcode at karton",
+"Periksa saiz, kod bar dan kotak"
+],
+"Finishing and packing, one audit": [
+"ការបញ្ចប់ និងការវេចខ្ចប់ ក្នុងសវនកម្មតែមួយ",
+"后整与包装一次审核",
+"Hoàn thiện và đóng gói, một lần đánh giá",
+"Finishing at packing sa iisang audit",
+"Kemasan dan pembungkusan, satu audit"
+],
+"Record the final check on a tablet": [
+"កត់ត្រាការពិនិត្យចុងក្រោយលើថេប្លេត",
+"用平板记录终检",
+"Ghi kết quả kiểm cuối trên máy tính bảng",
+"Itala ang huling suri sa tablet",
+"Rekod pemeriksaan akhir pada tablet"
+],
+"Find problems before the final": [
+"រកបញ្ហា មុនការត្រួតពិនិត្យចុងក្រោយ",
+"终检前先发现问题",
+"Tìm lỗi trước khi kiểm cuối",
+"Hanapin ang problema bago ang final",
+"Cari masalah sebelum pemeriksaan akhir"
+],
+"Decide: release or hold": [
+"សម្រេច៖ បញ្ចេញ ឬរក្សាទុក",
+"判定：放行或扣留",
+"Quyết định: xuất hoặc giữ lại",
+"Magpasya: ilabas o i-hold",
+"Putuskan: lepas atau tahan"
+],
+"The buyer's inspector signs off": [
+"អ្នកត្រួតពិនិត្យរបស់អ្នកទិញចុះហត្ថលេខា",
+"买家检验员签核",
+"Kiểm viên của khách hàng ký duyệt",
+"Pumipirma ang inspektor ng buyer",
+"Pemeriksa pembeli menandatangani"
+],
+"Follow the first output step by step": [
+"តាមដានផលិតផលដំបូង មួយជំហានម្ដងៗ",
+"逐步跟踪首件",
+"Theo dõi sản phẩm đầu từng bước",
+"Sundan ang unang output bawat hakbang",
+"Jejak keluaran pertama langkah demi langkah"
+],
+"All quality figures on one screen": [
+"តួលេខគុណភាពទាំងអស់លើអេក្រង់តែមួយ",
+"所有质量数据一屏看",
+"Mọi số liệu chất lượng trên một màn hình",
+"Lahat ng numero ng kalidad sa isang screen",
+"Semua angka kualiti pada satu skrin"
+],
+"Every inspection report, filed": [
+"របាយការណ៍ត្រួតពិនិត្យទាំងអស់ ត្រូវបានរក្សាទុក",
+"所有检验报告归档",
+"Mọi báo cáo kiểm tra đều được lưu",
+"Nakasalansan ang bawat ulat ng inspeksyon",
+"Semua laporan pemeriksaan difailkan"
+],
+"From complaint to fixed": [
+"ពីបណ្ដឹង រហូតដល់ដោះស្រាយរួច",
+"从投诉到解决",
+"Từ khiếu nại đến khắc phục",
+"Mula reklamo hanggang naayos",
+"Daripada aduan hingga selesai"
+],
+"Score every supplier": [
+"ដាក់ពិន្ទុអ្នកផ្គត់ផ្គង់នីមួយៗ",
+"为每家供应商评分",
+"Chấm điểm từng nhà cung cấp",
+"Bigyan ng marka ang bawat supplier",
+"Beri skor setiap pembekal"
+]
+}

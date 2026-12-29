@@ -1292,7 +1292,7 @@ const translations = {
     preProductionMeeting: "កិច្ចប្រជុំមុនផលិតកម្ម",
     firstOutputCutting: "លទ្ធផលដំបូងកាត់",
     firstOutputPrintingEmbroidery: "លទ្ធផលដំបូងបោះពុម្ពនិងប៉ាក់",
-    firstOutputSewing: "លទ្ធផលដំបូងកាត់",
+    firstOutputSewing: "លទ្ធផលដំបូងដេរ",
     qaCutting: "QA កាត់",
     qaPrintingEmbroidery: "QA បោះពុម្ពនិងប៉ាក់",
     qa20pcsAudit: "QA សវនកម្ម 20pcs",

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { MessageCircle, Video } from "lucide-react";
 import { IconRenderer } from "../components/IconRenderer";
-import YQMSProcessIcon from "../components/YQMSProcessIcon";
+import YQMSProcessIcon, { QC_LINES, STAGES } from "../components/YQMSProcessIcon";
 import { useTranslation } from "../translate/TranslationContext";
 import GeneralAIAgent from "../general-ag";
 import BotModules from "../chatbot/bot-modules";
@@ -471,6 +471,15 @@ const renderCard = (
           ? "gap-1.5"
           : "gap-0.5"
         : "gap-3";
+
+  // QC Work Space: picture of the job, name, and one line that says what the module does for the user (Gamini 2026-12-29)
+  if (isYQMSHubCard && card.action) return (
+    <button key={idx} type="button" onClick={() => navigate(card.action)} className="flex min-h-[181px] w-full max-w-[212px] flex-col rounded-xl bg-white p-2 pb-2.5 text-center shadow-lg transition duration-150 hover:-translate-y-0.5 hover:shadow-2xl focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-orange-400">
+      <YQMSProcessIcon title={card.title} wide />
+      <span data-qcname className="mt-2 block w-full break-words text-[13.5px] font-bold leading-[1.2] text-slate-900">{translateModuleTitle(card.title)}</span>
+      {QC_LINES[card.title] && <span className="mt-1 block w-full break-words text-[11.5px] font-medium leading-[1.25] text-slate-600">{QC_LINES[card.title]}</span>}
+    </button>
+  );
 
   return (
     <div key={idx} className="relative has-[>[data-yai-hide]]:hidden">
@@ -991,7 +1000,7 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
       <div
         className={`w-full max-w-[95vw] ${isGroupedStructure ? "mb-4" : "mb-8"} flex flex-col items-center gap-4`}
       >
-        <div className="w-full grid grid-cols-3 items-center gap-2 px-1">
+        <div className={`w-full grid grid-cols-3 items-center gap-2 px-1 ${(moduleId === "yqms" || moduleId === "yqms-workspace") && !isTrainingModule ? "hidden" : ""}`}>
           <div aria-hidden className="justify-self-start" />
           <div aria-hidden className="justify-self-center" />
           <div className="flex justify-end justify-self-end min-h-[40px] items-center">
@@ -1039,7 +1048,7 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
       ) : isGroupedStructure ? (
         // Grouped layout (for YQMS and FC) - Column layout (very compact, no big spaces)
         <div className="w-full max-w-[99vw] px-0.5">
-          <div className="flex gap-0 items-start overflow-x-auto" style={{ justifyContent: "safe center" }}>
+          <div className={`flex gap-0 items-start overflow-x-auto ${moduleId === "yqms" || moduleId === "yqms-workspace" ? "max-lg:flex-col max-lg:gap-6" : ""}`} style={{ justifyContent: "safe center" }}>
             {(cards.groups || []).map((group, groupIdx) => {
               // Determine if First Output (sub-modules in 2 columns) - only for YQMS
               const isFirstOutput =
@@ -1051,7 +1060,7 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
               // QC Work space: clear space between the tiles, down and across (Gamini 12-26)
               const isYqmsHub = moduleId === "yqms" || moduleId === "yqms-workspace";
               const columnWidth = isYqmsHub
-                ? "w-[calc(16.66%)] min-w-[188px]"
+                ? "w-[calc(16.66%)] min-w-[188px] max-lg:w-full"
                 : isFirstOutput
                 ? isProminentModule
                   ? "w-[calc(23%)] min-w-[340px]"
@@ -1067,7 +1076,8 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
                     className={`text-center ${isYqmsHub ? "mb-4" : isProminentModule ? "mb-3" : "mb-0.5"}`}
                   >
                     <h3
-                      className={`${isYqmsHub ? "text-[13px] px-1.5 py-1 whitespace-nowrap max-w-full" : isProminentModule ? "text-sm px-4 py-1.5 max-w-[94%]" : "text-sm px-3 py-1 max-w-[94%]"} font-bold text-white uppercase tracking-tight drop-shadow-lg leading-tight ${theme === "normal" ? "bg-slate-700/80" : "bg-slate-700/60"} backdrop-blur-sm rounded-full border border-slate-500/50 inline-block`}
+                      className={`${isYqmsHub ? "text-[13px] px-1.5 py-1 whitespace-nowrap max-w-full" : isProminentModule ? "text-sm px-4 py-1.5 max-w-[94%]" : "text-sm px-3 py-1 max-w-[94%]"} font-bold text-white uppercase tracking-tight drop-shadow-lg leading-tight ${isYqmsHub && STAGES[group.label] ? "" : theme === "normal" ? "bg-slate-700/80" : "bg-slate-700/60"} backdrop-blur-sm rounded-full border ${isYqmsHub ? "border-white/25" : "border-slate-500/50"} inline-block`}
+                      style={isYqmsHub && STAGES[group.label] ? { background: STAGES[group.label].d } : undefined}
                     >
                       {group.label}
                     </h3>
@@ -1077,7 +1087,9 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
                     className={
                       isFirstOutput
                         ? "grid grid-cols-2 gap-0.5 justify-items-center"
-                        : `flex flex-col ${isYqmsHub ? "gap-5" : "gap-0.5"} items-center`
+                        : isYqmsHub
+                          ? "flex flex-col items-center gap-4 px-2 max-lg:grid max-lg:grid-cols-2 max-lg:items-stretch max-lg:justify-items-center max-lg:gap-3 sm:max-lg:grid-cols-4"
+                          : "flex flex-col gap-0.5 items-center"
                     }
                   >
                     {group.cards.map((card, idx) => {
