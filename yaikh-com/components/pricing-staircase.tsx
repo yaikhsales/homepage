@@ -180,11 +180,12 @@ const SC_BEFORE: StaticStep[] = [
 ];
 
 const SC_AFTER: StaticStep[] = [
-  { step: "Step 5", stage: "Agentic", plan: "Agentic", sub: "After ~6 months",      price: "+ $5,000", usdAmount: 5000, per: "/ year · 10 agents + 35 mini",       h: 410, bg: "from-violet-200 to-violet-50", accent: "text-yai-blue",   icon: SC_ArtVision },
-  { step: "Step 6", stage: "Big Ai Brain", plan: "Big Ai Brain", sub: "Boss · after ~1 year", price: "+ $5,000", usdAmount: 5000, per: "/ year · talks across 5+ factories", h: 460, bg: "from-orange-200 to-orange-50", accent: "text-yai-orange", icon: SC_ArtUnmanned },
+  { step: "Step 5", stage: "Ai Vision Solutions", plan: "Ai Vision Solutions", sub: "After ~6 months",      price: "", usdAmount: 0, per: "", h: 410, bg: "from-violet-200 to-violet-50", accent: "text-yai-blue", icon: SC_ArtVision },
+  { step: "Step 6", stage: "Unmanned Systems", plan: "Unmanned Systems", sub: "Drones · patrol robots · after ~1 year", price: "", usdAmount: 0, per: "", h: 460, bg: "from-orange-200 to-orange-50", accent: "text-yai-orange", icon: SC_ArtUnmanned },
 ];
 
 function SC_Price({ s }: { s: StaticStep }) {
+  if (!s.price) return null;
   const prefix = s.price.startsWith("+") ? "+" : "";
   return (
     <div className="flex min-h-[88px] flex-col items-center justify-center rounded-b-xl border border-yai-border bg-white px-1.5 py-2.5 text-center">
@@ -195,7 +196,7 @@ function SC_Price({ s }: { s: StaticStep }) {
   );
 }
 
-function SC_StepCard({ s, mode, onContact, onBuy, chosen }: { s: StaticStep; mode: "buy" | "contact"; onContact?: () => void; onBuy?: (plan: string) => void; chosen?: boolean }) {
+function SC_StepCard({ s, mode, onContact, onBuy, chosen }: { s: StaticStep; mode: "buy" | "contact"; onContact?: () => void; onBuy?: (plan: string, options?: string[]) => void; chosen?: boolean }) {
   const content = (
     <>
       <div className={`flex-1 rounded-t-2xl border border-b-0 border-yai-border bg-gradient-to-b ${s.bg} flex flex-col items-center p-2 text-center`}>
@@ -228,7 +229,7 @@ type StepFourSelection = {
   operation: boolean;
 };
 
-function SC_ServerPillar({ selected, onSelect, onContact, onBuy }: { selected: boolean; onSelect: () => void; onContact: () => void; onBuy?: (plan: string) => void }) {
+function SC_ServerPillar({ selected, onSelect, onContact, onBuy, options }: { selected: boolean; onSelect: () => void; onContact: () => void; onBuy?: (plan: string, options?: string[]) => void; options: string[] }) {
   return (
     <div className="relative flex flex-col shrink-0 w-[132px]" style={{ height: 424 }}>
       <button type="button" onClick={onSelect} aria-pressed={selected} className={`flex-1 rounded-t-2xl border border-b-0 border-yai-border bg-gradient-to-b from-indigo-100 to-white flex flex-col items-center p-2 text-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-yai-orange ${selected ? "ring-2 ring-inset ring-yai-orange" : "hover:brightness-95"}`}>
@@ -243,7 +244,7 @@ function SC_ServerPillar({ selected, onSelect, onContact, onBuy }: { selected: b
         <div className="mt-0.5 text-[12px] font-semibold leading-tight text-slate-600">hardware</div>
       </div>
       <div className="mt-2">
-        <button type="button" onClick={selected ? (onBuy ? () => onBuy("Ai Server") : onContact) : onSelect} className={`w-full rounded-md px-1 py-2 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-sm ${selected ? "bg-yai-orange" : "bg-yai-blue"}`}>
+        <button type="button" onClick={selected ? (onBuy ? () => onBuy("Ai Server", options) : onContact) : onSelect} className={`w-full rounded-md px-1 py-2 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-sm ${selected ? "bg-yai-orange" : "bg-yai-blue"}`}>
           {selected ? (onBuy ? "Buy" : "Contact us") : "Select first"}
         </button>
       </div>
@@ -304,7 +305,7 @@ function SC_TwinPillar({
 }
 
 /** On the homepage "Buy" opens /subscribe. On /subscribe itself (`onBuy`) it picks the plan and goes on to the payment. */
-export default function PricingStaircase({ onBuy, chosen }: { onBuy?: (plan: string) => void; chosen?: string | null } = {}) {
+export default function PricingStaircase({ onBuy, onOptionsChange, chosen }: { onBuy?: (plan: string, options?: string[]) => void; onOptionsChange?: (plan: string, options: string[]) => void; chosen?: string | null } = {}) {
   const [stepFour, setStepFour] = useState<StepFourSelection>({ active: false, administrative: false, operation: false });
   const [contactInterest, setContactInterest] = useState<{ plan: string; options: string[] } | null>(null);
 
@@ -316,6 +317,16 @@ export default function PricingStaircase({ onBuy, chosen }: { onBuy?: (plan: str
     const options = [stepFour.administrative && "Admin Ai", stepFour.operation && "Operation Ai"].filter(Boolean) as string[];
     setContactInterest({ plan: "Ai Server", options });
   };
+
+  const toggleStepFourOption = (key: "administrative" | "operation") => {
+    setStepFour((current) => {
+      const next = { ...current, [key]: !current[key] };
+      onOptionsChange?.("Ai Server", [next.administrative && "Admin Ai", next.operation && "Operation Ai"].filter(Boolean) as string[]);
+      return next;
+    });
+  };
+
+  const stepFourOptions = [stepFour.administrative && "Admin Ai", stepFour.operation && "Operation Ai"].filter(Boolean) as string[];
 
   return (
     <>
@@ -335,7 +346,7 @@ export default function PricingStaircase({ onBuy, chosen }: { onBuy?: (plan: str
                 <div className="flex h-8 items-center justify-center text-white/80" aria-hidden="true">
                   {SC_IconAiMachine}
                 </div>
-                <SC_ServerPillar selected={stepFour.active} onSelect={selectStepFour} onContact={contactStepFour} onBuy={onBuy} />
+                <SC_ServerPillar selected={stepFour.active} onSelect={selectStepFour} onContact={contactStepFour} onBuy={onBuy} options={stepFourOptions} />
               </div>
               <SC_TwinPillar
                 title="Admin Ai"
@@ -346,7 +357,7 @@ export default function PricingStaircase({ onBuy, chosen }: { onBuy?: (plan: str
                 accent="text-yai-blue"
                 enabled={stepFour.active}
                 selected={stepFour.administrative}
-                onToggle={() => setStepFour((current) => ({ ...current, administrative: !current.administrative }))}
+                onToggle={() => toggleStepFourOption("administrative")}
               />
               <SC_TwinPillar
                 title="Operation Ai"
@@ -357,7 +368,7 @@ export default function PricingStaircase({ onBuy, chosen }: { onBuy?: (plan: str
                 accent="text-emerald-700"
                 enabled={stepFour.active}
                 selected={stepFour.operation}
-                onToggle={() => setStepFour((current) => ({ ...current, operation: !current.operation }))}
+                onToggle={() => toggleStepFourOption("operation")}
               />
               {SC_AFTER.map((s) => (
                 <SC_StepCard
@@ -376,7 +387,7 @@ export default function PricingStaircase({ onBuy, chosen }: { onBuy?: (plan: str
                 <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-white">Chaos → Digitalization</span>
               </div>
               <div style={{ width: 2 * 132 + 1 * 16 }} className="shrink-0 rounded-md bg-yai-orange/20 border border-yai-orange/50 py-2 text-center">
-                <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-yai-amber">Agentic → Big Ai Brain</span>
+                <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-yai-amber">Ai Vision → Unmanned Systems</span>
               </div>
             </div>
 

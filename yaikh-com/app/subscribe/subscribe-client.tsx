@@ -18,8 +18,8 @@ const PLANS = [
   { step: "Step 2", name: "Cloud · Growth",     users: "5 – 300 users",     price: "$750",    period: "/year",       accent: "from-blue-200 to-blue-100" },
   { step: "Step 3", name: "Cloud · Enterprise", users: "300 – 1,000 users", price: "$1,200",  period: "/year",       accent: "from-blue-300 to-blue-200" },
   { step: "Step 4", name: "Ai Server",          users: "Hardware · 1,000+ users", price: "$2,500", period: "one-time", accent: "from-indigo-200 to-indigo-100" },
-  { step: "Step 5", name: "Agentic",            users: "After ~6 months",   price: "+$5,000", period: "/year · 10 agents + 35 mini", accent: "from-purple-200 to-purple-100" },
-  { step: "Step 6", name: "Big Ai Brain",       users: "Boss · after ~1 year", price: "+$5,000", period: "/year · talks across 5+ factories", accent: "from-orange-200 to-orange-100" },
+  { step: "Step 5", name: "Ai Vision Solutions", users: "After ~6 months", price: "", period: "", accent: "from-purple-200 to-purple-100" },
+  { step: "Step 6", name: "Unmanned Systems", users: "Drones · patrol robots · after ~1 year", price: "", period: "", accent: "from-orange-200 to-orange-100" },
 ];
 
 const TERMS = [
@@ -69,6 +69,7 @@ export default function SubscribeClient({
   const [payState, setPayState] = useState<PayState>(initialPaidTran ? "verifying" : resultOnly ? "failed" : "idle");
   const [payMsg, setPayMsg] = useState(resultOnly && !initialPaidTran ? "Missing payment reference." : "");
   const [invoiceRequestState, setInvoiceRequestState] = useState<InvoiceRequestState>("idle");
+  const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [receipt, setReceipt] = useState<ReceiptState>(null);
   const [confirmedPayment, setConfirmedPayment] = useState<ConfirmedPayment>(null);
   const [toastDismissing, setToastDismissing] = useState(false);
@@ -120,6 +121,7 @@ export default function SubscribeClient({
       if (typeof d?.country === "string") setCountry(d.country);
       if (typeof d?.contactName === "string") setContactName(d.contactName);
       if (typeof d?.contactEmail === "string") setContactEmail(d.contactEmail);
+      if (Array.isArray(d?.selectedOptions)) setSelectedOptions(d.selectedOptions.filter((value: unknown): value is string => value === "Admin Ai" || value === "Operation Ai"));
       if (Array.isArray(d?.agreed) && d.agreed.length === TERMS.length) setAgreed(d.agreed);
     } catch { /* ignore malformed draft */ }
     setHydrated(true); // flips only after the restored state has committed
@@ -129,12 +131,19 @@ export default function SubscribeClient({
     if (payState === "paid" || invoiceRequestState === "sent") { sessionStorage.removeItem(DRAFT_KEY); return; }
     sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
       selectedPlan, companyName, country, contactName, contactEmail, agreed,
+      selectedOptions,
     }));
-  }, [hydrated, selectedPlan, companyName, country, contactName, contactEmail, agreed, payState, invoiceRequestState]);
+  }, [hydrated, selectedPlan, companyName, country, contactName, contactEmail, agreed, selectedOptions, payState, invoiceRequestState]);
 
   const plan = PLANS.find((p) => p.name === selectedPlan) || null;
   const isManualInvoicePlan = Boolean(plan && plan.name !== "Cloud · Starter");
-  const amount = plan ? parsePrice(plan.price) : 0;
+  const isQuotedPlan = Boolean(plan && !plan.price);
+  const optionAnnualAmount = plan?.name === "Ai Server"
+    ? selectedOptions.reduce((sum, option) => sum + (option === "Admin Ai" || option === "Administrative" ? 5000 : option === "Operation Ai" || option === "Operation" ? 10000 : 0), 0)
+    : 0;
+  const amount = plan ? parsePrice(plan.price) + optionAnnualAmount : 0;
+  const baseAmount = plan ? parsePrice(plan.price) : 0;
+  const annualOptionsKhrAmount = optionAnnualAmount * khrPerUsd;
   const khrAmount = amount * khrPerUsd;
   const vatKhrAmount = Math.round(khrAmount * 0.1);
   const totalKhrAmount = khrAmount + vatKhrAmount;
@@ -211,7 +220,7 @@ export default function SubscribeClient({
   };
 
   const validateSubscription = () => {
-    if (!plan || amount <= 0) { fail("Pick a plan above first.", "plans"); return false; }
+    if (!plan || (!isQuotedPlan && amount <= 0)) { fail("Pick a plan above first.", "plans"); return false; }
     if (!companyName.trim()) { fail("Enter your company name.", "company"); return false; }
     if (!contactName.trim()) { fail("Enter a primary contact name.", "company"); return false; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contactEmail.trim())) { fail("Enter a valid contact email.", "company"); return false; }
@@ -272,8 +281,7 @@ export default function SubscribeClient({
           companyName,
           country,
           contactName,
-          priceUsd: amount,
-          options: [],
+          options: selectedOptions,
         }),
       });
       const result = await response.json().catch(() => ({}));
@@ -367,8 +375,17 @@ export default function SubscribeClient({
 
       {/* The price ladder of the homepage; "Buy" picks the plan and goes on to the payment below. */}
       <div id="plans" className="max-w-[1340px] mx-auto px-6 mt-6 scroll-mt-24">
-        <PricingStaircase chosen={selectedPlan} onBuy={(name) => {
-          setSelectedPlan(name); setInvoiceRequestState("idle"); setPayState("idle"); setPayMsg("");
+        <PricingStaircase chosen={selectedPlan} onOptionsChange={(name, options) => {
+          if (name === "Ai Server" && selectedPlan === name && payState !== "opening" && payState !== "waiting") setSelectedOptions(options);
+        }} onBuy={(name, options = []) => {
+          if (payState === "opening" || payState === "waiting") {
+            setPayMsg("A payment is already opening or waiting. Let it finish before changing plan.");
+            document.getElementById("payment")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+          setSelectedPlan(name);
+          setSelectedOptions(name === "Ai Server" ? options : []);
+          setInvoiceRequestState("idle"); setPayState("idle"); setPayMsg("");
           document.getElementById("company")?.scrollIntoView({ behavior: "smooth", block: "start" });
         }} />
       </div>
@@ -379,7 +396,7 @@ export default function SubscribeClient({
           <p className="mb-5 inline-flex flex-wrap items-baseline gap-x-3 rounded-xl border border-yai-orange/60 bg-yai-orange/15 px-4 py-3 text-white">
             <span className="text-sm text-white/80">Your plan</span>
             <span className="text-lg font-bold">{plan.name}</span>
-            <span className="text-base font-semibold">{plan.price} {plan.period}</span>
+            <span className="text-base font-semibold">{isQuotedPlan ? "Price from our team" : `${plan.price} ${plan.period}`}</span>
             <a href="#plans" className="text-sm font-semibold underline hover:text-yai-orange">Change</a>
           </p>
         )}
@@ -407,28 +424,34 @@ export default function SubscribeClient({
         <div className={isManualInvoicePlan ? "grid gap-5 lg:grid-cols-2" : "max-w-md"}>
           <div className={`bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm text-yai-navy ${isManualInvoicePlan ? "order-2 lg:order-1" : ""}`}>
             <div className="pb-4 border-b border-gray-100">
-              <div className="flex items-center justify-between gap-3">
-                <div className="text-[11px] uppercase tracking-[0.14em] font-bold text-gray-400">Choose way to pay</div>
-                <AbaAcceptedMark muted={isManualInvoicePlan} />
-              </div>
+              <div className="text-[11px] uppercase tracking-[0.14em] font-bold text-gray-400">Choose way to pay</div>
               <div className="font-semibold text-yai-navy mt-0.5">
                 {plan ? (
                   <>
-                    <span>{plan.name} · {formatKhr(totalKhrAmount)}</span>
-                    <span className="mt-0.5 block text-[11px] font-normal text-yai-navy/55">
+                    <span>{plan.name} · {isQuotedPlan ? "Price from our team" : `${formatKhr(totalKhrAmount)} first-year total`}</span>
+                    {!isQuotedPlan && <span className="mt-0.5 block text-[11px] font-normal text-yai-navy/55">
                       {`${formatKhr(khrAmount)} + 10% VAT · fixed at ${khrPerUsd.toLocaleString()} KHR / USD`}
-                    </span>
+                    </span>}
+                    {plan.name === "Ai Server" && selectedOptions.length > 0 && (
+                      <span className="mt-1 block text-[11px] font-normal text-yai-navy/65">
+                        Hardware · $2,500 one-time · {selectedOptions.map((option) => `${option} · $${option === "Admin Ai" ? "5,000" : "10,000"}/year`).join(" · ")}
+                      </span>
+                    )}
                   </>
                 ) : "Select a plan above"}
               </div>
             </div>
             <div className="mt-4 space-y-3">
-              <div className="rounded-xl border border-yai-navy/10 bg-yai-navy/[0.03] p-3 text-[12px] text-yai-navy">
+              {!isQuotedPlan && <div className="rounded-xl border border-yai-navy/10 bg-yai-navy/[0.03] p-3 text-[12px] text-yai-navy">
                 <div className="font-semibold uppercase tracking-[0.12em] text-[10px] text-yai-navy/60">VAT receipt preview</div>
-                <div className="mt-2 flex justify-between"><span>Subscription subtotal</span><span>{formatKhr(khrAmount)}</span></div>
+                <div className="mt-2 flex justify-between"><span>{plan?.name === "Ai Server" ? "Hardware + first-year add-ons" : "Subscription subtotal"}</span><span>{formatKhr(khrAmount)}</span></div>
+                {plan?.name === "Ai Server" && optionAnnualAmount > 0 && <>
+                  <div className="mt-1 flex justify-between text-yai-navy/70"><span>Hardware · one-time</span><span>{formatKhr(baseAmount * khrPerUsd)}</span></div>
+                  <div className="mt-1 flex justify-between text-yai-navy/70"><span>Add-ons · annual</span><span>{formatKhr(annualOptionsKhrAmount)}</span></div>
+                </>}
                 <div className="mt-1 flex justify-between"><span>VAT (10%)</span><span>{formatKhr(vatKhrAmount)}</span></div>
-                <div className="mt-2 flex justify-between border-t border-yai-navy/10 pt-2 font-bold"><span>Total due</span><span>{formatKhr(totalKhrAmount)}</span></div>
-              </div>
+                <div className="mt-2 flex justify-between border-t border-yai-navy/10 pt-2 font-bold"><span>First-year total due</span><span>{formatKhr(totalKhrAmount)}</span></div>
+              </div>}
               <PayMethodRow
                 onClick={payWithAba}
                 disabled={busy || isManualInvoicePlan}
@@ -448,7 +471,12 @@ export default function SubscribeClient({
               <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-yai-orange">Sales invoice</div>
               <h3 className="mt-1 text-lg font-semibold">Request an invoice</h3>
               <p className="mt-2 text-sm leading-6 text-gray-600">Share the company details above. Our sales team will review them and send a manual invoice to your contact email.</p>
-              <p className="mt-3 rounded-xl bg-yai-orange/10 p-3 text-sm text-yai-navy"><strong>{plan?.name}</strong> · {plan?.price} {plan?.period}</p>
+              <p className="mt-3 rounded-xl bg-yai-orange/10 p-3 text-sm text-yai-navy">
+                <strong>{plan?.name}</strong> · {isQuotedPlan ? "Price from our team" : plan?.name === "Ai Server" ? "First-year total $" + amount.toLocaleString("en-US") : `${plan?.price} ${plan?.period}`}
+                {plan?.name === "Ai Server" && selectedOptions.length > 0 && (
+                  <span className="mt-1 block text-xs text-yai-navy/70">Hardware · $2,500 one-time · Annual add-ons · {optionAnnualAmount.toLocaleString("en-US")} USD/year<br />{selectedOptions.map((option) => `${option} · $${option === "Admin Ai" ? "5,000" : "10,000"}/year`).join(" · ")}</span>
+                )}
+              </p>
               <button type="button" onClick={submitInvoiceRequest} disabled={invoiceRequestState === "sending"} className="mt-5 w-full rounded-xl bg-yai-orange px-4 py-3 text-sm font-extrabold uppercase tracking-wider text-white transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60">
                 {invoiceRequestState === "sending" ? "Sending…" : "Request invoice"}
               </button>
@@ -716,18 +744,4 @@ function PayMethodRow({
 /* ABA KHQR mark — official SVG exported from ABA's Merchant Integration Guideline Figma. */
 function KhqrMark() {
   return <img src="/brand/aba-khqr.svg" alt="ABA KHQR" className="w-12 h-12 rounded-lg" />;
-}
-
-function AbaAcceptedMark({ muted }: { muted: boolean }) {
-  return (
-    <div
-      className={`flex shrink-0 items-center gap-1.5 ${muted ? "opacity-45" : ""}`}
-      aria-label={muted ? "ABA KHQR available only for Cloud · Starter" : "We accept ABA KHQR"}
-      title={muted ? "ABA KHQR is available only for Cloud · Starter" : "We accept ABA KHQR"}
-    >
-      <span className="text-[9px] font-extrabold tracking-[0.12em] text-gray-400">WE ACCEPT</span>
-      <img src="/brand/aba.svg" alt="ABA" className="h-4 w-7 rounded-[3px]" />
-      <img src="/brand/khqr.svg" alt="KHQR" className="h-4 w-7 rounded-[3px]" />
-    </div>
-  );
 }
