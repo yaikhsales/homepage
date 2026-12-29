@@ -8,10 +8,10 @@
 
 .yai-cover-head{display:flex;align-items:flex-start;gap:clamp(14px,1.8vw,26px);padding-right:0;position:relative;z-index:2}
 .yai-cover-mark{flex-shrink:0;width:calc(var(--s,1)*clamp(48px,min(7.4vw,11vh),112px));height:calc(var(--s,1)*clamp(48px,min(7.4vw,11vh),112px));border-radius:50%;object-fit:cover;box-shadow:0 0 44px #f3702166,0 10px 26px #0006}
-.yai-cover-title{margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.01em;line-height:1.1;font-size:calc(var(--s,1)*clamp(20px,min(2.95vw,5.4vh),52px))}
+.yai-cover-title{margin:0;font-family:"Khmer OS Battambang",Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.01em;line-height:1.1;font-size:calc(var(--s,1)*clamp(20px,min(2.95vw,5.4vh),52px))}
 .yai-cover-title em{font-style:italic;color:#f5d6a3}
 .yai-cover-title-km,.yai-cover-title-zh{margin:0;font-weight:700;line-height:1.45;color:#e7edfb;font-size:calc(var(--s,1)*clamp(13px,min(1.85vw,3vh),31px));overflow-wrap:anywhere}
-.yai-cover-title-km{font-family:"Khmer OS Battambang","Kantumruy Pro","Noto Sans Khmer",sans-serif}
+.yai-cover-title-km{font-family:"Khmer OS Battambang","Noto Sans Khmer",sans-serif}
 .yai-cover-site{margin:0;color:#fff;font-weight:700;letter-spacing:.02em;font-size:calc(var(--s,1)*clamp(14px,min(1.66vw,3vh),28px))}
 
 .yai-cover-body{flex:1 1 auto;min-height:0;position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr)}
@@ -78,7 +78,7 @@
 /* Small Khmer + Chinese line above each point's English text. */
 .yai-cover-point-label{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 .yai-cover-point-tr{display:flex;flex-wrap:wrap;column-gap:12px;row-gap:0;color:#c9d4eecc;font-weight:600;font-size:calc(var(--s,1)*clamp(10px,min(.85vw,1.65vh),15px));line-height:1.35}
-.yai-cover-point-km{font-family:"Khmer OS Battambang","Kantumruy Pro","Noto Sans Khmer",sans-serif}
+.yai-cover-point-km{font-family:"Khmer OS Battambang","Noto Sans Khmer",sans-serif}
 .yai-cover-slide-tr{display:flex;flex-wrap:wrap;column-gap:14px;color:#dbe3f5;font-weight:600;font-size:calc(var(--s,1)*clamp(11px,min(1.1vw,2vh),19px));line-height:1.35}
 /* Each point's row is as tall as its text (the 3-line point must not spill
    into its neighbours). Sizes above use min(vw, vh), so the cover fits wide

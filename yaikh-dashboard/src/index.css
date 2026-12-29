@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@100..700&family=Suwannaphum:wght@100;300;400;700;900&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -14,11 +12,14 @@
   }
 
   .font-khmer {
-    font-family: "Kantumruy Pro", "Suwannaphum", sans-serif !important;
+    font-family: "Khmer OS Battambang", Inter, "Noto Sans Khmer", sans-serif !important;
     line-height: 1.6;
     letter-spacing: 0.02em;
   }
 }
+
+/* Khmer has marks above and below the letters: boxes that cut their text need taller lines */
+html[lang="km"] :is(.leading-none, .leading-tight, .leading-snug):is(.truncate, .overflow-hidden, .line-clamp-1, .line-clamp-2, .break-words), html[lang="km"] .yai-pa-aware .truncate { line-height: 1.6; }
 
 /* PERFORMANCE HOTFIX: 
    Globally disable backdrop filters as they cause severe rendering lag 

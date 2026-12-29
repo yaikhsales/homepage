@@ -9,7 +9,7 @@ import { Icon } from "./ytmIcons";
 import { getYtm, placeEn } from "./ytmStore";
 import { SUB } from "./ytmSeed";
 
-export const KM = { fontFamily: "'Kantumruy Pro', 'Khmer OS Battambang', sans-serif" };
+export const KM = { fontFamily: "'Khmer OS Battambang', Inter, 'Noto Sans Khmer', sans-serif" };
 export const BASE = "/dashboard/ytm";
 /** "en" | "km" | "zh" — in Khmer the Khmer line becomes the main title. */
 export const LangCtx = createContext("en");

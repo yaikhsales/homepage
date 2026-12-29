@@ -7,8 +7,8 @@ import { NavCover, useScreenTop } from "../../components/ScreenTop";
 import { useCeI18n } from "./ceI18n";
 
 export const h = React.createElement;
-export const KM = { fontFamily: "'Kantumruy Pro', 'Khmer OS Battambang', sans-serif" };
-export const FONT = "Poppins, Inter, 'Kantumruy Pro', system-ui, sans-serif";
+export const KM = { fontFamily: "'Khmer OS Battambang', Inter, 'Noto Sans Khmer', sans-serif" };
+export const FONT = "'Khmer OS Battambang', Poppins, Inter, system-ui, sans-serif";
 
 // ---------------------------------------------------------------------------------------------------
 // page shell in the demo theme (like the YQMS / MRP hubs): dark navy page, white title (Khmer above),

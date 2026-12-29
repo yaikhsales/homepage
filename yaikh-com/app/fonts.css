@@ -130,8 +130,10 @@
   line-gap-override: 0.00%;
   size-adjust: 75.82%;
 }
+/* Khmer letters only, so it can stand first without touching the other scripts (Gamini 2026-12-29). See public/fonts/KHMER-OS-BATTAMBANG.txt */
+@font-face{font-family:"Khmer OS Battambang";src:url("/fonts/khmer-os-battambang.woff") format("woff");font-display:swap;size-adjust:93%;unicode-range:U+1780-17FF,U+19E0-19FF,U+200B-200D,U+25CC}
 :root {
-  --font-inter: "Yai Inter", "Yai Inter Fallback";
-  --font-fraunces: "Yai Fraunces", "Yai Fraunces Fallback";
+  --font-inter: "Khmer OS Battambang", "Yai Inter", "Yai Inter Fallback";
+  --font-fraunces: "Khmer OS Battambang", "Yai Fraunces", "Yai Fraunces Fallback";
   --font-allura: "Yai Allura", "Yai Allura Fallback";
 }

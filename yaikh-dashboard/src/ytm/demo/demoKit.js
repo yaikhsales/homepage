@@ -214,7 +214,7 @@ export function useSubLang() {
 }
 export function Subtitle({ step, lang }) {
   const t = (step && step.say && (step.say[lang] || step.say.en)) || "";
-  return <div data-no-i18n key={t} className="ytd-in rounded-xl bg-slate-900/90 text-white px-4 py-2.5 text-[14px] sm:text-[15px] leading-snug text-center" style={lang === "km" ? { fontFamily: "'Kantumruy Pro', 'Khmer OS Battambang', sans-serif" } : null}>{t}</div>;
+  return <div data-no-i18n key={t} className="ytd-in rounded-xl bg-slate-900/90 text-white px-4 py-2.5 text-[14px] sm:text-[15px] leading-snug text-center" style={lang === "km" ? { fontFamily: "'Khmer OS Battambang', Inter, 'Noto Sans Khmer', sans-serif" } : null}>{t}</div>;
 }
 /** Runs the steps: index, play/pause with each step's own length, and each step's action applied once going forward. */
 export function usePlayer(steps, apply) {

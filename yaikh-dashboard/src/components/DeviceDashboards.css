@@ -1,5 +1,5 @@
 /* Screens are drawn in em; 1em follows the screen's own width (cqw), so each board keeps its layout at any size. */
-.dd-screen{container-type:inline-size;position:relative;overflow:hidden;background:#0c1726;color:#e8eef8;text-align:left;font-family:Inter,system-ui,sans-serif}
+.dd-screen{container-type:inline-size;position:relative;overflow:hidden;background:#0c1726;color:#e8eef8;text-align:left;font-family:"Khmer OS Battambang",Inter,system-ui,sans-serif}
 .dd-screen>*{font-size:1.5cqw}.mac-screen>*{font-size:2cqw}
 .dd-screen b,.dd-screen strong{font-weight:750}
 .dd-head{display:flex;align-items:center;gap:.8em;padding:.75em 1.3em;background:#11243b}.dd-head img:not(.device-flag){width:2.5em;height:2.5em;border-radius:50%;object-fit:cover}.dd-head>b{font-size:1.35em;white-space:nowrap}.dd-head .tv-flags{margin-left:auto;gap:.55em}.dd-head .tv-flags button{width:2.1em;height:2.1em;font-size:1em}
