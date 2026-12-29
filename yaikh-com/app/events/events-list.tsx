@@ -3,6 +3,7 @@
 import Link from "next/link";
 import LangFlags from "@/components/lang-flags";
 import PhotoSlideshow from "@/components/event/PhotoSlideshow";
+import { TeamsIcon } from "@/components/event/TeamsIcon";
 import { formatDateRange, cateringItems } from "@/lib/event-format";
 import { useLang, type Lang } from "../i18n";
 import { PAGES } from "../i18n-pages";
@@ -32,6 +33,11 @@ function Details({ s, catering, next }: { s: SessionRow; catering: string[]; nex
     <>
       <p className="flex flex-wrap items-center gap-2 text-[13px] font-bold">
         <span className={`rounded-full px-3 py-1 ${s.mode === "online" ? "bg-sky-300 text-yai-navy" : "bg-amber-300 text-yai-navy"}`}>{t(s.mode === "online" ? "ev.online" : "ev.onsite")}</span>
+        {s.mode === "online" && s.place === "Teams" && <TeamsIcon className="h-9 w-9" />}
+        {s.mode === "onsite" && /\bCGTI\b/i.test(s.place) && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src="/cgti-icon.png" alt="CGTI" className="h-9 w-9 rounded-full" />
+        )}
         {next && <span className="rounded-full bg-yai-orange px-3 py-1 text-white">{t("ev.nextup")}</span>}
         {s.over && <span className="rounded-full border border-white/40 px-3 py-1 text-white/90">{t("ev.finished")}</span>}
       </p>

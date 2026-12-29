@@ -17,6 +17,7 @@ import { evT, evDayShort, type EvLang } from "./strings";
 import { AttendanceCard } from "./AttendanceCard";
 import { dayIsOver, sessionPlatform } from "@/lib/event-sessions";
 import type { EventViewData } from "./EventView";
+import { TeamsIcon } from "./TeamsIcon";
 
 const FIELD =
   "w-full min-w-0 rounded-lg border border-white bg-white px-3 py-2.5 text-[15px] text-yai-blue-deep " +
@@ -283,16 +284,5 @@ export function RegisterForm({ ev, days, lang = "en" }: { ev: EventViewData; day
         document.body
       )}
     </form>
-  );
-}
-
-function TeamsIcon() {
-  return (
-    <svg viewBox="0 0 20 20" className="h-7 w-7" aria-hidden="true">
-      <rect x="1" y="3" width="13" height="14" rx="2.5" fill="#5059C9" />
-      <circle cx="16" cy="6" r="2.5" fill="#7B83EB" />
-      <rect x="12" y="9" width="7" height="7" rx="2" fill="#7B83EB" />
-      <path d="M4.5 7h6v1.6H8.4V14H6.6V8.6H4.5z" fill="#fff" />
-    </svg>
   );
 }
