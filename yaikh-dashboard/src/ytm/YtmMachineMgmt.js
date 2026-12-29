@@ -2,35 +2,39 @@
 // Same look as the FC hub: numbered pill headers over columns of big picture tiles, on the navy page.
 //   1 Mechanic (Machine layout · Machine request) · 2 Repair Machine · 3 Routine Maintenance ·
 //   4 Needle Control · Spare Parts · 5 Purchase · 6 System Admin
-// Machine request, Needle Control, Spare Parts and Purchase are new pages; the others open the YTM pages that
+// Machine request is here; Needle Control, Spare Parts and Purchase are in YtmInventory.js; the others open the YTM pages that
 // already do that job. All data is fake and lives in this browser with the rest of the YTM demo (state.mm).
-import React, { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { PRICE, stockPlan } from "./ytmSuggest";
+import { ITEM, CLOSED, openBook, fitsMachine } from "./ytmStock";
 import { MachinePlanView, resetPlan } from "./YtmMachinePlan";
-import { Wrench, ShoppingCart, Plus, AlertTriangle, ArrowRight } from "lucide-react";
-import { useYtm, act, getYtm, moveMachine, openRepairs, pmState, nextPm, mins, slotsOf, ME, today0 } from "./ytmStore";
-import { SUB, SUBTYPES, PROB, MECHANICS, REPORTERS, SUPPLIERS, BUILDINGS, blocksOf, dayKey } from "./ytmSeed";
+import { Plus, ArrowRight } from "lucide-react";
+import { useYtm, act, getYtm, moveMachine, openRepairs, pmState, slotsOf, ME, today0 } from "./ytmStore";
+import { SUB, MECHANICS, REPORTERS, SUPPLIERS, BUILDINGS, blocksOf, dayKey } from "./ytmSeed";
 import { Icon } from "./ytmIcons";
-import { Page, Card, Mono, Btn, Field, Input, Sel, Modal, Kv, Stat, DataTable, useToast, BASE, fmtT, fmtD, KM } from "./ytmUi";
+import { Page, Card, Mono, Btn, Field, Input, Sel, Modal, Kv, DataTable, useToast, BASE, fmtT, fmtD, KM } from "./ytmUi";
 
 // ---------- demo data (seeded once per day with the rest of YTM) ----------
-const NEEDLES = [
-  ["ND-DB11", "DBx1 #11", "Lockstitch — light fabric", 420, 150], ["ND-DB14", "DBx1 #14", "Lockstitch — medium fabric", 360, 150],
-  ["ND-DB16", "DBx1 #16", "Lockstitch — denim / heavy", 140, 80], ["ND-DC11", "DCx27 #11", "Overlock — knit", 300, 120],
-  ["ND-DC14", "DCx27 #14", "Overlock — woven", 95, 120], ["ND-UY11", "UYx128GAS #11", "Flat-seamer / coverstitch", 260, 100],
-  ["ND-TV14", "TVx7 #14", "Multi-needle waistband", 60, 40], ["ND-DP16", "DPx5 #16", "Bartack / button", 75, 40],
+// Opening stock, min and max of the needles and of the parts kept in WH-01 come from its bins (ytmStock.js).
+export const NEEDLES = [
+  ["ND-DB11", "DBx1 #11", "Lockstitch — light fabric", 20], ["ND-DB14", "DBx1 #14", "Lockstitch — medium fabric", 75],
+  ["ND-DB16", "DBx1 #16", "Lockstitch — denim / heavy", 40], ["ND-DC11", "DCx27 #11", "Overlock — knit", 48],
+  ["ND-DC14", "DCx27 #14", "Overlock — woven", 38], ["ND-UY11", "UYx128GAS #11", "Flat-seamer / coverstitch", 260],
+  ["ND-TV14", "TVx7 #14", "Multi-needle waistband", 60], ["ND-DP16", "DPx5 #16", "Bartack / button", 0],
 ];
-const PARTS = [
-  ["SP-001", "Hook (rotating) — lockstitch", "SG", "A1-01", 14, 10, 40, "pc", 18], ["SP-002", "Bobbin case", "SG", "A1-02", 32, 20, 80, "pc", 4.5],
-  ["SP-003", "Bobbin (aluminium)", "SG", "A1-03", 260, 200, 800, "pc", 0.3], ["SP-004", "Presser foot — standard", "SG", "A1-04", 18, 15, 50, "pc", 3.2],
-  ["SP-005", "Needle plate", "SG", "A2-01", 6, 8, 30, "pc", 7.5], ["SP-006", "Feed dog", "SG", "A2-02", 11, 8, 30, "pc", 6],
-  ["SP-007", "Looper — overlock", "OT", "A2-03", 4, 6, 20, "pc", 22], ["SP-008", "Upper knife — overlock", "OT", "A2-04", 9, 6, 24, "pc", 9],
-  ["SP-009", "Lower knife — overlock", "OT", "A3-01", 12, 6, 24, "pc", 8], ["SP-010", "Tension spring", "SG", "A3-02", 70, 40, 150, "pc", 0.6],
-  ["SP-011", "Thread take-up lever", "SG", "A3-03", 5, 5, 20, "pc", 12], ["SP-012", "Servo motor control box", "SG", "A3-04", 2, 2, 6, "pc", 95],
-  ["SP-013", "V-belt M-type", "CG", "A4-01", 15, 10, 40, "pc", 2.8], ["SP-014", "Oil seal kit", "SG", "A4-02", 3, 10, 40, "set", 5.5],
-  ["SP-015", "Sewing machine oil 1L", "ALL", "A4-03", 24, 20, 60, "btl", 4], ["SP-016", "Cutter blade 8\" (straight knife)", "CG", "A4-04", 7, 5, 20, "pc", 11],
+export const PARTS = [
+  ["SP-001", "Hook (rotating) — lockstitch", "SG", 14, "pc", 18], ["SP-002", "Bobbin case", "SG", 32, "pc", 4.5],
+  ["SP-003", "Bobbin (aluminium)", "SG", 260, "pc", 0.3], ["SP-004", "Presser foot — standard", "SG", 18, "pc", 3.2],
+  ["SP-005", "Needle plate", "SG", 6, "pc", 7.5], ["SP-006", "Feed dog", "SG", 3, "pc", 6],
+  ["SP-007", "Looper — overlock", "OT", 4, "pc", 22], ["SP-008", "Upper knife — overlock", "OT", 0, "pc", 9],
+  ["SP-009", "Lower knife — overlock", "OT", 12, "pc", 8], ["SP-010", "Tension spring", "SG", 70, "pc", 0.6],
+  ["SP-011", "Thread take-up lever", "SG", 5, "pc", 12], ["SP-012", "Servo motor control box", "SG", 2, "pc", 95],
+  ["SP-013", "V-belt M-type", "CG", 15, "pc", 2.8], ["SP-014", "Oil seal kit", "SG", 3, "set", 5.5],
+  ["SP-015", "Sewing machine oil 1L", "ALL", 24, "btl", 4], ["SP-016", "Cutter blade 8\" (straight knife)", "CG", 7, "pc", 11],
 ];
+export const needleRows = () => NEEDLES.map(([code, name, use, qty]) => ({ code, name, use, qty, min: ITEM[code].min, max: ITEM[code].max }));
+export const partRows = () => PARTS.map(([code, name, fits, qty, unit, price]) => ({ code, name, fits, bin: "", qty, min: ITEM[code].min, max: ITEM[code].max, unit, price }));
 const MECH = MECHANICS.filter((m) => m.role === "Mechanic");
 const NC = ["Sok Dalin (Needle Controller A)", "Ry Sopheap (Needle Controller B)", "Ham Sreyneth (Needle Controller C)"];
 const SEW = BUILDINGS.filter((b) => ["A", "B", "C"].includes(b.id));
@@ -47,23 +51,18 @@ function seedMM(s) {
     const wh = s.machines.filter((m) => m.sub === sub && m.building === "WH")[i] || null;
     return { id: "MR-" + String(i + 1).padStart(4, "0"), sub, qty: 1, building: b.id, line, station: "R" + String(3 + i * 4).padStart(2, "0"), reason: pick(["New style needs it", "Replace machine under repair", "Line balancing", "Extra operator added"]), by: REPORTERS[(i * 3) % REPORTERS.length].name, at: t0 + (8 * H) - (i * 5 * H), need: t0 + ((i % 3) + (status === "Done" ? 0 : 1)) * D, doneAt: status === "Done" && i === 5 ? t0 + 9 * H : null, status, mechanic: mech, machine: ["Moved", "Done"].includes(status) && wh ? wh.no : "" };
   });
-  const needleStock = NEEDLES.map(([code, name, use, qty, min]) => ({ code, name, use, qty, min }));
+  const needleStock = needleRows();
   const issues = []; let n = 0;
   for (let d = 0; d < 3; d += 1) for (let k = 0; k < (d === 0 ? 14 : 18); k += 1) {
     n += 1; const b = pick(SEW); const line = pick(b.lines); const nd = pick(NEEDLES);
     const ret = R(); const old = k % 4 === 0 ? "None (first issue)" : ret < 0.75 ? "Blunt — whole needle" : ret < 0.97 ? "Broken — all pieces found" : "Broken — piece missing";
     issues.push({ id: "NI-" + String(n).padStart(4, "0"), at: t0 - d * D + (7.5 + k * 0.55) * H, building: b.id, line, station: "R" + String(1 + Math.floor(R() * 34)).padStart(2, "0"), operator: pick(REPORTERS).name, needle: nd[1], kind: k % 4 === 0 ? "New issue" : "Exchange", old, status: old === "Broken — piece missing" ? "Quarantine" : "OK", by: NC[d % 3] });
   }
-  const spares = PARTS.map(([code, name, fits, bin, qty, min, max, unit, price]) => ({ code, name, fits, bin, qty, min, max, unit, price }));
+  const spares = partRows();
   const open = s.repairs.filter((r) => r.status !== "Completed").concat(s.repairs.filter((r) => r.status === "Completed").slice(-6));
-  const spareOut = open.slice(0, 9).map((r, i) => { const p = PARTS[(i * 5) % PARTS.length]; return { id: "SI-" + String(i + 1).padStart(4, "0"), at: (r.arrivedAt || r.reportedAt) + 9 * 60000, code: p[0], name: p[1], qty: 1, ticket: r.id, machine: r.machine, by: r.mechanic || MECH[i % MECH.length].name }; });
-  const prs = [
-    { id: "PR-0101", at: t0 - 6 * D, kind: "Spare part", supplier: SUPPLIERS[0].name, items: [{ code: "SP-007", name: PARTS[6][1], qty: 12, price: 22 }, { code: "SP-014", name: PARTS[13][1], qty: 30, price: 5.5 }], status: "Received", po: "PO-0101", by: MECHANICS[0].name },
-    { id: "PR-0102", at: t0 - 3 * D, kind: "Needle", supplier: SUPPLIERS[2].name, items: [{ code: "ND-DC14", name: "DCx27 #14", qty: 500, price: 0.18 }], status: "PO Issued", po: "PO-0102", by: NC[0] },
-    { id: "PR-0103", at: t0 - 1 * D, kind: "Spare part", supplier: SUPPLIERS[1].name, items: [{ code: "SP-005", name: PARTS[4][1], qty: 20, price: 7.5 }], status: "Approved", po: "", by: MECHANICS[1].name },
-    { id: "PR-0104", at: t0 + 2 * H, kind: "Spare part", supplier: SUPPLIERS[0].name, items: [{ code: "SP-011", name: PARTS[10][1], qty: 10, price: 12 }], status: "PR Raised", po: "", by: MECHANICS[2].name },
-  ];
-  return { mreqs, needleStock, issues, spares, spareOut, prs };
+  // each part is one that fits the machine on its ticket
+  const spareOut = open.map((r, i) => { const m = s.machines.find((x) => x.no === r.machine); const fit = m ? PARTS.filter((p) => fitsMachine(p[0], m)) : []; const p = fit[(i * 5) % (fit.length || 1)]; return p && { id: "SI-" + String(i + 1).padStart(4, "0"), at: (r.arrivedAt || r.reportedAt) + 9 * 60000, code: p[0], name: p[1], qty: 1, ticket: r.id, machine: r.machine, by: r.mechanic || MECH[i % MECH.length].name }; }).filter(Boolean).slice(0, 9);
+  return { mreqs, needleStock, issues, spares, spareOut, prs: [] };
 }
 // Style changeover plans: machines taken off a line before a new style (orange on the board) and machines
 // coming in from the warehouse for it (cyan). Plus a few machines standing idle on a line (grey).
@@ -153,22 +152,30 @@ export const mmOf = (s) => {
     if (m) c.idle = [...(c.idle || []), m.no];
     s.mm.idle23 = true;
   }
+  if (!s.mm.wh) openStock(s);
   return s.mm;
 };
+const bookOf = (s) => ({ mm: s.mm, needles: s.needles, repairs: s.repairs, machines: s.machines });
+/** Fresh stock, register and purchase requests for this visitor (also used by "Reset these 3 pages"). */
+function openStock(s) {
+  const f = seedMM(s); const plan = (s.mm.prs || []).filter((p) => p.items.some((i) => String(i.code).startsWith("M-"))); // machine buy / rent requests stay
+  Object.assign(s.mm, { needleStock: f.needleStock, spares: f.spares, issues: f.issues, spareOut: f.spareOut, prs: plan });
+  s.needles = s.needles.filter((n) => !n.issue);
+  openBook(s.mm, bookOf(s), today0(), { sup: SUPPLIERS.map((x) => x.name), mech: MECH[0].name });
+}
+export const resetStock = () => act((s) => { mmOf(s); s.mm.wh.reqs.filter((q) => q.status === "Waiting Spare Part").forEach((q) => { const r = s.repairs.find((x) => x.id === q.ticket); if (r) r.waitingPart = null; }); openStock(s); });
+/** Run one stock rule (ytmStock.js) on the visitor's book and save it. Returns { err } or what was posted. */
+export const runStock = (fn, args) => act((s) => { mmOf(s); return fn(bookOf(s), args); });
+let kn = 0; export const newKey = () => Date.now().toString(36) + "-" + (kn += 1) + "-" + Math.random().toString(36).slice(2, 7);
 export const actMM = (fn) => act((s) => fn(mmOf(s), s));
 export const useMM = () => mmOf(useYtm());
 
 // ---------- small bits ----------
 const PILL = {
   Requested: "bg-amber-100 text-amber-800", "Mechanic Assigned": "bg-blue-100 text-blue-700", Moved: "bg-violet-100 text-violet-700", Done: "bg-emerald-100 text-emerald-700",
-  OK: "bg-emerald-100 text-emerald-700", Quarantine: "bg-red-100 text-red-700", Low: "bg-red-100 text-red-700", "In stock": "bg-emerald-100 text-emerald-700", Over: "bg-sky-100 text-sky-700",
-  "PR Raised": "bg-amber-100 text-amber-800", Approved: "bg-blue-100 text-blue-700", "PO Issued": "bg-violet-100 text-violet-700", Received: "bg-emerald-100 text-emerald-700", Rejected: "bg-slate-200 text-slate-600",
 };
 const Pill = ({ v }) => <span className={"inline-block rounded-md px-2 py-0.5 text-[11.5px] font-semibold whitespace-nowrap " + (PILL[v] || "bg-slate-100 text-slate-700")}>{v}</span>;
 const Tabs = ({ tabs, at, set }) => <div className="flex flex-wrap gap-1.5 mb-3">{tabs.map(([k, label, n]) => <button key={k} onClick={() => set(k)} className={"rounded-full px-3.5 py-1.5 text-[13px] font-semibold border " + (at === k ? "bg-[#2469df] border-[#2469df] text-white" : "bg-white border-slate-300 text-slate-700 hover:border-[#2469df]")}>{label}{n !== undefined && <span className={"ml-1.5 rounded-full px-1.5 text-[11px] " + (at === k ? "bg-white/25" : "bg-slate-100")}>{n}</span>}</button>)}</div>;
-const sum = (items) => items.reduce((a, i) => a + i.qty * i.price, 0);
-const usd = (v) => "$" + v.toFixed(2);
-const stockState = (p) => (p.qty < p.min ? "Low" : p.max && p.qty > p.max ? "Over" : "In stock");
 const isToday = (t) => t >= today0();
 
 // ---------- the hub ----------
@@ -200,7 +207,7 @@ export function MachineMgmtHub() {
   const open = openRepairs(); const pmDue = s.machines.filter((m) => ["Late", "Today"].includes(pmState(m))).length;
   const reqOpen = mm.mreqs.filter((r) => r.status !== "Done").length; const lowSp = mm.spares.filter((p) => p.qty < p.min).length;
   const lowNd = mm.needleStock.filter((p) => p.qty < p.min).length; const quarantine = mm.issues.filter((x) => x.status === "Quarantine").length;
-  const prOpen = mm.prs.filter((p) => !["Received", "Rejected"].includes(p.status)).length;
+  const prOpen = mm.prs.filter((p) => !CLOSED.includes(p.status)).length;
   // same count as the TV board (sewing lines of Building A · B · C), so the hub and the board agree
   const inLine = s.machines.filter((m) => ["A", "B", "C"].includes(m.building) && ((BUILDINGS.find((b) => b.id === m.building) || {}).lines || []).includes(m.line)).length;
   const NOTE = {
@@ -457,149 +464,4 @@ export function MachineRequest() {
   </Page>;
 }
 
-// ---------- 4 · Needle Control ----------
-export function NeedleControl() {
-  const s = useYtm(); const mm = mmOf(s); const [toast, toastNode] = useToast();
-  const [tab, setTab] = useState("register"); const [neu, setNeu] = useState(null);
-  const today = mm.issues.filter((x) => isToday(x.at));
-  const quarantine = mm.issues.filter((x) => x.status === "Quarantine");
-  const recon = useMemo(() => mm.needleStock.map((p) => { const out = today.filter((x) => x.needle === p.name).length; const back = today.filter((x) => x.needle === p.name && x.old !== "None (first issue)").length; return { ...p, opening: p.qty + out, out, back, closing: p.qty, diff: out - back - today.filter((x) => x.needle === p.name && x.kind === "New issue").length }; }), [mm.needleStock, today]);
-  const save = () => {
-    if (!neu.line || !neu.station) { toast("Pick the line and station"); return; }
-    const p = mm.needleStock.find((x) => x.name === neu.needle); if (!p || p.qty < 1) { toast("No stock of " + neu.needle); return; }
-    const status = neu.old === "Broken — piece missing" ? "Quarantine" : "OK";
-    actMM((x) => { x.issues.unshift({ id: stamp("NI"), at: Date.now(), building: neu.building, line: neu.line, station: neu.station, operator: neu.operator, needle: neu.needle, kind: neu.old === "None (first issue)" ? "New issue" : "Exchange", old: neu.old, status, by: NC[0] }); x.needleStock.find((y) => y.name === neu.needle).qty -= 1; });
-    toast(status === "Quarantine" ? "Piece missing — bundle held in quarantine for metal detection" : "Needle issued and logged"); setNeu(null);
-  };
-  const release = (id) => { actMM((x) => { const r = x.issues.find((y) => y.id === id); r.status = "OK"; r.old = "Broken — piece found after metal detection"; }); toast("Released — metal detection passed"); };
-  return <Page crumbs={[["Needle Control"]]} title="Needle Control" km="ការគ្រប់គ្រងម្ជុល" right={<Btn tone="orange" onClick={() => setNeu({ building: "A", line: "Line 1", station: "", operator: REPORTERS[1].name, needle: NEEDLES[0][1], old: "Blunt — whole needle" })}><Plus size={14} /> Issue / exchange needle</Btn>}>
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
-      <Stat label="Issued today" value={today.length} tone="blue" /><Stat label="Broken today" value={today.filter((x) => x.old.startsWith("Broken")).length} tone="amber" />
-      <Stat label="Quarantine (piece missing)" value={quarantine.length} tone={quarantine.length ? "red" : "green"} /><Stat label="Needle types below minimum" value={mm.needleStock.filter((p) => p.qty < p.min).length} tone="orange" />
-    </div>
-    {quarantine.length > 0 && <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-800 flex items-center gap-2"><AlertTriangle size={16} /> {quarantine.length} broken needle(s) with a missing piece — hold the bundles and run metal detection before release.</div>}
-    <Tabs at={tab} set={setTab} tabs={[["register", "Issue & exchange register", mm.issues.length], ["broken", "Broken needles", s.needles.length], ["stock", "Stock & daily reconciliation", mm.needleStock.length]]} />
-    {tab === "register" && <DataTable name="needle-register" rows={mm.issues} cols={[
-      { key: "id", label: "No", render: (r) => <Mono v={r.id} /> }, { key: "at", label: "Time", value: (r) => fmtT(r.at) }, { key: "where", label: "Line / station", value: (r) => r.line + " " + r.station },
-      { key: "operator", label: "Operator" }, { key: "needle", label: "Needle" }, { key: "kind", label: "Type" }, { key: "old", label: "Old needle returned" },
-      { key: "status", label: "Status", render: (r) => <Pill v={r.status} /> }, { key: "by", label: "Needle controller" },
-      { key: "x", label: "", csv: () => "", render: (r) => (r.status === "Quarantine" ? <button onClick={(e) => { e.stopPropagation(); release(r.id); }} className="text-emerald-700 text-[12px] font-semibold">Release</button> : null) }]} />}
-    {tab === "broken" && <DataTable name="broken-needles" rows={s.needles} cols={[
-      { key: "id", label: "No", render: (r) => <Mono v={r.id} /> }, { key: "at", label: "Time", value: (r) => fmtT(r.at) }, { key: "machine", label: "Machine", render: (r) => <Mono v={r.machine} /> },
-      { key: "where", label: "Line / station", value: (r) => r.line + " " + r.station }, { key: "pieces", label: "All pieces found?" }, { key: "mechanic", label: "Mechanic" }, { key: "qc", label: "QC" }]} />}
-    {tab === "stock" && <DataTable name="needle-stock" rows={recon} search={false} cols={[
-      { key: "code", label: "Code", render: (r) => <Mono v={r.code} /> }, { key: "name", label: "Needle" }, { key: "use", label: "Used for" },
-      { key: "opening", label: "Opening", right: true }, { key: "out", label: "Issued today", right: true }, { key: "back", label: "Old returned", right: true },
-      { key: "closing", label: "Closing stock", right: true }, { key: "min", label: "Min", right: true },
-      { key: "st", label: "Stock", render: (r) => <Pill v={r.qty < r.min ? "Low" : "In stock"} /> }, { key: "ok", label: "Reconciled", value: (r) => (r.out === r.back + today.filter((x) => x.needle === r.name && x.kind === "New issue").length ? "Yes" : "Check") }]} />}
-    <Modal open={!!neu} onClose={() => setNeu(null)} title="Issue / exchange needle" foot={<><Btn onClick={() => setNeu(null)}>Cancel</Btn><Btn tone="orange" onClick={save}>Save</Btn></>}>
-      {neu && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <Field label="Building"><Sel value={neu.building} onChange={(v) => setNeu({ ...neu, building: v, line: blocksOf(v)[0], station: "" })} options={SEW.map((b) => ({ value: b.id, label: b.en }))} /></Field>
-        <Field label="Line"><Sel value={neu.line} onChange={(v) => setNeu({ ...neu, line: v, station: "" })} options={blocksOf(neu.building).filter((l) => l.startsWith("Line"))} /></Field>
-        <Field label="Station" req><Sel value={neu.station} onChange={(v) => setNeu({ ...neu, station: v })} options={slotsOf(neu.building, neu.line)} placeholder="Pick station" /></Field>
-        <Field label="Operator"><Sel value={neu.operator} onChange={(v) => setNeu({ ...neu, operator: v })} options={REPORTERS.map((r) => r.name)} /></Field>
-        <Field label="Needle"><Sel value={neu.needle} onChange={(v) => setNeu({ ...neu, needle: v })} options={mm.needleStock.map((p) => ({ value: p.name, label: `${p.name} (${p.qty} left)` }))} /></Field>
-        <Field label="Old needle returned"><Sel value={neu.old} onChange={(v) => setNeu({ ...neu, old: v })} options={["Blunt — whole needle", "Broken — all pieces found", "Broken — piece missing", "None (first issue)"]} /></Field>
-        {neu.old === "Broken — piece missing" && <div className="sm:col-span-2 rounded-lg bg-red-50 border border-red-200 text-red-800 text-[12.5px] px-3 py-2">A piece is missing: the bundle goes to quarantine and through the metal detector before it can move on.</div>}
-      </div>}
-    </Modal>{toastNode}
-  </Page>;
-}
-
-// ---------- 4 · Spare Parts ----------
-export function SpareParts() {
-  const s = useYtm(); const mm = mmOf(s); const [toast, toastNode] = useToast();
-  const [tab, setTab] = useState("stock"); const [issue, setIssue] = useState(null);
-  const open = s.repairs.filter((r) => r.status !== "Completed");
-  const low = mm.spares.filter((p) => p.qty < p.min);
-  const doIssue = () => {
-    const p = mm.spares.find((x) => x.code === issue.code); const q = Number(issue.qty) || 1;
-    if (!issue.ticket) { toast("Pick the repair ticket"); return; } if (p.qty < q) { toast("Not enough stock"); return; }
-    const r = s.repairs.find((x) => x.id === issue.ticket);
-    actMM((x) => { x.spares.find((y) => y.code === p.code).qty -= q; x.spareOut.unshift({ id: stamp("SI"), at: Date.now(), code: p.code, name: p.name, qty: q, ticket: issue.ticket, machine: r ? r.machine : "", by: r && r.mechanic ? r.mechanic : MECH[0].name }); });
-    toast(`${q} × ${p.name} issued to ${issue.ticket}`); setIssue(null);
-  };
-  const raisePr = () => {
-    actMM((x) => { x.prs.unshift({ id: stamp("PR"), at: Date.now(), kind: "Spare part", supplier: SUPPLIERS[0].name, items: low.map((p) => ({ code: p.code, name: p.name, qty: p.max - p.qty, price: p.price })), status: "PR Raised", po: "", by: ME.name }); });
-    toast(`Purchase request raised for ${low.length} low parts — see Purchase`);
-  };
-  return <Page crumbs={[["Spare Parts"]]} title="Spare Parts" km="គ្រឿងបន្លាស់" right={<div className="flex gap-2">{low.length > 0 && <Btn tone="orange" onClick={raisePr}><ShoppingCart size={14} /> Raise PR for {low.length} low parts</Btn>}<Btn tone="navy" onClick={() => setIssue({ code: mm.spares[0].code, qty: 1, ticket: open[0] ? open[0].id : "" })}><Wrench size={14} /> Issue to repair</Btn></div>}>
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
-      <Stat label="Part types" value={mm.spares.length} /><Stat label="Below minimum" value={low.length} tone={low.length ? "red" : "green"} />
-      <Stat label="Issued today" value={mm.spareOut.filter((x) => isToday(x.at)).length} tone="blue" /><Stat label="Stock value" value={usd(mm.spares.reduce((a, p) => a + p.qty * p.price, 0))} tone="green" />
-    </div>
-    <Tabs at={tab} set={setTab} tabs={[["stock", "Inventory", mm.spares.length], ["low", "Low-stock alerts", low.length], ["out", "Issued to repairs", mm.spareOut.length]]} />
-    {tab !== "out" && <DataTable name="spare-parts" rows={tab === "low" ? low : mm.spares} cols={[
-      { key: "code", label: "Code", render: (r) => <Mono v={r.code} /> }, { key: "name", label: "Part" }, { key: "fits", label: "Fits" }, { key: "bin", label: "Bin" },
-      { key: "qty", label: "On hand", right: true }, { key: "min", label: "Min", right: true }, { key: "max", label: "Max", right: true }, { key: "unit", label: "Unit" },
-      { key: "price", label: "Unit price", value: (r) => usd(r.price) }, { key: "st", label: "Stock", render: (r) => <Pill v={stockState(r)} />, value: (r) => stockState(r) }]} />}
-    {tab === "out" && <DataTable name="spare-issues" rows={mm.spareOut} cols={[
-      { key: "id", label: "No", render: (r) => <Mono v={r.id} /> }, { key: "at", label: "Time", value: (r) => fmtT(r.at) }, { key: "name", label: "Part" }, { key: "qty", label: "Qty", right: true },
-      { key: "ticket", label: "Repair ticket", render: (r) => <Mono v={r.ticket} /> }, { key: "machine", label: "Machine" }, { key: "by", label: "Mechanic" }]} />}
-    <Modal open={!!issue} onClose={() => setIssue(null)} title="Issue spare part to a repair" foot={<><Btn onClick={() => setIssue(null)}>Cancel</Btn><Btn tone="green" onClick={doIssue}>Issue</Btn></>}>
-      {issue && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="sm:col-span-2"><Field label="Part"><Sel value={issue.code} onChange={(v) => setIssue({ ...issue, code: v })} options={mm.spares.map((p) => ({ value: p.code, label: `${p.code} · ${p.name} (${p.qty} on hand)` }))} /></Field></div>
-        <Field label="Qty"><Input type="number" min="1" value={issue.qty} onChange={(e) => setIssue({ ...issue, qty: e.target.value })} /></Field>
-        <Field label="Repair ticket" req><Sel value={issue.ticket} onChange={(v) => setIssue({ ...issue, ticket: v })} options={open.map((r) => ({ value: r.id, label: `${r.id} · ${r.machine}` }))} placeholder="Pick ticket" /></Field>
-      </div>}
-    </Modal>{toastNode}
-  </Page>;
-}
-
-// ---------- 5 · Purchase ----------
-const PFLOW = ["PR Raised", "Approved", "PO Issued", "Received"];
-export function Purchase() {
-  const s = useYtm(); const mm = mmOf(s); const [toast, toastNode] = useToast();
-  const [tab, setTab] = useState("open"); const [list, setList] = useState(false); const [sel, setSel] = useState(null); const [neu, setNeu] = useState(null);
-  const rows = tab === "open" ? mm.prs.filter((p) => !["Received", "Rejected"].includes(p.status)) : tab === "all" ? mm.prs : mm.prs.filter((p) => p.status === tab);
-  const cur = sel ? mm.prs.find((p) => p.id === sel) : null;
-  const mtypes = SUBTYPES.filter((x) => x.type === "SG");
-  const catalog = [...mm.spares.map((p) => ({ code: p.code, name: p.name, price: p.price, kind: "Spare part" })), ...mm.needleStock.map((p) => ({ code: p.code, name: p.name, price: 0.18, kind: "Needle" })),
-    ...mtypes.map((x) => ({ code: "M-BUY-" + x.code, name: x.en + " (buy)", price: PRICE.buy, kind: "Machine — Buy" })),
-    ...mtypes.map((x) => ({ code: "M-RENT-" + x.code, name: x.en + " (rent, per month)", price: PRICE.rentMonth, kind: "Machine — Rent" }))];
-  // opened from the TV board's AI suggestion: ?new=buy|rent&sub=SGOT-4N6T&qty=2 → the new PR form, prefilled
-  const loc = useLocation();
-  useEffect(() => {
-    const q = new URLSearchParams(loc.search); const mode = q.get("new"); const sub = q.get("sub");
-    if (!mode || !sub) return;
-    const code = (mode === "rent" ? "M-RENT-" : "M-BUY-") + sub;
-    if (catalog.some((c) => c.code === code)) setNeu({ code, qty: Number(q.get("qty")) || 1, supplier: SUPPLIERS[0].name });
-  }, [loc.search]); // eslint-disable-line react-hooks/exhaustive-deps
-  const next = (p) => actMM((x) => {
-    const r = x.prs.find((y) => y.id === p.id); const i = PFLOW.indexOf(r.status); r.status = PFLOW[i + 1];
-    if (r.status === "PO Issued") r.po = "PO-" + r.id.split("-").pop();
-    if (r.status === "Received") r.items.forEach((it) => { const sp = x.spares.find((y) => y.code === it.code) || x.needleStock.find((y) => y.code === it.code); if (sp) sp.qty += Number(it.qty) || 0; });
-  });
-  const save = () => {
-    const it = catalog.find((c) => c.code === neu.code); const q = Number(neu.qty) || 1;
-    actMM((x) => { x.prs.unshift({ id: stamp("PR"), at: Date.now(), kind: it.kind, supplier: neu.supplier, items: [{ code: it.code, name: it.name, qty: q, price: it.price }], status: "PR Raised", po: "", by: ME.name }); });
-    toast("Purchase request raised"); setNeu(null);
-  };
-  const cnt = (k) => mm.prs.filter((p) => p.status === k).length;
-  return <Page crumbs={[["Purchase"]]} title="Purchase" km="ការទិញ" right={<div className="flex gap-2"><Link to={BASE + "/requests"}><Btn>Machine buy / rent requests</Btn></Link><Btn tone="orange" onClick={() => setNeu({ code: catalog[0].code, qty: 10, supplier: SUPPLIERS[0].name })}><Plus size={14} /> New PR</Btn></div>}>
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">{PFLOW.map((k, i) => <Stat key={k} label={(i + 1) + ". " + k} value={cnt(k)} tone={["amber", "blue", "slate", "green"][i]} />)}</div>
-    <Tabs at={tab} set={setTab} tabs={[["open", "Open", mm.prs.filter((p) => !["Received", "Rejected"].includes(p.status)).length], ...PFLOW.map((k) => [k, k, cnt(k)]), ["all", "All", mm.prs.length]]} />
-    <DataTable name="purchase-requests" rows={rows} onRow={(p) => setSel(p.id)} cols={[
-      { key: "id", label: "PR No", render: (r) => <Mono v={r.id} /> }, { key: "at", label: "Date", value: (r) => fmtT(r.at) }, { key: "kind", label: "Kind" },
-      { key: "items", label: "Items", value: (r) => r.items.map((i) => `${i.qty} × ${i.name}`).join(", ") }, { key: "supplier", label: "Supplier" },
-      { key: "amt", label: "Amount", value: (r) => usd(sum(r.items)) }, { key: "po", label: "PO No", value: (r) => r.po || "—" }, { key: "by", label: "Raised by" },
-      { key: "status", label: "Status", render: (r) => <Pill v={r.status} /> }]} />
-    <Modal open={!!cur} onClose={() => setSel(null)} title={cur ? "Purchase request " + cur.id : ""} foot={cur && !["Received", "Rejected"].includes(cur.status) ? <><Btn tone="red" onClick={() => { actMM((x) => { x.prs.find((y) => y.id === cur.id).status = "Rejected"; }); toast("PR rejected"); setSel(null); }}>Reject</Btn><Btn tone="green" onClick={() => { next(cur); toast(cur.status === "PO Issued" ? "Received — stock updated" : "Moved to next step"); }}>{cur.status === "PR Raised" ? "Approve" : cur.status === "Approved" ? "Issue PO" : "Receive goods"}</Btn></> : null}>
-      {cur && <>
-        <div className="flex items-center gap-1 mb-3 flex-wrap">{PFLOW.map((k, i) => <React.Fragment key={k}><span className={"rounded-full px-2.5 py-1 text-[12px] font-semibold " + (PFLOW.indexOf(cur.status) >= i ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500")}>{i + 1}. {k}</span>{i < 3 && <ArrowRight size={13} className="text-slate-400" />}</React.Fragment>)}</div>
-        <Kv rows={[["Kind", cur.kind], ["Supplier", cur.supplier], ["Raised by", cur.by + " · " + fmtT(cur.at)], ["PO No", cur.po || "—"], ["Amount", usd(sum(cur.items))]]} />
-        <table className="w-full mt-3 text-[13px]"><thead><tr className="text-left text-slate-500 border-b"><th className="py-1">Item</th><th className="text-right">Qty</th><th className="text-right">Price</th><th className="text-right">Total</th></tr></thead>
-          <tbody>{cur.items.map((i) => <tr key={i.code} className="border-b border-slate-100"><td className="py-1">{i.code} · {i.name}</td><td className="text-right">{i.qty}</td><td className="text-right">{usd(i.price)}</td><td className="text-right">{usd(i.qty * i.price)}</td></tr>)}</tbody></table>
-        {cur.status === "PO Issued" && <div className="text-[12px] text-slate-500 mt-2">Receiving adds these quantities to Spare Parts / Needle stock.</div>}
-      </>}
-    </Modal>
-    <Modal open={!!neu} onClose={() => setNeu(null)} title="New purchase request" foot={<><Btn onClick={() => setNeu(null)}>Cancel</Btn><Btn tone="orange" onClick={save}>Raise PR</Btn></>}>
-      {neu && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="sm:col-span-2"><Field label="Item"><Sel value={neu.code} onChange={(v) => setNeu({ ...neu, code: v })} options={catalog.map((c) => ({ value: c.code, label: `${c.code} · ${c.name}` }))} /></Field></div>
-        <Field label="Qty"><Input type="number" min="1" value={neu.qty} onChange={(e) => setNeu({ ...neu, qty: e.target.value })} /></Field>
-        <Field label="Supplier"><Sel value={neu.supplier} onChange={(v) => setNeu({ ...neu, supplier: v })} options={SUPPLIERS.map((x) => x.name)} /></Field>
-      </div>}
-    </Modal>{toastNode}
-  </Page>;
-}
 export const mmCounts = () => { const mm = mmOf(getYtm()); return { "Open machine requests": mm.mreqs.filter((r) => r.status !== "Done").length, "Needle quarantine": mm.issues.filter((x) => x.status === "Quarantine").length, "Low spare parts": mm.spares.filter((p) => p.qty < p.min).length }; };

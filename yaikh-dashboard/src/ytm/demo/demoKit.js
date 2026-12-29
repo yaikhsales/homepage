@@ -33,6 +33,10 @@ const LOOK = {
   operator: { skin: ["#c99470", "#a86f4b"], hair: "#1d1612", top: ["#2f9c94", "#21756f"], low: ["#2b2f3a", "#1b1e26"], shoe: "#3a2d27", cap: "#bfe1f2", female: true },
   mechanic: { skin: ["#b98463", "#8f5d40"], hair: "#151110", top: ["#2c4f7a", "#1d3657"], low: ["#5d6470", "#434852"], shoe: "#1d1d1d", female: false },
   supervisor: { skin: ["#cf9e7c", "#ad7856"], hair: "#211813", top: ["#f4f5f7", "#cdd3dc"], low: ["#2d3442", "#1d2230"], shoe: "#2a2220", female: true, lanyard: "#2469df" },
+  controller: { skin: ["#c99470", "#a86f4b"], hair: "#1d1612", top: ["#e07a3f", "#b5561f"], low: ["#2b2f3a", "#1b1e26"], shoe: "#2a2220", female: true },
+  storekeeper: { skin: ["#b98463", "#8f5d40"], hair: "#151110", top: ["#3f8f5b", "#2b6841"], low: ["#4a4f5c", "#343843"], shoe: "#1d1d1d", female: false },
+  manager: { skin: ["#c08d6c", "#996748"], hair: "#1a1512", top: ["#eef1f6", "#c5ccd8"], low: ["#27303f", "#191f2a"], shoe: "#1d1d1d", female: false },
+  buyer: { skin: ["#cf9e7c", "#ad7856"], hair: "#211813", top: ["#8a6fc0", "#67509a"], low: ["#2d3442", "#1d2230"], shoe: "#2a2220", female: true },
 };
 /** Shared gradients for the people and the machines (put once in the stage <defs>). */
 export function Defs() {
