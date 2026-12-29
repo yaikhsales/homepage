@@ -39,14 +39,14 @@ export async function notifyTeam(r: ExamReg) {
   const tg = [
     `<b>🎓 Claude exam registration · ${r.no}</b>`,
     `<b>Name:</b> ${escapeTelegram(r.name)}`,
-    `<b>Exam:</b> ${escapeTelegram(exam)}`,
+    `<b>Program:</b> ${escapeTelegram(exam)}`,
     link ? `<b>Telegram:</b> <a href="${link}">${escapeTelegram(shown(r.telegram))}</a>` : "",
     r.email ? `<b>Email:</b> ${escapeTelegram(r.email)}` : "",
     r.lang ? `<b>Language:</b> ${escapeTelegram(r.lang)}` : "",
     "",
     "Please contact this person.",
   ].filter((l, i) => l || i === 6).join("\n");
-  const rows = [["No.", r.no], ["Name", r.name], ["Exam", exam], ["Telegram", r.telegram && shown(r.telegram)], ["Email", r.email], ["Language", r.lang]].filter(([, v]) => v);
+  const rows = [["No.", r.no], ["Name", r.name], ["Program", exam], ["Telegram", r.telegram && shown(r.telegram)], ["Email", r.email], ["Language", r.lang]].filter(([, v]) => v);
   const [telegram, email] = await Promise.all([
     relayToTelegram(tg),
     mail({
