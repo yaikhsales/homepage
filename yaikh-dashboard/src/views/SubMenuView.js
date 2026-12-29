@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { MessageCircle, Video } from "lucide-react";
 import { IconRenderer } from "../components/IconRenderer";
-import { QCCard, STAGES } from "../components/YQMSProcessIcon";
+import { QCCard, QCThemeSwitch, STAGES, useQCTheme } from "../components/YQMSProcessIcon";
 import { useTranslation } from "../translate/TranslationContext";
 import GeneralAIAgent from "../general-ag";
 import BotModules from "../chatbot/bot-modules";
@@ -822,6 +822,8 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
     : fallbackCards;
   const theme = "normal"; // Default theme
   const { translateModuleTitle, language } = useTranslation();
+  const [qcDark, setQcDark] = useQCTheme();
+  const isQcHub = moduleId === "yqms" || moduleId === "yqms-workspace";
   const threeNames = ["en", "km", "zh"].includes(language); // QC Work Space: English, Khmer and Chinese together
   const [selectedBotModule, setSelectedBotModule] = useState(null);
   const [isBotOpen, setIsBotOpen] = useState(false);
@@ -985,10 +987,10 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
   return (
     <div
       ref={fitRef}
-      className={`flex flex-col items-center h-full overflow-y-auto min-h-[500px] animate-in fade-in zoom-in duration-300 ${isEGovView ? "relative z-10" : ""}`}
+      className={`flex flex-col items-center h-full overflow-y-auto min-h-[500px] animate-in fade-in zoom-in duration-300 ${isEGovView ? "relative z-10" : ""} ${isQcHub && qcDark ? "qc-clear" : ""}`}
     >
       <div
-        className={`w-full max-w-[95vw] ${isGroupedStructure ? "mb-4" : "mb-8"} flex flex-col items-center gap-4`}
+        className={`w-full max-w-[95vw] ${isGroupedStructure ? "mb-4" : "mb-8"} flex flex-col items-center gap-4 ${isQcHub ? "qc-head" : ""}`}
       >
         <div className={`w-full grid grid-cols-3 items-center gap-2 px-1 ${(moduleId === "yqms" || moduleId === "yqms-workspace") && !isTrainingModule ? "hidden" : ""}`}>
           <div aria-hidden className="justify-self-start" />
@@ -1018,6 +1020,7 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
         >
           {moduleId === "yqms-workspace" && threeNames ? <span className="block text-center" data-no-i18n>QC Work Space - កន្លែងធ្វើការ QC - QC 工作区</span> : translateModuleTitle(title)}
         </h2>
+        {isQcHub && <QCThemeSwitch dark={qcDark} onChange={setQcDark} />}
       </div>
       {moduleId === "e-government" ? <EGovHub /> : hasNoData ? (
         <div className="flex flex-col items-center justify-center gap-4 p-8 bg-white/10 backdrop-blur-sm rounded-lg border border-white/20">

@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import { Moon, Sun } from "lucide-react";
 import { useTranslation } from "../translate/TranslationContext";
 import "./YQMSProcessIcon.css";
 
@@ -207,6 +208,22 @@ export default function YQMSProcessIcon({ title, wide = false }) {
     <span className={`qcpic ${wide ? "block w-full" : "flex h-[115px] w-[115px] items-center overflow-hidden rounded-2xl bg-white"}`} style={wide ? undefined : { "--qc": c }} aria-hidden="true" data-qcpic>
       <svg viewBox="0 0 120 84" className={wide ? "mx-auto block h-[96px] w-full" : "block h-auto w-full"} fill="none">{scene({ c, d: c, l: c })}</svg>
     </span>
+  );
+}
+
+/** Light = white cards, Dark = border only (Gamini 2026-12-29). Remembered on the device; starts in Light. */
+export function useQCTheme() {
+  const [dark, setDark] = useState(() => { try { return localStorage.getItem("qc-theme") === "dark"; } catch (e) { return false; } });
+  const change = (v) => { setDark(v); try { localStorage.setItem("qc-theme", v ? "dark" : "light"); } catch (e) { /* storage blocked: the choice lasts until the page closes */ } };
+  return [dark, change];
+}
+export function QCThemeSwitch({ dark, onChange }) {
+  return (
+    <button type="button" role="switch" aria-checked={dark} aria-label="Dark mode" className="qc-switch" onClick={() => onChange(!dark)}>
+      <span className={dark ? "" : "on"}>Light</span>
+      <i aria-hidden="true"><b>{dark ? <Moon size={13} /> : <Sun size={13} />}</b></i>
+      <span className={dark ? "on" : ""}>Dark</span>
+    </button>
   );
 }
 

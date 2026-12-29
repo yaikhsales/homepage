@@ -208,5 +208,26 @@
 "Chấm điểm từng nhà cung cấp",
 "Bigyan ng marka ang bawat supplier",
 "Beri skor setiap pembekal"
+],
+"Light": [
+"ភ្លឺ",
+"浅色",
+"Sáng",
+"Maliwanag",
+"Cerah"
+],
+"Dark": [
+"ងងឹត",
+"深色",
+"Tối",
+"Madilim",
+"Gelap"
+],
+"Dark mode": [
+"របៀបងងឹត",
+"深色模式",
+"Chế độ tối",
+"Madilim na mode",
+"Mod gelap"
 ]
 }
