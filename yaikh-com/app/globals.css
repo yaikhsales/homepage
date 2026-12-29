@@ -953,3 +953,8 @@ body { top: 0 !important; }
   .yai-launch { box-shadow: 0 6px 20px rgba(4,12,32,0.45), 0 0 26px 6px rgba(255,150,70,0.6); }
   .yai-shimmer { color: #475569; background: none; }
 }
+
+/* /events: the next session glows so visitors see it first. */
+.event-next { box-shadow: 0 0 0 1px #ffb547, 0 0 26px 4px rgba(255, 140, 50, 0.6); animation: event-next 2.4s ease-in-out infinite; }
+@keyframes event-next { 50% { box-shadow: 0 0 0 2px #ffb547, 0 0 44px 12px rgba(255, 140, 50, 0.9); } }
+@media (prefers-reduced-motion: reduce) { .event-next { animation: none; } }
