@@ -27,6 +27,7 @@ export const usePaSkills = (pa) => {
   const setData = useCallback((v) => {
     if (pa !== "hr") { setFeed(v); return; }
     raw.current = { v: typeof v === "function" ? v(raw.current.v) : v, at: Date.now() }; showHr();
+    window.dispatchEvent(new CustomEvent("yai:pa-feed")); // the chips show the same counts, also when the list arrives after them
   }, [pa, showHr]);
   useEffect(() => {
     if (pa !== "hr") return undefined;

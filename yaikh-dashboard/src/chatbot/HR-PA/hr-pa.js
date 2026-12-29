@@ -331,7 +331,7 @@ export async function hrPaChips() {
   const resignPay = d ? (d.resign?.items || []).filter((x) => ["pending", "approved"].includes(x.status)).length : 0;
   const resignWait = (rq?.items || []).filter((x) => ["pending_supervisor", "pending_hr"].includes(x.status)).length;
   const mon = d ? ymLabel(d.ym).slice(0, 3) : "";
-  const f = typeof window !== "undefined" ? window.__yaiPaFeed?.hr?.v : null;
+  const f0 = typeof window !== "undefined" ? window.__yaiPaFeed?.hr?.v : null; const f = f0 && !f0.offline ? f0 : null; // not read = no number, never a false 0
   const home = [
     { text: "HR tasks to approve", label: `To approve${f ? ` ${f.approvals_count}` : ""}`, alert: f?.approvals_count > 0 },
     { text: "HR tasks", label: `Tasks${f ? ` ${f.tasks_count}` : ""}` },
