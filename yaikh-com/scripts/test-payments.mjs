@@ -145,11 +145,20 @@ async function checkInvoiceRules() {
   assert(first.body.ok === true, "first invoice request: response was not accepted");
   const second = await expectStatus("/api/plan-interest", jsonPost(payload), 200, "duplicate invoice request");
   assert(second.body.ok === true, "duplicate invoice request: response was not accepted");
+  const reordered = { ...payload, options: ["Operation Ai", "Admin Ai"] };
+  const third = await expectStatus("/api/plan-interest", jsonPost(reordered), 200, "reordered duplicate invoice request");
+  assert(third.body.ok === true, "reordered duplicate invoice request: response was not accepted");
+  const changed = { ...payload, options: ["Admin Ai"] };
+  const changedResult = await expectStatus("/api/plan-interest", jsonPost(changed), 200, "changed add-ons invoice request");
+  assert(changedResult.body.ok === true, "changed add-ons invoice request: response was not accepted");
 
   const collection = mongoClient.db("yaikh").collection("plan_interest_requests");
   const saved = await collection.find({ email: TEST_EMAIL }).toArray();
-  assert(saved.length === 1, `duplicate invoice request: expected one saved record, got ${saved.length}`);
-  const [record] = saved;
+  assert(saved.length === 2, `invoice requests: expected one duplicate group plus one changed add-on record, got ${saved.length}`);
+  const record = saved.find((item) => item.options.length === 2);
+  const changedRecord = saved.find((item) => item.options.length === 1);
+  assert(record, "duplicate invoice request: full add-on record missing");
+  assert(changedRecord, "changed add-ons invoice request: record missing");
   assert(record.companyName === TEST_COMPANY, "saved invoice request: company was not saved");
   assert(record.country === payload.country, "saved invoice request: country was not saved");
   assert(record.contactName === payload.contactName, "saved invoice request: contact was not saved");
@@ -159,7 +168,10 @@ async function checkInvoiceRules() {
   assert(record.priceKhr === 17_500 * 4_100, `saved invoice request: server KHR price was ${record.priceKhr}`);
   assert(record.basePriceUsd === 2_500, "saved invoice request: base price was not server-calculated");
   assert(record.annualOptionsPriceUsd === 15_000, "saved invoice request: annual add-on price was not server-calculated");
-  console.log("PASS invoice requests: full details, add-ons, server prices, invalid details, and duplicate suppression");
+  assert(changedRecord.priceUsd === 7_500, `changed add-ons invoice request: server price was ${changedRecord.priceUsd}`);
+  assert(changedRecord.priceKhr === 7_500 * 4_100, `changed add-ons invoice request: server KHR price was ${changedRecord.priceKhr}`);
+  assert(changedRecord.annualOptionsPriceUsd === 5_000, "changed add-ons invoice request: add-on price was not server-calculated");
+  console.log("PASS invoice requests: full details, order-independent duplicates, changed add-ons, server prices, invalid details, and duplicate suppression");
 }
 
 async function checkAdminRules() {

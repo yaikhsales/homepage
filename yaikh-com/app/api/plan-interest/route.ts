@@ -35,6 +35,7 @@ export async function POST(request: Request) {
         .filter((value: unknown): value is string => typeof value === "string")
         .map((value) => OPTION_ALIASES[value])
         .filter((value): value is "Admin Ai" | "Operation Ai" => Boolean(value)))]
+        .sort()
       : [];
 
     if (body?.website) return NextResponse.json({ ok: true });
@@ -71,7 +72,7 @@ export async function POST(request: Request) {
     const collection = (await getDb()).collection("plan_interest_requests");
     const requestKey = isCheckoutRequest
       ? crypto.createHash("sha256").update([
-        email, plan, companyName.toLowerCase(), country.toLowerCase(), contactName.toLowerCase(),
+        email, plan, options.join("\u0001"), companyName.toLowerCase(), country.toLowerCase(), contactName.toLowerCase(),
         Math.floor(Date.now() / (10 * 60 * 1000)),
       ].join("\u0000")).digest("hex")
       : undefined;
