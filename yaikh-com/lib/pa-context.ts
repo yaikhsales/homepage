@@ -33,6 +33,14 @@ const TOPICS: [RegExp, RegExp][] = [
   [/audit|certificate|សវនកម្ម|វិញ្ញាបនបត្រ|审核|证书/i, /audit|certificate|checklist/],
 ];
 
+/** What a step name means, written next to it: Gemma does not reliably work out that "manager_approved" is still waiting. */
+const MEANS: Record<string, Record<string, string>> = {
+  purchase_requests: {
+    submitted: "WAITING FOR APPROVAL", supervisor_approved: "WAITING FOR APPROVAL", manager_approved: "WAITING FOR APPROVAL", accounting_verified: "WAITING FOR APPROVAL",
+    finance_approved: "approval finished, waiting for payment",
+  },
+};
+
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 /** One value in a few words; "" = nothing worth sending. */
@@ -62,9 +70,9 @@ function short(v: unknown, depth = 0): string {
 const rank = (k: string, v: unknown) =>
   /^(no|code|id|[a-z]+_?no)$/i.test(k) ? 0 : GROUP.test(k) ? 1 : v !== null && typeof v === "object" && !(v instanceof Date) ? 4 : /desc|note|remark|reason|detail/i.test(k) ? 3 : 2;
 
-export function recordLine(doc: Record<string, unknown>, max = 260): string {
+export function recordLine(doc: Record<string, unknown>, max = 260, name = ""): string {
   const parts = Object.entries(doc).filter(([k]) => !SKIP.test(k) && k !== "demo").sort((a, b) => rank(...a) - rank(...b))
-    .map(([k, v]) => { const s = short(v); return s && `${k}: ${s}`; }).filter(Boolean);
+    .map(([k, v]) => { const s = short(v), m = k === "status" && MEANS[name]?.[s]; return s && `${k}: ${s}${m ? ` = ${m}` : ""}`; }).filter(Boolean);
   return clip(`- ${parts.join(" | ")}`, max);
 }
 
@@ -85,7 +93,7 @@ export function packRecords(sets: PaRecords[], question: string, budget: number)
   const words = [...new Set(q.match(/[a-z0-9][a-z0-9-]{3,}/g) ?? [])];
   const topics = TOPICS.filter(([ask]) => ask.test(question)).map(([, name]) => name);
   const ranked = sets.map((s, i) => {
-    const lines = s.docs.map((d) => recordLine(d));
+    const lines = s.docs.map((d) => recordLine(d, 260, s.name));
     const hit = lines.map((l) => { const t = l.toLowerCase(); return words.filter((w) => t.includes(w)).length; });
     const inName = s.name.split("_").some((w) => w.length > 3 && q.includes(w.replace(/s$/, "")));
     // "How many workers are absent": attendance before the staff list, which nearly every HR question names.
