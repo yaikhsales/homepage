@@ -15,7 +15,7 @@ import { isLawQuestion, lawListError } from "./legal-docs-skill";
 import { openLink, localizeLabels, linksIn, missedReads, readsNote, answerLang } from "../pa-skill-kit";
 import { m4Words, generalReply } from "../m4-gate";
 import { healthDecline } from "./health-guard";
-import { demoAnswer, demoChips, demoFacts, isOldHrPage } from "./demo-records";
+import { demoAnswer, demoChips, demoFacts, demoPeopleIn, usesFull, shortOnly, FULL_ASK } from "./demo-records";
 
 // every read capped at 8 s: one slow API must never leave the PA on "Still thinking" (2026-12-22)
 const get = (u) => { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000); return fetch(u, { signal: ctl.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null).finally(() => clearTimeout(tm)); };
@@ -322,7 +322,7 @@ const GOV_CHIPS = { fwcms: ["FWCMS due dates"], lacms: ["LACMS due dates"], nssf
 /** Live chips: the page's own first, then the HR home set with today's counts (mac.tl style "Not signed in 130"). */
 export async function hrPaChips() {
   const page = getPaPageContext();
-  if (!isOldHrPage(page)) return demoChips(page); // the HR demo's 370 people (2026-12-28)
+  if (!usesFull(page)) return demoChips(page); // a short demo screen, or "Quick demo" chosen on the YHR home
   const [d, g, rq] = await Promise.all([loadLight().catch(() => null), loadGate().catch(() => null), get("/api/hr-resign-requests")]);
   const n = (x) => (d ? ` ${x}` : "");
   const ng = (x) => (g ? ` ${x}` : "");
@@ -449,7 +449,7 @@ function locNow(exact, lang) {
   const plain = stripLink(exact); const first = plain.split("\n")[0];
   const li = HL.indexOf(lang); const hit = li >= 0 && HEADS.find(([re]) => re.test(first));
   const big = (plain.match(/\*\*([^*]+)\*\*/) || [])[1] || (first.match(/: ([^·]+)/) || [])[1] || "";
-  const head = hit ? `**${hit[1][li]}: ${localizeLabels(big.trim(), lang)}**` : `**${FROM_REC[lang] || "HR records"}**`;
+  const head = hit ? `**${hit[1][li]}${big.trim() ? `: ${localizeLabels(big.trim(), lang)}` : ""}**` : `**${FROM_REC[lang] || "HR records"}**`;
   const body = lang === "km" ? Object.entries(KM_HR).reduce((a, [en, km]) => a.replace(new RegExp(`\\b${en}\\b`, "gi"), km), exact) : exact;
   return `${head}\n\n${DETAILS[lang] || ""}\n${localizeLabels(body, lang)}`;
 }
@@ -481,11 +481,19 @@ async function hrAnswer(message, history = [], uiLang = "en", opts = {}) { // op
   const health = await healthDecline(raw, lang); // every role; a person's health is never answered here
   if (health) return health;
   const page = getPaPageContext();
-  // The HR demo's own people answer first (2026-12-28). Only an older HR page on screen still reads its own records, so the PA always says what the page shows.
-  if (!isOldHrPage(page)) {
-    const a = await demoAnswer(raw, { lang, page });
+  // The PA says what the screens in use say (2026-12-29): the full pages' records, or the short demo screens' own when those are chosen.
+  const full = usesFull(page);
+  if (full && !opts.again) { // "Vanna profile": the full pages know people by their full name
+    const who = demoPeopleIn(raw);
+    if (who.length === 1 && !t.includes(who[0].name.toLowerCase()) && !t.includes(who[0].id.toLowerCase()) && !(who[0].kh && raw.includes(who[0].kh))) return hrAnswer(`${raw} (${who[0].name})`, history, lang, { ...opts, again: true });
+  }
+  const own = full && !opts.again ? await demoAnswer(raw, { lang, page }).catch(() => null) : null;
+  if (own?.person) return hrAnswer(`${own.person} profile`, history, lang, { ...opts, again: true });
+  if (own?.first) return { text: `${own.text}${own.link}`, source: "records" };
+  if (!full || shortOnly(raw)) {
+    const a = own || await demoAnswer(raw, { lang, page });
     if (a && !a.keep) return { text: `${a.text}${a.link}`, source: "records" };
-    if (!a) {
+    if (!a && !full) {
       if (opts.skillOnly) return null;
       const gen0 = await generalReply(raw, lang, history);
       if (gen0) return gen0;
@@ -549,6 +557,11 @@ async function hrAnswer(message, history = [], uiLang = "en", opts = {}) { // op
     exact = x; link = linkOf(k);
   }
 
+  if (!exact && own?.text) { // understood here, not by the full pages' reader: same people → this answer; figures → the full page's own question
+    const ask = FULL_ASK[own.card];
+    if (ask) return hrAnswer(ask, history, lang, { ...opts, again: true });
+    return { text: `${own.text}${own.link}`, source: "records" };
+  }
   if (!exact && opts.skillOnly) return null;
   if (exact && lang === "en") return { text: `${exact}${link}`, source: "records" };
   // Another language: our own translated template, at once. Nothing the records answer goes to the M4 (m4-gate.js).

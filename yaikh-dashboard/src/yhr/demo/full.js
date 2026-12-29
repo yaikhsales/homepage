@@ -5,7 +5,7 @@ import { today, addDays } from "./store";
 
 const KEY = "yai-yhr-mode";
 export const readMode = () => { try { return sessionStorage.getItem(KEY) === "quick" ? "quick" : "full"; } catch { return "full"; } };
-export const keepMode = (m) => { try { sessionStorage.setItem(KEY, m); } catch { /* private window */ } };
+export const keepMode = (m) => { try { sessionStorage.setItem(KEY, m); } catch { /* private window */ } window.dispatchEvent(new CustomEvent("yai:pa-page")); }; // the HR PA follows
 
 /** Requests made in this browser on a short screen and still waiting: HR must find them, so those cards open the short screen. */
 export function waitingHere(s) {

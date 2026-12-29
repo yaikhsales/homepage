@@ -7,12 +7,15 @@
  *                          { keep: true }  a subject with its own checked page: laws, HR Compliance Hub, Speak Up, leave and pay rules
  *                          null            no record for it: hr-pa.js asks the M4 with demoFacts()
  *   demoFeed(server)     → the Task view: the demo's waiting items, plus the HR Compliance Hub's own tasks
- * The old HR pages keep their own records, so the PA still reads those while one of them is on screen (isOldHrPage). */
+ * The old HR pages keep their own records, so the PA still reads those while one of them is on screen (isOldHrPage).
+ * Since 2026-12-29 the YHR home opens those full pages, so the PA reads their records everywhere (usesFull), except on a short
+ * screen or when "Quick demo" is chosen. Subjects only the short screens have (SHORT_ONLY) are answered from here in both. */
 import {
   getHr, today, addDays, active, dayState, scanOf, lastWorkDays, alOf, person, ymOf, ymAdd, payLines, totalsOf, otPay, nssfFor, isWork,
   SHIFTS, DEPTS, pending, evalAvg, evalWho, leaveDaysIn,
 } from "../../yhr/demo/store";
 import { CARDS } from "../../yhr/demo/cards";
+import { readMode } from "../../yhr/demo/full";
 import { dShort, ymName, usd, countBy, monthIn, lineOf, openLink } from "../pa-skill-kit";
 import { getPaPageContext } from "../page-context";
 import { HR_WORDS as W, deptOf, kindOf, personIn } from "./hr-skills";
@@ -86,7 +89,15 @@ function pen(lang) {
   const span = (a, b) => (a === b ? dShort(a) : `${dShort(a)} – ${dShort(b)}`);
   return { w, st, nm, cut, map, at, n, span };
 }
-const out = (text, card) => ({ text, card, link: card ? openLink(`/yhr/${card}`, CARDS[card].title) : "" });
+const out = (text, card) => ({ text, card, link: card ? openLink(CARDS[card].full && usesFull() ? CARDS[card].full.replace("/dashboard", "") : `/yhr/${card}`, CARDS[card].title) : "" });
+const first = (a, card) => ({ ...(typeof a === "string" ? out(a, card) : a), first: true });
+/** The full pages' question for a card, for words only this file understands ("cuti menunggu kelulusan"). */
+export const FULL_ASK = {
+  "leave-management": "Pending leave approvals", "ot-management": "OT requests waiting for approval", "attendance-review": "Missed scans to review", "ai-cam": "Missed scans to review", "resign-requests": "Resignations waiting for approval",
+  "attendance-hub": "Attendance today", recruitment: "Recruitment status", "contract-center": "Contracts", "training-management": "Mandatory trainings expired", "id-card-hub": "ID cards to print", "performance-evaluation": "Evaluations due",
+  payroll: "Payroll this month", "payroll-approval": "Payroll this month", "nssf-management": "NSSF status", "public-holiday": "Upcoming holidays", "working-calendar": "Upcoming holidays", "working-schedule": "Shifts and departments",
+  "benefit-deduction": "Benefits by contract type", report: "Turnover last 12 months", "activity-hub": "HR tasks",
+};
 const wait = (list) => list.filter((x) => x.status === "Pending" || x.status === "In review");
 
 /* ---------------- who and where ---------------- */
@@ -118,6 +129,10 @@ export const personNamed = async (raw) => demoPeopleIn(raw, true)[0] || personIn
 const OLD = new Set("my-team my-payslip hr-leave hr-leave-management hr-ot-management my-resignation my-attendance attendance-hub checklist-attendance hr-calendar hr-settings hr-training training hr-perf-eval hr-idcards hr-reports hr-resign hr-benefit-deduction nssf benefit-profile payroll payroll-bill weekly-incentive permit-management resign-payment tax-on-salary salary-bill monthly-salary recruitment interview onboarding hr org-chart-master temp-worker-request".split(" "));
 export const isOldHrPage = (page = getPaPageContext()) => OLD.has(page.key);
 const cardOf = (page) => { const m = String(page?.path || "").match(/\/yhr\/([\w-]+)/); return m && CARDS[m[1]] ? m[1] : null; };
+/** Does the PA read the full pages' records now? The same choice as the YHR home. */
+export const usesFull = (page = getPaPageContext()) => isOldHrPage(page) || (readMode() === "full" && !cardOf(page));
+const SHORT_ONLY = /warning|ព្រមាន|警告|cảnh cáo|babala|amaran|face ?id|enrol|who approves|approver|approval setting|អ្នកអនុម័ត|审批人|người duyệt|nag-aapruba|pelulus|temp(orary)?.?(worker|staff)|agency worker|កម្មករបណ្តោះអាសន្ន|临时工|lao động tạm|công nhân thời vụ|pansamantalang|pekerja sementara/i;
+export const shortOnly = (raw) => SHORT_ONLY.test(String(raw || "")) && !isLawQuestion(raw);
 
 /* ---------------- answers ---------------- */
 // c: { s, L, d (today), dept, line, kind, month, t, P (pen) }
@@ -348,9 +363,19 @@ export function demoFeed(server) {
     forecasts: days.length ? [{ id: "yhr-demo-absence", dept: "hr", metric: "Absent", value: sum, unit: "", trend: null, text: `absent days in the last ${days.length} working days, ${all.length} people`, chart: { type: "bar", x: days.map(dShort), y: out1, unit: "absent" }, link: "/dashboard/yhr/attendance-hub" }] : [],
   };
 }
+/** The HR feed of the screens in use. On the full pages: the server's counts of those same pages (yaikh-com/lib/hr-tasks.ts); its other, simulated items are left out. */
+const PAGE_TASK = /^(yhr-|resign-RQ-)/;
+export function hrFeed(server, page) {
+  const f = demoFeed(server);
+  if (!usesFull(page)) return f;
+  if (!server || !server.tasks || server.offline) return { ...f, offline: true, badge: 0, tasks: [], tasks_count: 0, approvals_count: 0 };
+  const tasks = server.tasks.filter((t) => PAGE_TASK.test(t.id) && t.source !== "yhr-demo");
+  const full = (x) => { const c = CARDS[String(x.link || "").split("/").pop()]; return c && c.full ? { ...x, link: c.full } : x; };
+  return { ...f, badge: tasks.length, tasks, tasks_count: tasks.length, approvals_count: tasks.filter((t) => t.kind === "approval").length, reminders: f.reminders.map(full), forecasts: f.forecasts.map(full) };
+}
 async function hubTasks() {
   const f = typeof window !== "undefined" && window.__yaiPaFeed?.hr;
-  if (f && Date.now() - f.at < 90e3) return f.v;
+  if (f && f.raw && Date.now() - f.at < 90e3) return f.raw;
   const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000);
   return fetch("/api/m1/pa/skills", { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pa: "hr" }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null).finally(() => clearTimeout(tm));
 }
@@ -416,7 +441,8 @@ export async function demoAnswer(raw, { lang = "en", page = getPaPageContext(), 
   if (isLawQuestion(raw) || RULE.test(t)) return { keep: true };
   if (HUB.test(t) && !named.length) return worker ? out(`🔒 ${P.w("deny")}`, null) : /\bmy\b|របស់ខ្ញុំ|我的|của tôi|\bsaya\b/.test(t) && /visa|passport|permit|ទិដ្ឋាការ|លិខិតឆ្លងដែន|ប័ណ្ណ|签证|护照|工作证|thị thực|hộ chiếu|giấy phép|pasaporte|pasport/.test(t) ? profile(c, me) : { keep: true };
   if (named.length && !worker && W.recruit.test(t) && s.applicants.some((a) => t.includes(a.name.toLowerCase()))) return recruitment(c);
-  if (named.length > 1) return out(`👥 ${P.w("which")}\n${P.cut(named.map((p) => `${P.at(p)} · ${P.nm(p.pos)} · ${p.id}`))}`, null);
+  // `first`: who and where. The 370 people, their jobs and places are the same on both sets of screens, so these come from here in both.
+  if (named.length > 1) return first(`👥 ${P.w("which")}\n${P.cut(named.map((p) => `${P.at(p)} · ${P.nm(p.pos)} · ${p.id}`))}`, null);
   // A name that is not one of the 370 is said so, never answered with somebody else's or the company's figures.
   if (!named.length && !c.s.applicants.some((a) => t.includes(a.name.toLowerCase())) && /EMP-\d{4}|\b[A-Z][a-z]+ [A-Z][a-z]+/.test(raw)) {
     const old = await Promise.race([Promise.resolve(personIn(raw)).catch(() => null), new Promise((r) => setTimeout(() => r(null), 3000))]);
@@ -424,7 +450,7 @@ export async function demoAnswer(raw, { lang = "en", page = getPaPageContext(), 
     const fam = word(0); const given = word(1);
     const pair = [...raw.matchAll(/\b([A-Z][a-z]+)(?= ([A-Z][a-z]+)\b)/g)].map((m) => [m[1], m[2]]).find(([a, b]) => !PLAIN.has(a.toLowerCase()) && !PLAIN.has(b.toLowerCase()) && (fam.has(a) || given.has(b))); // a name that looks like ours, but nobody has it
     const x = (raw.match(/EMP-\d{4}[-\d]*/i) || [])[0] || (old && old.name_en) || (pair && pair.join(" "));
-    if (x) return worker ? out(`🔒 ${P.w("deny")}`, null) : out(`🔎 ${P.w("noone", { x: `**${x}**`, n: all })}`, "employee-center");
+    if (x) return first(worker ? out(`🔒 ${P.w("deny")}`, null) : out(`🔎 ${P.w("noone", { x: `**${x}**`, n: all })}`, "employee-center"));
   }
   c.month = monthIn(t, c.d); c.kind = kindOf(t);
   const dp = /(packing|mechanic) office/.test(t) ? (/packing o/.test(t) ? "Packing Office" : "Mechanic Office") : /packing|វេចខ្ចប់|包装|đóng gói|pag-iimpake|pembungkusan/.test(t) ? "Finishing" : /\bIT\b/.test(raw) ? "IT" : deptOf(t);
@@ -464,11 +490,11 @@ export async function demoAnswer(raw, { lang = "en", page = getPaPageContext(), 
   if (!plain && ADVICE.test(t)) return null; // advice is for the M4, with the demo's figures (plain: the M4 is busy, so the figures alone)
   const long = Math.max(0, ...active(s).map((x) => (t.includes(x.pos.toLowerCase()) ? x.pos.length : 0)));
   const role = active(s).filter((x) => (t.includes(x.pos.toLowerCase()) && x.pos.length === long) || (c.L !== "en" && raw.includes(P.nm(x.pos)))); // "Who is our HR manager?"
-  if (role.length && (/who|name|ជានរណា|是谁|谁是|là ai|sino|siapa/.test(t) || /how many/.test(t) || W.headcount.test(t))) return role.length === 1 ? profile(c, role[0]) : out(`👥 **${P.nm(role[0].pos)}: ${role.length}**\n${P.cut(role.map((x) => `${P.at(x)}`))}`, "employee-center");
+  if (role.length && (/who|name|ជានរណា|是谁|谁是|là ai|sino|siapa/.test(t) || /how many/.test(t) || W.headcount.test(t))) return role.length === 1 ? { ...profile(c, role[0]), first: true, person: role[0].name } : first(`👥 **${P.nm(role[0].pos)}: ${role.length}**\n${P.cut(role.map((x) => `${P.at(x)}`))}`, "employee-center");
   // A department or line the demo does not have.
-  if (c.dept && !DEPTS.includes(c.dept)) return out(`🔎 ${P.w("noplace", { x: P.nm(c.dept) })}: ${DEPTS.map(P.nm).join(", ")}.`, "structure-management");
+  if (c.dept && !DEPTS.includes(c.dept)) return first(`🔎 ${P.w("noplace", { x: P.nm(c.dept) })}: ${DEPTS.map(P.nm).join(", ")}.`, "structure-management");
   const lines = [...new Set(active(s).map((x) => x.line).filter((x) => /^Line-/.test(x)))].sort((a, b) => a.slice(5) - b.slice(5));
-  if (c.line && !lines.includes(c.line)) return out(`🔎 ${P.w("noplace", { x: c.line })}: ${lines[0]} – ${lines[lines.length - 1]}.`, "structure-management");
+  if (c.line && !lines.includes(c.line)) return first(`🔎 ${P.w("noplace", { x: c.line })}: ${lines[0]} – ${lines[lines.length - 1]}.`, "structure-management");
 
   if (TASK_RE.test(t)) return taskList(c);
   if (NOT_HERE.test(t)) return nothing(c);

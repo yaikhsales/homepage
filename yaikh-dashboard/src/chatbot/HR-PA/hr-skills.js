@@ -536,7 +536,7 @@ export async function routeSkill(raw, ctx = {}) {
   // Laws: only from the checked list, for every role (the documents are public). Never from the model.
   { const n = await legalList(t, ctx.lang); if (n) return { ...n, skill: "legal-list" }; }
   if (isLawQuestion(raw)) return { ...(await legalDocsSkill(raw)), skill: "legal-docs" };
-  const c = { t, raw, today, dept: deptOf(t), line: lineOf(t), kind: kindOf(t), month: monthIn(t, today), page: ctx.page, lang: ctx.lang };
+  const c = { t, raw, today, dept: /^\W*hr reports?\W*$/.test(t) ? null : deptOf(t), line: lineOf(t), kind: kindOf(t), month: monthIn(t, today), page: ctx.page, lang: ctx.lang };
   const named = await personIn(raw);
   const worker = v.role === "worker";
   const mine = W.my.test(t) || (worker && !named);

@@ -3,10 +3,11 @@
 // REMINDERS under them, then FORECASTS as text or a small chart. Free-form
 // questions still go through the normal ask box (/api/ai-chat/<pa>).
 // Shared by every department PA; an empty department shows a calm state.
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { RefreshCw, CheckCircle2, Bell, CalendarDays, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { salesSkills } from "./sales-pa";
-import { demoFeed } from "./HR-PA/demo-records";
+import { hrFeed } from "./HR-PA/demo-records";
 import { onHrChange } from "../yhr/demo/store";
 import { useTranslation } from "../translate/TranslationContext";
 
@@ -16,12 +17,23 @@ const OFFLINE = (pa) => ({ ok: true, pa, offline: true, badge: 0, tasks: [], tas
 
 export const usePaSkills = (pa) => {
   const [data, setFeed] = useState(null);
-  // HR: the HR demo's own waiting items (370 people), the same numbers as its cards; they follow every approval at once (2026-12-28).
+  // HR: the waiting items of the screens in use (hrFeed): the full pages' own counts, or the short demo screens' (2026-12-29).
+  const raw = useRef({ v: null, at: 0 });
+  const { pathname } = useLocation();
+  const showHr = useCallback(() => {
+    if (!raw.current.v) return;
+    const f = hrFeed(raw.current.v); window.__yaiPaFeed = { ...(window.__yaiPaFeed || {}), hr: { at: raw.current.at, v: f, raw: raw.current.v } }; setFeed(f);
+  }, []);
   const setData = useCallback((v) => {
     if (pa !== "hr") { setFeed(v); return; }
-    setFeed((prev) => { const f = demoFeed(typeof v === "function" ? prev : v); window.__yaiPaFeed = { ...(window.__yaiPaFeed || {}), hr: { at: Date.now(), v: f } }; return f; });
-  }, [pa]);
-  useEffect(() => (pa === "hr" ? onHrChange(() => setData((p) => p)) : undefined), [pa, setData]);
+    raw.current = { v: typeof v === "function" ? v(raw.current.v) : v, at: Date.now() }; showHr();
+  }, [pa, showHr]);
+  useEffect(() => {
+    if (pa !== "hr") return undefined;
+    showHr(); // another page: the short screens and the full pages keep their own records
+    const off = onHrChange(showHr); window.addEventListener("yai:pa-page", showHr);
+    return () => { off(); window.removeEventListener("yai:pa-page", showHr); };
+  }, [pa, pathname, showHr]);
   const [loading, setLoading] = useState(false);
   const load = useCallback(async () => {
     if (!pa) return;

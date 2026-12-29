@@ -137,9 +137,11 @@ async function speakUp(c) {
   return out(`🗣️ **${w(L, "speak")}: ${j.items.length} · ${w(L, "open")} ${op.length} · ${w(L, "closed")} ${j.items.length - op.length}**\n• ${w(L, "type")}: ${Object.entries(countBy(j.items, (x) => x.category)).map(([k, n]) => `${tr(L, k)} ${n}`).join(" · ")}`, "Speak Up", "/speak-up"); // counts only: what a worker wrote stays on its page
 }
 async function tasks(c, part) {
-  let f = typeof window !== "undefined" && window.__yaiPaFeed?.hr?.at > Date.now() - 90e3 ? window.__yaiPaFeed.hr.v : null;
+  let f = typeof window !== "undefined" && window.__yaiPaFeed?.hr?.at > Date.now() - 90e3 ? window.__yaiPaFeed.hr.raw : null;
   if (!f) f = await fetch("/api/m1/pa/skills", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pa: "hr" }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  if (!f?.ok) return null; const { L, t } = c, xs = (f.tasks || []).filter((x) => !part || String(x.id).startsWith(part)), say = (x) => `• ${x.priority === "high" ? "🔴 " : ""}${x.titles?.[L] || tr(L, x.title)}`, ap = xs.filter((x) => x.kind === "approval"), td = xs.filter((x) => x.kind !== "approval"), onlyA = /approv|អនុម័ត|审批|待批|duyệt|aprub|lulus/.test(t);
+  if (!f?.ok) return null;
+  if (!part) f = (await import("./demo-records")).hrFeed(f); // the same list as the Task view
+  const { L, t } = c, xs = (f.tasks || []).filter((x) => !part || String(x.id).startsWith(part)), say = (x) => `• ${x.priority === "high" ? "🔴 " : ""}${x.titles?.[L] || tr(L, x.title)}`, ap = xs.filter((x) => x.kind === "approval"), td = xs.filter((x) => x.kind !== "approval"), onlyA = /approv|អនុម័ត|审批|待批|duyệt|aprub|lulus/.test(t);
   if (part) return out(`✅ **${w(L, "approve")}: ${xs.length}**\n${cut(L, xs.map(say), 12) || `• ${w(L, "none")}`}`, "YHR", part === "hr-temp" ? "/hr/temp-workers" : "/hr/org-chart", part === "hr-temp" ? "Temp Worker" : "Org Chart");
   return out(`✅ **${w(L, "tasks")}: ${xs.length}**\n\n**${w(L, "approve")} (${ap.length})**\n${cut(L, ap.map(say), 14) || `• ${w(L, "none")}`}${onlyA ? "" : `\n\n**${w(L, "todo")} (${td.length})**\n${cut(L, td.map(say), 20) || `• ${w(L, "none")}`}`}`, "YHR", "/yhr");
 }
