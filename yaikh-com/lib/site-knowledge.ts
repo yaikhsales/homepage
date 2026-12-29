@@ -39,7 +39,7 @@ export const TOPICS: Topic[] = [
     id: "meet",
     keys: /meet (the |yai )?agents?|presentation|slideshow|cover page|industry need|ai.?nativ|let.?s experience|បទបង្ហាញ|ស្គាល់ភ្នាក់ងារ|演示文稿|幻灯|认识.*智能体|プレゼン|프레젠테이션|소개 자료|উপস্থাপনা|प्रस्तुति|bài giới thiệu/i,
     link: { href: "/experience?cover=1", label: "demo" },
-    text: `"Meet Yai Agents" (menu: Experience, or yaikh.com/experience?cover=1) is a short presentation with six points: 1 Yai & Texlink, 2 Industry Needs, 3 Our Solution, 4 Ai Nativeness (built on Ai itself, not Ai added on top of an old system), 5 Administration, Operation and Top Management, 6 See It Real. It has a Slideshow button and Khmer, English and Chinese. The button "Let's experience" then opens the sample factory: the agents by department on top, and the same apps on a computer, a wall TV, a phone, a pad and AiOT sensors below them.`,
+    text: `"Meet Yai Agents" (menu: Demo, or yaikh.com/experience?cover=1) is a short presentation with six points: 1 Yai & Texlink, 2 Industry Needs, 3 Our Solution, 4 Ai Nativeness (built on Ai itself, not Ai added on top of an old system), 5 Administration, Operation and Top Management, 6 See It Real. It has a Slideshow button and Khmer, English and Chinese. The button "Let's experience" then opens the sample factory: the agents by department on top, and the same apps on a computer, a wall TV, a phone, a pad and AiOT sensors below them.`,
   },
   {
     id: "apps",
@@ -111,6 +111,12 @@ export const TOPICS: Topic[] = [
     text: `Jobs: "JOIN Yai" near the bottom of the homepage lists the open jobs factories share on Yai; tap a job and apply there with a CV. "Join Us" in the menu is for working at Yai.`,
   },
   {
+    id: "exam",
+    keys: /\bexams?\b|claude cert|certified (associate|developer|architect)|(claude|anthropic).{0,20}(certif|test|badge)|ប្រឡង|考试|认证考试|試験|시험|পরীক্ষা|परीक्षा|kỳ thi|pagsusulit|peperiksaan/i,
+    link: { href: "/claude-exam", label: "exam" },
+    text: `Claude Exam page (yaikh.com/claude-exam, menu: Demo): the four certification exams by Anthropic: Claude Certified Associate: Foundations (anyone on Claude projects), Developer: Foundations (engineers), Architect: Foundations (architects of agent systems), Architect: Professional (advanced, after a foundation exam). Open to members of the Claude Partner Network, free to join at claude.com/partners. Free preparation courses for partners in the Anthropic Partner Academy; supervised by Pearson; a digital badge for those who pass. Run by Anthropic, not by Yai. Price, pass mark and dates: not known here, check with Anthropic.`,
+  },
+  {
     id: "events",
     keys: /event|workshop|training|seminar|webinar|meet|ព្រឹត្តិការណ៍|សិក្ខាសាលា|វគ្គ|活动|培训|研讨|イベント|이벤트|ইভেন্ট|कार्यक्रम|sự kiện|acara/i,
     link: { href: "/events", label: "events" },
@@ -121,7 +127,7 @@ export const TOPICS: Topic[] = [
 /* Section or page the visitor is on → the topic that belongs to it. */
 export const PLACE_TOPIC: Record<string, string> = {
   product: "layers", journey: "layers", customers: "partners", partners: "partners", pricing: "pricing", impact: "layers",
-  contact: "company", join: "jobs", "/about": "company", "/subscribe": "subscribe", "/events": "events", "/ai-feed": "other-pages",
+  contact: "company", join: "jobs", "/about": "company", "/subscribe": "subscribe", "/events": "events", "/claude-exam": "exam", "/ai-feed": "other-pages",
 };
 
 /* One topic per agent: what it does and which apps it has. */

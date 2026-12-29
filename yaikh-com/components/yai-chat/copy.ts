@@ -102,6 +102,7 @@ const C: Record<string, string[]> = {
   "at.about": ["About Yai", "អំពី Yai", "关于 Yai", "Yai について", "Yai 소개", "Yai সম্পর্কে", "Yai के बारे में", "Về Yai"],
   "at.subscribe": ["Subscription", "ការជាវ", "订阅", "お申し込み", "구독", "সাবস্ক্রিপশন", "सदस्यता", "Đăng ký"],
   "at.events": ["Events", "ព្រឹត្តិការណ៍", "活动", "イベント", "이벤트", "ইভেন্ট", "कार्यक्रम", "Sự kiện"],
+  "at.exam": ["Claude Exam", "ការប្រឡង Claude", "Claude 考试", "Claude 試験", "Claude 시험", "Claude পরীক্ষা", "Claude परीक्षा", "Kỳ thi Claude"],
   "at.feed": ["Ai feed", "ព័ត៌មាន Ai", "Ai 资讯", "Ai ニュース", "Ai 뉴스", "Ai খবর", "Ai समाचार", "Tin Ai"],
   "at.jobs": ["Jobs", "ការងារ", "职位", "求人", "채용", "চাকরি", "नौकरियाँ", "Việc làm"],
   "at.demo": ["the demo", "ការសាកល្បង", "演示", "デモ", "데모", "ডেমো", "डेमो", "demo"],

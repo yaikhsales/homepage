@@ -41,6 +41,7 @@ export default function MobileNav({
         { label: t("nav.agents"), href: "/experience?cover=1" },
         { label: t("nav.media"), href: "https://main.yaikh.com/" },
         { label: t("nav.task"), href: "/task" },
+        { label: t("nav.exam"), href: "/claude-exam" },
       ],
     },
     { label: t("nav.feed"), href: "/ai-feed" },

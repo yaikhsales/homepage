@@ -182,6 +182,9 @@ function Nav() {
                   <a href="/task" role="menuitem" onClick={() => setExperienceOpen(false)} className="mt-2 block text-[13px] font-semibold hover:text-yai-orange transition whitespace-nowrap">
                     {t("nav.task")}
                   </a>
+                  <a href="/claude-exam" role="menuitem" onClick={() => setExperienceOpen(false)} className="mt-2 block text-[13px] font-semibold hover:text-yai-orange transition whitespace-nowrap">
+                    {t("nav.exam")}
+                  </a>
                 </div>
               )}
             </div>

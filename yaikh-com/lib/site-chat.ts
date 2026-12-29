@@ -255,6 +255,9 @@ function goFor(last: string, topics: Topic[], block: Block | undefined, aboutPri
   const hit = (g?: Go) => (g ? { ...g, ...(show ? { now: true } : {}) } : undefined);
   if (aboutPrice) return hit({ href: "/#pricing", label: "pricing" });
   if (block?.type === "agent") return hit(agentGo(block.id) ?? DEMO);
+  // "Claude" alone means the partner; "Claude exam" is its own page. "How to take the exam" asks, it does not say "go".
+  const exam = topics.find((t) => t.id === "exam" && t.keys.test(last));
+  if (exam?.link) return { ...exam.link, ...(show && !/\bhow\b|\btak(e|ing) (the|an?|this|claude)\b/i.test(last) ? { now: true } : {}) };
   const about = topics.filter((t) => t.keys.test(last));
   const top = about.find((t) => t.id !== "demo") ?? about[0]; // "show me the presentation" also matches the demo
   if (top?.id === "meet") return hit({ href: "/experience?cover=1", label: "meet" });
@@ -314,6 +317,8 @@ export async function answerVisitor(turns: Turn[], place: ChatPlace, quick = fal
   const where = place.path === "/" ? place.section : place.path;
   let topics = pickTopics(turns, where);
   if (compare || VENDOR.test(last) || aboutHr(last) || (told && turns.length < 8)) topics = [hrCompareTopic(systems, told), ...topics.filter((t) => t.id !== "legacy" || !compare).slice(0, 2)];
+  const examTopic = TOPICS.find((t) => t.id === "exam")!;
+  if (examTopic.keys.test(last)) topics = [examTopic, ...topics.filter((t) => t.id !== "exam").slice(0, 1)];
   if (isMovingData(last)) topics = [TOPICS.find((t) => t.id === "legacy")!, ...topics.filter((t) => t.id !== "legacy").slice(0, 1)];
   const n = headCount(turns);
   const aboutPrice = (TOPICS[0].keys.test(last) && !/portal|password|strateg|master plan|cut plan|audit plan|production plan/i.test(last)) || (!!n && headCount([turns[turns.length - 2] ?? turns[0], turns[turns.length - 1]]) === n && topics.some((t) => t.id === "pricing"));
