@@ -75,7 +75,15 @@ function Nav() {
   const openChat = () => window.dispatchEvent(new Event("yai-chat:open"));
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState("");
-  const partnersOpen = menu === "partners", setPartnersOpen = (_: false) => setMenu("");
+  // An open menu closes on a click elsewhere or on Esc.
+  useEffect(() => {
+    if (!menu) return;
+    const away = (e: MouseEvent) => { if (!(e.target as Element).closest("[data-navmenu]")) setMenu(""); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(""); };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
+  }, [menu]);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 32);
     window.addEventListener("scroll", onScroll);
@@ -121,44 +129,15 @@ function Nav() {
             <a href="/about" className="hover:text-yai-orange transition">{t("nav.about")}</a>
             <a href="/#product"  className="hover:text-yai-orange transition">{t("nav.product")}</a>
             <a href="#partners" className="hover:text-yai-orange transition">{t("nav.customers")}</a>
-            {/* Partners — click opens a small submenu with Portal */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setMenu((m) => (m === "partners" ? "" : "partners"))}
-                className="hover:text-yai-orange transition inline-flex items-center gap-1"
-                aria-expanded={partnersOpen}
-                aria-haspopup="menu"
-              >
-                {t("nav.partners")}
-                <svg viewBox="0 0 12 12" className={`w-2.5 h-2.5 transition-transform ${partnersOpen ? "rotate-180" : ""}`} fill="currentColor">
-                  <path d="M2 4l4 4 4-4z" />
-                </svg>
-              </button>
-              {partnersOpen && (
-                <div role="menu" className="absolute left-0 top-full pt-3 min-w-[120px]">
-                  {/* Transparent submenu — inherits the nav's text colour,
-                      only the word Portal shows. */}
-                  <a
-                    href="/SDTV"
-                    target="_self"
-                    role="menuitem"
-                    onClick={() => setPartnersOpen(false)}
-                    className="block text-[13px] font-semibold hover:text-yai-orange transition whitespace-nowrap"
-                  >
-                    {t("nav.portal")}
-                  </a>
-                </div>
-              )}
-            </div>
             {/* Subscription = Prices, then Payment by ABA, both on /subscribe (Gamini, 2026-12-29). */}
             {([
+              ["partners", "nav.partners", [["nav.portal", "/SDTV"]]],
               ["subscription", "nav.subscription", [["nav.prices", "/subscribe"], ["nav.payment", "/subscribe#company"]]],
               ["demo", "nav.experience", [["nav.agents", "/experience?cover=1"], ["nav.media", "https://main.yaikh.com/"]]],
               ["events", "nav.events", [["nav.upcoming", "/events"], ["nav.teamcal", "/task"]]],
               ["training", "nav.training", [["nav.exam", "/claude-exam"]]],
             ] as Array<[string, string, Array<[string, string]>]>).map(([id, label, items]) => (
-              <div key={id} className="relative">
+              <div key={id} data-navmenu className="relative">
                 <button type="button" onClick={() => setMenu((m) => (m === id ? "" : id))} className="hover:text-yai-orange transition inline-flex items-center gap-1" aria-expanded={menu === id} aria-haspopup="menu">
                   {t(label)}
                   <svg viewBox="0 0 12 12" className={`w-2.5 h-2.5 transition-transform ${menu === id ? "rotate-180" : ""}`} fill="currentColor">
@@ -166,9 +145,9 @@ function Nav() {
                   </svg>
                 </button>
                 {menu === id && (
-                  <div role="menu" className="absolute left-0 top-full pt-3 min-w-[120px] space-y-2">
+                  <div role="menu" className="absolute -left-3 top-full mt-3 min-w-[150px] rounded-xl border border-white/20 bg-yai-navy p-1.5 text-white shadow-2xl shadow-black/50">
                     {items.map(([key, href]) => (
-                      <a key={href} href={href} role="menuitem" onClick={() => setMenu("")} className="block text-[13px] font-semibold hover:text-yai-orange transition whitespace-nowrap">{t(key)}</a>
+                      <a key={href} href={href} role="menuitem" onClick={() => setMenu("")} className="block rounded-lg px-3 py-2 text-[13px] font-semibold hover:bg-white/10 hover:text-yai-orange transition whitespace-nowrap">{t(key)}</a>
                     ))}
                   </div>
                 )}
