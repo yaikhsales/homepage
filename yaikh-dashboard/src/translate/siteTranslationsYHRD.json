@@ -404,5 +404,8 @@
 "Hạn ngạch người nước ngoài",
 "Quota ng dayuhan",
 "Kuota asing"
-]
+],
+"Full pages": ["ទំព័រពេញ", "完整页面", "Trang đầy đủ", "Buong pahina", "Halaman penuh"],
+"Quick demo": ["ការបង្ហាញរហ័ស", "快速演示", "Demo nhanh", "Mabilis na demo", "Demo ringkas"],
+"This is for the Quick demo screens. The full pages keep their records.": ["នេះសម្រាប់តែអេក្រង់ការបង្ហាញរហ័ស។ ទំព័រពេញរក្សាទុកកំណត់ត្រារបស់វា។", "这只适用于快速演示页面。完整页面的记录会保留。", "Chỉ áp dụng cho các màn hình demo nhanh. Các trang đầy đủ vẫn giữ dữ liệu.", "Para lang ito sa mga screen ng mabilis na demo. Mananatili ang mga tala sa buong pahina.", "Ini hanya untuk skrin demo ringkas. Halaman penuh mengekalkan rekodnya."]
 }

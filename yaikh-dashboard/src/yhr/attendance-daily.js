@@ -238,7 +238,7 @@ export default function AttendanceDaily({ initialView = "daily", onBack }) {
 
       {/* Logs and Review are sub-tabs of the Daily report: the top-bar Back returns to the Daily report first
           (then to YHR). Hidden; the top-bar arrow drives it (Gamini 2026-12-21). */}
-      {view !== "daily" && <button type="button" data-yai-back="1" aria-hidden="true" tabIndex={-1} onClick={() => setView("daily")} className="hidden">Back</button>}
+      {view !== "daily" && view !== initialView && <button type="button" data-yai-back="1" aria-hidden="true" tabIndex={-1} onClick={() => setView("daily")} className="hidden">Back</button>}
       {view === "review" ? <div className="flex-1 min-h-0"><AttendanceReview /></div> : (<>
       <div className="p-2.5 md:p-3 shrink-0">
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm px-3 py-2.5 flex flex-wrap items-end gap-2">
