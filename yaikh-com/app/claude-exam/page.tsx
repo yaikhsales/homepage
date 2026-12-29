@@ -1,16 +1,17 @@
-/* /claude-exam — "Claude Exam" in the Demo menu (Gamini, 2026-12-29).
+/* /claude-exam — "Claude Certification Exam" in the top menu (Gamini, 2026-12-29).
  *
  * What the Claude certification exams are and where to register. Facts come ONLY from Anthropic's own announcement
  * (SOURCE below, dated 23 July 2026, read 2026-12-29). Prices, pass marks and question counts are left out on purpose:
  * that page does not give them and other sites disagree. Yai does not run or sell these exams. */
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import ClaudeMark from "@/components/claude-mark";
 
 const SOURCE = "https://www.claude.com/blog/four-role-based-claude-certifications";
 const PARTNERS = "https://claude.com/partners";
 
 export const metadata = {
-  title: "Claude Exam",
+  title: "Claude Certification Exam",
   description: "The four Claude certification exams by Anthropic: who each one is for, who can take them and where to register.",
 };
 
@@ -52,8 +53,8 @@ export default function ClaudeExamPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/yai-logo.jpg" alt="Yai" className="h-14 w-14 rounded-full shadow-lg" />
           <h1 className="leading-tight">
-            <span lang="km" className="block text-xl font-bold leading-relaxed">ការប្រឡង Claude</span>
-            <span className="block text-3xl font-extrabold sm:text-4xl">Claude Exam</span>
+            <span lang="km" className="block text-xl font-bold leading-relaxed">ការប្រឡងវិញ្ញាបនបត្រ Claude</span>
+            <span className="block text-3xl font-extrabold sm:text-4xl"><ClaudeMark className="mr-2.5 h-8 w-8 align-[-4px]" />Claude Certification Exam</span>
             <span lang="zh" className="block text-sm text-white/75">Claude 认证考试</span>
           </h1>
         </header>

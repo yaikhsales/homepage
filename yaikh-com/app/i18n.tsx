@@ -27,7 +27,7 @@ const D: Record<string, string[]> = {
   "nav.upcoming":   ["Upcoming events", "ព្រឹត្តិការណ៍ខាងមុខ", "近期活动", "今後のイベント", "예정된 이벤트", "আসন্ন ইভেন্ট", "आगामी कार्यक्रम"],
   "nav.teamcal":    ["Team calendar", "ប្រតិទិនក្រុមការងារ", "团队日历", "チームカレンダー", "팀 캘린더", "টিম ক্যালেন্ডার", "टीम कैलेंडर"],
   "nav.training":   ["Training", "ការបណ្តុះបណ្តាល", "培训", "研修", "교육", "প্রশিক্ষণ", "प्रशिक्षण"],
-  "nav.exam":       ["Claude Exam", "ការប្រឡង Claude", "Claude 考试", "Claude 試験", "Claude 시험", "Claude পরীক্ষা", "Claude परीक्षा"],
+  "nav.exam":       ["Claude Certification Exam", "ការប្រឡងវិញ្ញាបនបត្រ Claude", "Claude 认证考试", "Claude 認定試験", "Claude 자격증 시험", "Claude সার্টিফিকেশন পরীক্ষা", "Claude प्रमाणन परीक्षा"],
   "nav.feed":       ["Ai feed", "ព័ត៌មាន Ai", "Ai 资讯", "Ai ニュース", "Ai 뉴스", "Ai খবর", "Ai समाचार"],
   "nav.events":     ["Events", "ព្រឹត្តិការណ៍", "活动", "イベント", "이벤트", "ইভেন্ট", "कार्यक्रम"],
   "nav.portal":     ["Partner Login", "ចូលគណនីដៃគូ", "合作伙伴登录", "パートナーログイン", "파트너 로그인", "পার্টনার লগইন", "पार्टनर लॉगिन"],

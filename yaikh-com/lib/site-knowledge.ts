@@ -114,7 +114,7 @@ export const TOPICS: Topic[] = [
     id: "exam",
     keys: /\bexams?\b|claude cert|certified (associate|developer|architect)|(claude|anthropic).{0,20}(certif|test|badge)|ប្រឡង|考试|认证考试|試験|시험|পরীক্ষা|परीक्षा|kỳ thi|pagsusulit|peperiksaan/i,
     link: { href: "/claude-exam", label: "exam" },
-    text: `Claude Exam page (yaikh.com/claude-exam, menu: Demo · Events · Training): the four certification exams by Anthropic: Claude Certified Associate: Foundations (anyone on Claude projects), Developer: Foundations (engineers), Architect: Foundations (architects of agent systems), Architect: Professional (advanced, after a foundation exam). Open to members of the Claude Partner Network, free to join at claude.com/partners. Free preparation courses for partners in the Anthropic Partner Academy; supervised by Pearson; a digital badge for those who pass. Run by Anthropic, not by Yai. Price, pass mark and dates: not known here, check with Anthropic.`,
+    text: `Claude Certification Exam page (yaikh.com/claude-exam, menu: Claude Certification Exam): the four certification exams by Anthropic: Claude Certified Associate: Foundations (anyone on Claude projects), Developer: Foundations (engineers), Architect: Foundations (architects of agent systems), Architect: Professional (advanced, after a foundation exam). Open to members of the Claude Partner Network, free to join at claude.com/partners. Free preparation courses for partners in the Anthropic Partner Academy; supervised by Pearson; a digital badge for those who pass. Run by Anthropic, not by Yai. Price, pass mark and dates: not known here, check with Anthropic.`,
   },
   {
     id: "events",

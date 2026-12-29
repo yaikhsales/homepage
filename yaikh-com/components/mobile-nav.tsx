@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { X, Menu } from "lucide-react";
 import { useLang } from "@/app/i18n";
+import ClaudeMark from "@/components/claude-mark";
 
 export default function MobileNav({
   hideLanguages = false,
@@ -40,9 +41,9 @@ export default function MobileNav({
         { label: t("nav.media"), href: "https://main.yaikh.com/" },
         { label: t("nav.upcoming"), href: "/events" },
         { label: t("nav.teamcal"), href: "/task" },
-        { label: t("nav.exam"), href: "/claude-exam" },
       ],
     },
+    { label: t("nav.exam"), href: "/claude-exam" },
     { label: t("nav.feed"), href: "/ai-feed" },
     { label: t("nav.chat"), href: "#chat" },
   ];
@@ -148,7 +149,7 @@ export default function MobileNav({
               onClick={() => setOpen(false)}
               className="px-4 py-3 rounded-lg text-white/90 hover:text-yai-orange hover:bg-white/5 transition font-medium text-sm"
             >
-              {link.label}
+              {link.href === "/claude-exam" && <ClaudeMark className="mr-2 h-4 w-4 align-[-3px]" />}{link.label}
             </Link>
             )
           ))}

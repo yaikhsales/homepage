@@ -9,6 +9,7 @@ import Footer from "@/components/site-footer";
 import MobileNav from "@/components/mobile-nav";
 import JoinYai from "@/components/join/JoinYai";
 import PricingStaircase from "@/components/pricing-staircase";
+import ClaudeMark from "@/components/claude-mark";
 
 /* yaikh.com home — modern, partner-review optimised single-page scroll.
  * Sections: Nav · Hero · Audience router · 3-layer story · Customers ·
@@ -124,7 +125,7 @@ function Nav() {
             </span>
           </a>
           <div
-            className={`hidden xl:flex shrink-0 items-center gap-3 min-[1440px]:gap-4 2xl:gap-5 text-[12.5px] min-[1440px]:text-[13px] font-semibold whitespace-nowrap text-white/90`}
+            className={`hidden xl:flex shrink-0 items-center gap-2 min-[1440px]:gap-4 2xl:gap-5 text-[12px] min-[1440px]:text-[13px] font-semibold whitespace-nowrap text-white/90`}
           >
             <a href="/about" className="hover:text-yai-orange transition">{t("nav.about")}</a>
             <a href="/#product"  className="hover:text-yai-orange transition">{t("nav.product")}</a>
@@ -133,7 +134,7 @@ function Nav() {
               ["partners", "nav.partners", [["nav.customers", "/#partners"], ["nav.portal", "/SDTV"]]],
               ["subscription", "nav.subscription", [["nav.prices", "/subscribe"], ["nav.payment", "/subscribe#company"]]],
               // One button with the three words (Gamini, 2026-12-29).
-              ["demo", "nav.experience nav.events nav.training", [["nav.agents", "/experience?cover=1"], ["nav.media", "https://main.yaikh.com/"], ["nav.upcoming", "/events"], ["nav.teamcal", "/task"], ["nav.exam", "/claude-exam"]]],
+              ["demo", "nav.experience nav.events nav.training", [["nav.agents", "/experience?cover=1"], ["nav.media", "https://main.yaikh.com/"], ["nav.upcoming", "/events"], ["nav.teamcal", "/task"]]],
             ] as Array<[string, string, Array<[string, string]>]>).map(([id, label, items]) => (
               <div key={id} data-navmenu className="relative">
                 <button type="button" onClick={() => setMenu((m) => (m === id ? "" : id))} className="hover:text-yai-orange transition inline-flex items-center gap-1" aria-expanded={menu === id} aria-haspopup="menu">
@@ -151,6 +152,7 @@ function Nav() {
                 )}
               </div>
             ))}
+            <a href="/claude-exam" className="inline-flex items-center gap-1 hover:text-yai-orange transition whitespace-nowrap"><ClaudeMark className="h-3.5 w-3.5" />{t("nav.exam")}</a>
             <a href="/ai-feed"   className="hover:text-yai-orange transition whitespace-nowrap">{t("nav.feed")}</a>
             <button type="button" onClick={openChat} className="hover:text-yai-orange transition whitespace-nowrap">{t("nav.chat")}</button>
             <a href="https://tl.yaikh.com/recruitment" className="hover:text-yai-orange transition font-semibold whitespace-nowrap">{t("nav.join")}</a>
