@@ -1,5 +1,5 @@
-/* GET    /api/events/<id>/files/<fileId> — open a handout or slides file.
- *        Handouts are public. Slides are public only inside the event's
+/* GET    /api/events/<id>/files/<fileId> — open a handout, slides file or photo.
+ *        Handouts and photos are public. Slides are public only inside the event's
  *        window (first day → 7 days after the last); staff always.
  * DELETE /api/events/<id>/files/<fileId> — remove it (staff only). */
 import { NextResponse } from "next/server";

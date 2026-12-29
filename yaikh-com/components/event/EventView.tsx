@@ -34,7 +34,7 @@ export type EventViewData = {
   catering: string[];    // "morning" | "lunch" | "afternoon"
   dates: string[];
   sessions?: EventSession[];
-  files: { id: string; kind: "handout" | "slides"; name: string; size: number; type: string }[];
+  files: { id: string; kind: "handout" | "slides" | "photo"; name: string; size: number; type: string; day?: string }[];
   slides: { open: boolean; opensOn: string; closesAfter: string };
 };
 

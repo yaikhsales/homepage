@@ -4,9 +4,11 @@
  *             the advert, the same thing that goes on paper and Facebook.
  *   slides  — up to 3 PDFs. Open to the public only from the event's first
  *             day until 7 days after its last day (Phnom Penh time); locked
- *             before and after. Signed-in staff can always open them. */
+ *             before and after. Signed-in staff can always open them.
+ *   photo   — up to 4 per session, kept with that session's first day. Public: the slideshow of finished
+ *             sessions on /events. The panel shrinks them before sending, which also drops the GPS position. */
 
-export type FileKind = "handout" | "slides";
+export type FileKind = "handout" | "slides" | "photo";
 
 export type EventFile = {
   id: string;
@@ -16,11 +18,13 @@ export type EventFile = {
   type: string;
   key: string;      // R2 object key — server only, never sent to the browser
   at: string;       // ISO upload time
+  day?: string;     // photo: first day of the session it was taken on
 };
 
 export const FILE_RULES: Record<FileKind, { max: number; bytes: number; types: string[]; label: string }> = {
   handout: { max: 3, bytes: 8 * 1024 * 1024, types: ["image/jpeg", "image/png"], label: "A4 handout (JPG/PNG)" },
   slides: { max: 3, bytes: 30 * 1024 * 1024, types: ["application/pdf"], label: "Slides (PDF)" },
+  photo: { max: 4, bytes: 8 * 1024 * 1024, types: ["image/jpeg", "image/png"], label: "Photo (JPG/PNG)" },
 };
 
 export const SLIDES_OPEN_DAYS_AFTER = 7;
@@ -56,5 +60,5 @@ export function slidesWindow(date: string, endDate?: string, now = new Date()): 
 
 /** What the browser may see of a file. */
 export function publicFile(f: EventFile) {
-  return { id: f.id, kind: f.kind, name: f.name, size: f.size, type: f.type };
+  return { id: f.id, kind: f.kind, name: f.name, size: f.size, type: f.type, day: f.day };
 }

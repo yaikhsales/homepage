@@ -1,7 +1,7 @@
 /* /api/events — upcoming task events.
  *
- * GET  lists events dated today or later, sorted by date ascending,
- *      capped at 500.
+ * GET  lists events dated today or later, plus all of our own, sorted by
+ *      date ascending, capped at 500.
  * POST creates one of our own events. Scout-ingested rows carry
  *      origin "telegram"; ours carry origin "manual" and the viewer's
  *      name in createdBy, so the two never get confused.
@@ -38,7 +38,8 @@ export async function GET() {
     const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
     const rows = await db
       .collection("task_events")
-      .find({ $or: [{ date: { $gte: iso } }, { endDate: { $gte: iso } }] })
+      // Our own events stay after they are over: their photos are added then.
+      .find({ $or: [{ date: { $gte: iso } }, { endDate: { $gte: iso } }, { origin: "manual" }] })
       .sort({ date: 1 })
       .limit(500)
       .toArray();

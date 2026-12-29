@@ -1,5 +1,5 @@
-/* POST /api/events/<id>/files — attach a handout image or a slides PDF to
- * one of our events. Session-gated; our own events only. */
+/* POST /api/events/<id>/files — attach a handout image, a slides PDF or a
+ * photo of one session (`day`) to one of our events. Session-gated; our own events only. */
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { ObjectId } from "mongodb";
@@ -40,11 +40,17 @@ export async function POST(request: Request, { params }: { params: { id: string 
 
   const db = await getDb();
   const _id = new ObjectId(params.id);
-  const event = await db.collection("task_events").findOne({ _id, origin: "manual" }, { projection: { files: 1 } });
+  const event = await db.collection("task_events").findOne({ _id, origin: "manual" }, { projection: { files: 1, date: 1, sessions: 1 } });
   if (!event) return bad("Unknown event.", 404);
   const existing: EventFile[] = Array.isArray(event.files) ? event.files : [];
-  if (existing.filter((f) => f.kind === kind).length >= rule.max) {
-    return bad(`This event already has ${rule.max} ${kind === "handout" ? "handouts" : "slide files"}. Remove one first.`);
+  const day = kind === "photo" ? String(form.get("day") || "") : undefined;
+  if (kind === "photo") {
+    const days = Array.isArray(event.sessions) && event.sessions.length ? event.sessions.map((s: { date: string }) => s.date) : [event.date];
+    if (!days.includes(day)) return bad("Pick the day of a session first.");
+  }
+  if (existing.filter((f) => f.kind === kind && f.day === day).length >= rule.max) {
+    return bad(kind === "photo" ? `This session already has ${rule.max} photos. Remove one first.`
+      : `This event already has ${rule.max} ${kind === "handout" ? "handouts" : "slide files"}. Remove one first.`);
   }
 
   const id = randomUUID();
@@ -58,11 +64,11 @@ export async function POST(request: Request, { params }: { params: { id: string 
     return bad(err instanceof Error ? err.message : "Upload failed.", 502);
   }
 
-  const entry: EventFile = { id, kind, name, size: file.size, type, key, at: new Date().toISOString() };
+  const entry: EventFile = { id, kind, name, size: file.size, type, key, at: new Date().toISOString(), ...(day ? { day } : {}) };
   // The kind-count guard is repeated in the update so two uploads racing
   // for the last slot cannot both land.
   const res = await db.collection("task_events").updateOne(
-    { _id, origin: "manual", $expr: { $lt: [{ $size: { $filter: { input: { $ifNull: ["$files", []] }, cond: { $eq: ["$$this.kind", kind] } } } }, rule.max] } },
+    { _id, origin: "manual", $expr: { $lt: [{ $size: { $filter: { input: { $ifNull: ["$files", []] }, cond: { $and: [{ $eq: ["$$this.kind", kind] }, ...(day ? [{ $eq: ["$$this.day", day] }] : [])] } } } }, rule.max] } },
     { $push: { files: entry } } as never
   );
   if (!res.modifiedCount) return bad("Another upload took the last slot. Refresh and try again.", 409);

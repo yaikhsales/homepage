@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import LangFlags from "@/components/lang-flags";
-import { formatDateRange, formatTimeRange, cateringItems } from "@/lib/event-format";
+import PhotoSlideshow from "@/components/event/PhotoSlideshow";
+import { formatDateRange, cateringItems } from "@/lib/event-format";
 import { useLang, type Lang } from "../i18n";
 import { PAGES } from "../i18n-pages";
 
-export type EventRow = {
-  id: string; href: string; titleEn: string; titleKm?: string; venue?: string; catering: string[];
-  date: string; endDate?: string; startTime?: string; endTime?: string; time?: string;
+export type SessionRow = {
+  no: number; date: string; endDate?: string; time: string; mode: "onsite" | "online"; place: string; over: boolean; photos: string[];
 };
+export type EventRow = { id: string; href: string; titleEn: string; titleKm?: string; titleZh?: string; catering: string[]; sessions: SessionRow[] };
 
 /* Most browsers carry no Khmer dates and would show English ones. */
 const KM_DAYS = ["អាទិត្យ", "ច័ន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍"];
@@ -17,7 +18,7 @@ const KM_MONTHS = ["មករា", "កុម្ភៈ", "មីនា", "មេ
 const kmDate = (d: Date) => `ថ្ងៃ${KM_DAYS[d.getUTCDay()]} ទី${d.getUTCDate()} ${KM_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 
 /* English keeps the shared wording; the other languages use the browser's own date names. */
-function dateIn(lang: Lang, e: EventRow): string {
+function dateIn(lang: Lang, e: { date: string; endDate?: string }): string {
   const from = new Date(`${e.date}T00:00:00Z`), to = new Date(`${e.endDate || e.date}T00:00:00Z`);
   if (lang === "en" || Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return formatDateRange(e);
   if (lang === "km") return to > from ? `${kmDate(from)} – ${kmDate(to)}` : kmDate(from);
@@ -25,11 +26,29 @@ function dateIn(lang: Lang, e: EventRow): string {
   return to > from ? f.formatRange(from, to) : f.format(from);
 }
 
+function Details({ s, catering }: { s: SessionRow; catering: string[] }) {
+  const { t, lang } = useLang();
+  return (
+    <>
+      <p className="flex flex-wrap items-center gap-2 text-[13px] font-bold">
+        <span className={`rounded-full px-3 py-1 ${s.mode === "online" ? "bg-sky-300 text-yai-navy" : "bg-amber-300 text-yai-navy"}`}>{t(s.mode === "online" ? "ev.online" : "ev.onsite")}</span>
+        {s.over && <span className="rounded-full border border-white/40 px-3 py-1 text-white/90">{t("ev.finished")}</span>}
+      </p>
+      <h3 className="mt-2 text-[18px] font-extrabold leading-snug text-white">{dateIn(lang, s)}</h3>
+      <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[14px] text-white/85">
+        {s.time && <span>🕘 {s.time}</span>}
+        {s.place && <span>{s.mode === "online" ? "💻" : "📍"} {s.place}</span>}
+        {!s.over && s.mode === "onsite" && cateringItems(catering).map((c) => <span key={c.value}>{c.icon} {t(`ev.${c.value}`)}</span>)}
+      </p>
+    </>
+  );
+}
+
 export default function EventsList({ events }: { events: EventRow[] }) {
   const { t, lang, picked } = useLang();
   return (
     <main className="relative min-h-screen overflow-hidden mesh-hero grain text-white px-4 py-6 sm:px-6 sm:py-10">
-      <div className="relative mx-auto max-w-3xl">
+      <div className="relative mx-auto max-w-5xl pb-20">
         <div className="flex flex-wrap items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/yai-logo.jpg" alt="Yai" className="h-9 w-auto rounded-md shadow" />
@@ -37,42 +56,54 @@ export default function EventsList({ events }: { events: EventRow[] }) {
           <div className="sm:ml-auto"><LangFlags big /></div>
         </div>
 
-        {events.length === 0 ? (
-          <p className="mt-5 rounded-2xl border border-white/15 bg-white/5 p-8 text-white/70">{t("ev.none")}</p>
-        ) : (
-          <ul className="mt-5 space-y-3">
-            {events.map((e) => (
-              <li key={e.id}>
-                <Link href={e.href}
-                  className="flex items-stretch overflow-hidden rounded-xl border border-white/15 bg-white/10 transition hover:border-white/40 hover:bg-white/15">
-                  <div className="min-w-0 flex-1 px-4 py-3">
-                    {/* The organiser writes the title in English and Khmer: the Khmer one shows for Khmer and before a flag is picked. */}
-                    {e.titleKm && (!picked || lang === "km") ? (
-                      <p lang="km" className="text-[15px] font-bold leading-snug text-white">{e.titleKm}</p>
-                    ) : null}
-                    <h2 className="text-[15px] font-bold leading-snug text-white/90">{e.titleEn}</h2>
-                    <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-white/80">
-                      <span>📅 {dateIn(lang, e)}</span>
-                      {formatTimeRange(e) ? <span>🕘 {formatTimeRange(e)}</span> : null}
-                      {e.venue ? <span>📍 {e.venue}</span> : null}
-                      {e.catering.length > 0 ? (
-                        <span>{cateringItems(e.catering).map((c) => `${c.icon} ${t(`ev.${c.value}`)}`).join("  ")}</span>
-                      ) : null}
-                    </p>
-                  </div>
-                  <span className="flex min-w-[140px] flex-col items-center justify-center bg-yai-orange px-4 text-center text-white shadow-lg sm:min-w-[170px]">
-                    {!picked && <span lang="km" className="text-[15px] font-bold leading-tight">{PAGES["ev.register"][1]}</span>}
-                    <span className="mt-0.5 text-xl font-extrabold leading-tight sm:text-2xl">{t("ev.register")} →</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        {events.length === 0 && <p className="mt-5 rounded-2xl border border-white/15 bg-white/5 p-8 text-white/80">{t("ev.none")}</p>}
 
-        <div className="mt-6">
-          <Link href="/" className="text-sm font-semibold text-white/60 underline hover:text-white">{t("back.home")}</Link>
-        </div>
+        {events.map((e) => {
+          const shown = e.sessions.filter((s) => s.over && s.photos.length > 0);
+          const rest = e.sessions.filter((s) => !shown.includes(s));
+          const title = lang === "zh" && e.titleZh ? e.titleZh : e.titleEn;
+          return (
+            <section key={e.id} className="mt-8">
+              {/* The organiser writes the titles: the Khmer one shows for Khmer and before a flag is picked. */}
+              {e.titleKm && (!picked || lang === "km") && <p lang="km" className="text-[19px] font-bold leading-relaxed text-white">{e.titleKm}</p>}
+              <h2 className="text-[19px] font-extrabold leading-snug text-white sm:text-[22px]">{title}</h2>
+
+              {shown.length > 0 && (
+                <>
+                  <p className="mt-5 text-[17px] font-bold text-yai-amber">
+                    {!picked && <span lang="km">{PAGES["ev.highlights"][1]} · </span>}{t("ev.highlights")}
+                  </p>
+                  <div className={`mt-3 grid gap-5 ${shown.length > 1 ? "md:grid-cols-2" : ""}`}>
+                    {shown.map((s) => (
+                      <article key={s.no} className={`overflow-hidden rounded-2xl border border-white/20 bg-white/10 ${shown.length === 1 ? "md:grid md:grid-cols-[3fr_2fr] md:items-center" : ""}`}>
+                        <PhotoSlideshow photos={s.photos} label={`${title} · ${dateIn(lang, s)}`} />
+                        <div className="p-5"><Details s={s} catering={e.catering} /></div>
+                      </article>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {rest.length > 0 && (
+                <ul className="mt-5 grid gap-3 md:grid-cols-2">
+                  {rest.map((s) => (
+                    <li key={s.no} className={`flex items-stretch overflow-hidden rounded-2xl border border-white/20 ${s.over ? "bg-black/20" : "bg-white/10"}`}>
+                      <div className="min-w-0 flex-1 p-5"><Details s={s} catering={e.catering} /></div>
+                      {!s.over && (
+                        <Link href={e.href} className="flex min-w-[120px] flex-col items-center justify-center bg-yai-orange px-4 text-center text-white transition hover:brightness-110">
+                          {!picked && <span lang="km" className="text-[15px] font-bold leading-tight">{PAGES["ev.register"][1]}</span>}
+                          <span className="mt-0.5 text-[19px] font-extrabold leading-tight">{t("ev.register")} →</span>
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+
+        <Link href="/" className="mt-8 inline-block text-[15px] font-semibold text-white/80 underline hover:text-white">{t("back.home")}</Link>
       </div>
     </main>
   );

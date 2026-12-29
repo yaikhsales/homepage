@@ -438,6 +438,7 @@ export function YaiEventsPanel({
                   </div>
 
                   <EventFiles event={e} ready={filesReady}
+                    session={e.sessions?.find((s) => selectedDay >= s.date && selectedDay <= (s.endDate || s.date)) ?? { date: e.date, endDate: e.endDate }}
                     onChange={(files) => onUpdated?.(e.id, { files })} />
                 </div>
               );

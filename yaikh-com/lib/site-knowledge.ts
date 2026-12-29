@@ -120,7 +120,7 @@ export const TOPICS: Topic[] = [
     id: "events",
     keys: /event|workshop|training|seminar|webinar|meet|ព្រឹត្តិការណ៍|សិក្ខាសាលា|វគ្គ|活动|培训|研讨|イベント|이벤트|ইভেন্ট|कार्यक्रम|sự kiện|acara/i,
     link: { href: "/events", label: "events" },
-    text: `Events page (yaikh.com/events): workshops and trainings by Yai, with sign-up on the page.`,
+    text: `Events page (yaikh.com/events): workshops and trainings by Yai, on-site and online, with sign-up for the coming days and photos of finished ones.`,
   },
 ];
 
