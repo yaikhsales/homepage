@@ -145,7 +145,7 @@ function Nav() {
                 {menu === id && (
                   <div role="menu" className="absolute -left-3 top-full mt-3 min-w-[150px] rounded-xl border border-white/20 bg-yai-navy p-1.5 text-white shadow-2xl shadow-black/50">
                     {items.map(([key, href]) => (
-                      <a key={href} href={href} role="menuitem" onClick={() => setMenu("")} className="block rounded-lg px-3 py-2 text-[13px] font-semibold hover:bg-white/10 hover:text-yai-orange transition whitespace-nowrap">{t(key)}</a>
+                      <a key={href} href={href} role="menuitem" onClick={() => setMenu("")} className="block rounded-lg border border-transparent px-3 py-2 text-[13px] font-semibold hover:border-yai-orange hover:bg-white/10 hover:text-yai-orange focus-visible:border-yai-orange focus-visible:text-yai-orange focus-visible:outline-none transition whitespace-nowrap">{t(key)}</a>
                     ))}
                   </div>
                 )}
