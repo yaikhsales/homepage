@@ -1,20 +1,30 @@
 import { NextResponse } from "next/server";
+import crypto from "crypto";
 import { getDb } from "@/lib/mongo";
+import { getCloudPlanKhrAmount } from "@/lib/subscription-pricing";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /* Steps 5 and 6 were renamed on the ladders. The old names stay accepted so
    a page a visitor already had open keeps working. */
-const ALLOWED_PLANS = new Set(["Ai Server", "Ai Vision Solutions", "Unmanned Systems", "Agentic", "Big Ai Brain"]);
+const ALLOWED_PLANS = new Set([
+  "Cloud · Growth", "Cloud · Enterprise", "Ai Server", "Ai Vision Solutions",
+  "Unmanned Systems", "Agentic", "Big Ai Brain",
+]);
 const ALLOWED_OPTIONS = new Set(["Administrative", "Operation"]);
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_TEXT_LENGTH = 200;
+
+const cleanText = (value: unknown, max = MAX_TEXT_LENGTH) =>
+  typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, max) : "";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-    const plan = typeof body?.plan === "string" ? body.plan.trim() : "";
+    const parsedBody = await request.json();
+    const body = parsedBody && typeof parsedBody === "object" ? parsedBody as Record<string, unknown> : {};
+    const email = cleanText(body?.email, 254).toLowerCase();
+    const plan = cleanText(body?.plan);
     const options = Array.isArray(body?.options)
       ? [...new Set(body.options.filter((value: unknown): value is string => typeof value === "string" && ALLOWED_OPTIONS.has(value)))]
       : [];
@@ -27,23 +37,61 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, error: "Select a valid plan." }, { status: 400 });
     }
 
+    const isCheckoutRequest = ["companyName", "country", "contactName"].some((key) => key in (body || {}));
+    const companyName = cleanText(body?.companyName);
+    const country = cleanText(body?.country);
+    const contactName = cleanText(body?.contactName);
+    if (isCheckoutRequest && (!companyName || !country || !contactName)) {
+      return NextResponse.json({ ok: false, error: "Enter your company, country and primary contact details." }, { status: 400 });
+    }
+
+    const priceKhr = getCloudPlanKhrAmount(plan);
+    const priceUsd = typeof body?.priceUsd === "number" && Number.isFinite(body.priceUsd)
+      ? body.priceUsd
+      : undefined;
+    const requestDetails = isCheckoutRequest
+      ? {
+        companyName,
+        country,
+        contactName,
+        priceUsd: priceKhr == null ? priceUsd : Math.round(priceKhr / (Number(process.env.SUBSCRIPTION_KHR_PER_USD) || 4100)),
+        priceKhr: priceKhr ?? undefined,
+        source: "subscribe-manual-invoice",
+      }
+      : {};
+
     const collection = (await getDb()).collection("plan_interest_requests");
+    const requestKey = isCheckoutRequest
+      ? crypto.createHash("sha256").update([
+        email, plan, companyName.toLowerCase(), country.toLowerCase(), contactName.toLowerCase(),
+        Math.floor(Date.now() / (10 * 60 * 1000)),
+      ].join("\u0000")).digest("hex")
+      : undefined;
+    if (requestKey) await collection.createIndex({ requestKey: 1 }, { unique: true, sparse: true });
     const recentDuplicate = await collection.findOne({
       email,
       plan,
       options,
+      ...requestDetails,
+      ...(requestKey ? { requestKey } : {}),
       createdAt: { $gte: new Date(Date.now() - 10 * 60 * 1000) },
     });
 
     if (!recentDuplicate) {
-      await collection.insertOne({
-        email,
-        plan,
-        options,
-        source: "homepage-pricing",
-        status: "new",
-        createdAt: new Date(),
-      });
+      try {
+        await collection.insertOne({
+          email,
+          plan,
+          options,
+          ...requestDetails,
+          ...(requestKey ? { requestKey } : {}),
+          source: requestDetails.source || "homepage-pricing",
+          status: "new",
+          createdAt: new Date(),
+        });
+      } catch (error) {
+        if (!requestKey || !(error && typeof error === "object" && "code" in error && error.code === 11000)) throw error;
+      }
     }
 
     return NextResponse.json({ ok: true });
