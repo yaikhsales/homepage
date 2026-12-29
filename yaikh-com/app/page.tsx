@@ -132,13 +132,12 @@ function Nav() {
             {([
               ["partners", "nav.partners", [["nav.customers", "/#partners"], ["nav.portal", "/SDTV"]]],
               ["subscription", "nav.subscription", [["nav.prices", "/subscribe"], ["nav.payment", "/subscribe#company"]]],
-              ["demo", "nav.experience", [["nav.agents", "/experience?cover=1"], ["nav.media", "https://main.yaikh.com/"]]],
-              ["events", "nav.events", [["nav.upcoming", "/events"], ["nav.teamcal", "/task"]]],
-              ["training", "nav.training", [["nav.exam", "/claude-exam"]]],
+              // One button with the three words (Gamini, 2026-12-29).
+              ["demo", "nav.experience nav.events nav.training", [["nav.agents", "/experience?cover=1"], ["nav.media", "https://main.yaikh.com/"], ["nav.upcoming", "/events"], ["nav.teamcal", "/task"], ["nav.exam", "/claude-exam"]]],
             ] as Array<[string, string, Array<[string, string]>]>).map(([id, label, items]) => (
               <div key={id} data-navmenu className="relative">
                 <button type="button" onClick={() => setMenu((m) => (m === id ? "" : id))} className="hover:text-yai-orange transition inline-flex items-center gap-1" aria-expanded={menu === id} aria-haspopup="menu">
-                  {t(label)}
+                  {label.split(" ").map((k) => t(k)).join(" · ")}
                   <svg viewBox="0 0 12 12" className={`w-2.5 h-2.5 transition-transform ${menu === id ? "rotate-180" : ""}`} fill="currentColor">
                     <path d="M2 4l4 4 4-4z" />
                   </svg>

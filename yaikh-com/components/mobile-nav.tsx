@@ -34,14 +34,15 @@ export default function MobileNav({
     { label: t("nav.partners"), children: [{ label: t("nav.customers"), href: "/#partners" }, { label: t("nav.portal"), href: "/SDTV" }] },
     { label: t("nav.subscription"), children: [{ label: t("nav.prices"), href: "/subscribe" }, { label: t("nav.payment"), href: "/subscribe#company" }] },
     {
-      label: t("nav.experience"),
+      label: ["nav.experience", "nav.events", "nav.training"].map((k) => t(k)).join(" · "),
       children: [
         { label: t("nav.agents"), href: "/experience?cover=1" },
         { label: t("nav.media"), href: "https://main.yaikh.com/" },
+        { label: t("nav.upcoming"), href: "/events" },
+        { label: t("nav.teamcal"), href: "/task" },
+        { label: t("nav.exam"), href: "/claude-exam" },
       ],
     },
-    { label: t("nav.events"), children: [{ label: t("nav.upcoming"), href: "/events" }, { label: t("nav.teamcal"), href: "/task" }] },
-    { label: t("nav.training"), children: [{ label: t("nav.exam"), href: "/claude-exam" }] },
     { label: t("nav.feed"), href: "/ai-feed" },
     { label: t("nav.chat"), href: "#chat" },
   ];
