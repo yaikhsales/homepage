@@ -319,11 +319,9 @@ export default function PricingStaircase({ onBuy, onOptionsChange, chosen }: { o
   };
 
   const toggleStepFourOption = (key: "administrative" | "operation") => {
-    setStepFour((current) => {
-      const next = { ...current, [key]: !current[key] };
-      onOptionsChange?.("Ai Server", [next.administrative && "Admin Ai", next.operation && "Operation Ai"].filter(Boolean) as string[]);
-      return next;
-    });
+    const next = { ...stepFour, [key]: !stepFour[key] };
+    setStepFour(next);
+    onOptionsChange?.("Ai Server", [next.administrative && "Admin Ai", next.operation && "Operation Ai"].filter(Boolean) as string[]);
   };
 
   const stepFourOptions = [stepFour.administrative && "Admin Ai", stepFour.operation && "Operation Ai"].filter(Boolean) as string[];
