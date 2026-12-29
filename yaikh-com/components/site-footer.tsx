@@ -113,7 +113,7 @@ export default function SiteFooter() {
         </FooterCol>
         <FooterCol title="Company">
           <FooterLink href="mailto:gamini@yaikh.com">Contact</FooterLink>
-          <FooterLink href="/SDTV">Strategic DTV portal</FooterLink>
+          <FooterLink href="/SDTV">Partner Login</FooterLink>
         </FooterCol>
       </div>
       <div className="border-t border-white/10">

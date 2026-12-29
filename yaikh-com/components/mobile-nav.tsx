@@ -31,8 +31,7 @@ export default function MobileNav({
   const navLinks = [
     { label: t("nav.about"), href: "/about" },
     { label: t("nav.product"), href: "/#product" },
-    { label: t("nav.customers"), href: "/#partners" },
-    { label: t("nav.partners"), href: "/SDTV" },
+    { label: t("nav.partners"), children: [{ label: t("nav.customers"), href: "/#partners" }, { label: t("nav.portal"), href: "/SDTV" }] },
     { label: t("nav.subscription"), children: [{ label: t("nav.prices"), href: "/subscribe" }, { label: t("nav.payment"), href: "/subscribe#company" }] },
     {
       label: t("nav.experience"),

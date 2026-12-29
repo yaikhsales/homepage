@@ -30,7 +30,7 @@ const D: Record<string, string[]> = {
   "nav.exam":       ["Claude Exam", "ការប្រឡង Claude", "Claude 考试", "Claude 試験", "Claude 시험", "Claude পরীক্ষা", "Claude परीक्षा"],
   "nav.feed":       ["Ai feed", "ព័ត៌មាន Ai", "Ai 资讯", "Ai ニュース", "Ai 뉴스", "Ai খবর", "Ai समाचार"],
   "nav.events":     ["Events", "ព្រឹត្តិការណ៍", "活动", "イベント", "이벤트", "ইভেন্ট", "कार्यक्रम"],
-  "nav.portal":     ["Strategic DTV", "Strategic DTV", "Strategic DTV", "Strategic DTV", "Strategic DTV", "Strategic DTV", "Strategic DTV"],
+  "nav.portal":     ["Partner Login", "ចូលគណនីដៃគូ", "合作伙伴登录", "パートナーログイン", "파트너 로그인", "পার্টনার লগইন", "पार्टनर लॉगिन"],
   "nav.portalSub":  ["Strategic plan portal", "ផតថលផែនការយុទ្ធសាស្ត្រ", "战略计划门户", "戦略計画ポータル", "전략 계획 포털", "কৌশলগত পরিকল্পনা পোর্টাল", "रणनीतिक योजना पोर्टल"],
 
   /* ── PORTAL landing page (/portal) ── */

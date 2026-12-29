@@ -128,10 +128,9 @@ function Nav() {
           >
             <a href="/about" className="hover:text-yai-orange transition">{t("nav.about")}</a>
             <a href="/#product"  className="hover:text-yai-orange transition">{t("nav.product")}</a>
-            <a href="#partners" className="hover:text-yai-orange transition">{t("nav.customers")}</a>
             {/* Subscription = Prices, then Payment by ABA, both on /subscribe (Gamini, 2026-12-29). */}
             {([
-              ["partners", "nav.partners", [["nav.portal", "/SDTV"]]],
+              ["partners", "nav.partners", [["nav.customers", "/#partners"], ["nav.portal", "/SDTV"]]],
               ["subscription", "nav.subscription", [["nav.prices", "/subscribe"], ["nav.payment", "/subscribe#company"]]],
               ["demo", "nav.experience", [["nav.agents", "/experience?cover=1"], ["nav.media", "https://main.yaikh.com/"]]],
               ["events", "nav.events", [["nav.upcoming", "/events"], ["nav.teamcal", "/task"]]],
