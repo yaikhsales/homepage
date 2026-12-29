@@ -114,7 +114,9 @@ async function paused() {
 
 async function sentToday() {
   const since = new Date(Date.now() - 24 * 3600_000);
-  return (await getDb()).collection("event_registrations").countDocuments({ "confirmTelegram.sentAt": { $gte: since } });
+  const db = await getDb();
+  const n = await Promise.all(["event_registrations", "exam_registrations"].map((c) => db.collection(c).countDocuments({ "confirmTelegram.sentAt": { $gte: since } })));
+  return n[0] + n[1];
 }
 
 async function resolve(c: TelegramClient, to: string, name: string) {
@@ -129,7 +131,7 @@ async function resolve(c: TelegramClient, to: string, name: string) {
   return c.getEntity(to.replace(/^@/, "")).catch(() => null);
 }
 
-async function sendNow(m: TelegramConfirmation): Promise<TelegramResult> {
+async function sendNow(m: { to: string; name: string; text: string }): Promise<TelegramResult> {
   const fail = (error: string): TelegramResult => ({ failedAt: new Date(), to: m.to, error });
   if (!telegramConfigured()) return fail("not_configured");
   const until = await paused();
@@ -142,7 +144,7 @@ async function sendNow(m: TelegramConfirmation): Promise<TelegramResult> {
     const c = await client();
     const peer = await resolve(c, m.to, m.name);
     if (!peer) return fail("no_telegram");
-    await c.sendMessage(peer, { message: buildTelegramText(m), linkPreview: false });
+    await c.sendMessage(peer, { message: m.text, linkPreview: false });
     lastSent = Date.now();
     return { sentAt: new Date(), to: m.to };
   } catch (err) {
@@ -163,9 +165,13 @@ async function sendNow(m: TelegramConfirmation): Promise<TelegramResult> {
   }
 }
 
-/** Queued one after another so the gap holds across sign-ups. */
-export function sendEventTelegram(m: TelegramConfirmation): Promise<TelegramResult> {
+/** Any short text from the TexLink account. Queued one after another so the gap holds across all sign-ups. */
+export function sendTexlinkTelegram(m: { to: string; name: string; text: string }): Promise<TelegramResult> {
   const p = chain.then(() => sendNow(m)).catch((e) => ({ failedAt: new Date(), to: m.to, error: String(e).slice(0, 80) }));
   chain = p;
   return p;
+}
+
+export function sendEventTelegram(m: TelegramConfirmation): Promise<TelegramResult> {
+  return sendTexlinkTelegram({ to: m.to, name: m.name, text: buildTelegramText(m) });
 }

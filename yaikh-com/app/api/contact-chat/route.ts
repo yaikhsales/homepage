@@ -6,12 +6,7 @@
  * (phone, Telegram or email). `lang` is the language of the chat.
  *        → stores the message and pushes it to the Texlink Telegram chat.
  *
- * Telegram needs two server-side variables on Railway. Neither belongs in the
- * repo, and the route never echoes them back:
- *
- *   TEXLINK_TG_BOT_TOKEN   from @BotFather, looks like 1234567890:AA...
- *   TEXLINK_TG_CHAT_ID     the numeric id of the group the bot was added to
- *
+ * Telegram needs two server-side variables on Railway: see lib/texlink-telegram.ts.
  * If they are missing the message is still stored and the visitor still gets a
  * thank-you — it just is not relayed. `delivered` in the reply says which
  * happened, so a missing variable shows up as a fact rather than as silence.
@@ -19,11 +14,10 @@
 import { NextResponse } from "next/server";
 import type { Collection } from "mongodb";
 import { getDb } from "@/lib/mongo";
+import { escapeTelegram as escapeHtml, relayToTelegram } from "@/lib/texlink-telegram";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-
-const TELEGRAM_API = "https://api.telegram.org";
 
 const clean = (value: unknown, max: number) =>
   typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "";
@@ -31,41 +25,6 @@ const clean = (value: unknown, max: number) =>
 /* The message keeps its lines (the chat that comes with it is one line per turn). */
 const cleanText = (value: unknown, max: number) =>
   typeof value === "string" ? value.replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max) : "";
-
-/* Telegram parse_mode HTML understands only these three. */
-const escapeHtml = (value: string) =>
-  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-async function relayToTelegram(text: string) {
-  const token = process.env.TEXLINK_TG_BOT_TOKEN;
-  const chatId = process.env.TEXLINK_TG_CHAT_ID;
-  if (!token || !chatId) return { delivered: false, reason: "not configured" };
-
-  try {
-    const response = await fetch(`${TELEGRAM_API}/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(10_000),
-      body: JSON.stringify({
-        chat_id: chatId,
-        text,
-        parse_mode: "HTML",
-        disable_web_page_preview: true,
-      }),
-    });
-    const body = await response.json().catch(() => null);
-    if (!response.ok || !body?.ok) {
-      // Telegram puts the real reason in `description` — keep it in the server
-      // log, never in the reply to the browser.
-      console.error("[contact-chat] telegram refused:", body?.description || response.status);
-      return { delivered: false, reason: "telegram error" };
-    }
-    return { delivered: true, messageId: body.result?.message_id as number | undefined };
-  } catch (error) {
-    console.error("[contact-chat] telegram unreachable:", error);
-    return { delivered: false, reason: "telegram unreachable" };
-  }
-}
 
 export async function POST(request: Request) {
   try {

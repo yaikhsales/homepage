@@ -138,6 +138,8 @@ type EcomMail = {
   text: string;
   /** Same key twice = Outlook sends once. */
   idempotencyKey: string;
+  /** Where "Reply" goes, when it is not the ecom mailbox. */
+  replyTo?: string;
 };
 
 /** Any other mail from the ecom mailbox (event confirmations, …). */
@@ -159,6 +161,7 @@ export async function sendEcomMail(input: EcomMail) {
           subject: input.subject,
           body: { contentType: "HTML", content: input.html },
           toRecipients: [{ emailAddress: { address: input.to } }],
+          ...(input.replyTo ? { replyTo: [{ emailAddress: { address: input.replyTo } }] } : {}),
         },
         saveToSentItems: true,
       }),
