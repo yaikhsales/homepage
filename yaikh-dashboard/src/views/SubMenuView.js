@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { MessageCircle, Video } from "lucide-react";
 import { IconRenderer } from "../components/IconRenderer";
-import YQMSProcessIcon, { QC_LINES, STAGES } from "../components/YQMSProcessIcon";
+import { QCCard, STAGES } from "../components/YQMSProcessIcon";
 import { useTranslation } from "../translate/TranslationContext";
 import GeneralAIAgent from "../general-ag";
 import BotModules from "../chatbot/bot-modules";
@@ -472,14 +472,8 @@ const renderCard = (
           : "gap-0.5"
         : "gap-3";
 
-  // QC Work Space: picture of the job, name, and one line that says what the module does for the user (Gamini 2026-12-29)
-  if (isYQMSHubCard && card.action) return (
-    <button key={idx} type="button" onClick={() => navigate(card.action)} className="flex min-h-[181px] w-full max-w-[212px] flex-col rounded-xl bg-white p-2 pb-2.5 text-center shadow-lg transition duration-150 hover:-translate-y-0.5 hover:shadow-2xl focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-orange-400">
-      <YQMSProcessIcon title={card.title} wide />
-      <span data-qcname className="mt-2 block w-full break-words text-[13.5px] font-bold leading-[1.2] text-slate-900">{translateModuleTitle(card.title)}</span>
-      {QC_LINES[card.title] && <span className="mt-1 block w-full break-words text-[11.5px] font-medium leading-[1.25] text-slate-600">{QC_LINES[card.title]}</span>}
-    </button>
-  );
+  // QC Work Space: line picture of the job and the name in three languages (Gamini 2026-12-29)
+  if (isYQMSHubCard && card.action) return <QCCard key={idx} title={card.title} onClick={() => navigate(card.action)} />;
 
   return (
     <div key={idx} className="relative has-[>[data-yai-hide]]:hidden">
@@ -696,11 +690,6 @@ const renderCard = (
           }
         >
           {(() => {
-            // Show the three-step workflow in one consistent YQMS icon language.
-            // The original artwork remains available in each module screen.
-            if (isYQMSHubCard) {
-              return <YQMSProcessIcon title={card.title} />;
-            }
             const shouldUseOriginalIcon = false;
             const finalImageToUse = shouldUseOriginalIcon ? null : imageToUse;
 
@@ -832,7 +821,8 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
     ? stateCards
     : fallbackCards;
   const theme = "normal"; // Default theme
-  const { translateModuleTitle } = useTranslation();
+  const { translateModuleTitle, language } = useTranslation();
+  const threeNames = ["en", "km", "zh"].includes(language); // QC Work Space: English, Khmer and Chinese together
   const [selectedBotModule, setSelectedBotModule] = useState(null);
   const [isBotOpen, setIsBotOpen] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState(null);
@@ -1026,7 +1016,7 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
         <h2
           className={`text-white font-bold uppercase tracking-wider drop-shadow-lg ${isGroupedStructure ? "text-xl" : "text-3xl"}`}
         >
-          {translateModuleTitle(title)}
+          {moduleId === "yqms-workspace" && threeNames ? <span className="block text-center" data-no-i18n>QC Work Space - កន្លែងធ្វើការ QC - QC 工作区</span> : translateModuleTitle(title)}
         </h2>
       </div>
       {moduleId === "e-government" ? <EGovHub /> : hasNoData ? (
@@ -1077,10 +1067,11 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
                   >
                     <h3
                       className={`${isYqmsHub ? "text-[13px] px-1.5 py-1 whitespace-nowrap max-w-full" : isProminentModule ? "text-sm px-4 py-1.5 max-w-[94%]" : "text-sm px-3 py-1 max-w-[94%]"} font-bold text-white uppercase tracking-tight drop-shadow-lg leading-tight ${isYqmsHub && STAGES[group.label] ? "" : theme === "normal" ? "bg-slate-700/80" : "bg-slate-700/60"} backdrop-blur-sm rounded-full border ${isYqmsHub ? "border-white/25" : "border-slate-500/50"} inline-block`}
-                      style={isYqmsHub && STAGES[group.label] ? { background: STAGES[group.label].d } : undefined}
+                      style={isYqmsHub && STAGES[group.label] ? { background: STAGES[group.label].c } : undefined}
                     >
-                      {group.label}
+                      {isYqmsHub && threeNames ? <span data-no-i18n>{group.label}</span> : group.label}
                     </h3>
+                    {isYqmsHub && STAGES[group.label] && <span className="qc-stage" data-no-i18n>{STAGES[group.label].names.join(" | ")}</span>}
                   </div>
                   {/* Cards - 2 columns for First Output, 1 column for others - Minimal spacing */}
                   <div
