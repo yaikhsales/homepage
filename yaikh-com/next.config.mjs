@@ -68,6 +68,11 @@ const nextConfig = {
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
+      // Site fonts never change under the same name: let browsers keep them.
+      {
+        source: "/fonts/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
       // The pitch deck is embedded in /plan Appendix A4 via an iframe, so it
       // may be framed by our own origin only. Listed last: Next.js lets the
       // last matching rule win for the same header key.
