@@ -6,7 +6,8 @@
  *   bn Bengali · hi Hindi
  * Order of each entry's array MUST follow LANGS below. */
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { PAGES } from "./i18n-pages";
 
 export type Lang = "en" | "km" | "zh" | "ja" | "ko" | "bn" | "hi";
 export const LANGS: Lang[] = ["en", "km", "zh", "ja", "ko", "bn", "hi"];
@@ -508,16 +509,35 @@ const D: Record<string, string[]> = {
   ],
 };
 
-type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (key: string) => string };
-const LangContext = createContext<Ctx>({ lang: "en", setLang: () => {}, t: (k) => D[k]?.[0] ?? k });
+type T = (key: string, x?: string | number) => string;
+type Ctx = { lang: Lang; picked: boolean; setLang: (l: Lang) => void; t: T };
+const words = (lang: Lang): T => (key, x) => {
+  const e = D[key] ?? PAGES[key];
+  const s = e?.[LANGS.indexOf(lang)] ?? e?.[0] ?? key;
+  return x === undefined ? s : s.replace("{x}", String(x));
+};
+const LangContext = createContext<Ctx>({ lang: "en", picked: false, setLang: () => {}, t: words("en") });
+const SITE_LANG_KEY = "yai-site-lang";
 
-export function LangProvider({ children }: { children: React.ReactNode }) {
+/** `remember`: the flag picked on one page also holds on the next ones, until the tab is closed. The homepage panel
+ *  inside the demo leaves it out, so its flags stay its own. `picked`: the visitor has chosen a flag. */
+export function LangProvider({ children, remember = false }: { children: React.ReactNode; remember?: boolean }) {
   const [lang, set] = useState<Lang>("en");
+  const [picked, setPicked] = useState(false);
+  useEffect(() => {
+    if (!remember) return;
+    try {
+      const saved = sessionStorage.getItem(SITE_LANG_KEY) as Lang | null;
+      if (saved && LANGS.includes(saved)) { set(saved); setPicked(true); }
+    } catch {}
+  }, [remember]);
   // The Yai chat lives above the pages (app/layout.tsx): a flag tells it too.
-  const setLang = (l: Lang) => { set(l); window.dispatchEvent(new CustomEvent("yai:lang", { detail: l })); };
-  const idx = LANGS.indexOf(lang);
-  const t = (key: string) => D[key]?.[idx] ?? D[key]?.[0] ?? key;
-  return <LangContext.Provider value={{ lang, setLang, t }}>{children}</LangContext.Provider>;
+  const setLang = (l: Lang) => {
+    set(l); setPicked(true);
+    if (remember) try { sessionStorage.setItem(SITE_LANG_KEY, l); } catch {}
+    window.dispatchEvent(new CustomEvent("yai:lang", { detail: l }));
+  };
+  return <LangContext.Provider value={{ lang, picked, setLang, t: words(lang) }}>{children}</LangContext.Provider>;
 }
 
 export function useLang() {

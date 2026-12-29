@@ -1,4 +1,5 @@
 import SiteFooter from "@/components/site-footer";
+import { LangProvider } from "@/app/i18n";
 import { getSubscriptionKhrPerUsd } from "@/lib/subscription-pricing";
 import SubscribeClient from "../subscribe-client";
 
@@ -15,13 +16,13 @@ export default function PaymentResultPage({
     : searchParams.reference;
 
   return (
-    <>
+    <LangProvider remember>
       <SubscribeClient
         initialPaidTran={reference || undefined}
         khrPerUsd={getSubscriptionKhrPerUsd()}
         resultOnly
       />
       <SiteFooter />
-    </>
+    </LangProvider>
   );
 }

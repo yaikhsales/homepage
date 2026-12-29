@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { X, Menu } from "lucide-react";
 import { useLang } from "@/app/i18n";
+import LangFlags from "@/components/lang-flags";
 import ClaudeMark from "@/components/claude-mark";
 
 export default function MobileNav({
@@ -105,10 +106,11 @@ export default function MobileNav({
       {/* Slide-out menu */}
       <div
         className={`fixed top-20 left-0 right-0 z-[39] xl:hidden bg-yai-navy border-b border-white/20 transition-all duration-300 overflow-hidden ${
-          open ? "max-h-[calc(100vh-5rem)] opacity-100" : "max-h-0 opacity-0"
+          open ? "max-h-[calc(100vh-5rem)] overflow-y-auto opacity-100" : "max-h-0 opacity-0"
         }`}
       >
         <nav className="flex flex-col p-4 space-y-1">
+          {!hideLanguages && <div className="px-4 pb-3 pt-1"><LangFlags big /></div>}
           {navLinks.map((link) => link.children ? (
             <div key={link.label}>
               <button

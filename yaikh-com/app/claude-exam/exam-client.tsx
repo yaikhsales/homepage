@@ -1,0 +1,174 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Check, X } from "lucide-react";
+import ClaudeMark from "@/components/claude-mark";
+import LangFlags from "@/components/lang-flags";
+import { sayIn } from "@/components/yai-chat/copy";
+import { useLang } from "../i18n";
+import { PAGES } from "../i18n-pages";
+
+const SOURCE = "https://www.claude.com/blog/four-role-based-claude-certifications";
+const EXAMS = [
+  { name: "Claude Certified Associate: Foundations", level: "ex.foundation", who: "ex.who1" },
+  { name: "Claude Certified Developer: Foundations", level: "ex.foundation", who: "ex.who2" },
+  { name: "Claude Certified Architect: Foundations", level: "ex.foundation", who: "ex.who3" },
+  { name: "Claude Certified Architect: Professional", level: "ex.professional", who: "ex.who4" },
+];
+const LOGO = "grid h-16 w-16 place-items-center rounded-full bg-[#F0EEE6] object-cover shadow-lg";
+const STEPS = ["ex.s1", "ex.s2", "ex.s3", "ex.s4"];
+
+/** Khmer, English and Chinese together until the visitor picks a flag; then that language alone. */
+function Words({ k, bold = false }: { k: string; bold?: boolean }) {
+  const { t, lang, picked } = useLang();
+  const size = bold ? "text-[17px] font-bold" : "text-[15px]";
+  if (picked) return <span lang={lang} className={`block leading-relaxed text-white ${size}`}>{t(k)}</span>;
+  const [en, km, zh] = PAGES[k];
+  return (
+    <>
+      <span lang="km" className={`block font-bold leading-relaxed text-white ${bold ? "text-[17px]" : "text-[15px]"}`}>{km}</span>
+      <span className={`block leading-snug text-white/90 ${size}`}>{en}</span>
+      <span lang="zh" className="mt-0.5 block text-[13px] text-white/70">{zh}</span>
+    </>
+  );
+}
+
+export default function ExamClient() {
+  const { t, lang, picked } = useLang();
+  const [form, setForm] = useState(false);
+  const km = (k: string) => (picked ? null : <span lang="km" className="block text-[14px] font-bold">{PAGES[k][1]}</span>);
+  return (
+    <main className="relative min-h-screen overflow-hidden mesh-hero grain text-white px-4 py-6 sm:px-6 sm:py-10">
+      <div className="relative mx-auto max-w-5xl pb-24">
+        <div className="mb-6 flex justify-end"><LangFlags big /></div>
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+          {/* Yai, Claude, Anthropic: three logos, one size, one line (Gamini, 2026-12-29). */}
+          <div className="flex shrink-0 items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/yai-logo.jpg" alt="Yai" className={LOGO} />
+            <span role="img" aria-label="Claude" className={LOGO}><ClaudeMark className="h-9 w-9" /></span>
+            <span role="img" aria-label="Anthropic" className={LOGO}>
+              <svg viewBox="0 0 24 24" fill="#191919" aria-hidden="true" className="h-9 w-9"><path d="M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z" /></svg>
+            </span>
+          </div>
+          <h1 className="leading-tight">
+            {!picked && <span lang="km" className="block text-xl font-bold leading-relaxed">ការប្រឡងវិញ្ញាបនបត្រ Claude</span>}
+            <span lang={lang} className="block text-3xl font-extrabold leading-snug sm:text-4xl sm:leading-snug">{t("nav.exam")}</span>
+            {!picked && <span lang="zh" className="block text-sm text-white/75">Claude 认证考试</span>}
+          </h1>
+        </header>
+
+        <section className="mt-8 grid gap-4 sm:grid-cols-2">
+          {EXAMS.map((e) => (
+            <article key={e.name} className="rounded-2xl border border-white/20 bg-white/10 p-5">
+              <p className="text-[13px] font-bold text-yai-orange">{picked ? t(e.level) : [PAGES[e.level][1], PAGES[e.level][0], PAGES[e.level][2]].join(" · ")}</p>
+              <h2 className="mb-3 mt-1 text-xl font-extrabold leading-snug">{e.name}</h2>
+              <Words k={e.who} />
+            </article>
+          ))}
+        </section>
+
+        <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((s, i) => (
+            <li key={s} className="rounded-2xl border border-white/20 bg-black/20 p-5">
+              <span className="mb-3 grid h-9 w-9 place-items-center rounded-full bg-yai-orange text-lg font-extrabold">{i + 1}</span>
+              <Words k={s} bold />
+              <div className="mt-3 border-t border-white/15 pt-3"><Words k={`${s}t`} /></div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-8 flex flex-wrap gap-3">
+          <button type="button" onClick={() => setForm(true)} className="rounded-3xl bg-yai-orange px-8 py-3 text-left leading-snug shadow-lg transition hover:bg-yai-orange/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            {km("ex.register")}
+            <span className="block text-[19px] font-extrabold">{t("ex.register")}</span>
+            <span className="block text-[14px] font-semibold">{t("ex.partner")}</span>
+          </button>
+          <Link href="/events" className="inline-flex items-center rounded-3xl border border-white/40 px-8 py-3 leading-snug transition hover:bg-white/10">
+            <span>{km("ex.events")}<span className="block text-[17px] font-extrabold">{t("ex.events")}</span></span>
+          </Link>
+        </div>
+
+        <div className="mt-8 max-w-3xl text-[14px] leading-relaxed text-white/75">
+          {!picked && <p lang="km">{PAGES["ex.note"][1]}</p>}
+          <p>{t("ex.note")} {t("ex.source")}: <a href={SOURCE} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Anthropic, 23 July 2026</a></p>
+        </div>
+        <Link href="/" className="mt-6 inline-block text-[15px] font-semibold text-white/80 underline hover:text-white">{!picked && <><span lang="km">{PAGES["back.home"][1]}</span> · </>}{t("back.home")}</Link>
+      </div>
+      {form && <RegisterForm onClose={() => setForm(false)} />}
+    </main>
+  );
+}
+
+/** Goes to the team the same way as "Talk to a person" in the chat: stored, and sent to their Telegram group. */
+function RegisterForm({ onClose }: { onClose: () => void }) {
+  const { t, lang } = useLang();
+  const say = sayIn(lang);
+  const [f, setF] = useState({ name: "", contact: "", exam: EXAMS[0].name, website: "" });
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const first = useRef<HTMLInputElement>(null);
+  const set = (key: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF((v) => ({ ...v, [key]: e.target.value }));
+  useEffect(() => {
+    first.current?.focus();
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (state === "sending") return;
+    setState("sending");
+    try {
+      const r = await fetch("/api/contact-chat", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: f.name, contact: f.contact, website: f.website, lang, page: "/claude-exam", message: `REGISTER: Claude Certification Exam\nExam: ${f.exam || "Not sure yet, wants advice"}` }),
+      });
+      const body = await r.json().catch(() => null);
+      if (!r.ok || !body?.ok) throw new Error("not sent");
+      setState("sent");
+    } catch {
+      setState("error");
+    }
+  }
+
+  const field = "mt-1 w-full rounded-xl border border-yai-border bg-white px-3.5 py-2.5 text-[16px] font-normal text-yai-navy outline-none focus:border-yai-blue focus:ring-2 focus:ring-yai-blue/20";
+  const label = "block text-[14px] font-semibold";
+  return (
+    <div role="dialog" aria-modal="true" aria-labelledby="exam-form-title" lang={lang} className="fixed inset-0 z-[100] flex items-center justify-center bg-yai-navy/75 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="max-h-full w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 text-yai-navy shadow-2xl">
+        <div className="flex items-start justify-between gap-4">
+          <h2 id="exam-form-title" className="leading-snug">
+            <span className="block text-2xl font-extrabold">{t("ex.register")}</span>
+            <span className="mt-1 block text-[14px] font-semibold"><ClaudeMark className="mr-1.5 h-4 w-4 align-[-3px]" />{t("ex.partner")}</span>
+          </h2>
+          <button type="button" onClick={onClose} aria-label={t("close")} className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-slate-600 hover:bg-slate-100"><X size={22} aria-hidden /></button>
+        </div>
+        {state === "sent" ? (
+          <p role="status" className="mt-6 flex items-start gap-3 rounded-xl bg-green-50 p-4 text-[15px] text-green-900"><Check size={20} className="mt-0.5 shrink-0" aria-hidden />{t("ex.sent")}</p>
+        ) : (
+          <form onSubmit={submit} className="mt-5 space-y-4">
+            <label className={label}>{t("ex.which")}
+              <select value={f.exam} onChange={set("exam")} className={field}>
+                {EXAMS.map((e) => <option key={e.name} value={e.name}>{e.name}</option>)}
+                <option value="">{t("ex.notSure")}</option>
+              </select>
+            </label>
+            <label className={label}>{say("name")}
+              <input ref={first} value={f.name} onChange={set("name")} required minLength={2} maxLength={80} autoComplete="name" className={field} />
+            </label>
+            <label className={label}>{t("ex.reach")}
+              <input value={f.contact} onChange={set("contact")} required minLength={5} maxLength={120} className={field} />
+            </label>
+            {/* Honeypot: off-screen, never shown to a person. */}
+            <input value={f.website} onChange={set("website")} tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 opacity-0" />
+            {state === "error" && <p role="alert" className="text-[14px] font-semibold text-red-700">{say("failed")}</p>}
+            <button type="submit" disabled={state === "sending"} className="w-full rounded-xl bg-yai-orange px-4 py-3 text-[17px] font-extrabold text-white transition hover:brightness-95 disabled:opacity-60">{state === "sending" ? t("sending") : t("ev.register")}</button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

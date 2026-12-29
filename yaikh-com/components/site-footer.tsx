@@ -1,13 +1,17 @@
+"use client";
+
 /* Shared site footer — home page and /subscribe both render this, so the
  * company details and the ABA-required "We accept" strip stay in one place.
- * No hooks: renders on the server in both trees. Section links are absolute
+ * Words follow the flag of the page (LangProvider). Section links are absolute
  * (`/#product`) so they resolve from any route, not just the home page. */
 import Image from "next/image";
+import { useLang } from "@/app/i18n";
 
 // Paste the official WhatsApp chat URL here when it is ready.
 const WHATSAPP_URL = "";
 
 export default function SiteFooter() {
+  const { t } = useLang();
   return (
     <footer className="bg-yai-navy text-white/60 text-sm">
       <div className="max-w-[1600px] mx-auto px-6 lg:px-10 py-12 grid md:grid-cols-4 gap-8">
@@ -101,26 +105,26 @@ export default function SiteFooter() {
             )}
           </div>
         </div>
-        <FooterCol title="Product">
-          <FooterLink href="/#product">The platform</FooterLink>
-          <FooterLink href="/subscribe">Pricing</FooterLink>
-          <FooterLink href="/#partners">Customers</FooterLink>
+        <FooterCol title={t("ft.product")}>
+          <FooterLink href="/#product">{t("ft.platform")}</FooterLink>
+          <FooterLink href="/subscribe">{t("nav.pricing")}</FooterLink>
+          <FooterLink href="/#partners">{t("nav.customers")}</FooterLink>
         </FooterCol>
-        <FooterCol title="Partners">
+        <FooterCol title={t("nav.partners")}>
           <FooterLink href="/#partners">Anthropic</FooterLink>
           <FooterLink href="/#partners">Google Cloud</FooterLink>
-          <FooterLink href="/#impact">Impact</FooterLink>
+          <FooterLink href="/#impact">{t("ft.impact")}</FooterLink>
         </FooterCol>
-        <FooterCol title="Company">
-          <FooterLink href="mailto:gamini@yaikh.com">Contact</FooterLink>
-          <FooterLink href="/SDTV">Partner Login</FooterLink>
+        <FooterCol title={t("ft.company")}>
+          <FooterLink href="mailto:gamini@yaikh.com">{t("ft.contact")}</FooterLink>
+          <FooterLink href="/SDTV">{t("nav.portal")}</FooterLink>
         </FooterCol>
       </div>
       <div className="border-t border-white/10">
         <div className="max-w-[1600px] mx-auto px-6 lg:px-10 py-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between text-[11.5px] text-white/45">
           <span>© {new Date().getFullYear()} Texlink Technologies Co., Ltd. · Made in Cambodia · www.yaikh.com</span>
           <div className="flex items-center gap-2.5 sm:ml-auto">
-            <span className="text-[11px] uppercase tracking-[0.16em] font-bold text-white/60 shrink-0">We accept</span>
+            <span className="text-[11px] uppercase tracking-[0.16em] font-bold text-white/60 shrink-0">{t("ft.accept")}</span>
             <PaymentStrip />
           </div>
         </div>
