@@ -5,6 +5,9 @@ const require = createRequire(import.meta.url);
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Payment-rule checks use a separate cache so they never disturb a running
+  // local dev server's .next directory.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // object-hash advertises a browser UMD build which Next's webpack loader
   // treats as a non-callable default export. Tailwind needs its Node entry.
   webpack(config) {
