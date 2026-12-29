@@ -407,7 +407,10 @@ export default function SubscribeClient({
         <div className={isManualInvoicePlan ? "grid gap-5 lg:grid-cols-2" : "max-w-md"}>
           <div className={`bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm text-yai-navy ${isManualInvoicePlan ? "order-2 lg:order-1" : ""}`}>
             <div className="pb-4 border-b border-gray-100">
-              <div className="text-[11px] uppercase tracking-[0.14em] font-bold text-gray-400">Choose way to pay</div>
+              <div className="flex items-center justify-between gap-3">
+                <div className="text-[11px] uppercase tracking-[0.14em] font-bold text-gray-400">Choose way to pay</div>
+                <AbaAcceptedMark muted={isManualInvoicePlan} />
+              </div>
               <div className="font-semibold text-yai-navy mt-0.5">
                 {plan ? (
                   <>
@@ -713,4 +716,18 @@ function PayMethodRow({
 /* ABA KHQR mark — official SVG exported from ABA's Merchant Integration Guideline Figma. */
 function KhqrMark() {
   return <img src="/brand/aba-khqr.svg" alt="ABA KHQR" className="w-12 h-12 rounded-lg" />;
+}
+
+function AbaAcceptedMark({ muted }: { muted: boolean }) {
+  return (
+    <div
+      className={`flex shrink-0 items-center gap-1.5 ${muted ? "opacity-45" : ""}`}
+      aria-label={muted ? "ABA KHQR available only for Cloud · Starter" : "We accept ABA KHQR"}
+      title={muted ? "ABA KHQR is available only for Cloud · Starter" : "We accept ABA KHQR"}
+    >
+      <span className="text-[9px] font-extrabold tracking-[0.12em] text-gray-400">WE ACCEPT</span>
+      <img src="/brand/aba.svg" alt="ABA" className="h-4 w-7 rounded-[3px]" />
+      <img src="/brand/khqr.svg" alt="KHQR" className="h-4 w-7 rounded-[3px]" />
+    </div>
+  );
 }
