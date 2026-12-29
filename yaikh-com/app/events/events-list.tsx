@@ -11,10 +11,16 @@ export type EventRow = {
   date: string; endDate?: string; startTime?: string; endTime?: string; time?: string;
 };
 
+/* Most browsers carry no Khmer dates and would show English ones. */
+const KM_DAYS = ["អាទិត្យ", "ច័ន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍"];
+const KM_MONTHS = ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"];
+const kmDate = (d: Date) => `ថ្ងៃ${KM_DAYS[d.getUTCDay()]} ទី${d.getUTCDate()} ${KM_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+
 /* English keeps the shared wording; the other languages use the browser's own date names. */
 function dateIn(lang: Lang, e: EventRow): string {
   const from = new Date(`${e.date}T00:00:00Z`), to = new Date(`${e.endDate || e.date}T00:00:00Z`);
   if (lang === "en" || Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return formatDateRange(e);
+  if (lang === "km") return to > from ? `${kmDate(from)} – ${kmDate(to)}` : kmDate(from);
   const f = new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   return to > from ? f.formatRange(from, to) : f.format(from);
 }
