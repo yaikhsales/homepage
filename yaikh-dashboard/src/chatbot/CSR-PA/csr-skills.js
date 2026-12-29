@@ -308,17 +308,17 @@ const SK = {
     const vend = [...new Map((v.rows || []).filter((r) => r.vendor_status && r.vendor_status !== "qualified").map((r) => [r.vendor, `${r.vendor} · ${word(L, r.vendor_status)}`])).values()];
     return { text: `🧪 **${tr(L, "chemTitle", { n: S(v, "Chemicals"), p: S(v, "Production chemicals"), m: S(v, "Eco-passport missing"), low: S(v, "Low stock"), v: S(v, "Vendors not fully qualified") })}**\n${tr(L, "chemDates", { x: S(v, "Expired"), s: S(v, "Expiring in 30 days"), c: S(v, "MRSL not conformant"), q: S(v, "MRSL not checked") })}\n\n${tr(L, "chemMissing")}:\n${bullets(L, miss)}\n\n${tr(L, "chemVendor")}:\n${bullets(L, vend)}`, fn: "Sustainability/ESG · Chemical", path: "/esg?tab=chemical" };
   },
-  /* Control Audit Document (same rules as the page: csr/auditReadiness.js) */
+  /* Document Management and Audit Management (same rules as the pages: csr/auditReadiness.js) */
   async adReady(L, q) {
     const c = await compliance(); const r = await getJ("/api/compliance", 30e3);
     const R = auditReadiness(r?.ok ? r.items || [] : [], c.t);
     const a = R.audits.find((x) => x.k === stdIn(q));
     if (a) {
       const g = priorityActions(a).map((x) => `${tl(L, x.risk)} · ${tl(L, PROBLEM[x.k].label)}: ${x.reqs.length} (${x.reqs.slice(0, 3).map((y) => y.clause).join(", ")}${x.reqs.length > 3 ? " …" : ""})`);
-      return { text: `📁 **${tr(L, "adStd", { s: a.k, p: a.pct, c: a.complete, n: a.total })}**\n• ${tr(L, "adKpi", { m: a.missing, nc: a.count.nc, w: a.work, o: a.outDocs, v: a.verified })}\n\n${tr(L, "adPrio")}:\n${bullets(L, g)}${a.rows.some((x) => x.check && x.check !== "Set by factory") ? `\n\n${tl(L, NOT_FULL)}` : ""}`, fn: "Control Audit Document", path: `${C}/audit-documents?tab=readiness&audit=${encodeURIComponent(a.k)}` };
+      return { text: `📁 **${tr(L, "adStd", { s: a.k, p: a.pct, c: a.complete, n: a.total })}**\n• ${tr(L, "adKpi", { m: a.missing, nc: a.count.nc, w: a.work, o: a.outDocs, v: a.verified })}\n\n${tr(L, "adPrio")}:\n${bullets(L, g)}${a.rows.some((x) => x.check && x.check !== "Set by factory") ? `\n\n${tl(L, NOT_FULL)}` : ""}`, fn: "Audit Management", path: `${C}/audits/${encodeURIComponent(a.k)}` };
     }
     const rows = R.audits.map((x) => `${x.k} ${x.pct}% (${x.complete}/${x.total}) · ${tr(L, "adRow", { m: x.missing, w: x.work })}`);
-    return { text: `📁 **${tr(L, "adTitle", { p: R.pct, c: R.complete, n: R.total })}**\n• ${tr(L, "adAll", { m: R.missing, o: R.outOfDateDocs.length, d: R.docs.length, u: R.uncategorised.length })}\n\n${bullets(L, rows, 16)}`, fn: "Control Audit Document", path: `${C}/audit-documents?tab=readiness` };
+    return { text: `📁 **${tr(L, "adTitle", { p: R.pct, c: R.complete, n: R.total })}**\n• ${tr(L, "adAll", { m: R.missing, o: R.outOfDateDocs.length, d: R.docs.length, u: R.uncategorised.length })}\n\n${bullets(L, rows, 16)}`, fn: "Audit Management", path: `${C}/audits` };
   },
   /* Audit Schedule / Audit Program — "when is the next audit", "what's due for WRAP audit", with the step and open CAPs */
   async auditProg(L, q) {
@@ -345,13 +345,13 @@ const SK = {
     const R = auditReadiness(r?.ok ? r.items || [] : [], c.t);
     const s = stdIn(q);
     const list = R.reqs.filter((x) => (x.problem === "nc" || x.problem === "noAttach" || x.problem === "noIssue") && (!s || x.std === s));
-    return { text: `📁 **${tr(L, "adMissTitle", { s: s || tr(L, "adAllAudits"), n: list.length })}**\n${bullets(L, list.map((x) => `${x.std} ${x.clause} · ${clip(tl(L, x.question), 70)} · ${tl(L, PROBLEM[x.problem].label)}`), 10)}`, fn: "Control Audit Document", path: `${C}/audit-documents?tab=readiness${s ? `&audit=${encodeURIComponent(s)}` : ""}` };
+    return { text: `📁 **${tr(L, "adMissTitle", { s: s || tr(L, "adAllAudits"), n: list.length })}**\n${bullets(L, list.map((x) => `${x.std} ${x.clause} · ${clip(tl(L, x.question), 70)} · ${tl(L, PROBLEM[x.problem].label)}`), 10)}`, fn: "Audit Management", path: `${C}/audits${s ? `/${encodeURIComponent(s)}` : ""}` };
   },
   async adOutDocs(L) {
     const c = await compliance(); const r = await getJ("/api/compliance", 30e3);
     const R = auditReadiness(r?.ok ? r.items || [] : [], c.t);
     const list = R.outOfDateDocs.map((d) => `${d.name} · ${d.std} · ${d.expires ? `${tr(L, "expired")} ${d.expires}` : `${d.doc_date}`}`);
-    return { text: `📁 **${tr(L, "adOutTitle", { n: list.length, u: R.uncategorised.length })}**\n${bullets(L, list, 10)}`, fn: "Control Audit Document", path: `${C}/audit-documents` };
+    return { text: `📁 **${tr(L, "adOutTitle", { n: list.length, u: R.uncategorised.length })}**\n${bullets(L, list, 10)}`, fn: "Document Management", path: `${C}/documents?view=expiring` };
   },
   async alerts(L, q) {
     const s = await post("/api/m1/pa/skills", { pa: "csr" });

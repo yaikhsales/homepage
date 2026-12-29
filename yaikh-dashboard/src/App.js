@@ -421,6 +421,7 @@ export default function App() {
           {/* CSR · Compliance Module (Gamini 2026-12-21): overview + 11 functions with add / view / edit / delete */}
           <Route path="compliance" element={<Compliance onBack={handleBack} />} />
           <Route path="compliance/:fn" element={<Compliance onBack={handleBack} />} />
+          <Route path="compliance/:fn/:auditId" element={<Compliance onBack={handleBack} />} />
           <Route
             path="purchase-requisition-form"
             element={<ModuleFrame><PurchaseRequisitionForm onBack={handleBack} /></ModuleFrame>}

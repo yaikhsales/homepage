@@ -1,4 +1,4 @@
-// Compliance › Control Audit Document — the rules, shared by the page (csr/AuditDocs.js) and the CSR PA
+// DO — Compliance › Document Management and Audit Management — the rules, shared by the pages (DocManagement.js, AuditWorkspace.js) and the CSR PA
 // (chatbot/CSR-PA/csr-skills.js) so both always show the same figures.
 //   • A document is evidence for a requirement when it is filed under the requirement's standard with the
 //     requirement's clause, or when the requirement lists it in `docs` (attached by hand).
@@ -41,14 +41,30 @@ export const PROBLEMS = [
   { k: "verified", label: "Verified", risk: "", group: "complete", dot: "bg-emerald-500" },
 ];
 export const PROBLEM = Object.fromEntries(PROBLEMS.map((p) => [p.k, p]));
+// a requirement the factory marked "Not applicable": listed, never counted
+PROBLEM.na = { k: "na", label: "Not applicable", risk: "", group: "na", dot: "bg-slate-300" };
 
 const dnum = (s) => (s ? Date.parse(String(s).slice(0, 10) + "T00:00:00Z") / 864e5 : NaN);
 export const docOutOfDate = (doc, t) => (doc.expires ? dnum(doc.expires) < dnum(t) : !!doc.doc_date && dnum(t) - dnum(doc.doc_date) > 365);
+
+// Document Management (2026-12-29): one status per document. Valid + Expiring soon + Expired + (Needs review or
+// Unclassified) = every active document; "Expired" is the same rule as docOutOfDate, so both workspaces agree.
+export const SOON_DAYS = 30;
+export function docStatus(d, t) {
+  if (d.archived) return "Archived";
+  if (!d.std) return d.ai_std ? "Needs review" : "Unclassified";
+  if (docOutOfDate(d, t)) return "Expired";
+  return d.expires && dnum(d.expires) - dnum(t) <= SOON_DAYS ? "Expiring soon" : "Valid";
+}
+export const docVersion = (d) => String(d.version || "1");
+/** The review of one document for one requirement (kind evidence_review). A new version of the file needs a new review. */
+export const reviewOf = (reviews, req, d) => reviews.find((x) => x.req_id === req.id && x.doc_id === d.id && String(x.version || "1") === docVersion(d)) || null;
 
 export const evidenceOf = (req, docs) => docs.filter((d) => (d.std === req.std && (d.clauses || []).includes(req.clause)) || (req.docs || []).includes(d.id));
 
 /** The most serious problem of one requirement (a PROBLEMS key). */
 export function problemOf(req, ev, t) {
+  if (req.na) return "na";
   if (req.nc) return req.issue_title ? "nc" : "noIssue";
   if (!ev.length) return req.legal_ref && req.law_only ? "lawOnly" : "noAttach";
   if (!ev.some((d) => !docOutOfDate(d, t))) return "outOfDate";
@@ -59,14 +75,14 @@ export function problemOf(req, ev, t) {
   return req.ai_status === "verified" ? "verified" : "complete";
 }
 
-// ───────────── Audits (kind audit_sched) — ONE record per audit. Audit Schedule, Audit Program, Control Audit Document,
+// ───────────── Audits (kind audit_sched) — ONE record per audit. Audit Schedule, Audit Program, Audit Management,
 // the Overview, the sidebar badges and the CSR PA all read them through the functions below, so their figures agree. ─────────────
 export const AUDIT_TYPES = ["Internal", "2nd-party customer", "3rd-party certification", "Surveillance", "Re-certification"];
 export const SCHED_STATUS = ["Planned", "Confirmed", "Done", "Closed", "Cancelled"];
 export const REPEATS = [["none", "Does not repeat"], ["yearly", "Every year"], ["6m", "Every 6 months"], ["3m", "Every 3 months"], ["1m", "Every month"]];
 export const RESULTS = ["Pass", "Conditional", "Fail"];
 export const repeatMonths = (r) => ({ yearly: 12, "6m": 6, "3m": 3, "1m": 1 }[r?.repeat] || 0);
-// audited standards that have no document checklist (yet) in Control Audit Document
+// audited standards that have no document checklist (yet) in Audit Management
 export const EXTRA_STDS = {}; // none since 2026-12-23: C-TPAT, OEKO-TEX, Higg FSLM and 6S have their checklist now
 export const stdName = (k) => stdOf(k)?.folder || k;
 const FINISHED = ["Done", "Closed", "Cancelled"];
@@ -158,14 +174,19 @@ export function auditFigures(items, t, sch = schedule(items, t)) {
 /** Everything the readiness page and the PA show, from the compliance records. */
 export function readiness(items, t) {
   const reqs = items.filter((x) => x.kind === "audit_req");
-  const docs = items.filter((x) => x.kind === "audit_doc");
+  const allDocs = items.filter((x) => x.kind === "audit_doc");
+  const docs = allDocs.filter((x) => !x.archived); // an archived document is kept, but is no evidence
+  const reviews = items.filter((x) => x.kind === "evidence_review");
+  const versions = items.filter((x) => x.kind === "doc_version");
   const msgs = items.filter((x) => x.kind === "audit_msg");
   const plans = items.filter((x) => x.kind === "audit_plan");
   const sch = schedule(items, t);
-  const rows = reqs.map((r) => { const ev = evidenceOf(r, docs); return { ...r, ev, problem: problemOf(r, ev, t) }; });
+  const rows = reqs.map((r) => { const links = evidenceOf(r, docs).map((d) => ({ d, rev: reviewOf(reviews, r, d) }));
+    const ev = links.filter((x) => x.rev?.status !== "rejected").map((x) => x.d); // evidence a reviewer turned down does not count
+    return { ...r, links, ev, problem: problemOf(r, ev, t) }; });
   const keys = [...new Set([...STANDARDS.map((s) => s.k), ...reqs.map((r) => r.std), ...plans.map((p) => p.std)].filter(Boolean))];
   const audits = keys.map((k, i) => {
-    const rs = rows.filter((r) => r.std === k);
+    const mine = rows.filter((r) => r.std === k); const rs = mine.filter((r) => !r.na);
     const count = Object.fromEntries(PROBLEMS.map((p) => [p.k, rs.filter((r) => r.problem === p.k).length]));
     const complete = count.verified + count.complete;
     const missing = count.nc + count.noAttach;
@@ -178,17 +199,17 @@ export function readiness(items, t) {
     const plan = plans.find((p) => p.std === k) || null;
     const nx = sch.upcoming.find((r) => r.std === k) || null; // the schedule wins over the old one-date plan
     const date = nx?.date || plan?.audit_date || "";
-    return { k, n: i + 1, name: plan?.name || stdName(k), full: plan?.full || stdOf(k)?.full || k, plan, date, auditor: nx?.auditor || plan?.auditor || "", days: date ? Math.round(dnum(date) - dnum(t)) : null, nextType: nx?.type || "", next: nx,
-      rows: rs, total: rs.length, count, complete, missing, work, outDocs, verified: count.verified, sections,
+    return { k, n: i + 1, name: (plan?.name && plan.name !== k && plan.name) || stdName(k), full: plan?.full || stdOf(k)?.full || k, plan, date, auditor: nx?.auditor || plan?.auditor || "", days: date ? Math.round(dnum(date) - dnum(t)) : null, nextType: nx?.type || "", next: nx,
+      rows: rs, naRows: mine.filter((r) => r.na), total: rs.length, count, complete, missing, work, outDocs, verified: count.verified, sections,
       pct: rs.length ? Math.round((complete / rs.length) * 1000) / 10 : 0 };
-  }).filter((a) => a.total || a.plan);
+  }).filter((a) => a.total || a.plan || a.naRows.length);
   // each audit carries its standard's readiness (null: no document checklist for that standard)
   sch.rows.forEach((r) => { r.rd = audits.find((a) => a.k === r.std && a.total) || null; });
-  const all = rows.length;
+  const all = rows.filter((r) => !r.na).length;
   const allComplete = audits.reduce((s, a) => s + a.complete, 0);
   const outOfDateDocs = docs.filter((d) => d.std && docOutOfDate(d, t));
   return {
-    reqs: rows, docs, msgs, plans, audits, sch,
+    reqs: rows, docs, archived: allDocs.filter((x) => x.archived), reviews, versions, msgs, plans, audits, sch,
     total: all, complete: allComplete, missing: audits.reduce((s, a) => s + a.missing, 0), work: audits.reduce((s, a) => s + a.work, 0),
     pct: all ? Math.round((allComplete / all) * 1000) / 10 : 0, outOfDateDocs, uncategorised: docs.filter((d) => !d.std),
   };
@@ -204,16 +225,13 @@ export function priorityActions(audit) {
     .sort((a, b) => RANK[a.risk] - RANK[b.risk] || b.reqs.length - a.reqs.length);
 }
 
-/** Library folders: per standard, the files, and coverage = requirements with in-date evidence ÷ requirements. */
+/** Library folders: every standard on record, with its files and how many requirements have in-date evidence. */
 export function folders(R, t) {
-  const out = FOLDER_ORDER.map((k) => {
-    const s = stdOf(k); const files = R.docs.filter((d) => d.std === k); const rs = R.reqs.filter((r) => r.std === k);
-    const covered = rs.filter((r) => r.ev.some((d) => !docOutOfDate(d, t))).length;
-    const stale = files.some((d) => docOutOfDate(d, t));
-    return { k, label: s.folder, full: s.full, files, total: rs.length, covered, pct: rs.length ? Math.round((covered / rs.length) * 100) : 0, mixed: stale && files.some((d) => !docOutOfDate(d, t)) };
+  const keys = [...FOLDER_ORDER, ...R.audits.map((a) => a.k).filter((k) => !FOLDER_ORDER.includes(k)), ...R.docs.map((d) => d.std).filter((k) => k && !FOLDER_ORDER.includes(k) && !R.audits.some((a) => a.k === k))];
+  return [...new Set(keys)].map((k) => {
+    const a = R.audits.find((x) => x.k === k); const files = R.docs.filter((d) => d.std === k); const rs = a?.rows || [];
+    return { k, label: stdOf(k) ? stdName(k) : a?.name || k, full: a?.full || stdOf(k)?.full || k, files, total: rs.length, covered: rs.filter((r) => r.ev.some((d) => !docOutOfDate(d, t))).length };
   });
-  out.push({ k: "", label: "Uncategorised", full: "Not matched to a standard yet", files: R.uncategorised, total: 0, covered: 0, pct: 0, mixed: false });
-  return out;
 }
 
 // ───────────── categoriser: file name + text → standard and clauses (keyword rules, no outside AI) ─────────────
@@ -221,24 +239,28 @@ const STOP = new Set(["and", "the", "for", "with", "from", "all", "are", "has", 
 const SHORT = new Set(["aql", "sds", "fdc", "udc", "mrsl", "ilo", "gmp", "grs", "fem", "wrap", "bsci", "bpaf", "iso", "kwh"]);
 const toks = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9.\- ]+/g, " ").split(/[\s\-_.]+/).filter((w) => w && !STOP.has(w) && (w.length >= 4 || SHORT.has(w) || /^\d{4,5}$/.test(w)));
 
-export function categorise(name, text, reqs) {
+/** Every standard that matches, best first, with the words it matched on: [{ std, score, conf, words, clauses: [{ clause, words }] }]. */
+export function rankStandards(name, text, reqs) {
   const words = new Set(toks(`${name} ${text}`));
   const hay = `${name} ${text}`.toLowerCase();
-  let best = null;
-  for (const s of STANDARDS) {
-    let score = 0;
-    if (s.k === "6S" ? /(^|[^a-z0-9])6s([^a-z0-9]|$)/.test(hay) : hay.includes(s.k.toLowerCase())) score += 4; // "iso 9001", "wrap", "bsci" in the name or text
-    if (s.k.startsWith("ISO") && hay.includes(s.k.slice(4))) score += 3; // "9001" alone
-    for (const w of new Set(toks(s.hint))) if (words.has(w)) score += 1;
+  const extra = [...new Set(reqs.map((r) => r.std))].filter((k) => k && !stdOf(k)).map((k) => ({ k, hint: "" })); // audits added by hand
+  return [...STANDARDS, ...extra].map((s) => {
+    let score = 0; const why = new Set();
+    if (s.k === "6S" ? /(^|[^a-z0-9])6s([^a-z0-9]|$)/.test(hay) : hay.includes(s.k.toLowerCase())) { score += 4; why.add(s.k); } // "iso 9001", "wrap", "bsci" in the name or text
+    if (s.k.startsWith("ISO") && hay.includes(s.k.slice(4))) { score += 3; why.add(s.k.slice(4)); } // "9001" alone
+    for (const w of new Set(toks(s.hint))) if (words.has(w)) { score += 1; why.add(w); }
     const clauses = [];
-    for (const r of reqs.filter((x) => x.std === s.k)) {
-      const kw = toks(r.kw); const hit = kw.filter((w) => words.has(w)).length;
-      if (hit) { score += hit; clauses.push([r.clause, hit / kw.length + hit]); }
+    for (const r of reqs.filter((x) => x.std === s.k && !x.na)) {
+      const kw = toks(r.kw); const hit = kw.filter((w) => words.has(w));
+      if (hit.length) { score += hit.length; clauses.push({ clause: r.clause, words: hit, w: hit.length / kw.length + hit.length }); }
     }
-    clauses.sort((a, b) => b[1] - a[1]);
-    if (!best || score > best.score) best = { std: s.k, score, clauses: clauses.slice(0, 3).map((c) => c[0]) };
-  }
-  return best && best.score >= 3 ? best : { std: "", score: best?.score || 0, clauses: [] };
+    clauses.sort((a, b) => b.w - a.w);
+    return { std: s.k, score, conf: score >= 9 ? "High" : score >= 5 ? "Medium" : "Low", words: [...why].slice(0, 6), clauses: clauses.slice(0, 3) };
+  }).filter((x) => x.score >= 3).sort((a, b) => b.score - a.score);
+}
+export function categorise(name, text, reqs) {
+  const [best] = rankStandards(name, text, reqs);
+  return best ? { std: best.std, score: best.score, clauses: best.clauses.map((c) => c.clause) } : { std: "", score: 0, clauses: [] };
 }
 
 /** Text of a PDF in the browser: inflate its FlateDecode streams and read the (…) Tj / TJ strings. Best effort. */
@@ -276,6 +298,9 @@ export function evidenceCheck(audit, t) {
     return { id: r.id, ai_status: fresh.length && relevant ? "verified" : fresh.length ? "not_relevant" : "out_of_date", ai_at: t };
   });
 }
+
+/** Colour of a readiness %: green from 80, orange from 50, red below. */
+export const pctTone = (p) => (p >= 80 ? "text-emerald-600" : p >= 50 ? "text-orange-600" : "text-rose-600");
 
 /** Requirements in a filtered view: by section, by group (complete / work / missing), by problem, or all. */
 export function filterRows(a, f) {

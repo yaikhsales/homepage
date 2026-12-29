@@ -14,6 +14,8 @@
  * Kinds: audit_req · audit_doc · audit_msg · audit_plan (Control Audit Document: requirements, Document Library, messages,
  * audit name / date / auditor) · audit_sched (EVERY audit, one record each — standard, type, dates, auditor body, owner,
  * status, repeat, result, score; read by Audit Schedule, Audit Program, Control Audit Document and the CSR PA) ·
+ * doc_version (an earlier file of a document: doc_id, version, file) · evidence_review (accepted / rejected, one per
+ * requirement + document + version) ·
  * program (programme per standard: owner, how often; its last / next audit come from audit_sched) · finding (CAP, linked
  * to its audit by audit_id) · audit_merged (v6: an old Audit Schedule row folded into the audit_sched row named in
  * merged_into; kept, not shown) · certificate · legal (Legal
@@ -33,8 +35,8 @@ import { addSchemes } from "./audit-schemes-seed";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const KINDS = ["program", "finding", "certificate", "legal", "ministry", "inspection", "visit", "event", "audit_req", "audit_doc", "audit_msg", "audit_plan", "audit_sched"] as const;
-const AUDIT_KINDS = ["audit_req", "audit_doc", "audit_msg", "audit_plan", "audit_sched", "program", "finding"];
+const KINDS = ["program", "finding", "certificate", "legal", "ministry", "inspection", "visit", "event", "audit_req", "audit_doc", "audit_msg", "audit_plan", "audit_sched", "doc_version", "evidence_review"] as const;
+const AUDIT_KINDS = ["audit_req", "audit_doc", "audit_msg", "audit_plan", "audit_sched", "program", "finding", "doc_version", "evidence_review"];
 type Kind = (typeof KINDS)[number] | "audit" | "audit_merged"; // the last two: only read by the v6 merge
 type Rec = Record<string, unknown> & { id: string; kind: Kind };
 
@@ -263,12 +265,15 @@ function clean(b: Record<string, unknown>) {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(b)) {
     if (["id", "kind", "_id", "createdAt", "updatedAt"].includes(k) || k.startsWith("$") || k.includes(".") || k.length > 40) continue;
-    if (NUM_KEYS.has(k)) { const n = Number(v); out[k] = Number.isFinite(n) ? Math.max(0, Math.min(9999, Math.round(n))) : 0; continue; }
+    if (NUM_KEYS.has(k)) { const n = Number(v); out[k] = Number.isFinite(n) ? Math.max(0, Math.min(k === "size" ? 20 * 1024 * 1024 : 9999, Math.round(n))) : 0; continue; }
     if (Array.isArray(v)) { out[k] = v.filter((x) => typeof x === "string").map((x) => (x as string).trim().slice(0, 160)).filter(Boolean).slice(0, 30); continue; }
     if (typeof v === "string") out[k] = v.trim().slice(0, 400);
     else if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
     else if (typeof v === "boolean") out[k] = v;
   }
+  // a document only points to a file stored here, and its dates are real dates (or empty)
+  if (typeof out.url === "string" && !/^\/api\/compliance\/file\?id=[0-9a-f]{24}$/.test(out.url)) out.url = "";
+  for (const k of ["doc_date", "expires", "uploaded_at"]) if (typeof out[k] === "string" && out[k] && (!/^\d{4}-\d{2}-\d{2}$/.test(out[k] as string) || Number.isNaN(Date.parse(out[k] as string)))) out[k] = "";
   if (typeof out.number === "string" && out.number && !String(out.number).startsWith("••••")) out.number = mask(out.number);
   return out;
 }

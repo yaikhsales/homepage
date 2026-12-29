@@ -387,10 +387,9 @@ const AppLayout = () => {
         // Navigate directly to Speak Up component (HR PA — anonymous grievance channel)
         navigate("/dashboard/speak-up");
       } else if (demoType === "SUBMENU_DIGITAL_AUDIT") {
-        // Compliance Module (Gamini 2026-12-23): the tile opens straight into Control Audit Document
-        // (Library · Audit readiness · Communication · Audit program); the overview and the other
-        // functions stay one click away in the Compliance sidebar and tabs.
-        navigate("/dashboard/compliance/audit-documents");
+        // DO — Compliance (Gamini 2026-12-29): the tile opens Document Management; Audit Management and the
+        // other areas are one click away in the Compliance sidebar.
+        navigate("/dashboard/compliance/documents");
       } else if (demoType === "SUBMENU_ESG") {
         // ESG: Energy · Air · Water · Waste · Chemical in one page (Gamini 2026-12-21)
         navigate("/dashboard/esg");

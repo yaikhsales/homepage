@@ -1,26 +1,28 @@
-// CSR · Compliance Module — the Compliance tile (Gamini 2026-12-21: "when user click can show similar … can
-// view, edit, delete of other function"). Layout after the Compliance V2 screen: a left sidebar (4 areas ·
-// 11 functions, search, alert badges), an Overview (company card, 4 KPI cards, 4 area cards with a count per
-// function) and one working page per function with add / view / edit / delete.
-//   Audit Management  — Audit Schedule (when) · Audit Program (plan, result, findings / CAP) · Control Audit Document
-//                       (evidence): one set of audit records, see AuditFlow.js
-//   Legal & Other     — Compliance Certificates · Legal Register · Ministry / Supplier · Compliance Calendar
-//   Inspection        — Inspection Dashboard · Health & Safety · Environment · Technical ("Do inspection")
-//   Factory Visit     — Visit Details
+// CSR · DO — Compliance (Gamini 2026-12-21; split into two workspaces 2026-12-29). A navy sidebar with an overview and five
+// areas, and one working page per function with add / view / edit / delete.
+//   Document Management — documents and supporting evidence (DocManagement.js)
+//   Audit Management    — evidence readiness · communication · upcoming audits · results & findings (AuditWorkspace.js),
+//                         on one set of audit records, see AuditFlow.js
+//   Legal & Other       — Compliance Certificates · Legal Register · Ministry / Supplier · Compliance Calendar
+//   Inspection          — Inspection Dashboard · Health & Safety · Environment · Technical ("Do inspection")
+//   Factory Visit       — Visit Details
 // Data: /api/compliance (Mongo compliance_records, seeded with simulated TEST FACTORY CO LTD records —
 // generic brands / auditors / providers, fake people, certificate numbers masked). Every figure on the
 // Overview is computed here from those records, so it moves as soon as a record is added, edited or deleted
 // (optimistic: the page changes first, the server follows; a failed save puts it back and says so).
-import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ShieldCheck, ClipboardCheck, ClipboardList, Scale, Landmark, CalendarDays, Gauge, HeartPulse, Leaf, Wrench, Building2, Search,
   Plus, Eye, Pencil, Trash2, X, ChevronRight, ChevronDown, ChevronLeft, ChevronsLeft, Home, Award, AlertTriangle, CheckCircle2,
-  BookOpen, RefreshCw, ListChecks, Factory, FolderOpen,
+  BookOpen, RefreshCw, ListChecks, Factory, FolderOpen, Upload, TrendingUp, TrendingDown,
 } from "lucide-react";
-import AuditDocs from "./AuditDocs";
+import DocManagement from "./DocManagement";
+import AuditWorkspace from "./AuditWorkspace";
+import { AuditForm } from "./AuditDocs";
+import { RolePicker, guard } from "./domUi";
 import { readiness as auditReadiness, auditFigures, auditTitle, stdName, FOLDER_ORDER, EXTRA_STDS } from "./auditReadiness";
-import { AuditSchedule, AuditPlan, openAudit } from "./AuditFlow";
+import { AuditSchedule, AuditPlan, UpcomingAudits, openAudit, openEvidence } from "./AuditFlow";
 import { AuditName } from "./auditUi";
 import { translateSiteText } from "../translate/siteText";
 import { useTranslation } from "../translate/TranslationContext";
@@ -58,8 +60,8 @@ const create = async (kind, fields, okMsg = "Saved") => {
 const update = async (id, fields) => {
   const before = S.items.find((x) => x.id === id);
   set({ items: S.items.map((x) => (x.id === id ? { ...x, ...fields } : x)) });
-  try { const j = await call("PATCH", { ...fields, id }); set({ items: S.items.map((x) => (x.id === id ? j.item : x)) }); toast("Saved"); }
-  catch { set({ items: S.items.map((x) => (x.id === id ? before : x)) }); toast("Could not save — try again"); }
+  try { const j = await call("PATCH", { ...fields, id }); set({ items: S.items.map((x) => (x.id === id ? j.item : x)) }); toast("Saved"); return true; }
+  catch { set({ items: S.items.map((x) => (x.id === id ? before : x)) }); toast("Could not save — try again"); return false; }
 };
 const remove = async (id) => {
   const before = S.items;
@@ -67,7 +69,7 @@ const remove = async (id) => {
   try { await call("DELETE", null, `${API}?id=${encodeURIComponent(id)}`); toast("Deleted"); }
   catch { set({ items: before }); toast("Could not delete — try again"); }
 };
-// Control Audit Document: create and hand back the saved record · several edits at once · a file and its record
+// Documents and audits: create and hand back the saved record · several edits at once · a file and its record
 const createRet = async (kind, fields) => {
   const j = await call("POST", { ...fields, kind });
   set({ items: [...S.items, j.item] });
@@ -77,12 +79,18 @@ const bulk = async (ops) => {
   const before = S.items;
   const by = new Map(ops.map((o) => [o.id, o]));
   set({ items: S.items.map((x) => (by.has(x.id) ? { ...x, ...by.get(x.id) } : x)) });
-  try { const j = await call("PATCH", { ops }); const got = new Map((j.items || []).map((x) => [x.id, x])); set({ items: S.items.map((x) => got.get(x.id) || x) }); }
-  catch { set({ items: before }); toast("Could not save — try again"); }
+  try { const j = await call("PATCH", { ops }); const got = new Map((j.items || []).map((x) => [x.id, x])); set({ items: S.items.map((x) => got.get(x.id) || x) }); return true; }
+  catch { set({ items: before }); toast("Could not save — try again"); return false; }
 };
 const removeDoc = async (d) => {
-  await remove(d.id);
-  if (d.file_id) fetch(`/api/compliance/file?id=${encodeURIComponent(d.file_id)}`, { method: "DELETE" }).catch(() => {});
+  const mine = S.items.filter((x) => (x.kind === "doc_version" || x.kind === "evidence_review") && x.doc_id === d.id); // earlier versions and reviews go with it
+  const links = S.items.filter((x) => x.kind === "audit_req" && (x.docs || []).includes(d.id)).map((x) => ({ id: x.id, docs: x.docs.filter((k) => k !== d.id) }));
+  try { await call("DELETE", null, `${API}?id=${encodeURIComponent(d.id)}`); } catch { toast("Could not delete — try again"); return; }
+  const gone = new Set([d.id, ...mine.map((x) => x.id)]); set({ items: S.items.filter((x) => !gone.has(x.id)) });
+  if (links.length) await bulk(links);
+  mine.forEach((x) => call("DELETE", null, `${API}?id=${encodeURIComponent(x.id)}`).catch(() => {}));
+  [d, ...mine].filter((x) => x.file_id).forEach((x) => fetch(`/api/compliance/file?id=${encodeURIComponent(x.file_id)}`, { method: "DELETE" }).catch(() => {}));
+  toast("Deleted");
 };
 const createMany = async (list) => {
   const j = await call("POST", { items: list });
@@ -94,7 +102,7 @@ const resetAudit = async () => {
   set({ items: j.items || S.items });
   return j;
 };
-const AUDIT_API = { create, update, remove, createRet, bulk, removeDoc, toast, createMany, resetAudit };
+const AUDIT_API = { create, update, remove, createRet, bulk, removeDoc, toast, createMany, resetAudit, reload: () => load(true) };
 const useStore = () => {
   const s = useSyncExternalStore(subscribe, () => S);
   useEffect(() => { if (!S.loaded && !inflight) load(); }, []);
@@ -137,6 +145,7 @@ const figures = (items, t) => {
     insp, doneMonth, inspLate, failedMonth, hs: cat("Health & Safety"), env: cat("Environment"), tech: cat("Technical"),
     visits, visitsUp, visitsMissing,
     badge: {
+      docs: ad.outOfDateDocs.length + ad.uncategorised.length,
       audit: A.badge,
       legal: expired.length + legal.filter((l) => l.evaluation === "Gap").length,
       inspection: inspLate.length,
@@ -144,6 +153,7 @@ const figures = (items, t) => {
     },
     // what each sidebar badge counts (shown on hover)
     badgeWhy: {
+      docs: [[ad.outOfDateDocs.length, "documents out of date"], [ad.uncategorised.length, "documents to classify"]],
       audit: [[A.overdue.length, "overdue audits"], [A.findLate.length, "overdue corrective actions"]],
       legal: [[expired.length, "expired certificates"], [legal.filter((l) => l.evaluation === "Gap").length, "legal gaps"]],
       inspection: [[inspLate.length, "overdue inspections"]],
@@ -252,10 +262,10 @@ const toneOf = (s) => {
 const Pill = ({ s, tone }) => (s ? <span className={`inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-bold ${TONE[tone || toneOf(s)]}`}>{s}</span> : <span className="text-slate-300">—</span>);
 const Dot = ({ tone }) => <span className={`inline-block h-1.5 w-1.5 rounded-full ${tone === "red" ? "bg-rose-500" : tone === "amber" ? "bg-amber-500" : "bg-emerald-500"}`} />;
 const Btn = ({ children, onClick, kind = "ghost", title, disabled }) => (
-  <button title={title} disabled={disabled} onClick={onClick} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-bold transition disabled:opacity-50 ${kind === "primary" ? "bg-indigo-600 text-white hover:bg-indigo-700" : kind === "danger" ? "bg-rose-600 text-white hover:bg-rose-700" : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>{children}</button>
+  <button title={title} disabled={disabled} onClick={onClick} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-bold transition disabled:opacity-50 ${kind === "primary" ? "bg-emerald-600 text-white hover:bg-emerald-700" : kind === "danger" ? "bg-rose-600 text-white hover:bg-rose-700" : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>{children}</button>
 );
 const IconBtn = ({ Icon, onClick, title, tone }) => (
-  <button title={title} aria-label={title} onClick={onClick} className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-slate-50 ${tone === "red" ? "text-rose-600" : tone === "indigo" ? "text-indigo-600" : "text-slate-500"}`}><Icon size={14} /></button>
+  <button title={title} aria-label={title} onClick={onClick} className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-slate-50 ${tone === "red" ? "text-rose-600" : tone === "indigo" ? "text-emerald-600" : "text-slate-500"}`}><Icon size={14} /></button>
 );
 
 const Modal = ({ title, onClose, children, foot, wide }) => (
@@ -269,7 +279,7 @@ const Modal = ({ title, onClose, children, foot, wide }) => (
 );
 
 const Field = ({ f, value, onChange, ro }) => {
-  const cls = "w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 focus:border-indigo-400 focus:outline-none disabled:bg-slate-50 disabled:text-slate-700";
+  const cls = "w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 focus:border-emerald-400 focus:outline-none disabled:bg-slate-50 disabled:text-slate-700";
   let input;
   if (ro) {
     const v = f.type === "audit" ? (() => { const a = S.items.find((x) => x.id === value); return a ? `${fmt(a.date)} · ${auditTitle(a)}` : "—"; })() : f.type === "date" ? fmt(value) : f.type === "list" ? (value || []).join(" · ") : value === "" || value === undefined || value === null ? "—" : String(value);
@@ -340,9 +350,9 @@ const CrudTable = ({ kind, rows, cols, title, sub, chips, chip, setChip, extraAc
           {sub && <div className="text-[12px] text-slate-500">{sub}</div>}
         </div>
         {chips && <div className="flex flex-wrap gap-1.5">{chips.map(([k, l, n, tone]) => (
-          <button key={k} onClick={() => setChip(chip === k ? "" : k)} className={`rounded-full border px-2.5 py-1 text-[12px] font-bold ${TONE[tone || "grey"]} ${chip === k ? "ring-2 ring-indigo-400" : ""}`}><span>{l}</span> <span className="tabular-nums opacity-80">{n}</span></button>
+          <button key={k} onClick={() => setChip(chip === k ? "" : k)} className={`rounded-full border px-2.5 py-1 text-[12px] font-bold ${TONE[tone || "grey"]} ${chip === k ? "ring-2 ring-emerald-400" : ""}`}><span>{l}</span> <span className="tabular-nums opacity-80">{n}</span></button>
         ))}</div>}
-        <label className="relative"><Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…" className="w-48 rounded-lg border border-slate-200 py-1.5 pl-8 pr-2 text-[13px] focus:border-indigo-400 focus:outline-none" /></label>
+        <label className="relative"><Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…" className="w-48 rounded-lg border border-slate-200 py-1.5 pl-8 pr-2 text-[13px] focus:border-emerald-400 focus:outline-none" /></label>
         <Btn kind="primary" onClick={() => (onAdd ? onAdd() : setModal({ mode: "add" }))}><Plus size={14} />{addLabel || "Add"}</Btn>
       </div>
       <div className="overflow-x-auto">
@@ -352,7 +362,7 @@ const CrudTable = ({ kind, rows, cols, title, sub, chips, chip, setChip, extraAc
             {S.loading && !S.loaded ? <tr><td colSpan={cols.length + 1} className="px-3 py-6 text-slate-400">Loading…</td></tr>
               : !shown.length ? <tr><td colSpan={cols.length + 1} className="px-3 py-6 text-slate-400">No records match.</td></tr>
               : shown.map((r) => (
-                <tr key={r.id} className={`border-t border-slate-100 hover:bg-indigo-50/40 ${String(r.id).startsWith("tmp-") ? "opacity-60" : ""}`}>
+                <tr key={r.id} className={`border-t border-slate-100 hover:bg-emerald-50/40 ${String(r.id).startsWith("tmp-") ? "opacity-60" : ""}`}>
                   {cols.map((c) => <td key={c.k} className={`px-3 py-2 align-top ${c.cls || ""}`}>{c.render ? c.render(r) : r[c.k] === "" || r[c.k] === undefined ? <span className="text-slate-300">—</span> : String(r[c.k])}</td>)}
                   <td className="px-3 py-2 align-top"><div className="flex justify-end gap-1">
                     {extraActions && extraActions(r)}
@@ -373,6 +383,16 @@ const CrudTable = ({ kind, rows, cols, title, sub, chips, chip, setChip, extraAc
 
 // ───────────────────────────── the 11 functions ─────────────────────────────
 // Audit Schedule and Audit Program: AuditFlow.js. Under the audits, Audit Program keeps the full findings / CAP list and the programmes.
+const Schedule = ({ R, t }) => {
+  const [sp, setSp] = useSearchParams(); const blocks = sp.get("view") === "blocks";
+  const pick = (b) => { const n = new URLSearchParams(sp); if (b) n.set("view", "blocks"); else n.delete("view"); setSp(n, { replace: true }); };
+  return (
+    <div className="space-y-3">
+      <div className="flex w-fit max-w-full overflow-x-auto rounded-xl bg-slate-200/70 p-1">{[[false, "Calendar and list"], [true, "Missing documents per audit"]].map(([k, l]) => <button key={l} type="button" aria-pressed={blocks === k} onClick={() => pick(k)} className={`shrink-0 rounded-lg px-3 py-1.5 text-[13px] font-bold ${blocks === k ? "bg-white text-emerald-700 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}>{l}</button>)}</div>
+      {blocks ? <UpcomingAudits R={R} onOpen={(r) => openEvidence(r.std, r.id)} /> : <AuditSchedule R={R} t={t} api={AUDIT_API} />}
+    </div>
+  );
+};
 const AuditProgram = ({ items, t, F }) => {
   const [sp, setSp] = useSearchParams();
   const view = ["findings", "programmes"].includes(sp.get("view")) ? sp.get("view") : "audits";
@@ -385,8 +405,8 @@ const AuditProgram = ({ items, t, F }) => {
   const fn = (k) => finds.filter((f) => fst(f) === k).length;
   return (
     <div className="space-y-3">
-      <div className="flex max-w-full overflow-x-auto rounded-xl bg-white/10 p-1 sm:w-fit">
-        {[["audits", "Audits", F.active.length], ["findings", "Findings & CAP", F.openF.length], ["programmes", "Programmes", progs.length]].map(([k, l, n]) => <button key={k} onClick={() => setView(k)} className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-bold ${view === k ? "bg-white text-slate-900 shadow" : "text-slate-200 hover:bg-white/10"}`}><span>{l}</span> <span className="tabular-nums opacity-70">{n}</span></button>)}
+      <div className="flex max-w-full overflow-x-auto rounded-xl bg-slate-200/70 p-1 sm:w-fit">
+        {[["audits", "Audits", F.active.length], ["findings", "Findings & CAP", F.openF.length], ["programmes", "Programmes", progs.length]].map(([k, l, n]) => <button key={k} onClick={() => setView(k)} className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-bold ${view === k ? "bg-white text-slate-900 shadow" : "text-slate-600 hover:text-slate-900"}`}><span>{l}</span> <span className="tabular-nums opacity-70">{n}</span></button>)}
       </div>
       {view === "audits" && <AuditPlan R={F.ad} items={items} t={t} api={AUDIT_API} />}
       {view === "programmes" && <CrudTable kind="program" title="Programmes" sub="One line per standard — the last and next audit come from Audit Schedule" addLabel="Add programme"
@@ -409,7 +429,7 @@ const AuditProgram = ({ items, t, F }) => {
         extraActions={(r) => r.status !== "Closed" ? <IconBtn Icon={ChevronRight} title="Move to the next step" tone="indigo" onClick={() => update(r.id, { status: NEXT_STEP[r.status] || "Closed" })} /> : null}
         cols={[
           { k: "ref", label: "Ref", render: (r) => <span className="font-bold">{r.ref}</span> },
-          { k: "finding", label: "Finding", render: (r) => { const a = auditOf(r); return <div className="max-w-[28rem]"><div className="font-semibold">{r.finding}</div>{a ? <button onClick={() => openAudit(a)} className="text-left text-[11px] text-indigo-700 hover:underline"><AuditName r={a} /> · {fmt(a.date)}</button> : <div className="text-[11px] text-slate-400">No audit linked</div>}</div>; } },
+          { k: "finding", label: "Finding", render: (r) => { const a = auditOf(r); return <div className="max-w-[28rem]"><div className="font-semibold">{r.finding}</div>{a ? <button onClick={() => openAudit(a)} className="text-left text-[11px] text-emerald-700 hover:underline"><AuditName r={a} /> · {fmt(a.date)}</button> : <div className="text-[11px] text-slate-400">No audit linked</div>}</div>; } },
           { k: "severity", label: "Severity", render: (r) => <Pill s={r.severity} /> }, { k: "owner", label: "Owner" },
           { k: "due", label: "Due", render: (r) => <span className={`whitespace-nowrap tabular-nums ${findOverdue(r, t) ? "font-bold text-rose-600" : ""}`}>{fmt(r.due)}</span> },
           { k: "status", label: "Status", render: (r) => <Pill s={fst(r)} /> },
@@ -577,7 +597,7 @@ const VisitDetails = ({ items, t }) => {
 // ── Create VIP Visit Request (the "Add visit" action) ──
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ReqLabel = ({ children, req }) => <span className="mb-1 block text-[12px] font-bold text-slate-700">{children}{req && <span className="text-rose-600">*</span>}</span>;
-const inCls = "w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 focus:border-indigo-400 focus:outline-none";
+const inCls = "w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 focus:border-emerald-400 focus:outline-none";
 // One value: type or pick from the list
 const ComboOne = ({ id, value, onChange, options, placeholder }) => (
   <><input list={id} className={inCls} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} /><datalist id={id}>{options.map((o) => <option key={o} value={o} />)}</datalist></>
@@ -597,8 +617,8 @@ const Chips = ({ values, onChange, options = [], email, placeholder, id }) => {
   const left = options.filter((o) => !values.includes(o) && (!q || o.toLowerCase().includes(q.toLowerCase())));
   return (
     <div>
-      <div className="flex min-h-[38px] flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-white px-1.5 py-1 focus-within:border-indigo-400">
-        {values.map((v) => <span key={v} className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[12px] font-semibold text-indigo-700">{v}<button type="button" aria-label="Remove" onClick={() => onChange(values.filter((x) => x !== v))} className="text-indigo-400 hover:text-rose-600"><X size={12} /></button></span>)}
+      <div className="flex min-h-[38px] flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-white px-1.5 py-1 focus-within:border-emerald-400">
+        {values.map((v) => <span key={v} className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[12px] font-semibold text-emerald-700">{v}<button type="button" aria-label="Remove" onClick={() => onChange(values.filter((x) => x !== v))} className="text-emerald-400 hover:text-rose-600"><X size={12} /></button></span>)}
         <input list={id} value={q} placeholder={values.length ? "" : placeholder} onChange={(e) => { const v = e.target.value; if (!email && options.includes(v)) { add(v); return; } setQ(v); setBad(""); }}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === "," || e.key === ";") { e.preventDefault(); add(q); } else if (e.key === "Backspace" && !q && values.length) onChange(values.slice(0, -1)); }}
           onBlur={() => q && add(q)} className="min-w-[8rem] flex-1 border-0 bg-transparent px-1 py-0.5 text-[13px] text-slate-900 focus:outline-none" />
@@ -613,7 +633,7 @@ const Suggest = ({ title, list, values, onAdd }) => {
   if (!left.length) return null;
   return (
     <div className="mt-1.5"><div className="text-[11px] font-bold text-slate-500">{title}</div>
-      <div className="mt-1 flex flex-wrap gap-1">{left.map((x) => <button type="button" key={x} onClick={() => onAdd(x)} className="rounded-full border border-dashed border-slate-300 px-2 py-0.5 text-[11px] text-slate-600 hover:border-indigo-400 hover:text-indigo-700">+ {x}</button>)}</div>
+      <div className="mt-1 flex flex-wrap gap-1">{left.map((x) => <button type="button" key={x} onClick={() => onAdd(x)} className="rounded-full border border-dashed border-slate-300 px-2 py-0.5 text-[11px] text-slate-600 hover:border-emerald-400 hover:text-emerald-700">+ {x}</button>)}</div>
     </div>
   );
 };
@@ -679,7 +699,7 @@ const VipVisitRequest = ({ t, items, onClose }) => {
         <div><ReqLabel>Subject</ReqLabel><ComboOne id="vv-subj" value={v.subject} onChange={(x) => setF("subject", x)} options={VISIT_SUBJECTS} placeholder="Type or select" /></div>
         <div className="sm:col-span-2 flex flex-wrap items-end gap-3">
           <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] font-bold text-slate-700">
-            <button type="button" role="switch" aria-checked={v.multi} onClick={() => setF("multi", !v.multi)} className={`relative h-5 w-9 rounded-full transition ${v.multi ? "bg-indigo-600" : "bg-slate-300"}`}><span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition ${v.multi ? "left-[18px]" : "left-0.5"}`} /></button>
+            <button type="button" role="switch" aria-checked={v.multi} onClick={() => setF("multi", !v.multi)} className={`relative h-5 w-9 rounded-full transition ${v.multi ? "bg-emerald-600" : "bg-slate-300"}`}><span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition ${v.multi ? "left-[18px]" : "left-0.5"}`} /></button>
             <span>End Date</span><span className="text-[11px] font-normal text-slate-500">(visit over several days)</span></label>
           {v.multi && <label className="w-48"><ReqLabel req>End Date</ReqLabel><input type="date" className={inCls} value={v.end} min={v.date} onChange={(e) => setF("end", e.target.value)} /></label>}
         </div>
@@ -735,8 +755,8 @@ const ComplianceCalendar = ({ items, t }) => {
         <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase text-slate-400">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d}>{d}</div>)}</div>
         <div className="mt-1 grid grid-cols-7 gap-1">
           {cells.map((d, i) => d ? (
-            <button key={d} onClick={() => setDay(d)} className={`min-h-[84px] rounded-lg border p-1 text-left align-top transition ${d === day ? "border-indigo-400 ring-2 ring-indigo-200" : "border-slate-100 hover:border-slate-300"} ${d === t ? "bg-indigo-50" : "bg-white"}`}>
-              <div className={`text-[12px] font-bold ${d === t ? "text-indigo-700" : "text-slate-600"}`}>{+d.slice(8)}</div>
+            <button key={d} onClick={() => setDay(d)} className={`min-h-[84px] rounded-lg border p-1 text-left align-top transition ${d === day ? "border-emerald-400 ring-2 ring-emerald-200" : "border-slate-100 hover:border-slate-300"} ${d === t ? "bg-emerald-50" : "bg-white"}`}>
+              <div className={`text-[12px] font-bold ${d === t ? "text-emerald-700" : "text-slate-600"}`}>{+d.slice(8)}</div>
               {by(d).slice(0, 3).map((x, j) => <div key={j} className={`mt-0.5 truncate rounded px-1 text-[10px] font-semibold ${CAL_TONE[x.kind]}`}>{x.label}</div>)}
               {by(d).length > 3 && <div className="text-[10px] text-slate-400">+{by(d).length - 3}</div>}
             </button>
@@ -774,19 +794,28 @@ const ComplianceCalendar = ({ items, t }) => {
 
 // ───────────────────────────── navigation model ─────────────────────────────
 const AREAS = [
-  { k: "audit", label: "Audit Management", Icon: ClipboardCheck, head: "bg-indigo-50 text-indigo-800", ic: "bg-indigo-100 text-indigo-600", fns: ["audit-schedule", "audit-program", "audit-documents"] },
-  { k: "legal", label: "Legal & Other Requirement", Icon: ShieldCheck, head: "bg-orange-50 text-orange-800", ic: "bg-orange-100 text-orange-600", fns: ["certificates", "legal-register", "ministry-supplier", "compliance-calendar"] },
+  { k: "docs", label: "Document Management", Icon: FolderOpen, head: "bg-sky-50 text-sky-800", ic: "bg-sky-100 text-sky-700", fns: ["documents"] },
+  { k: "audit", label: "Audit Management", Icon: ClipboardCheck, head: "bg-indigo-50 text-indigo-800", ic: "bg-indigo-100 text-indigo-600", fns: ["audits", "audit-schedule", "audit-program"] },
+  { k: "legal", label: "Legal & Other Requirements", Icon: ShieldCheck, head: "bg-orange-50 text-orange-800", ic: "bg-orange-100 text-orange-600", fns: ["certificates", "legal-register", "ministry-supplier", "compliance-calendar"] },
   { k: "inspection", label: "Inspection", Icon: Search, head: "bg-emerald-50 text-emerald-800", ic: "bg-emerald-100 text-emerald-600", fns: ["inspection-dashboard", "health-safety", "environment", "technical"] },
   { k: "visit", label: "Factory Visit", Icon: Building2, head: "bg-yellow-50 text-yellow-800", ic: "bg-yellow-100 text-yellow-700", fns: ["visit-details"] },
 ];
-// Routes (Gamini 2026-12-23): /dashboard/compliance opens HOME (Control Audit Document); the overview lives at
-// /dashboard/compliance/overview; every other function keeps its own URL.
-const HOME = "audit-documents";
-const pathOf = (f) => { const [k, q] = String(f || "overview").split("?"); return `/dashboard/compliance${k === HOME ? "" : `/${k}`}${q ? `?${q}` : ""}`; }; // "audit-program?audit=…" keeps its query
+// Routes: /dashboard/compliance opens HOME (Document Management); the overview is /overview; audits/:auditId is one audit.
+// The earlier address audit-documents (one page with four tabs) still opens the right place: see oldLink.
+const HOME = "documents";
+const pathOf = (f) => { const [k, q] = String(f || "overview").split("?"); return `/dashboard/compliance/${k}${q ? `?${q}` : ""}`; }; // "audit-program?audit=…" keeps its query
+const oldLink = (sp) => {
+  const tab = sp.get("tab"), audit = sp.get("audit"), req = sp.get("req");
+  if (tab === "messages") return "audits?tab=messages";
+  if (tab === "program") return "audit-schedule?view=blocks";
+  if (tab === "readiness" || audit || req) return `audits${audit ? `/${encodeURIComponent(audit)}` : ""}${req ? `?req=${encodeURIComponent(req)}` : ""}`;
+  return HOME;
+};
 const FN = {
-  "audit-schedule": { label: "Audit Schedule", hint: "When each audit is", Icon: CalendarDays, area: "audit" },
-  "audit-program": { label: "Audit Program", hint: "Plan, result and corrective actions", Icon: ClipboardList, area: "audit" },
-  "audit-documents": { label: "Control Audit Document", hint: "Evidence for each standard", Icon: FolderOpen, area: "audit" },
+  documents: { label: "Document Management", sub: "Manage compliance documents and supporting evidence.", Icon: FolderOpen, area: "docs" },
+  audits: { label: "Audit readiness", Icon: Gauge, area: "audit" },
+  "audit-schedule": { label: "Upcoming audits", Icon: CalendarDays, area: "audit" },
+  "audit-program": { label: "Results & findings", Icon: ClipboardList, area: "audit" },
   certificates: { label: "Compliance Certificates", Icon: Award, area: "legal" },
   "legal-register": { label: "Legal Register", Icon: Scale, area: "legal" },
   "ministry-supplier": { label: "Ministry / Supplier", Icon: Landmark, area: "legal" },
@@ -800,9 +829,10 @@ const FN = {
 // count + one-line status per function (the area cards on the Overview)
 const fnLine = (fn, F, t) => {
   switch (fn) {
-    case "audit-schedule": return { n: F.audits.length, tone: F.overdue.length ? "red" : F.next && F.next.days <= 30 ? "amber" : "green", parts: [["audits"], F.next ? ["next", fmtShort(F.next.date)] : ["No audit planned"], [F.overdue.length, "overdue"]] };
+    case "audit-schedule": return { n: F.overdue.length + F.ad.sch.upcoming.length, tone: F.overdue.length ? "red" : F.next && F.next.days <= 30 ? "amber" : "green", parts: [["audits"], F.next ? ["next", fmtShort(F.next.date)] : ["No audit planned"], [F.overdue.length, "overdue"]] };
     case "audit-program": return { n: F.openF.length, tone: F.findLate.length ? "red" : F.openF.length ? "amber" : "green", parts: [["open findings (CAP)"], [F.findLate.length, "overdue"]] };
-    case "audit-documents": return { n: F.ad.docs.length, tone: F.ad.missing ? "red" : F.ad.work ? "amber" : "green", parts: [["documents"], [`${F.ad.pct}%`, "evidence ready"], [F.ad.missing, "missing evidence"]] };
+    case "documents": return { n: F.ad.docs.length, tone: F.ad.outOfDateDocs.length ? "red" : F.ad.uncategorised.length ? "amber" : "green", parts: [["documents"], [F.ad.outOfDateDocs.length, "out of date"], [F.ad.uncategorised.length, "to classify"]] };
+    case "audits": return { n: `${F.ad.pct}%`, tone: F.ad.missing ? "red" : F.ad.work ? "amber" : "green", parts: [["evidence ready"], [F.ad.missing, "missing evidence"]] };
     case "certificates": return { n: F.needAction.length, tone: F.expired.length ? "red" : F.expiring.length ? "amber" : "green", parts: [["need action"], [F.expired.length, "expired"]] };
     case "legal-register": return { n: F.legalOpen.length, tone: F.legalGaps.length ? "red" : "green", parts: [["gaps or requirements awaiting evaluation"]] };
     case "ministry-supplier": return { n: F.mins.length, tone: "green", parts: [["authorities and service providers"]] };
@@ -832,7 +862,7 @@ const Overview = ({ F, t, go }) => {
   return (
     <div className="space-y-4">
       <section className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 text-slate-900 shadow-sm">
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-indigo-900 text-[15px] font-black text-white">TFC</span>
+        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-emerald-900 text-[15px] font-black text-white">TFC</span>
         <div className="mr-auto min-w-0">
           <div className="text-[17px] font-black">TEST FACTORY CO LTD</div>
           <div className="text-[12px] text-slate-500"><span>Buildings A–C · 7 sewing lines</span> · <span className="tabular-nums">{F.certs.length}</span> <span>certificates on file</span></div>
@@ -852,12 +882,12 @@ const Overview = ({ F, t, go }) => {
         <Kpi title={<><span>Inspections in</span> <span>{MONTH[+t.slice(5, 7) - 1]}</span></>} n={F.doneMonth.length} onClick={() => go("inspection-dashboard")}
           lines={<><span className="tabular-nums">{F.inspLate.length}</span> <span>plans overdue</span> · <span className="tabular-nums">{F.failedMonth}</span> <span>failed items this month</span></>}
           chip={F.inspLate.length ? "Overdue inspections" : "No overdue inspections"} chipTone={F.inspLate.length ? "red" : "green"} />
-        <Kpi title="Audit evidence readiness" n={`${F.ad.pct}%`} onClick={() => go("audit-documents")}
+        <Kpi title="Audit evidence readiness" n={`${F.ad.pct}%`} onClick={() => go("audits")}
           lines={<><span className="tabular-nums">{F.ad.missing}</span> <span>missing evidence</span> · <span className="tabular-nums">{F.ad.outOfDateDocs.length}</span> <span>documents out of date</span></>}
           chip={F.ad.missing ? "Upload missing evidence" : "Evidence complete"} chipTone={F.ad.missing ? "red" : F.ad.work ? "amber" : "green"} />
       </div>
       <div>
-        <button onClick={() => setHow(!how)} className="inline-flex items-center gap-1 text-[13px] font-bold text-sky-300 hover:underline">{how ? <ChevronDown size={14} /> : <ChevronRight size={14} />}How these numbers are calculated</button>
+        <button onClick={() => setHow(!how)} className="inline-flex items-center gap-1 text-[13px] font-bold text-sky-700 hover:underline">{how ? <ChevronDown size={14} /> : <ChevronRight size={14} />}How these numbers are calculated</button>
         {how && (
           <ul className="mt-2 list-disc space-y-1 rounded-xl bg-white/95 p-3 pl-8 text-[12px] text-slate-700">
             <li>Audits in the next 60 days: audits in Audit Schedule dated from today to 60 days ahead that are not finished or cancelled.</li>
@@ -869,7 +899,7 @@ const Overview = ({ F, t, go }) => {
           </ul>
         )}
       </div>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
         {AREAS.map((a) => (
           <section key={a.k} className="overflow-hidden rounded-2xl bg-white text-slate-900 shadow-sm">
             <div className={`flex items-center gap-2 px-4 py-3 ${a.head}`}><a.Icon size={18} /><span className="mr-auto font-black">{a.label}</span><span className="text-[11px] font-bold"><span className="tabular-nums">{a.fns.length}</span> <span>{a.fns.length === 1 ? "function" : "functions"}</span></span></div>
@@ -888,108 +918,87 @@ const Overview = ({ F, t, go }) => {
 };
 
 // ───────────────────────────── shell: sidebar + header + page ─────────────────────────────
-const SITE_LANGS = ["km", "zh", "vi", "tl", "ms"];
 const Sidebar = ({ fn, go, F, collapsed, setCollapsed }) => {
-  const [q, setQ] = useState("");
-  const [open, setOpen] = useState(() => ({ [FN[fn]?.area || ""]: true }));
-  useEffect(() => { if (FN[fn]) setOpen((o) => ({ ...o, [FN[fn].area]: true })); }, [fn]);
-  const s = q.normalize("NFC").trim().toLowerCase();
-  const { language } = useTranslation();
-  const [phoneOpen, setPhoneOpen] = useState(false); // phone width: the menu is one line until it is opened
-  const pick = (f) => { setPhoneOpen(false); go(f); };
-  // the search reads a name in all 6 languages, whatever language is on screen
-  const says = (label) => label.toLowerCase().includes(s) || SITE_LANGS.some((l) => String(translateSiteText(l, label)).toLowerCase().includes(s));
+  const { language } = useTranslation(); const [phoneOpen, setPhoneOpen] = useState(false); // phone width: one line until it is opened
+  const area = FN[fn]?.area || ""; const pick = (f) => { setPhoneOpen(false); go(f); };
   const why = (k) => F.badgeWhy[k].filter(([n]) => n).map(([n, l]) => `${n} ${translateSiteText(language, l)}`).join(" · ");
-  if (collapsed) return (
-    <aside className="hidden w-14 shrink-0 flex-col items-center gap-2 rounded-2xl bg-white py-3 text-slate-700 shadow-sm md:flex">
-      <button onClick={() => setCollapsed(false)} className="rounded-lg p-1.5 hover:bg-slate-100" aria-label="Expand"><ChevronsLeft size={18} className="rotate-180" /></button>
-      <button onClick={() => go("")} title="Compliance Overview" className={`rounded-lg p-2 ${!fn ? "bg-indigo-50 text-indigo-700" : "hover:bg-slate-100"}`}><Home size={18} /></button>
-      {AREAS.map((a) => <button key={a.k} onClick={() => go(a.fns[0])} title={a.label} className={`relative rounded-lg p-2 ${FN[fn]?.area === a.k ? "bg-indigo-50 text-indigo-700" : "hover:bg-slate-100"}`}><a.Icon size={18} />{F.badge[a.k] > 0 && <span title={why(a.k)} className="absolute -right-1 -top-1 rounded-full bg-orange-500 px-1 text-[9px] font-black text-white">{F.badge[a.k]}</span>}</button>)}
+  const Badge = ({ k, mini }) => (F.badge[k] > 0 ? <span title={why(k)} className={`rounded-full bg-orange-500 font-black tabular-nums text-white ${mini ? "absolute -right-1 -top-1 px-1 text-[9px]" : "px-1.5 text-[11px]"}`}>{F.badge[k]}</span> : null);
+  const ring = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400";
+  const nav = [{ k: "", label: "Overview", Icon: Home, fns: [""] }, ...AREAS];
+  const mini = collapsed && ( // wide screens only; a phone or tablet keeps the one-line menu
+    <aside className="sticky top-2 hidden w-14 shrink-0 flex-col items-center gap-1.5 self-start rounded-xl border border-slate-700 bg-slate-950 py-3 text-slate-300 lg:flex">
+      <button type="button" onClick={() => setCollapsed(false)} className={`rounded-lg p-1.5 hover:bg-slate-800 ${ring}`} aria-label="Expand"><ChevronsLeft size={18} className="rotate-180" /></button>
+      {nav.map((a) => <button type="button" key={a.k} onClick={() => go(a.fns[0])} title={a.label} aria-label={a.label} aria-current={area === a.k ? "page" : undefined} className={`relative rounded-lg p-2.5 ${ring} ${area === a.k ? "bg-emerald-600 text-white" : "hover:bg-slate-800"}`}><a.Icon size={18} />{a.k && <Badge k={a.k} mini />}</button>)}
     </aside>
   );
-  return (
-    <aside className="w-full shrink-0 rounded-2xl bg-white p-3 text-slate-800 shadow-sm md:w-64">
-      <div className="flex items-start">
-        <div className="mr-auto">
-          <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-black tracking-wider text-indigo-700">COMPLIANCE V2</span>
-          <div className="mt-1 text-[17px] font-black text-slate-900">Compliance Module</div>
-          <div className="text-[12px] text-slate-500"><span>4 areas</span> · <span>12 functions</span></div>
+  return (<>{mini}
+    <aside className={`${collapsed ? "lg:hidden" : ""} w-full shrink-0 rounded-xl border border-slate-700 bg-slate-950 p-1 text-slate-300 lg:sticky lg:top-2 lg:w-60 lg:self-start lg:p-3`}>
+      <div className="hidden items-center px-2 pb-2 lg:flex"><span className="mr-auto text-[15px] font-black text-white">DO — Compliance</span><button type="button" onClick={() => setCollapsed(true)} className={`rounded-lg p-1 text-slate-400 hover:bg-slate-800 ${ring}`} aria-label="Collapse"><ChevronsLeft size={18} /></button></div>
+      <button type="button" onClick={() => setPhoneOpen(!phoneOpen)} aria-expanded={phoneOpen} className="flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 text-left text-[14px] font-bold text-white lg:hidden"><span className="flex-1"><span className="font-semibold text-slate-400">DO — Compliance</span> <span className="text-slate-500">/</span> <span>{AREAS.find((a) => a.k === area)?.label || "Overview"}</span></span><ChevronDown size={16} className={`text-slate-400 transition ${phoneOpen ? "rotate-180" : ""}`} /></button>
+      <nav aria-label="DO — Compliance" className={`${phoneOpen ? "block" : "hidden"} space-y-1 lg:block`}>
+        {nav.map((a) => { const on = area === a.k; const subs = ["legal", "inspection"].includes(a.k) && on ? a.fns : []; return (
+          <div key={a.k}>
+            <button type="button" data-nav={a.k || "overview"} onClick={() => pick(a.fns[0])} aria-current={on ? "page" : undefined} className={`flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[14px] font-semibold ${ring} ${on ? "bg-emerald-600 text-white" : "hover:bg-slate-800 hover:text-white"}`}><a.Icon size={17} className="shrink-0" /><span className="flex-1 leading-tight">{a.label}</span>{a.k && <Badge k={a.k} />}</button>
+            {subs.length > 0 && <div className="ml-4 mt-1 space-y-0.5 border-l border-slate-700 pl-2">{subs.map((f) => <button type="button" key={f} onClick={() => pick(f)} aria-current={fn === f ? "page" : undefined} className={`block w-full rounded-lg px-2.5 py-1.5 text-left text-[13px] max-lg:py-2.5 ${ring} ${fn === f ? "bg-slate-800 font-bold text-emerald-300" : "text-slate-400 hover:text-white"}`}>{FN[f].label}</button>)}</div>}
+          </div>); })}
+        <div className="mt-3 border-t border-slate-800 pt-2">
+          {[["digital-audit-questions", "Digital audit question bank", BookOpen], ["checklist-6s", "6S checklist", ListChecks]].map(([p, l, I]) => <button key={p} type="button" onClick={() => window.__compRoute && window.__compRoute(`/dashboard/${p}`)} className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-slate-400 hover:text-white max-lg:py-2.5 ${ring}`}><I size={13} /><span>{l}</span></button>)}
         </div>
-        <button onClick={() => setCollapsed(true)} className="hidden rounded-lg p-1 text-slate-400 hover:bg-slate-100 md:block" aria-label="Collapse"><ChevronsLeft size={18} /></button>
-      </div>
-      <button onClick={() => setPhoneOpen(!phoneOpen)} aria-expanded={phoneOpen} className="mt-2 flex min-h-[44px] w-full items-center gap-2 rounded-lg border border-slate-200 px-3 text-left text-[14px] font-bold md:hidden"><span className="flex-1">{fn ? FN[fn].label : "Compliance Overview"}</span><ChevronDown size={16} className={`text-slate-400 transition ${phoneOpen ? "rotate-180" : ""}`} /></button>
-      <div className={`${phoneOpen ? "block" : "hidden"} md:block`}>
-      <label className="relative mt-3 block"><Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a function…" className="w-full rounded-lg border border-slate-200 py-1.5 pl-8 pr-2 text-[13px] focus:border-indigo-400 focus:outline-none" /></label>
-      <nav className="mt-3 space-y-0.5">
-        {(!s || says("Compliance Overview")) && <button onClick={() => pick("")} className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[14px] font-bold ${!fn ? "bg-indigo-50 text-indigo-700" : "hover:bg-slate-50"}`}><Home size={16} />Compliance Overview</button>}
-        {AREAS.map((a) => {
-          const fns = a.fns.filter((f) => !s || says(FN[f].label) || (FN[f].hint && says(FN[f].hint)) || says(a.label));
-          if (!fns.length) return null;
-          const isOpen = s || open[a.k];
-          return (
-            <div key={a.k}>
-              <button onClick={() => setOpen((o) => ({ ...o, [a.k]: !o[a.k] }))} className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[14px] font-bold ${FN[fn]?.area === a.k ? "text-indigo-700" : "hover:bg-slate-50"}`}>
-                <a.Icon size={16} className="shrink-0" /><span className="flex-1 leading-tight">{a.label}</span>
-                {F.badge[a.k] > 0 && <span title={why(a.k)} className="rounded-full bg-orange-500 px-1.5 text-[11px] font-black text-white tabular-nums">{F.badge[a.k]}</span>}
-                {isOpen ? <ChevronDown size={14} className="text-slate-400" /> : <ChevronRight size={14} className="text-slate-400" />}
-              </button>
-              {isOpen && fns.map((f) => { const I = FN[f].Icon; return (
-                <button key={f} onClick={() => pick(f)} className={`ml-4 flex w-[calc(100%-1rem)] items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] md:py-1.5 ${fn === f ? "bg-indigo-50 font-bold text-indigo-700" : "text-slate-600 hover:bg-slate-50"}`}><I size={14} className="shrink-0" /><span className="min-w-0"><span className="block">{FN[f].label}</span>{FN[f].hint && <span className="block text-[11px] font-normal text-slate-500">{FN[f].hint}</span>}</span></button>
-              ); })}
-            </div>
-          );
-        })}
       </nav>
-      <div className="mt-4 border-t border-slate-100 pt-3 text-[11px] text-slate-400">
-        <div className="mb-1 font-bold uppercase tracking-wider">More</div>
-        <a href="#qb" onClick={(e) => { e.preventDefault(); window.__compRoute && window.__compRoute("/dashboard/digital-audit-questions"); }} className="flex items-center gap-1.5 py-0.5 text-slate-500 hover:text-indigo-600"><BookOpen size={12} />Digital audit question bank</a>
-        <a href="#6s" onClick={(e) => { e.preventDefault(); window.__compRoute && window.__compRoute("/dashboard/checklist-6s"); }} className="flex items-center gap-1.5 py-0.5 text-slate-500 hover:text-indigo-600"><ListChecks size={12} />6S checklist</a>
-      </div>
-      </div>
     </aside>
-  );
+  </>);
 };
 
-// The next audit, in the header of Control Audit Document, with the way into the schedule and the audit itself
-const NextAudit = ({ sch, go }) => {
-  const n = sch.next;
-  const soon = n && n.days <= 30;
-  return (
-    <div className={`flex flex-wrap items-center gap-3 rounded-xl border px-3 py-2 ${soon ? "border-amber-300 bg-amber-50" : "border-indigo-200 bg-indigo-50"}`}>
-      <div className="min-w-0 text-[12px] leading-tight text-slate-600">
-        <div className="font-bold">Next audit</div>
-        {n ? <>
-          <div className="text-[15px] font-black text-slate-900"><span>{stdName(n.std)}</span> · <span className="tabular-nums">{fmt(n.date)}</span></div>
-          <div><b className={`tabular-nums ${soon ? "text-amber-700" : "text-indigo-700"}`}>{Math.max(0, n.days)}</b> <span>days to go</span></div>
-        </> : <div className="text-[14px] font-bold text-slate-900">No audit planned</div>}
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <button onClick={() => go("audit-schedule")} className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-[14px] font-bold text-white shadow-sm hover:bg-indigo-700"><CalendarDays size={16} /><span>Audit Schedule</span></button>
-        {n && <button onClick={() => openAudit(n)} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-[14px] font-bold text-slate-700 hover:bg-slate-50"><ClipboardList size={16} /><span>Open audit</span></button>}
-      </div>
-    </div>
-  );
+/** Says which audit moved when a document, a review or a date changed: "ISO 9001 60% → 80%". */
+const useMoved = (st, ad) => {
+  const old = useRef(null); const [note, setNote] = useState(null); const timer = useRef(0);
+  useEffect(() => {
+    if (!st.loaded) return;
+    const now = Object.fromEntries(ad.audits.map((a) => [a.k, [a.pct, a.missing]])); const was = old.current; old.current = now;
+    const m = was ? ad.audits.filter((a) => was[a.k] && String(was[a.k]) !== String(now[a.k])).map((a) => [a.name, ...was[a.k], a.pct, a.missing]) : [];
+    if (m.length) { setNote(m); clearTimeout(timer.current); timer.current = setTimeout(() => setNote(null), 6000); }
+  }, [st.loaded, ad]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return note;
 };
 
-const TABS = [["", "Overview", Home], ["audit", "Audit Management", ClipboardCheck], ["legal", "Legal & Other Requirement", ShieldCheck], ["inspection", "Inspection", Search], ["visit", "Factory Visit", Building2]];
+// The layout follows the width that is really free (an open PA takes 484 px), so it is measured, not a screen breakpoint.
+const CSS = `@media (min-width: 768px) { body.yai-pa-open .yai-pa-aware.comp-screen { padding-right: 484px; } }
+.dom-kpis { display: grid; gap: .75rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dom-split { display: grid; gap: .75rem; align-items: start; grid-template-columns: var(--side, 232px) minmax(0, 1fr); }
+.dom-noside, .dom-cards { display: none; }
+.dom-tabs { scrollbar-width: none; } .dom-tabs::-webkit-scrollbar { display: none; }
+[data-kpis="2"] .dom-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-side="0"] .dom-split { grid-template-columns: minmax(0, 1fr); } [data-side="0"] .dom-side { display: none; } [data-side="0"] .dom-noside { display: block; }
+[data-side="0"] .dom-open .dom-list, [data-side="0"] .dom-split:not(.dom-open) > .dom-thread { display: none; }
+[data-table="0"] .dom-table { display: none; } [data-table="0"] .dom-cards { display: block; }`;
+const useWidth = () => {
+  const ref = useRef(null); const [w, setW] = useState(1100);
+  useEffect(() => { const o = new ResizeObserver(([e]) => setW(e.contentRect.width)); o.observe(ref.current); return () => o.disconnect(); }, []);
+  return [ref, { "data-kpis": w >= 860 ? 4 : 2, "data-side": w >= 940 ? 1 : 0, "data-table": w >= 880 ? 1 : 0 }];
+};
 
 export default function Compliance({ onBack }) {
-  const { fn: fnParam } = useParams();
+  const [mainRef, fit] = useWidth();
+  const { fn: fnParam, auditId } = useParams(); const [sp] = useSearchParams();
   const fn = fnParam === "overview" ? "" : FN[fnParam] ? fnParam : HOME; // "" = the overview
   const navigate = useNavigate();
   const [topRef, topPad] = useScreenTop();
   const st = useStore();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(false); const [upload, setUpload] = useState(false); const [addAudit, setAddAudit] = useState(false);
   const t = st.today || new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
   const F = useMemo(() => figures(st.items, t), [st.items, t]);
+  const moved = useMoved(st, F.ad);
   const go = useCallback((f) => navigate(pathOf(f)), [navigate]);
   useEffect(() => { window.__compNav = go; window.__compRoute = (p) => navigate(p); return () => { delete window.__compNav; delete window.__compRoute; }; }, [go, navigate]);
-  const area = FN[fn]?.area || "";
+  useEffect(() => { if (fnParam === "audit-documents") navigate(pathOf(oldLink(sp)), { replace: true }); }, [fnParam, sp, navigate]);
+  const area = FN[fn]?.area || ""; const isAudit = area === "audit"; const A = AREAS.find((a) => a.k === area);
   const back = () => (onBack ? onBack() : navigate(-1));
   const page = (() => {
     const p = { items: st.items, t };
     switch (fn) {
-      case "audit-schedule": return <AuditSchedule R={F.ad} t={t} api={AUDIT_API} />;
+      case "documents": return <DocManagement R={F.ad} t={t} api={AUDIT_API} loading={st.loading} error={st.error} uploadOpen={upload} setUpload={guard("upload", AUDIT_API, setUpload)} />;
+      case "audit-schedule": return <Schedule R={F.ad} t={t} />;
       case "audit-program": return <AuditProgram {...p} F={F} />;
       case "certificates": return <Certificates {...p} />;
       case "legal-register": return <LegalRegister {...p} />;
@@ -1000,48 +1009,46 @@ export default function Compliance({ onBack }) {
       case "environment": return <Inspections {...p} category="Environment" title="Environment" sub="Recurring inspection plans — chemicals, wastewater, waste, air and noise" />;
       case "technical": return <Inspections {...p} category="Technical" title="Technical" sub="Recurring inspection plans — electrical, boiler, compressors, generator, lift" />;
       case "visit-details": return <VisitDetails {...p} />;
-      case "audit-documents": return <AuditDocs items={st.items} t={t} api={AUDIT_API} />;
+      case "audits": return null;
       default: return <Overview F={F} t={t} go={go} />;
     }
   })();
+  const title = isAudit ? "Audit Management" : fn ? FN[fn].label : "Compliance Overview";
+  const sub = isAudit ? "Prepare each audit: evidence, gaps, messages, dates and results." : fn ? FN[fn].sub : "What needs action now and what is coming in the next 60 days.";
+  const crumb = isAudit ? (auditId ? F.ad.audits.find((a) => a.k === auditId)?.name || stdName(F.ad.sch.rows.find((x) => x.id === auditId)?.std || auditId) : sp.get("tab") === "messages" ? "Communication" : FN[fn].label) : area && A.fns.length > 1 ? FN[fn].label : "";
+  const Cr = ({ children, to }) => <><span aria-hidden="true" className="text-slate-400">/</span>{to !== undefined ? <button type="button" onClick={() => go(to)} className="hover:text-emerald-700 hover:underline">{children}</button> : <span aria-current="page" className="font-semibold text-slate-700">{children}</span>}</>;
   return (
-    <div ref={topRef} style={{ paddingTop: topPad }} className="yai-pa-aware comp-screen min-h-screen bg-slate-900 px-3 pb-10 font-sans text-slate-200 md:px-5">
-      <style>{`@media (min-width: 768px) { body.yai-pa-open .yai-pa-aware.comp-screen { padding-right: 484px; } }`}</style>
+    <div ref={topRef} style={{ paddingTop: topPad }} className="yai-pa-aware comp-screen min-h-screen bg-slate-900 px-3 pb-6 font-sans text-slate-800 md:px-4">
+      <style>{CSS}</style>
       <NavCover />
-      <div className="flex flex-col gap-4 md:flex-row md:items-start">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
         <Sidebar fn={fn} go={go} F={F} collapsed={collapsed} setCollapsed={setCollapsed} />
-        <main className="min-w-0 flex-1 space-y-4">
-          <section className="overflow-hidden rounded-2xl bg-white text-slate-900 shadow-sm">
-            <div className="flex flex-wrap items-start gap-3 border-t-4 border-indigo-700 px-5 pt-4">
-              <button onClick={back} className="mt-1 rounded-full p-1 text-slate-500 hover:bg-slate-100" aria-label="Back"><ChevronLeft size={20} /></button>
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700"><ShieldCheck size={22} /></span>
-              <div className="min-w-0 flex-1 basis-52 sm:basis-72">
-                <div className="text-[11px] font-black tracking-wider text-indigo-700">COMPLIANCE</div>
-                <h1 className="text-2xl font-black leading-tight">{fn ? FN[fn].label : "Compliance Overview"}</h1>
-                {fn === "audit-documents" && <p className="mt-1 max-w-3xl text-[14px] text-slate-600">Document library sorted by standard, audit evidence readiness, factory ↔ auditor communication, and which audit each missing document blocks.</p>}
-                {(fn === "audit-schedule" || fn === "audit-program") && <p className="mt-1 max-w-3xl text-[14px] text-slate-600">{fn === "audit-schedule" ? "When every audit is: add, move or repeat it. The result and the evidence follow the same audit." : "One audit at a time, from planned to closed: documents, result, findings and corrective actions."}</p>}
-                {!fn && <p className="mt-1 max-w-3xl text-[14px] text-slate-600">Audit management, legal requirements and certificates, inspections and factory visits in one place — what needs action now and what is coming in the next 60 days.</p>}
-              </div>
-              {fn === HOME && st.loaded && <NextAudit sch={F.ad.sch} go={go} />}
-              <button onClick={() => load(true)} className="mt-1 rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50" aria-label="Refresh"><RefreshCw size={15} className={st.loading ? "animate-spin" : ""} /></button>
+        <main ref={mainRef} {...fit} className="min-w-0 flex-1 rounded-xl bg-slate-50 p-3 sm:p-4 lg:min-h-[calc(100vh-88px)]">
+          <header className="mb-3 flex flex-wrap items-start gap-x-3 gap-y-2">
+            <button type="button" onClick={back} className="-ml-1 mt-1 rounded-lg max-sm:hidden sm:mt-4 p-1 text-slate-500 hover:bg-slate-200" aria-label="Back"><ChevronLeft size={20} /></button>
+            <div className="mr-auto min-w-0 flex-1 basis-60">
+              <nav aria-label="Breadcrumb" className="hidden flex-wrap sm:flex items-center gap-1.5 text-[12px] text-slate-500"><button type="button" onClick={() => go("")} className="hover:text-emerald-700 hover:underline">DO — Compliance</button>{A && <Cr to={crumb ? A.fns[0] : undefined}>{A.label}</Cr>}{crumb && <Cr>{crumb}</Cr>}</nav>
+              <h1 className="text-[23px] font-black leading-tight text-slate-900">{title}</h1>
+              {sub && <p className="text-[13.5px] text-slate-600 max-sm:hidden">{sub}</p>}
             </div>
-            <div className="mt-3 hidden flex-wrap gap-1 border-t border-slate-100 bg-slate-50/60 px-4 md:flex">{/* on a phone the menu above does this */}
-              {TABS.map(([k, l, I]) => (
-                <button key={k || "ov"} onClick={() => go(k ? AREAS.find((a) => a.k === k).fns[0] : "")} className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-[14px] font-semibold ${area === k ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-600 hover:text-slate-900"}`}><I size={15} />{l}</button>
-              ))}
+            <div className="flex items-center gap-2 max-sm:w-full sm:pt-3">
+              {(isAudit || fn === HOME) && <RolePicker />}
+              <button type="button" onClick={() => load(true)} className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50" aria-label="Refresh" title="Refresh"><RefreshCw size={15} className={st.loading ? "animate-spin" : ""} /></button>
+              {fn === HOME && <button type="button" onClick={guard("upload", AUDIT_API, () => setUpload(true))} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-[13px] font-bold text-white hover:bg-emerald-700"><Upload size={15} /><span>Upload Documents</span></button>}
+              {fn === "audits" && <button type="button" onClick={guard("audit", AUDIT_API, () => setAddAudit(true))} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-[13px] font-bold text-white hover:bg-emerald-700"><Plus size={15} /><span>Add audit</span></button>}
             </div>
-            {area && (
-              <div className="flex flex-wrap gap-1.5 border-t border-slate-100 px-4 py-2">
-                {AREAS.find((a) => a.k === area).fns.map((f) => <button key={f} onClick={() => go(f)} className={`rounded-full px-3 py-1 text-[12px] font-bold ${fn === f ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>{FN[f].label}</button>)}
-              </div>
-            )}
-          </section>
-          {st.error && <div className="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] text-amber-800">{st.error}<button onClick={() => load(true)} className="rounded border border-amber-400 px-2 py-0.5 text-[12px] font-bold">Retry</button></div>}
-          {page}
-          <p className="text-[10px] text-slate-500">simulated factory — generic brand, auditor and provider names, fake people; certificate numbers are shown masked</p>
+          </header>
+          {st.error && st.items.length > 0 && <div role="alert" className="mb-3 flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] text-amber-900"><span>{st.error}</span><button type="button" onClick={() => load(true)} className="rounded border border-amber-400 px-2 py-0.5 text-[12px] font-bold">Retry</button></div>}
+          {isAudit ? <AuditWorkspace fn={fn} R={F.ad} F={F} t={t} api={AUDIT_API} auditId={auditId} loading={st.loading} error={st.error}>{page}</AuditWorkspace>
+            : st.error && !st.items.length && fn !== HOME ? <div role="alert" className="rounded-xl border border-slate-200 bg-white p-8 text-center text-[14px]"><p>{st.error}</p><button type="button" onClick={() => load(true)} className="mt-3 rounded-lg border border-slate-300 px-3 py-1.5 text-[13px] font-bold">Retry</button></div> : page}
+          <p className="mt-4 text-[11px] text-slate-500">Demo factory: company, buyer, auditor and people names are made up; certificate numbers are shown masked.</p>
         </main>
       </div>
-      {st.toast && <div className="fixed bottom-6 left-1/2 z-[300] -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-[13px] font-bold text-white shadow-lg ring-1 ring-white/20">{st.toast}</div>}
+      {addAudit && <AuditForm a={F.ad.audits[0]} R={F.ad} t={t} api={AUDIT_API} onClose={() => setAddAudit(false)} onCreated={openEvidence} />}
+      <div aria-live="polite" className="pointer-events-none fixed bottom-6 left-1/2 z-[300] flex w-max max-w-[92vw] -translate-x-1/2 flex-col items-center gap-2">
+        {moved && <div data-moved className="rounded-xl bg-emerald-900 px-4 py-2 text-[13px] font-bold text-white shadow-lg"><span>Readiness recalculated</span>{moved.slice(0, 3).map(([n, p0, m0, p1, m1]) => <div key={n} className="flex items-center gap-1.5 tabular-nums">{p1 > p0 || (p1 === p0 && m1 < m0) ? <TrendingUp size={14} /> : <TrendingDown size={14} />}<span data-no-i18n>{n}</span>{p0 !== p1 ? <span data-no-i18n>{p0}% → {p1}%</span> : <><span>missing evidence</span><span data-no-i18n>{m0} → {m1}</span></>}</div>)}{moved.length > 3 && <div>+{moved.length - 3}</div>}</div>}
+        {st.toast && <div className="rounded-full bg-slate-900 px-4 py-2 text-center text-[13px] font-bold text-white shadow-lg ring-1 ring-white/20">{st.toast}</div>}
+      </div>
     </div>
   );
 }

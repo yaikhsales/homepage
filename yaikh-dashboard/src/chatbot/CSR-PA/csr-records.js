@@ -136,15 +136,15 @@ function named(q, names, L, say, extra = {}) {
 /* ───────────── compliance: one shape for every kind of record ───────────── */
 const C = "/compliance";
 const KIND = [
-  ["msg", /messages?|comments?|communicat|chat with|what did the auditor|សារ(?!ធាតុ)|留言|沟通|tin nhắn|mensahe|mesej/, "Control Audit Document", `${C}/audit-documents`],
-  ["doc", /\bdocuments?\b|\bdocs?\b|\bfiles?\b|\buploads?\b|uploaded|uncategori[sz]ed|\bmanual\b|procedure|\blog\b|ឯកសារ|文件|文档|tài liệu|dokumento|dokumen/, "Control Audit Document", `${C}/audit-documents`],
+  ["msg", /messages?|comments?|communicat|chat with|what did the auditor|សារ(?!ធាតុ)|留言|沟通|tin nhắn|mensahe|mesej/, "Audit Management", `${C}/audits?tab=messages`],
+  ["doc", /\bdocuments?\b|\bdocs?\b|\bfiles?\b|\buploads?\b|uploaded|uncategori[sz]ed|\bmanual\b|procedure|\blog\b|ឯកសារ|文件|文档|tài liệu|dokumento|dokumen/, "Document Management", `${C}/documents`],
   ["finding", /\bcaps?\b|\bcap-?\d+|corrective|finding|non.?conform|ការរកឃើញ|កែតម្រូវ|纠正|整改|发现项|khắc phục|phát hiện|natuklasan|pembetulan|penemuan/, "Audit Program · CAP", `${C}/audit-program?view=findings`],
   ["certificate", /certif|permit|licen[cs]e|registration|វិញ្ញាបនបត្រ|អាជ្ញាប័ណ្ណ|លិខិតអនុញ្ញាត|证书|许可|执照|chứng nhận|chứng chỉ|giấy phép|sertipiko|lisensya|sijil|lesen/, "Compliance Certificates", `${C}/certificates`],
   ["inspection", /inspect|ត្រួតពិនិត្យ|检查|巡检|kiểm tra|inspeksyon|pemeriksaan/, "Inspection Dashboard", `${C}/inspection-dashboard`],
   ["visit", /\bvisit|\bvip\b|ទស្សន|来访|参观|访问|chuyến thăm|đến thăm|bisita|lawatan/, "Visit Details", `${C}/visit-details`],
   ["event", /\bdrills?\b|\bevents?\b|sampling|indemnity|សមយុទ្ធ|演习|diễn tập|pagsasanay sa sunog|latihan kebakaran/, "Compliance Calendar", `${C}/compliance-calendar`],
   ["legal", /\blegal\b|\blaws?\b|prakas|sub-?decree|regulation|ច្បាប់|法规|法律|pháp lý|pháp luật|batas|undang/, "Legal Register", `${C}/legal-register`],
-  ["req", /requirements?|\bclauses?\b|តម្រូវការ|ប្រការ|条款|要求|yêu cầu|điều khoản|kinakailangan|keperluan|klausa/, "Control Audit Document", `${C}/audit-documents`],
+  ["req", /requirements?|\bclauses?\b|តម្រូវការ|ប្រការ|条款|要求|yêu cầu|điều khoản|kinakailangan|keperluan|klausa/, "Audit Management", `${C}/audits`],
   ["ministry", /ministr|supplier|service (provider|company)|authorit|\bcontacts?\b|phone|telephone|who (do|should) (i|we) call|ក្រសួង|អ្នកផ្គត់ផ្គង់|ទូរស័ព្ទ|主管部门|供应商|电话|bộ ngành|nhà cung cấp|điện thoại|ministeryo|telepono|kementerian|pembekal|telefon/, "Ministry / Supplier", `${C}/ministry-supplier`],
   ["program", /programmes?\b|\bprograms?\b|\bscores?\b|កម្មវិធី|ពិន្ទុ|分数|得分|điểm số|marka|\bskor\b/, "Audit Program", `${C}/audit-program?view=programmes`],
   ["audit", /audit|សវនកម្ម|សវនករ|审核|审计|验厂|kiểm toán|đánh giá/, "Audit Schedule", `${C}/audit-schedule`],
@@ -174,7 +174,7 @@ function toRecords(items, R, t) {
   of("visit").forEach((x) => add("visit", x, x.visitor_org, { tags: [x.status], person: x.host, date: x.date, dates: [x.date], line: (L) => `${x.date} · ${x.purpose} · ${w(L, x.status)} · ${x.host}`, card: [["date", x.date], ["status", x.status], ["type", x.type], ["purpose", x.purpose], ["host", x.host], ["report", x.report]] }));
   of("event").forEach((x) => add("event", x, x.title, { tags: x.date >= t ? ["Upcoming"] : ["Done"], date: x.date, dates: [x.date], line: () => `${x.date}${x.note ? ` · ${x.note}` : ""}`, card: [["date", x.date], ["type", x.category], ["purpose", x.note]] }));
   of("program").forEach((x) => { const late = x.next_audit && gapDays(t, x.next_audit) < 0; add("program", x, x.name, { tags: late ? ["Overdue"] : [], person: x.owner, std: x.std, date: x.next_audit, dates: [x.next_audit], line: (L) => `${w(L, "score")} ${x.score || "—"} · ${w(L, "last")} ${x.last_audit || "—"} · ${w(L, "next")} ${x.next_audit || "—"} · ${x.owner}`, card: [["score", x.score], ["last", x.last_audit], ["next", x.next_audit], ["status", late ? "Overdue" : ""], ["owner", x.owner]] }); });
-  of("audit_doc").forEach((x) => { const s = !x.std ? "Uncategorised" : docOutOfDate(x, t) ? "Out of date" : "Categorised"; add("doc", x, x.name, { tags: s === "Out of date" ? [s, ...(x.expires ? ["Expired"] : [])] : [s], person: x.uploaded_by, std: x.std, date: x.doc_date, dates: [x.doc_date, x.expires], line: (L) => `${x.std ? `${stdName(x.std)} ${(x.clauses || []).join(", ")}` : w(L, "Uncategorised")} · ${x.doc_date} · ${x.uploaded_by}${s === "Out of date" ? ` · ${w(L, s)}` : ""}`, card: [["status", s], ["audit", x.std ? `${stdName(x.std)} ${(x.clauses || []).join(", ")}` : ""], ["date", x.doc_date], ["expires", x.expires], ["by", x.uploaded_by]] }); });
+  of("audit_doc").filter((x) => !x.archived).forEach((x) => { const s = !x.std ? "Uncategorised" : docOutOfDate(x, t) ? "Out of date" : "Categorised"; add("doc", x, x.name, { tags: s === "Out of date" ? [s, ...(x.expires ? ["Expired"] : [])] : [s], person: x.uploaded_by, std: x.std, date: x.doc_date, dates: [x.doc_date, x.expires], line: (L) => `${x.std ? `${stdName(x.std)} ${(x.clauses || []).join(", ")}` : w(L, "Uncategorised")} · ${x.doc_date} · ${x.uploaded_by}${s === "Out of date" ? ` · ${w(L, s)}` : ""}`, card: [["status", s], ["audit", x.std ? `${stdName(x.std)} ${(x.clauses || []).join(", ")}` : ""], ["date", x.doc_date], ["expires", x.expires], ["by", x.uploaded_by]] }); });
   of("audit_msg").forEach((x) => add("msg", x, `${stdName(x.std)} ${x.clause}`, { person: x.author, std: x.std, clause: x.clause, date: String(x.at).slice(0, 10), dates: [String(x.at).slice(0, 10)], line: () => `${x.at} · ${x.author}: ${x.text}`, card: [["date", x.at], ["by", x.author], ["messages", x.text]] }));
   R.reqs.forEach((x) => { const p = PROBLEM[x.problem]; add("req", x, `${stdName(x.std)} ${x.clause} · ${x.question}`, { tags: p.group === "missing" ? ["Gap"] : [], std: x.std, clause: x.clause, problem: x.problem, line: () => p.label, card: [["status", p.label], ["type", x.section], ["evidence", x.ev.map((d) => d.name).join("; ") || "nofile"], ["law", x.legal_ref], ["messages", R.msgs.filter((m) => m.std === x.std && m.clause === x.clause).map((m) => `${m.at} ${m.author}: ${m.text}`).join(" / ")]] }); });
   return out;
@@ -203,7 +203,7 @@ async function complianceRecords(q, L, x, only) {
   // a clause of a standard: the requirement with its evidence and messages
   if (clause && (!kind || ["req", "doc", "msg", "audit"].includes(kind[0]) || std)) {
     const hit = recs.filter((r) => r.g === "req" && r.clause === clause && (!std || r.std === std));
-    if (hit.length) return { text: hit.slice(0, 3).map((r) => `📋 ${show(L, r, x.tl)}`).join("\n\n"), fn: "Control Audit Document", path: `${C}/audit-documents` };
+    if (hit.length) return { text: hit.slice(0, 3).map((r) => `📋 ${show(L, r, x.tl)}`).join("\n\n"), fn: "Audit Management", path: `${C}/audits` };
   }
   if (!kind) return null;
   const [g, , fn, path] = kind; const label = [w(L, g)]; let list = recs.filter((r) => r.g === g); const total = list.length;
@@ -276,7 +276,7 @@ function standardCard(L, x) {
   const done = of("audit").filter((r) => r.r.result).sort((p, q) => q.date.localeCompare(p.date))[0]; const f = of("finding");
   return { text: `📘 **${stdName(s)}${a.full && a.full !== stdName(s) ? ` · ${a.full}` : ""}**\n${rows(L, [
     `${w(L, "ready")}: ${a.pct}% (${a.complete}/${a.total})`, `${w(L, "doc")}: ${of("doc").length}`, next && `${w(L, "next")}: ${next.head} · ${next.line(L)}`, ...late.map((r) => `🔴 ${r.head} · ${r.line(L)}`), done && `${w(L, "last")}: ${done.head} · ${done.line(L)}`,
-    f.length && `${w(L, "finding")}: ${f.length} (${w(L, "Open")} ${f.filter((r) => r.tags.includes("Open")).length})`].filter(Boolean))}`, fn: "Control Audit Document", path: `${C}/audit-documents` };
+    f.length && `${w(L, "finding")}: ${f.length} (${w(L, "Open")} ${f.filter((r) => r.tags.includes("Open")).length})`].filter(Boolean))}`, fn: "Audit Management", path: `${C}/audits` };
 }
 
 /* ───────────── ESG: the building, room, use, type, chemical or day a question names ───────────── */
@@ -484,7 +484,7 @@ export async function recordsSkill(q, L, { items, today, view, word, tl, std }) 
   if (/question bank|digital audit|red questions?|ធនាគារសំណួរ|题库|ngân hàng câu hỏi|bank soalan/.test(q)) return ESG.questions(q, L, x);
   if (/\blab\b|\bbod\d?\b|\bcod\b|\btss\b|effluent|(waste.?water|outlet).{0,30}(test|sample|result|compar|ph\b|oil|ammonia)|មន្ទីរពិសោធន៍|化验|xét nghiệm|makmal/.test(q) && !/laborator(y|ies) \d|contact|phone|certif|fabric lab/.test(q)) { const a = await ESG.lab(q, L, x); if (a) return a; }
   // the lowest / highest standard
-  if ((/readiness|\bready\b|prepared|ការត្រៀម|准备度|sẵn sàng|kahandaan|kesediaan/.test(q) || /which (standard|audit)/.test(q)) && (LOW.test(q) || HIGH.test(q) || /worst|best|weakest/.test(q)) && !std) { const o = R.audits.filter((a) => a.total).sort((p, c) => p.pct - c.pct); if (/highest|best|最高|cao nhất|tertinggi/.test(q)) o.reverse(); return { text: `📁 **${stdName(o[0].k)}: ${o[0].pct}% (${o[0].complete}/${o[0].total})**\n${rows(L, o.map((a) => `${stdName(a.k)}: ${a.pct}% (${a.complete}/${a.total})`), 16)}`, fn: "Control Audit Document", path: `${C}/audit-documents` }; }
+  if ((/readiness|\bready\b|prepared|ការត្រៀម|准备度|sẵn sàng|kahandaan|kesediaan/.test(q) || /which (standard|audit)/.test(q)) && (LOW.test(q) || HIGH.test(q) || /worst|best|weakest/.test(q)) && !std) { const o = R.audits.filter((a) => a.total).sort((p, c) => p.pct - c.pct); if (/highest|best|最高|cao nhất|tertinggi/.test(q)) o.reverse(); return { text: `📁 **${stdName(o[0].k)}: ${o[0].pct}% (${o[0].complete}/${o[0].total})**\n${rows(L, o.map((a) => `${stdName(a.k)}: ${a.pct}% (${a.complete}/${a.total})`), 16)}`, fn: "Audit Management", path: `${C}/audits` }; }
   const esgWord = (ENERGY.test(q) || WASTE.test(q) || WATER.test(q)) && !/certif|permit|licen|report|audit|inspect|visit|\blaw|legal|document|contact|phone|វិញ្ញាបនបត្រ|សវនកម្ម|ត្រួតពិនិត្យ|ច្បាប់|ឯកសារ|证书|审核|检查|法规|文件|chứng|đánh giá|kiểm tra|tài liệu/.test(q);
   const chem = CHEM.test(q) || (/chlorine|softener|stain remover|spot.?clean|(compressor|machine) oil|silicone spray|adhesive|transfer ink|\bink\b|\bchalk\b|anti-?scale|coagulant|flocculant|(floor|toilet) cleaner|hand soap|\bdiesel\b|refrigerant|r-?32\b/.test(q) && !/sensor|\bph\b|reading/.test(q));
   if (chem && !/inspect|audit|document|certif|finding|\bcap\b|room|storage|sensor|water (quality|sensor)/.test(q)) { const a = await ESG.chemical(q, L, x); if (a) return a; }

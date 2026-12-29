@@ -1,0 +1,1787 @@
+{
+"DO — Compliance": [
+"DO — អនុលោមភាព",
+"DO — 合规",
+"DO — Tuân thủ",
+"DO — Compliance",
+"DO — Pematuhan"
+],
+"Document Management": [
+"ការគ្រប់គ្រងឯកសារ",
+"文件管理",
+"Quản lý tài liệu",
+"Pamamahala ng Dokumento",
+"Pengurusan Dokumen"
+],
+"Manage compliance documents and supporting evidence.": [
+"គ្រប់គ្រងឯកសារអនុលោមភាព និងភស្តុតាងគាំទ្រ។",
+"管理合规文件和证明材料。",
+"Quản lý tài liệu tuân thủ và bằng chứng kèm theo.",
+"Pamahalaan ang mga dokumento sa compliance at mga ebidensya.",
+"Urus dokumen pematuhan dan bukti sokongan."
+],
+"Prepare each audit: evidence, gaps, messages, dates and results.": [
+"រៀបចំសវនកម្មនីមួយៗ៖ ភស្តុតាង ចំណុចខ្វះ សារ កាលបរិច្ឆេទ និងលទ្ធផល។",
+"准备每次审核：证据、缺口、消息、日期和结果。",
+"Chuẩn bị từng cuộc đánh giá: bằng chứng, thiếu sót, tin nhắn, ngày và kết quả.",
+"Ihanda ang bawat audit: ebidensya, kakulangan, mensahe, petsa at resulta.",
+"Sediakan setiap audit: bukti, jurang, mesej, tarikh dan keputusan."
+],
+"What needs action now and what is coming in the next 60 days.": [
+"អ្វីត្រូវធ្វើឥឡូវនេះ និងអ្វីនឹងមកដល់ក្នុង ៦០ ថ្ងៃខាងមុខ។",
+"现在需要处理的事项和未来 60 天的安排。",
+"Việc cần làm ngay và những gì sắp đến trong 60 ngày tới.",
+"Ang dapat aksyunan ngayon at ang paparating sa susunod na 60 araw.",
+"Perkara yang perlu tindakan sekarang dan yang akan datang dalam 60 hari."
+],
+"Legal & Other Requirements": [
+"តម្រូវការច្បាប់ និងផ្សេងទៀត",
+"法律及其他要求",
+"Yêu cầu pháp lý và khác",
+"Legal at Iba Pang Kinakailangan",
+"Keperluan Undang-undang & Lain-lain"
+],
+"Upcoming audits": [
+"សវនកម្មខាងមុខ",
+"即将进行的审核",
+"Đánh giá sắp tới",
+"Mga paparating na audit",
+"Audit akan datang"
+],
+"Results & findings": [
+"លទ្ធផល និងការរកឃើញ",
+"结果与发现项",
+"Kết quả và phát hiện",
+"Mga resulta at natuklasan",
+"Keputusan & penemuan"
+],
+"Audit readiness": [
+"ភាពត្រៀមរួចសម្រាប់សវនកម្ម",
+"审核准备度",
+"Mức sẵn sàng đánh giá",
+"Kahandaan sa audit",
+"Kesediaan audit"
+],
+"Communication": [
+"ការទំនាក់ទំនង",
+"沟通",
+"Trao đổi",
+"Komunikasyon",
+"Komunikasi"
+],
+"Upload Documents": [
+"បញ្ចូលឯកសារ",
+"上传文件",
+"Tải tài liệu lên",
+"Mag-upload ng Dokumento",
+"Muat Naik Dokumen"
+],
+"Total Documents": [
+"ឯកសារសរុប",
+"文件总数",
+"Tổng số tài liệu",
+"Kabuuang Dokumento",
+"Jumlah Dokumen"
+],
+"archived": [
+"បានទុកក្នុងប័ណ្ណសារ",
+"已归档",
+"đã lưu trữ",
+"naka-archive",
+"diarkibkan"
+],
+"Archived": [
+"បានទុកក្នុងប័ណ្ណសារ",
+"已归档",
+"Đã lưu trữ",
+"Naka-archive",
+"Diarkibkan"
+],
+"Within their validity period": [
+"នៅក្នុងរយៈពេលមានសុពលភាព",
+"在有效期内",
+"Còn trong thời hạn hiệu lực",
+"Nasa loob ng bisa",
+"Dalam tempoh sah"
+],
+"Expiring / Expired": [
+"ជិតផុត / ផុតកំណត់",
+"即将到期 / 已过期",
+"Sắp hết hạn / Hết hạn",
+"Malapit mag-expire / Expired",
+"Hampir Tamat / Tamat Tempoh"
+],
+"Expiring soon": [
+"ជិតផុតកំណត់",
+"即将到期",
+"Sắp hết hạn",
+"Malapit mag-expire",
+"Hampir tamat tempoh"
+],
+"Needs Review": [
+"ត្រូវពិនិត្យ",
+"需要审查",
+"Cần xem xét",
+"Kailangan ng Pagsusuri",
+"Perlu Semakan"
+],
+"Not filed under a standard yet": [
+"មិនទាន់ដាក់ក្រោមស្តង់ដារ",
+"尚未归入任何标准",
+"Chưa xếp vào tiêu chuẩn nào",
+"Hindi pa nakalagay sa pamantayan",
+"Belum difailkan di bawah piawaian"
+],
+"within 30 days": [
+"ក្នុងរយៈពេល ៣០ ថ្ងៃ",
+"30 天内",
+"trong 30 ngày",
+"sa loob ng 30 araw",
+"dalam 30 hari"
+],
+"Compliance folders": [
+"ថតអនុលោមភាព",
+"合规文件夹",
+"Thư mục tuân thủ",
+"Mga folder ng compliance",
+"Folder pematuhan"
+],
+"All Standards": [
+"ស្តង់ដារទាំងអស់",
+"所有标准",
+"Tất cả tiêu chuẩn",
+"Lahat ng Pamantayan",
+"Semua Piawaian"
+],
+"Unclassified": [
+"មិនទាន់ចាត់ថ្នាក់",
+"未分类",
+"Chưa phân loại",
+"Hindi pa naiuuri",
+"Belum dikelaskan"
+],
+"All Documents": [
+"ឯកសារទាំងអស់",
+"所有文件",
+"Tất cả tài liệu",
+"Lahat ng Dokumento",
+"Semua Dokumen"
+],
+"Document status": [
+"ស្ថានភាពឯកសារ",
+"文件状态",
+"Trạng thái tài liệu",
+"Katayuan ng dokumento",
+"Status dokumen"
+],
+"Search name, clause or text…": [
+"ស្វែងរកឈ្មោះ ប្រការ ឬអត្ថបទ…",
+"搜索名称、条款或文字…",
+"Tìm tên, điều khoản hoặc nội dung…",
+"Maghanap ng pangalan, sugnay o teksto…",
+"Cari nama, klausa atau teks…"
+],
+"Search documents": [
+"ស្វែងរកឯកសារ",
+"搜索文件",
+"Tìm tài liệu",
+"Maghanap ng dokumento",
+"Cari dokumen"
+],
+"File type": [
+"ប្រភេទឯកសារ",
+"文件格式",
+"Loại tệp",
+"Uri ng file",
+"Jenis fail"
+],
+"All file types": [
+"គ្រប់ប្រភេទឯកសារ",
+"所有文件格式",
+"Mọi loại tệp",
+"Lahat ng uri ng file",
+"Semua jenis fail"
+],
+"All document types": [
+"គ្រប់ប្រភេទលិខិត",
+"所有文件类型",
+"Mọi loại tài liệu",
+"Lahat ng uri ng dokumento",
+"Semua jenis dokumen"
+],
+"Word": [
+"Word",
+"Word",
+"Word",
+"Word",
+"Word"
+],
+"Photo": [
+"រូបថត",
+"照片",
+"Ảnh",
+"Larawan",
+"Foto"
+],
+"Document": [
+"ឯកសារ",
+"文件",
+"Tài liệu",
+"Dokumento",
+"Dokumen"
+],
+"Requirement": [
+"តម្រូវការ",
+"要求",
+"Yêu cầu",
+"Kinakailangan",
+"Keperluan"
+],
+"Version": [
+"កំណែ",
+"版本",
+"Phiên bản",
+"Bersyon",
+"Versi"
+],
+"Versions": [
+"កំណែ",
+"版本",
+"Các phiên bản",
+"Mga bersyon",
+"Versi"
+],
+"Uploaded": [
+"បានបញ្ចូល",
+"上传日期",
+"Đã tải lên",
+"Na-upload",
+"Dimuat naik"
+],
+"Expiry date": [
+"ថ្ងៃផុតកំណត់",
+"到期日",
+"Ngày hết hạn",
+"Petsa ng expiry",
+"Tarikh tamat"
+],
+"No expiry date": [
+"គ្មានថ្ងៃផុតកំណត់",
+"无到期日",
+"Không có ngày hết hạn",
+"Walang expiry",
+"Tiada tarikh tamat"
+],
+"Document date": [
+"កាលបរិច្ឆេទឯកសារ",
+"文件日期",
+"Ngày tài liệu",
+"Petsa ng dokumento",
+"Tarikh dokumen"
+],
+"Document type": [
+"ប្រភេទឯកសារ",
+"文件类型",
+"Loại tài liệu",
+"Uri ng dokumento",
+"Jenis dokumen"
+],
+"Preview": [
+"មើលជាមុន",
+"预览",
+"Xem trước",
+"Tingnan",
+"Pratonton"
+],
+"Details and links": [
+"ព័ត៌មានលម្អិត និងតំណ",
+"详情与关联",
+"Chi tiết và liên kết",
+"Detalye at mga kaugnayan",
+"Butiran dan pautan"
+],
+"Edit details": [
+"កែព័ត៌មានលម្អិត",
+"编辑详情",
+"Sửa chi tiết",
+"I-edit ang detalye",
+"Sunting butiran"
+],
+"Update mapping": [
+"កែការភ្ជាប់",
+"更新关联",
+"Cập nhật liên kết",
+"I-update ang mapping",
+"Kemas kini pemetaan"
+],
+"Update compliance mapping": [
+"កែការភ្ជាប់អនុលោមភាព",
+"更新合规关联",
+"Cập nhật liên kết tuân thủ",
+"I-update ang compliance mapping",
+"Kemas kini pemetaan pematuhan"
+],
+"Upload new version": [
+"បញ្ចូលកំណែថ្មី",
+"上传新版本",
+"Tải phiên bản mới",
+"Mag-upload ng bagong bersyon",
+"Muat naik versi baharu"
+],
+"Upload as new version": [
+"បញ្ចូលជាកំណែថ្មី",
+"作为新版本上传",
+"Tải lên làm phiên bản mới",
+"I-upload bilang bagong bersyon",
+"Muat naik sebagai versi baharu"
+],
+"Archive": [
+"ទុកក្នុងប័ណ្ណសារ",
+"归档",
+"Lưu trữ",
+"I-archive",
+"Arkibkan"
+],
+"Restore": [
+"ស្តារឡើងវិញ",
+"恢复",
+"Khôi phục",
+"Ibalik",
+"Pulihkan"
+],
+"requirements covered": [
+"តម្រូវការមានភស្តុតាង",
+"项要求已覆盖",
+"yêu cầu đã có bằng chứng",
+"kinakailangang may ebidensya",
+"keperluan dilindungi"
+],
+"Open audit readiness": [
+"បើកភាពត្រៀមសវនកម្ម",
+"打开审核准备度",
+"Mở mức sẵn sàng đánh giá",
+"Buksan ang kahandaan sa audit",
+"Buka kesediaan audit"
+],
+"expires": [
+"ផុតកំណត់",
+"到期",
+"hết hạn",
+"mag-e-expire",
+"tamat"
+],
+"of": [
+"នៃ",
+"/",
+"trên",
+"sa",
+"daripada"
+],
+"per page": [
+"ក្នុងមួយទំព័រ",
+"每页",
+"mỗi trang",
+"bawat pahina",
+"setiap halaman"
+],
+"Rows per page": [
+"ជួរក្នុងមួយទំព័រ",
+"每页行数",
+"Số dòng mỗi trang",
+"Mga hanay bawat pahina",
+"Baris setiap halaman"
+],
+"Previous page": [
+"ទំព័រមុន",
+"上一页",
+"Trang trước",
+"Nakaraang pahina",
+"Halaman sebelumnya"
+],
+"Next page": [
+"ទំព័របន្ទាប់",
+"下一页",
+"Trang sau",
+"Susunod na pahina",
+"Halaman seterusnya"
+],
+"Clear": [
+"សម្អាត",
+"清除",
+"Xóa lọc",
+"I-clear",
+"Kosongkan"
+],
+"No document matches": [
+"គ្មានឯកសារត្រូវគ្នា",
+"没有匹配的文件",
+"Không có tài liệu phù hợp",
+"Walang tugmang dokumento",
+"Tiada dokumen sepadan"
+],
+"Try another word or clear the filters.": [
+"សាកពាក្យផ្សេង ឬសម្អាតតម្រង។",
+"请换个词或清除筛选。",
+"Thử từ khác hoặc xóa bộ lọc.",
+"Sumubok ng ibang salita o i-clear ang mga filter.",
+"Cuba perkataan lain atau kosongkan penapis."
+],
+"Nothing here": [
+"គ្មានអ្វីនៅទីនេះ",
+"这里没有内容",
+"Không có gì ở đây",
+"Walang laman dito",
+"Tiada apa-apa di sini"
+],
+"No document has this status.": [
+"គ្មានឯកសារមានស្ថានភាពនេះ។",
+"没有此状态的文件。",
+"Không có tài liệu nào ở trạng thái này.",
+"Walang dokumentong may ganitong katayuan.",
+"Tiada dokumen dengan status ini."
+],
+"This folder is empty": [
+"ថតនេះទទេ",
+"此文件夹为空",
+"Thư mục này trống",
+"Walang laman ang folder na ito",
+"Folder ini kosong"
+],
+"Upload a document or move one here with “Update mapping”.": [
+"បញ្ចូលឯកសារ ឬផ្លាស់មកទីនេះដោយ «កែការភ្ជាប់»។",
+"上传文件，或用“更新关联”移到这里。",
+"Tải tài liệu lên hoặc chuyển vào đây bằng “Cập nhật liên kết”.",
+"Mag-upload ng dokumento o ilipat dito gamit ang “I-update ang mapping”.",
+"Muat naik dokumen atau pindahkan ke sini dengan “Kemas kini pemetaan”."
+],
+"No connection to the document library": [
+"មិនអាចភ្ជាប់ទៅបណ្ណាល័យឯកសារ",
+"无法连接文件库",
+"Không kết nối được thư viện tài liệu",
+"Walang koneksyon sa library ng dokumento",
+"Tiada sambungan ke pustaka dokumen"
+],
+"No connection to the audit records": [
+"មិនអាចភ្ជាប់ទៅកំណត់ត្រាសវនកម្ម",
+"无法连接审核记录",
+"Không kết nối được hồ sơ đánh giá",
+"Walang koneksyon sa mga tala ng audit",
+"Tiada sambungan ke rekod audit"
+],
+"The records are unavailable right now.": [
+"កំណត់ត្រាមិនអាចប្រើបានឥឡូវនេះ។",
+"记录暂时无法使用。",
+"Hồ sơ hiện không truy cập được.",
+"Hindi magamit ang mga tala ngayon.",
+"Rekod tidak tersedia buat masa ini."
+],
+"The compliance records are unavailable right now.": [
+"កំណត់ត្រាអនុលោមភាពមិនអាចប្រើបានឥឡូវនេះ។",
+"合规记录暂时无法使用。",
+"Hồ sơ tuân thủ hiện không truy cập được.",
+"Hindi magamit ang mga tala ng compliance ngayon.",
+"Rekod pematuhan tidak tersedia buat masa ini."
+],
+"Retry": [
+"ព្យាយាមម្តងទៀត",
+"重试",
+"Thử lại",
+"Subukang muli",
+"Cuba lagi"
+],
+"Each file is stored first, then read and matched. Nothing is filed until you confirm.": [
+"ឯកសារនីមួយៗត្រូវរក្សាទុកមុន បន្ទាប់មកអាន និងផ្គូផ្គង។ គ្មានអ្វីត្រូវដាក់ថតរហូតដល់អ្នកបញ្ជាក់។",
+"每个文件先保存，再读取和匹配。您确认之前不会归档。",
+"Mỗi tệp được lưu trước, rồi đọc và đối chiếu. Chưa xếp vào đâu cho đến khi bạn xác nhận.",
+"Ini-store muna ang bawat file, saka binabasa at itinutugma. Walang ifa-file hangga't hindi mo kinukumpirma.",
+"Setiap fail disimpan dahulu, kemudian dibaca dan dipadankan. Tiada yang difailkan sehingga anda sahkan."
+],
+"Drop files here": [
+"ទម្លាក់ឯកសារនៅទីនេះ",
+"将文件拖到此处",
+"Thả tệp vào đây",
+"I-drop ang mga file dito",
+"Lepaskan fail di sini"
+],
+"Browse Files": [
+"ជ្រើសរើសឯកសារ",
+"浏览文件",
+"Chọn tệp",
+"Mag-browse ng File",
+"Semak Imbas Fail"
+],
+"PDF, DOCX, XLSX, JPG, PNG · up to 10 MB each": [
+"PDF, DOCX, XLSX, JPG, PNG · រហូតដល់ 10 MB ក្នុងមួយ",
+"PDF、DOCX、XLSX、JPG、PNG · 每个最大 10 MB",
+"PDF, DOCX, XLSX, JPG, PNG · tối đa 10 MB mỗi tệp",
+"PDF, DOCX, XLSX, JPG, PNG · hanggang 10 MB bawat isa",
+"PDF, DOCX, XLSX, JPG, PNG · sehingga 10 MB setiap satu"
+],
+"Compliance standard": [
+"ស្តង់ដារអនុលោមភាព",
+"合规标准",
+"Tiêu chuẩn tuân thủ",
+"Pamantayan ng compliance",
+"Piawaian pematuhan"
+],
+"Applies to the files you add next": [
+"អនុវត្តចំពោះឯកសារដែលអ្នកបន្ថែមបន្ទាប់",
+"适用于您接下来添加的文件",
+"Áp dụng cho các tệp bạn thêm tiếp theo",
+"Para sa mga file na idadagdag mo pa",
+"Untuk fail yang anda tambah selepas ini"
+],
+"Suggest from the file": [
+"ណែនាំតាមឯកសារ",
+"根据文件建议",
+"Gợi ý theo tệp",
+"Magmungkahi mula sa file",
+"Cadangkan daripada fail"
+],
+"Files you add appear here, one line each.": [
+"ឯកសារដែលអ្នកបន្ថែមបង្ហាញនៅទីនេះ មួយជួរក្នុងមួយ។",
+"添加的文件会显示在这里，每个一行。",
+"Các tệp bạn thêm hiện ở đây, mỗi tệp một dòng.",
+"Dito lalabas ang mga idinagdag mong file, isang linya bawat isa.",
+"Fail yang anda tambah muncul di sini, satu baris setiap satu."
+],
+"Continue in the background": [
+"បន្តនៅផ្ទៃខាងក្រោយ",
+"在后台继续",
+"Tiếp tục chạy nền",
+"Ituloy sa background",
+"Teruskan di latar belakang"
+],
+"Checking for a copy…": [
+"កំពុងពិនិត្យរកច្បាប់ចម្លង…",
+"正在检查是否重复…",
+"Đang kiểm tra bản trùng…",
+"Sinusuri kung may kopya…",
+"Menyemak salinan…"
+],
+"Already in the library": [
+"មាននៅក្នុងបណ្ណាល័យរួចហើយ",
+"已在文件库中",
+"Đã có trong thư viện",
+"Nasa library na",
+"Sudah ada dalam pustaka"
+],
+"Same name as a document in the library": [
+"ឈ្មោះដូចឯកសារក្នុងបណ្ណាល័យ",
+"与库中文件同名",
+"Trùng tên với tài liệu trong thư viện",
+"Kapareho ng pangalan ng dokumento sa library",
+"Nama sama dengan dokumen dalam pustaka"
+],
+"Uploading…": [
+"កំពុងបញ្ចូល…",
+"正在上传…",
+"Đang tải lên…",
+"Nag-a-upload…",
+"Memuat naik…"
+],
+"Reading and matching…": [
+"កំពុងអាន និងផ្គូផ្គង…",
+"正在读取和匹配…",
+"Đang đọc và đối chiếu…",
+"Binabasa at itinutugma…",
+"Membaca dan memadankan…"
+],
+"Check and confirm": [
+"ពិនិត្យ និងបញ្ជាក់",
+"检查并确认",
+"Kiểm tra và xác nhận",
+"Suriin at kumpirmahin",
+"Semak dan sahkan"
+],
+"Filed": [
+"បានដាក់ថត",
+"已归档到标准",
+"Đã xếp",
+"Nai-file na",
+"Difailkan"
+],
+"Saved as Needs review": [
+"បានរក្សាទុកជា ត្រូវពិនិត្យ",
+"已保存为“需要审查”",
+"Đã lưu là Cần xem xét",
+"Na-save bilang Kailangan ng pagsusuri",
+"Disimpan sebagai Perlu semakan"
+],
+"Saved as Unclassified": [
+"បានរក្សាទុកជា មិនទាន់ចាត់ថ្នាក់",
+"已保存为“未分类”",
+"Đã lưu là Chưa phân loại",
+"Na-save bilang Hindi pa naiuuri",
+"Disimpan sebagai Belum dikelaskan"
+],
+"Save as Unclassified": [
+"រក្សាទុកជា មិនទាន់ចាត់ថ្នាក់",
+"保存为未分类",
+"Lưu là Chưa phân loại",
+"I-save bilang Hindi pa naiuuri",
+"Simpan sebagai Belum dikelaskan"
+],
+"Skipped": [
+"បានរំលង",
+"已跳过",
+"Đã bỏ qua",
+"Nilaktawan",
+"Dilangkau"
+],
+"Not accepted: use PDF, DOCX, XLSX, JPG or PNG up to 10 MB": [
+"មិនទទួល៖ សូមប្រើ PDF, DOCX, XLSX, JPG ឬ PNG រហូតដល់ 10 MB",
+"不接受：请使用不超过 10 MB 的 PDF、DOCX、XLSX、JPG 或 PNG",
+"Không nhận: dùng PDF, DOCX, XLSX, JPG hoặc PNG tối đa 10 MB",
+"Hindi tinanggap: gumamit ng PDF, DOCX, XLSX, JPG o PNG hanggang 10 MB",
+"Tidak diterima: guna PDF, DOCX, XLSX, JPG atau PNG sehingga 10 MB"
+],
+"Upload failed": [
+"ការបញ្ចូលបរាជ័យ",
+"上传失败",
+"Tải lên thất bại",
+"Hindi na-upload",
+"Muat naik gagal"
+],
+"Use a PDF, DOCX, XLSX, JPG or PNG file.": [
+"សូមប្រើឯកសារ PDF, DOCX, XLSX, JPG ឬ PNG។",
+"请使用 PDF、DOCX、XLSX、JPG 或 PNG 文件。",
+"Dùng tệp PDF, DOCX, XLSX, JPG hoặc PNG.",
+"Gumamit ng PDF, DOCX, XLSX, JPG o PNG.",
+"Guna fail PDF, DOCX, XLSX, JPG atau PNG."
+],
+"Use a PDF, DOCX, XLSX, JPG or PNG file up to 10 MB.": [
+"សូមប្រើឯកសារ PDF, DOCX, XLSX, JPG ឬ PNG រហូតដល់ 10 MB។",
+"请使用不超过 10 MB 的 PDF、DOCX、XLSX、JPG 或 PNG 文件。",
+"Dùng tệp PDF, DOCX, XLSX, JPG hoặc PNG tối đa 10 MB.",
+"Gumamit ng PDF, DOCX, XLSX, JPG o PNG hanggang 10 MB.",
+"Guna fail PDF, DOCX, XLSX, JPG atau PNG sehingga 10 MB."
+],
+"The file could not be stored. Try again.": [
+"មិនអាចរក្សាទុកឯកសារបាន។ សូមព្យាយាមម្តងទៀត។",
+"文件无法保存，请重试。",
+"Không lưu được tệp. Hãy thử lại.",
+"Hindi na-store ang file. Subukang muli.",
+"Fail tidak dapat disimpan. Cuba lagi."
+],
+"No connection. Try again.": [
+"គ្មានការតភ្ជាប់។ សូមព្យាយាមម្តងទៀត។",
+"没有网络连接，请重试。",
+"Mất kết nối. Hãy thử lại.",
+"Walang koneksyon. Subukang muli.",
+"Tiada sambungan. Cuba lagi."
+],
+"Skip this file": [
+"រំលងឯកសារនេះ",
+"跳过此文件",
+"Bỏ qua tệp này",
+"Laktawan ang file na ito",
+"Langkau fail ini"
+],
+"Keep both": [
+"រក្សាទុកទាំងពីរ",
+"两个都保留",
+"Giữ cả hai",
+"Panatilihin ang dalawa",
+"Simpan kedua-duanya"
+],
+"Suggested filing": [
+"ការណែនាំដាក់ថត",
+"归档建议",
+"Gợi ý xếp tài liệu",
+"Mungkahing paglalagyan",
+"Cadangan pemfailan"
+],
+"Suggested": [
+"បានណែនាំ",
+"建议",
+"Gợi ý",
+"Mungkahi",
+"Dicadangkan"
+],
+"High": [
+"ខ្ពស់",
+"高",
+"Cao",
+"Mataas",
+"Tinggi"
+],
+"Medium": [
+"មធ្យម",
+"中",
+"Trung bình",
+"Katamtaman",
+"Sederhana"
+],
+"Low": [
+"ទាប",
+"低",
+"Thấp",
+"Mababa",
+"Rendah"
+],
+"match": [
+"ការផ្គូផ្គង",
+"匹配",
+"phù hợp",
+"tugma",
+"padanan"
+],
+"Words found:": [
+"ពាក្យរកឃើញ៖",
+"找到的词：",
+"Từ tìm thấy:",
+"Mga salitang nakita:",
+"Perkataan dijumpai:"
+],
+"No readable text in this file (photo or scan). The suggestion uses the file name only.": [
+"គ្មានអត្ថបទអាចអានបានក្នុងឯកសារនេះ (រូបថត ឬស្កេន)។ ការណែនាំប្រើតែឈ្មោះឯកសារ។",
+"此文件没有可读文字（照片或扫描件），建议仅依据文件名。",
+"Tệp này không có chữ đọc được (ảnh hoặc bản quét). Gợi ý chỉ dựa vào tên tệp.",
+"Walang nababasang teksto sa file na ito (larawan o scan). Pangalan ng file lang ang batayan ng mungkahi.",
+"Tiada teks boleh dibaca dalam fail ini (foto atau imbasan). Cadangan hanya guna nama fail."
+],
+"No standard matches. Choose one yourself, or leave it Unclassified.": [
+"គ្មានស្តង់ដារត្រូវគ្នា។ សូមជ្រើសដោយខ្លួនឯង ឬទុកជាមិនទាន់ចាត់ថ្នាក់។",
+"没有匹配的标准。请自行选择，或保留为未分类。",
+"Không có tiêu chuẩn phù hợp. Tự chọn hoặc để Chưa phân loại.",
+"Walang tugmang pamantayan. Pumili ka mismo o iwanang Hindi pa naiuuri.",
+"Tiada piawaian sepadan. Pilih sendiri atau biarkan Belum dikelaskan."
+],
+"Not found in the file": [
+"រកមិនឃើញក្នុងឯកសារ",
+"文件中未找到",
+"Không thấy trong tệp",
+"Hindi nakita sa file",
+"Tidak dijumpai dalam fail"
+],
+"Requirements it supports": [
+"តម្រូវការដែលវាគាំទ្រ",
+"它支持的要求",
+"Yêu cầu mà tài liệu này chứng minh",
+"Mga kinakailangang sinusuportahan nito",
+"Keperluan yang disokongnya"
+],
+"Search clauses in every standard…": [
+"ស្វែងរកប្រការក្នុងគ្រប់ស្តង់ដារ…",
+"在所有标准中搜索条款…",
+"Tìm điều khoản trong mọi tiêu chuẩn…",
+"Maghanap ng sugnay sa lahat ng pamantayan…",
+"Cari klausa dalam semua piawaian…"
+],
+"No requirement found": [
+"រកមិនឃើញតម្រូវការ",
+"未找到要求",
+"Không tìm thấy yêu cầu",
+"Walang nakitang kinakailangan",
+"Tiada keperluan dijumpai"
+],
+"Choose a standard or search for a clause": [
+"ជ្រើសស្តង់ដារ ឬស្វែងរកប្រការ",
+"选择标准或搜索条款",
+"Chọn tiêu chuẩn hoặc tìm điều khoản",
+"Pumili ng pamantayan o maghanap ng sugnay",
+"Pilih piawaian atau cari klausa"
+],
+"Review later": [
+"ពិនិត្យពេលក្រោយ",
+"稍后审查",
+"Xem xét sau",
+"Suriin mamaya",
+"Semak kemudian"
+],
+"Confirm and file": [
+"បញ្ជាក់ និងដាក់ថត",
+"确认并归档",
+"Xác nhận và xếp",
+"Kumpirmahin at i-file",
+"Sahkan dan failkan"
+],
+"Confirm mapping": [
+"បញ្ជាក់ការភ្ជាប់",
+"确认关联",
+"Xác nhận liên kết",
+"Kumpirmahin ang mapping",
+"Sahkan pemetaan"
+],
+"Mapping saved": [
+"បានរក្សាទុកការភ្ជាប់",
+"关联已保存",
+"Đã lưu liên kết",
+"Na-save ang mapping",
+"Pemetaan disimpan"
+],
+"Write a title.": [
+"សូមសរសេរចំណងជើង។",
+"请填写标题。",
+"Hãy nhập tiêu đề.",
+"Maglagay ng pamagat.",
+"Tulis tajuk."
+],
+"The expiry date is before the document date.": [
+"ថ្ងៃផុតកំណត់មុនកាលបរិច្ឆេទឯកសារ។",
+"到期日早于文件日期。",
+"Ngày hết hạn trước ngày tài liệu.",
+"Mas maaga ang expiry kaysa petsa ng dokumento.",
+"Tarikh tamat lebih awal daripada tarikh dokumen."
+],
+"The document date is in the future.": [
+"កាលបរិច្ឆេទឯកសារនៅអនាគត។",
+"文件日期在未来。",
+"Ngày tài liệu ở tương lai.",
+"Nasa hinaharap pa ang petsa ng dokumento.",
+"Tarikh dokumen pada masa hadapan."
+],
+"Could not save — try again": [
+"រក្សាទុកមិនបាន — សូមព្យាយាមម្តងទៀត",
+"无法保存 — 请重试",
+"Không lưu được — hãy thử lại",
+"Hindi na-save — subukang muli",
+"Tidak dapat disimpan — cuba lagi"
+],
+"Could not delete — try again": [
+"លុបមិនបាន — សូមព្យាយាមម្តងទៀត",
+"无法删除 — 请重试",
+"Không xóa được — hãy thử lại",
+"Hindi nabura — subukang muli",
+"Tidak dapat dipadam — cuba lagi"
+],
+"The file is unavailable": [
+"មិនអាចបើកឯកសារបាន",
+"文件不可用",
+"Không mở được tệp",
+"Hindi magamit ang file",
+"Fail tidak tersedia"
+],
+"The file is unavailable. Try again.": [
+"មិនអាចបើកឯកសារបាន។ សូមព្យាយាមម្តងទៀត។",
+"文件不可用，请重试。",
+"Không mở được tệp. Hãy thử lại.",
+"Hindi magamit ang file. Subukang muli.",
+"Fail tidak tersedia. Cuba lagi."
+],
+"Check the connection and try again.": [
+"ពិនិត្យការតភ្ជាប់ រួចព្យាយាមម្តងទៀត។",
+"请检查网络后重试。",
+"Kiểm tra kết nối rồi thử lại.",
+"Suriin ang koneksyon at subukang muli.",
+"Semak sambungan dan cuba lagi."
+],
+"Demo record: no original file is stored. Use “Upload new version” to add one.": [
+"កំណត់ត្រាសាកល្បង៖ គ្មានឯកសារដើម។ ប្រើ «បញ្ចូលកំណែថ្មី» ដើម្បីបន្ថែម។",
+"演示记录：没有保存原始文件。请用“上传新版本”添加。",
+"Hồ sơ demo: không lưu tệp gốc. Dùng “Tải phiên bản mới” để thêm.",
+"Demo na tala: walang orihinal na file. Gamitin ang “Mag-upload ng bagong bersyon” para magdagdag.",
+"Rekod demo: tiada fail asal disimpan. Guna “Muat naik versi baharu” untuk menambah."
+],
+"Linked audit requirements": [
+"តម្រូវការសវនកម្មដែលបានភ្ជាប់",
+"关联的审核要求",
+"Yêu cầu đánh giá liên quan",
+"Mga kaugnay na kinakailangan sa audit",
+"Keperluan audit berkaitan"
+],
+"Not reviewed": [
+"មិនទាន់ពិនិត្យ",
+"未审查",
+"Chưa xem xét",
+"Hindi pa nasusuri",
+"Belum disemak"
+],
+"Accepted": [
+"បានទទួលយក",
+"已接受",
+"Đã chấp nhận",
+"Tinanggap",
+"Diterima"
+],
+"Turned down": [
+"បានបដិសេធ",
+"已拒绝",
+"Bị từ chối",
+"Tinanggihan",
+"Ditolak"
+],
+"Accept": [
+"ទទួលយក",
+"接受",
+"Chấp nhận",
+"Tanggapin",
+"Terima"
+],
+"Turn down": [
+"បដិសេធ",
+"拒绝",
+"Từ chối",
+"Tanggihan",
+"Tolak"
+],
+"Open requirement": [
+"បើកតម្រូវការ",
+"打开要求",
+"Mở yêu cầu",
+"Buksan ang kinakailangan",
+"Buka keperluan"
+],
+"Older than one year, so it no longer counts as current evidence.": [
+"ចាស់ជាងមួយឆ្នាំ ដូច្នេះមិនរាប់ជាភស្តុតាងបច្ចុប្បន្នទេ។",
+"已超过一年，不再算作有效证据。",
+"Đã quá một năm nên không còn được tính là bằng chứng hiện hành.",
+"Mahigit isang taon na, kaya hindi na binibilang na kasalukuyang ebidensya.",
+"Lebih setahun, jadi tidak lagi dikira sebagai bukti semasa."
+],
+"Archived documents are not used as evidence.": [
+"ឯកសារក្នុងប័ណ្ណសារមិនប្រើជាភស្តុតាងទេ។",
+"已归档文件不作为证据。",
+"Tài liệu đã lưu trữ không dùng làm bằng chứng.",
+"Hindi ginagamit na ebidensya ang mga naka-archive na dokumento.",
+"Dokumen diarkibkan tidak digunakan sebagai bukti."
+],
+"Not linked to any requirement yet.": [
+"មិនទាន់ភ្ជាប់ទៅតម្រូវការណាមួយទេ។",
+"尚未关联任何要求。",
+"Chưa liên kết với yêu cầu nào.",
+"Hindi pa naka-link sa anumang kinakailangan.",
+"Belum dipautkan kepada mana-mana keperluan."
+],
+"Current": [
+"បច្ចុប្បន្ន",
+"当前",
+"Hiện tại",
+"Kasalukuyan",
+"Semasa"
+],
+"current": [
+"បច្ចុប្បន្ន",
+"当前",
+"hiện tại",
+"kasalukuyan",
+"semasa"
+],
+"Choose the new file": [
+"ជ្រើសឯកសារថ្មី",
+"选择新文件",
+"Chọn tệp mới",
+"Piliin ang bagong file",
+"Pilih fail baharu"
+],
+"Save new version": [
+"រក្សាទុកកំណែថ្មី",
+"保存新版本",
+"Lưu phiên bản mới",
+"I-save ang bagong bersyon",
+"Simpan versi baharu"
+],
+"New version saved": [
+"បានរក្សាទុកកំណែថ្មី",
+"新版本已保存",
+"Đã lưu phiên bản mới",
+"Na-save ang bagong bersyon",
+"Versi baharu disimpan"
+],
+"This is the same file as the current version.": [
+"នេះជាឯកសារដូចកំណែបច្ចុប្បន្ន។",
+"此文件与当前版本相同。",
+"Tệp này giống hệt phiên bản hiện tại.",
+"Kapareho ito ng kasalukuyang bersyon.",
+"Fail ini sama dengan versi semasa."
+],
+"The earlier version stays in the history. The document keeps its links to audit requirements.": [
+"កំណែមុននៅក្នុងប្រវត្តិ។ ឯកសាររក្សាតំណទៅតម្រូវការសវនកម្ម។",
+"旧版本保留在历史中，文件与审核要求的关联不变。",
+"Phiên bản cũ vẫn ở trong lịch sử. Tài liệu giữ nguyên liên kết với yêu cầu đánh giá.",
+"Nananatili sa kasaysayan ang naunang bersyon. Pinapanatili ng dokumento ang mga link nito sa kinakailangan.",
+"Versi lama kekal dalam sejarah. Dokumen mengekalkan pautannya kepada keperluan audit."
+],
+"Archive this document?": [
+"ទុកឯកសារនេះក្នុងប័ណ្ណសារ?",
+"归档此文件？",
+"Lưu trữ tài liệu này?",
+"I-archive ang dokumentong ito?",
+"Arkibkan dokumen ini?"
+],
+"Delete this document?": [
+"លុបឯកសារនេះ?",
+"删除此文件？",
+"Xóa tài liệu này?",
+"Burahin ang dokumentong ito?",
+"Padam dokumen ini?"
+],
+"It leaves the library and no longer counts as evidence. You can restore it from the Archived tab.": [
+"វាចេញពីបណ្ណាល័យ និងមិនរាប់ជាភស្តុតាងទៀត។ អ្នកអាចស្តារវិញពីផ្ទាំងប័ណ្ណសារ។",
+"它将离开文件库，不再算作证据。可在“已归档”标签中恢复。",
+"Tài liệu rời thư viện và không còn được tính là bằng chứng. Có thể khôi phục ở thẻ Đã lưu trữ.",
+"Aalis ito sa library at hindi na bibilangin na ebidensya. Maibabalik ito mula sa tab na Naka-archive.",
+"Ia keluar dari pustaka dan tidak lagi dikira bukti. Anda boleh pulihkan dari tab Diarkibkan."
+],
+"The document, its earlier versions and its files are removed. This cannot be undone. Archive keeps them.": [
+"ឯកសារ កំណែមុនៗ និងឯកសារភ្ជាប់ត្រូវលុប។ មិនអាចត្រឡប់វិញបានទេ។ ប័ណ្ណសាររក្សាទុកវា។",
+"文件、旧版本和附件都会删除，无法撤销。归档则会保留。",
+"Tài liệu, các phiên bản cũ và tệp sẽ bị xóa. Không thể hoàn tác. Lưu trữ thì giữ lại.",
+"Mabubura ang dokumento, mga naunang bersyon at file nito. Hindi na ito maibabalik. Pinapanatili sila ng Archive.",
+"Dokumen, versi lama dan failnya dipadam. Tidak boleh dibuat asal. Arkib mengekalkannya."
+],
+"audit requirements use it. Their readiness is recalculated.": [
+"តម្រូវការសវនកម្មប្រើវា។ ភាពត្រៀមនឹងគណនាឡើងវិញ។",
+"项审核要求在使用它，准备度会重新计算。",
+"yêu cầu đánh giá đang dùng tài liệu này. Mức sẵn sàng sẽ được tính lại.",
+"kinakailangan sa audit ang gumagamit nito. Muling kakalkulahin ang kahandaan.",
+"keperluan audit menggunakannya. Kesediaan akan dikira semula."
+],
+"Policy": [
+"គោលនយោបាយ",
+"政策",
+"Chính sách",
+"Patakaran",
+"Polisi"
+],
+"Procedure": [
+"នីតិវិធី",
+"程序",
+"Quy trình",
+"Pamamaraan",
+"Prosedur"
+],
+"Manual": [
+"សៀវភៅណែនាំ",
+"手册",
+"Sổ tay",
+"Manwal",
+"Manual"
+],
+"Certificate": [
+"វិញ្ញាបនបត្រ",
+"证书",
+"Chứng nhận",
+"Sertipiko",
+"Sijil"
+],
+"Test report": [
+"របាយការណ៍តេស្ត",
+"检测报告",
+"Báo cáo thử nghiệm",
+"Ulat ng pagsusuri",
+"Laporan ujian"
+],
+"Register / log": [
+"បញ្ជី / កំណត់ត្រា",
+"登记 / 日志",
+"Sổ đăng ký / nhật ký",
+"Rehistro / log",
+"Daftar / log"
+],
+"Contract": [
+"កិច្ចសន្យា",
+"合同",
+"Hợp đồng",
+"Kontrata",
+"Kontrak"
+],
+"Training record": [
+"កំណត់ត្រាបណ្តុះបណ្តាល",
+"培训记录",
+"Hồ sơ đào tạo",
+"Tala ng pagsasanay",
+"Rekod latihan"
+],
+"Audit report": [
+"របាយការណ៍សវនកម្ម",
+"审核报告",
+"Báo cáo đánh giá",
+"Ulat ng audit",
+"Laporan audit"
+],
+"Meeting minutes": [
+"កំណត់ហេតុប្រជុំ",
+"会议纪要",
+"Biên bản họp",
+"Katitikan ng pulong",
+"Minit mesyuarat"
+],
+"Other": [
+"ផ្សេងទៀត",
+"其他",
+"Khác",
+"Iba pa",
+"Lain-lain"
+],
+"Compliance officer": [
+"មន្ត្រីអនុលោមភាព",
+"合规专员",
+"Cán bộ tuân thủ",
+"Compliance officer",
+"Pegawai pematuhan"
+],
+"Department user": [
+"អ្នកប្រើផ្នែក",
+"部门用户",
+"Người dùng bộ phận",
+"User ng departamento",
+"Pengguna jabatan"
+],
+"Auditor (view only)": [
+"សវនករ (មើលប៉ុណ្ណោះ)",
+"审核员（仅查看）",
+"Đánh giá viên (chỉ xem)",
+"Auditor (tingin lang)",
+"Juruaudit (lihat sahaja)"
+],
+"Demo role": [
+"តួនាទីសាកល្បង",
+"演示角色",
+"Vai trò demo",
+"Demo na tungkulin",
+"Peranan demo"
+],
+"Permission denied: this role cannot do that": [
+"គ្មានសិទ្ធិ៖ តួនាទីនេះមិនអាចធ្វើបានទេ",
+"没有权限：此角色不能执行该操作",
+"Không có quyền: vai trò này không làm được việc đó",
+"Walang pahintulot: hindi ito magagawa ng tungkuling ito",
+"Kebenaran ditolak: peranan ini tidak boleh berbuat demikian"
+],
+"Readiness recalculated": [
+"បានគណនាភាពត្រៀមឡើងវិញ",
+"准备度已重新计算",
+"Đã tính lại mức sẵn sàng",
+"Muling kinalkula ang kahandaan",
+"Kesediaan dikira semula"
+],
+"missing evidence": [
+"ខ្វះភស្តុតាង",
+"缺少证据",
+"thiếu bằng chứng",
+"kulang na ebidensya",
+"bukti tiada"
+],
+"Evidence readiness": [
+"ភាពត្រៀមនៃភស្តុតាង",
+"证据准备度",
+"Mức sẵn sàng bằng chứng",
+"Kahandaan ng ebidensya",
+"Kesediaan bukti"
+],
+"requirements complete": [
+"តម្រូវការពេញលេញ",
+"项要求已完成",
+"yêu cầu hoàn tất",
+"kumpletong kinakailangan",
+"keperluan lengkap"
+],
+"Missing evidence": [
+"ខ្វះភស្តុតាង",
+"缺少证据",
+"Thiếu bằng chứng",
+"Kulang na ebidensya",
+"Bukti tiada"
+],
+"Requirements that need a document or a correction": [
+"តម្រូវការដែលត្រូវការឯកសារ ឬការកែតម្រូវ",
+"需要文件或整改的要求",
+"Yêu cầu cần tài liệu hoặc khắc phục",
+"Mga kinakailangang nangangailangan ng dokumento o pagtutuwid",
+"Keperluan yang memerlukan dokumen atau pembetulan"
+],
+"Needs work": [
+"ត្រូវធ្វើបន្ថែម",
+"需要处理",
+"Cần xử lý",
+"Kailangang ayusin",
+"Perlu kerja"
+],
+"documents out of date": [
+"ឯកសារហួសកាលកំណត់",
+"份文件过期",
+"tài liệu quá hạn",
+"dokumentong luma na",
+"dokumen lapuk"
+],
+"documents to classify": [
+"ឯកសារត្រូវចាត់ថ្នាក់",
+"份文件待分类",
+"tài liệu cần phân loại",
+"dokumentong iuuri",
+"dokumen untuk dikelaskan"
+],
+"documents": [
+"ឯកសារ",
+"份文件",
+"tài liệu",
+"dokumento",
+"dokumen"
+],
+"out of date": [
+"ហួសកាលកំណត់",
+"过期",
+"quá hạn",
+"luma na",
+"lapuk"
+],
+"to classify": [
+"ត្រូវចាត់ថ្នាក់",
+"待分类",
+"cần phân loại",
+"iuuri",
+"untuk dikelaskan"
+],
+"evidence ready": [
+"ភស្តុតាងរួចរាល់",
+"证据就绪",
+"bằng chứng sẵn sàng",
+"handang ebidensya",
+"bukti sedia"
+],
+"Next audit": [
+"សវនកម្មបន្ទាប់",
+"下次审核",
+"Đánh giá tiếp theo",
+"Susunod na audit",
+"Audit seterusnya"
+],
+"days to go": [
+"ថ្ងៃទៀត",
+"天后",
+"ngày nữa",
+"araw pa",
+"hari lagi"
+],
+"No audit planned": [
+"មិនទាន់គ្រោងសវនកម្ម",
+"没有计划审核",
+"Chưa có đánh giá nào",
+"Walang nakaplanong audit",
+"Tiada audit dirancang"
+],
+"Add audit": [
+"បន្ថែមសវនកម្ម",
+"添加审核",
+"Thêm đánh giá",
+"Magdagdag ng audit",
+"Tambah audit"
+],
+"Audits": [
+"សវនកម្ម",
+"审核",
+"Các cuộc đánh giá",
+"Mga audit",
+"Audit"
+],
+"next date first": [
+"កាលបរិច្ឆេទជិតបំផុតមុន",
+"按日期先后",
+"ngày gần nhất trước",
+"pinakamalapit na petsa muna",
+"tarikh terdekat dahulu"
+],
+"No date": [
+"គ្មានកាលបរិច្ឆេទ",
+"无日期",
+"Chưa có ngày",
+"Walang petsa",
+"Tiada tarikh"
+],
+"missing": [
+"ខ្វះ",
+"缺少",
+"thiếu",
+"kulang",
+"tiada"
+],
+"in": [
+"ក្នុង",
+"还有",
+"còn",
+"sa loob ng",
+"dalam"
+],
+"days": [
+"ថ្ងៃ",
+"天",
+"ngày",
+"araw",
+"hari"
+],
+"No audits yet": [
+"មិនទាន់មានសវនកម្ម",
+"还没有审核",
+"Chưa có đánh giá",
+"Wala pang audit",
+"Belum ada audit"
+],
+"No audit is planned for this standard.": [
+"មិនទាន់គ្រោងសវនកម្មសម្រាប់ស្តង់ដារនេះ។",
+"此标准没有计划审核。",
+"Chưa có đánh giá nào cho tiêu chuẩn này.",
+"Walang nakaplanong audit para sa pamantayang ito.",
+"Tiada audit dirancang untuk piawaian ini."
+],
+"Open audit plan": [
+"បើកផែនការសវនកម្ម",
+"打开审核计划",
+"Mở kế hoạch đánh giá",
+"Buksan ang plano ng audit",
+"Buka pelan audit"
+],
+"Plan an audit": [
+"គ្រោងសវនកម្ម",
+"计划审核",
+"Lên kế hoạch đánh giá",
+"Magplano ng audit",
+"Rancang audit"
+],
+"Run AI evidence check": [
+"ពិនិត្យភស្តុតាងដោយ AI",
+"运行 AI 证据检查",
+"Chạy kiểm tra bằng chứng AI",
+"Patakbuhin ang AI na pagsusuri",
+"Jalankan semakan bukti AI"
+],
+"Edit audit": [
+"កែសវនកម្ម",
+"编辑审核",
+"Sửa đánh giá",
+"I-edit ang audit",
+"Sunting audit"
+],
+"Export Excel": [
+"នាំចេញ Excel",
+"导出 Excel",
+"Xuất Excel",
+"I-export sa Excel",
+"Eksport Excel"
+],
+"Export PDF": [
+"នាំចេញ PDF",
+"导出 PDF",
+"Xuất PDF",
+"I-export sa PDF",
+"Eksport PDF"
+],
+"Import requirements": [
+"នាំចូលតម្រូវការ",
+"导入要求",
+"Nhập yêu cầu",
+"Mag-import ng kinakailangan",
+"Import keperluan"
+],
+"Import template": [
+"គំរូនាំចូល",
+"导入模板",
+"Mẫu nhập",
+"Template ng import",
+"Templat import"
+],
+"Reset demo data": [
+"កំណត់ទិន្នន័យសាកល្បងឡើងវិញ",
+"重置演示数据",
+"Đặt lại dữ liệu demo",
+"I-reset ang demo data",
+"Set semula data demo"
+],
+"Documents, audits, requirements, reviews and messages go back to the starting demo data, for every visitor. A backup copy of the current data is kept first.": [
+"ឯកសារ សវនកម្ម តម្រូវការ ការពិនិត្យ និងសារ ត្រឡប់ទៅទិន្នន័យដើម សម្រាប់អ្នកចូលមើលទាំងអស់។ ច្បាប់ចម្លងបម្រុងត្រូវរក្សាទុកមុន។",
+"文件、审核、要求、审查和消息都会恢复为初始演示数据（对所有访客）。会先保留当前数据的备份。",
+"Tài liệu, đánh giá, yêu cầu, xem xét và tin nhắn trở về dữ liệu demo ban đầu, cho mọi khách. Bản sao dữ liệu hiện tại được giữ trước.",
+"Babalik sa simulang demo data ang mga dokumento, audit, kinakailangan, pagsusuri at mensahe, para sa lahat ng bisita. May backup muna ng kasalukuyang data.",
+"Dokumen, audit, keperluan, semakan dan mesej kembali ke data demo asal untuk semua pelawat. Salinan sandaran data semasa disimpan dahulu."
+],
+"Evidence readiness, not an audit score": [
+"ភាពត្រៀមភស្តុតាង មិនមែនពិន្ទុសវនកម្ម",
+"证据准备度，不是审核分数",
+"Mức sẵn sàng bằng chứng, không phải điểm đánh giá",
+"Kahandaan ng ebidensya, hindi marka ng audit",
+"Kesediaan bukti, bukan markah audit"
+],
+"complete": [
+"ពេញលេញ",
+"完成",
+"hoàn tất",
+"kumpleto",
+"lengkap"
+],
+"need work": [
+"ត្រូវធ្វើបន្ថែម",
+"需要处理",
+"cần xử lý",
+"kailangang ayusin",
+"perlu kerja"
+],
+"not applicable": [
+"មិនអនុវត្ត",
+"不适用",
+"không áp dụng",
+"hindi angkop",
+"tidak berkenaan"
+],
+"Not applicable": [
+"មិនអនុវត្ត",
+"不适用",
+"Không áp dụng",
+"Hindi angkop",
+"Tidak berkenaan"
+],
+"How is this calculated?": [
+"គណនាដូចម្តេច?",
+"如何计算？",
+"Tính như thế nào?",
+"Paano ito kinakalkula?",
+"Bagaimana ini dikira?"
+],
+"Complete requirements divided by all applicable requirements. Each one is counted once, under its most serious problem.": [
+"តម្រូវការពេញលេញចែកនឹងតម្រូវការអនុវត្តទាំងអស់។ នីមួយៗរាប់តែម្តង ក្រោមបញ្ហាធ្ងន់ធ្ងរបំផុត។",
+"已完成的要求除以所有适用要求。每项只计一次，归入最严重的问题。",
+"Số yêu cầu hoàn tất chia cho tất cả yêu cầu áp dụng. Mỗi yêu cầu tính một lần, theo vấn đề nghiêm trọng nhất.",
+"Kumpletong kinakailangan hinati sa lahat ng angkop na kinakailangan. Isang beses binibilang ang bawat isa, sa pinakamabigat na problema.",
+"Keperluan lengkap dibahagi semua keperluan berkenaan. Setiap satu dikira sekali, di bawah masalah paling serius."
+],
+"A document counts when it is mapped to the requirement, is in date, and no reviewer turned it down. The figure changes as soon as one of these changes.": [
+"ឯកសាររាប់នៅពេលភ្ជាប់ទៅតម្រូវការ នៅមានសុពលភាព និងគ្មានអ្នកពិនិត្យបដិសេធ។ តួលេខប្ដូរភ្លាមៗពេលមួយក្នុងចំណោមនេះប្ដូរ។",
+"文件已关联到要求、在有效期内且未被审查人拒绝时才计入。其中任何一项变化，数字立即更新。",
+"Tài liệu được tính khi đã liên kết với yêu cầu, còn hạn và không bị người xem xét từ chối. Con số đổi ngay khi một trong các điều này đổi.",
+"Binibilang ang dokumento kapag naka-map sa kinakailangan, may bisa pa, at walang reviewer na tumanggi. Agad nagbabago ang numero kapag nagbago ang alinman dito.",
+"Dokumen dikira apabila dipetakan kepada keperluan, masih sah dan tidak ditolak penyemak. Angka berubah sebaik salah satu berubah."
+],
+"AI evidence check run": [
+"ពិនិត្យភស្តុតាង AI នៅ",
+"AI 证据检查日期",
+"Đã chạy kiểm tra AI",
+"Pinatakbo ang AI na pagsusuri",
+"Semakan bukti AI dijalankan"
+],
+"No AI evidence check run yet": [
+"មិនទាន់ពិនិត្យភស្តុតាងដោយ AI",
+"尚未运行 AI 证据检查",
+"Chưa chạy kiểm tra bằng chứng AI",
+"Wala pang AI na pagsusuri",
+"Semakan bukti AI belum dijalankan"
+],
+"Priority actions": [
+"សកម្មភាពអាទិភាព",
+"优先事项",
+"Việc ưu tiên",
+"Mga prayoridad",
+"Tindakan utama"
+],
+"Requirements": [
+"តម្រូវការ",
+"要求",
+"Yêu cầu",
+"Mga kinakailangan",
+"Keperluan"
+],
+"Activity": [
+"សកម្មភាព",
+"活动记录",
+"Hoạt động",
+"Aktibidad",
+"Aktiviti"
+],
+"No open problems in this audit": [
+"គ្មានបញ្ហាបើកក្នុងសវនកម្មនេះ",
+"此审核没有未解决的问题",
+"Không có vấn đề nào trong đánh giá này",
+"Walang bukas na problema sa audit na ito",
+"Tiada masalah terbuka dalam audit ini"
+],
+"No requirements yet": [
+"មិនទាន់មានតម្រូវការ",
+"还没有要求",
+"Chưa có yêu cầu",
+"Wala pang kinakailangan",
+"Belum ada keperluan"
+],
+"Add them with Edit audit or import an Excel file.": [
+"បន្ថែមតាម កែសវនកម្ម ឬនាំចូលឯកសារ Excel។",
+"请用“编辑审核”添加，或导入 Excel 文件。",
+"Thêm bằng Sửa đánh giá hoặc nhập tệp Excel.",
+"Idagdag sa I-edit ang audit o mag-import ng Excel file.",
+"Tambah melalui Sunting audit atau import fail Excel."
+],
+"No requirement matches": [
+"គ្មានតម្រូវការត្រូវគ្នា",
+"没有匹配的要求",
+"Không có yêu cầu phù hợp",
+"Walang tugmang kinakailangan",
+"Tiada keperluan sepadan"
+],
+"Search clause, requirement or file…": [
+"ស្វែងរកប្រការ តម្រូវការ ឬឯកសារ…",
+"搜索条款、要求或文件…",
+"Tìm điều khoản, yêu cầu hoặc tệp…",
+"Maghanap ng sugnay, kinakailangan o file…",
+"Cari klausa, keperluan atau fail…"
+],
+"Search requirements": [
+"ស្វែងរកតម្រូវការ",
+"搜索要求",
+"Tìm yêu cầu",
+"Maghanap ng kinakailangan",
+"Cari keperluan"
+],
+"All statuses": [
+"គ្រប់ស្ថានភាព",
+"所有状态",
+"Mọi trạng thái",
+"Lahat ng katayuan",
+"Semua status"
+],
+"All sections": [
+"គ្រប់ផ្នែក",
+"所有章节",
+"Mọi phần",
+"Lahat ng seksyon",
+"Semua bahagian"
+],
+"Fix": [
+"កែ",
+"修正",
+"Khắc phục",
+"Ayusin",
+"Betulkan"
+],
+"Fix all": [
+"កែទាំងអស់",
+"全部修正",
+"Khắc phục tất cả",
+"Ayusin lahat",
+"Betulkan semua"
+],
+"Show all": [
+"បង្ហាញទាំងអស់",
+"显示全部",
+"Hiện tất cả",
+"Ipakita lahat",
+"Papar semua"
+],
+"Show more": [
+"បង្ហាញបន្ថែម",
+"显示更多",
+"Hiện thêm",
+"Magpakita pa",
+"Papar lagi"
+],
+"No activity yet": [
+"មិនទាន់មានសកម្មភាព",
+"还没有活动",
+"Chưa có hoạt động",
+"Wala pang aktibidad",
+"Belum ada aktiviti"
+],
+"Uploads, mappings, reviews and messages for this audit appear here.": [
+"ការបញ្ចូល ការភ្ជាប់ ការពិនិត្យ និងសារសម្រាប់សវនកម្មនេះបង្ហាញនៅទីនេះ។",
+"此审核的上传、关联、审查和消息显示在这里。",
+"Tải lên, liên kết, xem xét và tin nhắn của đánh giá này hiện ở đây.",
+"Dito lalabas ang mga upload, mapping, pagsusuri at mensahe ng audit na ito.",
+"Muat naik, pemetaan, semakan dan mesej audit ini muncul di sini."
+],
+"Not applicable to this factory": [
+"មិនអនុវត្តចំពោះរោងចក្រនេះ",
+"不适用于本工厂",
+"Không áp dụng cho nhà máy này",
+"Hindi angkop sa pabrikang ito",
+"Tidak berkenaan dengan kilang ini"
+],
+"Why it does not apply": [
+"ហេតុអ្វីមិនអនុវត្ត",
+"不适用的原因",
+"Vì sao không áp dụng",
+"Bakit hindi angkop",
+"Sebab tidak berkenaan"
+],
+"Write why this requirement does not apply.": [
+"សូមសរសេរមូលហេតុដែលតម្រូវការនេះមិនអនុវត្ត។",
+"请写明此要求不适用的原因。",
+"Hãy ghi lý do yêu cầu này không áp dụng.",
+"Isulat kung bakit hindi angkop ang kinakailangang ito.",
+"Tulis sebab keperluan ini tidak berkenaan."
+],
+"It stays on the list but is not counted in the readiness.": [
+"វានៅក្នុងបញ្ជី ប៉ុន្តែមិនរាប់ក្នុងភាពត្រៀមទេ។",
+"它仍在列表中，但不计入准备度。",
+"Vẫn nằm trong danh sách nhưng không tính vào mức sẵn sàng.",
+"Nananatili ito sa listahan pero hindi binibilang sa kahandaan.",
+"Ia kekal dalam senarai tetapi tidak dikira dalam kesediaan."
+],
+"This file is already in the library, so it was linked": [
+"ឯកសារនេះមានក្នុងបណ្ណាល័យរួចហើយ ដូច្នេះបានភ្ជាប់",
+"此文件已在库中，已直接关联",
+"Tệp này đã có trong thư viện nên đã được liên kết",
+"Nasa library na ang file na ito, kaya ini-link na lang",
+"Fail ini sudah ada dalam pustaka, jadi ia dipautkan"
+],
+"Calendar and list": [
+"ប្រតិទិន និងបញ្ជី",
+"日历和列表",
+"Lịch và danh sách",
+"Kalendaryo at listahan",
+"Kalendar dan senarai"
+],
+"Missing documents per audit": [
+"ឯកសារខ្វះតាមសវនកម្ម",
+"每次审核缺少的文件",
+"Tài liệu thiếu theo từng đánh giá",
+"Kulang na dokumento bawat audit",
+"Dokumen tiada bagi setiap audit"
+],
+"This standard has no document checklist yet. Add its requirements in Audit Management › Audit readiness › Edit audit.": [
+"ស្តង់ដារនេះមិនទាន់មានបញ្ជីឯកសារ។ បន្ថែមតម្រូវការនៅ ការគ្រប់គ្រងសវនកម្ម › ភាពត្រៀម › កែសវនកម្ម។",
+"此标准还没有文件清单。请在 审核管理 › 审核准备度 › 编辑审核 中添加要求。",
+"Tiêu chuẩn này chưa có danh mục tài liệu. Thêm yêu cầu ở Quản lý đánh giá › Mức sẵn sàng › Sửa đánh giá.",
+"Wala pang checklist ng dokumento ang pamantayang ito. Idagdag sa Pamamahala ng Audit › Kahandaan › I-edit ang audit.",
+"Piawaian ini belum ada senarai semak dokumen. Tambah keperluan di Pengurusan Audit › Kesediaan audit › Sunting audit."
+],
+"All threads": [
+"ការសន្ទនាទាំងអស់",
+"所有话题",
+"Mọi chủ đề",
+"Lahat ng thread",
+"Semua perbualan"
+],
+"Reply needed": [
+"ត្រូវឆ្លើយតប",
+"需要回复",
+"Cần trả lời",
+"Kailangang sumagot",
+"Perlu balas"
+],
+"New": [
+"ថ្មី",
+"新建",
+"Mới",
+"Bago",
+"Baharu"
+],
+"New thread": [
+"ការសន្ទនាថ្មី",
+"新话题",
+"Chủ đề mới",
+"Bagong thread",
+"Perbualan baharu"
+],
+"Open thread": [
+"បើកការសន្ទនា",
+"打开话题",
+"Mở chủ đề",
+"Buksan ang thread",
+"Buka perbualan"
+],
+"Whole audit": [
+"សវនកម្មទាំងមូល",
+"整个审核",
+"Toàn bộ đánh giá",
+"Buong audit",
+"Keseluruhan audit"
+],
+"Mention a person": [
+"ហៅឈ្មោះមនុស្ស",
+"提及某人",
+"Nhắc tên một người",
+"Banggitin ang isang tao",
+"Sebut seseorang"
+],
+"Attach from the library": [
+"ភ្ជាប់ពីបណ្ណាល័យ",
+"从文件库附加",
+"Đính kèm từ thư viện",
+"Mag-attach mula sa library",
+"Lampir dari pustaka"
+],
+"Write as": [
+"សរសេរជា",
+"发言身份",
+"Viết với tư cách",
+"Sumulat bilang",
+"Tulis sebagai"
+],
+"Write a message…": [
+"សរសេរសារ…",
+"写消息…",
+"Viết tin nhắn…",
+"Sumulat ng mensahe…",
+"Tulis mesej…"
+],
+"Send": [
+"ផ្ញើ",
+"发送",
+"Gửi",
+"Ipadala",
+"Hantar"
+],
+"Sent": [
+"បានផ្ញើ",
+"已发送",
+"Đã gửi",
+"Naipadala",
+"Dihantar"
+],
+"No messages yet": [
+"មិនទាន់មានសារ",
+"还没有消息",
+"Chưa có tin nhắn",
+"Wala pang mensahe",
+"Belum ada mesej"
+],
+"Write the first message below.": [
+"សរសេរសារដំបូងខាងក្រោម។",
+"请在下方写第一条消息。",
+"Viết tin nhắn đầu tiên bên dưới.",
+"Isulat ang unang mensahe sa ibaba.",
+"Tulis mesej pertama di bawah."
+],
+"Start a thread for an audit or a requirement.": [
+"ចាប់ផ្តើមការសន្ទនាសម្រាប់សវនកម្ម ឬតម្រូវការ។",
+"为审核或要求新建话题。",
+"Bắt đầu chủ đề cho một đánh giá hoặc yêu cầu.",
+"Magsimula ng thread para sa audit o kinakailangan.",
+"Mulakan perbualan untuk audit atau keperluan."
+],
+"Demo: messages stay on this page. No e-mail or phone alert is sent.": [
+"សាកល្បង៖ សារនៅលើទំព័រនេះ។ មិនផ្ញើអ៊ីមែល ឬការជូនដំណឹងទូរស័ព្ទទេ។",
+"演示：消息只留在此页面，不会发送邮件或手机提醒。",
+"Demo: tin nhắn chỉ ở trang này. Không gửi e-mail hay thông báo điện thoại.",
+"Demo: nasa pahinang ito lang ang mga mensahe. Walang ipinapadalang e-mail o alerto sa telepono.",
+"Demo: mesej kekal di halaman ini. Tiada e-mel atau amaran telefon dihantar."
+],
+"File attached. It waits for review in Document Management.": [
+"បានភ្ជាប់ឯកសារ។ វារង់ចាំការពិនិត្យក្នុងការគ្រប់គ្រងឯកសារ។",
+"文件已附加，正在“文件管理”中等待审查。",
+"Đã đính kèm. Tệp chờ xem xét trong Quản lý tài liệu.",
+"Na-attach ang file. Naghihintay ng pagsusuri sa Pamamahala ng Dokumento.",
+"Fail dilampirkan. Ia menunggu semakan dalam Pengurusan Dokumen."
+],
+"Upload failed — try again": [
+"ការបញ្ចូលបរាជ័យ — ព្យាយាមម្តងទៀត",
+"上传失败 — 请重试",
+"Tải lên thất bại — hãy thử lại",
+"Hindi na-upload — subukang muli",
+"Muat naik gagal — cuba lagi"
+],
+"Demo factory: company, buyer, auditor and people names are made up; certificate numbers are shown masked.": [
+"រោងចក្រសាកល្បង៖ ឈ្មោះក្រុមហ៊ុន អ្នកទិញ សវនករ និងមនុស្សជាឈ្មោះប្រឌិត។ លេខវិញ្ញាបនបត្រត្រូវបាំង។",
+"演示工厂：公司、买家、审核员和人员姓名均为虚构；证书编号已遮盖。",
+"Nhà máy demo: tên công ty, khách hàng, đánh giá viên và người đều là hư cấu; số chứng nhận được che.",
+"Demo na pabrika: gawa-gawa lang ang pangalan ng kompanya, buyer, auditor at tao; nakatago ang numero ng sertipiko.",
+"Kilang demo: nama syarikat, pembeli, juruaudit dan orang adalah rekaan; nombor sijil disembunyikan."
+],
+"Breadcrumb": [
+"ផ្លូវទំព័រ",
+"页面路径",
+"Đường dẫn trang",
+"Landas ng pahina",
+"Laluan halaman"
+],
+"Internal audits planned and done": [
+"សវនកម្មផ្ទៃក្នុងបានគ្រោង និងអនុវត្ត",
+"内部审核已计划并完成",
+"Đánh giá nội bộ được lên kế hoạch và thực hiện",
+"Naiplano at nagawa ang mga internal audit",
+"Audit dalaman dirancang dan dilaksanakan"
+],
+"Processing": [
+"កំពុងដំណើរការ",
+"处理中",
+"Đang xử lý",
+"Pinoproseso",
+"Memproses"
+]
+}

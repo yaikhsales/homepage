@@ -6,7 +6,7 @@ import { stdName } from "./auditReadiness";
 export const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const fmt = (s) => { if (!s) return "—"; const [y, m, d] = String(s).slice(0, 10).split("-"); return `${+d} ${MON[+m - 1]} ${y}`; };
 export const range = (r) => (r.end_date && r.end_date !== r.date ? `${fmt(r.date)} – ${fmt(r.end_date)}` : fmt(r.date));
-export const inputCls = "w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-[13px] font-normal text-slate-900 focus:border-indigo-400 focus:outline-none";
+export const inputCls = "w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-[13px] font-normal text-slate-900 focus:border-emerald-400 focus:outline-none";
 export const Field = ({ label, children }) => <label className="block text-[12px] font-bold text-slate-600"><span>{label}</span><div className="mt-1">{children}</div></label>;
 export const Modal = ({ title, onClose, children, wide }) => (
   <div className="fixed inset-0 z-[260] flex items-center justify-center bg-slate-900/60 p-4" onClick={onClose}>

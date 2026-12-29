@@ -2,11 +2,11 @@
 //   Audit Schedule          = WHEN      — AuditSchedule: year / month calendar and list; add, edit, delete, drag to another day, repeat.
 //   Audit Program           = RESULT    — AuditPlan: one audit at a time, Planned → Prepare documents → Audit day → Findings →
 //                                         Corrective actions → Closed, with owner, due dates, missing evidence and its CAPs.
-//   Control Audit Document  = EVIDENCE  — AuditDocs.js; BlocksBar and UpcomingAudits here show which audit a missing document blocks.
+//   Audit readiness         = EVIDENCE  — AuditWorkspace.js; UpcomingAudits here shows which audit a missing document blocks.
 // Every audit is one `audit_sched` record; a finding points to its audit with `audit_id`. All figures: auditReadiness.js.
 import React, { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CalendarDays, CheckCircle2, ChevronRight, ClipboardList, FolderOpen, Pencil, Plus, RefreshCw, RotateCcw, Search, Trash2, X, AlertTriangle, Circle } from "lucide-react";
+import { CheckCircle2, ChevronRight, ClipboardList, FolderOpen, Pencil, Plus, RefreshCw, RotateCcw, Search, Trash2, X, AlertTriangle, Circle } from "lucide-react";
 import { stdOf, FOLDER_ORDER, EXTRA_STDS, stdName, AUDIT_TYPES, SCHED_STATUS, REPEATS, RESULTS, STEPS, stepDue, projected, nextOccurrence, addMonths, addDays, daysTo, findingLate, auditTitle, PROBLEM } from "./auditReadiness";
 import { Modal, Field, inputCls, fmt, range, AuditName } from "./auditUi";
 
@@ -15,7 +15,8 @@ const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const TYPE_SHORT = { Internal: "Internal", "2nd-party customer": "Customer", "3rd-party certification": "Certification", Surveillance: "Surveillance", "Re-certification": "Re-cert" };
 export const goTo = (f) => window.__compNav && window.__compNav(f);
 export const openAudit = (r) => goTo(`audit-program?audit=${encodeURIComponent(r.id)}`);
-export const openEvidence = (std, req) => goTo(`audit-documents?tab=readiness&audit=${encodeURIComponent(std)}${req ? `&req=${encodeURIComponent(req)}` : ""}`);
+export const openEvidence = (std, req) => goTo(`audits/${encodeURIComponent(std)}${req ? `?req=${encodeURIComponent(req)}` : ""}`);
+export const openDoc = (id) => goTo(`documents?doc=${encodeURIComponent(id)}`);
 const missingOf = (r) => (r.rd ? r.rd.rows.filter((x) => PROBLEM[x.problem].group === "missing") : []);
 const active = (r) => !r.projected && !["Done", "Closed", "Cancelled"].includes(r.st);
 const soon = (r) => active(r) && r.st !== "Overdue" && r.days !== null && r.days <= 30;
@@ -39,7 +40,7 @@ const When = ({ r }) => {
 const Ready = ({ r, onClick }) => (r.rd
   ? <button onClick={onClick} className="whitespace-nowrap text-left hover:underline"><b className="tabular-nums">{r.rd.pct}%</b> <span className="text-slate-500">·</span> <b className="tabular-nums text-rose-600">{r.rd.missing}</b> <span className="text-slate-500">missing</span></button>
   : <span className="text-[11px] text-slate-400">No document checklist</span>);
-const Primary = ({ children, ...p }) => <button {...p} className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-[13px] font-black text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">{children}</button>;
+const Primary = ({ children, ...p }) => <button {...p} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-[13px] font-black text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">{children}</button>;
 const Ghost = ({ children, ...p }) => <button {...p} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50">{children}</button>;
 
 // ───────────────────────────── add / edit / delete one audit ─────────────────────────────
@@ -77,7 +78,7 @@ const AuditEditor = ({ rec, R, t, api, onClose, onDelete }) => {
       {a && <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-[12px] text-slate-600"><span>Linked readiness</span> <b className="tabular-nums text-slate-900">{a.pct}%</b> · <b className="tabular-nums text-rose-600">{a.missing}</b> <span>missing evidence</span> · <b className="tabular-nums text-orange-600">{a.work}</b> <span>needs work</span></div>}
       {err && <p role="alert" className="mt-2 text-[12px] font-bold text-rose-600">{err}</p>}
       <div className="mt-4 flex flex-wrap justify-end gap-2">
-        {saved && <div className="mr-auto flex gap-2"><button onClick={() => { onClose(); openAudit(rec); }} className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 px-3 py-2 text-[13px] font-bold text-indigo-700 hover:bg-indigo-50"><ClipboardList size={14} /><span>Open in Audit Program</span></button>
+        {saved && <div className="mr-auto flex gap-2"><button onClick={() => { onClose(); openAudit(rec); }} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 px-3 py-2 text-[13px] font-bold text-emerald-700 hover:bg-emerald-50"><ClipboardList size={14} /><span>Open in Audit Program</span></button>
           {onDelete && <button onClick={() => { onClose(); onDelete(rec); }} title="Delete" aria-label="Delete" className="rounded-lg border border-slate-200 px-2.5 text-rose-600 hover:bg-rose-50"><Trash2 size={14} /></button>}</div>}
         <Ghost onClick={onClose}>Cancel</Ghost>
         <Primary onClick={save} disabled={busy}>{busy ? <RefreshCw size={13} className="animate-spin" /> : <CheckCircle2 size={14} />}<span>Save audit</span></Primary>
@@ -132,7 +133,7 @@ export const AuditSchedule = ({ R, t, api }) => {
       {!small && <span className="tabular-nums">{+r.date.slice(8, 10)}</span>}<span className="truncate">{stdName(r.std)}</span><span className="truncate font-normal opacity-80">{TYPE_SHORT[r.type] || r.type}</span>
     </button>
   );
-  const chip = (k, l, n, tone) => <button key={k} onClick={() => { const on = fSt !== k; setFSt(on ? k : ""); if (on) setView("list"); }} className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${fSt === k ? "ring-2 ring-indigo-400" : ""} ${tone}`}><b className="tabular-nums">{n}</b> <span>{l}</span></button>;
+  const chip = (k, l, n, tone) => <button key={k} onClick={() => { const on = fSt !== k; setFSt(on ? k : ""); if (on) setView("list"); }} className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${fSt === k ? "ring-2 ring-emerald-400" : ""} ${tone}`}><b className="tabular-nums">{n}</b> <span>{l}</span></button>;
   const lead = (new Date(ym + "T00:00:00Z").getUTCDay() + 6) % 7; // Monday first
   const dim = +addDays(addMonths(ym, 1), -1).slice(8);
   const cells = [...Array(lead).fill(null), ...Array.from({ length: dim }, (_, i) => `${ym.slice(0, 8)}${String(i + 1).padStart(2, "0")}`)];
@@ -141,14 +142,14 @@ export const AuditSchedule = ({ R, t, api }) => {
     <div className="space-y-3">
       <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 24rem), 1fr))" }}>
         <div className="rounded-2xl bg-white p-4 text-slate-900">
-          <div className="text-[13px] font-black text-indigo-700"><span>Next audit</span></div>
+          <div className="text-[13px] font-black text-emerald-700"><span>Next audit</span></div>
           {nx ? (
             <div className="mt-1 flex flex-wrap items-end gap-x-6 gap-y-2">
               <div className="min-w-0">
                 <div className="text-[20px] font-black leading-tight"><span>{stdName(nx.std)}</span> <span className="text-[14px] font-bold text-slate-500">{nx.type}</span></div>
                 <div className="text-[13px] text-slate-600">{range(nx)} · {nx.auditor || "—"} · <span>owner</span> {nx.owner || "—"}</div>
               </div>
-              <div className={`text-center ${nx.days <= 30 ? "text-amber-600" : "text-indigo-700"}`}><div className="text-[34px] font-black leading-none tabular-nums">{Math.max(0, nx.days)}</div><div className="text-[11px] font-bold"><span>days to go</span></div></div>
+              <div className={`text-center ${nx.days <= 30 ? "text-amber-600" : "text-emerald-700"}`}><div className="text-[34px] font-black leading-none tabular-nums">{Math.max(0, nx.days)}</div><div className="text-[11px] font-bold"><span>days to go</span></div></div>
               {nx.rd && <div className="text-[12px] text-slate-600"><div><span>Readiness</span> <b className="tabular-nums text-slate-900">{nx.rd.pct}%</b></div><div><b className="tabular-nums text-rose-600">{nx.rd.missing}</b> <span>missing evidence</span></div></div>}
               <div className="ml-auto"><Primary onClick={() => openAudit(nx)}><ClipboardList size={14} /><span>Open audit</span></Primary></div>
             </div>
@@ -175,7 +176,7 @@ export const AuditSchedule = ({ R, t, api }) => {
           {fSt && <button onClick={() => setFSt("")} className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600"><X size={11} /><span>Clear filter</span></button>}
           <div className="ml-auto flex gap-2">
             <button onClick={reset} disabled={resetting} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[12px] font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-60">{resetting ? <RefreshCw size={12} className="animate-spin" /> : <RotateCcw size={12} />}<span>Reset demo</span></button>
-            <button onClick={() => setForm({})} className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-[12px] font-black text-white hover:bg-indigo-700"><Plus size={14} /><span>Add audit</span></button>
+            <button onClick={() => setForm({})} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-[12px] font-black text-white hover:bg-emerald-700"><Plus size={14} /><span>Add audit</span></button>
           </div>
         </div>
 
@@ -186,8 +187,8 @@ export const AuditSchedule = ({ R, t, api }) => {
               const xs = list.filter((r) => String(r.date).startsWith(key));
               const months = (d) => (+key.slice(0, 4) - +d.slice(0, 4)) * 12 + (+key.slice(5) - +d.slice(5, 7));
               return (
-                <div key={key} {...dropOn(key, ({ r }) => addMonths(r.date, months(r.date)))} className={`min-h-[6.5rem] rounded-xl border p-2 ${over === key ? "border-indigo-500 bg-indigo-50" : t.startsWith(key) ? "border-indigo-300 bg-indigo-50/40" : "border-slate-200"}`}>
-                  <button onClick={() => { setYm(m); setView("month"); }} className="mb-1 flex w-full items-center text-[12px] font-black text-slate-700 hover:text-indigo-700"><span>{MONTHS[+key.slice(5) - 1]}</span> <span className="ml-1 font-bold text-slate-400 tabular-nums">{key.slice(0, 4)}</span><span className="ml-auto rounded-full bg-slate-100 px-1.5 text-[10px] tabular-nums text-slate-500">{xs.length}</span></button>
+                <div key={key} {...dropOn(key, ({ r }) => addMonths(r.date, months(r.date)))} className={`min-h-[6.5rem] rounded-xl border p-2 ${over === key ? "border-emerald-500 bg-emerald-50" : t.startsWith(key) ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200"}`}>
+                  <button onClick={() => { setYm(m); setView("month"); }} className="mb-1 flex w-full items-center text-[12px] font-black text-slate-700 hover:text-emerald-700"><span>{MONTHS[+key.slice(5) - 1]}</span> <span className="ml-1 font-bold text-slate-400 tabular-nums">{key.slice(0, 4)}</span><span className="ml-auto rounded-full bg-slate-100 px-1.5 text-[10px] tabular-nums text-slate-500">{xs.length}</span></button>
                   <div className="space-y-0.5">{xs.map((r) => entry({ r }))}{!xs.length && <div className="pt-2 text-center text-[11px] text-slate-300">—</div>}</div>
                 </div>
               );
@@ -200,8 +201,8 @@ export const AuditSchedule = ({ R, t, api }) => {
             <div className="grid min-w-[640px] grid-cols-7 gap-px rounded-xl border border-slate-200 bg-slate-200">
               {WD.map((d) => <div key={d} className="bg-slate-50 py-1 text-center text-[11px] font-black text-slate-500"><span>{d}</span></div>)}
               {cells.map((ds, i) => (
-                <div key={i} {...(ds ? dropOn(ds, ({ r, day }) => addDays(r.date, daysTo(day, ds))) : {})} className={`group min-h-[5.5rem] p-1 ${ds && over === ds ? "bg-indigo-50" : "bg-white"} ${ds === t ? "ring-2 ring-inset ring-indigo-400" : ""}`}>
-                  {ds && <><div className="flex items-center"><span className={`text-[11px] font-bold tabular-nums ${ds === t ? "text-indigo-700" : "text-slate-400"}`}>{+ds.slice(8)}</span><button onClick={() => setForm({ date: ds })} title="Add audit" aria-label="Add audit" className="ml-auto rounded text-slate-300 hover:text-indigo-700"><Plus size={12} /></button></div>
+                <div key={i} {...(ds ? dropOn(ds, ({ r, day }) => addDays(r.date, daysTo(day, ds))) : {})} className={`group min-h-[5.5rem] p-1 ${ds && over === ds ? "bg-emerald-50" : "bg-white"} ${ds === t ? "ring-2 ring-inset ring-emerald-400" : ""}`}>
+                  {ds && <><div className="flex items-center"><span className={`text-[11px] font-bold tabular-nums ${ds === t ? "text-emerald-700" : "text-slate-400"}`}>{+ds.slice(8)}</span><button onClick={() => setForm({ date: ds })} title="Add audit" aria-label="Add audit" className="ml-auto rounded text-slate-300 hover:text-emerald-700"><Plus size={12} /></button></div>
                     <div className="space-y-0.5">{list.filter((r) => r.date <= ds && (r.end_date || r.date) >= ds).map((r) => entry({ r, small: true, day: ds }))}</div></>}
                 </div>
               ))}
@@ -227,7 +228,7 @@ export const AuditSchedule = ({ R, t, api }) => {
                     <td className="pr-2">{r.projected || !active(r) ? <span className="text-slate-300">—</span> : <Ready r={r} onClick={() => openEvidence(r.std)} />}</td>
                     <td className="whitespace-nowrap text-right">
                       {r.projected ? <button onClick={() => plan(r)} className="rounded border border-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-600 hover:bg-slate-50"><span>Plan it</span></button> : <>
-                        <button onClick={() => openAudit(r)} className="mr-1 rounded bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100"><span>Open</span></button>
+                        <button onClick={() => openAudit(r)} className="mr-1 rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100"><span>Open</span></button>
                         <button onClick={() => setForm(r)} title="Edit" aria-label="Edit" className="rounded p-1 text-slate-500 hover:bg-slate-100"><Pencil size={14} /></button>
                         <button onClick={() => setDel(r)} title="Delete" aria-label="Delete" className="rounded p-1 text-rose-500 hover:bg-rose-50"><Trash2 size={14} /></button>
                       </>}
@@ -348,8 +349,8 @@ const AuditDetail = ({ r, R, items, t, api }) => {
         {STEPS.map(([k, l], i) => {
           const isAt = i === at && r.step !== "closed"; const due = stepDue(r, k); const late = isAt && due && due < t;
           return (
-            <li key={k}><button onClick={() => { setTab(k); setAdding(false); }} aria-current={isAt ? "step" : undefined} className={`h-full w-full rounded-xl border p-2 text-left ${cur === k ? "ring-2 ring-indigo-400" : ""} ${done(i) ? "border-emerald-200 bg-emerald-50" : late ? "border-rose-300 bg-rose-50" : isAt ? "border-indigo-300 bg-indigo-50" : "border-slate-200 bg-white hover:bg-slate-50"}`}>
-              <div className="flex items-center gap-1.5 text-[12px] font-black">{done(i) ? <CheckCircle2 size={14} className="shrink-0 text-emerald-600" /> : late ? <AlertTriangle size={14} className="shrink-0 text-rose-600" /> : <Circle size={14} className={`shrink-0 ${isAt ? "text-indigo-600" : "text-slate-300"}`} />}<span>{l}</span></div>
+            <li key={k}><button onClick={() => { setTab(k); setAdding(false); }} aria-current={isAt ? "step" : undefined} className={`h-full w-full rounded-xl border p-2 text-left ${cur === k ? "ring-2 ring-emerald-400" : ""} ${done(i) ? "border-emerald-200 bg-emerald-50" : late ? "border-rose-300 bg-rose-50" : isAt ? "border-emerald-300 bg-emerald-50" : "border-slate-200 bg-white hover:bg-slate-50"}`}>
+              <div className="flex items-center gap-1.5 text-[12px] font-black">{done(i) ? <CheckCircle2 size={14} className="shrink-0 text-emerald-600" /> : late ? <AlertTriangle size={14} className="shrink-0 text-rose-600" /> : <Circle size={14} className={`shrink-0 ${isAt ? "text-emerald-600" : "text-slate-300"}`} />}<span>{l}</span></div>
               <div className={`mt-0.5 text-[11px] ${late ? "font-bold text-rose-700" : "text-slate-500"}`}><span>by</span> <span className="tabular-nums">{fmt(due)}</span></div>
             </button></li>
           );
@@ -365,9 +366,9 @@ const AuditDetail = ({ r, R, items, t, api }) => {
         {cur === "prepare" && (r.rd ? <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1"><span><span>Readiness</span> <b className="tabular-nums">{r.rd.pct}%</b></span><span><b className="tabular-nums text-rose-600">{r.rd.missing}</b> <span>missing evidence</span></span><span><b className="tabular-nums text-orange-600">{r.rd.work}</b> <span>needs work</span></span></div>
           <div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-emerald-500" style={{ width: `${r.rd.pct}%` }} /></div>
-          {miss.length ? <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">{miss.map((x) => <li key={x.id} className="flex items-center gap-3 px-3 py-2"><b className="w-12 shrink-0 font-mono text-[12px]">{x.clause}</b><span className="min-w-0 flex-1">{x.question}</span><button onClick={() => openEvidence(r.std, x.id)} className="shrink-0 rounded-lg bg-indigo-50 px-2.5 py-1 text-[12px] font-bold text-indigo-700 hover:bg-indigo-100"><span>Add document</span></button></li>)}</ul>
+          {miss.length ? <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">{miss.map((x) => <li key={x.id} className="flex items-center gap-3 px-3 py-2"><b className="w-12 shrink-0 font-mono text-[12px]">{x.clause}</b><span className="min-w-0 flex-1">{x.question}</span><button onClick={() => openEvidence(r.std, x.id)} className="shrink-0 rounded-lg bg-emerald-50 px-2.5 py-1 text-[12px] font-bold text-emerald-700 hover:bg-emerald-100"><span>Add document</span></button></li>)}</ul>
             : <p className="rounded-xl bg-emerald-50 px-3 py-2 font-semibold text-emerald-800">Every requirement has a document.</p>}
-        </div> : <p className="text-slate-600">This standard has no document checklist yet. Add its requirements in Control Audit Document › Audit readiness › Add Audit.</p>)}
+        </div> : <p className="text-slate-600">This standard has no document checklist yet. Add its requirements in Audit Management › Audit readiness › Edit audit.</p>)}
         {cur === "audit" && (r.st === "Done" || r.st === "Closed" ? <div className="space-y-1"><div><span>Result</span>: <b>{r.result || "—"}</b> · <span>Score / grade</span>: <b>{r.score || "—"}</b></div>{r.notes && <p className="text-slate-600">{r.notes}</p>}</div> : <ResultForm key={r.id} r={r} sch={R.sch} t={t} api={api} onDone={() => setTab(null)} />)}
         {(cur === "findings" || cur === "capa") && <div className="space-y-3">
           {at < 3 ? <p className="text-slate-600">Save the audit result first, then record what the auditor found.</p> : <>
@@ -410,13 +411,13 @@ export const AuditPlan = ({ R, items, t, api }) => {
     <div className="flex flex-wrap items-start gap-3">{/* widths follow the space left, also when the PA panel is open */}
       <section style={{ flex: "1 1 18rem" }} className="min-w-0 rounded-2xl bg-white p-3 text-slate-900 shadow-sm">
         <div className="flex flex-wrap items-center gap-1.5">
-          {[["active", "Open", n], ["closed", "Closed", rows.length - n], ["all", "All", rows.length]].map(([k, l, c]) => <button key={k} onClick={() => setShow(k)} className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${show === k ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}><span>{l}</span> <span className="tabular-nums">{c}</span></button>)}
-          <button onClick={() => setForm({})} title="Add audit" aria-label="Add audit" className="ml-auto rounded-lg bg-indigo-600 p-1.5 text-white hover:bg-indigo-700"><Plus size={15} /></button>
+          {[["active", "Open", n], ["closed", "Closed", rows.length - n], ["all", "All", rows.length]].map(([k, l, c]) => <button key={k} onClick={() => setShow(k)} className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${show === k ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}><span>{l}</span> <span className="tabular-nums">{c}</span></button>)}
+          <button onClick={() => setForm({})} title="Add audit" aria-label="Add audit" className="ml-auto rounded-lg bg-emerald-600 p-1.5 text-white hover:bg-emerald-700"><Plus size={15} /></button>
         </div>
         <label className="relative mt-2 block"><Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…" className={`${inputCls} pl-8`} /></label>
         <div className="mt-2 max-h-64 space-y-1 overflow-y-auto lg:max-h-[38rem]">
           {list.map((r) => (
-            <button key={r.id} onClick={() => pick(r.id)} aria-pressed={sel?.id === r.id} className={`block w-full rounded-lg border px-2.5 py-2 text-left ${sel?.id === r.id ? "border-indigo-300 bg-indigo-50" : "border-transparent hover:bg-slate-50"}`}>
+            <button key={r.id} onClick={() => pick(r.id)} aria-pressed={sel?.id === r.id} className={`block w-full rounded-lg border px-2.5 py-2 text-left ${sel?.id === r.id ? "border-emerald-300 bg-emerald-50" : "border-transparent hover:bg-slate-50"}`}>
               <div className="flex items-center gap-2"><span className="min-w-0 flex-1 truncate text-[13px] font-bold"><AuditName r={r} /></span><When r={r} /></div>
               <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500"><span className="tabular-nums">{fmt(r.date)}</span><span className={`rounded px-1.5 font-bold ${r.st === "Overdue" ? "bg-rose-100 text-rose-800" : r.step === "closed" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-700"}`}><span>{r.step === "cancelled" ? "Cancelled" : STEPS.find(([k]) => k === r.step)[1]}</span></span>{r.openF.length > 0 && <span className="font-bold text-amber-700"><span className="tabular-nums">{r.openF.length}</span> <span>open CAP</span></span>}</div>
             </button>
@@ -430,22 +431,6 @@ export const AuditPlan = ({ R, items, t, api }) => {
   );
 };
 
-// ───────────────────────────── Control Audit Document: which audit the evidence is for ─────────────────────────────
-/** One line above the evidence of a standard: the audit it is needed for and how many missing documents block it. */
-export const BlocksBar = ({ R, std }) => {
-  const a = R.audits.find((x) => x.k === std); const r = a?.next || R.sch.overdue.find((x) => x.std === std);
-  if (!a) return null;
-  if (!r) return <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-[13px] text-slate-600"><b className="text-slate-900">{stdName(std)}</b><span>No audit is planned for this standard.</span><button onClick={() => goTo("audit-schedule")} className="font-bold text-indigo-700 hover:underline"><span>Audit Schedule</span></button></div>;
-  const late = r.st === "Overdue";
-  return (
-    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl px-4 py-2.5 text-[13px] ${late ? "bg-rose-50 text-rose-900" : a.missing && r.days <= 30 ? "bg-amber-50 text-amber-900" : "bg-white text-slate-700"}`}>
-      <CalendarDays size={16} className="shrink-0" />
-      <span><span>Needed for</span> <b><AuditName r={r} /></b> · <b className="tabular-nums">{range(r)}</b>{late ? <> · <b>Overdue</b></> : <> · <b className="tabular-nums">{Math.max(0, r.days)}</b> <span>days to go</span></>}</span>
-      {a.missing > 0 ? <span className="font-bold"><span className="tabular-nums">{a.missing}</span> <span>missing documents block this audit</span></span> : <span className="font-bold text-emerald-700">No missing document</span>}
-      <button onClick={() => openAudit(r)} className="ml-auto font-bold text-indigo-700 hover:underline"><span>Open audit</span></button>
-    </div>
-  );
-};
 /** Tab "Upcoming audits": every audit still to come (overdue first) with the documents that block it. */
 export const UpcomingAudits = ({ R, onOpen }) => {
   const rows = [...R.sch.overdue, ...R.sch.upcoming];
@@ -458,12 +443,12 @@ export const UpcomingAudits = ({ R, onOpen }) => {
           <div className="flex flex-wrap items-start gap-2">
             <div className="min-w-0 flex-1 basis-52"><div className="text-[15px] font-black"><AuditName r={r} /></div><div className="text-[12px] text-slate-500"><b>{stdName(r.std)}</b> · {range(r)} · {r.owner || "—"}</div></div>
             {r.st === "Overdue" ? <StPill r={r} /> : <span className={`text-[13px] font-black ${r.days <= 30 ? "text-amber-600" : "text-slate-500"}`}><span className="tabular-nums">{Math.max(0, r.days)}</span> <span>days to go</span></span>}
-            <button onClick={() => openAudit(r)} className="rounded-lg bg-indigo-50 px-2.5 py-1 text-[12px] font-bold text-indigo-700 hover:bg-indigo-100"><span>Open audit</span></button>
+            <button onClick={() => openAudit(r)} className="rounded-lg bg-emerald-50 px-2.5 py-1 text-[12px] font-bold text-emerald-700 hover:bg-emerald-100"><span>Open audit</span></button>
           </div>
           {!r.rd ? <p className="mt-2 text-[12px] text-slate-500">No document checklist</p> : !miss.length ? <p className="mt-2 text-[12px] font-bold text-emerald-700">No missing document</p> : <>
             <p className="mt-2 text-[12px] font-bold text-rose-700"><span className="tabular-nums">{miss.length}</span> <span>missing documents block this audit</span></p>
             <ul className="mt-1">{(all ? miss : miss.slice(0, 3)).map((x) => <li key={x.id}><button onClick={() => onOpen(x)} className="flex w-full items-baseline gap-2 rounded px-1 py-1 text-left text-[13px] hover:bg-slate-50"><b className="w-12 shrink-0 font-mono text-[12px]">{x.clause}</b><span className="min-w-0 flex-1">{x.question}</span><ChevronRight size={14} className="shrink-0 self-center text-slate-400" /></button></li>)}</ul>
-            {miss.length > 3 && <button onClick={() => setOpen({ ...open, [r.id]: !all })} className="mt-1 text-[12px] font-bold text-indigo-700 hover:underline">{all ? "Show less" : "Show all"}</button>}
+            {miss.length > 3 && <button onClick={() => setOpen({ ...open, [r.id]: !all })} className="mt-1 text-[12px] font-bold text-emerald-700 hover:underline">{all ? "Show less" : "Show all"}</button>}
           </>}
         </section>
       ); })}
