@@ -1,4 +1,6 @@
 import { getDb } from "@/lib/mongo";
+import { cookies } from "next/headers";
+import { ADMIN_COOKIE_NAME, verifyAdminCookie } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -11,6 +13,8 @@ type PlanInquiry = {
   plan?: string;
   priceUsd?: number;
   priceKhr?: number;
+  basePriceUsd?: number;
+  annualOptionsPriceUsd?: number;
   options?: string[];
   status?: string;
   createdAt?: Date | string;
@@ -29,12 +33,24 @@ const formatSubmittedAt = (value: PlanInquiry["createdAt"]) => {
 
 const formatPrice = (inquiry: PlanInquiry) => {
   if (typeof inquiry.priceUsd === "number") {
-    return `$${inquiry.priceUsd.toLocaleString("en-US")}${inquiry.priceKhr ? ` · ${inquiry.priceKhr.toLocaleString("en-US")} KHR` : ""}`;
+    const detail = typeof inquiry.basePriceUsd === "number" && typeof inquiry.annualOptionsPriceUsd === "number"
+      ? ` · first-year total · $${inquiry.basePriceUsd.toLocaleString("en-US")} one-time + $${inquiry.annualOptionsPriceUsd.toLocaleString("en-US")}/year`
+      : "";
+    return `$${inquiry.priceUsd.toLocaleString("en-US")}${detail}${inquiry.priceKhr ? ` · ${inquiry.priceKhr.toLocaleString("en-US")} KHR` : ""}`;
   }
   return "—";
 };
 
 export default async function AdminPlanInquiriesPage() {
+  const adminCookie = cookies().get(ADMIN_COOKIE_NAME);
+  if (!verifyAdminCookie(adminCookie?.value)) {
+    return (
+      <div className="min-h-screen bg-gray-50 p-8 text-yai-navy">
+        <h1 className="text-2xl font-extrabold">Admin sign in required</h1>
+        <p className="mt-2 text-sm text-gray-600">Your session is not authorised to view plan inquiries.</p>
+      </div>
+    );
+  }
   const inquiries = await (await getDb())
     .collection<PlanInquiry>("plan_interest_requests")
     .find({})

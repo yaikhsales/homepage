@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { getDb } from "@/lib/mongo";
-import { getCloudPlanKhrAmount } from "@/lib/subscription-pricing";
+import { getManualPlanPricing } from "@/lib/subscription-pricing";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -12,7 +12,12 @@ const ALLOWED_PLANS = new Set([
   "Cloud · Growth", "Cloud · Enterprise", "Ai Server", "Ai Vision Solutions",
   "Unmanned Systems", "Agentic", "Big Ai Brain",
 ]);
-const ALLOWED_OPTIONS = new Set(["Administrative", "Operation"]);
+const OPTION_ALIASES: Record<string, "Admin Ai" | "Operation Ai"> = {
+  "Admin Ai": "Admin Ai",
+  Administrative: "Admin Ai",
+  "Operation Ai": "Operation Ai",
+  Operation: "Operation Ai",
+};
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_TEXT_LENGTH = 200;
 
@@ -26,7 +31,10 @@ export async function POST(request: Request) {
     const email = cleanText(body?.email, 254).toLowerCase();
     const plan = cleanText(body?.plan);
     const options = Array.isArray(body?.options)
-      ? [...new Set(body.options.filter((value: unknown): value is string => typeof value === "string" && ALLOWED_OPTIONS.has(value)))]
+      ? [...new Set(body.options
+        .filter((value: unknown): value is string => typeof value === "string")
+        .map((value) => OPTION_ALIASES[value])
+        .filter((value): value is "Admin Ai" | "Operation Ai" => Boolean(value)))]
       : [];
 
     if (body?.website) return NextResponse.json({ ok: true });
@@ -45,18 +53,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, error: "Enter your company, country and primary contact details." }, { status: 400 });
     }
 
-    const priceKhr = getCloudPlanKhrAmount(plan);
-    const priceUsd = typeof body?.priceUsd === "number" && Number.isFinite(body.priceUsd)
-      ? body.priceUsd
-      : undefined;
+    const pricing = getManualPlanPricing(plan, options);
     const requestDetails = isCheckoutRequest
       ? {
         companyName,
         country,
         contactName,
-        priceUsd: priceKhr == null ? priceUsd : Math.round(priceKhr / (Number(process.env.SUBSCRIPTION_KHR_PER_USD) || 4100)),
-        priceKhr: priceKhr ?? undefined,
-        source: "subscribe-manual-invoice",
+        ...(pricing ? {
+          priceUsd: pricing.priceUsd,
+          priceKhr: pricing.priceKhr,
+          basePriceUsd: pricing.basePriceUsd,
+          annualOptionsPriceUsd: pricing.annualOptionsPriceUsd,
+        } : {}),
       }
       : {};
 
@@ -85,7 +93,7 @@ export async function POST(request: Request) {
           options,
           ...requestDetails,
           ...(requestKey ? { requestKey } : {}),
-          source: requestDetails.source || "homepage-pricing",
+          source: isCheckoutRequest ? "subscribe-manual-invoice" : "homepage-pricing",
           status: "new",
           createdAt: new Date(),
         });
