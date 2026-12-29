@@ -361,7 +361,8 @@ ${block?.type === "prices" ? "The price table is shown under your reply: name on
   const [said, wish] = a ? a.text.split(/\[TEAM\]/i) : [""];
   // The form, with the visitor's request already written in it: they read it, change it and press Send themselves.
   if (wish !== undefined) return { reply: PERSON[lang] ?? PERSON.en, block: { type: "person", note: clean(wish).replace(/^[\s:：\-"“]+|["”\s]+$/g, "").slice(0, 300) }, by: "m4" };
-  const reply = clean(said).slice(0, 900);
+  // Gemma sometimes writes the Vietnamese "giúp" (help) inside a Khmer sentence.
+  const reply = clean(lang === "km" ? said.replace(/\s*gi\u00fap\s*/gi, "ជួយ") : said).slice(0, 900);
   if (!reply) return aboutPrice ? { reply: plan ? PRICE_LINE[lang](plan) : PRICE_LIST[lang], go, block, by: "checked" } : { reply: SLOW[lang], go, block, by: "slow" };
   if (!pricesOk(reply, n, aboutPrice)) {
     console.warn("[site-chat] price check replaced an answer");

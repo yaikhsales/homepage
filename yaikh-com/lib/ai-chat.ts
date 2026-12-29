@@ -23,6 +23,7 @@
 import { getDb } from "@/lib/mongo";
 import { getPaConfig, type PaConfig } from "@/lib/pa-mapping";
 import { askM4, m4Configured, langOf } from "@/lib/ai-host";
+import { packRecords, type PaRecords } from "@/lib/pa-context";
 
 /* Demo-data honesty: some retrieval rows are static sample facts frozen on
  * 2026-09-06 (machine downtime, day plans, YTD costs…). The PAs must never
@@ -104,42 +105,31 @@ async function postM1(path: string, body: unknown): Promise<Response> {
   }
 }
 
-/** Strip attachments + ObjectIds for token-budget safety. */
-function leanForContext(doc: Record<string, unknown>): Record<string, unknown> {
-  const { _id, attachments, createdAt, updatedAt, ...rest } = doc as Record<string, unknown>;
-  // Keep _id stringified for reference but drop attachments entirely
-  return { id: String(_id ?? ""), ...rest };
-}
+/** The whole prompt, persona included: about what Gemma on the M4 answers in 20–30 s (see lib/pa-context.ts). */
+const PROMPT_CHARS = 6200;
+const MIN_BLOCK_CHARS = 2200;
+
+/** Earlier turns, short: enough to follow "and last month?". */
+const shortHistory = (h: ChatMessage[] | undefined) => (h || []).slice(-4).map((m) => ({ ...m, text: m.text.slice(0, 300) }));
 
 async function buildMongoContext(
-  cfg: PaConfig
+  cfg: PaConfig,
+  req: Pick<ChatRequest, "message" | "history">
 ): Promise<{ block: string; stats: { collection: string; count: number }[] }> {
   const db = await getDb();
-  const stats: { collection: string; count: number }[] = [];
-  const sections: string[] = [];
-
-  for (const name of cfg.collections) {
-    const docs = await db
-      .collection(name)
-      .find({})
-      .sort({ date: -1, no: -1, createdAt: -1 })
-      .limit(cfg.contextLimitPerCollection)
-      .toArray();
-    stats.push({ collection: name, count: docs.length });
-    if (docs.length === 0) {
-      sections.push(`## ${name} (empty)`);
-    } else {
-      const lean = docs.map(leanForContext);
-      sections.push(`## ${name} (${docs.length} most recent)\n\`\`\`json\n${JSON.stringify(lean, null, 2)}\n\`\`\``);
-    }
-  }
-
-  const block =
-    `Below is the current state of your Mongo collections. Use this as the ground truth for all answers. ` +
-    `Records are sorted newest-first.\n\n` +
-    sections.join("\n\n");
-
-  return { block, stats };
+  const sets: PaRecords[] = await Promise.all(cfg.collections.map(async (name) => {
+    const [docs, total] = await Promise.all([
+      db.collection(name).find({}).sort({ date: -1, no: -1, createdAt: -1 }).limit(cfg.contextLimitPerCollection).toArray(),
+      db.collection(name).estimatedDocumentCount(),
+    ]);
+    return { name, docs, total: Math.max(total, docs.length) };
+  }));
+  const used = cfg.systemPrompt.length + DATA_HONESTY_GUARD.length + req.message.length
+    + shortHistory(req.history).reduce((n, m) => n + m.text.length, 0);
+  return {
+    block: packRecords(sets, req.message, Math.max(MIN_BLOCK_CHARS, PROMPT_CHARS - used)),
+    stats: sets.map((s) => ({ collection: s.name, count: s.docs.length })),
+  };
 }
 
 /** a. /pa/query — the guard's PA-aware route (grounded on rag_index.pa_docs). */
@@ -218,7 +208,7 @@ async function askCompletions(
 async function askPaOnM4(cfg: PaConfig, block: string, req: ChatRequest, budgetMs?: number) {
   return askM4([
     { role: "system", content: `${cfg.systemPrompt}\n\n${DATA_HONESTY_GUARD}\n\n${block}` },
-    ...(req.history || []).slice(-6).map((m) => ({
+    ...shortHistory(req.history).map((m) => ({
       role: (m.role === "user" ? "user" : "assistant") as "user" | "assistant",
       content: m.text,
     })),
@@ -231,7 +221,7 @@ async function askPaOnM4(cfg: PaConfig, block: string, req: ChatRequest, budgetM
 export async function paQueryOnM4(paSlug: string, question: string, history: ChatMessage[], budgetMs?: number) {
   const cfg = getPaConfig(paSlug);
   if (!cfg || !m4Configured()) return null;
-  const { block } = await buildMongoContext(cfg);
+  const { block } = await buildMongoContext(cfg, { message: question, history });
   return askPaOnM4(cfg, block, { paSlug, message: question, history }, budgetMs);
 }
 
@@ -242,11 +232,14 @@ export async function runChat(req: ChatRequest): Promise<ChatResult> {
   }
 
   requireM1();
-  const { block, stats } = await buildMongoContext(cfg);
+  const { block, stats } = await buildMongoContext(cfg, req);
 
-  // 2026-12-21: the M4 only (the M1 is retired) — one try, a shorter retry, then a short reply in the asker's
-  // language. Never an error: the chat box must stay usable.
-  const a = (await askPaOnM4(cfg, block, req, 30000)) || (await askPaOnM4(cfg, block, req, 15000));
+  // The M4 only (the M1 is retired), then a short reply in the asker's language. Never an error: the chat box must
+  // stay usable. A second try only after a call that failed at once: after a timeout the M4 is still working on the
+  // first question, and it answers one at a time, so asking again only makes both late.
+  const t0 = Date.now();
+  let a = await askPaOnM4(cfg, block, req, 50000);
+  if (!a && Date.now() - t0 < 8000) a = await askPaOnM4(cfg, block, req, 40000);
   if (a) return { ok: true, reply: a.text, model: a.model, source: a.source, contextStats: stats };
   if (!M1_URL || !M1_TOKEN || /m1-guard|llm\.ggmt\.sg/.test(M1_URL)) {
     const l = langOf(req.message);
