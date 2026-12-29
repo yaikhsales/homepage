@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Script from "next/script";
 import MobileNav from "@/components/mobile-nav";
+import PricingStaircase from "@/components/pricing-staircase";
 
 /* AbaPayway is a top-level const inside checkout.prod.js (NOT on window) —
  * referenced as a bare global identifier. */
@@ -112,8 +113,15 @@ export default function SubscribeClient({
       const requestedPlan = new URLSearchParams(window.location.search).get("plan");
       const raw = sessionStorage.getItem(DRAFT_KEY);
       const d = raw ? JSON.parse(raw) : null;
-      if (d?.selectedPlan && !PLANS.some((p) => p.name === requestedPlan)) setSelectedPlan(d.selectedPlan);
-      if (PLANS.some((p) => p.name === requestedPlan)) setSelectedPlan(requestedPlan);
+      // Only steps 1 to 3 are bought here; the others open "Contact us" on their own card.
+      if (PLANS.slice(0, 3).some((p) => p.name === d?.selectedPlan) && !PLANS.some((p) => p.name === requestedPlan)) setSelectedPlan(d.selectedPlan);
+      if (PLANS.some((p) => p.name === requestedPlan)) {
+        setSelectedPlan(requestedPlan); // chosen on the homepage: straight to the form
+      }
+      // "Payment" in the menu (#company), or a plan chosen on the homepage: past the prices, straight to the form.
+      if (window.location.hash === "#company" || PLANS.some((p) => p.name === requestedPlan)) {
+        window.setTimeout(() => document.getElementById("company")?.scrollIntoView({ block: "start" }), 300);
+      }
       if (typeof d?.companyName === "string") setCompanyName(d.companyName);
       if (typeof d?.country === "string") setCountry(d.country);
       if (typeof d?.contactName === "string") setContactName(d.contactName);
@@ -392,44 +400,28 @@ export default function SubscribeClient({
           Every great march starts with one step.
         </h1>
         <p className="text-base text-white/75 mt-3 max-w-2xl">
-          Pick a starting plan. You can climb a step at any time — the same engineering base carries you from
-          the simplest cloud tier to the full Big Ai Brain.
+          Press Buy on a step, then fill in your company and pay by ABA KHQR. You can climb a step at any time.
         </p>
       </div>
 
-      {/* Plan picker — compact mirror of the pricing ladder */}
-      <div id="plans" className="max-w-6xl mx-auto px-6 mt-8 scroll-mt-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {PLANS.map((p) => {
-            const active = selectedPlan === p.name;
-            const baseKhrAmount = parsePrice(p.price) * khrPerUsd;
-            return (
-              <button
-                key={p.name}
-                onClick={() => { setSelectedPlan(p.name); setInvoiceState("idle"); setOtpRequestId(""); setOtpCode(""); setContactRequestState("idle"); }}
-                className={`text-left p-4 rounded-xl border-2 transition bg-gradient-to-br ${p.accent} ${
-                  active ? "border-yai-orange shadow-lg shadow-yai-orange/30 scale-[1.02]" : "border-transparent hover:border-white/60 hover:shadow"
-                }`}
-              >
-                <div className="text-[10px] uppercase tracking-[0.15em] font-bold text-yai-navy/60">{p.step}</div>
-                <div className="font-bold text-yai-navy mt-1">{p.name}</div>
-                <div className="text-[12px] text-yai-navy/70 mt-0.5">{p.users}</div>
-                <div className="mt-3">
-                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-tight text-yai-navy">
-                    <span className="text-2xl font-bold"><span aria-hidden="true" className="mr-1 text-base">🇰🇭</span>{formatKhr(baseKhrAmount)}</span>
-                    <span aria-hidden="true" className="text-sm font-medium text-yai-navy/35">/</span>
-                    <span className="text-base font-semibold text-yai-navy/65"><span aria-hidden="true" className="mr-1 text-sm">🇺🇸</span>{p.price} USD</span>
-                  </div>
-                  <div className="mt-1 text-[11px] text-yai-navy/60">{p.period}</div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+      {/* The price ladder of the homepage; "Buy" picks the plan and goes on to the payment below. */}
+      <div id="plans" className="max-w-[1340px] mx-auto px-6 mt-6 scroll-mt-24">
+        <PricingStaircase chosen={selectedPlan} onBuy={(name) => {
+          setSelectedPlan(name); setInvoiceState("idle"); setOtpRequestId(""); setOtpCode(""); setContactRequestState("idle");
+          document.getElementById("company")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }} />
       </div>
 
       {/* Company / contact */}
-      <div id="company" className="max-w-6xl mx-auto px-6 mt-10 scroll-mt-6">
+      <div id="company" className="max-w-6xl mx-auto px-6 mt-10 scroll-mt-24">
+        {plan && (
+          <p className="mb-5 inline-flex flex-wrap items-baseline gap-x-3 rounded-xl border border-yai-orange/60 bg-yai-orange/15 px-4 py-3 text-white">
+            <span className="text-sm text-white/80">Your plan</span>
+            <span className="text-lg font-bold">{plan.name}</span>
+            <span className="text-base font-semibold">{plan.price} {plan.period}</span>
+            <a href="#plans" className="text-sm font-semibold underline hover:text-yai-orange">Change</a>
+          </p>
+        )}
         <h2 className="font-serif text-2xl font-semibold text-white mb-4">1. Your company</h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <Field label="Company name">

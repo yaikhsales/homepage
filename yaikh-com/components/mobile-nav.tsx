@@ -15,7 +15,7 @@ export default function MobileNav({
 }) {
   const { t } = useLang();
   const [open, setOpen] = useState(false);
-  const [experienceOpen, setExperienceOpen] = useState(false);
+  const [sub, setSub] = useState(""); // the label of the open submenu
 
   useEffect(() => {
     if (open) {
@@ -33,20 +33,18 @@ export default function MobileNav({
     { label: t("nav.product"), href: "/#product" },
     { label: t("nav.customers"), href: "/#partners" },
     { label: t("nav.partners"), href: "/SDTV" },
-    { label: t("nav.pricing"), href: "/#pricing" },
-    { label: t("nav.subscription"), href: "/subscribe" },
+    { label: t("nav.subscription"), children: [{ label: t("nav.prices"), href: "/subscribe" }, { label: t("nav.payment"), href: "/subscribe#company" }] },
     {
       label: t("nav.experience"),
       children: [
         { label: t("nav.agents"), href: "/experience?cover=1" },
         { label: t("nav.media"), href: "https://main.yaikh.com/" },
-        { label: t("nav.task"), href: "/task" },
-        { label: t("nav.exam"), href: "/claude-exam" },
       ],
     },
+    { label: t("nav.events"), children: [{ label: t("nav.upcoming"), href: "/events" }, { label: t("nav.teamcal"), href: "/task" }] },
+    { label: t("nav.training"), children: [{ label: t("nav.exam"), href: "/claude-exam" }] },
     { label: t("nav.feed"), href: "/ai-feed" },
     { label: t("nav.chat"), href: "#chat" },
-    { label: t("nav.events"), href: "/events" },
   ];
 
   return (
@@ -114,17 +112,17 @@ export default function MobileNav({
             <div key={link.label}>
               <button
                 type="button"
-                onClick={() => setExperienceOpen((value) => !value)}
-                aria-expanded={experienceOpen}
+                onClick={() => setSub((v) => (v === link.label ? "" : link.label))}
+                aria-expanded={sub === link.label}
                 className="flex w-full items-center justify-between px-4 py-3 rounded-lg text-white/90 hover:text-yai-orange hover:bg-white/5 transition font-medium text-sm"
               >
                 {link.label}
-                <span className={`text-xs transition-transform ${experienceOpen ? "rotate-180" : ""}`}>▼</span>
+                <span className={`text-xs transition-transform ${sub === link.label ? "rotate-180" : ""}`}>▼</span>
               </button>
-              {experienceOpen && (
+              {sub === link.label && (
                 <div className="ml-4 border-l border-white/15 pl-2">
                   {link.children.map((child) => (
-                    <Link key={child.href} href={child.href} onClick={() => { setOpen(false); setExperienceOpen(false); }} className="block px-4 py-2.5 rounded-lg text-white/75 hover:text-yai-orange hover:bg-white/5 transition text-sm">
+                    <Link key={child.href} href={child.href} onClick={() => { setOpen(false); setSub(""); }} className="block px-4 py-2.5 rounded-lg text-white/75 hover:text-yai-orange hover:bg-white/5 transition text-sm">
                       {child.label}
                     </Link>
                   ))}

@@ -103,7 +103,7 @@ export default function SiteFooter() {
         </div>
         <FooterCol title="Product">
           <FooterLink href="/#product">The platform</FooterLink>
-          <FooterLink href="/#pricing">Pricing</FooterLink>
+          <FooterLink href="/subscribe">Pricing</FooterLink>
           <FooterLink href="/#partners">Customers</FooterLink>
         </FooterCol>
         <FooterCol title="Partners">

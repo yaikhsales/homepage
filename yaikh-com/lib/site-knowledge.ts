@@ -27,7 +27,7 @@ export const TOPICS: Topic[] = [
     id: "subscribe",
     keys: /subscri|buy|\bpay\b|paying|purchase|order|invoice|vat|refund|cancel|renew|khqr|aba|card|visa|payment|ជាវ|(?<!អ្នក)ទិញ|បង់|វិក្កយបត្រ|订阅|购买|付款|退款|发票|購入|支払|払|구독|결제|কিনতে|টাকা দেব|खरीद|भुगतान|mua|beli|bayar/i,
     link: { href: "/subscribe", label: "subscribe" },
-    text: `Subscription page (yaikh.com/subscribe): choose the plan, fill in the company, pay by scanning ABA KHQR with any banking app. The price is shown in riel and US dollars and 10% VAT is added. Cards are not accepted yet. Steps 4 to 6 are arranged by the team. Published terms (still a working draft): the year renews automatically unless cancelled with 30 days written notice; 14-day refund window for cloud plans from the first paid invoice; hardware cannot be refunded after shipping; server delivery in Phnom Penh includes installation by a Yai engineer; cloud data is kept in Singapore by default.`,
+    text: `Subscription page (yaikh.com/subscribe): the full price ladder is at the top; press Buy on step 1, 2 or 3, fill in the company, pay by scanning ABA KHQR with any banking app. The price is shown in riel and US dollars and 10% VAT is added. Cards are not accepted yet. Steps 4 to 6 are arranged by the team. Published terms (still a working draft): the year renews automatically unless cancelled with 30 days written notice; 14-day refund window for cloud plans from the first paid invoice; hardware cannot be refunded after shipping; server delivery in Phnom Penh includes installation by a Yai engineer; cloud data is kept in Singapore by default.`,
   },
   {
     id: "demo",
@@ -114,7 +114,7 @@ export const TOPICS: Topic[] = [
     id: "exam",
     keys: /\bexams?\b|claude cert|certified (associate|developer|architect)|(claude|anthropic).{0,20}(certif|test|badge)|ប្រឡង|考试|认证考试|試験|시험|পরীক্ষা|परीक्षा|kỳ thi|pagsusulit|peperiksaan/i,
     link: { href: "/claude-exam", label: "exam" },
-    text: `Claude Exam page (yaikh.com/claude-exam, menu: Demo): the four certification exams by Anthropic: Claude Certified Associate: Foundations (anyone on Claude projects), Developer: Foundations (engineers), Architect: Foundations (architects of agent systems), Architect: Professional (advanced, after a foundation exam). Open to members of the Claude Partner Network, free to join at claude.com/partners. Free preparation courses for partners in the Anthropic Partner Academy; supervised by Pearson; a digital badge for those who pass. Run by Anthropic, not by Yai. Price, pass mark and dates: not known here, check with Anthropic.`,
+    text: `Claude Exam page (yaikh.com/claude-exam, menu: Training): the four certification exams by Anthropic: Claude Certified Associate: Foundations (anyone on Claude projects), Developer: Foundations (engineers), Architect: Foundations (architects of agent systems), Architect: Professional (advanced, after a foundation exam). Open to members of the Claude Partner Network, free to join at claude.com/partners. Free preparation courses for partners in the Anthropic Partner Academy; supervised by Pearson; a digital badge for those who pass. Run by Anthropic, not by Yai. Price, pass mark and dates: not known here, check with Anthropic.`,
   },
   {
     id: "events",
