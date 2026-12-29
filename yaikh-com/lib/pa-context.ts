@@ -58,8 +58,12 @@ function short(v: unknown, depth = 0): string {
   return "";
 }
 
+/** Number, status, people and amounts first: a long item list must never push the status off the line. */
+const rank = (k: string, v: unknown) =>
+  /^(no|code|id|[a-z]+_?no)$/i.test(k) ? 0 : GROUP.test(k) ? 1 : v !== null && typeof v === "object" && !(v instanceof Date) ? 4 : /desc|note|remark|reason|detail/i.test(k) ? 3 : 2;
+
 export function recordLine(doc: Record<string, unknown>, max = 260): string {
-  const parts = Object.entries(doc).filter(([k]) => !SKIP.test(k))
+  const parts = Object.entries(doc).filter(([k]) => !SKIP.test(k) && k !== "demo").sort((a, b) => rank(...a) - rank(...b))
     .map(([k, v]) => { const s = short(v); return s && `${k}: ${s}`; }).filter(Boolean);
   return clip(`- ${parts.join(" | ")}`, max);
 }
