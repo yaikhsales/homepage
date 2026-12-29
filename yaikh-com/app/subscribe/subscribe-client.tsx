@@ -18,8 +18,8 @@ const PLANS = [
   { step: "Step 2", name: "Cloud · Growth",     users: "5 – 300 users",     price: "$750",    period: "/year",       accent: "from-blue-200 to-blue-100" },
   { step: "Step 3", name: "Cloud · Enterprise", users: "300 – 1,000 users", price: "$1,200",  period: "/year",       accent: "from-blue-300 to-blue-200" },
   { step: "Step 4", name: "Ai Server",          users: "Hardware · 1,000+ users", price: "$2,500", period: "one-time", accent: "from-indigo-200 to-indigo-100" },
-  { step: "Step 5", name: "Agentic",            users: "After ~6 months",   price: "+$5,000", period: "/year · 10 agents + 35 mini", accent: "from-purple-200 to-purple-100" },
-  { step: "Step 6", name: "Big Ai Brain",       users: "Boss · after ~1 year", price: "+$5,000", period: "/year · talks across 5+ factories", accent: "from-orange-200 to-orange-100" },
+  { step: "Step 5", name: "Ai Vision Solutions", users: "After ~6 months", price: "", period: "", accent: "from-purple-200 to-purple-100" },
+  { step: "Step 6", name: "Unmanned Systems", users: "Drones · patrol robots · after ~1 year", price: "", period: "", accent: "from-orange-200 to-orange-100" },
 ];
 
 const TERMS = [
@@ -36,8 +36,7 @@ const parsePrice = (s: string) => Number(s.replace(/[^0-9.]/g, "")) || 0;
 const formatKhr = (amount: number) => `${Math.round(amount).toLocaleString("en-US")} KHR`;
 
 type PayState = "idle" | "opening" | "waiting" | "paid" | "failed" | "verifying";
-type ContactRequestState = "idle" | "sending" | "sent";
-type InvoiceState = "idle" | "requesting" | "code" | "verifying" | "requested";
+type InvoiceRequestState = "idle" | "sending" | "sent";
 type ReceiptState = { status: "posted" | "mock" | "processing" | "pending" | "disabled"; number?: string; url?: string } | null;
 type ConfirmedPayment = {
   plan: string | null;
@@ -69,13 +68,10 @@ export default function SubscribeClient({
   // the "Confirming…" screen shows immediately, no form flash, no hydration error.
   const [payState, setPayState] = useState<PayState>(initialPaidTran ? "verifying" : resultOnly ? "failed" : "idle");
   const [payMsg, setPayMsg] = useState(resultOnly && !initialPaidTran ? "Missing payment reference." : "");
-  const [invoiceState, setInvoiceState] = useState<InvoiceState>("idle");
-  const [otpRequestId, setOtpRequestId] = useState("");
-  const [otpCode, setOtpCode] = useState("");
-  const [invoiceNumber, setInvoiceNumber] = useState("");
+  const [invoiceRequestState, setInvoiceRequestState] = useState<InvoiceRequestState>("idle");
+  const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [receipt, setReceipt] = useState<ReceiptState>(null);
   const [confirmedPayment, setConfirmedPayment] = useState<ConfirmedPayment>(null);
-  const [contactRequestState, setContactRequestState] = useState<ContactRequestState>("idle");
   const [toastDismissing, setToastDismissing] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -113,8 +109,7 @@ export default function SubscribeClient({
       const requestedPlan = new URLSearchParams(window.location.search).get("plan");
       const raw = sessionStorage.getItem(DRAFT_KEY);
       const d = raw ? JSON.parse(raw) : null;
-      // Only steps 1 to 3 are bought here; the others open "Contact us" on their own card.
-      if (PLANS.slice(0, 3).some((p) => p.name === d?.selectedPlan) && !PLANS.some((p) => p.name === requestedPlan)) setSelectedPlan(d.selectedPlan);
+      if (PLANS.some((p) => p.name === d?.selectedPlan) && !PLANS.some((p) => p.name === requestedPlan)) setSelectedPlan(d.selectedPlan);
       if (PLANS.some((p) => p.name === requestedPlan)) {
         setSelectedPlan(requestedPlan); // chosen on the homepage: straight to the form
       }
@@ -126,27 +121,33 @@ export default function SubscribeClient({
       if (typeof d?.country === "string") setCountry(d.country);
       if (typeof d?.contactName === "string") setContactName(d.contactName);
       if (typeof d?.contactEmail === "string") setContactEmail(d.contactEmail);
+      if (Array.isArray(d?.selectedOptions)) setSelectedOptions(d.selectedOptions.filter((value: unknown): value is string => value === "Admin Ai" || value === "Operation Ai"));
       if (Array.isArray(d?.agreed) && d.agreed.length === TERMS.length) setAgreed(d.agreed);
     } catch { /* ignore malformed draft */ }
     setHydrated(true); // flips only after the restored state has committed
   }, []);
   useEffect(() => {
     if (!hydrated) return; // don't save until the draft has been loaded back
-    if (payState === "paid" || invoiceState === "requested") { sessionStorage.removeItem(DRAFT_KEY); return; }
+    if (payState === "paid" || invoiceRequestState === "sent") { sessionStorage.removeItem(DRAFT_KEY); return; }
     sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
       selectedPlan, companyName, country, contactName, contactEmail, agreed,
+      selectedOptions,
     }));
-  }, [hydrated, selectedPlan, companyName, country, contactName, contactEmail, agreed, payState, invoiceState]);
+  }, [hydrated, selectedPlan, companyName, country, contactName, contactEmail, agreed, selectedOptions, payState, invoiceRequestState]);
 
   const plan = PLANS.find((p) => p.name === selectedPlan) || null;
-  const isContactPlan = plan ? ["Ai Server", "Agentic", "Big Ai Brain"].includes(plan.name) : false;
-  const amount = plan ? parsePrice(plan.price) : 0;
+  const isManualInvoicePlan = Boolean(plan && plan.name !== "Cloud · Starter");
+  const isQuotedPlan = Boolean(plan && !plan.price);
+  const optionAnnualAmount = plan?.name === "Ai Server"
+    ? selectedOptions.reduce((sum, option) => sum + (option === "Admin Ai" || option === "Administrative" ? 5000 : option === "Operation Ai" || option === "Operation" ? 10000 : 0), 0)
+    : 0;
+  const amount = plan ? parsePrice(plan.price) + optionAnnualAmount : 0;
+  const baseAmount = plan ? parsePrice(plan.price) : 0;
+  const annualOptionsKhrAmount = optionAnnualAmount * khrPerUsd;
   const khrAmount = amount * khrPerUsd;
-  // The invoice/OTP flow remains in source for the later EcoBoard release.
-  const isInvoicePlan = false;
   const vatKhrAmount = Math.round(khrAmount * 0.1);
   const totalKhrAmount = khrAmount + vatKhrAmount;
-  const busy = payState === "opening" || payState === "waiting" || invoiceState === "requesting" || invoiceState === "verifying";
+  const busy = payState === "opening" || payState === "waiting" || invoiceRequestState === "sending";
 
   // Verify the reference server-side (the redirect/query value is not proof).
   // Keeping the reference in a dedicated result URL makes refresh and reopen safe.
@@ -219,44 +220,12 @@ export default function SubscribeClient({
   };
 
   const validateSubscription = () => {
-    if (!plan || amount <= 0) { fail("Pick a plan above first.", "plans"); return false; }
+    if (!plan || (!isQuotedPlan && amount <= 0)) { fail("Pick a plan above first.", "plans"); return false; }
     if (!companyName.trim()) { fail("Enter your company name.", "company"); return false; }
     if (!contactName.trim()) { fail("Enter a primary contact name.", "company"); return false; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contactEmail.trim())) { fail("Enter a valid contact email.", "company"); return false; }
     if (!allAgreed) { fail("Please agree to all terms below before continuing.", "terms"); return false; }
     return true;
-  };
-
-  const requestInvoiceOtp = async () => {
-    if (!validateSubscription() || !plan) return;
-    setInvoiceState("requesting"); setPayMsg("");
-    try {
-      const response = await fetch("/api/subscription/otp/request", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planName: plan.name, companyName, country, contactName, contactEmail, agreed: allAgreed }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Could not send a verification code.");
-      setOtpRequestId(data.requestId); setOtpCode(""); setInvoiceState("code");
-    } catch (error) {
-      setInvoiceState("idle"); fail(error instanceof Error ? error.message : "Could not send a verification code.", "payment");
-    }
-  };
-
-  const verifyInvoiceOtp = async () => {
-    if (!otpRequestId || !/^\d{6}$/.test(otpCode)) return fail("Enter the six-digit code we emailed you.", "payment");
-    setInvoiceState("verifying"); setPayMsg("");
-    try {
-      const response = await fetch("/api/subscription/otp/verify", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ requestId: otpRequestId, code: otpCode }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Could not create the invoice request.");
-      setInvoiceNumber(data.invoiceNumber || ""); setInvoiceState("requested");
-    } catch (error) {
-      setInvoiceState("code"); fail(error instanceof Error ? error.message : "Could not verify the code.", "payment");
-    }
   };
 
   const payWithAba = async () => {
@@ -298,31 +267,36 @@ export default function SubscribeClient({
     }
   };
 
-  const submitPlanInquiry = async () => {
-    if (!plan || !isContactPlan) return;
-    if (!companyName.trim()) return fail("Enter your company name.", "company");
-    if (!contactName.trim()) return fail("Enter a primary contact name.", "company");
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contactEmail.trim())) {
-      return fail("Enter a valid official company email.", "company");
-    }
-    if (!allAgreed) return fail("Please agree to all terms below before continuing.", "terms");
-
-    setContactRequestState("sending");
+  const submitInvoiceRequest = async () => {
+    if (!plan || !isManualInvoicePlan || !validateSubscription()) return;
+    setInvoiceRequestState("sending");
     setPayMsg("");
     try {
       const response = await fetch("/api/plan-interest", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: contactEmail, plan: plan.name, options: [] }),
+        body: JSON.stringify({
+          email: contactEmail,
+          plan: plan.name,
+          companyName,
+          country,
+          contactName,
+          options: selectedOptions,
+        }),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Unable to save your request.");
-      setContactRequestState("sent");
+      setInvoiceRequestState("sent");
     } catch (error) {
-      setContactRequestState("idle");
-      fail(error instanceof Error ? error.message : "Unable to save your request.", "contact");
+      setInvoiceRequestState("idle");
+      fail(error instanceof Error ? error.message : "Unable to save your request.", "payment");
     }
   };
+
+  useEffect(() => {
+    if (invoiceRequestState !== "sent") return;
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [invoiceRequestState]);
 
   // ABA just redirected back with ?paid — show a confirming screen while the
   // server-side check runs, so the subscription form never flashes.
@@ -351,8 +325,8 @@ export default function SubscribeClient({
     return <PaymentResultFailure message={payMsg} tranId={initialPaidTran || ""} />;
   }
 
-  if (invoiceState === "requested") {
-    return <InvoiceRequestSuccess plan={plan?.name ?? null} email={contactEmail} invoiceNumber={invoiceNumber} />;
+  if (invoiceRequestState === "sent") {
+    return <InvoiceRequestSuccess plan={plan?.name ?? null} email={contactEmail} />;
   }
 
   return (
@@ -400,14 +374,23 @@ export default function SubscribeClient({
           Every great march starts with one step.
         </h1>
         <p className="text-base text-white/75 mt-3 max-w-2xl">
-          Press Buy on a step, then fill in your company and pay by ABA KHQR. You can climb a step at any time.
+          Press Buy on a step, then fill in your company details. Cloud · Starter can be paid by ABA KHQR; other plans start with a manual invoice request.
         </p>
       </div>
 
       {/* The price ladder of the homepage; "Buy" picks the plan and goes on to the payment below. */}
       <div id="plans" className="max-w-[1340px] mx-auto px-6 mt-6 scroll-mt-24">
-        <PricingStaircase chosen={selectedPlan} onBuy={(name) => {
-          setSelectedPlan(name); setInvoiceState("idle"); setOtpRequestId(""); setOtpCode(""); setContactRequestState("idle");
+        <PricingStaircase chosen={selectedPlan} onOptionsChange={(name, options) => {
+          if (name === "Ai Server" && selectedPlan === name && payState !== "opening" && payState !== "waiting") setSelectedOptions(options);
+        }} onBuy={(name, options = []) => {
+          if (payState === "opening" || payState === "waiting") {
+            setPayMsg("A payment is already opening or waiting. Let it finish before changing plan.");
+            document.getElementById("payment")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+          setSelectedPlan(name);
+          setSelectedOptions(name === "Ai Server" ? options : []);
+          setInvoiceRequestState("idle"); setPayState("idle"); setPayMsg("");
           document.getElementById("company")?.scrollIntoView({ behavior: "smooth", block: "start" });
         }} />
       </div>
@@ -418,7 +401,7 @@ export default function SubscribeClient({
           <p className="mb-5 inline-flex flex-wrap items-baseline gap-x-3 rounded-xl border border-yai-orange/60 bg-yai-orange/15 px-4 py-3 text-white">
             <span className="text-sm text-white/80">Your plan</span>
             <span className="text-lg font-bold">{plan.name}</span>
-            <span className="text-base font-semibold">{plan.price} {plan.period}</span>
+            <span className="text-base font-semibold">{isQuotedPlan ? "Price from our team" : `${plan.price} ${plan.period}`}</span>
             <a href="#plans" className="text-sm font-semibold underline hover:text-yai-orange">Change</a>
           </p>
         )}
@@ -441,87 +424,78 @@ export default function SubscribeClient({
         </div>
       </div>
 
-      {/* Steps 1–3 use ABA checkout; Steps 4–6 create a sales inquiry. */}
-      <div id={isContactPlan ? "contact" : "payment"} className="max-w-6xl mx-auto px-6 mt-10 scroll-mt-6">
-        <h2 className="font-serif text-2xl font-semibold text-white mb-4">2. {isContactPlan ? "Contact us" : "Payment"}</h2>
-
-        {isContactPlan ? (
-          <div className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 max-w-md shadow-sm text-yai-navy">
-            <div className="text-[11px] uppercase tracking-[0.14em] font-bold text-yai-orange">Talk to our team</div>
-            <div className="mt-1 text-lg font-semibold text-yai-navy">{plan?.name}</div>
-            <p className="mt-2 text-sm leading-6 text-gray-600">
-              This plan is configured with our team. Submit your company details above and we will contact you at your official email.
-            </p>
-            {contactRequestState === "sent" ? (
-              <div className="mt-5 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
-                Request saved. Our team will contact you at <strong>{contactEmail}</strong>.
+      <div id="payment" className="max-w-6xl mx-auto px-6 mt-10 scroll-mt-6">
+        <h2 className="font-serif text-2xl font-semibold text-white mb-4">2. Payment</h2>
+        <div className={isManualInvoicePlan ? "grid gap-5 lg:grid-cols-2" : "max-w-md"}>
+          <div className={`bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm text-yai-navy ${isManualInvoicePlan ? "order-2 lg:order-1" : ""}`}>
+            <div className="pb-4 border-b border-gray-100">
+              <div className="text-[11px] uppercase tracking-[0.14em] font-bold text-gray-400">Choose way to pay</div>
+              <div className="font-semibold text-yai-navy mt-0.5">
+                {plan ? (
+                  <>
+                    <span>{plan.name} · {isQuotedPlan ? "Price from our team" : `${formatKhr(totalKhrAmount)} first-year total`}</span>
+                    {!isQuotedPlan && <span className="mt-0.5 block text-[11px] font-normal text-yai-navy/55">
+                      {`${formatKhr(khrAmount)} + 10% VAT · fixed at ${khrPerUsd.toLocaleString()} KHR / USD`}
+                    </span>}
+                    {plan.name === "Ai Server" && selectedOptions.length > 0 && (
+                      <span className="mt-1 block text-[11px] font-normal text-yai-navy/65">
+                        Hardware · $2,500 one-time · {selectedOptions.map((option) => `${option} · $${option === "Admin Ai" ? "5,000" : "10,000"}/year`).join(" · ")}
+                      </span>
+                    )}
+                  </>
+                ) : "Select a plan above"}
               </div>
-            ) : (
-              <button type="button" onClick={submitPlanInquiry} disabled={contactRequestState === "sending"} className="mt-5 w-full rounded-xl bg-yai-orange px-4 py-3 text-sm font-extrabold uppercase tracking-wider text-white transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60">
-                {contactRequestState === "sending" ? "Sending…" : "Contact us"}
-              </button>
+            </div>
+            <div className="mt-4 space-y-3">
+              {!isQuotedPlan && <div className="rounded-xl border border-yai-navy/10 bg-yai-navy/[0.03] p-3 text-[12px] text-yai-navy">
+                <div className="font-semibold uppercase tracking-[0.12em] text-[10px] text-yai-navy/60">VAT receipt preview</div>
+                <div className="mt-2 flex justify-between"><span>{plan?.name === "Ai Server" ? "Hardware + first-year add-ons" : "Subscription subtotal"}</span><span>{formatKhr(khrAmount)}</span></div>
+                {plan?.name === "Ai Server" && optionAnnualAmount > 0 && <>
+                  <div className="mt-1 flex justify-between text-yai-navy/70"><span>Hardware · one-time</span><span>{formatKhr(baseAmount * khrPerUsd)}</span></div>
+                  <div className="mt-1 flex justify-between text-yai-navy/70"><span>Add-ons · annual</span><span>{formatKhr(annualOptionsKhrAmount)}</span></div>
+                </>}
+                <div className="mt-1 flex justify-between"><span>VAT (10%)</span><span>{formatKhr(vatKhrAmount)}</span></div>
+                <div className="mt-2 flex justify-between border-t border-yai-navy/10 pt-2 font-bold"><span>First-year total due</span><span>{formatKhr(totalKhrAmount)}</span></div>
+              </div>}
+              <PayMethodRow
+                onClick={payWithAba}
+                disabled={busy || isManualInvoicePlan}
+                title="ABA KHQR"
+                subtitle={isManualInvoicePlan ? "Available only for Cloud · Starter" : "Scan to pay with any banking app"}
+                icon={<KhqrMark />}
+              />
+              {isManualInvoicePlan && <p className="text-sm leading-5 text-gray-500">ABA KHQR is disabled for this plan. Request an invoice and our sales team will prepare it manually.</p>}
+            </div>
+            {payState !== "failed" && payMsg && (
+              <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[13px] text-amber-800">{payMsg}</div>
             )}
           </div>
-        ) : (
-        <div className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 max-w-md shadow-sm text-yai-navy">
-          {/* header */}
-          <div className="pb-4 border-b border-gray-100">
-            <div className="text-[11px] uppercase tracking-[0.14em] font-bold text-gray-400">Choose way to pay</div>
-          <div className="font-semibold text-yai-navy mt-0.5">
-            {plan ? (
-              <>
-                <span>{plan.name} · {formatKhr(totalKhrAmount)}</span>
-                <span className="mt-0.5 block text-[11px] font-normal text-yai-navy/55">
-                  {`${formatKhr(khrAmount)} + 10% VAT · fixed at ${khrPerUsd.toLocaleString()} KHR / USD`}
-                </span>
-              </>
-            ) : "Select a plan above"}
-          </div>
-          </div>
 
-          {isInvoicePlan ? (
-            <div className="mt-4">
-              {invoiceState === "code" || invoiceState === "verifying" ? (
-                <div className="space-y-3">
-                  <p className="text-sm leading-5 text-gray-600">We sent a six-digit verification code to <span className="font-semibold text-yai-navy">{contactEmail}</span>. Verify it before we send your invoice request to our team.</p>
-                  <input aria-label="Verification code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otpCode} onChange={(event) => setOtpCode(event.target.value.replace(/\D/g, "").slice(0, 6))} className="input tracking-[0.3em] text-center font-semibold" placeholder="000000" />
-                  <div className="flex gap-3">
-                    <button type="button" onClick={verifyInvoiceOtp} disabled={busy} className="flex-1 rounded-xl bg-yai-navy px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-50">{invoiceState === "verifying" ? "Verifying…" : "Verify & request invoice"}</button>
-                    <button type="button" onClick={requestInvoiceOtp} disabled={busy} className="rounded-xl border border-yai-navy/20 px-4 py-3 text-sm font-semibold text-yai-navy transition hover:bg-yai-navy/5 disabled:opacity-50">Resend</button>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <p className="text-sm leading-5 text-gray-600">This advanced plan is invoiced by our team. Verify your email first; we will send the invoice and arrange payment with you.</p>
-                  <button type="button" onClick={requestInvoiceOtp} disabled={busy} className="w-full rounded-xl bg-yai-navy px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-50">{invoiceState === "requesting" ? "Sending code…" : "Continue"}</button>
-                </div>
-              )}
+          {isManualInvoicePlan && (
+            <div className="order-1 rounded-2xl border border-yai-orange/30 bg-white p-5 text-yai-navy shadow-sm sm:p-6 lg:order-2">
+              <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-yai-orange">Sales invoice</div>
+              <h3 className="mt-1 text-lg font-semibold">Request an invoice</h3>
+              <p className="mt-2 text-sm leading-6 text-gray-600">Share the company details above. Our sales team will review them and send a manual invoice to your contact email.</p>
+              <p className="mt-3 rounded-xl bg-yai-orange/10 p-3 text-sm text-yai-navy">
+                <strong>{plan?.name}</strong> · {isQuotedPlan ? "Price from our team" : plan?.name === "Ai Server" ? "First-year total $" + amount.toLocaleString("en-US") : `${plan?.price} ${plan?.period}`}
+                {plan?.name === "Ai Server" && selectedOptions.length > 0 && (
+                  <span className="mt-1 block text-xs text-yai-navy/70">Hardware · $2,500 one-time · Annual add-ons · {optionAnnualAmount.toLocaleString("en-US")} USD/year<br />{selectedOptions.map((option) => `${option} · $${option === "Admin Ai" ? "5,000" : "10,000"}/year`).join(" · ")}</span>
+                )}
+              </p>
+              <button type="button" onClick={submitInvoiceRequest} disabled={invoiceRequestState === "sending"} className="mt-5 w-full rounded-xl bg-yai-orange px-4 py-3 text-sm font-extrabold uppercase tracking-wider text-white transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60">
+                {invoiceRequestState === "sending" ? "Sending…" : "Request invoice"}
+              </button>
             </div>
-          ) : (
-            <div className="mt-4 space-y-3">
-              <div className="rounded-xl border border-yai-navy/10 bg-yai-navy/[0.03] p-3 text-[12px] text-yai-navy">
-                <div className="font-semibold uppercase tracking-[0.12em] text-[10px] text-yai-navy/60">VAT receipt preview</div>
-                <div className="mt-2 flex justify-between"><span>Subscription subtotal</span><span>{formatKhr(khrAmount)}</span></div>
-                <div className="mt-1 flex justify-between"><span>VAT (10%)</span><span>{formatKhr(vatKhrAmount)}</span></div>
-                <div className="mt-2 flex justify-between border-t border-yai-navy/10 pt-2 font-bold"><span>Total due</span><span>{formatKhr(totalKhrAmount)}</span></div>
-              </div>
-              <PayMethodRow onClick={payWithAba} disabled={busy} title="ABA KHQR" subtitle="Scan to pay with any banking app" icon={<KhqrMark />} />
-            </div>
-          )}
-
-          {payState !== "failed" && payMsg && (
-            <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[13px] text-amber-800">{payMsg}</div>
           )}
         </div>
-        )}
       </div>
-      {!isContactPlan && !isInvoicePlan && <>
+      {!isManualInvoicePlan && <>
         <form ref={formRef} method="POST" target="aba_webservice" id="aba_merchant_request" style={{ display: "none" }} />
         <Script src="https://code.jquery.com/jquery-3.7.1.min.js" strategy="afterInteractive" />
         <Script src="https://checkout.payway.com.kh/plugins/checkout2-0.js" strategy="afterInteractive" />
       </>}
 
-      {/* Terms apply to both online checkout and contact-only plans. */}
+      {/* Terms apply to both ABA checkout and manual invoice requests. */}
       <div id="terms" className="max-w-6xl mx-auto px-6 mt-10 scroll-mt-6">
         <h2 className="font-serif text-2xl font-semibold text-white mb-4">3. Terms &amp; conditions</h2>
         <div className="bg-white border border-gray-200 rounded-xl p-5 max-w-3xl text-yai-navy">
@@ -563,7 +537,7 @@ export default function SubscribeClient({
       {/* Summary */}
       <div className="max-w-6xl mx-auto px-6 pt-8 pb-16 text-sm text-white/75">
         Selected: <span className="font-semibold text-white">{selectedPlan || "(none)"}</span>
-          {plan && !isContactPlan && (
+          {plan && !isManualInvoicePlan && (
             <span className="ml-2 text-white">
               · {formatKhr(totalKhrAmount)}
               <span className="ml-1 text-xs text-white/60">(includes 10% VAT)</span>
@@ -571,7 +545,7 @@ export default function SubscribeClient({
             </span>
           )}
         {!allAgreed && <span className="ml-3 text-yai-amber">· agree to all terms before continuing</span>}
-        {isContactPlan && <span className="ml-3 text-yai-orange">· contact our team to configure this plan</span>}
+        {isManualInvoicePlan && <span className="ml-3 text-yai-orange">· request a manual invoice from sales</span>}
       </div>
 
       <style jsx>{`
@@ -638,9 +612,9 @@ function PaymentResultFailure({ message, tranId }: { message: string; tranId: st
 }
 
 function InvoiceRequestSuccess({
-  plan, email, invoiceNumber,
+  plan, email,
 }: {
-  plan: string | null; email: string; invoiceNumber: string;
+  plan: string | null; email: string;
 }) {
   return (
     <main className="min-h-screen mesh-hero text-white flex flex-col">
@@ -659,12 +633,11 @@ function InvoiceRequestSuccess({
               <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-yai-orange">Email verified</p>
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-yai-orange">Request sent</p>
           <h1 className="font-serif text-3xl font-semibold text-yai-navy mt-2">Invoice request received.</h1>
           <p className="text-gray-600 mt-3 leading-relaxed">
-            Our commerce team has received your {plan || "cloud subscription"} request. We will send the invoice and payment instructions to {email || "your contact email"}.
+            Sales will review your {plan || "subscription"} request and send a manual invoice to {email || "your contact email"}. Nothing has been paid yet.
           </p>
-          {invoiceNumber && <p className="mt-5 text-sm text-gray-500">Invoice reference: <span className="font-semibold text-yai-navy">{invoiceNumber}</span></p>}
         </div>
       </div>
     </main>
@@ -757,7 +730,7 @@ function PayMethodRow({
       onClick={onClick}
       disabled={disabled}
       className="w-full flex items-center gap-3.5 text-left p-3.5 rounded-xl border border-gray-200 bg-white
-                 hover:border-yai-navy hover:shadow-md transition disabled:opacity-50 disabled:cursor-wait
+                 hover:border-yai-navy hover:shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed
                  focus:outline-none focus:ring-2 focus:ring-yai-navy/30 group text-yai-navy"
     >
       <span className="shrink-0">{icon}</span>

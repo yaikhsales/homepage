@@ -1,7 +1,9 @@
 import { readEventsStore } from "@/lib/events-store";
 import { EventsEditor } from "@/components/admin/EventsEditor";
+import { getAdminPageUser } from "@/lib/admin";
 
 export default async function AdminEventsPage() {
+  if (!getAdminPageUser()) return null;
   const store = await readEventsStore();
   return (
     <div className="p-8">

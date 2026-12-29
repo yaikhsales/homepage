@@ -15,11 +15,14 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
+  const body = (await req.json().catch(() => ({}))) as Partial<PurchaseInput> & Record<string, unknown>;
+  const plan = typeof body.plan === "string" ? body.plan : "";
+  if (plan !== "Cloud · Starter") {
+    return NextResponse.json({ error: "ABA KHQR is available only for Cloud · Starter." }, { status: 400 });
+  }
   if (!paywayConfigured()) {
     return NextResponse.json({ error: "PayWay not configured" }, { status: 503 });
   }
-  const body = (await req.json().catch(() => ({}))) as Partial<PurchaseInput> & Record<string, unknown>;
-  const plan = typeof body.plan === "string" ? body.plan : "";
   const pricing = getCloudPlanPaymentBreakdown(plan);
   if (pricing === null) {
     return NextResponse.json({ error: "Choose a subscription plan to pay by ABA." }, { status: 400 });

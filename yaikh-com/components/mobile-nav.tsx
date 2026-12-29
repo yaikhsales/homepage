@@ -123,8 +123,14 @@ export default function MobileNav({
               {sub === link.label && (
                 <div className="ml-4 border-l border-white/15 pl-2">
                   {link.children.map((child) => (
-                    <Link key={child.href} href={child.href} onClick={() => { setOpen(false); setSub(""); }} className="block px-4 py-2.5 rounded-lg text-white/75 hover:text-yai-orange hover:bg-white/5 transition text-sm">
-                      {child.label}
+                    <Link key={child.href} href={child.href} onClick={() => { setOpen(false); setSub(""); }} className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-lg text-white/75 hover:text-yai-orange hover:bg-white/5 transition text-sm">
+                      <span>{child.label}</span>
+                      {child.label === t("nav.payment") && <span className="inline-flex items-center gap-1" aria-label="ABA KHQR" title="ABA KHQR">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/brand/aba.svg" alt="" className="h-3.5 w-auto rounded-[2px]" />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/brand/khqr.svg" alt="" className="h-3.5 w-auto rounded-[2px]" />
+                      </span>}
                     </Link>
                   ))}
                 </div>

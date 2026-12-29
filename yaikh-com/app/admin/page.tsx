@@ -4,11 +4,13 @@ import { readSalaryStore } from "@/lib/salary-store";
 import { readSalesStore } from "@/lib/sales-store";
 import { readExpensesStore } from "@/lib/expenses-store";
 import { PnlOverview } from "@/components/admin/PnlOverview";
+import { getAdminPageUser } from "@/lib/admin";
 
 // Always re-read the store on each request so admin saves show immediately.
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard() {
+  if (!getAdminPageUser()) return null;
   const store = await readStore();
   const salaryStore = await readSalaryStore();
   const salesStore = await readSalesStore();

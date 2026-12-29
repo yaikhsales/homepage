@@ -1,10 +1,12 @@
 import { readAboutStore } from "@/lib/about-store";
 import { AboutEditor } from "@/components/admin/AboutEditor";
+import { getAdminPageUser } from "@/lib/admin";
 
 // Always re-read the store on each request so admin saves show immediately.
 export const dynamic = "force-dynamic";
 
 export default async function AdminAboutPage() {
+  if (!getAdminPageUser()) return null;
   const store = await readAboutStore();
   return (
     <div className="p-8">

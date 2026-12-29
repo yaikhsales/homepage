@@ -180,11 +180,12 @@ const SC_BEFORE: StaticStep[] = [
 ];
 
 const SC_AFTER: StaticStep[] = [
-  { step: "Step 5", stage: "Ai Vision Solutions", plan: "Ai Vision Solutions", sub: "After ~6 months",      price: "+ $5,000", usdAmount: 5000, per: "/ year · 10 agents + 35 mini",       h: 410, bg: "from-violet-200 to-violet-50", accent: "text-yai-blue",   icon: SC_ArtVision },
-  { step: "Step 6", stage: "Unmanned Systems", plan: "Unmanned Systems", sub: "Drones · patrol robots · after ~1 year", price: "+ $5,000", usdAmount: 5000, per: "/ year · talks across 5+ factories", h: 460, bg: "from-orange-200 to-orange-50", accent: "text-yai-orange", icon: SC_ArtUnmanned },
+  { step: "Step 5", stage: "Ai Vision Solutions", plan: "Ai Vision Solutions", sub: "After ~6 months",      price: "", usdAmount: 0, per: "", h: 410, bg: "from-violet-200 to-violet-50", accent: "text-yai-blue", icon: SC_ArtVision },
+  { step: "Step 6", stage: "Unmanned Systems", plan: "Unmanned Systems", sub: "Drones · patrol robots · after ~1 year", price: "", usdAmount: 0, per: "", h: 460, bg: "from-orange-200 to-orange-50", accent: "text-yai-orange", icon: SC_ArtUnmanned },
 ];
 
 function SC_Price({ s }: { s: StaticStep }) {
+  if (!s.price) return null;
   const prefix = s.price.startsWith("+") ? "+" : "";
   return (
     <div className="flex min-h-[88px] flex-col items-center justify-center rounded-b-xl border border-yai-border bg-white px-1.5 py-2.5 text-center">
@@ -195,7 +196,7 @@ function SC_Price({ s }: { s: StaticStep }) {
   );
 }
 
-function SC_StepCard({ s, mode, onContact, onBuy, chosen }: { s: StaticStep; mode: "buy" | "contact"; onContact?: () => void; onBuy?: (plan: string) => void; chosen?: boolean }) {
+function SC_StepCard({ s, mode, onContact, onBuy, chosen }: { s: StaticStep; mode: "buy" | "contact"; onContact?: () => void; onBuy?: (plan: string, options?: string[]) => void; chosen?: boolean }) {
   const content = (
     <>
       <div className={`flex-1 rounded-t-2xl border border-b-0 border-yai-border bg-gradient-to-b ${s.bg} flex flex-col items-center p-2 text-center`}>
@@ -204,7 +205,7 @@ function SC_StepCard({ s, mode, onContact, onBuy, chosen }: { s: StaticStep; mod
         <div className="text-[13px] font-semibold text-slate-700 mt-1 leading-snug">{s.sub}</div>
         <div className={`${s.accent} flex-1 flex items-center justify-center`}>{s.icon}</div>
       </div>
-      {/* Steps 5 and 6 carry no figure any more: Contact us starts that talk. */}
+      {/* The homepage uses Contact us for these stages; subscribe can select them. */}
       {mode === "buy" && <SC_Price s={s} />}
       <div className={`mt-2 w-full rounded-md px-1.5 py-2 text-center text-[11px] font-extrabold uppercase tracking-wider text-white shadow-sm ${mode === "buy" && !chosen ? "bg-yai-blue" : "bg-yai-orange"}`}>
         {chosen ? "Selected ✓" : mode === "buy" ? "Buy" : "Contact us"}
@@ -228,7 +229,7 @@ type StepFourSelection = {
   operation: boolean;
 };
 
-function SC_ServerPillar({ selected, onSelect, onContact }: { selected: boolean; onSelect: () => void; onContact: () => void }) {
+function SC_ServerPillar({ selected, onSelect, onContact, onBuy, options }: { selected: boolean; onSelect: () => void; onContact: () => void; onBuy?: (plan: string, options?: string[]) => void; options: string[] }) {
   return (
     <div className="relative flex flex-col shrink-0 w-[132px]" style={{ height: 424 }}>
       <button type="button" onClick={onSelect} aria-pressed={selected} className={`flex-1 rounded-t-2xl border border-b-0 border-yai-border bg-gradient-to-b from-indigo-100 to-white flex flex-col items-center p-2 text-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-yai-orange ${selected ? "ring-2 ring-inset ring-yai-orange" : "hover:brightness-95"}`}>
@@ -243,8 +244,8 @@ function SC_ServerPillar({ selected, onSelect, onContact }: { selected: boolean;
         <div className="mt-0.5 text-[12px] font-semibold leading-tight text-slate-600">hardware</div>
       </div>
       <div className="mt-2">
-        <button type="button" onClick={selected ? onContact : onSelect} className={`w-full rounded-md px-1 py-2 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-sm ${selected ? "bg-yai-orange" : "bg-yai-blue"}`}>
-          {selected ? "Contact us" : "Select first"}
+        <button type="button" onClick={selected ? (onBuy ? () => onBuy("Ai Server", options) : onContact) : onSelect} className={`w-full rounded-md px-1 py-2 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-sm ${selected ? "bg-yai-orange" : "bg-yai-blue"}`}>
+          {selected ? (onBuy ? "Buy" : "Contact us") : "Select first"}
         </button>
       </div>
     </div>
@@ -304,7 +305,7 @@ function SC_TwinPillar({
 }
 
 /** On the homepage "Buy" opens /subscribe. On /subscribe itself (`onBuy`) it picks the plan and goes on to the payment. */
-export default function PricingStaircase({ onBuy, chosen }: { onBuy?: (plan: string) => void; chosen?: string | null } = {}) {
+export default function PricingStaircase({ onBuy, onOptionsChange, chosen }: { onBuy?: (plan: string, options?: string[]) => void; onOptionsChange?: (plan: string, options: string[]) => void; chosen?: string | null } = {}) {
   const [stepFour, setStepFour] = useState<StepFourSelection>({ active: false, administrative: false, operation: false });
   const [contactInterest, setContactInterest] = useState<{ plan: string; options: string[] } | null>(null);
 
@@ -316,6 +317,14 @@ export default function PricingStaircase({ onBuy, chosen }: { onBuy?: (plan: str
     const options = [stepFour.administrative && "Admin Ai", stepFour.operation && "Operation Ai"].filter(Boolean) as string[];
     setContactInterest({ plan: "Ai Server", options });
   };
+
+  const toggleStepFourOption = (key: "administrative" | "operation") => {
+    const next = { ...stepFour, [key]: !stepFour[key] };
+    setStepFour(next);
+    onOptionsChange?.("Ai Server", [next.administrative && "Admin Ai", next.operation && "Operation Ai"].filter(Boolean) as string[]);
+  };
+
+  const stepFourOptions = [stepFour.administrative && "Admin Ai", stepFour.operation && "Operation Ai"].filter(Boolean) as string[];
 
   return (
     <>
@@ -335,7 +344,7 @@ export default function PricingStaircase({ onBuy, chosen }: { onBuy?: (plan: str
                 <div className="flex h-8 items-center justify-center text-white/80" aria-hidden="true">
                   {SC_IconAiMachine}
                 </div>
-                <SC_ServerPillar selected={stepFour.active} onSelect={selectStepFour} onContact={contactStepFour} />
+                <SC_ServerPillar selected={stepFour.active} onSelect={selectStepFour} onContact={contactStepFour} onBuy={onBuy} options={stepFourOptions} />
               </div>
               <SC_TwinPillar
                 title="Admin Ai"
@@ -346,7 +355,7 @@ export default function PricingStaircase({ onBuy, chosen }: { onBuy?: (plan: str
                 accent="text-yai-blue"
                 enabled={stepFour.active}
                 selected={stepFour.administrative}
-                onToggle={() => setStepFour((current) => ({ ...current, administrative: !current.administrative }))}
+                onToggle={() => toggleStepFourOption("administrative")}
               />
               <SC_TwinPillar
                 title="Operation Ai"
@@ -357,9 +366,18 @@ export default function PricingStaircase({ onBuy, chosen }: { onBuy?: (plan: str
                 accent="text-emerald-700"
                 enabled={stepFour.active}
                 selected={stepFour.operation}
-                onToggle={() => setStepFour((current) => ({ ...current, operation: !current.operation }))}
+                onToggle={() => toggleStepFourOption("operation")}
               />
-              {SC_AFTER.map((s) => <SC_StepCard key={s.step} s={s} mode="contact" onContact={() => setContactInterest({ plan: s.plan, options: [] })} />)}
+              {SC_AFTER.map((s) => (
+                <SC_StepCard
+                  key={s.step}
+                  s={s}
+                  mode={onBuy ? "buy" : "contact"}
+                  onBuy={onBuy}
+                  onContact={() => setContactInterest({ plan: s.plan, options: [] })}
+                  chosen={!!onBuy && chosen === s.plan}
+                />
+              ))}
             </div>
             {/* Phase labels spanning their pillars (towers 124w + 16px gaps · matches Journey ladder) */}
             <div className="flex gap-4 mt-3">
@@ -376,7 +394,7 @@ export default function PricingStaircase({ onBuy, chosen }: { onBuy?: (plan: str
       </div>
 
       <p className="text-sm text-white/80 italic mt-3">
-        Steps 1–3 can be purchased online. For Step 4, select <span className="text-yai-amber font-semibold">Ai Server first</span>, then add Admin Ai or Operation Ai if needed. Steps 4–6 are handled by our team.
+        Cloud · Starter can be paid online by ABA KHQR. Cloud · Growth, Cloud · Enterprise and Steps 4–6 are handled by our team with a manual invoice. For Step 4, select <span className="text-yai-amber font-semibold">Ai Server first</span>, then add Admin Ai or Operation Ai if needed.
       </p>
       <p className="mt-1 text-[11px] leading-snug text-white/55">
         Photos, cut out from the originals: <a href="https://commons.wikimedia.org/wiki/File:Mac_mini_2024_(cropped).jpg" target="_blank" rel="noopener noreferrer" className="underline">Mac mini</a> by Seasider53, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Nvidia_DGX_Spark_oblique_view_dllu.jpg" target="_blank" rel="noopener noreferrer" className="underline">Nvidia Spark</a> by Daniel Lu, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY-SA 4.0</a> · <a href="https://commons.wikimedia.org/w/index.php?curid=165765158" target="_blank" rel="noopener noreferrer" className="underline">Drone</a> by A.BourgeoisP, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Boston_Dynamics_Spot_in_Milan.jpg" target="_blank" rel="noopener noreferrer" className="underline">Robot dog</a> by Saggittarius A, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY-SA 4.0</a>. Face terminal and thermal camera: Ai-made pictures.

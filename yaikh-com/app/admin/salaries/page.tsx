@@ -1,10 +1,12 @@
 import { readSalaryStore } from "@/lib/salary-store";
 import { SalaryEditor } from "@/components/admin/SalaryEditor";
+import { getAdminPageUser } from "@/lib/admin";
 
 // Always re-read the store on each request so admin saves show immediately.
 export const dynamic = "force-dynamic";
 
 export default async function AdminSalariesPage() {
+  if (!getAdminPageUser()) return null;
   const store = await readSalaryStore();
 
   return (
