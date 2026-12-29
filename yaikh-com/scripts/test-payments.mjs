@@ -20,6 +20,17 @@ const UNIQUE = `payment-rules-${Date.now()}`;
 const TEST_EMAIL = `${UNIQUE}@example.test`;
 const TEST_COMPANY = "Payment rules test company";
 const CONFIG_FILES = ["tsconfig.json", "next-env.d.ts"];
+const ADMIN_PAGES = [
+  ["/admin", "Dashboard</h1>"],
+  ["/admin/about", "About Yai"],
+  ["/admin/budget", "Live Budget"],
+  ["/admin/capex", "Capex / Equipment"],
+  ["/admin/events", "Events &amp; Photo Albums"],
+  ["/admin/payments", "ABA PayWay"],
+  ["/admin/plan-inquiries", "Plan inquiries"],
+  ["/admin/salaries", "Salary History"],
+  ["/admin/sales", "Sales / Income"],
+];
 
 let nextProcess;
 let mongo;
@@ -152,19 +163,34 @@ async function checkInvoiceRules() {
 }
 
 async function checkAdminRules() {
-  const noCookie = await expectStatus("/admin/plan-inquiries", {}, 200, "admin list without cookie");
-  assert(noCookie.text.includes("Admin sign in required"), "admin list without cookie: auth message missing");
-  assert(!noCookie.text.includes(TEST_COMPANY) && !noCookie.text.includes(TEST_EMAIL), "admin list without cookie: customer data leaked");
+  const deniedCookies = [
+    [undefined, "without cookie"],
+    ["yai_admin=x", "with an arbitrary cookie"],
+    ["yai_admin=YWRtaW4=.wrong-signature", "with a wrong signature"],
+  ];
+  for (const [cookie, label] of deniedCookies) {
+    for (const [path, marker] of ADMIN_PAGES) {
+      const headers = cookie ? { Cookie: cookie } : undefined;
+      const result = await expectStatus(path, { headers }, 200, `${path} ${label}`);
+      assert(!result.text.includes(marker), `${path} ${label}: page data leaked`);
+      assert(!result.text.includes(TEST_COMPANY) && !result.text.includes(TEST_EMAIL), `${path} ${label}: customer data leaked`);
+    }
+  }
 
   const login = await expectStatus("/api/admin/auth", jsonPost({ user: "", pass: "test-admin-pass" }), 200, "admin login");
   const cookie = cookieFrom(login.response);
   assert(cookie.startsWith("yai_admin="), "admin login: signed cookie missing");
+  for (const [path, marker] of ADMIN_PAGES) {
+    const result = await expectStatus(path, { headers: { Cookie: cookie } }, 200, `${path} with valid cookie`);
+    assert(result.text.includes(marker), `${path} with valid cookie: page marker missing`);
+  }
+
   const withCookie = await expectStatus("/admin/plan-inquiries", { headers: { Cookie: cookie } }, 200, "admin list with valid cookie");
   assert(withCookie.text.includes(TEST_COMPANY), "admin list with valid cookie: saved company missing");
   assert(withCookie.text.includes(TEST_EMAIL), "admin list with valid cookie: saved email missing");
   assert(withCookie.text.includes("Admin Ai, Operation Ai"), "admin list with valid cookie: saved add-ons missing");
   assert(withCookie.text.includes("$17,500"), "admin list with valid cookie: server price missing");
-  console.log("PASS admin list: no customer data without cookie and full list with valid cookie");
+  console.log("PASS admin pages: no page data without a valid signed cookie, all pages show with one");
 }
 
 async function stopNext() {

@@ -1,6 +1,5 @@
 import { getDb } from "@/lib/mongo";
-import { cookies } from "next/headers";
-import { ADMIN_COOKIE_NAME, verifyAdminCookie } from "@/lib/admin";
+import { getAdminPageUser } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -42,15 +41,7 @@ const formatPrice = (inquiry: PlanInquiry) => {
 };
 
 export default async function AdminPlanInquiriesPage() {
-  const adminCookie = cookies().get(ADMIN_COOKIE_NAME);
-  if (!verifyAdminCookie(adminCookie?.value)) {
-    return (
-      <div className="min-h-screen bg-gray-50 p-8 text-yai-navy">
-        <h1 className="text-2xl font-extrabold">Admin sign in required</h1>
-        <p className="mt-2 text-sm text-gray-600">Your session is not authorised to view plan inquiries.</p>
-      </div>
-    );
-  }
+  if (!getAdminPageUser()) return null;
   const inquiries = await (await getDb())
     .collection<PlanInquiry>("plan_interest_requests")
     .find({})

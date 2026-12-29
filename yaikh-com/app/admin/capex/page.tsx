@@ -1,10 +1,12 @@
 import { readExpensesStore } from "@/lib/expenses-store";
 import { ExpensesEditor } from "@/components/admin/ExpensesEditor";
+import { getAdminPageUser } from "@/lib/admin";
 
 // Always re-read the store on each request so admin saves show immediately.
 export const dynamic = "force-dynamic";
 
 export default async function AdminCapexPage() {
+  if (!getAdminPageUser()) return null;
   const store = await readExpensesStore();
   return (
     <div className="p-8">

@@ -1,10 +1,12 @@
 import { readStore } from "@/lib/budget-store";
 import { AdminBudgetEditor } from "@/components/admin/AdminBudgetEditor";
+import { getAdminPageUser } from "@/lib/admin";
 
 // Always re-read the store on each request so admin saves show immediately.
 export const dynamic = "force-dynamic";
 
 export default async function AdminBudgetPage() {
+  if (!getAdminPageUser()) return null;
   const store = await readStore();
 
   return (

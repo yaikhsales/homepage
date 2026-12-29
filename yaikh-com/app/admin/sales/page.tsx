@@ -1,10 +1,12 @@
 import { readSalesStore } from "@/lib/sales-store";
 import { SalesEditor } from "@/components/admin/SalesEditor";
+import { getAdminPageUser } from "@/lib/admin";
 
 // Always re-read the store on each request so admin saves show immediately.
 export const dynamic = "force-dynamic";
 
 export default async function AdminSalesPage() {
+  if (!getAdminPageUser()) return null;
   const store = await readSalesStore();
 
   return (

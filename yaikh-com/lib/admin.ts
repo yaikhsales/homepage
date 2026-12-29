@@ -4,6 +4,7 @@
 
 import "server-only";
 import { createHmac, timingSafeEqual } from "crypto";
+import { cookies } from "next/headers";
 
 export const ADMIN_COOKIE_NAME = "yai_admin";
 export const ADMIN_COOKIE_MAX_AGE = 60 * 60 * 8; // 8 hours
@@ -48,4 +49,9 @@ export function checkAdminCreds(_user: string, pass: string): string | null {
     return "admin";
   }
   return null;
+}
+
+/** Shared server-side gate for every admin page before it reads private data. */
+export function getAdminPageUser(): string | null {
+  return verifyAdminCookie(cookies().get(ADMIN_COOKIE_NAME)?.value);
 }
