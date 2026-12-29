@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { MessageCircle, Video } from "lucide-react";
 import { IconRenderer } from "../components/IconRenderer";
-import { QCCard, QCThemeSwitch, STAGES, useQCTheme } from "../components/YQMSProcessIcon";
+import { QCCard, QCThemeSwitch, STAGES, stageLabel, useQCTheme } from "../components/YQMSProcessIcon";
 import { useTranslation } from "../translate/TranslationContext";
 import GeneralAIAgent from "../general-ag";
 import BotModules from "../chatbot/bot-modules";
@@ -472,7 +472,7 @@ const renderCard = (
           : "gap-0.5"
         : "gap-3";
 
-  // QC Work Space: line picture of the job and the name in three languages (Gamini 2026-12-29)
+  // QC Work Space: line picture of the job and its name and purpose (Gamini 2026-12-29)
   if (isYQMSHubCard && card.action) return <QCCard key={idx} title={card.title} onClick={() => navigate(card.action)} />;
 
   return (
@@ -824,7 +824,6 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
   const { translateModuleTitle, language } = useTranslation();
   const [qcDark, setQcDark] = useQCTheme();
   const isQcHub = moduleId === "yqms" || moduleId === "yqms-workspace";
-  const threeNames = ["en", "km", "zh"].includes(language); // QC Work Space: English, Khmer and Chinese together
   const [selectedBotModule, setSelectedBotModule] = useState(null);
   const [isBotOpen, setIsBotOpen] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState(null);
@@ -1018,7 +1017,7 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
         <h2
           className={`text-white font-bold uppercase tracking-wider drop-shadow-lg ${isGroupedStructure ? "text-xl" : "text-3xl"}`}
         >
-          {moduleId === "yqms-workspace" && threeNames ? <span className="block text-center" data-no-i18n>QC Work Space - កន្លែងធ្វើការ QC - QC 工作区</span> : translateModuleTitle(title)}
+          {translateModuleTitle(title)}
         </h2>
         {isQcHub && <QCThemeSwitch dark={qcDark} onChange={setQcDark} />}
       </div>
@@ -1072,9 +1071,8 @@ const SubMenuView = ({ moduleIdOverride } = {}) => {
                       className={`${isYqmsHub ? "text-[13px] px-1.5 py-1 whitespace-nowrap max-w-full" : isProminentModule ? "text-sm px-4 py-1.5 max-w-[94%]" : "text-sm px-3 py-1 max-w-[94%]"} font-bold text-white uppercase tracking-tight drop-shadow-lg leading-tight ${isYqmsHub && STAGES[group.label] ? "" : theme === "normal" ? "bg-slate-700/80" : "bg-slate-700/60"} backdrop-blur-sm rounded-full border ${isYqmsHub ? "border-white/25" : "border-slate-500/50"} inline-block`}
                       style={isYqmsHub && STAGES[group.label] ? { background: STAGES[group.label].c } : undefined}
                     >
-                      {isYqmsHub && threeNames ? <span data-no-i18n>{group.label}</span> : group.label}
+                      {isYqmsHub && stageLabel(group.label, language) ? <span data-no-i18n>{stageLabel(group.label, language)}</span> : group.label}
                     </h3>
-                    {isYqmsHub && STAGES[group.label] && <span className="qc-stage" data-no-i18n>{STAGES[group.label].names.join(" | ")}</span>}
                   </div>
                   {/* Cards - 2 columns for First Output, 1 column for others - Minimal spacing */}
                   <div

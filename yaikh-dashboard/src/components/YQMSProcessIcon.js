@@ -12,13 +12,13 @@ import "./YQMSProcessIcon.css";
 
 // Colours of the stages as in Gamini's picture: blue, red, purple, green, teal, orange, pink.
 export const STAGES = {
-  "Pre Production": { c: "#2563eb", n: "#7fb0ff", names: ["មុនផលិតកម្ម", "产前"] },
-  Cut: { c: "#dc2f3c", n: "#ff8f97", names: ["កាត់", "裁剪"] },
-  Decoration: { c: "#7c3aed", n: "#bb9bff", names: ["ការតុបតែង", "装饰"] },
-  Sewing: { c: "#12814b", n: "#5fd69b", names: ["ដេរ", "缝制"] },
-  "Finishing & Packing": { c: "#0b7f93", n: "#55d0e2", names: ["បញ្ចប់ និងវេចខ្ចប់", "后整与包装"] },
-  "Final Inspection": { c: "#c56a05", n: "#ffb547", names: ["ការត្រួតពិនិត្យចុងក្រោយ", "最终检验"] },
-  "Reporting & Compliance": { c: "#c02676", n: "#ff8cc2", names: ["របាយការណ៍ និងអនុលោមភាព", "报告与合规"] },
+  "Pre Production": { c: "#2563eb", n: "#7fb0ff" },
+  Cut: { c: "#dc2f3c", n: "#ff8f97" },
+  Decoration: { c: "#7c3aed", n: "#bb9bff" },
+  Sewing: { c: "#12814b", n: "#5fd69b" },
+  "Finishing & Packing": { c: "#0b7f93", n: "#55d0e2" },
+  "Final Inspection": { c: "#c56a05", n: "#ffb547" },
+  "Reporting & Compliance": { c: "#c02676", n: "#ff8cc2" },
 };
 
 const INK = "#22314d", GREEN = "#16a34a", RED = "#e23b3b", GOLD = "#f5a312", KRAFT = "#e0aa6a", KRAFT_D = "#c08443";
@@ -165,7 +165,11 @@ export const QC_LINES = {
   "Supplier Evaluation": "Score every supplier",
 };
 
-/** Khmer and Chinese names, shown on the card with the English one. */
+/** Stage names the site word lists get wrong ("Cut" as "has been cut"). */
+const STAGE_NAMES = { Cut: { vi: "Cắt", tl: "Paggupit", ms: "Pemotongan" } };
+export const stageLabel = (label, language) => STAGE_NAMES[label]?.[language];
+
+/** Khmer and Chinese names (Vietnamese, Filipino and Malay only where the site word lists are wrong). */
 export const QC_NAMES = {
   "QC File": ["ឯកសារ QC", "QC 文件"],
   "Pre Production Meeting": ["កិច្ចប្រជុំមុនផលិតកម្ម", "产前会议"],
@@ -188,7 +192,7 @@ export const QC_NAMES = {
   "Offline Audit": ["សវនកម្មក្រៅខ្សែ", "离线审核"],
   "Packing Inspection": ["ការត្រួតពិនិត្យវេចខ្ចប់", "包装检验"],
   "QA Audit Finishing Packing": ["សវនកម្ម QA បញ្ចប់ និងវេចខ្ចប់", "QA 后整包装审核"],
-  "Fin Check": ["ការពិនិត្យចុងក្រោយ Fincheck", "Fincheck 终检"],
+  "Fin Check": ["ការពិនិត្យចុងក្រោយ Fincheck", "Fincheck 终检", "Fincheck", "Fincheck", "Fincheck"],
   "Pre Final Inspection": ["ការត្រួតពិនិត្យមុនចុងក្រោយ", "终检前检验"],
   "Final Inspection": ["ការត្រួតពិនិត្យចុងក្រោយ", "最终检验"],
   "Buyer Final Inspection": ["ការត្រួតពិនិត្យចុងក្រោយដោយអ្នកទិញ", "客户最终检验"],
@@ -227,18 +231,17 @@ export function QCThemeSwitch({ dark, onChange }) {
   );
 }
 
-/** One card of the QC Work Space: border and picture in the colour of the stage, the name in three languages. */
+/** One card of the QC Work Space: border and picture in the colour of the stage; the name and what the module does,
+ *  only in the language chosen at the top (Gamini 2026-12-29). */
 export function QCCard({ title, onClick }) {
   const { translateModuleTitle, language } = useTranslation();
   const { c, n } = stageOf(title);
-  const [km, zh] = QC_NAMES[title] || [title, ""];
-  const own = ["vi", "tl", "ms"].includes(language); // these readers get their own language first
+  const own = QC_NAMES[title]?.[["km", "zh", "vi", "tl", "ms"].indexOf(language)];
   return (
-    <button type="button" className="qc-card" style={{ "--qc-c": c, "--qc-n": n }} onClick={onClick} title={QC_LINES[title]}>
+    <button type="button" className="qc-card" style={{ "--qc-c": c, "--qc-n": n }} onClick={onClick} data-qctitle={title}>
       <YQMSProcessIcon title={title} wide />
-      {own ? <span className="qc-a">{translateModuleTitle(title)}</span> : <span className="qc-a" lang="km" data-no-i18n>{km}</span>}
-      <span className="qc-b" lang="en" data-no-i18n data-qcname>{title}</span>
-      <span className="qc-z" lang={own ? "km" : "zh"} data-no-i18n>{own ? km : zh}</span>
+      {own ? <span key="own" className="qc-b" data-qcname data-no-i18n>{own}</span> : <span key="site" className="qc-b" data-qcname>{translateModuleTitle(title)}</span>}
+      {QC_LINES[title] && <span className="qc-z">{QC_LINES[title]}</span>}
     </button>
   );
 }
