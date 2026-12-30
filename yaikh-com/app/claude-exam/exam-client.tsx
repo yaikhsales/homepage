@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Award, Globe2, Layers, Lightbulb } from "lucide-react";
 import { CLAUDE_EXAMS as EXAMS } from "@/lib/claude-exams";
-import { TRAINING_USD, type Track } from "@/lib/exam-program";
+import { TRACK_VIDEO, TRAINING_USD, type Track } from "@/lib/exam-program";
 import { useLang } from "../i18n";
 import { PAGES } from "../i18n-pages";
 import { CARD, Lines, Logos, Page, type Line } from "./ui";
@@ -47,17 +47,21 @@ export default function ExamClient() {
 
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         {tracks.map((c) => (
-          <Link key={c.track} href={`/claude-exam/${c.track}`} className="group flex flex-col rounded-3xl border-2 border-yai-amber/60 bg-white/[0.1] p-6 transition hover:border-yai-amber hover:bg-white/[0.15] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:p-8">
+          <div key={c.track} className="group relative flex flex-col rounded-3xl border-2 border-yai-amber/60 bg-white/[0.1] p-6 transition hover:border-yai-amber hover:bg-white/[0.15] sm:p-8">
+            {TRACK_VIDEO[c.track] && (
+              <video controls playsInline preload="none" src={TRACK_VIDEO[c.track]} poster={TRACK_VIDEO[c.track]!.replace(/\.mp4$/, ".jpg")} aria-label={line(c.title)} className="relative z-10 mx-auto mb-7 aspect-[9/16] w-full max-w-[290px] rounded-2xl bg-black object-cover" />
+            )}
             <span className="flex h-12 items-center">{c.icon}</span>
             <h2 className="mt-5 text-[22px] font-bold sm:text-2xl"><Lines of={lines(c.title)} rest="font-serif text-[21px] font-semibold text-white/95 sm:text-[23px]" /></h2>
             <p className="mt-3 text-[21px] font-bold text-yai-amber"><Lines of={c.price} rest="" /></p>
             <p className="mt-2 text-[17px] text-white/85">{line("ex.freeT")}</p>
             <span className="mt-auto pt-6">
-              <span className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-yai-orange px-6 py-2.5 text-[17px] font-bold leading-snug transition group-hover:bg-yai-orange-dark">
+              {/* The link covers the whole card; only the film lies above it. */}
+              <Link href={`/claude-exam/${c.track}`} className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-yai-orange px-6 py-2.5 text-[17px] font-bold leading-snug transition after:absolute after:inset-0 after:rounded-3xl group-hover:bg-yai-orange-dark focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-white">
                 <span><Lines of={lines("ex.see")} rest="" /></span><ArrowRight size={20} aria-hidden="true" className="shrink-0" />
-              </span>
+              </Link>
             </span>
-          </Link>
+          </div>
         ))}
       </div>
       <p className="mt-5"><Link href="/claude-exam/my" className="inline-flex min-h-[44px] items-center text-[17px] font-semibold underline decoration-white/40 underline-offset-4 hover:decoration-white">{line("ex.my")}</Link></p>
