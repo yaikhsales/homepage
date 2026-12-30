@@ -90,6 +90,9 @@ export const materials = (s) => [["Main fabric", s.comp || s.fabric, 1.4, "m"], 
 export const roundCost = (style, round, st) => { const min = lastOps(style).reduce((a, o) => a + o.smv, 0), n = 2, fabric = n * rnd(style.fsn + "sf" + round, 4.2, 6.4), thread = n * 0.35, work = n * min * 3 * st.cpm + 6, post = 18; return { n, fabric, thread, work, post, total: fabric + thread + work + post }; };
 const startOf = (s) => (s.status === "Approved" ? { round: 2, at: 7, done: true, fixed: true } : s.status === "Sampling" ? { round: 1, at: 5, done: false, fixed: true } : { round: 0, at: 0, done: false, fixed: false });
 export const sampleOf = (s, st) => st.samples[s.fsn] || startOf(s);
+/** Where the sample of an order stands when it is opened from the SAM flow; kept as it is once somebody worked on it. */
+export const sampleAt = (fsn, stage) => { const p = ST.samples[fsn]; if (p && !p.auto) return {}; const early = { alloc: 0, request: 1, process: 4, sample: 5 }[stage];
+  return { samples: { ...ST.samples, [fsn]: { auto: true, ...(early !== undefined ? { round: 0, at: early, done: false, fixed: early < 5 ? false : true } : /^q/.test(stage) ? { round: 1, at: 5, done: false, fixed: true } : { round: 2, at: 7, done: true, fixed: true }) } } }; };
 
 // ---- the line: how many people each operation needs for the target ---------------------------------------------------
 // the 20-operation example: 100 garments in 10 minutes, one worker each; operation 5 makes only 20
@@ -119,7 +122,7 @@ export const shareSmall = (ops, line) => {
 export const canShare = (ops, line) => Object.keys(shareSmall(ops, line).share).length > Object.keys(line.share).length;
 
 // ---- the shared state of the four screens ------------------------------------------------------------------------------
-let ST = { style: "YAIAA59", cpm: 0.05, redo: 5, fabricLoss: 0.04, maps: {}, samples: {}, stage: "SCC", fn: "", src: "style", lines: {}, story: -1 };
+let ST = { style: "YAIAA59", open: false, cpm: 0.05, redo: 5, fabricLoss: 0.04, maps: {}, samples: {}, stage: "SCC", fn: "", src: "style", lines: {}, story: -1 };
 const subs = new Set();
 export const flowNow = () => ST;
 export const setFlow = (p) => { ST = { ...ST, ...(typeof p === "function" ? p(ST) : p) }; subs.forEach((f) => f()); };
@@ -149,4 +152,4 @@ export const STORY = [
 ];
 /** A module plays only its own steps and never opens another module. */
 export const storyOf = (path) => STORY.map((_, i) => i).filter((i) => STORY[i][0] === path);
-export const playStory = (i) => setFlow({ ...STORY[i][2](), style: "YAIAA59", story: i });
+export const playStory = (i) => setFlow({ ...STORY[i][2](), style: "YAIAA59", open: true, story: i });

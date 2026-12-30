@@ -41,8 +41,8 @@ export function cePage() {
 
 /* ---------------- data (the screens' own stores) ---------------- */
 export async function loadCe() {
-  const [S, P, M] = await Promise.all([import("../../ce/v2/StdTime"), import("../../ce/v2/Production"), import("../../ce/v2/Machine")]);
-  return { std: S.ceStd(), prod: P.ceProd(), mach: M.ceMachine(), totalSmv: P.ceTotalSmv, balance: P.balance, lineTarget: P.lineTarget, lineAttendance: M.lineAttendance, wName: M.ceWorkerName };
+  const [S, P, M, Q] = await Promise.all([import("../../ce/v2/StdTime"), import("../../ce/v2/Production"), import("../../ce/v2/Machine"), import("../../ce/v2/samStore")]);
+  return { sam: Q.samFacts(), std: S.ceStd(), prod: P.ceProd(), mach: M.ceMachine(), totalSmv: P.ceTotalSmv, balance: P.balance, lineTarget: P.lineTarget, lineAttendance: M.lineAttendance, wName: M.ceWorkerName };
 }
 
 /* line balance exactly as the Line Balancing screen computes it */
@@ -87,6 +87,7 @@ export const A = {
     const n = d.std.cats.slice(1).reduce((a, [k]) => a + (d.std.master[k] || []).length, 0);
     return `⚙️ IE Master Catalog: ${n} items\n\n${rows.join("\n")}\n\nGSD Code Master: ${d.std.gsd.length} codes, ${d.std.gsd.filter((c) => c.verified).length} verified.`;
   },
+  samFlow: (d) => `🔀 SAM flow: ${d.sam.total} orders\n\n${d.sam.stages.map((s, i) => `${i + 1}. ${s.title}: ${s.orders.length}${s.orders.length ? ` (${s.orders.slice(0, 4).map((o) => o.fsn).join(", ")}${s.orders.length > 4 ? ` and ${s.orders.length - 4} more` : ""})` : ""}`).join("\n")}\n\nLate: ${d.sam.late.join(", ") || "none"}.`,
   styles: (d, want) => {
     const xs = d.prod.styles.filter((s) => !want || s.status === want);
     return `👕 ${want ? `Styles in ${want}` : "Product Development styles"}: ${xs.length}\n\n${list(xs.map((s) => { const v = s.versions[s.versions.length - 1]; return `• ${s.fsn} · ${s.buyer} ${s.bsn} · ${s.garment} · ${s.qty.toLocaleString()} pcs · v${v.v} ${v.status} · ${v.ops.length} ops · ${fmt(d.totalSmv(v.ops), 3)} SMV · ${s.status}`; }))}`;
@@ -143,7 +144,7 @@ function factsBlock(d, page) {
   const att = (kind) => (x) => A.attendance(x, page, kind);
   const focus = {
     "standard-time-library": [A.stdSummary, A.pendingAi, A.topSmv, A.staleStudies], settings: [A.master, A.gsdUnverified], "gsd-codes": [A.gsdUnverified, A.master],
-    "product-development": [A.styles, A.drafts], "operation-breakdown": [A.breakdowns], "line-balancing": [(x) => A.balance(x, page), (x) => A.bottleneck(x, page), A.allBalances],
+    "product-development": [A.samFlow, A.styles, A.drafts], "operation-breakdown": [A.breakdowns], "line-balancing": [(x) => A.balance(x, page), (x) => A.bottleneck(x, page), A.allBalances],
     "machine-layout": [A.layout, A.empty, att()], "assign-line": [A.layout, A.empty], attendance: [att(), att("absent"), att("late")],
     "machine-inventory": [A.inventory, A.repair, A.overdue, A.inactive],
   }[page.sub] || [A.stdSummary, A.styles, A.allBalances, A.inventory, A.layout];
@@ -230,13 +231,14 @@ export async function cePaAnswer(message, history = [], uiLang = "en") {
       home: () => [A.stdSummary(d), A.allBalances(d), A.inventory(d)].join("\n\n"), "standard-time-library": () => `${A.stdSummary(d)}\n\n${A.pendingAi(d)}`,
       "operation-video": () => `${A.stdSummary(d)}\n\n${A.topSmv(d)}`, "ai-motion": () => A.gsdUnverified(d), "work-hours": () => A.topSmv(d),
       settings: () => A.master(d), "gsd-codes": () => A.gsdUnverified(d),
-      "product-development": () => (styleOnScreen ? `${A.styles(d).split("\n").find((l) => l.includes(styleOnScreen.fsn))}\n\n${A.drafts(d)}` : `${A.styles(d)}\n\n${A.drafts(d)}`),
+      "product-development": () => (styleOnScreen ? `${A.styles(d).split("\n").find((l) => l.includes(styleOnScreen.fsn))}\n\n${A.drafts(d)}` : `${A.samFlow(d)}\n\n${A.drafts(d)}`),
       "operation-breakdown": () => (bdOnScreen ? A.breakdownOne(d, bdOnScreen) : A.breakdowns(d)), "line-balancing": () => `${A.balance(d, page)}\n\n${A.bottleneck(d, page)}`,
       "machine-layout": () => `${A.layout(d)}\n\n${A.attendance(d, page)}`, "assign-line": () => `${A.layout(d)}\n\n${A.empty(d)}`, attendance: () => A.attendance(d, page),
       "machine-inventory": () => `${A.inventory(d)}\n\n${A.repair(d)}`, "ai-standing": () => A.attendance(d, page), "ai-feeling": () => A.attendance(d, page),
     }[page.sub] || (() => A.stdSummary(d));
     exact = `📍 You are on **${page.page}**${page.section ? ` · ${page.section}` : ""}.\n\n${own()}`;
-  } else if (/bottleneck|slowest station|over takt|above takt|កកស្ទះ|ស្ទះ|瓶颈/.test(t)) exact = A.bottleneck(d, named ? { section: named.id } : lbPage);
+  } else if (/sam flow|quotation (sam|rev)|sales allocation|post.?costing|sam request|លំហូរ sam|sam 流程/i.test(t)) exact = A.samFlow(d);
+  else if (/bottleneck|slowest station|over takt|above takt|កកស្ទះ|ស្ទះ|瓶颈/.test(t)) exact = A.bottleneck(d, named ? { section: named.id } : lbPage);
   else if (/balanc|efficien|takt|តុល្យភាព|ប្រសិទ្ធភាព|平衡|效率/.test(t)) exact = named ? A.balance(d, { section: named.id }) : page.sub === "line-balancing" ? A.balance(d, page) : A.allBalances(d);
   else if (/pending ai|not studied|no smv|without smv|need.*stud/.test(t)) exact = A.pendingAi(d);
   else if (/older than|stale|re-?study|old stud/.test(t)) exact = A.staleStudies(d);

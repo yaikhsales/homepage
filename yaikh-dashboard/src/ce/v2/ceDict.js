@@ -1994,6 +1994,50 @@ One stage costs the most. The factory improves this stage first.|វគ្គម
 This style does not use this stage.|ម៉ូដនេះមិនប្រើវគ្គនេះទេ។|本款不使用此工段。|Mã hàng này không dùng công đoạn này.|Hindi ginagamit ng estilong ito ang yugtong ito.|Gaya ini tidak menggunakan peringkat ini.
 Sewing operations come from the approved operation list of the style.|ប្រតិបត្តិការដេរមកពីបញ្ជីប្រតិបត្តិការដែលបានអនុម័តរបស់ម៉ូដ។|缝制工序来自本款已批准的工序清单。|Công đoạn may lấy từ danh sách công đoạn đã duyệt của mã hàng.|Galing ang mga operasyon ng tahi sa aprobadong listahan ng estilo.|Operasi jahitan datang daripada senarai operasi gaya yang diluluskan.
 The approved operations of each style.|ប្រតិបត្តិការដែលបានអនុម័តនៃម៉ូដនីមួយៗ។|每款已批准的工序。|Các công đoạn đã duyệt của từng mã hàng.|Ang mga aprobadong operasyon ng bawat estilo.|Operasi yang diluluskan bagi setiap gaya.
+SAM flow|លំហូរ SAM|SAM 流程|Luồng SAM|Daloy ng SAM|Aliran SAM
+From the sales allocation to post costing. Click an order to open its page.|ពីការបែងចែកការលក់ ដល់ការគណនាថ្លៃដើមក្រោយផលិត។ ចុចលើការបញ្ជាទិញ ដើម្បីបើកទំព័ររបស់វា។|从销售分配到事后成本核算。点击订单即可打开其页面。|Từ phân bổ bán hàng đến tính giá thành sau sản xuất. Bấm vào một đơn hàng để mở trang của đơn đó.|Mula sa sales allocation hanggang post costing. I-click ang order para buksan ang page nito.|Daripada peruntukan jualan hingga kos selepas pengeluaran. Klik pesanan untuk membuka halamannya.
+Click an order on the board. Its sample rounds open here.|ចុចលើការបញ្ជាទិញមួយនៅលើក្តារ។ ជុំគំរូរបស់វានឹងបើកនៅទីនេះ។|点击看板上的订单，其样衣轮次会在这里打开。|Bấm vào một đơn hàng trên bảng. Các vòng mẫu của đơn sẽ mở ở đây.|I-click ang isang order sa board. Dito magbubukas ang mga sample round nito.|Klik satu pesanan pada papan. Pusingan sampelnya dibuka di sini.
+Find an order|ស្វែងរកការបញ្ជាទិញ|查找订单|Tìm đơn hàng|Maghanap ng order|Cari pesanan
+Choose an order|ជ្រើសរើសការបញ្ជាទិញ|选择订单|Chọn đơn hàng|Pumili ng order|Pilih pesanan
+Move orders|ផ្លាស់ទីការបញ្ជាទិញ|移动订单|Cho đơn chạy|Paandarin ang mga order|Gerakkan pesanan
+Pause|ផ្អាក|暂停|Tạm dừng|I-pause|Jeda
+Waiting|កំពុងរង់ចាំ|等待中|Đang chờ|Naghihintay|Menunggu
+SAM in minutes|SAM គិតជានាទី|SAM（分钟）|SAM tính bằng phút|SAM sa minuto|SAM dalam minit
+Show less|បង្ហាញតិចជាង|收起|Thu gọn|Ipakita ang mas kaunti|Tunjuk kurang
+Sales allocation|ការបែងចែកការលក់|销售分配|Phân bổ bán hàng|Sales allocation|Peruntukan jualan
+SAM requested|បានស្នើសុំ SAM|已申请 SAM|Đã yêu cầu SAM|Hiniling ang SAM|SAM diminta
+SAM in process|កំពុងគណនា SAM|SAM 计算中|Đang tính SAM|Kinakalkula ang SAM|SAM sedang dikira
+Sample testing|សាកល្បងគំរូ|样衣测试|Thử mẫu|Pagsubok ng sample|Ujian sampel
+First quotation SAM|SAM ដេញថ្លៃលើកទី 1|首次报价 SAM|SAM báo giá lần đầu|Unang quotation SAM|SAM sebut harga pertama
+Quotation revision|កែ SAM ដេញថ្លៃលើកទី|报价修订|Sửa báo giá lần|Rebisyon ng quotation|Semakan sebut harga
+Pre-production SAM|SAM មុនផលិតកម្ម|产前 SAM|SAM tiền sản xuất|Pre-production SAM|SAM pra-pengeluaran
+Production revision|កែ SAM ផលិតកម្មលើកទី|生产修订|Sửa SAM sản xuất lần|Rebisyon sa produksyon|Semakan pengeluaran
+Confirmed production SAM|SAM ផលិតកម្មដែលបានបញ្ជាក់|已确认生产 SAM|SAM sản xuất đã xác nhận|Kumpirmadong production SAM|SAM pengeluaran disahkan
+Post-costing SAM|SAM គណនាថ្លៃដើមក្រោយផលិត|事后成本 SAM|SAM giá thành sau sản xuất|Post-costing SAM|SAM kos selepas pengeluaran
+Merchandise gives the order to the factory.|ផ្នែកទំនិញប្រគល់ការបញ្ជាទិញឱ្យរោងចក្រ។|跟单部把订单分配给工厂。|Phòng đơn hàng giao đơn cho nhà máy.|Ibinibigay ng Merchandise ang order sa pabrika.|Merchandise memberi pesanan kepada kilang.
+Merchandise asks IE for the SAM.|ផ្នែកទំនិញស្នើសុំ SAM ពី IE។|跟单部向 IE 申请 SAM。|Phòng đơn hàng yêu cầu IE cung cấp SAM.|Humihingi ng SAM ang Merchandise sa IE.|Merchandise meminta SAM daripada IE.
+IE is calculating the SAM.|IE កំពុងគណនា SAM។|IE 正在计算 SAM。|IE đang tính SAM.|Kinakalkula ng IE ang SAM.|IE sedang mengira SAM.
+The sample is sewn and the time is tested.|គំរូត្រូវបានដេរ ហើយពេលវេលាត្រូវបានសាកល្បង។|缝制样衣并测试工时。|May mẫu và kiểm tra thời gian.|Tinatahi ang sample at sinusubok ang oras.|Sampel dijahit dan masanya diuji.
+The first SAM for the buyer's price.|SAM ដំបូងសម្រាប់តម្លៃជូនអ្នកទិញ។|用于给买家报价的首个 SAM。|SAM đầu tiên để báo giá cho khách hàng.|Ang unang SAM para sa presyo ng buyer.|SAM pertama untuk harga pembeli.
+The buyer asked for a change, so IE gives a new SAM.|អ្នកទិញស្នើសុំការកែប្រែ ដូច្នេះ IE ផ្តល់ SAM ថ្មី។|买家要求修改，因此 IE 给出新的 SAM。|Khách hàng yêu cầu thay đổi nên IE đưa ra SAM mới.|Humiling ng pagbabago ang buyer kaya nagbigay ang IE ng bagong SAM.|Pembeli meminta perubahan, jadi IE memberi SAM baharu.
+The SMV is released to production.|SMV ត្រូវបានបញ្ចេញទៅផលិតកម្ម។|SMV 已发放给生产。|SMV được phát hành cho sản xuất.|Inilabas na ang SMV sa produksyon.|SMV dikeluarkan kepada pengeluaran.
+The SAM is corrected after the line has started.|SAM ត្រូវបានកែតម្រូវ ក្រោយខ្សែផលិតចាប់ផ្តើម។|产线开始后修正 SAM。|SAM được chỉnh sau khi chuyền bắt đầu.|Itinatama ang SAM matapos magsimula ang linya.|SAM dibetulkan selepas barisan bermula.
+The SAM is corrected a second time.|SAM ត្រូវបានកែតម្រូវលើកទីពីរ។|SAM 第二次修正。|SAM được chỉnh lần thứ hai.|Itinama ang SAM sa ikalawang pagkakataon.|SAM dibetulkan kali kedua.
+The final SAM of the line.|SAM ចុងក្រោយរបស់ខ្សែផលិត។|产线的最终 SAM。|SAM cuối cùng của chuyền.|Ang huling SAM ng linya.|SAM muktamad barisan.
+The real minutes are compared with the quotation.|នាទីជាក់ស្តែងត្រូវបានប្រៀបធៀបជាមួយការដេញថ្លៃ។|将实际工时与报价对比。|So sánh số phút thực tế với báo giá.|Ikinukumpara ang aktuwal na minuto sa quotation.|Minit sebenar dibandingkan dengan sebut harga.
+Ask IE for the SAM|ស្នើសុំ SAM ពី IE|向 IE 申请 SAM|Yêu cầu IE cung cấp SAM|Humingi ng SAM sa IE|Minta SAM daripada IE
+Start the SAM|ចាប់ផ្តើមគណនា SAM|开始计算 SAM|Bắt đầu tính SAM|Simulan ang SAM|Mula mengira SAM
+Send to sample testing|បញ្ជូនទៅសាកល្បងគំរូ|送去样衣测试|Chuyển sang thử mẫu|Ipadala sa pagsubok ng sample|Hantar ke ujian sampel
+Give the first quotation SAM|ផ្តល់ SAM ដេញថ្លៃលើកទី 1|给出首次报价 SAM|Đưa ra SAM báo giá lần đầu|Ibigay ang unang quotation SAM|Beri SAM sebut harga pertama
+Buyer asks for a revision|អ្នកទិញស្នើសុំកែប្រែ|买家要求修订|Khách hàng yêu cầu sửa|Humihiling ng rebisyon ang buyer|Pembeli meminta semakan
+Release SMV to production|បញ្ចេញ SMV ទៅផលិតកម្ម|向生产发放 SMV|Phát hành SMV cho sản xuất|Ilabas ang SMV sa produksyon|Keluarkan SMV kepada pengeluaran
+Revise the production SAM|កែ SAM ផលិតកម្ម|修订生产 SAM|Sửa SAM sản xuất|I-rebisa ang production SAM|Semak SAM pengeluaran
+Confirm production SAM|បញ្ជាក់ SAM ផលិតកម្ម|确认生产 SAM|Xác nhận SAM sản xuất|Kumpirmahin ang production SAM|Sahkan SAM pengeluaran
+Go to post costing|ទៅការគណនាថ្លៃដើមក្រោយផលិត|进入事后成本核算|Chuyển sang giá thành sau sản xuất|Pumunta sa post costing|Pergi ke kos selepas pengeluaran
+Close the order|បិទទំព័រការបញ្ជាទិញ|关闭订单页面|Đóng trang đơn hàng|Isara ang page ng order|Tutup halaman pesanan
+Not needed|មិនចាំបាច់|不需要|Không cần|Hindi kailangan|Tidak perlu
+Not yet|មិនទាន់ដល់|尚未|Chưa tới|Hindi pa|Belum
+First quotation|ការដេញថ្លៃលើកទី 1|首次报价|Báo giá lần đầu|Unang quotation|Sebut harga pertama
 `;
 
 // lower-cased English → [km, zh, vi, tl, ms]

@@ -9,6 +9,8 @@ import { h, Shell, Card, Btn, Input, Select, Chip, fmt, useToast } from "./kit";
 import { useLang } from "./opKit";
 import { nameIn } from "./opStore";
 import { Sketch } from "../sketches";
+import { SamBoard, SamOrder } from "./SamBoard";
+
 import { STAGES, stageOf, functions, usedOf, analyse, costOf, SAMPLE_STEPS, ROUNDS, DOCS, COMMENTS, measures, materials, roundCost, sampleOf, setSample, useFlow, setFlow, flowNow, flip, lineOps, lineKey, lineOf, setLine, solve, addAtSlowest, fillAll, shareSmall, canShare, STORY, storyOf, playStory } from "./flowStore";
 
 const CE = "/dashboard/ce/";
@@ -19,13 +21,13 @@ const pick = (styles, x) => styles.find((s) => s.fsn === x.style) || styles[0];
 const Raw = ({ children, className }) => h("span", { ...raw, className }, children);
 
 // ---- the bar on top of a module: the style and the module's own story. No other module shows here (Gamini, 2026-12-30) ----
-export const FlowHead = ({ path, styles }) => {
+export const FlowHead = ({ path, styles, closed }) => {
   const x = useFlow(), s = pick(styles, x);
   useEffect(() => () => { if (flowNow().story >= 0) setFlow({ story: -1 }); }, []);
   return h("div", { className: "mb-3" },
     h("div", { className: "mb-2 flex flex-wrap items-center gap-2" },
-      h("label", { className: "flex items-center gap-2 text-[12.5px] font-semibold text-gray-600" }, h("span", null, "Style"), h(Select, { value: s.fsn, onChange: (v) => setFlow({ style: v }), options: styles.map((t) => ({ value: t.fsn, label: t.fsn + " · " + t.garment })) })),
-      h("span", { ...raw, className: "text-[12px] text-gray-500" }, s.buyer + " · " + Number(s.qty).toLocaleString() + " pcs"),
+      h("label", { className: "flex items-center gap-2 text-[12.5px] font-semibold text-gray-600" }, h("span", null, "Style"), h(Select, { value: closed ? "" : s.fsn, onChange: (v) => v && setFlow({ style: v, open: true }), options: [...(closed ? [{ value: "", label: "Choose an order" }] : []), ...styles.map((t) => ({ value: t.fsn, label: t.fsn + " · " + t.garment }))] })),
+      !closed && h("span", { ...raw, className: "text-[12px] text-gray-500" }, s.buyer + " · " + Number(s.qty).toLocaleString() + " pcs"),
       h("button", { type: "button", "data-story": "play", onClick: () => playStory(storyOf(path)[0]), className: "ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[#0b0f19] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-black" }, h(Play, { size: 14 }), h("span", null, "Play the story"))),
     h(StoryBar, { path }));
 };
@@ -52,13 +54,13 @@ export const TABS = {
   ob: [["operation-breakdown", "Stages and functions"], ["operation-breakdown/list", "Operations by style"]],
   lb: [["line-balancing", "People for the target"], ["line-balancing/day", "Whole day balance"]],
 };
-const Page = ({ km, title, tabs, styles, children }) => h(Shell, { km, title, wide: true }, h(FlowHead, { path: tabs[0][0], styles }), h(FlowTabs, { now: tabs[0][0], tabs }), children, flowNow().story >= 0 && h("div", { "aria-hidden": true, className: "h-40" }));
+const Page = ({ km, title, tabs, styles, top, closed, children }) => h(Shell, { km, title, wide: true }, top, h(FlowHead, { path: tabs[0][0], styles, closed }), h(FlowTabs, { now: tabs[0][0], tabs }), children, flowNow().story >= 0 && h("div", { "aria-hidden": true, className: "h-40" }));
 
 // ==== 1 · PRODUCT DEVELOPMENT — sample rounds ================================================================================
-export const SampleFlow = ({ styles }) => {
+export const SampleFlow = ({ styles, sam }) => {
   const x = useFlow(), s = pick(styles, x), p = sampleOf(s, x), [view, setView] = useState(null);
   useEffect(() => { setView(null); }, [s.fsn, p.round, p.at, p.done]);
-  const round = view ? view.round : p.round, at = view ? view.at : p.at, step = SAMPLE_STEPS[at], past = !!view, put = (n) => setSample(s.fsn, { ...p, ...n });
+  const round = view ? view.round : p.round, at = view ? view.at : p.at, step = SAMPLE_STEPS[at], past = !!view, put = (n) => setSample(s.fsn, { ...p, auto: false, ...n });
   const comments = COMMENTS(s.garment), M = measures(s, round, round < p.round || p.fixed || (past && round === p.round && at < p.at)), bad = M.filter((m) => !m.ok);
   const reached = (i) => round < p.round || p.done || i <= p.at;
   const costs = ROUNDS.map((_, i) => roundCost(s, i, x)), spent = costs.slice(0, p.round + 1).reduce((a, c) => a + c.total, 0);
@@ -81,7 +83,8 @@ export const SampleFlow = ({ styles }) => {
     if (step.k === "send") return h("div", null, ["Sample with its label", "Measurement report", "Material list"].map((d) => h("div", { key: d, className: "flex items-center gap-2 border-b border-gray-100 py-2 text-[13px]" }, h(Check, { size: 15, className: "text-emerald-600" }), h("span", null, d))));
     return h("div", null, row("Samples to make", h("b", raw, costs[round].n)), row("Main fabric", h("b", raw, fmt(costs[round].n * 1.4, 1) + " m")), row("Fabric", h("span", null, s.fabric), h("span", raw, " · " + s.comp)));
   };
-  return h(Page, { km: "ការអភិវឌ្ឍផលិតផល", title: "Product Development", tabs: TABS.pd, styles },
+  return h(Page, { km: "ការអភិវឌ្ឍផលិតផល", title: "Product Development", tabs: TABS.pd, styles, closed: !x.open, top: h(Fragment, null, h(SamBoard, sam), x.open && h("div", { id: "sam-order" }, h(SamOrder, { ...sam, fsn: s.fsn }))) },
+    !x.open ? h("p", { className: "rounded-xl border border-dashed border-gray-300 bg-white px-4 py-8 text-center text-[14.5px] text-gray-700" }, "Click an order on the board. Its sample rounds open here.") : h("div", { "data-show": x.story >= 0 || undefined },
     h("div", { className: "mb-3 flex flex-wrap items-center gap-2" }, ROUNDS.map((r, i) => { const done = i < p.round || (p.done && i === p.round), now = i === p.round && !p.done, off = i > p.round, sel = i === round;
       return h("button", { key: r, type: "button", disabled: off, "data-round": i + 1, onClick: () => setView(i === p.round ? null : { round: i, at: 7 }), className: cx("flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12.5px] font-semibold", sel ? "border-gray-900 bg-gray-900 text-white" : done ? "border-emerald-300 bg-emerald-50 text-emerald-800" : now ? "border-amber-300 bg-amber-50 text-amber-800" : "border-dashed border-gray-300 text-gray-400") },
         done ? h(Check, { size: 14 }) : h(Raw, null, i + 1), h("span", null, r)); }), p.done && h(Chip, { tone: "green" }, "Sample approved")),
@@ -99,7 +102,7 @@ export const SampleFlow = ({ styles }) => {
         ROUNDS.map((r, i) => { const off = i > p.round, c = costs[i]; return h("div", { key: r, className: cx("border-b border-gray-100 py-2", off && "opacity-40") }, h("div", { className: "flex items-baseline justify-between gap-2 text-[13px]" }, h("span", { className: "font-bold text-gray-900" }, r), h("b", { ...raw, className: "tabular-nums" }, off ? "–" : usd(c.total, 2))),
           h("div", { className: "text-[12px] text-gray-600" }, off ? "Only if the buyer asks" : i < p.round || p.done ? (p.done && i === p.round ? comments[2] : comments[i]) : "In progress")); }),
         h("div", { className: "mt-2 grid grid-cols-2 gap-x-4 text-[12.5px] text-gray-600" }, [["Fabric", "fabric"], ["Thread", "thread"], ["Sample work", "work"], ["Courier", "post"]].map(([l, k]) => h("div", { key: k, className: "flex justify-between py-0.5" }, h("span", null, l), h("span", { ...raw, className: "tabular-nums" }, usd(costs.slice(0, p.round + 1).reduce((a, c) => a + c[k], 0), 2))))),
-        h("div", { className: "mt-2 flex items-baseline justify-between border-t border-gray-200 pt-2 text-[14px] font-extrabold" }, h("span", null, "Spent on samples"), h("span", { ...raw, className: "tabular-nums" }, usd(spent, 2))))));
+        h("div", { className: "mt-2 flex items-baseline justify-between border-t border-gray-200 pt-2 text-[14px] font-extrabold" }, h("span", null, "Spent on samples"), h("span", { ...raw, className: "tabular-nums" }, usd(spent, 2)))))));
 };
 
 // ==== 2 · GARMENT ANALYSIS — ten stages in money ================================================================================

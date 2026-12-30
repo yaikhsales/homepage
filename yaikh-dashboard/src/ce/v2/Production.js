@@ -16,6 +16,7 @@ import { SheetHead, OpsTable, PickOps, sheetOf } from "./OpSheet";
 import { useLang, Pill, PickFilter, SearchBox, Reset, RowMenu, Tool, useView, YmTable, YmHead, OutBtns} from "./opKit";
 import { SampleFlow, StageSteps, TargetLine, FlowTabs, TABS, flowSummary, lineFacts } from "./Flow";
 import { flowNow, useFlow } from "./flowStore";
+import { samSummary, released, quoted, at as stageAt } from "./samStore";
 import { put as putLayout, get as getLayout, lineFromPlan, sendPlan } from "./machineStore";
 
 const CE = "/dashboard/ce";
@@ -62,6 +63,21 @@ function mkBreakdown(s, ver) { return { id: "OB-" + s.fsn + "-V" + ver.v, style:
 const totalSmv = (ops) => ops.reduce((a, o) => a + o.smv, 0);
 const STATUS_TONE = { Approved: "green", Sampling: "amber", Development: "blue", Draft: "gray", Superseded: "gray" };
 
+// ---- the orders of the SAM flow (samStore.js) as styles: one is made when the board needs it and joins the store when it is opened ----
+const MADE = new Map(); let MODEL = null;
+const madeStyle = (o) => { if (!MODEL) MODEL = seedStyles(); const m = MODEL.find((s) => s.garment === o.garment) || { ...MODEL[1], garment: o.garment }, no = o.fsn.slice(-2), away = 14 - stageAt(o.stage);
+  return { ...m, id: o.fsn, fsn: o.fsn, inv: "", buyer: BUYERS[o.b], bsn: ["BS", "BO", "CB", "NT"][o.b] + "-27" + no, po: "PO-2026-" + String(300 + o.b * 100 + Number(no)).padStart(4, "0"), qty: o.qty, colors: 2 + (Number(no) % 4), prdDate: daysAgo(-(away * 6 + 5)), planDate: daysAgo(-(away * 6 + 3)), created: daysAgo(40 - away * 2),
+    ops: (OPSETS[o.garment] || OPSETS["T-Shirt"]).map((c, k) => opRow(c, k, o.fsn + "s")), versions: [] }; };
+const stateOf = (o) => (released(o.stage) ? "Approved" : quoted(o.stage) || o.stage === "sample" ? "Sampling" : "Development");
+const withState = (s, state, i) => { const ops = s.ops || (s.versions[s.versions.length - 1] || { ops: [] }).ops, ok = state === "Approved", rest = { ...s }; delete rest.ops; if (!s.ops) return { ...s, status: state, versions: s.versions.map((v, k) => (k === s.versions.length - 1 ? { ...v, status: ok ? "Approved" : v.status } : v)) };
+  return { ...rest, status: state, versions: ok ? [{ v: 1, by: IE_TEAM[i % 4], date: daysAgo(12), status: "Superseded", ops: ops.slice(0, -1) }, { v: 2, by: IE_TEAM[(i + 1) % 4], date: daysAgo(5), status: "Approved", ops }] : [{ v: 1, by: IE_TEAM[i % 4], date: daysAgo(3), status: "Draft", ops }] }; };
+const styleOfOrder = (o) => { const has = getStore().styles.find((s) => s.fsn === o.fsn); if (has) return has; if (!MADE.has(o.fsn)) MADE.set(o.fsn, madeStyle(o)); return MADE.get(o.fsn); };
+/** Opening an order puts its style in the four modules; a released SMV approves its operations. onlyKnown: just keep a style in step. */
+const openOrder = (o, onlyKnown) => { const has = getStore().styles.find((s) => s.fsn === o.fsn), state = stateOf(o); if (!has && onlyKnown === true) return; if (has && (has.status === state || has.status === "Approved")) return;
+  setStore((x) => { const s = has ? withState(has, state) : { ...withState(styleOfOrder(o), state, Number(o.fsn.slice(-2))), inv: nextInv(x.styles) }, ok = state === "Approved" && !x.breakdowns.some((b) => b.style === s.fsn);
+    return { ...x, styles: has ? x.styles.map((y) => (y.fsn === s.fsn ? s : y)) : [...x.styles, s], breakdowns: ok ? [...x.breakdowns, mkBreakdown(s, s.versions[s.versions.length - 1])] : x.breakdowns }; }); };
+const SAM = { styleOf: styleOfOrder, onOpen: openOrder, minutes: (s) => totalSmv(s.ops || (s.versions[s.versions.length - 1] || { ops: [] }).ops) };
+
 // ===================================================================================================
 // PRODUCT DEVELOPMENT
 // Operation Master: step 1, where the Operation List takes its operations from (/product-development/operation-master)
@@ -75,7 +91,7 @@ const MasterPage = () => {
     box && box.kind === "time" && h(StudyForm, { row: box.row, onClose: close, onSave: (s) => { setRows((rs) => rs.map((r) => (r.id === box.row.id ? { ...r, ...s, date: today(), ai: false } : r))); close(); toast("Measurement saved — previous study archived (demo)"); } }));
 };
 // the first view of each module is one style's way through all four (Flow.js); the detailed screens are the other tabs
-const FlowPage = ({ view, page }) => { const st = useStore(); useFlow(); usePaPageContext({ page, summary: flowSummary(st.styles), ...(view === TargetLine ? { line: lineFacts(st.styles) } : {}) }); return h(view, { styles: st.styles }); };
+const FlowPage = ({ view, page }) => { const st = useStore(); useFlow(); usePaPageContext({ page, summary: flowSummary(st.styles) + (view === SampleFlow ? ". " + samSummary() : ""), ...(view === TargetLine ? { line: lineFacts(st.styles) } : {}) }); return h(view, { styles: st.styles, ...(view === SampleFlow ? { sam: SAM } : {}) }); };
 export const ProductDevelopment = () => { const { id } = useParams(); return !id ? h(FlowPage, { view: SampleFlow, page: "Product Development" }) : id === "operation-master" ? h(MasterPage) : id === "operation-list" ? h(StyleList) : h(StyleDetail, { id }); };
 
 const lastOps = (s) => (s.versions[s.versions.length - 1] || { ops: [] }).ops;
