@@ -27,19 +27,19 @@ const SK = {
   /* ---- classic CE screens ---- */
   async std(lang) {
     const d = await loadCe(); const s = d.std.lib.filter((r) => r.smv != null);
-    return { text: `📚 **${T(lang, "std", { n: d.std.lib.length, s: s.length, p: d.std.lib.length - s.length, avg: f(s.reduce((a, r) => a + r.smv, 0) / Math.max(1, s.length), 3) })}**\n${bodyOf(A.stdSummary(d))}`, fn: "Standard Time Library", path: "/ce/standard-time-library" };
+    return { text: `📚 **${T(lang, "std", { n: d.std.lib.length, s: s.length, p: d.std.lib.length - s.length, avg: f(s.reduce((a, r) => a + r.smv, 0) / Math.max(1, s.length), 3) })}**\n${bodyOf(A.stdSummary(d))}`, fn: "Operation Library", path: "/ce/standard-time-library" };
   },
   async pending(lang) {
     const d = await loadCe();
-    return { text: `⏳ **${T(lang, "pending", { n: d.std.lib.filter((r) => r.smv == null).length, all: d.std.lib.length })}**\n${bodyOf(A.pendingAi(d))}`, fn: "Standard Time Library", path: "/ce/standard-time-library" };
+    return { text: `⏳ **${T(lang, "pending", { n: d.std.lib.filter((r) => r.smv == null).length, all: d.std.lib.length })}**\n${bodyOf(A.pendingAi(d))}`, fn: "Operation Library", path: "/ce/standard-time-library" };
   },
   async topSmv(lang) {
     const d = await loadCe(); const s = d.std.lib.filter((r) => r.smv != null);
-    return { text: `⏱ **${T(lang, "topSmv", { n: s.length, avg: f(s.reduce((a, r) => a + r.smv, 0) / Math.max(1, s.length), 3) })}**\n${bodyOf(A.topSmv(d)).split("\n").filter((l) => l.startsWith("•")).join("\n")}`, fn: "Standard Time Library", path: "/ce/standard-time-library" };
+    return { text: `⏱ **${T(lang, "topSmv", { n: s.length, avg: f(s.reduce((a, r) => a + r.smv, 0) / Math.max(1, s.length), 3) })}**\n${bodyOf(A.topSmv(d)).split("\n").filter((l) => l.startsWith("•")).join("\n")}`, fn: "Operation Library", path: "/ce/standard-time-library" };
   },
   async stale(lang) {
     const d = await loadCe();
-    return { text: `📅 **${T(lang, "stale", { n: d.std.lib.filter((r) => r.date && ago(r.date) > 30).length })}**\n${bodyOf(A.staleStudies(d)).split("\n").filter((l) => l.startsWith("•")).join("\n")}`, fn: "Standard Time Library", path: "/ce/standard-time-library" };
+    return { text: `📅 **${T(lang, "stale", { n: d.std.lib.filter((r) => r.date && ago(r.date) > 30).length })}**\n${bodyOf(A.staleStudies(d)).split("\n").filter((l) => l.startsWith("•")).join("\n")}`, fn: "Operation Library", path: "/ce/standard-time-library" };
   },
   async gsd(lang) {
     const d = await loadCe();

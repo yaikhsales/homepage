@@ -1,4 +1,4 @@
-// CE v2 · the operation records (Operation Master) shared by the Standard Time Library, Product Development, Operation
+// CE v2 · the operation records (Operation Master) shared by the Operation Library, Product Development, Operation
 // Breakdown, Garment Analysis and the CE PA: an operation is written once here — names, area, department, grade, fabric,
 // machine, times — and every other screen looks it up by its code. Laid out after the factory's real Operation Master
 // (Gamini, 2026-12-30). Training demo: TEST FACTORY CO LTD, every code, name and time is made up; kept in this tab only.
@@ -40,7 +40,7 @@ const full = (o) => { // the master's own fields on top of a library row
   return { ...o, dept, area, km: o.km || w[0] || "", zh: o.zh || w[1] || "", cat: o.cat || catOf(o.op, dept), stdCode: STD_REF[o.code] || "", fabric: o.hand ? TBD : FABRICS[FAB_OF[o.garment] || 0], grade: sew || /^OP-/.test(o.code) ? gradeBySec(secOf(o)) : "" };
 };
 const seedLib = () => [
-  ...WH_OPS.map(([code, op, mc, garment, part, smv, n]) => ({ code, op, mc, machine: mc === "SNLS" ? "Single Needle Lockstitch (SNLS)" : "Cylinder-bed Coverstitch (Kingtex)", garment, part, smv, wh: n, src: "Standard Time Library (from AI Motion study)" })),
+  ...WH_OPS.map(([code, op, mc, garment, part, smv, n]) => ({ code, op, mc, machine: mc === "SNLS" ? "Single Needle Lockstitch (SNLS)" : "Cylinder-bed Coverstitch (Kingtex)", garment, part, smv, wh: n, src: "Operation Library (from AI Motion study)" })),
   ...PENDING.map(([code, op, mc, garment, part]) => ({ code, op, mc, machine: (MACHINES.find((m) => m.code === mc) || {}).name, garment, part, smv: null })),
   ...ST_OPS.slice().reverse(),
   ...HAND_OPS,

@@ -1,5 +1,5 @@
-// CE v2 · Multi Motion Analysis as towers that turn like the picker of an iPhone (Gamini, 2026-12-30): department → style →
-// operation, each operation named in Khmer, English and Chinese, and one picture of its time beside them: the IE standard,
+// CE v2 · Operation Library as towers that turn like the picker of an iPhone (Gamini, 2026-12-30): department → category →
+// style → operation, each operation named in Khmer, English and Chinese, and one picture of its time beside them: the IE standard,
 // the AI analysis and the difference. Every number comes from the operation's own record (opStore).
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Warehouse, Scissors, Flower2, Stamp, Spool, WashingMachine, Sparkles, Package, BadgeCheck, LayoutGrid, Play, Zap, Timer, Pencil, Trash2, Film } from "lucide-react";
@@ -26,7 +26,7 @@ export const StyleIcon = ({ g, size = 30, color = "#334155" }) => h("svg", { wid
 
 // ---- the turning tower -----------------------------------------------------------------------------------------
 /** items: [{ k, ... }]; the item in the middle is the chosen one. Turn it with a finger, the wheel, a drag or the arrow keys. */
-export const Tower = ({ name, title, items, value, onChange, itemH, height, render, empty }) => {
+export const Tower = ({ name, title, items, value, onChange, itemH, height, render, empty, tight }) => {
   const box = useRef(null), timer = useRef(0), raf = useRef(0), held = useRef(false), drag = useRef(null), slid = useRef(false), was = useRef("");
   const at = Math.max(0, items.findIndex((x) => x.k === value)), pad = (height - itemH) / 2, keys = items.map((x) => x.k).join("|");
   const now = useRef(); now.current = { items, value, onChange };
@@ -45,13 +45,13 @@ export const Tower = ({ name, title, items, value, onChange, itemH, height, rend
     if (!d.moved) { d.moved = true; held.current = true; box.current.style.scrollSnapType = "none"; try { box.current.setPointerCapture(e.pointerId); } catch (x) { /* old browsers */ } } box.current.scrollTop = d.top - dy; };
   const up = () => { const d = drag.current; drag.current = null; if (!d || !d.moved) return; slid.current = true; held.current = false; /* the click that ends a drag chooses nothing */ const el = box.current; el.scrollTo({ top: Math.round(el.scrollTop / itemH) * itemH, behavior: "smooth" }); setTimeout(() => { slid.current = false; }, 0); setTimeout(() => { el.style.scrollSnapType = "y mandatory"; }, 380); later(); };
   return h("section", { "data-tower": name, className: "flex min-w-0 flex-col rounded-2xl border border-gray-200 bg-white shadow-sm" },
-    h("div", { className: "flex items-baseline justify-between px-4 pt-3 pb-1" }, h("h3", { className: "text-[13px] font-bold text-gray-900" }, title), h("span", { "data-no-i18n": true, className: "text-[11.5px] tabular-nums text-gray-400" }, items.length ? at + 1 + " / " + items.length : "0")),
+    h("div", { className: "flex items-baseline justify-between gap-1 pt-3 pb-1 " + (tight ? "px-2.5" : "px-4") }, h("h3", { className: (tight ? "text-[12px]" : "text-[13px]") + " font-bold text-gray-900" }, title), !tight && h("span", { "data-no-i18n": true, className: "text-[11.5px] tabular-nums text-gray-400" }, items.length ? at + 1 + " / " + items.length : "0")),
     h("div", { className: "relative overflow-hidden rounded-b-2xl", style: { height } },
-      items.length > 0 && h("div", { "aria-hidden": true, className: "pointer-events-none absolute inset-x-2 rounded-xl bg-blue-50 ring-1 ring-blue-200", style: { top: pad, height: itemH } }),
+      items.length > 0 && h("div", { "aria-hidden": true, className: "pointer-events-none absolute rounded-xl " + (tight ? "inset-x-1" : "inset-x-2") + " bg-blue-50 ring-1 ring-blue-200", style: { top: pad, height: itemH } }),
       items.length ? h("div", { ref: box, role: "listbox", tabIndex: 0, "aria-label": title, "aria-activedescendant": "tw-" + name + "-" + at, onKeyDown: key, onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up, onTouchStart: hold(true), onTouchEnd: hold(false), onTouchCancel: hold(false),
         onScroll: () => { cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(paint); later(); },
         className: "yai-tower absolute inset-0 cursor-grab select-none overflow-y-auto rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-blue-400 active:cursor-grabbing", style: { paddingTop: pad, paddingBottom: pad, scrollSnapType: "y mandatory", scrollBehavior: "auto", scrollbarWidth: "none" } },
-        items.map((x, i) => h("div", { key: x.k, id: "tw-" + name + "-" + i, role: "option", "aria-selected": i === at, "data-item": x.k || "all", onClick: () => { if (!slid.current) onChange(x.k); slid.current = false; }, className: "flex items-center px-4", style: { height: itemH, scrollSnapAlign: "center", willChange: "transform" } }, render(x, i === at))))
+        items.map((x, i) => h("div", { key: x.k, id: "tw-" + name + "-" + i, role: "option", "aria-selected": i === at, "data-item": x.k || "all", onClick: () => { if (!slid.current) onChange(x.k); slid.current = false; }, className: "flex items-center " + (tight ? "px-1.5" : "px-4"), style: { height: itemH, scrollSnapAlign: "center", willChange: "transform" } }, render(x, i === at))))
         : h("div", { className: "flex h-full items-center justify-center px-6 text-center text-[12.5px] text-gray-500" }, empty)));
 };
 
@@ -68,16 +68,23 @@ export const inOrder = (rows) => { const o = (r) => DEPTS.indexOf(r.dept) * 100 
 export const forStyle = (r, g) => !g || !r.garment || r.garment === g;
 export const stylesOf = (rows) => [...STYLES.filter((g) => rows.some((r) => r.garment === g)), ...new Set(rows.map((r) => r.garment).filter((g) => g && !STYLES.includes(g)))];
 
-export const Towers = ({ rows, styles, dept, setDept, style, setStyle, op, setOp, small }) => {
-  const depts = useMemo(() => ["", ...DEPTS].map((d) => ({ k: d, n: rows.filter((r) => (!d || r.dept === d) && forStyle(r, style)).length })), [rows, style]);
-  const gs = useMemo(() => ["", ...styles].map((g) => ({ k: g, n: rows.filter((r) => (!dept || r.dept === dept) && forStyle(r, g)).length })), [rows, styles, dept]);
-  const ops = useMemo(() => rows.filter((r) => (!dept || r.dept === dept) && forStyle(r, style)).map((r) => ({ k: r.id, r })), [rows, dept, style]);
-  const H = small ? 208 : 556;
-  return h("div", { className: "grid gap-3", style: { gridTemplateColumns: small ? "minmax(0,1fr) minmax(0,1fr)" : "minmax(0,0.78fr) minmax(0,0.64fr) minmax(0,1.3fr)" } },
+export const Towers = ({ rows, cats, styles, dept, setDept, cat, setCat, style, setStyle, op, setOp, size }) => {
+  const is = (d, c, g) => (r) => (!d || r.dept === d) && (!c || r.cat === c) && forStyle(r, g);
+  const depts = useMemo(() => ["", ...DEPTS].map((d) => ({ k: d, n: rows.filter(is(d, "", style)).length })), [rows, style]);
+  const kinds = useMemo(() => ["", ...cats].map((c) => ({ k: c, n: rows.filter(is(dept, c, style)).length })), [rows, cats, dept, style]);
+  const gs = useMemo(() => ["", ...styles].map((g) => ({ k: g, n: rows.filter(is(dept, cat, g)).length })), [rows, styles, dept, cat]);
+  const ops = useMemo(() => rows.filter(is(dept, cat, style)).map((r) => ({ k: r.id, r })), [rows, dept, cat, style]);
+  const full = size === "full", phone = size === "phone", H = full ? 556 : 208;
+  // on a phone the picture stands above the word, so three towers fit side by side
+  const item = (x, on, pic, word) => h("div", { className: "flex w-full min-w-0 items-center " + (phone ? "flex-col justify-center gap-0.5 text-center" : "gap-2.5") + (x.n ? "" : " opacity-50") }, pic,
+    h("span", { className: "min-w-0 leading-tight " + (phone ? "text-[11.5px] " : full ? "text-[14px] " : "text-[13px] ") + (on ? "font-bold text-gray-900" : "font-medium text-gray-700") }, word), !phone && h(Count, { n: x.n }));
+  const four = "minmax(0,0.86fr) minmax(0,0.8fr) minmax(0,0.66fr) minmax(0,1.32fr)";
+  return h("div", { className: "grid " + (phone ? "gap-2" : "gap-3"), style: { gridTemplateColumns: full ? four : "repeat(3, minmax(0,1fr))" } },
     h("style", null, ".yai-tower::-webkit-scrollbar{display:none}"),
-    h(Tower, { name: "dept", title: "Department", items: depts, value: dept, onChange: setDept, itemH: 52, height: H, render: (x, on) => h("div", { className: "flex w-full min-w-0 items-center gap-2.5" }, h(DeptIcon, { d: x.k, size: small ? 28 : 34 }), h("span", { className: "min-w-0 leading-tight " + (small ? "text-[12.5px] " : "text-[14px] ") + (on ? "font-bold text-gray-900" : "font-medium text-gray-700") }, x.k || "All departments"), !small && h(Count, { n: x.n })) }),
-    h(Tower, { name: "style", title: "Style", items: gs, value: style, onChange: setStyle, itemH: 52, height: H, render: (x, on) => h("div", { className: "flex w-full min-w-0 items-center gap-2" }, h(StyleIcon, { g: x.k, size: small ? 26 : 32, color: on ? "#1d4ed8" : "#475569" }), h("span", { className: "min-w-0 leading-tight " + (small ? "text-[12.5px] " : "text-[14px] ") + (on ? "font-bold text-gray-900" : "font-medium text-gray-700") }, x.k || "All styles"), !small && h(Count, { n: x.n })) }),
-    h("div", { className: small ? "col-span-2 min-w-0" : "min-w-0" }, h(Tower, { name: "op", title: "Operation", items: ops, value: op, onChange: setOp, itemH: 74, height: small ? 300 : H, empty: "No operation here. Try another style or search word.", render: ({ r }) => h("div", { className: "flex w-full min-w-0 items-center gap-3" },
+    h(Tower, { name: "dept", title: "Department", tight: phone, items: depts, value: dept, onChange: setDept, itemH: 52, height: H, render: (x, on) => item(x, on, h(DeptIcon, { d: x.k, size: phone ? 24 : full ? 34 : 28 }), x.k || "All departments") }),
+    h(Tower, { name: "cat", title: "Category", tight: phone, items: kinds, value: cat, onChange: setCat, itemH: 52, height: H, render: (x, on) => item(x, on, phone ? null : h("span", { "aria-hidden": true, className: "h-2.5 w-2.5 shrink-0 rounded-full", style: { background: (LOOK[dept] || LOOK[""])[2], opacity: on ? 1 : 0.45 } }), x.k || "All Categories") }),
+    h(Tower, { name: "style", title: "Style", tight: phone, items: gs, value: style, onChange: setStyle, itemH: 52, height: H, render: (x, on) => item(x, on, h(StyleIcon, { g: x.k, size: phone ? 24 : full ? 30 : 26, color: on ? "#1d4ed8" : "#475569" }), x.k || "All styles") }),
+    h("div", { className: "min-w-0", style: full ? undefined : { gridColumn: "1 / -1" } }, h(Tower, { name: "op", title: "Operation", items: ops, value: op, onChange: setOp, itemH: 74, height: full ? H : 300, empty: "No operation here. Try another category, style or search word.", render: ({ r }) => h("div", { className: "flex w-full min-w-0 items-center gap-3" },
       h("div", { className: "min-w-0 flex-1" }, h(Names, { r })), h("div", { className: "shrink-0 text-right" }, h("div", { "data-no-i18n": true, className: "font-mono text-[11px] font-semibold text-blue-700" }, r.code), r.smv ? h("div", { "data-no-i18n": true, className: "text-[14px] font-bold tabular-nums text-gray-900" }, fmt(r.smv * 60, 1) + " s") : h("div", { className: "text-[11.5px] font-semibold text-orange-600" }, "Pending AI"))) })));
 };
 

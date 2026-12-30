@@ -1,7 +1,7 @@
 /* CE PA — the M4 method, as the HR PA (Gamini 2026-12-17): data first, then the model words it.
  *
  * 1. Every answer starts from the CE v2 demo's own records (TEST FACTORY CO LTD, fake data) — the same in-tab
- *    stores the CE screens show: Standard Time Library, IE Master + GSD codes, Product Development versions,
+ *    stores the CE screens show: Operation Library, IE Master + GSD codes, Product Development versions,
  *    Operation Breakdowns, Line Balancing, Machine Layout + Attendance, Machine Inventory. Edits made on a screen
  *    show in the PA at once.
  * 2. A question the PA recognises is answered straight from those records — exact, always matching the page.
@@ -25,7 +25,7 @@ const BUSY_LINE = { km: "ម៉ាស៊ីន Yai កំពុងរវល់�
 /* ---------------- which CE screen ---------------- */
 const SUB = [
   [/\/ce\/settings\/gsd-codes/, "gsd-codes", "GSD Code Master"], [/\/ce\/(settings|ie-master)/, "settings", "IE Master Settings"],
-  [/\/ce\/standard-time-library/, "standard-time-library", "Standard Time Library"], [/\/ce\/operation-video\/analysis/, "ai-motion", "AI Motion Analysis"],
+  [/\/ce\/standard-time-library/, "standard-time-library", "Operation Library"], [/\/ce\/operation-video\/analysis/, "ai-motion", "AI Motion Analysis"],
   [/\/ce\/operation-video\/work-hours/, "work-hours", "Video Comparison"], [/\/ce\/operation-video\/ai-standing/, "ai-standing", "AI Standing Analysis"],
   [/\/ce\/operation-video\/ai-feeling/, "ai-feeling", "AI Feeling Analysis"], [/\/ce\/operation-video/, "operation-video", "Operation Video"],
   [/\/ce\/product-development/, "product-development", "Product Development"], [/\/ce\/operation-breakdown/, "operation-breakdown", "Operation Breakdown"],
@@ -64,7 +64,7 @@ const balOnScreen = (d, page) => {
 export const A = {
   pendingAi: (d) => {
     const xs = d.std.lib.filter((r) => r.smv == null);
-    return `⏳ Operations pending an AI study: ${xs.length} of ${d.std.lib.length}\n\n${list(xs.map((r) => `• ${r.code} ${r.op}${r.part ? ` - ${r.part}` : ""} · ${r.machine || "no machine"} · ${r.garment} · ${r.videos} video${r.videos === 1 ? "" : "s"}`))}\n\nOpen Standard Time Library → Time Study, or study the video in AI Motion.`;
+    return `⏳ Operations pending an AI study: ${xs.length} of ${d.std.lib.length}\n\n${list(xs.map((r) => `• ${r.code} ${r.op}${r.part ? ` - ${r.part}` : ""} · ${r.machine || "no machine"} · ${r.garment} · ${r.videos} video${r.videos === 1 ? "" : "s"}`))}\n\nOpen Operation Library → Time Study, or study the video in AI Motion.`;
   },
   topSmv: (d) => {
     const xs = d.std.lib.filter((r) => r.smv != null).sort((a, b) => b.smv - a.smv);
@@ -76,7 +76,7 @@ export const A = {
   },
   stdSummary: (d) => {
     const s = d.std.lib.filter((r) => r.smv != null);
-    return `📚 Standard Time Library: ${d.std.lib.length} operations · ${s.length} with SMV (${s.filter((r) => r.ai).length} AI study, ${s.filter((r) => !r.ai).length} manual) · ${d.std.lib.length - s.length} pending AI · average SMV ${fmt(s.reduce((a, r) => a + r.smv, 0) / s.length, 3)} min.`;
+    return `📚 Operation Library: ${d.std.lib.length} operations · ${s.length} with SMV (${s.filter((r) => r.ai).length} AI study, ${s.filter((r) => !r.ai).length} manual) · ${d.std.lib.length - s.length} pending AI · average SMV ${fmt(s.reduce((a, r) => a + r.smv, 0) / s.length, 3)} min.`;
   },
   gsdUnverified: (d) => {
     const xs = d.std.gsd.filter((c) => c.active && !c.verified);

@@ -4,7 +4,7 @@ import { makeTr, makeVocab } from "../pa-skill-answer";
 
 const D = {
   en: {
-    std: "Standard Time Library: {n} operations · {s} with SMV · {p} pending an AI study · average SMV {avg} min",
+    std: "Operation Library: {n} operations · {s} with SMV · {p} pending an AI study · average SMV {avg} min",
     pending: "{n} of {all} operations are waiting for an AI time study",
     topSmv: "Highest-SMV operations — {n} studied, average SMV {avg} min",
     stale: "{n} time studies are older than 30 days",
@@ -32,7 +32,7 @@ const D = {
     alloc: "Machine allocation: {short} machines short and {surplus} surplus across {n} lines",
   },
   km: {
-    std: "បណ្ណាល័យពេលស្តង់ដារ៖ ប្រតិបត្តិការ {n} · មាន SMV {s} · រង់ចាំការសិក្សា AI {p} · SMV មធ្យម {avg} នាទី",
+    std: "បណ្ណាល័យប្រតិបត្តិការ៖ ប្រតិបត្តិការ {n} · មាន SMV {s} · រង់ចាំការសិក្សា AI {p} · SMV មធ្យម {avg} នាទី",
     pending: "ប្រតិបត្តិការ {n} ក្នុងចំណោម {all} កំពុងរង់ចាំការសិក្សាពេលដោយ AI",
     topSmv: "ប្រតិបត្តិការ SMV ខ្ពស់បំផុត — សិក្សារួច {n}, SMV មធ្យម {avg} នាទី",
     stale: "ការសិក្សាពេល {n} ចាស់ជាង ៣០ ថ្ងៃ",
@@ -60,7 +60,7 @@ const D = {
     alloc: "ការបែងចែកម៉ាស៊ីន៖ ខ្វះ {short} និងលើស {surplus} លើ {n} ខ្សែ",
   },
   zh: {
-    std: "标准工时库：{n} 个工序 · 有 SMV {s} 个 · 等待 AI 研究 {p} 个 · 平均 SMV {avg} 分钟",
+    std: "工序库：{n} 个工序 · 有 SMV {s} 个 · 等待 AI 研究 {p} 个 · 平均 SMV {avg} 分钟",
     pending: "{all} 个工序中有 {n} 个在等待 AI 工时研究",
     topSmv: "SMV 最高的工序 — 已研究 {n} 个，平均 SMV {avg} 分钟",
     stale: "有 {n} 个工时研究超过 30 天",
@@ -88,7 +88,7 @@ const D = {
     alloc: "机器分配：{n} 条线共短缺 {short} 台，富余 {surplus} 台",
   },
   vi: {
-    std: "Thư viện thời gian chuẩn: {n} công đoạn · {s} có SMV · {p} chờ nghiên cứu AI · SMV trung bình {avg} phút",
+    std: "Thư viện công đoạn: {n} công đoạn · {s} có SMV · {p} chờ nghiên cứu AI · SMV trung bình {avg} phút",
     pending: "{n} trên {all} công đoạn đang chờ nghiên cứu thời gian bằng AI",
     topSmv: "Công đoạn có SMV cao nhất — đã nghiên cứu {n}, SMV trung bình {avg} phút",
     stale: "{n} nghiên cứu thời gian đã quá 30 ngày",
@@ -116,7 +116,7 @@ const D = {
     alloc: "Phân bổ máy: thiếu {short} và dư {surplus} trên {n} chuyền",
   },
   tl: {
-    std: "Standard Time Library: {n} operasyon · {s} may SMV · {p} naghihintay ng AI study · karaniwang SMV {avg} minuto",
+    std: "Operation Library: {n} operasyon · {s} may SMV · {p} naghihintay ng AI study · karaniwang SMV {avg} minuto",
     pending: "{n} sa {all} operasyon ang naghihintay ng AI time study",
     topSmv: "Mga operasyong may pinakamataas na SMV — {n} napag-aralan, karaniwang SMV {avg} minuto",
     stale: "{n} time study ang lampas 30 araw na",
@@ -144,7 +144,7 @@ const D = {
     alloc: "Alokasyon ng makina: kulang {short} at sobra {surplus} sa {n} linya",
   },
   ms: {
-    std: "Pustaka Masa Standard: {n} operasi · {s} ada SMV · {p} menunggu kajian AI · purata SMV {avg} minit",
+    std: "Pustaka Operasi: {n} operasi · {s} ada SMV · {p} menunggu kajian AI · purata SMV {avg} minit",
     pending: "{n} daripada {all} operasi menunggu kajian masa AI",
     topSmv: "Operasi SMV tertinggi — {n} dikaji, purata SMV {avg} minit",
     stale: "{n} kajian masa lebih 30 hari",

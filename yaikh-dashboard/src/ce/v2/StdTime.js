@@ -1,4 +1,4 @@
-// CE v2 · Standard Time — Standard Time Library ("Multi Motion Analysis"), IE Master Catalog & Taxonomy and
+// CE v2 · Standard Time — Operation Library, IE Master Catalog & Taxonomy and
 // the GSD Code Master, laid out like the CE Dashboard V2 screens. Training demo: TEST FACTORY CO LTD,
 // every op, study and code is made up; changes live only in this browser tab (nothing is stored).
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -32,32 +32,34 @@ let MASTER_NOW = null, GSD_NOW = null;
 const pagePing = () => { try { window.dispatchEvent(new CustomEvent("yai:pa-page")); } catch (e) { /* old browsers */ } };
 export const ceStd = () => ({ lib: lib(), master: MASTER_NOW || (MASTER_NOW = seedMaster()), gsd: GSD_NOW || (GSD_NOW = GSD.slice()), cats: CATDEF });
 
-let LAST = { view: "towers", dept: "Sewing", style: "", op: "TF-OP-0058" }; // where the user was, while the tab is open
+let LAST = { view: "towers", dept: "Sewing", cat: "", style: "", op: "TF-OP-0058" }; // where the user was, while the tab is open
 // the space the page really has (the PA panel takes some of the window)
 const useWidth = () => { const ref = useRef(null), [w, set] = useState(() => window.innerWidth); useEffect(() => { const el = ref.current; if (!el || !window.ResizeObserver) return undefined; const o = new ResizeObserver(() => set(el.clientWidth)); o.observe(el); return () => o.disconnect(); }, []); return [ref, w]; };
 export const StdTimeLibrary = () => {
-  const navigate = useNavigate(), [space, width] = useWidth(), small = width < 640, beside = width >= 1120;
+  const navigate = useNavigate(), [space, width] = useWidth(), size = width < 640 ? "phone" : width < 900 ? "mid" : "full", beside = width >= 1300;
   const [toast, toastNode] = useToast();
   const [rows, setRows] = useLib();
-  const [q, setQ] = useState(""), [cat, setCat] = useState(""), [at, setAt] = useState(LAST);
+  const [q, setQ] = useState(""), [at, setAt] = useState(LAST);
   const go = (p) => setAt((x) => (LAST = { ...x, ...p }));
   const { view, dept, style, op } = at;
+  const setDept = (d) => go({ dept: d, cat: "" }); // each department has its own kinds of work
   const [modal, setModal] = useState(null);
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const found = useMemo(() => inOrder(words.length ? rows.filter((r) => { const t = [r.code, r.op, r.km, r.zh, r.garment, r.machine, r.part, r.cat, r.dept].join(" ").toLowerCase(); return words.every((w) => t.includes(w)); }) : rows), [rows, q]); // eslint-disable-line react-hooks/exhaustive-deps
   const styles = useMemo(() => stylesOf(rows), [rows]);
-  const here = found.filter((r) => (!dept || r.dept === dept) && forStyle(r, style)), shown = view === "table" && cat ? here.filter((r) => r.cat === cat) : here;
-  const one = here.find((r) => r.id === op) || here[0] || null;
+  const cats = useMemo(() => [...new Set(found.filter((r) => !dept || r.dept === dept).map((r) => r.cat))], [found, dept]), cat = cats.includes(at.cat) ? at.cat : "";
+  const shown = found.filter((r) => (!dept || r.dept === dept) && (!cat || r.cat === cat) && forStyle(r, style));
+  const one = shown.find((r) => r.id === op) || shown[0] || null;
   // a search looks in every department and style; the towers then narrow it down
-  const search = (v) => { if (v.trim() && !q.trim()) go({ dept: "", style: "" }); setQ(v); setCat(""); };
+  const search = (v) => { if (v.trim() && !q.trim()) go({ dept: "", cat: "", style: "" }); setQ(v); };
   const toggle = (id) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, sel: !r.sel } : r)));
   const allSel = shown.length > 0 && shown.every((r) => r.sel);
   const studied = shown.filter((r) => r.smv != null), onStd = studied.filter((r) => Math.abs(vsStd(r)) <= 5).length, picked = rows.filter((r) => r.sel && r.videos > 0).length;
   const analyse = () => { if (!picked) toast("Pick operations that have videos first."); else navigate(OV + "/analysis"); };
-  usePaPageContext({ page: "Standard Time Library", section: one ? one.code : "", summary: `${dept || "All departments"}, ${style || "all styles"}: ${shown.length} operations.` + (one ? ` On screen: ${one.code} ${one.op}, ${one.dept}, ${one.cat}, IE standard ${one.std ? fmt(one.std * 60, 1) + " s" : "not set"}, measured ${one.smv ? fmt(one.smv * 60, 1) + " s" : "not timed yet"}.` : "") });
+  usePaPageContext({ page: "Operation Library", section: one ? one.code : "", summary: `${dept || "All departments"}, ${cat || "all categories"}, ${style || "all styles"}: ${shown.length} operations.` + (one ? ` On screen: ${one.code} ${one.op}, ${one.dept}, ${one.cat}, IE standard ${one.std ? fmt(one.std * 60, 1) + " s" : "not set"}, measured ${one.smv ? fmt(one.smv * 60, 1) + " s" : "not timed yet"}.` : "") });
   const tab = (k, I, label) => h("button", { type: "button", "aria-pressed": view === k, onClick: () => go({ view: k }), className: "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-semibold " + (view === k ? "bg-white text-gray-900 shadow-sm" : "text-gray-600 hover:text-gray-900") }, h(I, { size: 15 }), h("span", null, label));
 
-  return h(Shell, { km: "ការវិភាគចលនាច្រើន · បណ្ណាល័យពេលវេលាស្តង់ដារ", title: "Multi Motion Analysis", wide: true },
+  return h(Shell, { km: "បណ្ណាល័យប្រតិបត្តិការ", title: "Operation Library", wide: true },
     toastNode,
     h("div", { ref: space, className: "max-w-none mx-auto" },
       h("div", { className: "flex flex-wrap items-center gap-2 mb-3" },
@@ -70,11 +72,11 @@ export const StdTimeLibrary = () => {
         h("span", { className: "ml-auto flex gap-2" },
           h("button", { onClick: analyse, className: "rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-[12.5px] font-semibold text-violet-800 hover:bg-violet-100" }, h("span", null, "Analyse Videos"), picked ? h("span", { "data-no-i18n": true, className: "ml-1.5 rounded-full bg-violet-600 px-1.5 text-[11px] text-white" }, picked) : null),
           h("button", { onClick: () => setModal({ kind: "add" }), className: "rounded-xl bg-blue-600 px-3 py-2 text-[12.5px] font-semibold text-white hover:bg-blue-700" }, "+ Add Standard Time"))),
-      view === "towers" && h("div", { className: "grid items-stretch gap-3", style: { gridTemplateColumns: beside ? "minmax(0,1.2fr) minmax(0,1fr)" : "minmax(0,1fr)" } },
-        h(Towers, { rows: found, styles, dept, style, op: one ? one.id : "", small, setDept: (d) => go({ dept: d }), setStyle: (g) => go({ style: g }), setOp: (id) => go({ op: id }) }),
+      view === "towers" && h("div", { className: "grid items-stretch gap-3", style: { gridTemplateColumns: beside ? "minmax(0,1.5fr) minmax(0,1fr)" : "minmax(0,1fr)" } },
+        h(Towers, { rows: found, cats, styles, dept, cat, style, op: one ? one.id : "", size, setDept, setCat: (c) => go({ cat: c }), setStyle: (g) => go({ style: g }), setOp: (id) => go({ op: id }) }),
         one ? h(OpCard, { r: one, clip: AI_CLIPS[one.code] ? PUB + "/cv/ie/" + AI_CLIPS[one.code][0] + ".jpg" : null, onAi: () => setModal({ kind: "ai", row: one }), onStudy: () => setModal({ kind: "study", row: one }), onEdit: () => setModal({ kind: "edit", row: one }), onDelete: () => setModal({ kind: "del", row: one }), onTick: () => toggle(one.id), onVideos: () => navigate(OV + "/analysis") }) : null),
       view === "table" && h("div", { className: "mb-2 flex flex-wrap gap-2" },
-        h(Select, { value: dept, onChange: (d) => { go({ dept: d }); setCat(""); }, options: [{ value: "", label: "All Departments" }, ...DEPTS] }), h(Select, { value: style, onChange: (g) => go({ style: g }), options: [{ value: "", label: "All styles" }, ...styles] }), dept ? h(Select, { value: cat, onChange: setCat, options: [{ value: "", label: "All Categories" }, ...catsOf(dept)] }) : null),
+        h(Select, { value: dept, onChange: setDept, options: [{ value: "", label: "All Departments" }, ...DEPTS] }), h(Select, { value: cat, onChange: (c) => go({ cat: c }), options: [{ value: "", label: "All Categories" }, ...cats] }), h(Select, { value: style, onChange: (g) => go({ style: g }), options: [{ value: "", label: "All styles" }, ...styles] })),
       view === "table" && h(Card, { pad: false },
         h(Table, {
           rows: shown,
@@ -107,9 +109,9 @@ export const StdTimeLibrary = () => {
           ],
         })),
       h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Training demo — TEST FACTORY CO LTD; changes are kept only until you leave the page.")),
-    modal && (modal.kind === "add" || modal.kind === "edit") && h(OpForm, { row: modal.row, rows, dept, garment: style, onClose: () => setModal(null), onSave: (o) => {
+    modal && (modal.kind === "add" || modal.kind === "edit") && h(OpForm, { row: modal.row, rows, dept, cat, garment: style, onClose: () => setModal(null), onSave: (o) => {
       setRows((rs) => (modal.row ? rs.map((r) => (r.id === modal.row.id ? editOf(r, o) : r)) : [newOp({ ...o, ...forMaster(o), hand: o.dept !== "Sewing" }), ...rs]));
-      if (!modal.row) setQ(""); go({ dept: o.dept || "Sewing", style: "", op: modal.row ? modal.row.id : o.code }); setModal(null); toast(modal.row ? "Operation updated (demo)" : "Operation " + o.code + " added (demo)"); } }),
+      if (!modal.row) setQ(""); go({ dept: o.dept || "Sewing", cat: "", style: "", op: modal.row ? modal.row.id : o.code }); setModal(null); toast(modal.row ? "Operation updated (demo)" : "Operation " + o.code + " added (demo)"); } }),
     modal && modal.kind === "ai" && h(AiStudy, { row: modal.row, onClose: () => setModal(null), onManual: () => setModal({ kind: "study", row: modal.row }) }),
     modal && modal.kind === "study" && h(StudyForm, { row: modal.row, onClose: () => setModal(null), onSave: (s) => {
       setRows((rs) => rs.map((r) => (r.id === modal.row.id ? { ...r, ...s, date: today(), ai: false } : r))); setModal(null); toast("Measurement saved — previous study archived (demo)"); } }),
@@ -123,8 +125,8 @@ const Field = ({ label, opt, children, extra }) => h("label", { className: "bloc
 // what this form leaves empty must not wipe the Operation Master's own fields
 const forMaster = (o) => ({ dept: o.dept || "Sewing", area: areaOf(o.dept), fabric: o.fabric || TBD, mc: (MACHINES.find((m) => m.name === o.machine) || {}).code || "" });
 const editOf = (r, o) => ({ ...r, ...o, dept: o.dept || r.dept, area: o.dept && o.dept !== r.dept ? areaOf(o.dept) : r.area, fabric: o.fabric || r.fabric, method: o.method || r.method, seam: o.seam || r.seam, mc: o.machine === r.machine ? r.mc : forMaster(o).mc, garment: o.garment });
-const OpForm = ({ row, rows, dept, garment, onClose, onSave }) => {
-  const [f, setF] = useState(row ? { code: row.code, op: row.op, km: row.km || "", zh: row.zh || "", cat: row.cat, dept: row.dept, garment: row.garment, machine: row.machine || "", fabric: "", seam: "", freq: row.freq, method: "", std: row.std || "" } : { code: nextOpCode(rows, dept || "Sewing"), op: "", km: "", zh: "", cat: "", dept: dept || "Sewing", garment: garment || "", machine: "", fabric: "", seam: "", freq: 1, method: "", std: "" });
+const OpForm = ({ row, rows, dept, cat, garment, onClose, onSave }) => {
+  const [f, setF] = useState(row ? { code: row.code, op: row.op, km: row.km || "", zh: row.zh || "", cat: row.cat, dept: row.dept, garment: row.garment, machine: row.machine || "", fabric: "", seam: "", freq: row.freq, method: "", std: row.std || "" } : { code: nextOpCode(rows, dept || "Sewing"), op: "", km: "", zh: "", cat: dept && cat ? cat : "", dept: dept || "Sewing", garment: garment || "", machine: "", fabric: "", seam: "", freq: 1, method: "", std: "" });
   // a new department brings its own kinds of work and, for a new operation, its own code
   const setDept = (d) => setF((x) => ({ ...x, dept: d, cat: catsOf(d).includes(x.cat) ? x.cat : "", code: !row && x.code === nextOpCode(rows, x.dept) ? nextOpCode(rows, d) : x.code }));
   const twin = rows.some((r) => r !== row && r.code === f.code);

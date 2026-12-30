@@ -323,7 +323,7 @@ Add New Style|បន្ថែមម៉ូដថ្មី|添加新款式|Thêm m
 Add Reading|បន្ថែមការអាន|添加读数|Thêm số đo|Magdagdag ng Reading|Tambah Bacaan
 Add Standard Time|បន្ថែមពេលវេលាស្តង់ដារ|添加标准工时|Thêm thời gian chuẩn|Magdagdag ng Standard Time|Tambah Masa Piawai
 Add Type|បន្ថែមប្រភេទ|添加类型|Thêm loại|Magdagdag ng Uri|Tambah Jenis
-Add operation from Standard Time Library…|បន្ថែមប្រតិបត្តិការពីបណ្ណាល័យពេលវេលាស្តង់ដារ…|从标准工时库添加工序…|Thêm công đoạn từ Thư viện thời gian chuẩn…|Magdagdag ng operasyon mula sa Standard Time Library…|Tambah operasi dari Pustaka Masa Piawai…
+Add operation from Operation Library…|បន្ថែមប្រតិបត្តិការពីបណ្ណាល័យប្រតិបត្តិការ…|从工序库添加工序…|Thêm công đoạn từ Thư viện công đoạn…|Magdagdag ng operasyon mula sa Operation Library…|Tambah operasi dari Pustaka Operasi…
 Code|កូដ|代码|Mã|Code|Kod
 GSD code|កូដ GSD|GSD 代码|Mã GSD|GSD code|Kod GSD
 New Style|ម៉ូដថ្មី|新款式|Mã hàng mới|Bagong Style|Gaya Baharu
@@ -414,7 +414,7 @@ Brand A|ម៉ាក A|品牌 A|Nhãn A|Brand A|Jenama A
 Brand B|ម៉ាក B|品牌 B|Nhãn B|Brand B|Jenama B
 Brand C|ម៉ាក C|品牌 C|Nhãn C|Brand C|Jenama C
 Bring in|នាំចូល|调入|Đưa vào|Dalhin|Bawa masuk
-Build the operation list from the Standard Time Library; approve a version to create the breakdown.|បង្កើតបញ្ជីប្រតិបត្តិការពីបណ្ណាល័យពេលវេលាស្តង់ដារ រួចអនុម័តកំណែមួយ ដើម្បីបង្កើតការបំបែក។|从标准工时库建立工序清单；批准某版本即生成工序分解。|Lập danh sách công đoạn từ Thư viện thời gian chuẩn; duyệt một phiên bản để tạo bảng phân tích.
+Build the operation list from the Operation Library; approve a version to create the breakdown.|បង្កើតបញ្ជីប្រតិបត្តិការពីបណ្ណាល័យប្រតិបត្តិការ រួចអនុម័តកំណែមួយ ដើម្បីបង្កើតការបំបែក។|从工序库建立工序清单；批准某版本即生成工序分解。|Lập danh sách công đoạn từ Thư viện công đoạn; duyệt một phiên bản để tạo bảng phân tích.
 Built-in AI default — verify against the official GSD code table.|តម្លៃលំនាំដើម AI — ផ្ទៀងផ្ទាត់ជាមួយតារាងកូដ GSD ផ្លូវការ។|内置 AI 默认值 — 请对照官方 GSD 代码表核实。|Giá trị AI mặc định — đối chiếu với bảng mã GSD chính thức.
 Button Hole|រន្ធឡេវ|锁眼|Thùa khuy|Butas ng butones|Lubang butang
 Button Sew|ដេរឡេវ|钉扣|Đính nút|Pagtahi ng butones|Jahit butang
@@ -722,7 +722,6 @@ Monthly cost (USD)|ចំណាយប្រចាំខែ (USD)|月成本（美
 Motion video capture & review|ការថត និងពិនិត្យវីដេអូចលនា|动作视频采集与审核|Quay & xem lại video chuyển động|Pagkuha at review ng video|Rakaman & semakan video gerakan
 Move panel to presser foot|ផ្លាស់បន្ទះទៅជើងសង្កត់|把裁片移到压脚|Đưa chi tiết tới chân vịt|Ilipat ang panel sa presser foot|Gerak panel ke kaki penekan
 Moves|ការផ្លាស់|调动|Di chuyển|Paglipat|Pergerakan
-Multi Motion Analysis|ការវិភាគចលនាច្រើន|多动作分析|Phân tích nhiều chuyển động|Multi Motion Analysis|Analisis Pelbagai Gerakan
 Multi-skilled (3+)|ជំនាញច្រើន (3+)|多技能（3+）|Đa kỹ năng (3+)|Multi-skilled (3+)|Pelbagai kemahiran (3+)
 Name|ឈ្មោះ|名称|Tên|Pangalan|Nama
 Need|ត្រូវការ|需求|Cần|Kailangan|Perlu
@@ -739,7 +738,7 @@ Next style|ម៉ូដបន្ទាប់|下一款式|Mã hàng tiếp theo|
 No benchmark video yet. Click a dot in the scatter plot, then|មិនទាន់មានវីដេអូគំរូ។ ចុចចំណុចក្នុងក្រាហ្វ រួច|尚无标杆视频。点击散点图中的点，然后|Chưa có video chuẩn. Nhấn một điểm trên biểu đồ, rồi|Wala pang benchmark video. I-click ang tuldok, saka|Belum ada video penanda aras. Klik titik, kemudian
 No face found.|រកមិនឃើញមុខ។|未找到面部。|Không tìm thấy khuôn mặt.|Walang nakitang mukha.|Tiada wajah ditemui.
 No hands in frame|គ្មានដៃក្នុងរូបភាព|画面中无手部|Không có tay trong khung|Walang kamay sa frame|Tiada tangan dalam bingkai
-No operations yet — add them from the Standard Time Library below.|មិនទាន់មានប្រតិបត្តិការ — បន្ថែមពីបណ្ណាល័យពេលវេលាស្តង់ដារខាងក្រោម។|尚无工序 — 请从下方标准工时库添加。|Chưa có công đoạn — thêm từ Thư viện thời gian chuẩn bên dưới.|Wala pang operasyon — magdagdag mula sa library sa ibaba.|Belum ada operasi — tambah dari Pustaka Masa Piawai di bawah.
+No operations yet — add them from the Operation Library below.|មិនទាន់មានប្រតិបត្តិការ — បន្ថែមពីបណ្ណាល័យប្រតិបត្តិការខាងក្រោម។|尚无工序 — 请从下方工序库添加。|Chưa có công đoạn — thêm từ Thư viện công đoạn bên dưới.|Wala pang operasyon — magdagdag mula sa library sa ibaba.|Belum ada operasi — tambah dari Pustaka Operasi di bawah.
 No person found.|រកមិនឃើញមនុស្ស។|未找到人员。|Không tìm thấy người.|Walang nakitang tao.|Tiada orang ditemui.
 No records|គ្មានកំណត់ត្រា|无记录|Không có dữ liệu|Walang record|Tiada rekod
 No specific video|គ្មានវីដេអូជាក់លាក់|无指定视频|Không có video cụ thể|Walang tiyak na video|Tiada video khusus
@@ -966,7 +965,7 @@ Split at|បំបែកនៅ|在此拆分|Tách tại|Hatiin sa|Pisah pada
 Split view: library + stage side by side (shown here)|ទិដ្ឋភាពបំបែក៖ បណ្ណាល័យ + ផ្ទាំង ក្បែរគ្នា (បង្ហាញនៅទីនេះ)|分屏：视频库与工作台并排（如此处所示）|Chia màn hình: thư viện + khu xem cạnh nhau (như ở đây)|Split view: library + stage magkatabi|Paparan pisah: pustaka + pentas bersebelahan
 Standard|ស្តង់ដារ|标准|Chuẩn|Standard|Piawai
 Standard Motion Breakdown|ការបំបែកចលនាស្តង់ដារ|标准动作分解|Phân tích động tác chuẩn|Standard Motion Breakdown|Pecahan Gerakan Piawai
-Standard Time Library|បណ្ណាល័យពេលវេលាស្តង់ដារ|标准工时库|Thư viện thời gian chuẩn|Standard Time Library|Pustaka Masa Piawai
+Operation Library|បណ្ណាល័យប្រតិបត្តិការ|工序库|Thư viện công đoạn|Operation Library|Pustaka Operasi
 Standard operation types used by Standard Time and Operation Breakdown|ប្រភេទប្រតិបត្តិការស្តង់ដារ ប្រើដោយពេលវេលាស្តង់ដារ និងការបំបែកប្រតិបត្តិការ|标准工时与工序分解使用的标准工序类型|Loại công đoạn chuẩn dùng cho Thời gian chuẩn và Phân tích công đoạn|Standard na uri ng operasyon|Jenis operasi piawai untuk Masa Piawai dan Pecahan Operasi
 Standing|ឈរ|站姿|Đứng|Nakatayo|Berdiri
 Start|ចាប់ផ្តើម|开始|Bắt đầu|Simula|Mula
@@ -1134,7 +1133,7 @@ machines by type|ម៉ាស៊ីនតាមប្រភេទ|按类型机�
 machines placed|ម៉ាស៊ីនបានដាក់|已布置机器|máy đã đặt|nakalagay na makina|mesin diletakkan
 machines · Training demo — TEST FACTORY CO LTD.|ម៉ាស៊ីន · កម្មវិធីសាកល្បង — TEST FACTORY CO LTD។|台机器 · 培训演示 — TEST FACTORY CO LTD。|máy · Demo đào tạo — TEST FACTORY CO LTD.|makina · Training demo — TEST FACTORY CO LTD.|mesin · Demo latihan — TEST FACTORY CO LTD.
 master item|ធាតុមេ|主数据项|mục gốc|master item|item induk
-min sent to the Standard Time Library (demo)|នាទី បានផ្ញើទៅបណ្ណាល័យពេលវេលាស្តង់ដារ (សាកល្បង)|分钟 已发送到标准工时库（演示）|phút đã gửi đến Thư viện thời gian chuẩn (demo)|min naipadala sa Standard Time Library (demo)|min dihantar ke Pustaka Masa Piawai (demo)
+min sent to the Operation Library (demo)|នាទី បានផ្ញើទៅបណ្ណាល័យប្រតិបត្តិការ (សាកល្បង)|分钟 已发送到工序库（演示）|phút đã gửi đến Thư viện công đoạn (demo)|min naipadala sa Operation Library (demo)|min dihantar ke Pustaka Operasi (demo)
 min → method efficiency|នាទី → ប្រសិទ្ធភាពវិធីសាស្ត្រ|分 → 方法效率|phút → hiệu suất phương pháp|min → method efficiency|min → kecekapan kaedah
 minutes / piece|នាទី / ឯកតា|分钟 / 件|phút / sản phẩm|minuto / piraso|minit / helai
 minutes per piece|នាទីក្នុងមួយឯកតា|每件分钟|phút mỗi sản phẩm|minuto bawat piraso|minit sehelai
@@ -1313,10 +1312,10 @@ cycles, mean|វដ្ត មធ្យម|个周期，平均|chu kỳ, trung bì
 + 15% allowance.|+ ១៥% អនុញ្ញាត។|+ 15% 宽放。|+ 15% dư.|+ 15% allowance.|+ 15% elaun.
 Polo|ប៉ូឡូ|Polo 衫|Polo|Polo|Polo
 Tick one more video (PK) to compare|ធីកវីដេអូមួយទៀត (PK) ដើម្បីប្រៀបធៀប|再勾选一个视频（PK）即可对比|Chọn thêm một video (PK) để so sánh|Mag-tsek pa ng isang video (PK) para ikumpara|Tandakan satu lagi video (PK) untuk membanding
-Every video is one work cycle the AI Motion engine (MediaPipe hand tracking) found in the station clips; cycle time = one Pick-to-Place rhythm. SMV = the Standard Time Library value when the operation is in it, otherwise the standard video's mean cycle + 15% allowance.|វីដេអូនីមួយៗ = វដ្តការងារមួយ ដែលម៉ាស៊ីន AI Motion (ការតាមដានដៃ MediaPipe) រកឃើញក្នុងឃ្លីបស្ថានីយ៍។ ពេលវដ្ត = ចង្វាក់មួយពី យក ដល់ ដាក់។ SMV = តម្លៃពីបណ្ណាល័យពេលស្តង់ដារ បើប្រតិបត្តិការមាននៅទីនោះ បើមិនមាន = មធ្យមវដ្តនៃវីដេអូស្តង់ដារ + ១៥%។|每个视频是 AI Motion 引擎（MediaPipe 手部追踪）在工位视频中找到的一个工作周期；周期时间 = 一次“拿料到放料”节奏。SMV = 标准工时库中的值（若该工序在库中），否则为标准视频平均周期 + 15% 宽放。|Mỗi video là một chu kỳ làm việc mà AI Motion (theo dõi tay MediaPipe) tìm thấy trong clip trạm; thời gian chu kỳ = một nhịp Lấy-đến-Đặt. SMV = giá trị trong Thư viện Thời gian Chuẩn nếu có công đoạn đó, nếu không thì chu kỳ trung bình của video chuẩn + 15%.|Bawat video ay isang work cycle na nakita ng AI Motion (MediaPipe hand tracking) sa station clip; cycle time = isang Pick-to-Place na ritmo. SMV = value sa Standard Time Library kung naroon ang operasyon, kung wala ay mean cycle ng standard video + 15% allowance.|Setiap video ialah satu kitaran kerja yang dikesan enjin AI Motion (penjejakan tangan MediaPipe) dalam klip stesen; masa kitaran = satu rentak Ambil-ke-Letak. SMV = nilai Pustaka Masa Piawai jika operasi ada di situ, jika tidak purata kitaran video piawai + 15% elaun.
+Every video is one work cycle the AI Motion engine (MediaPipe hand tracking) found in the station clips; cycle time = one Pick-to-Place rhythm. SMV = the Operation Library value when the operation is in it, otherwise the standard video's mean cycle + 15% allowance.|វីដេអូនីមួយៗ = វដ្តការងារមួយ ដែលម៉ាស៊ីន AI Motion (ការតាមដានដៃ MediaPipe) រកឃើញក្នុងឃ្លីបស្ថានីយ៍។ ពេលវដ្ត = ចង្វាក់មួយពី យក ដល់ ដាក់។ SMV = តម្លៃពីបណ្ណាល័យប្រតិបត្តិការ បើប្រតិបត្តិការមាននៅទីនោះ បើមិនមាន = មធ្យមវដ្តនៃវីដេអូស្តង់ដារ + ១៥%។|每个视频是 AI Motion 引擎（MediaPipe 手部追踪）在工位视频中找到的一个工作周期；周期时间 = 一次“拿料到放料”节奏。SMV = 工序库中的值（若该工序在库中），否则为标准视频平均周期 + 15% 宽放。|Mỗi video là một chu kỳ làm việc mà AI Motion (theo dõi tay MediaPipe) tìm thấy trong clip trạm; thời gian chu kỳ = một nhịp Lấy-đến-Đặt. SMV = giá trị trong Thư viện công đoạn nếu có công đoạn đó, nếu không thì chu kỳ trung bình của video chuẩn + 15%.|Bawat video ay isang work cycle na nakita ng AI Motion (MediaPipe hand tracking) sa station clip; cycle time = isang Pick-to-Place na ritmo. SMV = value sa Operation Library kung naroon ang operasyon, kung wala ay mean cycle ng standard video + 15% allowance.|Setiap video ialah satu kitaran kerja yang dikesan enjin AI Motion (penjejakan tangan MediaPipe) dalam klip stesen; masa kitaran = satu rentak Ambil-ke-Letak. SMV = nilai Pustaka Operasi jika operasi ada di situ, jika tidak purata kitaran video piawai + 15% elaun.
 AI Motion study|ការសិក្សា AI Motion|AI Motion 研究|Nghiên cứu AI Motion|AI Motion study|Kajian AI Motion
-Standard Time Library (from AI Motion study)|បណ្ណាល័យពេលស្តង់ដារ (ពីការសិក្សា AI Motion)|标准工时库（来自 AI Motion 研究）|Thư viện Thời gian Chuẩn (từ nghiên cứu AI Motion)|Standard Time Library (mula sa AI Motion study)|Pustaka Masa Piawai (daripada kajian AI Motion)
-Every video is one work cycle the AI Motion engine (MediaPipe hand tracking) found in the station clips; cycle time = one Pick-to-Place rhythm. SMV = the standard video's mean cycle + 15% allowance (the same value is in the Standard Time Library).|វីដេអូនីមួយៗ = វដ្តការងារមួយ ដែលម៉ាស៊ីន AI Motion (ការតាមដានដៃ MediaPipe) រកឃើញក្នុងឃ្លីបស្ថានីយ៍។ ពេលវដ្ត = ចង្វាក់មួយពី យក ដល់ ដាក់។ SMV = មធ្យមវដ្តនៃវីដេអូស្តង់ដារ + ១៥% (តម្លៃដូចគ្នានៅក្នុងបណ្ណាល័យពេលស្តង់ដារ)។|每个视频是 AI Motion 引擎（MediaPipe 手部追踪）在工位视频中找到的一个工作周期；周期时间 = 一次“拿料到放料”节奏。SMV = 标准视频平均周期 + 15% 宽放（标准工时库中为同一数值）。|Mỗi video là một chu kỳ làm việc mà AI Motion (theo dõi tay MediaPipe) tìm thấy trong clip trạm; thời gian chu kỳ = một nhịp Lấy-đến-Đặt. SMV = chu kỳ trung bình của video chuẩn + 15% (cùng giá trị trong Thư viện Thời gian Chuẩn).|Bawat video ay isang work cycle na nakita ng AI Motion (MediaPipe hand tracking) sa station clip; cycle time = isang Pick-to-Place na ritmo. SMV = mean cycle ng standard video + 15% allowance (pareho ang value sa Standard Time Library).|Setiap video ialah satu kitaran kerja yang dikesan enjin AI Motion (penjejakan tangan MediaPipe) dalam klip stesen; masa kitaran = satu rentak Ambil-ke-Letak. SMV = purata kitaran video piawai + 15% elaun (nilai yang sama dalam Pustaka Masa Piawai).
+Operation Library (from AI Motion study)|បណ្ណាល័យប្រតិបត្តិការ (ពីការសិក្សា AI Motion)|工序库（来自 AI Motion 研究）|Thư viện công đoạn (từ nghiên cứu AI Motion)|Operation Library (mula sa AI Motion study)|Pustaka Operasi (daripada kajian AI Motion)
+Every video is one work cycle the AI Motion engine (MediaPipe hand tracking) found in the station clips; cycle time = one Pick-to-Place rhythm. SMV = the standard video's mean cycle + 15% allowance (the same value is in the Operation Library).|វីដេអូនីមួយៗ = វដ្តការងារមួយ ដែលម៉ាស៊ីន AI Motion (ការតាមដានដៃ MediaPipe) រកឃើញក្នុងឃ្លីបស្ថានីយ៍។ ពេលវដ្ត = ចង្វាក់មួយពី យក ដល់ ដាក់។ SMV = មធ្យមវដ្តនៃវីដេអូស្តង់ដារ + ១៥% (តម្លៃដូចគ្នានៅក្នុងបណ្ណាល័យប្រតិបត្តិការ)។|每个视频是 AI Motion 引擎（MediaPipe 手部追踪）在工位视频中找到的一个工作周期；周期时间 = 一次“拿料到放料”节奏。SMV = 标准视频平均周期 + 15% 宽放（工序库中为同一数值）。|Mỗi video là một chu kỳ làm việc mà AI Motion (theo dõi tay MediaPipe) tìm thấy trong clip trạm; thời gian chu kỳ = một nhịp Lấy-đến-Đặt. SMV = chu kỳ trung bình của video chuẩn + 15% (cùng giá trị trong Thư viện công đoạn).|Bawat video ay isang work cycle na nakita ng AI Motion (MediaPipe hand tracking) sa station clip; cycle time = isang Pick-to-Place na ritmo. SMV = mean cycle ng standard video + 15% allowance (pareho ang value sa Operation Library).|Setiap video ialah satu kitaran kerja yang dikesan enjin AI Motion (penjejakan tangan MediaPipe) dalam klip stesen; masa kitaran = satu rentak Ambil-ke-Letak. SMV = purata kitaran video piawai + 15% elaun (nilai yang sama dalam Pustaka Operasi).
 Live AI|AI ផ្ទាល់|实时 AI|AI trực tiếp|Live AI|AI Langsung
 # fps|# fps|# fps|# fps|# fps|# fps
 fps analysed|fps បានវិភាគ|fps 已分析|fps đã phân tích|fps nasuri|fps dianalisis
@@ -2044,7 +2043,7 @@ Table|តារាង|表格|Bảng|Talahanayan|Jadual
 All styles|គ្រប់ម៉ូដ|全部款式|Tất cả kiểu|Lahat ng istilo|Semua gaya
 Timed|បានវាស់ពេល|已测时|Đã đo giờ|Naorasan na|Sudah diukur
 Search code, name, machine or style…|ស្វែងរកលេខកូដ ឈ្មោះ ម៉ាស៊ីន ឬម៉ូដ…|搜索编号、名称、机器或款式…|Tìm mã, tên, máy hoặc kiểu…|Hanapin ang code, pangalan, makina o istilo…|Cari kod, nama, mesin atau gaya…
-No operation here. Try another style or search word.|គ្មានប្រតិបត្តិការនៅទីនេះទេ។ សាកម៉ូដផ្សេង ឬពាក្យស្វែងរកផ្សេង។|这里没有工序。请换一个款式或搜索词。|Không có công đoạn. Hãy thử kiểu hoặc từ khóa khác.|Walang operasyon dito. Subukan ang ibang istilo o salita.|Tiada operasi di sini. Cuba gaya atau kata carian lain.
+No operation here. Try another category, style or search word.|គ្មានប្រតិបត្តិការនៅទីនេះទេ។ សាកប្រភេទ ម៉ូដ ឬពាក្យស្វែងរកផ្សេង។|这里没有工序。请换一个类别、款式或搜索词。|Không có công đoạn. Hãy thử danh mục, kiểu hoặc từ khóa khác.|Walang operasyon dito. Subukan ang ibang kategorya, istilo o salita.|Tiada operasi di sini. Cuba kategori, gaya atau kata carian lain.
 Times on one garment|ចំនួនដងក្នុងមួយអាវ|每件次数|Số lần mỗi sản phẩm|Ilang beses sa isang damit|Kali bagi sehelai pakaian
 Last timed|វាស់ចុងក្រោយ|上次测时|Đo lần cuối|Huling oras|Ukuran terakhir
 time given by IE|ពេលវេលាកំណត់ដោយ IE|IE 给定时间|thời gian IE đưa ra|oras na bigay ng IE|masa yang diberi IE
