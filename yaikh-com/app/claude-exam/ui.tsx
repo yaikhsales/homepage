@@ -31,8 +31,11 @@ export function useCopy() {
 }
 
 /** Khmer letters reach far below the line, so Khmer lines stand further apart. */
+/** The Khmer word for "free" stays in one piece: a browser would break the line inside it. */
+const whole = (t: string) => t.replaceAll("ឥតគិតថ្លៃ", "ឥត\u2060គិត\u2060ថ្លៃ");
+
 export function Lines({ of, first = "", rest = "text-white/80" }: { of: Line[]; first?: string; rest?: string }) {
-  return <>{of.map((l, i) => <span key={l.lang} lang={l.lang} className={`block ${l.lang === "km" ? "leading-[1.9]" : "leading-relaxed"} ${i ? rest : first}`}>{l.text}</span>)}</>;
+  return <>{of.map((l, i) => <span key={l.lang} lang={l.lang} className={`block ${l.lang === "km" ? "leading-[1.9]" : "leading-relaxed"} ${i ? rest : first}`}>{whole(l.text)}</span>)}</>;
 }
 
 const LOGO = "relative grid h-[5em] w-[5em] shrink-0 place-items-center overflow-hidden rounded-full bg-[#F0EEE6] shadow-lg";

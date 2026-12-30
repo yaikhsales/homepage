@@ -58,7 +58,7 @@ export default function ExamClient() {
         {tracks.map((c) => (
           <div key={c.track} className="group relative flex flex-col rounded-3xl sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:grid-rows-[auto_1fr_repeat(5,auto)] sm:gap-x-6 lg:gap-x-4 lg:row-span-7 lg:grid-rows-subgrid border-2 border-yai-amber/60 bg-white/[0.1] p-6 transition hover:border-yai-amber hover:bg-white/[0.15] sm:p-8">
             <span className="flex h-[88px] items-center sm:col-start-1 sm:row-start-1">{c.icon}</span>
-            <h2 className="mt-4 text-[22px] sm:col-start-1 sm:row-start-2 font-bold sm:text-2xl"><Lines of={lines(c.title)} rest="font-serif text-[21px] font-semibold text-white/95 sm:text-[23px]" /></h2>
+            <h2 className="mt-4 text-[26px] sm:col-start-1 sm:row-start-2 font-bold sm:text-[28px] xl:text-[31px]"><Lines of={lines(c.title)} first="!leading-[1.65]" rest="!leading-[1.35] font-serif text-[25px] font-semibold text-white/95 sm:text-[27px] xl:text-[30px]" /></h2>
             {/* Everything a student pays, big number first. On a phone the words go under the number. */}
             <dl className="mt-5 grid items-center gap-x-6 gap-y-1 text-[20px] font-semibold sm:col-span-2 sm:row-span-3 sm:row-start-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:grid-rows-subgrid sm:gap-y-3">
               {costs(c.track).map(([amount, what], i) => (
