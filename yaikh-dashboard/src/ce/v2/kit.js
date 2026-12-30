@@ -93,10 +93,11 @@ export const Select = ({ value, onChange, options, className = "" }) =>
   h("select", { value, onChange: (e) => onChange(e.target.value), className: "rounded-md border border-gray-300 bg-white px-2 py-1.5 text-[13px] " + className },
     options.map((o) => (typeof o === "string" ? h("option", { key: o, value: o }, o) : h("option", { key: o.value, value: o.value }, o.label))));
 
-export const Table = ({ cols, rows, empty = "No records", onRow, dense }) =>
-  h("div", { className: "overflow-x-auto" },
+/** With `height` the table scrolls in its own box under a fixed header, and `onEnd` is called when its last lines come near. */
+export const Table = ({ cols, rows, empty = "No records", onRow, dense, height, onEnd }) =>
+  h("div", { className: height ? "overflow-auto" : "overflow-x-auto", style: height ? { maxHeight: height } : undefined, onScroll: onEnd ? (e) => { const b = e.currentTarget; if (b.scrollHeight - b.scrollTop - b.clientHeight < 600) onEnd(); } : undefined },
     h("table", { className: "w-full text-left text-[12.5px]" },
-      h("thead", null, h("tr", { className: "text-[10.5px] uppercase tracking-wide" }, cols.map((c) => h("th", { key: c.key, className: "px-3 py-2 font-semibold whitespace-nowrap " + (c.right ? "text-right" : "") }, c.label)))),
+      h("thead", { className: height ? "sticky top-0 z-10" : "" }, h("tr", { className: "text-[10.5px] uppercase tracking-wide" }, cols.map((c) => h("th", { key: c.key, className: "px-3 py-2 font-semibold whitespace-nowrap " + (c.right ? "text-right" : "") }, c.label)))),
       h("tbody", null,
         rows.length === 0 ? h("tr", null, h("td", { colSpan: cols.length, className: "px-3 py-8 text-center text-gray-400" }, empty))
           : rows.map((r, i) => h("tr", { key: r.id || i, onClick: onRow ? () => onRow(r) : undefined, className: "border-t border-gray-100 " + (onRow ? "cursor-pointer hover:bg-blue-50/40" : "") },
