@@ -7,13 +7,16 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { usePaPageContext } from "../../chatbot/page-context";
 import { h, Shell, Chip, Card, Btn, Input, Select, Table, Modal, useToast, ST_OPS, OPERATORS, IE_TEAM, rnd, fmt, daysAgo, today } from "./kit";
-import { ClipboardList, Copy, ExternalLink, Layers, ListChecks, PlusCircle, Scale, Shirt, Trash2, Building2, CircleDot } from "lucide-react";
+import { ClipboardList, Copy, ExternalLink, Layers, PlusCircle, Shirt, Trash2, Building2, CircleDot } from "lucide-react";
 import { StyleSheet, samOf } from "./Present";
 import { opOf, useLib } from "./opStore";
 import { OpMaster } from "./OpMaster";
 import { AiStudy, StudyForm, AI_CLIPS } from "./StdTime";
 import { SheetHead, OpsTable, PickOps, sheetOf } from "./OpSheet";
-import { useLang, Pill, PickFilter, SearchBox, Reset, RowMenu, Tool, useView, YmTable, YmHead, OutBtns, PlanSteps } from "./opKit";
+import { useLang, Pill, PickFilter, SearchBox, Reset, RowMenu, Tool, useView, YmTable, YmHead, OutBtns} from "./opKit";
+import { SampleFlow, StageSteps, TargetLine, FlowTabs, TABS, flowSummary, lineFacts } from "./Flow";
+import { flowNow, useFlow } from "./flowStore";
+import { samSummary, released, quoted, at as stageAt } from "./samStore";
 import { put as putLayout, get as getLayout, lineFromPlan, sendPlan } from "./machineStore";
 
 const CE = "/dashboard/ce";
@@ -60,6 +63,21 @@ function mkBreakdown(s, ver) { return { id: "OB-" + s.fsn + "-V" + ver.v, style:
 const totalSmv = (ops) => ops.reduce((a, o) => a + o.smv, 0);
 const STATUS_TONE = { Approved: "green", Sampling: "amber", Development: "blue", Draft: "gray", Superseded: "gray" };
 
+// ---- the orders of the SAM flow (samStore.js) as styles: one is made when the board needs it and joins the store when it is opened ----
+const MADE = new Map(); let MODEL = null;
+const madeStyle = (o) => { if (!MODEL) MODEL = seedStyles(); const m = MODEL.find((s) => s.garment === o.garment) || { ...MODEL[1], garment: o.garment }, no = o.fsn.slice(-2), away = 14 - stageAt(o.stage);
+  return { ...m, id: o.fsn, fsn: o.fsn, inv: "", buyer: BUYERS[o.b], bsn: ["BS", "BO", "CB", "NT"][o.b] + "-27" + no, po: "PO-2026-" + String(300 + o.b * 100 + Number(no)).padStart(4, "0"), qty: o.qty, colors: 2 + (Number(no) % 4), prdDate: daysAgo(-(away * 6 + 5)), planDate: daysAgo(-(away * 6 + 3)), created: daysAgo(40 - away * 2),
+    ops: (OPSETS[o.garment] || OPSETS["T-Shirt"]).map((c, k) => opRow(c, k, o.fsn + "s")), versions: [] }; };
+const stateOf = (o) => (released(o.stage) ? "Approved" : quoted(o.stage) || o.stage === "sample" ? "Sampling" : "Development");
+const withState = (s, state, i) => { const ops = s.ops || (s.versions[s.versions.length - 1] || { ops: [] }).ops, ok = state === "Approved", rest = { ...s }; delete rest.ops; if (!s.ops) return { ...s, status: state, versions: s.versions.map((v, k) => (k === s.versions.length - 1 ? { ...v, status: ok ? "Approved" : v.status } : v)) };
+  return { ...rest, status: state, versions: ok ? [{ v: 1, by: IE_TEAM[i % 4], date: daysAgo(12), status: "Superseded", ops: ops.slice(0, -1) }, { v: 2, by: IE_TEAM[(i + 1) % 4], date: daysAgo(5), status: "Approved", ops }] : [{ v: 1, by: IE_TEAM[i % 4], date: daysAgo(3), status: "Draft", ops }] }; };
+const styleOfOrder = (o) => { const has = getStore().styles.find((s) => s.fsn === o.fsn); if (has) return has; if (!MADE.has(o.fsn)) MADE.set(o.fsn, madeStyle(o)); return MADE.get(o.fsn); };
+/** Opening an order puts its style in the four modules; a released SMV approves its operations. onlyKnown: just keep a style in step. */
+const openOrder = (o, onlyKnown) => { const has = getStore().styles.find((s) => s.fsn === o.fsn), state = stateOf(o); if (!has && onlyKnown === true) return; if (has && (has.status === state || has.status === "Approved")) return;
+  setStore((x) => { const s = has ? withState(has, state) : { ...withState(styleOfOrder(o), state, Number(o.fsn.slice(-2))), inv: nextInv(x.styles) }, ok = state === "Approved" && !x.breakdowns.some((b) => b.style === s.fsn);
+    return { ...x, styles: has ? x.styles.map((y) => (y.fsn === s.fsn ? s : y)) : [...x.styles, s], breakdowns: ok ? [...x.breakdowns, mkBreakdown(s, s.versions[s.versions.length - 1])] : x.breakdowns }; }); };
+const SAM = { styleOf: styleOfOrder, onOpen: openOrder, minutes: (s) => totalSmv(s.ops || (s.versions[s.versions.length - 1] || { ops: [] }).ops) };
+
 // ===================================================================================================
 // PRODUCT DEVELOPMENT
 // Operation Master: step 1, where the Operation List takes its operations from (/product-development/operation-master)
@@ -67,12 +85,14 @@ const MasterPage = () => {
   usePaPageContext({ page: "Product Development", section: "Operation Master" });
   const [toast, toastNode] = useToast(), [rows, setRows] = useLib(), [box, setBox] = useState(null);
   const close = () => setBox(null);
-  return h(Shell, { km: "ការអភិវឌ្ឍផលិតផល", title: "Product Development", wide: true }, toastNode, h(PlanSteps, { now: 1 }),
+  return h(Shell, { km: "ការអភិវឌ្ឍផលិតផល", title: "Product Development", wide: true }, toastNode, h(FlowTabs, { now: "product-development/operation-master", tabs: TABS.pd }),
     h(OpMaster, { rows, setRows, toast, onStudy: (row) => setBox({ kind: "ai", row }), onTime: (row) => setBox({ kind: "time", row }), clips: (r) => !!AI_CLIPS[r.code] }),
     box && box.kind === "ai" && h(AiStudy, { row: box.row, onClose: close, onManual: () => setBox({ kind: "time", row: box.row }) }),
     box && box.kind === "time" && h(StudyForm, { row: box.row, onClose: close, onSave: (s) => { setRows((rs) => rs.map((r) => (r.id === box.row.id ? { ...r, ...s, date: today(), ai: false } : r))); close(); toast("Measurement saved — previous study archived (demo)"); } }));
 };
-export const ProductDevelopment = () => { const { id } = useParams(); return id === "operation-master" ? h(MasterPage) : id ? h(StyleDetail, { id }) : h(StyleList); };
+// the first view of each module is one style's way through all four (Flow.js); the detailed screens are the other tabs
+const FlowPage = ({ view, page }) => { const st = useStore(); useFlow(); usePaPageContext({ page, summary: flowSummary(st.styles) + (view === SampleFlow ? ". " + samSummary() : ""), ...(view === TargetLine ? { line: lineFacts(st.styles) } : {}) }); return h(view, { styles: st.styles, ...(view === SampleFlow ? { sam: SAM } : {}) }); };
+export const ProductDevelopment = () => { const { id } = useParams(); return !id ? h(FlowPage, { view: SampleFlow, page: "Product Development" }) : id === "operation-master" ? h(MasterPage) : id === "operation-list" ? h(StyleList) : h(StyleDetail, { id }); };
 
 const lastOps = (s) => (s.versions[s.versions.length - 1] || { ops: [] }).ops;
 const min = (v, tone) => (v ? h("span", { className: "font-semibold tabular-nums " + tone }, fmt(v, 2), h("span", { className: "ml-1 text-[10.5px] font-normal text-gray-400" }, "min")) : h("span", { className: "text-gray-300" }, "-"));
@@ -106,12 +126,12 @@ const StyleList = () => {
   const open = (s) => navigate(CE + "/product-development/" + s.id), ob = (s) => st.breakdowns.find((b) => b.style === s.fsn);
   const figs = new Map(st.styles.map((s) => [s.id, sheetOf(s, lastOps(s))]));
   const copy = (s) => { const fsn = nextStyle(st.styles); addStyle({ ...s, fsn, po: "", bsn: s.bsn + " copy" }, lastOps(s).map((o) => ({ ...o }))); setSelId(fsn); toast("Style " + fsn + " added (demo)"); };
-  const cols = [...listCols((r) => figs.get(r.id), { key: "act", label: "Action", fixed: true, noOut: true, render: (r) => h(RowMenu, { items: [["Open style sheet", () => open(r), null, ExternalLink], ob(r) && ["Operation Breakdown", () => navigate(CE + "/operation-breakdown/" + ob(r).id), null, ListChecks], ob(r) && ["Line Balancing", () => navigate(CE + "/line-balancing/" + ob(r).id), null, Scale], ["Copy", () => copy(r), null, Copy], ["Delete", () => (ob(r) && st.breakdowns.length < 2 ? toast("Keep at least one approved style") : setDel(r)), "red", Trash2]] }) }),
+  const cols = [...listCols((r) => figs.get(r.id), { key: "act", label: "Action", fixed: true, noOut: true, render: (r) => h(RowMenu, { items: [["Open style sheet", () => open(r), null, ExternalLink], ["Copy", () => copy(r), null, Copy], ["Delete", () => (ob(r) && st.breakdowns.length < 2 ? toast("Keep at least one approved style") : setDel(r)), "red", Trash2]] }) }),
     { key: "v", label: "Operations", sort: (r) => lastOps(r).length, xl: (r) => lastOps(r).length, render: (r) => h("span", { "data-no-i18n": true }, "v" + r.versions[r.versions.length - 1].v + " · " + lastOps(r).length) },
     { key: "status", label: "Status", sort: (r) => r.status, render: (r) => h(Chip, { tone: STATUS_TONE[r.status] }, r.status) }];
   const [on, viewBtn] = useView("styles", cols);
   return h(Shell, { km: "ការអភិវឌ្ឍផលិតផល", title: "Product Development" },
-    toastNode, h(PlanSteps, { now: 2 }),
+    toastNode, h(FlowTabs, { now: "product-development/operation-list", tabs: TABS.pd }),
     h(YmHead, { icon: Layers, title: "Operation List", sub: "Click a style to see its sheet below. Double-click to open its operations.", right: [h(OutBtns, { key: "o", name: "operation-list", title: "Operation List", cols: on, rows, lang, toast }), h(Tool, { key: "n", icon: PlusCircle, tone: "black", onClick: () => setAdd(true) }, "New Style")] }),
     h("div", { className: "mb-2 flex flex-wrap items-center gap-2" }, h(SearchBox, { value: q, onChange: setQ, placeholder: "Filter by invoice, buyer, style…" }),
       h(PickFilter, { icon: Building2, label: "Buyer Brand", raw: true, options: [...new Set(st.styles.map((s) => s.buyer))], value: buyers, onChange: setBuyers, count: (b) => st.styles.filter((s) => s.buyer === b).length }),
@@ -165,17 +185,15 @@ const StyleDetail = ({ id }) => {
     setStore((x) => ({ styles: x.styles.map((y) => (y.id === s.id ? { ...y, status: "Approved", versions: y.versions.map((v) => (v.v === ver.v ? nv : v.status === "Approved" ? { ...v, status: "Superseded" } : v)) } : y)), breakdowns: [mkBreakdown(s, nv), ...x.breakdowns.filter((b) => b.style !== s.fsn)] }));
     toast("Version " + ver.v + " approved — Operation Breakdown created"); };
   const newVer = () => { upd((y) => ({ ...y, versions: [...y.versions, { v: y.versions.length + 1, by: IE_TEAM[0], date: today(), status: "Draft", ops: ver.ops.map((o) => ({ ...o })) }] })); setVi(s.versions.length); };
-  const b = st.breakdowns.find((x) => x.style === s.fsn);
   // Reference: take the operations of another style into this one (into its draft, or into a new version)
   const reference = (from) => { const ops = lastOps(from).map((o, i) => ({ ...o, seq: i + 1 }));
     if (editable) setOps(ops); else { upd((y) => ({ ...y, versions: [...y.versions, { v: y.versions.length + 1, by: IE_TEAM[0], date: today(), status: "Draft", ops }] })); setVi(s.versions.length); }
     setBox(null); toast("Operations taken from " + from.fsn); };
   return h(Shell, { km: "ការអភិវឌ្ឍផលិតផល", title: "Product Development" },
-    toastNode, h(PlanSteps, { now: 2 }),
-    h("div", { className: "text-[11.5px] text-gray-500" }, h("a", { onClick: () => navigate(CE + "/product-development"), className: "cursor-pointer hover:underline" }, "Operation List"), h("span", { "data-no-i18n": true }, " › " + s.inv)),
+    toastNode, h(FlowTabs, { now: "product-development/operation-list", tabs: TABS.pd }),
+    h("div", { className: "text-[11.5px] text-gray-500" }, h("a", { onClick: () => navigate(CE + "/product-development/operation-list"), className: "cursor-pointer hover:underline" }, "Operation List"), h("span", { "data-no-i18n": true }, " › " + s.inv)),
     h("div", { className: "mb-3 mt-1 flex flex-wrap items-center gap-2" }, h("h1", { className: "text-[20px] font-extrabold" }, h("span", { "data-no-i18n": true }, s.fsn), " · ", h("span", null, s.garment)), h(Chip, { tone: STATUS_TONE[s.status] }, s.status), h("span", { className: "text-[12px] text-gray-500" }, [s.fabric, s.comp, s.weight, s.sizes].filter(Boolean).join(" · "))),
-    h(SheetHead, { key: s.id, s, ops: ver.ops, onSave: (p) => { upd((y) => ({ ...y, ...p })); setStore((x) => ({ ...x, breakdowns: x.breakdowns.map((y) => (y.style === s.fsn ? { ...y, buyer: p.buyer, bsn: p.bsn, qty: p.qty } : y)) })); toast("Style sheet saved (demo)"); }, onNew: () => setBox("new"), onRef: () => setBox("ref"),
-      buttons: b && [h(Tool, { key: "b", icon: ListChecks, onClick: () => navigate(CE + "/operation-breakdown/" + b.id) }, "Operation Breakdown"), h(Tool, { key: "l", icon: Scale, onClick: () => navigate(CE + "/line-balancing/" + b.id) }, "Line Balancing")] }),
+    h(SheetHead, { key: s.id, s, ops: ver.ops, onSave: (p) => { upd((y) => ({ ...y, ...p })); setStore((x) => ({ ...x, breakdowns: x.breakdowns.map((y) => (y.style === s.fsn ? { ...y, buyer: p.buyer, bsn: p.bsn, qty: p.qty } : y)) })); toast("Style sheet saved (demo)"); }, onNew: () => setBox("new"), onRef: () => setBox("ref") }),
     h("div", { className: "mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2" }, h("b", { className: "text-[13px]" }, "Operation versions"),
       s.versions.map((v, i) => h("button", { key: v.v, onClick: () => setVi(i), className: "rounded-md border px-2 py-1 text-[11.5px] font-semibold " + (v === ver ? "border-blue-500 bg-blue-50 text-blue-700" : "border-gray-200") }, "v" + v.v + " · " + v.status)), h(Btn, { small: true, onClick: newVer }, "+ New version"), h("span", { "data-no-i18n": true, className: "text-[11.5px] text-gray-500" }, ver.by + " · " + ver.date),
       h("span", { className: "ml-auto flex flex-wrap items-center gap-2" }, editable ? [h(Btn, { key: "a", onClick: () => setBox("ops") }, "+ Add from Operation Master"), h(Btn, { key: "v", tone: "green", disabled: !ver.ops.length, onClick: approve }, "✓ Approve version " + ver.v)] : h("span", { className: "text-[12px] text-gray-500" }, ver.status === "Approved" ? "Approved. Make a new version to change it." : "Superseded by a later version."))),
@@ -191,7 +209,7 @@ const StyleDetail = ({ id }) => {
 
 // ===================================================================================================
 // OPERATION BREAKDOWN — "Production Operations"
-export const OperationBreakdownV2 = () => { const { id } = useParams(); return id ? h(BreakdownDetail, { id }) : h(BreakdownList); };
+export const OperationBreakdownV2 = () => { const { id } = useParams(); return !id ? h(FlowPage, { view: StageSteps, page: "Operation Breakdown" }) : id === "list" ? h(BreakdownList) : h(BreakdownDetail, { id }); };
 
 const styleOf = (st, b) => st.styles.find((s) => s.fsn === b.style) || { fsn: b.style, buyer: b.buyer, bsn: b.bsn, garment: b.garment, qty: b.qty };
 const BreakdownList = () => {
@@ -203,15 +221,15 @@ const BreakdownList = () => {
   const all = st.breakdowns.map((b) => { const s = styleOf(st, b); return { ...b, inv: s.inv, m: sheetOf(s, b.ops) }; });
   const rows = all.filter((b) => (!q || [b.id, b.inv, b.style, b.buyer, b.bsn, b.garment].join(" ").toLowerCase().includes(q.trim().toLowerCase())) && (!gar.length || gar.includes(b.garment)));
   const open = (b) => navigate(CE + "/operation-breakdown/" + b.id), S = (key, label, get, tone) => ({ key, label, num: true, sort: (r) => get(r.m), xl: (r) => r2(get(r.m)), render: (r) => min(get(r.m), tone) });
-  const cols = [{ key: "act", label: "Action", fixed: true, noOut: true, render: (r) => h(RowMenu, { items: [["Open", () => open(r), null, ExternalLink], ["Line Balancing", () => navigate(CE + "/line-balancing/" + r.id), null, Scale], ["Product Development", () => navigate(CE + "/product-development/" + r.style), null, Shirt]] }) },
+  const cols = [{ key: "act", label: "Action", fixed: true, noOut: true, render: (r) => h(RowMenu, { items: [["Open", () => open(r), null, ExternalLink]] }) },
     { key: "inv", label: "Invoice No.", raw: true, sort: (r) => r.inv, render: (r) => h(Pill, { raw: true, mono: true }, r.inv) }, { key: "style", label: "Style no.", raw: true, sort: (r) => r.style, render: (r) => h("button", { type: "button", "data-no-i18n": true, onClick: () => open(r), className: "font-bold text-blue-700 hover:underline" }, r.style) }, { key: "buyer", label: "Buyer Brand", raw: true, sort: (r) => r.buyer }, { key: "bsn", label: "Buyer style", raw: true, sort: (r) => r.bsn }, { key: "garment", label: "Garment", sort: (r) => r.garment },
     { key: "qty", label: "Order Qty", num: true, sort: (r) => r.qty, render: (r) => h("span", null, h("b", null, r.qty.toLocaleString()), h("span", { className: "ml-1 text-[10.5px] text-gray-400" }, "pcs")) }, { key: "version", label: "Version", sort: (r) => r.version, xl: (r) => "v" + r.version, render: (r) => h(Chip, { tone: "green" }, "v" + r.version + " approved") },
     { key: "n", label: "Operations", num: true, sort: (r) => r.ops.length, xl: (r) => r.ops.length, render: (r) => r.ops.length }, { key: "mcs", label: "Machine types", num: true, sort: (r) => new Set(r.ops.map((o) => o.mc)).size, xl: (r) => new Set(r.ops.map((o) => o.mc)).size, render: (r) => new Set(r.ops.map((o) => o.mc)).size },
     S("gs", "GSD Sewing SAM", (m) => m.gsd.sew, "text-blue-700"), S("gt", "GSD Total SAM", (m) => m.gsd.tot, "text-blue-700"), S("pt", "Production Total SAM", (m) => m.prod.tot, "text-emerald-700"), S("tt", "Target Total SAM", (m) => m.target.tot, "text-indigo-700"),
     { key: "approvedBy", label: "Approved by", raw: true, sort: (r) => r.approvedBy }, { key: "date", label: "Date", raw: true, sort: (r) => r.date }];
   const [on, viewBtn] = useView("breakdowns", cols);
-  return h(Shell, { km: "ប្រតិបត្តិការផលិតកម្ម", title: "Production Operations" }, toastNode, h(PlanSteps, { now: 2 }),
-    h(YmHead, { icon: ClipboardList, title: "Operation Breakdown", sub: "The approved operations of each style, ready for Line Balancing.", right: h(OutBtns, { name: "operation-breakdown", title: "Operation Breakdown", cols: on, rows, lang, toast }) }),
+  return h(Shell, { km: "ប្រតិបត្តិការផលិតកម្ម", title: "Production Operations" }, toastNode, h(FlowTabs, { now: "operation-breakdown/list", tabs: TABS.ob }),
+    h(YmHead, { icon: ClipboardList, title: "Operation Breakdown", sub: "The approved operations of each style.", right: h(OutBtns, { name: "operation-breakdown", title: "Operation Breakdown", cols: on, rows, lang, toast }) }),
     h("div", { className: "mb-2 flex flex-wrap items-center gap-2" }, h(SearchBox, { value: q, onChange: setQ, placeholder: "Filter by invoice, buyer, style…" }), h(PickFilter, { icon: Shirt, label: "Garment", options: [...new Set(all.map((b) => b.garment))], value: gar, onChange: setGar, count: (g) => all.filter((b) => b.garment === g).length }), h(Reset, { on: !!(q || gar.length), onClick: () => { setQ(""); setGar([]); } }), h("span", { className: "ml-auto" }, viewBtn)),
     h(YmTable, { cols: on, rows, total: all.length, onOpen: open, empty: "No style matches these filters." }),
     h("p", { className: "mt-3 text-[11px] text-gray-500" }, "A breakdown is made automatically when a Product Development operation version is approved."));
@@ -226,10 +244,10 @@ const BreakdownDetail = ({ id }) => {
   const s = styleOf(st, b);
   const bars = (title, list, color) => h(Card, { title }, list.map(([m, v]) => h("div", { key: m, className: "mb-2 text-[12px]" }, h("div", { className: "flex justify-between gap-2" }, h("span", { className: "truncate" }, m), h("b", null, fmt(v, 2) + " min")), h("div", { className: "h-2 rounded bg-gray-100" }, h("div", { className: "h-full rounded " + color, style: { width: (v / Math.max(...list.map((x) => x[1]))) * 100 + "%" } })))));
   const by = (k) => Object.entries(b.ops.reduce((a, o) => ({ ...a, [o[k]]: (a[o[k]] || 0) + o.smv }), {})).sort((x, y) => y[1] - x[1]);
-  return h(Shell, { km: "ការបំបែកប្រតិបត្តិការ", title: "Operation Breakdown" }, toastNode, h(PlanSteps, { now: 2 }),
-    h("div", { className: "text-[11.5px] text-gray-500" }, h("a", { onClick: () => navigate(CE + "/operation-breakdown"), className: "cursor-pointer hover:underline" }, "Operation Breakdown"), h("span", { "data-no-i18n": true }, " › " + b.id)),
+  return h(Shell, { km: "ការបំបែកប្រតិបត្តិការ", title: "Operation Breakdown" }, toastNode, h(FlowTabs, { now: "operation-breakdown/list", tabs: TABS.ob }),
+    h("div", { className: "text-[11.5px] text-gray-500" }, h("a", { onClick: () => navigate(CE + "/operation-breakdown/list"), className: "cursor-pointer hover:underline" }, "Operation Breakdown"), h("span", { "data-no-i18n": true }, " › " + b.id)),
     h("div", { className: "mb-3 mt-1 flex flex-wrap items-center gap-2" }, h("h1", { className: "text-[20px] font-extrabold" }, h("span", { "data-no-i18n": true }, b.style), " · ", h("span", null, b.garment)), h(Chip, { tone: "green" }, "v" + b.version + " approved"), h("span", { "data-no-i18n": true, className: "text-[12px] text-gray-500" }, b.approvedBy + " · " + b.date)),
-    h(SheetHead, { key: b.id, s, ops: b.ops, buttons: [h(Tool, { key: "p", icon: Shirt, onClick: () => navigate(CE + "/product-development/" + b.style) }, "Product Development"), h(Tool, { key: "l", icon: Scale, tone: "blue", onClick: () => navigate(CE + "/line-balancing/" + b.id) }, "Line Balancing")] }),
+    h(SheetHead, { key: b.id, s, ops: b.ops }),
     h(OpsTable, { s, ops: b.ops, toast, file: "operation-breakdown-" + b.style, title: "Operation Breakdown" }),
     h("div", { className: "mt-3 grid gap-3 md:grid-cols-2" }, bars("SMV by section", by("section"), "bg-pink-500"), bars("SMV by machine", by("machine"), "bg-emerald-500")));
 };
@@ -269,12 +287,12 @@ const SendPlan = ({ b, stations, onClose }) => {
     h("div", { className: "mt-4 flex justify-end" }, h(Btn, { onClick: onClose }, "Cancel")));
 };
 
-export const LineBalancing = () => {
-  const { id } = useParams();
+export const LineBalancing = () => { const { id } = useParams(); return id ? h(DayBalance, { id }) : h(FlowPage, { view: TargetLine, page: "Line Balancing" }); };
+const DayBalance = ({ id }) => {
   const navigate = useNavigate();
   const [toast, toastNode] = useToast();
   const st = useStore();
-  const b = st.breakdowns.find((x) => x.id === id) || st.breakdowns[0];
+  const b = st.breakdowns.find((x) => x.id === id) || st.breakdowns.find((x) => x.style === flowNow().style) || st.breakdowns[0];
   const [ops, setOps] = useState(28), [mins, setMins] = useState(480), [eff, setEff] = useState(85), [send, setSend] = useState(false);
   usePaPageContext({ page: "Line Balancing", section: b ? b.id : "", operators: ops, minutes: mins, eff });
   if (!b) return h(Shell, { title: "Line Balancing" }, h("div", { className: "text-[13px]" }, "Approve a Product Development version first."));
@@ -293,7 +311,7 @@ export const LineBalancing = () => {
   };
   const y = (v) => H - 22 - (v / (Math.max(maxLoad, taktSmv) * 1.15)) * (H - 34);
   return h(Shell, { km: "តុល្យភាពខ្សែផលិតកម្ម", title: "Line Balancing", wide: true },
-    toastNode, send && h(SendPlan, { b, stations, onClose: () => setSend(false) }),
+    toastNode, h(FlowTabs, { now: "line-balancing/day", tabs: TABS.lb }), send && h(SendPlan, { b, stations, onClose: () => setSend(false) }),
     h("div", { className: "max-w-none mx-auto" },
       h("div", { className: "flex flex-wrap items-end gap-3 mb-3" },
         h("label", { className: "text-[12px]" }, h("div", { className: "font-semibold text-gray-600" }, "Operation breakdown"), h(Select, { value: b.id, onChange: (v) => navigate(CE + "/line-balancing/" + v), options: st.breakdowns.map((x) => ({ value: x.id, label: x.style + " · " + x.garment + " (v" + x.version + ")" })) })),

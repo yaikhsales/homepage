@@ -1,17 +1,17 @@
-// CE v2 · Standard Time — Standard Time Library ("Multi Motion Analysis"), IE Master Catalog & Taxonomy and
+// CE v2 · Standard Time — Operation Library, IE Master Catalog & Taxonomy and
 // the GSD Code Master, laid out like the CE Dashboard V2 screens. Training demo: TEST FACTORY CO LTD,
 // every op, study and code is made up; changes live only in this browser tab (nothing is stored).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TwoHandChart } from "./TwoHand";
 import { usePaPageContext } from "../../chatbot/page-context";
 import { useNavigate } from "react-router-dom";
-import { Search, Pencil, Trash2, PlayCircle } from "lucide-react";
+import { Search, Pencil, Trash2, PlayCircle, GalleryVertical, Table2 } from "lucide-react";
 import { h, Shell, Card, Btn, Input, Select, Table, Modal, useToast, IE_TEAM, MACHINES, rnd, fmt, today } from "./kit";
 import { FABRICS, TBD, lib, useLib, newOp, nextCode as nextOpCode, areaOf } from "./opStore";
+import { DEPTS, STYLES, catsOf } from "./opData";
+import { Towers, OpCard, Names, inOrder, forStyle, stylesOf } from "./OpTowers";
 
 const OV = "/dashboard/ce/operation-video";
-const CATS = ["Joining", "Hemming", "Attaching", "Finishing", "Pressing", "Cutting", "Checking", "Packing", "Other"];
-const DEPTS = ["Sewing", "Cutting", "Finishing", "Embroidery", "Printing", "Quality Control", "Packing", "Washing"];
 const GTYPES = ["T-Shirt", "Polo Shirt", "Hoodie / Sweatshirt", "Pants / Trousers", "Shorts", "Jacket / Outerwear", "Dress"];
 const SEAMS = ["Flatlock seam", "Overlock seam (4-thread)", "Single needle lockstitch seam", "Double needle lockstitch seam", "Bound seam", "French seam"];
 // AI / studied SMV against the IE standard: + = slower than the standard
@@ -26,57 +26,66 @@ const VsChip = ({ d }) => {
     h("div", { className: "text-[10px] text-gray-500 whitespace-nowrap" }, a <= 5 ? "on standard" : d > 0 ? "slower than standard" : "faster than standard"));
 };
 // the live demo data, shared with the CE PA (chatbot/CE-PA/ce-pa.js) so its answers match the screen
-// This screen stays as Gamini knows it ("keep it the same", 2026-12-30). The records come from opStore (the Operation
-// Master, now in Product Development); hand-timed cutting, QC and packing work (hand: true) is not studied here.
-const studyRows = (rows) => rows.filter((r) => !r.hand);
+// The records come from opStore (the Operation Master, in Product Development): every department's operations, studied
+// from video on the sewing line and timed by hand elsewhere.
 let MASTER_NOW = null, GSD_NOW = null;
 const pagePing = () => { try { window.dispatchEvent(new CustomEvent("yai:pa-page")); } catch (e) { /* old browsers */ } };
-export const ceStd = () => ({ lib: studyRows(lib()), master: MASTER_NOW || (MASTER_NOW = seedMaster()), gsd: GSD_NOW || (GSD_NOW = GSD.slice()), cats: CATDEF });
+export const ceStd = () => ({ lib: lib(), master: MASTER_NOW || (MASTER_NOW = seedMaster()), gsd: GSD_NOW || (GSD_NOW = GSD.slice()), cats: CATDEF });
 
+let LAST = { view: "towers", dept: "Sewing", cat: "", style: "", op: "TF-OP-0058" }; // where the user was, while the tab is open
+// the space the page really has (the PA panel takes some of the window)
+const useWidth = () => { const ref = useRef(null), [w, set] = useState(() => window.innerWidth); useEffect(() => { const el = ref.current; if (!el || !window.ResizeObserver) return undefined; const o = new ResizeObserver(() => set(el.clientWidth)); o.observe(el); return () => o.disconnect(); }, []); return [ref, w]; };
 export const StdTimeLibrary = () => {
-  const navigate = useNavigate();
+  const navigate = useNavigate(), [space, width] = useWidth(), size = width < 640 ? "phone" : width < 900 ? "mid" : "full", beside = width >= 1300;
   const [toast, toastNode] = useToast();
-  const [all, setRows] = useLib(), rows = useMemo(() => studyRows(all), [all]);
-  usePaPageContext({ page: "Standard Time Library" });
-  const [q, setQ] = useState(""), [qq, setQq] = useState("");
-  const [cat, setCat] = useState(""), [dept, setDept] = useState("");
+  const [rows, setRows] = useLib();
+  const [q, setQ] = useState(""), [at, setAt] = useState(LAST);
+  const go = (p) => setAt((x) => (LAST = { ...x, ...p }));
+  const { view, dept, style, op } = at;
+  const setDept = (d) => go({ dept: d, cat: "" }); // each department has its own kinds of work
   const [modal, setModal] = useState(null);
-  const shown = rows.filter((r) => (!qq || (r.code + " " + r.op + " " + r.garment).toLowerCase().includes(qq.toLowerCase())) && (!cat || r.cat === cat) && (!dept || r.dept === dept));
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const found = useMemo(() => inOrder(words.length ? rows.filter((r) => { const t = [r.code, r.op, r.km, r.zh, r.garment, r.machine, r.part, r.cat, r.dept].join(" ").toLowerCase(); return words.every((w) => t.includes(w)); }) : rows), [rows, q]); // eslint-disable-line react-hooks/exhaustive-deps
+  const styles = useMemo(() => stylesOf(rows), [rows]);
+  const cats = useMemo(() => [...new Set(found.filter((r) => !dept || r.dept === dept).map((r) => r.cat))], [found, dept]), cat = cats.includes(at.cat) ? at.cat : "";
+  const shown = found.filter((r) => (!dept || r.dept === dept) && (!cat || r.cat === cat) && forStyle(r, style));
+  const one = shown.find((r) => r.id === op) || shown[0] || null;
+  // a search looks in every department and style; the towers then narrow it down
+  const search = (v) => { if (v.trim() && !q.trim()) go({ dept: "", cat: "", style: "" }); setQ(v); };
   const toggle = (id) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, sel: !r.sel } : r)));
   const allSel = shown.length > 0 && shown.every((r) => r.sel);
-  const studied = rows.filter((r) => r.smv != null);
-  const analyse = () => { const v = rows.filter((r) => r.sel && r.videos > 0); if (!v.length) toast("No valid videos selected. Tick rows that have videos."); else navigate(OV + "/analysis"); };
-  const nextCode = nextOpCode(all);
+  const studied = shown.filter((r) => r.smv != null), onStd = studied.filter((r) => Math.abs(vsStd(r)) <= 5).length, picked = rows.filter((r) => r.sel && r.videos > 0).length;
+  const analyse = () => { if (!picked) toast("Pick operations that have videos first."); else navigate(OV + "/analysis"); };
+  usePaPageContext({ page: "Operation Library", section: one ? one.code : "", summary: `${dept || "All departments"}, ${cat || "all categories"}, ${style || "all styles"}: ${shown.length} operations.` + (one ? ` On screen: ${one.code} ${one.op}, ${one.dept}, ${one.cat}, IE standard ${one.std ? fmt(one.std * 60, 1) + " s" : "not set"}, measured ${one.smv ? fmt(one.smv * 60, 1) + " s" : "not timed yet"}.` : "") });
+  const tab = (k, I, label) => h("button", { type: "button", "aria-pressed": view === k, onClick: () => go({ view: k }), className: "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-semibold " + (view === k ? "bg-white text-gray-900 shadow-sm" : "text-gray-600 hover:text-gray-900") }, h(I, { size: 15 }), h("span", null, label));
 
-  return h(Shell, { km: "ការវិភាគចលនាច្រើន · បណ្ណាល័យពេលវេលាស្តង់ដារ", title: "Multi Motion Analysis", wide: true },
+  return h(Shell, { km: "បណ្ណាល័យប្រតិបត្តិការ", title: "Operation Library", wide: true },
     toastNode,
-    h("div", { className: "max-w-none mx-auto" },
-      h("div", { className: "grid grid-cols-2 md:grid-cols-5 gap-2 mb-3" },
-        [["Operations", rows.length, "text-gray-900"], ["Studied (SMV set)", studied.length, "text-emerald-600"], ["Pending AI study", rows.length - studied.length, "text-orange-600"], ["Avg SMV (min)", fmt(studied.reduce((a, r) => a + r.smv, 0) / studied.length, 3), "text-blue-600"],
-          ["On IE standard (±5%)", studied.filter((r) => Math.abs(vsStd(r)) <= 5).length + " / " + studied.length, "text-violet-600"]].map(([l, v, c]) =>
-          h("div", { key: l, className: "rounded-xl border border-gray-200 bg-white px-3 py-2" }, h("div", { className: "text-[10.5px] font-semibold uppercase tracking-wide text-gray-500" }, l), h("div", { className: "text-[20px] font-bold " + c }, v)))),
+    h("div", { ref: space, className: "max-w-none mx-auto" },
       h("div", { className: "flex flex-wrap items-center gap-2 mb-3" },
-        h("div", { className: "flex items-center rounded-lg border border-gray-300 bg-white pl-2 pr-1 py-0.5 w-full sm:w-auto" }, h(Search, { size: 14, className: "text-gray-400" }),
-          h("input", { value: q, onChange: (e) => setQ(e.target.value), onKeyDown: (e) => e.key === "Enter" && setQq(q), placeholder: "Search op code, operation, garment…", className: "px-2 py-1 text-[13px] outline-none flex-1 sm:w-56" }),
-          h("button", { onClick: () => setQq(q), className: "rounded-md bg-blue-600 px-2.5 py-1 text-[12px] font-semibold text-white" }, "Search")),
-        h(Select, { value: cat, onChange: setCat, options: [{ value: "", label: "All Categories" }, ...CATS] }),
-        h(Select, { value: dept, onChange: setDept, options: [{ value: "", label: "All Departments" }, ...DEPTS] }),
+        h("div", { className: "flex items-center rounded-xl border border-gray-300 bg-white pl-3 pr-1 w-full sm:w-80" }, h(Search, { size: 15, className: "text-gray-400" }),
+          h("input", { value: q, onChange: (e) => search(e.target.value), "aria-label": "Search", placeholder: "Search code, name, machine or style…", className: "px-2 py-2 text-[13px] outline-none flex-1 min-w-0 bg-transparent" }),
+          q && h("button", { type: "button", onClick: () => setQ(""), "aria-label": "Clear", className: "px-2 text-[16px] leading-none text-gray-400 hover:text-gray-700" }, "×")),
+        h("div", { className: "flex rounded-xl bg-gray-200/70 p-1" }, tab("towers", GalleryVertical, "Towers"), tab("table", Table2, "Table")),
+        h("span", { className: "flex flex-wrap items-baseline gap-x-5 gap-y-1 px-1 text-[12px] text-gray-500" },
+          [["Operations", shown.length, "text-gray-900"], ["Timed", studied.length, "text-emerald-700"], ["Pending AI", shown.length - studied.length, "text-orange-600"], ["On standard", studied.length ? Math.round((onStd / studied.length) * 100) + "%" : "–", "text-violet-700"]].map(([l, v, c]) => h("span", { key: l, className: "whitespace-nowrap" }, h("b", { "data-no-i18n": true, className: "mr-1 text-[18px] tabular-nums " + c }, v), h("span", null, l)))),
         h("span", { className: "ml-auto flex gap-2" },
-          h("button", { onClick: analyse, className: "rounded-lg bg-violet-600 px-3 py-2 text-[12.5px] font-semibold text-white hover:bg-violet-700" }, "▦ Analyse Videos"),
-          h("button", { onClick: () => setModal({ kind: "add" }), className: "rounded-lg bg-blue-600 px-3 py-2 text-[12.5px] font-semibold text-white hover:bg-blue-700" }, "+ Add Standard Time"))),
-      h("div", { className: "mb-2 grid gap-2 md:grid-cols-3 text-[11.5px]" },
-        h("div", { className: "rounded-lg border-l-4 border-violet-600 bg-violet-50 px-3 py-1.5" }, h("b", { className: "text-violet-700" }, "IE STANDARD"), h("span", { className: "text-gray-600" }, " — the time IE gives for the operation (GSD / PTS). Std SAM = minutes per piece; Std P/H = 60 ÷ Std SAM.")),
-        h("div", { className: "rounded-lg border-l-4 border-emerald-600 bg-emerald-50 px-3 py-1.5" }, h("b", { className: "text-emerald-700" }, "AI ANALYSIS"), h("span", { className: "text-gray-600" }, " — measured from the worker's video: observed time × (1 + allowance) = AI SMV; AI P/H = 60 ÷ AI SMV.")),
-        h("div", { className: "rounded-lg border-l-4 border-orange-500 bg-orange-50 px-3 py-1.5" }, h("b", { className: "text-orange-700" }, "COMPARE"), h("span", { className: "text-gray-600" }, " — Diff = seconds lost (+) or saved (−) per piece; Efficiency = Std SAM ÷ AI SMV. Within ±5% = on standard."))),
-      h(Card, { pad: false },
+          h("button", { onClick: analyse, className: "rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-[12.5px] font-semibold text-violet-800 hover:bg-violet-100" }, h("span", null, "Analyse Videos"), picked ? h("span", { "data-no-i18n": true, className: "ml-1.5 rounded-full bg-violet-600 px-1.5 text-[11px] text-white" }, picked) : null),
+          h("button", { onClick: () => setModal({ kind: "add" }), className: "rounded-xl bg-blue-600 px-3 py-2 text-[12.5px] font-semibold text-white hover:bg-blue-700" }, "+ Add Standard Time"))),
+      view === "towers" && h("div", { className: "grid items-stretch gap-3", style: { gridTemplateColumns: beside ? "minmax(0,1.5fr) minmax(0,1fr)" : "minmax(0,1fr)" } },
+        h(Towers, { rows: found, cats, styles, dept, cat, style, op: one ? one.id : "", size, setDept, setCat: (c) => go({ cat: c }), setStyle: (g) => go({ style: g }), setOp: (id) => go({ op: id }) }),
+        one ? h(OpCard, { r: one, clip: AI_CLIPS[one.code] ? PUB + "/cv/ie/" + AI_CLIPS[one.code][0] + ".jpg" : null, onAi: () => setModal({ kind: "ai", row: one }), onStudy: () => setModal({ kind: "study", row: one }), onEdit: () => setModal({ kind: "edit", row: one }), onDelete: () => setModal({ kind: "del", row: one }), onTick: () => toggle(one.id), onVideos: () => navigate(OV + "/analysis") }) : null),
+      view === "table" && h("div", { className: "mb-2 flex flex-wrap gap-2" },
+        h(Select, { value: dept, onChange: setDept, options: [{ value: "", label: "All Departments" }, ...DEPTS] }), h(Select, { value: cat, onChange: (c) => go({ cat: c }), options: [{ value: "", label: "All Categories" }, ...cats] }), h(Select, { value: style, onChange: (g) => go({ style: g }), options: [{ value: "", label: "All styles" }, ...styles] })),
+      view === "table" && h(Card, { pad: false },
         h(Table, {
           rows: shown,
           cols: [
             { key: "sel", label: h("input", { type: "checkbox", checked: allSel, onChange: () => setRows((rs) => rs.map((r) => (shown.includes(r) ? { ...r, sel: !allSel } : r))) }), render: (r) => h("input", { type: "checkbox", checked: r.sel, onChange: () => toggle(r.id) }) },
             { key: "code", label: "Op Code", render: (r) => h("span", { className: "rounded-md bg-blue-50 px-2 py-0.5 whitespace-nowrap font-mono text-[12px] font-bold text-blue-700" }, r.code) },
-            { key: "op", label: "Operation", render: (r) => h("span", { className: "font-semibold text-gray-800" }, r.op + (r.part ? " - " + r.part : "")) },
-            { key: "cat", label: "Category" }, { key: "dept", label: "Department" },
-            { key: "machine", label: "Machine", render: (r) => r.machine || "-" }, { key: "garment", label: "Garment" },
+            { key: "op", label: "Operation", render: (r) => h("div", { className: "w-56" }, h(Names, { r })) },
+            { key: "dept", label: "Department" }, { key: "cat", label: "Category" }, { key: "garment", label: "Style", render: (r) => r.garment || "All styles" },
+            { key: "machine", label: "Machine", render: (r) => r.machine || "-" },
             { key: "freq", label: "Freq.", render: (r) => h("span", { className: "text-gray-500" }, "x" + r.freq) },
             // ── IE STANDARD (given by IE: GSD / PTS) ──
             { key: "std", label: GH("IE STANDARD", "violet", "Std SAM"), render: (r) => (r.std ? h("div", { className: "leading-tight" }, h("span", { className: "rounded bg-violet-50 px-1.5 font-mono font-bold text-violet-700 whitespace-nowrap" }, fmt(r.std, 4) + " min"), h("div", { className: "text-[10px] text-gray-400" }, fmt(r.std * 60, 1) + " s / piece")) : h("span", { className: "text-[11px] text-gray-400" }, "not set")) },
@@ -94,15 +103,15 @@ export const StdTimeLibrary = () => {
             { key: "date", label: "Date", render: (r) => (r.date ? h("span", { className: "whitespace-nowrap" }, h("span", { className: "text-emerald-500" }, "● "), r.date) : "-") },
             { key: "video", label: "Video", render: (r) => h("button", { onClick: () => navigate(OV + "/analysis"), className: "inline-flex items-center gap-0.5 text-blue-600", title: "Open in AI Motion" }, h(PlayCircle, { size: 16 }), r.videos > 1 ? h("span", { className: "text-[10px]" }, "+" + (r.videos - 1)) : null) },
             { key: "act", label: "Action", render: (r) => h("div", { className: "flex gap-1" },
-              h("button", { onClick: () => setModal({ kind: "ai", row: r }), className: "rounded-md bg-violet-600 px-2 py-1 text-[11px] font-semibold text-white leading-tight whitespace-nowrap" }, "AI Study"),
+              h("button", { onClick: () => setModal({ kind: r.hand ? "study" : "ai", row: r }), className: "rounded-md bg-violet-600 px-2 py-1 text-[11px] font-semibold text-white leading-tight whitespace-nowrap" }, r.hand ? "Time study" : "AI Study"),
               h("button", { onClick: () => setModal({ kind: "edit", row: r }), className: "rounded-md bg-emerald-600 px-2 py-1 text-[11px] font-semibold text-white" }, "Edit"),
               h("button", { onClick: () => setModal({ kind: "del", row: r }), className: "rounded-md bg-red-500 px-2 py-1 text-[11px] font-semibold text-white" }, "Delete")) },
           ],
         })),
-      h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Showing " + shown.length + " of " + rows.length + " operations · Training demo — TEST FACTORY CO LTD; changes are kept only until you leave the page.")),
-    modal && (modal.kind === "add" || modal.kind === "edit") && h(OpForm, { row: modal.row, nextCode, onClose: () => setModal(null), onSave: (o) => {
-      setRows((rs) => (modal.row ? rs.map((r) => (r.id === modal.row.id ? editOf(r, o) : r)) : [newOp({ ...o, ...forMaster(o) }), ...rs]));
-      setModal(null); toast(modal.row ? "Operation updated (demo)" : "Operation " + o.code + " added (demo)"); } }),
+      h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Training demo — TEST FACTORY CO LTD; changes are kept only until you leave the page.")),
+    modal && (modal.kind === "add" || modal.kind === "edit") && h(OpForm, { row: modal.row, rows, dept, cat, garment: style, onClose: () => setModal(null), onSave: (o) => {
+      setRows((rs) => (modal.row ? rs.map((r) => (r.id === modal.row.id ? editOf(r, o) : r)) : [newOp({ ...o, ...forMaster(o), hand: o.dept !== "Sewing" }), ...rs]));
+      if (!modal.row) setQ(""); go({ dept: o.dept || "Sewing", cat: "", style: "", op: modal.row ? modal.row.id : o.code }); setModal(null); toast(modal.row ? "Operation updated (demo)" : "Operation " + o.code + " added (demo)"); } }),
     modal && modal.kind === "ai" && h(AiStudy, { row: modal.row, onClose: () => setModal(null), onManual: () => setModal({ kind: "study", row: modal.row }) }),
     modal && modal.kind === "study" && h(StudyForm, { row: modal.row, onClose: () => setModal(null), onSave: (s) => {
       setRows((rs) => rs.map((r) => (r.id === modal.row.id ? { ...r, ...s, date: today(), ai: false } : r))); setModal(null); toast("Measurement saved — previous study archived (demo)"); } }),
@@ -115,22 +124,25 @@ const Field = ({ label, opt, children, extra }) => h("label", { className: "bloc
 
 // what this form leaves empty must not wipe the Operation Master's own fields
 const forMaster = (o) => ({ dept: o.dept || "Sewing", area: areaOf(o.dept), fabric: o.fabric || TBD, mc: (MACHINES.find((m) => m.name === o.machine) || {}).code || "" });
-const editOf = (r, o) => ({ ...r, ...o, dept: o.dept || r.dept, area: o.dept && o.dept !== r.dept ? areaOf(o.dept) : r.area, fabric: o.fabric || r.fabric, method: o.method || r.method, seam: o.seam || r.seam, mc: o.machine === r.machine ? r.mc : forMaster(o).mc, ...(o.op !== r.op ? { km: "", zh: "" } : {}) });
-const OpForm = ({ row, nextCode, onClose, onSave }) => {
-  const [f, setF] = useState(row ? { code: row.code, op: row.op, cat: row.cat, dept: row.dept, garment: row.garment, machine: row.machine || "", fabric: "", seam: "", freq: row.freq, method: "", std: row.std || "" } : { code: nextCode, op: "", cat: "", dept: "", garment: "", machine: "", fabric: "", seam: "", freq: 1, method: "", std: "" });
+const editOf = (r, o) => ({ ...r, ...o, dept: o.dept || r.dept, area: o.dept && o.dept !== r.dept ? areaOf(o.dept) : r.area, fabric: o.fabric || r.fabric, method: o.method || r.method, seam: o.seam || r.seam, mc: o.machine === r.machine ? r.mc : forMaster(o).mc, garment: o.garment });
+const OpForm = ({ row, rows, dept, cat, garment, onClose, onSave }) => {
+  const [f, setF] = useState(row ? { code: row.code, op: row.op, km: row.km || "", zh: row.zh || "", cat: row.cat, dept: row.dept, garment: row.garment, machine: row.machine || "", fabric: "", seam: "", freq: row.freq, method: "", std: row.std || "" } : { code: nextOpCode(rows, dept || "Sewing"), op: "", km: "", zh: "", cat: dept && cat ? cat : "", dept: dept || "Sewing", garment: garment || "", machine: "", fabric: "", seam: "", freq: 1, method: "", std: "" });
+  // a new department brings its own kinds of work and, for a new operation, its own code
+  const setDept = (d) => setF((x) => ({ ...x, dept: d, cat: catsOf(d).includes(x.cat) ? x.cat : "", code: !row && x.code === nextOpCode(rows, x.dept) ? nextOpCode(rows, d) : x.code }));
+  const twin = rows.some((r) => r !== row && r.code === f.code);
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v && v.target ? v.target.value : v }));
   const sel = (k, opts) => h(Select, { value: f[k], onChange: set(k), className: "w-full", options: [{ value: "", label: "Select" }, ...opts] });
   const plus = h("span", { className: "text-[10px] font-normal text-blue-600" }, "+ Settings");
   return h(Modal, { open: true, onClose, title: (row ? "✎ Edit" : "+ Add") + " Operation", width: 520 },
     h("div", { className: "space-y-3" },
-      h("div", { className: "grid grid-cols-2 gap-3" }, h(Field, { label: "Op Code" }, h(Input, { value: f.code, onChange: set("code"), className: "font-mono font-bold" })), h(Field, { label: "Operation" }, h(Input, { value: f.op, onChange: set("op"), placeholder: "e.g. Attach Collar" }))),
-      h("div", { className: "grid grid-cols-3 gap-3" }, h(Field, { label: "Category", opt: true }, sel("cat", CATS)), h(Field, { label: "Department", opt: true }, sel("dept", DEPTS)), h(Field, { label: "Garment Type", opt: true, extra: plus }, sel("garment", GTYPES.concat(f.garment && !GTYPES.includes(f.garment) ? [f.garment] : [])))),
+      h("div", { className: "grid grid-cols-2 gap-3" }, h(Field, { label: "Op Code" }, h(Input, { value: f.code, onChange: set("code"), className: "font-mono font-bold" }), twin && h("span", { className: "text-[11.5px] text-red-600" }, "This code is already used.")), h(Field, { label: "English Name" }, h(Input, { value: f.op, onChange: set("op"), placeholder: "e.g. Attach Collar" })), h(Field, { label: "Khmer Name", opt: true }, h(Input, { value: f.km, onChange: set("km") })), h(Field, { label: "Chinese Name", opt: true }, h(Input, { value: f.zh, onChange: set("zh") }))),
+      h("div", { className: "grid grid-cols-3 gap-3" }, h(Field, { label: "Department" }, h(Select, { value: f.dept, onChange: setDept, className: "w-full", options: DEPTS })), h(Field, { label: "Category", opt: true }, sel("cat", catsOf(f.dept))), h(Field, { label: "Style", opt: true }, h(Select, { value: f.garment, onChange: set("garment"), className: "w-full", options: [{ value: "", label: "All styles" }, ...STYLES.concat(f.garment && !STYLES.includes(f.garment) ? [f.garment] : [])] }))),
       h("div", { className: "grid grid-cols-3 gap-3" }, h(Field, { label: "Machine", opt: true, extra: plus }, sel("machine", MASTER.machines.map((m) => m.name).concat(f.machine && !MASTER.machines.some((m) => m.name === f.machine) ? [f.machine] : []))), h(Field, { label: "Fabric Type", opt: true, extra: plus }, sel("fabric", FABRICS)), h(Field, { label: "Seam Type", opt: true, extra: plus }, sel("seam", SEAMS))),
       h("div", { className: "grid grid-cols-3 gap-3" }, h(Field, { label: "Frequency / Garment", opt: true }, h(Input, { type: "number", value: f.freq, onChange: set("freq") })),
         h(Field, { label: "IE Standard SAM (min)", opt: true }, h(Input, { type: "number", step: "0.0001", min: 0, value: f.std, onChange: set("std"), className: "font-mono" })),
         h("div", { className: "col-span-1" }, h(Field, { label: "Videos (select multiple)", opt: true }, h("div", { className: "rounded-md border border-gray-300 px-2 py-1.5 text-[12px] text-gray-500" }, "Videos come from AI Motion / the IE phone app in the factory — not in the training demo.")))),
       h(Field, { label: "Method Description", opt: true }, h("textarea", { value: f.method, onChange: set("method"), rows: 2, placeholder: "Describe the exact method / conditions…", className: "w-full rounded-md border border-gray-300 px-2.5 py-1.5 text-[13px]" })),
-      h("div", { className: "grid grid-cols-2 gap-2 pt-1" }, h(Btn, { onClick: onClose }, "Cancel"), h("button", { disabled: !f.code || !f.op, onClick: () => onSave({ ...f, freq: Number(f.freq) || 1, std: Number(f.std) > 0 ? Number(f.std) : null }), className: "rounded-md bg-blue-600 py-2 text-[13px] font-semibold text-white disabled:opacity-40" }, "Save Operation"))));
+      h("div", { className: "grid grid-cols-2 gap-2 pt-1" }, h(Btn, { onClick: onClose }, "Cancel"), h("button", { disabled: !f.code || !f.op || twin, onClick: () => onSave({ ...f, cat: f.cat || "Other", freq: Number(f.freq) || 1, std: Number(f.std) > 0 ? Number(f.std) : null }), className: "rounded-md bg-blue-600 py-2 text-[13px] font-semibold text-white disabled:opacity-40" }, "Save Operation"))));
 };
 
 

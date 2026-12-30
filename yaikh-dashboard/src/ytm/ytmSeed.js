@@ -127,6 +127,12 @@ const MECH = [
 ];
 export const MECHANICS = MECH.map(([id, name, role], i) => ({ id, name, role, phone: "0xx-xxx-" + (300 + i), lines: [], building: i === 0 ? "All" : i <= 3 ? ["A", "B", "C"][i - 1] : ["A", "B", "C", "D"][i % 4] }));
 MECHANICS.forEach((m) => { if (m.building === "All") m.lines = ["All lines"]; else m.lines = (BUILDING[m.building] || { lines: [] }).lines.filter((_, j) => m.role.startsWith("Mechanic Leader") || j % 4 === MECHANICS.indexOf(m) % 4); });
+// Line setup (Gamini 2026-12-30): each sewing line has its own mechanic; the supervisor is the mechanic-in-charge who may reassign.
+export const LINE_SETUP = Object.fromEntries(BUILDINGS.filter((b) => ["A", "B", "C"].includes(b.id)).flatMap((b) => { const ms = MECHANICS.filter((m) => m.role === "Mechanic" && m.building === b.id); return b.lines.map((l, i) => [l, ms[i % ms.length]]); }));
+export const IN_CHARGE = MECHANICS[0];
+// the sewing worker at a station (made-up names, always the same one for a station)
+const FAM = ["Chea", "Sok", "Keo", "Meas", "Prum", "Yin", "Mom", "Tes", "Orn", "Heng", "Sam", "Chhim", "Nov"]; const GIV = ["Sreynich", "Channa", "Sokha", "Pheap", "Kunthy", "Davin", "Sreymao", "Vanna", "Ratha", "Chantrea", "Sopheap", "Maly", "Theary", "Samnang", "Nary", "Kolab", "Sina"];
+export const workerOf = (line, station) => { const l = Number(String(line).replace(/\D/g, "")); const n = Number(String(station).replace(/\D/g, "")); if (!l || !n) return null; const k = l * 34 + n; return { id: "TF" + (6000 + k), name: FAM[(k * 5) % 13] + " " + GIV[(k * 3) % 17] }; };
 const REP = ["Srey Leakhena", "Chea Sreypov", "Dy Sokunthea", "Mean Chanthy", "Phal Sreymom", "Kong Rachana", "Tep Sophorn", "Ung Malika", "Sao Kunthea", "Long Sreyneang",
   "Meas Davy", "Yous Lina", "Chhay Sopheak", "Rin Chanmony", "Pov Sreyroth", "Kao Vanny", "Thy Somaly", "Hak Pisey", "Nuon Sreyka", "Oum Raksa",
   "Bun Kanika", "Soy Sreylin", "Huot Chenda", "Sim Nita", "Loch Bopha", "Nhim Sokleng", "Vy Channary", "Khiev Rotha", "Eng Sreyda", "Moeun Tola"];
@@ -234,13 +240,14 @@ export function buildSeed(now = Date.now()) {
     }
   }
   repairs.forEach((r) => { r.reporterId = (REPORTERS.find((x) => x.name === r.reporter) || {}).id; });
-  // live tickets: 2 waiting, 2 being repaired (timers run from these times)
-  const live = [[sewing[17], "SM2", 3], [sewing[61], "SM3", 9], [sewing[104], "SM7", 7, true], [sewing[150], "SM4", 14, true]];
-  live.forEach(([m, pc, mins, started], i) => {
-    const t = now - mins * 60000; const mech = lineMechs(m.line)[0];
+  // live tickets: 2 waiting, 2 being repaired, 2 where the mechanic asked the shop for a part (timers run from these times)
+  const on = (line, sub) => sewing.find((m) => m.line === line && m.sub.startsWith(sub) && ![17, 61, 104, 150].some((i) => sewing[i] === m));
+  const live = [[sewing[17], "SM2", 3], [sewing[61], "SM3", 9], [sewing[104], "SM7", 7, true], [sewing[150], "SM4", 14, true], [on("Line 3", "SGCS"), "SM2", 26, true, "SP-017"], [on("Line 6", "SGOL"), "SM5", 41, true, "SP-008"]].filter((x) => x[0]);
+  live.forEach(([m, pc, mins, started, part], i) => {
+    const t = now - mins * 60000; const mech = LINE_SETUP[m.line] || lineMechs(m.line)[0];
     repairs.push({ id: "RT-" + dayKey().replace(/-/g, "").slice(2) + "-" + pad(++rn, 4), machine: m.no, sub: m.sub, problem: pc, solution: "", reporter: REPORTERS[(i * 7) % 30].name, reporterId: REPORTERS[(i * 7) % 30].id,
       mechanic: started ? mech.name : "", mechanicId: started ? mech.id : "", completedBy: "", reportedAt: t, arrivedAt: started ? t + 2 * 60000 : null, completedAt: null,
-      building: m.building, line: m.line, station: m.station, mc: "", oil: "", motor: "", eff: null, status: started ? "Repairing" : "Waiting Repair", remark: "" });
+      building: m.building, line: m.line, station: m.station, mc: "", oil: "", motor: "", eff: null, status: started ? "Repairing" : "Waiting Repair", remark: "", ...(part ? { part } : {}) });
     m.state = started ? "Repairing" : "Waiting Repair";
   });
 

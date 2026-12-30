@@ -83,7 +83,7 @@ export const OpsTable = ({ s, ops, toast, onRemove, file, title, left }) => {
     h("div", { className: "mb-2 flex flex-wrap items-center gap-2" }, h(SearchBox, { value: q, onChange: setQ, placeholder: "Filter by code or name…" }), h(PickFilter, { icon: Building2, label: "Department", options: [...new Set(full.map((r) => r.dept))], value: dep, onChange: setDep, count: (d) => full.filter((r) => r.dept === d).length }), left,
       h("span", { className: "ml-auto flex flex-wrap gap-2" }, h(OutBtns, { name: file, title, sub: [s.inv, s.fsn, s.buyer, s.qty.toLocaleString() + " pcs"].filter(Boolean).join(" · "), cols: on, rows, lang, foot: out, toast, print: true }), nameBtn, viewBtn)),
     h(YmTable, { cols: on, rows, total: full.length, foot, empty: ops.length ? "No operation matches these filters." : "No operations yet. Add them from the Operation Master." }),
-    h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Target quantity = operators × 480 minutes ÷ target SAM, with no waiting. Line Balancing gives what the line can really make. Operation Price = what the operator earns for one piece (demo rate)."));
+    h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Target quantity = operators × 480 minutes ÷ target SAM, with no waiting. Operation Price = what the operator earns for one piece (demo rate)."));
 };
 
 /** Tick operations of the Operation Master to put them on a style. */

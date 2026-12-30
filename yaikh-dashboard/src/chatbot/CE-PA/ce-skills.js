@@ -27,19 +27,19 @@ const SK = {
   /* ---- classic CE screens ---- */
   async std(lang) {
     const d = await loadCe(); const s = d.std.lib.filter((r) => r.smv != null);
-    return { text: `📚 **${T(lang, "std", { n: d.std.lib.length, s: s.length, p: d.std.lib.length - s.length, avg: f(s.reduce((a, r) => a + r.smv, 0) / Math.max(1, s.length), 3) })}**\n${bodyOf(A.stdSummary(d))}`, fn: "Standard Time Library", path: "/ce/standard-time-library" };
+    return { text: `📚 **${T(lang, "std", { n: d.std.lib.length, s: s.length, p: d.std.lib.length - s.length, avg: f(s.reduce((a, r) => a + r.smv, 0) / Math.max(1, s.length), 3) })}**\n${bodyOf(A.stdSummary(d))}`, fn: "Operation Library", path: "/ce/standard-time-library" };
   },
   async pending(lang) {
     const d = await loadCe();
-    return { text: `⏳ **${T(lang, "pending", { n: d.std.lib.filter((r) => r.smv == null).length, all: d.std.lib.length })}**\n${bodyOf(A.pendingAi(d))}`, fn: "Standard Time Library", path: "/ce/standard-time-library" };
+    return { text: `⏳ **${T(lang, "pending", { n: d.std.lib.filter((r) => r.smv == null).length, all: d.std.lib.length })}**\n${bodyOf(A.pendingAi(d))}`, fn: "Operation Library", path: "/ce/standard-time-library" };
   },
   async topSmv(lang) {
     const d = await loadCe(); const s = d.std.lib.filter((r) => r.smv != null);
-    return { text: `⏱ **${T(lang, "topSmv", { n: s.length, avg: f(s.reduce((a, r) => a + r.smv, 0) / Math.max(1, s.length), 3) })}**\n${bodyOf(A.topSmv(d)).split("\n").filter((l) => l.startsWith("•")).join("\n")}`, fn: "Standard Time Library", path: "/ce/standard-time-library" };
+    return { text: `⏱ **${T(lang, "topSmv", { n: s.length, avg: f(s.reduce((a, r) => a + r.smv, 0) / Math.max(1, s.length), 3) })}**\n${bodyOf(A.topSmv(d)).split("\n").filter((l) => l.startsWith("•")).join("\n")}`, fn: "Operation Library", path: "/ce/standard-time-library" };
   },
   async stale(lang) {
     const d = await loadCe();
-    return { text: `📅 **${T(lang, "stale", { n: d.std.lib.filter((r) => r.date && ago(r.date) > 30).length })}**\n${bodyOf(A.staleStudies(d)).split("\n").filter((l) => l.startsWith("•")).join("\n")}`, fn: "Standard Time Library", path: "/ce/standard-time-library" };
+    return { text: `📅 **${T(lang, "stale", { n: d.std.lib.filter((r) => r.date && ago(r.date) > 30).length })}**\n${bodyOf(A.staleStudies(d)).split("\n").filter((l) => l.startsWith("•")).join("\n")}`, fn: "Operation Library", path: "/ce/standard-time-library" };
   },
   async gsd(lang) {
     const d = await loadCe();
@@ -47,26 +47,30 @@ const SK = {
   },
   async styles(lang) {
     const d = await loadCe(); const c = (s) => d.prod.styles.filter((x) => x.status === s).length;
-    return { text: `👕 **${T(lang, "styles", { n: d.prod.styles.length, dev: c("Development"), smp: c("Sampling"), apr: c("Approved") })}**\n${bodyOf(A.styles(d)).split("\n").filter((l) => l.startsWith("•")).join("\n")}`, fn: "Product Development", path: "/ce/product-development" };
+    return { text: `👕 **${T(lang, "styles", { n: d.prod.styles.length, dev: c("Development"), smp: c("Sampling"), apr: c("Approved") })}**\n${bodyOf(A.styles(d)).split("\n").filter((l) => l.startsWith("•")).join("\n")}`, fn: "Product Development", path: "/ce/product-development/operation-list" };
   },
   async drafts(lang) {
     const d = await loadCe();
-    return { text: `📝 **${T(lang, "drafts", { n: d.prod.styles.reduce((a, s) => a + s.versions.filter((v) => v.status === "Draft").length, 0) })}**\n${bodyOf(A.drafts(d)).split("\n").filter((l) => l.startsWith("•")).join("\n")}`, fn: "Product Development", path: "/ce/product-development" };
+    return { text: `📝 **${T(lang, "drafts", { n: d.prod.styles.reduce((a, s) => a + s.versions.filter((v) => v.status === "Draft").length, 0) })}**\n${bodyOf(A.drafts(d)).split("\n").filter((l) => l.startsWith("•")).join("\n")}`, fn: "Product Development", path: "/ce/product-development/operation-list" };
   },
   async breakdowns(lang) {
     const d = await loadCe();
-    return { text: `🧾 **${T(lang, "breakdowns", { n: d.prod.breakdowns.length })}**\n${bodyOf(A.breakdowns(d))}`, fn: "Operation Breakdown", path: "/ce/operation-breakdown" };
+    return { text: `🧾 **${T(lang, "breakdowns", { n: d.prod.breakdowns.length })}**\n${bodyOf(A.breakdowns(d))}`, fn: "Operation Breakdown", path: "/ce/operation-breakdown/list" };
   },
   async bottleneck(lang, t) {
     const d = await loadCe(); const page = cePage();
     const named = d.prod.breakdowns.find((b) => t.includes(String(b.style).toLowerCase()));
+    if (page.line && !named) { // the "people for the target" screen: answer with the line the person is looking at
+      const l = page.line, say = { en: `OP ${l.n} ${l.name} is the slowest: it makes ${l.makes} of ${l.target} pieces. It needs ${l.need} workers and has ${l.have}.`, km: `OP ${l.n} ${l.name} យឺតជាងគេ៖ ធ្វើបាន ${l.makes} ក្នុងចំណោម ${l.target} ផលិតផល។ ត្រូវការកម្មករ ${l.need} នាក់ មាន ${l.have} នាក់។`, zh: `OP ${l.n} ${l.name} 最慢：目标 ${l.target} 件，只能做 ${l.makes} 件。需要 ${l.need} 名工人，现有 ${l.have} 名。`, vi: `OP ${l.n} ${l.name} chậm nhất: làm được ${l.makes} / ${l.target} sản phẩm. Cần ${l.need} công nhân, hiện có ${l.have}.`, tl: `Pinakamabagal ang OP ${l.n} ${l.name}: ${l.makes} sa ${l.target} piraso ang nagagawa. Kailangan ng ${l.need} manggagawa, mayroong ${l.have}.`, ms: `OP ${l.n} ${l.name} paling lambat: menghasilkan ${l.makes} daripada ${l.target} helai. Perlu ${l.need} pekerja, ada ${l.have}.` };
+      return { text: `🚧 **${say[lang] || say.en}**`, fn: "Line Balancing", path: "/ce/line-balancing" };
+    }
     const b = named || d.prod.breakdowns.find((x) => x.id === page.section) || d.prod.breakdowns[0]; if (!b) return null;
     const x = balanceOf(d, b, page.operators || 28, page.minutes || 480, page.eff || 85);
     return { text: `🚧 **${T(lang, "bottleneck", { style: b.style, st: x.bottleneck.n, pct: f((x.max / x.takt) * 100, 0) })}**\n${A.bottleneck(d, { ...page, section: b.id }).split("\n").slice(1).join("\n")}`, fn: "Line Balancing", path: `/ce/line-balancing/${b.id}` };
   },
   async balance(lang) {
     const d = await loadCe(); const xs = d.prod.breakdowns.map((b) => balanceOf(d, b).bal);
-    return { text: `⚖ **${T(lang, "balance", { best: f(Math.max(...xs)), low: f(Math.min(...xs)) })}**\n${bodyOf(A.allBalances(d))}`, fn: "Line Balancing", path: "/ce/line-balancing" };
+    return { text: `⚖ **${T(lang, "balance", { best: f(Math.max(...xs)), low: f(Math.min(...xs)) })}**\n${bodyOf(A.allBalances(d))}`, fn: "Line Balancing", path: "/ce/line-balancing/day" };
   },
   async repair(lang) {
     const d = await loadCe();

@@ -1,7 +1,7 @@
 /* CE PA — the M4 method, as the HR PA (Gamini 2026-12-17): data first, then the model words it.
  *
  * 1. Every answer starts from the CE v2 demo's own records (TEST FACTORY CO LTD, fake data) — the same in-tab
- *    stores the CE screens show: Standard Time Library, IE Master + GSD codes, Product Development versions,
+ *    stores the CE screens show: Operation Library, IE Master + GSD codes, Product Development versions,
  *    Operation Breakdowns, Line Balancing, Machine Layout + Attendance, Machine Inventory. Edits made on a screen
  *    show in the PA at once.
  * 2. A question the PA recognises is answered straight from those records — exact, always matching the page.
@@ -25,7 +25,7 @@ const BUSY_LINE = { km: "ម៉ាស៊ីន Yai កំពុងរវល់�
 /* ---------------- which CE screen ---------------- */
 const SUB = [
   [/\/ce\/settings\/gsd-codes/, "gsd-codes", "GSD Code Master"], [/\/ce\/(settings|ie-master)/, "settings", "IE Master Settings"],
-  [/\/ce\/standard-time-library/, "standard-time-library", "Standard Time Library"], [/\/ce\/operation-video\/analysis/, "ai-motion", "AI Motion Analysis"],
+  [/\/ce\/standard-time-library/, "standard-time-library", "Operation Library"], [/\/ce\/operation-video\/analysis/, "ai-motion", "AI Motion Analysis"],
   [/\/ce\/operation-video\/work-hours/, "work-hours", "Video Comparison"], [/\/ce\/operation-video\/ai-standing/, "ai-standing", "AI Standing Analysis"],
   [/\/ce\/operation-video\/ai-feeling/, "ai-feeling", "AI Feeling Analysis"], [/\/ce\/operation-video/, "operation-video", "Operation Video"],
   [/\/ce\/product-development/, "product-development", "Product Development"], [/\/ce\/operation-breakdown/, "operation-breakdown", "Operation Breakdown"],
@@ -41,8 +41,8 @@ export function cePage() {
 
 /* ---------------- data (the screens' own stores) ---------------- */
 export async function loadCe() {
-  const [S, P, M] = await Promise.all([import("../../ce/v2/StdTime"), import("../../ce/v2/Production"), import("../../ce/v2/Machine")]);
-  return { std: S.ceStd(), prod: P.ceProd(), mach: M.ceMachine(), totalSmv: P.ceTotalSmv, balance: P.balance, lineTarget: P.lineTarget, lineAttendance: M.lineAttendance, wName: M.ceWorkerName };
+  const [S, P, M, Q] = await Promise.all([import("../../ce/v2/StdTime"), import("../../ce/v2/Production"), import("../../ce/v2/Machine"), import("../../ce/v2/samStore")]);
+  return { sam: Q.samFacts(), std: S.ceStd(), prod: P.ceProd(), mach: M.ceMachine(), totalSmv: P.ceTotalSmv, balance: P.balance, lineTarget: P.lineTarget, lineAttendance: M.lineAttendance, wName: M.ceWorkerName };
 }
 
 /* line balance exactly as the Line Balancing screen computes it */
@@ -64,7 +64,7 @@ const balOnScreen = (d, page) => {
 export const A = {
   pendingAi: (d) => {
     const xs = d.std.lib.filter((r) => r.smv == null);
-    return `⏳ Operations pending an AI study: ${xs.length} of ${d.std.lib.length}\n\n${list(xs.map((r) => `• ${r.code} ${r.op}${r.part ? ` - ${r.part}` : ""} · ${r.machine || "no machine"} · ${r.garment} · ${r.videos} video${r.videos === 1 ? "" : "s"}`))}\n\nOpen Standard Time Library → Time Study, or study the video in AI Motion.`;
+    return `⏳ Operations pending an AI study: ${xs.length} of ${d.std.lib.length}\n\n${list(xs.map((r) => `• ${r.code} ${r.op}${r.part ? ` - ${r.part}` : ""} · ${r.machine || "no machine"} · ${r.garment} · ${r.videos} video${r.videos === 1 ? "" : "s"}`))}\n\nOpen Operation Library → Time Study, or study the video in AI Motion.`;
   },
   topSmv: (d) => {
     const xs = d.std.lib.filter((r) => r.smv != null).sort((a, b) => b.smv - a.smv);
@@ -76,7 +76,7 @@ export const A = {
   },
   stdSummary: (d) => {
     const s = d.std.lib.filter((r) => r.smv != null);
-    return `📚 Standard Time Library: ${d.std.lib.length} operations · ${s.length} with SMV (${s.filter((r) => r.ai).length} AI study, ${s.filter((r) => !r.ai).length} manual) · ${d.std.lib.length - s.length} pending AI · average SMV ${fmt(s.reduce((a, r) => a + r.smv, 0) / s.length, 3)} min.`;
+    return `📚 Operation Library: ${d.std.lib.length} operations · ${s.length} with SMV (${s.filter((r) => r.ai).length} AI study, ${s.filter((r) => !r.ai).length} manual) · ${d.std.lib.length - s.length} pending AI · average SMV ${fmt(s.reduce((a, r) => a + r.smv, 0) / s.length, 3)} min.`;
   },
   gsdUnverified: (d) => {
     const xs = d.std.gsd.filter((c) => c.active && !c.verified);
@@ -87,6 +87,7 @@ export const A = {
     const n = d.std.cats.slice(1).reduce((a, [k]) => a + (d.std.master[k] || []).length, 0);
     return `⚙️ IE Master Catalog: ${n} items\n\n${rows.join("\n")}\n\nGSD Code Master: ${d.std.gsd.length} codes, ${d.std.gsd.filter((c) => c.verified).length} verified.`;
   },
+  samFlow: (d) => `🔀 SAM flow: ${d.sam.total} orders\n\n${d.sam.stages.map((s, i) => `${i + 1}. ${s.title}: ${s.orders.length}${s.orders.length ? ` (${s.orders.slice(0, 4).map((o) => o.fsn).join(", ")}${s.orders.length > 4 ? ` and ${s.orders.length - 4} more` : ""})` : ""}`).join("\n")}\n\nLate: ${d.sam.late.join(", ") || "none"}.`,
   styles: (d, want) => {
     const xs = d.prod.styles.filter((s) => !want || s.status === want);
     return `👕 ${want ? `Styles in ${want}` : "Product Development styles"}: ${xs.length}\n\n${list(xs.map((s) => { const v = s.versions[s.versions.length - 1]; return `• ${s.fsn} · ${s.buyer} ${s.bsn} · ${s.garment} · ${s.qty.toLocaleString()} pcs · v${v.v} ${v.status} · ${v.ops.length} ops · ${fmt(d.totalSmv(v.ops), 3)} SMV · ${s.status}`; }))}`;
@@ -143,7 +144,7 @@ function factsBlock(d, page) {
   const att = (kind) => (x) => A.attendance(x, page, kind);
   const focus = {
     "standard-time-library": [A.stdSummary, A.pendingAi, A.topSmv, A.staleStudies], settings: [A.master, A.gsdUnverified], "gsd-codes": [A.gsdUnverified, A.master],
-    "product-development": [A.styles, A.drafts], "operation-breakdown": [A.breakdowns], "line-balancing": [(x) => A.balance(x, page), (x) => A.bottleneck(x, page), A.allBalances],
+    "product-development": [A.samFlow, A.styles, A.drafts], "operation-breakdown": [A.breakdowns], "line-balancing": [(x) => A.balance(x, page), (x) => A.bottleneck(x, page), A.allBalances],
     "machine-layout": [A.layout, A.empty, att()], "assign-line": [A.layout, A.empty], attendance: [att(), att("absent"), att("late")],
     "machine-inventory": [A.inventory, A.repair, A.overdue, A.inactive],
   }[page.sub] || [A.stdSummary, A.styles, A.allBalances, A.inventory, A.layout];
@@ -180,10 +181,11 @@ export async function cePaChips() {
   const drafts = d.prod.styles.reduce((a, s) => a + s.versions.filter((v) => v.status === "Draft").length, 0);
   const empty = d.mach.lines.reduce((a, l) => a + l.slots.filter((s) => !s.machine).length, 0);
   const overdue = d.mach.machines.filter((m) => daysAgo(m.serviced) > 90).length;
+  const l = page.sub === "line-balancing" ? page.line : null; // the "people for the target" screen has its own line
   const all = [
     { text: "Summarize this page", label: "Summarize this page" },
     { text: "Ops pending AI", label: `Ops pending AI ${pend}`, alert: pend > 0 },
-    { text: "Bottleneck station", label: x ? `Bottleneck S${x.bottleneck.n} · ${fmt((x.max / x.takt) * 100, 0)}%` : "Bottleneck station", alert: !!x && x.max > x.takt * 1.1 },
+    l ? { text: "Bottleneck station", label: `Bottleneck OP ${l.n} · ${l.makes}/${l.target}`, alert: l.have < l.need } : { text: "Bottleneck station", label: x ? `Bottleneck S${x.bottleneck.n} · ${fmt((x.max / x.takt) * 100, 0)}%` : "Bottleneck station", alert: !!x && x.max > x.takt * 1.1 },
     { text: "Balance efficiency", label: x ? `Balance ${fmt(x.bal, 1)}%` : "Balance efficiency" },
     { text: "Stations over takt", label: `Over takt ${x ? x.over.length : ""}`.trim(), alert: !!x && x.over.length > 0 },
     { text: "Machines under repair", label: `Under repair ${rep}`, alert: rep > 0 },
@@ -200,7 +202,7 @@ export async function cePaChips() {
     { text: "Late today", label: `Late ${late}`, alert: late > 0 },
     { text: "Attendance today", label: "Attendance today" },
   ];
-  const own = (PAGE_CHIPS[page.sub] || PAGE_CHIPS.home).map((t) => ({ ...all.find((c) => c.text === t), page: true }));
+  const own = (PAGE_CHIPS[page.sub] || PAGE_CHIPS.home).filter((t) => !l || t === "Bottleneck station").map((t) => ({ ...all.find((c) => c.text === t), page: true }));
   const home = ["Ops pending AI", "Versions to approve", "Bottleneck station", "Machines under repair", "Unverified GSD codes", "Absent today"].map((t) => all.find((c) => c.text === t));
   const seen = new Set(own.map((c) => c.text));
   return { page, chips: [...own, ...home.filter((c) => !seen.has(c.text))] };
@@ -229,13 +231,14 @@ export async function cePaAnswer(message, history = [], uiLang = "en") {
       home: () => [A.stdSummary(d), A.allBalances(d), A.inventory(d)].join("\n\n"), "standard-time-library": () => `${A.stdSummary(d)}\n\n${A.pendingAi(d)}`,
       "operation-video": () => `${A.stdSummary(d)}\n\n${A.topSmv(d)}`, "ai-motion": () => A.gsdUnverified(d), "work-hours": () => A.topSmv(d),
       settings: () => A.master(d), "gsd-codes": () => A.gsdUnverified(d),
-      "product-development": () => (styleOnScreen ? `${A.styles(d).split("\n").find((l) => l.includes(styleOnScreen.fsn))}\n\n${A.drafts(d)}` : `${A.styles(d)}\n\n${A.drafts(d)}`),
+      "product-development": () => (styleOnScreen ? `${A.styles(d).split("\n").find((l) => l.includes(styleOnScreen.fsn))}\n\n${A.drafts(d)}` : `${A.samFlow(d)}\n\n${A.drafts(d)}`),
       "operation-breakdown": () => (bdOnScreen ? A.breakdownOne(d, bdOnScreen) : A.breakdowns(d)), "line-balancing": () => `${A.balance(d, page)}\n\n${A.bottleneck(d, page)}`,
       "machine-layout": () => `${A.layout(d)}\n\n${A.attendance(d, page)}`, "assign-line": () => `${A.layout(d)}\n\n${A.empty(d)}`, attendance: () => A.attendance(d, page),
       "machine-inventory": () => `${A.inventory(d)}\n\n${A.repair(d)}`, "ai-standing": () => A.attendance(d, page), "ai-feeling": () => A.attendance(d, page),
     }[page.sub] || (() => A.stdSummary(d));
     exact = `📍 You are on **${page.page}**${page.section ? ` · ${page.section}` : ""}.\n\n${own()}`;
-  } else if (/bottleneck|slowest station|over takt|above takt|កកស្ទះ|ស្ទះ|瓶颈/.test(t)) exact = A.bottleneck(d, named ? { section: named.id } : lbPage);
+  } else if (/sam flow|quotation (sam|rev)|sales allocation|post.?costing|sam request|លំហូរ sam|sam 流程/i.test(t)) exact = A.samFlow(d);
+  else if (/bottleneck|slowest station|over takt|above takt|កកស្ទះ|ស្ទះ|瓶颈/.test(t)) exact = A.bottleneck(d, named ? { section: named.id } : lbPage);
   else if (/balanc|efficien|takt|តុល្យភាព|ប្រសិទ្ធភាព|平衡|效率/.test(t)) exact = named ? A.balance(d, { section: named.id }) : page.sub === "line-balancing" ? A.balance(d, page) : A.allBalances(d);
   else if (/pending ai|not studied|no smv|without smv|need.*stud/.test(t)) exact = A.pendingAi(d);
   else if (/older than|stale|re-?study|old stud/.test(t)) exact = A.staleStudies(d);

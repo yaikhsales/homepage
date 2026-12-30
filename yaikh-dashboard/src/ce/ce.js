@@ -15,7 +15,7 @@ export const CE_COLUMNS = [
     key: "standard-time", label: "STANDARD TIME", km: "ពេលវេលាស្តង់ដារ", chip: "text-white bg-blue-600 border-blue-400",
     items: [
       { path: "operation-video", title: "Operation Video", km: "វីដេអូប្រតិបត្តិការ", sub: "Motion video capture & review", img: "operation-video.png", live: true },
-      { path: "standard-time-library", title: "Standard Time Library", km: "បណ្ណាល័យពេលវេលាស្តង់ដារ", sub: "Time & motion study management", img: "standard-time.png", live: true },
+      { path: "standard-time-library", title: "Operation Library", km: "បណ្ណាល័យប្រតិបត្តិការ", sub: "Time & motion study management", img: "standard-time.png", live: true },
       { path: "settings", title: "IE Master Settings", km: "ការកំណត់មេ IE", sub: "Parts, Operations, Machines & Specs", master: true, live: true },
     ],
   },

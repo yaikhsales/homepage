@@ -85,7 +85,7 @@ const buildProc = (p, clips, rev) => {
   videos.sort((a, b) => (b.date + b.time.padStart(5, "0")).localeCompare(a.date + a.time.padStart(5, "0")));
   const std = clips[p.std] && clips[p.std].cycles.length ? clips[p.std].cycles : null;
   // SMV = the AI Motion study of the standard video (mean cycle + 15%); the same value sits in the
-  // Standard Time Library (StdTime.js WH_OPS) so both modules agree
+  // Operation Library (StdTime.js WH_OPS) so both modules agree
   const smvS = std ? (std.reduce((q, c) => q + c.cyc, 0) / std.length) * (1 + ALLOW) : null;
   const smvSrc = { lib: true, code: p.id };
   const cs = videos.map((v) => v.cyc).sort((a, b) => a - b);
@@ -141,7 +141,7 @@ const WorkHourList = () => {
         ],
         rows,
       })),
-    h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Every video is one work cycle the AI Motion engine (MediaPipe hand tracking) found in the station clips; cycle time = one Pick-to-Place rhythm. SMV = the standard video's mean cycle + 15% allowance (the same value is in the Standard Time Library)."));
+    h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Every video is one work cycle the AI Motion engine (MediaPipe hand tracking) found in the station clips; cycle time = one Pick-to-Place rhythm. SMV = the standard video's mean cycle + 15% allowance (the same value is in the Operation Library)."));
 };
 
 // ---------------------------------------------------------------------------------------------------
@@ -235,7 +235,7 @@ const WorkHourDetail = ({ id }) => {
             p.videos.length ? h("div", { className: "mt-2" }, h(Btn, { onClick: () => setBench(p.videos.slice().sort((a, b) => a.cyc - b.cyc)[0]) }, h("span", null, "Use the fastest"), h("span", null, "(" + fmt(p.fastest, 1) + " s)"))) : null)),
       h(Card, { title: "Process Standard Video", right: h("span", { className: "text-[10.5px] text-gray-400" }, "the video the current SMV was studied from") },
         stdV.length ? h("div", { className: "text-[13px] text-gray-700" }, "SMV ", h("b", null, fmt(p.smvS, 1) + " s"), " (" + fmt(p.smvS / 60, 3) + " min) — ",
-          h("span", null, h("span", { className: "rounded bg-emerald-50 px-1.5 text-[11px] font-semibold text-emerald-700" }, "Standard Time Library (from AI Motion study)"), " " + p.smvSrc.code + " · " + p.std + ": " + stdV.length + " ", h("span", null, "cycles, mean"), " " + fmt(p.smvS / (1 + ALLOW), 1) + " s ", h("span", null, "+ 15% allowance.")),
+          h("span", null, h("span", { className: "rounded bg-emerald-50 px-1.5 text-[11px] font-semibold text-emerald-700" }, "Operation Library (from AI Motion study)"), " " + p.smvSrc.code + " · " + p.std + ": " + stdV.length + " ", h("span", null, "cycles, mean"), " " + fmt(p.smvS / (1 + ALLOW), 1) + " s ", h("span", null, "+ 15% allowance.")),
           h("div", { className: "mt-2 flex gap-1.5" }, h(Btn, { small: true, tone: "blue", onClick: () => setPlay(p.videos.find((v) => v.clip === p.std) || null) }, "▶ Play"), h("button", { onClick: () => navigate(BASE + "/analysis"), className: "text-[13px] font-semibold text-orange-600" }, "Study it in AI Motion ›")))
           : h("div", { className: "text-[13px] text-gray-600" }, "No Process Standard video yet.", h("button", { onClick: () => navigate(BASE + "/analysis"), className: "ml-2 text-[13px] font-semibold text-orange-600" }, "Study it in AI Motion ›")))),
     p.pending.length ? h("div", { className: "mb-3 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-[12.5px] text-orange-800" }, p.pending.join(", ") + " not analysed yet in this browser — open it in ", h("a", { onClick: () => navigate(BASE + "/analysis"), className: "underline font-semibold cursor-pointer" }, "AI Motion"), " and its cycles appear here.") : null,

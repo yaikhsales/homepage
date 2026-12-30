@@ -5,6 +5,7 @@
 import { useEffect, useRef } from "react";
 import { SUBTYPES, TYPES, BUILDINGS } from "./ytmSeed";
 import { STOCK_RAW, STOCK_PATTERNS } from "./ytmStockI18n";
+import { SHOP_RAW, SHOP_PATTERNS } from "./ytmShopI18n";
 
 const RAW = `
 New machine request for new style|សំណើម៉ាស៊ីនថ្មីសម្រាប់ម៉ូដថ្មី|新款式新设备申请|Yêu cầu máy mới cho mã hàng mới|Bagong kahilingan ng makina para sa bagong estilo|Permintaan mesin baharu untuk gaya baharu
@@ -1011,7 +1012,7 @@ Elastic joining|ដេរកៅស៊ូអូតូ|自动接橡筋|Nối thun|
 
 const LANG_IX = { km: 1, zh: 2, vi: 3, tl: 4, ms: 5 };
 const DICT = new Map();
-(RAW + STOCK_RAW).split("\n").forEach((l) => { const p = l.split("|"); if (p.length === 6) DICT.set(p[0].trim(), p.map((x) => x.trim())); });
+(RAW + STOCK_RAW + SHOP_RAW).split("\n").forEach((l) => { const p = l.split("|"); if (p.length === 6) DICT.set(p[0].trim(), p.map((x) => x.trim())); });
 // machine names and types from the master data (Khmer and Chinese are part of it)
 SUBTYPES.forEach((x) => { if (!DICT.has(x.en)) DICT.set(x.en, [x.en, x.km, x.zh, x.en, x.en, x.en]); });
 TYPES.forEach((x) => { if (!DICT.has(x.en)) DICT.set(x.en, [x.en, x.km, x.zh, x.en, x.en, x.en]); });
@@ -1025,7 +1026,7 @@ BUILDINGS.forEach((b) => { if (!DICT.has(b.name)) DICT.set(b.name, [b.name, b.na
 const W = (k) => (DICT.get(k) || []);
 // text with numbers in it
 const PATTERNS = [
-  ...STOCK_PATTERNS,
+  ...STOCK_PATTERNS, ...SHOP_PATTERNS,
   [/^(Building [A-D]|Machine Warehouse|Scrap Warehouse) · (.+)$/, ["$1 · $2", "$1 · $2", "$1 · $2", "$1 · $2", "$1 · $2"]],
   [/^Short (\d+)$/, ["ខ្វះ $1", "短缺 $1", "Thiếu $1", "Kulang $1", "Kurang $1"]],
   [/^Decide (\d+)$/, ["ត្រូវសម្រេច $1", "待决定 $1", "Cần quyết định $1", "Dedesisyunan $1", "Perlu diputuskan $1"]],

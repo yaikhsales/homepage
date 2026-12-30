@@ -20,10 +20,10 @@ export const ITEM = {
   "ND-UY11": IT("ម្ជុល UYx128GAS #11", "机针 UYx128GAS #11", 100, 400, ["SGCS", "SGOT-4N"], "needle", "A5-01"), "ND-TV14": IT("ម្ជុល TVx7 #14", "机针 TVx7 #14", 40, 150, ["SGOT-MN", "SGDC"], "needle", "A5-02"),
   "SP-001": IT("ក្បាលត្រឡុក", "旋梭", 10, 40, LS, "hook"), "SP-002": IT("ស្រោមបូប៊ីន", "梭壳", 20, 80, LS, "bobbin"), "SP-003": IT("បូប៊ីន", "梭芯", 200, 800, LS, "bobbin", "A1-03"),
   "SP-004": IT("ជើងសង្កត់ក្រណាត់", "压脚", 15, 50, LS, "foot"), "SP-005": IT("បន្ទះម្ជុល", "针板", 8, 30, LS, "plate"), "SP-006": IT("ធ្មេញរុញក្រណាត់", "送布牙", 5, 30, SG, "feed"),
-  "SP-007": IT("លូពើ អ៊ូវឡុក", "弯针", 6, 20, OL, "hook", "A2-03"), "SP-008": IT("កាំបិតលើ", "上刀", 4, 24, OL, "knife"), "SP-009": IT("កាំបិតក្រោម", "下刀", 6, 24, OL, "knife", "A3-01"),
+  "SP-007": IT("លូពើ អ៊ូវឡុក", "弯针", 6, 20, OL, "looper", "A2-03"), "SP-008": IT("កាំបិតលើ", "上刀", 4, 24, OL, "knife"), "SP-009": IT("កាំបិតក្រោម", "下刀", 6, 24, OL, "knife", "A3-01"),
   "SP-010": IT("រ៉ឺស័រតឹងអំបោះ", "夹线弹簧", 40, 150, SG, "spring", "A3-02"), "SP-011": IT("ដងទាញអំបោះ", "挑线杆", 5, 20, SG, "hook", "A3-03"), "SP-012": IT("ប្រអប់បញ្ជាម៉ូទ័រ Servo", "伺服电机控制箱", 2, 6, SG, "box", "A3-04"),
   "SP-013": IT("ខ្សែពាន V", "三角皮带", 10, 40, ["CG"], "spring", "A4-01"), "SP-014": IT("ឈុតកៅស៊ូទប់ប្រេង", "油封套件", 10, 40, SG, "spring", "A4-02"), "SP-015": IT("ប្រេងម៉ាស៊ីនដេរ", "缝纫机油", 20, 60, [""], "oil", "A4-03"),
-  "SP-016": IT("ផ្លែកាំបិតកាត់", "裁刀片", 5, 20, ["CG"], "knife", "A4-04"),
+  "SP-016": IT("ផ្លែកាំបិតកាត់", "裁刀片", 5, 20, ["CG"], "knife", "A4-04"), "SP-017": IT("លូពើ ម៉ាស៊ីនអូស", "冚车弯针", 2, 8, ["SGCS"], "looper", "A2-04"),
 };
 // WH-01, front view, top level (03) first: item, pieces. The 18 addresses are the review file's demo addresses.
 const PLAN = {
@@ -45,6 +45,7 @@ export const ERR = {
   short: "Not enough stock in this bin.", full: "The bin has no room for that many.", sameBin: "Pick two different bins.", noTicket: "Pick an open repair ticket.", noFit: "This part does not fit the machine on the ticket.",
   needleFit: "This needle does not fit the machine.", noMachine: "Pick the machine first.", role: "This role may not do this step.", ownPr: "The person who asked cannot approve it.", status: "This step is already done.",
   covered: "Already covered: the open requests and orders fill the need.", price: "Enter the supplier, price and delivery date.", hold: "This case is on hold until QA and the supervisor both sign.", reason: "Write why the goods were rejected.",
+  reserved: "The rest of this part is bagged for another mechanic.", badCode: "This QR code belongs to another bag.", partName: "Write the part name.",
   repeat: "Already posted once — nothing was added.",
 };
 const bad = (err) => ({ err });
@@ -55,6 +56,11 @@ const int0 = (n) => Number.isInteger(n) && n >= 0;
 export const bin = (mm, code) => mm.wh.bins.find((b) => b.code === code) || null;
 export const binsOf = (mm, item) => mm.wh.bins.filter((b) => b.item === item);
 export const onHand = (mm, item) => binsOf(mm, item).reduce((a, b) => a + b.qty, 0);
+/** Pieces bagged by the shop and not picked up yet (still on hand, no longer free). */
+export const reserved = (mm, item, but = "") => mm.wh.reqs.filter((r) => r.item === item && r.status === "Prepared" && r.id !== but).reduce((a, r) => a + r.qty, 0);
+export const freeOf = (mm, item, but = "") => onHand(mm, item) - reserved(mm, item, but);
+/** Requests the shop still has to finish. */
+export const REQ_OPEN = ["Requested", "Waiting Spare Part", "Prepared"];
 export const itemOf = (mm, code) => mm.needleStock.find((p) => p.code === code) || mm.spares.find((p) => p.code === code) || null;
 export const isNeedle = (code) => String(code).startsWith("ND-");
 export const rackFor = (code) => (isNeedle(code) ? "N" : "S");
@@ -96,9 +102,9 @@ export function readBin(mm, text) {
 }
 
 // ---------- posting ----------
-const num = (mm, k) => { mm.wh.seq[k] = (mm.wh.seq[k] || 0) + 1; return mm.wh.seq[k]; };
+export const num = (mm, k) => { mm.wh.seq[k] = (mm.wh.seq[k] || 0) + 1; return mm.wh.seq[k]; };
 const pad = (n, w = 4) => String(n).padStart(w, "0");
-function nextPr(mm) { const n = mm.prs.reduce((a, p) => { const m = /^PR-(\d{4})$/.exec(p.id); return m ? Math.max(a, +m[1]) : a; }, 100) + 1; return pad(n); }
+export function nextPr(mm) { const n = mm.prs.reduce((a, p) => { const m = /^PR-(\d{4})$/.exec(p.id); return m ? Math.max(a, +m[1]) : a; }, 100) + 1; return pad(n); }
 /** needleStock.qty and spares.qty / .bin follow the bins (the hub, the exports and the YTM PA read them). */
 export function mirror(mm) { catalogue(mm).forEach((p) => { p.qty = onHand(mm, p.code); const bs = binsOf(mm, p.code); if (bs.length) p.bin = bs.map((b) => b.code).join(", "); }); return mm; }
 const canHold = (b, item, qty) => {
@@ -116,7 +122,7 @@ function post(mm, { op, item, qty, from, to, ref, by, role, at, link }) {
   m.total = [t0, onHand(mm, item)]; mm.wh.moves.unshift(m); mirror(mm); return { move: m };
 }
 /** Runs a posting once per key: a double tap or a repeated scan gets the first answer back and changes nothing. */
-const once = (mm, key, fn) => { if (key && mm.wh.keys[key]) return { err: "repeat", dup: true, id: mm.wh.keys[key] }; const r = fn(); if (!r.err && key) { mm.wh.keys[key] = r.id || (r.move && r.move.id); const ks = Object.keys(mm.wh.keys); if (ks.length > 400) delete mm.wh.keys[ks[0]]; } return r; };
+export const once = (mm, key, fn) => { if (key && mm.wh.keys[key]) return { err: "repeat", dup: true, id: mm.wh.keys[key] }; const r = fn(); if (!r.err && key) { mm.wh.keys[key] = r.id || (r.move && r.move.id); const ks = Object.keys(mm.wh.keys); if (ks.length > 400) delete mm.wh.keys[ks[0]]; } return r; };
 
 // ---------- 1 · needles ----------
 export const OLD = { first: "None (first issue)", whole: "Blunt — whole needle", broken: "Broken — all pieces found", missing: "Broken — piece missing" };
@@ -155,17 +161,17 @@ function partCheck(bk, { ticket, item, qty }) {
 /** The mechanic asks for a part on a repair ticket. No stock → the ticket waits for the part. */
 export function requestPart(bk, { key, ticket, item, qty, at }) {
   const e = partCheck(bk, { ticket, item, qty }); if (e) return bad(e); const t = openTicket(bk, ticket);
-  return once(bk.mm, key, () => { const out = onHand(bk.mm, item) < qty; const id = "RQ-" + pad(num(bk.mm, "RQ")); bk.mm.wh.reqs.unshift({ id, at: at || Date.now(), ticket, machine: t.machine, item, name: itemOf(bk.mm, item).name, qty, by: t.mechanic || "Ouk Piseth", status: out ? "Waiting Spare Part" : "Requested" }); if (out) t.waitingPart = at || Date.now(); return { id, out }; });
+  return once(bk.mm, key, () => { const out = freeOf(bk.mm, item) < qty; const id = "RQ-" + pad(num(bk.mm, "RQ")); bk.mm.wh.reqs.unshift({ id, at: at || Date.now(), ticket, machine: t.machine, item, name: itemOf(bk.mm, item).name, qty, by: t.mechanic || "Ouk Piseth", status: out ? "Waiting Spare Part" : "Requested" }); if (out) t.waitingPart = at || Date.now(); return { id, out }; });
 }
 /** The storekeeper confirms: stock goes down by the confirmed quantity and the movement carries the ticket. The repair itself stays open. */
 export function issuePart(bk, { key, ticket, item, qty, from, req, by = PEOPLE.storekeeper, at }) {
   const e = partCheck(bk, { ticket, item, qty }); if (e) return bad(e); if (!from) return bad("noBin"); const t = openTicket(bk, ticket);
   return once(bk.mm, key, () => {
-    const r = req ? bk.mm.wh.reqs.find((x) => x.id === req) : bk.mm.wh.reqs.find((x) => x.ticket === ticket && x.item === item && ["Requested", "Waiting Spare Part"].includes(x.status));
-    if (req && (!r || !["Requested", "Waiting Spare Part"].includes(r.status))) return bad("status");
+    const r = req ? bk.mm.wh.reqs.find((x) => x.id === req) : bk.mm.wh.reqs.find((x) => x.ticket === ticket && x.item === item && REQ_OPEN.includes(x.status));
+    if (req && (!r || !REQ_OPEN.includes(r.status))) return bad("status"); if (onHand(bk.mm, item) >= qty && freeOf(bk.mm, item, r ? r.id : "") < qty) return bad("reserved");
     const id = "SI-" + pad(num(bk.mm, "SI")); const mv = post(bk.mm, { op: "Issue", item, qty, from, ref: ticket, link: id, by, role: "storekeeper", at }); if (mv.err) return mv;
     bk.mm.spareOut.unshift({ id, at: at || Date.now(), code: item, name: itemOf(bk.mm, item).name, qty, ticket, machine: t.machine, by: t.mechanic || "Ouk Piseth", move: mv.move.id, bin: from });
-    if (r) { r.status = "Issued"; r.move = mv.move.id; } if (t.waitingPart && !bk.mm.wh.reqs.some((x) => x.ticket === ticket && x.status === "Waiting Spare Part")) t.waitingPart = null;
+    if (r) { r.status = "Issued"; r.move = mv.move.id; r.doneAt = at || Date.now(); } if (t.waitingPart && !bk.mm.wh.reqs.some((x) => x.ticket === ticket && x.status === "Waiting Spare Part")) t.waitingPart = null;
     return { id, move: mv.move };
   });
 }
