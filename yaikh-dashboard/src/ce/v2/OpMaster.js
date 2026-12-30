@@ -7,11 +7,9 @@ import { ClipboardList, Building2, Layers, FileUp, PlusCircle, TableProperties, 
 import { h, Btn, Input, Select, Modal, MACHINES, fmt } from "./kit";
 import { mcode, targetPcs } from "./machineStore";
 import { AREAS, FABRICS, TBD, GRADE_RULE, setGradeRule, gradeBySec, areaOf, newOp, nextCode, nameIn } from "./opStore";
+import { DEPTS, STYLES as GTYPES, catsOf } from "./opData";
 import { useLang, Pill, AreaPill, DeptPill, FabricPill, GradePill, Dash, PickFilter, SearchBox, Reset, RowMenu, Tool, useView, useNames, YmTable, YmHead, OutBtns, toExcel } from "./opKit";
 
-export const DEPTS = ["Sewing", "Cutting", "Finishing", "Embroidery", "Printing", "Quality Control", "Packing", "Washing"];
-export const CATS = ["Joining", "Hemming", "Attaching", "Finishing", "Pressing", "Cutting", "Checking", "Packing", "Other"];
-export const GTYPES = ["T-Shirt", "Polo Shirt", "Hoodie / Sweatshirt", "Pants / Trousers", "Shorts", "Jacket / Outerwear", "Dress"];
 const ALLF = [...FABRICS, TBD];
 const secs = (m) => (m ? Math.round(m * 600) / 10 : null);
 const Sec = ({ v, tone }) => (v ? h("span", { className: "font-semibold tabular-nums " + tone }, fmt(v, 1), h("span", { className: "ml-1 text-[10.5px] font-normal text-gray-400" }, "sec")) : h(Dash));
@@ -84,7 +82,7 @@ export const OpForm = ({ row, from, rows, onClose, onSave }) => {
     h("div", { className: "space-y-3" },
       h("div", { className: "grid gap-3 sm:grid-cols-2" }, h(F, { label: "Operation Code", req: true }, h(Input, { value: f.code, onChange: set("code"), className: "font-mono font-bold" }), twin && h("span", { className: "text-[11.5px] text-red-600" }, "This code is already used.")), h(F, { label: "Standard Code" }, h(Input, { value: f.stdCode, onChange: set("stdCode") }))),
       h("div", { className: "grid gap-3 sm:grid-cols-3" }, h(F, { label: "English Name", req: true }, h(Input, { value: f.op, onChange: set("op"), placeholder: "e.g. Attach Collar" })), h(F, { label: "Khmer Name" }, h(Input, { value: f.km, onChange: set("km") })), h(F, { label: "Chinese Name" }, h(Input, { value: f.zh, onChange: set("zh") }))),
-      h("div", { className: "grid gap-3 sm:grid-cols-3" }, h(F, { label: "Department Type" }, h(Select, { value: f.dept, onChange: set("dept"), className: "w-full", options: DEPTS })), h(F, { label: "Fabric Type" }, h(Select, { value: f.fabric, onChange: set("fabric"), className: "w-full", options: ALLF })), h(F, { label: "Category" }, sel("cat", CATS))),
+      h("div", { className: "grid gap-3 sm:grid-cols-3" }, h(F, { label: "Department Type" }, h(Select, { value: f.dept, onChange: set("dept"), className: "w-full", options: DEPTS })), h(F, { label: "Fabric Type" }, h(Select, { value: f.fabric, onChange: set("fabric"), className: "w-full", options: ALLF })), h(F, { label: "Category" }, sel("cat", catsOf(f.dept)))),
       h("div", { className: "grid gap-3 sm:grid-cols-3" }, h(F, { label: "Machine" }, sel("machine", MACHINES.map((m) => m.name))), h(F, { label: "Garment Type" }, sel("garment", GTYPES)), h(F, { label: "Part" }, h(Input, { value: f.part, onChange: set("part") }))),
       h("div", { className: "grid gap-3 sm:grid-cols-3" }, h(F, { label: "GSD SAM (sec)" }, h(Input, { type: "number", step: "0.1", min: 0, value: f.std, onChange: set("std"), className: "font-mono" })), h(F, { label: "Operation Grade" }, sel("grade", ["A", "B", "C", "D"], "-")), h(F, { label: "Frequency / Garment" }, h(Input, { type: "number", min: 1, value: f.freq, onChange: set("freq") }))),
       h(F, { label: "Method Description" }, h("textarea", { value: f.method, onChange: set("method"), rows: 2, placeholder: "Describe the exact method / conditions…", className: "w-full rounded-md border border-gray-300 px-2.5 py-1.5 text-[13px]" })),

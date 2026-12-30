@@ -1145,6 +1145,7 @@ not trained|មិនទាន់បណ្តុះបណ្តាល|未培训|
 older than 1 year|ចាស់ជាង ១ ឆ្នាំ|超过 1 年|quá 1 năm|higit 1 taon|lebih 1 tahun
 on work|កំពុងធ្វើការ|专注工作|đang làm việc|nasa trabaho|sedang bekerja
 one operator|កម្មករម្នាក់|一名员工|một công nhân|isang operator|seorang operator
+Training demo — TEST FACTORY CO LTD; changes are kept only until you leave the page.|កម្មវិធីសាកល្បង — TEST FACTORY CO LTD។ ការផ្លាស់ប្តូររក្សាទុកតែរហូតដល់អ្នកចាកចេញពីទំព័រ។|培训演示 — TEST FACTORY CO LTD；更改仅保留到离开页面为止。|Demo đào tạo — TEST FACTORY CO LTD; thay đổi chỉ giữ đến khi rời trang.|Training demo — TEST FACTORY CO LTD; nananatili lang ang pagbabago hanggang umalis.|Demo latihan — TEST FACTORY CO LTD; perubahan kekal sehingga anda keluar halaman.
 operations · Training demo — TEST FACTORY CO LTD; changes are kept only until you leave the page.|ប្រតិបត្តិការ · កម្មវិធីសាកល្បង — TEST FACTORY CO LTD ការផ្លាស់ប្តូររក្សាទុកតែរហូតដល់អ្នកចាកចេញពីទំព័រ។|道工序 · 培训演示 — TEST FACTORY CO LTD；更改仅保留到离开页面为止。|công đoạn · Demo đào tạo — TEST FACTORY CO LTD; thay đổi chỉ giữ đến khi rời trang.|operasyon · Training demo — nananatili lang ang pagbabago hanggang umalis.|operasi · Demo latihan — perubahan kekal sehingga anda keluar halaman.
 operators · SMV|កម្មករ · SMV|名员工 · SMV|công nhân · SMV|operator · SMV|operator · SMV
 operators → balance|កម្មករ → តុល្យភាព|名员工 → 平衡|công nhân → cân bằng|operator → balance|operator → imbangan
@@ -2038,6 +2039,75 @@ Close the order|បិទទំព័រការបញ្ជាទិញ|关闭
 Not needed|មិនចាំបាច់|不需要|Không cần|Hindi kailangan|Tidak perlu
 Not yet|មិនទាន់ដល់|尚未|Chưa tới|Hindi pa|Belum
 First quotation|ការដេញថ្លៃលើកទី 1|首次报价|Báo giá lần đầu|Unang quotation|Sebut harga pertama
+Towers|ប៉ម|滚轮|Cột chọn|Mga tore|Menara
+Table|តារាង|表格|Bảng|Talahanayan|Jadual
+All styles|គ្រប់ម៉ូដ|全部款式|Tất cả kiểu|Lahat ng istilo|Semua gaya
+Timed|បានវាស់ពេល|已测时|Đã đo giờ|Naorasan na|Sudah diukur
+Search code, name, machine or style…|ស្វែងរកលេខកូដ ឈ្មោះ ម៉ាស៊ីន ឬម៉ូដ…|搜索编号、名称、机器或款式…|Tìm mã, tên, máy hoặc kiểu…|Hanapin ang code, pangalan, makina o istilo…|Cari kod, nama, mesin atau gaya…
+No operation here. Try another style or search word.|គ្មានប្រតិបត្តិការនៅទីនេះទេ។ សាកម៉ូដផ្សេង ឬពាក្យស្វែងរកផ្សេង។|这里没有工序。请换一个款式或搜索词。|Không có công đoạn. Hãy thử kiểu hoặc từ khóa khác.|Walang operasyon dito. Subukan ang ibang istilo o salita.|Tiada operasi di sini. Cuba gaya atau kata carian lain.
+Times on one garment|ចំនួនដងក្នុងមួយអាវ|每件次数|Số lần mỗi sản phẩm|Ilang beses sa isang damit|Kali bagi sehelai pakaian
+Last timed|វាស់ចុងក្រោយ|上次测时|Đo lần cuối|Huling oras|Ukuran terakhir
+time given by IE|ពេលវេលាកំណត់ដោយ IE|IE 给定时间|thời gian IE đưa ra|oras na bigay ng IE|masa yang diberi IE
+time measured from the video|ពេលវេលាវាស់ពីវីដេអូ|从视频测得的时间|thời gian đo từ video|oras na sinukat sa video|masa diukur daripada video
+Hand timing|វាស់ដោយដៃ|人工测时|Đo bằng tay|Mano-manong oras|Ukuran manual
+time taken with the stopwatch|ពេលវេលាវាស់ដោយនាឡិកា|秒表测得的时间|thời gian đo bằng đồng hồ|oras mula sa stopwatch|masa diambil dengan jam randik
+Waiting for the first AI study|រង់ចាំការសិក្សា AI លើកដំបូង|等待首次 AI 研究|Chờ nghiên cứu AI đầu tiên|Naghihintay sa unang AI study|Menunggu kajian AI pertama
+pieces per hour|ផលិតផលក្នុងមួយម៉ោង|件/小时|sản phẩm mỗi giờ|piraso bawat oras|helai sejam
+Pieces timed|ចំនួនដែលបានវាស់|测时件数|Số sản phẩm đã đo|Pirasong inorasan|Helai diukur
+Observed time|ពេលវេលាសង្កេត|观测时间|Thời gian quan sát|Naobserbahang oras|Masa diperhati
+Allowance|ពេលបន្ថែម|宽放|Bù hao|Palugit|Elaun
+Pick for video analysis|ជ្រើសសម្រាប់វិភាគវីដេអូ|选入视频分析|Chọn để phân tích video|Piliin para sa video analysis|Pilih untuk analisis video
+Pick operations that have videos first.|សូមជ្រើសប្រតិបត្តិការដែលមានវីដេអូជាមុនសិន។|请先选择有视频的工序。|Hãy chọn công đoạn có video trước.|Pumili muna ng operasyong may video.|Pilih operasi yang ada video dahulu.
+Receiving|ការទទួល|收货|Nhận hàng|Pagtanggap|Penerimaan
+Inspection|ការត្រួតពិនិត្យ|验货|Kiểm hàng|Inspeksyon|Pemeriksaan
+Storing|ការទុកដាក់|存放|Lưu kho|Pag-iimbak|Penyimpanan
+Issuing|ការបើកចេញ|发料|Cấp phát|Pagbibigay|Pengeluaran
+Preparing|ការរៀបចំ|准备|Chuẩn bị|Paghahanda|Persediaan
+Spreading|ការក្រាលក្រណាត់|拉布|Trải vải|Paglalatag|Hamparan kain
+Panel check|ពិនិត្យផ្ទាំង|验片|Kiểm bán thành phẩm|Suri ng panel|Semakan panel
+Bundling|ការចងបាច់|扎捆|Bó hàng|Pagbubungkos|Ikatan
+Embroidering|ការប៉ាក់|绣花|Thêu|Pagbuburda|Menyulam
+Cleaning|ការសម្អាត|清理|Làm sạch|Paglilinis|Pembersihan
+Heat transfer|អ៊ុតបិទ|热转印|Ép nhiệt|Heat transfer|Pemindahan haba
+Drying|ការសម្ងួត|烘干|Sấy khô|Pagpapatuyo|Pengeringan
+Part making|ការធ្វើផ្នែក|做部件|May chi tiết|Paggawa ng bahagi|Buat bahagian
+Topstitching|ការដេរពីលើ|压明线|May diễu|Topstitching|Jahitan atas
+Buttons & holes|ឡេវ និងរន្ធឡេវ|钮扣与钮门|Nút và khuy|Butones at butas|Butang & lubang
+Trimming|ការកាត់អំបោះ|剪线|Cắt chỉ|Paggupit ng sinulid|Potong benang
+Spot cleaning|ការលុបស្នាម|去污|Tẩy vết bẩn|Pag-alis ng mantsa|Buang kotoran
+Tagging|ការព្យួរស្លាក|挂牌|Gắn thẻ|Paglalagay ng tag|Pasang tag
+Folding|ការបត់|折叠|Gấp|Pagtutupi|Lipatan
+Bagging|ការដាក់ថង់|入袋|Vào bao|Pagsasako|Masuk beg
+Needle check|ការរកម្ជុល|检针|Dò kim|Suri ng karayom|Semakan jarum
+Cartons|កេស|纸箱|Thùng carton|Mga karton|Karton
+Sorting|ការញែក|分类|Phân loại|Pag-uuri|Pengasingan
+Measuring|ការវាស់|量尺寸|Đo thông số|Pagsukat|Ukuran
+Final audit|ត្រួតពិនិត្យចុងក្រោយ|尾期查货|Kiểm cuối|Huling audit|Audit akhir
+Hoodie|អាវមួក|连帽卫衣|Áo hoodie|Hoodie|Hoodie
+Jogger|ខោជ័រជើង|束脚裤|Quần jogger|Jogger|Seluar jogger
+Leggings|ខោជើងតឹង|紧身裤|Quần legging|Leggings|Legging
+Forklift|រថយន្តលើកទំនិញ|叉车|Xe nâng|Forklift|Forklift
+Trolley|រទេះរុញ|推车|Xe đẩy|Troli|Troli
+Fabric inspection machine|ម៉ាស៊ីនពិនិត្យក្រណាត់|验布机|Máy kiểm vải|Makina sa pagsuri ng tela|Mesin periksa kain
+Fabric relaxing machine|ម៉ាស៊ីនសម្រាកក្រណាត់|松布机|Máy xả vải|Makina sa pagrelaks ng tela|Mesin rehat kain
+Spreading machine|ម៉ាស៊ីនក្រាលក្រណាត់|拉布机|Máy trải vải|Makina sa paglatag|Mesin hampar kain
+Straight knife|ម៉ាស៊ីនកាត់កាំបិតត្រង់|直刀裁剪机|Máy cắt đứng|Straight knife|Pisau lurus
+Auto cutter|ម៉ាស៊ីនកាត់ស្វ័យប្រវត្តិ|自动裁床|Máy cắt tự động|Awtomatikong pamutol|Pemotong automatik
+Band knife|ម៉ាស៊ីនកាត់កាំបិតខ្សែ|带刀机|Máy cắt vòng|Band knife|Pisau jalur
+Die cutter|ម៉ាស៊ីនកាត់ពុម្ព|冲裁机|Máy dập|Die cutter|Pemotong acuan
+Rib cutter|ម៉ាស៊ីនកាត់កន្ដោប|罗纹裁剪机|Máy cắt bo|Pamutol ng rib|Pemotong rib
+Screen print table|តុបោះពុម្ព|丝印台|Bàn in lụa|Mesa ng screen print|Meja cetak skrin
+Pad printer|ម៉ាស៊ីនបោះពុម្ពស្លាក|移印机|Máy in tampon|Pad printer|Pencetak pad
+Tunnel dryer|ឡសម្ងួត|隧道烘干机|Lò sấy hầm|Tunnel dryer|Pengering terowong
+Industrial washer|ម៉ាស៊ីនបោកឧស្សាហកម្ម|工业洗衣机|Máy giặt công nghiệp|Pang-industriyang washer|Mesin basuh industri
+Hydro extractor|ម៉ាស៊ីនពូតទឹក|脱水机|Máy vắt|Hydro extractor|Mesin pemerah air
+Tumble dryer|ម៉ាស៊ីនសម្ងួត|烘干机|Máy sấy|Tumble dryer|Mesin pengering
+Thread suction machine|ម៉ាស៊ីនបឺតអំបោះ|吸线机|Máy hút chỉ|Makinang panghigop ng sinulid|Mesin sedut benang
+Spot cleaning gun|កាំភ្លើងលុបស្នាម|去污枪|Súng tẩy vết|Spot cleaning gun|Pistol pembersih
+Form finisher|ម៉ាស៊ីនអ៊ុតរាងអាវ|人像整烫机|Máy ủi phom|Form finisher|Mesin bentuk pakaian
+Dehumidifier|ម៉ាស៊ីនស្រូបសំណើម|抽湿机|Máy hút ẩm|Dehumidifier|Penyahlembap
+Barcode scanner|ម៉ាស៊ីនស្កេនបាកូដ|条码扫描器|Máy quét mã vạch|Barcode scanner|Pengimbas kod bar
+Carton sealer|ម៉ាស៊ីនបិទកេស|封箱机|Máy dán thùng|Carton sealer|Mesin tutup karton
 `;
 
 // lower-cased English → [km, zh, vi, tl, ms]
