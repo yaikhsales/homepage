@@ -9,7 +9,9 @@ import { usePaPageContext } from "../../chatbot/page-context";
 import { h, Shell, Chip, Card, Btn, Input, Select, Table, Modal, useToast, ST_OPS, OPERATORS, IE_TEAM, rnd, fmt, daysAgo, today } from "./kit";
 import { ClipboardList, Copy, ExternalLink, Layers, ListChecks, PlusCircle, Scale, Shirt, Trash2, Building2, CircleDot } from "lucide-react";
 import { StyleSheet, samOf } from "./Present";
-import { opOf } from "./opStore";
+import { opOf, useLib } from "./opStore";
+import { OpMaster } from "./OpMaster";
+import { AiStudy, StudyForm, AI_CLIPS } from "./StdTime";
 import { SheetHead, OpsTable, PickOps, sheetOf } from "./OpSheet";
 import { useLang, Pill, PickFilter, SearchBox, Reset, RowMenu, Tool, useView, YmTable, YmHead, OutBtns, PlanSteps } from "./opKit";
 import { put as putLayout, get as getLayout, lineFromPlan, sendPlan } from "./machineStore";
@@ -60,7 +62,17 @@ const STATUS_TONE = { Approved: "green", Sampling: "amber", Development: "blue",
 
 // ===================================================================================================
 // PRODUCT DEVELOPMENT
-export const ProductDevelopment = () => { const { id } = useParams(); return id ? h(StyleDetail, { id }) : h(StyleList); };
+// Operation Master: step 1, where the Operation List takes its operations from (/product-development/operation-master)
+const MasterPage = () => {
+  usePaPageContext({ page: "Product Development", section: "Operation Master" });
+  const [toast, toastNode] = useToast(), [rows, setRows] = useLib(), [box, setBox] = useState(null);
+  const close = () => setBox(null);
+  return h(Shell, { km: "ការអភិវឌ្ឍផលិតផល", title: "Product Development", wide: true }, toastNode, h(PlanSteps, { now: 1 }),
+    h(OpMaster, { rows, setRows, toast, onStudy: (row) => setBox({ kind: "ai", row }), onTime: (row) => setBox({ kind: "time", row }), clips: (r) => !!AI_CLIPS[r.code] }),
+    box && box.kind === "ai" && h(AiStudy, { row: box.row, onClose: close, onManual: () => setBox({ kind: "time", row: box.row }) }),
+    box && box.kind === "time" && h(StudyForm, { row: box.row, onClose: close, onSave: (s) => { setRows((rs) => rs.map((r) => (r.id === box.row.id ? { ...r, ...s, date: today(), ai: false } : r))); close(); toast("Measurement saved — previous study archived (demo)"); } }));
+};
+export const ProductDevelopment = () => { const { id } = useParams(); return id === "operation-master" ? h(MasterPage) : id ? h(StyleDetail, { id }) : h(StyleList); };
 
 const lastOps = (s) => (s.versions[s.versions.length - 1] || { ops: [] }).ops;
 const min = (v, tone) => (v ? h("span", { className: "font-semibold tabular-nums " + tone }, fmt(v, 2), h("span", { className: "ml-1 text-[10.5px] font-normal text-gray-400" }, "min")) : h("span", { className: "text-gray-300" }, "-"));
