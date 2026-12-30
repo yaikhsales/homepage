@@ -5,14 +5,14 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { TwoHandChart } from "./TwoHand";
 import { usePaPageContext } from "../../chatbot/page-context";
 import { useNavigate } from "react-router-dom";
-import { Search, Pencil, Trash2, PlayCircle, GalleryVertical, Table2 } from "lucide-react";
+import { Search, Pencil, Trash2, PlayCircle, GalleryVertical, Table2, ListTree } from "lucide-react";
 import { h, Shell, Card, Btn, Input, Select, Table, Modal, useToast, IE_TEAM, MACHINES, rnd, fmt, today } from "./kit";
-import { FABRICS, TBD, lib, useLib, newOp, nextCode as nextOpCode, areaOf } from "./opStore";
-import { DEPTS, STYLES, catsOf } from "./opData";
+import { FABRICS, TBD, lib, useLib, newOp, nextCode as nextOpCode, areaOf, resetSetup } from "./opStore";
+import { DEPTS, STYLES, catsOf, deptId, firstDept, isShown, useSetup } from "./setup";
+import { LibSetup } from "./LibSetup";
 import { Towers, OpCard, LineNames, inOrder, forStyle, stylesOf } from "./OpTowers";
 
 const OV = "/dashboard/ce/operation-video";
-const GTYPES = ["T-Shirt", "Polo Shirt", "Hoodie / Sweatshirt", "Pants / Trousers", "Shorts", "Jacket / Outerwear", "Dress"];
 const SEAMS = ["Flatlock seam", "Overlock seam (4-thread)", "Single needle lockstitch seam", "Double needle lockstitch seam", "Bound seam", "French seam"];
 // AI / studied SMV against the IE standard: + = slower than the standard
 const GTONE = { violet: "bg-violet-600", emerald: "bg-emerald-600", orange: "bg-orange-500" };
@@ -45,15 +45,16 @@ export const StdTimeLibrary = () => {
   const [rows, setRows] = useLib();
   const [q, setQ] = useState(""), [at, setAt] = useState(LAST);
   const go = (p) => setAt((x) => (LAST = { ...x, ...p }));
-  const { view, dept, style, op } = at;
+  // the lists come from IE Master Settings: a department or a style that is no longer there is not chosen any more
+  const { view, op } = at, dept = DEPTS.includes(at.dept) ? at.dept : at.dept ? firstDept() : "", style = at.style && !stylesOf(rows).includes(at.style) ? "" : at.style;
   const [under, room] = useRoom(width), tall = Math.max(440, room - 132); // the towers go down to the end of the window
   const [lines, setLines] = useState(80); // the table draws more lines as it is scrolled
   const setDept = (d) => go({ dept: d, cat: "" }); // each department has its own kinds of work
   const [modal, setModal] = useState(null);
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const found = useMemo(() => inOrder(words.length ? rows.filter((r) => { const t = [r.code, r.op, r.km, r.zh, r.garment, r.machine, r.part, r.cat, r.dept].join(" ").toLowerCase(); return words.every((w) => t.includes(w)); }) : rows), [rows, q]); // eslint-disable-line react-hooks/exhaustive-deps
+  const found = useMemo(() => inOrder((words.length ? rows.filter((r) => { const t = [r.code, r.op, r.km, r.zh, r.garment, r.machine, r.part, r.cat, r.dept].join(" ").toLowerCase(); return words.every((w) => t.includes(w)); }) : rows).filter(isShown)), [rows, q]); // eslint-disable-line react-hooks/exhaustive-deps
   const styles = useMemo(() => stylesOf(rows), [rows]);
-  const cats = useMemo(() => [...new Set(found.filter((r) => !dept || r.dept === dept).map((r) => r.cat))], [found, dept]), cat = cats.includes(at.cat) ? at.cat : "";
+  const cats = useMemo(() => { const used = [...new Set(found.filter((r) => !dept || r.dept === dept).map((r) => r.cat))], own = dept ? catsOf(dept).filter((c) => c !== "Other") : []; return [...own, ...used.filter((c) => !own.includes(c))]; }, [found, dept]), cat = cats.includes(at.cat) ? at.cat : "";
   const shown = found.filter((r) => (!dept || r.dept === dept) && (!cat || r.cat === cat) && forStyle(r, style));
   const one = shown.find((r) => r.id === op) || shown[0] || null;
   useEffect(() => { setLines(80); }, [q, dept, cat, style, view]);
@@ -118,8 +119,8 @@ export const StdTimeLibrary = () => {
         })),
       h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Training demo — TEST FACTORY CO LTD; changes are kept only until you leave the page.")),
     modal && (modal.kind === "add" || modal.kind === "edit") && h(OpForm, { row: modal.row, rows, dept, cat, garment: style, onClose: () => setModal(null), onSave: (o) => {
-      setRows((rs) => (modal.row ? rs.map((r) => (r.id === modal.row.id ? editOf(r, o) : r)) : [newOp({ ...o, ...forMaster(o), hand: o.dept !== "Sewing" }), ...rs]));
-      if (!modal.row) setQ(""); go({ dept: o.dept || "Sewing", cat: "", style: "", op: modal.row ? modal.row.id : o.code }); setModal(null); toast(modal.row ? "Operation updated (demo)" : "Operation " + o.code + " added (demo)"); } }),
+      setRows((rs) => (modal.row ? rs.map((r) => (r.id === modal.row.id ? editOf(r, o) : r)) : [newOp({ ...o, ...forMaster(o), hand: deptId(o.dept) !== "Sewing" }), ...rs]));
+      if (!modal.row) setQ(""); go({ dept: o.dept || firstDept(), cat: "", style: "", op: modal.row ? modal.row.id : o.code }); setModal(null); toast(modal.row ? "Operation updated (demo)" : "Operation " + o.code + " added (demo)"); } }),
     modal && modal.kind === "ai" && h(AiStudy, { row: modal.row, onClose: () => setModal(null), onManual: () => setModal({ kind: "study", row: modal.row }) }),
     modal && modal.kind === "study" && h(StudyForm, { row: modal.row, onClose: () => setModal(null), onSave: (s) => {
       setRows((rs) => rs.map((r) => (r.id === modal.row.id ? { ...r, ...s, date: today(), ai: false } : r))); setModal(null); toast("Measurement saved — previous study archived (demo)"); } }),
@@ -131,10 +132,10 @@ export const StdTimeLibrary = () => {
 const Field = ({ label, opt, children, extra }) => h("label", { className: "block text-[12px]" }, h("div", { className: "mb-0.5 flex items-center justify-between font-semibold text-gray-700" }, h("span", null, label, opt ? h("i", { className: "font-normal text-gray-400" }, " (optional)") : h("span", { className: "text-red-500" }, " *")), extra || null), children);
 
 // what this form leaves empty must not wipe the Operation Master's own fields
-const forMaster = (o) => ({ dept: o.dept || "Sewing", area: areaOf(o.dept), fabric: o.fabric || TBD, mc: (MACHINES.find((m) => m.name === o.machine) || {}).code || "" });
+const forMaster = (o) => ({ dept: o.dept || firstDept(), area: areaOf(o.dept), fabric: o.fabric || TBD, mc: (MACHINES.find((m) => m.name === o.machine) || {}).code || "" });
 const editOf = (r, o) => ({ ...r, ...o, dept: o.dept || r.dept, area: o.dept && o.dept !== r.dept ? areaOf(o.dept) : r.area, fabric: o.fabric || r.fabric, method: o.method || r.method, seam: o.seam || r.seam, mc: o.machine === r.machine ? r.mc : forMaster(o).mc, garment: o.garment });
 const OpForm = ({ row, rows, dept, cat, garment, onClose, onSave }) => {
-  const [f, setF] = useState(row ? { code: row.code, op: row.op, km: row.km || "", zh: row.zh || "", cat: row.cat, dept: row.dept, garment: row.garment, machine: row.machine || "", fabric: "", seam: "", freq: row.freq, method: "", std: row.std || "" } : { code: nextOpCode(rows, dept || "Sewing"), op: "", km: "", zh: "", cat: dept && cat ? cat : "", dept: dept || "Sewing", garment: garment || "", machine: "", fabric: "", seam: "", freq: 1, method: "", std: "" });
+  const [f, setF] = useState(row ? { code: row.code, op: row.op, km: row.km || "", zh: row.zh || "", cat: row.cat, dept: row.dept, garment: row.garment, machine: row.machine || "", fabric: "", seam: "", freq: row.freq, method: "", std: row.std || "" } : { code: nextOpCode(rows, dept || firstDept()), op: "", km: "", zh: "", cat: dept && cat ? cat : "", dept: dept || firstDept(), garment: garment || "", machine: "", fabric: "", seam: "", freq: 1, method: "", std: "" });
   // a new department brings its own kinds of work and, for a new operation, its own code
   const setDept = (d) => setF((x) => ({ ...x, dept: d, cat: catsOf(d).includes(x.cat) ? x.cat : "", code: !row && x.code === nextOpCode(rows, x.dept) ? nextOpCode(rows, d) : x.code }));
   const twin = rows.some((r) => r !== row && r.code === f.code);
@@ -144,7 +145,7 @@ const OpForm = ({ row, rows, dept, cat, garment, onClose, onSave }) => {
   return h(Modal, { open: true, onClose, title: (row ? "✎ Edit" : "+ Add") + " Operation", width: 520 },
     h("div", { className: "space-y-3" },
       h("div", { className: "grid grid-cols-2 gap-3" }, h(Field, { label: "Op Code" }, h(Input, { value: f.code, onChange: set("code"), className: "font-mono font-bold" }), twin && h("span", { className: "text-[11.5px] text-red-600" }, "This code is already used.")), h(Field, { label: "English Name" }, h(Input, { value: f.op, onChange: set("op"), placeholder: "e.g. Attach Collar" })), h(Field, { label: "Khmer Name", opt: true }, h(Input, { value: f.km, onChange: set("km") })), h(Field, { label: "Chinese Name", opt: true }, h(Input, { value: f.zh, onChange: set("zh") }))),
-      h("div", { className: "grid grid-cols-3 gap-3" }, h(Field, { label: "Department" }, h(Select, { value: f.dept, onChange: setDept, className: "w-full", options: DEPTS })), h(Field, { label: "Category", opt: true }, sel("cat", catsOf(f.dept))), h(Field, { label: "Style", opt: true }, h(Select, { value: f.garment, onChange: set("garment"), className: "w-full", options: [{ value: "", label: "All styles" }, ...STYLES.concat(f.garment && !STYLES.includes(f.garment) ? [f.garment] : [])] }))),
+      h("div", { className: "grid grid-cols-3 gap-3" }, h(Field, { label: "Department" }, h(Select, { value: f.dept, onChange: setDept, className: "w-full", options: DEPTS.includes(f.dept) ? DEPTS : [f.dept, ...DEPTS] })), h(Field, { label: "Category", opt: true }, sel("cat", catsOf(f.dept).concat(f.cat && !catsOf(f.dept).includes(f.cat) ? [f.cat] : []))), h(Field, { label: "Style", opt: true }, h(Select, { value: f.garment, onChange: set("garment"), className: "w-full", options: [{ value: "", label: "All styles" }, ...STYLES.concat(f.garment && !STYLES.includes(f.garment) ? [f.garment] : [])] }))),
       h("div", { className: "grid grid-cols-3 gap-3" }, h(Field, { label: "Machine", opt: true, extra: plus }, sel("machine", MASTER.machines.map((m) => m.name).concat(f.machine && !MASTER.machines.some((m) => m.name === f.machine) ? [f.machine] : []))), h(Field, { label: "Fabric Type", opt: true, extra: plus }, sel("fabric", FABRICS)), h(Field, { label: "Seam Type", opt: true, extra: plus }, sel("seam", SEAMS))),
       h("div", { className: "grid grid-cols-3 gap-3" }, h(Field, { label: "Frequency / Garment", opt: true }, h(Input, { type: "number", value: f.freq, onChange: set("freq") })),
         h(Field, { label: "IE Standard SAM (min)", opt: true }, h(Input, { type: "number", step: "0.0001", min: 0, value: f.std, onChange: set("std"), className: "font-mono" })),
@@ -232,7 +233,6 @@ const MASTER = {
   ops: [M("OP-JOIN", "Joint / Joining", "Join two panels (shoulder, side seam)"), M("OP-ATT-COL", "Attach Collar / Neck", "Collar or neck rib to neckline"), M("OP-ATT-SLV", "Attach Sleeve", "Sleeve to armhole"), M("OP-HEM-BOT", "Hem Bottom", "Fold and hem the bottom"), M("OP-HEM-SLV", "Hem Sleeve", "Fold and hem sleeve ends"), M("OP-TOPSTITCH", "Topstitch", "Decorative or reinforcing topstitch"), M("OP-SERGING", "Serging / Overlock", "Overcast raw edges"), M("OP-BARTACK", "Bartack Stress Points", "Pocket ends, belt loops"), M("OP-BTN-HOLE", "Button Hole", "Cut and stitch buttonholes"), M("OP-BTN-ATT", "Button Attach", "Sew buttons on"), M("OP-IRON", "Iron / Pressing", "Steam press panels or garment", "Finishing"), M("OP-QC", "Quality Check", "Inline inspection & measurement", "Finishing")],
   machines: [M("SNLS", "Single Needle Lockstitch (SNLS)", "Lockstitch, ISO 301"), M("DNLS", "Double Needle Lockstitch (DNLS)", "Two parallel lockstitch rows, ISO 301"), M("3T-OL", "3-Thread Overlock", "Edge overcasting, ISO 504"), M("4T-OL", "4-Thread Overlock", "Knit seaming, ISO 514"), M("5T-OL", "5-Thread Safety Stitch", "Chainstitch + overlock, ISO 516"), M("FL", "Flatlock / Interlock (3-Needle)", "Coverstitch hems, ISO 605"), M("CS", "Chain Stitch Machine", "Waistbands & denim, ISO 401"), M("FOA", "Feed-off-the-arm (FOA)", "Tubular lap seams"), M("BT", "Bartack Machine", "Automatic reinforcement"), M("BH", "Button Hole Machine", "Cut and stitch holes"), M("BA", "Button Attach Machine", "Automatic button sewing"), M("BLIND", "Blind Stitch / Hemmer", "Invisible hems")],
   specs: [M("SPI-10-12", "SPI: 10 - 12 Stitches/Inch", "Basic knitwear & tees"), M("SPI-12-14", "SPI: 12 - 14 Stitches/Inch", "Woven shirts and dresses"), M("SA-1/4", "Seam Allowance: 1/4\" (6mm)", "Overlock knit seam"), M("SA-3/8", "Seam Allowance: 3/8\" (10mm)", "Lockstitch join"), M("SA-1/2", "Seam Allowance: 1/2\" (12mm)", "Woven and trousers"), M("TOL-0.5", "Tolerance: ± 0.5mm", "High precision"), M("TOL-1.0", "Tolerance: ± 1.0mm", "Standard apparel"), M("TOL-1/8", "Tolerance: ± 1/8\" (3mm)", "Export tolerance")],
-  gtypes: GTYPES.map((g, i) => M(["TSHIRT", "POLO", "HOODIE", "PANTS", "SHORTS", "JACKET", "DRESS"][i], g, ["Crew or V-neck tee", "Collared knit with placket", "Fleece pullover or zip with hood", "Full-length bottoms", "Casual or active shorts", "Lined or unlined jacket", "One-piece garment"][i])),
   fabrics: FABRICS.map((g, i) => M(["KNIT-SJ", "KNIT-RIB", "KNIT-INT", "KNIT-FLC", "WOV-TWILL", "WOV-DENIM", "WOV-POP"][i], g, ["Light cotton / CVC knit", "Stretch rib for collars & cuffs", "Double knit, smooth both sides", "Brushed heavy fleece", "Diagonal weave for chinos", "Indigo twill denim", "Plain weave shirting"][i])),
   seams: SEAMS.map((g, i) => M(["SEAM-FLAT", "SEAM-OVER", "SEAM-SNLS", "SEAM-DNLS", "SEAM-BOUND", "SEAM-FRENCH"][i], g, ["Flat coverstitch join", "Elastic 4-thread overlock join", "Plain straight-stitch seam", "Two parallel rows", "Edge bound with tape", "Enclosed seam for fine fabric"][i])),
   allow: [M("ALW-STD", "Standard Total Allowance: 15%", "Added to Basic Time (BT) to get SMV"), M("ALW-PER", "Personal Allowance: 5%", "Personal needs"), M("ALW-FAT", "Fatigue Allowance: 4%", "Physical and mental recovery"), M("ALW-MCH", "Machine Delay Allowance: 3%", "Thread break, bobbin, needle change"), M("RAT-100", "Standard Rating: 100%", "Standard pace benchmark")],
@@ -241,7 +241,7 @@ const MASTER = {
 const CATDEF = [
   ["all", "🌐", "All Items", "Manage the complete manufacturing taxonomy."], ["parts", "🏷️", "Garment Parts", "Garment anatomy & components (Front Piece, Back Piece, Collar, Sleeve, etc.)"],
   ["ops", "✂️", "Operations", "Standard operation types used by Standard Time and Operation Breakdown"], ["machines", "🧵", "Machines", "Machine types with their ISO stitch class"],
-  ["specs", "📏", "Specs & Tolerances", "Stitch density, seam allowance and tolerance"], ["gtypes", "👕", "Garment Types", "Product families"], ["fabrics", "🧶", "Fabrics", "Knit and woven base fabrics"],
+  ["specs", "📏", "Specs & Tolerances", "Stitch density, seam allowance and tolerance"], ["fabrics", "🧶", "Fabrics", "Knit and woven base fabrics"],
   ["seams", "🪡", "Seam Types", "Seam constructions"], ["allow", "⏱️", "Allowances", "Allowance and rating used for SMV"], ["opfmt", "🔢", "Op Code Format", "How new operation codes are numbered"],
 ];
 const seedMaster = () => Object.fromEntries(Object.entries(MASTER).map(([k, v]) => [k, v.map((x, i) => ({ ...x, id: k + i }))]));
@@ -251,12 +251,13 @@ export const IeMasterV2 = () => {
   const [toast, toastNode] = useToast();
   const [data, setData] = useState(() => ceStd().master);
   useEffect(() => { if (MASTER_NOW !== data) { MASTER_NOW = data; pagePing(); } }, [data]);
-  usePaPageContext({ page: "IE Master Settings" });
-  const [cat, setCat] = useState("parts");
+  const { depts, styles } = useSetup(), [reset, setReset] = useState(false);
+  usePaPageContext({ page: "IE Master Settings", summary: "Departments: " + depts.map((d) => d.name + " (" + d.cats.map((c) => c.name).join(", ") + ")").join("; ") + ". Styles: " + styles.map((s) => s.name).join(", ") + "." });
+  const [cat, setCat] = useState("setup"), own = cat === "setup"; // the three lists everything else hangs on come first
   const [q, setQ] = useState("");
   const [edit, setEdit] = useState(null);
   const all = CATDEF.slice(1).flatMap(([k]) => data[k].map((x) => ({ ...x, cat: k })));
-  const rows = (cat === "all" ? all : data[cat].map((x) => ({ ...x, cat }))).filter((x) => !q || (x.code + x.name + x.notes + x.dept).toLowerCase().includes(q.toLowerCase()));
+  const rows = (cat === "all" || own ? all : data[cat].map((x) => ({ ...x, cat }))).filter((x) => !q || (x.code + x.name + x.notes + x.dept).toLowerCase().includes(q.toLowerCase()));
   const def = CATDEF.find((c) => c[0] === cat);
   const catChip = (k) => { const d = CATDEF.find((c) => c[0] === k); return h("span", { className: "inline-flex items-center gap-1 rounded-full bg-orange-50 border border-orange-100 px-2 py-0.5 text-[11px] font-semibold text-blue-700 whitespace-nowrap" }, d[1], " ", d[2]); };
   const save = (k, item) => { setData((d) => { const list = d[k].slice(); const i = list.findIndex((x) => x.id === item.id); if (i >= 0) list[i] = item; else list.push({ ...item, id: k + Date.now() }); return { ...d, [k]: list }; }); setEdit(null); toast("Saved in the training demo"); };
@@ -269,14 +270,18 @@ export const IeMasterV2 = () => {
         h("p", { className: "text-[12.5px] text-gray-600" }, "Configure master Garment Parts, Operations, Machines, Measurements and Specs that sync across all CE AI Video, SMV and Production modules.")),
       h("div", { className: "flex flex-wrap gap-2" },
         h(Btn, { onClick: () => navigate(OV + "/analysis") }, "⚡ AI Motion Analysis"), h(Btn, { onClick: () => navigate("/dashboard/ce/settings/gsd-codes") }, "🧩 GSD Code Master"),
-        h(Btn, { onClick: () => { setData(seedMaster()); toast("Defaults restored"); } }, "↺ Restore Defaults"), h(Btn, { tone: "orange", onClick: () => setEdit({ cat: cat === "all" ? "parts" : cat, item: { code: "", name: "", notes: "", dept: "Sewing", active: true } }) }, "+ Add Item"))),
+        h(Btn, { onClick: () => { if (own) { setReset(true); return; } setData(seedMaster()); toast("Defaults restored"); } }, "↺ Restore Defaults"), !own && h(Btn, { tone: "orange", onClick: () => setEdit({ cat: cat === "all" ? "parts" : cat, item: { code: "", name: "", notes: "", dept: "Sewing", active: true } }) }, "+ Add Item"))),
     h("div", { className: "rounded-xl border border-gray-200 bg-white p-2 mb-3 flex gap-1 overflow-x-auto" },
+      h("button", { onClick: () => setCat("setup"), "aria-pressed": own, className: "shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold " + (own ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-100") }, h(ListTree, { size: 14 }), h("span", null, "Departments, Categories & Styles")),
       CATDEF.map(([k, ic, label]) => h("button", { key: k, onClick: () => setCat(k), className: "shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold " + (cat === k ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-100") },
         ic, label, h("span", { className: "rounded px-1 text-[10px] " + (cat === k ? "bg-white/20" : "bg-gray-100") }, k === "all" ? all.length : data[k].length))),
       h("button", { onClick: () => navigate("/dashboard/ce/settings/gsd-codes"), className: "shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold text-gray-600 hover:bg-gray-100" }, "🧩 GSD Code Master", h("span", { className: "rounded bg-gray-100 px-1 text-[10px]" }, GSD.length))),
-    h("div", { className: "flex flex-wrap items-center gap-2 mb-2 text-[12px]" }, h("span", { className: "text-gray-500" }, "Category:"), cat === "all" ? h("b", null, "🌐 All Taxonomy Items") : catChip(cat), h("span", { className: "text-gray-500" }, "— " + def[3]),
+    own && h(LibSetup, { toast }),
+    h(Modal, { open: reset, onClose: () => setReset(false), title: "Restore Defaults", width: 460 }, h("p", { className: "text-[13px] text-gray-700" }, "The first departments, categories and styles come back, with the demo's own operations. What you added or changed is removed."),
+      h("div", { className: "mt-4 flex justify-end gap-2" }, h(Btn, { onClick: () => setReset(false) }, "Cancel"), h(Btn, { tone: "red", onClick: () => { resetSetup(); setReset(false); toast("Defaults restored"); } }, "Restore Defaults"))),
+    !own && h("div", { className: "flex flex-wrap items-center gap-2 mb-2 text-[12px]" }, h("span", { className: "text-gray-500" }, "Category:"), cat === "all" ? h("b", null, "🌐 All Taxonomy Items") : catChip(cat), h("span", { className: "text-gray-500" }, "— " + (def || [])[3]),
       h("div", { className: "ml-auto w-full sm:w-56" }, h(Input, { value: q, onChange: (e) => setQ(e.target.value), placeholder: "Filter code, name, department…" }))),
-    h(Card, { pad: false },
+    !own && h(Card, { pad: false },
       h(Table, { rows, cols: [
         { key: "i", label: "#", render: (r) => h("span", { className: "text-gray-400" }, rows.indexOf(r) + 1) },
         { key: "code", label: "Code", render: (r) => h("span", { className: "rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[11px] font-bold" }, r.code) },
@@ -297,7 +302,7 @@ const MasterForm = ({ edit, onClose, onSave }) => {
   return h(Modal, { open: true, onClose, title: (edit.item.id ? "✎ Edit" : "+ Add") + " master item", width: 480 },
     h("div", { className: "space-y-3" },
       h(Field, { label: "Category" }, h(Select, { value: k, onChange: setK, className: "w-full", options: CATDEF.slice(1).map(([v, ic, l]) => ({ value: v, label: ic + " " + l })) })),
-      h("div", { className: "grid grid-cols-2 gap-3" }, h(Field, { label: "Code" }, h(Input, { value: f.code, onChange: (e) => setF((x) => ({ ...x, code: e.target.value.toUpperCase() })), placeholder: "e.g. PKT-2" })), h(Field, { label: "Department", opt: true }, h(Select, { value: f.dept, onChange: set("dept"), className: "w-full", options: DEPTS }))),
+      h("div", { className: "grid grid-cols-2 gap-3" }, h(Field, { label: "Code" }, h(Input, { value: f.code, onChange: (e) => setF((x) => ({ ...x, code: e.target.value.toUpperCase() })), placeholder: "e.g. PKT-2" })), h(Field, { label: "Department", opt: true }, h(Select, { value: f.dept, onChange: set("dept"), className: "w-full", options: DEPTS.includes(f.dept) ? DEPTS : [f.dept, ...DEPTS] }))),
       h(Field, { label: "Setting Name" }, h(Input, { value: f.name, onChange: set("name"), placeholder: "e.g. Welt Pocket" })),
       h(Field, { label: "Specifications / Notes", opt: true }, h(Input, { value: f.notes, onChange: set("notes") })),
       h("label", { className: "flex items-center gap-2 text-[12.5px]" }, h("input", { type: "checkbox", checked: f.active, onChange: () => setF((x) => ({ ...x, active: !x.active })) }), "Active"),

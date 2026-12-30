@@ -2,27 +2,32 @@
 // style → operation, each operation named in Khmer, English and Chinese, and one picture of its time beside them: the IE standard,
 // the AI analysis and the difference. Every number comes from the operation's own record (opStore).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Warehouse, Scissors, Flower2, Stamp, Spool, WashingMachine, Sparkles, Package, BadgeCheck, LayoutGrid, Play, Zap, Timer, Pencil, Trash2, Film } from "lucide-react";
+import { Warehouse, Scissors, Flower2, Stamp, Spool, WashingMachine, Sparkles, Package, BadgeCheck, LayoutGrid, Play, Zap, Timer, Pencil, Trash2, Film, Factory, Truck, Ruler, Wrench, Layers, Shirt, Recycle, Droplets } from "lucide-react";
 import { h, fmt } from "./kit";
-import { DEPTS, STYLES, catsOf } from "./opData";
+import { DEPTS, STYLES, catsOf, lookOf, shapeOf } from "./setup";
 
 const LOOK = {
   "": [LayoutGrid, "#475569", "#0f172a"], Warehouse: [Warehouse, "#94a3b8", "#475569"], Cutting: [Scissors, "#fb7185", "#e11d48"], Embroidery: [Flower2, "#a78bfa", "#7c3aed"], Printing: [Stamp, "#38bdf8", "#0284c7"], Sewing: [Spool, "#f472b6", "#db2777"],
   Washing: [WashingMachine, "#60a5fa", "#2563eb"], Finishing: [Sparkles, "#fdba74", "#ea580c"], Packing: [Package, "#fbbf24", "#b45309"], "Quality Control": [BadgeCheck, "#2dd4bf", "#0f766e"],
+  // for the departments an admin adds
+  factory: [Factory, "#a8a29e", "#57534e"], layers: [Layers, "#818cf8", "#4338ca"], shirt: [Shirt, "#e879f9", "#a21caf"], ruler: [Ruler, "#a3e635", "#4d7c0f"], wrench: [Wrench, "#9ca3af", "#374151"], truck: [Truck, "#4ade80", "#15803d"], droplets: [Droplets, "#22d3ee", "#0e7490"], recycle: [Recycle, "#34d399", "#047857"],
 };
+export const LOOKS = Object.keys(LOOK).filter(Boolean);
+const faceOf = (d) => LOOK[d && lookOf(d)] || LOOK[""];
 // not the site's helper-line font stack: that one is hidden when the page is in Khmer, and an operation keeps its three names
 const KM = { fontFamily: "'Noto Sans Khmer','Khmer Sangam MN',sans-serif" };
 const calm = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
 /** A department as an app icon. */
-export const DeptIcon = ({ d, size = 36 }) => { const [I, a, b] = LOOK[d] || LOOK[""]; return h("span", { className: "inline-flex shrink-0 items-center justify-center text-white", style: { width: size, height: size, borderRadius: size * 0.28, background: `linear-gradient(160deg, ${a}, ${b})`, boxShadow: "inset 0 1px 0 rgba(255,255,255,.35), 0 1px 3px rgba(15,23,42,.25)" } }, h(I, { size: size * 0.54, strokeWidth: 2 })); };
+export const DeptIcon = ({ d, look, size = 36 }) => { const [I, a, b] = look ? LOOK[look] || LOOK[""] : faceOf(d); return h("span", { className: "inline-flex shrink-0 items-center justify-center text-white", style: { width: size, height: size, borderRadius: size * 0.28, background: `linear-gradient(160deg, ${a}, ${b})`, boxShadow: "inset 0 1px 0 rgba(255,255,255,.35), 0 1px 3px rgba(15,23,42,.25)" } }, h(I, { size: size * 0.54, strokeWidth: 2 })); };
 
 // ---- garments, one line drawing each -------------------------------------------------------------------------
 const TEE = "M14 7 L5 12 L8 19 L12 17 V35 H28 V17 L32 19 L35 12 L26 7 Q20 12 14 7Z", LONG = "M14 8 L6 13 L4 32 H9 L12 19 V35 H28 V19 L31 32 H36 L34 13 L26 8 Q20 13 14 8Z", PANTS = "M12 6 H28 L31 35 H22.5 L20 17 L17.5 35 H9Z";
 const DRAW = {
   "": [["M8 8h10v10H8z M22 8h10v10H22z M8 22h10v10H8z M22 22h10v10H22z"]], "T-Shirt": [[TEE]], Polo: [[TEE], ["M14 7 L20 14 L26 7 M20 14 V21 M20 17h.1"]], Hoodie: [[LONG], ["M14 8 Q20 1 26 8 Q20 15 14 8Z M15 27 h10 l2 6 M15 27 l-2 6"]],
-  Jacket: [[LONG], ["M20 11 V35 M15 25 h2.5 M22.5 25 H25"]], Jogger: [[PANTS], ["M12 10 H28 M10 32 h8 M22.4 32 H30.6"]], Leggings: [["M14 6 H26 L25 35 H21 L20 16 L19 35 H15Z"], ["M14 9.5 H26"]], Shorts: [["M10 10 H30 L32 28 H22 L20 19 L18 28 H8Z"], ["M10 14 H30"]], Dress: [["M15 6 V13 L16 17 L9 35 H31 L24 17 L25 13 V6 Q20 12 15 6Z"], ["M16 17 H24"]],
+  Jacket: [[LONG], ["M20 11 V35 M15 25 h2.5 M22.5 25 H25"]], Pants: [[PANTS], ["M12 10 H28 M20 10 V17"]], Skirt: [["M13 8 H27 L33 32 H7Z"], ["M12.4 11.5 H27.6"]], "Tank top": [["M14 6 V13 Q14 17 10 18 V35 H30 V18 Q26 17 26 13 V6 H23 Q23 14 20 14 Q17 14 17 6Z"]], Jogger: [[PANTS], ["M12 10 H28 M10 32 h8 M22.4 32 H30.6"]], Leggings: [["M14 6 H26 L25 35 H21 L20 16 L19 35 H15Z"], ["M14 9.5 H26"]], Shorts: [["M10 10 H30 L32 28 H22 L20 19 L18 28 H8Z"], ["M10 14 H30"]], Dress: [["M15 6 V13 L16 17 L9 35 H31 L24 17 L25 13 V6 Q20 12 15 6Z"], ["M16 17 H24"]],
 };
-export const StyleIcon = ({ g, size = 30, color = "#334155" }) => h("svg", { width: size, height: size, viewBox: "0 0 40 40", className: "shrink-0", "aria-hidden": true }, (DRAW[g] || DRAW["T-Shirt"]).map(([d], i) => h("path", { key: i, d, fill: i ? "none" : color + "22", stroke: color, strokeWidth: 1.8, strokeLinejoin: "round", strokeLinecap: "round" })));
+export const SHAPES = Object.keys(DRAW).filter(Boolean);
+export const StyleIcon = ({ g, shape, size = 30, color = "#334155" }) => h("svg", { width: size, height: size, viewBox: "0 0 40 40", className: "shrink-0", "aria-hidden": true }, (DRAW[shape || (g && shapeOf(g)) || ""] || DRAW["T-Shirt"]).map(([d], i) => h("path", { key: i, d, fill: i ? "none" : color + "22", stroke: color, strokeWidth: 1.8, strokeLinejoin: "round", strokeLinecap: "round" })));
 
 // ---- the turning tower -----------------------------------------------------------------------------------------
 /** items: [{ k, ... }]; the item under the blue band is the chosen one: in the middle of a short tower, near the top of a tall one, so
@@ -95,7 +100,8 @@ const OpList = ({ items, value, onChange, height, line, tight, empty }) => {
 export const inOrder = (rows) => { const o = (r) => DEPTS.indexOf(r.dept) * 100 + catsOf(r.dept).indexOf(r.cat); return rows.slice().sort((a, b) => o(a) - o(b) || a.code.localeCompare(b.code)); };
 /** An operation without a style (spreading, packing…) is done for every style. */
 export const forStyle = (r, g) => !g || !r.garment || r.garment === g;
-export const stylesOf = (rows) => [...STYLES.filter((g) => rows.some((r) => r.garment === g)), ...new Set(rows.map((r) => r.garment).filter((g) => g && !STYLES.includes(g)))];
+/** The admin's styles, those without an operation of their own too, then any other style found in the records. */
+export const stylesOf = (rows) => [...STYLES, ...new Set(rows.map((r) => r.garment).filter((g) => g && !STYLES.includes(g)))];
 
 export const Towers = ({ rows, cats, styles, dept, setDept, cat, setCat, style, setStyle, op, setOp, size, height, roomy }) => {
   const is = (d, c, g) => (r) => (!d || r.dept === d) && (!c || r.cat === c) && forStyle(r, g);
@@ -112,7 +118,7 @@ export const Towers = ({ rows, cats, styles, dept, setDept, cat, setCat, style, 
   return h("div", { className: "grid " + (phone ? "gap-2" : "gap-3"), style: { gridTemplateColumns: full ? four : "repeat(3, minmax(0,1fr))" } },
     h("style", null, ".yai-tower::-webkit-scrollbar{display:none}"),
     h(Tower, { slim: full && !roomy, name: "dept", title: "Department", tight: phone, items: depts, value: dept, onChange: setDept, itemH: 52, height: H, render: (x, on) => item(x, on, h(DeptIcon, { d: x.k, size: phone ? 24 : roomy ? 34 : 28 }), x.k || "All departments") }),
-    h(Tower, { slim: full && !roomy, name: "cat", title: "Category", tight: phone, items: kinds, value: cat, onChange: setCat, itemH: 52, height: H, render: (x, on) => item(x, on, phone ? null : h("span", { "aria-hidden": true, className: "h-2.5 w-2.5 shrink-0 rounded-full", style: { background: (LOOK[dept] || LOOK[""])[2], opacity: on ? 1 : 0.45 } }), x.k || "All Categories") }),
+    h(Tower, { slim: full && !roomy, name: "cat", title: "Category", tight: phone, items: kinds, value: cat, onChange: setCat, itemH: 52, height: H, render: (x, on) => item(x, on, phone ? null : h("span", { "aria-hidden": true, className: "h-2.5 w-2.5 shrink-0 rounded-full", style: { background: faceOf(dept)[2], opacity: on ? 1 : 0.45 } }), x.k || "All Categories") }),
     h(Tower, { slim: full && !roomy, name: "style", title: "Style", tight: phone, items: gs, value: style, onChange: setStyle, itemH: 52, height: H, render: (x, on) => item(x, on, h(StyleIcon, { g: x.k, size: phone ? 24 : roomy ? 30 : 24, color: on ? "#1d4ed8" : "#475569" }), x.k || "All styles") }),
     h("div", { className: "min-w-0", style: full ? undefined : { gridColumn: "1 / -1" } }, h(OpList, { items: ops, value: op, onChange: setOp, line: !phone, tight: phone, height, empty: "No operation here. Try another category, style or search word." })));
 };

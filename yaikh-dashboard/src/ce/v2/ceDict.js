@@ -4,6 +4,34 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+Pants|ខោជើងវែង|长裤|Quần dài|Pantalon|Seluar panjang
+Tank top|អាវវាលក្លៀក|背心|Áo ba lỗ|Sando|Singlet
+Departments, Categories & Styles|ផ្នែក ប្រភេទការងារ និងម៉ូដ|部门、类别和款式|Bộ phận, danh mục & kiểu|Mga Departamento, Kategorya at Estilo|Jabatan, Kategori & Gaya
+Departments|ផ្នែក|部门|Bộ phận|Mga Departamento|Jabatan
+Add department|បន្ថែមផ្នែក|添加部门|Thêm bộ phận|Magdagdag ng departamento|Tambah jabatan
+Edit department|កែផ្នែក|编辑部门|Sửa bộ phận|I-edit ang departamento|Edit jabatan
+Add category|បន្ថែមប្រភេទការងារ|添加类别|Thêm danh mục|Magdagdag ng kategorya|Tambah kategori
+Edit category|កែប្រភេទការងារ|编辑类别|Sửa danh mục|I-edit ang kategorya|Edit kategori
+Add style|បន្ថែមម៉ូដ|添加款式|Thêm kiểu|Magdagdag ng estilo|Tambah gaya
+Edit style|កែម៉ូដ|编辑款式|Sửa kiểu|I-edit ang estilo|Edit gaya
+Hidden|បានលាក់|已隐藏|Đã ẩn|Nakatago|Disembunyikan
+Picture|រូបភាព|图片|Hình|Larawan|Gambar
+Move up|រំកិលឡើង|上移|Chuyển lên|Itaas|Alih ke atas
+Move down|រំកិលចុះ|下移|Chuyển xuống|Ibaba|Alih ke bawah
+Code letters|អក្សរកូដ|代码字母|Chữ cái mã|Mga letra ng code|Huruf kod
+New operations get codes like|ប្រតិបត្តិការថ្មីនឹងមានលេខកូដដូចជា|新工序的编号如|Công đoạn mới có mã như|Ang mga bagong operasyon ay may code na tulad ng|Operasi baharu mendapat kod seperti
+Show in the Operation Library|បង្ហាញក្នុងបណ្ណាល័យប្រតិបត្តិការ|在工序库中显示|Hiện trong Thư viện công đoạn|Ipakita sa Operation Library|Papar dalam Pustaka Operasi
+Open Operation Library|បើកបណ្ណាល័យប្រតិបត្តិការ|打开工序库|Mở Thư viện công đoạn|Buksan ang Operation Library|Buka Pustaka Operasi
+This name is already in the list.|ឈ្មោះនេះមានក្នុងបញ្ជីរួចហើយ។|该名称已在列表中。|Tên này đã có trong danh sách.|Nasa listahan na ang pangalang ito.|Nama ini sudah ada dalam senarai.
+These letters are already used.|អក្សរទាំងនេះត្រូវបានប្រើរួចហើយ។|这些字母已被使用。|Các chữ cái này đã được dùng.|Ginagamit na ang mga letrang ito.|Huruf ini sudah digunakan.
+Used by # operations, so it cannot be deleted. Untick the box above to hide it.|មានប្រតិបត្តិការ # កំពុងប្រើ ដូច្នេះមិនអាចលុបបានទេ។ ដោះធីកខាងលើ ដើម្បីលាក់វា។|有 # 个工序在使用，不能删除。取消上面的勾选即可隐藏。|Có # công đoạn đang dùng nên không thể xóa. Bỏ dấu tích ở trên để ẩn.|Ginagamit ng # operasyon kaya hindi mabubura. Alisin ang tsek sa itaas para itago.|Digunakan oleh # operasi, jadi tidak boleh dipadam. Nyahtanda kotak di atas untuk menyembunyikannya.
+Nothing here yet. Add the first one.|មិនទាន់មានអ្វីទេ។ សូមបន្ថែមមួយដំបូង។|这里还没有内容，请添加第一个。|Chưa có gì. Hãy thêm mục đầu tiên.|Wala pa rito. Idagdag ang una.|Belum ada apa-apa. Tambah yang pertama.
+Admin sets these lists first. The Operation Library and the Operation Master then offer only what is here, in this order. The number is how many operations use it.|អ្នកគ្រប់គ្រងកំណត់បញ្ជីទាំងនេះជាមុនសិន។ បណ្ណាល័យប្រតិបត្តិការ និងមេប្រតិបត្តិការ នឹងបង្ហាញតែអ្វីដែលមាននៅទីនេះ តាមលំដាប់នេះ។ លេខគឺជាចំនួនប្រតិបត្តិការដែលប្រើវា។|管理员先设置这些列表。工序库和工序主数据只提供这里的内容，并按此顺序排列。数字表示使用它的工序数量。|Quản trị viên đặt các danh sách này trước. Thư viện công đoạn và Danh mục công đoạn gốc chỉ có những mục ở đây, theo thứ tự này. Con số là số công đoạn đang dùng.|Itinatakda muna ng admin ang mga listahang ito. Ang Operation Library at Operation Master ay mag-aalok lamang ng nandito, sa ganitong ayos. Ang numero ay bilang ng operasyong gumagamit nito.|Pentadbir menetapkan senarai ini dahulu. Pustaka Operasi dan Induk Operasi hanya menawarkan apa yang ada di sini, mengikut susunan ini. Nombor ialah bilangan operasi yang menggunakannya.
+Training demo — TEST FACTORY CO LTD; these lists are kept in this browser only.|កម្មវិធីសាកល្បង — TEST FACTORY CO LTD; បញ្ជីទាំងនេះរក្សាទុកតែក្នុងកម្មវិធីរុករកនេះប៉ុណ្ណោះ។|培训演示 — TEST FACTORY CO LTD；这些列表只保存在此浏览器中。|Bản demo đào tạo — TEST FACTORY CO LTD; các danh sách này chỉ lưu trong trình duyệt này.|Training demo — TEST FACTORY CO LTD; nasa browser na ito lamang ang mga listahang ito.|Demo latihan — TEST FACTORY CO LTD; senarai ini disimpan dalam pelayar ini sahaja.
+Saved in this browser (training demo)|បានរក្សាទុកក្នុងកម្មវិធីរុករកនេះ (សាកល្បង)|已保存在此浏览器中（培训演示）|Đã lưu trong trình duyệt này (demo đào tạo)|Nai-save sa browser na ito (training demo)|Disimpan dalam pelayar ini (demo latihan)
+Deleted from the list|បានលុបចេញពីបញ្ជី|已从列表中删除|Đã xóa khỏi danh sách|Nabura sa listahan|Dipadam daripada senarai
+Keep at least one department.|សូមទុកយ៉ាងហោចណាស់ផ្នែកមួយ។|请至少保留一个部门。|Giữ lại ít nhất một bộ phận.|Magtira ng kahit isang departamento.|Kekalkan sekurang-kurangnya satu jabatan.
+The first departments, categories and styles come back, with the demo's own operations. What you added or changed is removed.|ផ្នែក ប្រភេទការងារ និងម៉ូដដំបូងនឹងត្រឡប់មកវិញ ជាមួយប្រតិបត្តិការរបស់កម្មវិធីសាកល្បង។ អ្វីដែលអ្នកបានបន្ថែម ឬកែប្រែនឹងត្រូវលុប។|最初的部门、类别和款式以及演示工序将恢复。您添加或更改的内容将被移除。|Các bộ phận, danh mục và kiểu ban đầu sẽ trở lại cùng các công đoạn của bản demo. Những gì bạn đã thêm hoặc sửa sẽ bị xóa.|Babalik ang mga unang departamento, kategorya at estilo, kasama ang mga operasyon ng demo. Aalisin ang idinagdag o binago mo.|Jabatan, kategori dan gaya asal akan kembali bersama operasi demo. Apa yang anda tambah atau ubah akan dibuang.
 Target per day|គោលដៅក្នុងមួយថ្ងៃ|日目标件数|Mục tiêu mỗi ngày|Target bawat araw|Sasaran sehari
 Stage|វគ្គការងារ|工段|Giai đoạn|Yugto|Peringkat
 Showing # of #|បង្ហាញ # ក្នុង #|显示 # / #|Hiển thị # / #|Ipinapakita ang # sa #|Menunjukkan # daripada #

@@ -5,7 +5,8 @@
 import { useEffect, useState } from "react";
 import { ST_OPS, MACHINES, rnd, daysAgo } from "./kit";
 import { OP_WORDS } from "./machineStore";
-import { HAND_OPS, CODE_OF } from "./opData";
+import { HAND_OPS, SEED_DEPTS } from "./opData";
+import { CODE_OF, catsOf, deptId, firstDept, underNow, putSetup } from "./setup";
 
 export const AREAS = ["Warehouse", "Cutting", "Printing", "Sewing", "QC", "Packing"];
 export const FABRICS = ["Knit - Single Jersey", "Knit - 1x1 Rib", "Knit - Interlock", "Knit - Fleece", "Woven - Twill", "Woven - Denim", "Woven - Poplin"];
@@ -14,7 +15,7 @@ export const TBD = "To Be Determined";
 export const catOf = (op, dept = "Sewing") => (dept === "Printing" ? (/heat/i.test(op) ? "Heat transfer" : "Printing") : dept === "Packing" ? (/carton/i.test(op) ? "Cartons" : "Folding") : dept === "Quality Control" ? (/sort/i.test(op) ? "Sorting" : "Checking") : dept !== "Sewing" ? "Other"
   : /top-?stitch/i.test(op) ? "Topstitching" : /bartack/i.test(op) ? "Bartack" : /button|hole|eyelet/i.test(op) ? "Buttons & holes" : /hem/i.test(op) ? "Hemming" : /attach|set|insert|label/i.test(op) ? "Attaching" : /join|seam/i.test(op) ? "Joining" : /make/i.test(op) ? "Part making" : "Other");
 const deptOf = (o) => (o.mc === "MAN" ? (/pack/i.test(o.op) ? "Packing" : "Quality Control") : o.mc === "HP" ? "Printing" : "Sewing");
-const areaOf = (dept) => ({ "Quality Control": "QC", Embroidery: "Printing", Washing: "Packing", Finishing: "Packing" }[dept] || dept || "Sewing");
+const areaOf = (name) => { const id = deptId(name); return { "Quality Control": "QC", Embroidery: "Printing", Washing: "Packing", Finishing: "Packing" }[id] || (SEED_DEPTS.includes(id) ? id : name) || "Sewing"; };
 const FAB_OF = { "T-Shirt": 0, "Polo Shirt": 2, Polo: 2, Hoodie: 3, Jogger: 3, Leggings: 2, Jacket: 6 };
 
 // 28 library operations (most already studied) + a few still waiting for their first study
@@ -51,8 +52,8 @@ const seedLib = () => [
   const obs = studied ? o.smv / (1 + allow / 100) : null;
   const r = { ...o, id: o.code, std: stdOf(o), freq: /x3/.test(o.op) ? 3 : 1, cycles: o.wh || cycles, obs: o.wh ? o.smv / 1.15 : obs, allow: o.wh ? 15 : allow, pph: studied ? 60 / o.smv : null,
     date: studied ? daysAgo(o.wh ? 0 : Math.floor(rnd(o.code + "d", 1, 48))) : null, ai: !o.hand && (!!o.wh || (studied && rnd(o.code + "m", 0, 1) > 0.3)), videos: o.hand ? 0 : studied ? 1 + Math.floor(rnd(o.code + "v", 0, 4)) : Math.floor(rnd(o.code, 0, 2)), sel: false, idx: i };
-  return full(r);
-});
+  return underNow(full(r));
+}).filter(Boolean);
 
 let LIB = null;
 const subs = new Set();
@@ -61,8 +62,14 @@ export const setLib = (v) => { LIB = typeof v === "function" ? v(lib()) : v; sub
 export const useLib = () => { const [, s] = useState(0); useEffect(() => { const f = () => s((x) => x + 1); subs.add(f); return () => subs.delete(f); }, []); return [lib(), setLib]; };
 /** The master record of an operation code (a style keeps its own copy of the name if the record is deleted). */
 export const opOf = (code) => lib().find((r) => r.code === code) || (ST_OPS.some((o) => o.code === code) ? full({ ...ST_OPS.find((o) => o.code === code) }) : null);
-export const nextCode = (rows = lib(), dept = "Sewing") => { const p = (CODE_OF[dept] || "OP") + "-"; return p + String(Math.max(0, ...rows.map((r) => (r.code.startsWith(p) ? Number(r.code.slice(p.length)) || 0 : 0))) + 1).padStart(4, "0"); };
-export const newOp = (o) => ({ smv: null, cycles: 0, obs: null, allow: null, pph: null, date: null, videos: 0, sel: false, freq: 1, garment: "", part: "", machine: "", mc: "", km: "", zh: "", stdCode: "", cat: catOf(o.op || "", o.dept), dept: "Sewing", area: areaOf(o.dept || "Sewing"), fabric: TBD, grade: "", ...o, cat: o.cat || catOf(o.op || "", o.dept), id: o.code });
+export const nextCode = (rows = lib(), dept = firstDept()) => { const p = (CODE_OF[dept] || "OP") + "-"; return p + String(Math.max(0, ...rows.map((r) => (r.code.startsWith(p) ? Number(r.code.slice(p.length)) || 0 : 0))) + 1).padStart(4, "0"); };
+const guessCat = (o) => { const d = o.dept || firstDept(), c = catOf(o.op || "", deptId(d)); return catsOf(d).includes(c) ? c : "Other"; };
+export const newOp = (o) => ({ smv: null, cycles: 0, obs: null, allow: null, pph: null, date: null, videos: 0, sel: false, freq: 1, garment: "", part: "", machine: "", mc: "", km: "", zh: "", stdCode: "", cat: "Other", dept: firstDept(), area: areaOf(o.dept || firstDept()), fabric: TBD, grade: "", ...o, cat: o.cat || guessCat(o), id: o.code });
 export { areaOf };
 /** An operation's name in the screen's language; English where the factory has no name in that language yet. */
 export const nameIn = (r, lang) => (!r ? "" : (lang === "km" ? r.km : lang === "zh" ? r.zh : "") || r.op || "");
+/** Saves the admin's lists; `ren` = { dept: [old, new] } · { cat: [department, old, new] } · { style: [old, new] } takes the operations along. */
+export const changeSetup = (next, ren = {}) => { const { dept, cat, style } = ren; lib(); putSetup(next); // the records are made under the old names first
+  if (dept || cat || style) setLib((rs) => rs.map((r) => (dept && r.dept === dept[0] ? { ...r, dept: dept[1] } : cat && r.dept === cat[0] && r.cat === cat[1] ? { ...r, cat: cat[2] } : style && r.garment === style[0] ? { ...r, garment: style[1] } : r))); };
+/** The presets again, with the demo's own operations. */
+export const resetSetup = () => { putSetup(null); setLib(seedLib()); };

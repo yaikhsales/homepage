@@ -1,9 +1,10 @@
 // CE v2 · the factory's departments in the order the garment goes through them, the kinds of work each one does, and the
 // hand-timed operations outside the sewing line (Gamini, 2026-12-30: "warehouse, cutting, embroidery, printing, sewing,
 // washing, finishing, packing, quality control — that's the sequence"; pressing is finishing, checking is quality control).
+// These are the presets; an admin changes the lists in IE Master Settings (setup.js).
 // Training demo: every code, name and time is made up. Khmer and Chinese names are workshop words, for IE to check.
-export const DEPTS = ["Warehouse", "Cutting", "Embroidery", "Printing", "Sewing", "Washing", "Finishing", "Packing", "Quality Control"];
-export const CATS_OF = {
+export const SEED_DEPTS = ["Warehouse", "Cutting", "Embroidery", "Printing", "Sewing", "Washing", "Finishing", "Packing", "Quality Control"];
+export const SEED_CATS = {
   Warehouse: ["Receiving", "Inspection", "Storing", "Issuing"],
   Cutting: ["Preparing", "Spreading", "Cutting", "Fusing", "Panel check", "Bundling"],
   Embroidery: ["Preparing", "Embroidering", "Cleaning", "Checking"],
@@ -14,9 +15,8 @@ export const CATS_OF = {
   Packing: ["Preparing", "Folding", "Bagging", "Needle check", "Cartons"],
   "Quality Control": ["Sorting", "Measuring", "Checking", "Final audit"],
 };
-export const catsOf = (dept) => [...(CATS_OF[dept] || CATS_OF.Sewing), "Other"];
-export const CODE_OF = { Warehouse: "WH", Cutting: "CT", Embroidery: "EM", Printing: "PR", Sewing: "OP", Washing: "WS", Finishing: "FN", Packing: "PK", "Quality Control": "QC" };
-export const STYLES = ["T-Shirt", "Polo", "Hoodie", "Jacket", "Jogger", "Leggings", "Shorts", "Dress"];
+export const SEED_CODES = { Warehouse: "WH", Cutting: "CT", Embroidery: "EM", Printing: "PR", Sewing: "OP", Washing: "WS", Finishing: "FN", Packing: "PK", "Quality Control": "QC" };
+export const SEED_STYLES = ["T-Shirt", "Polo", "Hoodie", "Jacket", "Pants", "Jogger", "Leggings", "Shorts", "Dress"];
 
 const T = "Manual / Table";
 // code, English, Khmer, Chinese, kind of work, minutes, machine, style ("" = every style), part
@@ -62,4 +62,4 @@ const LIST = {
     ["Check the finished garment", "ពិនិត្យសម្លៀកបំពាក់សម្រេច", "成衣检验", "Checking", 0.5, T], ["Test the zipper", "សាកល្បងរូត", "测试拉链", "Checking", 0.12, T, "Jacket", "Front"],
     ["Check again after repair", "ពិនិត្យឡើងវិញក្រោយជួសជុល", "返修复检", "Checking", 0.15, T], ["Final audit (AQL)", "ត្រួតពិនិត្យចុងក្រោយ (AQL)", "尾期抽检 (AQL)", "Final audit", 0.18, T]],
 };
-export const HAND_OPS = Object.entries(LIST).flatMap(([dept, l]) => l.map(([op, km, zh, cat, smv, machine, garment = "", part = ""], i) => ({ code: CODE_OF[dept] + "-" + String(i + 1).padStart(4, "0"), op, km, zh, cat, smv, machine, garment, part, dept, mc: machine === T ? "MAN" : "", hand: true })));
+export const HAND_OPS = Object.entries(LIST).flatMap(([dept, l]) => l.map(([op, km, zh, cat, smv, machine, garment = "", part = ""], i) => ({ code: SEED_CODES[dept] + "-" + String(i + 1).padStart(4, "0"), op, km, zh, cat, smv, machine, garment, part, dept, mc: machine === T ? "MAN" : "", hand: true })));
