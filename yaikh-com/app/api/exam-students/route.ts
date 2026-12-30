@@ -11,7 +11,7 @@ const headers = { "Cache-Control": "private, no-store" };
 
 export async function GET() {
   const staff = studentStaff(cookies());
-  if ("error" in staff) return NextResponse.json({ ok: false, error: staff.error }, { status: staff.error === "locked" ? 403 : 401, headers });
+  if ("error" in staff) return NextResponse.json({ ok: false, ...staff }, { status: staff.error === "locked" ? 403 : 401, headers });
   try {
     const [rows, old] = await Promise.all([
       (await students()).find({}, { projection: { _id: 0, password: 0, sessions: 0, draft: 0, mockOpen: 0 } }).sort({ createdAt: -1 }).limit(2000).toArray(),

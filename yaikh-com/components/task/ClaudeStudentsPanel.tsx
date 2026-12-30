@@ -123,6 +123,7 @@ export function ClaudeStudentsPanel() {
   const [list, setList] = useState<Student[]>([]);
   const [old, setOld] = useState<OldRequest[]>([]);
   const [state, setState] = useState<"loading" | "ok" | "locked" | "err">("loading");
+  const [lock, setLock] = useState<{ signedInAs?: string; teamCode?: boolean }>({});
   const [only, setOnly] = useState<Status | "all">("all");
   const [query, setQuery] = useState("");
 
@@ -131,6 +132,7 @@ export function ClaudeStudentsPanel() {
     try {
       const r = await fetch("/api/exam-students", { cache: "no-store" });
       const d = await r.json();
+      if (!d.ok) setLock(d);
       if (!d.ok) return setState(d.error === "locked" ? "locked" : "err");
       setList(d.students); setOld(d.requests); setState("ok");
     } catch { setState("err"); }
@@ -147,7 +149,10 @@ export function ClaudeStudentsPanel() {
     return (
       <section className="rounded-lg border border-[#d9d3c1] bg-white p-6 text-[16px] leading-relaxed text-yai-navy">
         <h2 className="text-[20px] font-bold">Student list is locked</h2>
-        <p className="mt-2 max-w-2xl">It holds birth dates and phone numbers, so it opens only with a private team code. In Railway, open yaikh-com, then Variables. Set <code>YAI_COOKIE_SECRET</code>, and add a new code to <code>YAI_ACCESS_CODES</code> with a name that ends in &quot;team&quot;. Then log out and sign in with that code.</p>
+        <p className="mt-2 max-w-2xl">It holds birth dates and phone numbers, so it opens only with a private team code. You signed in as <b>{lock.signedInAs}</b>.</p>
+        {lock.teamCode
+          ? <p className="mt-2 max-w-2xl"><b>Your code is right.</b> Only <code>YAI_COOKIE_SECRET</code> is still missing. In Railway, open yaikh-com, then Variables, add it and press Deploy. Then sign in again.</p>
+          : <p className="mt-2 max-w-2xl"><b>This is not a team code.</b> Log out and sign in with the new team code. No team code yet? In Railway, open yaikh-com, then Variables. Add it to <code>YAI_ACCESS_CODES</code> as <code>CODE:Texlink team</code> and press Deploy. The name must end in &quot;team&quot;.</p>}
       </section>
     );
   }

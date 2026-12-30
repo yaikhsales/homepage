@@ -10,6 +10,7 @@ import "server-only";
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "crypto";
 import type { Collection } from "mongodb";
 import { COOKIE_NAME, verifySession } from "@/lib/auth";
+import { findCode } from "@/lib/codes";
 import { getDb } from "@/lib/mongo";
 import { asPath, type Path, type Status, type Track } from "@/lib/exam-program";
 import type { MockResult, MockSet } from "@/lib/exam-training";
@@ -96,9 +97,10 @@ export async function acceptedStudent(cookies: { get(name: string): { value: str
 /** Who on the team may read students' birth dates and contacts. Stricter than the calendar: three access codes are
  *  written in this public repository (lib/codes.ts), and without YAI_COOKIE_SECRET anyone can forge the team cookie.
  *  So it takes that secret plus a code from YAI_ACCESS_CODES whose name ends in "team", e.g. `<code>:Texlink team`. */
-export function studentStaff(cookies: { get(name: string): { value: string } | undefined }): { viewer: string } | { error: "unauthorized" | "locked" } {
+export function studentStaff(cookies: { get(name: string): { value: string } | undefined }): { viewer: string } | { error: "unauthorized" } | { error: "locked"; signedInAs: string; teamCode: boolean } {
   const viewer = verifySession(cookies.get(COOKIE_NAME)?.value);
   if (!viewer) return { error: "unauthorized" };
-  if (!process.env.YAI_COOKIE_SECRET || !/ team$/i.test(viewer)) return { error: "locked" };
+  const teamCode = / team$/i.test(viewer);
+  if (!process.env.YAI_COOKIE_SECRET || !teamCode) return { error: "locked", signedInAs: findCode(viewer) ? "a code without a name" : viewer, teamCode }; // a code added without a name is its own label
   return { viewer };
 }
