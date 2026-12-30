@@ -1,4 +1,4 @@
-// CE v2 · Operation Master, inside the Standard Time Library — laid out after the factory's real "Operation Master"
+// CE v2 · Operation Master, step 1 of Operation Planning in Product Development — laid out after the factory's real "Operation Master"
 // screen (Gamini, 2026-12-30): search, department / fabric / SAM filters, columns to choose, grades, bulk edit, Excel in
 // and out, PDF. It edits the shared operation records (opStore), so the style lists, the machine layout names and the
 // PA follow. Training demo: every code, name and time is made up; nothing is uploaded or stored.

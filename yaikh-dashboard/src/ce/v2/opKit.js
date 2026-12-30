@@ -153,7 +153,7 @@ export const OutBtns = ({ name, title, sub, cols, rows, lang, foot, toast, print
 export const YmHead = ({ icon, title, sub, right }) => h("div", { className: "mb-3 flex flex-wrap items-end justify-between gap-2" },
   h("div", null, h("div", { className: "flex items-center gap-2 text-[20px] font-extrabold text-gray-900" }, h(icon, { size: 19, className: "text-blue-600" }), h("h1", null, title)), sub && h("p", { className: "text-[12.5px] text-gray-500" }, sub)),
   h("div", { className: "flex flex-wrap items-center gap-2" }, right));
-const STEPS = [["standard-time-library", "Operation Master", "Every operation, written once", ClipboardList], ["product-development", "Operation List", "Operations and SAM of each style", Layers], ["machine-layout", "Machine Layout", "Station, machine and worker", LayoutGrid]];
+const STEPS = [["product-development/operation-master", "Operation Master", "Every operation, written once", ClipboardList], ["product-development", "Operation List", "Operations and SAM of each style", Layers], ["machine-layout", "Machine Layout", "Station, machine and worker", LayoutGrid]];
 /** Operation Planning: 1 Operation Master → 2 Operation List → 3 Machine Layout. */
 export const PlanSteps = ({ now, guard = (f) => f }) => {
   const navigate = useNavigate();

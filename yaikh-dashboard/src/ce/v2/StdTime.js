@@ -6,12 +6,13 @@ import { TwoHandChart } from "./TwoHand";
 import { usePaPageContext } from "../../chatbot/page-context";
 import { useNavigate } from "react-router-dom";
 import { Search, Pencil, Trash2, PlayCircle } from "lucide-react";
-import { h, Shell, Card, Btn, Input, Select, Table, Modal, useToast, IE_TEAM, rnd, fmt, today } from "./kit";
-import { FABRICS, lib, useLib, newOp, nameIn } from "./opStore";
-import { OpMaster, OpForm, CATS, DEPTS, GTYPES } from "./OpMaster";
-import { PlanSteps, useLang } from "./opKit";
+import { h, Shell, Card, Btn, Input, Select, Table, Modal, useToast, IE_TEAM, MACHINES, rnd, fmt, today } from "./kit";
+import { FABRICS, TBD, lib, useLib, newOp, nextCode as nextOpCode, areaOf } from "./opStore";
 
 const OV = "/dashboard/ce/operation-video";
+const CATS = ["Joining", "Hemming", "Attaching", "Finishing", "Pressing", "Cutting", "Checking", "Packing", "Other"];
+const DEPTS = ["Sewing", "Cutting", "Finishing", "Embroidery", "Printing", "Quality Control", "Packing", "Washing"];
+const GTYPES = ["T-Shirt", "Polo Shirt", "Hoodie / Sweatshirt", "Pants / Trousers", "Shorts", "Jacket / Outerwear", "Dress"];
 const SEAMS = ["Flatlock seam", "Overlock seam (4-thread)", "Single needle lockstitch seam", "Double needle lockstitch seam", "Bound seam", "French seam"];
 // AI / studied SMV against the IE standard: + = slower than the standard
 const GTONE = { violet: "bg-violet-600", emerald: "bg-emerald-600", orange: "bg-orange-500" };
@@ -25,32 +26,31 @@ const VsChip = ({ d }) => {
     h("div", { className: "text-[10px] text-gray-500 whitespace-nowrap" }, a <= 5 ? "on standard" : d > 0 ? "slower than standard" : "faster than standard"));
 };
 // the live demo data, shared with the CE PA (chatbot/CE-PA/ce-pa.js) so its answers match the screen
+// This screen stays as Gamini knows it ("keep it the same", 2026-12-30). The records come from opStore (the Operation
+// Master, now in Product Development); hand-timed cutting, QC and packing work (hand: true) is not studied here.
+const studyRows = (rows) => rows.filter((r) => !r.hand);
 let MASTER_NOW = null, GSD_NOW = null;
 const pagePing = () => { try { window.dispatchEvent(new CustomEvent("yai:pa-page")); } catch (e) { /* old browsers */ } };
-export const ceStd = () => ({ lib: lib(), master: MASTER_NOW || (MASTER_NOW = seedMaster()), gsd: GSD_NOW || (GSD_NOW = GSD.slice()), cats: CATDEF });
+export const ceStd = () => ({ lib: studyRows(lib()), master: MASTER_NOW || (MASTER_NOW = seedMaster()), gsd: GSD_NOW || (GSD_NOW = GSD.slice()), cats: CATDEF });
 
-let TAB = "master"; // Operation Master (the records) | study (the time and motion studies of the same operations)
 export const StdTimeLibrary = () => {
   const navigate = useNavigate();
   const [toast, toastNode] = useToast();
-  const [rows, setRows] = useLib(), lang = useLang();
-  const [tab, setTabNow] = useState(TAB); const setTab = (t) => { TAB = t; setTabNow(t); };
+  const [all, setRows] = useLib(), rows = useMemo(() => studyRows(all), [all]);
   usePaPageContext({ page: "Standard Time Library" });
   const [q, setQ] = useState(""), [qq, setQq] = useState("");
   const [cat, setCat] = useState(""), [dept, setDept] = useState("");
   const [modal, setModal] = useState(null);
-  const shown = rows.filter((r) => (!qq || [r.code, r.op, r.km, r.zh, r.garment].join(" ").toLowerCase().includes(qq.toLowerCase())) && (!cat || r.cat === cat) && (!dept || r.dept === dept));
+  const shown = rows.filter((r) => (!qq || (r.code + " " + r.op + " " + r.garment).toLowerCase().includes(qq.toLowerCase())) && (!cat || r.cat === cat) && (!dept || r.dept === dept));
   const toggle = (id) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, sel: !r.sel } : r)));
   const allSel = shown.length > 0 && shown.every((r) => r.sel);
   const studied = rows.filter((r) => r.smv != null);
   const analyse = () => { const v = rows.filter((r) => r.sel && r.videos > 0); if (!v.length) toast("No valid videos selected. Tick rows that have videos."); else navigate(OV + "/analysis"); };
+  const nextCode = nextOpCode(all);
 
-  return h(Shell, { km: "ការវិភាគចលនាច្រើន · បណ្ណាល័យពេលវេលាស្តង់ដារ", title: tab === "master" ? "Standard Time Library" : "Multi Motion Analysis", wide: true },
+  return h(Shell, { km: "ការវិភាគចលនាច្រើន · បណ្ណាល័យពេលវេលាស្តង់ដារ", title: "Multi Motion Analysis", wide: true },
     toastNode,
-    h(PlanSteps, { now: 1 }),
-    h("div", { role: "tablist", className: "mb-3 inline-flex rounded-lg border border-gray-200 bg-white p-0.5" }, [["master", "Operation Master"], ["study", "Time studies · AI analysis"]].map(([k, l]) => h("button", { key: k, type: "button", role: "tab", "aria-selected": tab === k, onClick: () => setTab(k), className: "rounded-md px-3 py-1.5 text-[12.5px] font-semibold " + (tab === k ? "bg-blue-600 text-white" : "text-gray-600 hover:text-gray-900") }, l))),
-    tab === "master" && h(OpMaster, { rows, setRows, toast, onStudy: (row) => setModal({ kind: "ai", row }), onTime: (row) => setModal({ kind: "study", row }), clips: (r) => !!AI_CLIPS[r.code] }),
-    tab === "study" && h("div", { className: "max-w-none mx-auto" },
+    h("div", { className: "max-w-none mx-auto" },
       h("div", { className: "grid grid-cols-2 md:grid-cols-5 gap-2 mb-3" },
         [["Operations", rows.length, "text-gray-900"], ["Studied (SMV set)", studied.length, "text-emerald-600"], ["Pending AI study", rows.length - studied.length, "text-orange-600"], ["Avg SMV (min)", fmt(studied.reduce((a, r) => a + r.smv, 0) / studied.length, 3), "text-blue-600"],
           ["On IE standard (±5%)", studied.filter((r) => Math.abs(vsStd(r)) <= 5).length + " / " + studied.length, "text-violet-600"]].map(([l, v, c]) =>
@@ -74,7 +74,7 @@ export const StdTimeLibrary = () => {
           cols: [
             { key: "sel", label: h("input", { type: "checkbox", checked: allSel, onChange: () => setRows((rs) => rs.map((r) => (shown.includes(r) ? { ...r, sel: !allSel } : r))) }), render: (r) => h("input", { type: "checkbox", checked: r.sel, onChange: () => toggle(r.id) }) },
             { key: "code", label: "Op Code", render: (r) => h("span", { className: "rounded-md bg-blue-50 px-2 py-0.5 whitespace-nowrap font-mono text-[12px] font-bold text-blue-700" }, r.code) },
-            { key: "op", label: "Operation", render: (r) => h("span", { "data-no-i18n": true, className: "font-semibold text-gray-800" }, nameIn(r, lang)) },
+            { key: "op", label: "Operation", render: (r) => h("span", { className: "font-semibold text-gray-800" }, r.op + (r.part ? " - " + r.part : "")) },
             { key: "cat", label: "Category" }, { key: "dept", label: "Department" },
             { key: "machine", label: "Machine", render: (r) => r.machine || "-" }, { key: "garment", label: "Garment" },
             { key: "freq", label: "Freq.", render: (r) => h("span", { className: "text-gray-500" }, "x" + r.freq) },
@@ -100,8 +100,8 @@ export const StdTimeLibrary = () => {
           ],
         })),
       h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Showing " + shown.length + " of " + rows.length + " operations · Training demo — TEST FACTORY CO LTD; changes are kept only until you leave the page.")),
-    modal && (modal.kind === "add" || modal.kind === "edit") && h(OpForm, { row: modal.row, rows, onClose: () => setModal(null), onSave: (o) => {
-      setRows((rs) => (modal.row ? rs.map((r) => (r.id === modal.row.id ? { ...r, ...o, id: r.id } : r)) : [newOp(o), ...rs]));
+    modal && (modal.kind === "add" || modal.kind === "edit") && h(OpForm, { row: modal.row, nextCode, onClose: () => setModal(null), onSave: (o) => {
+      setRows((rs) => (modal.row ? rs.map((r) => (r.id === modal.row.id ? editOf(r, o) : r)) : [newOp({ ...o, ...forMaster(o) }), ...rs]));
       setModal(null); toast(modal.row ? "Operation updated (demo)" : "Operation " + o.code + " added (demo)"); } }),
     modal && modal.kind === "ai" && h(AiStudy, { row: modal.row, onClose: () => setModal(null), onManual: () => setModal({ kind: "study", row: modal.row }) }),
     modal && modal.kind === "study" && h(StudyForm, { row: modal.row, onClose: () => setModal(null), onSave: (s) => {
@@ -113,11 +113,32 @@ export const StdTimeLibrary = () => {
 
 const Field = ({ label, opt, children, extra }) => h("label", { className: "block text-[12px]" }, h("div", { className: "mb-0.5 flex items-center justify-between font-semibold text-gray-700" }, h("span", null, label, opt ? h("i", { className: "font-normal text-gray-400" }, " (optional)") : h("span", { className: "text-red-500" }, " *")), extra || null), children);
 
+// what this form leaves empty must not wipe the Operation Master's own fields
+const forMaster = (o) => ({ dept: o.dept || "Sewing", area: areaOf(o.dept), fabric: o.fabric || TBD, mc: (MACHINES.find((m) => m.name === o.machine) || {}).code || "" });
+const editOf = (r, o) => ({ ...r, ...o, dept: o.dept || r.dept, area: o.dept && o.dept !== r.dept ? areaOf(o.dept) : r.area, fabric: o.fabric || r.fabric, method: o.method || r.method, seam: o.seam || r.seam, mc: o.machine === r.machine ? r.mc : forMaster(o).mc, ...(o.op !== r.op ? { km: "", zh: "" } : {}) });
+const OpForm = ({ row, nextCode, onClose, onSave }) => {
+  const [f, setF] = useState(row ? { code: row.code, op: row.op, cat: row.cat, dept: row.dept, garment: row.garment, machine: row.machine || "", fabric: "", seam: "", freq: row.freq, method: "", std: row.std || "" } : { code: nextCode, op: "", cat: "", dept: "", garment: "", machine: "", fabric: "", seam: "", freq: 1, method: "", std: "" });
+  const set = (k) => (v) => setF((x) => ({ ...x, [k]: v && v.target ? v.target.value : v }));
+  const sel = (k, opts) => h(Select, { value: f[k], onChange: set(k), className: "w-full", options: [{ value: "", label: "Select" }, ...opts] });
+  const plus = h("span", { className: "text-[10px] font-normal text-blue-600" }, "+ Settings");
+  return h(Modal, { open: true, onClose, title: (row ? "✎ Edit" : "+ Add") + " Operation", width: 520 },
+    h("div", { className: "space-y-3" },
+      h("div", { className: "grid grid-cols-2 gap-3" }, h(Field, { label: "Op Code" }, h(Input, { value: f.code, onChange: set("code"), className: "font-mono font-bold" })), h(Field, { label: "Operation" }, h(Input, { value: f.op, onChange: set("op"), placeholder: "e.g. Attach Collar" }))),
+      h("div", { className: "grid grid-cols-3 gap-3" }, h(Field, { label: "Category", opt: true }, sel("cat", CATS)), h(Field, { label: "Department", opt: true }, sel("dept", DEPTS)), h(Field, { label: "Garment Type", opt: true, extra: plus }, sel("garment", GTYPES.concat(f.garment && !GTYPES.includes(f.garment) ? [f.garment] : [])))),
+      h("div", { className: "grid grid-cols-3 gap-3" }, h(Field, { label: "Machine", opt: true, extra: plus }, sel("machine", MASTER.machines.map((m) => m.name).concat(f.machine && !MASTER.machines.some((m) => m.name === f.machine) ? [f.machine] : []))), h(Field, { label: "Fabric Type", opt: true, extra: plus }, sel("fabric", FABRICS)), h(Field, { label: "Seam Type", opt: true, extra: plus }, sel("seam", SEAMS))),
+      h("div", { className: "grid grid-cols-3 gap-3" }, h(Field, { label: "Frequency / Garment", opt: true }, h(Input, { type: "number", value: f.freq, onChange: set("freq") })),
+        h(Field, { label: "IE Standard SAM (min)", opt: true }, h(Input, { type: "number", step: "0.0001", min: 0, value: f.std, onChange: set("std"), className: "font-mono" })),
+        h("div", { className: "col-span-1" }, h(Field, { label: "Videos (select multiple)", opt: true }, h("div", { className: "rounded-md border border-gray-300 px-2 py-1.5 text-[12px] text-gray-500" }, "Videos come from AI Motion / the IE phone app in the factory — not in the training demo.")))),
+      h(Field, { label: "Method Description", opt: true }, h("textarea", { value: f.method, onChange: set("method"), rows: 2, placeholder: "Describe the exact method / conditions…", className: "w-full rounded-md border border-gray-300 px-2.5 py-1.5 text-[13px]" })),
+      h("div", { className: "grid grid-cols-2 gap-2 pt-1" }, h(Btn, { onClick: onClose }, "Cancel"), h("button", { disabled: !f.code || !f.op, onClick: () => onSave({ ...f, freq: Number(f.freq) || 1, std: Number(f.std) > 0 ? Number(f.std) : null }), className: "rounded-md bg-blue-600 py-2 text-[13px] font-semibold text-white disabled:opacity-40" }, "Save Operation"))));
+};
+
+
 // AI Study (Gamini 2026-12-24): the operation's station video beside the Two-Handed Process Chart that the hand tracker
 // measured on it (the engine's saved study, /cv/ie/IE*.study.json, as in AI Motion Analysis). A row plays its moment.
 const PUB = process.env.PUBLIC_URL || "";
-const AI_CLIPS = { "TF-OP-0058": ["IE19", "IE20"], "TF-OP-0061": ["IE17"], "TF-OP-0064": ["IE21"] };
-const AiStudy = ({ row, onClose, onManual }) => {
+export const AI_CLIPS = { "TF-OP-0058": ["IE19", "IE20"], "TF-OP-0061": ["IE17"], "TF-OP-0064": ["IE21"] };
+export const AiStudy = ({ row, onClose, onManual }) => {
   const clips = AI_CLIPS[row.code] || [];
   const [clip, setClip] = useState(clips[0] || null);
   const [study, setStudy] = useState(null);
@@ -152,7 +173,7 @@ const AiStudy = ({ row, onClose, onManual }) => {
               : h(TwoHandChart, { lEl: study.lEl, rEl: study.rEl, t, onSeek: seek, live: true, len: study.len, side: true, maxH: "min(52vh, 520px)" }))));
 };
 
-const StudyForm = ({ row, onClose, onSave }) => {
+export const StudyForm = ({ row, onClose, onSave }) => {
   const base = row.obs || 0.4;
   const [reads, setReads] = useState(() => Array.from({ length: Math.max(3, row.cycles || 3) }, (_, i) => ({ v: i < 2 ? "VID_" + row.code + "_" + (i + 1) + ".mp4" : "", t: fmt(base * rnd(row.code + "r" + i, 0.9, 1.12), 4) })));
   const [allow, setAllow] = useState(row.allow || 15);
@@ -180,7 +201,7 @@ const StudyForm = ({ row, onClose, onSave }) => {
         h(Field, { label: "Observed By", opt: true }, h(Select, { value: by, onChange: setBy, className: "w-full", options: IE_TEAM })),
         h(Field, { label: "Study Date", opt: true }, h(Input, { type: "date", value: date, onChange: (e) => setDate(e.target.value) }))),
       h(Field, { label: "Notes / Special Conditions", opt: true }, h("textarea", { value: note, onChange: (e) => setNote(e.target.value), rows: 2, className: "w-full rounded-md border border-gray-300 px-2.5 py-1.5" })),
-      h("div", { className: "flex justify-end gap-2" }, h(Btn, { onClick: onClose }, "Cancel"), h("button", { disabled: !smv, onClick: () => onSave({ cycles: nums.length, obs: avg, allow: Number(allow), smv, pph: 60 / smv }), className: "rounded-md bg-blue-600 px-4 py-1.5 text-[12px] font-semibold text-white disabled:opacity-40" }, "Save Measurement"))));
+      h("div", { className: "grid grid-cols-2 gap-2" }, h(Btn, { onClick: onClose }, "Cancel"), h("button", { disabled: !smv, onClick: () => onSave({ cycles: nums.length, obs: avg, allow: Number(allow), smv, pph: 60 / smv }), className: "rounded-md bg-blue-600 py-2 text-[13px] font-semibold text-white disabled:opacity-40" }, "Save Measurement"))));
 };
 
 // ===================================================================================================
