@@ -1,0 +1,4 @@
+Khmer OS Battambang (khmer-os-battambang.woff)
+Copyright 2005-2007 Danh Hong, Open Forum of Cambodia (KhmerOS project). Licence: GNU LGPL 2.1 or later,
+https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
+From KhmerOSbattambang.ttf in Debian's fonts-khmeros 5.0-9 (deb.debian.org), repacked as WOFF, otherwise unchanged.
