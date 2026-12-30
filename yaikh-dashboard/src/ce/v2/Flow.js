@@ -4,12 +4,12 @@
 // Rules and data: flowStore.js. Training demo: TEST FACTORY CO LTD, made-up styles and figures.
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Barcode, Check, ChevronLeft, ChevronRight, CircleDollarSign, ListChecks, Minus, Monitor, Play, Plus, RotateCcw, Scale, Search, Shirt, Square, TriangleAlert, UserPlus, Users, X } from "lucide-react";
+import { ArrowRight, Barcode, Check, ChevronLeft, ChevronRight, Minus, Monitor, Play, Plus, RotateCcw, Search, Square, TriangleAlert, UserPlus, Users, X } from "lucide-react";
 import { h, Shell, Card, Btn, Input, Select, Chip, fmt, useToast } from "./kit";
 import { useLang } from "./opKit";
 import { nameIn } from "./opStore";
 import { Sketch } from "../sketches";
-import { STAGES, stageOf, functions, usedOf, analyse, costOf, SAMPLE_STEPS, ROUNDS, DOCS, COMMENTS, measures, materials, roundCost, sampleOf, setSample, useFlow, setFlow, flowNow, flip, lineOps, lineKey, lineOf, setLine, solve, addAtSlowest, fillAll, shareSmall, canShare, STORY, playStory } from "./flowStore";
+import { STAGES, stageOf, functions, usedOf, analyse, costOf, SAMPLE_STEPS, ROUNDS, DOCS, COMMENTS, measures, materials, roundCost, sampleOf, setSample, useFlow, setFlow, flowNow, flip, lineOps, lineKey, lineOf, setLine, solve, addAtSlowest, fillAll, shareSmall, canShare, STORY, storyOf, playStory } from "./flowStore";
 
 const CE = "/dashboard/ce/";
 const usd = (v, d = 3) => "$" + fmt(v, d);
@@ -18,42 +18,30 @@ const cx = (...a) => a.filter(Boolean).join(" ");
 const pick = (styles, x) => styles.find((s) => s.fsn === x.style) || styles[0];
 const Raw = ({ children, className }) => h("span", { ...raw, className }, children);
 
-// ---- the bar on top of the four modules ------------------------------------------------------------------------------------
-const MODS = [["product-development", "Product Development", Shirt], ["garment-analysis", "Garment Analysis", CircleDollarSign], ["operation-breakdown", "Operation Breakdown", ListChecks], ["line-balancing", "Line Balancing", Scale]];
-const progress = (i, s, x) => {
-  if (i === 0) { const p = sampleOf(s, x); return p.done ? ["Sample approved", "ok"] : ["Round " + (p.round + 1) + " of 3", "now"]; }
-  if (i === 1) return [usd(analyse(s, x).total, 2) + " a piece", "ok"];
-  if (i === 2) return [analyse(s, x).n + " functions", "ok"];
-  const l = lineOf(s, x), r = solve(lineOps(s, x.src), l); return r.ok ? [r.people + " workers", "ok"] : ["Needs " + r.short.reduce((a, o) => a + o.short, 0) + " more workers", "bad"];
-};
-export const FlowHead = ({ now, styles }) => {
-  const x = useFlow(), go = useNavigate(), s = pick(styles, x);
+// ---- the bar on top of a module: the style and the module's own story. No other module shows here (Gamini, 2026-12-30) ----
+export const FlowHead = ({ path, styles }) => {
+  const x = useFlow(), s = pick(styles, x);
+  useEffect(() => () => { if (flowNow().story >= 0) setFlow({ story: -1 }); }, []);
   return h("div", { className: "mb-3" },
     h("div", { className: "mb-2 flex flex-wrap items-center gap-2" },
       h("label", { className: "flex items-center gap-2 text-[12.5px] font-semibold text-gray-600" }, h("span", null, "Style"), h(Select, { value: s.fsn, onChange: (v) => setFlow({ style: v }), options: styles.map((t) => ({ value: t.fsn, label: t.fsn + " · " + t.garment })) })),
       h("span", { ...raw, className: "text-[12px] text-gray-500" }, s.buyer + " · " + Number(s.qty).toLocaleString() + " pcs"),
-      h("button", { type: "button", "data-story": "play", onClick: () => playStory(0, go), className: "ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[#0b0f19] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-black" }, h(Play, { size: 14 }), h("span", null, "Play the story"))),
-    h("nav", { "aria-label": "Four steps of a style", className: "grid grid-cols-2 gap-1.5 md:grid-cols-4 md:gap-2" }, MODS.map(([path, title, icon], i) => { const on = now === i, [t, tone] = progress(i, s, x);
-      return h("button", { key: path, type: "button", "data-flow": i + 1, "aria-current": on ? "step" : undefined, onClick: () => go(CE + path), className: cx("relative flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left", on ? "border-emerald-600 bg-emerald-50 ring-1 ring-emerald-600" : "border-gray-200 bg-white hover:border-emerald-400") },
-        h("span", { className: cx("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", on ? "bg-emerald-600 text-white" : "bg-gray-100 text-gray-500") }, h(icon, { size: 18 })),
-        h("span", { className: "min-w-0 flex-1" }, h("span", { className: "block text-[12.5px] font-bold leading-tight text-gray-900" }, h(Raw, null, i + 1 + " · "), h("span", null, title)),
-          h("span", { className: cx("block text-[11.5px] font-semibold leading-tight", tone === "bad" ? "text-red-600" : tone === "now" ? "text-amber-700" : "text-emerald-700") }, t)),
-        i < 3 && h(ArrowRight, { size: 15, className: "hidden shrink-0 text-gray-300 md:block" })); })),
-    h(StoryBar));
+      h("button", { type: "button", "data-story": "play", onClick: () => playStory(storyOf(path)[0]), className: "ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[#0b0f19] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-black" }, h(Play, { size: 14 }), h("span", null, "Play the story"))),
+    h(StoryBar, { path }));
 };
-const StoryBar = () => {
-  const x = useFlow(), go = useNavigate(), i = x.story;
-  useEffect(() => { if (i < 0) return undefined; const k = (e) => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName || "")) return; if (e.key === "ArrowRight") playStory(Math.min(i + 1, STORY.length - 1), go); else if (e.key === "ArrowLeft" && i) playStory(i - 1, go); else if (e.key === "Escape") setFlow({ story: -1 }); }; document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, [i, go]);
+const StoryBar = ({ path }) => {
+  const x = useFlow(), i = x.story, mine = storyOf(path), at = mine.indexOf(i), first = mine[0], end = mine[mine.length - 1];
+  useEffect(() => { if (i < 0) return undefined; const k = (e) => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName || "")) return; if (e.key === "ArrowRight") playStory(Math.min(i + 1, end)); else if (e.key === "ArrowLeft" && i > first) playStory(i - 1); else if (e.key === "Escape") setFlow({ story: -1 }); }; document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, [i, first, end]);
   useEffect(() => { if (i < 0) return undefined; const id = setTimeout(() => { const el = document.querySelector("[data-show]"); window.scrollTo({ top: el ? el.getBoundingClientRect().top + window.scrollY - 72 : 0, behavior: "smooth" }); }, 350); return () => clearTimeout(id); }, [i]);
-  if (i < 0) return null;
-  const last = i === STORY.length - 1, b = "inline-flex items-center gap-1 rounded-lg px-3 py-2 text-[13px] font-semibold ";
+  if (at < 0) return null;
+  const last = i === end, b = "inline-flex items-center gap-1 rounded-lg px-3 py-2 text-[13px] font-semibold ";
   return h("div", { role: "region", "aria-label": "Guided story", "data-story": "bar", className: "fixed bottom-[92px] left-1/2 z-[60] w-[calc(100vw-20px)] max-w-[720px] -translate-x-1/2 rounded-2xl bg-[#0b0f19] p-3 text-white shadow-2xl md:bottom-5" },
-    h("div", { className: "flex gap-1", ...raw }, STORY.map((_, k) => h("span", { key: k, className: "h-1 flex-1 rounded-full " + (k <= i ? "bg-emerald-400" : "bg-white/20") }))),
+    h("div", { className: "flex gap-1", ...raw }, mine.map((_, k) => h("span", { key: k, className: "h-1 flex-1 rounded-full " + (k <= at ? "bg-emerald-400" : "bg-white/20") }))),
     h("p", { className: "mt-2 min-h-[40px] text-[15px] font-medium leading-snug" }, STORY[i][1]),
-    h("div", { className: "mt-2 flex items-center gap-2" }, h("span", { ...raw, className: "text-[12px] text-white/60 tabular-nums" }, i + 1 + " / " + STORY.length),
+    h("div", { className: "mt-2 flex items-center gap-2" }, h("span", { ...raw, className: "text-[12px] text-white/60 tabular-nums" }, at + 1 + " / " + mine.length),
       h("span", { className: "ml-auto flex gap-2" }, h("button", { type: "button", onClick: () => setFlow({ story: -1 }), className: b + "text-white/80 hover:bg-white/10" }, h(X, { size: 15 }), h("span", null, "Close")),
-        h("button", { type: "button", disabled: i === 0, onClick: () => playStory(i - 1, go), className: b + "bg-white/10 hover:bg-white/20 disabled:opacity-40" }, h(ChevronLeft, { size: 15 }), h("span", null, "Back")),
-        !last && h("button", { type: "button", onClick: () => playStory(i + 1, go), className: b + "bg-emerald-600 hover:bg-emerald-500" }, h("span", null, "Next"), h(ChevronRight, { size: 15 })))));
+        h("button", { type: "button", disabled: at === 0, onClick: () => playStory(i - 1), className: b + "bg-white/10 hover:bg-white/20 disabled:opacity-40" }, h(ChevronLeft, { size: 15 }), h("span", null, "Back")),
+        !last && h("button", { type: "button", onClick: () => playStory(i + 1), className: b + "bg-emerald-600 hover:bg-emerald-500" }, h("span", null, "Next"), h(ChevronRight, { size: 15 })))));
 };
 /** The two views of a module: the new one and the detailed screen that was there. */
 export const FlowTabs = ({ now, tabs }) => { const go = useNavigate();
@@ -64,8 +52,7 @@ export const TABS = {
   ob: [["operation-breakdown", "Stages and functions"], ["operation-breakdown/list", "Operations by style"]],
   lb: [["line-balancing", "People for the target"], ["line-balancing/day", "Whole day balance"]],
 };
-const Page = ({ km, title, now, tabs, styles, children }) => h(Shell, { km, title, wide: true }, h(FlowHead, { now, styles }), h(FlowTabs, { now: tabs[0][0], tabs }), children, flowNow().story >= 0 && h("div", { "aria-hidden": true, className: "h-40" }));
-const NextBtn = ({ to, label }) => { const go = useNavigate(); return h("div", { className: "mt-3 flex justify-end" }, h("button", { type: "button", onClick: () => { go(CE + to); window.scrollTo(0, 0); }, className: "inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-[13px] font-semibold text-white hover:bg-emerald-700" }, h("span", null, label), h(ArrowRight, { size: 15 }))); };
+const Page = ({ km, title, tabs, styles, children }) => h(Shell, { km, title, wide: true }, h(FlowHead, { path: tabs[0][0], styles }), h(FlowTabs, { now: tabs[0][0], tabs }), children, flowNow().story >= 0 && h("div", { "aria-hidden": true, className: "h-40" }));
 
 // ==== 1 · PRODUCT DEVELOPMENT — sample rounds ================================================================================
 export const SampleFlow = ({ styles }) => {
@@ -89,12 +76,12 @@ export const SampleFlow = ({ styles }) => {
     if (step.k === "qa") return h("div", null, h("div", { className: "overflow-x-auto" }, h("table", { className: "w-full min-w-[420px] text-[13px]" }, h("thead", null, h("tr", { className: "text-left text-[11.5px]" }, ["Measuring point", "Buyer's size", "Allowed", "Sample", "Result"].map((c) => h("th", { key: c, className: "px-2 py-1.5" }, c)))),
       h("tbody", null, M.map((m) => h("tr", { key: m.name, className: "border-b border-gray-100" }, h("td", { className: "px-2 py-1.5 font-medium" }, m.name), h("td", { ...raw, className: "px-2 tabular-nums" }, m.spec + " cm"), h("td", { ...raw, className: "px-2 tabular-nums text-gray-500" }, "± " + m.tol), h("td", { ...raw, className: "px-2 font-bold tabular-nums " + (m.ok ? "" : "text-red-600") }, m.got + " cm"), h("td", { className: "px-2" }, h(Chip, { tone: m.ok ? "green" : "red" }, m.ok ? "OK" : "Too small"))))))),
       h("p", { className: cx("mt-2 rounded-lg px-3 py-2 text-[13px]", bad.length ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-900") }, bad.length ? "Not ready for the buyer. Fix the size and sew it again." : "All sizes are right. The sample can go to the buyer."));
-    if (step.k === "sew") return h("div", null, row("Operations", h("b", raw, (s.versions[s.versions.length - 1] || { ops: [] }).ops.length)), row("Sewing time", h("b", null, fmt((s.versions[s.versions.length - 1] || { ops: [] }).ops.reduce((a, o) => a + o.smv, 0), 2) + " min")), row("Samples sewn", h("b", raw, costs[round].n)), h("p", { className: "mt-2 text-[12px] text-gray-500" }, "The same operations go on to Garment Analysis and Line Balancing."));
+    if (step.k === "sew") return h("div", null, row("Operations", h("b", raw, (s.versions[s.versions.length - 1] || { ops: [] }).ops.length)), row("Sewing time", h("b", null, fmt((s.versions[s.versions.length - 1] || { ops: [] }).ops.reduce((a, o) => a + o.smv, 0), 2) + " min")), row("Samples sewn", h("b", raw, costs[round].n)));
     if (step.k === "buyer") return h("blockquote", { className: cx("rounded-xl border-l-4 px-4 py-3 text-[15px] font-medium", round === 2 || (p.done && round === p.round) ? "border-emerald-500 bg-emerald-50 text-emerald-900" : "border-amber-500 bg-amber-50 text-amber-900") }, p.done && round === p.round ? comments[2] : comments[round]);
     if (step.k === "send") return h("div", null, ["Sample with its label", "Measurement report", "Material list"].map((d) => h("div", { key: d, className: "flex items-center gap-2 border-b border-gray-100 py-2 text-[13px]" }, h(Check, { size: 15, className: "text-emerald-600" }), h("span", null, d))));
     return h("div", null, row("Samples to make", h("b", raw, costs[round].n)), row("Main fabric", h("b", raw, fmt(costs[round].n * 1.4, 1) + " m")), row("Fabric", h("span", null, s.fabric), h("span", raw, " · " + s.comp)));
   };
-  return h(Page, { km: "ការអភិវឌ្ឍផលិតផល", title: "Product Development", now: 0, tabs: TABS.pd, styles },
+  return h(Page, { km: "ការអភិវឌ្ឍផលិតផល", title: "Product Development", tabs: TABS.pd, styles },
     h("div", { className: "mb-3 flex flex-wrap items-center gap-2" }, ROUNDS.map((r, i) => { const done = i < p.round || (p.done && i === p.round), now = i === p.round && !p.done, off = i > p.round, sel = i === round;
       return h("button", { key: r, type: "button", disabled: off, "data-round": i + 1, onClick: () => setView(i === p.round ? null : { round: i, at: 7 }), className: cx("flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12.5px] font-semibold", sel ? "border-gray-900 bg-gray-900 text-white" : done ? "border-emerald-300 bg-emerald-50 text-emerald-800" : now ? "border-amber-300 bg-amber-50 text-amber-800" : "border-dashed border-gray-300 text-gray-400") },
         done ? h(Check, { size: 14 }) : h(Raw, null, i + 1), h("span", null, r)); }), p.done && h(Chip, { tone: "green" }, "Sample approved")),
@@ -112,18 +99,17 @@ export const SampleFlow = ({ styles }) => {
         ROUNDS.map((r, i) => { const off = i > p.round, c = costs[i]; return h("div", { key: r, className: cx("border-b border-gray-100 py-2", off && "opacity-40") }, h("div", { className: "flex items-baseline justify-between gap-2 text-[13px]" }, h("span", { className: "font-bold text-gray-900" }, r), h("b", { ...raw, className: "tabular-nums" }, off ? "–" : usd(c.total, 2))),
           h("div", { className: "text-[12px] text-gray-600" }, off ? "Only if the buyer asks" : i < p.round || p.done ? (p.done && i === p.round ? comments[2] : comments[i]) : "In progress")); }),
         h("div", { className: "mt-2 grid grid-cols-2 gap-x-4 text-[12.5px] text-gray-600" }, [["Fabric", "fabric"], ["Thread", "thread"], ["Sample work", "work"], ["Courier", "post"]].map(([l, k]) => h("div", { key: k, className: "flex justify-between py-0.5" }, h("span", null, l), h("span", { ...raw, className: "tabular-nums" }, usd(costs.slice(0, p.round + 1).reduce((a, c) => a + c[k], 0), 2))))),
-        h("div", { className: "mt-2 flex items-baseline justify-between border-t border-gray-200 pt-2 text-[14px] font-extrabold" }, h("span", null, "Spent on samples"), h("span", { ...raw, className: "tabular-nums" }, usd(spent, 2))))),
-    h(NextBtn, { to: "garment-analysis", label: "Garment Analysis" }));
+        h("div", { className: "mt-2 flex items-baseline justify-between border-t border-gray-200 pt-2 text-[14px] font-extrabold" }, h("span", null, "Spent on samples"), h("span", { ...raw, className: "tabular-nums" }, usd(spent, 2))))));
 };
 
 // ==== 2 · GARMENT ANALYSIS — ten stages in money ================================================================================
 const Num = ({ label, value, on, step, pre, post }) => h("label", { className: "text-[12px]" }, h("div", { className: "mb-0.5 font-semibold text-gray-600" }, label), h("div", { className: "flex items-center gap-1" }, pre && h(Raw, null, pre), h(Input, { type: "number", min: 0, step, value, onChange: (e) => on(Math.max(0, Number(e.target.value) || 0)), className: "!w-24 tabular-nums" }), post && h(Raw, null, post)));
 export const StageCost = ({ styles }) => {
-  const x = useFlow(), go = useNavigate(), s = pick(styles, x), a = analyse(s, x), max = Math.max(...a.rows.map((r) => r.cost));
-  const open = (r) => { setFlow({ stage: r.k, fn: "" }); go(CE + "operation-breakdown"); };
+  const x = useFlow(), lang = useLang(), s = pick(styles, x), a = analyse(s, x), [show, setShow] = useState(""), max = Math.max(...a.rows.map((r) => r.cost));
+  const open = (r) => setShow((k) => (k === r.k ? "" : r.k)), used = show ? usedOf(s, x).filter((f) => f.used && f.stage === show) : [];
   const seg = (v, c, k) => v > 0 && h("span", { key: k, className: "block h-full first:rounded-l last:rounded-r", style: { width: (v / max) * 100 + "%", background: c } });
   const C = { labour: "#2563eb", service: "#0d9488", loss: "#ea580c" };
-  return h(Page, { km: "ការវិភាគសម្លៀកបំពាក់", title: "Garment Analysis", now: 1, tabs: TABS.ga, styles },
+  return h(Page, { km: "ការវិភាគសម្លៀកបំពាក់", title: "Garment Analysis", tabs: TABS.ga, styles },
     h("div", { className: "mb-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto]" },
       h("div", { className: "flex flex-wrap items-center gap-x-8 gap-y-3 rounded-xl border border-gray-200 bg-white px-4 py-3" },
         h("div", null, h("div", { className: "text-[12px] font-semibold text-gray-500" }, "Cost of one piece"), h("div", { ...raw, "data-total": true, className: "text-[34px] font-extrabold leading-none text-gray-900 tabular-nums" }, usd(a.total))),
@@ -134,27 +120,27 @@ export const StageCost = ({ styles }) => {
     h(Card, { title: "Ten stages", sub: "Minutes × cost per minute + paid by the piece + loss. Click a stage to see its steps.", pad: false },
       h("div", { className: "overflow-x-auto" }, h("table", { className: "w-full min-w-[720px] text-[13px]" },
         h("thead", null, h("tr", { className: "text-[11.5px]" }, [["Stage", 1], ["Functions"], ["Minutes"], ["Labour"], ["Paid by the piece"], ["Loss"], ["Cost a piece"], ["Share", 1]].map(([c, l]) => h("th", { key: c, className: "px-3 py-2 " + (l ? "text-left" : "text-right") }, c)))),
-        h("tbody", null, a.rows.map((r, i) => h("tr", { key: r.k, "data-stage": r.k, onClick: () => open(r), className: cx("cursor-pointer border-b border-gray-100 hover:bg-emerald-50/50", r.k === a.top.k && "bg-orange-50/60") },
-          h("td", { className: "px-3 py-2" }, h("button", { type: "button", className: "flex items-center gap-2 text-left" }, h("span", { ...raw, className: "flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[11.5px] font-bold text-white", style: { background: r.color } }, i + 1), h("span", null, h("b", { className: "block leading-tight text-gray-900" }, r.k), h("span", { className: "block text-[11.5px] leading-tight text-gray-500" }, r.what)))),
+        h("tbody", null, a.rows.map((r, i) => h(Fragment, { key: r.k }, h("tr", { "data-stage": r.k, onClick: () => open(r), className: cx("cursor-pointer border-b border-gray-100 hover:bg-emerald-50/50", r.k === a.top.k && "bg-orange-50/60") },
+          h("td", { className: "px-3 py-2" }, h("button", { type: "button", "aria-expanded": show === r.k, className: "flex items-center gap-2 text-left" }, h("span", { ...raw, className: "flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[11.5px] font-bold text-white", style: { background: r.color } }, i + 1), h("span", null, h("b", { className: "block leading-tight text-gray-900" }, r.k), h("span", { className: "block text-[11.5px] leading-tight text-gray-500" }, r.what)))),
           [r.n || "–", r.min ? fmt(r.min, 2) : "–", r.labour ? usd(r.labour) : "–", r.service ? usd(r.service) : "–", r.loss ? usd(r.loss) : "–"].map((v, k) => h("td", { key: k, ...raw, className: "px-3 text-right tabular-nums text-gray-700" }, v)),
           h("td", { ...raw, className: "px-3 text-right font-bold tabular-nums text-gray-900" }, r.cost ? usd(r.cost) : "–"),
-          h("td", { className: "w-[30%] px-3" }, h("div", { className: "flex items-center gap-2" }, h("div", { className: "flex h-3.5 flex-1 gap-[2px]" }, seg(r.labour, C.labour, 1), seg(r.service, C.service, 2), seg(r.loss, C.loss, 3)), h("span", { ...raw, className: "w-9 text-right text-[12px] tabular-nums text-gray-600" }, fmt(r.share, 0) + "%")))))),
-        h("tfoot", null, h("tr", { className: "bg-gray-50 font-bold" }, h("td", { className: "px-3 py-2" }, "Total"), [a.n, fmt(a.min, 2), usd(a.labour), usd(a.service), usd(a.loss), usd(a.total)].map((v, k) => h("td", { key: k, ...raw, className: "px-3 text-right tabular-nums" }, v)), h("td", null)))))),
-    h(NextBtn, { to: "operation-breakdown", label: "Operation Breakdown" }));
+          h("td", { className: "w-[30%] px-3" }, h("div", { className: "flex items-center gap-2" }, h("div", { className: "flex h-3.5 flex-1 gap-[2px]" }, seg(r.labour, C.labour, 1), seg(r.service, C.service, 2), seg(r.loss, C.loss, 3)), h("span", { ...raw, className: "w-9 text-right text-[12px] tabular-nums text-gray-600" }, fmt(r.share, 0) + "%")))),
+          show === r.k && h("tr", { "data-open": r.k }, h("td", { colSpan: 8, className: "bg-gray-50 px-3 py-2" }, used.length ? used.map((f) => h("div", { key: f.code, className: "flex items-baseline gap-3 border-b border-gray-100 py-1.5 pl-8 text-[13px] last:border-0" }, h("span", { ...raw, className: "w-28 shrink-0 font-mono text-[12px] text-blue-700" }, f.code), f.sewn ? h("span", { ...raw, className: "flex-1" }, nameIn(f.op, lang)) : h("span", { className: "flex-1" }, f.name), h("span", { className: "tabular-nums text-gray-600" }, fnTime(f)), h("b", { ...raw, className: "w-16 text-right tabular-nums" }, usd(costOf(f, x.cpm))))) : h("p", { className: "py-1 pl-8 text-[13px] text-gray-500" }, "This style does not use this stage.")))))),
+        h("tfoot", null, h("tr", { className: "bg-gray-50 font-bold" }, h("td", { className: "px-3 py-2" }, "Total"), [a.n, fmt(a.min, 2), usd(a.labour), usd(a.service), usd(a.loss), usd(a.total)].map((v, k) => h("td", { key: k, ...raw, className: "px-3 text-right tabular-nums" }, v)), h("td", null)))))));
 };
 
 // ==== 3 · OPERATION BREAKDOWN — the coded functions of ten stages ==================================================================
 const days = (n) => n + (n === 1 ? " day" : " days");
 const fnTime = (f) => (f.lead && !f.smv ? f.lead + " working day" : f.lead ? fmt(f.smv, 2) + " min or " + days(f.lead) : fmt(f.smv, 2) + " min");
 export const StageSteps = ({ styles }) => {
-  const x = useFlow(), go = useNavigate(), lang = useLang(), s = pick(styles, x), [q, setQ] = useState(""), [toast, toastNode] = useToast(), det = useRef(null);
+  const x = useFlow(), lang = useLang(), s = pick(styles, x), [q, setQ] = useState(""), [toast, toastNode] = useToast(), det = useRef(null);
   const all = usedOf(s, x), total = all.length, find = q.trim().toLowerCase();
   const list = find ? all.filter((f) => (/^\d+$/.test(find) ? f.no === Number(find) || new RegExp("-0*" + find + "$").test(f.code) : (f.code + " " + f.name + " " + f.stage).toLowerCase().includes(find))) : all.filter((f) => f.stage === x.stage);
   const f = list.find((r) => r.code === x.fn) || list.find((r) => r.used) || list[0], st = stageOf(f ? f.stage : x.stage), i = STAGES.indexOf(st), after = STAGES[i + 1];
   const Name = ({ r, className }) => (r.sewn ? h("span", { ...raw, className }, nameIn(r.op, lang)) : h("span", { className }, r.name));
   const sel = (code) => { setFlow({ fn: code }); if (window.innerWidth < 1024 && det.current) setTimeout(() => det.current && det.current.scrollIntoView({ behavior: "smooth", block: "start" }), 60); };
   const field = (l, v) => h("div", { key: l, className: "flex items-baseline justify-between gap-3 border-b border-gray-100 py-1.5 text-[13px]" }, h("span", { className: "text-gray-500" }, l), h("span", { className: "text-right font-semibold text-gray-900" }, v));
-  return h(Page, { km: "ការបំបែកប្រតិបត្តិការ", title: "Operation Breakdown", now: 2, tabs: TABS.ob, styles }, toastNode,
+  return h(Page, { km: "ការបំបែកប្រតិបត្តិការ", title: "Operation Breakdown", tabs: TABS.ob, styles }, toastNode,
     h("ol", { className: "mb-3 grid grid-cols-2 gap-1.5 sm:grid-cols-5 xl:grid-cols-10" }, STAGES.map((t, k) => { const mine = all.filter((r) => r.stage === t.k), on = !find && t.k === x.stage;
       return h("li", { key: t.k }, h("button", { type: "button", "data-stage": t.k, "aria-pressed": on, onClick: () => { setQ(""); setFlow({ stage: t.k, fn: "" }); }, className: "h-full w-full rounded-xl border-2 bg-white px-2.5 py-2 text-left hover:shadow", style: { borderColor: on ? t.color : "#e5e7eb", background: on ? t.color : "#fff" } },
         h("span", { className: "flex items-center gap-1.5 text-[13px] font-bold " + (on ? "text-white" : "text-gray-900") }, h(Raw, { className: "text-[11px] opacity-70" }, k + 1), h("span", null, t.k)),
@@ -174,8 +160,7 @@ export const StageSteps = ({ styles }) => {
         f.ref && f.ref !== f.code && field("Operation Master", h(Raw, { className: "font-mono" }, f.ref)),
         h("div", { className: "mt-3 text-[12px] font-semibold text-gray-500" }, "Steps"), h("ol", { className: "mt-1 space-y-1.5" }, st.steps.map((t, k) => h("li", { key: t, className: "flex items-start gap-2 text-[13px]" }, h("span", { ...raw, className: "flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gray-100 text-[11px] font-bold text-gray-600" }, k + 1), h("span", null, t)))),
         h("div", { className: "mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-gray-50 px-3 py-2 text-[12.5px]" }, h("b", null, st.out), h(ArrowRight, { size: 14, className: "text-gray-400" }), h("span", null, after ? after.k : "Shipping")),
-        h("div", { className: "mt-3 flex justify-end gap-2 border-t border-gray-100 pt-3" }, f.sewn ? h(Btn, { onClick: () => go(CE + "product-development/" + s.fsn) }, "Change in Operation List") : h(Btn, { tone: f.used ? "white" : "green", onClick: () => { flip(s, f); toast(f.used ? "Removed from this style" : "Added to this style"); } }, f.used ? "Remove from this style" : "Add to this style"))))),
-    h(NextBtn, { to: "line-balancing", label: "Line Balancing" }));
+        h("div", { className: "mt-3 flex justify-end gap-2 border-t border-gray-100 pt-3" }, f.sewn ? h("p", { className: "w-full text-[12px] text-gray-500" }, "Sewing operations come from the approved operation list of the style.") : h(Btn, { tone: f.used ? "white" : "green", onClick: () => { flip(s, f); toast(f.used ? "Removed from this style" : "Added to this style"); } }, f.used ? "Remove from this style" : "Add to this style"))))));
 };
 
 // ==== 4 · LINE BALANCING — people for the target, U-shaped line =======================================================================
@@ -218,7 +203,7 @@ export const TargetLine = ({ styles }) => {
   const crew = (o, d) => put({ ...line, people: line.people.map((p, i) => (i === o.i ? Math.max(1, Math.min(30, p + d)) : p)) });
   const setNum = (k) => (e) => put({ ...line, share: {}, people: line.people, [k]: Math.max(1, Math.min(k === "target" ? 5000 : 600, Number(e.target.value) || 1)) });
   const kpi = (l, v, sub, bad) => h("div", { key: l, className: "rounded-xl border bg-white px-3 py-2 " + (bad ? "border-red-300" : "border-gray-200") }, h("div", { className: "text-[12px] text-gray-500" }, l), h("div", { ...raw, className: "text-[21px] font-extrabold leading-tight tabular-nums " + (bad ? "text-red-600" : "text-gray-900") }, v), sub && h("div", { className: "text-[11.5px] leading-tight text-gray-500" }, sub));
-  return h(Page, { km: "តុល្យភាពខ្សែផលិតកម្ម", title: "Line Balancing", now: 3, tabs: TABS.lb, styles },
+  return h(Page, { km: "តុល្យភាពខ្សែផលិតកម្ម", title: "Line Balancing", tabs: TABS.lb, styles },
     h("div", { className: "mb-3 flex flex-wrap items-end gap-3" },
       h("div", { className: "flex overflow-hidden rounded-lg border border-gray-300", role: "group" }, [["style", "This style"], ["example", "Example with 20 operations"]].map(([k, l]) => h("button", { key: k, type: "button", "data-src": k, "aria-pressed": x.src === k, onClick: () => setFlow({ src: k }), className: "px-3 py-2 text-[13px] font-semibold " + (x.src === k ? "bg-emerald-600 text-white" : "bg-white text-gray-700") }, l))),
       h("label", { className: "text-[12px]" }, h("div", { className: "mb-0.5 font-semibold text-gray-600" }, "Target pieces"), h(Input, { type: "number", "data-in": "target", value: line.target, onChange: setNum("target"), className: "!w-24" })),
@@ -240,8 +225,7 @@ export const TargetLine = ({ styles }) => {
         h(Card, null, h("div", { className: "flex flex-wrap items-center gap-3" }, h("span", { ...raw, className: "rounded-md px-2 py-1 text-[13px] font-bold text-white", style: { background: TONE[toneOf(cur)] } }, "OP " + cur.n), h("b", { ...raw, className: "text-[15px] text-gray-900" }, name(cur) + cur.mates.map((m) => " + " + name(ops[m])).join("")),
           h("span", { className: "ml-auto flex items-center gap-2" }, h("button", { type: "button", "aria-label": "One worker less", disabled: cur.have <= 1, onClick: () => { setSel(cur.i); crew(cur, -1); }, className: "rounded-lg border border-gray-300 p-2 disabled:opacity-40" }, h(Minus, { size: 15 })), h("b", { ...raw, className: "w-7 text-center text-[20px] tabular-nums" }, cur.have), h("button", { type: "button", "aria-label": "One worker more", onClick: () => { setSel(cur.i); crew(cur, 1); }, className: "rounded-lg border border-gray-300 p-2" }, h(Plus, { size: 15 })))),
           h("div", { className: "mt-2 grid grid-cols-2 gap-x-6 text-[13px] sm:grid-cols-4" }, [["Work on one piece", fmt(cur.work, 2) + " min"], ["Workers needed", cur.need], ["They make", cur.makes], ["Machine", cur.mc]].map(([l, v]) => h("div", { key: l }, h("div", { className: "text-[12px] text-gray-500" }, l), h("b", { ...raw, className: "tabular-nums" }, v)))),
-          h("p", { ...raw, className: "mt-2 text-[12px] text-gray-500 tabular-nums" }, fmt(cur.work, 2) + " ÷ " + fmt(r.takt, 3) + " = " + fmt(cur.work / r.takt, 1) + " → " + cur.need)))),
-    x.src === "style" && s.status === "Approved" && h(NextBtn, { to: "line-balancing/day", label: "Whole day balance and Machine Layout" }));
+          h("p", { ...raw, className: "mt-2 text-[12px] text-gray-500 tabular-nums" }, fmt(cur.work, 2) + " ÷ " + fmt(r.takt, 3) + " = " + fmt(cur.work / r.takt, 1) + " → " + cur.need)))));
 };
 
 /** What the four screens show, for the CE PA. */

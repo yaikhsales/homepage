@@ -180,10 +180,11 @@ export async function cePaChips() {
   const drafts = d.prod.styles.reduce((a, s) => a + s.versions.filter((v) => v.status === "Draft").length, 0);
   const empty = d.mach.lines.reduce((a, l) => a + l.slots.filter((s) => !s.machine).length, 0);
   const overdue = d.mach.machines.filter((m) => daysAgo(m.serviced) > 90).length;
+  const l = page.sub === "line-balancing" ? page.line : null; // the "people for the target" screen has its own line
   const all = [
     { text: "Summarize this page", label: "Summarize this page" },
     { text: "Ops pending AI", label: `Ops pending AI ${pend}`, alert: pend > 0 },
-    { text: "Bottleneck station", label: x ? `Bottleneck S${x.bottleneck.n} · ${fmt((x.max / x.takt) * 100, 0)}%` : "Bottleneck station", alert: !!x && x.max > x.takt * 1.1 },
+    l ? { text: "Bottleneck station", label: `Bottleneck OP ${l.n} · ${l.makes}/${l.target}`, alert: l.have < l.need } : { text: "Bottleneck station", label: x ? `Bottleneck S${x.bottleneck.n} · ${fmt((x.max / x.takt) * 100, 0)}%` : "Bottleneck station", alert: !!x && x.max > x.takt * 1.1 },
     { text: "Balance efficiency", label: x ? `Balance ${fmt(x.bal, 1)}%` : "Balance efficiency" },
     { text: "Stations over takt", label: `Over takt ${x ? x.over.length : ""}`.trim(), alert: !!x && x.over.length > 0 },
     { text: "Machines under repair", label: `Under repair ${rep}`, alert: rep > 0 },
@@ -200,7 +201,7 @@ export async function cePaChips() {
     { text: "Late today", label: `Late ${late}`, alert: late > 0 },
     { text: "Attendance today", label: "Attendance today" },
   ];
-  const own = (PAGE_CHIPS[page.sub] || PAGE_CHIPS.home).map((t) => ({ ...all.find((c) => c.text === t), page: true }));
+  const own = (PAGE_CHIPS[page.sub] || PAGE_CHIPS.home).filter((t) => !l || t === "Bottleneck station").map((t) => ({ ...all.find((c) => c.text === t), page: true }));
   const home = ["Ops pending AI", "Versions to approve", "Bottleneck station", "Machines under repair", "Unverified GSD codes", "Absent today"].map((t) => all.find((c) => c.text === t));
   const seen = new Set(own.map((c) => c.text));
   return { page, chips: [...own, ...home.filter((c) => !seen.has(c.text))] };

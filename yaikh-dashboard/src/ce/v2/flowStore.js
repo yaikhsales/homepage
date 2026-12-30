@@ -103,7 +103,7 @@ export const solve = (ops, line) => {
   const takt = line.mins / line.target;
   const st = ops.map((o, i) => ({ ...o, i, mates: Object.keys(line.share).filter((j) => line.share[j] === i).map(Number) })).filter((o) => line.share[o.i] === undefined)
     .map((o) => { const work = o.smv + o.mates.reduce((a, j) => a + ops[j].smv, 0), need = Math.max(1, Math.ceil(work / takt - 1e-6)), have = line.people[o.i], sec = (work / have) * 60; return { ...o, work, need, have, sec, makes: Math.floor((have * line.mins) / work + 1e-6), short: need - have, spare: (work / have) / takt < 0.6 }; });
-  const low = st.reduce((a, s) => (s.makes < a.makes ? s : a), st[0]), people = st.reduce((a, s) => a + s.have, 0), smv = ops.reduce((a, o) => a + o.smv, 0), made = Math.min(line.target, low.makes);
+  const low = st.reduce((a, s) => (s.sec > a.sec + 1e-6 ? s : a), st[0]), people = st.reduce((a, s) => a + s.have, 0), smv = ops.reduce((a, o) => a + o.smv, 0), made = Math.min(line.target, low.makes);
   return { takt, st, low, people, need: st.reduce((a, s) => a + s.need, 0), smv, made, eff: ((smv * made) / (people * line.mins)) * 100, ok: low.makes >= line.target, short: st.filter((s) => s.short > 0) };
 };
 export const addAtSlowest = (ops, line) => { const s = solve(ops, line).low; return s.short > 0 ? { ...line, people: line.people.map((p, i) => (i === s.i ? s.need : p)) } : line; };
@@ -129,7 +129,7 @@ export const setLine = (key, line) => setFlow((x) => ({ lines: { ...x.lines, [ke
 export const flip = (style, f) => setFlow((x) => { const m = x.maps[style.fsn] || { add: [], off: [] }, on = f.used; const add = m.add.filter((c) => c !== f.code), off = m.off.filter((c) => c !== f.code);
   return { maps: { ...x.maps, [style.fsn]: on ? { add, off: f.base ? [...off, f.code] : off } : { add: f.base ? add : [...add, f.code], off } } }; });
 
-// ---- the guided story: twelve short steps over the four screens, always the same --------------------------------------------
+// ---- the guided story: short steps for each module, always the same --------------------------------------------
 const ex = (fn) => () => { const s = null, ops = lineOps(s, "example"); let l = { ...DEF.example, people: ops.map(() => 1), share: {} }; l = fn(ops, l); return { src: "example", lines: { ...ST.lines, example: l } }; };
 const sm = (round, at, more = {}) => () => ({ samples: { ...ST.samples, YAIAA59: { round, at, done: false, fixed: false, ...more } } });
 export const STORY = [
@@ -139,6 +139,7 @@ export const STORY = [
   ["product-development", "The buyer asks for a change, so a second round starts.", sm(0, 7, { fixed: true })],
   ["product-development", "After three rounds the buyer approves the sample.", sm(2, 7, { fixed: true, done: true })],
   ["garment-analysis", "Ten stages are timed and turned into the cost of one piece.", () => ({})],
+  ["garment-analysis", "One stage costs the most. The factory improves this stage first.", () => ({})],
   ["operation-breakdown", "Every stage has its own steps, and every step has a code.", () => ({ stage: "Cutting", fn: "" })],
   ["operation-breakdown", "Open one code: time, price, machine and steps are in one place.", () => ({ stage: "SCC", fn: "OP-SCC-004" })],
   ["line-balancing", "Now the line. The target is 100 pieces in 10 minutes, with one worker at each operation.", ex((ops, l) => l)],
@@ -146,4 +147,6 @@ export const STORY = [
   ["line-balancing", "Every operation has enough people now. The line makes 100 pieces.", ex(fillAll)],
   ["line-balancing", "In a U-shaped line one worker can do two small jobs, so fewer people are needed.", ex((ops, l) => shareSmall(ops, fillAll(ops, l)))],
 ];
-export const playStory = (i, go) => { if (i < 0 || i >= STORY.length) { setFlow({ story: -1 }); return; } const [path, , fn] = STORY[i]; setFlow({ ...fn(), style: "YAIAA59", story: i }); go("/dashboard/ce/" + path); };
+/** A module plays only its own steps and never opens another module. */
+export const storyOf = (path) => STORY.map((_, i) => i).filter((i) => STORY[i][0] === path);
+export const playStory = (i) => setFlow({ ...STORY[i][2](), style: "YAIAA59", story: i });
