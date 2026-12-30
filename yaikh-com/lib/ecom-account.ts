@@ -2,7 +2,7 @@ import "server-only";
 /* The ecom@yaikh.com mailbox, signed in once from the Messages tab ("Sign in as ecom@yaikh.com").
  *
  * Microsoft's own sign-in page asks for the password; this site never sees it. It gets a renewable key for that one
- * mailbox (send and read mail), kept encrypted in Mongo and renewed each time it is used. It ends if the password
+ * mailbox (send mail only), kept encrypted in Mongo and renewed each time it is used. It ends if the password
  * changes, someone signs the app out, or it is not used for 90 days: the tab then asks to sign in again.
  * Needs the app registration: MICROSOFT_TENANT_ID, MICROSOFT_CLIENT_ID, MICROSOFT_CLIENT_SECRET.
  */
@@ -12,7 +12,9 @@ import { getDb } from "@/lib/mongo";
 export const ECOM = () => (process.env.MICROSOFT_SENDER_EMAIL || "ecom@yaikh.com").toLowerCase();
 export const SITE = () => process.env.YAI_SITE_URL || "https://yaikh.com";
 export const REDIRECT_URI = () => `${SITE()}/api/messages/microsoft/callback`;
-const SCOPE = "offline_access User.Read Mail.Send Mail.Read";
+/* Sending only. Microsoft lets an ordinary user allow Mail.Send for their own mailbox, but Mail.Read needs an admin,
+ * so replies are read in Outlook. */
+const SCOPE = "offline_access User.Read Mail.Send";
 const authority = () => `https://login.microsoftonline.com/${encodeURIComponent(process.env.MICROSOFT_TENANT_ID || "")}/oauth2/v2.0`;
 
 type Doc = { _id: string; refresh?: string; by?: string; at?: Date; lost?: Date };
