@@ -9,6 +9,7 @@ import { Search } from "lucide-react";
 import { usePaPageContext } from "../../chatbot/page-context";
 import { h, Shell, Chip, Card, Btn, Input, Select, Table, Modal, useToast, ST_OPS, OPERATORS, IE_TEAM, rnd, fmt, daysAgo, today } from "./kit";
 import { StyleSheet, samOf, SecChip } from "./Present";
+import { put as putLayout, get as getLayout, lineFromPlan, sendPlan } from "./machineStore";
 
 const CE = "/dashboard/ce";
 const BUYERS = ["ALPHA SPORT (demo)", "BLUE OAK WEAR (demo)", "CITY BASICS (demo)", "NORTH TRAIL (demo)"];
@@ -210,11 +211,34 @@ const BreakdownDetail = ({ id }) => {
 export const balance = (ops, takt) => {
   const st = []; let cur = null;
   ops.forEach((o) => {
-    if (o.smv > takt * 1.25) { const n = Math.max(1, Math.round(o.smv / takt)); for (let i = 0; i < n; i++) st.push({ ops: [o.code + (n > 1 ? " (" + (i + 1) + "/" + n + ")" : "")], names: [o.op], mc: o.machine, load: o.smv / n }); cur = null; return; }
-    if (cur && cur.mc === o.machine && cur.load + o.smv <= takt * 1.12) { cur.ops.push(o.code); cur.names.push(o.op); cur.load += o.smv; return; }
-    cur = { ops: [o.code], names: [o.op], mc: o.machine, load: o.smv }; st.push(cur);
+    if (o.smv > takt * 1.25) { const n = Math.max(1, Math.round(o.smv / takt)); for (let i = 0; i < n; i++) st.push({ ops: [o.code + (n > 1 ? " (" + (i + 1) + "/" + n + ")" : "")], names: [o.op], seqs: [o.seq], mc: o.machine, load: o.smv / n }); cur = null; return; }
+    if (cur && cur.mc === o.machine && cur.load + o.smv <= takt * 1.12) { cur.ops.push(o.code); cur.names.push(o.op); cur.seqs.push(o.seq); cur.load += o.smv; return; }
+    cur = { ops: [o.code], names: [o.op], seqs: [o.seq], mc: o.machine, load: o.smv }; st.push(cur);
   });
   return st.map((s, i) => ({ ...s, n: i + 1, worker: OPERATORS[i % OPERATORS.length] + (i >= OPERATORS.length ? " B" : "") }));
+};
+
+/** What the line can really make: its slowest station sets the pace. With fewer people than stations, the people's own
+ *  minutes can be the smaller limit (short = true). full = pieces an hour at 100 %. */
+export const lineTarget = (stations, mins, eff, operators) => {
+  const slow = stations.reduce((a, s) => (s.load > a.load ? s : a), stations[0]), total = stations.reduce((a, s) => a + s.load, 0);
+  const people = operators / total, station = 1 / slow.load, rate = Math.min(people, station); // pieces a minute at 100 %
+  return { slow, short: people < station, full: 60 * rate, hour: 60 * rate * (eff / 100), day: Math.floor(mins * rate * (eff / 100) + 1e-6) };
+};
+
+// "Send to Machine Layout": onto the line that sews this style (opens there unsaved), or onto a new line
+const SendPlan = ({ b, stations, onClose }) => {
+  const navigate = useNavigate();
+  const lines = getLayout().lines.filter((l) => l.sheet), same = lines.filter((l) => l.style === b.style);
+  const plan = { style: b.style, garment: b.garment, bsn: b.bsn, by: b.approvedBy, qty: b.qty, ieSam: samOf({ fsn: b.style }, totalSmv(b.ops)).target, ops: b.ops, stations: stations.map((s) => ({ seqs: s.seqs })) };
+  const open = (id, p) => { sendPlan(id, p); navigate(CE + "/machine-layout/" + id + "/sheet"); };
+  const fresh = () => { const id = Math.max(...lines.map((l) => l.id)) + 1; putLayout((x) => ({ ...x, lines: [...x.lines, lineFromPlan(plan, id)] })); open(id, { ...plan, made: true }); };
+  const pick = (key, onClick, title, sub) => h("button", { key, onClick, className: "block w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-left hover:border-blue-400 hover:bg-blue-50" }, h("div", { className: "text-[13px] font-bold text-gray-900" }, title), h("div", { className: "text-[12px] text-gray-600" }, sub));
+  return h(Modal, { open: true, onClose, title: "Send to Machine Layout", width: 480 },
+    h("p", { className: "mb-3 text-[12.5px] text-gray-600" }, h("b", { "data-no-i18n": true }, b.style), " · ", h("span", null, b.garment), " · ", h("span", null, stations.length + " stations")),
+    h("div", { className: "space-y-2" }, same.map((l) => pick(l.id, () => open(l.id, plan), [h("span", { key: 1 }, l.name), h("span", { key: 2, "data-no-i18n": true }, " · " + l.sheet.invoice)], "This line has this style. Its machines and workers stay where they fit; nothing changes until you press Save there.")),
+      pick("new", fresh, "New line", "Makes a new layout sheet with this plan. Machines and workers are chosen next.")),
+    h("div", { className: "mt-4 flex justify-end" }, h(Btn, { onClick: onClose }, "Cancel")));
 };
 
 export const LineBalancing = () => {
@@ -223,32 +247,32 @@ export const LineBalancing = () => {
   const [toast, toastNode] = useToast();
   const st = useStore();
   const b = st.breakdowns.find((x) => x.id === id) || st.breakdowns[0];
-  const [ops, setOps] = useState(28), [mins, setMins] = useState(480), [eff, setEff] = useState(85);
+  const [ops, setOps] = useState(28), [mins, setMins] = useState(480), [eff, setEff] = useState(85), [send, setSend] = useState(false);
   usePaPageContext({ page: "Line Balancing", section: b ? b.id : "", operators: ops, minutes: mins, eff });
   if (!b) return h(Shell, { title: "Line Balancing" }, h("div", { className: "text-[13px]" }, "Approve a Product Development version first."));
   const t = totalSmv(b.ops);
-  const target = Math.floor((ops * mins * (eff / 100)) / t);
-  const taktSmv = t / ops; // SMV each operator station should carry (= available min × eff ÷ target)
+  const even = Math.floor((ops * mins * (eff / 100)) / t); // only if every station had the same work
+  const taktSmv = t / ops; // SMV each operator station should carry
   const stations = balance(b.ops, taktSmv);
-  const maxLoad = Math.max(...stations.map((s) => s.load));
+  const goal = lineTarget(stations, mins, eff, ops), maxLoad = goal.slow.load;
   const bal = (t / (stations.length * maxLoad)) * 100;
   const W = 640, H = 200, P = 34, bw = (W - P - 10) / stations.length;
   // try every crew size near the current one; keep the best balance efficiency (ties → fewer operators)
   const autoBalance = () => {
     let best = null;
-    for (let n = Math.max(8, ops - 8); n <= ops + 8; n++) { const sts = balance(b.ops, t / n), mx = Math.max(...sts.map((x) => x.load)), e = (t / (sts.length * mx)) * 100; if (!best || e > best.e + 0.05) best = { n, e, out: Math.floor((n * mins * (eff / 100)) / t) }; }
+    for (let n = Math.max(8, ops - 8); n <= ops + 8; n++) { const sts = balance(b.ops, t / n), mx = Math.max(...sts.map((x) => x.load)), e = (t / (sts.length * mx)) * 100; if (!best || e > best.e + 0.05) best = { n, e, out: lineTarget(sts, mins, eff, n).day }; }
     setOps(best.n); toast("Auto balance: " + best.n + " operators → balance " + best.e.toFixed(1) + "% · " + best.out.toLocaleString() + " pcs/day (was " + bal.toFixed(1) + "%)");
   };
   const y = (v) => H - 22 - (v / (Math.max(maxLoad, taktSmv) * 1.15)) * (H - 34);
   return h(Shell, { km: "តុល្យភាពខ្សែផលិតកម្ម", title: "Line Balancing", wide: true },
-    toastNode,
+    toastNode, send && h(SendPlan, { b, stations, onClose: () => setSend(false) }),
     h("div", { className: "max-w-none mx-auto" },
       h("div", { className: "flex flex-wrap items-end gap-3 mb-3" },
         h("label", { className: "text-[12px]" }, h("div", { className: "font-semibold text-gray-600" }, "Operation breakdown"), h(Select, { value: b.id, onChange: (v) => navigate(CE + "/line-balancing/" + v), options: st.breakdowns.map((x) => ({ value: x.id, label: x.style + " · " + x.garment + " (v" + x.version + ")" })) })),
         [["Operators", ops, setOps], ["Working minutes / day", mins, setMins], ["Target efficiency %", eff, setEff]].map(([l, v, set]) => h("label", { key: l, className: "text-[12px] w-36" }, h("div", { className: "font-semibold text-gray-600" }, l), h(Input, { type: "number", value: v, onChange: (e) => set(Math.max(1, Number(e.target.value) || 1)) }))),
-        h("span", { className: "ml-auto flex gap-2" }, h(Btn, { onClick: autoBalance }, "⚡ Auto balance"), h(Btn, { tone: "blue", onClick: () => navigate(CE + "/machine-layout") }, "Send to Machine Layout →"))),
-      h("div", { className: "grid grid-cols-2 md:grid-cols-6 gap-2 mb-3" }, [["Total SMV", fmt(t, 3)], ["Target / day", target.toLocaleString() + " pcs"], ["Target / hour", fmt(target / (mins / 60), 0) + " pcs"], ["Takt SMV / station", fmt(taktSmv, 3)], ["Stations", stations.length], ["Balance efficiency", fmt(bal, 1) + "%"]].map(([l, v]) =>
-        h("div", { key: l, className: "rounded-xl border border-gray-200 bg-white px-3 py-2" }, h("div", { className: "text-[10px] font-semibold uppercase text-gray-500" }, l), h("div", { className: "text-[18px] font-bold " + (l === "Balance efficiency" ? (bal >= 85 ? "text-emerald-600" : "text-amber-600") : "") }, v)))),
+        h("span", { className: "ml-auto flex gap-2" }, h(Btn, { onClick: autoBalance }, "⚡ Auto balance"), h(Btn, { tone: "blue", onClick: () => setSend(true) }, "Send to Machine Layout →"))),
+      h("div", { className: "grid grid-cols-2 md:grid-cols-6 gap-2 mb-3" }, [["Total SMV", fmt(t, 3)], ["Target / day", goal.day.toLocaleString() + " pcs", goal.short ? ["Too few operators for the stations"] : ["Slowest station", ": S" + goal.slow.n], goal.short], ["Target / hour", fmt(goal.hour, 0) + " pcs", [fmt(goal.full, 0) + " pcs / hour at 100%"]], ["Takt SMV / station", fmt(taktSmv, 3)], ["Stations", stations.length, [ops + " operators"], stations.length > ops], ["Balance efficiency", fmt(bal, 1) + "%", [even.toLocaleString() + " pcs / day if every station were equal"]]].map(([l, v, sub, warn]) =>
+        h("div", { key: l, className: "rounded-xl border border-gray-200 bg-white px-3 py-2" }, h("div", { className: "text-[10px] font-semibold uppercase text-gray-500" }, l), h("div", { className: "text-[18px] font-bold " + (l === "Balance efficiency" ? (bal >= 85 ? "text-emerald-600" : "text-amber-600") : "") }, v), sub && h("div", { className: "text-[10.5px] leading-tight " + (warn ? "font-semibold text-red-600" : "text-gray-500") }, h("span", null, sub[0]), sub[1])))),
       h(Card, { title: "Station load vs takt", sub: "Each bar is one operator station; the red line is takt. Bars above the line are bottlenecks.", className: "mb-3" },
         h("div", { className: "overflow-x-auto" }, h("svg", { viewBox: `0 0 ${W} ${H}`, className: "w-full min-w-[520px]" },
           stations.map((s, i) => { const over = s.load > taktSmv * 1.02; return h("g", { key: i }, h("rect", { x: P + i * bw + 2, y: y(s.load), width: bw - 4, height: H - 22 - y(s.load), rx: 2, fill: over ? "#f59e0b" : "#10b981" }, h("title", null, "S" + s.n + " " + s.worker + " · " + s.ops.join(", ") + " · " + fmt(s.load, 3))), h("text", { x: P + i * bw + bw / 2, y: H - 8, fontSize: 8, textAnchor: "middle", fill: "#6b7280" }, s.n)); }),
@@ -260,5 +284,5 @@ export const LineBalancing = () => {
         { key: "pct", label: "% of takt", right: true, render: (r) => { const p = (r.load / taktSmv) * 100; return h("span", { className: "font-semibold " + (p > 102 ? "text-amber-600" : p < 70 ? "text-sky-600" : "text-emerald-600") }, fmt(p, 0) + "%"); } },
         { key: "out", label: "Pcs/h", right: true, render: (r) => fmt(60 / r.load * (eff / 100), 0) },
       ] })),
-      h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Target/day = operators × minutes × efficiency ÷ total SMV. Takt = available minutes per operator ÷ target. Balance efficiency = total SMV ÷ (stations × heaviest station). Training demo data.")));
+      h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Target/day = minutes × efficiency ÷ the slowest station's SMV. Takt = total SMV ÷ operators. Balance efficiency = total SMV ÷ (stations × heaviest station). Training demo data.")));
 };

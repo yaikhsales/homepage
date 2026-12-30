@@ -4,6 +4,21 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+Target/day = minutes × efficiency ÷ the slowest station's SMV. Takt = total SMV ÷ operators. Balance efficiency = total SMV ÷ (stations × heaviest station). Training demo data.|គោលដៅ/ថ្ងៃ = នាទី × ប្រសិទ្ធភាព ÷ SMV នៃស្ថានីយយឺតជាងគេ។ Takt = SMV សរុប ÷ កម្មករ។ ប្រសិទ្ធភាពតុល្យភាព = SMV សរុប ÷ (ស្ថានីយ × ស្ថានីយធ្ងន់បំផុត)។ ទិន្នន័យសាកល្បង។|日目标 = 分钟 × 效率 ÷ 最慢工位的 SMV。节拍 = 总 SMV ÷ 人数。平衡效率 = 总 SMV ÷（工位数 × 最重工位）。培训演示数据。|Mục tiêu/ngày = phút × hiệu suất ÷ SMV của trạm chậm nhất. Takt = tổng SMV ÷ công nhân. Hiệu suất cân bằng = tổng SMV ÷ (số trạm × trạm nặng nhất). Dữ liệu demo đào tạo.|Target/araw = minuto × efficiency ÷ SMV ng pinakamabagal na istasyon. Takt = kabuuang SMV ÷ operator. Kahusayan ng balance = kabuuang SMV ÷ (istasyon × pinakamabigat na istasyon). Training demo data.|Sasaran/hari = minit × kecekapan ÷ SMV stesen paling perlahan. Takt = jumlah SMV ÷ operator. Kecekapan imbangan = jumlah SMV ÷ (stesen × stesen paling berat). Data demo latihan.
+Today's output hour by hour against the full-line target (operators × 60 × 85% ÷ SMV).|ទិន្នផលថ្ងៃនេះម៉ោងម្តងៗ ធៀបនឹងគោលដៅពេញខ្សែ (កម្មករ × 60 × 85% ÷ SMV)។|今日逐小时产出，对比整线目标（人数 × 60 × 85% ÷ SMV）。|Sản lượng hôm nay theo giờ so với mục tiêu toàn chuyền (công nhân × 60 × 85% ÷ SMV).|Output ngayon bawat oras kumpara sa target ng buong linya (operator × 60 × 85% ÷ SMV).|Output hari ini setiap jam berbanding sasaran penuh talian (operator × 60 × 85% ÷ SMV).
+Too few operators for the stations|កម្មករតិចពេកសម្រាប់ស្ថានីយ|人数少于工位所需|Quá ít công nhân cho số trạm|Kulang ang operator para sa mga istasyon|Operator tidak cukup untuk stesen
+Slowest station|ស្ថានីយយឺតជាងគេ|最慢工位|Trạm chậm nhất|Pinakamabagal na istasyon|Stesen paling perlahan
+# pcs / hour at #%|# ដុំ / ម៉ោង នៅ #%|# 件/小时（效率 #%）|# sp / giờ ở mức #%|# pcs / oras sa #%|# helai / jam pada #%
+# pcs / day if every station were equal|# ដុំ / ថ្ងៃ បើគ្រប់ស្ថានីយស្មើគ្នា|若各工位均等：# 件/天|# sp / ngày nếu mọi trạm bằng nhau|# pcs / araw kung pantay ang lahat ng istasyon|# helai / hari jika semua stesen sama
+Send to Machine Layout|ផ្ញើទៅប្លង់ម៉ាស៊ីន|发送到机器布局|Gửi sang Bố trí máy|Ipadala sa Machine Layout|Hantar ke Susun Atur Mesin
+This line has this style. Its machines and workers stay where they fit; nothing changes until you press Save there.|ខ្សែនេះមានម៉ូដនេះ។ ម៉ាស៊ីន និងកម្មករនៅកន្លែងដែលសមស្រប។ គ្មានអ្វីផ្លាស់ប្តូរទេ រហូតដល់អ្នកចុចរក្សាទុកនៅទីនោះ។|此产线已有该款。合适的机器和员工保持不变；在那边按保存之前不会生效。|Chuyền này đã có mã hàng. Máy và công nhân phù hợp được giữ nguyên; chưa có gì thay đổi cho đến khi bạn bấm Lưu ở đó.|Nasa linyang ito na ang style. Mananatili ang mga makina at manggagawang bagay; walang magbabago hangga't hindi mo pinipindot ang Save doon.|Talian ini mempunyai gaya ini. Mesin dan pekerja yang sesuai kekal; tiada perubahan sehingga anda tekan Simpan di sana.
+New line|ខ្សែថ្មី|新产线|Chuyền mới|Bagong linya|Talian baharu
+Makes a new layout sheet with this plan. Machines and workers are chosen next.|បង្កើតតារាងប្លង់ថ្មីតាមផែនការនេះ។ បន្ទាប់មកជ្រើសរើសម៉ាស៊ីន និងកម្មករ។|按此计划新建排位表。随后选择机器和员工。|Tạo bảng bố trí mới theo kế hoạch này. Máy và công nhân được chọn sau.|Gagawa ng bagong layout sheet mula sa planong ito. Susunod na pipiliin ang makina at manggagawa.|Membuat helaian susun atur baharu dengan pelan ini. Mesin dan pekerja dipilih kemudian.
+Plan from Line Balancing|ផែនការពីតុល្យភាពខ្សែ|来自产线平衡的计划|Kế hoạch từ Cân bằng chuyền|Plano mula sa Line Balancing|Pelan daripada Imbangan Talian
+Machines to choose|ម៉ាស៊ីនត្រូវជ្រើសរើស|待选机器|Máy cần chọn|Makinang pipiliin|Mesin perlu dipilih
+Workers to choose|កម្មករត្រូវជ្រើសរើស|待选员工|Công nhân cần chọn|Manggagawang pipiliin|Pekerja perlu dipilih
+Press Save to keep this plan, or Cancel to go back to the old one.|ចុចរក្សាទុកដើម្បីប្រើផែនការនេះ ឬបោះបង់ដើម្បីត្រឡប់ទៅផែនការចាស់។|按保存保留此计划，或按取消返回原计划。|Bấm Lưu để giữ kế hoạch này, hoặc Hủy để quay lại kế hoạch cũ.|Pindutin ang Save para panatilihin ang planong ito, o Cancel para bumalik sa dati.|Tekan Simpan untuk kekalkan pelan ini, atau Batal untuk kembali kepada yang lama.
+This is a new line. Choose machines in All lines → Assign Line; Auto-arrange workers finds the people.|នេះជាខ្សែថ្មី។ ជ្រើសរើសម៉ាស៊ីននៅ ខ្សែទាំងអស់ → ចាត់តាំងខ្សែ។ រៀបចំកម្មករស្វ័យប្រវត្តិ នឹងរកកម្មករឱ្យ។|这是新产线。请在 全部产线 → 分配产线 选择机器；自动排工号会安排员工。|Đây là chuyền mới. Chọn máy ở Tất cả chuyền → Phân chuyền; Tự động xếp công nhân sẽ tìm người.|Bagong linya ito. Pumili ng makina sa Lahat ng linya → Assign Line; ang Auto-arrange workers ang hahanap ng tao.|Ini talian baharu. Pilih mesin di Semua talian → Assign Line; Auto-arrange workers mencari pekerja.
 Layout sheet|តារាងប្លង់|排位表|Bảng bố trí|Layout sheet|Helaian susun atur
 Search invoice or style…|ស្វែងរកវិក្កយបត្រ ឬម៉ូដ…|搜索发票号或款号…|Tìm hóa đơn hoặc mã hàng…|Hanapin ang invoice o style…|Cari invois atau gaya…
 No layout found|រកមិនឃើញប្លង់|未找到排位表|Không tìm thấy|Walang nakitang layout|Tiada susun atur dijumpai
@@ -867,7 +882,6 @@ Target / hour|គោលដៅ / ម៉ោង|目标 / 小时|Mục tiêu / giờ
 Target 85%|គោលដៅ 85%|目标 85%|Mục tiêu 85%|Target 85%|Sasaran 85%
 Target @100%|គោលដៅ @100%|目标 @100%|Mục tiêu @100%|Target @100%|Sasaran @100%
 Target efficiency %|ប្រសិទ្ធភាពគោលដៅ %|目标效率 %|Hiệu suất mục tiêu %|Target na kahusayan %|Sasaran kecekapan %
-Target/day = operators × minutes × efficiency ÷ total SMV. Takt = available minutes per operator ÷ target. Balance efficiency = total SMV ÷ (stations × heaviest station). Training demo data.|គោលដៅ/ថ្ងៃ = កម្មករ × នាទី × ប្រសិទ្ធភាព ÷ SMV សរុប។ Takt = នាទីដែលមានក្នុងម្នាក់ ÷ គោលដៅ។ ប្រសិទ្ធភាពតុល្យភាព = SMV សរុប ÷ (ស្ថានីយ × ស្ថានីយធ្ងន់បំផុត)។ ទិន្នន័យសាកល្បង។|日目标 = 人数 × 分钟 × 效率 ÷ 总 SMV。节拍 = 每人可用分钟 ÷ 目标。平衡效率 = 总 SMV ÷（工位数 × 最重工位）。培训演示数据。
 Team Performance|សមិទ្ធផលក្រុម|团队绩效|Hiệu suất nhóm|Team Performance|Prestasi Pasukan
 Terry|ក្រណាត់កន្សែង|毛圈布|Vải khăn|Terry|Terry
 This month's cost by department — wages plus allocated overhead (power, rent, depreciation). Sewing centres carry the operators on each line.|ចំណាយខែនេះតាមផ្នែក — ប្រាក់ឈ្នួល បូកចំណាយទូទៅដែលបែងចែក (អគ្គិសនី ជួល រំលោះ)។ មជ្ឈមណ្ឌលដេររាប់បញ្ចូលកម្មករលើខ្សែនីមួយៗ។|本月各部门成本 — 工资加分摊的间接费用（电费、租金、折旧）。缝制中心包含各产线员工。
@@ -878,7 +892,6 @@ Time Study|ការសិក្សាពេលវេលា|工时研究|Nghiên
 Timeline|ខ្សែពេល|时间线|Dòng thời gian|Timeline|Garis masa
 To rent / buy|ត្រូវជួល / ទិញ|需租 / 购|Cần thuê / mua|Uupahan / bibilhin|Perlu sewa / beli
 Today|ថ្ងៃនេះ|今天|Hôm nay|Ngayon|Hari ini
-Today's output hour by hour against the hourly target from Line Balancing (operators × 60 × 85% ÷ SMV).|ទិន្នផលថ្ងៃនេះម៉ោងម្តងៗ ធៀបនឹងគោលដៅប្រចាំម៉ោងពីតុល្យភាពខ្សែ (កម្មករ × 60 × 85% ÷ SMV)។|今日逐小时产出，对比产线平衡的小时目标（人数 × 60 × 85% ÷ SMV）。|Sản lượng hôm nay theo giờ so với mục tiêu giờ từ Cân bằng chuyền (công nhân × 60 × 85% ÷ SMV).
 Top reason|មូលហេតុចម្បង|主要原因|Nguyên nhân chính|Pangunahing dahilan|Sebab utama
 Total|សរុប|合计|Tổng|Kabuuan|Jumlah
 Total SMV|SMV សរុប|总 SMV|Tổng SMV|Kabuuang SMV|Jumlah SMV

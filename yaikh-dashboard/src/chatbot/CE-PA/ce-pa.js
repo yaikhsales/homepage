@@ -42,18 +42,18 @@ export function cePage() {
 /* ---------------- data (the screens' own stores) ---------------- */
 export async function loadCe() {
   const [S, P, M] = await Promise.all([import("../../ce/v2/StdTime"), import("../../ce/v2/Production"), import("../../ce/v2/Machine")]);
-  return { std: S.ceStd(), prod: P.ceProd(), mach: M.ceMachine(), totalSmv: P.ceTotalSmv, balance: P.balance, lineAttendance: M.lineAttendance, wName: M.ceWorkerName };
+  return { std: S.ceStd(), prod: P.ceProd(), mach: M.ceMachine(), totalSmv: P.ceTotalSmv, balance: P.balance, lineTarget: P.lineTarget, lineAttendance: M.lineAttendance, wName: M.ceWorkerName };
 }
 
 /* line balance exactly as the Line Balancing screen computes it */
 export function balanceOf(d, b, operators = 28, minutes = 480, eff = 85) {
   const t = d.totalSmv(b.ops);
-  const target = Math.floor((operators * minutes * (eff / 100)) / t);
   const takt = t / operators;
   const st = d.balance(b.ops, takt);
+  const { day: target, hour, short } = d.lineTarget(st, minutes, eff, operators); // the slowest station sets the target
   const max = Math.max(...st.map((s) => s.load));
   const bottleneck = st.find((s) => s.load === max);
-  return { b, t, target, takt, st, max, bottleneck, bal: (t / (st.length * max)) * 100, over: st.filter((s) => s.load > takt * 1.02), operators, minutes, eff };
+  return { b, t, target, hour, short, takt, st, max, bottleneck, bal: (t / (st.length * max)) * 100, over: st.filter((s) => s.load > takt * 1.02), operators, minutes, eff };
 }
 const balOnScreen = (d, page) => {
   const b = d.prod.breakdowns.find((x) => x.id === page.section) || d.prod.breakdowns[0];
@@ -108,7 +108,7 @@ export const A = {
   },
   balance: (d, page) => {
     const x = balOnScreen(d, page); if (!x) return "No approved breakdown yet.";
-    return `⚖ Line balance ${x.b.style} · ${x.b.garment}: ${x.st.length} stations · balance efficiency ${fmt(x.bal, 1)}% · total SMV ${fmt(x.t, 3)} · takt ${fmt(x.takt, 3)} SMV/station · target ${x.target.toLocaleString()} pcs/day (${fmt(x.target / (x.minutes / 60), 0)}/h) with ${x.operators} operators × ${x.minutes} min × ${x.eff}%.\nHeaviest station S${x.bottleneck.n} at ${fmt((x.max / x.takt) * 100, 0)}% of takt; ${x.over.length} stations over takt.`;
+    return `⚖ Line balance ${x.b.style} · ${x.b.garment}: ${x.st.length} stations · balance efficiency ${fmt(x.bal, 1)}% · total SMV ${fmt(x.t, 3)} · takt ${fmt(x.takt, 3)} SMV/station · target ${x.target.toLocaleString()} pcs/day (${fmt(x.hour, 0)}/h), ${x.short ? `held back by too few operators: ${x.operators} for ${x.st.length} stations` : `set by the slowest station S${x.bottleneck.n}: ${x.minutes} min × ${x.eff}% ÷ ${fmt(x.max, 3)} SMV, ${x.operators} operators`}.\nHeaviest station S${x.bottleneck.n} at ${fmt((x.max / x.takt) * 100, 0)}% of takt; ${x.over.length} stations over takt.`;
   },
   allBalances: (d) => `⚖ Line balance per breakdown (28 operators, 480 min, 85%)\n\n${list(d.prod.breakdowns.map((b) => { const x = balanceOf(d, b); return `• ${b.style} ${b.garment} · ${fmt(x.bal, 1)}% · bottleneck S${x.bottleneck.n} ${x.bottleneck.ops.join("+")} ${fmt((x.max / x.takt) * 100, 0)}% · ${x.target.toLocaleString()} pcs/day`; }))}`,
   repair: (d) => {

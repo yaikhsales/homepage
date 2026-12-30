@@ -137,6 +137,27 @@ export const autoArrange = (l, pool) => {
   const next = { ...l, slots: l.slots.map((s) => (put2[s.no] !== undefined ? { ...s, worker: put2[s.no] } : s)) };
   return readSheet(next).real > readSheet(l).real * 1.001 ? next : l;
 };
+// ---- a plan sent from Line Balancing: { style, garment, bsn, by, qty, ieSam, ops, stations: [{ mc, seqs }] } ----
+/** The plan on a line that already sews this style: same header; machines and people stay where they fit. */
+export const applyPlan = (l, plan) => {
+  const catalog = catalogOf(plan.ops), cat = new Map(catalog.map((o) => [o.no, o])), oldCat = new Map((l.catalog || []).map((o) => [o.no, o.code]));
+  const free = l.slots.filter((s) => s.machine).map((s) => ({ id: s.machine, mc: s.mtype }));
+  const people = l.slots.filter((s) => s.worker).map((s) => ({ id: s.worker, codes: (s.tasks || []).map((n) => oldCat.get(n)) }));
+  const take = (list, ok) => { const i = list.findIndex(ok); return i < 0 ? null : list.splice(i, 1)[0].id; };
+  const slots = Array.from({ length: Math.max(l.slots.length, plan.stations.length) }, (_, i) => {
+    const p = plan.stations[i]; if (!p) return { no: i + 1, machine: null, worker: null, op: null, tasks: [] };
+    const o = cat.get(p.seqs[0]);
+    return { no: i + 1, tasks: [...p.seqs], op: o.code + " " + o.en, mtype: o.mc, machine: take(free, (m) => m.mc === o.mc), worker: take(people, (w) => p.seqs.some((n) => w.codes.includes(cat.get(n).code))) };
+  });
+  slots.forEach((s) => { if (s.tasks.length && !s.worker) s.worker = take(people, () => true); });
+  return { ...l, garment: plan.garment, catalog, slots, half: Math.max(l.half, Math.ceil(slots.length / 2)) };
+};
+/** The plan on a new line: header from the style, machines and people chosen next. */
+export const lineFromPlan = (plan, id) => applyPlan({ id, name: "LINE " + (id + 1), style: plan.style, garment: plan.garment, half: Math.ceil(plan.stations.length / 2), planned: true, catalog: [], slots: [],
+  sheet: { invoice: "TF27-" + String(4101 + id * 7), date: today(), prdDate: "", preBy: plan.by, style: plan.style, buyerStyle: plan.bsn, lastStyle: "", ieSam: Math.round(plan.ieSam * 100) / 100, pcs: plan.qty, remark: "" } }, plan);
+let SENT = null; // the plan on its way from Line Balancing to one line's sheet
+export const sendPlan = (id, plan) => { SENT = { id, plan }; };
+export const sentPlan = (id) => { const p = SENT && SENT.id === id ? SENT.plan : null; if (p) setTimeout(() => { if (SENT && SENT.plan === p) SENT = null; }, 0); return p; };
 /** A new sheet on a new line, with the same operations and station plan as another one; machines and people come later. */
 export const newLine = (from, id, head) => ({ id, name: "LINE " + (id + 1), style: head.style, garment: from.garment, half: from.half, planned: true, catalog: from.catalog.map((o) => ({ ...o })),
   slots: from.slots.map((s) => ({ no: s.no, machine: null, mtype: s.mtype || null, op: s.op || null, worker: null, tasks: [...(s.tasks || [])] })),

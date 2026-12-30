@@ -9,7 +9,7 @@ import { usePaPageContext } from "../../chatbot/page-context";
 import { useTranslation } from "../../translate/TranslationContext";
 import { Sketch } from "../sketches";
 import { h, Shell, Btn, Input, Select, Modal, useToast, useWidth, fmt, today, FACTORY, IE_TEAM } from "./kit";
-import { WORKERS, put, useStore, wName, lineAttendance, readSheet, autoArrange, newLine, mcode, targetPcs, skillPct, gradeOf, opName } from "./machineStore";
+import { WORKERS, put, useStore, wName, lineAttendance, readSheet, autoArrange, newLine, applyPlan, sentPlan, mcode, targetPcs, skillPct, gradeOf, opName } from "./machineStore";
 
 const CE = "/dashboard/ce";
 const GRADE = { A: ["#047857", "#ecfdf5"], B: ["#1d4ed8", "#eff6ff"], C: ["#b45309", "#fffbeb"], D: ["#b91c1c", "#fef2f2"] };
@@ -37,8 +37,9 @@ export const LayoutSheet = ({ li }) => {
   const line = draft && draft.id === saved.id ? draft : saved;
   const editing = line === draft;
   const [sel, setSel] = useState(null), [cut, setCut] = useState(null), [box, setBox] = useState(null), [q, setQ] = useState("");
-  const [view, setView] = useState("sheet"), [focus, setFocus] = useState(null);
-  useEffect(() => { setDraft(null); setHist([]); setSel(null); setCut(null); setFocus(null); }, [saved.id]);
+  const [view, setView] = useState("sheet"), [focus, setFocus] = useState(null), [plan, setPlan] = useState(null);
+  useEffect(() => { setDraft(null); setHist([]); setSel(null); setCut(null); setFocus(null);
+    const p = sentPlan(saved.id); setPlan(p); if (p && !p.made) { setHist([saved]); setDraft(applyPlan(saved, p)); } }, [saved.id]); // eslint-disable-line react-hooks/exhaustive-deps
   usePaPageContext({ page: "Machine Layout", section: line.name });
 
   const R = useMemo(() => readSheet(line), [line]);
@@ -51,8 +52,8 @@ export const LayoutSheet = ({ li }) => {
   const slotsOf = (fn) => change((l) => ({ ...l, slots: l.slots.map(fn) }));
   const head = (k, v) => change((l) => ({ ...l, sheet: { ...l.sheet, [k]: v }, ...(k === "style" ? { style: v } : {}) }));
   const undo = () => { if (!hist.length) return; const prev = hist[hist.length - 1]; setHist(hist.slice(0, -1)); setDraft(prev === saved ? { ...prev } : prev); };
-  const cancel = () => { setDraft(null); setHist([]); setCut(null); };
-  const save = () => { put((x) => ({ ...x, lines: x.lines.map((l) => (l.id === line.id ? { ...line } : l)) })); setDraft(null); setHist([]); setCut(null); toast("Layout saved (demo)"); };
+  const cancel = () => { setDraft(null); setHist([]); setCut(null); setPlan(null); };
+  const save = () => { put((x) => ({ ...x, lines: x.lines.map((l) => (l.id === line.id ? { ...line } : l)) })); setDraft(null); setHist([]); setCut(null); setPlan(null); toast("Layout saved (demo)"); };
   const guard = (fn) => () => (editing && hist.length ? toast("Save or cancel your changes first") : fn());
 
   const dropTask = (s, n) => { const tasks = s.tasks.filter((x) => x !== n); return tasks.length ? { ...s, tasks } : { ...s, tasks: [], op: null, worker: null }; };
@@ -100,6 +101,9 @@ export const LayoutSheet = ({ li }) => {
       h(Tool, { icon: Printer, label: "Print / PDF", onClick: () => setBox("report") }), h(Tool, { icon: Film, label: "Video", onClick: guard(() => navigate(CE + "/operation-video")) }), h(Tool, { icon: Users, label: "Attendance", onClick: guard(() => navigate(CE + "/machine-layout/" + line.id + "/attendance")) }),
       editing && h("span", { className: "ml-auto flex items-center gap-1.5" }, h(Btn, { onClick: undo, disabled: !hist.length }, h(Undo2, { size: 13 }), " Undo"), h(Btn, { onClick: cancel }, "Cancel"), h(Btn, { tone: "green", onClick: save }, "Save"))),
     cut && h("div", { className: "mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[12.5px] text-amber-900" }, h("b", { "data-no-i18n": true }, cut.no + " · " + opName(cut, language)), " ", h("span", null, "is cut. Tap the station that takes it, then Paste row.")),
+    plan && h("div", { className: "mb-3 rounded-lg border border-blue-300 bg-blue-50 px-3 py-2 text-[12.5px] text-blue-900" }, h("b", null, "Plan from Line Balancing"), " · ", h("span", null, R.stations + " stations"),
+      R.rows.some((r) => r.seq === 1 && !r.machine) && [" · ", h("span", { key: "m" }, "Machines to choose: " + R.rows.filter((r) => r.seq === 1 && !r.machine).length)], R.rows.some((r) => r.seq === 1 && !r.worker) && [" · ", h("span", { key: "w" }, "Workers to choose: " + R.rows.filter((r) => r.seq === 1 && !r.worker).length)],
+      h("div", null, plan.made ? "This is a new line. Choose machines in All lines → Assign Line; Auto-arrange workers finds the people." : "Press Save to keep this plan, or Cancel to go back to the old one.")),
     // header: fields + garment
     h("div", { className: "mb-3 rounded-xl border border-gray-200 bg-white p-3" },
       h("div", { className: "grid items-center gap-3", style: { gridTemplateColumns: w >= 1000 ? "minmax(0,1fr) 230px" : w >= 600 ? "minmax(0,1fr) 180px" : "minmax(0,1fr)" } },

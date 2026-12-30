@@ -5,7 +5,7 @@
 // balance (Line Balancing). Seeded, so every visitor sees the same factory. Made-up names and figures.
 import { useMemo, useState } from "react";
 import { h, Shell, Chip, Card, Btn, Input, Select, Table, Modal, useToast, ST_OPS, rnd, fmt, daysAgo, KM } from "./kit";
-import { ceProd, ceTotalSmv, balance } from "./Production";
+import { ceProd, ceTotalSmv, balance, lineTarget } from "./Production";
 import { ceMachine, ceWorkerName } from "./Machine";
 import { usePaPageContext } from "../../chatbot/page-context";
 import { Sketch } from "../sketches";
@@ -93,7 +93,7 @@ export const GarmentAnalysisV2 = () => {
   // the line build: the style's line (else a 28-operator line) balanced at takt = total SMV ÷ operators
   const line = lines.find((l) => l.style === st.fsn), opers = line ? line.opers : 28, eff = EFF_T / 100;
   const takt = t / opers, stations = balance(ops, takt), loads = stations.map((s) => s.load).sort((a, b) => b - a), heavy = loads[0];
-  const bal = (t / (stations.length * heavy)) * 100, outH = (60 / heavy) * eff, perDay = Math.floor((opers * MIN_DAY * eff) / t);
+  const bal = (t / (stations.length * heavy)) * 100, outH = (60 / heavy) * eff, perDay = lineTarget(stations, MIN_DAY, EFF_T, opers).day;
   const hs = stations.find((s) => s.load === heavy), fixH = (60 / Math.max(loads[1] || 0, heavy / 2)) * eff;
   const grade = gradeOps(ops), gc = ["A", "B", "C", "D"].map((g) => [g, ops.filter((o) => grade.get(o) === g).length]);
   const top = [...stations].sort((a, b) => b.load - a.load).slice(0, 5);
@@ -321,7 +321,7 @@ export const ProductivityV2 = () => {
   const l = w.lines[+li];
   const tot = (k) => w.lines.reduce((a, x) => a + x[k], 0);
   return h(Shell, { km: "ផលិតភាព កាត់ ដេរ វេចខ្ចប់", title: "Cut, Sew, Pack productivity" },
-    h(Head, { km: "ផលិតផលប្រចាំម៉ោង តាមខ្សែ", title: "Cut, Sew, Pack productivity", sub: "Today's output hour by hour against the hourly target from Line Balancing (operators × 60 × 85% ÷ SMV).", right: h(Select, { value: li, onChange: setLi, options: w.lines.map((x, i) => ({ value: String(i), label: x.name + " · " + x.style })) }) }),
+    h(Head, { km: "ផលិតផលប្រចាំម៉ោង តាមខ្សែ", title: "Cut, Sew, Pack productivity", sub: "Today's output hour by hour against the full-line target (operators × 60 × 85% ÷ SMV).", right: h(Select, { value: li, onChange: setLi, options: w.lines.map((x, i) => ({ value: String(i), label: x.name + " · " + x.style })) }) }),
     h(Kpis, { items: [["Cut today", tot("cut").toLocaleString(), null, "pcs"], ["Sewn today", tot("out").toLocaleString(), "blue", "of " + tot("target").toLocaleString() + " target"], ["Packed today", tot("pack").toLocaleString(), null, "pcs"], ["Factory efficiency", fmt(w.lines.reduce((a, x) => a + x.out * x.smv, 0) / w.lines.reduce((a, x) => a + x.opers * MIN_DAY, 0) * 100, 1) + "%", "green"]] }),
     h(Card, { title: l.name + " · " + l.style + " " + l.garment + " — hourly output", sub: l.opers + " operators · SMV " + fmt(l.smv, 3) + " · target " + Math.round(l.target / 8) + " pcs/h (red line)" },
       h(Bars, { bars: l.hourly.map((v, i) => ({ label: HOURS[i], v, tone: v >= l.target / 8 ? "#059669" : v >= l.target / 8 * 0.9 ? "#f59e0b" : "#ef4444" })), line: l.target / 8 })),
