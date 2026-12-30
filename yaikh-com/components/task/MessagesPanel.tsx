@@ -16,7 +16,7 @@ type Row = {
 };
 type Data = {
   locked: boolean;
-  channels: Record<Channel, { missing: string[] }>;
+  channels: Record<Channel, { missing: string[]; ready: boolean }>;
   settings?: { on: boolean; delayMinutes: number };
   messages?: Row[];
 };
@@ -39,6 +39,14 @@ const WHY: Record<string, string> = {
 };
 const why = (e?: string) => (!e ? "" : WHY[e] || (e.startsWith("paused_until") ? "paused by Telegram's limit" : e.startsWith("flood_wait") ? "Telegram asked us to wait" : e));
 const at = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Phnom_Penh" });
+/** What the Microsoft sign-in came back with (?email=…). */
+const SIGN_IN: Record<string, string> = {
+  connected: "ecom@yaikh.com is signed in. Send a test to ourselves to check it.",
+  wrong_account: "That was another account. Please sign in as ecom@yaikh.com.",
+  refused: "Microsoft did not allow the sign-in. Your Microsoft 365 admin may have to approve the app first.",
+  expired: "The sign-in took too long. Please try again.",
+  signed_out: "You were signed out of this page meanwhile. Please try again.",
+};
 const btn = "rounded border border-gray-300 bg-white px-3 py-1.5 text-[12px] font-semibold text-yai-navy hover:border-yai-orange disabled:opacity-50";
 
 function Bubble({ text }: { text: string }) {
@@ -53,7 +61,7 @@ export function MessagesPanel() {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(() => SIGN_IN[new URLSearchParams(window.location.search).get("email") || ""] || "");
   const [open, setOpen] = useState("");
   const [show, setShow] = useState<Status | "all">("all");
 
@@ -94,7 +102,7 @@ export function MessagesPanel() {
   const all = data.messages || [];
   /* Same rules as runOutbox(): what is not connected, switched off or a day late does not go out by itself. */
   const waiting = (m: Row) =>
-    data.channels[m.channel].missing.length ? `waits until ${m.channel === "telegram" ? "Telegram" : "email"} is connected`
+    !data.channels[m.channel].ready ? `waits until ${m.channel === "telegram" ? "Telegram" : "email"} is connected`
       : !m.byHand && (!settings?.on || Date.now() - Date.parse(m.dueAt) > 86400e3) ? "waits for you"
       : Date.parse(m.dueAt) <= Date.now() ? "next in line" : `goes out ${at(m.dueAt)}`;
   const rows = show === "all" ? all : all.filter((m) => m.status === show);
@@ -115,7 +123,7 @@ export function MessagesPanel() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         {CHANNELS.map(([c, label, from]) => {
-          const missing = data.channels[c].missing;
+          const { missing, ready } = data.channels[c];
           return (
             <div key={c} className="rounded-md border border-gray-200 bg-white p-3">
               <div className="flex items-center justify-between gap-2">
@@ -123,12 +131,18 @@ export function MessagesPanel() {
                   <div className="text-[14px] font-bold text-yai-navy">{label}</div>
                   <div className="text-[12px] text-gray-500">{from}</div>
                 </div>
-                <span className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${missing.length ? "bg-gray-100 text-gray-600" : "bg-green-100 text-green-800"}`}>
-                  {missing.length ? "Not connected" : "Connected"}
+                <span className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${ready ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-600"}`}>
+                  {ready ? "Connected" : "Not connected"}
                 </span>
               </div>
               {missing.length > 0 && <p className="mt-2 break-words text-[12px] text-gray-500">Missing in Railway: {missing.join(", ")}</p>}
-              {!data.locked && missing.length === 0 && (
+              {c === "email" && !ready && !missing.length && !data.locked && (
+                <>
+                  <a href="/api/messages/microsoft" className="mt-2 inline-block rounded bg-yai-navy px-3 py-1.5 text-[13px] font-semibold text-white hover:opacity-90">Sign in as ecom@yaikh.com</a>
+                  <p className="mt-2 text-[12px] text-gray-500">Once. The password is typed on Microsoft’s page, this site never sees it.</p>
+                </>
+              )}
+              {!data.locked && ready && (
                 <button type="button" className={`${btn} mt-2`} disabled={!!busy} onClick={() => act(`sample-${c}`, { action: "sample", channel: c }, "Test sent to ourselves.")}>
                   {busy === `sample-${c}` ? "Sending…" : "Send a test to ourselves"}
                 </button>
@@ -195,7 +209,7 @@ export function MessagesPanel() {
                   <span className="ml-auto flex gap-2">
                     <button type="button" className={btn} aria-expanded={open === m.id} onClick={() => setOpen(open === m.id ? "" : m.id)}>{open === m.id ? "Hide" : "Read"}</button>
                     {m.status === "waiting" && <button type="button" className={btn} disabled={!!busy} onClick={() => act(m.id, { action: "stop", id: m.id }, "Stopped.")}>Stop</button>}
-                    {["waiting", "failed", "stopped"].includes(m.status) && data.channels[m.channel].missing.length === 0 && (
+                    {["waiting", "failed", "stopped"].includes(m.status) && data.channels[m.channel].ready && (
                       <button type="button" className={btn} disabled={!!busy} onClick={() => act(m.id, { action: "send", id: m.id }, "On its way, within a minute or two.")}>Send now</button>
                     )}
                   </span>

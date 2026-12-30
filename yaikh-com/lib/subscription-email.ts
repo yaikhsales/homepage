@@ -1,4 +1,5 @@
 import "server-only";
+import { ecomToken } from "@/lib/ecom-account";
 
 export class IntegrationUnavailableError extends Error {}
 
@@ -142,10 +143,11 @@ type EcomMail = {
   replyTo?: string;
 };
 
-/** Any other mail from the ecom mailbox (event confirmations, …). */
+/** Any other mail from the ecom mailbox (event confirmations, …), once someone signed it in: lib/ecom-account.ts. */
 export async function sendEcomMail(input: EcomMail) {
   const config = getMicrosoftGraphConfig();
-  const accessToken = await getMicrosoftGraphAccessToken(config);
+  const accessToken = await ecomToken();
+  if (!accessToken) throw new IntegrationUnavailableError("Nobody is signed in as the ecom mailbox (/task, Messages).");
   const response = await graphFetch(
     `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(config.sender)}/sendMail`,
     {
