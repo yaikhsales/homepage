@@ -12,6 +12,7 @@ import { MachinePlanView, resetPlan } from "./YtmMachinePlan";
 import { Plus, ArrowRight } from "lucide-react";
 import { useYtm, act, getYtm, moveMachine, openRepairs, pmState, slotsOf, ME, today0 } from "./ytmStore";
 import { SUB, MECHANICS, REPORTERS, SUPPLIERS, BUILDINGS, blocksOf, dayKey } from "./ytmSeed";
+import { openShop, registerParts } from "./ytmShop";
 import { Icon } from "./ytmIcons";
 import { Page, Card, Mono, Btn, Field, Input, Sel, Modal, Kv, DataTable, useToast, BASE, fmtT, fmtD, KM } from "./ytmUi";
 
@@ -32,6 +33,7 @@ export const PARTS = [
   ["SP-011", "Thread take-up lever", "SG", 5, "pc", 12], ["SP-012", "Servo motor control box", "SG", 2, "pc", 95],
   ["SP-013", "V-belt M-type", "CG", 15, "pc", 2.8], ["SP-014", "Oil seal kit", "SG", 3, "set", 5.5],
   ["SP-015", "Sewing machine oil 1L", "ALL", 24, "btl", 4], ["SP-016", "Cutter blade 8\" (straight knife)", "CG", 7, "pc", 11],
+  ["SP-017", "Looper — coverstitch", "SG", 3, "pc", 19],
 ];
 export const needleRows = () => NEEDLES.map(([code, name, use, qty]) => ({ code, name, use, qty, min: ITEM[code].min, max: ITEM[code].max }));
 export const partRows = () => PARTS.map(([code, name, fits, qty, unit, price]) => ({ code, name, fits, bin: "", qty, min: ITEM[code].min, max: ITEM[code].max, unit, price }));
@@ -153,13 +155,14 @@ export const mmOf = (s) => {
     s.mm.idle23 = true;
   }
   if (!s.mm.wh) openStock(s);
+  registerParts(s.mm); if (!s.mm.shop) openShop(bookOf(s));
   return s.mm;
 };
 const bookOf = (s) => ({ mm: s.mm, needles: s.needles, repairs: s.repairs, machines: s.machines });
 /** Fresh stock, register and purchase requests for this visitor (also used by "Reset these 3 pages"). */
 function openStock(s) {
   const f = seedMM(s); const plan = (s.mm.prs || []).filter((p) => p.items.some((i) => String(i.code).startsWith("M-"))); // machine buy / rent requests stay
-  Object.assign(s.mm, { needleStock: f.needleStock, spares: f.spares, issues: f.issues, spareOut: f.spareOut, prs: plan });
+  Object.assign(s.mm, { needleStock: f.needleStock, spares: f.spares, issues: f.issues, spareOut: f.spareOut, prs: plan, shop: null });
   s.needles = s.needles.filter((n) => !n.issue);
   openBook(s.mm, bookOf(s), today0(), { sup: SUPPLIERS.map((x) => x.name), mech: MECH[0].name });
 }

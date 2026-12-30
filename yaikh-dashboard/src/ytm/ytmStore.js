@@ -5,7 +5,7 @@ import { useEffect, useReducer } from "react";
 import { buildSeed, dayKey, SUB, PROB, BUILDING, MECHANICS, REPORTERS, DEMO_USER, lineBuilding, isBinBlock, STATIONS, st } from "./ytmSeed";
 
 const KEY = "ytm-demo-state";
-const VER = 6; // 6: every sewing station filled (34 per line)
+const VER = 7; // 6: every sewing station filled (34 per line) · 7: line setup and two tickets waiting for a part
 let state = null;
 const subs = new Set();
 
@@ -24,7 +24,7 @@ function keepAlive(s) {
   s.repairs.forEach((r, i) => {
     if (r.status === "Completed") return;
     const age = now - r.reportedAt;
-    if (age > 3 * 3600000) { const shift = age - (4 + (i % 9)) * 60000; r.reportedAt += shift; if (r.arrivedAt) r.arrivedAt += shift; }
+    if (age > 3 * 3600000) { const shift = age - (4 + (i % 9)) * 60000; r.reportedAt += shift; if (r.arrivedAt) r.arrivedAt += shift; ((s.mm && s.mm.wh && s.mm.wh.reqs) || []).forEach((q) => { if (q.ticket === r.id) q.at += shift; }); }
   });
   return s;
 }
@@ -143,6 +143,7 @@ export function completeRepair(id, f, opts = {}) {
     Object.assign(r, { solutions: sols, solution: sols.join(", "), mc: f.mc, oil: f.oil, motor: f.motor, eff: Number(f.eff) || 95, remark: f.remark || "", completedAt: at, completedBy: r.mechanic || ME.name, status: "Completed", waitingPart: null });
     if (!r.arrivedAt) r.arrivedAt = at;
     if (m) m.state = "Normal";
+    ((s.mm && s.mm.wh && s.mm.wh.reqs) || []).forEach((q) => { if (q.ticket === id && ["Requested", "Waiting Spare Part", "Prepared"].includes(q.status)) q.status = "Cancelled"; }); // the machine runs: the part is no longer needed
     if (probsOf(r).includes("SM4")) s.needles.unshift({ id: stamp("BN"), machine: r.machine, line: r.line, station: r.station, at: r.reportedAt, pieces: "All pieces found", reporter: r.reporter, mechanic: r.mechanic, qc: REPORTERS[0].name });
   });
 }

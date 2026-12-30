@@ -13,7 +13,7 @@ import { mmOf, runStock, newKey } from "./YtmMachineMgmt";
 export const PILL = {
   OK: "bg-emerald-100 text-emerald-700", Hold: "bg-red-100 text-red-700", Low: "bg-red-100 text-red-700", "In stock": "bg-emerald-100 text-emerald-700", Over: "bg-sky-100 text-sky-700", "Out of stock": "bg-red-600 text-white", "Empty bin": "bg-slate-100 text-slate-500",
   "PR Raised": "bg-amber-100 text-amber-800", Approved: "bg-blue-100 text-blue-700", "PO Issued": "bg-violet-100 text-violet-700", "Partly received": "bg-violet-100 text-violet-700", Received: "bg-emerald-100 text-emerald-700", Rejected: "bg-slate-200 text-slate-600", Returned: "bg-orange-100 text-orange-800", Cancelled: "bg-slate-200 text-slate-600",
-  Requested: "bg-amber-100 text-amber-800", Issued: "bg-emerald-100 text-emerald-700", "Waiting Spare Part": "bg-red-100 text-red-700", Issue: "bg-orange-100 text-orange-800", Receive: "bg-emerald-100 text-emerald-700", Transfer: "bg-blue-100 text-blue-700",
+  Requested: "bg-amber-100 text-amber-800", Prepared: "bg-violet-100 text-violet-700", Issued: "bg-emerald-100 text-emerald-700", "Waiting Spare Part": "bg-red-100 text-red-700", Issue: "bg-orange-100 text-orange-800", Receive: "bg-emerald-100 text-emerald-700", Transfer: "bg-blue-100 text-blue-700",
 };
 export const Pill = ({ v }) => <span className={"inline-block rounded-md px-2 py-0.5 text-[11.5px] font-semibold whitespace-nowrap " + (PILL[v] || "bg-slate-100 text-slate-700")}>{v}</span>;
 export const Tabs = ({ tabs, at, set }) => <div className="flex flex-wrap gap-1.5 mb-3">{tabs.map(([k, label, n]) => <button key={k} onClick={() => set(k)} className={"rounded-full px-3.5 py-1.5 text-[13px] font-semibold border " + (at === k ? "bg-[#2469df] border-[#2469df] text-white" : "bg-white border-slate-300 text-slate-700 hover:border-[#2469df]")}>{label}{n !== undefined && <span className={"ml-1.5 rounded-full px-1.5 text-[11px] " + (at === k ? "bg-white/25" : "bg-slate-100")}>{n}</span>}</button>)}</div>;
@@ -31,9 +31,10 @@ const PIC = {
   knife: <><path d="M12 38 31 7l7 5-17 28z" fill="#cbd5e1" /><path d="m12 38 19-31 2 1.5-16 32z" fill="#94a3b8" /></>,
   spring: <path d="M12 12c20-6 24 4 4 6s-6 10 10 6 14 8-4 8-6 8 14 5" fill="none" stroke="#94a3b8" strokeWidth="3.5" strokeLinecap="round" />,
   box: <><rect x="8" y="10" width="32" height="28" rx="3" fill="#cbd5e1" /><rect x="13" y="15" width="14" height="9" fill="#60a5fa" /><circle cx="34" cy="19" r="2.5" fill="#22c55e" /></>,
+  looper: <><path d="M9 39h13l3-9c1-6 6-11 14-13l3-5c-12-1-22 5-24 15l-2 5H9z" fill="#94a3b8" /><path d="M12 36h9l3-8c2-7 7-11 14-13" fill="none" stroke="#e2e8f0" strokeWidth="2" /><circle cx="15" cy="36" r="1.8" fill="#fff" /></>,
   oil: <><path d="M17 16h14l3 6v18H14V22z" fill="#fbbf24" /><path d="M20 7h8v9h-8z" fill="#94a3b8" /></>,
 };
-export const ItemPic = ({ code, size = 40 }) => <svg viewBox="0 0 48 48" width={size} height={size} className="shrink-0" aria-hidden="true"><rect width="48" height="48" rx="9" fill="#eef3fb" /><g stroke="#475569" strokeWidth=".8">{PIC[(ITEM[code] || {}).pic] || PIC.box}</g></svg>;
+export const ItemPic = ({ code, size = 40, pic }) => ((ITEM[code] || {}).photo ? <img src={ITEM[code].photo} alt="" width={size} height={size} className="shrink-0 rounded-lg object-cover" style={{ width: size, height: size }} /> : <svg viewBox="0 0 48 48" width={size} height={size} className="shrink-0" aria-hidden="true"><rect width="48" height="48" rx="9" fill="#eef3fb" /><g stroke="#475569" strokeWidth=".8">{PIC[(ITEM[code] || {}).pic || pic] || PIC.box}</g></svg>);
 
 const LOOK = { normal: ["#ecfdf5", "#10b981", "#047857"], low: ["#fffbeb", "#f59e0b", "#b45309"], out: ["#fef2f2", "#ef4444", "#b91c1c"], empty: ["#f8fafc", "#cbd5e1", "#64748b"] };
 const RACK_KM = { N: "ម្ជុល", S: "គ្រឿងបន្លាស់" };

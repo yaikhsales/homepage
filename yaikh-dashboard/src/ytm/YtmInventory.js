@@ -10,7 +10,7 @@ import { SUBTYPES, REPORTERS, SUPPLIERS, BUILDINGS, blocksOf } from "./ytmSeed";
 import { PRICE } from "./ytmSuggest";
 import { Page, Mono, Btn, Field, Input, Sel, Modal, Kv, Stat, DataTable, useToast, MachineScan, BASE, fmtT } from "./ytmUi";
 import { mmOf, runStock, resetStock, newKey } from "./YtmMachineMgmt";
-import { ERR, OLD, PEOPLE, ROLE_NAME, CLOSED, NEEDLE_PRICE, itemOf, bin, binsOf, onHand, isNeedle, need, shortages, left, needlesFor, partsFor, issueNeedle, issueAfterHold, signHold, requestPart, issuePart, dropRequest, raisePr, decidePr, resubmitPr, issuePo, cancelPo, trail } from "./ytmStock";
+import { REQ_OPEN, ERR, OLD, PEOPLE, ROLE_NAME, CLOSED, NEEDLE_PRICE, itemOf, bin, binsOf, onHand, isNeedle, need, shortages, left, needlesFor, partsFor, issueNeedle, issueAfterHold, signHold, requestPart, issuePart, dropRequest, raisePr, decidePr, resubmitPr, issuePo, cancelPo, trail } from "./ytmStock";
 import { Pill, Tabs, Err, ItemPic, BinLayout, ScanPhone, prState } from "./ytmStockUi";
 const StockDemo = lazy(() => import("./demo/StockDemo"));
 
@@ -124,7 +124,7 @@ function ShortBar({ mm, cat }) {
 export function SpareParts() {
   const s = useYtm(); const mm = mmOf(s); const [toast, toastNode] = useToast(); const bar = useStockBar("parts");
   const [tab, setTab] = useState("stock"); const [f, setF] = useState(null); const [err, setErr] = useState("");
-  const open = s.repairs.filter((r) => r.status !== "Completed"); const low = mm.spares.filter((p) => p.qty < p.min); const reqs = mm.wh.reqs; const waiting = reqs.filter((r) => ["Requested", "Waiting Spare Part"].includes(r.status));
+  const open = s.repairs.filter((r) => r.status !== "Completed"); const low = mm.spares.filter((p) => p.qty < p.min); const reqs = mm.wh.reqs; const waiting = reqs.filter((r) => REQ_OPEN.includes(r.status));
   const machOf = (id) => { const r = s.repairs.find((x) => x.id === id); return r && s.machines.find((m) => m.no === r.machine); }; const parts = f ? partsFor(mm, machOf(f.ticket)) : [];
   const begin = (ask, o = {}) => { setErr(""); const t = o.ticket || (open.find((r) => { const m = machOf(r.id); return m && m.sub.startsWith("SGLS"); }) || open[0] || {}).id || ""; const ps = partsFor(mm, machOf(t)); const code = o.code || (ps.find((p) => p.code === "SP-005") || ps[0] || {}).code || ""; setF({ key: newKey(), ask, ticket: t, code, qty: o.qty || 1, from: firstBin(mm, code), req: o.req || "" }); };
   const upd = (o) => { setErr(""); setF((x) => { const y = { ...x, ...o }; if (o.ticket !== undefined) { const ps = partsFor(mm, machOf(o.ticket)); if (!ps.some((p) => p.code === y.code)) y.code = (ps[0] || {}).code || ""; } y.from = o.from || (y.code === x.code ? x.from : firstBin(mm, y.code)); return y; }); };
@@ -204,7 +204,7 @@ export function Purchase() {
         : <DataTable name="purchase-requests" rows={rows} onRow={(p) => setSel(p.id)} cols={[
           { key: "id", label: "PR No", render: (r) => <Mono v={r.id} /> }, { key: "at", label: "Date", value: (r) => fmtT(r.at) }, { key: "kind", label: "Kind" },
           { key: "items", label: "Items", value: (r) => r.items.map((i) => `${i.qty} × ${i.name}`).join(", "), render: (r) => r.items.map((i, k) => <span key={k}>{k ? ", " : ""}{i.qty} × <span>{i.name}</span></span>) }, { key: "supplier", label: "Supplier", value: (r) => r.supplier || "—" },
-          { key: "amt", label: "Amount", value: (r) => usd(sum(r.items)) }, { key: "po", label: "PO No", value: (r) => r.po || "—" }, { key: "by", label: "Raised by" },
+          { key: "amt", label: "Amount", value: (r) => (sum(r.items) ? usd(sum(r.items)) : "—") }, { key: "po", label: "PO No", value: (r) => r.po || "—" }, { key: "by", label: "Raised by" },
           { key: "status", label: "Status", value: prState, render: (r) => <Pill v={prState(r)} /> }]} />}
     {bar.foot}
     {cur && <PrWindow key={cur.id + cur.status} p={cur} onClose={() => setSel(null)} toast={toast} onReceive={(i) => { setSel(null); bar.openPhone("Receive", { po: cur.po, item: i.code }); }} />}
@@ -234,7 +234,7 @@ function PrWindow({ p, onClose, onReceive, toast }) {
     <div className="flex items-center gap-1 mb-3 flex-wrap">{PFLOW.map((k, i) => <React.Fragment key={k}><span className={"rounded-full px-2.5 py-1 text-[12px] font-semibold " + (at >= i ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500")}>{i + 1}. {k}</span>{i < 3 && <ArrowRight size={13} className="text-slate-400" />}</React.Fragment>)}{at < 0 && <Pill v={p.status} />}</div>
     {act && <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[12.5px]"><span className="text-slate-500">You are acting as</span>{ROLES.map((r) => <button key={r} onClick={() => { setRole(r); setErr(""); }} aria-pressed={role === r} className={"rounded-full border px-2.5 py-1 font-semibold " + (role === r ? "border-[#2469df] bg-[#2469df] text-white" : "border-slate-300 bg-white text-slate-600")}>{ROLE_NAME[r]}</button>)}</div>}
     <div className="mb-2"><Err e={err} /></div>
-    <Kv rows={[["Kind", p.kind], ["Raised by", p.by + " · " + fmtT(p.at)], p.reason && ["Reason", p.reason], p.required && ["Needed by", p.required], p.ticket && ["Repair ticket", <Mono key="t" v={p.ticket} />], ["Supplier", p.supplier || "—"], ["PO No", p.po || "—"], p.eta && ["Expected", p.eta], ["Amount", usd(sum(p.items))]]} />
+    <Kv rows={[["Kind", p.kind], ["Raised by", p.by + " · " + fmtT(p.at)], p.reason && ["Reason", p.reason], p.required && ["Needed by", p.required], p.ticket && ["Repair ticket", <Mono key="t" v={p.ticket} />], ["Supplier", p.supplier || "—"], ["PO No", p.po || "—"], p.eta && ["Expected", p.eta], ["Amount", sum(p.items) ? usd(sum(p.items)) : "—"]]} />
     {p.status === "Approved" && <div className="mt-3 grid grid-cols-1 gap-3 rounded-xl border border-[#cfe0fb] bg-[#f5f9ff] p-3 sm:grid-cols-2"><Field label="Supplier"><Sel value={f.supplier} onChange={(v) => setF({ ...f, supplier: v })} options={SUPPLIERS.map((x) => x.name)} /></Field><Field label="Delivery date"><Input type="date" value={f.eta} onChange={(e) => setF({ ...f, eta: e.target.value })} /></Field></div>}
     {p.status === "PR Raised" && <div className="mt-3"><Field label="Note from the manager"><Input value={note} onChange={(e) => setNote(e.target.value)} /></Field></div>}{p.note && <div className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-[12.5px]"><b>Note from the manager</b> · <span data-no-i18n>{p.note}</span></div>}
     <div className="overflow-x-auto"><table className="w-full mt-3 text-[13px]"><thead><tr className="text-left text-slate-500 border-b"><th className="py-1">Item</th><th className="text-right">Ordered</th><th className="text-right">Accepted</th><th className="text-right">Rejected</th><th className="text-right">Still to come</th><th className="text-right">Price</th><th /></tr></thead>
