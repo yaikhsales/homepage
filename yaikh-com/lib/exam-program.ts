@@ -13,7 +13,7 @@ export const asPath = (v: unknown) => PATHS.find((p) => p === v || p === `${v} F
 
 export const PARTNER_EMAIL_USD = 12;
 export const TRAINING_USD: Record<Track, number> = { cambodia: 0, international: 120 }; // a year
-export const EXAM_FEE_USD = 125; // Architect Foundations list price, paid to Pearson, never to us
+export const EXAM_FEE_USD = 125; // Architect Foundations list price, never paid to us. Charged by Pearson for Anthropic; the pages say only Anthropic (Gamini, 2026-12-30)
 export const EXAM_FEE_PAID_USD = 132; // what Gamini really paid at Pearson (2026-12-30)
 
 /** The short vertical film on each card, e.g. "/assets/claude-exam/khmer.mp4" with its first picture beside it as .jpg.
@@ -21,12 +21,11 @@ export const EXAM_FEE_PAID_USD = 132; // what Gamini really paid at Pearson (202
 export const TRACK_VIDEO: Partial<Record<Track, string>> = { cambodia: "/assets/claude-exam/khmer.mp4", international: "/assets/claude-exam/international.mp4" };
 
 /** Changes whenever the rules a student ticks change; stored with their agreement. */
-export const RULES_VERSION = "2026-12-30";
+export const RULES_VERSION = "2026-12-30b";
 
 export const EXAM_GUIDE = "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf";
 /** Where a student with a yaikh.com email registers; it goes on to Pearson for the payment. Needs a sign-in. */
 export const PARTNER_ACADEMY = "https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification";
-export const PEARSON = "https://www.pearsonvue.com/us/en/anthropic.html";
 
 export const STATUSES = ["started", "new", "contacted", "accepted", "declined"] as const;
 export type Status = (typeof STATUSES)[number];

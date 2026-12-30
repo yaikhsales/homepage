@@ -134,7 +134,7 @@ export const PAGES: Record<string, string[]> = {
   "ex.costYear": ["Training, per year", "វគ្គបណ្តុះបណ្តាល ក្នុងមួយឆ្នាំ", "培训，每年", "研修（年間）", "교육 (연간)", "প্রশিক্ষণ, প্রতি বছর", "प्रशिक्षण, प्रति वर्ष"],
   "ex.costFree": ["Training", "វគ្គបណ្តុះបណ្តាល", "培训", "研修", "교육", "প্রশিক্ষণ", "प्रशिक्षण"],
   "ex.costMail": ["yaikh.com email", "អ៊ីមែល yaikh.com", "yaikh.com 邮箱", "yaikh.com メール", "yaikh.com 이메일", "yaikh.com ইমেইল", "yaikh.com ईमेल"],
-  "ex.costExam": ["Exam fee, paid to Pearson", "ថ្លៃប្រឡង បង់ជូន Pearson", "考试费，付给 Pearson", "受験料（Pearson に支払い）", "시험 응시료 (Pearson에 납부)", "পরীক্ষার ফি, Pearson-কে দিতে হয়", "परीक्षा शुल्क, Pearson को देय"],
+  "ex.costExam": ["Exam fee, paid to Anthropic", "ថ្លៃប្រឡង បង់ទៅ Anthropic", "考试费，付给 Anthropic", "受験料（Anthropic に支払い）", "시험 응시료 (Anthropic에 납부)", "পরীক্ষার ফি, Anthropic-কে দিতে হয়", "परीक्षा शुल्क, Anthropic को देय"],
   "ex.see": ["See the plan and enrol", "មើលផែនការ និងចុះឈ្មោះ", "查看计划并报名", "プランを見て申し込む", "계획 보기 및 등록", "পরিকল্পনা দেখুন ও ভর্তি হোন", "योजना देखें और नामांकन करें"],
   "ex.my": ["Already enrolled? Sign in", "បានចុះឈ្មោះហើយ? ចូលគណនី", "已报名？请登录", "申し込み済みの方はログイン", "이미 등록하셨나요? 로그인", "আগেই ভর্তি হয়েছেন? সাইন ইন করুন", "पहले से नामांकित? साइन इन करें"],
   "ex.foundation": ["Foundation", "កម្រិតមូលដ្ឋាន", "基础", "基礎", "기초", "প্রাথমিক", "आधारभूत"],

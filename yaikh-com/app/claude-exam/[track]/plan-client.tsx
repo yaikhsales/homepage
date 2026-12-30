@@ -1,6 +1,6 @@
 "use client";
 
-import { EXAM_FEE_USD, EXAM_GUIDE, PARTNER_EMAIL_USD, PEARSON, TRAINING_USD, type Track } from "@/lib/exam-program";
+import { EXAM_FEE_USD, EXAM_GUIDE, PARTNER_EMAIL_USD, TRAINING_USD, type Track } from "@/lib/exam-program";
 import { COURSE_MINUTES, COURSES, OURS } from "@/lib/exam-training";
 import { BUTTON, CARD, Lines, Logos, Page, useCopy } from "../ui";
 import EnrolForm from "./enrol-form";
@@ -76,7 +76,7 @@ export default function PlanClient({ track }: { track: Track }) {
             <p className="mt-6 text-[17px]"><Lines of={say("f.level")} /></p>
             <p className="mt-3 text-[17px]"><Lines of={say("f.rules")} /></p>
             <p className="mt-4 border-t border-white/15 pt-4 text-[15px] leading-relaxed text-white/80">
-              {line("f.src")}: <a href={EXAM_GUIDE} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">{line("f.guide")}</a>, <a href={PEARSON} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Pearson</a>
+              {line("f.src")}: <a href={EXAM_GUIDE} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">{line("f.guide")}</a>
             </p>
           </section>
         </div>
