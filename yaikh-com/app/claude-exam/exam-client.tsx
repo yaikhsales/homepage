@@ -1,9 +1,10 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "next/link";
-import { ArrowRight, Award, Globe2, Layers, Lightbulb } from "lucide-react";
+import { ArrowRight, Award, Layers, Lightbulb, MapPin } from "lucide-react";
 import { CLAUDE_EXAMS as EXAMS } from "@/lib/claude-exams";
-import { TRACK_VIDEO, TRAINING_USD, type Track } from "@/lib/exam-program";
+import { EXAM_FEE_PAID_USD, EXAM_FEE_USD, PARTNER_EMAIL_USD, TRACK_VIDEO, TRAINING_USD, type Track } from "@/lib/exam-program";
 import { useLang } from "../i18n";
 import { PAGES } from "../i18n-pages";
 import { CARD, Lines, Logos, Page, type Line } from "./ui";
@@ -27,14 +28,20 @@ export default function ExamClient() {
   const { t, picked } = useLang();
   const lines = useLines();
   const line = (k: string) => lines(k).map((l) => l.text).join(" · ");
-  const tracks: { track: Track; title: string; price: Line[]; icon: React.ReactNode }[] = [
+  const costs = (track: Track): [React.ReactNode, string][] => [
+    TRAINING_USD[track] ? [`US$${TRAINING_USD[track]}`, "ex.costYear"] : [<Lines key="free" of={lines("ex.zero")} rest="" />, "ex.costFree"],
+    [`+ US$${PARTNER_EMAIL_USD}`, "ex.costMail"],
+    [`+ US$${EXAM_FEE_USD}–${EXAM_FEE_PAID_USD}`, "ex.costExam"],
+  ];
+  const tracks: { track: Track; title: string; icon: React.ReactNode }[] = [
     // eslint-disable-next-line @next/next/no-img-element
-    { track: "cambodia", title: "ex.free", price: lines("ex.zero"), icon: <img src="/images/flag-cambodia.png" alt="" className="h-12 w-auto rounded-lg shadow" /> },
-    { track: "international", title: "ex.intl", price: lines("ex.year", TRAINING_USD.international), icon: <Globe2 size={48} strokeWidth={1.5} aria-hidden="true" className="text-yai-amber" /> },
+    { track: "cambodia", title: "ex.free", icon: <img src="/images/flag-cambodia.png" alt="" className="h-16 w-auto rounded-lg shadow" /> },
+    // eslint-disable-next-line @next/next/no-img-element
+    { track: "international", title: "ex.intl", icon: <img src="/images/globe-3d.webp" alt="" width={88} height={88} className="h-[88px] w-[88px]" /> },
   ];
   return (
     <Page back={{ href: "/", text: line("back.home") }}>
-      <header className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
+      <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-7">
         <Logos />
         <div>
           <h1>
@@ -51,10 +58,18 @@ export default function ExamClient() {
             {TRACK_VIDEO[c.track] && (
               <video controls playsInline preload="none" src={TRACK_VIDEO[c.track]} poster={TRACK_VIDEO[c.track]!.replace(/\.mp4$/, ".jpg")} aria-label={line(c.title)} className="relative z-10 mx-auto mb-7 aspect-[9/16] w-full max-w-[290px] rounded-2xl bg-black object-cover" />
             )}
-            <span className="flex h-12 items-center">{c.icon}</span>
-            <h2 className="mt-5 text-[22px] font-bold sm:text-2xl"><Lines of={lines(c.title)} rest="font-serif text-[21px] font-semibold text-white/95 sm:text-[23px]" /></h2>
-            <p className="mt-3 text-[21px] font-bold text-yai-amber"><Lines of={c.price} rest="" /></p>
-            <p className="mt-2 text-[17px] text-white/85">{line("ex.freeT")}</p>
+            <span className="flex h-[88px] items-center">{c.icon}</span>
+            <h2 className="mt-4 text-[22px] font-bold sm:text-2xl"><Lines of={lines(c.title)} rest="font-serif text-[21px] font-semibold text-white/95 sm:text-[23px]" /></h2>
+            {/* Everything a student pays, big number first. On a phone the words go under the number. */}
+            <dl className="mt-5 grid items-center gap-x-6 gap-y-1 text-[20px] font-semibold sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-y-3">
+              {costs(c.track).map(([amount, what], i) => (
+                <Fragment key={what}>
+                  <dt className={`font-bold text-yai-amber ${i ? "text-[26px]" : "text-[34px]"}`}>{amount}</dt>
+                  <dd className="mb-3 border-l-4 border-yai-amber/60 pl-4 sm:mb-0"><Lines of={lines(what)} rest="" /></dd>
+                </Fragment>
+              ))}
+            </dl>
+            <p className="mt-5 flex items-center gap-3 rounded-2xl bg-white/[0.12] px-4 py-3 text-[21px] font-bold"><MapPin size={28} aria-hidden="true" className="shrink-0 text-yai-amber" /><span><Lines of={lines("ex.freeT")} rest="" /></span></p>
             <span className="mt-auto pt-6">
               {/* The link covers the whole card; only the film lies above it. */}
               <Link href={`/claude-exam/${c.track}`} className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-yai-orange px-6 py-2.5 text-[17px] font-bold leading-snug transition after:absolute after:inset-0 after:rounded-3xl group-hover:bg-yai-orange-dark focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-white">

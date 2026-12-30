@@ -35,11 +35,14 @@ export function Lines({ of, first = "", rest = "text-white/80" }: { of: Line[]; 
   return <>{of.map((l, i) => <span key={l.lang} lang={l.lang} className={`block ${l.lang === "km" ? "leading-[1.9]" : "leading-relaxed"} ${i ? rest : first}`}>{l.text}</span>)}</>;
 }
 
-const LOGO = "grid h-14 w-14 place-items-center rounded-full bg-[#F0EEE6] object-cover shadow-lg sm:h-16 sm:w-16";
-/** Yai, Claude, Anthropic: three logos, one size, one line (Gamini, 2026-12-29). */
+const LOGO = "relative grid h-14 w-14 place-items-center rounded-full bg-[#F0EEE6] object-cover shadow-lg sm:h-16 sm:w-16";
+/** Yai, Claude, Anthropic: three logos, one size, one line (Gamini, 2026-12-29). Behind them two flags on crossed poles:
+ *  Cambodia above Yai, the USA above Anthropic (Gamini, 2026-12-30). Our own drawing, no stock photo. */
 export function Logos() {
   return (
-    <div className="flex shrink-0 items-center gap-3">
+    <div className="relative flex w-[282px] shrink-0 items-center justify-center gap-3 pt-[104px]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/flags-cambodia-usa.webp" alt="" width={282} height={165} className="absolute -top-2 left-0 h-[165px] sm:top-0 w-[282px] max-w-none" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/images/yai-logo.jpg" alt="Yai" className={LOGO} />
       <span role="img" aria-label="Claude" className={LOGO}><ClaudeMark className="h-9 w-9" /></span>

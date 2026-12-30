@@ -14,6 +14,7 @@ export const asPath = (v: unknown) => PATHS.find((p) => p === v || p === `${v} F
 export const PARTNER_EMAIL_USD = 12;
 export const TRAINING_USD: Record<Track, number> = { cambodia: 0, international: 120 }; // a year
 export const EXAM_FEE_USD = 125; // Architect Foundations list price, paid to Pearson, never to us
+export const EXAM_FEE_PAID_USD = 132; // what Gamini really paid at Pearson (2026-12-30)
 
 /** The short vertical film on each card, e.g. "/assets/claude-exam/khmer.mp4" with its first picture beside it as .jpg.
  *  A card without one shows no film. A changed film needs a new name: Cloudflare keeps the old answer for 4 hours. */
