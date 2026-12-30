@@ -1676,6 +1676,320 @@ Total cost — 6-month trend|ថ្លៃដើមសរុប — និន្�
 Cost per standard minute — trend|ថ្លៃដើមក្នុងមួយនាទីស្តង់ដារ — និន្នាការ|每标准分钟成本 — 趋势|Chi phí mỗi phút chuẩn — xu hướng|Gastos bawat standard minute — trend|Kos seminit piawai — trend
 Surplus|លើស|富余|Dư|Sobra|Lebihan
 Have / need by type|មាន / ត្រូវការ តាមប្រភេទ|现有 / 需要（按类型）|Có / cần theo loại|Mayroon / kailangan ayon sa uri|Ada / perlu mengikut jenis
+Play the story|ចាក់រឿងណែនាំ|播放讲解|Xem hướng dẫn|I-play ang kuwento|Mainkan cerita
+Four steps of a style|ជំហាន ៤ នៃម៉ូដ|款式四步|Bốn bước của mã hàng|Apat na hakbang ng estilo|Empat langkah gaya
+Guided story|រឿងណែនាំ|引导讲解|Câu chuyện hướng dẫn|Gabay na kuwento|Cerita berpandu
+Sample approved|គំរូត្រូវបានអនុម័ត|样衣已批准|Mẫu đã duyệt|Aprobado ang sample|Sampel diluluskan
+Round # of #|ជុំទី # នៃ #|第 # 轮，共 # 轮|Vòng # / #|Round # ng #|Pusingan # daripada #
+$# a piece|$# ក្នុងមួយផលិតផល|每件 $#|$# mỗi sản phẩm|$# bawat piraso|$# sehelai
+Functions|មុខងារ|工序功能|Chức năng|Mga function|Fungsi
+Needs # more workers|ត្រូវការកម្មករ # នាក់ទៀត|还需 # 名工人|Cần thêm # công nhân|Kailangan pa ng # manggagawa|Perlu # pekerja lagi
+Sample rounds|ជុំធ្វើគំរូ|样衣轮次|Các vòng mẫu|Mga round ng sample|Pusingan sampel
+Cost of ten stages|ថ្លៃដើម ១០ វគ្គ|十个工段成本|Chi phí mười công đoạn|Gastos ng sampung yugto|Kos sepuluh peringkat
+Sewing analysis|វិភាគការដេរ|缝制分析|Phân tích may|Pagsusuri ng tahi|Analisis jahitan
+Stages and functions|វគ្គ និងមុខងារ|工段与功能|Công đoạn và chức năng|Mga yugto at function|Peringkat dan fungsi
+Operations by style|ប្រតិបត្តិការតាមម៉ូដ|按款式的工序|Công đoạn theo mã hàng|Operasyon ayon sa estilo|Operasi mengikut gaya
+People for the target|មនុស្សសម្រាប់គោលដៅ|目标所需人数|Số người cho mục tiêu|Tao para sa target|Orang untuk sasaran
+Whole day balance|តុល្យភាពពេញមួយថ្ងៃ|全天平衡|Cân bằng cả ngày|Balanse ng buong araw|Imbangan sehari penuh
+Whole day balance and Machine Layout|តុល្យភាពពេញមួយថ្ងៃ និងប្លង់ម៉ាស៊ីន|全天平衡与机器布局|Cân bằng cả ngày và bố trí máy|Balanse ng araw at Machine Layout|Imbangan sehari dan susun atur mesin
+Merchandise|ផ្នែកទំនិញ|跟单部|Phòng đơn hàng|Merchandise|Merchandise
+Sample room|បន្ទប់គំរូ|样衣间|Phòng mẫu|Sample room|Bilik sampel
+Buyer documents|ឯកសាររបស់អ្នកទិញ|买家资料|Tài liệu của khách|Dokumento ng buyer|Dokumen pembeli
+The buyer sends the style, the measurements and what the sample must look like.|អ្នកទិញផ្ញើម៉ូដ រង្វាស់ និងរូបរាងដែលគំរូត្រូវមាន។|买家发来款式、尺寸和样衣要求。|Khách gửi mã hàng, thông số và yêu cầu của mẫu.|Ipinapadala ng buyer ang estilo, sukat at itsura ng sample.|Pembeli menghantar gaya, ukuran dan rupa sampel.
+Sample order and materials|បញ្ជាគំរូ និងសម្ភារៈ|样衣单与物料|Lệnh mẫu và nguyên liệu|Order ng sample at materyales|Pesanan sampel dan bahan
+Merchandise writes the sample order and the list of materials.|ផ្នែកទំនិញសរសេរបញ្ជាគំរូ និងបញ្ជីសម្ភារៈ។|跟单部填写样衣单和物料清单。|Phòng đơn hàng viết lệnh mẫu và danh sách nguyên liệu.|Isinusulat ng Merchandise ang order ng sample at listahan ng materyales.|Merchandise menulis pesanan sampel dan senarai bahan.
+Fabric to the cutting table|ក្រណាត់ទៅតុកាត់|面料送裁床|Vải ra bàn cắt|Tela sa mesa ng cutting|Kain ke meja potong
+The sample room gives out the fabric and the trims.|បន្ទប់គំរូបើកក្រណាត់ និងគ្រឿងបន្សំ។|样衣间发放面料和辅料。|Phòng mẫu phát vải và phụ liệu.|Ibinibigay ng sample room ang tela at trims.|Bilik sampel mengeluarkan kain dan aksesori.
+Pattern and cutting|ពុម្ព និងការកាត់|纸样与裁剪|Rập và cắt|Pattern at cutting|Corak dan potongan
+The pattern is made and the sample panels are cut.|ធ្វើពុម្ព ហើយកាត់បំណែកគំរូ។|制作纸样并裁剪样衣裁片。|Làm rập và cắt chi tiết mẫu.|Ginagawa ang pattern at kinukut ang mga panel.|Corak dibuat dan panel sampel dipotong.
+Sample sewing|ដេរគំរូ|样衣缝制|May mẫu|Pagtahi ng sample|Jahit sampel
+The sample is sewn. IE writes down the operations and their time.|ដេរគំរូ។ IE កត់ត្រាប្រតិបត្តិការ និងពេលវេលា។|缝制样衣，IE 记录工序和时间。|May mẫu. IE ghi lại công đoạn và thời gian.|Tinatahi ang sample. Itinatala ng IE ang operasyon at oras.|Sampel dijahit. IE mencatat operasi dan masanya.
+QA sample check|QA ពិនិត្យគំរូ|QA 样衣检查|QA kiểm tra mẫu|QA check ng sample|Semakan sampel QA
+QA measures the sample against the buyer's sheet.|QA វាស់គំរូធៀបនឹងតារាងរបស់អ្នកទិញ។|QA 按买家尺寸表测量样衣。|QA đo mẫu theo bảng của khách.|Sinusukat ng QA ang sample ayon sa sheet ng buyer.|QA mengukur sampel mengikut helaian pembeli.
+Send to the buyer|ផ្ញើទៅអ្នកទិញ|寄给买家|Gửi cho khách|Ipadala sa buyer|Hantar kepada pembeli
+Merchandise sends the sample and its documents to the buyer.|ផ្នែកទំនិញផ្ញើគំរូ និងឯកសារទៅអ្នកទិញ។|跟单部把样衣和资料寄给买家。|Phòng đơn hàng gửi mẫu và tài liệu cho khách.|Ipinapadala ng Merchandise ang sample at dokumento sa buyer.|Merchandise menghantar sampel dan dokumen kepada pembeli.
+Buyer comments|មតិអ្នកទិញ|买家意见|Ý kiến của khách|Komento ng buyer|Komen pembeli
+The buyer looks at the sample and answers.|អ្នកទិញមើលគំរូ ហើយឆ្លើយតប។|买家查看样衣并回复。|Khách xem mẫu và trả lời.|Tinitingnan ng buyer ang sample at sumasagot.|Pembeli melihat sampel dan menjawab.
+Proto sample|គំរូដំបូង|初样|Mẫu proto|Proto sample|Sampel proto
+Fit sample|គំរូសាកទំហំ|试身样|Mẫu fit|Fit sample|Sampel fit
+Pre-production sample|គំរូមុនផលិត|产前样|Mẫu trước sản xuất|Pre-production sample|Sampel praproduksi
+Style drawing|គំនូរម៉ូដ|款式图|Bản vẽ mã hàng|Drowing ng estilo|Lukisan gaya
+Stitching details|ព័ត៌មានថ្នេរ|车缝要求|Chi tiết đường may|Detalye ng tahi|Butiran jahitan
+Thread colours|ពណ៌អំបោះ|线色|Màu chỉ|Kulay ng sinulid|Warna benang
+Fabric details|ព័ត៌មានក្រណាត់|面料资料|Chi tiết vải|Detalye ng tela|Butiran kain
+Sample quantity|ចំនួនគំរូ|样衣数量|Số lượng mẫu|Dami ng sample|Kuantiti sampel
+Measurement sheet|តារាងរង្វាស់|尺寸表|Bảng thông số|Sheet ng sukat|Helaian ukuran
+The waist is too tight. Make it 1 cm wider.|ចង្កេះតឹងពេក។ ធ្វើឱ្យធំជាង 1 cm។|腰围太紧，请放宽 1 cm。|Eo quá chật. Nới rộng 1 cm.|Masikip ang baywang. Luwagan ng 1 cm.|Pinggang terlalu ketat. Lebarkan 1 cm.
+The neck is too tight. Make it 1 cm wider.|កតឹងពេក។ ធ្វើឱ្យធំជាង 1 cm។|领口太紧，请放宽 1 cm。|Cổ quá chật. Nới rộng 1 cm.|Masikip ang leeg. Luwagan ng 1 cm.|Leher terlalu ketat. Lebarkan 1 cm.
+Use two needles on the bottom hem.|ប្រើម្ជុលពីរនៅជាយក្រោម។|下摆请用双针。|Dùng hai kim ở lai áo.|Gumamit ng dalawang karayom sa laylayan.|Guna dua jarum pada kelim bawah.
+The sample is good. Go to production.|គំរូល្អ។ ចូលផលិតកម្ម។|样衣合格，可以投产。|Mẫu tốt. Đưa vào sản xuất.|Maayos ang sample. Ituloy sa produksyon.|Sampel baik. Teruskan pengeluaran.
+Chest width|ទទឹងទ្រូង|胸宽|Rộng ngực|Lapad ng dibdib|Lebar dada
+Body length|ប្រវែងខ្លួន|衣长|Dài áo|Haba ng katawan|Panjang badan
+Shoulder width|ទទឹងស្មា|肩宽|Rộng vai|Lapad ng balikat|Lebar bahu
+Sleeve length|ប្រវែងដៃ|袖长|Dài tay|Haba ng manggas|Panjang lengan
+Neck width|ទទឹងក|领宽|Rộng cổ|Lapad ng leeg|Lebar leher
+Bottom width|ទទឹងជាយ|下摆宽|Rộng lai|Lapad ng laylayan|Lebar bawah
+Waist width|ទទឹងចង្កេះ|腰宽|Rộng eo|Lapad ng baywang|Lebar pinggang
+Hip width|ទទឹងត្រគាក|臀宽|Rộng mông|Lapad ng balakang|Lebar pinggul
+Thigh width|ទទឹងភ្លៅ|腿宽|Rộng đùi|Lapad ng hita|Lebar paha
+Inside leg|ប្រវែងជើងក្នុង|内长|Dài đùi trong|Haba ng inseam|Panjang dalam kaki
+Leg opening|មាត់ជើង|脚口|Rộng ống|Bukas ng laylayan|Bukaan kaki
+Front rise|ប្រវែងមុខលើ|前浪|Đáy trước|Front rise|Rise depan
+Main fabric|ក្រណាត់មេ|主面料|Vải chính|Pangunahing tela|Kain utama
+Matched to the fabric|ត្រូវនឹងពណ៌ក្រណាត់|配面料颜色|Theo màu vải|Tugma sa tela|Sepadan dengan kain
+Main label|ស្លាកមេ|主唛|Nhãn chính|Pangunahing label|Label utama
+Buyer label|ស្លាកអ្នកទិញ|买家商标|Nhãn của khách|Label ng buyer|Label pembeli
+Polybag|ថង់ប្លាស្ទិក|胶袋|Túi nilon|Polybag|Beg plastik
+One a piece|មួយក្នុងមួយផលិតផល|每件一个|Một cái mỗi sản phẩm|Isa bawat piraso|Satu sehelai
+Buttons|ឡេវ|纽扣|Nút|Mga butones|Butang
+3 and 1 spare|3 និងបម្រុង 1|3 颗另加 1 颗备用|3 và 1 dự phòng|3 at 1 reserba|3 dan 1 simpanan
+Zipper|រ៉ូត|拉链|Dây kéo|Zipper|Zip
+Front zipper|រ៉ូតខាងមុខ|前拉链|Dây kéo trước|Zipper sa harap|Zip hadapan
+Back to the current step|ត្រឡប់ទៅជំហានបច្ចុប្បន្ន|回到当前步骤|Về bước hiện tại|Bumalik sa kasalukuyang hakbang|Kembali ke langkah semasa
+Start again from round 1|ចាប់ផ្តើមឡើងវិញពីជុំទី 1|从第 1 轮重新开始|Bắt đầu lại từ vòng 1|Magsimula muli sa round 1|Mula semula dari pusingan 1
+Fix and sew again|កែ ហើយដេរឡើងវិញ|修改并重新缝制|Sửa và may lại|Ayusin at tahiin muli|Baiki dan jahit semula
+Buyer asks for a change|អ្នកទិញសុំកែ|买家要求修改|Khách yêu cầu sửa|Humihingi ng pagbabago ang buyer|Pembeli minta perubahan
+Buyer approves|អ្នកទិញអនុម័ត|买家批准|Khách duyệt|Aprobado ng buyer|Pembeli meluluskan
+Next step|ជំហានបន្ទាប់|下一步|Bước tiếp theo|Susunod na hakbang|Langkah seterusnya
+Buyer's change|ការកែរបស់អ្នកទិញ|买家修改|Yêu cầu sửa của khách|Pagbabago ng buyer|Perubahan pembeli
+Amounts are for one piece.|ចំនួនគឺសម្រាប់មួយផលិតផល។|用量为每件。|Số lượng cho một sản phẩm.|Para sa isang piraso ang dami.|Jumlah untuk sehelai.
+Measuring point|ចំណុចវាស់|测量点|Điểm đo|Punto ng sukat|Titik ukuran
+Buyer's size|ទំហំអ្នកទិញ|买家尺寸|Thông số khách|Sukat ng buyer|Saiz pembeli
+Allowed|អនុញ្ញាត|允许误差|Cho phép|Pinapayagan|Dibenarkan
+Sample|គំរូ|样衣|Mẫu|Sample|Sampel
+Too small|តូចពេក|偏小|Quá nhỏ|Masyadong maliit|Terlalu kecil
+Not ready for the buyer. Fix the size and sew it again.|មិនទាន់រួចសម្រាប់អ្នកទិញទេ។ កែទំហំ ហើយដេរឡើងវិញ។|还不能寄给买家。请修改尺寸并重新缝制。|Chưa gửi khách được. Sửa kích thước và may lại.|Hindi pa handa para sa buyer. Ayusin ang sukat at tahiin muli.|Belum sedia untuk pembeli. Betulkan saiz dan jahit semula.
+All sizes are right. The sample can go to the buyer.|ទំហំទាំងអស់ត្រឹមត្រូវ។ អាចផ្ញើគំរូទៅអ្នកទិញ។|所有尺寸正确，样衣可以寄给买家。|Mọi kích thước đều đúng. Có thể gửi mẫu cho khách.|Tama ang lahat ng sukat. Puwede nang ipadala ang sample.|Semua saiz betul. Sampel boleh dihantar kepada pembeli.
+Sewing time|ពេលដេរ|缝制时间|Thời gian may|Oras ng tahi|Masa jahitan
+Samples sewn|គំរូដែលបានដេរ|已缝样衣|Số mẫu đã may|Natahing sample|Sampel dijahit
+The same operations go on to Garment Analysis and Line Balancing.|ប្រតិបត្តិការដដែលនេះបន្តទៅការវិភាគសម្លៀកបំពាក់ និងតុល្យភាពខ្សែ។|这些工序会继续用于成衣分析和生产线平衡。|Các công đoạn này chuyển tiếp sang Phân tích và Cân bằng chuyền.|Ang parehong operasyon ay gagamitin sa Garment Analysis at Line Balancing.|Operasi yang sama diteruskan ke Analisis Pakaian dan Imbangan Talian.
+Sample with its label|គំរូជាមួយស្លាក|带标签的样衣|Mẫu có nhãn|Sample na may label|Sampel dengan label
+Measurement report|របាយការណ៍រង្វាស់|尺寸报告|Báo cáo đo|Ulat ng sukat|Laporan ukuran
+Material list|បញ្ជីសម្ភារៈ|物料清单|Danh sách nguyên liệu|Listahan ng materyales|Senarai bahan
+Samples to make|គំរូត្រូវធ្វើ|需做样衣|Số mẫu cần làm|Gagawing sample|Sampel perlu dibuat
+Rounds and sample cost|ជុំ និងថ្លៃគំរូ|轮次与样衣成本|Các vòng và chi phí mẫu|Mga round at gastos ng sample|Pusingan dan kos sampel
+Only if the buyer asks|លុះត្រាតែអ្នកទិញសុំ|仅在买家要求时|Chỉ khi khách yêu cầu|Kung hihingi lang ang buyer|Hanya jika pembeli minta
+Thread|អំបោះ|缝线|Chỉ|Sinulid|Benang
+Sample work|ថ្លៃធ្វើគំរូ|样衣人工|Công làm mẫu|Trabaho sa sample|Kerja sampel
+Courier|ថ្លៃផ្ញើ|快递费|Chuyển phát|Courier|Kurier
+Spent on samples|ចំណាយលើគំរូ|样衣总花费|Đã chi cho mẫu|Nagastos sa sample|Dibelanjakan untuk sampel
+Cost of one piece|ថ្លៃដើមមួយផលិតផល|每件成本|Chi phí một sản phẩm|Gastos ng isang piraso|Kos sehelai
+Labour|ពលកម្ម|人工|Nhân công|Paggawa|Buruh
+Paid by the piece|បង់តាមផលិតផល|按件付费|Trả theo sản phẩm|Bayad bawat piraso|Bayar sehelai
+Loss and rework|ការខាតបង់ និងកែឡើងវិញ|损耗与返工|Hao hụt và làm lại|Lugi at rework|Kerugian dan kerja semula
+Whole order|ការបញ្ជាទិញទាំងមូល|整张订单|Cả đơn hàng|Buong order|Seluruh pesanan
+Cost per minute (CPM)|ថ្លៃក្នុងមួយនាទី (CPM)|每分钟成本 (CPM)|Chi phí mỗi phút (CPM)|Gastos bawat minuto (CPM)|Kos seminit (CPM)
+Sewn again|ដេរឡើងវិញ|返工率|May lại|Tinahing muli|Dijahit semula
+Fabric loss a piece|ខាតក្រណាត់ក្នុងមួយផលិតផល|每件面料损耗|Hao vải mỗi sản phẩm|Lugi sa tela bawat piraso|Kerugian kain sehelai
+costs the most:|ចំណាយច្រើនជាងគេ៖|成本最高：|tốn nhiều nhất:|ang pinakamahal:|paling mahal:
+Improve this stage first.|កែលម្អវគ្គនេះមុនគេ។|请先改善这个工段。|Cải thiện công đoạn này trước.|Unahing pagbutihin ang yugtong ito.|Perbaiki peringkat ini dahulu.
+Ten stages|វគ្គទាំង ១០|十个工段|Mười công đoạn|Sampung yugto|Sepuluh peringkat
+Minutes × cost per minute + paid by the piece + loss. Click a stage to see its steps.|នាទី × ថ្លៃក្នុងមួយនាទី + បង់តាមផលិតផល + ការខាតបង់។ ចុចវគ្គដើម្បីមើលជំហាន។|分钟 × 每分钟成本 + 按件付费 + 损耗。点击工段查看步骤。|Phút × chi phí mỗi phút + trả theo sản phẩm + hao hụt. Nhấp công đoạn để xem các bước.|Minuto × gastos bawat minuto + bayad bawat piraso + lugi. I-click ang yugto para sa mga hakbang.|Minit × kos seminit + bayar sehelai + kerugian. Klik peringkat untuk melihat langkahnya.
+Loss|ការខាតបង់|损耗|Hao hụt|Lugi|Kerugian
+Cost a piece|ថ្លៃមួយផលិតផល|每件成本|Chi phí mỗi sản phẩm|Gastos bawat piraso|Kos sehelai
+Share|ចំណែក|占比|Tỷ lệ|Bahagi|Bahagian
+Fabric becomes numbered bundles|ក្រណាត់ក្លាយជាដុំមានលេខ|面料裁成编号扎包|Vải thành bó có đánh số|Tela na naging bundle na may numero|Kain menjadi berkas bernombor
+Numbered bundles|ដុំមានលេខ|编号扎包|Bó đã đánh số|Mga bundle na may numero|Berkas bernombor
+Check the fabric and the marker|ពិនិត្យក្រណាត់ និងម៉ាកកឺ|检查面料和排料图|Kiểm tra vải và sơ đồ|Suriin ang tela at marker|Periksa kain dan marker
+Do the work and check the first layer|ធ្វើការ ហើយពិនិត្យស្រទាប់ទីមួយ|操作并检查第一层|Làm và kiểm tra lớp đầu|Gawin at suriin ang unang patong|Buat kerja dan periksa lapisan pertama
+Tie, number and pass on the bundle|ចង ដាក់លេខ ហើយបញ្ជូនដុំ|捆扎、编号并交出扎包|Buộc, đánh số và chuyển bó|Itali, lagyan ng numero at ipasa ang bundle|Ikat, nombor dan serahkan berkas
+Print, embroidery and heat transfer on panels|បោះពុម្ព ប៉ាក់ និងអ៊ុតផ្ទេរលើបំណែក|裁片印花、绣花和热转印|In, thêu và ép nhiệt trên chi tiết|Print, burda at heat transfer sa panel|Cetak, sulam dan pindahan haba pada panel
+Decorated panels|បំណែកតុបតែងរួច|已加工裁片|Chi tiết đã trang trí|Mga panel na may disenyo|Panel berhias
+Receive and count the panels|ទទួល និងរាប់បំណែក|接收并清点裁片|Nhận và đếm chi tiết|Tanggapin at bilangin ang panel|Terima dan kira panel
+Do the first piece and check it|ធ្វើមួយបំណែកដំបូង ហើយពិនិត្យ|做首件并检查|Làm cái đầu tiên và kiểm tra|Gawin at suriin ang unang piraso|Buat helai pertama dan periksa
+Finish, count and send the bundle back|បញ្ចប់ រាប់ ហើយបញ្ជូនដុំត្រឡប់|完成、清点并送回扎包|Hoàn thành, đếm và trả bó|Tapusin, bilangin at ibalik ang bundle|Siapkan, kira dan pulangkan berkas
+Panels are sewn into a garment|ដេរបំណែកជាសម្លៀកបំពាក់|裁片缝成成衣|May chi tiết thành sản phẩm|Tinatahi ang mga panel para maging damit|Panel dijahit menjadi pakaian
+Sewn garments|សម្លៀកបំពាក់ដេររួច|已缝成衣|Sản phẩm đã may|Natahing damit|Pakaian siap dijahit
+Pick up the parts|យកបំណែក|拿取裁片|Lấy chi tiết|Kunin ang mga parte|Ambil bahagian
+Sew the seam by the standard|ដេរថ្នេរតាមស្តង់ដារ|按标准车缝|May theo tiêu chuẩn|Tahiin ayon sa standard|Jahit mengikut piawaian
+Check and pass to the next worker|ពិនិត្យ ហើយបញ្ជូនទៅកម្មករបន្ទាប់|检查并传给下一位|Kiểm tra và chuyển cho người kế|Suriin at ipasa sa susunod|Periksa dan serah kepada pekerja seterusnya
+Check on the sewing line|ពិនិត្យលើខ្សែដេរ|缝制线上检查|Kiểm tra trên chuyền may|Suri sa sewing line|Semakan di talian jahitan
+Passed garments|សម្លៀកបំពាក់ឆ្លងកាត់|合格成衣|Sản phẩm đạt|Pasadong damit|Pakaian lulus
+Take the piece from the line|យកផលិតផលពីខ្សែ|从生产线取件|Lấy sản phẩm từ chuyền|Kunin ang piraso sa linya|Ambil helai dari talian
+Check it against the standard|ពិនិត្យធៀបនឹងស្តង់ដារ|对照标准检查|Kiểm tra theo tiêu chuẩn|Suriin ayon sa standard|Periksa mengikut piawaian
+Pass it, or send it back for rework|ឱ្យឆ្លងកាត់ ឬបញ្ជូនត្រឡប់ទៅកែ|放行或退回返工|Cho qua hoặc trả lại sửa|Ipasa o ibalik para sa rework|Luluskan atau pulangkan untuk dibaiki
+Wash, dry and check the colour|បោក សម្ងួត និងពិនិត្យពណ៌|水洗、烘干并检查颜色|Giặt, sấy và kiểm tra màu|Labhan, patuyuin at suriin ang kulay|Basuh, kering dan periksa warna
+Washed garments|សម្លៀកបំពាក់បោករួច|已洗成衣|Sản phẩm đã giặt|Nalabhang damit|Pakaian telah dibasuh
+Receive and weigh the garments|ទទួល និងថ្លឹងសម្លៀកបំពាក់|接收并称重|Nhận và cân sản phẩm|Tanggapin at timbangin ang damit|Terima dan timbang pakaian
+Wash and dry by the recipe|បោក និងសម្ងួតតាមរូបមន្ត|按配方水洗和烘干|Giặt và sấy theo công thức|Labhan at patuyuin ayon sa recipe|Basuh dan kering mengikut resipi
+Check shrinkage and shade|ពិនិត្យការរួញ និងពណ៌|检查缩水和色差|Kiểm tra độ co và màu|Suriin ang pag-urong at kulay|Periksa pengecutan dan warna
+Repair and extra work by hand|ជួសជុល និងការងារបន្ថែមដោយដៃ|修补与手工加工|Sửa và làm thêm bằng tay|Kumpuni at dagdag na trabaho sa kamay|Baiki dan kerja tambahan tangan
+Repaired garments|សម្លៀកបំពាក់ជួសជុលរួច|已修成衣|Sản phẩm đã sửa|Nakumpuning damit|Pakaian telah dibaiki
+Receive the garment with its mark|ទទួលសម្លៀកបំពាក់ដែលមានសញ្ញា|接收带标记的成衣|Nhận sản phẩm có đánh dấu|Tanggapin ang damit na may marka|Terima pakaian bertanda
+Repair or add the extra work|ជួសជុល ឬបន្ថែមការងារ|修补或加工|Sửa hoặc làm thêm|Kumpunihin o idagdag ang trabaho|Baiki atau tambah kerja
+Check and hand back|ពិនិត្យ ហើយប្រគល់វិញ|检查并交回|Kiểm tra và trả lại|Suriin at ibalik|Periksa dan pulangkan
+Press the garment flat and clean|អ៊ុតសម្លៀកបំពាក់ឱ្យរាប និងស្អាត|将成衣熨平整洁|Ủi phẳng và sạch|Plantsahin nang patag at malinis|Seterika rata dan bersih
+Pressed garments|សម្លៀកបំពាក់អ៊ុតរួច|已熨成衣|Sản phẩm đã ủi|Naplantsang damit|Pakaian telah diseterika
+Set the right temperature|កំណត់កម្តៅឱ្យត្រូវ|设定合适温度|Đặt đúng nhiệt độ|Itakda ang tamang init|Tetapkan suhu yang betul
+Press without shine or burn|អ៊ុតកុំឱ្យរលោង ឬខ្លោច|熨烫不起亮、不烫焦|Ủi không bóng, không cháy|Plantsahin nang walang kintab o sunog|Seterika tanpa kilat atau hangus
+Cool and hang|ធ្វើឱ្យត្រជាក់ ហើយព្យួរ|冷却并挂起|Làm nguội và treo|Palamigin at isabit|Sejukkan dan gantung
+Last check before packing|ពិនិត្យចុងក្រោយមុនវេចខ្ចប់|包装前最后检查|Kiểm tra cuối trước khi đóng gói|Huling suri bago ang packing|Semakan akhir sebelum pembungkusan
+Garments ready to pack|សម្លៀកបំពាក់រួចរាល់សម្រាប់វេចខ្ចប់|可包装的成衣|Sản phẩm sẵn sàng đóng gói|Damit na handang i-pack|Pakaian sedia dibungkus
+Lay the garment on the table|ដាក់សម្លៀកបំពាក់លើតុ|将成衣平放在台上|Trải sản phẩm lên bàn|Ilatag ang damit sa mesa|Letak pakaian di atas meja
+Check size, labels and cleanliness|ពិនិត្យទំហំ ស្លាក និងភាពស្អាត|检查尺寸、标签和清洁度|Kiểm tra cỡ, nhãn và độ sạch|Suriin ang sukat, label at kalinisan|Periksa saiz, label dan kebersihan
+Pass, hold or reject|ឆ្លងកាត់ ទុកសិន ឬបដិសេធ|放行、暂扣或拒收|Đạt, giữ lại hoặc loại|Ipasa, i-hold o i-reject|Lulus, tahan atau tolak
+Fold, bag and put into cartons|បត់ ដាក់ថង់ និងដាក់ប្រអប់|折叠、装袋并装箱|Gấp, vô túi và đóng thùng|Tupiin, isupot at ikahon|Lipat, beg dan masukkan kotak
+Closed cartons|ប្រអប់បិទរួច|已封纸箱|Thùng đã đóng|Saradong karton|Kotak tertutup
+Fold to the size|បត់តាមទំហំ|按尺码折叠|Gấp theo cỡ|Tupiin ayon sa sukat|Lipat mengikut saiz
+Bag and put on the stickers|ដាក់ថង់ និងបិទស្ទីកឃ័រ|装袋并贴标|Vô túi và dán nhãn|Isupot at lagyan ng sticker|Beg dan lekat pelekat
+Pack the carton by ratio|វេចប្រអប់តាមសមាមាត្រ|按配比装箱|Đóng thùng theo tỷ lệ|I-pack ang karton ayon sa ratio|Bungkus kotak mengikut nisbah
+Scan cartons into finished goods|ស្កេនប្រអប់ចូលទំនិញសម្រេច|扫描纸箱入成品库|Quét thùng vào kho thành phẩm|I-scan ang karton sa finished goods|Imbas kotak ke barang siap
+Finished goods list|បញ្ជីទំនិញសម្រេច|成品清单|Danh sách thành phẩm|Listahan ng finished goods|Senarai barang siap
+Scan the barcode|ស្កេនបាកូដ|扫描条码|Quét mã vạch|I-scan ang barcode|Imbas kod bar
+Check size, colour and carton|ពិនិត្យទំហំ ពណ៌ និងប្រអប់|检查尺码、颜色和纸箱|Kiểm tra cỡ, màu và thùng|Suriin ang sukat, kulay at karton|Periksa saiz, warna dan kotak
+Send the data to the system|បញ្ជូនទិន្នន័យទៅប្រព័ន្ធ|将数据发送到系统|Gửi dữ liệu vào hệ thống|Ipadala ang data sa system|Hantar data ke sistem
+Shipping|ដឹកជញ្ជូន|出货|Xuất hàng|Shipping|Penghantaran
+Number, code or name|លេខ កូដ ឬឈ្មោះ|编号、代码或名称|Số, mã hoặc tên|Numero, code o pangalan|Nombor, kod atau nama
+Function|មុខងារ|功能|Chức năng|Function|Fungsi
+This style|ម៉ូដនេះ|本款|Mã hàng này|Estilong ito|Gaya ini
+Used|បានប្រើ|已用|Đang dùng|Ginagamit|Digunakan
+No function matches.|រកមិនឃើញមុខងារ។|没有匹配的功能。|Không có chức năng phù hợp.|Walang tugmang function.|Tiada fungsi sepadan.
+The list has # functions in ten stages.|បញ្ជីមាន # មុខងារ ក្នុង ១០ វគ្គ។|清单共有 # 个功能，分十个工段。|Danh sách có # chức năng trong mười công đoạn.|May # function ang listahan sa sampung yugto.|Senarai mempunyai # fungsi dalam sepuluh peringkat.
+Waiting for time study|រង់ចាំវាស់ពេល|等待工时测定|Chờ bấm giờ|Naghihintay ng time study|Menunggu kajian masa
+Machine or tool|ម៉ាស៊ីន ឬឧបករណ៍|机器或工具|Máy hoặc dụng cụ|Makina o gamit|Mesin atau alat
+# min or # days|# នាទី ឬ # ថ្ងៃ|# 分钟或 # 天|# phút hoặc # ngày|# min o # araw|# min atau # hari
+# min or # day|# នាទី ឬ # ថ្ងៃ|# 分钟或 # 天|# phút hoặc # ngày|# min o # araw|# min atau # hari
+Steps|ជំហាន|步骤|Các bước|Mga hakbang|Langkah
+Change in Operation List|កែក្នុងបញ្ជីប្រតិបត្តិការ|在工序清单中修改|Sửa trong danh sách công đoạn|Baguhin sa Operation List|Ubah dalam Senarai Operasi
+Remove from this style|ដកចេញពីម៉ូដនេះ|从本款移除|Bỏ khỏi mã hàng này|Alisin sa estilong ito|Buang dari gaya ini
+Add to this style|បន្ថែមទៅម៉ូដនេះ|加入本款|Thêm vào mã hàng này|Idagdag sa estilong ito|Tambah ke gaya ini
+Removed from this style|បានដកចេញពីម៉ូដនេះ|已从本款移除|Đã bỏ khỏi mã hàng này|Inalis sa estilong ito|Dibuang dari gaya ini
+Added to this style|បានបន្ថែមទៅម៉ូដនេះ|已加入本款|Đã thêm vào mã hàng này|Naidagdag sa estilong ito|Ditambah ke gaya ini
+Inspect fabric rolls|ពិនិត្យដុំក្រណាត់|检验布卷|Kiểm tra cuộn vải|Suriin ang mga rolyo ng tela|Periksa gulungan kain
+Make marker|ធ្វើម៉ាកកឺ|制作排料图|Làm sơ đồ cắt|Gumawa ng marker|Buat marker
+Relax fabric|ទុកក្រណាត់ឱ្យសម្រាក|松布|Xả vải|I-relax ang tela|Rehatkan kain
+Spread fabric|ពង្រាយក្រណាត់|拉布|Trải vải|Ilatag ang tela|Hampar kain
+Cut panels|កាត់បំណែក|裁片|Cắt chi tiết|Gupitin ang mga panel|Potong panel
+Notch and drill marks|សញ្ញាកាត់ និងខួង|打剪口和钻孔|Bấm dấu và khoan|Notch at drill marks|Tanda takuk dan gerudi
+Number and bundle panels|ដាក់លេខ និងចងដុំ|编号并捆扎|Đánh số và bó chi tiết|Lagyan ng numero at i-bundle|Nombor dan ikat panel
+Check cut panels|ពិនិត្យបំណែកកាត់|检查裁片|Kiểm tra chi tiết cắt|Suriin ang mga nagupit na panel|Periksa panel dipotong
+Screen print|បោះពុម្ពស៊ីលស្គ្រីន|丝网印花|In lụa|Screen print|Cetak skrin
+Pleating|ធ្វើផ្នត់|打褶|Xếp ly|Pleating|Lipatan
+Heat transfer print|អ៊ុតផ្ទេររូប|热转印|In chuyển nhiệt|Heat transfer print|Cetak pindahan haba
+Applique|ដេរបិទរូប|贴布绣|Đắp vải|Applique|Aplik
+Fusing|អ៊ុតស្អិត|粘衬|Ép keo|Fusing|Pelekatan
+Laser cut|កាត់ឡាស៊ែរ|激光切割|Cắt laser|Laser cut|Potong laser
+Quilting|ដេរក្រឡា|绗缝|Chần bông|Quilting|Kuilting
+Check seams on the line|ពិនិត្យថ្នេរលើខ្សែ|线上检查缝线|Kiểm tra đường may trên chuyền|Suriin ang tahi sa linya|Periksa jahitan di talian
+Measure on the line|វាស់លើខ្សែ|线上量尺寸|Đo trên chuyền|Sukatin sa linya|Ukur di talian
+Check at line end|ពិនិត្យចុងខ្សែ|线尾检查|Kiểm tra cuối chuyền|Suriin sa dulo ng linya|Periksa di hujung talian
+Count defects (DHU)|រាប់កំហុស (DHU)|统计疵点 (DHU)|Đếm lỗi (DHU)|Bilangin ang depekto (DHU)|Kira kecacatan (DHU)
+Return for rework|បញ្ជូនត្រឡប់ទៅកែ|退回返工|Trả lại sửa|Ibalik para sa rework|Pulangkan untuk dibaiki
+Sort colour shades|តម្រៀបពណ៌|分色差|Phân loại màu|Pagbukud-bukurin ang kulay|Asingkan warna
+Check first piece|ពិនិត្យផលិតផលដំបូង|首件检查|Kiểm tra cái đầu tiên|Suriin ang unang piraso|Periksa helai pertama
+Enzyme wash|បោកអង់ស៊ីម|酵素洗|Giặt enzyme|Enzyme wash|Basuh enzim
+Stone wash|បោកថ្ម|石洗|Giặt đá|Stone wash|Basuh batu
+Softener|ទឹកបន្ទន់|柔软剂|Làm mềm|Softener|Pelembut
+Spin and dry|ក្រឡុក និងសម្ងួត|脱水烘干|Vắt và sấy|Pigain at patuyuin|Putar dan kering
+Check shrinkage|ពិនិត្យការរួញ|检查缩水|Kiểm tra độ co|Suriin ang pag-urong|Periksa pengecutan
+Check shade after wash|ពិនិត្យពណ៌ក្រោយបោក|洗后检查色差|Kiểm tra màu sau giặt|Suriin ang kulay pagkatapos labhan|Periksa warna selepas basuh
+Repair open seams|ជួសជុលថ្នេរបើក|修补开线|Sửa đường may hở|Kumpunihin ang bukas na tahi|Baiki jahitan terbuka
+Remove stains|លុបស្នាមប្រឡាក់|去污|Tẩy vết bẩn|Alisin ang mantsa|Buang kesan kotor
+Alter size|កែទំហំ|改尺寸|Sửa kích thước|Baguhin ang sukat|Ubah saiz
+Sew by hand|ដេរដោយដៃ|手缝|May tay|Tahiin sa kamay|Jahit tangan
+Trim loose threads|កាត់ចុងអំបោះ|剪线头|Cắt chỉ thừa|Gupitin ang maluwag na sinulid|Gunting benang longgar
+Return to line|ប្រគល់ទៅខ្សែវិញ|送回生产线|Trả về chuyền|Ibalik sa linya|Pulangkan ke talian
+Set iron temperature|កំណត់កម្តៅឆ្នាំងអ៊ុត|设定熨斗温度|Đặt nhiệt độ bàn ủi|Itakda ang init ng plantsa|Tetapkan suhu seterika
+Press seams|អ៊ុតថ្នេរ|熨烫缝线|Ủi đường may|Plantsahin ang tahi|Seterika jahitan
+Press front and back|អ៊ុតមុខ និងក្រោយ|熨烫前后片|Ủi thân trước và sau|Plantsahin ang harap at likod|Seterika depan dan belakang
+Press collar|អ៊ុតកអាវ|熨领|Ủi cổ|Plantsahin ang kuwelyo|Seterika kolar
+Press sleeves|អ៊ុតដៃអាវ|熨袖|Ủi tay|Plantsahin ang manggas|Seterika lengan
+Steam finish|បញ្ចប់ដោយចំហាយ|蒸汽整理|Hoàn tất bằng hơi|Steam finish|Kemasan stim
+Final check|ពិនិត្យចុងក្រោយ|终检|Kiểm tra cuối|Huling suri|Semakan akhir
+Final measurement|វាស់ចុងក្រោយ|最终量尺寸|Đo lần cuối|Huling sukat|Ukuran akhir
+Check labels|ពិនិត្យស្លាក|检查标签|Kiểm tra nhãn|Suriin ang label|Periksa label
+Check cleanliness|ពិនិត្យភាពស្អាត|检查清洁度|Kiểm tra độ sạch|Suriin ang kalinisan|Periksa kebersihan
+Hold or reject|ទុកសិន ឬបដិសេធ|暂扣或拒收|Giữ lại hoặc loại|I-hold o i-reject|Tahan atau tolak
+Metal detector|ម៉ាស៊ីនរាវរកលោហៈ|验针机|Máy dò kim loại|Metal detector|Pengesan logam
+AQL sample check|ពិនិត្យគំរូ AQL|AQL 抽检|Kiểm mẫu AQL|AQL sample check|Semakan sampel AQL
+Put in polybag|ដាក់ក្នុងថង់ប្លាស្ទិក|装胶袋|Cho vào túi nilon|Ilagay sa polybag|Masukkan beg plastik
+Size sticker|ស្ទីកឃ័រទំហំ|尺码贴|Tem cỡ|Sticker ng sukat|Pelekat saiz
+Price ticket|ស្លាកតម្លៃ|价格牌|Thẻ giá|Tag ng presyo|Tiket harga
+Write carton information|សរសេរព័ត៌មានប្រអប់|填写箱唛|Ghi thông tin thùng|Isulat ang impormasyon ng karton|Tulis maklumat kotak
+Pack by size ratio|វេចតាមសមាមាត្រទំហំ|按尺码配比装箱|Đóng theo tỷ lệ cỡ|I-pack ayon sa ratio ng sukat|Bungkus mengikut nisbah saiz
+Put pieces into carton|ដាក់ផលិតផលក្នុងប្រអប់|装入纸箱|Cho sản phẩm vào thùng|Ilagay ang piraso sa karton|Masukkan helai ke kotak
+Close carton|បិទប្រអប់|封箱|Đóng thùng|Isara ang karton|Tutup kotak
+Dry garments before packing|សម្ងួតមុនវេចខ្ចប់|包装前烘干|Sấy trước khi đóng gói|Patuyuin bago i-pack|Kering sebelum bungkus
+Scan piece barcode|ស្កេនបាកូដផលិតផល|扫描单件条码|Quét mã sản phẩm|I-scan ang barcode ng piraso|Imbas kod bar helai
+Scan bundle|ស្កេនដុំ|扫描扎包|Quét bó|I-scan ang bundle|Imbas berkas
+Scan carton|ស្កេនប្រអប់|扫描纸箱|Quét thùng|I-scan ang karton|Imbas kotak
+Send data to system|បញ្ជូនទិន្នន័យទៅប្រព័ន្ធ|发送数据到系统|Gửi dữ liệu lên hệ thống|Ipadala ang data sa system|Hantar data ke sistem
+Check size and colour|ពិនិត្យទំហំ និងពណ៌|检查尺码和颜色|Kiểm tra cỡ và màu|Suriin ang sukat at kulay|Periksa saiz dan warna
+Print carton label|បោះពុម្ពស្លាកប្រអប់|打印箱标|In nhãn thùng|I-print ang label ng karton|Cetak label kotak
+Inspection machine|ម៉ាស៊ីនពិនិត្យក្រណាត់|验布机|Máy kiểm vải|Makinang pang-inspeksyon|Mesin pemeriksaan
+Rack|ធ្នើរ|架子|Giá|Rack|Rak
+Spreading table|តុពង្រាយក្រណាត់|拉布台|Bàn trải vải|Mesa ng paglatag|Meja hamparan
+Cutting machine|ម៉ាស៊ីនកាត់|裁剪机|Máy cắt|Makinang panggupit|Mesin potong
+Notcher|ឧបករណ៍កាត់សញ្ញា|剪口机|Dụng cụ bấm dấu|Notcher|Alat takuk
+Embroidery machine|ម៉ាស៊ីនប៉ាក់|绣花机|Máy thêu|Makina ng burda|Mesin sulam
+Print table|តុបោះពុម្ព|印花台|Bàn in|Mesa ng print|Meja cetak
+Pleating machine|ម៉ាស៊ីនធ្វើផ្នត់|打褶机|Máy xếp ly|Pleating machine|Mesin lipatan
+Fusing machine|ម៉ាស៊ីនអ៊ុតស្អិត|粘合机|Máy ép keo|Fusing machine|Mesin pelekat
+Laser machine|ម៉ាស៊ីនឡាស៊ែរ|激光机|Máy laser|Laser machine|Mesin laser
+Quilting machine|ម៉ាស៊ីនដេរក្រឡា|绗缝机|Máy chần|Quilting machine|Mesin kuilting
+Measuring tape|ម៉ែត្រវាស់|软尺|Thước dây|Medida|Pita ukur
+Light table|តុភ្លើង|灯台|Bàn đèn|Light table|Meja lampu
+Light box|ប្រអប់ភ្លើង|对色灯箱|Hộp đèn|Light box|Kotak lampu
+Tablet|ថេប្លេត|平板电脑|Máy tính bảng|Tablet|Tablet
+Washing machine|ម៉ាស៊ីនបោក|洗衣机|Máy giặt|Washing machine|Mesin basuh
+Dryer|ម៉ាស៊ីនសម្ងួត|烘干机|Máy sấy|Dryer|Pengering
+Spray gun|កាំភ្លើងបាញ់|喷枪|Súng phun|Spray gun|Pistol semburan
+Steam tunnel|ផ្លូវរូងចំហាយ|蒸汽隧道|Hầm hơi|Steam tunnel|Terowong stim
+Tag gun|កាំភ្លើងបាញ់ស្លាក|吊牌枪|Súng bắn thẻ|Tag gun|Pistol tag
+Tape machine|ម៉ាស៊ីនបិទស្កុត|封箱机|Máy dán băng keo|Tape machine|Mesin pita
+Scanner|ម៉ាស៊ីនស្កេន|扫描枪|Máy quét|Scanner|Pengimbas
+Label printer|ម៉ាស៊ីនបោះពុម្ពស្លាក|标签打印机|Máy in nhãn|Label printer|Pencetak label
+Example with 20 operations|ឧទាហរណ៍ 20 ប្រតិបត្តិការ|20 道工序示例|Ví dụ 20 công đoạn|Halimbawa na may 20 operasyon|Contoh 20 operasi
+Target pieces|ផលិតផលគោលដៅ|目标件数|Số sản phẩm mục tiêu|Target na piraso|Helai sasaran
+In minutes|ក្នុងនាទី|分钟内|Trong số phút|Sa minuto|Dalam minit
+One worker each|កម្មករម្នាក់ក្នុងមួយកន្លែង|每道一人|Mỗi công đoạn một người|Isang manggagawa bawat isa|Seorang setiap operasi
+Share small jobs|រួមការងារតូចៗ|合并小工序|Gộp việc nhỏ|Pagsamahin ang maliliit na trabaho|Kongsi kerja kecil
+Fix the slowest|កែកន្លែងយឺតជាងគេ|解决最慢工序|Sửa công đoạn chậm nhất|Ayusin ang pinakamabagal|Baiki yang paling lambat
+Balance the whole line|ធ្វើតុល្យភាពខ្សែទាំងមូល|平衡整条线|Cân bằng cả chuyền|Balansehin ang buong linya|Imbangkan seluruh talian
+Time for one piece|ពេលសម្រាប់មួយផលិតផល|每件时间|Thời gian một sản phẩm|Oras para sa isang piraso|Masa untuk sehelai
+minutes ÷ target|នាទី ÷ គោលដៅ|分钟 ÷ 目标|số phút ÷ mục tiêu|minuto ÷ target|minit ÷ sasaran
+Workers on the line|កម្មករលើខ្សែ|线上工人|Công nhân trên chuyền|Manggagawa sa linya|Pekerja di talian
+Workers needed|កម្មករត្រូវការ|所需工人|Công nhân cần có|Kailangang manggagawa|Pekerja diperlukan
+The line makes|ខ្សែផលិតបាន|产线可做|Chuyền làm được|Nagagawa ng linya|Talian menghasilkan
+Slowest operation|ប្រតិបត្តិការយឺតជាងគេ|最慢工序|Công đoạn chậm nhất|Pinakamabagal na operasyon|Operasi paling lambat
+Line efficiency|ប្រសិទ្ធភាពខ្សែ|生产线效率|Hiệu suất chuyền|Kahusayan ng linya|Kecekapan talian
+The line reaches the target. Every operation keeps up.|ខ្សែសម្រេចគោលដៅ។ គ្រប់ប្រតិបត្តិការដើរទាន់គ្នា។|生产线达到目标，每道工序都跟得上。|Chuyền đạt mục tiêu. Mọi công đoạn đều kịp.|Naaabot ng linya ang target. Nakakasabay ang lahat ng operasyon.|Talian mencapai sasaran. Semua operasi seiring.
+makes # pieces, the target is #.|ធ្វើបាន # ផលិតផល គោលដៅគឺ #។|只能做 # 件，目标是 # 件。|làm được # sản phẩm, mục tiêu là #.|nakakagawa ng # piraso, ang target ay #.|membuat # helai, sasarannya #.
+It needs # workers, it has #.|ត្រូវការកម្មករ # នាក់ មាន # នាក់។|需要 # 名工人，现有 # 名。|Cần # công nhân, hiện có #.|Kailangan ng # manggagawa, mayroon itong #.|Perlu # pekerja, ada #.
+U-shaped line|ខ្សែរាងអក្សរ U|U 形生产线|Chuyền hình chữ U|Linyang hugis-U|Talian bentuk U
+Start and finish are side by side. A dashed circle is a missing worker.|ចាប់ផ្តើម និងបញ្ចប់នៅក្បែរគ្នា។ រង្វង់ដាច់ៗ គឺខ្វះកម្មករ។|起点和终点相邻。虚线圆圈表示缺少工人。|Đầu và cuối nằm cạnh nhau. Vòng nét đứt là thiếu công nhân.|Magkatabi ang simula at dulo. Ang putol-putol na bilog ay kulang na manggagawa.|Mula dan tamat bersebelahan. Bulatan putus-putus ialah pekerja yang kurang.
+Middle|កណ្តាល|中段|Giữa|Gitna|Tengah
+Finish|បញ្ចប់|终点|Kết thúc|Dulo|Tamat
+Screen|អេក្រង់|屏幕|Màn hình|Screen|Skrin
+Run the line|ដំណើរការខ្សែ|运行产线|Chạy chuyền|Patakbuhin ang linya|Jalankan talian
+Seconds for one piece at each operation|វិនាទីសម្រាប់មួយផលិតផល ក្នុងប្រតិបត្តិការនីមួយៗ|每道工序每件秒数|Số giây một sản phẩm ở mỗi công đoạn|Segundo bawat piraso sa bawat operasyon|Saat sehelai bagi setiap operasi
+Every bar must stay under the line.|របារនីមួយៗត្រូវនៅក្រោមបន្ទាត់។|每根柱必须低于虚线。|Mỗi cột phải nằm dưới đường kẻ.|Dapat nasa ilalim ng linya ang bawat bar.|Setiap bar mesti di bawah garisan.
+Too few workers|កម្មករតិចពេក|工人不足|Thiếu công nhân|Kulang ang manggagawa|Pekerja tidak cukup
+Keeps up|ដើរទាន់|跟得上|Theo kịp|Nakakasabay|Seiring
+Has spare time|នៅសល់ពេល|有空余|Còn dư thời gian|May sobrang oras|Ada masa lebih
+One worker less|ដកកម្មករម្នាក់|减一人|Bớt một người|Bawas isang manggagawa|Kurang seorang pekerja
+One worker more|បន្ថែមកម្មករម្នាក់|加一人|Thêm một người|Dagdag isang manggagawa|Tambah seorang pekerja
+Work on one piece|ការងារលើមួយផលិតផល|每件工作量|Công việc một sản phẩm|Trabaho sa isang piraso|Kerja untuk sehelai
+They make|ពួកគេធ្វើបាน|可做|Họ làm được|Nagagawa nila|Mereka hasilkan
+The buyer sends the documents of a new style.|អ្នកទិញផ្ញើឯកសារម៉ូដថ្មី។|买家发来新款资料。|Khách gửi tài liệu của mã hàng mới.|Nagpapadala ang buyer ng dokumento ng bagong estilo.|Pembeli menghantar dokumen gaya baharu.
+The sample room cuts and sews the first sample.|បន្ទប់គំរូកាត់ និងដេរគំរូដំបូង។|样衣间裁剪并缝制第一件样衣。|Phòng mẫu cắt và may mẫu đầu tiên.|Ginugupit at tinatahi ng sample room ang unang sample.|Bilik sampel memotong dan menjahit sampel pertama.
+QA measures it. The neck is too small, so the sample is fixed first.|QA វាស់វា។ កតូចពេក ដូច្នេះត្រូវកែគំរូសិន។|QA 测量后发现领口太小，先修改样衣。|QA đo mẫu. Cổ quá nhỏ nên phải sửa trước.|Sinukat ito ng QA. Maliit ang leeg kaya inaayos muna.|QA mengukurnya. Leher terlalu kecil, jadi sampel dibaiki dahulu.
+The buyer asks for a change, so a second round starts.|អ្នកទិញសុំកែ ដូច្នេះជុំទីពីរចាប់ផ្តើម។|买家要求修改，于是开始第二轮。|Khách yêu cầu sửa nên bắt đầu vòng hai.|Humingi ng pagbabago ang buyer kaya nagsimula ang ikalawang round.|Pembeli minta perubahan, jadi pusingan kedua bermula.
+After three rounds the buyer approves the sample.|ក្រោយបីជុំ អ្នកទិញអនុម័តគំរូ។|三轮之后，买家批准样衣。|Sau ba vòng, khách duyệt mẫu.|Pagkatapos ng tatlong round, inaprobahan ng buyer ang sample.|Selepas tiga pusingan, pembeli meluluskan sampel.
+Ten stages are timed and turned into the cost of one piece.|វាស់ពេល ១០ វគ្គ ហើយគណនាជាថ្លៃដើមមួយផលិតផល។|十个工段计时后换算成每件成本。|Mười công đoạn được đo giờ và tính thành chi phí một sản phẩm.|Inoorasan ang sampung yugto at ginagawang gastos ng isang piraso.|Sepuluh peringkat diukur masanya dan dijadikan kos sehelai.
+Every stage has its own steps, and every step has a code.|វគ្គនីមួយៗមានជំហានផ្ទាល់ ហើយជំហាននីមួយៗមានកូដ។|每个工段都有自己的步骤，每个步骤都有代码。|Mỗi công đoạn có các bước riêng, mỗi bước có một mã.|May sariling hakbang ang bawat yugto, at may code ang bawat hakbang.|Setiap peringkat ada langkahnya, dan setiap langkah ada kod.
+Open one code: time, price, machine and steps are in one place.|បើកកូដមួយ៖ ពេល តម្លៃ ម៉ាស៊ីន និងជំហាន នៅកន្លែងតែមួយ។|打开一个代码：时间、价格、机器和步骤都在一处。|Mở một mã: thời gian, giá, máy và các bước ở cùng một chỗ.|Buksan ang isang code: nasa iisang lugar ang oras, presyo, makina at hakbang.|Buka satu kod: masa, harga, mesin dan langkah di satu tempat.
+Now the line. The target is 100 pieces in 10 minutes, with one worker at each operation.|ឥឡូវខ្សែផលិត។ គោលដៅ 100 ផលិតផលក្នុង 10 នាទី ដោយមានកម្មករម្នាក់ក្នុងប្រតិបត្តិការនីមួយៗ។|现在看产线。目标是 10 分钟 100 件，每道工序一名工人。|Giờ đến chuyền may. Mục tiêu 100 sản phẩm trong 10 phút, mỗi công đoạn một công nhân.|Ngayon ang linya. Ang target ay 100 piraso sa 10 minuto, isang manggagawa bawat operasyon.|Kini talian. Sasaran 100 helai dalam 10 minit, seorang pekerja setiap operasi.
+Operation 5 was the slowest. With 5 workers it keeps up.|ប្រតិបត្តិការទី 5 យឺតជាងគេ។ មានកម្មករ 5 នាក់ វាដើរទាន់។|第 5 道工序最慢，配 5 名工人后就跟上了。|Công đoạn 5 chậm nhất. Có 5 công nhân thì theo kịp.|Pinakamabagal ang operasyon 5. Sa 5 manggagawa, nakakasabay na ito.|Operasi 5 paling lambat. Dengan 5 pekerja ia seiring.
+Every operation has enough people now. The line makes 100 pieces.|ឥឡូវគ្រប់ប្រតិបត្តិការមានមនុស្សគ្រប់គ្រាន់។ ខ្សែផលិតបាន 100 ផលិតផល។|现在每道工序人手充足，产线可做 100 件。|Giờ mọi công đoạn đủ người. Chuyền làm được 100 sản phẩm.|Sapat na ang tao sa bawat operasyon. Gumagawa ang linya ng 100 piraso.|Kini setiap operasi cukup orang. Talian menghasilkan 100 helai.
+In a U-shaped line one worker can do two small jobs, so fewer people are needed.|ក្នុងខ្សែរាង U កម្មករម្នាក់អាចធ្វើការងារតូចពីរ ដូច្នេះត្រូវការមនុស្សតិចជាង។|在 U 形线上，一名工人可做两道小工序，所需人数更少。|Trong chuyền chữ U, một công nhân làm được hai việc nhỏ nên cần ít người hơn.|Sa linyang hugis-U, kaya ng isang manggagawa ang dalawang maliit na trabaho, kaya mas kaunti ang kailangan.|Dalam talian bentuk U, seorang pekerja boleh buat dua kerja kecil, jadi kurang orang diperlukan.
+working day|ថ្ងៃធ្វើការ|个工作日|ngày làm việc|araw ng trabaho|hari kerja
+Next|បន្ទាប់|下一步|Tiếp|Susunod|Seterusnya
+Buyer|អ្នកទិញ|买家|Khách hàng|Buyer|Pembeli
+Ironing|អ៊ុត|熨烫|Ủi|Pagplantsa|Seterika
+Scanning|ស្កេន|扫描|Quét mã|Pag-scan|Imbasan
+Sewing thread|អំបោះដេរ|缝纫线|Chỉ may|Sinulid pantahi|Benang jahit
+round-neck T-shirt front and back|អាវយឺតកមូល មុខ និងក្រោយ|圆领 T 恤正反面|Áo thun cổ tròn trước và sau|Round-neck na T-shirt harap at likod|Kemeja-T leher bulat depan dan belakang
 `;
 
 // lower-cased English → [km, zh, vi, tl, ms]

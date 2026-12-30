@@ -22,9 +22,9 @@ const WH_OPS = [["TF-OP-0058", "Topstitch – Front Piece – Single Needle Lock
   ["TF-OP-0061", "Hem – Sleeve – Cylinder-bed Coverstitch (Kingtex) – 3 Needle", "FL", "T-Shirt", "Sleeve", 0.1736, 4],
   ["TF-OP-0064", "Topstitch – Neck Binding – Cylinder-bed Coverstitch (Kingtex) – 2 Needle", "FL", "T-Shirt", "Neck", 0.1091, 10]];
 // work outside the sewing line, timed by hand: cutting, quality and packing (the real master holds these too)
-const MORE = [["CT-0001", "Spread fabric", "Cutting", 0.062], ["CT-0002", "Cut panels", "Cutting", 0.094], ["CT-0003", "Number and bundle panels", "Cutting", 0.118],
-  ["QC-0001", "Sort colour shades", "Quality Control", 0.083], ["QC-0002", "Check seams on the line", "Quality Control", 0.214],
-  ["PK-0001", "Write carton information", "Packing", 0.048], ["PK-0002", "Dry garments before packing", "Packing", 0.071], ["PK-0003", "Put pieces into carton", "Packing", 0.092]];
+const MORE = [["CT-0001", "Spread fabric", "Cutting", 0.28], ["CT-0002", "Cut panels", "Cutting", 0.34], ["CT-0003", "Number and bundle panels", "Cutting", 0.22],
+  ["QC-0001", "Sort colour shades", "Quality Control", 0.08], ["QC-0002", "Check seams on the line", "Quality Control", 0.18],
+  ["PK-0001", "Write carton information", "Packing", 0.08], ["PK-0002", "Dry garments before packing", "Packing", 0.07], ["PK-0003", "Put pieces into carton", "Packing", 0.18]];
 const STD_REF = { "OP-0001": "TFSTD-011", "OP-0006": "TFSTD-014", "OP-0008": "TFSTD-022", "OP-0010": "TFSTD-031", "OP-0019": "TFSTD-040" };
 // the IE standard SAM each operation was given (GSD / IE sheet), so a study can be read against it
 const IE_STD = { "TF-OP-0058": 0.205, "TF-OP-0061": 0.18, "TF-OP-0064": 0.115 };

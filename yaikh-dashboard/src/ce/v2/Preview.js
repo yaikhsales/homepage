@@ -12,6 +12,9 @@ import { Sketch } from "../sketches";
 import { GRADE_TONE, StationChart } from "./Present";
 import { opOf, nameIn } from "./opStore";
 import { useLang } from "./opKit";
+import { useFlow } from "./flowStore";
+import { StageCost, FlowTabs, TABS, flowSummary } from "./Flow";
+import { useLocation } from "react-router-dom";
 
 // ---------------------------------------------------------------------------------------------------
 // the shared demo world
@@ -85,7 +88,10 @@ const Lines = ({ series, xs, height = 170, max, min = 0, unit = "" }) => {
 
 // ===================================================================================================
 // GARMENT ANALYSIS — SMV by part, section and machine for every style
-export const GarmentAnalysisV2 = () => {
+// first view: the ten stages turned into the cost of a piece; the sewing analysis is the second tab
+export const GarmentAnalysisV2 = () => (new URLSearchParams(useLocation().search).get("view") === "sewing" ? h(SewingAnalysis) : h(CostPage));
+const CostPage = () => { const { prod } = world(); useFlow(); usePaPageContext({ page: "Garment Analysis", summary: flowSummary(prod.styles) }); return h(StageCost, { styles: prod.styles }); };
+const SewingAnalysis = () => {
   usePaPageContext({ page: "Garment Analysis" });
   const { prod, lines } = world();
   const [id, setId] = useState(prod.styles[0].fsn);
@@ -104,6 +110,7 @@ export const GarmentAnalysisV2 = () => {
   const row = (k, v, color, label) => h("div", { key: k, className: "mb-2" }, h("div", { className: "flex justify-between text-[12px]" }, h("span", null, label || k), h("b", { className: "tabular-nums" }, fmt(v, 2) + " · " + fmt((v / t) * 100, 0) + "%")),
     h("div", { className: "h-2 rounded bg-gray-100" }, h("div", { className: "h-2 rounded", style: { width: (v / t) * 100 + "%", background: color } })));
   return h(Shell, { km: "ការវិភាគសម្លៀកបំពាក់", title: "Garment Analysis" },
+    h(FlowTabs, { now: "garment-analysis?view=sewing", tabs: TABS.ga }),
     h(Head, { km: "ការវិភាគ SMV តាមផ្នែកសម្លៀកបំពាក់", title: "Garment Analysis", sub: "Where the minutes go in the garment, and how the line is built to sew it.",
       right: h("div", { className: "flex flex-wrap items-center gap-2" }, h(Select, { value: id, onChange: setId, options: prod.styles.map((s) => ({ value: s.fsn, label: s.fsn + " · " + s.garment + " · " + s.status })) }), h(Btn, { onClick: () => window.print() }, "Print / PDF")) }),
     h("div", { className: "grid gap-3 mb-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]" },
