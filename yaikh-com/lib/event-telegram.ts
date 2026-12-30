@@ -25,23 +25,6 @@ const GAP_MS = 25_000;
 const DAILY_CAP = 40;
 const PAUSE_H = 24;
 
-type Session = {
-  date: string; endDate?: string; mode?: string; venue?: string; mapUrl?: string;
-  time?: string; startTime?: string; endTime?: string;
-  join?: { link?: string; meetingId?: string; passcode?: string };
-};
-type Ev = {
-  title?: string; titleEn?: string; titleKm?: string; titleZh?: string; slug?: string;
-  venue?: string; mapUrl?: string; time?: string; startTime?: string; endTime?: string;
-  sessions?: Session[];
-};
-export type TelegramConfirmation = {
-  to: string; // "@name" or "+855…"
-  name: string;
-  code: string;
-  day: string; // YYYY-MM-DD
-  event: Ev;
-};
 export type TelegramResult =
   | { sentAt: Date; to: string }
   | { failedAt: Date; to: string; error: string };
@@ -65,46 +48,6 @@ function client() {
     clientP = c.connect().then(() => c).catch((e) => { clientP = null; throw e; });
   }
   return clientP;
-}
-
-function dayLabel(iso: string) {
-  const d = new Date(`${iso}T00:00:00Z`);
-  return Number.isNaN(d.getTime()) ? iso
-    : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-}
-
-export function buildTelegramText(c: TelegramConfirmation) {
-  const ev = c.event;
-  const s = (ev.sessions || []).find((x) => x.date <= c.day && c.day <= (x.endDate || x.date));
-  const time = s?.time || [s?.startTime, s?.endTime].filter(Boolean).join("–") || ev.time
-    || [ev.startTime, ev.endTime].filter(Boolean).join("–");
-  const online = s?.mode === "online";
-  const page = `https://yaikh.com/${ev.slug || "event001"}`;
-  const lines = [
-    "✅ អ្នកបានចុះឈ្មោះរួចហើយ · You are registered · 您已报名成功",
-    "",
-    ev.titleKm || "",
-    ev.titleEn || ev.title || "",
-    "",
-    `📅 ${dayLabel(c.day)}${time ? `  🕘 ${time}` : ""}`,
-    online ? `💻 ${s?.venue || "Online"}` : `📍 ${s?.venue || ev.venue || ""}${(s?.mapUrl || ev.mapUrl) ? `\n${s?.mapUrl || ev.mapUrl}` : ""}`,
-  ];
-  if (online && s?.join?.link) {
-    // Same two ways to join as on the card.
-    const app = /teams\.(microsoft|live)\.com/i.test(s.join.link) ? "Teams" : /zoom\.us/i.test(s.join.link) ? "Zoom" : "Teams";
-    lines.push("", "① ចូលតាមតំណ · Join by link · 通过链接加入", s.join.link);
-    if (s.join.meetingId || s.join.passcode) {
-      lines.push(
-        "",
-        "② ចូលដោយប្រើ ID · Join by ID · 用会议 ID 加入",
-        `Google “join ${app} by ID” → ស្វែងរក ហើយធ្វើតាមការណែនាំ · follow the steps · 按提示操作`,
-        ...(s.join.meetingId ? [`Meeting ID: ${s.join.meetingId}`] : []),
-        ...(s.join.passcode ? [`Passcode · លេខសម្ងាត់ · 密码: ${s.join.passcode}`] : []),
-      );
-    }
-  }
-  lines.push("", `${c.name} · ${c.code}`, `Card · កាត · 出席卡: ${page}`, "", "TexLink · YAI — AI for factories");
-  return lines.filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n").trim();
 }
 
 async function paused() {
@@ -131,7 +74,7 @@ async function resolve(c: TelegramClient, to: string, name: string) {
   return c.getEntity(to.replace(/^@/, "")).catch(() => null);
 }
 
-async function sendNow(m: { to: string; name: string; text: string }): Promise<TelegramResult> {
+async function sendNow(m: { to: string; name: string; text: string; linkPreview?: boolean }): Promise<TelegramResult> {
   const fail = (error: string): TelegramResult => ({ failedAt: new Date(), to: m.to, error });
   if (!telegramConfigured()) return fail("not_configured");
   const until = await paused();
@@ -144,7 +87,7 @@ async function sendNow(m: { to: string; name: string; text: string }): Promise<T
     const c = await client();
     const peer = await resolve(c, m.to, m.name);
     if (!peer) return fail("no_telegram");
-    await c.sendMessage(peer, { message: m.text, linkPreview: false });
+    await c.sendMessage(peer, { message: m.text, linkPreview: m.linkPreview === true });
     lastSent = Date.now();
     return { sentAt: new Date(), to: m.to };
   } catch (err) {
@@ -166,12 +109,19 @@ async function sendNow(m: { to: string; name: string; text: string }): Promise<T
 }
 
 /** Any short text from the TexLink account. Queued one after another so the gap holds across all sign-ups. */
-export function sendTexlinkTelegram(m: { to: string; name: string; text: string }): Promise<TelegramResult> {
+export function sendTexlinkTelegram(m: { to: string; name: string; text: string; linkPreview?: boolean }): Promise<TelegramResult> {
   const p = chain.then(() => sendNow(m)).catch((e) => ({ failedAt: new Date(), to: m.to, error: String(e).slice(0, 80) }));
   chain = p;
   return p;
 }
 
-export function sendEventTelegram(m: TelegramConfirmation): Promise<TelegramResult> {
-  return sendTexlinkTelegram({ to: m.to, name: m.name, text: buildTelegramText(m) });
+/** Hang up once the queue is empty: during a deploy two servers run, and one login used by both is ended by Telegram. */
+export function closeTelegram(): Promise<unknown> {
+  const p = chain.then(async () => {
+    const open = clientP;
+    clientP = null;
+    await (await open)?.destroy();
+  }).catch(() => undefined);
+  chain = p;
+  return p;
 }

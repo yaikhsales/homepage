@@ -53,7 +53,7 @@ export const CE_COLUMNS = [
   },
 ];
 
-const KM = { fontFamily: "'Kantumruy Pro', 'Khmer OS Battambang', sans-serif" };
+const KM = { fontFamily: "'Khmer OS Battambang', Inter, 'Noto Sans Khmer', sans-serif" };
 
 // the real CE v2 card, class for class (ym.yaikh.com/cesystem/v2-dashboard): white card, gray-200 border,
 // rounded-lg, shadow; the ym illustration 160×112. Demo extra: a small Khmer line above each title.
@@ -110,7 +110,7 @@ const CE = () => {
   const grid = { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` };
   return h(
     "div",
-    { ref: topRef, style: { paddingTop: topPad, fontFamily: "Poppins, Inter, system-ui, sans-serif" }, className: "yai-pa-aware min-h-screen bg-[#0f172a] text-gray-900" },
+    { ref: topRef, style: { paddingTop: topPad, fontFamily: "'Khmer OS Battambang', Poppins, Inter, system-ui, sans-serif" }, className: "yai-pa-aware min-h-screen bg-[#0f172a] text-gray-900" },
     h("style", null, "body.yai-pa-open .yai-pa-aware { padding-right: 484px; } @media (max-width: 767px) { body.yai-pa-open .yai-pa-aware { padding-right: 0; } }"),
     h(NavCover),
     h("header", null,

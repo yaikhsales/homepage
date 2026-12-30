@@ -97,8 +97,8 @@ const FMT = {
   cn: { loose: (a, b) => `${a}件，装${b}个尾箱`, target: (a, e) => `${a}件（效率${e}%）`, printAll: (n) => `打印制单会打印全部${n}张表` },
   kh: { loose: (a, b) => `${a} ដុំ ក្នុងកាតុងសល់ ${b}`, target: (a, e) => `${a} ដុំ (ប្រសិទ្ធភាព ${e}%)`, printAll: (n) => `បោះពុម្ពឯកសារ បោះពុម្ពសន្លឹកទាំង ${n}` },
 };
-// Khmer and Chinese glyphs: Kantumruy Pro / Khmer OS Battambang are loaded by the app (index.css, index.html); the system fonts follow
-const FONT_I18N = { fontFamily: 'Inter, "Kantumruy Pro", "Khmer OS Battambang", "Noto Sans Khmer", "Khmer Sangam MN", "Khmer UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif' };
+// Khmer and Chinese glyphs: Khmer OS Battambang is loaded by the app (public/index.html); the system fonts follow
+const FONT_I18N = { fontFamily: '"Khmer OS Battambang", Inter, "Noto Sans Khmer", "Khmer Sangam MN", "Khmer UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif' };
 // the EN garment name of a translated one (sketch lookup), from the order's garments / garments_en
 const enOf = (d, g) => { const o = (d && d.order) || {}; const i = (o.garments || []).indexOf(g); return (i >= 0 && (o.garments_en || [])[i]) || g; };
 const trOf = (d, g) => { const o = (d && d.order) || {}; const i = (o.garments_en || []).indexOf(g); return (i >= 0 && (o.garments || [])[i]) || g; };

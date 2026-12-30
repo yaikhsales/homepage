@@ -25,7 +25,7 @@ const DEPT_COLOR = { Sewing: "#4f46e5", Cutting: "#0891b2", Finishing: "#0d9488"
 export function IdCardFace({ p }) {
   const band = DEPT_COLOR[p.dept] || "#4338ca";
   return (
-    <div style={{ width: "54mm", height: "86mm", borderRadius: "3mm", overflow: "hidden", border: "1px solid #e2e8f0", background: "#fff", fontFamily: "Helvetica, Arial, sans-serif", display: "flex", flexDirection: "column", boxSizing: "border-box", breakInside: "avoid" }}>
+    <div style={{ width: "54mm", height: "86mm", borderRadius: "3mm", overflow: "hidden", border: "1px solid #e2e8f0", background: "#fff", fontFamily: "'Khmer OS Battambang', Helvetica, Arial, sans-serif", display: "flex", flexDirection: "column", boxSizing: "border-box", breakInside: "avoid" }}>
       <div style={{ background: band, color: "#fff", padding: "2.2mm 3mm", display: "flex", alignItems: "center", gap: "2mm" }}>
         <div style={{ width: "7mm", height: "7mm", borderRadius: "1.5mm", background: "#fff", color: band, fontWeight: 900, fontSize: "3.2mm", display: "flex", alignItems: "center", justifyContent: "center" }}>TF</div>
         <div style={{ lineHeight: 1.05 }}><div style={{ fontWeight: 900, fontSize: "3.1mm", letterSpacing: "0.2mm" }}>TEST FACTORY</div><div style={{ fontSize: "1.9mm", opacity: 0.85 }}>CO., LTD · STAFF ID</div></div>
@@ -210,7 +210,7 @@ function PrintSheet({ cards, onClose, onPrinted }) {
   const print = () => {
     const w = window.open("", "_blank", "width=900,height=700");
     if (!w) return;
-    w.document.write(`<!doctype html><html><head><title>ID cards — ${COMPANY}</title><style>@page{size:A4;margin:10mm}body{margin:0;font-family:Helvetica,Arial,sans-serif}.sheet{display:flex;flex-wrap:wrap;gap:6mm}</style></head><body><div class="sheet">${ref.current.innerHTML}</div><script>window.onload=function(){window.print();}</script></body></html>`);
+    w.document.write(`<!doctype html><html><head><title>ID cards — ${COMPANY}</title><style>@font-face{font-family:"Khmer OS Battambang";src:url("${window.location.origin}${process.env.PUBLIC_URL || ""}/fonts/khmer-os-battambang.woff") format("woff");unicode-range:U+1780-17FF,U+200B-200D}@page{size:A4;margin:10mm}body{margin:0;font-family:Helvetica,Arial,sans-serif}.sheet{display:flex;flex-wrap:wrap;gap:6mm}</style></head><body><div class="sheet">${ref.current.innerHTML}</div><script>window.onload=function(){document.fonts.ready.then(function(){window.print();});}</script></body></html>`);
     w.document.close();
     onPrinted(printable.map((c) => c.no));
   };

@@ -31,7 +31,7 @@ let W = null;
 const world = () => {
   if (W) return W;
   const prod = ceProd(), mach = ceMachine();
-  const lines = mach.lines.map((l) => {
+  const lines = mach.lines.filter((l) => !l.planned).map((l) => { // a planned line has no output yet
     const st = prod.styles.find((s) => s.fsn === l.style) || prod.styles[0];
     const ops = opsOf(st), smv = ceTotalSmv(ops);
     const opers = l.slots.filter((s) => s.worker).length;

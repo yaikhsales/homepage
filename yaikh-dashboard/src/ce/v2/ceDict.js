@@ -4,6 +4,83 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+Layout sheet|តារាងប្លង់|排位表|Bảng bố trí|Layout sheet|Helaian susun atur
+Search invoice or style…|ស្វែងរកវិក្កយបត្រ ឬម៉ូដ…|搜索发票号或款号…|Tìm hóa đơn hoặc mã hàng…|Hanapin ang invoice o style…|Cari invois atau gaya…
+No layout found|រកមិនឃើញប្លង់|未找到排位表|Không tìm thấy|Walang nakitang layout|Tiada susun atur dijumpai
+New|ថ្មី|新增|Mới|Bago|Baharu
+Copy|ចម្លង|复制|Sao chép|Kopyahin|Salin
+Add operation|បន្ថែមប្រតិបត្តិការ|添加工序|Thêm công đoạn|Magdagdag ng operasyon|Tambah operasi
+Cut row|កាត់ជួរ|剪切行|Cắt dòng|I-cut ang hilera|Potong baris
+Paste row|បិទភ្ជាប់ជួរ|粘贴行|Dán dòng|I-paste ang hilera|Tampal baris
+Delete row|លុបជួរ|删除行|Xóa dòng|Burahin ang hilera|Padam baris
+Sort stations|តម្រៀបស្ថានីយ|工位排序|Sắp xếp trạm|Ayusin ang mga istasyon|Susun stesen
+Auto-arrange workers|រៀបចំកម្មករស្វ័យប្រវត្តិ|自动排工号|Tự động xếp công nhân|Awtomatikong ayusin ang manggagawa|Susun pekerja automatik
+Undo|មិនធ្វើវិញ|撤销|Hoàn tác|I-undo|Buat asal
+is cut. Tap the station that takes it, then Paste row.|ត្រូវបានកាត់។ ចុចស្ថានីយដែលត្រូវទទួល រួចចុច បិទភ្ជាប់ជួរ។|已剪切。请点选接收的工位，再点粘贴行。|đã cắt. Chọn trạm nhận rồi bấm Dán dòng.|ay na-cut. Pindutin ang istasyong tatanggap, saka I-paste ang hilera.|telah dipotong. Pilih stesen penerima, kemudian Tampal baris.
+Invoice|វិក្កយបត្រ|发票号|Hóa đơn|Invoice|Invois
+Style no.|លេខម៉ូដ|款号|Mã hàng|Style no.|No. gaya
+Buyer style|ម៉ូដអតិថិជន|客款号|Mã khách hàng|Style ng buyer|Gaya pembeli
+Last style|ម៉ូដមុន|前款号|Mã hàng trước|Nakaraang style|Gaya sebelum ini
+Prepared by|រៀបចំដោយ|编制人|Người lập|Inihanda ni|Disediakan oleh
+Production date|ថ្ងៃផលិត|上线期|Ngày lên chuyền|Petsa ng produksyon|Tarikh pengeluaran
+Order pieces|ចំនួនបញ្ជាទិញ|订单件数|Số lượng đơn|Bilang ng order|Bilangan pesanan
+IE target SAM (min)|SAM គោលដៅ IE (នាទី)|目标时间 IE SAM（分）|SAM mục tiêu IE (phút)|Target SAM ng IE (min)|SAM sasaran IE (min)
+Remark|កំណត់សម្គាល់|备注|Ghi chú|Puna|Catatan
+SAM of all operations|SAM សរុបគ្រប់ប្រតិបត្តិការ|全部工序 SAM|SAM tất cả công đoạn|SAM ng lahat ng operasyon|SAM semua operasi
+Estimated output|ផលិតផលប៉ាន់ស្មាន|预估产量|Sản lượng ước tính|Tantiyang output|Anggaran output
+With these workers|ជាមួយកម្មករទាំងនេះ|按现有员工|Với công nhân này|Sa mga manggagawang ito|Dengan pekerja ini
+Days for this order|ចំនួនថ្ងៃសម្រាប់ការបញ្ជាទិញ|此单所需天数|Số ngày cho đơn này|Mga araw para sa order|Hari untuk pesanan ini
+8 hours a day|៨ ម៉ោងក្នុងមួយថ្ងៃ|每天 8 小时|8 giờ mỗi ngày|8 oras bawat araw|8 jam sehari
+Sheet|តារាង|表格|Bảng|Sheet|Helaian
+Floor plan|ប្លង់ជាន់|平面图|Sơ đồ mặt bằng|Floor plan|Pelan lantai
+show all|បង្ហាញទាំងអស់|显示全部|hiện tất cả|ipakita lahat|tunjuk semua
+Op no.|លេខ ប្រ.|工序号|Số CĐ|Op no.|No. op
+Time (s)|ពេល (វិ.)|时间（秒）|Thời gian (giây)|Oras (s)|Masa (s)
+Bonus %|ប្រាក់រង្វាន់ %|奖金 %|Thưởng %|Bonus %|Bonus %
+10 pieces (s)|១០ ដុំ (វិ.)|10 件（秒）|10 sp (giây)|10 piraso (s)|10 helai (s)
+Off line|ក្រៅខ្សែ|线外|Ngoài chuyền|Labas ng linya|Luar talian
+In line|ក្នុងខ្សែ|线内|Trong chuyền|Nasa linya|Dalam talian
+same person|មនុស្សដដែល|同一员工|cùng một người|parehong tao|orang yang sama
+Pick a worker|ជ្រើសរើសកម្មករ|选择员工|Chọn công nhân|Pumili ng manggagawa|Pilih pekerja
+Empty station|ស្ថានីយទំនេរ|空工位|Trạm trống|Bakanteng istasyon|Stesen kosong
+No stations yet|មិនទាន់មានស្ថានីយ|暂无工位|Chưa có trạm|Wala pang istasyon|Belum ada stesen
+Red rows are the slowest operation: they set the line's output.|ជួរក្រហមជាប្រតិបត្តិការយឺតជាងគេ៖ វាកំណត់ផលិតផលរបស់ខ្សែ។|红色行是最慢的工序，决定整条线的产量。|Dòng đỏ là công đoạn chậm nhất: quyết định sản lượng của chuyền.|Ang pulang hilera ang pinakamabagal na operasyon: ito ang nagtatakda ng output ng linya.|Baris merah ialah operasi paling perlahan: ia menentukan output talian.
+Tap a row, then use the buttons above. Double-click a row to change its worker.|ចុចជួរមួយ រួចប្រើប៊ូតុងខាងលើ។ ចុចពីរដងដើម្បីប្តូរកម្មករ។|点选一行，再用上方按钮。双击可更换员工。|Chọn một dòng rồi dùng các nút phía trên. Bấm đúp để đổi công nhân.|Pindutin ang isang hilera, saka gamitin ang mga button sa itaas. I-double-click para palitan ang manggagawa.|Pilih satu baris, kemudian guna butang di atas. Klik dua kali untuk tukar pekerja.
+Outer side above, inner side below|ខាងក្រៅនៅលើ ខាងក្នុងនៅក្រោម|上为外侧，下为内侧|Phía ngoài ở trên, phía trong ở dưới|Labas sa itaas, loob sa ibaba|Sisi luar di atas, sisi dalam di bawah
+Red border: the slowest operation. The colour on top is the worker's grade.|ស៊ុមក្រហម៖ ប្រតិបត្តិការយឺតជាងគេ។ ពណ៌ខាងលើជាថ្នាក់របស់កម្មករ។|红框：最慢的工序。顶部颜色为员工等级。|Viền đỏ: công đoạn chậm nhất. Màu phía trên là bậc của công nhân.|Pulang border: ang pinakamabagal na operasyon. Ang kulay sa itaas ay ang grado ng manggagawa.|Sempadan merah: operasi paling perlahan. Warna di atas ialah gred pekerja.
+Pieces an hour each one lets through|ចំនួនដុំក្នុងមួយម៉ោងដែលអាចធ្វើបាន|每道工序每小时可通过件数|Số sản phẩm mỗi giờ qua từng công đoạn|Piraso bawat oras na kaya ng bawat isa|Helai sejam yang boleh dilalui setiap operasi
+Clear all|សម្អាតទាំងអស់|全部清除|Xóa tất cả|I-clear lahat|Kosongkan semua
+Slowest|យឺតជាងគេ|最慢|Chậm nhất|Pinakamabagal|Paling perlahan
+No station yet|មិនទាន់មានស្ថានីយ|尚无工位|Chưa có trạm|Wala pang istasyon|Belum ada stesen
+# stations|# ស្ថានីយ|# 个工位|# trạm|# istasyon|# stesen
+# station|# ស្ថានីយ|# 个工位|# trạm|# istasyon|# stesen
+Each tap adds one more station for the operation.|ចុចម្តងបន្ថែមស្ថានីយមួយសម្រាប់ប្រតិបត្តិការនោះ។|每点一次为该工序增加一个工位。|Mỗi lần bấm thêm một trạm cho công đoạn.|Bawat pindot ay nagdaragdag ng isang istasyon para sa operasyon.|Setiap ketikan menambah satu stesen untuk operasi itu.
+Worker for station #|កម្មករសម្រាប់ស្ថានីយ #|工位 # 的员工|Công nhân cho trạm #|Manggagawa para sa istasyon #|Pekerja untuk stesen #
+Other lines too|ខ្សែផ្សេងទៀតផង|包括其他产线|Cả chuyền khác|Pati ibang linya|Talian lain juga
+Free|ទំនេរ|空闲|Rảnh|Libre|Bebas
+Best for this operation first. A worker of this line changes places.|អ្នកពូកែជាងគេសម្រាប់ប្រតិបត្តិការនេះនៅលើគេ។ កម្មករក្នុងខ្សែនេះនឹងប្តូរកន្លែងគ្នា។|最擅长此工序的排在前。本线员工会互换位置。|Người giỏi nhất công đoạn này ở trên. Công nhân cùng chuyền sẽ đổi chỗ.|Una ang pinakamahusay sa operasyong ito. Magpapalit ng puwesto ang manggagawa ng linyang ito.|Terbaik untuk operasi ini di atas. Pekerja talian ini akan bertukar tempat.
+Leave empty|ទុកទំនេរ|留空|Để trống|Iwanang bakante|Biarkan kosong
+Clear all stations|សម្អាតស្ថានីយទាំងអស់|清除全部工位|Xóa tất cả trạm|I-clear ang lahat ng istasyon|Kosongkan semua stesen
+This empties every station's operation and worker on this sheet. Nothing is kept until you press Save.|វានឹងលុបប្រតិបត្តិការ និងកម្មករនៃគ្រប់ស្ថានីយក្នុងតារាងនេះ។ គ្មានអ្វីត្រូវរក្សាទុកទេ រហូតដល់អ្នកចុចរក្សាទុក។|这会清空本表所有工位的工序和员工。按保存之前不会生效。|Thao tác này xóa công đoạn và công nhân của mọi trạm trên bảng. Chưa lưu cho đến khi bạn bấm Lưu.|Aalisin nito ang operasyon at manggagawa ng bawat istasyon. Walang mase-save hangga't hindi mo pinipindot ang Save.|Ini mengosongkan operasi dan pekerja setiap stesen. Tiada yang disimpan sehingga anda tekan Simpan.
+New layout|ប្លង់ថ្មី|新排位表|Bố trí mới|Bagong layout|Susun atur baharu
+Copy layout|ចម្លងប្លង់|复制排位表|Sao chép bố trí|Kopyahin ang layout|Salin susun atur
+Makes a new line with the same operations and stations. Machines and workers are chosen next.|បង្កើតខ្សែថ្មីដែលមានប្រតិបត្តិការ និងស្ថានីយដូចគ្នា។ បន្ទាប់មកជ្រើសរើសម៉ាស៊ីន និងកម្មករ។|新建一条产线，工序和工位相同。随后选择机器和员工。|Tạo chuyền mới với cùng công đoạn và trạm. Máy và công nhân được chọn sau.|Gagawa ng bagong linya na may parehong operasyon at istasyon. Susunod na pipiliin ang makina at manggagawa.|Membuat talian baharu dengan operasi dan stesen yang sama. Mesin dan pekerja dipilih kemudian.
+Start from|ចាប់ផ្តើមពី|以此为模板|Bắt đầu từ|Magsimula sa|Mula daripada
+Languages on the report|ភាសាលើរបាយការណ៍|报表语言|Ngôn ngữ trên báo cáo|Mga wika sa report|Bahasa pada laporan
+Print|បោះពុម្ព|打印|In|I-print|Cetak
+Export PDF|នាំចេញ PDF|导出 PDF|Xuất PDF|I-export ang PDF|Eksport PDF
+Working…|កំពុងធ្វើ…|处理中…|Đang xử lý…|Ginagawa…|Sedang diproses…
+Front view|មុខ|正面|Mặt trước|Harap|Hadapan
+Back view|ខ្នង|背面|Mặt sau|Likod|Belakang
+Multi-skill|ជំនាញច្រើន|多技能|Đa kỹ năng|Multi-skill|Pelbagai kemahiran
+Layout saved (demo)|បានរក្សាទុកប្លង់ (សាកល្បង)|排位表已保存（演示）|Đã lưu bố trí (demo)|Na-save ang layout (demo)|Susun atur disimpan (demo)
+Save or cancel your changes first|សូមរក្សាទុក ឬបោះបង់ការកែប្រែសិន|请先保存或取消更改|Hãy lưu hoặc hủy thay đổi trước|I-save o kanselahin muna ang mga pagbabago|Simpan atau batalkan perubahan dahulu
+Stations sorted in operation order|បានតម្រៀបស្ថានីយតាមលំដាប់ប្រតិបត្តិការ|工位已按工序顺序排列|Đã sắp xếp trạm theo thứ tự công đoạn|Naayos ang mga istasyon ayon sa operasyon|Stesen disusun mengikut urutan operasi
+These people are already in the best places|កម្មករទាំងនេះនៅកន្លែងល្អបំផុតរួចហើយ|员工已在最佳位置|Công nhân đã ở vị trí tốt nhất|Nasa pinakamagandang puwesto na ang mga ito|Pekerja sudah di tempat terbaik
+Workers arranged: # → # pcs/hour|បានរៀបចំកម្មករ៖ # → # ដុំ/ម៉ោង|员工已排好：# → # 件/小时|Đã xếp công nhân: # → # sp/giờ|Naayos ang manggagawa: # → # pcs/oras|Pekerja disusun: # → # helai/jam
+Station # added|បានបន្ថែមស្ថានីយ #|已添加工位 #|Đã thêm trạm #|Naidagdag ang istasyon #|Stesen # ditambah
+Allow pop-ups to print|សូមអនុញ្ញាតផ្ទាំងលេចឡើងដើម្បីបោះពុម្ព|请允许弹出窗口以打印|Cho phép cửa sổ bật lên để in|Payagan ang pop-up para mag-print|Benarkan tetingkap timbul untuk mencetak
+The PDF could not be made. Try Print instead.|មិនអាចបង្កើត PDF បានទេ។ សូមសាកល្បងបោះពុម្ពវិញ។|无法生成 PDF，请改用打印。|Không tạo được PDF. Hãy thử In.|Hindi magawa ang PDF. Subukan ang Print.|PDF tidak dapat dibuat. Cuba Cetak.
 Std SAM|SAM ស្តង់ដារ|标准 SAM|SAM chuẩn|Std SAM|SAM piawai
 Std P/H|ស្តង់ដារ ដុំ/ម៉ោង|标准 件/时|Chuẩn sp/giờ|Std P/H|Piawai helai/j
 Diff / piece|ខុសគ្នា / ដុំ|差异 / 件|Chênh lệch / sp|Diff / piraso|Beza / helai

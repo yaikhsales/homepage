@@ -1,26 +1,10 @@
 import SiteChat from "@/components/site-chat";
 import type { Metadata } from "next";
-import { Inter, Allura, Fraunces } from "next/font/google";
+import "./fonts.css";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-inter",
-  display: "swap",
-});
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-fraunces",
-  display: "swap",
-});
-const allura = Allura({
-  subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-allura",
-  display: "swap",
-});
+// Our own copies (public/fonts, declared in fonts.css), so a build never needs Google.
+const PRELOAD_FONTS = ["inter-latin", "fraunces-latin", "allura-latin"];
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.yaikh.com"),
@@ -91,7 +75,12 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${inter.variable} ${fraunces.variable} ${allura.variable}`}>
+    <html lang="en">
+      <head>
+        {PRELOAD_FONTS.map((f) => (
+          <link key={f} rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
+        ))}
+      </head>
       <body className="font-sans">
         <script
           type="application/ld+json"

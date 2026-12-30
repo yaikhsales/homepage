@@ -15,8 +15,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { randomBytes, randomUUID } from "crypto";
 import { getDb } from "@/lib/mongo";
-import { sendEventConfirmation } from "@/lib/event-email";
-import { sendEventTelegram } from "@/lib/event-telegram";
+import { queueEventMessages } from "@/lib/outbox";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 
@@ -206,35 +205,15 @@ export async function POST(request: Request, { params }: { params: { id: string 
       status: "new",
     });
 
-    // Confirmation email from ecom@yaikh.com when they left an address. Not
-    // awaited: the guest's form never waits on Outlook. The outcome lands on
-    // the row as `confirmEmail` so the registry can show sent / failed.
-    if (email) {
-      const saved = { _id: inserted.insertedId };
-      {
-        void sendEventConfirmation({
-          regId: String(saved._id),
-          to: email,
-          name,
-          code: checkInCode,
-          day: date,
-          event: event as Record<string, string>,
-        })
-          .then((confirmEmail) => regs.updateOne({ _id: saved._id }, { $set: { confirmEmail } }))
-          .catch(() => {});
-      }
-    }
-
-    // Telegram confirmation from the TexLink account (user API, not a bot):
-    // to the @username / number they gave, else to their phone number if it
-    // has Telegram. Not awaited; queued and paced inside sendEventTelegram.
-    const tgTo = telegram || (contactVia.includes("phone") ? phone : "");
-    if (tgTo) {
-      const id = inserted.insertedId;
-      void sendEventTelegram({ to: tgTo, name, code: checkInCode, day: date, event: event as never })
-        .then((confirmTelegram) => regs.updateOne({ _id: id }, { $set: { confirmTelegram } }))
-        .catch(() => {});
-    }
+    // The thank-you goes out about an hour later (lib/outbox.ts): by email if they left one, and by Telegram to the
+    // @username / number they gave, else to their phone number. A queue problem never fails the guest's form.
+    await queueEventMessages({
+      regId: String(inserted.insertedId),
+      eventId: params.id,
+      event: event as never,
+      name, code: checkInCode, day: date, email,
+      telegram: telegram ? (telegram.startsWith("+") ? telegram : `@${telegram}`) : contactVia.includes("phone") ? phone : "",
+    }).catch((e) => console.error("[messages] not queued:", e instanceof Error ? e.message : e));
 
     return NextResponse.json({ ok: true, registered: true, attendDays, checkInCode, name, cardToken });
   } catch (err) {

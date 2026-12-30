@@ -11,4 +11,7 @@ export async function register() {
   setTimeout(() => {
     urls.forEach((u, i) => setTimeout(() => { fetch(`http://127.0.0.1:${port}${u}`).catch(() => undefined); }, i * 1500));
   }, 5000);
+  /* The message queue (lib/outbox.ts), once a minute. The key exists only inside this running server. */
+  const key = (process.env.YAI_RUN_KEY = crypto.randomUUID());
+  setInterval(() => { fetch(`http://127.0.0.1:${port}/api/messages/run`, { method: "POST", headers: { "x-run-key": key } }).catch(() => undefined); }, 60_000);
 }
