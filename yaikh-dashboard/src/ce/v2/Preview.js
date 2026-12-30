@@ -5,11 +5,13 @@
 // balance (Line Balancing). Seeded, so every visitor sees the same factory. Made-up names and figures.
 import { useMemo, useState } from "react";
 import { h, Shell, Chip, Card, Btn, Input, Select, Table, Modal, useToast, ST_OPS, rnd, fmt, daysAgo, KM } from "./kit";
-import { ceProd, ceTotalSmv, balance } from "./Production";
+import { ceProd, ceTotalSmv, balance, lineTarget } from "./Production";
 import { ceMachine, ceWorkerName } from "./Machine";
 import { usePaPageContext } from "../../chatbot/page-context";
 import { Sketch } from "../sketches";
-import { gradeOps, GRADE_TONE, StationChart } from "./Present";
+import { GRADE_TONE, StationChart } from "./Present";
+import { opOf, nameIn } from "./opStore";
+import { useLang } from "./opKit";
 
 // ---------------------------------------------------------------------------------------------------
 // the shared demo world
@@ -87,15 +89,16 @@ export const GarmentAnalysisV2 = () => {
   usePaPageContext({ page: "Garment Analysis" });
   const { prod, lines } = world();
   const [id, setId] = useState(prod.styles[0].fsn);
+  const lang = useLang();
   const st = prod.styles.find((s) => s.fsn === id), ops = opsOf(st), t = ceTotalSmv(ops);
   const group = (k) => Object.entries(ops.reduce((a, o) => ({ ...a, [o[k]]: (a[o[k]] || 0) + o.smv }), {})).sort((a, b) => b[1] - a[1]);
   const parts = group("part"), secs = group("section"), mcs = group("mc");
   // the line build: the style's line (else a 28-operator line) balanced at takt = total SMV ÷ operators
   const line = lines.find((l) => l.style === st.fsn), opers = line ? line.opers : 28, eff = EFF_T / 100;
   const takt = t / opers, stations = balance(ops, takt), loads = stations.map((s) => s.load).sort((a, b) => b - a), heavy = loads[0];
-  const bal = (t / (stations.length * heavy)) * 100, outH = (60 / heavy) * eff, perDay = Math.floor((opers * MIN_DAY * eff) / t);
+  const bal = (t / (stations.length * heavy)) * 100, outH = (60 / heavy) * eff, perDay = lineTarget(stations, MIN_DAY, EFF_T, opers).day;
   const hs = stations.find((s) => s.load === heavy), fixH = (60 / Math.max(loads[1] || 0, heavy / 2)) * eff;
-  const grade = gradeOps(ops), gc = ["A", "B", "C", "D"].map((g) => [g, ops.filter((o) => grade.get(o) === g).length]);
+  const grade = new Map(ops.map((o) => [o, (opOf(o.code) || {}).grade || "D"])), gc = ["A", "B", "C", "D"].map((g) => [g, ops.filter((o) => grade.get(o) === g).length]);
   const top = [...stations].sort((a, b) => b.load - a.load).slice(0, 5);
   const gradeOfSt = (s) => grade.get(ops.find((o) => s.ops[0].startsWith(o.code))) || "C";
   const row = (k, v, color, label) => h("div", { key: k, className: "mb-2" }, h("div", { className: "flex justify-between text-[12px]" }, h("span", null, label || k), h("b", { className: "tabular-nums" }, fmt(v, 2) + " · " + fmt((v / t) * 100, 0) + "%")),
@@ -115,19 +118,19 @@ export const GarmentAnalysisV2 = () => {
       h(Card, { title: "SAM by machine type" }, mcs.map(([k, v]) => row(k, v, "#ea580c", MC_NAME[k] || k))),
       h(Card, { title: "Skill grade mix", sub: "A = the hardest operations" },
         h("div", { className: "flex h-7 overflow-hidden rounded-lg text-[11px] font-semibold text-white" }, gc.filter(([, n]) => n).map(([g, n]) => h("div", { key: g, className: "flex items-center justify-center", style: { width: (n / ops.length) * 100 + "%", background: GRADE_TONE[g] } }, g + " " + n))),
-        h("p", { className: "mt-3 text-[12px] text-gray-700" }, gc[0][1] + " of " + ops.length + " operations need a grade A operator: plan them first."),
+        h("p", { className: "mt-3 text-[12px] text-gray-700" }, (gc.find(([, n]) => n) || gc[0])[1] + " of " + ops.length + " operations need a grade " + (gc.find(([, n]) => n) || gc[0])[0] + " operator: plan them first."),
         h("p", { className: "mt-1 text-[12px] text-gray-500" }, "Fabric: " + st.fabric + " · " + st.comp))),
     h(Card, { title: "Machine layout · seconds per station", sub: (line ? line.name : "A 28-operator line") + " · takt = total SAM ÷ operators", className: "mb-3",
       right: h("div", { className: "flex flex-wrap gap-3 text-[11px] text-gray-600" }, [["#059669", "balanced"], ["#f59e0b", "heavy"], ["#dc2626", "bottleneck"]].map(([c, l]) => h("span", { key: l, className: "inline-flex items-center gap-1" }, h("span", { className: "w-2.5 h-2.5 rounded-sm", style: { background: c } }), l))) },
       h(StationChart, { stations, takt }),
       h("p", { className: "mt-2 rounded-lg bg-orange-50 px-3 py-2 text-[12px] text-orange-800" }, "Station " + hs.n + " (" + (hs.names[0] || "") + ", " + fmt(heavy * 60, 1) + " s) sets the pace at " + fmt(outH, 0) + " pcs/h. One more operator there lifts the line to about " + fmt(fixH, 0) + " pcs/h.")),
     h(Card, { title: "Heaviest stations · who sews them", pad: false, className: "mb-3" },
-      h(Table, { dense: true, rows: top.map((s) => ({ ...s, id: s.n })), cols: [{ key: "n", label: "Station", render: (s) => "S" + s.n }, { key: "names", label: "Operation", render: (s) => [...new Set(s.names)].join(", ") }, { key: "mc", label: "Machine" },
+      h(Table, { dense: true, rows: top.map((s) => ({ ...s, id: s.n })), cols: [{ key: "n", label: "Station", render: (s) => "S" + s.n }, { key: "names", label: "Operation", render: (s) => h("span", { "data-no-i18n": true }, [...new Set((s.seqs || []).map((n) => ops.find((o) => o.seq === n)).filter(Boolean).map((o) => nameIn(opOf(o.code) || o, lang)))].join(", ") || s.names[0]) }, { key: "mc", label: "Machine" },
         { key: "load", label: "Time (s)", right: true, render: (s) => h("b", { className: s.load === heavy ? "text-red-700" : "" }, fmt(s.load * 60, 1)) }, { key: "pph", label: "Target pcs/h", right: true, render: (s) => fmt(60 / s.load, 0) },
         { key: "worker", label: "Operator" }, { key: "eff", label: "Efficiency", right: true, render: (s) => { const e = rnd(st.fsn + "e" + s.n, 55, 135); return h("b", { className: e >= 85 ? "text-emerald-700" : "text-amber-700" }, fmt(e, 0) + "%"); } },
         { key: "g", label: "Grade", render: (s) => { const g = gradeOfSt(s); return h("span", { className: "rounded px-1.5 py-0.5 text-[11px] font-bold text-white", style: { background: GRADE_TONE[g] } }, g); } }] })),
     h(Card, { title: "Operations", pad: false, right: h(Btn, { small: true, onClick: () => csv(st.fsn + "-garment-analysis.csv", [["Seq", "Code", "Operation", "Part", "Section", "Machine", "SMV", "Grade"], ...ops.map((o) => [o.seq, o.code, o.op, o.part, o.section, o.machine, o.smv, grade.get(o)])]) }, "Export CSV") },
-      h(Table, { dense: true, rows: ops, cols: [{ key: "seq", label: "#" }, { key: "code", label: "Code", render: (o) => h("b", { className: "text-blue-700" }, o.code) }, { key: "op", label: "Operation" }, { key: "part", label: "Part" }, { key: "section", label: "Section" }, { key: "machine", label: "Machine" },
+      h(Table, { dense: true, rows: ops, cols: [{ key: "seq", label: "#" }, { key: "code", label: "Code", render: (o) => h("b", { className: "text-blue-700" }, o.code) }, { key: "op", label: "Operation", render: (o) => h("span", { "data-no-i18n": true }, nameIn(opOf(o.code) || o, lang)) }, { key: "part", label: "Part" }, { key: "section", label: "Section" }, { key: "machine", label: "Machine" },
         { key: "smv", label: "SMV", right: true, render: (o) => fmt(o.smv, 3) }, { key: "g", label: "Grade", render: (o) => h("b", { style: { color: GRADE_TONE[grade.get(o)] } }, grade.get(o)) }, { key: "p", label: "% of garment", right: true, render: (o) => fmt((o.smv / t) * 100, 1) + "%" }] })));
 };
 
@@ -321,7 +324,7 @@ export const ProductivityV2 = () => {
   const l = w.lines[+li];
   const tot = (k) => w.lines.reduce((a, x) => a + x[k], 0);
   return h(Shell, { km: "ផលិតភាព កាត់ ដេរ វេចខ្ចប់", title: "Cut, Sew, Pack productivity" },
-    h(Head, { km: "ផលិតផលប្រចាំម៉ោង តាមខ្សែ", title: "Cut, Sew, Pack productivity", sub: "Today's output hour by hour against the hourly target from Line Balancing (operators × 60 × 85% ÷ SMV).", right: h(Select, { value: li, onChange: setLi, options: w.lines.map((x, i) => ({ value: String(i), label: x.name + " · " + x.style })) }) }),
+    h(Head, { km: "ផលិតផលប្រចាំម៉ោង តាមខ្សែ", title: "Cut, Sew, Pack productivity", sub: "Today's output hour by hour against the full-line target (operators × 60 × 85% ÷ SMV).", right: h(Select, { value: li, onChange: setLi, options: w.lines.map((x, i) => ({ value: String(i), label: x.name + " · " + x.style })) }) }),
     h(Kpis, { items: [["Cut today", tot("cut").toLocaleString(), null, "pcs"], ["Sewn today", tot("out").toLocaleString(), "blue", "of " + tot("target").toLocaleString() + " target"], ["Packed today", tot("pack").toLocaleString(), null, "pcs"], ["Factory efficiency", fmt(w.lines.reduce((a, x) => a + x.out * x.smv, 0) / w.lines.reduce((a, x) => a + x.opers * MIN_DAY, 0) * 100, 1) + "%", "green"]] }),
     h(Card, { title: l.name + " · " + l.style + " " + l.garment + " — hourly output", sub: l.opers + " operators · SMV " + fmt(l.smv, 3) + " · target " + Math.round(l.target / 8) + " pcs/h (red line)" },
       h(Bars, { bars: l.hourly.map((v, i) => ({ label: HOURS[i], v, tone: v >= l.target / 8 ? "#059669" : v >= l.target / 8 * 0.9 ? "#f59e0b" : "#ef4444" })), line: l.target / 8 })),

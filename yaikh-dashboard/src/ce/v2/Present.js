@@ -12,23 +12,17 @@ export const CURVE = [40, 65, 80, 90, 100, 100]; // % of the daily target, day 1
 
 // GSD = the approved / latest operation version; production = measured on the line; target = what the line
 // is paid on; quote = what the buyer's price was built on. Prices are per piece.
-export const samOf = (s, gsd) => ({ gsd, prod: gsd * rnd(s.fsn + "pr", 0.9, 0.97), target: gsd * rnd(s.fsn + "tg", 1.14, 1.24), quote: gsd * rnd(s.fsn + "qu", 1.75, 2.05) });
+export const samOf = (s, gsd) => ({ gsd, prod: gsd * rnd(s.fsn + "pr", 0.9, 0.97), target: s.tSam || gsd * rnd(s.fsn + "tg", 1.14, 1.24), quote: gsd * rnd(s.fsn + "qu", 1.75, 2.05) });
 export const priceOf = (s, sam) => {
   const sec = rnd(s.fsn + "ps", 0.0024, 0.0031), qu = sam.quote * 60 * sec;
-  return { sec, qu, expense: qu * rnd(s.fsn + "ex", 0.38, 0.47), wash: /Swim|Trousers/.test(s.garment) ? 0 : rnd(s.fsn + "w", 0.06, 0.18), labour: sam.target * 60 * sec };
+  return { sec, qu, expense: qu * rnd(s.fsn + "ex", 0.38, 0.47), wash: s.wash != null ? s.wash : /Swim|Trousers/.test(s.garment) ? 0 : rnd(s.fsn + "w", 0.06, 0.18), labour: sam.target * 60 * sec };
 };
 // the day the order is finished at this ramp-up (after day 6 the line runs at 100 %)
-export const rampOf = (perDay, qty) => {
+export const rampOf = (perDay, qty, curve = CURVE) => {
   let cum = 0, done = null;
-  const days = CURVE.map((p, i) => { const out = Math.round((perDay * p) / 100); cum += out; if (done == null && cum >= qty) done = i + 1; return { d: i + 1, p, out }; });
+  const days = curve.map((p, i) => { const out = Math.round((perDay * p) / 100); cum += out; if (done == null && cum >= qty) done = i + 1; return { d: i + 1, p, out }; });
   if (done == null) done = 6 + Math.ceil((qty - cum) / Math.max(1, perDay));
   return { days, done };
-};
-// operation grade by work content: the heaviest quarter is A (most skilled), then B, C, and D for the lightest
-export const gradeOps = (ops) => {
-  const by = [...ops].sort((a, b) => b.smv - a.smv), g = new Map();
-  by.forEach((o, i) => { const f = i / by.length; g.set(o, f < 0.25 ? "A" : f < 0.55 ? "B" : f < 0.85 ? "C" : "D"); });
-  return g;
 };
 export const GRADE_TONE = { A: "#b91c1c", B: "#ea580c", C: "#2563eb", D: "#475569" };
 const SEC_TONE = { Preparation: "bg-sky-50 text-sky-700 border-sky-200", Assembly: "bg-pink-50 text-pink-700 border-pink-200", Finishing: "bg-amber-50 text-amber-700 border-amber-200" };
@@ -41,11 +35,11 @@ const Meter = ({ label, v, max, color }) =>
 
 // Product Development · the style sheet above the operation versions
 export const StyleSheet = ({ s, ops }) => {
-  const [opers, setOpers] = useState(28);
+  const [opers, setOpers] = useState(s.opers || 28);
   const gsd = ops.reduce((a, o) => a + o.smv, 0);
   if (!gsd) return null;
   const sam = samOf(s, gsd), pr = priceOf(s, sam);
-  const perDay = Math.floor((opers * MIN_DAY) / sam.target), ramp = rampOf(perDay, s.qty);
+  const perDay = Math.floor((opers * MIN_DAY) / sam.target), ramp = rampOf(perDay, s.qty, s.curve);
   const secs = ops.reduce((a, o) => ({ ...a, [o.section]: (a[o.section] || 0) + 1 }), {});
   const ladder = [["GSD · engineered", sam.gsd, "bg-blue-50", "text-blue-700", "#2563eb"], ["Production · measured", sam.prod, "bg-emerald-50", "text-emerald-700", "#059669"],
     ["Target · line", sam.target, "bg-amber-50", "text-amber-700", "#d97706"], ["Quote · buyer", sam.quote, "bg-violet-50", "text-violet-700", "#7c3aed"]];

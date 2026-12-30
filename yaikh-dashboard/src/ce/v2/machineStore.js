@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { ST_OPS, rnd, today, daysAgo } from "./kit";
 
 // ---- operations: names in the factory's three languages (English comes from ST_OPS) ----------------
-const OP_WORDS = {
+export const OP_WORDS = {
   "OP-0001": ["ភ្ជាប់ស្មា", "拼合肩缝"], "OP-0002": ["ភ្ជាប់កន្ដោបក", "上领罗纹"], "OP-0003": ["ដេរពីលើក", "领口压线"], "OP-0004": ["ភ្ជាប់ស្លាកធំ", "订主唛"],
   "OP-0005": ["ភ្ជាប់ដៃ", "上袖"], "OP-0006": ["ភ្ជាប់ចំហៀង", "拼合侧骨"], "OP-0007": ["បត់ជាយដៃ", "袖口卷边"], "OP-0008": ["បត់ជាយខាងក្រោម", "下摆卷边"],
   "OP-0009": ["ដេរពីលើផ្នែកខ្នង", "后片压线"], "OP-0010": ["ភ្ជាប់កអាវ", "上领"], "OP-0011": ["ធ្វើផ្ទាំងឡេវ", "做门襟"], "OP-0012": ["ភ្ជាប់ផ្ទាំងឡេវ", "上门襟"],
@@ -14,6 +14,10 @@ const OP_WORDS = {
   "OP-0017": ["ភ្ជាប់មួកទៅក", "上帽"], "OP-0018": ["ភ្ជាប់កដៃ", "上袖口罗纹"], "OP-0019": ["ភ្ជាប់ចង្កេះ", "上腰头"], "OP-0020": ["ដាក់កៅស៊ូចង្កេះ", "穿橡筋"],
   "OP-0021": ["ដាក់ហោប៉ៅចំហៀង", "上侧袋"], "OP-0022": ["ដេរកិបចុងហោប៉ៅ", "袋口打枣"], "OP-0023": ["ភ្ជាប់ក្នុងជើង", "拼合内浪"], "OP-0024": ["ភ្ជាប់បំណះកណ្ដាលជើង", "上裆片"],
   "OP-0025": ["អ៊ុតបិទឡូហ្គោ", "烫标"], "OP-0026": ["ភ្ជាប់រូត", "上拉链"], "OP-0027": ["កាត់ចុងអំបោះ និងពិនិត្យ", "剪线检查"], "OP-0028": ["បត់ និងវេចខ្ចប់", "折叠包装"],
+  "OP-0029": ["បត់មាត់ហោប៉ៅ", "袋口卷边"], "OP-0030": ["ចោះរន្ធខ្សែមួក", "帽绳开孔"], "OP-0031": ["ភ្ជាប់ត្រចៀកដៃ", "上袖袢"], "OP-0032": ["ភ្ជាប់ស្លាកទំហំ", "订尺码唛"],
+  "TF-OP-0058": ["ដេរពីលើផ្នែកមុខ", "前片压线"], "TF-OP-0061": ["បត់ជាយដៃ ម្ជុល៣", "三针卷袖口"], "TF-OP-0064": ["ដេរពីលើកន្ដោបក ម្ជុល២", "双针领捆条压线"],
+  "CT-0001": ["ក្រាលក្រណាត់", "拉布"], "CT-0002": ["កាត់ផ្ទាំង", "裁片"], "CT-0003": ["ដាក់លេខ និងចងបាច់", "编号扎捆"], "QC-0001": ["ចែកពណ៌", "分色差"], "QC-0002": ["ពិនិត្យថ្នេរលើខ្សែ", "线上查骨位"],
+  "PK-0001": ["សរសេរលេខកេស", "写箱号"], "PK-0002": ["សម្ងួតមុនវេចខ្ចប់", "包装前抽湿"], "PK-0003": ["ដាក់ចូលកេស", "装箱"],
 };
 const catalogOf = (os) => os.map((o, i) => ({ no: i + 1, code: o.code, en: o.op, km: (OP_WORDS[o.code] || [])[0] || o.op, zh: (OP_WORDS[o.code] || [])[1] || o.op, sam: Math.round(o.smv * 6000) / 100, mc: o.mc }));
 // Line 5 · running shorts: n = stations. Operations 19 and 20 share the same two operators (one person, two machines).
@@ -27,8 +31,8 @@ const SHORTS = [
   [22, "SH-0415", "Insert drawcord", "ដាក់ខ្សែចង្កេះ", "穿腰绳", 22.0, "MAN", 1], [23, "SH-0420", "Bartack ×4", "ដេរកិប ×4", "打枣 ×4", 24.5, "BT", 2],
   [24, "SH-0501", "Trim threads and check", "កាត់ចុងអំបោះ និងពិនិត្យ", "剪线检查", 58.0, "MAN", 3], [25, "SH-0510", "Final press", "អ៊ុតចុងក្រោយ", "成品整烫", 33.0, "IRON", 1, 1], [26, "SH-0520", "Fold and tag", "បត់ និងដាក់ស្លាក", "折叠挂牌", 31.0, "MAN", 1, 1],
 ].map(([no, code, en, km, zh, sam, mc, n, off]) => ({ no, code, en, km, zh, sam, mc, n, off: !!off }));
-const IE_SAM = [5.5, 6.5, 6.5, 5, 10.5], PCS = [2400, 1850, 1200, 2050, 1640];
-const sheetOf = (li, style, garment) => ({ invoice: "TF27-" + String(4101 + li * 7), date: daysAgo(18 - li * 4), prdDate: daysAgo(li === 4 ? -14 : 12 - li * 3), preBy: ["IE Dara", "IE Sreyleak", "IE Vuthy", "IE Malis", "IE Dara"][li % 5], style, buyerStyle: "DEMO-" + String(60120 + li * 37) + " " + garment, lastStyle: "", ieSam: IE_SAM[li] || 8, pcs: PCS[li] || 1000, remark: "" });
+const IE_SAM = [5.5, 6.5, 6.5, 5, 10.5], QTY = [12000, 8000, 5000, 9000, 6000];
+const sheetOf = (li, style, garment) => ({ invoice: "TF27-" + String(4101 + li * 7), date: daysAgo(18 - li * 4), prdDate: daysAgo(li === 4 ? -14 : 12 - li * 3), preBy: ["IE Dara", "IE Sreyleak", "IE Vuthy", "IE Malis", "IE Dara"][li % 5], style, buyerStyle: "DEMO-" + String(60120 + li * 37) + " " + garment, lastStyle: "", ieSam: IE_SAM[li] || 8, qty: QTY[li] || 1000, remark: "" });
 
 const FAM = ["Chan", "Keo", "Lim", "Sok", "Heng", "Mao", "Touch", "Pich", "Ros", "Seng", "Chea", "Nhem", "Yim", "Ouk", "Prak", "Sam"];
 const GIV = ["Sophea", "Dalin", "Rachana", "Pisey", "Bopha", "Sreynich", "Vanna", "Kanha", "Channa", "Leakhena", "Sokha", "Nary", "Thida", "Vibol", "Rotha", "Malis", "Sreymom", "Dara"];
@@ -83,6 +87,8 @@ export const wName = (id) => (WORKERS.find((w) => w.id === id) || {}).name;
 export const ALLOW = 1.38;
 const MCODE = { SNLS: "301-LS-1", DNLS: "301-LS-2", OL4: "514-OV-4", OL5: "516-OV-5", FL: "406-CS-3", CS: "401-CS-4", BT: "304-BT-1", BH: "304-BH-1", BS: "101-BS-1", HP: "HEAT-PRESS", IRON: "STEAM-IRON", MAN: "TABLE" };
 export const mcode = (t) => MCODE[t] || t || "";
+/** The form's "Pcs" box: what the line should make in a day at the IE target SAM = stations × 480 minutes ÷ SAM. */
+export const dayTarget = (stations, ieSam) => (ieSam > 0 ? Math.floor((stations * 480) / ieSam) : 0);
 export const targetPcs = (sam) => (sam ? Math.round(3600 / (sam * ALLOW)) : 0);
 /** How well this person does this operation, % of standard (demo skill record). */
 export const skillPct = (worker, code) => (worker && code ? Math.round((34 + 104 * Math.pow(rnd(worker + "|" + code, 0, 1), 1.15)) * 100) / 100 : null);
@@ -137,6 +143,27 @@ export const autoArrange = (l, pool) => {
   const next = { ...l, slots: l.slots.map((s) => (put2[s.no] !== undefined ? { ...s, worker: put2[s.no] } : s)) };
   return readSheet(next).real > readSheet(l).real * 1.001 ? next : l;
 };
+// ---- a plan sent from Line Balancing: { style, garment, bsn, by, qty, ieSam, ops, stations: [{ mc, seqs }] } ----
+/** The plan on a line that already sews this style: same header; machines and people stay where they fit. */
+export const applyPlan = (l, plan) => {
+  const catalog = catalogOf(plan.ops), cat = new Map(catalog.map((o) => [o.no, o])), oldCat = new Map((l.catalog || []).map((o) => [o.no, o.code]));
+  const free = l.slots.filter((s) => s.machine).map((s) => ({ id: s.machine, mc: s.mtype }));
+  const people = l.slots.filter((s) => s.worker).map((s) => ({ id: s.worker, codes: (s.tasks || []).map((n) => oldCat.get(n)) }));
+  const take = (list, ok) => { const i = list.findIndex(ok); return i < 0 ? null : list.splice(i, 1)[0].id; };
+  const slots = Array.from({ length: Math.max(l.slots.length, plan.stations.length) }, (_, i) => {
+    const p = plan.stations[i]; if (!p) return { no: i + 1, machine: null, worker: null, op: null, tasks: [] };
+    const o = cat.get(p.seqs[0]);
+    return { no: i + 1, tasks: [...p.seqs], op: o.code + " " + o.en, mtype: o.mc, machine: take(free, (m) => m.mc === o.mc), worker: take(people, (w) => p.seqs.some((n) => w.codes.includes(cat.get(n).code))) };
+  });
+  slots.forEach((s) => { if (s.tasks.length && !s.worker) s.worker = take(people, () => true); });
+  return { ...l, garment: plan.garment, catalog, slots, half: Math.max(l.half, Math.ceil(slots.length / 2)) };
+};
+/** The plan on a new line: header from the style, machines and people chosen next. */
+export const lineFromPlan = (plan, id) => applyPlan({ id, name: "LINE " + (id + 1), style: plan.style, garment: plan.garment, half: Math.ceil(plan.stations.length / 2), planned: true, catalog: [], slots: [],
+  sheet: { invoice: "TF27-" + String(4101 + id * 7), date: today(), prdDate: "", preBy: plan.by, style: plan.style, buyerStyle: plan.bsn, lastStyle: "", ieSam: Math.round(plan.ieSam * 100) / 100, qty: plan.qty, remark: "" } }, plan);
+let SENT = null; // the plan on its way from Line Balancing to one line's sheet
+export const sendPlan = (id, plan) => { SENT = { id, plan }; };
+export const sentPlan = (id) => { const p = SENT && SENT.id === id ? SENT.plan : null; if (p) setTimeout(() => { if (SENT && SENT.plan === p) SENT = null; }, 0); return p; };
 /** A new sheet on a new line, with the same operations and station plan as another one; machines and people come later. */
 export const newLine = (from, id, head) => ({ id, name: "LINE " + (id + 1), style: head.style, garment: from.garment, half: from.half, planned: true, catalog: from.catalog.map((o) => ({ ...o })),
   slots: from.slots.map((s) => ({ no: s.no, machine: null, mtype: s.mtype || null, op: s.op || null, worker: null, tasks: [...(s.tasks || [])] })),
