@@ -15,9 +15,9 @@ export const PARTNER_EMAIL_USD = 12;
 export const TRAINING_USD: Record<Track, number> = { cambodia: 0, international: 120 }; // a year
 export const EXAM_FEE_USD = 125; // Architect Foundations list price, paid to Pearson, never to us
 
-/** The short vertical film on each card, e.g. "/assets/claude-exam/cambodia.mp4" with its first picture beside it as .jpg.
- *  A card without one shows no film. */
-export const TRACK_VIDEO: Partial<Record<Track, string>> = { cambodia: "/assets/claude-exam/cambodia.mp4", international: "/assets/claude-exam/international.mp4" };
+/** The short vertical film on each card, e.g. "/assets/claude-exam/khmer.mp4" with its first picture beside it as .jpg.
+ *  A card without one shows no film. A changed film needs a new name: Cloudflare keeps the old answer for 4 hours. */
+export const TRACK_VIDEO: Partial<Record<Track, string>> = { cambodia: "/assets/claude-exam/khmer.mp4", international: "/assets/claude-exam/international.mp4" };
 
 /** Changes whenever the rules a student ticks change; stored with their agreement. */
 export const RULES_VERSION = "2026-12-30";
