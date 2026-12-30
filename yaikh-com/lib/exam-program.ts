@@ -1,0 +1,22 @@
+/* The Claude certification program sold on /claude-exam: who it is for and what it costs. One place for every price.
+ * Prices from Gamini (2026-12-30). Exam facts: Anthropic's CCAR-F exam guide v1.1 (November 2026) and Pearson's exam
+ * page (10 December 2026), linked on the plan page. */
+export const TRACKS = ["cambodia", "international"] as const;
+export type Track = (typeof TRACKS)[number];
+export const isTrack = (v: unknown): v is Track => TRACKS.includes(v as Track);
+
+export const PATHS = ["Architect", "Developer"] as const;
+export type Path = (typeof PATHS)[number];
+
+export const PARTNER_EMAIL_USD = 12;
+export const TRAINING_USD: Record<Track, number> = { cambodia: 0, international: 120 }; // a year
+export const EXAM_FEE_USD = 125; // Architect Foundations list price, paid to Pearson, never to us
+
+/** Changes whenever the rules a student ticks change; stored with their agreement. */
+export const RULES_VERSION = "2026-12-30";
+
+export const EXAM_GUIDE = "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf";
+export const PEARSON = "https://www.pearsonvue.com/us/en/anthropic.html";
+
+export const STATUSES = ["started", "new", "contacted", "accepted", "declined"] as const;
+export type Status = (typeof STATUSES)[number];

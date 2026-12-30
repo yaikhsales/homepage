@@ -18,6 +18,7 @@ import { TeamTaskList } from "./TeamTaskList";
 import { TaskFilterBar, keyOf, type MonthKey } from "./TaskFilterBar";
 import { YaiEventsPanel } from "./YaiEventsPanel";
 import { ParticipantsPanel } from "./ParticipantsPanel";
+import { ClaudeStudentsPanel } from "./ClaudeStudentsPanel";
 
 const IDLE_MS = 5 * 60_000; // 5 minutes
 
@@ -45,7 +46,7 @@ export function TaskPageInner({ viewer, events: initialEvents, teamOptions }: {
   // Two halves of this page do different jobs: triaging what the scout
   // found, and running our own events. They were stacked on one scroll and
   // got in each other's way, so they are tabs.
-  const [tab, setTab] = useState<"task" | "events" | "participants">("task");
+  const [tab, setTab] = useState<"task" | "events" | "participants" | "claude">("task");
 
   const shiftCursor = useCallback((delta: number) => {
     setCursorMonth((mk) => {
@@ -171,11 +172,12 @@ export function TaskPageInner({ viewer, events: initialEvents, teamOptions }: {
           </button>
         </div>
 
-        <div className="mb-4 inline-flex rounded-lg bg-[#e4dfd0] p-1">
+        <div className="mb-4 inline-flex flex-wrap rounded-lg bg-[#e4dfd0] p-1">
           {([
             ["task", "Task"],
             ["events", "Yai events"],
             ["participants", "Participants"],
+            ["claude", "Claude certification"],
           ] as const).map(([value, label]) => (
             <button
               key={value}
@@ -235,6 +237,8 @@ export function TaskPageInner({ viewer, events: initialEvents, teamOptions }: {
             }
           />
         )}
+
+        {tab === "claude" && <ClaudeStudentsPanel />}
 
         {tab === "participants" && (
           <ParticipantsPanel

@@ -281,25 +281,6 @@
   .anim-ken-burns { animation: ken-burns 14s ease-in-out infinite; }
 
   /* Mesh gradient background — modern hero look */
-  /* One step of a path on /claude-exam: points down on a phone (steps are stacked), right from md up, each arrow
-     sitting in the notch of the next. Colours = the homepage layer cards. */
-  .path-arrow { --tip: 26px; position: relative; display: flex; flex-direction: column; align-items: flex-start; width: 100%; height: 100%; text-align: left; padding: 20px 20px calc(var(--tip) + 18px); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--tip)), 50% 100%, 0 calc(100% - var(--tip))); transition: filter .2s; }
-  .path-arrow > * { position: relative; }
-  .path-arrow > .path-light, .path-arrow > .path-light + span { position: absolute; }
-  .path-arrow:hover { filter: brightness(1.08); }
-  .path-arrow:focus-visible { outline: none; box-shadow: inset 0 0 0 4px #F37021; }
-  .path-cream  { background: linear-gradient(160deg, #FFF1E0, #FFD9B5); }
-  .path-blue   { background: linear-gradient(160deg, #1E4DAA, #2A5DC4); }
-  .path-forest { background: linear-gradient(160deg, #0A3327, #1A5742); }
-  .path-row { filter: drop-shadow(0 14px 26px rgba(3,10,28,0.45)); }
-  @media (min-width: 768px) {
-    .path-arrow { --tip: 38px; padding: 24px calc(var(--tip) + 14px) 24px 24px; clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%); }
-    .path-arrow.path-notch { padding-left: calc(var(--tip) + 22px); clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%, var(--tip) 50%); }
-  }
-  /* A light that runs through the arrows, first to last. */
-  @keyframes path-light { 0% { transform: translateX(-120%) skewX(-18deg); } 28%, 100% { transform: translateX(320%) skewX(-18deg); } }
-  .path-light { inset: 0 auto 0 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent); animation: path-light 6s ease-in-out infinite both; pointer-events: none; }
-  @media (prefers-reduced-motion: reduce) { .path-light { display: none; } }
   .mesh-hero {
     background-color: #0A1F47;
     background-image:

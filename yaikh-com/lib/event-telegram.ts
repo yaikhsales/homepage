@@ -115,8 +115,8 @@ async function paused() {
 async function sentToday() {
   const since = new Date(Date.now() - 24 * 3600_000);
   const db = await getDb();
-  const n = await Promise.all(["event_registrations", "exam_registrations"].map((c) => db.collection(c).countDocuments({ "confirmTelegram.sentAt": { $gte: since } })));
-  return n[0] + n[1];
+  const n = await Promise.all(["event_registrations", "exam_registrations", "exam_students"].map((c) => db.collection(c).countDocuments({ "confirmTelegram.sentAt": { $gte: since } })));
+  return n.reduce((a, b) => a + b, 0);
 }
 
 async function resolve(c: TelegramClient, to: string, name: string) {
