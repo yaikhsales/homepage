@@ -1,7 +1,7 @@
 // CE v2 · Standard Time — Operation Library, IE Master Catalog & Taxonomy and
 // the GSD Code Master, laid out like the CE Dashboard V2 screens. Training demo: TEST FACTORY CO LTD,
 // every op, study and code is made up; changes live only in this browser tab (nothing is stored).
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { TwoHandChart } from "./TwoHand";
 import { usePaPageContext } from "../../chatbot/page-context";
 import { useNavigate } from "react-router-dom";
@@ -9,7 +9,7 @@ import { Search, Pencil, Trash2, PlayCircle, GalleryVertical, Table2 } from "luc
 import { h, Shell, Card, Btn, Input, Select, Table, Modal, useToast, IE_TEAM, MACHINES, rnd, fmt, today } from "./kit";
 import { FABRICS, TBD, lib, useLib, newOp, nextCode as nextOpCode, areaOf } from "./opStore";
 import { DEPTS, STYLES, catsOf } from "./opData";
-import { Towers, OpCard, Names, inOrder, forStyle, stylesOf } from "./OpTowers";
+import { Towers, OpCard, LineNames, inOrder, forStyle, stylesOf } from "./OpTowers";
 
 const OV = "/dashboard/ce/operation-video";
 const GTYPES = ["T-Shirt", "Polo Shirt", "Hoodie / Sweatshirt", "Pants / Trousers", "Shorts", "Jacket / Outerwear", "Dress"];
@@ -35,13 +35,19 @@ export const ceStd = () => ({ lib: lib(), master: MASTER_NOW || (MASTER_NOW = se
 let LAST = { view: "towers", dept: "Sewing", cat: "", style: "", op: "TF-OP-0058" }; // where the user was, while the tab is open
 // the space the page really has (the PA panel takes some of the window)
 const useWidth = () => { const ref = useRef(null), [w, set] = useState(() => window.innerWidth); useEffect(() => { const el = ref.current; if (!el || !window.ResizeObserver) return undefined; const o = new ResizeObserver(() => set(el.clientWidth)); o.observe(el); return () => o.disconnect(); }, []); return [ref, w]; };
+// the height left under an element, down to the end of the window
+const useRoom = (dep) => { const ref = useRef(null), [room, set] = useState(560); useLayoutEffect(() => { const el = ref.current; if (!el) return undefined;
+  const see = () => set(Math.round(window.innerHeight - el.getBoundingClientRect().top - window.scrollY)); see(); window.addEventListener("resize", see); const o = window.ResizeObserver ? new ResizeObserver(see) : null; if (o) o.observe(document.body);
+  return () => { window.removeEventListener("resize", see); if (o) o.disconnect(); }; }, [dep]); return [ref, room]; };
 export const StdTimeLibrary = () => {
-  const navigate = useNavigate(), [space, width] = useWidth(), size = width < 640 ? "phone" : width < 900 ? "mid" : "full", beside = width >= 1300;
+  const navigate = useNavigate(), [space, width] = useWidth(), size = width < 640 ? "phone" : width < 900 ? "mid" : "full", beside = width >= 1300, roomy = width >= 1700;
   const [toast, toastNode] = useToast();
   const [rows, setRows] = useLib();
   const [q, setQ] = useState(""), [at, setAt] = useState(LAST);
   const go = (p) => setAt((x) => (LAST = { ...x, ...p }));
   const { view, dept, style, op } = at;
+  const [under, room] = useRoom(width), tall = Math.max(440, room - 132); // the towers go down to the end of the window
+  const [lines, setLines] = useState(80); // the table draws more lines as it is scrolled
   const setDept = (d) => go({ dept: d, cat: "" }); // each department has its own kinds of work
   const [modal, setModal] = useState(null);
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -50,6 +56,7 @@ export const StdTimeLibrary = () => {
   const cats = useMemo(() => [...new Set(found.filter((r) => !dept || r.dept === dept).map((r) => r.cat))], [found, dept]), cat = cats.includes(at.cat) ? at.cat : "";
   const shown = found.filter((r) => (!dept || r.dept === dept) && (!cat || r.cat === cat) && forStyle(r, style));
   const one = shown.find((r) => r.id === op) || shown[0] || null;
+  useEffect(() => { setLines(80); }, [q, dept, cat, style, view]);
   // a search looks in every department and style; the towers then narrow it down
   const search = (v) => { if (v.trim() && !q.trim()) go({ dept: "", cat: "", style: "" }); setQ(v); };
   const toggle = (id) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, sel: !r.sel } : r)));
@@ -68,24 +75,25 @@ export const StdTimeLibrary = () => {
           q && h("button", { type: "button", onClick: () => setQ(""), "aria-label": "Clear", className: "px-2 text-[16px] leading-none text-gray-400 hover:text-gray-700" }, "×")),
         h("div", { className: "flex rounded-xl bg-gray-200/70 p-1" }, tab("towers", GalleryVertical, "Towers"), tab("table", Table2, "Table")),
         h("span", { className: "flex flex-wrap items-baseline gap-x-5 gap-y-1 px-1 text-[12px] text-gray-500" },
-          [["Operations", shown.length, "text-gray-900"], ["Timed", studied.length, "text-emerald-700"], ["Pending AI", shown.length - studied.length, "text-orange-600"], ["On standard", studied.length ? Math.round((onStd / studied.length) * 100) + "%" : "–", "text-violet-700"]].map(([l, v, c]) => h("span", { key: l, className: "whitespace-nowrap" }, h("b", { "data-no-i18n": true, className: "mr-1 text-[18px] tabular-nums " + c }, v), h("span", null, l)))),
+          [["Operations", shown.length.toLocaleString("en-US"), "text-gray-900"], ["Timed", studied.length.toLocaleString("en-US"), "text-emerald-700"], ["Pending AI", (shown.length - studied.length).toLocaleString("en-US"), "text-orange-600"], ["On standard", studied.length ? Math.round((onStd / studied.length) * 100) + "%" : "–", "text-violet-700"]].map(([l, v, c]) => h("span", { key: l, className: "whitespace-nowrap" }, h("b", { "data-no-i18n": true, className: "mr-1 text-[18px] tabular-nums " + c }, v), h("span", null, l)))),
         h("span", { className: "ml-auto flex gap-2" },
           h("button", { onClick: analyse, className: "rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-[12.5px] font-semibold text-violet-800 hover:bg-violet-100" }, h("span", null, "Analyse Videos"), picked ? h("span", { "data-no-i18n": true, className: "ml-1.5 rounded-full bg-violet-600 px-1.5 text-[11px] text-white" }, picked) : null),
           h("button", { onClick: () => setModal({ kind: "add" }), className: "rounded-xl bg-blue-600 px-3 py-2 text-[12.5px] font-semibold text-white hover:bg-blue-700" }, "+ Add Standard Time"))),
-      view === "towers" && h("div", { className: "grid items-stretch gap-3", style: { gridTemplateColumns: beside ? "minmax(0,1.5fr) minmax(0,1fr)" : "minmax(0,1fr)" } },
-        h(Towers, { rows: found, cats, styles, dept, cat, style, op: one ? one.id : "", size, setDept, setCat: (c) => go({ cat: c }), setStyle: (g) => go({ style: g }), setOp: (id) => go({ op: id }) }),
-        one ? h(OpCard, { r: one, clip: AI_CLIPS[one.code] ? PUB + "/cv/ie/" + AI_CLIPS[one.code][0] + ".jpg" : null, onAi: () => setModal({ kind: "ai", row: one }), onStudy: () => setModal({ kind: "study", row: one }), onEdit: () => setModal({ kind: "edit", row: one }), onDelete: () => setModal({ kind: "del", row: one }), onTick: () => toggle(one.id), onVideos: () => navigate(OV + "/analysis") }) : null),
+      h("div", { ref: under }),
+      view === "towers" && h("div", { className: "grid items-stretch gap-3", style: { gridTemplateColumns: beside ? "minmax(0,1fr) " + (roomy ? 480 : 320) + "px" : "minmax(0,1fr)" } },
+        h(Towers, { rows: found, cats, styles, dept, cat, style, op: one ? one.id : "", size, roomy, height: beside ? tall : Math.max(360, Math.round(window.innerHeight * 0.6)), setDept, setCat: (c) => go({ cat: c }), setStyle: (g) => go({ style: g }), setOp: (id) => go({ op: id }) }),
+        one ? h(OpCard, { r: one, height: beside ? tall + 38 : undefined, slim: beside && !roomy, clip: AI_CLIPS[one.code] ? PUB + "/cv/ie/" + AI_CLIPS[one.code][0] + ".jpg" : null, onAi: () => setModal({ kind: "ai", row: one }), onStudy: () => setModal({ kind: "study", row: one }), onEdit: () => setModal({ kind: "edit", row: one }), onDelete: () => setModal({ kind: "del", row: one }), onTick: () => toggle(one.id), onVideos: () => navigate(OV + "/analysis") }) : null),
       view === "table" && h("div", { className: "mb-2 flex flex-wrap gap-2" },
         h(Select, { value: dept, onChange: setDept, options: [{ value: "", label: "All Departments" }, ...DEPTS] }), h(Select, { value: cat, onChange: (c) => go({ cat: c }), options: [{ value: "", label: "All Categories" }, ...cats] }), h(Select, { value: style, onChange: (g) => go({ style: g }), options: [{ value: "", label: "All styles" }, ...styles] })),
       view === "table" && h(Card, { pad: false },
         h(Table, {
-          rows: shown,
+          dense: true, rows: shown.slice(0, lines), height: tall - 8, onEnd: lines < shown.length ? () => setLines((n) => n + 120) : undefined,
           cols: [
-            { key: "sel", label: h("input", { type: "checkbox", checked: allSel, onChange: () => setRows((rs) => rs.map((r) => (shown.includes(r) ? { ...r, sel: !allSel } : r))) }), render: (r) => h("input", { type: "checkbox", checked: r.sel, onChange: () => toggle(r.id) }) },
+            { key: "sel", label: h("input", { type: "checkbox", checked: allSel, onChange: () => { const on = new Set(shown); setRows((rs) => rs.map((r) => (on.has(r) ? { ...r, sel: !allSel } : r))); } }), render: (r) => h("input", { type: "checkbox", checked: r.sel, onChange: () => toggle(r.id) }) },
             { key: "code", label: "Op Code", render: (r) => h("span", { className: "rounded-md bg-blue-50 px-2 py-0.5 whitespace-nowrap font-mono text-[12px] font-bold text-blue-700" }, r.code) },
-            { key: "op", label: "Operation", render: (r) => h("div", { className: "w-56" }, h(Names, { r })) },
-            { key: "dept", label: "Department" }, { key: "cat", label: "Category" }, { key: "garment", label: "Style", render: (r) => r.garment || "All styles" },
-            { key: "machine", label: "Machine", render: (r) => r.machine || "-" },
+            { key: "op", label: "Operation", render: (r) => h("div", { className: "w-[540px]" }, h(LineNames, { r })) },
+            { key: "dept", label: "Department" }, { key: "cat", label: "Category" }, { key: "garment", label: "Style", render: (r) => h("span", { className: "whitespace-nowrap" }, r.garment || "All styles") },
+            { key: "machine", label: "Machine", render: (r) => h("div", { className: "w-40 truncate", title: r.machine }, r.machine || "-") },
             { key: "freq", label: "Freq.", render: (r) => h("span", { className: "text-gray-500" }, "x" + r.freq) },
             // ── IE STANDARD (given by IE: GSD / PTS) ──
             { key: "std", label: GH("IE STANDARD", "violet", "Std SAM"), render: (r) => (r.std ? h("div", { className: "leading-tight" }, h("span", { className: "rounded bg-violet-50 px-1.5 font-mono font-bold text-violet-700 whitespace-nowrap" }, fmt(r.std, 4) + " min"), h("div", { className: "text-[10px] text-gray-400" }, fmt(r.std * 60, 1) + " s / piece")) : h("span", { className: "text-[11px] text-gray-400" }, "not set")) },
