@@ -52,16 +52,15 @@ export default function ExamClient() {
         </div>
       </header>
 
-      <div className="mt-10 grid gap-5 md:grid-cols-2">
+      <div className="mt-10 grid gap-5 lg:grid-cols-2 lg:grid-rows-[auto_1fr_repeat(5,auto)] lg:gap-y-0">
+        {/* Text left, film right (Gamini, 2026-12-30); on a phone the film comes last.
+            Side by side, both cards share the same 7 rows, so prices, boxes and buttons always line up. */}
         {tracks.map((c) => (
-          <div key={c.track} className="group relative flex flex-col rounded-3xl border-2 border-yai-amber/60 bg-white/[0.1] p-6 transition hover:border-yai-amber hover:bg-white/[0.15] sm:p-8">
-            {TRACK_VIDEO[c.track] && (
-              <video controls playsInline preload="none" src={TRACK_VIDEO[c.track]} poster={TRACK_VIDEO[c.track]!.replace(/\.mp4$/, ".jpg")} aria-label={line(c.title)} className="relative z-10 mx-auto mb-7 aspect-[9/16] w-full max-w-[290px] rounded-2xl bg-black object-cover" />
-            )}
-            <span className="flex h-[88px] items-center">{c.icon}</span>
-            <h2 className="mt-4 text-[22px] font-bold sm:text-2xl"><Lines of={lines(c.title)} rest="font-serif text-[21px] font-semibold text-white/95 sm:text-[23px]" /></h2>
+          <div key={c.track} className="group relative flex flex-col rounded-3xl sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:grid-rows-[auto_1fr_repeat(5,auto)] sm:gap-x-6 lg:row-span-7 lg:grid-rows-subgrid border-2 border-yai-amber/60 bg-white/[0.1] p-6 transition hover:border-yai-amber hover:bg-white/[0.15] sm:p-8">
+            <span className="flex h-[88px] items-center sm:col-start-1 sm:row-start-1">{c.icon}</span>
+            <h2 className="mt-4 text-[22px] sm:col-start-1 sm:row-start-2 font-bold sm:text-2xl"><Lines of={lines(c.title)} rest="font-serif text-[21px] font-semibold text-white/95 sm:text-[23px]" /></h2>
             {/* Everything a student pays, big number first. On a phone the words go under the number. */}
-            <dl className="mt-5 grid items-center gap-x-6 gap-y-1 text-[20px] font-semibold sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-y-3">
+            <dl className="mt-5 grid items-center gap-x-6 gap-y-1 text-[20px] font-semibold sm:col-span-2 sm:row-span-3 sm:row-start-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:grid-rows-subgrid sm:gap-y-3">
               {costs(c.track).map(([amount, what], i) => (
                 <Fragment key={what}>
                   <dt className={`font-bold text-yai-amber ${i ? "text-[26px]" : "text-[34px]"}`}>{amount}</dt>
@@ -69,13 +68,16 @@ export default function ExamClient() {
                 </Fragment>
               ))}
             </dl>
-            <p className="mt-5 flex items-center gap-3 rounded-2xl bg-white/[0.12] px-4 py-3 text-[21px] font-bold"><MapPin size={28} aria-hidden="true" className="shrink-0 text-yai-amber" /><span><Lines of={lines("ex.freeT")} rest="" /></span></p>
-            <span className="mt-auto pt-6">
+            <p className="mt-5 flex items-center gap-3 rounded-2xl sm:col-span-2 bg-white/[0.12] px-4 py-3 text-[21px] font-bold"><MapPin size={28} aria-hidden="true" className="shrink-0 text-yai-amber" /><span><Lines of={lines("ex.freeT")} rest="" /></span></p>
+            <span className="mt-auto pt-6 sm:col-span-2">
               {/* The link covers the whole card; only the film lies above it. */}
               <Link href={`/claude-exam/${c.track}`} className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-yai-orange px-6 py-2.5 text-[17px] font-bold leading-snug transition after:absolute after:inset-0 after:rounded-3xl group-hover:bg-yai-orange-dark focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-white">
                 <span><Lines of={lines("ex.see")} rest="" /></span><ArrowRight size={20} aria-hidden="true" className="shrink-0" />
               </Link>
             </span>
+            {TRACK_VIDEO[c.track] && (
+              <video controls playsInline preload="none" src={TRACK_VIDEO[c.track]} poster={TRACK_VIDEO[c.track]!.replace(/\.mp4$/, ".jpg")} aria-label={line(c.title)} className="relative z-10 mx-auto mt-7 aspect-[9/16] w-full max-w-[290px] sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:w-[210px] lg:w-[165px] xl:w-[200px] rounded-2xl bg-black object-cover" />
+            )}
           </div>
         ))}
       </div>
