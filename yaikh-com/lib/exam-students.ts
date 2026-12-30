@@ -12,6 +12,7 @@ import type { Collection } from "mongodb";
 import { COOKIE_NAME, verifySession } from "@/lib/auth";
 import { getDb } from "@/lib/mongo";
 import type { Path, Status, Track } from "@/lib/exam-program";
+import type { MockResult, MockSet } from "@/lib/exam-training";
 
 export const STUDENT_COOKIE = "yai_student";
 export const STUDENT_DAYS = 30;
@@ -24,6 +25,13 @@ export type Student = {
   draft?: { hash: string; until: Date };
   sessions?: { hash: string; until: Date }[];
   note?: string;
+  /** The yaikh.com address, once Texlink has made it. */
+  partnerEmail?: string;
+  /** Finished parts of the training, keys from lib/exam-training.ts. */
+  training?: string[];
+  mockOpen?: { set: MockSet; at: Date };
+  mocks?: MockResult[];
+  passedAt?: Date; internAt?: Date;
   log?: { at: Date; by: string; status: Status }[];
   createdAt: Date; submittedAt?: Date; updatedAt: Date;
 };
@@ -75,7 +83,15 @@ export async function studentByCookie(value?: string): Promise<Student | null> {
 export const ownView = (s: Student) => ({
   no: s.no, track: s.track, status: s.status, email: s.email, telegram: s.telegram,
   name: s.name, birthDate: s.birthDate, school: s.school, subject: s.subject, country: s.country, path: s.path,
+  partnerEmail: s.partnerEmail || "", training: s.training || [], mocks: s.mocks || [], passed: !!s.passedAt, intern: !!s.internAt,
 });
+export type OwnView = ReturnType<typeof ownView>;
+
+/** The training and the mock exams are for students Texlink has accepted. */
+export async function acceptedStudent(cookies: { get(name: string): { value: string } | undefined }) {
+  const s = await studentByCookie(cookies.get(STUDENT_COOKIE)?.value);
+  return s?.status === "accepted" ? s : null;
+}
 
 /** Who on the team may read students' birth dates and contacts. Stricter than the calendar: three access codes are
  *  written in this public repository (lib/codes.ts), and without YAI_COOKIE_SECRET anyone can forge the team cookie.

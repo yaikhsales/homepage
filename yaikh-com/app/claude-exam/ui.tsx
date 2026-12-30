@@ -6,11 +6,15 @@ import { ArrowLeft } from "lucide-react";
 import ClaudeMark from "@/components/claude-mark";
 import LangFlags from "@/components/lang-flags";
 import { useLang, type Lang } from "../i18n";
+import type { Pair } from "@/lib/exam-training";
 import { COPY } from "./copy";
 
 export const TELEGRAM_URL = "https://t.me/yaikh1";
 export const CARD = "rounded-3xl border border-white/15 bg-white/[0.07]";
 export const BUTTON = "inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-yai-orange px-7 py-3 text-center text-[18px] font-bold leading-snug text-white transition hover:bg-yai-orange-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60";
+
+export const PANEL = "rounded-3xl bg-white p-5 text-yai-navy shadow-2xl sm:p-8";
+export const SOFT = "text-slate-600";
 
 export type Line = { lang: string; text: string };
 
@@ -18,13 +22,12 @@ export type Line = { lang: string; text: string };
 export function useCopy() {
   const { lang, picked } = useLang();
   const both = !picked || lang === "km";
-  const say = (k: string, x?: string | number): Line[] => {
-    const [en, km] = COPY[k].map((s) => (x === undefined ? s : s.replace("{x}", String(x))));
-    return both ? [{ lang: "km", text: km }, { lang: "en", text: en }] : [{ lang: "en", text: en }];
-  };
+  /** Words that are not in copy.ts: lessons, courses, questions. */
+  const pair = ([en, km]: Pair): Line[] => (both ? [{ lang: "km", text: km }, { lang: "en", text: en }] : [{ lang: "en", text: en }]);
+  const say = (k: string, x?: string | number) => pair(COPY[k].map((s) => (x === undefined ? s : s.replace("{x}", String(x)))) as Pair);
   /** Both on one line, for labels, buttons and messages. */
   const line = (k: string, x?: string | number) => say(k, x).map((l) => l.text).join(" · ");
-  return { say, line };
+  return { say, line, pair };
 }
 
 /** Khmer letters reach far below the line, so Khmer lines stand further apart. */

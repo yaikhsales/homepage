@@ -14,7 +14,7 @@ export async function GET() {
   if ("error" in staff) return NextResponse.json({ ok: false, error: staff.error }, { status: staff.error === "locked" ? 403 : 401, headers });
   try {
     const [rows, old] = await Promise.all([
-      (await students()).find({}, { projection: { _id: 0, password: 0, sessions: 0, draft: 0 } }).sort({ createdAt: -1 }).limit(2000).toArray(),
+      (await students()).find({}, { projection: { _id: 0, password: 0, sessions: 0, draft: 0, mockOpen: 0 } }).sort({ createdAt: -1 }).limit(2000).toArray(),
       (await getDb()).collection("exam_registrations").find({}, { projection: { _id: 0, no: 1, name: 1, email: 1, telegram: 1, exam: 1, createdAt: 1 } }).sort({ createdAt: -1 }).limit(500).toArray(),
     ]);
     return NextResponse.json({ ok: true, students: rows, requests: old }, { headers });

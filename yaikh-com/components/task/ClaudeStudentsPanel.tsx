@@ -3,17 +3,21 @@
 /* "Claude certification" tab — students who enrolled on yaikh.com/claude-exam, newest first.
  *
  * The check itself is done by hand: open the student's Telegram from here, talk to them, then record the answer
- * (contacted, accepted, not accepted). The student sees that answer on /claude-exam/my. */
+ * (contacted, accepted, not accepted). After that the team writes down the yaikh.com email it made in Zoho, the passed
+ * exam and the internship. The student sees all of it on /claude-exam/my. */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Status, Track } from "@/lib/exam-program";
+import { percent, TRAINING_KEYS, type MockResult } from "@/lib/exam-training";
 
 type Student = {
   no: string; track: Track; status: Status; email: string; telegram: string; name?: string; birthDate?: string; school?: string;
   subject?: string; country?: string; path?: string; note?: string; createdAt: string; submittedAt?: string;
   agreed?: { partnerEmailUsd: number; trainingUsd: number };
   log?: { at: string; by: string; status: Status }[];
+  partnerEmail?: string; training?: string[]; mocks?: MockResult[]; passedAt?: string; internAt?: string;
 };
+type Change = { status?: Status; note?: string; partnerEmail?: string; passed?: boolean; intern?: boolean };
 type OldRequest = { no: string; name?: string; email?: string; telegram?: string; exam?: string; createdAt?: string };
 
 const LABEL: Record<Status, string> = { new: "New request", contacted: "Contacted", accepted: "Accepted", declined: "Not accepted", started: "Form not finished" };
@@ -35,11 +39,38 @@ function Contact({ email, telegram }: { email?: string; telegram?: string }) {
   );
 }
 
+/** Where an accepted student is on the way to the exam. */
+function Progress({ s, busy, save }: { s: Student; busy: boolean; save: (c: Change) => void }) {
+  const [email, setEmail] = useState(s.partnerEmail || "");
+  const mocks = [1, 2].map((set) => {
+    const all = (s.mocks || []).filter((m) => m.set === set).map(percent);
+    return `Mock ${set}: ${all.length ? `${Math.max(...all)}%` : "not yet"}`;
+  });
+  const mark = (on: boolean, text: string, change: Change) => (
+    <button type="button" aria-pressed={on} disabled={busy} onClick={() => save(change)}
+      className={`min-h-[40px] rounded-full px-4 text-[14px] font-bold disabled:opacity-40 ${on ? "bg-green-700 text-white" : "border border-gray-300 bg-white text-gray-800 hover:bg-gray-50"}`}>{on ? "✓ " : ""}{text}</button>
+  );
+  return (
+    <div className="mt-4 rounded-lg bg-[#f5f3ea] p-3">
+      <p className="text-[14px] font-semibold text-yai-navy">Training {(s.training || []).filter((k) => TRAINING_KEYS.includes(k)).length} of {TRAINING_KEYS.length} · {mocks.join(" · ")}</p>
+      <form className="mt-3 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); save({ partnerEmail: email }); }}>
+        <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="yaikh.com email, once paid and made in Zoho" aria-label={`yaikh.com email of ${s.no}`} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*@yaikh\.com" title="name@yaikh.com"
+          className="min-h-[40px] min-w-0 flex-1 basis-60 rounded border border-gray-300 bg-white px-3 text-[14px] outline-none focus:border-yai-orange" />
+        {email.trim().toLowerCase() !== (s.partnerEmail || "") && <button type="submit" disabled={busy} className="min-h-[40px] rounded bg-yai-navy px-4 text-[14px] font-bold text-white disabled:opacity-50">Save email</button>}
+      </form>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {mark(!!s.passedAt, "Passed the exam", { passed: !s.passedAt })}
+        {mark(!!s.internAt, "Started internship", { intern: !s.internAt })}
+      </div>
+    </div>
+  );
+}
+
 function Card({ s, onChange }: { s: Student; onChange: (s: Student) => void }) {
   const [note, setNote] = useState(s.note || "");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const save = async (body: { status?: Status; note?: string }) => {
+  const save = async (body: Change) => {
     setBusy(true); setFailed(false);
     try {
       const d = await (await fetch(`/api/exam-students/${s.no}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
@@ -75,6 +106,7 @@ function Card({ s, onChange }: { s: Student; onChange: (s: Student) => void }) {
             ))}
             {last && <span className="text-[13px] text-gray-600">{LABEL[last.status]} by {last.by}, {day(last.at)}</span>}
           </div>
+          {s.status === "accepted" && <Progress s={s} busy={busy} save={save} />}
         </>
       )}
       <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); save({ note }); }}>

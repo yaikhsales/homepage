@@ -16,6 +16,8 @@ export const EXAM_FEE_USD = 125; // Architect Foundations list price, paid to Pe
 export const RULES_VERSION = "2026-12-30";
 
 export const EXAM_GUIDE = "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf";
+/** Where a student with a yaikh.com email registers; it goes on to Pearson for the payment. Needs a sign-in. */
+export const PARTNER_ACADEMY = "https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification";
 export const PEARSON = "https://www.pearsonvue.com/us/en/anthropic.html";
 
 export const STATUSES = ["started", "new", "contacted", "accepted", "declined"] as const;

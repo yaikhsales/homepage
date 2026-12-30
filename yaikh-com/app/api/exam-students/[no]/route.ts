@@ -1,4 +1,5 @@
-/* PATCH /api/exam-students/<no> { status?, note? } — the team's answer to a student. Team only, see studentStaff(). */
+/* PATCH /api/exam-students/<no> { status?, note?, partnerEmail?, passed?, intern? } — the team's answer to a student, and
+ * the steps only the team can confirm: the yaikh.com email is made, the exam is passed, the internship has started. Team only, see studentStaff(). */
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import type { Status } from "@/lib/exam-program";
@@ -14,14 +15,22 @@ export async function PATCH(request: Request, { params }: { params: { no: string
   const body = await request.json().catch(() => null);
   const status = TEAM_SETS.find((s) => s === body?.status);
   const note = typeof body?.note === "string" ? body.note.trim().slice(0, 500) : undefined;
-  if (!status && note === undefined) return NextResponse.json({ ok: false, error: "nothing to change" }, { status: 400 });
+  const partnerEmail = typeof body?.partnerEmail === "string" ? body.partnerEmail.trim().toLowerCase() : undefined;
+  if (partnerEmail && !/^[a-z0-9][a-z0-9._-]{0,60}@yaikh\.com$/.test(partnerEmail)) return NextResponse.json({ ok: false, error: "email" }, { status: 400 });
+  const marks = { passedAt: body?.passed, internAt: body?.intern };
+  const steps = partnerEmail !== undefined || Object.values(marks).some((v) => typeof v === "boolean");
+  if (!status && note === undefined && !steps) return NextResponse.json({ ok: false, error: "nothing to change" }, { status: 400 });
   const now = new Date();
+  const set: Record<string, unknown> = { ...(status ? { status } : {}), ...(note === undefined ? {} : { note }), ...(partnerEmail ? { partnerEmail } : {}), updatedAt: now };
+  const unset: Record<string, ""> = partnerEmail === "" ? { partnerEmail: "" } : {};
+  for (const [k, v] of Object.entries(marks)) if (v === true) set[k] = now; else if (v === false) unset[k] = "";
   try {
-    /* Someone who has not finished the form cannot be accepted: there is nothing agreed yet. */
+    /* Someone who has not finished the form cannot be accepted: there is nothing agreed yet. The later steps need an
+     * accepted student. */
     const row = await (await students()).findOneAndUpdate(
-      { no: params.no, ...(status ? { status: { $ne: "started" as Status } } : {}) },
-      { $set: { ...(status ? { status } : {}), ...(note === undefined ? {} : { note }), updatedAt: now }, ...(status ? { $push: { log: { at: now, by: staff.viewer, status } } } : {}) },
-      { returnDocument: "after", projection: { _id: 0, password: 0, sessions: 0, draft: 0 } },
+      { no: params.no, ...(steps ? { status: "accepted" as Status } : status ? { status: { $ne: "started" as Status } } : {}) },
+      { $set: set, ...(Object.keys(unset).length ? { $unset: unset } : {}), ...(status ? { $push: { log: { at: now, by: staff.viewer, status } } } : {}) },
+      { returnDocument: "after", projection: { _id: 0, password: 0, sessions: 0, draft: 0, mockOpen: 0 } },
     );
     return row ? NextResponse.json({ ok: true, student: row }) : NextResponse.json({ ok: false, error: "not found" }, { status: 404 });
   } catch (e) {
