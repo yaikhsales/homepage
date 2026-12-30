@@ -1,60 +1,24 @@
 // CE v2 · Machine — Machine Layout Explorer (line cards, Assign Line, Attendance) and Machine Inventory
 // (machines, types, status), following the CE Dashboard V2 screens. Training demo: TEST FACTORY CO LTD,
 // invented operators, machine codes and scans; one in-tab store so an assignment shows on every screen.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Search, Pencil, Trash2, RefreshCw, Clock } from "lucide-react";
 import { usePaPageContext } from "../../chatbot/page-context";
-import { h, Shell, Card, Btn, Input, Select, Table, Modal, useToast, ST_OPS, rnd, today } from "./kit";
+import { h, Shell, Card, Btn, Input, Select, Table, Modal, useToast, today } from "./kit";
+import { WORKERS, put, useStore, wName, typeName, lineAttendance } from "./machineStore";
+import { LayoutSheet, LayoutTabs } from "./MachineSheet";
+export { ceMachine, ceWorkerName, lineAttendance } from "./machineStore";
 
 const CE = "/dashboard/ce";
-const FAM = ["Chan", "Keo", "Lim", "Sok", "Heng", "Mao", "Touch", "Pich", "Ros", "Seng", "Chea", "Nhem", "Yim", "Ouk", "Prak", "Sam"];
-const GIV = ["Sophea", "Dalin", "Rachana", "Pisey", "Bopha", "Sreynich", "Vanna", "Kanha", "Channa", "Leakhena", "Sokha", "Nary", "Thida", "Vibol", "Rotha", "Malis", "Sreymom", "Dara"];
-const WORKERS = Array.from({ length: 140 }, (_, i) => ({ id: "TF" + String(10021 + i * 7), name: FAM[i % FAM.length] + " " + GIV[(i * 5 + Math.floor(i / FAM.length)) % GIV.length], line: i < 120 ? "0" + (1 + Math.floor(i / 30)) + " Line" : "Inline QC" }));
-const TYPES = [["SNLS", "Single Needle Lockstitch"], ["DNLS", "Double Needle Lockstitch"], ["OL4", "4-Thread Overlock"], ["OL5", "5-Thread Safety Stitch"], ["FL", "Flatlock / Interlock"], ["CS", "Chain Stitch"], ["BT", "Bartack"], ["BH", "Button Hole"], ["BS", "Button Attach"], ["HP", "Heat Press"], ["IRON", "Steam Iron Table"], ["MAN", "Manual Table"]];
-const typeName = (c) => (TYPES.find((t) => t[0] === c) || [c, c])[1];
-const LINE_STYLES = [["YAIAA59", "T-Shirt", ["OP-0004", "OP-0001", "OP-0002", "OP-0003", "OP-0005", "OP-0006", "OP-0007", "OP-0008", "OP-0009", "OP-0027", "OP-0028"]], ["YAIBB37", "Polo Shirt", ["OP-0011", "OP-0004", "OP-0001", "OP-0012", "OP-0010", "OP-0005", "OP-0006", "OP-0007", "OP-0008", "OP-0013", "OP-0014", "OP-0027"]], ["YAICC22", "Outerwear", ["OP-0015", "OP-0004", "OP-0001", "OP-0016", "OP-0017", "OP-0005", "OP-0006", "OP-0018", "OP-0008", "OP-0027"]], ["YAIAA80", "Swimwear", ["OP-0023", "OP-0024", "OP-0006", "OP-0019", "OP-0008", "OP-0025", "OP-0027", "OP-0028"]]];
-
-const seed = () => {
-  const machines = []; const counter = {};
-  const mk = (mc, loc, status = "Active") => { counter[mc] = (counter[mc] || 0) + 1; const m = { id: "TF-" + mc + "-" + String(counter[mc]).padStart(3, "0"), name: typeName(mc) + " · demo model " + (["A", "B", "C"][counter[mc] % 3]), type: mc, location: loc, status, serviced: today() }; machines.push(m); return m; };
-  const lines = LINE_STYLES.map(([style, garment, ops], li) => {
-    const n = li === 1 ? 32 : 30; const half = n / 2;
-    const os = ops.map((c) => ST_OPS.find((x) => x.code === c)); const tot = os.reduce((x, o) => x + o.smv, 0); const want = n - (li === 3 ? 6 : 2);
-    const seq = []; os.forEach((o) => { const k = Math.max(1, Math.round((o.smv / tot) * want)); for (let i = 0; i < k; i++) seq.push(o); });
-    const used = seq.slice(0, n - (li === 3 ? 6 : 2));
-    const slots = Array.from({ length: n }, (_, i) => { const o = used[i]; if (!o) return { no: i + 1, machine: null, worker: null, op: null };
-      const m = mk(o.mc, "Line " + (li + 1) + " · S" + (i + 1)); return { no: i + 1, machine: m.id, mtype: o.mc, op: o.code + " " + o.op, worker: WORKERS[li * 30 + (i % 30)].id }; });
-    return { id: li, name: "LINE " + (li + 1), style, garment, half, slots };
-  });
-  [["SNLS", 9], ["OL4", 6], ["FL", 3], ["DNLS", 4], ["OL5", 2], ["CS", 2], ["BT", 2], ["BH", 1], ["BS", 1], ["IRON", 4]].forEach(([mc, k]) => { for (let i = 0; i < k; i++) mk(mc, i % 3 === 0 ? "Maintenance bay" : "Machine store", i % 3 === 0 ? "Maintenance" : i % 5 === 4 ? "Inactive" : "Active"); });
-  machines.forEach((m, i) => { m.serviced = new Date(Date.now() - rnd(m.id, 2, 120) * 864e5).toISOString().slice(0, 10); m.brand = ["Brand A", "Brand B", "Brand C"][i % 3]; });
-  return { lines, machines, types: TYPES.map(([c, n]) => ({ code: c, name: n })) };
-};
-let STORE = null;
-const subs = new Set();
-const get = () => (STORE = STORE || seed());
-const put = (fn) => { STORE = fn(get()); subs.forEach((f) => f()); try { window.dispatchEvent(new CustomEvent("yai:pa-page")); } catch (e) { /* old browsers */ } };
-export const ceMachine = () => get();
-export const ceWorkerName = (id) => (WORKERS.find((w) => w.id === id) || {}).name;
-/** A line's gate scans for a day: rows = slots with scan {t, late}; log newest first. Same figures the Attendance page shows. */
-export const lineAttendance = (line, date) => {
-  const scan = (s) => (s.worker && rnd(s.worker + date, 0, 1) > 0.08 ? { t: "07:" + String(Math.floor(rnd(s.worker + date + "t", 12, 59))).padStart(2, "0"), late: rnd(s.worker + date + "l", 0, 1) > 0.9 } : null);
-  const rows = line.slots.map((s) => { const sc = scan(s); return { ...s, scan: sc && sc.late ? { ...sc, t: "08:0" + Math.floor(rnd(s.worker, 1, 9)) } : sc }; });
-  const log = rows.filter((r) => r.scan).map((r) => ({ ...r, t: r.scan.t })).sort((a, b) => (a.t < b.t ? 1 : -1));
-  const staffed = rows.filter((r) => r.worker).length, present = log.length;
-  return { rows, log, staffed, present, absent: staffed - present, late: log.filter((r) => r.scan.late).length };
-};
-const useStore = () => { const [, s] = useState(0); useEffect(() => { const f = () => s((x) => x + 1); subs.add(f); return () => subs.delete(f); }, []); return get(); };
-const wName = (id) => (WORKERS.find((w) => w.id === id) || {}).name;
-
 // ===================================================================================================
 // MACHINE LAYOUT EXPLORER
 export const MachineLayoutV2 = () => {
   const { line, view } = useParams();
   if (line != null && view === "assign-line") return h(AssignLine, { li: Number(line) });
   if (line != null && view === "attendance") return h(Attendance, { li: Number(line) });
-  return h(LayoutExplorer);
+  if (view === "lines") return h(LayoutExplorer);
+  return h(LayoutSheet, { li: line != null && /^\d+$/.test(line) ? Number(line) : null });
 };
 
 const LayoutExplorer = () => {
@@ -64,16 +28,16 @@ const LayoutExplorer = () => {
   const st = useStore();
   const [ren, setRen] = useState(null);
   const cell = (s, right) => h("td", { className: "px-1.5 py-1 " + (right ? "text-right" : "") }, s.machine ? h("div", { className: "leading-tight" }, h("div", { className: "text-[10.5px] font-semibold text-gray-800 truncate" }, (right ? "" : "") + s.mtype + " · " + s.machine.slice(-3)), h("div", { className: "text-[10px] text-gray-500 truncate" }, wName(s.worker) || "—")) : h("span", { className: "text-gray-300 text-[11px]" }, "-"));
-  return h(Shell, { km: "ប្លង់ម៉ាស៊ីន", title: "Machine Layout Explorer", wide: true },
+  return h(Shell, { km: "ប្លង់ម៉ាស៊ីន", title: "Machine Layout", wide: true },
     toastNode,
     h("div", { className: "max-w-none mx-auto" },
-      h("div", { className: "flex flex-wrap items-center gap-3 mb-3" },
+      h("div", { className: "flex flex-wrap items-center gap-3 mb-3" }, h(LayoutTabs, { at: "lines" }),
         h("div", { className: "text-[12.5px] text-gray-600" }, st.lines.length + " lines · " + st.lines.reduce((a, l) => a + l.slots.filter((s) => s.machine).length, 0) + " machines placed · " + st.lines.reduce((a, l) => a + l.slots.filter((s) => s.worker).length, 0) + " operators"),
-        h("span", { className: "ml-auto" }, h(Btn, { tone: "green", onClick: () => { put((x) => ({ ...x, lines: [...x.lines, { id: x.lines.length, name: "LINE " + (x.lines.length + 1), style: "", garment: "", half: 15, slots: Array.from({ length: 30 }, (_, i) => ({ no: i + 1, machine: null, worker: null })) }] })); toast("Line added (demo)"); } }, "+ Add Line"))),
+        h("span", { className: "ml-auto" }, h(Btn, { tone: "green", onClick: () => { put((x) => ({ ...x, lines: [...x.lines, { id: x.lines.length, name: "LINE " + (x.lines.length + 1), style: "", garment: "", half: 15, planned: true, slots: Array.from({ length: 30 }, (_, i) => ({ no: i + 1, machine: null, worker: null })) }] })); toast("Line added (demo)"); } }, "+ Add Line"))),
       h("div", { className: "grid gap-3 md:grid-cols-2 xl:grid-cols-3" }, st.lines.map((l) => h("div", { key: l.id, className: "rounded-xl border border-gray-200 bg-white p-3" },
         h("div", { className: "flex flex-wrap items-center gap-1.5 mb-2" }, h("b", { className: "text-[13px]" }, l.name), h("button", { onClick: () => setRen(l), className: "text-gray-400 hover:text-gray-700" }, h(Pencil, { size: 12 })),
           l.style && h("span", { className: "text-[10.5px] text-gray-500" }, l.style + " · " + l.garment),
-          h("span", { className: "ml-auto flex gap-1" }, h("button", { onClick: () => navigate(CE + "/machine-layout/" + l.id + "/attendance"), className: "rounded-md bg-emerald-600 px-2 py-1 text-[11px] font-semibold text-white" }, "👥 Attendance"), h("button", { onClick: () => navigate(CE + "/machine-layout/" + l.id + "/assign-line"), className: "rounded-md bg-indigo-600 px-2 py-1 text-[11px] font-semibold text-white" }, "👤 Assign Line"))),
+          h("span", { className: "ml-auto flex gap-1" }, l.sheet && h("button", { onClick: () => navigate(CE + "/machine-layout/" + l.id + "/sheet"), className: "rounded-md bg-amber-600 px-2 py-1 text-[11px] font-semibold text-white whitespace-nowrap" }, "Sheet"), h("button", { onClick: () => navigate(CE + "/machine-layout/" + l.id + "/attendance"), className: "rounded-md bg-emerald-600 px-1.5 py-1 text-[11px] font-semibold text-white whitespace-nowrap" }, "👥 Attendance"), h("button", { onClick: () => navigate(CE + "/machine-layout/" + l.id + "/assign-line"), className: "rounded-md bg-indigo-600 px-1.5 py-1 text-[11px] font-semibold text-white whitespace-nowrap" }, "👤 Assign Line"))),
         h("table", { className: "w-full table-fixed text-[11px]" }, h("thead", null, h("tr", { className: "text-[9.5px] uppercase text-gray-400" }, h("th", { className: "text-left px-1.5 w-[40%]" }, "Left"), h("th", { className: "w-[10%]" }, "#"), h("th", { className: "w-[10%]" }, "#"), h("th", { className: "text-right px-1.5 w-[40%]" }, "Right"))),
           h("tbody", null, Array.from({ length: l.half }, (_, i) => { const a = l.slots[i], b = l.slots[i + l.half]; return h("tr", { key: i, className: "border-t border-gray-50" }, cell(a), h("td", { className: "text-center" }, h("span", { className: "rounded bg-blue-50 px-1 text-[10px] font-bold text-blue-700" }, a.no)), h("td", { className: "text-center" }, h("span", { className: "rounded bg-blue-50 px-1 text-[10px] font-bold text-blue-700" }, b.no)), cell(b, true)); })))))),
       h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Training demo — TEST FACTORY CO LTD; operators and machine codes are invented.")),
@@ -107,14 +71,14 @@ const AssignLine = ({ li }) => {
     toastNode,
     h("div", { className: "max-w-none mx-auto" },
       h("div", { className: "rounded-xl border border-gray-200 bg-white px-3 py-2 mb-3 flex flex-wrap items-center gap-2 text-[12.5px]" }, h("span", null, "ⓘ ", h("b", null, "Step 1:"), " Click a machine cell to assign a machine. ", h("b", null, "Step 2:"), " Drag a worker onto a row that has a machine (on a phone: tap the worker, then tap the row)."),
-        h("span", { className: "ml-auto flex gap-2" }, h(Btn, { tone: "dark", onClick: () => navigate(CE + "/machine-layout") }, "Cancel"), h(Btn, { tone: "blue", onClick: () => { put((x) => ({ ...x, lines: x.lines.map((y) => (y.id === line.id ? { ...y, slots } : y)) })); toast("Line assignment confirmed (demo)"); setTimeout(() => navigate(CE + "/machine-layout"), 700); } }, "✓ Confirm"))),
+        h("span", { className: "ml-auto flex gap-2" }, h(Btn, { tone: "dark", onClick: () => navigate(CE + "/machine-layout/" + line.id + "/sheet") }, "Cancel"), h(Btn, { tone: "blue", onClick: () => { put((x) => ({ ...x, lines: x.lines.map((y) => (y.id === line.id ? { ...y, slots } : y)) })); toast("Line assignment confirmed (demo)"); setTimeout(() => navigate(CE + "/machine-layout/" + line.id + "/sheet"), 700); } }, "✓ Confirm"))),
       h("div", { className: "grid gap-3 lg:grid-cols-[minmax(0,1fr)_300px]" },
         h(Card, { title: line.name + (line.style ? " · " + line.style + " " + line.garment : ""), pad: false },
           h("div", { className: "overflow-x-auto" }, h("table", { className: "w-full text-[11.5px]" }, h("thead", null, h("tr", { className: "bg-gray-50 text-[10px] uppercase text-gray-500" }, ["Worker", "Outer", "#", "#", "Inner", "Worker"].map((c, i) => h("th", { key: i, className: "px-2 py-1.5 " + (i > 3 ? "text-right" : "text-left") }, c)))),
             h("tbody", null, Array.from({ length: line.half }, (_, i) => { const a = slots[i], b = slots[i + line.half]; return h("tr", { key: i, className: "border-t border-gray-100" }, ...cell(a, "L"), h("td", { className: "text-center w-8" }, a.no), h("td", { className: "text-center w-8" }, b.no), ...cell(b, "R")); }))))),
         h(Card, { title: "Workers", right: h("span", { className: "text-[11px] text-gray-500" }, list.length) },
           h(Input, { value: q, onChange: (e) => setQ(e.target.value), placeholder: "Search…" }),
-          h(Select, { value: wl, onChange: setWl, className: "w-full mt-2", options: [{ value: "all", label: "All Lines" }, ...["01 Line", "02 Line", "03 Line", "04 Line", "Inline QC"]] }),
+          h(Select, { value: wl, onChange: setWl, className: "w-full mt-2", options: [{ value: "all", label: "All Lines" }, ...["01 Line", "02 Line", "03 Line", "04 Line", "05 Line", "Multi-skill", "Inline QC"]] }),
           h("div", { className: "mt-2 max-h-[560px] overflow-y-auto space-y-1" }, list.map((w) => { const on = slots.some((s) => s.worker === w.id);
             return h("div", { key: w.id, draggable: true, onDragStart: () => setDrag(w.id), onClick: () => setSelW(selW === w.id ? null : w.id), className: "flex items-center gap-2 rounded-lg border px-2 py-1.5 cursor-grab " + (selW === w.id ? "border-indigo-400 bg-indigo-50" : "border-gray-100") },
               h("span", { className: "w-7 h-7 rounded-full text-white text-[10px] font-bold flex items-center justify-center", style: { background: ["#ef4444", "#10b981", "#ec4899", "#8b5cf6", "#f59e0b", "#06b6d4"][w.id.charCodeAt(6) % 6] } }, w.name.split(" ").map((x) => x[0]).join("")),
