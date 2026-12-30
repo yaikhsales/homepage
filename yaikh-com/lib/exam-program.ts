@@ -17,7 +17,7 @@ export const EXAM_FEE_USD = 125; // Architect Foundations list price, paid to Pe
 
 /** The short vertical film on each card, e.g. "/assets/claude-exam/cambodia.mp4" with its first picture beside it as .jpg.
  *  A card without one shows no film. */
-export const TRACK_VIDEO: Partial<Record<Track, string>> = {};
+export const TRACK_VIDEO: Partial<Record<Track, string>> = { cambodia: "/assets/claude-exam/cambodia.mp4", international: "/assets/claude-exam/international.mp4" };
 
 /** Changes whenever the rules a student ticks change; stored with their agreement. */
 export const RULES_VERSION = "2026-12-30";
