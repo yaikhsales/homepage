@@ -56,7 +56,7 @@ export default function ExamClient() {
         {/* Text left, film right (Gamini, 2026-12-30); on a phone the film comes last.
             Side by side, both cards share the same 7 rows, so prices, boxes and buttons always line up. */}
         {tracks.map((c) => (
-          <div key={c.track} className="group relative flex flex-col rounded-3xl sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:grid-rows-[auto_1fr_repeat(5,auto)] sm:gap-x-6 lg:row-span-7 lg:grid-rows-subgrid border-2 border-yai-amber/60 bg-white/[0.1] p-6 transition hover:border-yai-amber hover:bg-white/[0.15] sm:p-8">
+          <div key={c.track} className="group relative flex flex-col rounded-3xl sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:grid-rows-[auto_1fr_repeat(5,auto)] sm:gap-x-6 lg:gap-x-4 lg:row-span-7 lg:grid-rows-subgrid border-2 border-yai-amber/60 bg-white/[0.1] p-6 transition hover:border-yai-amber hover:bg-white/[0.15] sm:p-8">
             <span className="flex h-[88px] items-center sm:col-start-1 sm:row-start-1">{c.icon}</span>
             <h2 className="mt-4 text-[22px] sm:col-start-1 sm:row-start-2 font-bold sm:text-2xl"><Lines of={lines(c.title)} rest="font-serif text-[21px] font-semibold text-white/95 sm:text-[23px]" /></h2>
             {/* Everything a student pays, big number first. On a phone the words go under the number. */}
@@ -76,7 +76,7 @@ export default function ExamClient() {
               </Link>
             </span>
             {TRACK_VIDEO[c.track] && (
-              <video controls playsInline preload="none" src={TRACK_VIDEO[c.track]} poster={TRACK_VIDEO[c.track]!.replace(/\.mp4$/, ".jpg")} aria-label={line(c.title)} className="relative z-10 mx-auto mt-7 aspect-[9/16] w-full max-w-[290px] sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:w-[210px] lg:w-[165px] xl:w-[200px] rounded-2xl bg-black object-cover" />
+              <video controls playsInline preload="none" src={TRACK_VIDEO[c.track]} poster={TRACK_VIDEO[c.track]!.replace(/\.mp4$/, ".jpg")} aria-label={line(c.title)} className="relative z-10 mx-auto mt-7 aspect-[9/16] w-full max-w-[348px] sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:w-[252px] lg:w-[198px] xl:w-[240px] rounded-2xl bg-black object-cover" />
             )}
           </div>
         ))}
