@@ -49,6 +49,11 @@ export function TaskPageInner({ viewer, events: initialEvents, teamOptions }: {
   // got in each other's way, so they are tabs.
   const [tab, setTab] = useState<"task" | "events" | "participants" | "claude" | "messages">("task");
 
+  /* Back from the ecom@yaikh.com sign-in: straight to the tab it started from. */
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("email")) setTab("messages");
+  }, []);
+
   const shiftCursor = useCallback((delta: number) => {
     setCursorMonth((mk) => {
       const [y, m] = mk.split("-").map(Number);
@@ -250,6 +255,10 @@ export function TaskPageInner({ viewer, events: initialEvents, teamOptions }: {
                 id: e.id,
                 title: e.title,
                 titleKm: e.titleKm,
+                titleZh: e.titleZh,
+                venue: e.venue,
+                mapUrl: e.mapUrl,
+                time: e.time,
                 slug: e.slug,
                 sessions: e.sessions,
               }))}

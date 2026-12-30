@@ -4,7 +4,12 @@
  * guests' names and contact details, so only signed-in staff read them back.
  *
  * Optional ?eventId=<id> narrows to one event.
+ *
+ * POST { id, channel: "email" | "telegram" }: a person sent the thank-you by hand. Its copy in the automatic queue
+ * (lib/outbox.ts) is closed too, so nobody gets it twice.
  */
+import { ObjectId } from "mongodb";
+import { outbox } from "@/lib/outbox";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { verifySession, COOKIE_NAME } from "@/lib/auth";
@@ -56,5 +61,32 @@ export async function GET(request: Request) {
       { ok: false, error: err instanceof Error ? err.message : String(err) },
       { status: 500 }
     );
+  }
+}
+
+export async function POST(request: Request) {
+  const viewer = verifySession(cookies().get(COOKIE_NAME)?.value);
+  if (!viewer) return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
+  const body = await request.json().catch(() => null);
+  const channel = body?.channel;
+  if (!ObjectId.isValid(String(body?.id)) || (channel !== "email" && channel !== "telegram")) {
+    return NextResponse.json({ ok: false, error: "bad request" }, { status: 400 });
+  }
+  try {
+    const sentAt = new Date();
+    const id = String(body.id);
+    const r = await (await getDb()).collection("event_registrations").updateOne(
+      { _id: new ObjectId(id) },
+      { $set: { [channel === "email" ? "confirmEmail" : "confirmTelegram"]: { sentAt, byHand: viewer } } },
+    );
+    if (!r.matchedCount) return NextResponse.json({ ok: false, error: "not found" }, { status: 404 });
+    await (await outbox()).updateOne(
+      { key: `event:${id}:${channel}`, status: { $in: ["waiting", "failed", "stopped"] } },
+      { $set: { status: "sent", sentAt, byHand: viewer, updatedAt: sentAt }, $unset: { error: "" } },
+    );
+    return NextResponse.json({ ok: true });
+  } catch (e) {
+    console.error("[registrations]", e instanceof Error ? e.message : e);
+    return NextResponse.json({ ok: false, error: "server" }, { status: 503 });
   }
 }

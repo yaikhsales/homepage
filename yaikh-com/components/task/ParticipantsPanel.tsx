@@ -10,6 +10,8 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
+import { eventMessage, type MessageEvent } from "@/lib/event-message";
+import { dayIsOver } from "@/lib/event-sessions";
 
 type Registration = {
   id: string;
@@ -28,11 +30,9 @@ type Registration = {
   createdAt?: string;
 };
 
-type EventLite = {
+type EventLite = Omit<MessageEvent, "title" | "sessions"> & {
   id: string;
   title: string;
-  titleKm?: string;
-  slug?: string;
   sessions?: {
     no?: number;
     date: string;
@@ -42,6 +42,22 @@ type EventLite = {
     time?: string;
   }[];
 };
+
+type Channel = "email" | "telegram";
+
+/** Where the thank-you can go: the same rule as the automatic queue in the sign-up route. */
+function addressOf(r: Registration, c: Channel): string {
+  if (c === "email") return r.email || "";
+  return r.telegram || (r.contactVia?.includes("phone") ? r.phone || "" : "");
+}
+
+/** Outlook or Telegram with the person and the words filled in. A person there presses Send. */
+function composeLink(c: Channel, to: string, m: { subject: string; text: string }): string {
+  const q = encodeURIComponent;
+  return c === "email"
+    ? `https://outlook.office.com/mail/deeplink/compose?to=${q(to)}&subject=${q(m.subject)}&body=${q(m.text)}`
+    : `https://t.me/${to.replace(/^@/, "")}?text=${q(m.text)}`;
+}
 
 function longDate(iso: string): string {
   const d = new Date(`${iso}T00:00:00`);
@@ -53,6 +69,18 @@ export function ParticipantsPanel({ events }: { events: EventLite[] }) {
   const [regs, setRegs] = useState<Registration[]>([]);
   const [state, setState] = useState<"loading" | "ok" | "err">("loading");
   const [query, setQuery] = useState("");
+  const [opened, setOpened] = useState<Record<string, boolean>>({});
+  const [problem, setProblem] = useState("");
+
+  const markSent = async (r: Registration, channel: Channel) => {
+    setProblem("");
+    const d = await fetch("/api/registrations", {
+      method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: r.id, channel }),
+    }).then((x) => x.json()).catch(() => null);
+    if (!d?.ok) { setProblem(`Could not mark ${r.name} as sent. Please try again.`); return; }
+    setRegs((all) => all.map((x) => (x.id === r.id ? { ...x, [channel === "email" ? "emailStatus" : "telegramStatus"]: "sent" } : x)));
+    setOpened((o) => ({ ...o, [`${r.id}:${channel}`]: false }));
+  };
 
   useEffect(() => {
     setState("loading");
@@ -118,7 +146,7 @@ export function ParticipantsPanel({ events }: { events: EventLite[] }) {
             Participants · {regs.length}
           </div>
           <p className="mt-1 text-[11px] text-gray-500">
-            Everyone who signed up for one of our events. Comments and social links come later.
+            Everyone who signed up for one of our events. Send opens Outlook or Telegram with the message ready: check it, press Send there, then press Mark as sent here. Use the ecom@yaikh.com mailbox and the TexLink Telegram.
           </p>
         </div>
         <input
@@ -130,6 +158,7 @@ export function ParticipantsPanel({ events }: { events: EventLite[] }) {
         />
       </header>
 
+      {problem && <p role="alert" className="mb-2 text-[12px] text-rose-600">{problem}</p>}
       {state === "loading" && <p className="text-[12px] text-gray-500">Loading…</p>}
       {state === "err" && <p className="text-[12px] text-rose-600">Could not load participants.</p>}
 
@@ -158,6 +187,7 @@ export function ParticipantsPanel({ events }: { events: EventLite[] }) {
                 const detail: Record<string, string> = {
                   email: r.email || "", phone: r.phone || "", telegram: r.telegram ? (r.telegram.startsWith("+") ? r.telegram : `@${r.telegram}`) : "",
                 };
+                const dayIso = r.attendDays?.[0] || r.chosenDate || "";
                 const days = (r.attendDays && r.attendDays.length ? r.attendDays : r.chosenDate ? [r.chosenDate] : [])
                   .map(longDate).join(" + ");
                 const session = sessionForReg(r);
@@ -181,6 +211,31 @@ export function ParticipantsPanel({ events }: { events: EventLite[] }) {
                               {icon} {st === "sent" ? "sent" : st === "not_configured" ? "not set up" : st === "no_telegram" ? "no Telegram" : "failed"}
                             </span>
                           ))}
+                        </div>
+                      )}
+                      {ev && days && !dayIsOver(dayIso, ev) && (
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {(["telegram", "email"] as const).map((c) => {
+                            const to = addressOf(r, c);
+                            if (!to) return null;
+                            const key = `${r.id}:${c}`;
+                            const sent = (c === "email" ? r.emailStatus : r.telegramStatus) === "sent";
+                            return (
+                              <span key={c} className="flex gap-1">
+                                <a href={composeLink(c, to, eventMessage({ name: r.name, code: r.checkInCode || "", day: dayIso, event: ev }))}
+                                  target="_blank" rel="noopener noreferrer" onClick={() => setOpened((o) => ({ ...o, [key]: true }))}
+                                  className="whitespace-nowrap rounded border border-gray-300 bg-white px-2 py-1 text-[11px] font-semibold text-yai-navy hover:border-yai-orange">
+                                  {sent ? (c === "email" ? "Email again" : "Telegram again") : c === "email" ? "Send email" : "Send Telegram"}
+                                </a>
+                                {opened[key] && (
+                                  <button type="button" onClick={() => void markSent(r, c)}
+                                    className="whitespace-nowrap rounded bg-green-700 px-2 py-1 text-[11px] font-semibold text-white hover:bg-green-800">
+                                    Mark as sent
+                                  </button>
+                                )}
+                              </span>
+                            );
+                          })}
                         </div>
                       )}
                     </td>

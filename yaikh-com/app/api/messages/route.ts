@@ -20,13 +20,14 @@ const failed = (e: unknown) => {
 export async function GET() {
   const staff = privateStaff();
   if (!staff) return reply({ ok: false, error: "unauthorized" }, 401);
-  if (!staff.open) return reply({ ok: true, locked: true, channels: channelState() });
+  if (!staff.open) return reply({ ok: true, locked: true, channels: await channelState() });
   try {
-    const [settings, rows] = await Promise.all([
+    const [channels, settings, rows] = await Promise.all([
+      channelState(),
       outboxSettings(),
       (await outbox()).find({}, { projection: { html: 0, key: 0 } }).sort({ createdAt: -1 }).limit(500).toArray(),
     ]);
-    return reply({ ok: true, locked: false, channels: channelState(), settings, messages: rows.map(({ _id, event, ...m }) => ({ id: String(_id), day: event?.day, ...m })) });
+    return reply({ ok: true, locked: false, channels, settings, messages: rows.map(({ _id, event, ...m }) => ({ id: String(_id), day: event?.day, ...m })) });
   } catch (e) {
     return failed(e);
   }

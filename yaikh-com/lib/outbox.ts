@@ -14,6 +14,7 @@ import { ObjectId } from "mongodb";
 import { eventMessage, startsAt, type MessageEvent } from "@/lib/event-message";
 import { closeTelegram, sendTexlinkTelegram, telegramConfigured } from "@/lib/event-telegram";
 import { dayIsOver } from "@/lib/event-sessions";
+import { ecomSignedIn } from "@/lib/ecom-account";
 import { getDb } from "@/lib/mongo";
 import { IntegrationUnavailableError, MicrosoftGraphError, sendEcomMail } from "@/lib/subscription-email";
 
@@ -43,11 +44,15 @@ const LATER = /^(daily_cap|paused_until|peer_flood_paused|flood_wait|429)/;
 
 const EMAIL_KEYS = ["MICROSOFT_TENANT_ID", "MICROSOFT_CLIENT_ID", "MICROSOFT_CLIENT_SECRET"];
 const TELEGRAM_KEYS = ["TG_API_ID", "TG_API_HASH", "TG_SESSION_SENDER"];
-/** Names of what is missing, never values. */
-export const channelState = () => ({
-  email: { missing: EMAIL_KEYS.filter((k) => !process.env[k]) },
-  telegram: { missing: TELEGRAM_KEYS.filter((k) => !process.env[k]) },
-});
+/** Names of what is missing, never values. Email also needs the one-time sign-in (lib/ecom-account.ts). */
+export async function channelState() {
+  const email = EMAIL_KEYS.filter((k) => !process.env[k]);
+  const telegram = TELEGRAM_KEYS.filter((k) => !process.env[k]);
+  return {
+    email: { missing: email, ready: !email.length && (await ecomSignedIn()) },
+    telegram: { missing: telegram, ready: !telegram.length },
+  };
+}
 
 let ready: Promise<unknown> | null = null;
 export async function outbox() {
@@ -148,8 +153,8 @@ async function takeLease(holder: string) {
 
 /** One round: every due email up to 10, and one Telegram message, which keeps those a minute apart. */
 export async function runOutbox() {
-  const state = channelState();
-  const channels = (["telegram", "email"] as const).filter((c) => !state[c].missing.length);
+  const state = await channelState();
+  const channels = (["telegram", "email"] as const).filter((c) => state[c].ready);
   if (!channels.length) return { sent: 0 };
   const now = new Date();
   const { on } = await outboxSettings();
