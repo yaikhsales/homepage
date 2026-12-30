@@ -7,10 +7,11 @@ import { useNavigate } from "react-router-dom";
 import { FilePlus2, Pencil, Scissors, ClipboardPaste, Trash2, Undo2, ListPlus, UserPlus, Copy, ArrowDown01, Wand2, Printer, FileDown, Film, Search, Eraser, Users, LayoutGrid, Table2 } from "lucide-react";
 import { usePaPageContext } from "../../chatbot/page-context";
 import { PlanSteps } from "./opKit";
+import { ceProd } from "./Production";
 import { useTranslation } from "../../translate/TranslationContext";
 import { Sketch } from "../sketches";
 import { h, Shell, Btn, Input, Select, Modal, useToast, useWidth, fmt, today, FACTORY, IE_TEAM } from "./kit";
-import { WORKERS, put, useStore, wName, lineAttendance, readSheet, autoArrange, newLine, applyPlan, sentPlan, mcode, targetPcs, skillPct, gradeOf, opName } from "./machineStore";
+import { WORKERS, put, useStore, wName, lineAttendance, readSheet, autoArrange, newLine, applyPlan, sentPlan, mcode, targetPcs, skillPct, gradeOf, opName, dayTarget } from "./machineStore";
 
 const CE = "/dashboard/ce";
 const GRADE = { A: ["#047857", "#ecfdf5"], B: ["#1d4ed8", "#eff6ff"], C: ["#b45309", "#fffbeb"], D: ["#b91c1c", "#fef2f2"] };
@@ -77,15 +78,17 @@ export const LayoutSheet = ({ li }) => {
   const cols = (n) => ({ display: "grid", gridTemplateColumns: "repeat(" + n + ", minmax(0,1fr))" });
 
   // ---- header fields -------------------------------------------------------------------------------
-  const F = (label, k, type, extra) => h("label", { key: k, className: "block min-w-0" }, h("span", { className: "block text-[10.5px] font-semibold text-gray-500 leading-tight" }, label),
+  const F = (label, k, type, extra) => h("label", { key: label, className: "block min-w-0" }, h("span", { className: "block text-[10.5px] font-semibold text-gray-500 leading-tight" }, label),
     editing && k ? (type === "pre" ? h(Select, { value: sh[k], onChange: (v) => head(k, v), options: IE_TEAM, className: "w-full" }) : h(Input, { type: type || "text", value: sh[k], onChange: (e) => head(k, type === "number" ? Number(e.target.value) : e.target.value), className: "!py-1 !px-2" }))
       : h("span", { "data-no-i18n": true, className: "block truncate text-[13px] font-semibold text-gray-900" }, (extra ? extra(sh[k]) : sh[k]) || "—"));
 
   const need = R.sam / 60;
+  // order quantity: the Operation List's, when this style is there; else the sheet's own
+  const listed = ceProd().styles.find((s) => s.fsn === sh.style), qty = (listed ? listed.qty : sh.qty) || 0, perDay = dayTarget(R.stations, sh.ieSam);
   const kpis = [["Stations", R.stations + " / " + line.slots.length, "", ""], ["SAM of all operations", fmt(need, 2) + " min", need > sh.ieSam ? "text-red-600" : "text-emerald-700", ["Target", ": " + fmt(sh.ieSam, 2) + " min"]],
     ["Line balance", fmt(R.balance, 1) + "%", R.balance >= 70 ? "text-emerald-700" : R.balance >= 55 ? "text-amber-700" : "text-red-600", ""],
     ["Estimated output", fmt(R.out, 0), "text-blue-700", ["pcs / hour", ""]], ["With these workers", fmt(R.real, 0), "text-gray-900", ["pcs / hour", ""]],
-    ["Days for this order", R.real >= 1 ? fmt(sh.pcs / (R.real * 8), 1) : "—", "text-gray-900", ["8 hours a day", ""]]];
+    ["Days for this order", R.real >= 1 ? fmt(qty / (R.real * 8), 1) : "—", "text-gray-900", ["8 hours a day", ""]]];
 
   return h(Shell, { km: "ប្លង់ម៉ាស៊ីន", title: "Machine Layout", wide: true }, toastNode, h(PlanSteps, { now: 3, guard }), h("div", { ref: root },
     // line picker
@@ -109,7 +112,7 @@ export const LayoutSheet = ({ li }) => {
     h("div", { className: "mb-3 rounded-xl border border-gray-200 bg-white p-3" },
       h("div", { className: "grid items-center gap-3", style: { gridTemplateColumns: w >= 1000 ? "minmax(0,1fr) 230px" : w >= 600 ? "minmax(0,1fr) 180px" : "minmax(0,1fr)" } },
         h("div", { className: "gap-x-4 gap-y-2", style: cols(w >= 1000 ? 5 : w >= 760 ? 4 : w >= 600 ? 3 : 2) }, F("Invoice", "invoice"), F("Style no.", "style"), F("Buyer style", "buyerStyle"), F("Last style", "lastStyle"), F("Prepared by", "preBy", "pre"),
-          F("Date", "date", "date"), F("Production date", "prdDate", "date"), F("Order pieces", "pcs", "number", (v) => Number(v).toLocaleString()), F("IE target SAM (min)", "ieSam", "number", (v) => fmt(v, 2)), F("Remark", "remark")),
+          F("Date", "date", "date"), F("Production date", "prdDate", "date"), F("Order quantity", listed ? null : "qty", "number", () => qty.toLocaleString()), F("IE target SAM (min)", "ieSam", "number", (v) => fmt(v, 2)), F("Target per day", null, null, () => (perDay ? perDay.toLocaleString() : "")), F("Remark", "remark")),
         h("div", { className: "mx-auto", style: { width: w >= 1000 ? 224 : 176 } }, h("div", { "data-no-i18n": true }, h(Sketch, { text: line.garment, size: w >= 1000 ? 224 : 176, card: false, label: false, className: "text-slate-900" })), h("div", { className: "grid grid-cols-2 text-center text-[10.5px] text-gray-500" }, h("span", null, "Front view"), h("span", null, "Back view")))),
       h("div", { className: "mt-3 gap-2", style: cols(w >= 760 ? 6 : w >= 520 ? 3 : 2) }, kpis.map(([l, v, tone, sub]) => h("div", { key: l, className: "rounded-lg bg-slate-50 px-2.5 py-1.5" }, h("div", { className: "text-[10.5px] font-semibold text-gray-500 leading-tight" }, l), h("div", { className: "text-[19px] font-extrabold tabular-nums leading-tight " + tone }, v), sub && h("div", { className: "text-[10.5px] text-gray-500" }, h("span", null, sub[0]), sub[1]))))),
     // sheet / floor plan + operations
@@ -127,7 +130,7 @@ export const LayoutSheet = ({ li }) => {
     h(Modal, { open: box === "worker" && slotNo != null, onClose: () => setBox(null), title: "Worker for station " + slotNo, width: 520 }, box === "worker" && slotNo != null && h(WorkerPick, { st, line, no: slotNo, language, onPick: setWorker })),
     h(Modal, { open: box === "clear", onClose: () => setBox(null), title: "Clear all stations", width: 420 }, h("p", { className: "text-[13px] text-gray-700" }, "This empties every station's operation and worker on this sheet. Nothing is kept until you press Save."), h("div", { className: "mt-4 flex justify-end gap-2" }, h(Btn, { onClick: () => setBox(null) }, "Cancel"), h(Btn, { tone: "red", onClick: clear }, "Clear"))),
     (box === "new" || box === "copy") && h(Modal, { open: true, onClose: () => setBox(null), title: box === "new" ? "New layout" : "Copy layout", width: 460 }, h(NewForm, { lines: st.lines.filter((l) => l.sheet && l.catalog.length), from: line, copy: box === "copy", onCancel: () => setBox(null), onCreate: create })),
-    box === "report" && h(Report, { line, R, language, onClose: () => setBox(null), toast }));
+    box === "report" && h(Report, { line, R, language, qty, perDay, onClose: () => setBox(null), toast }));
 };
 
 // ---- the sheet: the form's own columns ----------------------------------------------------------------
@@ -200,19 +203,19 @@ const WorkerPick = ({ st, line, no, language, onPick }) => {
 
 const NewForm = ({ lines, from, copy, onCancel, onCreate }) => {
   const [src, setSrc] = useState(String(from.id)); const base = lines.find((l) => String(l.id) === src) || from;
-  const [f, setF] = useState({ style: copy ? from.style + "-2" : "", buyerStyle: "", prdDate: today(), pcs: from.sheet.pcs });
+  const [f, setF] = useState({ style: copy ? from.style + "-2" : "", buyerStyle: "", prdDate: today(), qty: from.sheet.qty });
   const L = (l, n) => h("label", { className: "block" }, h("span", { className: "mb-0.5 block text-[12px] font-semibold text-gray-700" }, l), n);
   return h("div", { className: "space-y-3" }, h("p", { className: "text-[12.5px] text-gray-600" }, "Makes a new line with the same operations and stations. Machines and workers are chosen next."),
     !copy && L("Start from", h(Select, { value: src, onChange: setSrc, className: "w-full", options: lines.map((l) => ({ value: String(l.id), label: l.name + " · " + l.style + " · " + l.garment })) })),
     L("Style no.", h(Input, { value: f.style, onChange: (e) => setF({ ...f, style: e.target.value.toUpperCase() }) })), L("Buyer style", h(Input, { value: f.buyerStyle, onChange: (e) => setF({ ...f, buyerStyle: e.target.value }) })),
-    h("div", { className: "grid grid-cols-2 gap-3" }, L("Production date", h(Input, { type: "date", value: f.prdDate, onChange: (e) => setF({ ...f, prdDate: e.target.value }) })), L("Order pieces", h(Input, { type: "number", value: f.pcs, onChange: (e) => setF({ ...f, pcs: Number(e.target.value) }) }))),
+    h("div", { className: "grid grid-cols-2 gap-3" }, L("Production date", h(Input, { type: "date", value: f.prdDate, onChange: (e) => setF({ ...f, prdDate: e.target.value }) })), L("Order quantity", h(Input, { type: "number", min: 1, value: f.qty, onChange: (e) => setF({ ...f, qty: Number(e.target.value) }) }))),
     h("div", { className: "flex justify-end gap-2" }, h(Btn, { onClick: onCancel }, "Cancel"), h(Btn, { tone: "green", disabled: !f.style.trim(), onClick: () => onCreate(base, { ...f, style: f.style.trim() }) }, "Create")));
 };
 
 // ---- the printed report, in the languages ticked (as the form's 中文 / English boxes, plus Khmer) --------------
 const RW = { title: ["Machine Layout", "ប្លង់ម៉ាស៊ីន", "机器排位表"], st: ["Station", "ស្ថានីយ", "站位"], no: ["No.", "លេខ", "工序号"], op: ["Operation", "ប្រតិបត្តិការ", "工序名称"], mc: ["Machine", "ម៉ាស៊ីន", "衣车"], t: ["Time (s)", "ពេល (វិ.)", "时间(秒)"], tg: ["Target/h", "គោលដៅ/ម៉ោង", "目标/时"], w: ["Worker", "កម្មករ", "员工"], p: ["Bonus %", "ប្រាក់រង្វាន់ %", "奖金%"], g: ["Grade", "ថ្នាក់", "等级"],
-  inv: ["Invoice", "វិក្កយបត្រ", "发票号"], sty: ["Style no.", "លេខម៉ូដ", "款号"], buy: ["Buyer style", "ម៉ូដអតិថិជន", "客款号"], ln: ["Line", "ខ្សែ", "组别"], pd: ["Production date", "ថ្ងៃផលិត", "上线期"], pcs: ["Pieces", "ចំនួន", "件数"], sam: ["Target SAM", "SAM គោលដៅ", "目标时间"], by: ["Prepared by", "រៀបចំដោយ", "编制人"], bal: ["Line balance", "តុល្យភាពខ្សែ", "平衡率"], out: ["Estimated output/h", "ផលិតផលប៉ាន់ស្មាន/ម៉ោង", "预估产量/时"] };
-const Report = ({ line, R, language, onClose, toast }) => {
+  inv: ["Invoice", "វិក្កយបត្រ", "发票号"], sty: ["Style no.", "លេខម៉ូដ", "款号"], buy: ["Buyer style", "ម៉ូដអតិថិជន", "客款号"], ln: ["Line", "ខ្សែ", "组别"], pd: ["Production date", "ថ្ងៃផលិត", "上线期"], qty: ["Order quantity", "បរិមាណបញ្ជាទិញ", "订单数量"], pcs: ["Target per day", "គោលដៅក្នុងមួយថ្ងៃ", "日目标件数"], sam: ["Target SAM", "SAM គោលដៅ", "目标时间"], by: ["Prepared by", "រៀបចំដោយ", "编制人"], bal: ["Line balance", "តុល្យភាពខ្សែ", "平衡率"], out: ["Estimated output/h", "ផលិតផលប៉ាន់ស្មាន/ម៉ោង", "预估产量/时"] };
+const Report = ({ line, R, language, qty, perDay, onClose, toast }) => {
   const [on, setOn] = useState({ en: !["km", "zh"].includes(language), km: language === "km", zh: language === "zh" }); const [busy, setBusy] = useState(false); const ref = useRef(null);
   const ls = ["en", "km", "zh"].filter((k) => on[k]); const ix = { en: 0, km: 1, zh: 2 }; const W = (k) => ls.map((l) => RW[k][ix[l]]).join(" / "); const s = line.sheet;
   const td = { border: "1px solid #cbd5e1", padding: "2px 5px 7px", verticalAlign: "top" }, th = { ...td, background: "#f1f5f9", fontWeight: 700, textAlign: "left" }, num = { ...td, textAlign: "right" };
@@ -231,7 +234,7 @@ const Report = ({ line, R, language, onClose, toast }) => {
       h("span", { className: "ml-auto flex gap-2" }, h(Btn, { onClick: print }, h(Printer, { size: 13 }), " Print"), h(Btn, { tone: "green", disabled: busy, onClick: pdf }, h(FileDown, { size: 13 }), h("span", null, busy ? "Working…" : "Export PDF")))),
     h("div", { className: "max-h-[66vh] overflow-auto rounded-md border border-gray-200" }, h("div", { ref, "data-no-i18n": true, style: { background: "#fff", color: "#0f172a", padding: 14, minWidth: 1000, fontFamily: "'Khmer OS Battambang', Inter, 'Microsoft YaHei', 'PingFang SC', sans-serif" } },
       h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 } }, h("div", null, h("div", { style: { fontSize: 17, fontWeight: 800 } }, FACTORY + " — " + W("title")),
-        h("table", { style: { marginTop: 6 } }, h("tbody", null, h("tr", null, kv("inv", s.invoice), kv("sty", s.style), kv("buy", s.buyerStyle || "—"), kv("ln", line.name)), h("tr", null, kv("pd", s.prdDate), kv("pcs", Number(s.pcs).toLocaleString()), kv("sam", fmt(s.ieSam, 2) + " min"), kv("by", s.preBy)), h("tr", null, kv("st", R.stations), kv("bal", fmt(R.balance, 1) + "%"), kv("out", fmt(R.out, 0)), h("td")))), s.remark && h("div", { style: { fontSize: 11 } }, s.remark)),
+        h("table", { style: { marginTop: 6 } }, h("tbody", null, h("tr", null, kv("inv", s.invoice), kv("sty", s.style), kv("buy", s.buyerStyle || "—"), kv("ln", line.name)), h("tr", null, kv("pd", s.prdDate), kv("qty", qty.toLocaleString()), kv("pcs", perDay ? perDay.toLocaleString() : "—"), kv("sam", fmt(s.ieSam, 2) + " min"), kv("by", s.preBy)), h("tr", null, kv("st", R.stations), kv("bal", fmt(R.balance, 1) + "%"), kv("out", fmt(R.out, 0)), h("td")))), s.remark && h("div", { style: { fontSize: 11 } }, s.remark)),
         h(Sketch, { text: line.garment, size: 200, card: false })),
       h("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: 10.5, marginTop: 8 } }, h("thead", null, h("tr", null, ["st", "no", "op", "mc", "t", "tg", "w", "p", "g"].map((k) => h("th", { key: k, style: { ...th, width: { op: "30%", w: "17%", mc: "14%" }[k] } }, W(k))))),
         h("tbody", null, R.rows.map((r) => h("tr", { key: r.key }, h("td", { style: td }, r.seq === 1 ? r.no : "↳"), h("td", { style: num }, r.op.no), h("td", { style: td }, ls.map((l) => h("div", { key: l }, opName(r.op, l), l === ls[0] && h("span", { style: { color: "#64748b" } }, " · " + r.op.code)))), h("td", { style: td }, mcode(r.mc) + (r.machine ? " · " + r.machine : "")), h("td", { style: num }, sec(r.op.sam)), h("td", { style: num }, targetPcs(r.op.sam)), h("td", { style: td }, r.worker ? r.worker + " · " + wName(r.worker) : ""), h("td", { style: num }, r.pct == null ? "" : fmt(r.pct, 2) + "%"), h("td", { style: { ...td, textAlign: "center" } }, r.grade))))))));

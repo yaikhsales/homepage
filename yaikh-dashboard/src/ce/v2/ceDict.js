@@ -4,6 +4,7 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+Target per day|គោលដៅក្នុងមួយថ្ងៃ|日目标件数|Mục tiêu mỗi ngày|Target bawat araw|Sasaran sehari
 Stage|វគ្គការងារ|工段|Giai đoạn|Yugto|Peringkat
 Showing # of #|បង្ហាញ # ក្នុង #|显示 # / #|Hiển thị # / #|Ipinapakita ang # sa #|Menunjukkan # daripada #
 Flatlock (Coverstitch)|ម៉ាស៊ីនកាំម៉ា (Coverstitch)|绷缝机 (Coverstitch)|Máy đánh bông (Coverstitch)|Flatlock (Coverstitch)|Flatlock (Coverstitch)

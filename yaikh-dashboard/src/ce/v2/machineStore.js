@@ -31,8 +31,8 @@ const SHORTS = [
   [22, "SH-0415", "Insert drawcord", "ដាក់ខ្សែចង្កេះ", "穿腰绳", 22.0, "MAN", 1], [23, "SH-0420", "Bartack ×4", "ដេរកិប ×4", "打枣 ×4", 24.5, "BT", 2],
   [24, "SH-0501", "Trim threads and check", "កាត់ចុងអំបោះ និងពិនិត្យ", "剪线检查", 58.0, "MAN", 3], [25, "SH-0510", "Final press", "អ៊ុតចុងក្រោយ", "成品整烫", 33.0, "IRON", 1, 1], [26, "SH-0520", "Fold and tag", "បត់ និងដាក់ស្លាក", "折叠挂牌", 31.0, "MAN", 1, 1],
 ].map(([no, code, en, km, zh, sam, mc, n, off]) => ({ no, code, en, km, zh, sam, mc, n, off: !!off }));
-const IE_SAM = [5.5, 6.5, 6.5, 5, 10.5], PCS = [2400, 1850, 1200, 2050, 1640];
-const sheetOf = (li, style, garment) => ({ invoice: "TF27-" + String(4101 + li * 7), date: daysAgo(18 - li * 4), prdDate: daysAgo(li === 4 ? -14 : 12 - li * 3), preBy: ["IE Dara", "IE Sreyleak", "IE Vuthy", "IE Malis", "IE Dara"][li % 5], style, buyerStyle: "DEMO-" + String(60120 + li * 37) + " " + garment, lastStyle: "", ieSam: IE_SAM[li] || 8, pcs: PCS[li] || 1000, remark: "" });
+const IE_SAM = [5.5, 6.5, 6.5, 5, 10.5], QTY = [12000, 8000, 5000, 9000, 6000];
+const sheetOf = (li, style, garment) => ({ invoice: "TF27-" + String(4101 + li * 7), date: daysAgo(18 - li * 4), prdDate: daysAgo(li === 4 ? -14 : 12 - li * 3), preBy: ["IE Dara", "IE Sreyleak", "IE Vuthy", "IE Malis", "IE Dara"][li % 5], style, buyerStyle: "DEMO-" + String(60120 + li * 37) + " " + garment, lastStyle: "", ieSam: IE_SAM[li] || 8, qty: QTY[li] || 1000, remark: "" });
 
 const FAM = ["Chan", "Keo", "Lim", "Sok", "Heng", "Mao", "Touch", "Pich", "Ros", "Seng", "Chea", "Nhem", "Yim", "Ouk", "Prak", "Sam"];
 const GIV = ["Sophea", "Dalin", "Rachana", "Pisey", "Bopha", "Sreynich", "Vanna", "Kanha", "Channa", "Leakhena", "Sokha", "Nary", "Thida", "Vibol", "Rotha", "Malis", "Sreymom", "Dara"];
@@ -87,6 +87,8 @@ export const wName = (id) => (WORKERS.find((w) => w.id === id) || {}).name;
 export const ALLOW = 1.38;
 const MCODE = { SNLS: "301-LS-1", DNLS: "301-LS-2", OL4: "514-OV-4", OL5: "516-OV-5", FL: "406-CS-3", CS: "401-CS-4", BT: "304-BT-1", BH: "304-BH-1", BS: "101-BS-1", HP: "HEAT-PRESS", IRON: "STEAM-IRON", MAN: "TABLE" };
 export const mcode = (t) => MCODE[t] || t || "";
+/** The form's "Pcs" box: what the line should make in a day at the IE target SAM = stations × 480 minutes ÷ SAM. */
+export const dayTarget = (stations, ieSam) => (ieSam > 0 ? Math.floor((stations * 480) / ieSam) : 0);
 export const targetPcs = (sam) => (sam ? Math.round(3600 / (sam * ALLOW)) : 0);
 /** How well this person does this operation, % of standard (demo skill record). */
 export const skillPct = (worker, code) => (worker && code ? Math.round((34 + 104 * Math.pow(rnd(worker + "|" + code, 0, 1), 1.15)) * 100) / 100 : null);
@@ -158,7 +160,7 @@ export const applyPlan = (l, plan) => {
 };
 /** The plan on a new line: header from the style, machines and people chosen next. */
 export const lineFromPlan = (plan, id) => applyPlan({ id, name: "LINE " + (id + 1), style: plan.style, garment: plan.garment, half: Math.ceil(plan.stations.length / 2), planned: true, catalog: [], slots: [],
-  sheet: { invoice: "TF27-" + String(4101 + id * 7), date: today(), prdDate: "", preBy: plan.by, style: plan.style, buyerStyle: plan.bsn, lastStyle: "", ieSam: Math.round(plan.ieSam * 100) / 100, pcs: plan.qty, remark: "" } }, plan);
+  sheet: { invoice: "TF27-" + String(4101 + id * 7), date: today(), prdDate: "", preBy: plan.by, style: plan.style, buyerStyle: plan.bsn, lastStyle: "", ieSam: Math.round(plan.ieSam * 100) / 100, qty: plan.qty, remark: "" } }, plan);
 let SENT = null; // the plan on its way from Line Balancing to one line's sheet
 export const sendPlan = (id, plan) => { SENT = { id, plan }; };
 export const sentPlan = (id) => { const p = SENT && SENT.id === id ? SENT.plan : null; if (p) setTimeout(() => { if (SENT && SENT.plan === p) SENT = null; }, 0); return p; };
