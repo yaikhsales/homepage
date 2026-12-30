@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FilePlus2, Pencil, Scissors, ClipboardPaste, Trash2, Undo2, ListPlus, UserPlus, Copy, ArrowDown01, Wand2, Printer, FileDown, Film, Search, Eraser, Users, LayoutGrid, Table2 } from "lucide-react";
 import { usePaPageContext } from "../../chatbot/page-context";
+import { PlanSteps } from "./opKit";
 import { useTranslation } from "../../translate/TranslationContext";
 import { Sketch } from "../sketches";
 import { h, Shell, Btn, Input, Select, Modal, useToast, useWidth, fmt, today, FACTORY, IE_TEAM } from "./kit";
@@ -86,7 +87,7 @@ export const LayoutSheet = ({ li }) => {
     ["Estimated output", fmt(R.out, 0), "text-blue-700", ["pcs / hour", ""]], ["With these workers", fmt(R.real, 0), "text-gray-900", ["pcs / hour", ""]],
     ["Days for this order", R.real >= 1 ? fmt(sh.pcs / (R.real * 8), 1) : "—", "text-gray-900", ["8 hours a day", ""]]];
 
-  return h(Shell, { km: "ប្លង់ម៉ាស៊ីន", title: "Machine Layout", wide: true }, toastNode, h("div", { ref: root },
+  return h(Shell, { km: "ប្លង់ម៉ាស៊ីន", title: "Machine Layout", wide: true }, toastNode, h(PlanSteps, { now: 3, guard }), h("div", { ref: root },
     // line picker
     h("div", { className: "flex flex-wrap items-center gap-2 mb-3" }, h(LayoutTabs, { at: "sheet" }),
       h("div", { className: "flex gap-1.5 overflow-x-auto max-w-full" }, st.lines.filter((l) => l.sheet).map((l) => h("button", { key: l.id, onClick: () => l.id !== line.id && goLine(l.id), className: "rounded-lg border px-2.5 py-1 text-left leading-tight whitespace-nowrap " + (l.id === line.id ? "border-amber-600 bg-amber-600 text-white" : "border-gray-200 bg-white text-gray-700") }, h("span", { className: "block text-[12px] font-bold" }, l.name), h("span", { "data-no-i18n": true, className: "block text-[10.5px] opacity-80" }, l.style)))),

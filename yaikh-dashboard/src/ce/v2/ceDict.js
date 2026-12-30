@@ -4,6 +4,142 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+Stage|វគ្គការងារ|工段|Giai đoạn|Yugto|Peringkat
+Showing # of #|បង្ហាញ # ក្នុង #|显示 # / #|Hiển thị # / #|Ipinapakita ang # sa #|Menunjukkan # daripada #
+Flatlock (Coverstitch)|ម៉ាស៊ីនកាំម៉ា (Coverstitch)|绷缝机 (Coverstitch)|Máy đánh bông (Coverstitch)|Flatlock (Coverstitch)|Flatlock (Coverstitch)
+The line sews it in # min against a # min quote: # min of margin per piece.|ខ្សែដេរក្នុង # នាទី ធៀបនឹងការដេញថ្លៃ # នាទី៖ សល់ # នាទីក្នុងមួយផលិតផល។|生产线用时 # 分钟，报价 # 分钟：每件余量 # 分钟。|Chuyền may trong # phút so với báo giá # phút: dư # phút mỗi sản phẩm.|Tinatahi ng linya sa # min laban sa quote na # min: # min na margin bawat piraso.|Talian menjahit dalam # min berbanding sebut harga # min: margin # min sehelai.
+Target # pcs / day at the target SAM|គោលដៅ # ផលិតផល / ថ្ងៃ តាម SAM គោលដៅ|按目标 SAM 日目标 # 件|Mục tiêu # sp / ngày theo SAM mục tiêu|Target # pcs / araw sa target SAM|Sasaran # helai / hari pada SAM sasaran
+The #-piece order is finished on day #.|ការបញ្ជាទិញ # ផលិតផល បញ្ចប់នៅថ្ងៃទី #។|# 件订单在第 # 天完成。|Đơn hàng # sp hoàn thành vào ngày thứ #.|Matatapos ang # pirasong order sa araw #.|Pesanan # helai siap pada hari ke-#.
+on # stations|លើ # ស្ថានីយ|共 # 个工位|trên # trạm|sa # estasyon|pada # stesen
+#% imbalance|អតុល្យភាព #%|不平衡 #%|mất cân bằng #%|#% hindi balanse|#% tidak seimbang
+# of # operations need a grade A operator: plan them first.|# ក្នុង # ប្រតិបត្តិការត្រូវការកម្មករថ្នាក់ A៖ រៀបចំមុនគេ។|#/# 道工序需要 A 级员工：请优先安排。|#/# công đoạn cần thợ bậc A: xếp trước.|# sa # operasyon ang kailangan ng grade A: unahin sila.|# daripada # operasi perlukan operator gred A: rancang dahulu.
+# of # operations need a grade B operator: plan them first.|# ក្នុង # ប្រតិបត្តិការត្រូវការកម្មករថ្នាក់ B៖ រៀបចំមុនគេ។|#/# 道工序需要 B 级员工：请优先安排。|#/# công đoạn cần thợ bậc B: xếp trước.|# sa # operasyon ang kailangan ng grade B: unahin sila.|# daripada # operasi perlukan operator gred B: rancang dahulu.
+# of # operations need a grade C operator: plan them first.|# ក្នុង # ប្រតិបត្តិការត្រូវការកម្មករថ្នាក់ C៖ រៀបចំមុនគេ។|#/# 道工序需要 C 级员工：请优先安排。|#/# công đoạn cần thợ bậc C: xếp trước.|# sa # operasyon ang kailangan ng grade C: unahin sila.|# daripada # operasi perlukan operator gred C: rancang dahulu.
+Department Type|ប្រភេទផ្នែក|部门类型|Loại bộ phận|Uri ng departamento|Jenis jabatan
+Reset filters|សម្អាតតម្រង|重置筛选|Xóa bộ lọc|I-reset ang filter|Set semula penapis
+View|បង្ហាញ|显示列|Hiển thị|Ipakita|Paparan
+Chinese Name|ឈ្មោះចិន|中文名称|Tên tiếng Trung|Pangalang Tsino|Nama Cina
+English Name|ឈ្មោះអង់គ្លេស|英文名称|Tên tiếng Anh|Pangalang Ingles|Nama Inggeris
+Khmer Name|ឈ្មោះខ្មែរ|高棉文名称|Tên tiếng Khmer|Pangalang Khmer|Nama Khmer
+Show the Chinese, English and Khmer names side by side|បង្ហាញឈ្មោះចិន អង់គ្លេស និងខ្មែរទន្ទឹមគ្នា|并排显示中文、英文和高棉文名称|Hiện tên tiếng Trung, Anh và Khmer cạnh nhau|Ipakita nang magkakatabi ang pangalang Tsino, Ingles at Khmer|Tunjukkan nama Cina, Inggeris dan Khmer bersebelahan
+One name|ឈ្មោះមួយ|单一名称|Một tên|Isang pangalan|Satu nama
+3 names|ឈ្មោះ ៣ ភាសា|三语名称|3 tên|3 pangalan|3 nama
+The file could not be made. Please try again.|មិនអាចបង្កើតឯកសារបានទេ។ សូមព្យាយាមម្ដងទៀត។|无法生成文件，请重试。|Không tạo được tệp. Vui lòng thử lại.|Hindi nagawa ang file. Pakisubukan muli.|Fail tidak dapat dibuat. Sila cuba lagi.
+Excel|Excel|Excel|Excel|Excel|Excel
+PDF|PDF|PDF|PDF|PDF|PDF
+Operation Master|បញ្ជីមេប្រតិបត្តិការ|工序主档|Danh mục công đoạn|Master ng operasyon|Induk operasi
+Every operation, written once|ប្រតិបត្តិការនីមួយៗ សរសេរតែម្ដង|每道工序只录入一次|Mỗi công đoạn chỉ ghi một lần|Bawat operasyon, isang beses isinulat|Setiap operasi, ditulis sekali
+Operation List|បញ្ជីប្រតិបត្តិការ|工序表|Danh sách công đoạn|Listahan ng operasyon|Senarai operasi
+Operations and SAM of each style|ប្រតិបត្តិការ និង SAM នៃម៉ូដនីមួយៗ|每个款式的工序与 SAM|Công đoạn và SAM của từng mã hàng|Mga operasyon at SAM ng bawat estilo|Operasi dan SAM setiap gaya
+Station, machine and worker|ស្ថានីយ ម៉ាស៊ីន និងកម្មករ|工位、机器与员工|Trạm, máy và công nhân|Estasyon, makina at manggagawa|Stesen, mesin dan pekerja
+Operation Planning|ការរៀបចំផែនការប្រតិបត្តិការ|工序计划|Kế hoạch công đoạn|Pagpaplano ng operasyon|Perancangan operasi
+Tick all|គូសទាំងអស់|全选|Chọn tất cả|Markahan lahat|Tanda semua
+SL No.|ល.រ|序号|STT|Blg.|Bil.
+No.|ល.រ|序号|STT|Blg.|Bil.
+Operation Code|លេខកូដប្រតិបត្តិការ|工序编号|Mã công đoạn|Code ng operasyon|Kod operasi
+Area|តំបន់|区域|Khu vực|Lugar|Kawasan
+Standard Code|លេខកូដស្តង់ដារ|标准编号|Mã tiêu chuẩn|Standard na code|Kod piawai
+Operation Grade|ថ្នាក់ប្រតិបត្តិការ|工序等级|Bậc công đoạn|Grado ng operasyon|Gred operasi
+Production SAM|SAM ផលិតកម្ម|生产 SAM|SAM sản xuất|SAM ng produksyon|SAM pengeluaran
+Production SAM (sec)|SAM ផលិតកម្ម (វិ.)|生产 SAM（秒）|SAM sản xuất (giây)|SAM ng produksyon (seg)|SAM pengeluaran (saat)
+GSD SAM (sec)|GSD SAM (វិ.)|GSD SAM（秒）|GSD SAM (giây)|GSD SAM (seg)|GSD SAM (saat)
+Not timed yet|មិនទាន់វាស់ពេល|尚未测时|Chưa đo thời gian|Hindi pa naoorasan|Belum diukur masa
+Operation Target|គោលដៅប្រតិបត្តិការ|工序目标|Mục tiêu công đoạn|Target ng operasyon|Sasaran operasi
+Tick the operations first|សូមគូសប្រតិបត្តិការជាមុន|请先勾选工序|Hãy chọn công đoạn trước|Markahan muna ang mga operasyon|Tanda operasi dahulu
+Manage your operation master records|គ្រប់គ្រងកំណត់ត្រាមេប្រតិបត្តិការ|管理工序主档记录|Quản lý hồ sơ công đoạn|Pamahalaan ang mga tala ng operasyon|Urus rekod induk operasi
+Bulk Edit|កែច្រើនក្នុងពេលតែមួយ|批量编辑|Sửa hàng loạt|Sabayang pag-edit|Sunting pukal
+Bulk Edit (#)|កែច្រើនក្នុងពេលតែមួយ (#)|批量编辑 (#)|Sửa hàng loạt (#)|Sabayang pag-edit (#)|Sunting pukal (#)
+Import Excel|នាំចូល Excel|导入 Excel|Nhập Excel|Mag-import ng Excel|Import Excel
+Add New Operation|បន្ថែមប្រតិបត្តិការថ្មី|新增工序|Thêm công đoạn mới|Magdagdag ng operasyon|Tambah operasi baharu
+Filter by code, area, or name…|ត្រងតាមលេខកូដ តំបន់ ឬឈ្មោះ…|按编号、区域或名称筛选…|Lọc theo mã, khu vực hoặc tên…|I-filter ayon sa code, lugar o pangalan…|Tapis ikut kod, kawasan atau nama…
+Filter by code or name…|ត្រងតាមលេខកូដ ឬឈ្មោះ…|按编号或名称筛选…|Lọc theo mã hoặc tên…|I-filter ayon sa code o pangalan…|Tapis ikut kod atau nama…
+Filter by invoice, buyer, style…|ត្រងតាមវិក្កយបត្រ អតិថិជន ម៉ូដ…|按发票、客户、款式筛选…|Lọc theo hóa đơn, khách hàng, mã hàng…|I-filter ayon sa invoice, buyer, estilo…|Tapis ikut invois, pembeli, gaya…
+From|ពី|从|Từ|Mula|Dari
+To|ដល់|到|Đến|Hanggang|Hingga
+No operation matches these filters.|គ្មានប្រតិបត្តិការត្រូវនឹងតម្រងនេះទេ។|没有符合筛选条件的工序。|Không có công đoạn nào khớp bộ lọc.|Walang operasyong tugma sa filter.|Tiada operasi sepadan dengan penapis.
+No style matches these filters.|គ្មានម៉ូដត្រូវនឹងតម្រងនេះទេ។|没有符合筛选条件的款式。|Không có mã hàng nào khớp bộ lọc.|Walang estilong tugma sa filter.|Tiada gaya sepadan dengan penapis.
+GSD SAM = the time IE gives. Production SAM = measured on the worker. Operation Target = 3600 ÷ (SAM × 1.38). Training demo — TEST FACTORY CO LTD, made-up operations.|GSD SAM = ពេលដែល IE កំណត់។ SAM ផលិតកម្ម = វាស់ពីកម្មករ។ គោលដៅប្រតិបត្តិការ = 3600 ÷ (SAM × 1.38)។ ទិន្នន័យសាកល្បង — TEST FACTORY CO LTD ប្រតិបត្តិការប្រឌិត។|GSD SAM = IE 给定的时间。生产 SAM = 在员工身上实测。工序目标 = 3600 ÷（SAM × 1.38）。培训演示 — TEST FACTORY CO LTD，工序为虚构。|GSD SAM = thời gian IE đưa ra. SAM sản xuất = đo trên công nhân. Mục tiêu công đoạn = 3600 ÷ (SAM × 1.38). Bản demo — TEST FACTORY CO LTD, công đoạn hư cấu.|GSD SAM = oras na bigay ng IE. SAM ng produksyon = sinukat sa manggagawa. Target ng operasyon = 3600 ÷ (SAM × 1.38). Training demo — TEST FACTORY CO LTD, kathang-isip na operasyon.|GSD SAM = masa yang diberi IE. SAM pengeluaran = diukur pada pekerja. Sasaran operasi = 3600 ÷ (SAM × 1.38). Demo latihan — TEST FACTORY CO LTD, operasi rekaan.
+Operations updated|បានកែប្រតិបត្តិការ|已更新工序|Đã cập nhật công đoạn|Na-update na operasyon|Operasi dikemas kini
+Grades set|បានកំណត់ថ្នាក់|已设定等级|Đã đặt bậc|Naitakdang grado|Gred ditetapkan
+Operations imported|បាននាំចូលប្រតិបត្តិការ|已导入工序|Đã nhập công đoạn|Na-import na operasyon|Operasi diimport
+Operations added|បានបន្ថែមប្រតិបត្តិការ|已添加工序|Đã thêm công đoạn|Naidagdag na operasyon|Operasi ditambah
+Delete from the Operation Master? The studies go with it. Styles that already use it keep their own copy.|លុបចេញពីបញ្ជីមេ? ការសិក្សារបស់វានឹងត្រូវលុបដែរ។ ម៉ូដដែលកំពុងប្រើរក្សាច្បាប់ចម្លងរបស់ខ្លួន។|从工序主档删除？其测时记录一并删除。已使用该工序的款式保留自己的副本。|Xóa khỏi danh mục công đoạn? Các nghiên cứu sẽ bị xóa theo. Mã hàng đang dùng vẫn giữ bản sao.|Burahin sa master ng operasyon? Kasama ang mga pag-aaral nito. May sariling kopya ang mga estilong gumagamit na.|Padam daripada induk operasi? Kajiannya turut dipadam. Gaya yang sudah menggunakannya menyimpan salinan sendiri.
+Edit operation|កែប្រតិបត្តិការ|编辑工序|Sửa công đoạn|I-edit ang operasyon|Sunting operasi
+This code is already used.|លេខកូដនេះមានរួចហើយ។|该编号已被使用。|Mã này đã được dùng.|Ginagamit na ang code na ito.|Kod ini sudah digunakan.
+No change|មិនផ្លាស់ប្តូរ|不更改|Không đổi|Walang pagbabago|Tiada perubahan
+Operations ticked|ប្រតិបត្តិការដែលបានគូស|已勾选工序|Công đoạn đã chọn|Mga minarkahang operasyon|Operasi ditanda
+Delete all ticked|លុបអ្វីដែលបានគូស|删除已勾选|Xóa mục đã chọn|Burahin ang minarkahan|Padam yang ditanda
+Most work, most skilled operator|ការងារច្រើនបំផុត ត្រូវការអ្នកជំនាញបំផុត|工作量最大，需最熟练员工|Nhiều việc nhất, thợ giỏi nhất|Pinakamaraming gawa, pinakabihasa|Kerja paling banyak, operator paling mahir
+Skilled operator|កម្មករជំនាញ|熟练员工|Thợ lành nghề|Bihasang operator|Operator mahir
+Normal operator|កម្មករធម្មតា|普通员工|Thợ bình thường|Karaniwang operator|Operator biasa
+Lightest work, new operator|ការងារស្រាលបំផុត កម្មករថ្មី|工作量最小，新员工|Việc nhẹ nhất, thợ mới|Pinakamagaan na gawa, bagong operator|Kerja paling ringan, operator baharu
+The grade follows the time of one piece. Change the limits, or set one operation by hand in Edit.|ថ្នាក់គិតតាមពេលវេលាក្នុងមួយផលិតផល។ ប្តូរកម្រិត ឬកំណត់ដោយដៃក្នុង «កែ»។|等级按单件时间计算。可更改界限，或在“编辑”中单独设定。|Bậc tính theo thời gian một sản phẩm. Đổi giới hạn, hoặc đặt tay trong Sửa.|Ang grado ay ayon sa oras ng isang piraso. Baguhin ang limitasyon, o itakda nang mano-mano sa I-edit.|Gred mengikut masa satu helai. Ubah had, atau tetapkan sendiri dalam Sunting.
+Under # sec|ក្រោម # វិ.|低于 # 秒|Dưới # giây|Mababa sa # seg|Bawah # saat
+Only the ticked operations|តែប្រតិបត្តិការដែលបានគូស|仅已勾选的工序|Chỉ công đoạn đã chọn|Mga minarkahan lamang|Operasi ditanda sahaja
+A must be higher than B, and B higher than C.|A ត្រូវខ្ពស់ជាង B ហើយ B ខ្ពស់ជាង C។|A 必须大于 B，B 必须大于 C。|A phải cao hơn B, và B cao hơn C.|Dapat mas mataas ang A sa B, at ang B sa C.|A mesti lebih tinggi daripada B, dan B daripada C.
+No code|គ្មានលេខកូដ|没有编号|Không có mã|Walang code|Tiada kod
+Unknown department|មិនស្គាល់ផ្នែក|未知部门|Bộ phận không rõ|Hindi kilalang departamento|Jabatan tidak dikenali
+Unknown fabric|មិនស្គាល់ក្រណាត់|未知面料|Vải không rõ|Hindi kilalang tela|Fabrik tidak dikenali
+Unknown grade|មិនស្គាល់ថ្នាក់|未知等级|Bậc không rõ|Hindi kilalang grado|Gred tidak dikenali
+Unknown machine|មិនស្គាល់ម៉ាស៊ីន|未知机器|Máy không rõ|Hindi kilalang makina|Mesin tidak dikenali
+SAM is not a number|SAM មិនមែនជាលេខ|SAM 不是数字|SAM không phải là số|Hindi numero ang SAM|SAM bukan nombor
+No “Operation Code” column was found in the first row.|រកមិនឃើញជួរឈរ “Operation Code” ក្នុងជួរទីមួយទេ។|第一行没有找到“Operation Code”列。|Không tìm thấy cột “Operation Code” ở dòng đầu.|Walang nakitang column na “Operation Code” sa unang row.|Lajur “Operation Code” tidak ditemui pada baris pertama.
+Same code twice|លេខកូដដដែលពីរដង|编号重复|Mã bị trùng|Dalawang beses ang code|Kod berulang
+No English name|គ្មានឈ្មោះអង់គ្លេស|没有英文名称|Không có tên tiếng Anh|Walang pangalang Ingles|Tiada nama Inggeris
+The sheet has no rows.|សន្លឹកនេះគ្មានទិន្នន័យទេ។|表格没有数据行。|Bảng không có dòng nào.|Walang row ang sheet.|Helaian tiada baris.
+This file could not be read. Use .xlsx, .xls or .csv.|មិនអាចអានឯកសារនេះបានទេ។ សូមប្រើ .xlsx .xls ឬ .csv។|无法读取该文件。请使用 .xlsx、.xls 或 .csv。|Không đọc được tệp. Hãy dùng .xlsx, .xls hoặc .csv.|Hindi mabasa ang file. Gumamit ng .xlsx, .xls o .csv.|Fail tidak dapat dibaca. Guna .xlsx, .xls atau .csv.
+First row = the column names. A code that exists is updated; a new code is added. The file is read on this computer only.|ជួរទីមួយ = ឈ្មោះជួរឈរ។ លេខកូដដែលមានត្រូវបានកែ លេខកូដថ្មីត្រូវបានបន្ថែម។ ឯកសារត្រូវបានអានលើកុំព្យូទ័រនេះប៉ុណ្ណោះ។|第一行为列名。已有编号会更新，新编号会新增。文件仅在本机读取。|Dòng đầu = tên cột. Mã đã có được cập nhật; mã mới được thêm. Tệp chỉ được đọc trên máy này.|Unang row = pangalan ng column. Ina-update ang umiiral na code; idinadagdag ang bago. Sa computer na ito lang binabasa ang file.|Baris pertama = nama lajur. Kod sedia ada dikemas kini; kod baharu ditambah. Fail dibaca pada komputer ini sahaja.
+Choose file|ជ្រើសឯកសារ|选择文件|Chọn tệp|Pumili ng file|Pilih fail
+Try a sample|សាកល្បងគំរូ|试用示例|Thử mẫu|Subukan ang halimbawa|Cuba contoh
+Get the template|យកគំរូទទេ|下载模板|Lấy mẫu|Kunin ang template|Dapatkan templat
+Row|ជួរ|行|Dòng|Row|Baris
+Update|កែប្រែ|更新|Cập nhật|I-update|Kemas kini
+Rows with a problem are left out|ជួរមានបញ្ហាត្រូវបានទុកចោល|有问题的行将跳过|Bỏ qua dòng có lỗi|Hindi isasama ang may problema|Baris bermasalah ditinggalkan
+Invoice No.|លេខវិក្កយបត្រ|发票号|Số hóa đơn|Invoice No.|No. invois
+Target quantity|បរិមាណគោលដៅ|目标数量|Sản lượng mục tiêu|Target na dami|Kuantiti sasaran
+pcs / day|ផលិតផល / ថ្ងៃ|件 / 天|sp / ngày|pcs / araw|helai / hari
+pcs|ផលិតផល|件|sp|pcs|helai
+sec|វិ.|秒|giây|seg|saat
+GSD Total SAM|GSD SAM សរុប|GSD 总 SAM|Tổng GSD SAM|Kabuuang GSD SAM|Jumlah GSD SAM
+Production Total SAM|SAM ផលិតកម្មសរុប|生产总 SAM|Tổng SAM sản xuất|Kabuuang SAM ng produksyon|Jumlah SAM pengeluaran
+Quote Total SAM|SAM ដេញថ្លៃសរុប|报价总 SAM|Tổng SAM báo giá|Kabuuang SAM ng quote|Jumlah SAM sebut harga
+Target Total SAM|SAM គោលដៅសរុប|目标总 SAM|Tổng SAM mục tiêu|Kabuuang target SAM|Jumlah SAM sasaran
+GSD Sewing SAM|GSD SAM ដេរ|GSD 车缝 SAM|GSD SAM may|GSD SAM ng tahi|GSD SAM jahitan
+Production Sewing SAM|SAM ផលិតកម្មដេរ|生产车缝 SAM|SAM sản xuất may|SAM ng produksyon sa tahi|SAM pengeluaran jahitan
+Target Sewing SAM|SAM គោលដៅដេរ|目标车缝 SAM|SAM mục tiêu may|Target SAM ng tahi|SAM sasaran jahitan
+Quote Sewing SAM|SAM ដេញថ្លៃដេរ|报价车缝 SAM|SAM báo giá may|SAM ng quote sa tahi|SAM sebut harga jahitan
+Factor|មេគុណ|系数|Hệ số|Factor|Faktor
+Learning curve factor|មេគុណខ្សែកោងរៀន|学习曲线系数|Hệ số đường cong học tập|Factor ng learning curve|Faktor lengkung pembelajaran
+Day|ថ្ងៃទី|第|Ngày|Araw|Hari
+Plan|ផែនការ|计划|Kế hoạch|Plano|Rancangan
+Plan date|ថ្ងៃផែនការ|计划日期|Ngày kế hoạch|Petsa ng plano|Tarikh rancangan
+Plan SAM|SAM ផែនការ|计划 SAM|SAM kế hoạch|SAM ng plano|SAM rancangan
+T Set Time|ពេលកំណត់ T|T 设定时间|Thời gian T Set|T Set Time|Masa T Set
+Reference|ឯកសារយោង|参考|Tham chiếu|Sanggunian|Rujukan
+Operation Price|តម្លៃប្រតិបត្តិការ|工价|Đơn giá công đoạn|Presyo ng operasyon|Harga operasi
+No operations yet. Add them from the Operation Master.|មិនទាន់មានប្រតិបត្តិការទេ។ បន្ថែមពីបញ្ជីមេប្រតិបត្តិការ។|尚无工序。请从工序主档添加。|Chưa có công đoạn. Hãy thêm từ danh mục công đoạn.|Wala pang operasyon. Magdagdag mula sa master.|Belum ada operasi. Tambah daripada induk operasi.
+Target quantity = operators × 480 minutes ÷ target SAM, with no waiting. Line Balancing gives what the line can really make. Operation Price = what the operator earns for one piece (demo rate).|បរិមាណគោលដៅ = កម្មករ × 480 នាទី ÷ SAM គោលដៅ ដោយគ្មានការរង់ចាំ។ តុល្យភាពខ្សែបង្ហាញចំនួនដែលខ្សែអាចផលិតបានពិត។ តម្លៃប្រតិបត្តិការ = ប្រាក់ដែលកម្មករបានក្នុងមួយផលិតផល (អត្រាសាកល្បង)។|目标数量 = 人数 × 480 分钟 ÷ 目标 SAM，不含等待。生产线平衡给出实际可达产量。工价 = 员工每件所得（演示单价）。|Sản lượng mục tiêu = công nhân × 480 phút ÷ SAM mục tiêu, không tính chờ. Cân bằng chuyền cho biết sản lượng thực tế. Đơn giá công đoạn = tiền công một sản phẩm (đơn giá demo).|Target na dami = operator × 480 minuto ÷ target SAM, walang paghihintay. Ang Line Balancing ang nagpapakita ng tunay na kaya ng linya. Presyo ng operasyon = kita ng operator sa isang piraso (demo rate).|Kuantiti sasaran = operator × 480 minit ÷ SAM sasaran, tanpa menunggu. Imbangan talian menunjukkan keluaran sebenar. Harga operasi = upah operator bagi sehelai (kadar demo).
+Add from Operation Master|បន្ថែមពីបញ្ជីមេប្រតិបត្តិការ|从工序主档添加|Thêm từ danh mục công đoạn|Magdagdag mula sa master|Tambah daripada induk operasi
+Already in the list|មានក្នុងបញ្ជីរួចហើយ|已在表中|Đã có trong danh sách|Nasa listahan na|Sudah dalam senarai
+They are added in the order you tick them.|បន្ថែមតាមលំដាប់ដែលអ្នកគូស។|按勾选顺序添加。|Được thêm theo thứ tự bạn chọn.|Idinadagdag ayon sa pagkakasunod ng pagmarka.|Ditambah mengikut turutan anda tanda.
+Open style sheet|បើកសន្លឹកម៉ូដ|打开款式表|Mở bảng mã hàng|Buksan ang style sheet|Buka helaian gaya
+Keep at least one approved style|ត្រូវទុកម៉ូដដែលបានអនុម័តយ៉ាងតិចមួយ|至少保留一个已批准款式|Giữ lại ít nhất một mã hàng đã duyệt|Panatilihin ang kahit isang aprubadong estilo|Simpan sekurang-kurangnya satu gaya diluluskan
+Click a style to see its sheet below. Double-click to open its operations.|ចុចលើម៉ូដ ដើម្បីមើលសន្លឹកខាងក្រោម។ ចុចពីរដង ដើម្បីបើកប្រតិបត្តិការ។|单击款式在下方查看其表，双击打开工序。|Bấm vào mã hàng để xem bảng bên dưới. Bấm đúp để mở công đoạn.|I-click ang estilo para makita ang sheet sa ibaba. I-double-click para buksan ang mga operasyon.|Klik gaya untuk lihat helaiannya di bawah. Klik dua kali untuk buka operasinya.
+T Set Time = learning curve factor × GSD sewing SAM. Approving a style's operations creates its Operation Breakdown. Training demo — TEST FACTORY CO LTD; buyers and styles are invented.|ពេលកំណត់ T = មេគុណខ្សែកោងរៀន × GSD SAM ដេរ។ ការអនុម័តប្រតិបត្តិការបង្កើតការបំបែកប្រតិបត្តិការ។ ទិន្នន័យសាកល្បង — TEST FACTORY CO LTD អតិថិជន និងម៉ូដប្រឌិត។|T 设定时间 = 学习曲线系数 × GSD 车缝 SAM。批准款式工序后自动生成工序分解。培训演示 — TEST FACTORY CO LTD，客户与款式为虚构。|Thời gian T Set = hệ số đường cong học tập × GSD SAM may. Duyệt công đoạn sẽ tạo bảng phân tích công đoạn. Bản demo — TEST FACTORY CO LTD; khách hàng và mã hàng hư cấu.|T Set Time = factor ng learning curve × GSD SAM ng tahi. Ang pag-apruba ay gumagawa ng Operation Breakdown. Training demo — TEST FACTORY CO LTD; kathang-isip ang buyer at estilo.|Masa T Set = faktor lengkung pembelajaran × GSD SAM jahitan. Meluluskan operasi mencipta pecahan operasi. Demo latihan — TEST FACTORY CO LTD; pembeli dan gaya rekaan.
+Style sheet|សន្លឹកម៉ូដ|款式表|Bảng mã hàng|Style sheet|Helaian gaya
+Delete style|លុបម៉ូដ|删除款式|Xóa mã hàng|Burahin ang estilo|Padam gaya
+Its operation versions and its Operation Breakdown go with it. A line that already sews it keeps its Machine Layout.|កំណែប្រតិបត្តិការ និងការបំបែកប្រតិបត្តិការរបស់វានឹងត្រូវលុបដែរ។ ខ្សែដែលកំពុងដេរនៅរក្សាប្លង់ម៉ាស៊ីន។|其工序版本和工序分解一并删除。已在缝制该款的生产线保留机器排位。|Các phiên bản công đoạn và bảng phân tích bị xóa theo. Chuyền đang may vẫn giữ sơ đồ máy.|Kasama ang mga bersyon ng operasyon at ang Operation Breakdown. Mananatili ang Machine Layout ng linyang nagtatahi na.|Versi operasi dan pecahan operasinya turut dipadam. Talian yang sudah menjahitnya menyimpan susun atur mesin.
+This style number is already used.|លេខម៉ូដនេះមានរួចហើយ។|该款号已被使用。|Số mã hàng này đã được dùng.|Ginagamit na ang numerong ito.|Nombor gaya ini sudah digunakan.
+Style sheet saved (demo)|បានរក្សាទុកសន្លឹកម៉ូដ (សាកល្បង)|款式表已保存（演示）|Đã lưu bảng mã hàng (demo)|Na-save ang style sheet (demo)|Helaian gaya disimpan (demo)
+Approved. Make a new version to change it.|បានអនុម័ត។ បង្កើតកំណែថ្មីដើម្បីកែ។|已批准。如需更改请新建版本。|Đã duyệt. Tạo phiên bản mới để sửa.|Aprubado na. Gumawa ng bagong bersyon para baguhin.|Diluluskan. Buat versi baharu untuk mengubahnya.
+Operation List Reference|បញ្ជីប្រតិបត្តិការយោង|工序表参考|Danh sách công đoạn tham chiếu|Sangguniang listahan ng operasyon|Rujukan senarai operasi
+Pick a style: its operations replace the ones in this draft.|ជ្រើសម៉ូដ៖ ប្រតិបត្តិការរបស់វាជំនួសក្នុងសេចក្តីព្រាងនេះ។|选择款式：其工序将替换本草稿中的工序。|Chọn mã hàng: công đoạn của nó thay thế trong bản nháp này.|Pumili ng estilo: papalitan ng mga operasyon nito ang nasa draft.|Pilih gaya: operasinya menggantikan yang dalam draf ini.
+Pick a style: its operations go into a new draft version of this style.|ជ្រើសម៉ូដ៖ ប្រតិបត្តិការរបស់វាចូលក្នុងកំណែព្រាងថ្មី។|选择款式：其工序将放入本款的新草稿版本。|Chọn mã hàng: công đoạn của nó vào phiên bản nháp mới.|Pumili ng estilo: ilalagay ang mga operasyon nito sa bagong draft.|Pilih gaya: operasinya masuk ke versi draf baharu gaya ini.
+The approved operations of each style, ready for Line Balancing.|ប្រតិបត្តិការដែលបានអនុម័តនៃម៉ូដនីមួយៗ រួចរាល់សម្រាប់តុល្យភាពខ្សែ។|每个款式已批准的工序，可用于生产线平衡。|Công đoạn đã duyệt của từng mã hàng, sẵn sàng cân bằng chuyền.|Mga aprubadong operasyon ng bawat estilo, handa na sa Line Balancing.|Operasi diluluskan setiap gaya, sedia untuk imbangan talian.
+A breakdown is made automatically when a Product Development operation version is approved.|ការបំបែកត្រូវបានបង្កើតដោយស្វ័យប្រវត្តិ នៅពេលកំណែប្រតិបត្តិការត្រូវបានអនុម័ត។|产品开发的工序版本批准后自动生成工序分解。|Bảng phân tích được tạo tự động khi phiên bản công đoạn được duyệt.|Awtomatikong nagagawa ang breakdown kapag naaprubahan ang bersyon ng operasyon.|Pecahan dibuat secara automatik apabila versi operasi diluluskan.
+SMV by section|SMV តាមផ្នែក|按工段 SMV|SMV theo công đoạn|SMV ayon sa seksyon|SMV mengikut bahagian
+Time studies|ការសិក្សាពេលវេលា|测时研究|Nghiên cứu thời gian|Pag-aaral ng oras|Kajian masa
+To Be Determined|មិនទាន់កំណត់|待定|Chưa xác định|Hindi pa tukoy|Belum ditentukan
 Target/day = minutes × efficiency ÷ the slowest station's SMV. Takt = total SMV ÷ operators. Balance efficiency = total SMV ÷ (stations × heaviest station). Training demo data.|គោលដៅ/ថ្ងៃ = នាទី × ប្រសិទ្ធភាព ÷ SMV នៃស្ថានីយយឺតជាងគេ។ Takt = SMV សរុប ÷ កម្មករ។ ប្រសិទ្ធភាពតុល្យភាព = SMV សរុប ÷ (ស្ថានីយ × ស្ថានីយធ្ងន់បំផុត)។ ទិន្នន័យសាកល្បង។|日目标 = 分钟 × 效率 ÷ 最慢工位的 SMV。节拍 = 总 SMV ÷ 人数。平衡效率 = 总 SMV ÷（工位数 × 最重工位）。培训演示数据。|Mục tiêu/ngày = phút × hiệu suất ÷ SMV của trạm chậm nhất. Takt = tổng SMV ÷ công nhân. Hiệu suất cân bằng = tổng SMV ÷ (số trạm × trạm nặng nhất). Dữ liệu demo đào tạo.|Target/araw = minuto × efficiency ÷ SMV ng pinakamabagal na istasyon. Takt = kabuuang SMV ÷ operator. Kahusayan ng balance = kabuuang SMV ÷ (istasyon × pinakamabigat na istasyon). Training demo data.|Sasaran/hari = minit × kecekapan ÷ SMV stesen paling perlahan. Takt = jumlah SMV ÷ operator. Kecekapan imbangan = jumlah SMV ÷ (stesen × stesen paling berat). Data demo latihan.
 Today's output hour by hour against the full-line target (operators × 60 × 85% ÷ SMV).|ទិន្នផលថ្ងៃនេះម៉ោងម្តងៗ ធៀបនឹងគោលដៅពេញខ្សែ (កម្មករ × 60 × 85% ÷ SMV)។|今日逐小时产出，对比整线目标（人数 × 60 × 85% ÷ SMV）。|Sản lượng hôm nay theo giờ so với mục tiêu toàn chuyền (công nhân × 60 × 85% ÷ SMV).|Output ngayon bawat oras kumpara sa target ng buong linya (operator × 60 × 85% ÷ SMV).|Output hari ini setiap jam berbanding sasaran penuh talian (operator × 60 × 85% ÷ SMV).
 Too few operators for the stations|កម្មករតិចពេកសម្រាប់ស្ថានីយ|人数少于工位所需|Quá ít công nhân cho số trạm|Kulang ang operator para sa mga istasyon|Operator tidak cukup untuk stesen
