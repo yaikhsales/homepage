@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 import { PARTNER_ACADEMY, PARTNER_EMAIL_USD, type Path, type Status, type Track } from "@/lib/exam-program";
 import { percent, READY_PERCENT, TRAINING_KEYS, type MockResult } from "@/lib/exam-training";
 import { FIELD, LABEL, SUBMIT } from "../[track]/enrol-form";
+import PathGroups from "../path-groups";
 import { Lines, Page, PANEL, SOFT, TELEGRAM_URL, useCopy, type Line } from "../ui";
 
 type Me = { no: string; track: Track; status: Status; email: string; telegram: string; name: string; birthDate: string; school: string; subject: string; country: string; path: Path; partnerEmail: string; training: string[]; mocks: MockResult[]; passed: boolean; intern: boolean };
@@ -20,12 +21,12 @@ function Journey({ me }: { me: Me }) {
   const best = (set: number) => Math.max(-1, ...me.mocks.filter((m) => m.set === set).map(percent));
   const finished = TRAINING_KEYS.filter((k) => me.training.includes(k)).length;
   const go = (href: string, k: string) => <Link href={href} className={GO}>{line(k)}</Link>;
-  const steps: { k: string; done: boolean; text?: Line[]; body?: React.ReactNode }[] = [
+  const steps: { k: string; done: boolean; about?: string; text?: Line[]; body?: React.ReactNode }[] = [
     { k: "j1", done: true },
     { k: "j2", done: open },
-    { k: "j3", done: !!me.partnerEmail, text: open && !me.partnerEmail ? say("j3t", PARTNER_EMAIL_USD) : undefined, body: me.partnerEmail && <p className="mt-1 break-all text-[17px] font-semibold">{me.partnerEmail}</p> },
-    { k: "j4", done: finished === TRAINING_KEYS.length, text: open ? say("j4t", `${finished} / ${TRAINING_KEYS.length}`) : undefined, body: open && go("/claude-exam/training", "j4go") },
-    { k: "j5", done: best(1) >= READY_PERCENT && best(2) >= READY_PERCENT, text: open ? say("j5t", READY_PERCENT) : undefined,
+    { k: "j3", about: "j3a", done: !!me.partnerEmail, text: open && !me.partnerEmail ? say("j3t", PARTNER_EMAIL_USD) : undefined, body: me.partnerEmail && <p className="mt-1 break-all text-[17px] font-semibold">{me.partnerEmail}</p> },
+    { k: "j4", about: "j4a", done: finished === TRAINING_KEYS.length, text: open ? say("j4t", `${finished} / ${TRAINING_KEYS.length}`) : undefined, body: open && go("/claude-exam/training", "j4go") },
+    { k: "j5", done: best(1) >= READY_PERCENT && best(2) >= READY_PERCENT, text: say("j5t", READY_PERCENT),
       body: open && (
         <ul className="mt-2 space-y-2">
           {([1, 2] as const).map((set) => (
@@ -38,8 +39,8 @@ function Journey({ me }: { me: Me }) {
           ))}
         </ul>
       ) },
-    { k: "j6", done: me.passed, text: open && !me.passed ? say("j6t") : undefined, body: open && !me.passed && <a href={PARTNER_ACADEMY} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-[44px] items-center text-[17px] font-bold text-yai-blue underline underline-offset-4">{line("j6go")}</a> },
-    { k: "j7", done: me.intern },
+    { k: "j6", about: "j6a", done: me.passed, text: open && !me.passed ? say("j6t") : undefined, body: open && !me.passed && <a href={PARTNER_ACADEMY} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-[44px] items-center text-[17px] font-bold text-yai-blue underline underline-offset-4">{line("j6go")}</a> },
+    { k: "j7", about: "j7a", done: me.intern },
   ];
   const now = steps.findIndex((s) => !s.done);
   return (
@@ -54,6 +55,7 @@ function Journey({ me }: { me: Me }) {
             <div className="min-w-0 flex-1">
               {i === now && <p className="text-[15px] font-bold text-yai-orange-dark">{line("now")}</p>}
               <h3 className="text-[18px] font-bold"><Lines of={say(s.k)} rest="font-semibold" /></h3>
+              {s.about && <p className={`mt-1 text-[16px] ${SOFT}`}><Lines of={say(s.about)} rest="" /></p>}
               {s.text && <p className={`mt-1 text-[16px] ${SOFT}`}><Lines of={s.text} rest="" /></p>}
               {s.body}
             </div>
@@ -88,9 +90,9 @@ export default function MyClient() {
     setMe(null);
   }
 
-  const details: [string, string][] = me ? [
+  const details: [string, React.ReactNode][] = me ? [
     ["name", me.name], ["birth", me.birthDate.split("-").reverse().join("/")], ["school", me.school], ["subject", me.subject], ["country", me.country],
-    ["path", line(`path.${me.path}`)], ["email", me.email], ["telegram", me.telegram.startsWith("+") ? me.telegram : `@${me.telegram}`],
+    ["path", <PathGroups key="path" value={me.path} />], ["email", me.email], ["telegram", me.telegram.startsWith("+") ? me.telegram : `@${me.telegram}`],
   ] : [];
 
   return (

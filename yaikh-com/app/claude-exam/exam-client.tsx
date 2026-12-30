@@ -9,9 +9,9 @@ import { PAGES } from "../i18n-pages";
 import { CARD, Lines, Logos, Page, type Line } from "./ui";
 
 /** Two paths, three steps each; the architect is the main one and comes first (Gamini, 2026-12-29). No `exam` = our own sessions. */
-const PATHS: { title: string; steps: { step: string; who: string; exam?: string }[] }[] = [
-  { title: "ex.pathA", steps: [{ step: "ex.aware", who: "ex.awareA" }, { step: "ex.foundation", who: "ex.who3", exam: EXAMS.architectF }, { step: "ex.professional", who: "ex.who4", exam: EXAMS.architectP }] },
-  { title: "ex.pathD", steps: [{ step: "ex.aware", who: "ex.awareD" }, { step: "ex.foundation", who: "ex.who2", exam: EXAMS.developerF }, { step: "ex.professional", who: "ex.who5", exam: EXAMS.developerP }] },
+const PATHS: { title: string; tone: string; edge: string; steps: { step: string; who: string; exam?: string }[] }[] = [
+  { title: "ex.pathA", tone: "text-yai-amber", edge: "!border-yai-orange", steps: [{ step: "ex.aware", who: "ex.awareA" }, { step: "ex.foundation", who: "ex.who3", exam: EXAMS.architectF }, { step: "ex.professional", who: "ex.who4", exam: EXAMS.architectP }] },
+  { title: "ex.pathD", tone: "text-sky-300", edge: "!border-sky-400", steps: [{ step: "ex.aware", who: "ex.awareD" }, { step: "ex.foundation", who: "ex.who2", exam: EXAMS.developerF }, { step: "ex.professional", who: "ex.who5", exam: EXAMS.developerP }] },
 ];
 const KM_TITLE = "ការប្រឡងវិញ្ញាបនបត្រ Claude";
 const ICONS = [Lightbulb, Layers, Award];
@@ -68,13 +68,13 @@ export default function ExamClient() {
 
       {PATHS.map((p) => (
         <section key={p.title} className="mt-12">
-          <h2 className="mb-5 text-[26px] font-bold sm:text-3xl"><Lines of={lines(p.title)} rest="font-serif font-semibold text-yai-amber" /></h2>
+          <h2 className="mb-5 text-[26px] font-bold sm:text-3xl"><Lines of={lines(p.title)} rest={`font-serif font-semibold ${p.tone}`} /></h2>
           <ol className="grid gap-5 md:grid-cols-3">
             {p.steps.map((s, i) => {
               const Icon = ICONS[i];
               return (
-                <li key={s.step} className={`${CARD} flex flex-col p-6`}>
-                  <span className="flex items-center justify-between text-yai-amber">
+                <li key={s.step} className={`${CARD} ${p.edge} flex flex-col p-6`}>
+                  <span className={`flex items-center justify-between ${p.tone}`}>
                     <span className="font-serif text-5xl font-semibold leading-none">{i + 1}</span><Icon size={30} strokeWidth={1.75} aria-hidden="true" />
                   </span>
                   <h3 className="mt-4 text-[22px] font-bold"><Lines of={lines(s.step)} rest="font-serif font-semibold" /></h3>

@@ -11,7 +11,7 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from "crypto";
 import type { Collection } from "mongodb";
 import { COOKIE_NAME, verifySession } from "@/lib/auth";
 import { getDb } from "@/lib/mongo";
-import type { Path, Status, Track } from "@/lib/exam-program";
+import { asPath, type Path, type Status, type Track } from "@/lib/exam-program";
 import type { MockResult, MockSet } from "@/lib/exam-training";
 
 export const STUDENT_COOKIE = "yai_student";
@@ -82,7 +82,7 @@ export async function studentByCookie(value?: string): Promise<Student | null> {
 /** What a student sees about themselves. */
 export const ownView = (s: Student) => ({
   no: s.no, track: s.track, status: s.status, email: s.email, telegram: s.telegram,
-  name: s.name, birthDate: s.birthDate, school: s.school, subject: s.subject, country: s.country, path: s.path,
+  name: s.name, birthDate: s.birthDate, school: s.school, subject: s.subject, country: s.country, path: asPath(s.path),
   partnerEmail: s.partnerEmail || "", training: s.training || [], mocks: s.mocks || [], passed: !!s.passedAt, intern: !!s.internAt,
 });
 export type OwnView = ReturnType<typeof ownView>;

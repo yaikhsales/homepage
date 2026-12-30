@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PARTNER_EMAIL_USD, PATHS, TRAINING_USD, type Track } from "@/lib/exam-program";
 import { useLang } from "../../i18n";
+import PathGroups from "../path-groups";
 import { Lines, TELEGRAM_URL, useCopy } from "../ui";
 
 export const FIELD = "mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-[17px] text-yai-navy outline-none placeholder:text-slate-500 focus:border-yai-blue focus:ring-2 focus:ring-yai-blue/25 aria-[invalid=true]:border-red-600";
@@ -149,11 +150,10 @@ export default function EnrolForm({ track }: { track: Track }) {
                 <input value={f.country} onChange={set("country")} maxLength={60} autoComplete="country-name" className={FIELD} {...invalid("country")} />
               </label>
             )}
-            <label className={LABEL}>{line("path")}
-              <select value={f.path} onChange={set("path")} className={FIELD}>
-                {PATHS.map((p) => <option key={p} value={p}>{line(`path.${p}`)}</option>)}
-              </select>
-            </label>
+            <fieldset>
+              <legend className={LABEL}>{line("path")}</legend>
+              <PathGroups value={f.path} onChange={set("path")} />
+            </fieldset>
           </>
         )}
 

@@ -5,8 +5,11 @@ export const TRACKS = ["cambodia", "international"] as const;
 export type Track = (typeof TRACKS)[number];
 export const isTrack = (v: unknown): v is Track => TRACKS.includes(v as Track);
 
-export const PATHS = ["Architect", "Developer"] as const;
+/** The four certificates a student can choose. */
+export const PATHS = ["Architect Foundations", "Architect Professional", "Developer Foundations", "Developer Professional"] as const;
 export type Path = (typeof PATHS)[number];
+/** The first enrolments say only "Architect" or "Developer": both start with Foundations. */
+export const asPath = (v: unknown) => PATHS.find((p) => p === v || p === `${v} Foundations`);
 
 export const PARTNER_EMAIL_USD = 12;
 export const TRAINING_USD: Record<Track, number> = { cambodia: 0, international: 120 }; // a year

@@ -6,7 +6,7 @@
  * An email that already finished enrolling gets { error: "exists" }: that person signs in instead.
  * Errors are the name of the field to correct. */
 import { NextResponse } from "next/server";
-import { isTrack, PARTNER_EMAIL_USD, PATHS, RULES_VERSION, TRAINING_USD } from "@/lib/exam-program";
+import { asPath, isTrack, PARTNER_EMAIL_USD, RULES_VERSION, TRAINING_USD } from "@/lib/exam-program";
 import { confirmToPerson, notifyTeam } from "@/lib/exam-registration";
 import { hashPassword, hashToken, newToken, nextStudentNo, openSession, students, type Student } from "@/lib/exam-students";
 import { setStudentCookie } from "@/lib/exam-student-cookie";
@@ -57,7 +57,7 @@ async function finish(body: Record<string, unknown>) {
   const birthDate = clean(body.birthDate, 10);
   const school = clean(body.school, 120);
   const subject = clean(body.subject, 120);
-  const path = PATHS.find((p) => p === body.path);
+  const path = asPath(body.path);
   if (password.length < 8 || password.length > 200) return bad("password");
   /* Pearson compares it with the ID, letter for letter, in Latin letters. */
   if (name.length < 2 || !/^[\p{Script=Latin}\p{M}' .-]+$/u.test(name)) return bad("name");
