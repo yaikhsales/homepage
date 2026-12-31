@@ -4,6 +4,7 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+No operations in this department.|មិនមានប្រតិបត្តិការក្នុងផ្នែកនេះទេ។|该部门没有工序。|Bộ phận này không có công đoạn.|Walang operasyon sa departamentong ito.|Tiada operasi dalam jabatan ini.
 Attachment|គ្រឿងបន្ថែម|附件|Phụ kiện gá|Attachment|Alat tambahan
 Needle|ម្ជុល|机针|Kim|Karayom|Jarum
 Skill grade|កម្រិតជំនាញ|技能等级|Bậc tay nghề|Antas ng kasanayan|Gred kemahiran
