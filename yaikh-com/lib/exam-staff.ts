@@ -61,13 +61,15 @@ export async function signOut(cookies: Jar) {
   if (token) await (await staff()).updateOne({ "sessions.hash": hashToken(token) }, { $pull: { sessions: { hash: hashToken(token) } } });
 }
 
-/** A new own password; everyone else signed in with this account is out. */
-export async function changePassword(cookies: Jar, old: string, next: string): Promise<boolean> {
+/** A new own password; everyone else signed in with this account is out. Who just came in with a first password does not
+ *  type it again: with two password boxes on that page a browser filled the same password into both (2026-12-31). */
+export async function changePassword(cookies: Jar, old: string, next: string): Promise<"" | "wrong" | "same"> {
   const token = cookies.get(STAFF_COOKIE)?.value, col = await staff();
   const row = token ? await col.findOne({ sessions: { $elemMatch: { hash: hashToken(token), until: { $gt: new Date() } } } }) : null;
-  if (!row || !(await passwordOk(old, row.password))) return false;
+  if (!row || (!row.first && !(await passwordOk(old, row.password)))) return "wrong";
+  if (await passwordOk(next, row.password)) return "same";
   await col.updateOne({ email: row.email }, { $set: { password: await hashPassword(next), first: false, sessions: row.sessions.filter((s) => s.hash === hashToken(token!)) } });
-  return true;
+  return "";
 }
 
 export const people = async () => (await (await staff()).find({}, { projection: { _id: 0, email: 1, first: 1 } }).sort({ addedAt: 1 }).toArray()).map((p) => ({ email: p.email, first: p.first, owner: isOwner(p.email) }));

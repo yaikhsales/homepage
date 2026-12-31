@@ -11,7 +11,7 @@ export type Person = { email: string; first: boolean; owner: boolean };
 
 const WRONG: Record<string, string> = {
   wrong: "The email or password is not correct.", "too many": "Too many tries. Please wait 15 minutes.", email: "Please check the email.",
-  short: "The password needs 10 characters or more.", same: "Please choose a different password from the first one.",
+  short: "The password needs 10 characters or more.", same: "This is the password you have now. Please choose a different one.",
   public: "This is a calendar code, and those can be read on the internet. Please choose another password.",
 };
 
@@ -55,11 +55,11 @@ export function OwnPassword({ first, onDone, onCancel }: { first?: boolean; onDo
   const type = show ? "text" : "password";
   return (
     <Box title={first ? "Choose your own password" : "Change my password"}>
-      {first && <p className="mt-2">You signed in with a first password. Choose your own now; only you will know it.</p>}
+      {first && <p className="mt-2">You signed in with a first password. Now make your own. You use it from the next time on, and only you know it.</p>}
       <form className="mt-4 grid max-w-md gap-3" onSubmit={async (e) => { e.preventDefault(); setBusy(true); const { error } = await call("PUT", { password: old, next }); setBusy(false); setWrong(error); if (!error) onDone(); }}>
-        <label className="text-[14px] font-semibold">{first ? "First password" : "Password now"}<input type={type} required value={old} onChange={(e) => setOld(e.target.value)} autoComplete="current-password" className={`${INPUT} mt-1`} /></label>
+        {!first && <label className="text-[14px] font-semibold">Password now<input type={type} required value={old} onChange={(e) => setOld(e.target.value)} autoComplete="current-password" className={`${INPUT} mt-1`} /></label>}
         <label className="text-[14px] font-semibold">New password, 10 characters or more<input type={type} required value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" className={`${INPUT} mt-1`} /></label>
-        <label className="flex items-center gap-2 text-[15px]"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="h-5 w-5" />Show passwords</label>
+        <label className="flex items-center gap-2 text-[15px]"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="h-5 w-5" />Show password</label>
         <div className="flex gap-2"><button type="submit" disabled={busy} className={NAVY}>Save password</button>{onCancel && <button type="button" className={PLAIN} onClick={onCancel}>Cancel</button>}</div>
       </form>
       <Wrong text={wrong} />

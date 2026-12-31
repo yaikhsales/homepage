@@ -1,5 +1,5 @@
 /* Sign-in for the student list in the team calendar, and the people who have it. See lib/exam-staff.ts.
- * POST   { email, password }  sign in            PUT    { password, next }   choose an own password
+ * POST   { email, password }  sign in            PUT    { password, next }   choose an own password (password: not after a first one)
  * PATCH  { email, password }  owner: add a person, or give them a new first password
  * DELETE { email }            owner: remove a person */
 import { cookies } from "next/headers";
@@ -42,9 +42,8 @@ export const POST = guard(async (request) => {
 export const PUT = guard(async (request) => {
   const { password, next } = await read(request);
   if (!rateOk(request, "exam-staff-password", 20, WINDOW)) return no("too many", 429);
-  const bad = badPassword(next) || (next === password ? "same" : "");
-  if (bad) return no(bad);
-  return (await changePassword(cookies(), password, next)) ? reply({ ok: true }) : no("wrong", 401);
+  const bad = badPassword(next) || (await changePassword(cookies(), password, next));
+  return bad ? no(bad, bad === "wrong" ? 401 : 400) : reply({ ok: true });
 });
 
 const ownerOnly = async () => { const s = await studentStaff(cookies()); return "viewer" in s && s.owner ? s : null; };
