@@ -1,5 +1,5 @@
-/* PATCH /api/exam-students/<no> { status?, note?, login?, passed?, intern? } — the team's answer to a student, and the
- * steps only the team can confirm: the exam is passed, the internship has started. Team only, see studentStaff().
+/* PATCH /api/exam-students/<no> { status?, note?, paid?, login?, passed?, intern? } — the team's answer to a student, and the
+ * steps only the team can confirm: the fee has arrived, the exam is passed, the internship has started. Team only, see studentStaff().
  *
  * login: { username, password } gives an accepted student a login or a new password; login: null closes it. Both sign the
  * student out everywhere. The password is stored as a hash, so the team can replace it but never read it again. */
@@ -24,13 +24,14 @@ export async function PATCH(request: Request, { params }: { params: { no: string
   const give = !!body?.login, close = body?.login === null;
   if (give && !/^[a-z0-9][a-z0-9._-]{0,60}@yaikh\.com$/.test(username)) return NextResponse.json({ ok: false, error: "username" }, { status: 400 });
   if (give && (typeof password !== "string" || password.length < 8 || password.length > 72 || password !== password.trim())) return NextResponse.json({ ok: false, error: "password" }, { status: 400 });
-  const marks = { passedAt: body?.passed, internAt: body?.intern };
+  const marks = { paidAt: body?.paid, passedAt: body?.passed, internAt: body?.intern };
   const steps = give || close || Object.values(marks).some((v) => typeof v === "boolean");
   if (!status && note === undefined && !steps) return NextResponse.json({ ok: false, error: "nothing to change" }, { status: 400 });
   const now = new Date();
   const set: Record<string, unknown> = { ...(status ? { status } : {}), ...(note === undefined ? {} : { note }), ...(give ? { partnerEmail: username, password: await hashPassword(password), loginAt: now, loginBy: staff.viewer, sessions: [] } : close ? { sessions: [] } : {}), updatedAt: now };
   const unset: Record<string, ""> = close ? { password: "", loginAt: "", loginBy: "" } : {};
   for (const [k, v] of Object.entries(marks)) if (v === true) set[k] = now; else if (v === false) unset[k] = "";
+  if (body?.paid === true) set.paidBy = staff.viewer; else if (body?.paid === false) unset.paidBy = "";
   try {
     // Students sign in with this address, so it belongs to one of them only.
     if (give && (await (await students()).findOne({ partnerEmail: username, no: { $ne: params.no } }))) return NextResponse.json({ ok: false, error: "taken" }, { status: 400 });

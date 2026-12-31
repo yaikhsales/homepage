@@ -186,5 +186,13 @@ export function courseProgress(training: string[], study?: Study) {
     return { name: PLAN_COURSES[c].name, done: keys.filter((k) => training.includes(k)).length, total: keys.length };
   }).filter((c) => c.total);
 }
+/** The whole way of a student's plan in its order, for the team: every lesson and project once, and the mock exams. */
+export function studyPath(study?: Study): { key: string; name: string; group: string; mock?: MockSet }[] {
+  const seen = new Set<string>();
+  return (study?.plan === "short" ? [...BEFORE.f, ...BEFORE.a, ...SHORT.flat()] : WEEKS.flat(2))
+    .flatMap((p) => (isBlock(p) ? p.lessons.map((l) => ({ key: l.key, name: l.name, group: PLAN_COURSES[p.course].name as string }))
+      : [{ key: p.key, name: p.text[0], group: p.mock ? "Mock exams" : p.key.startsWith("p-") ? "Projects" : "Texlink lessons", mock: p.mock }]))
+    .filter((x) => !x.key.startsWith("x-") && !seen.has(x.key) && !!seen.add(x.key));
+}
 /** Lessons of one course in the plan. */
 export const lessonsIn = (c: CourseKey) => WEEKS.flat(2).reduce((n, p) => n + (isBlock(p) && p.course === c ? p.lessons.filter((l) => !l.own).length : 0), 0);

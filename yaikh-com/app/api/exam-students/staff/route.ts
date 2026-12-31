@@ -51,7 +51,8 @@ const ownerOnly = async () => { const s = await studentStaff(cookies()); return 
 export const PATCH = guard(async (request) => {
   const me = await ownerOnly(), { email, password } = await read(request);
   if (!me) return no("owner", 403);
-  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(email) || isOwner(email)) return no("email");
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(email)) return no("email");
+  if (isOwner(email)) return no("yourself");
   const bad = badPassword(password);
   if (bad) return no(bad);
   await addPerson(email, password, me.viewer);

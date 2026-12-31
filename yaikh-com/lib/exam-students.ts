@@ -38,6 +38,8 @@ export type Student = {
   mockOpen?: { set: MockSet; at: Date };
   mocks?: MockResult[];
   passedAt?: Date; internAt?: Date;
+  /** The fee has arrived at Texlink (yaikh.com email, and the training for international students). Marked by hand. */
+  paidAt?: Date; paidBy?: string;
   log?: { at: Date; by: string; status: Status }[];
   createdAt: Date; submittedAt?: Date; updatedAt: Date;
 };

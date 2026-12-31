@@ -10,7 +10,7 @@ export const PLAIN = "min-h-[44px] rounded border border-gray-300 bg-white px-4 
 export type Person = { email: string; first: boolean; owner: boolean };
 
 const WRONG: Record<string, string> = {
-  wrong: "The email or password is not correct.", "too many": "Too many tries. Please wait 15 minutes.", email: "Please check the email.",
+  wrong: "The email or password is not correct.", "too many": "Too many tries. Please wait 15 minutes.", email: "Please check the email.", yourself: "This is you. You are the owner and can already open this list.",
   short: "The password needs 10 characters or more.", same: "This is the password you have now. Please choose a different one.",
   public: "This is a calendar code, and those can be read on the internet. Please choose another password.",
 };
@@ -69,7 +69,7 @@ export function OwnPassword({ first, onDone, onCancel }: { first?: boolean; onDo
 
 /** Below the list: who can open it. Only the owner sees the people and can change them. */
 export function Access({ me, people, onPeople }: { me: string; people?: Person[]; onPeople: (p: Person[]) => void }) {
-  const [changing, setChanging] = useState(false), [saved, setSaved] = useState(false);
+  const [changing, setChanging] = useState(false), [adding, setAdding] = useState(false), [saved, setSaved] = useState(false);
   const [email, setEmail] = useState(""), [password, setPassword] = useState(""), [given, setGiven] = useState(""), [wrong, setWrong] = useState(""), [removing, setRemoving] = useState("");
   const act = async (method: string, body: object) => { const r = await call(method, body); setWrong(r.error); if (r.people) onPeople(r.people); return !r.error; };
   if (changing) return <div className="mt-7"><OwnPassword onDone={() => { setChanging(false); setSaved(true); }} onCancel={() => setChanging(false)} /></div>;
@@ -87,11 +87,12 @@ export function Access({ me, people, onPeople }: { me: string; people?: Person[]
             </li>
           ))}
         </ul>
-        {given ? <div role="status" className="mt-4 rounded-lg bg-green-50 p-4"><p className="font-bold text-green-900">Give this to the person now. The password is not shown again.</p><p className="mt-1 text-[17px]">{email}<br /><span className="font-mono font-semibold">{given}</span></p><button type="button" className={`${PLAIN} mt-3`} onClick={() => { setGiven(""); setEmail(""); }}>Done</button></div> : (
-          <form className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]" onSubmit={async (e) => { e.preventDefault(); if (await act("PATCH", { email, password })) { setGiven(password); setPassword(""); } }}>
-            <label className="text-[14px] font-semibold">Add a person, or give a new password: email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" className={`${INPUT} mt-1`} /></label>
+        {given ? <div role="status" className="mt-4 rounded-lg bg-green-50 p-4"><p className="font-bold text-green-900">Give this to the person now. The password is not shown again.</p><p className="mt-1 text-[17px]">{email}<br /><span className="font-mono font-semibold">{given}</span></p><button type="button" className={`${PLAIN} mt-3`} onClick={() => { setGiven(""); setEmail(""); setAdding(false); }}>Done</button></div> : !adding ? <button type="button" className={`${PLAIN} mt-4`} onClick={() => setAdding(true)}>Let another person of the team open this list</button> : (
+          <form className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto_auto]" onSubmit={async (e) => { e.preventDefault(); if (await act("PATCH", { email, password })) { setGiven(password); setPassword(""); } }}>
+            <label className="text-[14px] font-semibold">Email of the person (not a student)<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" className={`${INPUT} mt-1`} /></label>
             <label className="text-[14px] font-semibold">First password<span className="mt-1 flex gap-2"><input required minLength={10} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} className={`${INPUT} font-mono`} /><button type="button" className={`${PLAIN} shrink-0`} onClick={() => setPassword(makePassword())}>Make one</button></span></label>
             <button type="submit" className={NAVY}>Save person</button>
+            <button type="button" className={PLAIN} onClick={() => { setAdding(false); setWrong(""); }}>Cancel</button>
           </form>)}
         <Wrong text={wrong} />
       </>}
