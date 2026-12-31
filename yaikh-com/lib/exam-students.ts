@@ -4,19 +4,22 @@ import "server-only";
  * Rows live in `exam_students`, CC-YYYY-NNNN. Step 1 of the form (email + Telegram) already saves a row as "started",
  * so the team can reach someone who stopped half way. Finishing the form makes it "new" = waiting for Texlink.
  *
+ * The team gives out the login (username = yaikh.com address, and a password) in the team calendar, "Claude
+ * certification". Enrolling makes no login (Gamini, 2026-12-31).
+ *
  * Passwords are kept only as scrypt hashes. A signed-in student holds a random token; the row keeps its SHA-256, so
  * nothing here depends on a shared signing key.
  */
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "crypto";
 import type { Collection } from "mongodb";
-import { COOKIE_NAME, verifySession } from "@/lib/auth";
-import { findCode } from "@/lib/codes";
 import { getDb } from "@/lib/mongo";
-import { asPath, type Path, type Status, type Track } from "@/lib/exam-program";
+import type { Path, Status, Track } from "@/lib/exam-program";
 import type { MockResult, MockSet } from "@/lib/exam-training";
+import type { Study, StudyLang } from "@/lib/exam-plan";
 
 export const STUDENT_COOKIE = "yai_student";
-export const STUDENT_DAYS = 30;
+/** A login ends when the browser closes, at the latest after this: schools share computers. */
+export const STUDENT_HOURS = 12;
 
 export type Student = {
   no: string; track: Track; status: Status; email: string; telegram: string; lang: string;
@@ -26,10 +29,12 @@ export type Student = {
   draft?: { hash: string; until: Date };
   sessions?: { hash: string; until: Date }[];
   note?: string;
-  /** The yaikh.com address, once Texlink has made it. */
-  partnerEmail?: string;
-  /** Finished parts of the training, keys from lib/exam-training.ts. */
+  /** The yaikh.com address: the student's username. With `password` and `loginAt`, the login the team gave out. */
+  partnerEmail?: string; loginAt?: Date; loginBy?: string;
+  /** Finished parts of the training, TICK_KEYS in lib/exam-plan.ts. */
   training?: string[];
+  /** The plan and first day chosen in "My studies", and the language of the study pages. */
+  study?: Study; studyLang?: StudyLang;
   mockOpen?: { set: MockSet; at: Date };
   mocks?: MockResult[];
   passedAt?: Date; internAt?: Date;
@@ -71,7 +76,7 @@ export async function passwordOk(password: string, stored?: string) {
 
 export async function openSession(no: string): Promise<string> {
   const token = newToken();
-  const until = new Date(Date.now() + STUDENT_DAYS * 86400e3);
+  const until = new Date(Date.now() + STUDENT_HOURS * 3600e3);
   await (await students()).updateOne({ no }, { $push: { sessions: { $each: [{ hash: hashToken(token), until }], $slice: -5 } } });
   return token;
 }
@@ -80,27 +85,17 @@ export async function studentByCookie(value?: string): Promise<Student | null> {
   return (await students()).findOne({ sessions: { $elemMatch: { hash: hashToken(value), until: { $gt: new Date() } } } });
 }
 
-/** What a student sees about themselves. */
+/** What the student pages get. No birth date, phone number or private email: those are for the team only. */
 export const ownView = (s: Student) => ({
-  no: s.no, track: s.track, status: s.status, email: s.email, telegram: s.telegram,
-  name: s.name, birthDate: s.birthDate, school: s.school, subject: s.subject, country: s.country, path: asPath(s.path),
-  partnerEmail: s.partnerEmail || "", training: s.training || [], mocks: s.mocks || [], passed: !!s.passedAt, intern: !!s.internAt,
+  no: s.no, partnerEmail: s.partnerEmail || "", training: s.training || [], study: s.study, mocks: s.mocks || [], passed: !!s.passedAt, intern: !!s.internAt,
 });
 export type OwnView = ReturnType<typeof ownView>;
+
+/** Until they choose: Cambodian students learn in Khmer, international students in English (Gamini, 2026-12-31). */
+export const studyLangOf = (s: Student): StudyLang => s.studyLang || (s.track === "cambodia" ? "km" : "en");
 
 /** The training and the mock exams are for students Texlink has accepted. */
 export async function acceptedStudent(cookies: { get(name: string): { value: string } | undefined }) {
   const s = await studentByCookie(cookies.get(STUDENT_COOKIE)?.value);
   return s?.status === "accepted" ? s : null;
-}
-
-/** Who on the team may read students' birth dates and contacts. Stricter than the calendar: three access codes are
- *  written in this public repository (lib/codes.ts), and without YAI_COOKIE_SECRET anyone can forge the team cookie.
- *  So it takes that secret plus a code from YAI_ACCESS_CODES whose name ends in "team", e.g. `<code>:Texlink team`. */
-export function studentStaff(cookies: { get(name: string): { value: string } | undefined }): { viewer: string } | { error: "unauthorized" } | { error: "locked"; signedInAs: string; teamCode: boolean } {
-  const viewer = verifySession(cookies.get(COOKIE_NAME)?.value);
-  if (!viewer) return { error: "unauthorized" };
-  const teamCode = / team$/i.test(viewer);
-  if (!process.env.YAI_COOKIE_SECRET || !teamCode) return { error: "locked", signedInAs: findCode(viewer) ? "a code without a name" : viewer, teamCode }; // a code added without a name is its own label
-  return { viewer };
 }

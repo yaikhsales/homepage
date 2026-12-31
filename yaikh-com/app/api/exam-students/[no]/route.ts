@@ -1,32 +1,39 @@
-/* PATCH /api/exam-students/<no> { status?, note?, partnerEmail?, passed?, intern? } — the team's answer to a student, and
- * the steps only the team can confirm: the yaikh.com email is made, the exam is passed, the internship has started. Team only, see studentStaff(). */
+/* PATCH /api/exam-students/<no> { status?, note?, login?, passed?, intern? } — the team's answer to a student, and the
+ * steps only the team can confirm: the exam is passed, the internship has started. Team only, see studentStaff().
+ *
+ * login: { username, password } gives an accepted student a login or a new password; login: null closes it. Both sign the
+ * student out everywhere. The password is stored as a hash, so the team can replace it but never read it again. */
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import type { Status } from "@/lib/exam-program";
-import { studentStaff, students } from "@/lib/exam-students";
+import { studentStaff } from "@/lib/exam-staff";
+import { hashPassword, students } from "@/lib/exam-students";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 const TEAM_SETS: Status[] = ["new", "contacted", "accepted", "declined"];
 
 export async function PATCH(request: Request, { params }: { params: { no: string } }) {
-  const staff = studentStaff(cookies());
-  if ("error" in staff) return NextResponse.json({ ok: false, error: staff.error }, { status: staff.error === "locked" ? 403 : 401 });
+  const staff = await studentStaff(cookies()).catch(() => null);
+  if (!staff) return NextResponse.json({ ok: false, error: "server" }, { status: 503 });
+  if ("error" in staff) return NextResponse.json({ ok: false, error: staff.error }, { status: 401 });
   const body = await request.json().catch(() => null);
   const status = TEAM_SETS.find((s) => s === body?.status);
   const note = typeof body?.note === "string" ? body.note.trim().slice(0, 500) : undefined;
-  const partnerEmail = typeof body?.partnerEmail === "string" ? body.partnerEmail.trim().toLowerCase() : undefined;
-  if (partnerEmail && !/^[a-z0-9][a-z0-9._-]{0,60}@yaikh\.com$/.test(partnerEmail)) return NextResponse.json({ ok: false, error: "email" }, { status: 400 });
+  const username = typeof body?.login?.username === "string" ? body.login.username.trim().toLowerCase() : "", password = body?.login?.password;
+  const give = !!body?.login, close = body?.login === null;
+  if (give && !/^[a-z0-9][a-z0-9._-]{0,60}@yaikh\.com$/.test(username)) return NextResponse.json({ ok: false, error: "username" }, { status: 400 });
+  if (give && (typeof password !== "string" || password.length < 8 || password.length > 72 || password !== password.trim())) return NextResponse.json({ ok: false, error: "password" }, { status: 400 });
   const marks = { passedAt: body?.passed, internAt: body?.intern };
-  const steps = partnerEmail !== undefined || Object.values(marks).some((v) => typeof v === "boolean");
+  const steps = give || close || Object.values(marks).some((v) => typeof v === "boolean");
   if (!status && note === undefined && !steps) return NextResponse.json({ ok: false, error: "nothing to change" }, { status: 400 });
   const now = new Date();
-  const set: Record<string, unknown> = { ...(status ? { status } : {}), ...(note === undefined ? {} : { note }), ...(partnerEmail ? { partnerEmail } : {}), updatedAt: now };
-  const unset: Record<string, ""> = partnerEmail === "" ? { partnerEmail: "" } : {};
+  const set: Record<string, unknown> = { ...(status ? { status } : {}), ...(note === undefined ? {} : { note }), ...(give ? { partnerEmail: username, password: await hashPassword(password), loginAt: now, loginBy: staff.viewer, sessions: [] } : close ? { sessions: [] } : {}), updatedAt: now };
+  const unset: Record<string, ""> = close ? { password: "", loginAt: "", loginBy: "" } : {};
   for (const [k, v] of Object.entries(marks)) if (v === true) set[k] = now; else if (v === false) unset[k] = "";
   try {
     // Students sign in with this address, so it belongs to one of them only.
-    if (partnerEmail && (await (await students()).findOne({ partnerEmail, no: { $ne: params.no } }))) return NextResponse.json({ ok: false, error: "email" }, { status: 400 });
+    if (give && (await (await students()).findOne({ partnerEmail: username, no: { $ne: params.no } }))) return NextResponse.json({ ok: false, error: "taken" }, { status: 400 });
     /* Someone who has not finished the form cannot be accepted: there is nothing agreed yet. The later steps need an
      * accepted student. */
     const row = await (await students()).findOneAndUpdate(

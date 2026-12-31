@@ -1,15 +1,15 @@
 /* POST /api/exam-students/enrol — the enrolment form on /claude-exam/<track>, in two calls.
  *
  *   { step: "contact", track, email, telegram, lang }  → { ok, token }            saved as "started"
- *   { step: "finish", token, password, name, … }       → { ok, no } + the student's sign-in cookie; the team is told
+ *   { step: "finish", token, name, … }                 → { ok, no }               the team is told
  *
- * An email that already finished enrolling gets { error: "exists" }: that person signs in instead.
+ * Nobody is signed in here: Texlink accepts the student and then gives out the login.
+ * An email that already finished enrolling gets { error: "exists" }.
  * Errors are the name of the field to correct. */
 import { NextResponse } from "next/server";
 import { asPath, isTrack, PARTNER_EMAIL_USD, RULES_VERSION, TRAINING_USD } from "@/lib/exam-program";
 import { confirmToPerson, notifyTeam } from "@/lib/exam-registration";
-import { hashPassword, hashToken, newToken, nextStudentNo, openSession, students, type Student } from "@/lib/exam-students";
-import { setStudentCookie } from "@/lib/exam-student-cookie";
+import { hashToken, newToken, nextStudentNo, students, type Student } from "@/lib/exam-students";
 import { rateOk } from "@/lib/join-server";
 import { readTelegram } from "@/lib/telegram-contact";
 
@@ -52,13 +52,11 @@ async function contact(body: Record<string, unknown>) {
 }
 
 async function finish(body: Record<string, unknown>) {
-  const password = typeof body.password === "string" ? body.password : "";
   const name = clean(body.name, 80);
   const birthDate = clean(body.birthDate, 10);
   const school = clean(body.school, 120);
   const subject = clean(body.subject, 120);
   const path = asPath(body.path);
-  if (password.length < 8 || password.length > 200) return bad("password");
   /* Pearson compares it with the ID, letter for letter, in Latin letters. */
   if (name.length < 2 || !/^[\p{Script=Latin}\p{M}' .-]+$/u.test(name)) return bad("name");
   if (!birthDateOk(birthDate)) return bad("birthDate");
@@ -76,7 +74,7 @@ async function finish(body: Record<string, unknown>) {
 
   const now = new Date();
   const done: Partial<Student> = {
-    status: "new", password: await hashPassword(password), name, birthDate, school, subject, country, path,
+    status: "new", name, birthDate, school, subject, country, path,
     agreed: { version: RULES_VERSION, at: now, partnerEmailUsd: PARTNER_EMAIL_USD, trainingUsd: TRAINING_USD[row.track] },
     submittedAt: now, updatedAt: now,
   };
@@ -89,9 +87,7 @@ async function finish(body: Record<string, unknown>) {
     confirmToPerson(reg, col as never),
   ]).catch(() => undefined);
 
-  const res = NextResponse.json({ ok: true, no: row.no });
-  setStudentCookie(res, await openSession(row.no));
-  return res;
+  return NextResponse.json({ ok: true, no: row.no });
 }
 
 export async function POST(request: Request) {

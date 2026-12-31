@@ -1,11 +1,13 @@
 "use client";
 
 import { EXAM_FEE_USD, EXAM_GUIDE, PARTNER_EMAIL_USD, TRAINING_USD, type Track } from "@/lib/exam-program";
-import { COURSE_MINUTES, COURSES, OURS } from "@/lib/exam-training";
+import { lessonsIn, PLAN_COURSES, type CourseKey } from "@/lib/exam-plan";
+import { OURS } from "@/lib/exam-training";
 import { BUTTON, CARD, Lines, Logos, Page, useCopy } from "../ui";
 import EnrolForm from "./enrol-form";
 
 const STEPS = 9;
+const COURSES = Object.keys(PLAN_COURSES) as CourseKey[];
 /** Share of the Architect Foundations exam, from Anthropic's guide. */
 const TOPICS: [string, number][] = [["t1", 27], ["t2", 20], ["t3", 20], ["t4", 18], ["t5", 15]];
 const FACTS: [string, string][] = [["f.fee", `US$${EXAM_FEE_USD}`], ["f.q", "60"], ["f.min", "120"], ["f.pass", "720"]];
@@ -35,9 +37,9 @@ export default function PlanClient({ track }: { track: Track }) {
                     <>
                       <ol className="mt-4 space-y-3 border-t border-white/15 pt-4">
                         {COURSES.map((c, i) => (
-                          <li key={c.key} className="flex gap-3 text-[17px]">
+                          <li key={c} className="flex gap-3 text-[17px]">
                             <span className="w-6 shrink-0 font-bold text-yai-amber">{i + 1}</span>
-                            <span className="min-w-0"><b>{c.title}</b><Lines of={pair(c.lessons)} first="text-[15px] text-white/80" rest="text-[15px] text-white/80" /></span>
+                            <span className="min-w-0"><b>{PLAN_COURSES[c].name}</b><Lines of={say("lessons", lessonsIn(c))} first="text-[15px] text-white/80" rest="text-[15px] text-white/80" /></span>
                           </li>
                         ))}
                         {OURS.map((l, i) => (
@@ -47,7 +49,7 @@ export default function PlanClient({ track }: { track: Track }) {
                           </li>
                         ))}
                       </ol>
-                      <p className="mt-4 text-[17px] font-semibold text-yai-amber"><Lines of={say("hours", Math.round((COURSE_MINUTES + OURS.reduce((m, l) => m + l.minutes, 0)) / 60))} rest="" /></p>
+                      <p className="mt-4 text-[17px] font-semibold text-yai-amber"><Lines of={say("hours")} rest="" /></p>
                     </>
                   )}
                 </div>

@@ -1,5 +1,7 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { COOKIE_NAME } from "@/lib/auth";
+import { setStaffCookie, signOut } from "@/lib/exam-staff";
 
 export const runtime = "nodejs";
 
@@ -14,5 +16,8 @@ export async function POST() {
     path: "/",
     maxAge: 0,
   });
+  // Leaving the calendar also closes the student list on this computer.
+  await signOut(cookies()).catch(() => undefined);
+  setStaffCookie(res, "");
   return res;
 }

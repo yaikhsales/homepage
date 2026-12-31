@@ -3,21 +3,24 @@
 /* "Claude certification" tab — students who enrolled on yaikh.com/claude-exam, newest first.
  *
  * The check itself is done by hand: open the student's Telegram from here, talk to them, then record the answer
- * (contacted, accepted, not accepted). After that the team writes down the yaikh.com email it made in Zoho, the passed
- * exam and the internship. The student sees all of it on /claude-exam/my. */
+ * (contacted, accepted, not accepted). An accepted student gets a username and password here, which the team hands over
+ * itself (Gamini, 2026-12-31); the student uses them on /claude-exam/login. After that the team records the passed exam
+ * and the internship. */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Status, Track } from "@/lib/exam-program";
-import { percent, TRAINING_KEYS, type MockResult } from "@/lib/exam-training";
+import { studyProgress, type Study } from "@/lib/exam-plan";
+import { percent, type MockResult } from "@/lib/exam-training";
+import { Access, INPUT, makePassword, NAVY, OwnPassword, type Person, PLAIN, SignIn } from "./StudentListAccess";
 
 type Student = {
   no: string; track: Track; status: Status; email: string; telegram: string; name?: string; birthDate?: string; school?: string;
   subject?: string; country?: string; path?: string; note?: string; createdAt: string; submittedAt?: string;
   agreed?: { partnerEmailUsd: number; trainingUsd: number };
   log?: { at: string; by: string; status: Status }[];
-  partnerEmail?: string; training?: string[]; mocks?: MockResult[]; passedAt?: string; internAt?: string;
+  partnerEmail?: string; loginAt?: string; loginBy?: string; training?: string[]; study?: Study; mocks?: MockResult[]; passedAt?: string; internAt?: string;
 };
-type Change = { status?: Status; note?: string; partnerEmail?: string; passed?: boolean; intern?: boolean };
+type Change = { status?: Status; note?: string; login?: { username: string; password: string } | null; passed?: boolean; intern?: boolean };
 type OldRequest = { no: string; name?: string; email?: string; telegram?: string; exam?: string; createdAt?: string };
 
 const LABEL: Record<Status, string> = { new: "New request", contacted: "Contacted", accepted: "Accepted", declined: "Not accepted", started: "Form not finished" };
@@ -39,9 +42,85 @@ function Contact({ email, telegram }: { email?: string; telegram?: string }) {
   );
 }
 
+const LOGIN_URL = "yaikh.com/claude-exam/login";
+const LOGIN_WRONG: Record<string, string> = {
+  username: "Please check the username. Use a-z, 0-9, dot and hyphen only.", taken: "Another student has this username. Please choose a different one.",
+  password: "The password needs 8 characters or more, without a space at the start or end.",
+};
+
+/** The username and password of an accepted student: give, replace, close. */
+function Login({ s, busy, save }: { s: Student; busy: boolean; save: (c: Change) => Promise<string> }) {
+  const has = !!s.loginAt;
+  const [open, setOpen] = useState(!has);
+  const [user, setUser] = useState((s.partnerEmail || (s.name || "").normalize("NFD").toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/ +/g, ".")).replace(/@yaikh\.com$/, ""));
+  const [password, setPassword] = useState("");
+  const [given, setGiven] = useState<{ username: string; password: string } | null>(null);
+  const [wrong, setWrong] = useState("");
+  const [copied, setCopied] = useState("");
+  const [closing, setClosing] = useState(false);
+
+  async function give(e: React.FormEvent) {
+    e.preventDefault();
+    const login = { username: `${user.trim().toLowerCase().replace(/@yaikh\.com$/, "")}@yaikh.com`, password };
+    const error = await save({ login });
+    setWrong(error && (LOGIN_WRONG[error] || "Could not save. Please try again."));
+    if (!error) { setGiven(login); setPassword(""); setCopied(""); setOpen(false); }
+  }
+  const text = given && `Claude certification, student login\nPage: ${LOGIN_URL}\nUsername: ${given.username}\nPassword: ${given.password}`;
+  return (
+    <div className="mt-4 rounded-lg border-2 border-yai-navy/15 bg-white p-4">
+      <h4 className="text-[17px] font-bold text-yai-navy">Student login</h4>
+      {has && !given && <p className="mt-1 text-[15px] text-gray-700">Username <b className="break-all text-yai-navy">{s.partnerEmail}</b>, given by {s.loginBy} on {day(s.loginAt)}.</p>}
+      {!has && <p className="mt-1 text-[15px] text-gray-700">This student cannot sign in yet. Make a username and password, then give them to the student.</p>}
+
+      {given && (
+        <div role="status" className="mt-3 rounded-lg bg-green-50 p-4 text-yai-navy">
+          <p className="text-[15px] font-bold text-green-900">Login is ready. Copy it now: the password is not shown again.</p>
+          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[17px]">
+            <dt className="text-gray-700">Page</dt><dd className="break-all font-semibold">{LOGIN_URL}</dd>
+            <dt className="text-gray-700">Username</dt><dd className="break-all font-semibold">{given.username}</dd>
+            <dt className="text-gray-700">Password</dt><dd className="break-all font-mono font-semibold">{given.password}</dd>
+          </dl>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button type="button" className={NAVY} onClick={() => navigator.clipboard.writeText(text!).then(() => setCopied("Copied"), () => setCopied("Could not copy. Please write it down."))}>Copy login</button>
+            <button type="button" className={PLAIN} onClick={() => setGiven(null)}>Done</button>
+            <span role="status" className="text-[15px] font-semibold">{copied}</span>
+          </div>
+        </div>
+      )}
+
+      {open && !given && (
+        <form onSubmit={give} className="mt-3 grid gap-3 sm:grid-cols-2">
+          <label className="text-[14px] font-semibold text-gray-700">Username
+            <span className="mt-1 flex items-center gap-2"><input required value={user} onChange={(e) => setUser(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} className={INPUT} /><span className="text-[16px]">@yaikh.com</span></span>
+          </label>
+          <label className="text-[14px] font-semibold text-gray-700">{has ? "New password" : "Password"}
+            <span className="mt-1 flex items-center gap-2"><input required minLength={8} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} className={`${INPUT} font-mono`} /><button type="button" onClick={() => setPassword(makePassword())} className={`${PLAIN} shrink-0`}>Make one</button></span>
+          </label>
+          <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
+            <button type="submit" disabled={busy} className={NAVY}>{has ? "Save new password" : "Save login"}</button>
+            {has && <button type="button" className={PLAIN} onClick={() => { setOpen(false); setWrong(""); }}>Cancel</button>}
+          </div>
+        </form>
+      )}
+      {has && !open && !given && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button type="button" className={PLAIN} onClick={() => setOpen(true)}>New password</button>
+          {!closing ? <button type="button" className={PLAIN} onClick={() => setClosing(true)}>Close login</button> : <>
+            <span className="text-[15px] font-semibold text-yai-navy">Stop this student from signing in?</span>
+            <button type="button" disabled={busy} className="min-h-[44px] rounded bg-rose-700 px-5 text-[15px] font-bold text-white disabled:opacity-40" onClick={async () => { const error = await save({ login: null }); setWrong(error && "Could not save. Please try again."); setClosing(false); if (!error) setOpen(true); }}>Yes, close it</button>
+            <button type="button" className={PLAIN} onClick={() => setClosing(false)}>No</button>
+          </>}
+        </div>
+      )}
+      {wrong && <p role="alert" className="mt-2 text-[15px] font-semibold text-rose-700">{wrong}</p>}
+    </div>
+  );
+}
+
 /** Where an accepted student is on the way to the exam. */
 function Progress({ s, busy, save }: { s: Student; busy: boolean; save: (c: Change) => void }) {
-  const [email, setEmail] = useState(s.partnerEmail || "");
+  const study = studyProgress(s.training, s.study);
   const mocks = [1, 2].map((set) => {
     const all = (s.mocks || []).filter((m) => m.set === set).map(percent);
     return `Mock ${set}: ${all.length ? `${Math.max(...all)}%` : "not yet"}`;
@@ -52,12 +131,7 @@ function Progress({ s, busy, save }: { s: Student; busy: boolean; save: (c: Chan
   );
   return (
     <div className="mt-4 rounded-lg bg-[#f5f3ea] p-3">
-      <p className="text-[14px] font-semibold text-yai-navy">Training {(s.training || []).filter((k) => TRAINING_KEYS.includes(k)).length} of {TRAINING_KEYS.length} · {mocks.join(" · ")}</p>
-      <form className="mt-3 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); save({ partnerEmail: email }); }}>
-        <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="yaikh.com email, once paid and made in Zoho" aria-label={`yaikh.com email of ${s.no}`} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*@yaikh\.com" title="name@yaikh.com"
-          className="min-h-[40px] min-w-0 flex-1 basis-60 rounded border border-gray-300 bg-white px-3 text-[14px] outline-none focus:border-yai-orange" />
-        {email.trim().toLowerCase() !== (s.partnerEmail || "") && <button type="submit" disabled={busy} className="min-h-[40px] rounded bg-yai-navy px-4 text-[14px] font-bold text-white disabled:opacity-50">Save email</button>}
-      </form>
+      <p className="text-[14px] font-semibold text-yai-navy">Training {study.done} of {study.total}{s.study ? `, from ${day(s.study.start)}` : ""} · {mocks.join(" · ")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {mark(!!s.passedAt, "Passed the exam", { passed: !s.passedAt })}
         {mark(!!s.internAt, "Started internship", { intern: !s.internAt })}
@@ -70,14 +144,19 @@ function Card({ s, onChange }: { s: Student; onChange: (s: Student) => void }) {
   const [note, setNote] = useState(s.note || "");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const save = async (body: Change) => {
-    setBusy(true); setFailed(false);
+  /** Resolves to the error, or "" when saved. */
+  const send = async (body: Change): Promise<string> => {
+    setBusy(true);
+    let error = "server";
     try {
       const d = await (await fetch(`/api/exam-students/${s.no}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
-      if (d.ok) onChange(d.student); else setFailed(true);
-    } catch { setFailed(true); }
+      if (d.ok) onChange(d.student);
+      error = d.ok ? "" : d.error || "server";
+    } catch { /* stays "server" */ }
     setBusy(false);
+    return error;
   };
+  const save = async (body: Change) => { setFailed(false); setFailed(!!(await send(body))); };
   const facts: [string, string | undefined][] = [
     ["Born", s.birthDate?.split("-").reverse().join("/")], ["School", s.school], ["Subject", s.subject], ["Country", s.country], ["Path", s.path],
     ["Agreed to", s.agreed && `$${s.agreed.partnerEmailUsd} partner email${s.agreed.trainingUsd ? ` + $${s.agreed.trainingUsd} a year training` : ", free training"}`],
@@ -106,7 +185,7 @@ function Card({ s, onChange }: { s: Student; onChange: (s: Student) => void }) {
             ))}
             {last && <span className="text-[13px] text-gray-600">{LABEL[last.status]} by {last.by}, {day(last.at)}</span>}
           </div>
-          {s.status === "accepted" && <Progress s={s} busy={busy} save={save} />}
+          {s.status === "accepted" && <><Login s={s} busy={busy} save={send} /><Progress s={s} busy={busy} save={save} /></>}
         </>
       )}
       <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); save({ note }); }}>
@@ -122,8 +201,9 @@ function Card({ s, onChange }: { s: Student; onChange: (s: Student) => void }) {
 export function ClaudeStudentsPanel() {
   const [list, setList] = useState<Student[]>([]);
   const [old, setOld] = useState<OldRequest[]>([]);
-  const [state, setState] = useState<"loading" | "ok" | "locked" | "err">("loading");
-  const [lock, setLock] = useState<{ signedInAs?: string; teamCode?: boolean }>({});
+  const [state, setState] = useState<"loading" | "ok" | "sign in" | "first" | "err">("loading");
+  const [me, setMe] = useState("");
+  const [people, setPeople] = useState<Person[]>();
   const [only, setOnly] = useState<Status | "all">("all");
   const [query, setQuery] = useState("");
 
@@ -132,9 +212,8 @@ export function ClaudeStudentsPanel() {
     try {
       const r = await fetch("/api/exam-students", { cache: "no-store" });
       const d = await r.json();
-      if (!d.ok) setLock(d);
-      if (!d.ok) return setState(d.error === "locked" ? "locked" : "err");
-      setList(d.students); setOld(d.requests); setState("ok");
+      if (!d.ok) return setState(d.error === "sign in" || d.error === "first" ? d.error : "err");
+      setList(d.students); setOld(d.requests); setMe(d.me); setPeople(d.people); setState("ok");
     } catch { setState("err"); }
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -145,17 +224,8 @@ export function ClaudeStudentsPanel() {
     return list.filter((s) => (only === "all" || s.status === only) && (!q || [s.no, s.name, s.email, s.telegram, s.school, s.subject].some((v) => (v || "").toLowerCase().includes(q))));
   }, [list, only, query]);
 
-  if (state === "locked") {
-    return (
-      <section className="rounded-lg border border-[#d9d3c1] bg-white p-6 text-[16px] leading-relaxed text-yai-navy">
-        <h2 className="text-[20px] font-bold">Student list is locked</h2>
-        <p className="mt-2 max-w-2xl">It holds birth dates and phone numbers, so it opens only with a private team code. You signed in as <b>{lock.signedInAs}</b>.</p>
-        {lock.teamCode
-          ? <p className="mt-2 max-w-2xl"><b>Your code is right.</b> Only <code>YAI_COOKIE_SECRET</code> is still missing. In Railway, open yaikh-com, then Variables, add it and press Deploy. Then sign in again.</p>
-          : <p className="mt-2 max-w-2xl"><b>This is not a team code.</b> Log out and sign in with the new team code. No team code yet? In Railway, open yaikh-com, then Variables. Add it to <code>YAI_ACCESS_CODES</code> as <code>CODE:Texlink team</code> and press Deploy. The name must end in &quot;team&quot;.</p>}
-      </section>
-    );
-  }
+  if (state === "sign in") return <SignIn onOpen={load} />;
+  if (state === "first") return <OwnPassword first onDone={load} />;
   return (
     <section className="rounded-lg border border-[#d9d3c1] bg-[#eceadf] p-4 sm:p-5">
       <header className="mb-4 flex flex-wrap items-center gap-2">
@@ -187,6 +257,7 @@ export function ClaudeStudentsPanel() {
           </ul>
         </>
       )}
+      {state === "ok" && <Access me={me} people={people} onPeople={setPeople} />}
     </section>
   );
 }

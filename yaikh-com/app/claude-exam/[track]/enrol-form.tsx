@@ -1,10 +1,9 @@
 "use client";
 
-/* Enrolment in four short steps: contact, password, details, rules. The first step is saved at once, so Texlink can
- * reach someone who stops there; the last one creates the student's account and opens /claude-exam/my. */
+/* Enrolment in three short steps: contact, details, rules. The first step is saved at once, so Texlink can reach someone
+ * who stops there. No password here: Texlink gives out the login after it accepts the student (Gamini, 2026-12-31). */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { PARTNER_EMAIL_USD, PATHS, TRAINING_USD, type Track } from "@/lib/exam-program";
 import { useLang } from "../../i18n";
 import PathGroups from "../path-groups";
@@ -18,21 +17,22 @@ const MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"
 const MONTH_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MONTH_KM = ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"];
 /** The form step on which each field sits, to go back to the one that needs correcting. */
-const STEP_OF: Record<string, number> = { email: 1, telegram: 1, exists: 1, expired: 1, password: 2, name: 3, birthDate: 3, school: 3, subject: 3, country: 3, path: 3, agreed: 4 };
+const STEP_OF: Record<string, number> = { email: 1, telegram: 1, exists: 1, expired: 1, name: 2, birthDate: 2, school: 2, subject: 2, country: 2, path: 2, agreed: 3 };
+/** Titles of the steps, in copy.ts. */
+const STEPS = ["e1", "e3", "e4"];
 
 export default function EnrolForm({ track }: { track: Track }) {
   const { lang, picked } = useLang();
   const { say, line } = useCopy();
-  const router = useRouter();
   const [step, setStep] = useState(1);
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState("");
-  const [show, setShow] = useState(false);
-  const [f, setF] = useState({ email: "", telegram: "", password: "", name: "", day: "", month: "", year: "", school: "", subject: "", country: "", path: PATHS[0] as string, agreed: false, website: "" });
+  const [no, setNo] = useState("");
+  const [f, setF] = useState({ email: "", telegram: "", name: "", day: "", month: "", year: "", school: "", subject: "", country: "", path: PATHS[0] as string, agreed: false, website: "" });
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
-  useEffect(() => { if (moved.current) heading.current?.focus(); }, [step]);
+  useEffect(() => { if (moved.current) heading.current?.focus(); }, [step, no]);
 
   const go = (n: number) => { moved.current = true; setStep(n); };
   const set = (key: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => { setWrong(""); setF((v) => ({ ...v, [key]: e.target.value })); };
@@ -52,25 +52,24 @@ export default function EnrolForm({ track }: { track: Track }) {
     event.preventDefault();
     if (busy) return;
     setWrong("");
-    if (step === 2) return f.password.length < 8 ? setWrong("password") : go(3);
-    if (step === 3) {
+    if (step === 2) {
       if (f.name.trim().length < 2 || !/^[\p{Script=Latin}\p{M}' .-]+$/u.test(f.name.trim())) return setWrong("name");
       const born = new Date(`${birthDate}T00:00:00Z`);
       if (!birthDate || Number.isNaN(born.getTime()) || born.toISOString().slice(0, 10) !== birthDate) return setWrong("birthDate");
       if (f.school.trim().length < 2) return setWrong("school");
       if (f.subject.trim().length < 2) return setWrong("subject");
       if (track === "international" && f.country.trim().length < 2) return setWrong("country");
-      return go(4);
+      return go(3);
     }
-    if (step === 4 && !f.agreed) return setWrong("agreed");
+    if (step === 3 && !f.agreed) return setWrong("agreed");
     setBusy(true);
     try {
       const reply = step === 1
         ? await post({ step: "contact", track, email: f.email, telegram: f.telegram, lang: picked ? lang : "", website: f.website })
-        : await post({ step: "finish", token, password: f.password, name: f.name, birthDate, school: f.school, subject: f.subject, country: f.country, path: f.path, agreed: f.agreed });
+        : await post({ step: "finish", token, name: f.name, birthDate, school: f.school, subject: f.subject, country: f.country, path: f.path, agreed: f.agreed });
       if (!reply.ok) fail(reply.error);
       else if (step === 1) { setToken(reply.token); go(2); }
-      else { router.push("/claude-exam/my"); return; }
+      else { moved.current = true; setNo(reply.no); }
     } catch {
       fail("server");
     }
@@ -83,13 +82,23 @@ export default function EnrolForm({ track }: { track: Track }) {
   ];
   const thisYear = new Date().getFullYear();
 
+  if (no) {
+    return (
+      <section className="rounded-3xl bg-white p-6 text-yai-navy shadow-2xl sm:p-7">
+        <h2 ref={heading} tabIndex={-1} className="text-[22px] font-bold outline-none"><Lines of={say("s.new")} rest="font-serif font-semibold text-yai-blue" /></h2>
+        <p className="mt-4 text-[17px]"><Lines of={say("sent")} rest="text-slate-600" /></p>
+        <p className="mt-4 text-[17px]">{line("number")}: <b className="whitespace-nowrap text-[20px]">{no}</b></p>
+        <p className="mt-6 text-[16px]"><Link href="/claude-exam" className="font-semibold text-yai-blue underline underline-offset-4">{line("all")}</Link></p>
+      </section>
+    );
+  }
   return (
     <section className="rounded-3xl bg-white p-6 text-yai-navy shadow-2xl sm:p-7">
       <h2 className="text-[24px] font-bold"><Lines of={say("enrol")} rest="font-serif font-semibold text-yai-blue" /></h2>
       <div className="mt-4 flex gap-2" aria-hidden="true">
-        {[1, 2, 3, 4].map((n) => <span key={n} className={`h-2 flex-1 rounded-full ${n <= step ? "bg-yai-orange" : "bg-slate-200"}`} />)}
+        {[1, 2, 3].map((n) => <span key={n} className={`h-2 flex-1 rounded-full ${n <= step ? "bg-yai-orange" : "bg-slate-200"}`} />)}
       </div>
-      <h3 ref={heading} tabIndex={-1} className="mt-4 text-[18px] font-bold leading-relaxed outline-none"><span className="text-yai-orange-dark">{step} / 4</span> {line(`e${step}`)}</h3>
+      <h3 ref={heading} tabIndex={-1} className="mt-4 text-[18px] font-bold leading-relaxed outline-none"><span className="text-yai-orange-dark">{step} / 3</span> {line(STEPS[step - 1])}</h3>
 
       <form onSubmit={submit} noValidate className="mt-3 space-y-5">
         {step === 1 && (
@@ -107,16 +116,6 @@ export default function EnrolForm({ track }: { track: Track }) {
         )}
 
         {step === 2 && (
-          <>
-            <input type="email" value={f.email} readOnly autoComplete="username" hidden />
-            <label className={LABEL}>{line("pw")}
-              <input type={show ? "text" : "password"} value={f.password} onChange={set("password")} maxLength={200} autoComplete="new-password" className={FIELD} {...invalid("password")} />
-            </label>
-            <label className="flex min-h-[44px] items-center gap-3 text-[16px]"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="h-5 w-5 accent-yai-blue" />{line("pwShow")}</label>
-          </>
-        )}
-
-        {step === 3 && (
           <>
             <label className={LABEL}>{line("name")}
               <input value={f.name} onChange={set("name")} maxLength={80} autoComplete="name" placeholder="SOK DARA" className={FIELD} {...invalid("name")} />
@@ -157,7 +156,7 @@ export default function EnrolForm({ track }: { track: Track }) {
           </>
         )}
 
-        {step === 4 && (
+        {step === 3 && (
           <>
             <ul className="space-y-3.5 text-[16px]">
               {rules.map(([k, x]) => <li key={k} className="border-l-4 border-yai-orange pl-3.5"><Lines of={say(k, x)} first="font-semibold" rest="text-slate-600" /></li>)}
@@ -174,17 +173,17 @@ export default function EnrolForm({ track }: { track: Track }) {
           {wrong && (
             <p className="text-[16px] font-semibold text-red-700">
               <Lines of={say(`x.${wrong}`)} rest="" />
-              {wrong === "exists" && <Link href="/claude-exam/my" className="mt-1 inline-block underline">{line("signin")}</Link>}
+              {wrong === "exists" && <Link href="/claude-exam/login" className="mt-1 inline-block underline">{line("login")}</Link>}
               {wrong === "server" && <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block underline">{line("write")}</a>}
             </p>
           )}
         </div>
         <div className="flex gap-3">
           {step > 1 && <button type="button" disabled={busy} onClick={() => { setWrong(""); go(step - 1); }} className="min-h-[52px] rounded-full border border-slate-300 px-5 text-[17px] font-semibold hover:bg-slate-50">{say("back")[0].text}</button>}
-          <button type="submit" disabled={busy} className={SUBMIT}>{line(busy ? "wait" : step === 4 ? "send" : "next")}</button>
+          <button type="submit" disabled={busy} className={SUBMIT}>{line(busy ? "wait" : step === 3 ? "send" : "next")}</button>
         </div>
       </form>
-      {step === 1 && <p className="mt-5 border-t border-slate-200 pt-4 text-[16px]"><Link href="/claude-exam/my" className="font-semibold text-yai-blue underline underline-offset-4">{line("signin")}</Link></p>}
+      {step === 1 && <p className="mt-5 border-t border-slate-200 pt-4 text-[16px]"><Link href="/claude-exam/login" className="font-semibold text-yai-blue underline underline-offset-4">{line("login")}</Link></p>}
     </section>
   );
 }

@@ -12,6 +12,6 @@ export const metadata = { title: "Claude certification mock exam", robots: { ind
 export default async function MockPage({ params }: { params: { set: string } }) {
   if (params.set !== "1" && params.set !== "2") notFound();
   const s = await acceptedStudent(cookies());
-  if (!s) redirect("/claude-exam/my");
+  if (!s) redirect("/claude-exam/login");
   return <LangProvider remember><MockClient set={Number(params.set) as MockSet} no={s.no} past={s.mocks || []} /></LangProvider>;
 }
