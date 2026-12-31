@@ -25,6 +25,8 @@ export async function PATCH(request: Request, { params }: { params: { no: string
   const unset: Record<string, ""> = partnerEmail === "" ? { partnerEmail: "" } : {};
   for (const [k, v] of Object.entries(marks)) if (v === true) set[k] = now; else if (v === false) unset[k] = "";
   try {
+    // Students sign in with this address, so it belongs to one of them only.
+    if (partnerEmail && (await (await students()).findOne({ partnerEmail, no: { $ne: params.no } }))) return NextResponse.json({ ok: false, error: "email" }, { status: 400 });
     /* Someone who has not finished the form cannot be accepted: there is nothing agreed yet. The later steps need an
      * accepted student. */
     const row = await (await students()).findOneAndUpdate(

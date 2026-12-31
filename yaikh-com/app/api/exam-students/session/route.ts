@@ -1,4 +1,5 @@
-/* The student's own sign-in (/claude-exam/my). GET = who am I, POST { email, password } = sign in, DELETE = sign out. */
+/* The student's own sign-in (/claude-exam/my). GET = who am I, POST { email, password } = sign in, DELETE = sign out.
+ * The email is the yaikh.com address Texlink gave them, or before that the one they enrolled with. */
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { hashToken, openSession, ownView, passwordOk, STUDENT_COOKIE, studentByCookie, students } from "@/lib/exam-students";
@@ -32,7 +33,9 @@ export async function POST(request: Request) {
   if (wrong.size > 5000) wrong.clear();
   wrong.set(email, [...tries, Date.now()]);
   try {
-    const s = await (await students()).findOne({ email });
+    // The address the team gave out comes first: anyone can type any address into the enrolment form.
+    const all = await students();
+    const s = email ? (await all.findOne({ partnerEmail: email, status: "accepted" })) || (await all.findOne({ email })) : null;
     if (!(await passwordOk(password, s?.password)) || !s) return reply({ ok: false, error: "wrong" }, 401);
     wrong.delete(email);
     const res = reply({ ok: true, student: ownView(s) });

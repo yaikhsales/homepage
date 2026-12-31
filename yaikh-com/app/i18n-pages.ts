@@ -136,7 +136,7 @@ export const PAGES: Record<string, string[]> = {
   "ex.costMail": ["yaikh.com email", "អ៊ីមែល yaikh.com", "yaikh.com 邮箱", "yaikh.com メール", "yaikh.com 이메일", "yaikh.com ইমেইল", "yaikh.com ईमेल"],
   "ex.costExam": ["Exam fee, paid to Anthropic", "ថ្លៃប្រឡង បង់ទៅ Anthropic", "考试费，付给 Anthropic", "受験料（Anthropic に支払い）", "시험 응시료 (Anthropic에 납부)", "পরীক্ষার ফি, Anthropic-কে দিতে হয়", "परीक्षा शुल्क, Anthropic को देय"],
   "ex.see": ["See the plan and enrol", "មើលផែនការ និងចុះឈ្មោះ", "查看计划并报名", "プランを見て申し込む", "계획 보기 및 등록", "পরিকল্পনা দেখুন ও ভর্তি হোন", "योजना देखें और नामांकन करें"],
-  "ex.my": ["Already enrolled? Sign in", "បានចុះឈ្មោះហើយ? ចូលគណនី", "已报名？请登录", "申し込み済みの方はログイン", "이미 등록하셨나요? 로그인", "আগেই ভর্তি হয়েছেন? সাইন ইন করুন", "पहले से नामांकित? साइन इन करें"],
+  "ex.login": ["Student login", "ចូលគណនីនិស្សិត", "学员登录", "受講生ログイン", "수강생 로그인", "শিক্ষার্থী লগইন", "छात्र लॉगिन"],
   "ex.foundation": ["Foundation", "កម្រិតមូលដ្ឋាន", "基础", "基礎", "기초", "প্রাথমিক", "आधारभूत"],
   "ex.professional": ["Professional", "កម្រិតវិជ្ជាជីវៈ", "专业", "プロフェッショナル", "전문가", "পেশাদার", "पेशेवर"],
   "ex.who2": ["For engineers who build applications with Claude", "សម្រាប់វិស្វករដែលបង្កើតកម្មវិធីជាមួយ Claude", "适合用 Claude 开发应用的工程师", "Claude でアプリを開発するエンジニア向け", "Claude로 애플리케이션을 만드는 엔지니어", "যেসব প্রকৌশলী Claude দিয়ে অ্যাপ বানান তাঁদের জন্য", "Claude से एप्लिकेशन बनाने वाले इंजीनियरों के लिए"],

@@ -2,12 +2,13 @@
 
 import { Fragment } from "react";
 import Link from "next/link";
-import { ArrowRight, Award, Layers, Lightbulb, MapPin } from "lucide-react";
+import { ArrowRight, Award, Layers, Lightbulb, LogIn, MapPin } from "lucide-react";
+import LangFlags from "@/components/lang-flags";
 import { CLAUDE_EXAMS as EXAMS } from "@/lib/claude-exams";
 import { EXAM_FEE_PAID_USD, EXAM_FEE_USD, PARTNER_EMAIL_USD, TRACK_VIDEO, TRAINING_USD, type Track } from "@/lib/exam-program";
 import { useLang } from "../i18n";
 import { PAGES } from "../i18n-pages";
-import { CARD, Lines, Logos, Page, type Line } from "./ui";
+import { Back, BUTTON, CARD, Lines, Logos, Page, type Line } from "./ui";
 
 /** Two paths, three steps each; the architect is the main one and comes first (Gamini, 2026-12-29). No `exam` = our own sessions. */
 const PATHS: { title: string; tone: string; edge: string; steps: { step: string; who: string; exam?: string }[] }[] = [
@@ -40,7 +41,13 @@ export default function ExamClient() {
     { track: "international", title: "ex.intl", icon: <img src="/images/globe-3d.webp" alt="" width={88} height={88} className="h-[88px] w-[88px]" /> },
   ];
   return (
-    <Page back={{ href: "/", text: line("back.home") }}>
+    <Page bare>
+      {/* One row at the top: logos and title left, flags with the student login under them right, the way back under the
+          logos (Gamini, 2026-12-31). Arranged for a 13 to 15 inch laptop; the phone gets its own version later. */}
+      <div className="mb-6 flex flex-col items-start gap-3 lg:absolute lg:right-0 lg:top-0 lg:z-10 lg:mb-0 lg:items-end">
+        <LangFlags big />
+        <Link href="/claude-exam/my" className={BUTTON.replace("min-h-[52px]", "min-h-[48px]").replace("py-3", "py-2")}><LogIn size={20} aria-hidden="true" className="shrink-0" />{line("ex.login")}</Link>
+      </div>
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-7">
         <Logos />
         <div>
@@ -51,8 +58,9 @@ export default function ExamClient() {
           <p className="mt-2 text-[17px] text-white/85">{line("ex.partner")}</p>
         </div>
       </header>
+      <div className="mt-2"><Back href="/" text={line("back.home")} /></div>
 
-      <div className="mt-10 grid gap-5 lg:grid-cols-2 lg:grid-rows-[auto_1fr_repeat(5,auto)] lg:gap-y-0">
+      <div className="mt-3 grid gap-5 lg:grid-cols-2 lg:grid-rows-[auto_1fr_repeat(5,auto)] lg:gap-y-0">
         {/* Text left, film right (Gamini, 2026-12-30); on a phone the film comes last.
             Side by side, both cards share the same 7 rows, so prices, boxes and buttons always line up. */}
         {tracks.map((c) => (
@@ -81,7 +89,6 @@ export default function ExamClient() {
           </div>
         ))}
       </div>
-      <p className="mt-5"><Link href="/claude-exam/my" className="inline-flex min-h-[44px] items-center text-[17px] font-semibold underline decoration-white/40 underline-offset-4 hover:decoration-white">{line("ex.my")}</Link></p>
 
       {PATHS.map((p) => (
         <section key={p.title} className="mt-12">

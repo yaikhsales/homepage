@@ -59,14 +59,19 @@ export function Logos() {
   );
 }
 
-export function Page({ children, back, flags }: { children: React.ReactNode; back?: { href: string; text: string }; flags?: Lang[] }) {
+export function Back({ href, text }: { href: string; text: string }) {
+  return <Link href={href} className="inline-flex min-h-[44px] items-center gap-2 text-[16px] font-semibold text-white/90 hover:text-white"><ArrowLeft size={18} aria-hidden="true" />{text}</Link>;
+}
+
+/** `bare`: the page puts its own way back and its own flags in its header. */
+export function Page({ children, back, flags, bare }: { children: React.ReactNode; back?: { href: string; text: string }; flags?: Lang[]; bare?: boolean }) {
   return (
     <main className="relative min-h-screen overflow-clip mesh-hero grain px-4 py-6 text-white sm:px-6 sm:py-10">
       <div className="relative mx-auto max-w-6xl pb-24">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          {back ? <Link href={back.href} className="inline-flex min-h-[44px] items-center gap-2 text-[16px] font-semibold text-white/90 hover:text-white"><ArrowLeft size={18} aria-hidden="true" />{back.text}</Link> : <span />}
+        {!bare && <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          {back ? <Back {...back} /> : <span />}
           <LangFlags big only={flags} />
-        </div>
+        </div>}
         {children}
       </div>
     </main>

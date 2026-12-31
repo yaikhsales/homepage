@@ -92,6 +92,9 @@ export const COPY: Record<string, [string, string]> = {
   "x.server": ["We could not save this just now. Please try again, or write to Texlink on Telegram.", "មិនអាចរក្សាទុកបាននៅពេលនេះទេ។ សូមព្យាយាមម្តងទៀត ឬផ្ញើសារទៅ Texlink តាម Telegram។"],
 
   "my": ["My certification", "វិញ្ញាបនបត្ររបស់ខ្ញុំ"],
+  "login": ["Student login", "ចូលគណនីនិស្សិត"],
+  "mailhint": ["No yaikh.com email yet? Use the email you enrolled with.", "មិនទាន់មានអ៊ីមែល yaikh.com? សូមប្រើអ៊ីមែលដែលអ្នកបានចុះឈ្មោះ។"],
+  "pwhint": ["The password you chose when you enrolled.", "ពាក្យសម្ងាត់ដែលអ្នកបានបង្កើតពេលចុះឈ្មោះ។"],
   "signin": ["Sign in", "ចូលគណនី"],
   "signout": ["Sign out", "ចាកចេញ"],
   "forgot": ["Forgot your password? Write to Texlink on Telegram.", "ភ្លេចពាក្យសម្ងាត់? សូមផ្ញើសារទៅ Texlink តាម Telegram។"],

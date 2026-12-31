@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { PARTNER_ACADEMY, PARTNER_EMAIL_USD, type Path, type Status, type Track } from "@/lib/exam-program";
 import { percent, READY_PERCENT, TRAINING_KEYS, type MockResult } from "@/lib/exam-training";
@@ -68,6 +69,7 @@ function Journey({ me }: { me: Me }) {
 
 export default function MyClient() {
   const { say, line } = useCopy();
+  const router = useRouter();
   const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -81,7 +83,11 @@ export default function MyClient() {
     setBusy(true); setWrong("");
     try {
       const d = await (await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) })).json();
-      if (d.ok) { setMe(d.student); setPassword(""); } else setWrong(d.error === "wrong" ? "wrong" : d.error === "too many" ? "many" : "server");
+      if (d.ok) {
+        // The login leads straight to the lessons (Gamini, 2026-12-31); anyone not accepted yet sees where they stand.
+        if (d.student.status === "accepted") { router.push("/claude-exam/training"); return; }
+        setMe(d.student); setPassword("");
+      } else setWrong(d.error === "wrong" ? "wrong" : d.error === "too many" ? "many" : "server");
     } catch { setWrong("server"); }
     setBusy(false);
   }
@@ -98,13 +104,13 @@ export default function MyClient() {
   return (
     <Page back={{ href: "/claude-exam", text: line("all") }} flags={["km", "en"]}>
       <section className={`mx-auto max-w-2xl ${PANEL}`}>
-        <h1 className="text-[26px] font-bold"><Lines of={say("my")} rest="font-serif font-semibold text-yai-blue" /></h1>
+        <h1 className="text-[26px] font-bold"><Lines of={say(me ? "my" : "login")} rest="font-serif font-semibold text-yai-blue" /></h1>
         {me === undefined && <p className="mt-6 text-[17px]">{line("wait")}</p>}
 
         {me === null && (
           <form onSubmit={signIn} className="mt-6 space-y-5">
-            <label className={LABEL}>{line("email")}<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" className={FIELD} /></label>
-            <label className={LABEL}>{line("e2")}<input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" className={FIELD} /></label>
+            <label className={LABEL}>{line("j3")}<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" aria-describedby="mailhint" className={FIELD} /><span id="mailhint" className={`mt-1 block text-[15px] font-normal ${SOFT}`}><Lines of={say("mailhint")} rest="" /></span></label>
+            <label className={LABEL}>{line("e2")}<input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" aria-describedby="pwhint" className={FIELD} /><span id="pwhint" className={`mt-1 block text-[15px] font-normal ${SOFT}`}><Lines of={say("pwhint")} rest="" /></span></label>
             <div role="alert">{wrong && <p className="text-[16px] font-semibold text-red-700"><Lines of={say(`x.${wrong}`)} rest="" /></p>}</div>
             <div className="flex"><button type="submit" disabled={busy} className={SUBMIT}>{line(busy ? "wait" : "signin")}</button></div>
             <p className="text-[16px]"><a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="block underline underline-offset-4"><Lines of={say("forgot")} rest="" /></a></p>
