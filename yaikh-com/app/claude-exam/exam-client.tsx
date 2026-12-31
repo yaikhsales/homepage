@@ -46,7 +46,9 @@ export default function ExamClient() {
           logos (Gamini, 2026-12-31). Arranged for a 13 to 15 inch laptop; the phone gets its own version later. */}
       <div className="mb-6 flex flex-col items-start gap-3 lg:absolute lg:right-0 lg:top-0 lg:z-10 lg:mb-0 lg:items-end">
         <LangFlags big />
-        <Link href="/claude-exam/my" className={BUTTON.replace("min-h-[52px]", "min-h-[48px]").replace("py-3", "py-2")}><LogIn size={20} aria-hidden="true" className="shrink-0" />{line("ex.login")}</Link>
+        {/* The study plan sends anyone who is not signed in, or not accepted yet, to /claude-exam/my. A plain link on purpose:
+            the browser must ask the server each time, not reuse an answer from before the login. */}
+        <a href="/claude-exam/training" className={BUTTON.replace("min-h-[52px]", "min-h-[48px]").replace("py-3", "py-2")}><LogIn size={20} aria-hidden="true" className="shrink-0" />{line("ex.login")}</a>
       </div>
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-7">
         <Logos />

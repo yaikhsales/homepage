@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { PARTNER_ACADEMY, PARTNER_EMAIL_USD, type Path, type Status, type Track } from "@/lib/exam-program";
 import { percent, READY_PERCENT, TRAINING_KEYS, type MockResult } from "@/lib/exam-training";
@@ -69,7 +68,6 @@ function Journey({ me }: { me: Me }) {
 
 export default function MyClient() {
   const { say, line } = useCopy();
-  const router = useRouter();
   const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -85,7 +83,7 @@ export default function MyClient() {
       const d = await (await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) })).json();
       if (d.ok) {
         // The login leads straight to the lessons (Gamini, 2026-12-31); anyone not accepted yet sees where they stand.
-        if (d.student.status === "accepted") { router.push("/claude-exam/training"); return; }
+        if (d.student.status === "accepted") { window.location.assign("/claude-exam/training"); return; }
         setMe(d.student); setPassword("");
       } else setWrong(d.error === "wrong" ? "wrong" : d.error === "too many" ? "many" : "server");
     } catch { setWrong("server"); }
