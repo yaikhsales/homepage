@@ -61,6 +61,8 @@ type Item = {
 };
 
 const parser: Parser<Record<string, unknown>, Item> = new Parser({
+  // One silent news site must not hold up the page: the default wait, 60 s, is also the limit of a site build.
+  timeout: 10_000,
   headers: {
     // Some CDNs 403 the default node fetch UA; a browser-ish UA works.
     "User-Agent":
