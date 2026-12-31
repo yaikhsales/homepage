@@ -74,8 +74,8 @@ export function Access({ me, people, onPeople }: { me: string; people?: Person[]
   const act = async (method: string, body: object) => { const r = await call(method, body); setWrong(r.error); if (r.people) onPeople(r.people); return !r.error; };
   if (changing) return <div className="mt-7"><OwnPassword onDone={() => { setChanging(false); setSaved(true); }} onCancel={() => setChanging(false)} /></div>;
   return (
-    <div className="mt-7 rounded-lg border border-[#d9d3c1] bg-white p-5 text-[15px] text-yai-navy">
-      <h3 className="text-[17px] font-bold">Who can open this list</h3>
+    <details className="mt-3 rounded-lg border border-[#d9d3c1] bg-white px-4 text-[15px] text-yai-navy [&[open]]:pb-4">
+      <summary className="flex min-h-[44px] cursor-pointer items-center font-bold">Who can open this list, and my password</summary>
       <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">You are signed in as <b className="break-all">{me}</b><button type="button" className={PLAIN} onClick={() => { setChanging(true); setSaved(false); }}>Change my password</button>{saved && <span role="status" className="font-semibold text-green-800">Password saved.</span>}</p>
       {people && <>
         <ul className="mt-4 divide-y divide-gray-200 border-y border-gray-200">
@@ -96,6 +96,6 @@ export function Access({ me, people, onPeople }: { me: string; people?: Person[]
           </form>)}
         <Wrong text={wrong} />
       </>}
-    </div>
+    </details>
   );
 }

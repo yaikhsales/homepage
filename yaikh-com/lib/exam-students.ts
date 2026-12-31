@@ -13,7 +13,7 @@ import "server-only";
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "crypto";
 import type { Collection } from "mongodb";
 import { getDb } from "@/lib/mongo";
-import type { Path, Status, Track } from "@/lib/exam-program";
+import type { ExamTry, Path, Status, Track } from "@/lib/exam-program";
 import type { MockResult, MockSet } from "@/lib/exam-training";
 import type { Study, StudyLang } from "@/lib/exam-plan";
 
@@ -40,6 +40,8 @@ export type Student = {
   passedAt?: Date; internAt?: Date;
   /** The fee has arrived at Texlink (yaikh.com email, and the training for international students). Marked by hand. */
   paidAt?: Date; paidBy?: string;
+  /** Tries at the exam, oldest first. `passedAt` is set with a passed one. */
+  exams?: ExamTry[];
   log?: { at: Date; by: string; status: Status }[];
   createdAt: Date; submittedAt?: Date; updatedAt: Date;
 };

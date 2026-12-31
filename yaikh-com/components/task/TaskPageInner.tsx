@@ -160,8 +160,8 @@ export function TaskPageInner({ viewer, events: initialEvents, teamOptions }: {
   }, [logout]);
 
   return (
-    <main className="min-h-screen bg-[#f3f0e8] px-4 py-8 sm:px-8 sm:py-12">
-      <div className="max-w-7xl mx-auto">
+    <main className={`min-h-screen bg-[#f3f0e8] px-4 ${tab === "claude" ? "py-4" : "py-8 sm:px-8 sm:py-12"}`}>
+      <div className={`mx-auto ${tab === "claude" ? "max-w-[1840px]" : "max-w-7xl"}`}>
         <div className="mb-3 flex items-center justify-end gap-3">
           <div
             className={`text-[10px] ${secondsLeft <= 15 ? "text-rose-600 font-semibold" : "text-gray-500"}`}

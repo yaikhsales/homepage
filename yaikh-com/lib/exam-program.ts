@@ -29,3 +29,15 @@ export const PARTNER_ACADEMY = "https://anthropic-partners.skilljar.com/claude-c
 
 export const STATUSES = ["started", "new", "contacted", "accepted", "declined"] as const;
 export type Status = (typeof STATUSES)[number];
+
+/** One try at Anthropic's exam: the student has paid the exam fee, and later the result. The team marks both by hand. */
+export type ExamTry = { paidAt: Date | string; paidBy: string; result?: "pass" | "fail"; at?: Date | string; by?: string };
+export const EXAM_MARKS = ["paid", "pass", "fail", "undo"] as const;
+export type ExamMark = (typeof EXAM_MARKS)[number];
+/** The tries after a mark, or null when it does not fit: a result needs a paid try, a new try needs a failed one before it. */
+export function markExam(tries: ExamTry[] = [], mark: ExamMark, by: string, now: Date | string): ExamTry[] | null {
+  const last = tries[tries.length - 1], before = tries.slice(0, -1), waiting = !!last && !last.result;
+  if (mark === "paid") return !last || last.result === "fail" ? [...tries, { paidAt: now, paidBy: by }] : null;
+  if (mark === "undo") return !last ? null : waiting ? before : [...before, { paidAt: last.paidAt, paidBy: last.paidBy }];
+  return waiting ? [...before, { ...last, result: mark, at: now, by }] : null;
+}
