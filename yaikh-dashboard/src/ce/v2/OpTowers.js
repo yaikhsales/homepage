@@ -2,7 +2,7 @@
 // style → operation, each operation named in Khmer, English and Chinese, and one picture of its time beside them: the IE standard,
 // the AI analysis and the difference. Every number comes from the operation's own record (opStore).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Warehouse, Scissors, Flower2, Stamp, Spool, WashingMachine, Sparkles, Package, BadgeCheck, LayoutGrid, Play, Zap, Timer, Pencil, Trash2, Film, Factory, Truck, Ruler, Wrench, Layers, Shirt, Recycle, Droplets } from "lucide-react";
+import { Warehouse, Scissors, Flower2, Stamp, Spool, WashingMachine, Sparkles, Package, BadgeCheck, LayoutGrid, Play, Zap, Timer, Pencil, Trash2, Film, Factory, Truck, Ruler, Wrench, Layers, Shirt, Recycle, Droplets, Puzzle, Plus, Check } from "lucide-react";
 import { h, fmt } from "./kit";
 import { DEPTS, STYLES, catsOf, lookOf, shapeOf } from "./setup";
 
@@ -77,7 +77,8 @@ export const LineNames = ({ r }) => h("div", { "data-no-i18n": true, title: [r.k
 
 /** The operations: a long list, made for a factory's 10,000. Turning it only looks; a click or the arrow keys choose. Only the lines
  *  on the screen are drawn. */
-const OpList = ({ items, value, onChange, height, line, tight, empty }) => {
+/** `pick` = { has(code), add(r), take(code), open(r), locked }: the list of Garment Analysis, where an operation is dragged or pushed into the garment. */
+const OpList = ({ items, value, onChange, height, line, tight, empty, pick }) => {
   const box = useRef(null), raf = useRef(0), [top, setTop] = useState(0), itemH = line ? 34 : 74;
   const at = Math.max(0, items.findIndex((x) => x.k === value)), page = Math.max(1, Math.floor(height / itemH) - 1);
   useLayoutEffect(() => { const el = box.current; if (!el) return; const y = at * itemH; if (y < el.scrollTop || y + itemH > el.scrollTop + height) el.scrollTop = Math.max(0, y - (height - itemH) / 2); setTop(el.scrollTop); }, [at, items, height, itemH]);
@@ -91,9 +92,9 @@ const OpList = ({ items, value, onChange, height, line, tight, empty }) => {
     items.length ? h("div", { ref: box, role: "listbox", tabIndex: 0, "aria-label": "Operation", "aria-activedescendant": "tw-op-" + at, onKeyDown: key, onScroll: () => { cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(() => box.current && setTop(box.current.scrollTop)); },
       className: "relative overflow-y-auto overscroll-contain rounded-b-2xl outline-none focus-visible:ring-2 focus-visible:ring-blue-400", style: { height, scrollbarWidth: "thin", scrollBehavior: "auto" } },
       h("div", { className: "relative", style: { height: items.length * itemH } }, items.slice(from, to).map(({ k, r }, j) => { const i = from + j, on = i === at;
-        return h("div", { key: k, id: "tw-op-" + i, role: "option", "aria-selected": on, "aria-setsize": items.length, "aria-posinset": i + 1, "data-item": k, onClick: () => onChange(k), className: "absolute inset-x-2 flex cursor-pointer items-center gap-3 px-3 " + (on ? "rounded-lg bg-blue-50 ring-1 ring-inset ring-blue-300" : "border-b border-gray-100 hover:bg-slate-50"), style: { top: i * itemH, height: itemH } },
+        return h("div", { key: k, id: "tw-op-" + i, role: "option", "aria-selected": on, "aria-setsize": items.length, "aria-posinset": i + 1, "data-item": k, onClick: () => onChange(k), onDoubleClick: pick ? () => pick.open(r) : undefined, draggable: !!pick && !pick.locked && !pick.has(r.code), onDragStart: pick ? (e) => { e.dataTransfer.effectAllowed = "copy"; e.dataTransfer.setData("text/plain", "op:" + r.code); pick.drag(r.code); } : undefined, onDragEnd: pick ? () => pick.drag(null) : undefined, className: "absolute inset-x-2 flex cursor-pointer items-center gap-3 px-3 " + (on ? "rounded-lg bg-blue-50 ring-1 ring-inset ring-blue-300" : "border-b border-gray-100 hover:bg-slate-50"), style: { top: i * itemH, height: itemH } },
           h("div", { className: "min-w-0 flex-1" }, h(line ? LineNames : Names, { r })),
-          line ? [h("span", { key: "c", className: "flex w-[76px] shrink-0 justify-end" }, code(r)), h("span", { key: "t", className: "w-[62px] shrink-0 whitespace-nowrap text-right" }, time(r))] : h("div", { className: "flex shrink-0 flex-col text-right" }, code(r), time(r))); })))
+          line ? [h("span", { key: "c", className: "flex w-[76px] shrink-0 justify-end" }, code(r)), h("span", { key: "t", className: "w-[62px] shrink-0 whitespace-nowrap text-right" }, time(r))] : h("div", { className: "flex shrink-0 flex-col text-right" }, code(r), time(r)), pick && h(Put, { r, pick })); })))
       : h("div", { className: "flex items-center justify-center px-6 text-center text-[12.5px] text-gray-500", style: { height } }, empty));
 };
 
@@ -103,7 +104,10 @@ export const forStyle = (r, g) => !g || !r.garment || r.garment === g;
 /** The admin's styles, those without an operation of their own too, then any other style found in the records. */
 export const stylesOf = (rows) => [...STYLES, ...new Set(rows.map((r) => r.garment).filter((g) => g && !STYLES.includes(g)))];
 
-export const Towers = ({ rows, cats, styles, dept, setDept, cat, setCat, style, setStyle, op, setOp, size, height, roomy }) => {
+const Put = ({ r, pick }) => { const on = pick.has(r.code), label = on ? "Already in the garment, click to take it out" : "Add to the garment";
+  return h("button", { type: "button", "data-put": r.code, "aria-label": label, title: label, "aria-pressed": on, disabled: pick.locked, onClick: (e) => { e.stopPropagation(); if (on) pick.take(r.code); else pick.add(r); }, onDoubleClick: (e) => e.stopPropagation(), className: "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors disabled:opacity-40 " + (on ? "border-emerald-600 bg-emerald-600 text-white" : "border-gray-300 bg-white text-blue-700 enabled:hover:border-blue-600 enabled:hover:bg-blue-600 enabled:hover:text-white") }, h(on ? Check : Plus, { size: 16 })); };
+
+export const Towers = ({ pick, rows, cats, styles, dept, setDept, cat, setCat, style, setStyle, op, setOp, size, height, roomy }) => {
   const is = (d, c, g) => (r) => (!d || r.dept === d) && (!c || r.cat === c) && forStyle(r, g);
   const depts = useMemo(() => ["", ...DEPTS].map((d) => ({ k: d, n: rows.filter(is(d, "", style)).length })), [rows, style]);
   const kinds = useMemo(() => ["", ...cats].map((c) => ({ k: c, n: rows.filter(is(dept, c, style)).length })), [rows, cats, dept, style]);
@@ -120,7 +124,7 @@ export const Towers = ({ rows, cats, styles, dept, setDept, cat, setCat, style, 
     h(Tower, { slim: full && !roomy, name: "dept", title: "Department", tight: phone, items: depts, value: dept, onChange: setDept, itemH: 52, height: H, render: (x, on) => item(x, on, h(DeptIcon, { d: x.k, size: phone ? 24 : roomy ? 34 : 28 }), x.k || "All departments") }),
     h(Tower, { slim: full && !roomy, name: "cat", title: "Category", tight: phone, items: kinds, value: cat, onChange: setCat, itemH: 52, height: H, render: (x, on) => item(x, on, phone ? null : h("span", { "aria-hidden": true, className: "h-2.5 w-2.5 shrink-0 rounded-full", style: { background: faceOf(dept)[2], opacity: on ? 1 : 0.45 } }), x.k || "All Categories") }),
     h(Tower, { slim: full && !roomy, name: "style", title: "Style", tight: phone, items: gs, value: style, onChange: setStyle, itemH: 52, height: H, render: (x, on) => item(x, on, h(StyleIcon, { g: x.k, size: phone ? 24 : roomy ? 30 : 24, color: on ? "#1d4ed8" : "#475569" }), x.k || "All styles") }),
-    h("div", { className: "min-w-0", style: full ? undefined : { gridColumn: "1 / -1" } }, h(OpList, { items: ops, value: op, onChange: setOp, line: !phone, tight: phone, height, empty: "No operation here. Try another category, style or search word." })));
+    h("div", { className: "min-w-0", style: full ? undefined : { gridColumn: "1 / -1" } }, h(OpList, { items: ops, value: op, onChange: setOp, line: !phone && !pick, pick, tight: phone, height, empty: "No operation here. Try another category, style or search word." })));
 };
 
 // ---- one operation, its time as a picture ------------------------------------------------------------------------
@@ -134,7 +138,7 @@ const Bar = ({ label, sub, min, max, tone, light, parts, none }) => h("div", nul
   h("div", { className: "mt-1 flex flex-wrap gap-x-4 text-[11.5px] text-gray-500" }, min ? [h("span", { key: "m", "data-no-i18n": true, className: "tabular-nums" }, fmt(min, 4) + " min"), h("span", { key: "p" }, h("b", { "data-no-i18n": true, className: "tabular-nums text-gray-800" }, Math.round(60 / min)), " ", h("span", null, "pieces per hour"))] : h("span", null, none)));
 const Fact = ({ l, children }) => h("div", { className: "min-w-0" }, h("dt", { className: "text-[11px] text-gray-500" }, l), h("dd", { className: "truncate text-[13px] font-semibold text-gray-900" }, children));
 
-export const OpCard = ({ r, height, slim, clip, onAi, onStudy, onEdit, onDelete, onTick, onVideos }) => {
+export const OpCard = ({ r, height, slim, clip, extra, onMotions, onAi, onStudy, onEdit, onDelete, onTick, onVideos }) => {
   const both = r.smv && r.std, diff = both ? (r.smv - r.std) * 60 : null, off = both ? ((r.smv - r.std) / r.std) * 100 : null, top = Math.max(r.smv || 0, r.std || 0) * 1.08 || 1;
   const verdict = off == null ? null : Math.abs(off) <= 5 ? ["on standard", "bg-emerald-50 text-emerald-800"] : off > 0 ? ["slower than standard", off > 15 ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-800"] : ["faster than standard", "bg-sky-50 text-sky-800"];
   const act = (I, label, on, cls) => h("button", { type: "button", onClick: on, className: "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[12.5px] font-semibold " + cls }, h(I, { size: 15 }), h("span", null, label));
@@ -149,6 +153,7 @@ export const OpCard = ({ r, height, slim, clip, onAi, onStudy, onEdit, onDelete,
     h("dl", { className: "mx-4 grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-xl bg-slate-50 p-3 " + (slim ? "" : "sm:grid-cols-3") },
       h(Fact, { l: "Department" }, r.dept), h(Fact, { l: "Category" }, r.cat), h(Fact, { l: "Style" }, h("span", { className: "inline-flex items-center gap-1" }, h(StyleIcon, { g: r.garment, size: 18 }), h("span", null, r.garment || "All styles"))),
       h(Fact, { l: "Machine" }, h("span", { title: r.machine }, r.machine || "–")), h(Fact, { l: "Times on one garment" }, h("span", { "data-no-i18n": true }, r.freq)), h(Fact, { l: "Last timed" }, h("span", { "data-no-i18n": true }, r.date || "–"))),
+    extra,
     h("div", { className: "flex flex-1 flex-wrap items-center gap-x-6 gap-y-4 p-4 " + (slim ? "content-start" : "") }, h(Ring, { px: slim ? 104 : 136, pct: both ? Math.round((r.std / r.smv) * 100) : null }), slim && film,
       h("div", { className: "min-w-0 flex-1 basis-[260px] space-y-3.5" },
         h(Bar, { label: "IE standard", sub: "time given by IE", min: r.std, max: top, tone: "#7c3aed", light: "#f5f3ff", none: "not set" }),
@@ -156,6 +161,6 @@ export const OpCard = ({ r, height, slim, clip, onAi, onStudy, onEdit, onDelete,
         verdict && h("div", { className: "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-3 py-2 text-[12.5px] " + verdict[1] }, h("b", { "data-no-i18n": true, className: "text-[15px] tabular-nums" }, (diff > 0 ? "+" : "") + fmt(diff, 1) + " s"), h("span", null, "per piece"), h("b", { "data-no-i18n": true, className: "tabular-nums" }, (off > 0 ? "+" : "") + fmt(off, 1) + "%"), h("span", { className: "font-semibold" }, verdict[0])),
         r.smv ? h("div", { className: "flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-gray-600" }, [["Pieces timed", r.cycles], ["Observed time", r.obs ? fmt(r.obs * 60, 1) + " s" : "–"], ["Allowance", (r.allow || 0) + "%"]].map(([l, v]) => h("span", { key: l }, l === "Allowance" && h("span", { "aria-hidden": true, className: "mr-1 inline-block h-2.5 w-4 rounded-sm align-middle", style: hatch }), h("span", null, l), " ", h("b", { "data-no-i18n": true, className: "tabular-nums text-gray-900" }, v)))) : null))),
     h("div", { className: "flex flex-wrap items-center gap-2 border-t border-gray-100 px-4 py-3" },
-      r.hand ? act(Timer, "Time study", onStudy, "bg-violet-600 text-white hover:bg-violet-700") : act(Zap, "AI Study", onAi, "bg-violet-600 text-white hover:bg-violet-700"), act(Pencil, "Edit", onEdit, quiet), act(Trash2, "Delete", onDelete, "text-red-600 hover:bg-red-50"),
+      r.hand ? act(Timer, "Time study", onStudy, "bg-violet-600 text-white hover:bg-violet-700") : act(Zap, "AI Study", onAi, "bg-violet-600 text-white hover:bg-violet-700"), onMotions && act(Puzzle, "Motion codes", onMotions, quiet), act(Pencil, "Edit", onEdit, quiet), act(Trash2, "Delete", onDelete, "text-red-600 hover:bg-red-50"),
       r.videos > 0 && h("span", { className: "ml-auto flex items-center gap-3" }, h("button", { type: "button", onClick: onVideos, className: "inline-flex items-center gap-1 text-[12px] font-semibold text-blue-700 hover:underline" }, h(Film, { size: 14 }), h("span", { "data-no-i18n": true }, r.videos), h("span", null, r.videos > 1 ? "videos" : "video")), h("label", { className: "inline-flex cursor-pointer items-center gap-1.5 text-[12px] text-gray-700" }, h("input", { type: "checkbox", checked: !!r.sel, onChange: onTick }), h("span", null, "Pick for video analysis")))));
 };

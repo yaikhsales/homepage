@@ -11,7 +11,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Play, Pause, Search, Cloud, Archive, Pencil, Trash2, Video, ImageIcon } from "lucide-react";
 import { h, KM, Shell, Chip, Heading, Card, Btn, Input, Select, Table, Modal, useToast, ST_OPS, IE_TEAM, OPERATORS, hash, rnd, fmt, daysAgo, today } from "./kit";
 import { CeIcon } from "./icons";
-import { TwoHandChart, handTotals, EL, SYM_CH } from "./TwoHand";
+import { TwoHandChart, handTotals, EL, SYM_CH, codeName, codeDesc } from "./TwoHand";
+import "./codeSets";
 import { POSTURES, POSTURE_COL, RISK_BAND, EMOTIONS, EMO_COL, BEND_ALERT_S, RISK_ALERT_S, readPose, readEmotion } from "./bodyCore";
 
 const BASE = "/dashboard/ce/operation-video";
@@ -135,7 +136,7 @@ export const AiMotion = () => {
   const elapsed = live ? Math.max(1, D.t) : len;
   const dom = L.sum - L.idle >= R.sum - R.idle ? L : R;
   const perCycle = st ? st.avg / elapsed : 0;
-  const gsdRows = [...Object.keys(EL).filter((k) => k !== "idle" && dom.per[k]).map((k) => ({ id: k, code: EL[k].code, desc: EL[k].desc, sym: SYM_CH[EL[k].sym], tmu: Math.round(dom.per[k] * perCycle * TMU) })), ...extraGsd].filter((g) => g.tmu > 0);
+  const gsdRows = [...Object.keys(EL).filter((k) => k !== "idle" && dom.per[k]).map((k) => ({ id: k, code: codeName(k), desc: codeDesc(k), sym: SYM_CH[EL[k].sym], tmu: Math.round(dom.per[k] * perCycle * TMU) })), ...extraGsd].filter((g) => g.tmu > 0);
   const gsdTmu = gsdRows.reduce((a, g) => a + g.tmu, 0), gsdStd = (gsdTmu / TMU / 60) * 1.15;
   const libAll = [...uploads, ...CLIPS];
   const lib = libAll.filter((v) => !q || (v.id + " " + v.file + " " + (v.machine || "")).toLowerCase().includes(q.toLowerCase()));

@@ -5,6 +5,8 @@
 import { useEffect, useState } from "react";
 import { rnd } from "./kit";
 import { lib, opOf } from "./opStore";
+import { okOf, recOf } from "./garmentStore";
+import { deptId } from "./setup";
 
 // ---- the ten stages, in the order a garment goes through them ------------------------------------------------
 export const STAGES = [
@@ -48,12 +50,20 @@ const NO_WASH = ["Swimwear", "Jacket"];
 export const lastOps = (s) => (s.versions[s.versions.length - 1] || { ops: [] }).ops;
 export const usedOf = (style, st) => {
   const ops = lastOps(style), by = new Map(ops.map((o) => [o.code, o])), m = st.maps[style.fsn] || { add: [], off: [] };
-  return functions().map((f) => {
+  const all = functions().map((f) => {
     if (f.sewn) { const o = by.get(f.code); return o ? { ...f, smv: o.smv, used: true } : { ...f, used: false }; }
     const base = f.all || SCC_OF[style.garment] === f.code || (f.code === "OP-WSH-001" && !NO_WASH.includes(style.garment));
     return { ...f, used: (base && !m.off.includes(f.code)) || m.add.includes(f.code), base };
   });
+  const ok = okOf(style.fsn); if (!ok) return all;
+  // the garment was confirmed in Garment Analysis: its operations are the functions, but for a stage paid by the piece and for scanning
+  const paid = new Set([...all.filter((f) => f.used && f.rate).map((f) => f.stage), "Scanning"]), mine = new Map(ok.map((it) => [it.code, it])), known = new Set();
+  const own = all.map((f) => { const it = mine.get(f.sewn ? f.code : f.ref); if (it) known.add(it.code); if (f.sewn) return it ? { ...f, smv: it.smv, used: true } : { ...f, used: false }; return paid.has(f.stage) ? f : it ? { ...f, smv: it.smv, used: true, built: true } : { ...f, used: false, built: true }; });
+  const more = ok.filter((it) => !known.has(it.code)).map((it) => { const r = recOf(it); return { code: it.code, name: r.op, op: r, stage: stageFor(r), tool: r.machine || "Manual / Table", mc: r.mc, smv: it.smv, all: false, rate: 0, lead: 0, ref: it.code, rev: "Rev 1.0", status: "Active", sewn: true, built: true, used: true }; }).filter((f) => !paid.has(f.stage));
+  return STAGES.flatMap((s) => [...own, ...more].filter((f) => f.stage === s.k)).map((f, i) => ({ ...f, no: i + 1 }));
 };
+/** The stage of the ten where a library operation is counted. */
+export const stageFor = (r) => { const d = deptId(r.dept); return d === "Warehouse" || d === "Cutting" ? "Cutting" : d === "Embroidery" || d === "Printing" ? "SCC" : d === "Sewing" || d === "Washing" || d === "Packing" ? d : d === "Finishing" ? (r.cat === "Pressing" ? "Ironing" : "OPA") : d === "Quality Control" ? (/final|finished|size/i.test(r.op) ? "QC2" : "QC1") : "OPA"; };
 export const costOf = (f, cpm) => (f.rate ? f.rate : f.smv * cpm);
 
 /** Ten rows: minutes, labour, paid by the piece, loss, cost a piece, and each stage's share. */
@@ -141,8 +151,8 @@ export const STORY = [
   ["product-development", "QA measures it. The neck is too small, so the sample is fixed first.", sm(0, 5)],
   ["product-development", "The buyer asks for a change, so a second round starts.", sm(0, 7, { fixed: true })],
   ["product-development", "After three rounds the buyer approves the sample.", sm(2, 7, { fixed: true, done: true })],
-  ["garment-analysis", "Ten stages are timed and turned into the cost of one piece.", () => ({})],
-  ["garment-analysis", "One stage costs the most. The factory improves this stage first.", () => ({})],
+  ["garment-analysis?view=cost", "Ten stages are timed and turned into the cost of one piece.", () => ({})],
+  ["garment-analysis?view=cost", "One stage costs the most. The factory improves this stage first.", () => ({})],
   ["operation-breakdown", "Every stage has its own steps, and every step has a code.", () => ({ stage: "Cutting", fn: "" })],
   ["operation-breakdown", "Open one code: time, price, machine and steps are in one place.", () => ({ stage: "SCC", fn: "OP-SCC-004" })],
   ["line-balancing", "Now the line. The target is 100 pieces in 10 minutes, with one worker at each operation.", ex((ops, l) => l)],

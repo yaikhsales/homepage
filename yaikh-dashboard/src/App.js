@@ -101,7 +101,7 @@ const CeAiStanding = lazyPage(() => import("./ce/v2/OpVideo"), "AiStanding");
 const CeAiFeeling = lazyPage(() => import("./ce/v2/OpVideo"), "AiFeeling");
 const CeStdTimeLibrary = lazyPage(() => import("./ce/v2/StdTime"), "StdTimeLibrary");
 const CeIeMasterV2 = lazyPage(() => import("./ce/v2/StdTime"), "IeMasterV2");
-const CeGsdCodes = lazyPage(() => import("./ce/v2/StdTime"), "GsdCodes");
+const CeGsdCodes = lazyPage(() => import("./ce/v2/CodeSetPage"), "GsdCodes");
 const CeProductDev = lazyPage(() => import("./ce/v2/Production"), "ProductDevelopment");
 const CeBreakdownV2 = lazyPage(() => import("./ce/v2/Production"), "OperationBreakdownV2");
 const CeLineBalancing = lazyPage(() => import("./ce/v2/Production"), "LineBalancing");

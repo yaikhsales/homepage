@@ -3,7 +3,7 @@
 // machine, times — and every other screen looks it up by its code. Laid out after the factory's real Operation Master
 // (Gamini, 2026-12-30). Training demo: TEST FACTORY CO LTD, every code, name and time is made up; kept in this tab only.
 import { useEffect, useState } from "react";
-import { ST_OPS, MACHINES, rnd, daysAgo } from "./kit";
+import { ST_OPS, MACHINES, IE_TEAM, rnd, daysAgo } from "./kit";
 import { OP_WORDS } from "./machineStore";
 import { HAND_OPS, SEED_DEPTS } from "./opData";
 import { CODE_OF, catsOf, deptId, firstDept, underNow, putSetup } from "./setup";
@@ -46,14 +46,47 @@ const seedLib = () => [
   ...ST_OPS.slice().reverse(),
   ...HAND_OPS,
 ].map((o, i) => {
-  const studied = o.smv != null;
-  const cycles = studied ? 3 + Math.floor(rnd(o.code + "c", 0, 6)) : 0;
-  const allow = studied ? (rnd(o.code + "a", 0, 1) > 0.8 ? 12 : 15) : null;
-  const obs = studied ? o.smv / (1 + allow / 100) : null;
-  const r = { ...o, id: o.code, std: stdOf(o), freq: /x3/.test(o.op) ? 3 : 1, cycles: o.wh || cycles, obs: o.wh ? o.smv / 1.15 : obs, allow: o.wh ? 15 : allow, pph: studied ? 60 / o.smv : null,
-    date: studied ? daysAgo(o.wh ? 0 : Math.floor(rnd(o.code + "d", 1, 48))) : null, ai: !o.hand && (!!o.wh || (studied && rnd(o.code + "m", 0, 1) > 0.3)), videos: o.hand ? 0 : studied ? 1 + Math.floor(rnd(o.code + "v", 0, 4)) : Math.floor(rnd(o.code, 0, 2)), sel: false, idx: i };
+  const done = o.smv != null;
+  const cycles = done ? 3 + Math.floor(rnd(o.code + "c", 0, 6)) : 0;
+  const allow = done ? (rnd(o.code + "a", 0, 1) > 0.8 ? 12 : 15) : null;
+  const obs = done ? o.smv / (1 + allow / 100) : null;
+  const r = { ...o, id: o.code, std: stdOf(o), freq: /x3/.test(o.op) ? 3 : 1, cycles: o.wh || cycles, obs: o.wh ? o.smv / 1.15 : obs, allow: o.wh ? 15 : allow, pph: done ? 60 / o.smv : null,
+    date: done ? daysAgo(o.wh ? 0 : Math.floor(rnd(o.code + "d", 1, 48))) : null, ai: !o.hand && (!!o.wh || (done && rnd(o.code + "m", 0, 1) > 0.3)), videos: o.hand ? 0 : done ? 1 + Math.floor(rnd(o.code + "v", 0, 4)) : Math.floor(rnd(o.code, 0, 2)), sel: false, idx: i };
   return underNow(full(r));
-}).filter(Boolean);
+}).filter(Boolean).map(withVersions);
+
+// ---- the versions of one operation (Gamini, 2026-12-31): the same work can take another time when the seam is longer, the machine is
+// another one or the buyer asks for more quality. Every version says who made it and why; one of them is the library time.
+const VKEY = "yai-ce-op-versions-1";
+const readV = () => { try { const v = JSON.parse(localStorage.getItem(VKEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } };
+const SAVED = readV(), keepV = () => { try { localStorage.setItem(VKEY, JSON.stringify(SAVED)); } catch (e) { /* storage closed: kept while the tab is open */ } };
+export const QUALITY = ["Normal quality", "High quality", "Simple quality"];
+const mk = (sec, by, days, why, more) => ({ smv: Math.round((sec / 60) * 10000) / 10000, by, date: daysAgo(days), from: "Garment Analysis", why, ...more });
+// sample versions, made up: [the later versions of an operation]
+const SEED_V = {
+  "OP-0001": [mk(18.2, IE_TEAM[1], 21, "The shoulder is shorter on this style", { len: 11, garment: "YAIAA59" }), mk(22.5, IE_TEAM[2], 9, "The buyer wants tape inside the seam", { len: 13, quality: "High quality", garment: "YAIBB37" })],
+  "OP-0005": [mk(37.6, IE_TEAM[3], 16, "The sleeve opening is wider", { len: 52, garment: "YAICC22" })],
+  "OP-0006": [mk(34.5, IE_TEAM[0], 25, "Short body", { len: 40, garment: "YAIAA80" }), mk(41.4, IE_TEAM[1], 12, "Long body with a side slit", { len: 62, quality: "High quality", garment: "YAIBB37" }), mk(33.0, IE_TEAM[2], 4, "New folder on the machine", { len: 48, garment: "YAIAA59" })],
+  "OP-0008": [mk(25.2, IE_TEAM[0], 18, "Hem is 3 cm instead of 2 cm", { len: 104, garment: "YAIBB37" })],
+  "OP-0010": [mk(39.0, IE_TEAM[3], 11, "Collar comes ready pressed", { len: 40, garment: "YAIBB37" })],
+  "OP-0017": [mk(47.4, IE_TEAM[1], 8, "Two layers in the hood", { len: 58, quality: "High quality", garment: "YAICC22" })],
+};
+const LEN = { "OP-0001": 13, "OP-0005": 46, "OP-0006": 50, "OP-0008": 100, "OP-0010": 42, "OP-0017": 56 };
+const firstOf = (r) => ({ v: 1, smv: r.smv || r.std || null, by: IE_TEAM[Math.floor(rnd(r.code + "by", 0, IE_TEAM.length - 0.01))], date: r.date || daysAgo(60), from: !r.smv ? "IE standard" : r.ai ? "AI video" : "Hand timing", why: "First time of this operation", len: LEN[r.code] || null, machine: r.machine, quality: QUALITY[0] });
+/** All versions of an operation, the first one first. */
+export const versionsOf = (r) => (r.vers && r.vers.length ? r.vers : firstOf(r).smv ? [firstOf(r)] : []);
+export const mainOf = (r) => r.main || 1;
+export const versionOf = (r, v) => { const l = versionsOf(r); return l.find((x) => x.v === (v || mainOf(r))) || l.find((x) => x.v === mainOf(r)) || l[0] || null; };
+const timed = (r, x) => (x.from === "IE standard" ? r : { ...r, smv: x.smv, pph: 60 / x.smv, obs: x.smv / (1 + (r.allow || 15) / 100), allow: r.allow || 15, ai: x.from === "AI video", from: x.from });
+function withVersions(r) { const s = SAVED[r.code], seedV = SEED_V[r.code]; if (s && Array.isArray(s.vers) && s.vers.length) { const x = s.vers.find((y) => y.v === s.main) || s.vers[0]; return timed({ ...r, vers: s.vers, main: x.v }, x); }
+  return seedV ? { ...r, vers: [firstOf(r), ...seedV.map((x, i) => ({ machine: r.machine, quality: QUALITY[0], ...x, v: i + 2 }))], main: 1 } : r; }
+const store = (r) => { SAVED[r.code] = { vers: r.vers, main: r.main || 1 }; keepV(); return r; };
+/** Adds a version; the library time stays what it was unless `use` is set. Returns its number. */
+export const addVersion = (code, x, use) => { const r = lib().find((y) => y.code === code); if (!r) return 0; const old = versionsOf(r), v = Math.max(0, ...old.map((y) => y.v)) + 1, now = { machine: r.machine, quality: QUALITY[0], ...x, v };
+  setLib((rs) => rs.map((y) => (y.code !== code ? y : store(use || !old.length ? timed({ ...y, vers: [...old, now], main: v }, now) : { ...y, vers: [...old, now], main: mainOf(y) })))); return v; };
+export const setMain = (code, v) => setLib((rs) => rs.map((y) => { const x = y.code === code && versionsOf(y).find((z) => z.v === v); return x ? store(timed({ ...y, vers: versionsOf(y), main: v }, x)) : y; }));
+/** A new time study becomes the next version and the library time; the earlier ones stay. */
+export const studied = (r, s) => { const old = r.smv ? versionsOf(r) : [], v = Math.max(0, ...old.map((y) => y.v)) + 1, day = new Date().toISOString().slice(0, 10); return store({ ...r, ...s, date: day, ai: false, vers: [...old, { v, smv: s.smv, by: s.by || IE_TEAM[0], date: day, from: "Hand timing", why: s.why || "New time study", machine: r.machine, quality: QUALITY[0], len: null }], main: v }); };
 
 let LIB = null;
 const subs = new Set();

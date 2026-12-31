@@ -12,6 +12,7 @@ import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { h, Shell, Heading, Card, Btn, Input, Select, Table, Modal, useToast, fmt, daysAgo, hash } from "./kit";
 import { PHASES, PH_COL, cyclesFromStudy } from "./workHourCore";
 import { TwoHandChart, EL } from "./TwoHand";
+import "./codeSets";
 
 const LiveStage = React.lazy(() => import("./LiveStage"));
 

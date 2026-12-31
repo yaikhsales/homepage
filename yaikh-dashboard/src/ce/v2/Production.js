@@ -9,13 +9,14 @@ import { usePaPageContext } from "../../chatbot/page-context";
 import { h, Shell, Chip, Card, Btn, Input, Select, Table, Modal, useToast, ST_OPS, OPERATORS, IE_TEAM, rnd, fmt, daysAgo, today } from "./kit";
 import { ClipboardList, Copy, ExternalLink, Layers, PlusCircle, Shirt, Trash2, Building2, CircleDot } from "lucide-react";
 import { StyleSheet, samOf } from "./Present";
-import { opOf, useLib } from "./opStore";
+import { opOf, useLib, studied } from "./opStore";
 import { OpMaster } from "./OpMaster";
 import { AiStudy, StudyForm, AI_CLIPS } from "./StdTime";
 import { SheetHead, OpsTable, PickOps, sheetOf } from "./OpSheet";
 import { useLang, Pill, PickFilter, SearchBox, Reset, RowMenu, Tool, useView, YmTable, YmHead, OutBtns} from "./opKit";
 import { SampleFlow, StageSteps, TargetLine, FlowTabs, TABS, flowSummary, lineFacts } from "./Flow";
 import { flowNow, useFlow } from "./flowStore";
+import { garments, lineOpsOf, minutes as listMinutes } from "./garmentStore";
 import { samSummary, released, quoted, at as stageAt } from "./samStore";
 import { put as putLayout, get as getLayout, lineFromPlan, sendPlan } from "./machineStore";
 
@@ -54,10 +55,18 @@ const seedStyles = () => [
 // one store for the three screens (lives while the tab is open)
 let STORE = null;
 const subs = new Set();
-const getStore = () => { if (!STORE) { const styles = seedStyles(); STORE = { styles, breakdowns: styles.filter((s) => s.status === "Approved").map((s) => mkBreakdown(s, s.versions[s.versions.length - 1])) }; } return STORE; };
+const getStore = () => { if (!STORE) { const styles = seedStyles(); STORE = { styles, breakdowns: styles.filter((s) => s.status === "Approved").map((s) => mkBreakdown(s, s.versions[s.versions.length - 1])) };
+  Object.values(garments()).filter((g) => g.ok && g.meta && listMinutes(g.ok)).forEach((g) => { STORE = withGarment(STORE, g.meta, g); }); } return STORE; };
+/** A garment confirmed in Garment Analysis becomes the approved operation version of its style; a new style joins the list. */
+const withGarment = (x, meta, g) => { const has = x.styles.find((s) => s.fsn === meta.fsn), base = has || { buyer: BUYERS[0], bsn: meta.fsn, colors: 1, fabric: "Knit", comp: "", weight: "", sizes: "", factor: 10, inv: nextInv(x.styles), created: g.date, ...meta, id: meta.fsn, versions: [] };
+  const ops = lineOpsOf(g.ok).map(({ it, r }, i) => ({ seq: i + 1, code: it.code, op: r.op, part: r.part || "", machine: r.machine || "Manual / Table", mc: r.mc || "MAN", smv: it.smv, section: section(r) })); if (!ops.length) return x;
+  const nv = { v: Math.max(0, ...base.versions.map((v) => v.v)) + 1, by: g.by || IE_TEAM[0], date: g.date, status: "Approved", ops }, s = { ...base, status: "Approved", versions: [...base.versions.map((v) => (v.status === "Approved" ? { ...v, status: "Superseded" } : v)), nv] };
+  return { ...x, styles: has ? x.styles.map((y) => (y.fsn === s.fsn ? s : y)) : [s, ...x.styles], breakdowns: [mkBreakdown(s, nv), ...x.breakdowns.filter((b) => b.style !== s.fsn)] }; };
+export const takeGarment = (fsn) => { const g = garments()[fsn]; if (g && g.ok && g.meta) setStore((x) => withGarment(x, g.meta, g)); };
 const setStore = (fn) => { STORE = fn(getStore()); subs.forEach((f) => f()); try { window.dispatchEvent(new CustomEvent("yai:pa-page")); } catch (e) { /* old browsers */ } };
 export const ceProd = () => getStore();
 export { totalSmv as ceTotalSmv };
+export const useProd = () => useStore();
 const useStore = () => { const [, set] = useState(0); useEffect(() => { const f = () => set((x) => x + 1); subs.add(f); return () => subs.delete(f); }, []); return getStore(); };
 function mkBreakdown(s, ver) { return { id: "OB-" + s.fsn + "-V" + ver.v, style: s.fsn, buyer: s.buyer, bsn: s.bsn, garment: s.garment, qty: s.qty, version: ver.v, approvedBy: ver.by, date: ver.date, ops: ver.ops.map((o) => ({ ...o })) }; }
 const totalSmv = (ops) => ops.reduce((a, o) => a + o.smv, 0);
@@ -88,7 +97,7 @@ const MasterPage = () => {
   return h(Shell, { km: "ការអភិវឌ្ឍផលិតផល", title: "Product Development", wide: true }, toastNode, h(FlowTabs, { now: "product-development/operation-master", tabs: TABS.pd }),
     h(OpMaster, { rows, setRows, toast, onStudy: (row) => setBox({ kind: "ai", row }), onTime: (row) => setBox({ kind: "time", row }), clips: (r) => !!AI_CLIPS[r.code] }),
     box && box.kind === "ai" && h(AiStudy, { row: box.row, onClose: close, onManual: () => setBox({ kind: "time", row: box.row }) }),
-    box && box.kind === "time" && h(StudyForm, { row: box.row, onClose: close, onSave: (s) => { setRows((rs) => rs.map((r) => (r.id === box.row.id ? { ...r, ...s, date: today(), ai: false } : r))); close(); toast("Measurement saved — previous study archived (demo)"); } }));
+    box && box.kind === "time" && h(StudyForm, { row: box.row, onClose: close, onSave: (s) => { setRows((rs) => rs.map((r) => (r.id === box.row.id ? studied(r, s) : r))); close(); toast("Measurement saved — previous study archived (demo)"); } }));
 };
 // the first view of each module is one style's way through all four (Flow.js); the detailed screens are the other tabs
 const FlowPage = ({ view, page }) => { const st = useStore(); useFlow(); usePaPageContext({ page, summary: flowSummary(st.styles) + (view === SampleFlow ? ". " + samSummary() : ""), ...(view === TargetLine ? { line: lineFacts(st.styles) } : {}) }); return h(view, { styles: st.styles, ...(view === SampleFlow ? { sam: SAM } : {}) }); };

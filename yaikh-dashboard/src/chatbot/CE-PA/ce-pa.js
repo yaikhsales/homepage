@@ -24,7 +24,7 @@ const BUSY_LINE = { km: "ម៉ាស៊ីន Yai កំពុងរវល់�
 
 /* ---------------- which CE screen ---------------- */
 const SUB = [
-  [/\/ce\/settings\/gsd-codes/, "gsd-codes", "GSD Code Master"], [/\/ce\/(settings|ie-master)/, "settings", "IE Master Settings"],
+  [/\/ce\/settings\/gsd-codes/, "gsd-codes", "Motion Code Sets"], [/\/ce\/(settings|ie-master)/, "settings", "IE Master Settings"],
   [/\/ce\/standard-time-library/, "standard-time-library", "Operation Library"], [/\/ce\/operation-video\/analysis/, "ai-motion", "AI Motion Analysis"],
   [/\/ce\/operation-video\/work-hours/, "work-hours", "Video Comparison"], [/\/ce\/operation-video\/ai-standing/, "ai-standing", "AI Standing Analysis"],
   [/\/ce\/operation-video\/ai-feeling/, "ai-feeling", "AI Feeling Analysis"], [/\/ce\/operation-video/, "operation-video", "Operation Video"],
@@ -80,12 +80,12 @@ export const A = {
   },
   gsdUnverified: (d) => {
     const xs = d.std.gsd.filter((c) => c.active && !c.verified);
-    return `🧩 GSD codes not verified yet: ${xs.length} of ${d.std.gsd.length}\n\n${list(xs.map((c) => `• ${c.code} ${c.desc} · ${c.cat} · ${c.tmu} TMU (${fmt(c.tmu * 0.036, 2)} s)`))}\n\nAI Motion shows GSD SMV as Provisional until every code it uses is verified (GSD Code Master → tick Verified).`;
+    return `🧩 ${d.std.gsdSet} codes not checked yet: ${xs.length} of ${d.std.gsd.length}\n\n${list(xs.map((c) => `• ${c.code} ${c.desc} · ${c.cat} · ${c.tmu} TMU (${fmt(c.tmu * 0.036, 2)} s)`))}\n\nAI Motion shows GSD SMV as Provisional until every code it uses is verified (Motion Code Sets → click Not checked).`;
   },
   master: (d) => {
     const rows = d.std.cats.slice(1).map(([k, ic, l]) => `• ${ic} ${l}: ${(d.std.master[k] || []).length}${(d.std.master[k] || []).some((x) => !x.active) ? ` (${d.std.master[k].filter((x) => !x.active).length} inactive)` : ""}`);
     const n = d.std.cats.slice(1).reduce((a, [k]) => a + (d.std.master[k] || []).length, 0);
-    return `⚙️ IE Master Catalog: ${n} items\n\n${rows.join("\n")}\n\nGSD Code Master: ${d.std.gsd.length} codes, ${d.std.gsd.filter((c) => c.verified).length} verified.`;
+    return `⚙️ IE Master Catalog: ${n} items\n\n${rows.join("\n")}\n\nMotion code set ${d.std.gsdSet}: ${d.std.gsd.length} codes, ${d.std.gsd.filter((c) => c.verified).length} verified.`;
   },
   samFlow: (d) => `🔀 SAM flow: ${d.sam.total} orders\n\n${d.sam.stages.map((s, i) => `${i + 1}. ${s.title}: ${s.orders.length}${s.orders.length ? ` (${s.orders.slice(0, 4).map((o) => o.fsn).join(", ")}${s.orders.length > 4 ? ` and ${s.orders.length - 4} more` : ""})` : ""}`).join("\n")}\n\nLate: ${d.sam.late.join(", ") || "none"}.`,
   styles: (d, want) => {

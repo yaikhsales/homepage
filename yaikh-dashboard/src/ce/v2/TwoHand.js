@@ -22,6 +22,11 @@ export const EL = {
   release: { code: "FP1S", desc: "Release / aside finished part", sym: "tr", ph: "place" },
   idle: { code: "IDLE", desc: "Idle / Delay", sym: "dl", ph: "idle" },
 };
+// the company's main code set gives the codes (codeSets.js); without one the names above are used
+let coder = () => null;
+export const setCoder = (f) => { coder = f; };
+export const codeName = (k) => { const c = coder(k); return c ? c.code : EL[k].code; };
+export const codeDesc = (k) => { const c = coder(k); return c ? c.desc : EL[k].desc; };
 const fmt = (v, d = 1) => (v === null || v === undefined || Number.isNaN(v) ? "—" : Number(v).toFixed(d));
 const ts = (s) => Math.floor(s / 60) + ":" + (s % 60).toFixed(1).padStart(4, "0");
 const elAt = (list, t) => { for (let i = list.length - 1; i >= 0; i--) if (t >= list[i].from - 1e-6) return t < list[i].to + 1e-6 ? list[i] : null; return null; };
@@ -63,7 +68,7 @@ const SymCols = ({ rows, side, cur }) => {
 const Desc = ({ r, k, side, onSeek }) => {
   const e = EL[k], d = r.to - r.from;
   return h("button", { type: "button", onClick: () => onSeek(r.from), title: "Play from " + ts(r.from), className: "w-full h-full px-1.5 text-left leading-tight overflow-hidden " + (side === "R" ? "text-right" : "") },
-    h("div", { className: "truncate text-[11px] " + (k === "idle" ? "text-red-400" : side === "L" ? "text-sky-300" : "text-orange-300") }, h("b", null, "[" + e.code + "] "), e.desc),
+    h("div", { className: "truncate text-[11px] " + (k === "idle" ? "text-red-400" : side === "L" ? "text-sky-300" : "text-orange-300") }, h("b", null, "[" + codeName(k) + "] "), codeDesc(k)),
     h("div", { className: "truncate font-mono text-[9.5px] text-slate-400" }, fmt(d, 2) + "s · " + fmt(d / 60, 3) + "min · " + Math.round(d * TMU_PER_S) + " TMU"));
 };
 
@@ -104,5 +109,5 @@ export function TwoHandChart({ lEl, rEl, t, onSeek, live, len, side, maxH, minW 
           h("div", null, h("div", { className: "text-[10px] font-bold text-sky-300" }, "L/H"), tot(L)),
           h("div", { className: "text-right" }, h("div", { className: "text-[10px] font-bold text-orange-300" }, "R/H"), tot(R))),
         h("div", { className: "mt-1.5 grid grid-cols-2 gap-3 text-[10px] text-slate-400" },
-          [["L", L], ["R", R]].map(([s, x]) => h("div", { key: s, className: s === "R" ? "text-right" : "" }, Object.keys(EL).filter((k) => x.per[k]).map((k) => h("div", { key: k, className: "font-mono" }, EL[k].code + " " + SYM_CH[EL[k].sym] + " " + fmt(x.per[k], 1) + "s · " + Math.round(x.per[k] * TMU_PER_S) + " TMU"))))))));
+          [["L", L], ["R", R]].map(([s, x]) => h("div", { key: s, className: s === "R" ? "text-right" : "" }, Object.keys(EL).filter((k) => x.per[k]).map((k) => h("div", { key: k, className: "font-mono" }, codeName(k) + " " + SYM_CH[EL[k].sym] + " " + fmt(x.per[k], 1) + "s · " + Math.round(x.per[k] * TMU_PER_S) + " TMU"))))))));
 }

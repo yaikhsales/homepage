@@ -104,7 +104,7 @@ export const Table = ({ cols, rows, empty = "No records", onRow, dense, height, 
             cols.map((c) => h("td", { key: c.key, className: (dense ? "px-3 py-1.5 " : "px-3 py-2.5 ") + "align-middle " + (c.right ? "text-right tabular-nums" : "") }, c.render ? c.render(r) : r[c.key])))))));
 
 export const Modal = ({ open, onClose, title, children, width = 560 }) =>
-  !open ? null : h("div", { className: "fixed inset-0 z-[80] bg-black/40 flex items-start md:items-center justify-center p-3 overflow-y-auto", onClick: onClose },
+  !open ? null : h("div", { className: "yai-pa-popup fixed inset-0 z-[80] bg-black/40 flex items-start md:items-center justify-center p-3 overflow-y-auto", onClick: onClose },
     h("div", { className: "w-full rounded-xl bg-white shadow-xl", style: { maxWidth: width }, onClick: (e) => e.stopPropagation() },
       h("div", { className: "flex items-center justify-between rounded-t-xl px-4 py-3 text-white", style: { background: TONE_HEX[ceTone()] } }, h("div", { className: "text-[15px] font-semibold" }, title), h("button", { onClick: onClose, className: "text-white/80 hover:text-white text-lg leading-none", "aria-label": "Close" }, "×")),
       h("div", { className: "p-4" }, children)));

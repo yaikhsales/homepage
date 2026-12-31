@@ -10,7 +10,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Play, Pause } from "lucide-react";
 import { loadEngineFor, detectObjects, detectHands, HAND_LINKS } from "./cvEngine";
-import { EL } from "./TwoHand";
+import { EL, codeName } from "./TwoHand";
+import "./codeSets";
 import { freshPass, newState, analyse, mergeSegs } from "./motionCore";
 
 const h = React.createElement;
@@ -155,7 +156,7 @@ export default function LiveStage({ src, opts, speed, loop, onLive, onPassDone, 
       const col = HAND_COL[hd.side]; g.strokeStyle = col; g.lineWidth = Math.max(2, W / 300);
       HAND_LINKS.forEach(([a, b]) => { g.beginPath(); g.moveTo(hd.lm[a].x * W, hd.lm[a].y * H); g.lineTo(hd.lm[b].x * W, hd.lm[b].y * H); g.stroke(); });
       hd.lm.forEach((p, i) => { g.beginPath(); g.fillStyle = i === 8 ? "#fde047" : "#fff"; g.arc(p.x * W, p.y * H, Math.max(2.5, W / 260), 0, 7); g.fill(); g.strokeStyle = col; g.stroke(); });
-      const w0 = hd.lm[0], k = S.cur[hd.side] || "idle", e = EL[k] || EL.idle, tag = (hd.side === "L" ? "L/H " : "R/H ") + e.code + " · " + k;
+      const w0 = hd.lm[0], k = S.cur[hd.side] || "idle", e = EL[k] || EL.idle, tag = (hd.side === "L" ? "L/H " : "R/H ") + codeName(EL[k] ? k : "idle") + " · " + k;
       const tw = g.measureText(tag).width + 8, ty = Math.min(H - fs - 8, w0.y * H + 6);
       g.fillStyle = "rgba(15,23,42,.75)"; g.fillRect(w0.x * W + 4, ty, tw, fs + 6);
       g.fillStyle = col; g.fillText(tag, w0.x * W + 8, ty + fs);

@@ -4,6 +4,177 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+Export|នាំចេញ|导出|Xuất|I-export|Eksport
+Pick panel with one hand|យកបំណែកដោយដៃម្ខាង|单手取裁片|Lấy chi tiết bằng một tay|Kunin ang piyesa gamit ang isang kamay|Ambil panel dengan sebelah tangan
+Pick panel with both hands|យកបំណែកដោយដៃទាំងពីរ|双手取裁片|Lấy chi tiết bằng hai tay|Kunin ang piyesa gamit ang dalawang kamay|Ambil panel dengan dua tangan
+Pick bundle tie / ticket|យកខ្សែចង ឬស្លាកបាច់|取扎绳/扎票|Lấy dây buộc / phiếu bó|Kunin ang tali o tiket ng bundle|Ambil pengikat / tiket berkas
+Move to hanger / another place|ផ្លាស់ទៅទីព្យួរ ឬកន្លែងផ្សេង|移到挂架/其他位置|Chuyển đến giá treo / chỗ khác|Ilipat sa hanger o ibang lugar|Alih ke penyangkut / tempat lain
+Align parts to a position|តម្រឹមបំណែកទៅទីតាំងមួយ|将裁片对准一个位置|Căn chi tiết vào một vị trí|Ihanay ang piyesa sa isang posisyon|Jajarkan bahagian ke satu kedudukan
+Align parts in two positions|តម្រឹមបំណែកនៅទីតាំងពីរ|将裁片对准两个位置|Căn chi tiết ở hai vị trí|Ihanay ang piyesa sa dalawang posisyon|Jajarkan bahagian pada dua kedudukan
+Adjust panel / smooth|កែតម្រូវ ឬធ្វើឱ្យបំណែករាបស្មើ|调整/抚平裁片|Chỉnh / vuốt phẳng chi tiết|Ayusin o patagin ang piyesa|Laras / ratakan panel
+Move panel under presser foot|ដាក់បំណែកក្រោមជើងទម្រ|把裁片送到压脚下|Đưa chi tiết vào dưới chân vịt|Ilagay ang piyesa sa ilalim ng presser foot|Letak panel di bawah tapak penekan
+Sewing machine operation (seam)|ការដេរដោយម៉ាស៊ីន (ថ្នេរ)|机器车缝（缝线）|May bằng máy (đường may)|Pagtahi sa makina (tahi)|Operasi mesin jahit (jahitan)
+Short seam, under 10 cm|ថ្នេរខ្លី ក្រោម 10 cm|短缝，10 cm 以下|Đường may ngắn, dưới 10 cm|Maikling tahi, wala pang 10 cm|Jahitan pendek, bawah 10 cm
+Short seam, under # cm|ថ្នេរខ្លី ក្រោម # cm|短缝，# cm 以下|Đường may ngắn, dưới # cm|Maikling tahi, wala pang # cm|Jahitan pendek, bawah # cm
+Press control button|ចុចប៊ូតុងបញ្ជា|按控制按钮|Bấm nút điều khiển|Pindutin ang control button|Tekan butang kawalan
+Adjust needle by hand wheel|កែម្ជុលដោយកង់ដៃ|用手轮调整机针|Chỉnh kim bằng bánh đà|Ayusin ang karayom gamit ang hand wheel|Laras jarum dengan roda tangan
+Trim / cut with scissors|កាត់ដោយកន្ត្រៃ|用剪刀修剪|Cắt bằng kéo|Gupitin gamit ang gunting|Potong dengan gunting
+Trim thread with snips|កាត់អំបោះដោយកន្ត្រៃតូច|用纱剪剪线|Cắt chỉ bằng kéo bấm|Gupitin ang sinulid gamit ang snips|Potong benang dengan gunting kecil
+Put part aside in stack|ដាក់បំណែកលើគំនរ|把裁片放到堆上|Đặt chi tiết sang chồng|Itabi ang piyesa sa tumpok|Letak bahagian ke timbunan
+Turn body / step to the side|បង្វែរខ្លួន ឬបោះជំហានទៅម្ខាង|转身/向侧迈步|Xoay người / bước sang bên|Lumiko o humakbang sa gilid|Pusing badan / melangkah ke sisi
+Garment operations|ប្រតិបត្តិការសម្លៀកបំពាក់|成衣工序|Công đoạn của sản phẩm|Mga operasyon ng damit|Operasi pakaian
+Style number|លេខម៉ូដ|款号|Số mã hàng|Numero ng style|Nombor gaya
+An empty garment|សម្លៀកបំពាក់ទទេ|空白款式|Sản phẩm trống|Walang laman na damit|Pakaian kosong
+Editing|កំពុងកែ|编辑中|Đang sửa|Ine-edit|Sedang diedit
+Confirmed|បានបញ្ជាក់|已确认|Đã xác nhận|Kumpirmado|Disahkan
+Confirmed by|បញ្ជាក់ដោយ|确认人|Xác nhận bởi|Kinumpirma ni|Disahkan oleh
+Confirm and save|បញ្ជាក់ និងរក្សាទុក|确认并保存|Xác nhận và lưu|Kumpirmahin at i-save|Sahkan dan simpan
+Drag operations here, or press + beside an operation.|អូសប្រតិបត្តិការមកទីនេះ ឬចុច + ក្បែរប្រតិបត្តិការ។|把工序拖到这里，或点工序旁的 +。|Kéo công đoạn vào đây hoặc bấm + bên cạnh công đoạn.|I-drag dito ang operasyon, o pindutin ang + sa tabi nito.|Seret operasi ke sini, atau tekan + di sebelah operasi.
+Drag an operation into the garment or press +. Double click opens its motion codes.|អូសប្រតិបត្តិការទៅក្នុងសម្លៀកបំពាក់ ឬចុច +។ ចុចពីរដងដើម្បីបើកកូដចលនា។|把工序拖进成衣，或点 +。双击可打开动作代码。|Kéo công đoạn vào sản phẩm hoặc bấm +. Bấm đúp để mở mã động tác.|I-drag ang operasyon sa damit o pindutin ang +. I-double click para buksan ang mga motion code.|Seret operasi ke dalam pakaian atau tekan +. Klik dua kali untuk membuka kod gerakan.
+This garment is confirmed. Click Edit to change its operations.|សម្លៀកបំពាក់នេះបានបញ្ជាក់ហើយ។ ចុច កែ ដើម្បីប្តូរប្រតិបត្តិការ។|此成衣已确认。点“编辑”可更改工序。|Sản phẩm này đã xác nhận. Bấm Sửa để đổi công đoạn.|Kumpirmado na ang damit na ito. I-click ang Edit para baguhin ang mga operasyon.|Pakaian ini telah disahkan. Klik Edit untuk menukar operasinya.
+Confirmed and saved. The cost and the line now use this list.|បានបញ្ជាក់ និងរក្សាទុក។ តម្លៃ និងខ្សែផលិតកម្មប្រើបញ្ជីនេះហើយ។|已确认并保存。成本和生产线现在使用此清单。|Đã xác nhận và lưu. Chi phí và chuyền dùng danh sách này.|Kumpirmado at naka-save. Ito na ang listahang gamit ng gastos at linya.|Disahkan dan disimpan. Kos dan barisan kini menggunakan senarai ini.
+Add at least one sewing operation to confirm.|បន្ថែមប្រតិបត្តិការដេរយ៉ាងតិចមួយ ដើម្បីបញ្ជាក់។|至少加入一个车缝工序才能确认。|Thêm ít nhất một công đoạn may để xác nhận.|Magdagdag ng kahit isang operasyon sa pagtahi para makumpirma.|Tambah sekurang-kurangnya satu operasi jahitan untuk mengesahkan.
+Training demo — TEST FACTORY CO LTD; garments are kept in this browser only.|ការសាកល្បងបណ្តុះបណ្តាល — TEST FACTORY CO LTD; សម្លៀកបំពាក់រក្សាទុកតែក្នុងកម្មវិធីរុករកនេះ។|培训演示 — TEST FACTORY CO LTD；成衣只保存在此浏览器中。|Bản demo đào tạo — TEST FACTORY CO LTD; sản phẩm chỉ lưu trong trình duyệt này.|Training demo — TEST FACTORY CO LTD; dito lang sa browser na ito naka-save ang mga damit.|Demo latihan — TEST FACTORY CO LTD; pakaian disimpan dalam pelayar ini sahaja.
+Training demo — TEST FACTORY CO LTD; versions are kept in this browser, other changes only until you leave the page.|ការសាកល្បងបណ្តុះបណ្តាល — TEST FACTORY CO LTD; កំណែរក្សាទុកក្នុងកម្មវិធីរុករកនេះ ការផ្លាស់ប្តូរផ្សេងទៀតរក្សាទុករហូតដល់អ្នកចាកចេញពីទំព័រ។|培训演示 — TEST FACTORY CO LTD；版本保存在此浏览器中，其他更改在离开页面后消失。|Bản demo đào tạo — TEST FACTORY CO LTD; các phiên bản lưu trong trình duyệt này, thay đổi khác chỉ giữ đến khi rời trang.|Training demo — TEST FACTORY CO LTD; naka-save sa browser na ito ang mga bersyon, ang ibang pagbabago ay hanggang umalis ka sa page.|Demo latihan — TEST FACTORY CO LTD; versi disimpan dalam pelayar ini, perubahan lain hanya sehingga anda meninggalkan halaman.
+Motion codes|កូដចលនា|动作代码|Mã động tác|Mga motion code|Kod gerakan
+Motion codes and versions|កូដចលនា និងកំណែ|动作代码和版本|Mã động tác và phiên bản|Mga motion code at bersyon|Kod gerakan dan versi
+Versions|កំណែ|版本|Phiên bản|Mga bersyon|Versi
+Library time|ពេលវេលាបណ្ណាល័យ|工序库时间|Thời gian thư viện|Oras sa library|Masa pustaka
+Seam|ថ្នេរ|缝线|Đường may|Tahi|Jahitan
+Already in the garment, click to take it out|មានក្នុងសម្លៀកបំពាក់ហើយ ចុចដើម្បីយកចេញ|已在成衣中，点击可取出|Đã có trong sản phẩm, bấm để lấy ra|Nasa damit na, i-click para alisin|Sudah dalam pakaian, klik untuk mengeluarkan
+Add to the garment|បន្ថែមទៅសម្លៀកបំពាក់|加入成衣|Thêm vào sản phẩm|Idagdag sa damit|Tambah ke pakaian
+Use this version in this garment|ប្រើកំណែនេះក្នុងសម្លៀកបំពាក់នេះ|在此成衣中使用这个版本|Dùng phiên bản này cho sản phẩm này|Gamitin ang bersyong ito sa damit na ito|Guna versi ini dalam pakaian ini
+This garment now uses version #|សម្លៀកបំពាក់នេះប្រើកំណែ # ហើយ|此成衣现在使用版本 #|Sản phẩm này đang dùng phiên bản #|Bersyon # na ang gamit ng damit na ito|Pakaian ini kini menggunakan versi #
+Make it the library time|ធ្វើជាពេលវេលាបណ្ណាល័យ|设为工序库时间|Đặt làm thời gian thư viện|Gawing oras sa library|Jadikan masa pustaka
+Version # is the library time now|កំណែ # ជាពេលវេលាបណ្ណាល័យហើយ|版本 # 现在是工序库时间|Phiên bản # nay là thời gian thư viện|Bersyon # na ang oras sa library|Versi # kini masa pustaka
+Saved as version #|បានរក្សាទុកជាកំណែ #|已保存为版本 #|Đã lưu thành phiên bản #|Na-save bilang bersyon #|Disimpan sebagai versi #
+Save as version #|រក្សាទុកជាកំណែ #|保存为版本 #|Lưu thành phiên bản #|I-save bilang bersyon #|Simpan sebagai versi #
+Video #|វីដេអូ #|视频 #|Video #|Video #|Video #
+Code set|សំណុំកូដ|代码集|Bộ mã|Code set|Set kod
+Code sets|សំណុំកូដ|代码集|Các bộ mã|Mga code set|Set kod
+Motion Code Sets|សំណុំកូដចលនា|动作代码集|Bộ mã động tác|Mga Motion Code Set|Set Kod Gerakan
+Motions saved with this version|ចលនាដែលរក្សាទុកជាមួយកំណែនេះ|随此版本保存的动作|Động tác lưu cùng phiên bản này|Mga galaw na naka-save sa bersyong ito|Gerakan disimpan bersama versi ini
+Read by the AI from the video|AI អានពីវីដេអូ|由 AI 从视频读取|AI đọc từ video|Binasa ng AI mula sa video|Dibaca oleh AI daripada video
+Sample motions, no video yet|ចលនាគំរូ មិនទាន់មានវីដេអូ|示例动作，还没有视频|Động tác mẫu, chưa có video|Sample na galaw, wala pang video|Gerakan contoh, belum ada video
+The blue time is this operation counted with that set. Sewing time stays as measured.|ពេលវេលាពណ៌ខៀវ គឺប្រតិបត្តិការនេះគណនាតាមសំណុំកូដនោះ។ ពេលដេរនៅដូចដែលបានវាស់។|蓝色时间是用该代码集计算的此工序时间。车缝时间保持实测值。|Thời gian màu xanh là công đoạn này tính theo bộ mã đó. Thời gian may giữ như đã đo.|Ang asul na oras ay ang operasyong ito ayon sa set na iyon. Nananatili ang nasukat na oras ng pagtahi.|Masa biru ialah operasi ini dikira dengan set itu. Masa jahitan kekal seperti yang diukur.
+Loading the motions…|កំពុងផ្ទុកចលនា…|正在载入动作…|Đang tải động tác…|Nilo-load ang mga galaw…|Memuatkan gerakan…
+No hands were found in this video, so the list below is a sample.|រកមិនឃើញដៃក្នុងវីដេអូនេះទេ ដូច្នេះបញ្ជីខាងក្រោមជាគំរូ។|此视频中没有找到手，下面的清单是示例。|Không thấy bàn tay trong video này nên danh sách dưới đây là mẫu.|Walang nakitang kamay sa video na ito, kaya sample ang listahan sa ibaba.|Tiada tangan ditemui dalam video ini, jadi senarai di bawah ialah contoh.
+The saved video analysis could not be loaded.|មិនអាចផ្ទុកការវិភាគវីដេអូដែលបានរក្សាទុកទេ។|无法载入已保存的视频分析。|Không tải được phân tích video đã lưu.|Hindi ma-load ang naka-save na pagsusuri ng video.|Analisis video yang disimpan tidak dapat dimuatkan.
+Motion|ចលនា|动作|Động tác|Galaw|Gerakan
+Hand|ដៃ|手|Tay|Kamay|Tangan
+Times|ចំនួនដង|次数|Số lần|Ilang beses|Kali
+Both|ទាំងពីរ|双手|Cả hai|Pareho|Kedua-dua
+No code for this motion|គ្មានកូដសម្រាប់ចលនានេះ|此动作没有代码|Chưa có mã cho động tác này|Walang code para sa galaw na ito|Tiada kod untuk gerakan ini
+Add motion|បន្ថែមចលនា|添加动作|Thêm động tác|Magdagdag ng galaw|Tambah gerakan
+Use the times of this set|ប្រើពេលវេលានៃសំណុំនេះ|使用此代码集的时间|Dùng thời gian của bộ này|Gamitin ang mga oras ng set na ito|Guna masa set ini
+Back to the saved motions|ត្រឡប់ទៅចលនាដែលបានរក្សាទុក|恢复已保存的动作|Về động tác đã lưu|Bumalik sa naka-save na galaw|Kembali ke gerakan yang disimpan
+with 15% allowance|រួមបន្ថែម 15%|含 15% 宽放|gồm 15% bù hao|may 15% allowance|dengan elaun 15%
+with #% allowance|រួមបន្ថែម #%|含 #% 宽放|gồm #% bù hao|may #% allowance|dengan elaun #%
+Reason for the change|មូលហេតុនៃការប្តូរ|更改原因|Lý do thay đổi|Dahilan ng pagbabago|Sebab perubahan
+e.g. The seam is shorter on this style|ឧ. ថ្នេរខ្លីជាងនៅលើម៉ូដនេះ|例如：此款的缝线较短|vd. Đường may của mã này ngắn hơn|hal. Mas maikli ang tahi sa style na ito|cth. Jahitan lebih pendek pada gaya ini
+Made by|ធ្វើដោយ|制作人|Người làm|Ginawa ni|Dibuat oleh
+Seam length (cm)|ប្រវែងថ្នេរ (cm)|缝线长度 (cm)|Chiều dài đường may (cm)|Haba ng tahi (cm)|Panjang jahitan (cm)
+Write the reason, then save.|សរសេរមូលហេតុ រួចរក្សាទុក។|先写原因，再保存。|Ghi lý do rồi lưu.|Isulat ang dahilan, saka i-save.|Tulis sebab, kemudian simpan.
+The garment is confirmed. Click Edit in the garment first to change it.|សម្លៀកបំពាក់បានបញ្ជាក់ហើយ។ ចុច កែ ក្នុងសម្លៀកបំពាក់ជាមុនសិន។|成衣已确认。请先在成衣中点“编辑”。|Sản phẩm đã xác nhận. Bấm Sửa trong sản phẩm trước.|Kumpirmado na ang damit. I-click muna ang Edit sa damit.|Pakaian telah disahkan. Klik Edit pada pakaian dahulu.
+This operation is no longer in the library.|ប្រតិបត្តិការនេះលែងមានក្នុងបណ្ណាល័យ។|此工序已不在工序库中。|Công đoạn này không còn trong thư viện.|Wala na sa library ang operasyong ito.|Operasi ini tiada lagi dalam pustaka.
+Move left or right to change the width|រំកិលឆ្វេង ឬស្តាំ ដើម្បីប្តូរទទឹង|左右移动可调整宽度|Kéo trái hoặc phải để đổi độ rộng|Igalaw pakaliwa o pakanan para baguhin ang lapad|Gerakkan ke kiri atau kanan untuk mengubah lebar
+Normal quality|គុណភាពធម្មតា|普通质量|Chất lượng thường|Normal na kalidad|Kualiti biasa
+High quality|គុណភាពខ្ពស់|高质量|Chất lượng cao|Mataas na kalidad|Kualiti tinggi
+Simple quality|គុណភាពសាមញ្ញ|简单质量|Chất lượng đơn giản|Simpleng kalidad|Kualiti ringkas
+AI video|វីដេអូ AI|AI 视频|Video AI|AI video|Video AI
+First time of this operation|ពេលវេលាដំបូងនៃប្រតិបត្តិការនេះ|此工序的第一个时间|Thời gian đầu tiên của công đoạn này|Unang oras ng operasyong ito|Masa pertama operasi ini
+New time study|ការវាស់ពេលថ្មី|新的时间研究|Đo thời gian mới|Bagong time study|Kajian masa baharu
+The shoulder is shorter on this style|ស្មាខ្លីជាងនៅលើម៉ូដនេះ|此款的肩部较短|Vai của mã này ngắn hơn|Mas maikli ang balikat sa style na ito|Bahu lebih pendek pada gaya ini
+The buyer wants tape inside the seam|អ្នកទិញចង់បានខ្សែបូនៅក្នុងថ្នេរ|买家要求缝内加带|Khách muốn có dây viền trong đường may|Gusto ng buyer ng tape sa loob ng tahi|Pembeli mahu pita di dalam jahitan
+The sleeve opening is wider|មាត់ដៃអាវធំជាង|袖口较宽|Cửa tay rộng hơn|Mas malapad ang bukana ng manggas|Bukaan lengan lebih lebar
+Short body|តួអាវខ្លី|短衣身|Thân ngắn|Maikling katawan|Badan pendek
+Long body with a side slit|តួអាវវែងមានឆែកចំហៀង|长衣身带侧开衩|Thân dài có xẻ bên|Mahabang katawan na may hiwa sa gilid|Badan panjang dengan belahan sisi
+New folder on the machine|ឧបករណ៍បត់ថ្មីនៅលើម៉ាស៊ីន|机器上装了新的卷边器|Cữ cuốn mới trên máy|Bagong folder sa makina|Pelipat baharu pada mesin
+Hem is 3 cm instead of 2 cm|ជាយ 3 cm ជំនួស 2 cm|下摆 3 cm，不是 2 cm|Lai 3 cm thay vì 2 cm|3 cm ang laylayan sa halip na 2 cm|Kelim 3 cm, bukan 2 cm
+Hem is # cm instead of # cm|ជាយ # cm ជំនួស # cm|下摆 # cm，不是 # cm|Lai # cm thay vì # cm|# cm ang laylayan sa halip na # cm|Kelim # cm, bukan # cm
+Collar comes ready pressed|កអាវអ៊ុតរួចស្រេច|领子已预先烫好|Cổ đã ủi sẵn|Plantsado na ang kuwelyo|Kolar sudah siap digosok
+Two layers in the hood|មួកពីរជាន់|帽子有两层|Mũ hai lớp|Dalawang patong ang hood|Hud dua lapisan
+The operations of this garment were confirmed in Garment Analysis. Change them there.|ប្រតិបត្តិការនៃសម្លៀកបំពាក់នេះបានបញ្ជាក់ក្នុងការវិភាគសម្លៀកបំពាក់។ សូមប្តូរនៅទីនោះ។|此成衣的工序已在成衣分析中确认，请在那里更改。|Công đoạn của sản phẩm này đã xác nhận ở Phân tích sản phẩm. Hãy đổi ở đó.|Kinumpirma sa Garment Analysis ang mga operasyon ng damit na ito. Doon baguhin.|Operasi pakaian ini disahkan dalam Analisis Pakaian. Tukar di sana.
+The AI sees the motions of both hands in a video. A code set turns every motion into a code with a time. Keep one set or several, like account codes in bookkeeping.|AI មើលឃើញចលនាដៃទាំងពីរក្នុងវីដេអូ។ សំណុំកូដប្តូរចលនានីមួយៗទៅជាកូដដែលមានពេលវេលា។ អាចមានសំណុំមួយ ឬច្រើន ដូចកូដគណនីក្នុងគណនេយ្យ។|AI 从视频中看到双手的动作。代码集把每个动作变成带时间的代码。可以保留一套或多套，就像会计科目代码。|AI thấy động tác của hai tay trong video. Bộ mã đổi mỗi động tác thành một mã có thời gian. Giữ một hay nhiều bộ, như mã tài khoản kế toán.|Nakikita ng AI ang galaw ng dalawang kamay sa video. Ginagawang code na may oras ng code set ang bawat galaw. Isa o ilang set ang puwede, tulad ng account codes sa bookkeeping.|AI melihat gerakan kedua-dua tangan dalam video. Set kod menukar setiap gerakan kepada kod dengan masa. Simpan satu set atau beberapa, seperti kod akaun.
+What the AI sees, and the code it writes|អ្វីដែល AI មើលឃើញ និងកូដដែលវាសរសេរ|AI 看到的动作和写出的代码|AI thấy gì và ghi mã nào|Ang nakikita ng AI, at ang code na isinusulat nito|Apa yang AI lihat, dan kod yang ditulisnya
+Measured in # videos|វាស់ក្នុងវីដេអូ #|在 # 个视频中测得|Đo trong # video|Sinukat sa # video|Diukur dalam # video
+Use the time measured in the videos|ប្រើពេលវេលាដែលវាស់ក្នុងវីដេអូ|使用视频中测得的时间|Dùng thời gian đo trong video|Gamitin ang oras na nasukat sa mga video|Guna masa yang diukur dalam video
+use|ប្រើ|使用|dùng|gamitin|guna
+same time|ពេលដូចគ្នា|时间相同|cùng thời gian|parehong oras|masa sama
+Main|មេ|主|Chính|Pangunahin|Utama
+Main set|សំណុំមេ|主代码集|Bộ chính|Pangunahing set|Set utama
+Make it the main set|ធ្វើជាសំណុំមេ|设为主代码集|Đặt làm bộ chính|Gawing pangunahing set|Jadikan set utama
+The AI writes its motions in this set now|AI សរសេរចលនាតាមសំណុំនេះហើយ|AI 现在用此代码集写动作|AI nay ghi động tác theo bộ này|Sa set na ito na isinusulat ng AI ang mga galaw|AI kini menulis gerakan dalam set ini
+New code set|សំណុំកូដថ្មី|新代码集|Bộ mã mới|Bagong code set|Set kod baharu
+Edit code set|កែសំណុំកូដ|编辑代码集|Sửa bộ mã|I-edit ang code set|Edit set kod
+Copy this set|ចម្លងសំណុំនេះ|复制此代码集|Sao chép bộ này|Kopyahin ang set na ito|Salin set ini
+Copied. Give it a name.|បានចម្លង។ សូមដាក់ឈ្មោះ។|已复制。请命名。|Đã sao chép. Hãy đặt tên.|Nakopya na. Bigyan ito ng pangalan.|Disalin. Berikan nama.
+Delete code set|លុបសំណុំកូដ|删除代码集|Xóa bộ mã|Burahin ang code set|Padam set kod
+Delete code|លុបកូដ|删除代码|Xóa mã|Burahin ang code|Padam kod
+Edit code|កែកូដ|编辑代码|Sửa mã|I-edit ang code|Edit kod
+Group|ក្រុម|组别|Nhóm|Grupo|Kumpulan
+Motion it stands for|ចលនាដែលកូដតំណាង|代表的动作|Động tác tương ứng|Galaw na kinakatawan nito|Gerakan yang diwakili
+Checked by an IE|ពិនិត្យដោយ IE|已由 IE 检查|Đã được IE kiểm tra|Sinuri ng IE|Diperiksa oleh IE
+Checked|បានពិនិត្យ|已检查|Đã kiểm tra|Nasuri na|Telah diperiksa
+Not checked|មិនទាន់ពិនិត្យ|未检查|Chưa kiểm tra|Hindi pa nasuri|Belum diperiksa
+Not used|មិនប្រើ|未使用|Không dùng|Hindi ginagamit|Tidak digunakan
+Switch off|បិទ|停用|Tắt|Isara|Matikan
+Switch on|បើក|启用|Bật|Buksan|Hidupkan
+Search code or motion|ស្វែងរកកូដ ឬចលនា|搜索代码或动作|Tìm mã hoặc động tác|Maghanap ng code o galaw|Cari kod atau gerakan
+No code matches.|គ្មានកូដត្រូវគ្នា។|没有匹配的代码。|Không có mã phù hợp.|Walang tugmang code.|Tiada kod sepadan.
+This set is empty. Add a code or import them from Excel.|សំណុំនេះទទេ។ បន្ថែមកូដ ឬនាំចូលពី Excel។|此代码集为空。请添加代码或从 Excel 导入。|Bộ này trống. Thêm mã hoặc nhập từ Excel.|Walang laman ang set. Magdagdag ng code o mag-import mula Excel.|Set ini kosong. Tambah kod atau import dari Excel.
+This code is already in the set.|កូដនេះមានក្នុងសំណុំហើយ។|此代码已在代码集中。|Mã này đã có trong bộ.|Nasa set na ang code na ito.|Kod ini sudah ada dalam set.
+This name is already used.|ឈ្មោះនេះបានប្រើហើយ។|此名称已使用。|Tên này đã được dùng.|Ginagamit na ang pangalang ito.|Nama ini sudah digunakan.
+e.g. Denim standard|ឧ. ស្តង់ដារខោខូវប៊យ|例如：牛仔标准|vd. Chuẩn denim|hal. Denim standard|cth. Piawaian denim
+Note|កំណត់ចំណាំ|备注|Ghi chú|Tala|Nota
+An empty set|សំណុំទទេ|空代码集|Bộ trống|Walang laman na set|Set kosong
+Import codes|នាំចូលកូដ|导入代码|Nhập mã|Mag-import ng mga code|Import kod
+Rows from Excel|ជួរពី Excel|Excel 中的行|Các dòng từ Excel|Mga row mula Excel|Baris dari Excel
+Paste rows copied from Excel: code, description, group, TMU. A code that is already in the set is left out.|បិទភ្ជាប់ជួរពី Excel៖ កូដ ការពិពណ៌នា ក្រុម TMU។ កូដដែលមានហើយនឹងត្រូវរំលង។|粘贴从 Excel 复制的行：代码、说明、组别、TMU。已有的代码会跳过。|Dán các dòng từ Excel: mã, mô tả, nhóm, TMU. Mã đã có sẽ bị bỏ qua.|I-paste ang mga row mula Excel: code, paglalarawan, grupo, TMU. Lalaktawan ang code na nasa set na.|Tampal baris dari Excel: kod, keterangan, kumpulan, TMU. Kod yang sudah ada akan dilangkau.
+will be taken out of this set. Saved operation versions keep their times.|នឹងត្រូវដកចេញពីសំណុំនេះ។ កំណែដែលបានរក្សាទុកនៅរក្សាពេលវេលាដដែល។|将从此代码集中移除。已保存的工序版本保留原时间。|sẽ bị lấy khỏi bộ này. Các phiên bản đã lưu giữ nguyên thời gian.|ay aalisin sa set na ito. Mananatili ang oras ng mga naka-save na bersyon.|akan dikeluarkan daripada set ini. Versi operasi yang disimpan mengekalkan masanya.
+and all its codes will be deleted. Saved operation versions keep their times.|និងកូដទាំងអស់របស់វានឹងត្រូវលុប។ កំណែដែលបានរក្សាទុកនៅរក្សាពេលវេលាដដែល។|及其所有代码将被删除。已保存的工序版本保留原时间。|và mọi mã của nó sẽ bị xóa. Các phiên bản đã lưu giữ nguyên thời gian.|at lahat ng code nito ay buburahin. Mananatili ang oras ng mga naka-save na bersyon.|dan semua kodnya akan dipadam. Versi operasi yang disimpan mengekalkan masanya.
+The three sample sets come back. Sets and codes you added or changed here are removed.|សំណុំគំរូបីត្រឡប់មកវិញ។ សំណុំ និងកូដដែលអ្នកបានបន្ថែម ឬកែ នឹងត្រូវលុប។|恢复三套示例代码集。您添加或更改的代码集和代码会被删除。|Ba bộ mẫu sẽ trở lại. Bộ và mã bạn đã thêm hoặc sửa sẽ bị xóa.|Babalik ang tatlong sample set. Aalisin ang mga set at code na idinagdag o binago mo.|Tiga set contoh kembali. Set dan kod yang anda tambah atau ubah akan dibuang.
+Training demo. The codes and TMU are sample figures, not the official tables. A factory imports the table it has a licence for. The sets are kept in this browser only.|ការសាកល្បងបណ្តុះបណ្តាល។ កូដ និង TMU ជាលេខគំរូ មិនមែនតារាងផ្លូវការទេ។ រោងចក្រនាំចូលតារាងដែលខ្លួនមានអាជ្ញាប័ណ្ណ។ សំណុំរក្សាទុកតែក្នុងកម្មវិធីរុករកនេះ។|培训演示。代码和 TMU 为示例数字，不是官方表。工厂可导入自己有许可的表。代码集只保存在此浏览器中。|Bản demo đào tạo. Mã và TMU là số mẫu, không phải bảng chính thức. Nhà máy nhập bảng mà mình có giấy phép. Các bộ chỉ lưu trong trình duyệt này.|Training demo. Sample lang ang mga code at TMU, hindi opisyal na table. Ini-import ng pabrika ang table na may lisensya ito. Dito lang sa browser naka-save ang mga set.|Demo latihan. Kod dan TMU ialah angka contoh, bukan jadual rasmi. Kilang mengimport jadual yang ada lesennya. Set disimpan dalam pelayar ini sahaja.
+Reach|លូកដៃ|伸手|Với tay|Abot|Capai
+Grasp|ចាប់|抓取|Nắm|Hawak|Genggam
+Move the part|ផ្លាស់ទីបំណែក|移动裁片|Đưa chi tiết|Ilipat ang piyesa|Gerakkan bahagian
+Place the part|ដាក់បំណែក|放置裁片|Đặt chi tiết|Ilagay ang piyesa|Letak bahagian
+Put aside|ដាក់ទៅម្ខាង|放到一边|Để sang bên|Itabi|Ketepikan
+Wait|រង់ចាំ|等待|Chờ|Hintay|Tunggu
+Trim|កាត់|修剪|Cắt chỉ|Gupit|Potong
+Machine button|ប៊ូតុងម៉ាស៊ីន|机器按钮|Nút máy|Button ng makina|Butang mesin
+Move the body|ផ្លាស់ទីខ្លួន|移动身体|Di chuyển người|Igalaw ang katawan|Gerakkan badan
+General sewing data|ទិន្នន័យដេរទូទៅ|通用缝纫数据|Dữ liệu may chung|Pangkalahatang datos sa pagtahi|Data jahitan am
+Short list for quick estimates|បញ្ជីខ្លីសម្រាប់ប៉ាន់ស្មានរហ័ស|快速估算用的简短清单|Danh sách ngắn để ước tính nhanh|Maikling listahan para sa mabilis na tantiya|Senarai ringkas untuk anggaran pantas
+The company's own standard|ស្តង់ដារផ្ទាល់របស់ក្រុមហ៊ុន|公司自己的标准|Chuẩn riêng của công ty|Sariling pamantayan ng kompanya|Piawaian syarikat sendiri
+Reach, near|លូកដៃ ជិត|伸手，近|Với tay, gần|Abot, malapit|Capai, dekat
+Reach, far|លូកដៃ ឆ្ងាយ|伸手，远|Với tay, xa|Abot, malayo|Capai, jauh
+Pick one part|យកបំណែកមួយ|取一片|Lấy một chi tiết|Kumuha ng isang piyesa|Ambil satu bahagian
+Pick two parts together|យកបំណែកពីរព្រមគ្នា|同时取两片|Lấy hai chi tiết cùng lúc|Kumuha ng dalawang piyesa|Ambil dua bahagian bersama
+Bring the part to the needle|យកបំណែកទៅម្ជុល|把裁片送到针下|Đưa chi tiết đến kim|Dalhin ang piyesa sa karayom|Bawa bahagian ke jarum
+Place one edge|ដាក់គែមមួយ|放好一边|Đặt một mép|Ilagay ang isang gilid|Letak satu tepi
+Match two edges|តម្រូវគែមពីរ|对齐两边|Khớp hai mép|Itugma ang dalawang gilid|Padankan dua tepi
+Sew a straight seam|ដេរថ្នេរត្រង់|车直线|May đường thẳng|Magtahi nang tuwid|Jahit lurus
+Sew a curved seam|ដេរថ្នេរកោង|车弧线|May đường cong|Magtahi nang pakurba|Jahit lengkung
+Hold the part|កាន់បំណែក|拿住裁片|Giữ chi tiết|Hawakan ang piyesa|Pegang bahagian
+Press the machine button|ចុចប៊ូតុងម៉ាស៊ីន|按机器按钮|Bấm nút máy|Pindutin ang button ng makina|Tekan butang mesin
+Cut the thread|កាត់អំបោះ|剪线|Cắt chỉ|Gupitin ang sinulid|Potong benang
+Put the part aside|ដាក់បំណែកទៅម្ខាង|把裁片放到一边|Để chi tiết sang bên|Itabi ang piyesa|Ketepikan bahagian
+Turn or step|បង្វែរខ្លួន ឬបោះជំហាន|转身或迈步|Xoay hoặc bước|Lumiko o humakbang|Pusing atau melangkah
+Look at the seam|មើលថ្នេរ|查看缝线|Nhìn đường may|Tingnan ang tahi|Lihat jahitan
+Reach for the part|លូកដៃយកបំណែក|伸手取裁片|Với lấy chi tiết|Abutin ang piyesa|Capai bahagian
+Take one piece|យកមួយដុំ|拿一片|Lấy một miếng|Kumuha ng isa|Ambil sekeping
+Take the bundle|យកបាច់|拿一扎|Lấy bó hàng|Kunin ang bundle|Ambil berkas
+Bring it to the machine|យកទៅម៉ាស៊ីន|送到机器|Đưa đến máy|Dalhin sa makina|Bawa ke mesin
+Put the edge in place|ដាក់គែមឱ្យត្រូវកន្លែង|把边放到位|Đặt mép vào vị trí|Ilagay sa puwesto ang gilid|Letak tepi pada tempatnya
+Match the marks|តម្រូវសញ្ញា|对准标记|Khớp dấu|Itugma ang mga marka|Padankan tanda
+Hold the part while sewing|កាន់បំណែកពេលដេរ|车缝时拿住裁片|Giữ chi tiết khi may|Hawakan ang piyesa habang nagtatahi|Pegang bahagian semasa menjahit
+Press the button|ចុចប៊ូតុង|按按钮|Bấm nút|Pindutin ang button|Tekan butang
+Cut the thread by hand|កាត់អំបោះដោយដៃ|手工剪线|Cắt chỉ bằng tay|Gupitin ang sinulid gamit ang kamay|Potong benang dengan tangan
+Put it on the pile|ដាក់លើគំនរ|放到堆上|Đặt lên chồng|Ilagay sa tumpok|Letak di atas timbunan
+Turn to the next table|បង្វែរទៅតុបន្ទាប់|转向下一张桌子|Xoay sang bàn kế|Lumiko sa susunod na mesa|Pusing ke meja seterusnya
+Check the work|ពិនិត្យការងារ|检查工作|Kiểm tra hàng|Suriin ang gawa|Periksa kerja
+Wait or lost time|រង់ចាំ ឬពេលបាត់បង់|等待或损失时间|Chờ hoặc mất thời gian|Paghihintay o nasayang na oras|Menunggu atau masa hilang
 Pants|ខោជើងវែង|长裤|Quần dài|Pantalon|Seluar panjang
 Tank top|អាវវាលក្លៀក|背心|Áo ba lỗ|Sando|Singlet
 Departments, Categories & Styles|ផ្នែក ប្រភេទការងារ និងម៉ូដ|部门、类别和款式|Bộ phận, danh mục & kiểu|Mga Departamento, Kategorya at Estilo|Jabatan, Kategori & Gaya

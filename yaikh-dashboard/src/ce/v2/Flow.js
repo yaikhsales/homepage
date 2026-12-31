@@ -50,11 +50,11 @@ export const FlowTabs = ({ now, tabs }) => { const go = useNavigate();
   return h("div", { role: "tablist", className: "mb-3 flex flex-wrap gap-1 border-b border-gray-200" }, tabs.map(([path, label]) => h("button", { key: path, type: "button", role: "tab", "aria-selected": now === path, onClick: () => go(CE + path), className: cx("-mb-px border-b-2 px-3 py-2 text-[13px] font-semibold", now === path ? "border-emerald-600 text-emerald-700" : "border-transparent text-gray-500 hover:text-gray-900") }, label))); };
 export const TABS = {
   pd: [["product-development", "Sample rounds"], ["product-development/operation-list", "Operation List"], ["product-development/operation-master", "Operation Master"]],
-  ga: [["garment-analysis", "Cost of ten stages"], ["garment-analysis?view=sewing", "Sewing analysis"]],
+  ga: [["garment-analysis", "Garment operations"], ["garment-analysis?view=cost", "Cost of ten stages"], ["garment-analysis?view=sewing", "Sewing analysis"]],
   ob: [["operation-breakdown", "Stages and functions"], ["operation-breakdown/list", "Operations by style"]],
   lb: [["line-balancing", "People for the target"], ["line-balancing/day", "Whole day balance"]],
 };
-const Page = ({ km, title, tabs, styles, top, closed, children }) => h(Shell, { km, title, wide: true }, top, h(FlowHead, { path: tabs[0][0], styles, closed }), h(FlowTabs, { now: tabs[0][0], tabs }), children, flowNow().story >= 0 && h("div", { "aria-hidden": true, className: "h-40" }));
+const Page = ({ km, title, tabs, now = tabs[0][0], styles, top, closed, children }) => h(Shell, { km, title, wide: true }, top, h(FlowHead, { path: now, styles, closed }), h(FlowTabs, { now, tabs }), children, flowNow().story >= 0 && h("div", { "aria-hidden": true, className: "h-40" }));
 
 // ==== 1 · PRODUCT DEVELOPMENT — sample rounds ================================================================================
 export const SampleFlow = ({ styles, sam }) => {
@@ -112,7 +112,7 @@ export const StageCost = ({ styles }) => {
   const open = (r) => setShow((k) => (k === r.k ? "" : r.k)), used = show ? usedOf(s, x).filter((f) => f.used && f.stage === show) : [];
   const seg = (v, c, k) => v > 0 && h("span", { key: k, className: "block h-full first:rounded-l last:rounded-r", style: { width: (v / max) * 100 + "%", background: c } });
   const C = { labour: "#2563eb", service: "#0d9488", loss: "#ea580c" };
-  return h(Page, { km: "ការវិភាគសម្លៀកបំពាក់", title: "Garment Analysis", tabs: TABS.ga, styles },
+  return h(Page, { km: "ការវិភាគសម្លៀកបំពាក់", title: "Garment Analysis", tabs: TABS.ga, now: "garment-analysis?view=cost", styles },
     h("div", { className: "mb-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto]" },
       h("div", { className: "flex flex-wrap items-center gap-x-8 gap-y-3 rounded-xl border border-gray-200 bg-white px-4 py-3" },
         h("div", null, h("div", { className: "text-[12px] font-semibold text-gray-500" }, "Cost of one piece"), h("div", { ...raw, "data-total": true, className: "text-[34px] font-extrabold leading-none text-gray-900 tabular-nums" }, usd(a.total))),
@@ -163,7 +163,7 @@ export const StageSteps = ({ styles }) => {
         f.ref && f.ref !== f.code && field("Operation Master", h(Raw, { className: "font-mono" }, f.ref)),
         h("div", { className: "mt-3 text-[12px] font-semibold text-gray-500" }, "Steps"), h("ol", { className: "mt-1 space-y-1.5" }, st.steps.map((t, k) => h("li", { key: t, className: "flex items-start gap-2 text-[13px]" }, h("span", { ...raw, className: "flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gray-100 text-[11px] font-bold text-gray-600" }, k + 1), h("span", null, t)))),
         h("div", { className: "mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-gray-50 px-3 py-2 text-[12.5px]" }, h("b", null, st.out), h(ArrowRight, { size: 14, className: "text-gray-400" }), h("span", null, after ? after.k : "Shipping")),
-        h("div", { className: "mt-3 flex justify-end gap-2 border-t border-gray-100 pt-3" }, f.sewn ? h("p", { className: "w-full text-[12px] text-gray-500" }, "Sewing operations come from the approved operation list of the style.") : h(Btn, { tone: f.used ? "white" : "green", onClick: () => { flip(s, f); toast(f.used ? "Removed from this style" : "Added to this style"); } }, f.used ? "Remove from this style" : "Add to this style"))))));
+        h("div", { className: "mt-3 flex justify-end gap-2 border-t border-gray-100 pt-3" }, f.built ? h("p", { className: "w-full text-[12px] text-gray-500" }, "The operations of this garment were confirmed in Garment Analysis. Change them there.") : f.sewn ? h("p", { className: "w-full text-[12px] text-gray-500" }, "Sewing operations come from the approved operation list of the style.") : h(Btn, { tone: f.used ? "white" : "green", onClick: () => { flip(s, f); toast(f.used ? "Removed from this style" : "Added to this style"); } }, f.used ? "Remove from this style" : "Add to this style"))))));
 };
 
 // ==== 4 · LINE BALANCING — people for the target, U-shaped line =======================================================================

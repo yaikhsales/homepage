@@ -5,7 +5,8 @@
 // balance (Line Balancing). Seeded, so every visitor sees the same factory. Made-up names and figures.
 import { useMemo, useState } from "react";
 import { h, Shell, Chip, Card, Btn, Input, Select, Table, Modal, useToast, ST_OPS, rnd, fmt, daysAgo, KM } from "./kit";
-import { ceProd, ceTotalSmv, balance, lineTarget } from "./Production";
+import { ceProd, ceTotalSmv, balance, lineTarget, useProd, takeGarment } from "./Production";
+import { GarmentBuild } from "./GarmentBuild";
 import { ceMachine, ceWorkerName } from "./Machine";
 import { usePaPageContext } from "../../chatbot/page-context";
 import { Sketch } from "../sketches";
@@ -34,7 +35,7 @@ const Field = ({ label, children }) => h("label", { className: "block" }, h("spa
 
 let W = null;
 const world = () => {
-  if (W) return W;
+  if (W && W.prod === ceProd()) return W; // a confirmed garment makes a new store
   const prod = ceProd(), mach = ceMachine();
   const lines = mach.lines.filter((l) => !l.planned).map((l) => { // a planned line has no output yet
     const st = prod.styles.find((s) => s.fsn === l.style) || prod.styles[0];
@@ -88,8 +89,9 @@ const Lines = ({ series, xs, height = 170, max, min = 0, unit = "" }) => {
 
 // ===================================================================================================
 // GARMENT ANALYSIS — SMV by part, section and machine for every style
-// first view: the ten stages turned into the cost of a piece; the sewing analysis is the second tab
-export const GarmentAnalysisV2 = () => (new URLSearchParams(useLocation().search).get("view") === "sewing" ? h(SewingAnalysis) : h(CostPage));
+// first view: the garment built from the operations of the library; then the ten stages turned into the cost of a piece, and the sewing analysis
+export const GarmentAnalysisV2 = () => { const v = new URLSearchParams(useLocation().search).get("view"); return v === "sewing" ? h(SewingAnalysis) : v === "cost" ? h(CostPage) : h(BuildPage); };
+const BuildPage = () => { useProd(); return h(GarmentBuild, { styles: ceProd().styles, taken: takeGarment }); };
 const CostPage = () => { const { prod } = world(); useFlow(); usePaPageContext({ page: "Garment Analysis", summary: flowSummary(prod.styles) }); return h(StageCost, { styles: prod.styles }); };
 const SewingAnalysis = () => {
   usePaPageContext({ page: "Garment Analysis" });
