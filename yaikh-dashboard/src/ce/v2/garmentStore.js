@@ -47,7 +47,7 @@ export const dropOp = (style, code) => change(style, garmentOf(style).list.filte
 export const moveOp = (style, code, before) => { if (code === before) return; const { list } = garmentOf(style), it = list.find((x) => x.code === code), rest = list.filter((x) => x.code !== code), to = rest.find((x) => x.code === before); if (!it) return;
   if (to && rank(to) !== rank(it)) return; const j = to ? rest.indexOf(to) : (() => { const k = rest.findIndex((x) => rank(x) > rank(it)); return k < 0 ? rest.length : k; })(); change(style, [...rest.slice(0, j), it, ...rest.slice(j)]); };
 export const stepOp = (style, code, d) => { const { list } = garmentOf(style), i = list.findIndex((x) => x.code === code), j = i + d; if (i < 0 || !list[j] || rank(list[j]) !== rank(list[i])) return; const n = list.slice(); [n[i], n[j]] = [n[j], n[i]]; change(style, n); };
-export const useVersionIn = (style, code, v) => change(style, garmentOf(style).list.map((x) => (x.code === code ? { ...itemOf(recOf(x), v) } : x)));
+export const useVersionIn = (style, code, v) => { const g = garmentOf(style), was = g.list.find((x) => x.code === code); save(style, { ...g, list: g.list.map((x) => (x.code === code ? itemOf(recOf(x), v) : x)) }, !!was && was.v !== v); }; // more changes to the same version are one step back
 export const isMainIn = (it) => { const r = opOf(it.code); return !r || it.v === mainOf(r); };
 
 const brief = (s) => { const { versions, ...m } = s; return m; }; // eslint-disable-line no-unused-vars

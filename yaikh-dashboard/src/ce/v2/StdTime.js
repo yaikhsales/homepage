@@ -12,8 +12,8 @@ import { DEPTS, STYLES, catsOf, deptId, firstDept, isShown, useSetup } from "./s
 import { LibSetup } from "./LibSetup";
 import { Split } from "./Split";
 import { mainSet, useCodeSets } from "./codeSets";
-import { MotionBox, VersionDrop } from "./MotionBox";
-import { Towers, OpCard, LineNames, inOrder, forStyle, stylesOf } from "./OpTowers";
+import { OpPanel } from "./OpPanel";
+import { Towers, LineNames, inOrder, forStyle, stylesOf } from "./OpTowers";
 
 const OV = "/dashboard/ce/operation-video";
 const SEAMS = ["Flatlock seam", "Overlock seam (4-thread)", "Single needle lockstitch seam", "Double needle lockstitch seam", "Bound seam", "French seam"];
@@ -71,8 +71,8 @@ export const StdTimeLibrary = () => {
   const tab = (k, I, label) => h("button", { type: "button", "aria-pressed": view === k, onClick: () => go({ view: k }), className: "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-semibold " + (view === k ? "bg-white text-gray-900 shadow-sm" : "text-gray-600 hover:text-gray-900") }, h(I, { size: 15 }), h("span", null, label));
 
   // the bar between the two is moved by the user; each side draws itself for the width it gets
-  const towers = (w) => h(Towers, { rows: found, cats, styles, dept, cat, style, op: one ? one.id : "", size, roomy: w >= 1180, height: beside ? tall : Math.max(360, Math.round(window.innerHeight * 0.6)), setDept, setCat: (c) => go({ cat: c }), setStyle: (g) => go({ style: g }), setOp: (id) => go({ op: id }) });
-  const card = (w) => (one ? h(OpCard, { r: one, height: beside ? tall + 38 : undefined, slim: beside && w < 440, extra: h(VersionDrop, { r: one, onOpen: (v) => setModal({ kind: "motions", row: one, v }) }), onMotions: () => setModal({ kind: "motions", row: one }), clip: AI_CLIPS[one.code] ? PUB + "/cv/ie/" + AI_CLIPS[one.code][0] + ".jpg" : null, onAi: () => setModal({ kind: "ai", row: one }), onStudy: () => setModal({ kind: "study", row: one }), onEdit: () => setModal({ kind: "edit", row: one }), onDelete: () => setModal({ kind: "del", row: one }), onTick: () => toggle(one.id), onVideos: () => navigate(OV + "/analysis") }) : null);
+  const towers = (w) => h(Towers, { rows: found, cats, styles, dept, cat, style, op: one ? one.id : "", size, roomy: w >= 1180, compact: beside && w < 780, height: beside ? tall : Math.max(360, Math.round(window.innerHeight * 0.6)), setDept, setCat: (c) => go({ cat: c }), setStyle: (g) => go({ style: g }), setOp: (id) => go({ op: id }) });
+  const card = (w) => (one ? h(OpPanel, { key: one.code, r: one, w, height: beside ? tall + 38 : undefined, onField: (p) => { if (p.dept) go({ dept: dept ? p.dept : "", cat: "", op: one.id }); else if (p.cat && cat) go({ cat: "", op: one.id }); else if ("garment" in p && style) go({ style: "", op: one.id }); else go({ op: one.id }); }, onStudy: () => setModal({ kind: "study", row: one }), onDelete: () => setModal({ kind: "del", row: one }), onTick: () => toggle(one.id), onMotion: () => navigate(OV + "/analysis") }) : null);
 
   return h(Shell, { km: "បណ្ណាល័យប្រតិបត្តិការ", title: "Operation Library", wide: true },
     toastNode,
@@ -88,7 +88,7 @@ export const StdTimeLibrary = () => {
           h("button", { onClick: analyse, className: "rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-[12.5px] font-semibold text-violet-800 hover:bg-violet-100" }, h("span", null, "Analyse Videos"), picked ? h("span", { "data-no-i18n": true, className: "ml-1.5 rounded-full bg-violet-600 px-1.5 text-[11px] text-white" }, picked) : null),
           h("button", { onClick: () => setModal({ kind: "add" }), className: "rounded-xl bg-blue-600 px-3 py-2 text-[12.5px] font-semibold text-white hover:bg-blue-700" }, "+ Add Standard Time"))),
       h("div", { ref: under }),
-      view === "towers" && (beside ? h(Split, { id: "library", width, def: width >= 1700 ? 480 : 340, minL: 760, minR: 300, left: towers, right: card }) : h("div", { className: "grid gap-3" }, towers(width), card(width))),
+      view === "towers" && (beside ? h(Split, { id: "library-2", width, def: Math.round(width * (width >= 1600 ? 0.52 : 0.54)), minL: 540, minR: 480, left: towers, right: card }) : h("div", { className: "grid gap-3" }, towers(width), card(width))),
       view === "table" && h("div", { className: "mb-2 flex flex-wrap gap-2" },
         h(Select, { value: dept, onChange: setDept, options: [{ value: "", label: "All Departments" }, ...DEPTS] }), h(Select, { value: cat, onChange: (c) => go({ cat: c }), options: [{ value: "", label: "All Categories" }, ...cats] }), h(Select, { value: style, onChange: (g) => go({ style: g }), options: [{ value: "", label: "All styles" }, ...styles] })),
       view === "table" && h(Card, { pad: false },
@@ -117,17 +117,14 @@ export const StdTimeLibrary = () => {
             { key: "date", label: "Date", render: (r) => (r.date ? h("span", { className: "whitespace-nowrap" }, h("span", { className: "text-emerald-500" }, "● "), r.date) : "-") },
             { key: "video", label: "Video", render: (r) => h("button", { onClick: () => navigate(OV + "/analysis"), className: "inline-flex items-center gap-0.5 text-blue-600", title: "Open in AI Motion" }, h(PlayCircle, { size: 16 }), r.videos > 1 ? h("span", { className: "text-[10px]" }, "+" + (r.videos - 1)) : null) },
             { key: "act", label: "Action", render: (r) => h("div", { className: "flex gap-1" },
-              h("button", { onClick: () => setModal({ kind: r.hand ? "study" : "ai", row: r }), className: "rounded-md bg-violet-600 px-2 py-1 text-[11px] font-semibold text-white leading-tight whitespace-nowrap" }, r.hand ? "Time study" : "AI Study"),
-              h("button", { onClick: () => setModal({ kind: "edit", row: r }), className: "rounded-md bg-emerald-600 px-2 py-1 text-[11px] font-semibold text-white" }, "Edit"),
+              h("button", { onClick: () => go({ view: "towers", op: r.id }), className: "rounded-md bg-blue-600 px-2 py-1 text-[11px] font-semibold text-white" }, "Open"),
               h("button", { onClick: () => setModal({ kind: "del", row: r }), className: "rounded-md bg-red-500 px-2 py-1 text-[11px] font-semibold text-white" }, "Delete")) },
           ],
         })),
-      h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Training demo — TEST FACTORY CO LTD; versions are kept in this browser, other changes only until you leave the page.")),
-    modal && (modal.kind === "add" || modal.kind === "edit") && h(OpForm, { row: modal.row, rows, dept, cat, garment: style, onClose: () => setModal(null), onSave: (o) => {
-      setRows((rs) => (modal.row ? rs.map((r) => (r.id === modal.row.id ? editOf(r, o) : r)) : [newOp({ ...o, ...forMaster(o), hand: deptId(o.dept) !== "Sewing" }), ...rs]));
-      if (!modal.row) setQ(""); go({ dept: o.dept || firstDept(), cat: "", style: "", op: modal.row ? modal.row.id : o.code }); setModal(null); toast(modal.row ? "Operation updated (demo)" : "Operation " + o.code + " added (demo)"); } }),
-    modal && modal.kind === "motions" && h(MotionBox, { code: modal.row.code, r: modal.row, at: modal.v, onClose: () => setModal(null), toast }),
-    modal && modal.kind === "ai" && h(AiStudy, { row: modal.row, onClose: () => setModal(null), onManual: () => setModal({ kind: "study", row: modal.row }) }),
+      h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Training demo — TEST FACTORY CO LTD; changes are kept in this browser; added and deleted operations only until you leave the page.")),
+    modal && modal.kind === "add" && h(OpForm, { rows, dept, cat, garment: style, onClose: () => setModal(null), onSave: (o) => {
+      setRows((rs) => [newOp({ ...o, ...forMaster(o), hand: deptId(o.dept) !== "Sewing" }), ...rs]);
+      setQ(""); go({ dept: o.dept || firstDept(), cat: "", style: "", op: o.code }); setModal(null); toast("Operation " + o.code + " added (demo)"); } }),
     modal && modal.kind === "study" && h(StudyForm, { row: modal.row, onClose: () => setModal(null), onSave: (s) => {
       setRows((rs) => rs.map((r) => (r.id === modal.row.id ? studied(r, s) : r))); setModal(null); toast("Measurement saved — previous study archived (demo)"); } }),
     h(Modal, { open: !!modal && modal.kind === "del", onClose: () => setModal(null), title: "Delete operation" },
@@ -139,7 +136,6 @@ const Field = ({ label, opt, children, extra }) => h("label", { className: "bloc
 
 // what this form leaves empty must not wipe the Operation Master's own fields
 const forMaster = (o) => ({ dept: o.dept || firstDept(), area: areaOf(o.dept), fabric: o.fabric || TBD, mc: (MACHINES.find((m) => m.name === o.machine) || {}).code || "" });
-const editOf = (r, o) => ({ ...r, ...o, dept: o.dept || r.dept, area: o.dept && o.dept !== r.dept ? areaOf(o.dept) : r.area, fabric: o.fabric || r.fabric, method: o.method || r.method, seam: o.seam || r.seam, mc: o.machine === r.machine ? r.mc : forMaster(o).mc, garment: o.garment });
 const OpForm = ({ row, rows, dept, cat, garment, onClose, onSave }) => {
   const [f, setF] = useState(row ? { code: row.code, op: row.op, km: row.km || "", zh: row.zh || "", cat: row.cat, dept: row.dept, garment: row.garment, machine: row.machine || "", fabric: "", seam: "", freq: row.freq, method: "", std: row.std || "" } : { code: nextOpCode(rows, dept || firstDept()), op: "", km: "", zh: "", cat: dept && cat ? cat : "", dept: dept || firstDept(), garment: garment || "", machine: "", fabric: "", seam: "", freq: 1, method: "", std: "" });
   // a new department brings its own kinds of work and, for a new operation, its own code

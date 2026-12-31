@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { ST_OPS, MACHINES, IE_TEAM, rnd, daysAgo } from "./kit";
 import { OP_WORDS } from "./machineStore";
 import { HAND_OPS, SEED_DEPTS } from "./opData";
-import { CODE_OF, catsOf, deptId, firstDept, underNow, putSetup } from "./setup";
+import { CODE_OF, catsOf, deptId, firstDept, underNow, putSetup, setup } from "./setup";
 
 export const AREAS = ["Warehouse", "Cutting", "Printing", "Sewing", "QC", "Packing"];
 export const FABRICS = ["Knit - Single Jersey", "Knit - 1x1 Rib", "Knit - Interlock", "Knit - Fleece", "Woven - Twill", "Woven - Denim", "Woven - Poplin"];
@@ -52,8 +52,15 @@ const seedLib = () => [
   const obs = done ? o.smv / (1 + allow / 100) : null;
   const r = { ...o, id: o.code, std: stdOf(o), freq: /x3/.test(o.op) ? 3 : 1, cycles: o.wh || cycles, obs: o.wh ? o.smv / 1.15 : obs, allow: o.wh ? 15 : allow, pph: done ? 60 / o.smv : null,
     date: done ? daysAgo(o.wh ? 0 : Math.floor(rnd(o.code + "d", 1, 48))) : null, ai: !o.hand && (!!o.wh || (done && rnd(o.code + "m", 0, 1) > 0.3)), videos: o.hand ? 0 : done ? 1 + Math.floor(rnd(o.code + "v", 0, 4)) : Math.floor(rnd(o.code, 0, 2)), sel: false, idx: i };
-  return underNow(full(r));
+  return underNow({ ...full(r), ...EDITS[r.code] });
 }).filter(Boolean).map(withVersions);
+
+// ---- what a user changes in a record (names, department, machine, IE standard) is kept in this browser, under the ids of the admin's lists
+const EKEY = "yai-ce-op-edits-1";
+const EDITS = (() => { try { const v = JSON.parse(localStorage.getItem(EKEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } })();
+const keepE = () => { try { localStorage.setItem(EKEY, JSON.stringify(EDITS)); } catch (e) { /* storage closed: kept while the tab is open */ } };
+const idsOf = (r) => { const d = setup().depts.find((x) => x.name === r.dept), c = d && d.cats.find((x) => x.name === r.cat), s = setup().styles.find((x) => x.name === r.garment); return { dept: d ? d.id : r.dept, cat: c ? c.id : r.cat, garment: s ? s.id : r.garment }; };
+export const setFields = (code, p) => setLib((rs) => rs.map((y) => { if (y.code !== code) return y; const r = { ...y, ...p }, e = { ...EDITS[code], ...p }; if ("dept" in p || "cat" in p || "garment" in p) Object.assign(e, idsOf(r)); EDITS[code] = e; keepE(); return r; }));
 
 // ---- the versions of one operation (Gamini, 2026-12-31): the same work can take another time when the seam is longer, the machine is
 // another one or the buyer asks for more quality. Every version says who made it and why; one of them is the library time.
@@ -85,6 +92,10 @@ const store = (r) => { SAVED[r.code] = { vers: r.vers, main: r.main || 1 }; keep
 export const addVersion = (code, x, use) => { const r = lib().find((y) => y.code === code); if (!r) return 0; const old = versionsOf(r), v = Math.max(0, ...old.map((y) => y.v)) + 1, now = { machine: r.machine, quality: QUALITY[0], ...x, v };
   setLib((rs) => rs.map((y) => (y.code !== code ? y : store(use || !old.length ? timed({ ...y, vers: [...old, now], main: v }, now) : { ...y, vers: [...old, now], main: mainOf(y) })))); return v; };
 export const setMain = (code, v) => setLib((rs) => rs.map((y) => { const x = y.code === code && versionsOf(y).find((z) => z.v === v); return x ? store(timed({ ...y, vers: versionsOf(y), main: v }, x)) : y; }));
+/** Changes one version where it stands; the library time follows when it is that version. */
+export const updateVersion = (code, v, p) => setLib((rs) => rs.map((y) => { if (y.code !== code) return y; const vers = versionsOf(y).map((x) => (x.v === v ? { ...x, ...p } : x)), x = vers.find((z) => z.v === v), r = { ...y, vers, main: mainOf(y) }; return x ? store(mainOf(y) === v ? timed(r, x) : r) : y; }));
+/** Takes a version out again (undo of the change that made it). */
+export const dropVersion = (code, v, main) => setLib((rs) => rs.map((y) => { if (y.code !== code) return y; const vers = versionsOf(y).filter((x) => x.v !== v), x = vers.find((z) => z.v === main) || vers[0]; if (!x) { delete SAVED[code]; keepV(); return { ...y, vers: null, main: null, smv: null, pph: null, obs: null }; } return store(timed({ ...y, vers, main: x.v }, x)); }));
 /** A new time study becomes the next version and the library time; the earlier ones stay. */
 export const studied = (r, s) => { const old = r.smv ? versionsOf(r) : [], v = Math.max(0, ...old.map((y) => y.v)) + 1, day = new Date().toISOString().slice(0, 10); return store({ ...r, ...s, date: day, ai: false, vers: [...old, { v, smv: s.smv, by: s.by || IE_TEAM[0], date: day, from: "Hand timing", why: s.why || "New time study", machine: r.machine, quality: QUALITY[0], len: null }], main: v }); };
 
@@ -105,4 +116,4 @@ export const nameIn = (r, lang) => (!r ? "" : (lang === "km" ? r.km : lang === "
 export const changeSetup = (next, ren = {}) => { const { dept, cat, style } = ren; lib(); putSetup(next); // the records are made under the old names first
   if (dept || cat || style) setLib((rs) => rs.map((r) => (dept && r.dept === dept[0] ? { ...r, dept: dept[1] } : cat && r.dept === cat[0] && r.cat === cat[1] ? { ...r, cat: cat[2] } : style && r.garment === style[0] ? { ...r, garment: style[1] } : r))); };
 /** The presets again, with the demo's own operations. */
-export const resetSetup = () => { putSetup(null); setLib(seedLib()); };
+export const resetSetup = () => { putSetup(null); Object.keys(EDITS).forEach((k) => delete EDITS[k]); keepE(); setLib(seedLib()); };

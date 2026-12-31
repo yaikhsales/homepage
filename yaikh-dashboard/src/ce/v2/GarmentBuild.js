@@ -6,14 +6,14 @@ import { useMemo, useState } from "react";
 import { Search, Plus, Trash2, ChevronUp, ChevronDown, Undo2, Pencil, Check, Puzzle, GripVertical, X } from "lucide-react";
 import { usePaPageContext } from "../../chatbot/page-context";
 import { h, Shell, Btn, Input, Select, Modal, useToast, IE_TEAM, fmt } from "./kit";
-import { useLib, opOf, versionsOf, nameIn } from "./opStore";
+import { useLib, opOf, versionsOf, mainOf, nameIn } from "./opStore";
 import { useLang } from "./opKit";
 import { DEPTS, STYLES, catsOf, firstDept, isShown, useSetup } from "./setup";
 import { Towers, DeptIcon, StyleIcon, inOrder, forStyle, stylesOf, shortOp } from "./OpTowers";
 import { FlowTabs, TABS } from "./Flow";
 import { setFlow, useFlow } from "./flowStore";
 import { Split } from "./Split";
-import { MotionBox } from "./MotionBox";
+import { OpPanel } from "./OpPanel";
 import { useWidth, useRoom } from "./StdTime";
 import { useGarments, garmentOf, isOpen, addOp, dropOp, moveOp, stepOp, useVersionIn as putVersion, canUndo, undo, confirmGarment, editGarment, cancelEdit, newStyle, ownStyles, lineOpsOf, minutes, recOf, isMainIn, styleFor } from "./garmentStore";
 
@@ -98,5 +98,5 @@ export const GarmentBuild = ({ styles, taken }) => {
       beside ? h(Split, { id: "garment", width, def: Math.round(Math.max(360, Math.min(560, width * 0.32))), minL: 790, minR: 340, left: towers, right: garment }) : h("div", { className: "grid gap-3" }, towers(width), garment()),
       h("p", { className: "mt-2 text-[11px] text-gray-500" }, "Training demo — TEST FACTORY CO LTD; garments are kept in this browser only.")),
     box && box.kind === "new" && h(NewStyle, { styles: all, onClose: () => setBox(null), onSave: (m, from) => { newStyle(m, from); setFlow({ style: m.fsn, open: true }); go({ style: null }); setBox(null); toast("Style " + m.fsn + " created"); } }),
-    box && box.kind === "motions" && (() => { const it = g.list.find((y) => y.code === box.code); return h(MotionBox, { key: box.code, code: box.code, r: box.r, use: it ? { fsn: s.fsn, v: it.v, locked: !open, onUse: (v) => putVersion(s, it.code, v) } : null, onClose: () => setBox(null), toast }); })());
+    box && box.kind === "motions" && (() => { const it = g.list.find((y) => y.code === box.code); const wide = Math.min(1180, width); return h(Modal, { open: true, onClose: () => setBox(null), title: "Motion codes and versions", width: 1180 }, h("div", { className: "-m-4 overflow-hidden rounded-b-xl" }, h(OpPanel, { key: box.code, r: box.r, w: wide, height: beside ? Math.max(480, Math.min(720, window.innerHeight - 90)) : undefined, use: { fsn: s.fsn, v: it ? it.v : mainOf(box.r), locked: !open || !it, away: !it, onUse: (v) => it && putVersion(s, it.code, v) } }))); })());
 };

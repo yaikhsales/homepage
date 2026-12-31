@@ -4,6 +4,22 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+Two-hand motions|ចលនាដៃទាំងពីរ|双手动作|Động tác hai tay|Galaw ng dalawang kamay|Gerakan dua tangan
+No hands found in this video. Sample.|រកមិនឃើញដៃក្នុងវីដេអូនេះទេ។ គំរូ។|此视频未找到手部。示例。|Không thấy tay trong video này. Mẫu.|Walang nakitang kamay sa video. Halimbawa.|Tiada tangan dijumpai dalam video ini. Contoh.
+From the codes below|ពីកូដចលនា|来自动作代码|Từ mã động tác|Mula sa mga code ng galaw|Daripada kod gerakan
+No video analysed yet|មិនទាន់មានវីដេអូវិភាគ|尚无已分析视频|Chưa có video phân tích|Wala pang nasuring video|Belum ada video dianalisis
+Open AI Motion|បើក AI ចលនា|打开 AI 动作|Mở AI Động tác|Buksan ang AI Motion|Buka AI Gerakan
+No time yet. Add motions, or take a time study.|មិនទាន់មានពេលវេលា។ បន្ថែមចលនា ឬវាស់ពេលវេលា។|尚无时间。请添加动作或进行测时。|Chưa có thời gian. Thêm động tác hoặc bấm giờ.|Wala pang oras. Magdagdag ng galaw o mag-time study.|Belum ada masa. Tambah gerakan atau buat kajian masa.
+No timing yet|មិនទាន់វាស់ពេល|尚未测时|Chưa đo giờ|Wala pang oras|Belum diukur
+Reason, if you like|មូលហេតុ បើចង់|原因（可不填）|Lý do, nếu muốn|Dahilan, kung gusto mo|Sebab, jika mahu
+Use these times|ប្រើពេលវេលាទាំងនេះ|使用这些时间|Dùng các thời gian này|Gamitin ang mga oras na ito|Guna masa ini
+Saved automatically|រក្សាទុកដោយស្វ័យប្រវត្តិ|自动保存|Tự động lưu|Awtomatikong naka-save|Disimpan automatik
+Editing as|កែសម្រួលដោយ|编辑人|Đang sửa với tên|Nag-e-edit bilang|Menyunting sebagai
+Time study|វាស់ពេលវេលា|测时|Bấm giờ|Time study|Kajian masa
+per hour|ក្នុងមួយម៉ោង|每小时|mỗi giờ|bawat oras|sejam
+Version #|កំណែ #|版本 #|Phiên bản #|Bersyon #|Versi #
+Add the operation to the garment to change it.|បន្ថែមប្រតិបត្តិការទៅក្នុងសម្លៀកបំពាក់ ដើម្បីកែវា។|请先将工序加入该服装再修改。|Thêm công đoạn vào sản phẩm để sửa.|Idagdag ang operasyon sa damit para mabago ito.|Tambah operasi ke pakaian untuk mengubahnya.
+Training demo — TEST FACTORY CO LTD; changes are kept in this browser; added and deleted operations only until you leave the page.|គំរូបណ្តុះបណ្តាល — TEST FACTORY CO LTD; ការកែប្រែរក្សាទុកក្នុងកម្មវិធីរុករកនេះ; ប្រតិបត្តិការដែលបន្ថែម ឬលុប នៅរហូតដល់អ្នកចាកចេញពីទំព័រ។|培训演示 — TEST FACTORY CO LTD；更改保存在此浏览器中；新增和删除的工序仅保留到离开页面。|Bản demo đào tạo — TEST FACTORY CO LTD; thay đổi được lưu trong trình duyệt này; công đoạn thêm và xóa chỉ giữ đến khi rời trang.|Training demo — TEST FACTORY CO LTD; naka-save ang mga pagbabago sa browser na ito; ang idinagdag at binurang operasyon ay hanggang umalis ka lang sa pahina.|Demo latihan — TEST FACTORY CO LTD; perubahan disimpan dalam pelayar ini; operasi yang ditambah dan dipadam hanya sehingga anda meninggalkan halaman.
 Export|នាំចេញ|导出|Xuất|I-export|Eksport
 Pick panel with one hand|យកបំណែកដោយដៃម្ខាង|单手取裁片|Lấy chi tiết bằng một tay|Kunin ang piyesa gamit ang isang kamay|Ambil panel dengan sebelah tangan
 Pick panel with both hands|យកបំណែកដោយដៃទាំងពីរ|双手取裁片|Lấy chi tiết bằng hai tay|Kunin ang piyesa gamit ang dalawang kamay|Ambil panel dengan dua tangan

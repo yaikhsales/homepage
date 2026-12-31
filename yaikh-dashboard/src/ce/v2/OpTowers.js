@@ -1,8 +1,7 @@
 // CE v2 · Operation Library as towers that turn like the picker of an iPhone (Gamini, 2026-12-30): department → category →
-// style → operation, each operation named in Khmer, English and Chinese, and one picture of its time beside them: the IE standard,
-// the AI analysis and the difference. Every number comes from the operation's own record (opStore).
+// style → operation, each operation named in Khmer, English and Chinese. The operation itself is shown by OpPanel.js. Every number comes from the operation's own record (opStore).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Warehouse, Scissors, Flower2, Stamp, Spool, WashingMachine, Sparkles, Package, BadgeCheck, LayoutGrid, Play, Zap, Timer, Pencil, Trash2, Film, Factory, Truck, Ruler, Wrench, Layers, Shirt, Recycle, Droplets, Puzzle, Plus, Check } from "lucide-react";
+import { Warehouse, Scissors, Flower2, Stamp, Spool, WashingMachine, Sparkles, Package, BadgeCheck, LayoutGrid, Factory, Truck, Ruler, Wrench, Layers, Shirt, Recycle, Droplets, Plus, Check } from "lucide-react";
 import { h, fmt } from "./kit";
 import { DEPTS, STYLES, catsOf, lookOf, shapeOf } from "./setup";
 
@@ -32,7 +31,7 @@ export const StyleIcon = ({ g, shape, size = 30, color = "#334155" }) => h("svg"
 // ---- the turning tower -----------------------------------------------------------------------------------------
 /** items: [{ k, ... }]; the item under the blue band is the chosen one: in the middle of a short tower, near the top of a tall one, so
  *  the space is filled with the next choices. When every choice fits in the tower they all stay in sight and the band turns instead. Turn it with a finger, the wheel, a drag or the arrow keys. */
-export const Tower = ({ name, title, items, value, onChange, itemH, height, render, empty, tight, slim }) => {
+export const Tower = ({ small, name, title, items, value, onChange, itemH, height, render, empty, tight, slim }) => {
   const box = useRef(null), timer = useRef(0), raf = useRef(0), held = useRef(false), drag = useRef(null), slid = useRef(false), was = useRef("");
   const at = Math.max(0, items.findIndex((x) => x.k === value)), tall = height > 320, fits = tall && items.length * itemH <= height, pad = fits ? 0 : tall ? itemH * 2 : (height - itemH) / 2, keys = items.map((x) => x.k).join("|");
   const now = useRef(); now.current = { items, value, onChange };
@@ -53,7 +52,7 @@ export const Tower = ({ name, title, items, value, onChange, itemH, height, rend
   const spin = useRef({ sum: 0, t: 0 });
   const wheel = (e) => { const w = spin.current, t = Date.now(); if (t - w.t > 300) w.sum = 0; w.sum += e.deltaY; if (Math.abs(w.sum) < 40 || t - w.t < 70) { if (!w.t) w.t = t; return; } const x = items[at + Math.sign(w.sum)]; w.sum = 0; w.t = t; if (x) onChange(x.k); };
   return h("section", { "data-tower": name, className: "flex min-w-0 flex-col rounded-2xl border border-gray-200 bg-white shadow-sm" },
-    h("div", { className: "flex items-baseline justify-between gap-1 pt-3 pb-1 " + (tight ? "px-2.5" : "px-4") }, h("h3", { className: (tight ? "text-[12px]" : "text-[13px]") + " font-bold text-gray-900" }, title), !tight && h("span", { "data-no-i18n": true, className: "text-[11.5px] tabular-nums text-gray-400" }, items.length ? at + 1 + " / " + items.length : "0")),
+    h("div", { className: "flex items-baseline justify-between gap-1 pt-3 pb-1 " + (tight ? "px-2.5" : "px-4") }, h("h3", { className: (tight ? "text-[12px]" : "text-[13px]") + " font-bold text-gray-900" }, title), !tight && !small && h("span", { "data-no-i18n": true, className: "text-[11.5px] tabular-nums text-gray-400" }, items.length ? at + 1 + " / " + items.length : "0")),
     h("div", { className: "relative overflow-hidden rounded-b-2xl", style: { height } },
       items.length > 0 && h("div", { "aria-hidden": true, className: "pointer-events-none absolute rounded-xl " + (tight ? "inset-x-1" : "inset-x-2") + " bg-blue-50 ring-1 ring-blue-200", style: { top: fits ? at * itemH : pad, height: itemH, transition: calm() || !fits ? "none" : "top .22s ease-out" } }),
       items.length ? h("div", { ref: box, role: "listbox", tabIndex: 0, "aria-label": title, "aria-activedescendant": "tw-" + name + "-" + at, onKeyDown: key, onWheel: fits ? wheel : undefined, onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up, onTouchStart: hold(true), onTouchEnd: hold(false), onTouchCancel: hold(false),
@@ -107,7 +106,7 @@ export const stylesOf = (rows) => [...STYLES, ...new Set(rows.map((r) => r.garme
 const Put = ({ r, pick }) => { const on = pick.has(r.code), label = on ? "Already in the garment, click to take it out" : "Add to the garment";
   return h("button", { type: "button", "data-put": r.code, "aria-label": label, title: label, "aria-pressed": on, disabled: pick.locked, onClick: (e) => { e.stopPropagation(); if (on) pick.take(r.code); else pick.add(r); }, onDoubleClick: (e) => e.stopPropagation(), className: "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors disabled:opacity-40 " + (on ? "border-emerald-600 bg-emerald-600 text-white" : "border-gray-300 bg-white text-blue-700 enabled:hover:border-blue-600 enabled:hover:bg-blue-600 enabled:hover:text-white") }, h(on ? Check : Plus, { size: 16 })); };
 
-export const Towers = ({ pick, rows, cats, styles, dept, setDept, cat, setCat, style, setStyle, op, setOp, size, height, roomy }) => {
+export const Towers = ({ pick, rows, cats, styles, dept, setDept, cat, setCat, style, setStyle, op, setOp, size, height, roomy, compact }) => {
   const is = (d, c, g) => (r) => (!d || r.dept === d) && (!c || r.cat === c) && forStyle(r, g);
   const depts = useMemo(() => ["", ...DEPTS].map((d) => ({ k: d, n: rows.filter(is(d, "", style)).length })), [rows, style]);
   const kinds = useMemo(() => ["", ...cats].map((c) => ({ k: c, n: rows.filter(is(dept, c, style)).length })), [rows, cats, dept, style]);
@@ -116,51 +115,13 @@ export const Towers = ({ pick, rows, cats, styles, dept, setDept, cat, setCat, s
   const full = size === "full", phone = size === "phone", H = full ? height : 208;
   // on a phone the picture stands above the word, so three towers fit side by side
   const item = (x, on, pic, word) => h("div", { className: "flex w-full min-w-0 items-center " + (phone ? "flex-col justify-center gap-0.5 text-center" : roomy ? "gap-2.5" : "gap-2") + (x.n ? "" : " opacity-50") }, pic,
-    h("span", { className: "min-w-0 leading-tight " + (phone ? "text-[11.5px] " : roomy ? "text-[14px] " : "text-[13px] ") + (on ? "font-bold text-gray-900" : "font-medium text-gray-700") }, word), !phone && h(Count, { n: x.n, slim: !roomy }));
+    h("span", { className: "min-w-0 leading-tight " + (phone ? "text-[11.5px] " : roomy ? "text-[14px] " : "text-[13px] ") + (on ? "font-bold text-gray-900" : "font-medium text-gray-700") }, word), !phone && !compact && h(Count, { n: x.n, slim: !roomy }));
   // the three choices keep the width their words need; the operations take all the rest
-  const four = (roomy ? "212px 196px 156px" : "170px 142px 138px") + " minmax(0,1fr)";
-  return h("div", { className: "grid " + (phone ? "gap-2" : "gap-3"), style: { gridTemplateColumns: full ? four : "repeat(3, minmax(0,1fr))" } },
+  const four = (compact ? "138px 118px 104px" : roomy ? "212px 196px 156px" : "170px 142px 138px") + " minmax(0,1fr)";
+  return h("div", { className: "grid " + (phone || compact ? "gap-2" : "gap-3"), style: { gridTemplateColumns: full ? four : "repeat(3, minmax(0,1fr))" } },
     h("style", null, ".yai-tower::-webkit-scrollbar{display:none}"),
-    h(Tower, { slim: full && !roomy, name: "dept", title: "Department", tight: phone, items: depts, value: dept, onChange: setDept, itemH: 52, height: H, render: (x, on) => item(x, on, h(DeptIcon, { d: x.k, size: phone ? 24 : roomy ? 34 : 28 }), x.k || "All departments") }),
-    h(Tower, { slim: full && !roomy, name: "cat", title: "Category", tight: phone, items: kinds, value: cat, onChange: setCat, itemH: 52, height: H, render: (x, on) => item(x, on, phone ? null : h("span", { "aria-hidden": true, className: "h-2.5 w-2.5 shrink-0 rounded-full", style: { background: faceOf(dept)[2], opacity: on ? 1 : 0.45 } }), x.k || "All Categories") }),
-    h(Tower, { slim: full && !roomy, name: "style", title: "Style", tight: phone, items: gs, value: style, onChange: setStyle, itemH: 52, height: H, render: (x, on) => item(x, on, h(StyleIcon, { g: x.k, size: phone ? 24 : roomy ? 30 : 24, color: on ? "#1d4ed8" : "#475569" }), x.k || "All styles") }),
-    h("div", { className: "min-w-0", style: full ? undefined : { gridColumn: "1 / -1" } }, h(OpList, { items: ops, value: op, onChange: setOp, line: !phone && !pick, pick, tight: phone, height, empty: "No operation here. Try another category, style or search word." })));
-};
-
-// ---- one operation, its time as a picture ------------------------------------------------------------------------
-const Ring = ({ pct, px = 136 }) => { const R = 52, C = 2 * Math.PI * R, c = pct == null ? "#cbd5e1" : pct >= 95 ? "#059669" : pct >= 85 ? "#d97706" : "#dc2626";
-  return h("div", { className: "relative shrink-0", style: { width: px, height: px } }, h("svg", { viewBox: "0 0 128 128", className: "h-full w-full -rotate-90", "aria-hidden": true }, h("circle", { cx: 64, cy: 64, r: R, fill: "none", stroke: "#eef2f7", strokeWidth: 12 }), pct != null && h("circle", { cx: 64, cy: 64, r: R, fill: "none", stroke: c, strokeWidth: 12, strokeLinecap: "round", strokeDasharray: C, strokeDashoffset: C * (1 - Math.min(1, pct / 100)), style: { transition: calm() ? "none" : "stroke-dashoffset .5s ease-out, stroke .3s" } })),
-    h("div", { className: "absolute inset-0 flex flex-col items-center justify-center" }, h("span", { "data-no-i18n": true, className: (px < 120 ? "text-[21px]" : "text-[27px]") + " font-extrabold tabular-nums leading-none text-gray-900" }, pct == null ? "–" : pct + "%"), h("span", { className: "mt-1 text-[11.5px] text-gray-500" }, "Efficiency"))); };
-const Bar = ({ label, sub, min, max, tone, light, parts, none }) => h("div", null,
-  h("div", { className: "flex flex-wrap items-baseline gap-x-2" }, h("span", { className: "text-[12.5px] font-bold", style: { color: tone } }, label), h("span", { className: "text-[11.5px] text-gray-500" }, sub),
-    min ? h("span", { "data-no-i18n": true, className: "ml-auto text-[20px] font-extrabold tabular-nums leading-none text-gray-900" }, fmt(min * 60, 1), h("span", { className: "ml-0.5 text-[12px] font-semibold text-gray-500" }, "s")) : null),
-  h("div", { className: "mt-1.5 h-5 overflow-hidden rounded-full", style: { background: light } }, min ? h("div", { className: "flex h-full overflow-hidden rounded-full", style: { width: (min / max) * 100 + "%", background: tone, transition: calm() ? "none" : "width .5s ease-out" } }, parts ? h("span", { className: "ml-auto h-full", style: { width: parts + "%", background: "repeating-linear-gradient(135deg, rgba(255,255,255,.5) 0 3px, transparent 3px 7px)" } }) : null) : null),
-  h("div", { className: "mt-1 flex flex-wrap gap-x-4 text-[11.5px] text-gray-500" }, min ? [h("span", { key: "m", "data-no-i18n": true, className: "tabular-nums" }, fmt(min, 4) + " min"), h("span", { key: "p" }, h("b", { "data-no-i18n": true, className: "tabular-nums text-gray-800" }, Math.round(60 / min)), " ", h("span", null, "pieces per hour"))] : h("span", null, none)));
-const Fact = ({ l, children }) => h("div", { className: "min-w-0" }, h("dt", { className: "text-[11px] text-gray-500" }, l), h("dd", { className: "truncate text-[13px] font-semibold text-gray-900" }, children));
-
-export const OpCard = ({ r, height, slim, clip, extra, onMotions, onAi, onStudy, onEdit, onDelete, onTick, onVideos }) => {
-  const both = r.smv && r.std, diff = both ? (r.smv - r.std) * 60 : null, off = both ? ((r.smv - r.std) / r.std) * 100 : null, top = Math.max(r.smv || 0, r.std || 0) * 1.08 || 1;
-  const verdict = off == null ? null : Math.abs(off) <= 5 ? ["on standard", "bg-emerald-50 text-emerald-800"] : off > 0 ? ["slower than standard", off > 15 ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-800"] : ["faster than standard", "bg-sky-50 text-sky-800"];
-  const act = (I, label, on, cls) => h("button", { type: "button", onClick: on, className: "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[12.5px] font-semibold " + cls }, h(I, { size: 15 }), h("span", null, label));
-  const hatch = { background: "repeating-linear-gradient(135deg, rgba(255,255,255,.5) 0 3px, transparent 3px 7px), #059669" };
-  const quiet = "border border-gray-200 bg-white text-gray-700 hover:bg-gray-50";
-  const film = clip && h("button", { type: "button", onClick: onAi, "aria-label": "AI Study", className: "group relative h-[92px] w-[150px] shrink-0 overflow-hidden rounded-xl bg-black" }, h("img", { src: clip, alt: "", className: "h-full w-full object-cover opacity-90 group-hover:opacity-100" }), h("span", { className: "absolute inset-0 m-auto flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-violet-700" }, h(Play, { size: 18, fill: "currentColor" })));
-  return h("section", { "data-op-card": r.code, className: "flex min-w-0 flex-col rounded-2xl border border-gray-200 bg-white shadow-sm", style: height ? { height } : undefined },
-    h("div", { className: "flex min-h-0 flex-1 flex-col " + (height ? "overflow-y-auto" : "") },
-    h("div", { className: "flex flex-wrap items-start gap-3 p-4 pb-3" }, h(DeptIcon, { d: r.dept, size: slim ? 40 : 54 }),
-      h("div", { className: "min-w-0 flex-1 basis-[200px]" }, h("span", { "data-no-i18n": true, className: "font-mono text-[12px] font-bold text-blue-700" }, r.code), h(Names, { r, big: true })),
-      !slim && film),
-    h("dl", { className: "mx-4 grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-xl bg-slate-50 p-3 " + (slim ? "" : "sm:grid-cols-3") },
-      h(Fact, { l: "Department" }, r.dept), h(Fact, { l: "Category" }, r.cat), h(Fact, { l: "Style" }, h("span", { className: "inline-flex items-center gap-1" }, h(StyleIcon, { g: r.garment, size: 18 }), h("span", null, r.garment || "All styles"))),
-      h(Fact, { l: "Machine" }, h("span", { title: r.machine }, r.machine || "–")), h(Fact, { l: "Times on one garment" }, h("span", { "data-no-i18n": true }, r.freq)), h(Fact, { l: "Last timed" }, h("span", { "data-no-i18n": true }, r.date || "–"))),
-    extra,
-    h("div", { className: "flex flex-1 flex-wrap items-center gap-x-6 gap-y-4 p-4 " + (slim ? "content-start" : "") }, h(Ring, { px: slim ? 104 : 136, pct: both ? Math.round((r.std / r.smv) * 100) : null }), slim && film,
-      h("div", { className: "min-w-0 flex-1 basis-[260px] space-y-3.5" },
-        h(Bar, { label: "IE standard", sub: "time given by IE", min: r.std, max: top, tone: "#7c3aed", light: "#f5f3ff", none: "not set" }),
-        h(Bar, { label: r.ai || !r.smv ? "AI analysis" : "Hand timing", sub: r.ai || !r.smv ? "time measured from the video" : "time taken with the stopwatch", min: r.smv, max: top, tone: "#059669", light: "#ecfdf5", parts: r.obs && r.allow ? (r.allow / (100 + r.allow)) * 100 : 0, none: "Waiting for the first AI study" }),
-        verdict && h("div", { className: "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-3 py-2 text-[12.5px] " + verdict[1] }, h("b", { "data-no-i18n": true, className: "text-[15px] tabular-nums" }, (diff > 0 ? "+" : "") + fmt(diff, 1) + " s"), h("span", null, "per piece"), h("b", { "data-no-i18n": true, className: "tabular-nums" }, (off > 0 ? "+" : "") + fmt(off, 1) + "%"), h("span", { className: "font-semibold" }, verdict[0])),
-        r.smv ? h("div", { className: "flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-gray-600" }, [["Pieces timed", r.cycles], ["Observed time", r.obs ? fmt(r.obs * 60, 1) + " s" : "–"], ["Allowance", (r.allow || 0) + "%"]].map(([l, v]) => h("span", { key: l }, l === "Allowance" && h("span", { "aria-hidden": true, className: "mr-1 inline-block h-2.5 w-4 rounded-sm align-middle", style: hatch }), h("span", null, l), " ", h("b", { "data-no-i18n": true, className: "tabular-nums text-gray-900" }, v)))) : null))),
-    h("div", { className: "flex flex-wrap items-center gap-2 border-t border-gray-100 px-4 py-3" },
-      r.hand ? act(Timer, "Time study", onStudy, "bg-violet-600 text-white hover:bg-violet-700") : act(Zap, "AI Study", onAi, "bg-violet-600 text-white hover:bg-violet-700"), onMotions && act(Puzzle, "Motion codes", onMotions, quiet), act(Pencil, "Edit", onEdit, quiet), act(Trash2, "Delete", onDelete, "text-red-600 hover:bg-red-50"),
-      r.videos > 0 && h("span", { className: "ml-auto flex items-center gap-3" }, h("button", { type: "button", onClick: onVideos, className: "inline-flex items-center gap-1 text-[12px] font-semibold text-blue-700 hover:underline" }, h(Film, { size: 14 }), h("span", { "data-no-i18n": true }, r.videos), h("span", null, r.videos > 1 ? "videos" : "video")), h("label", { className: "inline-flex cursor-pointer items-center gap-1.5 text-[12px] text-gray-700" }, h("input", { type: "checkbox", checked: !!r.sel, onChange: onTick }), h("span", null, "Pick for video analysis")))));
+    h(Tower, { small: compact, slim: full && !roomy, name: "dept", title: "Department", tight: phone, items: depts, value: dept, onChange: setDept, itemH: 52, height: H, render: (x, on) => item(x, on, h(DeptIcon, { d: x.k, size: phone ? 24 : roomy ? 34 : 28 }), x.k || "All departments") }),
+    h(Tower, { small: compact, slim: full && !roomy, name: "cat", title: "Category", tight: phone, items: kinds, value: cat, onChange: setCat, itemH: 52, height: H, render: (x, on) => item(x, on, phone ? null : h("span", { "aria-hidden": true, className: "h-2.5 w-2.5 shrink-0 rounded-full", style: { background: faceOf(dept)[2], opacity: on ? 1 : 0.45 } }), x.k || "All Categories") }),
+    h(Tower, { small: compact, slim: full && !roomy, name: "style", title: "Style", tight: phone, items: gs, value: style, onChange: setStyle, itemH: 52, height: H, render: (x, on) => item(x, on, h(StyleIcon, { g: x.k, size: phone ? 24 : roomy ? 30 : 24, color: on ? "#1d4ed8" : "#475569" }), x.k || "All styles") }),
+    h("div", { className: "min-w-0", style: full ? undefined : { gridColumn: "1 / -1" } }, h(OpList, { items: ops, value: op, onChange: setOp, line: !phone && !pick && !compact, pick, tight: phone, height, empty: "No operation here. Try another category, style or search word." })));
 };
