@@ -111,7 +111,7 @@ const val = (c, r, i) => { const v = c.xl ? c.xl(r, i) : r[c.key]; return v == n
 const outCols = (cols) => cols.filter((c) => c.label && !c.noOut);
 export const toExcel = async (name, cols, rows, lang) => {
   const X = await import("xlsx"); const cs = outCols(cols);
-  const ws = X.utils.aoa_to_sheet([cs.map((c) => ceTranslate(lang, c.label)), ...rows.map((r, i) => cs.map((c) => { const v = val(c, r, i); return typeof v === "string" && !c.raw ? ceTranslate(lang, v) : v; }))]);
+  const ws = X.utils.aoa_to_sheet([cs.map((c) => ceTranslate(lang, c.label)), ...rows.map((r, i) => (r.group ? [ceTranslate(lang, r.group) + (r.note ? " · " + r.note : "")] : cs.map((c) => { const v = val(c, r, i); return typeof v === "string" && !c.raw ? ceTranslate(lang, v) : v; })))]);
   ws["!cols"] = cs.map((c) => ({ wch: c.left ? 34 : 16 }));
   const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, "Sheet1"); X.writeFile(wb, name + ".xlsx");
 };
@@ -119,7 +119,7 @@ const paper = (title, sub, cols, rows, lang, foot) => {
   const cs = outCols(cols), t = (v) => ceTranslate(lang, String(v)); const td = "border:1px solid #cbd5e1;padding:3px 6px 6px;text-align:";
   return `<div style="font-size:17px;font-weight:800">${esc(FACTORY)} — ${esc(t(title))}</div><div style="margin:3px 0 9px;font-size:11px;color:#475569">${esc(sub ? sub + " · " : "")}${esc(today())}</div>
 <table style="width:100%;border-collapse:collapse;font-size:10.5px"><thead><tr>${cs.map((c) => `<th style="${td}${c.left ? "left" : "center"};background:#f1f5f9">${esc(t(c.label))}</th>`).join("")}</tr></thead>
-<tbody>${rows.map((r, i) => `<tr>${cs.map((c) => { const v = val(c, r, i); return `<td style="${td}${c.left ? "left" : "center"}">${esc(typeof v === "string" && !c.raw ? t(v) : v)}</td>`; }).join("")}</tr>`).join("")}
+<tbody>${rows.map((r, i) => (r.group ? `<tr><td colspan="${cs.length}" style="${td}left;background:#e2e8f0;font-weight:700;break-after:avoid">${esc(t(r.group))}${r.note ? " · " + esc(r.note) : ""}</td></tr>` : `<tr>${cs.map((c) => { const v = val(c, r, i); return `<td style="${td}${c.left ? "left" : "center"}">${esc(typeof v === "string" && !c.raw ? t(v) : v)}</td>`; }).join("")}</tr>`)).join("")}
 ${foot ? `<tr>${cs.map((c) => `<td style="${td}${c.left ? "left" : "center"};background:#f8fafc;font-weight:700">${esc(foot[c.key] ? t(foot[c.key]) : "")}</td>`).join("")}</tr>` : ""}</tbody></table>`;
 };
 const PFONT = "'Khmer OS Battambang', Inter, 'Microsoft YaHei', 'PingFang SC', sans-serif";

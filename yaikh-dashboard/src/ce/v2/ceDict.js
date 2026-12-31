@@ -4,6 +4,39 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+Attachment|គ្រឿងបន្ថែម|附件|Phụ kiện gá|Attachment|Alat tambahan
+Needle|ម្ជុល|机针|Kim|Karayom|Jarum
+Skill grade|កម្រិតជំនាញ|技能等级|Bậc tay nghề|Antas ng kasanayan|Gred kemahiran
+SAM|SAM|SAM|SAM|SAM|SAM
+SAM (s)|SAM (វិ.)|SAM（秒）|SAM (giây)|SAM (s)|SAM (s)
+Khmer|ខ្មែរ|高棉文|Tiếng Khmer|Khmer|Khmer
+English|អង់គ្លេស|英文|Tiếng Anh|Ingles|Inggeris
+Chinese|ចិន|中文|Tiếng Trung|Intsik|Cina
+Standard foot|ជើងទម្រធម្មតា|标准压脚|Chân vịt thường|Karaniwang paa|Tapak biasa
+Hemming folder|ឧបករណ៍បត់ជាយ|卷边筒|Cữ cuốn lai|Panupi ng laylayan|Pelipat kelim
+Rib guide|ឧបករណ៍នាំកន្ដោប|罗纹导架|Cữ dẫn bo|Gabay ng rib|Pemandu rib
+Binder|ឧបករណ៍រុំគែម|包边筒|Cữ viền|Binder|Pembalut tepi
+Tape feeder|ឧបករណ៍នាំខ្សែអាត់|送带器|Bộ dẫn dây|Tagapagpakain ng tape|Penyuap pita
+Edge guide|ឧបករណ៍នាំគែម|边缘导架|Cữ mép|Gabay ng gilid|Pemandu tepi
+Seam guide|ឧបករណ៍នាំថ្នេរ|缝份导架|Cữ đường may|Gabay ng tahi|Pemandu jahitan
+Placket folder|ឧបករណ៍បត់ផ្ទាំងឡេវ|门襟折边筒|Cữ gấp nẹp|Panupi ng placket|Pelipat plaket
+Compensating foot|ជើងទម្រខ្ពស់ទាប|高低压脚|Chân vịt cao thấp|Compensating foot|Tapak pampas
+Elastic feeder|ឧបករណ៍នាំកៅស៊ូ|橡筋送料器|Bộ dẫn thun|Tagapagpakain ng garter|Penyuap getah
+Zipper foot|ជើងទម្ររូត|拉链压脚|Chân vịt dây kéo|Paa para sa zipper|Tapak zip
+Label guide|ឧបករណ៍នាំស្លាក|唛头定位器|Cữ nhãn|Gabay ng label|Pemandu label
+Bartack clamp|ដង្កៀបដេរកិប|打枣压脚|Kẹp đính bọ|Pang-ipit ng bartack|Pengapit bartack
+Button hole clamp|ដង្កៀបរន្ធឡេវ|锁眼压脚|Kẹp thùa khuy|Pang-ipit ng uhales|Pengapit lubang butang
+Button clamp|ដង្កៀបឡេវ|钉扣夹|Kẹp nút|Pang-ipit ng butones|Pengapit butang
+Embroidery hoop|ក្របប៉ាក់|绣花绷架|Khung thêu|Hoop ng burda|Gelung sulaman
+Full width|ពេញអេក្រង់|全宽|Toàn chiều rộng|Buong lapad|Lebar penuh
+Show the library|បង្ហាញបណ្ណាល័យ|显示工序库|Hiện thư viện|Ipakita ang library|Tunjuk pustaka
+Confirm to machine layout|បញ្ជាក់ទៅប្លង់ម៉ាស៊ីន|确认并发到机器排位|Xác nhận sang sơ đồ máy|Kumpirmahin sa layout ng makina|Sahkan ke susun atur mesin
+Send to machine layout|ផ្ញើទៅប្លង់ម៉ាស៊ីន|发到机器排位|Gửi sang sơ đồ máy|Ipadala sa layout ng makina|Hantar ke susun atur mesin
+People on the line|មនុស្សលើខ្សែ|产线人数|Số người trên chuyền|Mga tao sa linya|Orang di barisan
+Only the operations of the sewing line go to the layout.|មានតែប្រតិបត្តិការខ្សែដេរទេ ដែលទៅប្លង់។|只有缝制线的工序会进入排位。|Chỉ công đoạn của chuyền may được đưa vào sơ đồ.|Ang mga operasyon lang ng linya ng tahi ang mapupunta sa layout.|Hanya operasi barisan jahitan masuk ke susun atur.
+All departments|គ្រប់ផ្នែក|所有部门|Tất cả bộ phận|Lahat ng departamento|Semua jabatan
+Operation sheet|តារាងប្រតិបត្តិការ|工序表|Bảng công đoạn|Talaan ng operasyon|Helaian operasi
+Plan from Garment Analysis|ផែនការពីការវិភាគសម្លៀកបំពាក់|来自成衣分析的方案|Kế hoạch từ Phân tích sản phẩm|Plano mula sa Garment Analysis|Pelan daripada Analisis Pakaian
 Two-hand motions|ចលនាដៃទាំងពីរ|双手动作|Động tác hai tay|Galaw ng dalawang kamay|Gerakan dua tangan
 No hands found in this video. Sample.|រកមិនឃើញដៃក្នុងវីដេអូនេះទេ។ គំរូ។|此视频未找到手部。示例。|Không thấy tay trong video này. Mẫu.|Walang nakitang kamay sa video. Halimbawa.|Tiada tangan dijumpai dalam video ini. Contoh.
 From the codes below|ពីកូដចលនា|来自动作代码|Từ mã động tác|Mula sa mga code ng galaw|Daripada kod gerakan

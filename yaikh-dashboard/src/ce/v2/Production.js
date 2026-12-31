@@ -18,6 +18,7 @@ import { SampleFlow, StageSteps, TargetLine, FlowTabs, TABS, flowSummary, lineFa
 import { flowNow, useFlow } from "./flowStore";
 import { garments, lineOpsOf, minutes as listMinutes } from "./garmentStore";
 import { samSummary, released, quoted, at as stageAt } from "./samStore";
+import { attachOf, needleOf } from "./opSpec";
 import { put as putLayout, get as getLayout, lineFromPlan, sendPlan } from "./machineStore";
 
 const CE = "/dashboard/ce";
@@ -59,7 +60,7 @@ const getStore = () => { if (!STORE) { const styles = seedStyles(); STORE = { st
   Object.values(garments()).filter((g) => g.ok && g.meta && listMinutes(g.ok)).forEach((g) => { STORE = withGarment(STORE, g.meta, g); }); } return STORE; };
 /** A garment confirmed in Garment Analysis becomes the approved operation version of its style; a new style joins the list. */
 const withGarment = (x, meta, g) => { const has = x.styles.find((s) => s.fsn === meta.fsn), base = has || { buyer: BUYERS[0], bsn: meta.fsn, colors: 1, fabric: "Knit", comp: "", weight: "", sizes: "", factor: 10, inv: nextInv(x.styles), created: g.date, ...meta, id: meta.fsn, versions: [] };
-  const ops = lineOpsOf(g.ok).map(({ it, r }, i) => ({ seq: i + 1, code: it.code, op: r.op, part: r.part || "", machine: r.machine || "Manual / Table", mc: r.mc || "MAN", smv: it.smv, section: section(r) })); if (!ops.length) return x;
+  const ops = lineOpsOf(g.ok).map(({ it, r }, i) => ({ seq: i + 1, code: it.code, op: r.op, part: r.part || "", machine: r.machine || "Manual / Table", mc: r.mc || "MAN", smv: it.smv, section: section(r), attach: attachOf(r), needle: needleOf(r) })); if (!ops.length) return x;
   const nv = { v: Math.max(0, ...base.versions.map((v) => v.v)) + 1, by: g.by || IE_TEAM[0], date: g.date, status: "Approved", ops }, s = { ...base, status: "Approved", versions: [...base.versions.map((v) => (v.status === "Approved" ? { ...v, status: "Superseded" } : v)), nv] };
   return { ...x, styles: has ? x.styles.map((y) => (y.fsn === s.fsn ? s : y)) : [s, ...x.styles], breakdowns: [mkBreakdown(s, nv), ...x.breakdowns.filter((b) => b.style !== s.fsn)] }; };
 export const takeGarment = (fsn) => { const g = garments()[fsn]; if (g && g.ok && g.meta) setStore((x) => withGarment(x, g.meta, g)); };
@@ -282,15 +283,16 @@ export const lineTarget = (stations, mins, eff, operators) => {
 };
 
 // "Send to Machine Layout": onto the line that sews this style (opens there unsaved), or onto a new line
-const SendPlan = ({ b, stations, onClose }) => {
-  const navigate = useNavigate();
+export const SendPlan = ({ b, stations: given, onClose }) => {
+  const navigate = useNavigate(), [people, setPeople] = useState(28), stations = given || balance(b.ops, totalSmv(b.ops) / Math.max(1, people)); // from a garment: shared out over the people of the line
   const lines = getLayout().lines.filter((l) => l.sheet), same = lines.filter((l) => l.style === b.style);
-  const plan = { style: b.style, garment: b.garment, bsn: b.bsn, by: b.approvedBy, qty: b.qty, ieSam: samOf(styleOf(getStore(), b), totalSmv(b.ops)).target, ops: b.ops, stations: stations.map((s) => ({ seqs: s.seqs })) };
+  const plan = { from: given ? "" : "Plan from Garment Analysis", style: b.style, garment: b.garment, bsn: b.bsn, by: b.approvedBy, qty: b.qty, ieSam: samOf(styleOf(getStore(), b), totalSmv(b.ops)).target, ops: b.ops, stations: stations.map((s) => ({ seqs: s.seqs })) };
   const open = (id, p) => { sendPlan(id, p); navigate(CE + "/machine-layout/" + id + "/sheet"); };
   const fresh = () => { const id = Math.max(...lines.map((l) => l.id)) + 1; putLayout((x) => ({ ...x, lines: [...x.lines, lineFromPlan(plan, id)] })); open(id, { ...plan, made: true }); };
   const pick = (key, onClick, title, sub) => h("button", { key, onClick, className: "block w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-left hover:border-blue-400 hover:bg-blue-50" }, h("div", { className: "text-[13px] font-bold text-gray-900" }, title), h("div", { className: "text-[12px] text-gray-600" }, sub));
   return h(Modal, { open: true, onClose, title: "Send to Machine Layout", width: 480 },
     h("p", { className: "mb-3 text-[12.5px] text-gray-600" }, h("b", { "data-no-i18n": true }, b.style), " · ", h("span", null, b.garment), " · ", h("span", null, stations.length + " stations")),
+    !given && h("label", { className: "mb-3 flex items-center gap-2 text-[12.5px] font-semibold text-gray-700" }, h("span", null, "People on the line"), h(Input, { type: "number", min: 5, max: 80, value: people, "aria-label": "People on the line", onChange: (e) => setPeople(Math.min(80, Number(e.target.value) || 0)), className: "!w-20" }), h("span", { className: "font-normal text-gray-500" }, "Only the operations of the sewing line go to the layout.")),
     h("div", { className: "space-y-2" }, same.map((l) => pick(l.id, () => open(l.id, plan), [h("span", { key: 1 }, l.name), h("span", { key: 2, "data-no-i18n": true }, " · " + l.sheet.invoice)], "This line has this style. Its machines and workers stay where they fit; nothing changes until you press Save there.")),
       pick("new", fresh, "New line", "Makes a new layout sheet with this plan. Machines and workers are chosen next.")),
     h("div", { className: "mt-4 flex justify-end" }, h(Btn, { onClick: onClose }, "Cancel")));

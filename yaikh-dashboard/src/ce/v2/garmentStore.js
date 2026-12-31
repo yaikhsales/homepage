@@ -22,7 +22,9 @@ export const styleFor = (g) => (STYLES.includes(g) ? g : STYLES.includes(KIN[g])
 /** What the garment keeps of an operation, so it stays readable when the library record is deleted. */
 const keep = (r) => ({ op: r.op, km: r.km, zh: r.zh, dept: r.dept, cat: r.cat, machine: r.machine, mc: r.mc, part: r.part });
 export const itemOf = (r, v) => { const x = versionOf(r, v); return { code: r.code, v: x ? x.v : 1, smv: x ? x.smv : r.smv || r.std || 0, keep: keep(r) }; };
-export const recOf = (it) => opOf(it.code) || { id: it.code, code: it.code, garment: "", ...it.keep };
+export const recOf = (it) => { const r = opOf(it.code) || { id: it.code, code: it.code, garment: "", ...it.keep }; return it.own ? { ...r, ...it.own } : r; };
+/** What only this garment does differently: machine, attachment, needle or skill grade. The library record stays as it is. */
+export const setIn = (style, code, own) => change(style, garmentOf(style).list.map((x) => (x.code === code ? { ...x, own: { ...x.own, ...own } } : x)));
 
 // a first list to start from: the style's sewing operations and the usual work before and after the line
 const USUAL = ["WH-0004", "WH-0008", "CT-0004", "CT-0001", "CT-0002", "CT-0003", "CT-0015", "WS-0001", "WS-0003", "WS-0006", "FN-0001", "FN-0010", "QC-0003", "QC-0004", "QC-0007", "PK-0005", "PK-0006", "PK-0003", "PK-0009"];
@@ -47,7 +49,7 @@ export const dropOp = (style, code) => change(style, garmentOf(style).list.filte
 export const moveOp = (style, code, before) => { if (code === before) return; const { list } = garmentOf(style), it = list.find((x) => x.code === code), rest = list.filter((x) => x.code !== code), to = rest.find((x) => x.code === before); if (!it) return;
   if (to && rank(to) !== rank(it)) return; const j = to ? rest.indexOf(to) : (() => { const k = rest.findIndex((x) => rank(x) > rank(it)); return k < 0 ? rest.length : k; })(); change(style, [...rest.slice(0, j), it, ...rest.slice(j)]); };
 export const stepOp = (style, code, d) => { const { list } = garmentOf(style), i = list.findIndex((x) => x.code === code), j = i + d; if (i < 0 || !list[j] || rank(list[j]) !== rank(list[i])) return; const n = list.slice(); [n[i], n[j]] = [n[j], n[i]]; change(style, n); };
-export const useVersionIn = (style, code, v) => { const g = garmentOf(style), was = g.list.find((x) => x.code === code); save(style, { ...g, list: g.list.map((x) => (x.code === code ? itemOf(recOf(x), v) : x)) }, !!was && was.v !== v); }; // more changes to the same version are one step back
+export const useVersionIn = (style, code, v) => { const g = garmentOf(style), was = g.list.find((x) => x.code === code); save(style, { ...g, list: g.list.map((x) => (x.code === code ? { ...itemOf(recOf(x), v), ...(x.own && { own: x.own }) } : x)) }, !!was && was.v !== v); }; // more changes to the same version are one step back
 export const isMainIn = (it) => { const r = opOf(it.code); return !r || it.v === mainOf(r); };
 
 const brief = (s) => { const { versions, ...m } = s; return m; }; // eslint-disable-line no-unused-vars

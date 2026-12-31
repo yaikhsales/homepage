@@ -5,7 +5,7 @@
 // balance (Line Balancing). Seeded, so every visitor sees the same factory. Made-up names and figures.
 import { useMemo, useState } from "react";
 import { h, Shell, Chip, Card, Btn, Input, Select, Table, Modal, useToast, ST_OPS, rnd, fmt, daysAgo, KM } from "./kit";
-import { ceProd, ceTotalSmv, balance, lineTarget, useProd, takeGarment } from "./Production";
+import { ceProd, ceTotalSmv, balance, lineTarget, useProd, takeGarment, SendPlan } from "./Production";
 import { GarmentBuild } from "./GarmentBuild";
 import { ceMachine, ceWorkerName } from "./Machine";
 import { usePaPageContext } from "../../chatbot/page-context";
@@ -91,7 +91,7 @@ const Lines = ({ series, xs, height = 170, max, min = 0, unit = "" }) => {
 // GARMENT ANALYSIS — SMV by part, section and machine for every style
 // first view: the garment built from the operations of the library; then the ten stages turned into the cost of a piece, and the sewing analysis
 export const GarmentAnalysisV2 = () => { const v = new URLSearchParams(useLocation().search).get("view"); return v === "sewing" ? h(SewingAnalysis) : v === "cost" ? h(CostPage) : h(BuildPage); };
-const BuildPage = () => { useProd(); return h(GarmentBuild, { styles: ceProd().styles, taken: takeGarment }); };
+const BuildPage = () => { useProd(); return h(GarmentBuild, { styles: ceProd().styles, taken: takeGarment, planOf: (fsn) => ceProd().breakdowns.find((b) => b.style === fsn), Send: SendPlan }); };
 const CostPage = () => { const { prod } = world(); useFlow(); usePaPageContext({ page: "Garment Analysis", summary: flowSummary(prod.styles) }); return h(StageCost, { styles: prod.styles }); };
 const SewingAnalysis = () => {
   usePaPageContext({ page: "Garment Analysis" });

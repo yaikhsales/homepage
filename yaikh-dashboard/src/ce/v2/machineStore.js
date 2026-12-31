@@ -19,7 +19,7 @@ export const OP_WORDS = {
   "CT-0001": ["ក្រាលក្រណាត់", "拉布"], "CT-0002": ["កាត់ផ្ទាំង", "裁片"], "CT-0003": ["ដាក់លេខ និងចងបាច់", "编号扎捆"], "QC-0001": ["ចែកពណ៌", "分色差"], "QC-0002": ["ពិនិត្យថ្នេរលើខ្សែ", "线上查骨位"],
   "PK-0001": ["សរសេរលេខកេស", "写箱号"], "PK-0002": ["សម្ងួតមុនវេចខ្ចប់", "包装前抽湿"], "PK-0003": ["ដាក់ចូលកេស", "装箱"],
 };
-const catalogOf = (os) => os.map((o, i) => ({ no: i + 1, code: o.code, en: o.op, km: (OP_WORDS[o.code] || [])[0] || o.op, zh: (OP_WORDS[o.code] || [])[1] || o.op, sam: Math.round(o.smv * 6000) / 100, mc: o.mc }));
+const catalogOf = (os) => os.map((o, i) => ({ no: i + 1, code: o.code, en: o.op, km: (OP_WORDS[o.code] || [])[0] || o.op, zh: (OP_WORDS[o.code] || [])[1] || o.op, sam: Math.round(o.smv * 6000) / 100, mc: o.mc, ...((o.attach || o.needle) && { fit: [o.attach, o.needle].filter(Boolean) }) }));
 // Line 5 · running shorts: n = stations. Operations 19 and 20 share the same two operators (one person, two machines).
 const SHORTS = [
   [10, "SH-0310", "Cut and pair elastic", "កាត់ និងផ្គូកៅស៊ូ", "剪配橡筋", 14.5, "MAN", 1, 1], [11, "SH-0344", "Inseam join ×2", "ភ្ជាប់ក្នុងជើង ×2", "拼合内浪 ×2", 18.4, "OL4", 2],
