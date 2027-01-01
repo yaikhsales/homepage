@@ -1303,6 +1303,184 @@ export const OUR_LESSONS: Record<string, OurLesson> = {
       hint: ["Not yet. AI can repeat unfair ideas. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ AI អាចចម្លងគំនិតមិនយុត្តិធម៌។ សូមព្យាយាមម្តងទៀត។"],
     }],
   },
+  "287818": {
+    about: ["In Part 1, you talked to AI. In Part 2, your own app talks to AI. This lesson is the bridge between the two parts.", "នៅផ្នែកទី ១ អ្នកបាននិយាយជាមួយ AI។ នៅផ្នែកទី ២ កម្មវិធីរបស់អ្នកផ្ទាល់នឹងនិយាយជាមួយ AI។ មេរៀននេះជាស្ពានភ្ជាប់ផ្នែកទាំងពីរ។"],
+    note: [
+      ["If you study computer science or software development, you have probably heard the word API.", "ប្រសិនបើអ្នករៀនវិទ្យាសាស្ត្រកុំព្យូទ័រ ឬការអភិវឌ្ឍកម្មវិធី អ្នកប្រហែលជាធ្លាប់ឮពាក្យ API រួចហើយ។"],
+      ["In the practices of Part 1, many answers were prepared. Some answers came from a free AI, through the API connection of our website. That was good for practice, but it is not yet how you build a professional app.", "ក្នុងលំហាត់នៃផ្នែកទី ១ ចម្លើយជាច្រើនត្រូវបានរៀបចំទុកជាមុន។ ចម្លើយខ្លះបានមកពី AI ឥតគិតថ្លៃ តាមរយៈការតភ្ជាប់ API របស់គេហទំព័រយើង។ វាល្អសម្រាប់ការអនុវត្ត ប៉ុន្តែវាមិនទាន់ជារបៀបបង្កើតកម្មវិធីប្រកបដោយវិជ្ជាជីវៈនៅឡើយទេ។"],
+      ["From now on, you learn how to connect your own app to Claude. The same idea also works with other AI.", "ចាប់ពីពេលនេះទៅ អ្នកនឹងរៀនពីរបៀបតភ្ជាប់កម្មវិធីរបស់អ្នកផ្ទាល់ទៅកាន់ Claude។ គំនិតដដែលនេះក៏ប្រើបានជាមួយ AI ផ្សេងទៀតដែរ។"],
+    ],
+    parts: [
+      {
+        words: true,
+        title: ["New words in this lesson", "ពាក្យថ្មីនៅក្នុងមេរៀននេះ"],
+        text: [
+          ["In this lesson you will meet five English words that may be new to you. Developers use these words in English, so we keep them in English.", "នៅក្នុងមេរៀននេះ អ្នកនឹងជួបពាក្យអង់គ្លេសប្រាំ ដែលអាចថ្មីសម្រាប់អ្នក។ អ្នកអភិវឌ្ឍកម្មវិធីប្រើពាក្យទាំងនេះជាភាសាអង់គ្លេស ដូច្នេះយើងរក្សាវាទុកជាភាសាអង់គ្លេស។"],
+        ],
+        list: [
+          ["API: a way for one program to ask another program for something.", "API៖ វិធីដែលកម្មវិធីមួយស្នើសុំអ្វីមួយពីកម្មវិធីមួយទៀត។"],
+          ["Request: the message that your program sends. Example: the question of a car owner.", "Request៖ សារដែលកម្មវិធីរបស់អ្នកផ្ញើទៅ។ ឧទាហរណ៍៖ សំណួររបស់ម្ចាស់រថយន្ត។"],
+          ["Response: the answer that comes back to your program.", "Response៖ ចម្លើយដែលត្រឡប់មកកម្មវិធីរបស់អ្នកវិញ។"],
+          ["API key: a secret code that shows which account sends the request and who pays for it.", "API key៖ លេខកូដសម្ងាត់ដែលបង្ហាញថាគណនីមួយណាជាអ្នកផ្ញើ request និងនរណាជាអ្នកបង់ប្រាក់។"],
+          ["Server: a computer of the app owner that runs the hidden part of the app. The users cannot look inside it.", "Server៖ កុំព្យូទ័ររបស់ម្ចាស់កម្មវិធី ដែលដំណើរការផ្នែកដែលមើលមិនឃើញនៃកម្មវិធី។ អ្នកប្រើប្រាស់មើលខាងក្នុងវាមិនបានទេ។"],
+        ],
+        after: [
+          ["You do not need to remember them all now. Read them once, and come back here when you need them.", "អ្នកមិនចាំបាច់ចងចាំពាក្យទាំងអស់ឥឡូវនេះទេ។ សូមអានម្តង ហើយត្រឡប់មកទីនេះវិញ ពេលអ្នកត្រូវការ។"],
+        ],
+      },
+      {
+        title: ["You, or your app?", "អ្នក ឬកម្មវិធីរបស់អ្នក?"],
+        text: [
+          ["Rithy can open an AI chat and ask one question. He reads the answer and copies it. That is fine for one person.", "រិទ្ធីអាចបើក AI chat ហើយសួរសំណួរមួយ។ គាត់អានចម្លើយ ហើយចម្លងវា។ វាល្អសម្រាប់មនុស្សម្នាក់។"],
+          ["But 500 car owners can send a question at night, when Rithy sleeps. He cannot copy and paste 500 answers. His app must ask the AI by itself. For this, the app uses an API.", "ប៉ុន្តែម្ចាស់រថយន្ត ៥០០ នាក់អាចផ្ញើសំណួរនៅពេលយប់ ពេលរិទ្ធីគេង។ គាត់មិនអាចចម្លង និងបិទភ្ជាប់ចម្លើយ ៥០០ បានទេ។ កម្មវិធីរបស់គាត់ត្រូវសួរ AI ដោយខ្លួនឯង។ សម្រាប់ការងារនេះ កម្មវិធីប្រើ API។"],
+        ],
+        list: [
+          ["Part 1: a person writes, and a person reads the answer.", "ផ្នែកទី ១៖ មនុស្សសរសេរ ហើយមនុស្សអានចម្លើយ។"],
+          ["Part 2: the app sends the question, and the app receives the answer.", "ផ្នែកទី ២៖ កម្មវិធីផ្ញើសំណួរ ហើយកម្មវិធីទទួលចម្លើយ។"],
+        ],
+      },
+      {
+        title: ["The way of one question", "ដំណើររបស់សំណួរមួយ"],
+        text: [
+          ["Malis writes in the app: \"Can you wash my car tonight?\" This is what happens:", "ម៉ាលីសសរសេរក្នុងកម្មវិធី៖ «តើអាចលាងរថយន្តរបស់ខ្ញុំយប់នេះបានទេ?» នេះជាអ្វីដែលកើតឡើង៖"],
+        ],
+        list: [
+          ["1. The app sends the question to Rithy's server.", "១. កម្មវិធីផ្ញើសំណួរទៅ server របស់រិទ្ធី។"],
+          ["2. The server adds the API key and the rules of the shop. Then it sends a request to Claude.", "២. Server បន្ថែម API key និងច្បាប់របស់ហាង។ បន្ទាប់មក វាផ្ញើ request ទៅ Claude។"],
+          ["3. Claude sends a response to the server.", "៣. Claude ផ្ញើ response មក server វិញ។"],
+          ["4. The server checks the response, and the app shows it to Malis.", "៤. Server ពិនិត្យ response ហើយកម្មវិធីបង្ហាញវាដល់ម៉ាលីស។"],
+        ],
+      },
+      {
+        title: ["The same request in Python", "Request ដដែលជាភាសា Python"],
+        text: [
+          ["You do not need to understand every word now. Click a line to read what it does.", "អ្នកមិនចាំបាច់យល់គ្រប់ពាក្យឥឡូវនេះទេ។ សូមចុចលើបន្ទាត់មួយ ដើម្បីអានថាវាធ្វើអ្វី។"],
+        ],
+        code: {
+          file: "ask_claude.py",
+          text: `reply = client.messages.create(
+    model=MODEL,
+    max_tokens=300,
+    system="You help the customers of a night car wash.",
+    messages=[
+        {"role": "user", "content": "Can you wash my car tonight?"}
+    ],
+)
+print(reply.content[0].text)`,
+          notes: [
+            { lines: [1, 1], text: ["Here the server sends a request to Claude. The response comes back into \"reply\".", "នៅទីនេះ server ផ្ញើ request ទៅ Claude។ Response ត្រឡប់មកដាក់ក្នុង «reply»។"] },
+            { lines: [2, 2], text: ["Which Claude model answers. You choose it in the next lesson.", "ម៉ូដែល Claude មួយណាដែលឆ្លើយ។ អ្នកនឹងជ្រើសរើសវានៅមេរៀនបន្ទាប់។"] },
+            { lines: [3, 3], text: ["The limit for the length of the answer. Tokens are small pieces of text.", "ដែនកំណត់សម្រាប់ប្រវែងចម្លើយ។ Token ជាបំណែកអត្ថបទតូចៗ។"] },
+            { lines: [4, 4], text: ["The rules of the shop. The customer does not see them.", "ច្បាប់របស់ហាង។ អតិថិជនមើលមិនឃើញច្បាប់ទាំងនេះទេ។"] },
+            { lines: [5, 7], text: ["The conversation. \"user\" means that this message comes from the customer.", "ការសន្ទនា។ «user» មានន័យថាសារនេះមកពីអតិថិជន។"] },
+            { lines: [9, 9], text: ["This shows the text of the answer.", "បន្ទាត់នេះបង្ហាញអត្ថបទនៃចម្លើយ។"] },
+          ],
+        },
+        answer: ["Yes, we wash cars at night. What time can we start, and where is your car parked?", "បាន យើងទទួលលាងរថយន្តនៅពេលយប់។ តើយើងអាចចាប់ផ្តើមនៅម៉ោងប៉ុន្មាន ហើយរថយន្តរបស់អ្នកចតនៅឯណា?"],
+      },
+      {
+        title: ["Three rules for a professional", "ច្បាប់បីសម្រាប់អ្នកជំនាញ"],
+        text: [
+          ["Almost everyone can connect an app to AI. A professional connects it well. Keep these three words in mind in every lesson of Part 2.", "ស្ទើរតែគ្រប់គ្នាអាចតភ្ជាប់កម្មវិធីទៅ AI បាន។ អ្នកជំនាញតភ្ជាប់វាបានល្អ។ សូមចងចាំពាក្យបីនេះក្នុងគ្រប់មេរៀននៃផ្នែកទី ២។"],
+        ],
+        list: [
+          ["Efficient: choose a model that fits the job, and send only what is needed. Every request costs money and time.", "មានប្រសិទ្ធភាព៖ ជ្រើសរើសម៉ូដែលដែលសមនឹងការងារ ហើយផ្ញើតែអ្វីដែលត្រូវការ។ រាល់ request ចំណាយប្រាក់ និងពេលវេលា។"],
+          ["Secure: keep the API key on the server. Never put it in the app, in a chat or on GitHub. Whoever has the key can use your money.", "មានសុវត្ថិភាព៖ រក្សា API key នៅលើ server។ កុំដាក់វាក្នុងកម្មវិធី ក្នុង chat ឬលើ GitHub ឱ្យសោះ។ នរណាដែលមាន key អាចប្រើប្រាក់របស់អ្នកបាន។"],
+          ["Professional: plan for problems. The answer can be wrong, slow, or not come at all. The app must still help the customer.", "ប្រកបដោយវិជ្ជាជីវៈ៖ រៀបផែនការសម្រាប់បញ្ហា។ ចម្លើយអាចខុស យឺត ឬគ្មានចម្លើយសោះ។ កម្មវិធីនៅតែត្រូវជួយអតិថិជន។"],
+        ],
+      },
+      {
+        title: ["Get the best out of the AI", "ទទួលបានលទ្ធផលល្អបំផុតពី AI"],
+        text: [
+          ["The API only opens the door. The result still depends on you. You still need the 4 Ds from Part 1: decide the job, explain it clearly, check the answer and be responsible.", "API គ្រាន់តែបើកទ្វារប៉ុណ្ណោះ។ លទ្ធផលនៅតែអាស្រ័យលើអ្នក។ អ្នកនៅតែត្រូវការ 4 Ds ពីផ្នែកទី ១៖ សម្រេចការងារ ពន្យល់ឱ្យច្បាស់ ពិនិត្យចម្លើយ និងទទួលខុសត្រូវ។"],
+          ["In Part 2 you learn to choose a model, to give it rules, to test your prompts, and to give Claude tools, so that it can really make a booking.", "នៅផ្នែកទី ២ អ្នករៀនជ្រើសរើសម៉ូដែល ផ្តល់ច្បាប់ឱ្យវា សាកល្បង prompt របស់អ្នក និងផ្តល់ tool ឱ្យ Claude ដើម្បីឱ្យវាអាចធ្វើការកក់បានពិតប្រាកដ។"],
+          ["Other AI companies also have an API. The names, the prices and some details are different, but the idea is the same: request, response, and a secret key.", "ក្រុមហ៊ុន AI ផ្សេងទៀតក៏មាន API ដែរ។ ឈ្មោះ តម្លៃ និងព័ត៌មានលម្អិតខ្លះខុសគ្នា ប៉ុន្តែគំនិតគឺដូចគ្នា៖ request, response និង key សម្ងាត់។"],
+        ],
+        after: [
+          ["You do not need to pay for our lessons. The answers of Claude in the lessons of Part 2 are prepared, so you do not need an API key.", "អ្នកមិនចាំបាច់បង់ប្រាក់សម្រាប់មេរៀនរបស់យើងទេ។ ចម្លើយរបស់ Claude ក្នុងមេរៀននៃផ្នែកទី ២ ត្រូវបានរៀបចំទុកជាមុន ដូច្នេះអ្នកមិនត្រូវការ API key ទេ។"],
+        ],
+      },
+    ],
+    remember: [
+      ["An API lets your app ask the AI by itself.", "API អនុញ្ញាតឱ្យកម្មវិធីរបស់អ្នកសួរ AI ដោយខ្លួនឯង។"],
+      ["The API key is a secret. It stays on the server.", "API key ជារឿងសម្ងាត់។ វានៅលើ server ជានិច្ច។"],
+      ["Three rules: efficient, secure, professional.", "ច្បាប់បី៖ មានប្រសិទ្ធភាព មានសុវត្ថិភាព និងប្រកបដោយវិជ្ជាជីវៈ។"],
+    ],
+    exercise: ["Think of one app that you use every day. Which question could this app send to an AI? What should the app do when the AI does not answer?", "សូមគិតអំពីកម្មវិធីមួយដែលអ្នកប្រើរាល់ថ្ងៃ។ តើកម្មវិធីនេះអាចផ្ញើសំណួរអ្វីទៅ AI? តើកម្មវិធីគួរធ្វើអ្វី ពេល AI មិនឆ្លើយតប?"],
+    quiz: [{
+      q: ["What is an API?", "តើ API ជាអ្វី?"],
+      a: [
+        ["A new AI model", "ម៉ូដែល AI ថ្មីមួយ"],
+        ["A way for one program to ask another program", "វិធីដែលកម្មវិធីមួយស្នើសុំពីកម្មវិធីមួយទៀត"],
+        ["A screen where people chat", "អេក្រង់ដែលមនុស្សជជែកគ្នា"],
+      ],
+      right: 1,
+      hint: ["Not yet. Who talks to whom: a person or a program? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើនរណានិយាយជាមួយនរណា៖ មនុស្ស ឬកម្មវិធី? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["What is new in Part 2?", "តើមានអ្វីថ្មីនៅផ្នែកទី ២?"],
+      a: [
+        ["Rithy copies every answer by hand", "រិទ្ធីចម្លងចម្លើយនីមួយៗដោយដៃ"],
+        ["The 4 Ds are not needed now", "លែងត្រូវការ 4 Ds ទៀតហើយ"],
+        ["Your own app talks to the AI", "កម្មវិធីរបស់អ្នកផ្ទាល់និយាយជាមួយ AI"],
+      ],
+      right: 2,
+      hint: ["Not yet. Think of 500 questions at night. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមគិតអំពីសំណួរ ៥០០ នៅពេលយប់។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Where does Rithy keep the API key?", "តើរិទ្ធីរក្សា API key នៅកន្លែងណា?"],
+      a: [
+        ["On his server", "លើ server របស់គាត់"],
+        ["Inside the app on the phones of the customers", "ក្នុងកម្មវិធីលើទូរសព្ទរបស់អតិថិជន"],
+        ["On GitHub, so that his team can find it", "លើ GitHub ដើម្បីឱ្យក្រុមការងាររបស់គាត់រកឃើញ"],
+      ],
+      right: 0,
+      hint: ["Not yet. Which place can strangers not see? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើកន្លែងណាដែលអ្នកដទៃមើលមិនឃើញ? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Malis asks a question in the app. What does the server send to Claude?", "ម៉ាលីសសួរសំណួរក្នុងកម្មវិធី។ តើ server ផ្ញើអ្វីទៅ Claude?"],
+      a: [
+        ["A response", "Response មួយ"],
+        ["A server", "Server មួយ"],
+        ["A request", "Request មួយ"],
+      ],
+      right: 2,
+      hint: ["Not yet. One word is for asking, the other is for the answer. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ពាក្យមួយសម្រាប់ការស្នើសុំ ពាក្យមួយទៀតសម្រាប់ចម្លើយ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["A friend asks for your API key, \"only for one test\". What do you do?", "មិត្តភក្តិម្នាក់សុំ API key របស់អ្នក «សម្រាប់តែការសាកល្បងមួយដង»។ តើអ្នកធ្វើអ្វី?"],
+      a: [
+        ["Send it in a private chat", "ផ្ញើវាក្នុង chat ឯកជន"],
+        ["Do not share it", "មិនចែករំលែកវាទេ"],
+        ["Share it and delete the message later", "ចែករំលែកវា ហើយលុបសារនៅពេលក្រោយ"],
+      ],
+      right: 1,
+      hint: ["Not yet. Who pays when your friend uses the key? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើនរណាជាអ្នកបង់ប្រាក់ ពេលមិត្តភក្តិរបស់អ្នកប្រើ key? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Which app is efficient?", "តើកម្មវិធីមួយណាមានប្រសិទ្ធភាព?"],
+      a: [
+        ["It uses a model that fits the job and sends only what is needed", "វាប្រើម៉ូដែលដែលសមនឹងការងារ ហើយផ្ញើតែអ្វីដែលត្រូវការ"],
+        ["It always uses the strongest model", "វាប្រើម៉ូដែលខ្លាំងបំផុតជានិច្ច"],
+        ["It sends all customer data with every question", "វាផ្ញើទិន្នន័យអតិថិជនទាំងអស់ជាមួយគ្រប់សំណួរ"],
+      ],
+      right: 0,
+      hint: ["Not yet. Every request costs money and time. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ រាល់ request ចំណាយប្រាក់ និងពេលវេលា។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Claude does not answer for a moment. What does a professional app do?", "Claude មិនឆ្លើយតបមួយភ្លែត។ តើកម្មវិធីប្រកបដោយវិជ្ជាជីវៈធ្វើអ្វី?"],
+      a: [
+        ["It shows an empty page", "វាបង្ហាញទំព័រទទេ"],
+        ["It invents an answer", "វាប្រឌិតចម្លើយមួយ"],
+        ["It tells the customer, and tries again or calls a person", "វាប្រាប់អតិថិជន ហើយព្យាយាមម្តងទៀត ឬទាក់ទងបុគ្គលិក"],
+      ],
+      right: 2,
+      hint: ["Not yet. The customer still needs help. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ អតិថិជននៅតែត្រូវការជំនួយ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You connect the app to another AI company. What stays the same?", "អ្នកតភ្ជាប់កម្មវិធីទៅក្រុមហ៊ុន AI ផ្សេងទៀត។ តើអ្វីនៅដដែល?"],
+      a: [
+        ["The price", "តម្លៃ"],
+        ["The idea of request and response", "គំនិតនៃ request និង response"],
+        ["The names of the models", "ឈ្មោះរបស់ម៉ូដែល"],
+      ],
+      right: 1,
+      hint: ["Not yet. Prices and names are different in every company. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តម្លៃ និងឈ្មោះខុសគ្នានៅគ្រប់ក្រុមហ៊ុន។ សូមព្យាយាមម្តងទៀត។"],
+    }],
+  },
 };
 
 /** The questions by lesson number, and the keys that record a right answer. */

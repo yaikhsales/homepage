@@ -2,9 +2,12 @@
  * Our words and examples; every rule comes from the guide's task statements named above each lesson. [English, Khmer]. */
 import type { Pair } from "@/lib/exam-training";
 
+/** Code that the student reads line by line: a click on a line shows what it does. `lines` = from, to, counted from 1. */
+export type CodeNotes = { file: string; text: string; notes: { lines: [from: number, to: number]; text: Pair }[] };
+
 /** `words` = the box of new words at the start: each line of the list is "word: what it means"; `after` stands under the list.
  *  `story` = the business that a topic plans from its first page to its practice. */
-export type Lesson = { parts: { words?: true; story?: true; title?: Pair; text: Pair[]; list?: Pair[]; after?: Pair[]; code?: string }[]; remember?: Pair[]; exercise?: Pair };
+export type Lesson = { parts: { words?: true; story?: true; title?: Pair; text: Pair[]; list?: Pair[]; after?: Pair[]; code?: string | CodeNotes; /** What Claude answers to the code; prepared by us. */ answer?: Pair }[]; remember?: Pair[]; exercise?: Pair };
 
 export const LESSONS: Record<string, Lesson> = {
   /* Task statements 1.1 to 1.7 */

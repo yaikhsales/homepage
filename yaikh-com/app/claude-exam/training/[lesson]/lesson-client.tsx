@@ -9,6 +9,7 @@ import { LINK, PRIMARY, Shell, Stage, useStudyLang, useTicks } from "../shared";
 import FinalQuestions from "./final-questions";
 import FourD from "./four-d";
 import CheckCases from "./check-cases";
+import CodeBox from "./code-notes";
 import PromptCases from "./prompt-cases";
 
 
@@ -60,8 +61,11 @@ export default function LessonClient({ view, no, start, lang }: { view: LessonVi
           <section key={i} className={p.title && step(p.title[0]) ? "mb-9 rounded-2xl border-2 border-s-edge p-6" : "mb-9"}>
             {p.title && (step(t.of(p.title)) ? <h2 className="flex items-center gap-4"><b aria-hidden="true" className="grid h-[68px] w-[68px] shrink-0 place-items-center rounded-full bg-s-main text-[40px] leading-none text-s-on-main">{step(t.of(p.title))![0]}</b><span className="sr-only">{t.of(p.title)}</span><span aria-hidden="true" className={h2}>{step(t.of(p.title))![1]}</span></h2> : <h2 className={h2}>{t.of(p.title)}</h2>)}
             {p.text.map((x) => <p key={x[0]} className="mt-3">{t.of(x)}</p>)}
-            {p.list && <ul className="mt-3 list-disc space-y-3 pl-6">{p.list.map((x) => <li key={x[0]}>{t.of(x)}</li>)}</ul>}
-            {p.code && <pre tabIndex={0} lang="en" className="mt-4 overflow-x-auto rounded-2xl bg-s-ink p-5 text-[16px] leading-relaxed text-s-on-ink"><code>{p.code}</code></pre>}
+            {p.list && (p.list.every((x) => /^\d+\. /.test(x[0])) ? <ol className="mt-4 space-y-3">{p.list.map((x, n) => <li key={x[0]} className="flex gap-3"><b aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-s-ink text-[17px] leading-none text-s-on-ink">{t.num(n + 1)}</b><span>{t.of(x).replace(/^[0-9០-៩]+\.\s*/, "")}</span></li>)}</ol>
+              : <ul className="mt-3 list-disc space-y-3 pl-6">{p.list.map((x) => <li key={x[0]}>{t.of(x)}</li>)}</ul>)}
+            {p.code && typeof p.code !== "string" && <CodeBox t={t} code={p.code} answer={p.answer} />}
+            {typeof p.code === "string" && <pre tabIndex={0} lang="en" className="mt-4 overflow-x-auto rounded-2xl bg-s-ink p-5 text-[16px] leading-relaxed text-s-on-ink"><code>{p.code}</code></pre>}
+            {p.after?.map((x) => <p key={x[0]} className="mt-4">{t.of(x)}</p>)}
           </section>
         ))}
         {view.cases && <PromptCases t={t} lesson={view.cases} no={no} all={ticks.includes(view.tick)} onDone={() => setRest(true)} />}
