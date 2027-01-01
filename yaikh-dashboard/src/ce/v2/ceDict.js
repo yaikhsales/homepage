@@ -4,6 +4,111 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+GSD Motion Interpreter|អ្នកបកប្រែចលនា GSD|GSD 动作翻译|Trình dịch động tác GSD|GSD Motion Interpreter|Penterjemah Gerakan GSD
+Quick Sew Motion Interpreter|អ្នកបកប្រែចលនា Quick Sew|Quick Sew 动作翻译|Trình dịch động tác Quick Sew|Quick Sew Motion Interpreter|Penterjemah Gerakan Quick Sew
+TEST FACTORY Motion Interpreter|អ្នកបកប្រែចលនា TEST FACTORY|TEST FACTORY 动作翻译|Trình dịch động tác TEST FACTORY|TEST FACTORY Motion Interpreter|Penterjemah Gerakan TEST FACTORY
+Motion Interpreter|អ្នកបកប្រែចលនា|动作翻译|Trình dịch động tác|Motion Interpreter|Penterjemah Gerakan
+A few stitches, stop exactly on the mark|ដេរពីរបីថ្នេរ ឈប់ចំសញ្ញា|车几针，正好停在记号上|Vài mũi, dừng đúng dấu|Ilang tahi, hinto mismo sa marka|Beberapa jahitan, berhenti tepat pada tanda
+A few stitches, stop near the mark|ដេរពីរបីថ្នេរ ឈប់ជិតសញ្ញា|车几针，停在记号附近|Vài mũi, dừng gần dấu|Ilang tahi, hinto malapit sa marka|Beberapa jahitan, berhenti dekat tanda
+Add a part that is easy to take|បន្ថែមផ្នែកដែលងាយយក|加上一片容易拿的裁片|Thêm một phần dễ lấy|Magdagdag ng parteng madaling kunin|Tambah bahagian yang mudah diambil
+Attach|ភ្ជាប់|添加|Đính kèm|Ilakip|Lampirkan
+Attach an example|ភ្ជាប់ឧទាហរណ៍|添加示例|Đính kèm ví dụ|Maglakip ng halimbawa|Lampirkan contoh
+Backtack with the lever at the end|ដេរថយក្រោយដោយដងឃ្នាស់ នៅចុងថ្នេរ|收尾时用倒缝杆倒针|Lại mũi bằng cần gạt ở cuối|Backtack gamit ang lever sa dulo|Jahit undur dengan tuil di hujung
+Body, legs and eyes|ខ្លួន ជើង និងភ្នែក|身体、腿和眼睛|Thân, chân và mắt|Katawan, binti at mata|Badan, kaki dan mata
+Bring the part close to its place|យកផ្នែកមកជិតកន្លែង|把裁片放到大概位置|Đưa phần đến gần vị trí|Ilapit ang parte sa lugar nito|Bawa bahagian dekat tempatnya
+Choose a picture or a video.|សូមជ្រើសរូបភាព ឬវីដេអូ។|请选择图片或视频。|Hãy chọn ảnh hoặc video.|Pumili ng larawan o video.|Pilih gambar atau video.
+Choose pictures or videos under 60 MB.|សូមជ្រើសរូបភាព ឬវីដេអូ ក្រោម 60 MB។|请选择小于 60 MB 的图片或视频。|Hãy chọn ảnh hoặc video dưới 60 MB.|Pumili ng larawan o video na mas mababa sa 60 MB.|Pilih gambar atau video bawah 60 MB.
+Code added. Now attach its examples.|បានបន្ថែមកូដ។ ឥឡូវភ្ជាប់ឧទាហរណ៍របស់វា។|代码已添加。现在添加示例。|Đã thêm mã. Giờ hãy đính kèm ví dụ.|Naidagdag ang code. Ilakip na ang mga halimbawa.|Kod ditambah. Sekarang lampirkan contohnya.
+Curve and seen, or a narrow place|កោង ហើយមើលឃើញ ឬកន្លែងចង្អៀត|外露弧线，或位置狭窄|Cong và lộ ra, hoặc chỗ hẹp|Kurbada at kita, o makitid na lugar|Lengkung dan nampak, atau tempat sempit
+Cut parts out of a chain|កាត់ផ្នែកដែលដេរតគ្នាឱ្យដាច់|剪开连在一起的裁片|Cắt rời các phần nối chuỗi|Putulin ang magkakadugtong na parte|Potong bahagian daripada rantaian
+Deleted|បានលុប|已删除|Đã xóa|Nabura|Dipadam
+Drag your videos or pictures here, or press Attach. 10 seconds at most for each.|អូសវីដេអូ ឬរូបភាពមកទីនេះ ឬចុច ភ្ជាប់។ យ៉ាងច្រើន ១០ វិនាទីសម្រាប់មួយ។|把视频或图片拖到这里，或点“添加”。每个最多 10 秒。|Kéo video hoặc ảnh vào đây, hoặc bấm Đính kèm. Mỗi cái tối đa 10 giây.|I-drag dito ang mga video o larawan, o pindutin ang Ilakip. Hanggang 10 segundo bawat isa.|Seret video atau gambar ke sini, atau tekan Lampirkan. Paling lama 10 saat setiap satu.
+End here|ចប់ត្រង់នេះ|到这里结束|Kết thúc ở đây|Tapusin dito|Tamat di sini
+Example attached|បានភ្ជាប់ឧទាហរណ៍|示例已添加|Đã đính kèm ví dụ|Nailakip ang halimbawa|Contoh dilampirkan
+# attached|បានភ្ជាប់ #|已添加 # 个|Đã đính kèm #|# ang nailakip|# dilampirkan
+Examples the AI looks at|ឧទាហរណ៍ដែល AI មើល|AI 学习的示例|Ví dụ cho AI xem|Mga halimbawang tinitingnan ng AI|Contoh yang dilihat AI
+Fatigue %|អស់កម្លាំង %|疲劳 %|Mệt mỏi %|Pagod %|Keletihan %
+Fold and open|បត់ និងលាត|折叠与展开|Gấp và mở|Tiklop at buka|Lipat dan buka
+Give the part to the other hand|ហុចផ្នែកទៅដៃម្ខាងទៀត|把裁片交给另一只手|Chuyển phần sang tay kia|Ibigay ang parte sa kabilang kamay|Beri bahagian ke tangan satu lagi
+Hard seam|ថ្នេរពិបាក|难缝的缝|Đường may khó|Mahirap na tahi|Jahitan sukar
+Hold the part better|កាន់ផ្នែកឱ្យបានល្អជាង|把裁片拿得更稳|Cầm phần chắc hơn|Hawakan nang mas maayos ang parte|Pegang bahagian dengan lebih baik
+How does it stop?|ឈប់យ៉ាងដូចម្តេច?|怎样停下？|Dừng như thế nào?|Paano ito humihinto?|Bagaimana ia berhenti?
+How hard is the seam?|ថ្នេរពិបាកប៉ុណ្ណា?|这条缝有多难？|Đường may khó đến đâu?|Gaano kahirap ang tahi?|Sejauh mana sukarnya jahitan?
+How many times|ប៉ុន្មានដង|多少次|Bao nhiêu lần|Ilang beses|Berapa kali
+Import from Excel|នាំចូលពី Excel|从 Excel 导入|Nhập từ Excel|I-import mula sa Excel|Import dari Excel
+Kept in this browser. Not sent to the AI server yet.|រក្សាទុកក្នុងកម្មវិធីរុករកនេះ។ មិនទាន់ផ្ញើទៅម៉ាស៊ីនមេ AI ទេ។|保存在此浏览器中，还没有发送到 AI 服务器。|Lưu trong trình duyệt này. Chưa gửi đến máy chủ AI.|Nasa browser na ito. Hindi pa naipapadala sa AI server.|Disimpan dalam pelayar ini. Belum dihantar ke pelayan AI.
+Line up and adjust|តម្រឹម និងកែតម្រូវ|对齐与调整|Căn và chỉnh|Ihanay at ayusin|Selaras dan laras
+Look at the work|មើលការងារ|看裁片|Nhìn sản phẩm|Tingnan ang gawa|Lihat kerja
+Machine delay %|ម៉ាស៊ីនយឺត %|机器延误 %|Trễ máy %|Antala ng makina %|Kelewatan mesin %
+Machine handling|ការប្រើម៉ាស៊ីន|操作机器|Thao tác máy|Paghawak ng makina|Kendali mesin
+My own video or picture|វីដេអូ ឬរូបភាពរបស់ខ្ញុំ|我自己的视频或图片|Video hoặc ảnh của tôi|Sarili kong video o larawan|Video atau gambar saya
+Name and times|ឈ្មោះ និងពេលវេលា|名称与时间|Tên và thời gian|Pangalan at oras|Nama dan masa
+No codes here yet. Add them one by one, or copy the list from Excel. On the GSD page you can also write this standard's code beside each motion.|មិនទាន់មានកូដនៅទីនេះទេ។ បន្ថែមម្តងមួយៗ ឬចម្លងបញ្ជីពី Excel។ នៅទំព័រ GSD អ្នកក៏អាចសរសេរកូដរបស់ស្តង់ដារនេះ ក្បែរចលនានីមួយៗបាន។|这里还没有代码。可以逐个添加，或从 Excel 复制列表。在 GSD 页面，也可以在每个动作旁写上这个标准的代码。|Chưa có mã. Thêm từng mã, hoặc sao chép danh sách từ Excel. Ở trang GSD, bạn cũng có thể ghi mã của tiêu chuẩn này cạnh mỗi động tác.|Wala pang code dito. Idagdag isa-isa, o kopyahin ang listahan mula sa Excel. Sa pahina ng GSD, puwede ring isulat ang code ng standard na ito sa tabi ng bawat galaw.|Belum ada kod di sini. Tambah satu demi satu, atau salin senarai dari Excel. Di halaman GSD, anda juga boleh tulis kod piawaian ini di sebelah setiap gerakan.
+No codes yet|មិនទាន់មានកូដ|还没有代码|Chưa có mã|Wala pang code|Belum ada kod
+No sewing code yet|មិនទាន់មានកូដដេរ|还没有车缝代码|Chưa có mã may|Wala pang code sa pananahi|Belum ada kod jahitan
+No time yet. Attach a video or type a time.|មិនទាន់មានពេលវេលា។ ភ្ជាប់វីដេអូ ឬវាយពេលវេលា។|还没有时间。请添加视频或输入时间。|Chưa có thời gian. Đính kèm video hoặc nhập thời gian.|Wala pang oras. Maglakip ng video o mag-type ng oras.|Belum ada masa. Lampirkan video atau taip masa.
+Normal speed|ល្បឿនធម្មតា|正常速度|Tốc độ thường|Normal na bilis|Kelajuan biasa
+One step|ជំហានមួយ|走一步|Một bước|Isang hakbang|Satu langkah
+Open the example|បើកឧទាហរណ៍|打开示例|Mở ví dụ|Buksan ang halimbawa|Buka contoh
+Open the part and lay it out|លាតផ្នែក ហើយដាក់ឱ្យរាប|展开裁片并放平|Mở phần và trải ra|Ibuka ang parte at ilatag|Buka bahagian dan hamparkan
+Our own estimate, built from basic motions. Attach videos to measure it, or type your licensed time.|ការប៉ាន់ស្មានរបស់យើង ផ្សំពីចលនាមូលដ្ឋាន។ ភ្ជាប់វីដេអូដើម្បីវាស់ ឬវាយពេលវេលាដែលមានអាជ្ញាប័ណ្ណរបស់អ្នក។|这是我们由基本动作组成的估算。添加视频来测量，或输入贵公司获授权的时间。|Ước tính của chúng tôi, ghép từ động tác cơ bản. Đính kèm video để đo, hoặc nhập thời gian có bản quyền của bạn.|Sarili naming tantiya, mula sa mga batayang galaw. Maglakip ng video para sukatin, o i-type ang lisensiyado ninyong oras.|Anggaran kami sendiri, dibina daripada gerakan asas. Lampirkan video untuk mengukur, atau taip masa berlesen anda.
+Our own time: the average of the examples. Type your licensed time over it.|ពេលវេលារបស់យើង៖ មធ្យមភាគនៃឧទាហរណ៍។ អ្នកអាចវាយពេលវេលាដែលមានអាជ្ញាប័ណ្ណពីលើ។|我们自己的时间：示例的平均值。可输入贵公司获授权的时间来替换。|Thời gian của chúng tôi: trung bình các ví dụ. Bạn có thể nhập thời gian có bản quyền.|Sarili naming oras: average ng mga halimbawa. Puwedeng palitan ng lisensiyado ninyong oras.|Masa kami sendiri: purata contoh. Taip masa berlesen anda untuk menggantikannya.
+AI video: # TMU|វីដេអូ AI៖ # TMU|AI 视频：# TMU|Video AI: # TMU|AI video: # TMU|Video AI: # TMU
+Personal %|ផ្ទាល់ខ្លួន %|个人 %|Cá nhân %|Personal %|Peribadi %
+Place both ends of the part exactly|ដាក់ចុងទាំងពីរឱ្យចំកន្លែង|准确放好裁片两端|Đặt chính xác cả hai đầu|Ilagay nang eksakto ang dalawang dulo|Letak kedua-dua hujung dengan tepat
+Play the video and mark where the motion starts and ends.|ចាក់វីដេអូ ហើយសម្គាល់កន្លែងដែលចលនាចាប់ផ្តើម និងចប់។|播放视频，标出动作的开始和结束。|Phát video và đánh dấu chỗ động tác bắt đầu và kết thúc.|I-play ang video at markahan kung saan nagsisimula at natatapos ang galaw.|Mainkan video dan tandakan di mana gerakan bermula dan tamat.
+Practice figures. Type your company's own rates.|តួលេខសម្រាប់ហាត់។ សូមវាយអត្រារបស់ក្រុមហ៊ុនអ្នក។|练习用数字。请输入贵公司自己的比率。|Số liệu thực hành. Hãy nhập tỷ lệ của công ty bạn.|Pang-ensayong numero. I-type ang sariling rate ng kumpanya.|Angka latihan. Taip kadar syarikat anda sendiri.
+Press a crease with the fingers|សង្កត់ស្នាមបត់ដោយម្រាមដៃ|用手指压出折痕|Miết nếp gấp bằng ngón tay|Idiin ang tupi gamit ang mga daliri|Tekan lipatan dengan jari
+Press the pedal with the foot|ជាន់ឈ្នាន់ដោយជើង|用脚踩踏板|Đạp bàn đạp|Apakan ang pedal|Tekan pedal dengan kaki
+Put the part on the pile|ដាក់ផ្នែកលើគំនរ|把裁片放到堆上|Đặt phần lên chồng|Ilagay ang parte sa tumpok|Letak bahagian di atas timbunan
+Run off the edge|ដេរហួសគែម|车出布边|May ra khỏi mép|Lampas sa gilid|Jahit melepasi tepi
+Saving the files…|កំពុងរក្សាទុកឯកសារ…|正在保存文件…|Đang lưu tệp…|Sine-save ang mga file…|Menyimpan fail…
+Seam length|ប្រវែងថ្នេរ|缝长|Chiều dài đường may|Haba ng tahi|Panjang jahitan
+Sewn in how many runs|ដេរប៉ុន្មានវគ្គ|分几段车完|May trong mấy đoạn|Ilang bugso ng tahi|Dijahit dalam berapa larian
+Sit down|អង្គុយចុះ|坐下|Ngồi xuống|Umupo|Duduk
+Slide the work into place|រុញការងារទៅកន្លែង|把裁片滑到位|Trượt sản phẩm vào vị trí|I-slide ang gawa sa lugar|Luncurkan kerja ke tempatnya
+Speed (rpm)|ល្បឿន (rpm)|速度 (rpm)|Tốc độ (rpm)|Bilis (rpm)|Kelajuan (rpm)
+Speed and allowance rates|អត្រាល្បឿន និងពេលបន្ថែម|速度与宽放率|Tốc độ và tỷ lệ bù hao|Bilis at mga rate ng allowance|Kadar kelajuan dan elaun
+Stand up|ក្រោកឈរ|站起来|Đứng lên|Tumayo|Berdiri
+Standard added.|បានបន្ថែមស្តង់ដារ។|标准已添加。|Đã thêm tiêu chuẩn.|Naidagdag ang standard.|Piawaian ditambah.
+Start and stop the machine|បើក និងបញ្ឈប់ម៉ាស៊ីន|启动和停止机器|Khởi động và dừng máy|Simulan at ihinto ang makina|Mula dan henti mesin
+Start here|ចាប់ផ្តើមត្រង់នេះ|从这里开始|Bắt đầu ở đây|Simulan dito|Mula di sini
+Stitches|ចំនួនថ្នេរ|针数|Số mũi|Mga tahi|Jahitan
+Stitches in one cm|ថ្នេរក្នុង ១ ស.ម|每厘米针数|Số mũi trong 1 cm|Tahi sa isang cm|Jahitan dalam satu cm
+Stitches in one cycle|ថ្នេរក្នុងមួយវដ្ត|每个循环的针数|Số mũi trong một chu kỳ|Tahi sa isang cycle|Jahitan dalam satu kitaran
+Stitches ÷ speed|ចំនួនថ្នេរ ÷ ល្បឿន|针数 ÷ 速度|Số mũi ÷ tốc độ|Tahi ÷ bilis|Jahitan ÷ kelajuan
+Stop exactly on the mark|ឈប់ចំសញ្ញា|正好停在记号上|Dừng đúng dấu|Hinto mismo sa marka|Berhenti tepat pada tanda
+Stop near the mark|ឈប់ជិតសញ្ញា|停在记号附近|Dừng gần dấu|Hinto malapit sa marka|Berhenti dekat tanda
+Stop on the mark|ឈប់លើសញ្ញា|停在记号处|Dừng tại dấu|Hinto sa marka|Berhenti pada tanda
+Straight and seen, or a curve inside|ត្រង់ ហើយមើលឃើញ ឬកោងនៅខាងក្នុង|外露直线，或内部弧线|Thẳng và lộ ra, hoặc cong bên trong|Tuwid at kita, o kurbada sa loob|Lurus dan nampak, atau lengkung di dalam
+Straight, inside the garment|ត្រង់ នៅខាងក្នុងសម្លៀកបំពាក់|直线，在衣服里面|Thẳng, bên trong áo|Tuwid, sa loob ng damit|Lurus, di dalam pakaian
+Straight, one layer|ត្រង់ មួយស្រទាប់|直线，单层|Thẳng, một lớp|Tuwid, isang patong|Lurus, satu lapis
+Take|យក|拿取|Lấy|Kuha|Ambil
+Take a part, use both hands to add it|យកផ្នែក ហើយបន្ថែមដោយដៃទាំងពីរ|取一片，用双手加上|Lấy một phần, dùng hai tay để thêm|Kumuha ng parte, idagdag gamit ang dalawang kamay|Ambil bahagian, tambah dengan kedua-dua tangan
+Take and match|យក និងផ្គូផ្គង|拿取与对合|Lấy và ghép|Kunin at itapat|Ambil dan padankan
+Take one part that is easy to take|យកផ្នែកមួយដែលងាយយក|取一片容易拿的裁片|Lấy một phần dễ lấy|Kumuha ng isang parteng madaling kunin|Ambil satu bahagian yang mudah diambil
+Take the part from the other hand|យកផ្នែកពីដៃម្ខាងទៀត|从另一只手接过裁片|Lấy phần từ tay kia|Kunin ang parte mula sa kabilang kamay|Ambil bahagian dari tangan satu lagi
+Taking, placing, trimming and putting away come from the motion codes. Add them to this time for the whole operation.|ការយក ដាក់ កាត់ និងទុក មកពីកូដចលនា។ បូកវាជាមួយពេលវេលានេះ ដើម្បីបានប្រតិបត្តិការទាំងមូល។|拿取、放置、剪线和放开的时间来自动作代码，加上此时间就是整个工序。|Lấy, đặt, cắt và cất lấy từ mã động tác. Cộng vào thời gian này để có cả công đoạn.|Ang pagkuha, paglagay, paggupit at pagtabi ay galing sa mga motion code. Idagdag sa oras na ito para sa buong operasyon.|Ambil, letak, potong dan simpan datang daripada kod gerakan. Tambah kepada masa ini untuk keseluruhan operasi.
+The AI sees it here|AI ឃើញវានៅទីនេះ|AI 在这里看到|AI thấy ở đây|Nakikita ito ng AI dito|AI melihatnya di sini
+The first codes, explanations and examples come back. What you added or changed here is removed.|កូដ និងការពន្យល់ដំបូងត្រឡប់មកវិញ។ អ្វីដែលអ្នកបានបន្ថែម ឬផ្លាស់ប្តូរនៅទីនេះ នឹងត្រូវលុប។|恢复最初的代码和说明。您在这里添加或修改的内容会被删除。|Mã và giải thích ban đầu trở lại. Những gì bạn thêm hoặc đổi ở đây sẽ bị xóa.|Babalik ang mga unang code at paliwanag. Mabubura ang idinagdag o binago mo rito.|Kod dan penerangan asal kembali. Apa yang anda tambah atau ubah di sini akan dipadam.
+The same motion in the other standards|ចលនាដដែលក្នុងស្តង់ដារផ្សេងទៀត|同一动作在其他标准中|Cùng động tác trong các tiêu chuẩn khác|Ang parehong galaw sa ibang standard|Gerakan yang sama dalam piawaian lain
+This browser could not keep the file.|កម្មវិធីរុករកនេះមិនអាចរក្សាទុកឯកសារបានទេ។|此浏览器无法保存文件。|Trình duyệt này không lưu được tệp.|Hindi na-save ng browser na ito ang file.|Pelayar ini tidak dapat menyimpan fail.
+This code already has 6 examples.|កូដនេះមានឧទាហរណ៍ ៦ រួចហើយ។|这个代码已有 6 个示例。|Mã này đã có 6 ví dụ.|May 6 na halimbawa na ang code na ito.|Kod ini sudah ada 6 contoh.
+This file is no longer in this browser.|ឯកសារនេះលែងមានក្នុងកម្មវិធីរុករកនេះហើយ។|此文件已不在此浏览器中。|Tệp này không còn trong trình duyệt.|Wala na ang file na ito sa browser.|Fail ini tiada lagi dalam pelayar ini.
+This file is too big. Use a short clip, under 60 MB.|ឯកសារនេះធំពេក។ សូមប្រើវីដេអូខ្លី ក្រោម 60 MB។|文件太大。请用 60 MB 以下的短片。|Tệp quá lớn. Hãy dùng clip ngắn dưới 60 MB.|Masyadong malaki ang file. Gumamit ng maikling clip, mas mababa sa 60 MB.|Fail terlalu besar. Guna klip pendek bawah 60 MB.
+This video could not be read.|មិនអាចអានវីដេអូនេះបានទេ។|无法读取此视频。|Không đọc được video này.|Hindi mabasa ang video na ito.|Video ini tidak dapat dibaca.
+Too long. An example is 10 seconds at most.|វែងពេក។ ឧទាហរណ៍មួយយ៉ាងច្រើន ១០ វិនាទី។|太长。每个示例最多 10 秒。|Quá dài. Ví dụ tối đa 10 giây.|Masyadong mahaba. Hanggang 10 segundo ang halimbawa.|Terlalu panjang. Contoh paling lama 10 saat.
+Total allowance|ពេលបន្ថែមសរុប|总宽放|Tổng bù hao|Kabuuang allowance|Jumlah elaun
+Touch the part, no grasp|ប៉ះផ្នែក មិនចាប់|接触裁片，不抓握|Chạm phần, không nắm|Hawakan lang, hindi kukunin|Sentuh bahagian, tanpa genggam
+Training demo. The explanations and times are our own; an IE should confirm them. GSD and Quick Sew belong to their owners, only code names are shown. Changes stay in this browser.|កម្មវិធីសាកល្បងសម្រាប់បណ្តុះបណ្តាល។ ការពន្យល់ និងពេលវេលាជារបស់យើង IE គួរបញ្ជាក់។ GSD និង Quick Sew ជារបស់ម្ចាស់វា បង្ហាញតែឈ្មោះកូដប៉ុណ្ណោះ។ ការផ្លាស់ប្តូរនៅក្នុងកម្មវិធីរុករកនេះ។|培训演示。说明和时间是我们自己的，应由 IE 确认。GSD 和 Quick Sew 属于其所有者，只显示代码名称。更改只保存在此浏览器中。|Bản demo đào tạo. Giải thích và thời gian là của chúng tôi; IE cần xác nhận. GSD và Quick Sew thuộc chủ sở hữu, chỉ hiển thị tên mã. Thay đổi chỉ lưu trong trình duyệt này.|Training demo. Sarili namin ang mga paliwanag at oras; dapat kumpirmahin ng IE. Ang GSD at Quick Sew ay sa mga may-ari nito, pangalan lang ng code ang ipinapakita. Nasa browser na ito lang ang mga pagbabago.|Demo latihan. Penerangan dan masa adalah milik kami; IE perlu mengesahkannya. GSD dan Quick Sew milik pemiliknya, hanya nama kod ditunjukkan. Perubahan kekal dalam pelayar ini.
+Use our own time|ប្រើពេលវេលារបស់យើង|使用我们自己的时间|Dùng thời gian của chúng tôi|Gamitin ang sarili naming oras|Guna masa kami sendiri
+Video or picture|វីដេអូ ឬរូបភាព|视频或图片|Video hoặc ảnh|Video o larawan|Video atau gambar
+With allowance|រួមពេលបន្ថែម|含宽放|Gồm bù hao|May allowance|Dengan elaun
+Your own files stay in this browser.|ឯកសាររបស់អ្នកនៅក្នុងកម្មវិធីរុករកនេះ។|您自己的文件只留在此浏览器中。|Tệp của bạn ở lại trong trình duyệt này.|Mananatili sa browser na ito ang mga file mo.|Fail anda kekal dalam pelayar ini.
+and its examples will be taken out of this standard.|និងឧទាហរណ៍របស់វា នឹងត្រូវដកចេញពីស្តង់ដារនេះ។|及其示例将从此标准中移除。|và các ví dụ sẽ bị gỡ khỏi tiêu chuẩn này.|at ang mga halimbawa nito ay aalisin sa standard na ito.|dan contohnya akan dikeluarkan daripada piawaian ini.
+before the allowance|មុនពេលបន្ថែម|未含宽放|trước bù hao|bago ang allowance|sebelum elaun
+in one cm|ក្នុង ១ ស.ម|每厘米|trong 1 cm|sa isang cm|dalam satu cm
+in one cycle|ក្នុងមួយវដ្ត|每循环|trong một chu kỳ|sa isang cycle|dalam satu kitaran
 Where the time comes from|ប្រភពនៃពេលវេលា|时间来源|Nguồn của thời gian|Pinagmulan ng oras|Sumber masa
 AI Motion Interpreter|អ្នកបកប្រែចលនា AI|AI 动作翻译|Trình dịch động tác AI|AI Motion Interpreter|Penterjemah Gerakan AI
 Watch and teach|មើល និងបង្រៀន|观看与教学|Xem và dạy|Manood at magturo|Tonton dan ajar
