@@ -12,9 +12,11 @@ import { RISE } from "./case-box";
 const ICONS: Record<string, typeof Globe> = { windows: Monitor, mac: Laptop, browser: Globe };
 const SECOND = `inline-flex min-h-[48px] items-center rounded-full border-2 border-s-field bg-s-card px-5 py-1.5 font-semibold leading-snug hover:border-s-main disabled:border-s-line disabled:text-s-off-text ${FOCUS}`;
 
-function CopyBox({ t, text }: { t: Words; text: string }) {
+/** `onCopy` = the page itself can paste it too, so it counts as copied even when the browser does not allow it. */
+export function CopyBox({ t, text, onCopy }: { t: Words; text: string; onCopy?: () => void }) {
   const [copied, setCopied] = useState(false), code = useRef<HTMLElement>(null);
   const copy = async () => {
+    if (onCopy) { onCopy(); setCopied(true); }
     try { await navigator.clipboard.writeText(text); setCopied(true); } catch { if (code.current) window.getSelection()?.selectAllChildren(code.current); } // not allowed: the text is marked, ready to copy by hand
   };
   return (

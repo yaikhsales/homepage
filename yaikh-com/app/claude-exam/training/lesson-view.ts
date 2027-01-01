@@ -8,6 +8,7 @@ import { KEY_LESSON, type KeyLesson } from "./key-lesson";
 import { LESSONS, type Lesson } from "./lessons";
 import { OUR_LESSONS, QUIZZES, type FinalQuiz, type Quiz } from "./our-lessons";
 import { PROMPTS, type PromptLesson } from "./prompts-lesson";
+import { REQUEST_LESSON, type RequestLesson } from "./request-lesson";
 import { WORDS } from "./words";
 
 export type LessonView = {
@@ -15,6 +16,7 @@ export type LessonView = {
   /** Questions and answers in place of the reading, with an own prompt at the end. */ cases?: PromptLesson;
   /** The same form: the student finds the mistakes in the answers of AI. */ checks?: CheckLesson;
   /** A pretend API key, step by step. */ key?: KeyLesson;
+  /** The first request in a pretend editor. */ request?: RequestLesson;
   quiz?: Quiz[]; final?: FinalQuiz; next?: { href: string; title: Pair };
 };
 
@@ -26,7 +28,7 @@ export function viewOf(slug: string): LessonView | null {
   const i = all.findIndex((x) => x.id === slug), l = all[i], after = all[i + 1];
   if (!l || !Object.hasOwn(OUR_LESSONS, slug)) return null;
   const { course } = l, ours = OUR_LESSONS[slug];
-  return { tick: l.key, title: [l.name, KM_NAMES[l.name] || l.name], topic: [course, course], about: ours.about, note: ours.note, video: ours.video, lesson: ours, cases: slug === "291895" ? PROMPTS : undefined, checks: slug === "291898" ? CHECKS : slug === "291904" ? DILIGENCE : undefined, key: slug === "296766" ? KEY_LESSON : undefined, portal: l.own ? undefined : l.href, quiz: QUIZZES[slug], final: ours.finalQuiz,
+  return { tick: l.key, title: [l.name, KM_NAMES[l.name] || l.name], topic: [course, course], about: ours.about, note: ours.note, video: ours.video, lesson: ours, cases: slug === "291895" ? PROMPTS : undefined, checks: slug === "291898" ? CHECKS : slug === "291904" ? DILIGENCE : undefined, key: slug === "296766" ? KEY_LESSON : undefined, request: slug === "287725" ? REQUEST_LESSON : undefined, portal: l.own ? undefined : l.href, quiz: QUIZZES[slug], final: ours.finalQuiz,
     // A next lesson without our version is shown in "My studies", where its link to Anthropic is.
     next: after && { href: after.practice ? `/claude-exam/training/${after.practice.slug}` : after.own || Object.hasOwn(OUR_LESSONS, after.id) ? `/claude-exam/training/${after.id}` : `/claude-exam/training#${after.id}`, title: WORDS.next } };
 }

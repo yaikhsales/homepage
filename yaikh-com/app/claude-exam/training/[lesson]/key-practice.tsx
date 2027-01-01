@@ -9,7 +9,8 @@ import { FOCUS, PRIMARY, type Words } from "../shared";
 import { CarWashMsg, H, RISE, WIDE } from "./case-box";
 
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", four = () => Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join("");
-const newKey = () => `PRACTICE-KEY-${four()}-${four()}`, masked = (k: string) => `${k.slice(0, 15)}••-••${k.slice(-2)}`;
+/** Made on the page, never saved and never sent. */
+export const newKey = () => `PRACTICE-KEY-${four()}-${four()}`, masked = (k: string) => `${k.slice(0, 15)}••-••${k.slice(-2)}`;
 const PLACES = [Server, Smartphone, GitBranch, MessagesSquare]; // in the order of the choices
 /** What the customer writes stands in quotes in the task. */
 const quoted = (x: string) => x.match(/["«](.+)["»]/)?.[1] || x;

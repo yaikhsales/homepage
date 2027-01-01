@@ -1860,6 +1860,88 @@ print(reply.content[0].text)`,
       hint: ["Not yet. Which D from Part 1 is this? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើនេះត្រូវនឹង D ណាមួយពីផ្នែកទី ១? សូមព្យាយាមម្តងទៀត។"],
     }],
   },
+  "287725": {
+    about: ["Today you send your first question from code to Claude. You do not need to know programming. Yai tells you on the left what to do, and you do it on the right, one small step at a time.", "ថ្ងៃនេះ អ្នកផ្ញើសំណួរដំបូងពីកូដទៅ Claude។ អ្នកមិនចាំបាច់ចេះសរសេរកម្មវិធីទេ។ Yai ប្រាប់អ្នកនៅខាងឆ្វេងថាត្រូវធ្វើអ្វី ហើយអ្នកធ្វើវានៅខាងស្តាំ ម្តងមួយជំហានតូច។"],
+    parts: [], // the practice is in request-lesson.ts
+    remember: [
+      ["Every request needs three things: model, max_tokens and messages.", "គ្រប់ request ត្រូវការធាតុបីយ៉ាង៖ model, max_tokens និង messages។"],
+      ["The key lives in .env, and .env is in .gitignore.", "Key ស្ថិតនៅក្នុង .env ហើយ .env ស្ថិតនៅក្នុង .gitignore។"],
+      ["Red text is a message for you. Read the last words first.", "អត្ថបទពណ៌ក្រហមគឺជាសារសម្រាប់អ្នក។ សូមអានពាក្យចុងក្រោយជាមុន។"],
+    ],
+    quiz: [{
+      q: ["Which three things does every request need?", "តើ request នីមួយៗត្រូវការធាតុបីយ៉ាងអ្វីខ្លះ?"],
+      a: [
+        ["model, max_tokens, messages", "ធាតុបីយ៉ាងគឺ model, max_tokens, messages"],
+        ["model, price, phone number", "ធាតុបីយ៉ាងគឺ model តម្លៃ លេខទូរសព្ទ"],
+        ["notebook, GitHub, messages", "ធាតុបីយ៉ាងគឺ notebook, GitHub, messages"],
+      ],
+      right: 0,
+      hint: ["Not yet. Look at cell 4 again. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមមើល cell ៤ ម្តងទៀត។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["What does the file .gitignore do?", "តើឯកសារ .gitignore ធ្វើអ្វី?"],
+      a: [
+        ["It makes the key longer", "វាធ្វើឱ្យ key វែងជាងមុន"],
+        ["It sends the key to Claude", "វាផ្ញើ key ទៅ Claude"],
+        ["It tells Git which files it must not upload", "វាប្រាប់ Git ថាមិនត្រូវបង្ហោះឯកសារណាខ្លះ"],
+      ],
+      right: 2,
+      hint: ["Not yet. Think of Vanna and GitHub. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមគិតអំពីវណ្ណា និង GitHub។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You see error 404 and \"not_found_error\" with the model name. What do you do?", "អ្នកឃើញកំហុស 404 និង «not_found_error» ជាមួយឈ្មោះម៉ូដែល។ តើអ្នកធ្វើអ្វី?"],
+      a: [
+        ["Make a new API key", "បង្កើត API key ថ្មី"],
+        ["Check the model name and use one that exists now", "ពិនិត្យឈ្មោះម៉ូដែល ហើយប្រើម៉ូដែលដែលមានឥឡូវនេះ"],
+        ["Make max_tokens bigger", "ដំឡើង max_tokens"],
+      ],
+      right: 1,
+      hint: ["Not yet. What was not found? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើអ្វីដែលរកមិនឃើញ? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You changed the model in cell 3, but the old error comes again in cell 4. Why?", "អ្នកបានប្តូរម៉ូដែលក្នុង cell ៣ ប៉ុន្តែកំហុសចាស់បង្ហាញម្តងទៀតក្នុង cell ៤។ ហេតុអ្វី?"],
+      a: [
+        ["Claude is asleep", "Claude កំពុងគេង"],
+        ["The notebook is too old", "Notebook ចាស់ពេក"],
+        ["You did not run cell 3 again", "អ្នកមិនបានដំណើរការ cell ៣ ម្តងទៀត"],
+      ],
+      right: 2,
+      hint: ["Not yet. When does the notebook learn a new value? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើ notebook ទទួលស្គាល់តម្លៃថ្មីនៅពេលណា? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Cell 5 looks at every part of the response and prints only the type \"text\". What appears?", "Cell ៥ ពិនិត្យគ្រប់ផ្នែកនៃ response ហើយបង្ហាញតែប្រភេទ «text»។ តើនឹងមានអ្វីបង្ហាញឡើង?"],
+      a: [
+        ["Only the text of the answer", "តែអត្ថបទនៃចម្លើយប៉ុណ្ណោះ"],
+        ["The API key", "API key សម្ងាត់"],
+        ["The price of the request", "តម្លៃនៃ request"],
+      ],
+      right: 0,
+      hint: ["Not yet. What did Malis see on her phone? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើម៉ាលីសបានឃើញអ្វីលើទូរសព្ទ? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["max_tokens is 1000. Claude needs only 17 tokens. What happens?", "max_tokens គឺ ១០០០។ Claude ត្រូវការតែ ១៧ token ប៉ុណ្ណោះ។ តើនឹងមានអ្វីកើតឡើង?"],
+      a: [
+        ["Claude adds words until it has 1000", "Claude បន្ថែមពាក្យរហូតដល់ ១០០០ token"],
+        ["Claude writes 17 and stops", "Claude សរសេរ ១៧ token ហើយឈប់"],
+        ["You see an error", "អ្នកឃើញកំហុស"],
+      ],
+      right: 1,
+      hint: ["Not yet. It is a limit, not a goal. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ វាជាដែនកំណត់ មិនមែនជាគោលដៅទេ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Claude wrote a wrong price. What helps?", "Claude បានសរសេរតម្លៃខុស។ តើអ្វីជួយបាន?"],
+      a: [
+        ["Ask the same question again", "សួរសំណួរដដែលម្តងទៀត"],
+        ["Give Claude the real price in the request", "ផ្តល់តម្លៃពិតឱ្យ Claude ក្នុង request"],
+        ["Write the question in big letters", "សរសេរសំណួរជាអក្សរធំ"],
+      ],
+      right: 1,
+      hint: ["Not yet. Claude knows only what you send. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ Claude ដឹងតែអ្វីដែលអ្នកផ្ញើប៉ុណ្ណោះ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Who is \"user\" in the messages?", "តើ «user» ក្នុង messages ជានរណា?"],
+      a: [
+        ["Claude", "Claude ជាអ្នកឆ្លើយ"],
+        ["GitHub", "GitHub ជាកន្លែងទុកកូដ"],
+        ["The person or the app that asks", "មនុស្ស ឬកម្មវិធីដែលសួរ"],
+      ],
+      right: 2,
+      hint: ["Not yet. The answer of Claude has the role \"assistant\". Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ចម្លើយរបស់ Claude មាន role «assistant»។ សូមព្យាយាមម្តងទៀត។"],
+    }],
+  },
 };
 
 /** The questions by lesson number, and the keys that record a right answer. */
