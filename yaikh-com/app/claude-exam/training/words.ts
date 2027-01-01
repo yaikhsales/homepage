@@ -10,6 +10,7 @@ export const WORDS: Record<string, Pair> = {
   lang: ["Language", "ភាសា"],
   colours: ["Colours", "ពណ៌"], dayLook: ["Day", "ថ្ងៃ"], eveningLook: ["Evening", "ល្ងាច"],
   towerDays: ["Days", "ថ្ងៃ"], towerTopics: ["Topics", "ប្រធានបទ"], towerLessons: ["Lessons", "មេរៀន"],
+  onDevice: ["Your texts stay on this device.", "អត្ថបទរបស់អ្នកត្រូវបានរក្សាទុកតែនៅលើឧបករណ៍នេះប៉ុណ្ណោះ។"],
   onComputer: ["On a computer", "លើកុំព្យូទ័រ"], onPhone: ["On a phone", "លើទូរសព្ទ"],
   foldTowers: ["Close the towers", "បិទជួរឈរ"], backStudies: ["Back to My studies", "ត្រឡប់ទៅការសិក្សារបស់ខ្ញុំ"], backShort: ["Back", "ត្រឡប់"], openPractice: ["Open the practice", "បើកលំហាត់អនុវត្ត"],
   markOurs: ["Khmer and English", "ខ្មែរ និងអង់គ្លេស"], markPortal: ["Opens at Anthropic", "បើកនៅ Anthropic"],

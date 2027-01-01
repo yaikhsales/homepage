@@ -7,10 +7,11 @@ export type CheckCase = { id: string; step: 1 | 2 | 3; message: { from: PersonId
 export type CheckLesson = {
   labels: Record<"prompt" | "result" | "spot" | "tell" | "better" | "why", Pair> & { steps: Record<1 | 2 | 3, Pair> };
   cases: CheckCase[];
-  checklist: { title: Pair; list: Pair[] };
+  checklist?: { title: Pair; list: Pair[] };
+  /** Four short lines that the student writes; they stay on the device. */ own?: { title: Pair; task: Pair; fields: Pair[]; example: Pair };
 };
 
-export const CHECKS: CheckLesson = {
+export const CHECKS: CheckLesson & Required<Pick<CheckLesson, "checklist">> = {
   labels: {
     prompt: ["The prompt", "Prompt"],
     result: ["What AI wrote", "អ្វីដែល AI សរសេរ"],

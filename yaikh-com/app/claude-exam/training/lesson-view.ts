@@ -3,6 +3,7 @@ import { isBlock, PLAN_COURSES, WEEKS } from "@/lib/exam-plan";
 import { KM_NAMES } from "@/lib/exam-plan-km";
 import { OURS, type Pair } from "@/lib/exam-training";
 import { CHECKS, type CheckLesson } from "./check-lesson";
+import { DILIGENCE } from "./diligence-lesson";
 import { LESSONS, type Lesson } from "./lessons";
 import { OUR_LESSONS, QUIZZES, type FinalQuiz, type Quiz } from "./our-lessons";
 import { PROMPTS, type PromptLesson } from "./prompts-lesson";
@@ -23,7 +24,7 @@ export function viewOf(slug: string): LessonView | null {
   const i = all.findIndex((x) => x.id === slug), l = all[i], after = all[i + 1];
   if (!l || !Object.hasOwn(OUR_LESSONS, slug)) return null;
   const { course } = l, ours = OUR_LESSONS[slug];
-  return { tick: l.key, title: [l.name, KM_NAMES[l.name] || l.name], topic: [course, course], about: ours.about, note: ours.note, video: ours.video, lesson: ours, cases: slug === "291895" ? PROMPTS : undefined, checks: slug === "291898" ? CHECKS : undefined, portal: l.href, quiz: QUIZZES[slug], final: ours.finalQuiz,
+  return { tick: l.key, title: [l.name, KM_NAMES[l.name] || l.name], topic: [course, course], about: ours.about, note: ours.note, video: ours.video, lesson: ours, cases: slug === "291895" ? PROMPTS : undefined, checks: slug === "291898" ? CHECKS : slug === "291904" ? DILIGENCE : undefined, portal: l.href, quiz: QUIZZES[slug], final: ours.finalQuiz,
     // A next lesson without our version is shown in "My studies", where its link to Anthropic is.
     next: after && { href: after.practice ? `/claude-exam/training/${after.practice.slug}` : after.own || Object.hasOwn(OUR_LESSONS, after.id) ? `/claude-exam/training/${after.id}` : `/claude-exam/training#${after.id}`, title: WORDS.next } };
 }

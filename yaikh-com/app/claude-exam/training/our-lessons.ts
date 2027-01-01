@@ -1204,6 +1204,105 @@ export const OUR_LESSONS: Record<string, OurLesson> = {
     exercise: ["Explain the 4 Ds to a friend or to your family with one example from your own life. Can they understand it?", "សូមពន្យល់ 4 Ds ដល់មិត្តភក្តិ ឬគ្រួសាររបស់អ្នក ដោយប្រើឧទាហរណ៍មួយពីជីវិតរបស់អ្នក។ តើពួកគេអាចយល់បានទេ?"],
     finalQuiz: { title: ["Final questions", "សំណួរចុងក្រោយ"], text: ["Twelve questions from the whole course. You can try as often as you like.", "មានសំណួរចំនួនដប់ពីរពីវគ្គសិក្សាទាំងមូល។ អ្នកអាចសាកល្បងឆ្លើយប៉ុន្មានដងក៏បាន។"], count: 12, from: ["291863","291870","291876","291879","291880","291883","291891","291895","291898","291904"] },
   },
+  "291904": {
+    about: ["Diligence means using AI in an honest and careful way, and being responsible for the result. You decide in six situations from Rithy's night car wash.", "Diligence មានន័យថាប្រើ AI ដោយស្មោះត្រង់ និងប្រុងប្រយ័ត្ន ហើយទទួលខុសត្រូវចំពោះលទ្ធផល។ អ្នកនឹងសម្រេចចិត្តក្នុងស្ថានភាពទាំងប្រាំមួយនៃសេវាលាងរថយន្តពេលយប់របស់រិទ្ធី។"],
+    parts: [
+      {
+        words: true,
+        title: ["New words in this lesson", "ពាក្យថ្មីនៅក្នុងមេរៀននេះ"],
+        text: [
+          ["In this lesson you will meet four English words that may be new to you. People who work with AI use these words in English, so we keep them in English.", "នៅក្នុងមេរៀននេះ អ្នកនឹងជួបពាក្យអង់គ្លេសបួន ដែលអាចថ្មីសម្រាប់អ្នក។ អ្នកដែលធ្វើការជាមួយ AI ប្រើពាក្យទាំងនេះជាភាសាអង់គ្លេស ដូច្នេះយើងរក្សាវាទុកជាភាសាអង់គ្លេស។"],
+          ["These words help you check the work of AI. You do not need to build them into your app.", "ពាក្យទាំងនេះជួយអ្នកពិនិត្យការងាររបស់ AI។ អ្នកមិនចាំបាច់ដាក់វាចូលទៅក្នុងកម្មវិធីរបស់អ្នកទេ។"],
+        ],
+        list: [
+          ["Creation Diligence: be careful which AI you use and what you give it. Example: do not give the phone numbers of customers to a free AI chat.", "Creation Diligence៖ ប្រុងប្រយ័ត្នថាអ្នកប្រើ AI មួយណា និងផ្តល់ព័ត៌មានអ្វីខ្លះឱ្យវា។ ឧទាហរណ៍៖ កុំផ្តល់លេខទូរសព្ទរបស់អតិថិជនឱ្យ AI chat ឥតគិតថ្លៃ។"],
+          ["Transparency Diligence: be honest and tell people that AI helped. Example: the helper in the app says that it is an AI.", "Transparency Diligence៖ ស្មោះត្រង់ ហើយប្រាប់គេថា AI បានជួយ។ ឧទាហរណ៍៖ ជំនួយការក្នុងកម្មវិធីប្រាប់ថាវាជា AI។"],
+          ["Deployment Diligence: check the work before you use or send it, and be responsible for it.", "Deployment Diligence៖ ពិនិត្យការងារមុនពេលប្រើ ឬផ្ញើវា ហើយទទួលខុសត្រូវចំពោះវា។"],
+          ["Private data: information about a person, for example the name, phone number or address.", "Private data៖ ព័ត៌មានផ្ទាល់ខ្លួនរបស់មនុស្សម្នាក់ ឧទាហរណ៍ ឈ្មោះ លេខទូរសព្ទ ឬអាសយដ្ឋាន។"],
+        ],
+        after: [
+          ["You do not need to remember them all now. Read them once, and come back here when you need them.", "អ្នកមិនចាំបាច់ចងចាំពាក្យទាំងអស់ឥឡូវនេះទេ។ សូមអានម្តង ហើយត្រឡប់មកទីនេះវិញ ពេលអ្នកត្រូវការ។"],
+        ],
+      },
+    ],
+    remember: [
+      ["Protect private data. Give AI only what the work needs.", "សូមការពារព័ត៌មានផ្ទាល់ខ្លួន។ ផ្តល់ឱ្យ AI តែអ្វីដែលការងារត្រូវការ។"],
+      ["Be honest. Tell people when AI helped or when they talk to an AI.", "សូមស្មោះត្រង់។ ប្រាប់គេពេល AI បានជួយ ឬពេលពួកគេកំពុងនិយាយជាមួយ AI។"],
+      ["Check the work before you send it. You are responsible, not AI.", "សូមពិនិត្យការងារមុនពេលផ្ញើវា។ អ្នកជាអ្នកទទួលខុសត្រូវ មិនមែន AI ទេ។"],
+    ],
+    exercise: ["Think of an AI tool that you use. What does it do with your data? Look for the answer in its settings or its privacy page.", "សូមគិតអំពីឧបករណ៍ AI មួយដែលអ្នកប្រើ។ តើវាចាត់ចែងទិន្នន័យរបស់អ្នកយ៉ាងដូចម្តេច? សូមរកចម្លើយក្នុងការកំណត់ ឬទំព័រឯកជនភាពរបស់វា។"],
+    quiz: [{
+      q: ["What is Diligence?", "តើ Diligence ជាអ្វី?"],
+      a: [
+        ["Using AI as often as possible", "ការប្រើ AI ឱ្យបានញឹកញាប់បំផុត"],
+        ["Writing the longest prompt", "ការសរសេរ prompt វែងបំផុត"],
+        ["Using AI carefully and honestly, and being responsible", "ការប្រើ AI ដោយប្រុងប្រយ័ត្ន ស្មោះត្រង់ និងទទួលខុសត្រូវ"],
+      ],
+      right: 2,
+      hint: ["Not yet. Who is responsible for the work? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើនរណាទទួលខុសត្រូវចំពោះការងារ? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Before you start, you check what an AI tool does with your data. What is this?", "មុនពេលចាប់ផ្តើម អ្នកពិនិត្យថាឧបករណ៍ AI ចាត់ចែងទិន្នន័យរបស់អ្នកយ៉ាងដូចម្តេច។ តើនេះជាអ្វី?"],
+      a: [
+        ["Creation Diligence", "Creation Diligence"],
+        ["Transparency Diligence", "Transparency Diligence"],
+        ["Deployment Diligence", "Deployment Diligence"],
+      ],
+      right: 0,
+      hint: ["Not yet. It is about which AI you use and what you give it. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ វាទាក់ទងនឹង AI ដែលអ្នកប្រើ និងអ្វីដែលអ្នកផ្តល់ឱ្យវា។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You tell your client that AI helped you. What is this?", "អ្នកប្រាប់អតិថិជនថា AI បានជួយអ្នក។ តើនេះជាអ្វី?"],
+      a: [
+        ["Deployment Diligence", "Deployment Diligence"],
+        ["Transparency Diligence", "Transparency Diligence"],
+        ["Creation Diligence", "Creation Diligence"],
+      ],
+      right: 1,
+      hint: ["Not yet. It is about being honest with people. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ វាទាក់ទងនឹងភាពស្មោះត្រង់ជាមួយមនុស្ស។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You check all facts before you send the report. What is this?", "អ្នកពិនិត្យព័ត៌មានទាំងអស់មុនពេលផ្ញើរបាយការណ៍។ តើនេះជាអ្វី?"],
+      a: [
+        ["Creation Diligence", "Creation Diligence"],
+        ["Transparency Diligence", "Transparency Diligence"],
+        ["Deployment Diligence", "Deployment Diligence"],
+      ],
+      right: 2,
+      hint: ["Not yet. It is about the moment when other people get your work. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ វាទាក់ទងនឹងពេលដែលអ្នកដទៃទទួលបានការងាររបស់អ្នក។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["If AI makes a mistake in your work, AI is responsible. Is this right or wrong?", "បើ AI ធ្វើខុសក្នុងការងាររបស់អ្នក AI ជាអ្នកទទួលខុសត្រូវ។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [
+        ["Right", "ត្រឹមត្រូវ"],
+        ["Wrong", "ខុស"],
+      ],
+      right: 1,
+      hint: ["Not yet. Who used the work and sent it? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើនរណាបានប្រើការងារនោះ ហើយផ្ញើវា? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["An AI helper should tell customers that it is an AI. Is this right or wrong?", "ជំនួយការ AI គួរប្រាប់អតិថិជនថាវាជា AI។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [
+        ["Right", "ត្រឹមត្រូវ"],
+        ["Wrong", "ខុស"],
+      ],
+      right: 0,
+      hint: ["Not yet. Think of Malis at 2 o'clock at night. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមគិតអំពីម៉ាលីសនៅម៉ោង ២ យប់។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["What can you give to a free AI chat?", "តើអ្នកអាចផ្តល់អ្វីឱ្យ AI chat ឥតគិតថ្លៃ?"],
+      a: [
+        ["A list with names and phone numbers of customers", "បញ្ជីឈ្មោះ និងលេខទូរសព្ទរបស់អតិថិជន"],
+        ["The password of your email", "ពាក្យសម្ងាត់អ៊ីមែលរបស់អ្នក"],
+        ["A text without private data", "អត្ថបទដែលគ្មានព័ត៌មានផ្ទាល់ខ្លួន"],
+      ],
+      right: 2,
+      hint: ["Not yet. Would the person agree if you shared it? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើម្ចាស់ព័ត៌មាននោះយល់ព្រមទេ បើអ្នកចែករំលែកវា? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["AI helps to choose people for a job. What is important?", "AI ជួយជ្រើសរើសមនុស្សសម្រាប់ការងារ។ តើអ្វីសំខាន់?"],
+      a: [
+        ["A person checks if it is fair and decides", "មនុស្សម្នាក់ពិនិត្យថាវាយុត្តិធម៌ ហើយសម្រេចចិត្ត"],
+        ["AI decides alone, because it is fast", "AI សម្រេចតែម្នាក់ឯង ព្រោះវាលឿន"],
+        ["Only young people are chosen", "ជ្រើសរើសតែមនុស្សវ័យក្មេង"],
+      ],
+      right: 0,
+      hint: ["Not yet. AI can repeat unfair ideas. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ AI អាចចម្លងគំនិតមិនយុត្តិធម៌។ សូមព្យាយាមម្តងទៀត។"],
+    }],
+  },
 };
 
 /** The questions by lesson number, and the keys that record a right answer. */
