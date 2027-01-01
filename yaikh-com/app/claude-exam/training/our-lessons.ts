@@ -1481,6 +1481,190 @@ print(reply.content[0].text)`,
       hint: ["Not yet. Prices and names are different in every company. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តម្លៃ និងឈ្មោះខុសគ្នានៅគ្រប់ក្រុមហ៊ុន។ សូមព្យាយាមម្តងទៀត។"],
     }],
   },
+  "287726": {
+    about: ["Malis presses \"Send\" in Rithy's app. In a few seconds she reads an answer. This lesson shows what happens in between.", "ម៉ាលីសចុច «ផ្ញើ» ក្នុងកម្មវិធីរបស់រិទ្ធី។ ប៉ុន្មានវិនាទីក្រោយមក គាត់អានចម្លើយ។ មេរៀននេះបង្ហាញពីអ្វីដែលកើតឡើងនៅចន្លោះនោះ។"],
+    parts: [
+      {
+        words: true,
+        title: ["New words in this lesson", "ពាក្យថ្មីនៅក្នុងមេរៀននេះ"],
+        text: [
+          ["In this lesson you will meet six English words that may be new to you. People who work with AI use these words in English, so we keep them in English.", "នៅក្នុងមេរៀននេះ អ្នកនឹងជួបពាក្យអង់គ្លេសប្រាំមួយ ដែលអាចថ្មីសម្រាប់អ្នក។ អ្នកដែលធ្វើការជាមួយ AI ប្រើពាក្យទាំងនេះជាភាសាអង់គ្លេស ដូច្នេះយើងរក្សាវាទុកជាភាសាអង់គ្លេស។"],
+          ["Four of them explain how the AI works inside. You do not need to build them into your app.", "ពាក្យបួនក្នុងចំណោមនោះពន្យល់ពីរបៀបដែល AI ដំណើរការខាងក្នុង។ អ្នកមិនចាំបាច់បង្កើតវានៅក្នុងកម្មវិធីរបស់អ្នកទេ។"],
+        ],
+        list: [
+          ["SDK: a ready-made toolbox for your programming language. It sends the request for you.", "SDK៖ ប្រអប់ឧបករណ៍ដែលមានស្រាប់សម្រាប់ភាសាសរសេរកម្មវិធីរបស់អ្នក។ វាផ្ញើ request ជំនួសអ្នក។"],
+          ["Token: a small piece of text. It can be a word, a part of a word or a sign.", "Token៖ បំណែកអត្ថបទតូចមួយ។ វាអាចជាពាក្យមួយ ផ្នែកមួយនៃពាក្យ ឬសញ្ញាមួយ។"],
+          ["Embedding: a long list of numbers for one token. It holds the possible meanings of the token.", "Embedding៖ បញ្ជីលេខវែងមួយសម្រាប់ token មួយ។ វាផ្ទុកអត្ថន័យដែលអាចមានរបស់ token នោះ។"],
+          ["Contextualization: the AI looks at the other tokens around it to find the right meaning.", "Contextualization៖ AI មើល token ផ្សេងទៀតនៅជុំវិញ ដើម្បីរកអត្ថន័យត្រឹមត្រូវ។"],
+          ["Generation: the AI writes the answer, one token after the other.", "Generation៖ AI សរសេរចម្លើយ ម្តងមួយ token។"],
+          ["Stop reason: the word in the response that tells your app why the AI stopped writing.", "Stop reason៖ ពាក្យក្នុង response ដែលប្រាប់កម្មវិធីរបស់អ្នកថាហេតុអ្វី AI ឈប់សរសេរ។"],
+        ],
+        after: [
+          ["You do not need to remember them all now. Read them once, and come back here when you need them.", "អ្នកមិនចាំបាច់ចងចាំពាក្យទាំងអស់ឥឡូវនេះទេ។ សូមអានម្តង ហើយត្រឡប់មកទីនេះវិញ ពេលអ្នកត្រូវការ។"],
+        ],
+      },
+      {
+        title: ["Five steps, there and back", "ប្រាំជំហាន ទៅ និងត្រឡប់មកវិញ"],
+        text: [
+          ["Malis asks: \"Can you wash my car tonight?\"", "ម៉ាលីសសួរ៖ «តើអាចលាងរថយន្តរបស់ខ្ញុំយប់នេះបានទេ?»"],
+        ],
+        list: [
+          ["1. The app sends the question to Rithy's server.", "១. កម្មវិធីផ្ញើសំណួរទៅ server របស់រិទ្ធី។"],
+          ["2. The server sends a request to the Claude API. The SDK helps with this.", "២. Server ផ្ញើ request ទៅ Claude API។ SDK ជួយក្នុងជំហាននេះ។"],
+          ["3. The model reads the question and writes an answer.", "៣. ម៉ូដែលអានសំណួរ ហើយសរសេរចម្លើយ។"],
+          ["4. The API sends the response to the server.", "៤. API ផ្ញើ response ទៅ server វិញ។"],
+          ["5. The server sends the text to the app, and Malis reads it.", "៥. Server ផ្ញើអត្ថបទទៅកម្មវិធី ហើយម៉ាលីសអានវា។"],
+        ],
+        after: [
+          ["Why not go directly from the phone to Claude? Then the API key must be inside the app, and a clever person can take it out. So the server always stands in the middle.", "ហេតុអ្វីមិនផ្ញើពីទូរសព្ទទៅ Claude ដោយផ្ទាល់? បើធ្វើដូច្នេះ API key ត្រូវនៅក្នុងកម្មវិធី ហើយអ្នកមានជំនាញអាចយកវាចេញបាន។ ដូច្នេះ server ត្រូវនៅកណ្តាលជានិច្ច។"],
+        ],
+      },
+      {
+        title: ["What the request needs", "អ្វីដែល request ត្រូវការ"],
+        text: [
+          ["Every request to Claude has these four things:", "គ្រប់ request ទៅ Claude ត្រូវមានចំណុចបួននេះ៖"],
+        ],
+        list: [
+          ["The API key: who is asking, and who pays.", "API key៖ នរណាកំពុងសួរ និងនរណាបង់ប្រាក់។"],
+          ["The model: which Claude should answer.", "ម៉ូដែល៖ Claude មួយណាគួរឆ្លើយ។"],
+          ["The messages: what the customer wrote.", "Messages៖ អ្វីដែលអតិថិជនបានសរសេរ។"],
+          ["Max tokens: the limit for the length of the answer.", "Max tokens៖ ដែនកំណត់សម្រាប់ប្រវែងចម្លើយ។"],
+        ],
+      },
+      {
+        title: ["Inside the model", "នៅខាងក្នុងម៉ូដែល"],
+        text: [
+          ["Another owner writes: \"Where do I park my car?\" The model works in four steps:", "ម្ចាស់រថយន្តម្នាក់ទៀតសរសេរ៖ «Where do I park my car?»។ ម៉ូដែលធ្វើការជាបួនជំហាន៖"],
+        ],
+        list: [
+          ["1. Tokens: the sentence is cut into small pieces: Where, do, I, park, my, car, ?", "១. Token៖ ប្រយោគត្រូវបានកាត់ជាបំណែកតូចៗ៖ Where, do, I, park, my, car, ?"],
+          ["2. Embeddings: every piece becomes a long list of numbers, because the model calculates with numbers.", "២. Embedding៖ បំណែកនីមួយៗក្លាយជាបញ្ជីលេខវែងមួយ ព្រោះម៉ូដែលគណនាដោយលេខ។"],
+          ["3. Contextualization: \"park\" can be a garden, or to leave a car. The word \"car\" stands near it, so the model takes the second meaning.", "៣. Contextualization៖ ពាក្យ «park» អាចមានន័យថាសួនច្បារ ឬចតរថយន្ត។ ពាក្យ «car» នៅជិតវា ដូច្នេះម៉ូដែលយកអត្ថន័យទីពីរ។"],
+          ["4. Generation: the model calculates which token can come next, takes one, adds it, and starts again for the next token.", "៤. Generation៖ ម៉ូដែលគណនាថា token មួយណាអាចមកបន្ទាប់ រួចជ្រើសយកមួយ បន្ថែមវា ហើយចាប់ផ្តើមម្តងទៀតសម្រាប់ token បន្ទាប់។"],
+        ],
+        after: [
+          ["The model takes a token that is probable. Probable does not always mean true. This is why you still need Discernment from Part 1.", "ម៉ូដែលយក token ដែលទំនងជាមកបន្ទាប់។ អ្វីដែលទំនង មិនមានន័យថាពិតជានិច្ចទេ។ នេះជាហេតុផលដែលអ្នកនៅតែត្រូវការ Discernment ពីផ្នែកទី ១។"],
+        ],
+      },
+      {
+        title: ["When does Claude stop?", "តើ Claude ឈប់នៅពេលណា?"],
+        text: [
+          ["After every token, there is one question: stop now, or go on? This check does not test if the answer is right. It only decides if the writing is finished.", "បន្ទាប់ពី token នីមួយៗ មានសំណួរមួយ៖ ឈប់ឥឡូវ ឬបន្តទៀត? ការពិនិត្យនេះមិនមែនដើម្បីសាកល្បងថាចម្លើយត្រឹមត្រូវឬអត់នោះទេ។ វាគ្រាន់តែសម្រេចថាការសរសេរចប់ឬនៅ។"],
+          ["Your app reads the reason in \"stop_reason\":", "កម្មវិធីរបស់អ្នកអានហេតុផលនៅក្នុង «stop_reason»៖"],
+        ],
+        list: [
+          ["end_turn: Claude has finished its answer.", "end_turn៖ Claude បានបញ្ចប់ចម្លើយរបស់វា។"],
+          ["max_tokens: the limit is reached. The answer is cut, maybe in the middle of a sentence.", "max_tokens៖ ដល់ដែនកំណត់ហើយ។ ចម្លើយត្រូវបានកាត់ ប្រហែលជានៅកណ្តាលប្រយោគ។"],
+          ["stop_sequence: Claude wrote a word that you chose as a stop sign.", "stop_sequence៖ Claude បានសរសេរពាក្យមួយ ដែលអ្នកបានជ្រើសរើសជាសញ្ញាឈប់។"],
+        ],
+        after: [
+          ["Be careful: Max tokens does not ask Claude to write a short answer. It only cuts. If you want a short answer, say so in your rules.", "ប្រុងប្រយ័ត្ន៖ Max tokens មិនប្រាប់ Claude ឱ្យសរសេរចម្លើយខ្លីទេ។ វាគ្រាន់តែកាត់។ បើអ្នកចង់បានចម្លើយខ្លី សូមប្រាប់ក្នុងច្បាប់របស់អ្នក។"],
+        ],
+      },
+      {
+        title: ["What comes back", "អ្វីដែលត្រឡប់មកវិញ"],
+        text: [
+          ["This is the response for Malis, a little shorter than a real one. Click a line to read what it means.", "នេះជា response សម្រាប់ម៉ាលីស ដែលខ្លីជាងរបស់ពិតបន្តិច។ សូមចុចលើបន្ទាត់មួយ ដើម្បីអានអត្ថន័យរបស់វា។"],
+        ],
+        code: {
+          file: "response.json",
+          text: `{
+  "role": "assistant",
+  "content": [
+    {"type": "text", "text": "Yes, we can wash it tonight."}
+  ],
+  "stop_reason": "end_turn",
+  "usage": {"input_tokens": 25, "output_tokens": 10}
+}`,
+          notes: [
+            { lines: [2, 2], text: ["\"assistant\" means that this message comes from Claude. The customer is \"user\".", "«assistant» មានន័យថាសារនេះមកពី Claude។ អតិថិជនគឺ «user»។"] },
+            { lines: [3, 5], text: ["The text of the answer. The app shows only this to Malis.", "អត្ថបទនៃចម្លើយ។ កម្មវិធីបង្ហាញតែផ្នែកនេះទៅម៉ាលីស។"] },
+            { lines: [6, 6], text: ["Why Claude stopped. Here it finished its answer.", "ហេតុអ្វី Claude ឈប់។ នៅទីនេះ វាបានបញ្ចប់ចម្លើយរបស់វា។"] },
+            { lines: [7, 7], text: ["How many tokens went in and came out. You pay for both. The numbers here are only an example.", "ចំនួន token ដែលចូល និងចេញ។ អ្នកបង់ប្រាក់សម្រាប់ទាំងពីរ។ លេខនៅទីនេះគ្រាន់តែជាឧទាហរណ៍។"] },
+          ],
+        },
+      },
+    ],
+    remember: [
+      ["The way is always: app, server, Claude API, server, app.", "លំហូរគឺតែងតែ៖ កម្មវិធី, server, Claude API, server, កម្មវិធី។"],
+      ["Claude writes one token after the other. It takes what is probable, so check the answer.", "Claude សរសេរម្តងមួយ token។ វាជ្រើសយកអ្វីដែលទំនង ដូច្នេះសូមពិនិត្យចម្លើយឡើងវិញ។"],
+      ["Read stop_reason. \"max_tokens\" means that the answer was cut.", "សូមអាន stop_reason។ «max_tokens» មានន័យថាចម្លើយត្រូវបានកាត់។"],
+    ],
+    exercise: ["Draw the five steps for an app that you know, for example a food delivery app. Where is the API key? Where does the customer wait?", "សូមគូរជំហានទាំងប្រាំសម្រាប់កម្មវិធីមួយដែលអ្នកស្គាល់ ឧទាហរណ៍ កម្មវិធីដឹកជញ្ជូនអាហារ។ តើ API key នៅឯណា? តើអតិថិជនរង់ចាំនៅជំហានណា?"],
+    quiz: [{
+      q: ["Malis presses \"Send\". Where does her question go first?", "ម៉ាលីសចុច «ផ្ញើ»។ តើសំណួររបស់គាត់ទៅណាមុនគេ?"],
+      a: [
+        ["To Rithy's server", "ទៅ server របស់រិទ្ធី"],
+        ["Directly to Claude", "ទៅ Claude ដោយផ្ទាល់"],
+        ["To GitHub", "ទៅ GitHub"],
+      ],
+      right: 0,
+      hint: ["Not yet. Where is the API key kept? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើ API key ត្រូវបានរក្សាទុកនៅឯណា? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["What is a token?", "តើ token ជាអ្វី?"],
+      a: [
+        ["The price of one answer", "តម្លៃនៃចម្លើយមួយ"],
+        ["A secret code for your account", "លេខកូដសម្ងាត់សម្រាប់គណនីរបស់អ្នក"],
+        ["A small piece of text", "បំណែកអត្ថបទតូចមួយ"],
+      ],
+      right: 2,
+      hint: ["Not yet. The model cuts the sentence first. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ម៉ូដែលកាត់ប្រយោគជាមុនសិន។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Why does the model turn tokens into numbers?", "ហេតុអ្វីម៉ូដែលប្តូរ token ទៅជាលេខ?"],
+      a: [
+        ["So that the customer can read them", "ដើម្បីឱ្យអតិថិជនអាចអានវា"],
+        ["Because the model calculates with numbers", "ព្រោះម៉ូដែលគណនាដោយលេខ"],
+        ["To keep the API key secret", "ដើម្បីរក្សា API key ជាសម្ងាត់"],
+      ],
+      right: 1,
+      hint: ["Not yet. The numbers are for the model, not for us. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ លេខទាំងនោះសម្រាប់ម៉ូដែល មិនមែនសម្រាប់យើងទេ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["How does Claude write its answer?", "តើ Claude សរសេរចម្លើយរបស់វាដោយរបៀបណា?"],
+      a: [
+        ["It copies a ready answer", "វាចម្លងចម្លើយដែលមានស្រាប់"],
+        ["It writes the last word first", "វាសរសេរពាក្យចុងក្រោយមុនគេ"],
+        ["One token after the other", "ម្តងមួយ token"],
+      ],
+      right: 2,
+      hint: ["Not yet. After every token, it asks: stop or go on? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ បន្ទាប់ពី token នីមួយៗ វាសួរ៖ ឈប់ ឬបន្ត? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["The answer ends in the middle of a sentence. What does stop_reason say?", "ចម្លើយដាច់នៅកណ្តាលប្រយោគ។ តើ stop_reason ប្រាប់អ្វី?"],
+      a: [
+        ["max_tokens", "stop_reason គឺ max_tokens"],
+        ["end_turn", "stop_reason គឺ end_turn"],
+        ["stop_sequence", "stop_reason គឺ stop_sequence"],
+      ],
+      right: 0,
+      hint: ["Not yet. Which limit did the answer reach? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើចម្លើយដល់ដែនកំណត់មួយណា? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Rithy wants short answers. What is the best way?", "រិទ្ធីចង់បានចម្លើយខ្លី។ តើវិធីណាល្អបំផុត?"],
+      a: [
+        ["Set Max tokens to 5", "កំណត់ Max tokens ត្រឹម ៥"],
+        ["Write in the rules: answer in two short sentences", "សរសេរក្នុងច្បាប់៖ ឆ្លើយជាពីរប្រយោគខ្លីៗ"],
+        ["Remove the API key", "ដក API key ចេញ"],
+      ],
+      right: 1,
+      hint: ["Not yet. Max tokens only cuts the answer. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ Max tokens គ្រាន់តែកាត់ចម្លើយ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["stop_reason is \"end_turn\". Is the answer true?", "stop_reason គឺ «end_turn»។ តើចម្លើយពិតទេ?"],
+      a: [
+        ["Yes, Claude checked every fact", "ពិត ព្រោះ Claude បានពិនិត្យគ្រប់ព័ត៌មាន"],
+        ["Yes, if the answer is long", "ពិត បើចម្លើយវែង"],
+        ["Not always. It only means that Claude finished writing", "មិនប្រាកដទេ។ វាគ្រាន់តែមានន័យថា Claude សរសេរចប់"],
+      ],
+      right: 2,
+      hint: ["Not yet. Probable does not always mean true. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ អ្វីដែលទំនង មិនមានន័យថាពិតជានិច្ចទេ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Rithy wants to know how much he pays. What does he read in the response?", "រិទ្ធីចង់ដឹងថាគាត់ត្រូវបង់ប្រាក់ប៉ុន្មាន។ តើគាត់ត្រូវអានអ្វីក្នុង response?"],
+      a: [
+        ["role", "ផ្នែក role"],
+        ["usage", "ផ្នែក usage"],
+        ["stop_reason", "ផ្នែក stop_reason"],
+      ],
+      right: 1,
+      hint: ["Not yet. Look for the number of tokens. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមរកចំនួន token។ សូមព្យាយាមម្តងទៀត។"],
+    }],
+  },
 };
 
 /** The questions by lesson number, and the keys that record a right answer. */
