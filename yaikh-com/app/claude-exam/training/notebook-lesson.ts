@@ -12,7 +12,7 @@ export type NotebookTask = {
 };
 /** `see` = what should be on the screen now; `help` = tips, one after the other, when it is not. */
 export type GuideStep = { id: string; do: Pair; link?: { url: string; label: Pair }; copy?: string; see: Pair; help: Pair[] };
-export type Guide = { start: Pair; done: Pair; other: Pair; safe: Pair; paths: { id: string; label: Pair; steps: GuideStep[] }[] };
+export type Guide = { start: Pair; done: Pair; other: Pair; safe: Pair; /** After the last tip. */ stuck: Pair; /** And where to go meanwhile; not for a student who is there already. */ goOn: Pair; paths: { id: string; label: Pair; steps: GuideStep[] }[] };
 
 export const NOTEBOOK: NotebookTask = {
   file: "tonight.ipynb",
@@ -39,6 +39,8 @@ export const PYTHON_GUIDE: Guide = {
   done: ["I see this", "ខ្ញុំឃើញដូចនេះ"],
   other: ["I see something else", "ខ្ញុំឃើញអ្វីផ្សេង"],
   safe: ["Only copy commands from a page that you trust. A command can change your computer.", "សូមចម្លងពាក្យបញ្ជាតែពីទំព័រដែលអ្នកទុកចិត្ត។ ពាក្យបញ្ជាអាចផ្លាស់ប្តូរកុំព្យូទ័ររបស់អ្នក។"],
+  stuck: ["This step does not work on your computer yet. That is not your mistake. Take a picture of your screen and send it to us on Telegram.", "ជំហាននេះមិនទាន់ដំណើរការលើកុំព្យូទ័ររបស់អ្នកទេ។ នេះមិនមែនជាកំហុសរបស់អ្នកទេ។ សូមថតរូបអេក្រង់របស់អ្នក ហើយផ្ញើមកយើងតាម Telegram។"],
+  goOn: ["You do not have to wait: press \"Choose again\" and take \"I do not want to install anything\".", "អ្នកមិនចាំបាច់រង់ចាំទេ៖ សូមចុច «ជ្រើសរើសម្តងទៀត» ហើយជ្រើសរើស «ខ្ញុំមិនចង់ដំឡើងអ្វីទេ»។"],
   paths: [
     {
       id: "windows",

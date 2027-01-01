@@ -7,6 +7,7 @@ import { ArrowLeft, Check, CircleCheck, Copy, ExternalLink, Eye, Globe, Laptop, 
 import type { Guide } from "../notebook-lesson";
 import { YAI_FACE } from "../people";
 import { FOCUS, LINK, PRIMARY, type Words } from "../shared";
+import { TELEGRAM_URL } from "../../ui";
 import { RISE } from "./case-box";
 
 const ICONS: Record<string, typeof Globe> = { windows: Monitor, mac: Laptop, browser: Globe };
@@ -56,10 +57,11 @@ export default function GuideBox({ t, guide, store }: { t: Words; guide: Guide; 
           {s.link && <a data-link href={s.link.url} target="_blank" rel="noopener noreferrer" className={`${PRIMARY} mt-4 gap-2`}>{t.of(s.link.label)}<ExternalLink size={18} aria-hidden="true" /></a>}
           {s.copy && <CopyBox t={t} text={s.copy} />}
           <p className="mt-4 flex items-start gap-3 rounded-xl bg-s-soft px-4 py-3"><Eye size={22} aria-hidden="true" className="mt-1 shrink-0 text-s-link" /><span className="min-w-0">{t.of(s.see)}</span></p>
-          <div role="status">{s.help.slice(0, tips).map((x) => <p key={x[0]} data-tip className={`mt-3 flex items-start gap-2.5 rounded-xl border border-s-link bg-s-card px-4 py-2.5 ${RISE}`}><YAI_FACE /><span className="min-w-0">{t.of(x)}</span></p>)}</div>
+          <div role="status">{s.help.slice(0, tips).map((x) => <p key={x[0]} data-tip className={`mt-3 flex items-start gap-2.5 rounded-xl border border-s-link bg-s-card px-4 py-2.5 ${RISE}`}><YAI_FACE /><span className="min-w-0">{t.of(x)}</span></p>)}
+            {tips > s.help.length && <div data-stuck className={`mt-3 flex items-start gap-2.5 rounded-xl border-2 border-s-edge bg-s-warm px-4 py-2.5 ${RISE}`}><YAI_FACE /><div className="min-w-0"><p>{t.of(guide.stuck)}</p><a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-[44px] items-center gap-2 font-semibold ${LINK}`}>{t.w("openTelegram")}<ExternalLink size={17} aria-hidden="true" /></a>{path !== "browser" && <p>{t.of(guide.goOn)}</p>}</div></div>}</div>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <button type="button" data-seen onClick={() => go(path, at + 1)} className={`${PRIMARY} gap-2`}><Check size={19} aria-hidden="true" />{t.of(guide.done)}</button>
-            <button type="button" data-other disabled={tips >= s.help.length} onClick={() => setTips(tips + 1)} className={SECOND}>{t.of(guide.other)}</button>
+            <button type="button" data-other disabled={tips > s.help.length} onClick={() => setTips(tips + 1)} className={SECOND}>{t.of(guide.other)}</button>
             {at > 0 && <button type="button" data-before onClick={() => go(path, at - 1)} className={`inline-flex min-h-[44px] items-center gap-1.5 font-semibold ${LINK}`}><ArrowLeft size={17} aria-hidden="true" />{t.w("backShort")}</button>}
           </div>
         </>}

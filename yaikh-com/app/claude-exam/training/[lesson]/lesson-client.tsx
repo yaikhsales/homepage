@@ -45,7 +45,7 @@ export default function LessonClient({ view, no, start, lang }: { view: LessonVi
       <article className="mx-auto max-w-[660px] text-[18px]">
         {Animation && <Animation t={t} />}
         {view.note && <section className="mb-7 rounded-2xl bg-s-soft p-6"><h2 className={h2}>{t.w("note")}</h2>{view.note.map((x) => <p key={x[0]} className="mt-2">{t.of(x)}</p>)}</section>}
-        {view.about && <p className="text-[20px]">{t.of(view.about)}</p>}
+        {view.about && (view.request ? <p className="text-[20px]"><span className="max-[699px]:hidden">{t.of(view.about)}</span><span className="min-[700px]:hidden">{t.of(view.request.aboutPhone)}</span></p> : <p className="text-[20px]">{t.of(view.about)}</p>)}
         {view.portal && !view.video && <p className="mb-6 mt-3"><a href={view.portal} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-[44px] items-center gap-2 font-semibold ${LINK}`}>{t.w("portal")}<ExternalLink size={17} aria-hidden="true" /></a></p>}
         {parts.map((p, i) => p.words ? (
           <section key={i} className="mb-9 rounded-2xl border-2 border-s-link p-6">

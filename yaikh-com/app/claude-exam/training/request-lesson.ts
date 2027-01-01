@@ -7,18 +7,19 @@ import type { KeyChoice } from "./key-lesson";
 
 export type Show = { text: string; error?: boolean };
 export type RequestStep = {
-  id: string; say: Pair[]; see?: Pair; help?: Pair; /** Malis's phone shows the last result. */ phone?: boolean;
+  id: string; say: Pair[]; /** On a phone the editor stands below the chat, not on the right. */ sayPhone?: Pair[]; see?: Pair; help?: Pair; /** Malis's phone shows the last result. */ phone?: boolean;
   do: { type: "newFile"; name: string; /** To paste in the new file. */ text?: string } | { type: "file"; file: string; text: string } | { type: "cell"; cell: number; code: string }
     | { type: "edit"; cell: number; from: string; to: string; run: number[] } | { type: "choose"; choices: KeyChoice[] };
   /** For "cell" and "edit": one for each cell that runs, in this order. */ shows?: Show[];
 };
 export type RequestLesson = {
-  notReal: Pair; labels: Record<"files" | "newFile" | "copy" | "paste" | "run" | "rename" | "make" | "wrongName" | "unknown" | "restore" | "order" | "change" | "into" | "phone" | "again", Pair>;
+  /** In place of `about`, on a phone. */ aboutPhone: Pair; notReal: Pair; labels: Record<"files" | "newFile" | "copy" | "paste" | "run" | "rename" | "make" | "wrongName" | "unknown" | "restore" | "order" | "change" | "into" | "phone" | "again", Pair>;
   stages: { id: string; title: Pair; steps: RequestStep[] }[]; done: Pair;
 };
 
 /** "{practiceKey}" in a text stands for the key that the page makes. */
 export const REQUEST_LESSON: RequestLesson = {
+  aboutPhone: ["Today you send your first question from code to Claude. You do not need to know programming. Yai tells you in the chat what to do, and you do it in the editor below, one small step at a time.", "ថ្ងៃនេះ អ្នកផ្ញើសំណួរដំបូងពីកូដទៅ Claude។ អ្នកមិនចាំបាច់ចេះសរសេរកម្មវិធីទេ។ Yai ប្រាប់អ្នកក្នុង chat ថាត្រូវធ្វើអ្វី ហើយអ្នកធ្វើវាក្នុងកម្មវិធីសរសេរកូដនៅខាងក្រោម ម្តងមួយជំហានតូច។"],
   notReal: ["This is a practice editor from Texlink. The key is not real, and the answers are prepared. It costs nothing.", "នេះជាកម្មវិធីសរសេរកូដសម្រាប់អនុវត្តរបស់ Texlink។ Key នេះមិនមែនជា key ពិតទេ ហើយចម្លើយត្រូវបានរៀបចំទុកជាមុន។ វាឥតគិតថ្លៃ។"],
   labels: {
     files: ["Files", "ឯកសារ"],
@@ -45,7 +46,10 @@ export const REQUEST_LESSON: RequestLesson = {
         {
           id: "notebook",
           say: [
-            ["Hello! On the right is your editor. It is empty. Press \"New file\" and give the file this name.", "សួស្តី! នៅខាងស្តាំជាកម្មវិធីសរសេរកូដរបស់អ្នក។ វានៅទទេ។ សូមចុច «ឯកសារថ្មី» ហើយដាក់ឈ្មោះនេះឱ្យឯកសារ។"],
+            ["Hello! On the right is your editor. It is empty. Press \"New file\" and give the file this name.", "សួស្តី! នៅខាងស្តាំជាកម្មវិធីសរសេរកូដរបស់អ្នក។ វាមិនទាន់មានអ្វីទេ។ សូមចុច «ឯកសារថ្មី» ហើយដាក់ឈ្មោះនេះឱ្យឯកសារ។"],
+          ],
+          sayPhone: [
+            ["Hello! Your editor is below. It is empty. Press \"New file\" and give the file this name.", "សួស្តី! កម្មវិធីសរសេរកូដរបស់អ្នកនៅខាងក្រោម។ វាមិនទាន់មានអ្វីទេ។ សូមចុច «ឯកសារថ្មី» ហើយដាក់ឈ្មោះនេះឱ្យឯកសារ។"],
           ],
           do: {
             type: "newFile",

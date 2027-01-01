@@ -93,7 +93,7 @@ export default function RequestPractice({ t, lesson: { labels: L, notReal, stage
 
       <div className="mt-4 grid items-start gap-4 min-[700px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div data-chat className="min-w-0 rounded-xl border-2 border-s-edge bg-s-warm p-4">
-          <div key={s.id} className={RISE}>{s.say.slice(0, d.type === "newFile" && d.text && needName ? 1 : undefined).map((x, i) => <p key={x[0]} className={`flex items-start gap-2.5 text-[19px] font-semibold leading-snug ${i ? "mt-3" : ""} ${t.km ? "!leading-[1.65]" : ""}`}><YAI_FACE /><span className="min-w-0">{t.of(x)}</span></p>)}</div>
+          <div key={s.id} className={RISE}>{s.say.slice(0, d.type === "newFile" && d.text && needName ? 1 : undefined).map((x, i) => <p key={x[0]} className={`flex items-start gap-2.5 text-[19px] font-semibold leading-snug ${i ? "mt-3" : ""} ${t.km ? "!leading-[1.65]" : ""}`}><YAI_FACE />{s.sayPhone ? <><span className="min-w-0 max-[699px]:hidden">{t.of(x)}</span><span className="min-w-0 min-[700px]:hidden">{t.of(s.sayPhone[i])}</span></> : <span className="min-w-0">{t.of(x)}</span>}</p>)}</div>
           {needName && d.type === "newFile" && <CopyBox key={`${s.id}-name`} t={t} text={d.name} onCopy={copy(d.name)} />}
           {waits && <CopyBox key={`${s.id}-text`} t={t} text={real(waits.text)} onCopy={copy(waits.text)} />}
           {!ok && d.type === "cell" && <CopyBox key={s.id} t={t} text={d.code} onCopy={copy(d.code)} />}

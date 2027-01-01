@@ -1361,20 +1361,22 @@ export const OUR_LESSONS: Record<string, OurLesson> = {
           file: "ask_claude.py",
           text: `reply = client.messages.create(
     model=MODEL,
-    max_tokens=300,
+    max_tokens=1000,
     system="You help the customers of a night car wash.",
     messages=[
         {"role": "user", "content": "Can you wash my car tonight?"}
     ],
 )
-print(reply.content[0].text)`,
+for block in reply.content:
+    if block.type == "text":
+        print(block.text)`,
           notes: [
             { lines: [1, 1], text: ["Here the server sends a request to Claude. The response comes back into \"reply\".", "នៅទីនេះ server ផ្ញើ request ទៅ Claude។ Response ត្រឡប់មកដាក់ក្នុង «reply»។"] },
             { lines: [2, 2], text: ["Which Claude model answers. You choose it in the next lesson.", "ម៉ូដែល Claude មួយណាដែលឆ្លើយ។ អ្នកនឹងជ្រើសរើសវានៅមេរៀនបន្ទាប់។"] },
             { lines: [3, 3], text: ["The limit for the length of the answer. Tokens are small pieces of text.", "ដែនកំណត់សម្រាប់ប្រវែងចម្លើយ។ Token ជាបំណែកអត្ថបទតូចៗ។"] },
             { lines: [4, 4], text: ["The rules of the shop. The customer does not see them.", "ច្បាប់របស់ហាង។ អតិថិជនមើលមិនឃើញច្បាប់ទាំងនេះទេ។"] },
             { lines: [5, 7], text: ["The conversation. \"user\" means that this message comes from the customer.", "ការសន្ទនា។ «user» មានន័យថាសារនេះមកពីអតិថិជន។"] },
-            { lines: [9, 9], text: ["This shows the text of the answer.", "បន្ទាត់នេះបង្ហាញអត្ថបទនៃចម្លើយ។"] },
+            { lines: [9, 11], text: ["These lines look at every part of the answer and show only the text.", "បន្ទាត់ទាំងនេះពិនិត្យមើលផ្នែកនីមួយៗនៃចម្លើយ ហើយបង្ហាញតែអត្ថបទប៉ុណ្ណោះ។"] },
           ],
         },
         answer: ["Yes, we wash cars at night. What time can we start, and where is your car parked?", "បាន យើងទទួលលាងរថយន្តនៅពេលយប់។ តើយើងអាចចាប់ផ្តើមនៅម៉ោងប៉ុន្មាន ហើយរថយន្តរបស់អ្នកចតនៅឯណា?"],
