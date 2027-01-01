@@ -13,6 +13,6 @@ export default async function LessonPage({ params }: { params: { lesson: string 
   if (!view) notFound();
   const s = await acceptedStudent(cookies());
   if (!s) redirect("/claude-exam/login");
-  if (view.towers) redirect(`/claude-exam/training#${params.lesson}`);
+  if (view.simulator) redirect(`/claude-exam/training#${params.lesson}`);
   return <LessonClient view={view} no={String(s.no)} start={s.training || []} lang={studyLangOf(s)} />;
 }

@@ -1,67 +1,12 @@
-/* Lesson 287725 "Making a request" as a practice (Gamini, 2027-01-01: "on the left side the chat will tell you, now you copy this one to here … and it
- * can see the result"). Three towers, the form for every lesson with code ("Even zero
- * knowledge of coding"): Yai tells, the student does it in a pretend editor, the result stands on the right. Nothing really runs: `shows` = what each cell shows in this step.
- * Facts: platform.claude.com/docs, 2027-01-01 (Claude Sonnet 4 is retired; Claude Sonnet 5.6 answers with a thinking block before the text). The answers
- * and the numbers of tokens are invented. Texts: session "Claude Certification class", Khmer checked with Gemini. [English, Khmer]. */
-import type { Pair } from "@/lib/exam-training";
-import type { KeyChoice } from "./key-lesson";
+/* Making a request: do it yourself. Anthropic's lesson 287725 as our practice: one file with steps, the simulator does the rest. The answers and the
+ * numbers of tokens are invented. Texts: session "Claude Certification class", Khmer checked with Gemini. [English, Khmer]. */
+import type { Lesson } from "./types";
 
-export type Part = "content" | "model" | "role" | "stop_reason" | "usage" | "ThinkingBlock";
-export type Show = { text: string; error?: boolean };
-export type RequestStep = {
-  id: string; say: Pair[]; /** On a phone the editor stands below the chat, not on the right. */ sayPhone?: Pair[]; see?: Pair; help?: Pair; /** Malis's phone shows the last result. */ phone?: boolean;
-  do: { type: "newFile"; name: string; /** To paste in the new file. */ text?: string } | { type: "file"; file: string; text: string } | { type: "cell"; cell: number; code: string }
-    | { type: "edit"; cell: number; from: string; to: string; run: number[] } | { type: "choose"; choices: KeyChoice[] };
-  /** For "cell" and "edit": one for each cell that runs, in this order. */ shows?: Show[];
-};
-export type RequestLesson = {
-  /** In place of `about`, on a phone. */ aboutPhone: Pair; notReal: Pair; /** Left, middle, right. */ towers: Pair[];
-  /** The output before the first run, and while a request is on its way. */ screen: Record<"wait" | "go" | "back" | "code" | "nothing" | "tap", Pair>;
-  /** What a click on a part of the response says. */ parts: Record<Part, Pair>; labels: Record<"files" | "newFile" | "copy" | "paste" | "run" | "rename" | "make" | "wrongName" | "unknown" | "restore" | "order" | "change" | "into" | "phone" | "again", Pair>;
-  stages: { id: string; title: Pair; steps: RequestStep[] }[]; done: Pair;
-};
-
-/** "{practiceKey}" in a text stands for the key that the page makes. */
-export const REQUEST_LESSON: RequestLesson = {
-  aboutPhone: ["Today you send your first question from code to Claude. You do not need to know programming. Yai tells you in the chat what to do, and you do it in the editor below, one small step at a time.", "ថ្ងៃនេះ អ្នកនឹងផ្ញើសំណួរដំបូងពីកូដទៅ Claude។ អ្នកមិនចាំបាច់ចេះសរសេរកម្មវិធីទេ។ Yai ប្រាប់អ្នកក្នុង chat ថាត្រូវធ្វើអ្វី ហើយអ្នកធ្វើវាក្នុងកម្មវិធីសរសេរកូដនៅខាងក្រោម ម្តងមួយជំហានតូច។"],
-  notReal: ["This is a practice editor from Texlink. The key is not real, and the answers are prepared. It costs nothing.", "នេះជាកម្មវិធីសរសេរកូដសម្រាប់អនុវត្តរបស់ Texlink។ Key នេះមិនមែនជា key ពិតទេ ហើយចម្លើយត្រូវបានរៀបចំទុកជាមុន។ វាឥតគិតថ្លៃ។"],
-  towers: [
-    ["Yai tells you", "Yai ប្រាប់អ្នក"],
-    ["You do it", "អ្នកអនុវត្តតាម"],
-    ["What happens", "អ្វីដែលកើតឡើង"],
-  ],
-  screen: {
-    wait: ["The result appears here.", "លទ្ធផលនឹងបង្ហាញនៅទីនេះ។"],
-    go: ["Your request goes to Claude…", "Request របស់អ្នកកំពុងត្រូវបានផ្ញើទៅ Claude…"],
-    back: ["The answer comes back…", "ចម្លើយកំពុងត្រឡប់មកវិញ…"],
-    code: ["Your code", "កូដរបស់អ្នក"],
-    nothing: ["No text appears. This is fine.", "គ្មានអត្ថបទបង្ហាញទេ។ នេះមិនមែនជាបញ្ហាទេ។"],
-    tap: ["Click a part of the response to read what it means.", "សូមចុចលើផ្នែកណាមួយនៃ response ដើម្បីអានអត្ថន័យរបស់វា។"],
-  },
-  parts: {
-    content: ["The answer of Claude. This is the part for the customer.", "ចម្លើយរបស់ Claude។ នេះជាផ្នែកសម្រាប់អតិថិជន។"],
-    model: ["Which Claude answered.", "ម៉ូដែល Claude មួយណាដែលបានឆ្លើយ។"],
-    role: ["Who wrote this message. \"assistant\" is Claude.", "នរណាបានសរសេរសារនេះ។ «assistant» គឺ Claude។"],
-    stop_reason: ["Why Claude stopped. \"end_turn\" means finished, \"max_tokens\" means cut.", "មូលហេតុដែល Claude ឈប់។ «end_turn» មានន័យថាចប់ «max_tokens» មានន័យថាត្រូវបានកាត់។"],
-    usage: ["How many tokens went in and came out. This is what you pay for.", "ចំនួន token ដែលចូល និងចេញ។ នេះជាផ្នែកដែលអ្នកត្រូវបង់ប្រាក់។"],
-    ThinkingBlock: ["Claude was thinking before it answered. The customer does not see this.", "Claude បានគិតមុនពេលឆ្លើយ។ អតិថិជនមិនឃើញផ្នែកនេះទេ។"],
-  },
-  labels: {
-    files: ["Files", "ឯកសារ"],
-    newFile: ["New file", "ឯកសារថ្មី"],
-    copy: ["Copy", "ចម្លង"],
-    paste: ["Paste here", "បិទភ្ជាប់ទីនេះ"],
-    run: ["Run", "ដំណើរការ"],
-    rename: ["Give it a name", "ដាក់ឈ្មោះឱ្យវា"],
-    make: ["Make the file", "បង្កើតឯកសារ"],
-    wrongName: ["Not quite this name.", "ឈ្មោះមិនទាន់ត្រឹមត្រូវទេ។"],
-    unknown: ["This practice knows only the code of this step. Copy it and paste it again.", "លំហាត់នេះស្គាល់តែកូដសម្រាប់ជំហាននេះប៉ុណ្ណោះ។ សូមចម្លងវា ហើយបិទភ្ជាប់ម្តងទៀត។"],
-    restore: ["Put the code of this step back", "ដាក់កូដសម្រាប់ជំហាននេះវិញ"],
-    order: ["Now run the cells in this order: {x}", "ឥឡូវនេះ សូមដំណើរការ cell តាមលំដាប់នេះ៖ {x}"],
-    change: ["Change this", "ប្តូរអត្ថបទនេះ"],
-    into: ["to this", "ទៅជាអត្ថបទនេះ"],
-    phone: ["Malis's phone", "ទូរសព្ទរបស់ម៉ាលីស"],
-    again: ["Start again", "ចាប់ផ្តើមម្តងទៀត"],
+export const L287725: Lesson = {
+  files: [],
+  needs: {
+    4: [3],
+    5: [4],
   },
   stages: [
     {
@@ -71,10 +16,7 @@ export const REQUEST_LESSON: RequestLesson = {
         {
           id: "notebook",
           say: [
-            ["Hello! Your editor is in the middle. It is empty. Press \"New file\" and give the file this name.", "សួស្តី! កម្មវិធីសរសេរកូដរបស់អ្នកនៅកណ្តាល។ វាមិនទាន់មានអ្វីទេ។ សូមចុច «ឯកសារថ្មី» ហើយដាក់ឈ្មោះនេះឱ្យឯកសារ។"],
-          ],
-          sayPhone: [
-            ["Hello! Your editor is below. It is empty. Press \"New file\" and give the file this name.", "សួស្តី! កម្មវិធីសរសេរកូដរបស់អ្នកនៅខាងក្រោម។ វាមិនទាន់មានអ្វីទេ។ សូមចុច «ឯកសារថ្មី» ហើយដាក់ឈ្មោះនេះឱ្យឯកសារ។"],
+            ["Hello! Tower 2 is your editor. It is empty. Press \"New file\" and give the file this name.", "សួស្តី! ជួរឈរទី ២ ជាកម្មវិធីសរសេរកូដរបស់អ្នក។ វាមិនទាន់មានអ្វីទេ។ សូមចុច «ឯកសារថ្មី» ហើយដាក់ឈ្មោះនេះឱ្យឯកសារ។"],
           ],
           do: {
             type: "newFile",
@@ -170,7 +112,7 @@ export const REQUEST_LESSON: RequestLesson = {
         {
           id: "client",
           say: [
-            ["Open the line to Claude. Paste this in cell 3 and run it. The model name is the one from the video.", "បើកខ្សែទៅ Claude។ បិទភ្ជាប់នេះក្នុង cell ៣ ហើយដំណើរការវា។ ឈ្មោះម៉ូដែលគឺដូចក្នុងវីដេអូ។"],
+            ["Open the line to Claude. Paste this in cell 3 and run it. The model name is the one from the video.", "បើកការតភ្ជាប់ទៅ Claude។ បិទភ្ជាប់នេះក្នុង cell ៣ ហើយដំណើរការវា។ ឈ្មោះម៉ូដែលគឺដូចក្នុងវីដេអូ។"],
           ],
           do: {
             type: "cell",
@@ -182,7 +124,7 @@ export const REQUEST_LESSON: RequestLesson = {
               text: "",
             },
           ],
-          see: ["Nothing appears, and that is fine. The line is open, but nobody has asked anything yet.", "គ្មានអ្វីបង្ហាញទេ ហើយនេះជារឿងធម្មតា។ ខ្សែបានបើកហើយ ប៉ុន្តែមិនទាន់មាននរណាសួរអ្វីនៅឡើយទេ។"],
+          see: ["Nothing appears, and that is fine. The line is open, but nobody has asked anything yet.", "គ្មានអ្វីបង្ហាញទេ ហើយនេះជារឿងធម្មតា។ ការតភ្ជាប់បានបើកហើយ ប៉ុន្តែមិនទាន់មាននរណាសួរអ្វីនៅឡើយទេ។"],
         },
         {
           id: "first",
@@ -198,6 +140,7 @@ export const REQUEST_LESSON: RequestLesson = {
             {
               text: "NotFoundError: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-sonnet-4-20250514'}}",
               error: true,
+              asks: true,
             },
           ],
           see: ["Red text! Do not worry. Every developer sees this often. Read the last words.", "អត្ថបទពណ៌ក្រហម! កុំបារម្ភ។ អ្នកសរសេរកូដគ្រប់រូបជួបរឿងនេះជាញឹកញាប់។ សូមអានពាក្យចុងក្រោយ។"],
@@ -237,6 +180,7 @@ export const REQUEST_LESSON: RequestLesson = {
             },
             {
               text: "Message(\n  content=[TextBlock(text='Yes, we can wash your car tonight! What time is good for you?', type='text')],\n  model='claude-haiku-4-5',\n  role='assistant',\n  stop_reason='end_turn',\n  usage=Usage(input_tokens=29, output_tokens=17))",
+              asks: true,
             },
           ],
           see: ["Claude answered your code! It brings back a whole package: the text, the model, why it stopped, and the tokens you pay for.", "Claude បានឆ្លើយតបទៅកូដរបស់អ្នក! វាបញ្ជូនកញ្ចប់ទាំងមូលត្រឡប់មកវិញ៖ អត្ថបទ ម៉ូដែល មូលហេតុដែលវាឈប់ និង token ដែលអ្នកត្រូវបង់ប្រាក់។"],
@@ -257,7 +201,10 @@ export const REQUEST_LESSON: RequestLesson = {
               text: "Yes, we can wash your car tonight! What time is good for you?",
             },
           ],
-          phone: true,
+          phone: {
+            who: "malis",
+            asked: "Can you wash my car tonight?",
+          },
           see: ["Look at the phone: this is what Malis sees. The code looks at every part of the package and shows only the text. You have made your first request!", "សូមមើលទូរសព្ទ៖ នេះជាអ្វីដែលម៉ាលីសឃើញ។ កូដមើលគ្រប់ផ្នែកនៃកញ្ចប់ ហើយបង្ហាញតែអត្ថបទ។ អ្នកបានធ្វើ request ដំបូងរបស់អ្នកហើយ!"],
         },
       ],
@@ -281,12 +228,16 @@ export const REQUEST_LESSON: RequestLesson = {
           shows: [
             {
               text: "Message(\n  content=[TextBlock(text='Yes, we can wash your car tonight! What', type='text')],\n  model='claude-haiku-4-5',\n  role='assistant',\n  stop_reason='max_tokens',\n  usage=Usage(input_tokens=29, output_tokens=10))",
+              asks: true,
             },
             {
               text: "Yes, we can wash your car tonight! What",
             },
           ],
-          phone: true,
+          phone: {
+            who: "malis",
+            asked: "Can you wash my car tonight?",
+          },
           see: ["The answer is cut in the middle. Look at stop_reason in cell 4: it says max_tokens. The limit only cuts. It does not make Claude write shorter.", "ចម្លើយត្រូវបានកាត់ពាក់កណ្តាល។ សូមមើល stop_reason ក្នុង cell ៤៖ វាបង្ហាញថា max_tokens។ ដែនកំណត់គ្រាន់តែកាត់ប៉ុណ្ណោះ។ វាមិនធ្វើឱ្យ Claude សរសេរខ្លីជាងមុនទេ។"],
         },
         {
@@ -304,12 +255,16 @@ export const REQUEST_LESSON: RequestLesson = {
           shows: [
             {
               text: "Message(\n  content=[TextBlock(text='Yes, we can wash your car tonight! What time is good for you?', type='text')],\n  model='claude-haiku-4-5',\n  role='assistant',\n  stop_reason='end_turn',\n  usage=Usage(input_tokens=29, output_tokens=17))",
+              asks: true,
             },
             {
               text: "Yes, we can wash your car tonight! What time is good for you?",
             },
           ],
-          phone: true,
+          phone: {
+            who: "malis",
+            asked: "Can you wash my car tonight?",
+          },
           see: ["The whole sentence is back.", "ប្រយោគទាំងមូលត្រឡប់មកវិញហើយ។"],
         },
         {
@@ -330,12 +285,16 @@ export const REQUEST_LESSON: RequestLesson = {
             },
             {
               text: "Message(\n  content=[ThinkingBlock(signature='...', thinking='', type='thinking'),\n           TextBlock(text='Yes, of course! Please send us your parking number and a time, and we will wash your car while you sleep.', type='text')],\n  model='claude-sonnet-5-6',\n  role='assistant',\n  stop_reason='end_turn',\n  usage=Usage(input_tokens=29, output_tokens=82))",
+              asks: true,
             },
             {
               text: "Yes, of course! Please send us your parking number and a time, and we will wash your car while you sleep.",
             },
           ],
-          phone: true,
+          phone: {
+            who: "malis",
+            asked: "Can you wash my car tonight?",
+          },
           see: ["One word changed, and another Claude answers. Look at cell 4: there is a new part, ThinkingBlock. Sonnet can think before it answers. Cell 5 skips this part, because it shows only text. You pay for the thinking too, so for a simple question Haiku is often enough.", "ប្តូរតែមួយពាក្យ ហើយ Claude មួយទៀតឆ្លើយ។ សូមមើល cell ៤៖ មានផ្នែកថ្មីមួយ គឺ ThinkingBlock។ Sonnet អាចគិតមុនពេលឆ្លើយ ហើយ cell ៥ រំលងផ្នែកនេះ ព្រោះវាបង្ហាញតែអត្ថបទ។ អ្នកក៏ត្រូវបង់ប្រាក់សម្រាប់ការគិតនោះដែរ ដូច្នេះសម្រាប់សំណួរងាយ Haiku ជារឿយៗគ្រប់គ្រាន់ហើយ។"],
         },
         {
@@ -353,12 +312,16 @@ export const REQUEST_LESSON: RequestLesson = {
           shows: [
             {
               text: "Message(\n  content=[ThinkingBlock(signature='...', thinking='', type='thinking'),\n           TextBlock(text='A car wash usually costs between 5 and 15 dollars.', type='text')],\n  model='claude-sonnet-5-6',\n  role='assistant',\n  stop_reason='end_turn',\n  usage=Usage(input_tokens=27, output_tokens=71))",
+              asks: true,
             },
             {
               text: "A car wash usually costs between 5 and 15 dollars.",
             },
           ],
-          phone: true,
+          phone: {
+            who: "customer",
+            asked: "How much does it cost?",
+          },
           see: ["Rithy calls you: \"What? My price is 5 dollars, not 15!\"", "រិទ្ធីទូរសព្ទមកអ្នក៖ «ម៉េច? តម្លៃរបស់ខ្ញុំគឺ ៥ ដុល្លារ មិនមែន ១៥ ដុល្លារទេ!»"],
         },
         {
@@ -398,5 +361,34 @@ export const REQUEST_LESSON: RequestLesson = {
       ],
     },
   ],
+  notes: {
+    1: [
+      { find: "%pip install", text: ["Download ready-made code and install it.", "ទាញយកកូដដែលមានស្រាប់ ហើយដំឡើងវា។"] },
+      { find: "anthropic<1", text: ["The toolbox for Claude, in the version of the course.", "ប្រអប់ឧបករណ៍សម្រាប់ Claude តាមកំណែរបស់វគ្គសិក្សា។"] },
+      { find: "python-dotenv", text: ["A small tool that reads the secret file .env.", "ឧបករណ៍តូចមួយដែលអានឯកសារសម្ងាត់ .env។"] },
+    ],
+    2: [
+      { find: "from dotenv import load_dotenv", text: ["Take one tool out of the toolbox.", "យកឧបករណ៍មួយចេញពីប្រអប់។"] },
+      { find: "load_dotenv()", text: ["Use the tool: read the key from the file .env.", "ប្រើឧបករណ៍នោះ៖ អាន key ពីក្នុងឯកសារ .env។"] },
+    ],
+    3: [
+      { find: "from anthropic import Anthropic", text: ["Take the tool for Claude out of the toolbox.", "យកឧបករណ៍សម្រាប់ Claude ចេញពីប្រអប់។"] },
+      { find: "client = Anthropic()", text: ["Open the line to Claude. It finds your key by itself.", "បើកការតភ្ជាប់ទៅ Claude។ វារក key របស់អ្នកឃើញដោយខ្លួនឯង។"] },
+      { find: "model =", text: ["Write the name of the model once. Later you change it only here.", "សរសេរឈ្មោះម៉ូដែលតែម្តង។ ក្រោយមក អ្នកប្តូរវាតែនៅទីនេះប៉ុណ្ណោះ។"] },
+    ],
+    4: [
+      { find: "client.messages.create(", text: ["Send the request to Claude and wait for the answer.", "ផ្ញើ request ទៅ Claude ហើយរង់ចាំចម្លើយ។"] },
+      { find: "model=model", text: ["Who answers: the model from cell 3.", "នរណាឆ្លើយ៖ ម៉ូដែលពី cell ៣។"] },
+      { find: "max_tokens", text: ["A safety belt. The answer is cut when it gets longer than this.", "នេះជាខ្សែក្រវាត់សុវត្ថិភាព។ ចម្លើយនឹងត្រូវកាត់ ពេលវាវែងជាងកម្រិតនេះ។"] },
+      { find: "messages=[", text: ["The list of messages. Today there is only one.", "បញ្ជីសារ។ ថ្ងៃនេះមានតែមួយប៉ុណ្ណោះ។"] },
+      { find: "\"role\": \"user\"", text: ["Who speaks. \"user\" is the side that asks.", "នរណាកំពុងនិយាយ។ «user» គឺខាងដែលសួរ។"] },
+      { find: "\"content\"", text: ["The words that Claude reads. Claude knows only what is written here.", "ពាក្យដែល Claude អាន។ Claude ដឹងតែអ្វីដែលសរសេរនៅទីនេះ។"] },
+    ],
+    5: [
+      { find: "for block in message.content:", text: ["Look at every part of the answer, one after the other.", "មើលផ្នែកនីមួយៗនៃចម្លើយ ម្តងមួយៗ។"] },
+      { find: "if block.type == \"text\":", text: ["Is this part text? Then go on. Another part, such as thinking, is skipped.", "តើផ្នែកនេះជាអត្ថបទមែនទេ? បើមែន សូមបន្ត។ ផ្នែកផ្សេង ដូចជាការគិត នឹងត្រូវរំលង។"] },
+      { find: "print(block.text)", text: ["Show the words.", "បង្ហាញពាក្យ។"] },
+    ],
+  },
   done: ["You did it! Your own code asked Claude, and a customer read the answer. On a real computer the steps are the same.", "អ្នកធ្វើបានហើយ! កូដរបស់អ្នកផ្ទាល់បានសួរ Claude ហើយអតិថិជនបានអានចម្លើយ។ លើកុំព្យូទ័រពិត ជំហានគឺដូចគ្នា។"],
 };

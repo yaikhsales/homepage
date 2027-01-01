@@ -26,7 +26,7 @@ function topics(parts: Part[], day: number, ours: string[]): Topic[] {
     if (p) return { id: l.id, key: l.key, kind: "practice", slug: p.slug, name: both(p.name), under: both(l.name), href: l.href, at };
     if (l.reading) return { id: l.id, key: l.key, kind: "lesson", slug: l.id, name: both(l.name), at };
     if (l.own) return { id: l.id, key: l.key, kind: "practice", slug: l.id, name: both(l.name), at };
-    return { id: l.id, key: l.key, kind: !ours.includes(l.id) ? "portal" : l.towers ? "practice" : "lesson", slug: l.id, name: both(l.name), href: l.href, about: l.name === "Certificate of completion" ? CERTIFICATE : undefined, at };
+    return { id: l.id, key: l.key, kind: !ours.includes(l.id) ? "portal" : l.simulator ? "practice" : "lesson", slug: l.id, name: both(l.name), href: l.href, about: l.name === "Certificate of completion" ? CERTIFICATE : undefined, at };
   };
   const step = (s: Step): Item => {
     const slug = s.href?.match(/^\/claude-exam\/training\/([\w-]+)$/)?.[1];

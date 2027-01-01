@@ -17,8 +17,8 @@ import { counted, itemsOf, studyDays, type Item, type Kind, type StudyDay } from
 const PRACTICES: Record<string, React.LazyExoticComponent<React.ComponentType<{ no: string; lang: StudyLang; next: string; preview?: boolean }>>> = {
   "coffee-shop": lazy(() => import("../coffee-shop/practice-client")), "ai-check": lazy(() => import("../ai-check/check-client")), complaints: lazy(() => import("../complaints/complaints-client")),
   "car-wash": lazy(() => import("../car-wash/car-wash-client")), "build-app": lazy(() => import("../build-app/build-client")),
-  "287725": lazy(() => import("../code-practice/request")),
 };
+const SimulatorLesson = lazy(() => import("../simulator"));
 const LessonStage = lazy(() => import("./lesson-stage"));
 const ICON: Record<Kind, LucideIcon> = { lesson: BookOpen, practice: Hammer, portal: ExternalLink, step: PencilLine, mock: Timer, later: CalendarClock };
 const PREP = "student-preparation";
@@ -171,11 +171,11 @@ export default function StudioClient({ no, name, email, start, plan: saved, lang
     </Tower></>;
 
   /* ── the stage ── */
-  const Practice = item.kind === "practice" && item.slug ? PRACTICES[item.slug] : undefined, upper = days[item.at[0]].topics[item.at[1]];
+  const Practice = item.kind === "practice" && item.slug ? PRACTICES[item.slug] : undefined, sim = item.kind === "practice" && !Practice ? item.slug : undefined, upper = days[item.at[0]].topics[item.at[1]];
   const wait = <p role="status" className="p-8 text-s-quiet">{t.w("wait")}</p>;
   const content = prep ? <div className="px-5 py-7 sm:px-8"><div className="mx-auto max-w-[1120px]"><Preparation t={t} ticks={ticks.ticks} plan={plan} onStudies={() => { setPrep(false); open(all.indexOf(item)); }} /></div></div>
     : choosing ? <div className="px-5 py-7 sm:px-8"><Chooser t={t} plan={plan} today={today} onCancel={() => setChoosing(false)} onSaved={(d) => { const days = studyDays(d.study, ours), list = days.flatMap(itemsOf), i = Math.max(0, list.findIndex((x) => x.id === item.id)); ticks.setTicks(d.training); setPlan(d.study); setNow(i); setDay(list[i].at[0]); setTopic(list[i].at[1]); setChoosing(false); }} /></div>
-    : Practice ? <><div className={room ? "h-full" : "hidden"}><Suspense fallback={wait}><Practice no={no} lang={t.lang} next="/claude-exam/training" preview={preview} /></Suspense></div>{!room && <Card t={t} item={item} done={done(item)} best={-1} tick={() => tick(item)} next={next} onOpen={() => show(now)} />}</>
+    : Practice || sim ? <><div className={room ? "h-full" : "hidden"}><Suspense fallback={wait}>{Practice ? <Practice no={no} lang={t.lang} next="/claude-exam/training" preview={preview} /> : <SimulatorLesson id={sim!} no={no} lang={t.lang} />}</Suspense></div>{!room && <Card t={t} item={item} done={done(item)} best={-1} tick={() => tick(item)} next={next} onOpen={() => show(now)} />}</>
     : item.kind === "lesson" ? <Suspense fallback={wait}><LessonStage slug={item.slug!} no={no} lang={t.lang} /></Suspense>
     : <Card t={t} item={item} part={upper.part} course={upper.course} done={done(item)} best={item.mock ? best[item.mock] : -1} tick={() => tick(item)} next={next} />;
   const fold = <button type="button" data-fold aria-label={t.w("foldTowers")} title={t.w("foldTowers")} onClick={() => setWide(false)} className={`hidden h-10 w-10 shrink-0 place-items-center rounded-lg text-s-link hover:bg-s-soft lg:grid ${FOCUS}`}><PanelLeftClose size={21} aria-hidden="true" /></button>;

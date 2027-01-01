@@ -1863,8 +1863,8 @@ for block in reply.content:
     }],
   },
   "287725": {
-    about: ["Today you send your first question from code to Claude. You do not need to know programming. On the left, Yai tells you what to do. In the middle, you copy and paste. On the right, you see what happens.", "ថ្ងៃនេះ អ្នកនឹងផ្ញើសំណួរដំបូងពីកូដទៅ Claude។ អ្នកមិនចាំបាច់ចេះសរសេរកម្មវិធីទេ។ នៅខាងឆ្វេង Yai ប្រាប់អ្នកពីអ្វីដែលត្រូវធ្វើ។ នៅកណ្តាល អ្នកគ្រាន់តែចម្លង និងបិទភ្ជាប់។ នៅខាងស្តាំ អ្នកនឹងឃើញអ្វីដែលកើតឡើង។"],
-    parts: [], // the practice is in request-lesson.ts
+    about: ["Today you send your first question from code to Claude. You do not need to know programming. Yai tells you in tower 1 what to do. In tower 2 you copy and paste, and in tower 3 you see what happens.", "ថ្ងៃនេះ អ្នកនឹងផ្ញើសំណួរដំបូងពីកូដទៅ Claude។ អ្នកមិនចាំបាច់ចេះសរសេរកម្មវិធីទេ។ Yai ប្រាប់អ្នកក្នុងជួរឈរទី ១ ពីអ្វីដែលត្រូវធ្វើ។ ក្នុងជួរឈរទី ២ អ្នកចម្លង និងបិទភ្ជាប់ ហើយក្នុងជួរឈរទី ៣ អ្នកនឹងឃើញអ្វីដែលកើតឡើង។"],
+    parts: [], // on the simulator
     remember: [
       ["Every request needs three things: model, max_tokens and messages.", "គ្រប់ request ត្រូវការធាតុបីយ៉ាង៖ model, max_tokens និង messages។"],
       ["The key lives in .env, and .env is in .gitignore.", "Key ស្ថិតនៅក្នុង .env ហើយ .env ស្ថិតនៅក្នុង .gitignore។"],
@@ -1942,6 +1942,88 @@ for block in reply.content:
       ],
       right: 2,
       hint: ["Not yet. The answer of Claude has the role \"assistant\". Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ចម្លើយរបស់ Claude មាន role «assistant»។ សូមព្យាយាមម្តងទៀត។"],
+    }],
+  },
+  "287735": {
+    about: ["Claude forgets everything after each answer. In this lesson you see it happen, and then you give your app a memory.", "Claude ភ្លេចអ្វីៗទាំងអស់បន្ទាប់ពីឆ្លើយរួច។ ក្នុងមេរៀននេះ អ្នកនឹងឃើញវាកើតឡើង បន្ទាប់មក អ្នកផ្តល់ការចងចាំឱ្យកម្មវិធីរបស់អ្នក។"],
+    parts: [], // on the simulator
+    remember: [
+      ["The API remembers nothing. Your app keeps the conversation.", "API មិនចងចាំអ្វីទេ។ កម្មវិធីរបស់អ្នករក្សាទុកការសន្ទនា។"],
+      ["With every new question, send the whole list again: user, assistant, user.", "រាល់ពេលមានសំណួរថ្មី សូមផ្ញើបញ្ជីទាំងមូលម្តងទៀត៖ user, assistant, user។"],
+      ["Every customer has an own list. Never mix them.", "អតិថិជនម្នាក់ៗមានបញ្ជីផ្ទាល់ខ្លួន។ កុំលាយបញ្ចូលគ្នាឱ្យសោះ។"],
+    ],
+    quiz: [{
+      q: ["Who keeps the conversation?", "តើនរណារក្សាទុកការសន្ទនា?"],
+      a: [
+        ["Your app", "កម្មវិធីរបស់អ្នក"],
+        ["The Claude API", "Claude API ជាអ្នករក្សាទុក"],
+        ["The phone company", "ក្រុមហ៊ុនទូរសព្ទ"],
+      ],
+      right: 0,
+      hint: ["Not yet. What did cell 4 show you? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើ cell ៤ បានបង្ហាញអ្វីដល់អ្នក? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Malis asks a second question. What does the app send?", "ម៉ាលីសសួរសំណួរទីពីរ។ តើកម្មវិធីផ្ញើអ្វី?"],
+      a: [
+        ["Only the second question", "តែសំណួរទីពីរ"],
+        ["Only the last answer of Claude", "តែចម្លើយចុងក្រោយរបស់ Claude"],
+        ["All messages until now, with the new question at the end", "សារទាំងអស់រហូតមកដល់ពេលនេះ ដោយដាក់សំណួរថ្មីនៅចុងក្រោយ"],
+      ],
+      right: 2,
+      hint: ["Not yet. Claude is a new worker every time. What must this worker read? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ Claude ជាបុគ្គលិកថ្មីរាល់ពេល។ តើបុគ្គលិកនេះត្រូវអានអ្វី? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Which role has the answer of Claude in the list?", "តើចម្លើយរបស់ Claude មាន role អ្វីក្នុងបញ្ជី?"],
+      a: [
+        ["user", "គឺ user"],
+        ["assistant", "គឺ assistant"],
+        ["customer", "គឺ customer"],
+      ],
+      right: 1,
+      hint: ["Not yet. Look at the list in cell 8. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមមើលបញ្ជីក្នុង cell ៨។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You forget add_assistant_message. What happens?", "អ្នកភ្លេច add_assistant_message។ តើនឹងមានអ្វីកើតឡើង?"],
+      a: [
+        ["Claude does not know what it said before", "Claude មិនដឹងថាខ្លួនបាននិយាយអ្វីពីមុនទេ"],
+        ["The API key is deleted", "API key ត្រូវបានលុប"],
+        ["Claude writes it down by itself", "Claude កត់ទុកដោយខ្លួនឯង"],
+      ],
+      right: 0,
+      hint: ["Not yet. What is missing on the page? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើអ្វីបាត់ពីទំព័រនេះ? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Why does a long conversation cost more?", "ហេតុអ្វីបានជាការសន្ទនាវែងថ្លៃជាង?"],
+      a: [
+        ["Claude gets tired", "Claude ហត់"],
+        ["Old messages are more expensive", "សារចាស់មានតម្លៃថ្លៃជាង"],
+        ["The whole list is sent again with every question", "បញ្ជីទាំងមូលត្រូវបានផ្ញើម្តងទៀតជាមួយសំណួរនីមួយៗ"],
+      ],
+      right: 2,
+      hint: ["Not yet. Count the tokens that go in each time. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមរាប់ token ដែលចូលរាល់ពេល។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Two customers write at the same time. What is right?", "អតិថិជនពីរនាក់សរសេរក្នុងពេលតែមួយ។ តើអ្វីត្រឹមត្រូវ?"],
+      a: [
+        ["One list for both saves money", "បញ្ជីមួយសម្រាប់ទាំងពីរសន្សំប្រាក់"],
+        ["One list for each customer", "បញ្ជីមួយសម្រាប់អតិថិជនម្នាក់ៗ"],
+        ["Sophal must wait until Malis is finished", "សុផលត្រូវរង់ចាំរហូតដល់ម៉ាលីសចប់"],
+      ],
+      right: 1,
+      hint: ["Not yet. Think of the white car of Sophal. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមគិតអំពីរថយន្តពណ៌សរបស់សុផល។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["What does malis = [] do?", "តើ malis = [] ធ្វើអ្វី?"],
+      a: [
+        ["It deletes Malis from the app", "វាលុបម៉ាលីសចេញពីកម្មវិធី"],
+        ["It sends a message to Malis", "វាផ្ញើសារទៅម៉ាលីស"],
+        ["It opens an empty list for the messages of Malis", "វាបើកបញ្ជីទទេសម្រាប់សាររបស់ម៉ាលីស"],
+      ],
+      right: 2,
+      hint: ["Not yet. The brackets have nothing inside yet. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ វង់ក្រចកមិនទាន់មានអ្វីនៅខាងក្នុងទេ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["What does the small word chat in your code do?", "តើពាក្យខ្លី chat ក្នុងកូដរបស់អ្នកធ្វើអ្វី?"],
+      a: [
+        ["It sends the list to Claude and gives back the text", "វាផ្ញើបញ្ជីទៅ Claude ហើយប្រគល់អត្ថបទមកវិញ"],
+        ["It keeps all conversations forever", "វារក្សាទុកការសន្ទនាទាំងអស់ជារៀងរហូត"],
+        ["It calls Rithy", "វាទូរសព្ទទៅរិទ្ធី"],
+      ],
+      right: 0,
+      hint: ["Not yet. Look at cell 2: what goes in, and what comes back? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមមើល cell ២៖ តើអ្វីចូល ហើយអ្វីត្រឡប់មកវិញ? សូមព្យាយាមម្តងទៀត។"],
     }],
   },
 };
