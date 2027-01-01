@@ -1,6 +1,6 @@
 /* What the pretend editor of "Making a request" knows: files, cells and results. Nothing runs. The lesson is played through once, and the book of results
  * from that answers every run of the student, also in another order: a cell knows only what was run before it. */
-import type { RequestStep, Show } from "./request-lesson";
+import type { RequestStep, Show } from "../request-lesson";
 
 /** `key` = the code of this run and everything it depended on. */
 export type Out = Show & { n: number; key: string };

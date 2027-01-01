@@ -1,10 +1,12 @@
 /* Lesson 287725 "Making a request" as a practice (Gamini, 2027-01-01: "on the left side the chat will tell you, now you copy this one to here … and it
- * can see the result"). Yai leads on the left, a pretend editor stands on the right. Nothing really runs: `shows` = what each cell shows in this step.
+ * can see the result"). Three towers, the form for every lesson with code ("Even zero
+ * knowledge of coding"): Yai tells, the student does it in a pretend editor, the result stands on the right. Nothing really runs: `shows` = what each cell shows in this step.
  * Facts: platform.claude.com/docs, 2027-01-01 (Claude Sonnet 4 is retired; Claude Sonnet 5.6 answers with a thinking block before the text). The answers
  * and the numbers of tokens are invented. Texts: session "Claude Certification class", Khmer checked with Gemini. [English, Khmer]. */
 import type { Pair } from "@/lib/exam-training";
 import type { KeyChoice } from "./key-lesson";
 
+export type Part = "content" | "model" | "role" | "stop_reason" | "usage" | "ThinkingBlock";
 export type Show = { text: string; error?: boolean };
 export type RequestStep = {
   id: string; say: Pair[]; /** On a phone the editor stands below the chat, not on the right. */ sayPhone?: Pair[]; see?: Pair; help?: Pair; /** Malis's phone shows the last result. */ phone?: boolean;
@@ -13,14 +15,37 @@ export type RequestStep = {
   /** For "cell" and "edit": one for each cell that runs, in this order. */ shows?: Show[];
 };
 export type RequestLesson = {
-  /** In place of `about`, on a phone. */ aboutPhone: Pair; notReal: Pair; labels: Record<"files" | "newFile" | "copy" | "paste" | "run" | "rename" | "make" | "wrongName" | "unknown" | "restore" | "order" | "change" | "into" | "phone" | "again", Pair>;
+  /** In place of `about`, on a phone. */ aboutPhone: Pair; notReal: Pair; /** Left, middle, right. */ towers: Pair[];
+  /** The output before the first run, and while a request is on its way. */ screen: Record<"wait" | "go" | "back" | "code" | "nothing" | "tap", Pair>;
+  /** What a click on a part of the response says. */ parts: Record<Part, Pair>; labels: Record<"files" | "newFile" | "copy" | "paste" | "run" | "rename" | "make" | "wrongName" | "unknown" | "restore" | "order" | "change" | "into" | "phone" | "again", Pair>;
   stages: { id: string; title: Pair; steps: RequestStep[] }[]; done: Pair;
 };
 
 /** "{practiceKey}" in a text stands for the key that the page makes. */
 export const REQUEST_LESSON: RequestLesson = {
-  aboutPhone: ["Today you send your first question from code to Claude. You do not need to know programming. Yai tells you in the chat what to do, and you do it in the editor below, one small step at a time.", "ថ្ងៃនេះ អ្នកផ្ញើសំណួរដំបូងពីកូដទៅ Claude។ អ្នកមិនចាំបាច់ចេះសរសេរកម្មវិធីទេ។ Yai ប្រាប់អ្នកក្នុង chat ថាត្រូវធ្វើអ្វី ហើយអ្នកធ្វើវាក្នុងកម្មវិធីសរសេរកូដនៅខាងក្រោម ម្តងមួយជំហានតូច។"],
+  aboutPhone: ["Today you send your first question from code to Claude. You do not need to know programming. Yai tells you in the chat what to do, and you do it in the editor below, one small step at a time.", "ថ្ងៃនេះ អ្នកនឹងផ្ញើសំណួរដំបូងពីកូដទៅ Claude។ អ្នកមិនចាំបាច់ចេះសរសេរកម្មវិធីទេ។ Yai ប្រាប់អ្នកក្នុង chat ថាត្រូវធ្វើអ្វី ហើយអ្នកធ្វើវាក្នុងកម្មវិធីសរសេរកូដនៅខាងក្រោម ម្តងមួយជំហានតូច។"],
   notReal: ["This is a practice editor from Texlink. The key is not real, and the answers are prepared. It costs nothing.", "នេះជាកម្មវិធីសរសេរកូដសម្រាប់អនុវត្តរបស់ Texlink។ Key នេះមិនមែនជា key ពិតទេ ហើយចម្លើយត្រូវបានរៀបចំទុកជាមុន។ វាឥតគិតថ្លៃ។"],
+  towers: [
+    ["Yai tells you", "Yai ប្រាប់អ្នក"],
+    ["You do it", "អ្នកអនុវត្តតាម"],
+    ["What happens", "អ្វីដែលកើតឡើង"],
+  ],
+  screen: {
+    wait: ["The result appears here.", "លទ្ធផលនឹងបង្ហាញនៅទីនេះ។"],
+    go: ["Your request goes to Claude…", "Request របស់អ្នកកំពុងត្រូវបានផ្ញើទៅ Claude…"],
+    back: ["The answer comes back…", "ចម្លើយកំពុងត្រឡប់មកវិញ…"],
+    code: ["Your code", "កូដរបស់អ្នក"],
+    nothing: ["No text appears. This is fine.", "គ្មានអត្ថបទបង្ហាញទេ។ នេះមិនមែនជាបញ្ហាទេ។"],
+    tap: ["Click a part of the response to read what it means.", "សូមចុចលើផ្នែកណាមួយនៃ response ដើម្បីអានអត្ថន័យរបស់វា។"],
+  },
+  parts: {
+    content: ["The answer of Claude. This is the part for the customer.", "ចម្លើយរបស់ Claude។ នេះជាផ្នែកសម្រាប់អតិថិជន។"],
+    model: ["Which Claude answered.", "ម៉ូដែល Claude មួយណាដែលបានឆ្លើយ។"],
+    role: ["Who wrote this message. \"assistant\" is Claude.", "នរណាបានសរសេរសារនេះ។ «assistant» គឺ Claude។"],
+    stop_reason: ["Why Claude stopped. \"end_turn\" means finished, \"max_tokens\" means cut.", "មូលហេតុដែល Claude ឈប់។ «end_turn» មានន័យថាចប់ «max_tokens» មានន័យថាត្រូវបានកាត់។"],
+    usage: ["How many tokens went in and came out. This is what you pay for.", "ចំនួន token ដែលចូល និងចេញ។ នេះជាផ្នែកដែលអ្នកត្រូវបង់ប្រាក់។"],
+    ThinkingBlock: ["Claude was thinking before it answered. The customer does not see this.", "Claude បានគិតមុនពេលឆ្លើយ។ អតិថិជនមិនឃើញផ្នែកនេះទេ។"],
+  },
   labels: {
     files: ["Files", "ឯកសារ"],
     newFile: ["New file", "ឯកសារថ្មី"],
@@ -46,7 +71,7 @@ export const REQUEST_LESSON: RequestLesson = {
         {
           id: "notebook",
           say: [
-            ["Hello! On the right is your editor. It is empty. Press \"New file\" and give the file this name.", "សួស្តី! នៅខាងស្តាំជាកម្មវិធីសរសេរកូដរបស់អ្នក។ វាមិនទាន់មានអ្វីទេ។ សូមចុច «ឯកសារថ្មី» ហើយដាក់ឈ្មោះនេះឱ្យឯកសារ។"],
+            ["Hello! Your editor is in the middle. It is empty. Press \"New file\" and give the file this name.", "សួស្តី! កម្មវិធីសរសេរកូដរបស់អ្នកនៅកណ្តាល។ វាមិនទាន់មានអ្វីទេ។ សូមចុច «ឯកសារថ្មី» ហើយដាក់ឈ្មោះនេះឱ្យឯកសារ។"],
           ],
           sayPhone: [
             ["Hello! Your editor is below. It is empty. Press \"New file\" and give the file this name.", "សួស្តី! កម្មវិធីសរសេរកូដរបស់អ្នកនៅខាងក្រោម។ វាមិនទាន់មានអ្វីទេ។ សូមចុច «ឯកសារថ្មី» ហើយដាក់ឈ្មោះនេះឱ្យឯកសារ។"],

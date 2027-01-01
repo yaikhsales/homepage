@@ -1863,7 +1863,7 @@ for block in reply.content:
     }],
   },
   "287725": {
-    about: ["Today you send your first question from code to Claude. You do not need to know programming. Yai tells you on the left what to do, and you do it on the right, one small step at a time.", "ថ្ងៃនេះ អ្នកផ្ញើសំណួរដំបូងពីកូដទៅ Claude។ អ្នកមិនចាំបាច់ចេះសរសេរកម្មវិធីទេ។ Yai ប្រាប់អ្នកនៅខាងឆ្វេងថាត្រូវធ្វើអ្វី ហើយអ្នកធ្វើវានៅខាងស្តាំ ម្តងមួយជំហានតូច។"],
+    about: ["Today you send your first question from code to Claude. You do not need to know programming. On the left, Yai tells you what to do. In the middle, you copy and paste. On the right, you see what happens.", "ថ្ងៃនេះ អ្នកនឹងផ្ញើសំណួរដំបូងពីកូដទៅ Claude។ អ្នកមិនចាំបាច់ចេះសរសេរកម្មវិធីទេ។ នៅខាងឆ្វេង Yai ប្រាប់អ្នកពីអ្វីដែលត្រូវធ្វើ។ នៅកណ្តាល អ្នកគ្រាន់តែចម្លង និងបិទភ្ជាប់។ នៅខាងស្តាំ អ្នកនឹងឃើញអ្វីដែលកើតឡើង។"],
     parts: [], // the practice is in request-lesson.ts
     remember: [
       ["Every request needs three things: model, max_tokens and messages.", "គ្រប់ request ត្រូវការធាតុបីយ៉ាង៖ model, max_tokens និង messages។"],

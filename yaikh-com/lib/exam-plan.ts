@@ -22,7 +22,7 @@ export const LATER: { name: string; slug: string; extra?: true }[] = [
 ];
 export type CourseKey = keyof typeof PLAN_COURSES;
 /** `own` = made by us, not a lesson of Anthropic's course. */
-export type LessonItem = { id: string; name: string; key: string; href: string; own?: boolean; /** Ours, but a lesson to read and not a practice with a page of its own. */ reading?: true; /** Our practice that is this lesson. */ practice?: { slug: string; name: string } };
+export type LessonItem = { id: string; name: string; key: string; href: string; own?: boolean; /** Ours, but a lesson to read and not a practice with a page of its own. */ reading?: true; /** Our version has towers of its own and takes the whole stage, like a practice. */ towers?: true; /** Our practice that is this lesson. */ practice?: { slug: string; name: string } };
 export type Block = { course: CourseKey; section: string; lessons: LessonItem[] };
 /** Something of our own to do. With `mock` the finished mock exam ticks it, not the student. */
 export type Step = { key: string; text: Pair; about?: Pair; href?: string; mock?: MockSet };
@@ -100,6 +100,7 @@ const ccB: Day = [
 
 const FIRST_CODE = B("a", AC, "Accessing the API=287726|Getting an API key=296766|Making a request=287725|Multi-Turn conversations=287735|Chat exercise=287727");
 FIRST_CODE.lessons.splice(2, 0, BEFORE_CODE);
+FIRST_CODE.lessons.find((l) => l.id === "287725")!.towers = true;
 
 export const WEEKS: Day[][] = [
   [

@@ -17,6 +17,7 @@ import { counted, itemsOf, studyDays, type Item, type Kind, type StudyDay } from
 const PRACTICES: Record<string, React.LazyExoticComponent<React.ComponentType<{ no: string; lang: StudyLang; next: string; preview?: boolean }>>> = {
   "coffee-shop": lazy(() => import("../coffee-shop/practice-client")), "ai-check": lazy(() => import("../ai-check/check-client")), complaints: lazy(() => import("../complaints/complaints-client")),
   "car-wash": lazy(() => import("../car-wash/car-wash-client")), "build-app": lazy(() => import("../build-app/build-client")),
+  "287725": lazy(() => import("../code-practice/request")),
 };
 const LessonStage = lazy(() => import("./lesson-stage"));
 const ICON: Record<Kind, LucideIcon> = { lesson: BookOpen, practice: Hammer, portal: ExternalLink, step: PencilLine, mock: Timer, later: CalendarClock };
