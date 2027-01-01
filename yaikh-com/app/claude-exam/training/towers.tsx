@@ -34,16 +34,18 @@ export function Typed({ text, live }: { text: string; live: boolean }) {
 
 /** `full` = the longer name, where the screen has room for it. */
 export type Tower<P extends string> = { id: P; name: string; full?: string; Icon: LucideIcon; look: string; body: React.ReactNode };
-const COLS = "min-[700px]:grid-cols-[minmax(0,42%)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,0.95fr)]";
+const SPLIT = "min-[700px]:grid-cols-[minmax(0,42%)_minmax(0,1fr)]", EVEN = `${SPLIT} xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,0.95fr)]`;
+/** With an app on a computer screen, the third tower needs more room. */
+const APP = `${SPLIT} xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,1.3fr)_minmax(0,0.85fr)]`;
 const HEAD = "flex min-h-[48px] min-w-0 items-center justify-center gap-1.5 border-b-[3px] px-1.5 text-[14px] font-bold leading-snug min-[700px]:justify-start min-[700px]:px-4 min-[700px]:gap-2 min-[700px]:text-[16px] xl:border-l xl:border-l-s-line";
 
 /** `pane` = the open tower on a phone, `side` = the right one at a medium width, `where` = the one with work to do.
  *  `news` = the words for "a new message waits in the first tower", `count` = how many. `guide` = the trainer's words for a phone, where the first tower is closed. */
-export function Towers<P extends string>({ t, title, back, towers, pane, side, where, active, news, count = 1, guide, nextText, show }: {
-  t: Words; title: string; back: string; towers: Tower<P>[]; pane: P; side: P; where: P; active: boolean; news?: string; count?: number; guide?: React.ReactNode; nextText: string; show: (p: P) => void;
+export function Towers<P extends string>({ t, title, back, towers, pane, side, where, active, news, count = 1, guide, nextText, show, screens }: {
+  t: Words; title: string; back: string; towers: Tower<P>[]; pane: P; side: P; where: P; active: boolean; news?: string; count?: number; guide?: React.ReactNode; nextText: string; show: (p: P) => void; /** The third tower shows an app on a computer and a phone. */ screens?: boolean;
 }) {
   const stage = useContext(Stage), Page = stage ? "div" : "main"; // on the stage of "My studies" the page around it has the title and the way back
-  const first = towers[0].id, far = where !== first && side !== where;
+  const COLS = screens ? APP : EVEN, first = towers[0].id, far = where !== first && side !== where;
   const head = ({ id, name, full, Icon }: Tower<P>) => {
     const next = where === id, open = pane === id;
     return <button key={id} type="button" aria-pressed={open} onClick={() => show(id)} className={`${HEAD} ${id === first ? "flex-1" : "flex-auto"} ${FOCUS} ${open ? "border-b-s-main" : "border-b-transparent"} ${id === first || side === id ? "min-[700px]:border-b-s-main" : "min-[700px]:border-b-transparent"} ${next ? "bg-s-warm xl:border-b-s-main" : "xl:border-b-transparent"}`}>
@@ -72,7 +74,7 @@ export function Towers<P extends string>({ t, title, back, towers, pane, side, w
 export function flash(box: HTMLElement | null) {
   if (!box?.offsetParent || !box.firstElementChild) return;
   const found = Array.from(box.querySelectorAll("[data-changed]")), marks = found.length ? found : [box.firstElementChild];
-  marks[marks.length - 1].scrollIntoView({ block: "nearest", behavior: smooth() });
+  marks[box.querySelector("[data-device]") ? 0 : marks.length - 1].scrollIntoView({ block: "nearest", behavior: smooth() });
   for (const m of marks) m.animate([{ boxShadow: "0 0 0 4px #FF7A1A" }, { boxShadow: "0 0 0 4px #FF7A1A", offset: 0.8 }, { boxShadow: "0 0 0 4px transparent" }], { duration: 2600 });
 }
 

@@ -5,12 +5,13 @@
  * "wrong", Yai only asks and never uses live AI. One thing is live: the answer to an own question to Rithy (lib/practice-coach.ts).
  * `part` 0 = introduction, 7 = end. `shown` = how many events of the night have happened. `fix` = the student changes the plan after it. */
 import { useEffect, useRef, useState } from "react";
-import { Bot, Check, ClipboardList, ExternalLink, KanbanSquare, Moon, MoonStar, MessageSquare, Send, Smartphone, Sun } from "lucide-react";
+import { Bot, Check, ClipboardList, ExternalLink, KanbanSquare, Moon, MoonStar, MessageSquare, MonitorSmartphone, Send, Sun } from "lucide-react";
 import { PLAN_COURSES, PORTAL, type StudyLang } from "@/lib/exam-plan";
 import type { Pair } from "@/lib/exam-training";
 import { UI } from "../coffee-shop/words";
 import { Guide, Msg } from "../people";
 import { LABELS, YAI } from "../people-words";
+import { Screens } from "../screens";
 import { EndLink, FOCUS, LINK, PRIMARY, useStudyLang } from "../shared";
 import { calm, PLAIN, Progress, smooth, StepDone, Towers, useSteps, Yours } from "../towers";
 import { CarWashApp, FIRST_BOOKINGS } from "./car-wash-app";
@@ -131,7 +132,7 @@ export default function CarWashClient({ no, lang, next, preview }: { no: string;
 
   const app = <div className="min-h-0 flex-1 overflow-y-auto p-4"><style>{"@keyframes rise{from{opacity:0;transform:translateY(14px)}}"}</style>{hasApp && s.part
     ? <CarWashApp t={t} booked={s.booked} onBook={(x) => setS((v) => ({ ...v, booked: [...v.booked, x] }))} person={s.part >= 3 ? person : undefined} persons={persons} info={s.screens[person] || []} onPerson={setPerson} keeper={PERSONS.includes(s.jobs.keys as Person) ? nameOf(t, s.jobs.keys) : undefined} grown={grown} />
-    : <p className="mx-auto mt-6 grid min-h-[220px] max-w-[300px] place-items-center rounded-2xl border-2 border-dashed border-s-field p-6 text-center text-s-quiet">{u("noApp")}</p>}</div>;
+    : <Screens t={t} empty={<p>{u("noApp")}</p>} />}</div>;
 
   const time = happened.length ? CLOCK[happened[happened.length - 1].id] : "", morning = happened.at(-1)?.id === "sunglasses";
   const night = <>
@@ -146,9 +147,9 @@ export default function CarWashClient({ no, lang, next, preview }: { no: string;
       : good && s.part === 4 ? <button type="button" data-next onClick={() => go(5)} className={wide}>{t.of(P5.title)}</button>
       : <div className="space-y-2">{!good && s.part === 4 && <button type="button" data-change onClick={change} className={wide}>{t.of(P4.change)}</button>}<button type="button" data-start disabled={!!missing.length} onClick={start} className={`${PLAIN} w-full`}>{t.of(P4.again)}</button></div>}</div>}</>;
 
-  return <Towers<Pane> t={t} title={t.of(CAR_WASH.title)} back={preview ? next : "/claude-exam/training#my-studies"} pane={pane} side={side} where={where} active={s.part > 0 && s.part < DONE} show={show}
+  return <Towers<Pane> screens t={t} title={t.of(CAR_WASH.title)} back={preview ? next : "/claude-exam/training#my-studies"} pane={pane} side={side} where={where} active={s.part > 0 && s.part < DONE} show={show}
     guide={task.length > 0 && !running && <Guide text={task[0]} t={t} />} nextText={where === "plan" ? w("toPlan") : where === "night" ? w("toNight") : u("back")} towers={[
       { id: "messages", name: t.of(TOWER.messages), Icon: MessageSquare, look: "bg-s-soft", body: inbox }, { id: "plan", name: t.of(TOWER.plan), Icon: ClipboardList, look: "bg-s-card", body: editor },
-      { id: "app", name: t.of(TOWER.app), Icon: Smartphone, look: "bg-s-soft", body: app }, s.part >= LAST && section === 6 ? { id: "night", name: t.of(OWN.board), Icon: KanbanSquare, look: "bg-s-card", body: <div className="min-h-0 flex-1 overflow-y-auto p-4"><Board t={t} own={s.own} /></div> } : { id: "night", name: t.of(TOWER.night), Icon: MoonStar, look: "bg-s-card", body: night },
+      { id: "app", name: t.of(TOWER.app), Icon: MonitorSmartphone, look: "bg-s-soft", body: app }, s.part >= LAST && section === 6 ? { id: "night", name: t.of(OWN.board), Icon: KanbanSquare, look: "bg-s-card", body: <div className="min-h-0 flex-1 overflow-y-auto p-4"><Board t={t} own={s.own} /></div> } : { id: "night", name: t.of(TOWER.night), Icon: MoonStar, look: "bg-s-card", body: night },
     ]} />;
 }

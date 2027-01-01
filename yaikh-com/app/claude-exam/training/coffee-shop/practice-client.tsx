@@ -6,9 +6,10 @@
  * unclear typed answers in the step "qa" go to the live AI, and nobody has to wait for it.
  * `at` is the step (-1 = introduction, STEPS.length = end) and `stage` the place inside the step (stages.ts). */
 import { useEffect, useRef, useState } from "react";
-import { Check, Code2, FilePen, MessageSquare, Smartphone, Sparkles, X } from "lucide-react";
+import { Check, Code2, FilePen, MessageSquare, MonitorSmartphone, Sparkles, X } from "lucide-react";
 import type { StudyLang } from "@/lib/exam-plan";
 import type { Pair } from "@/lib/exam-training";
+import { Screens } from "../screens";
 import { EndLink, FOCUS, PRIMARY, useStudyLang } from "../shared";
 import { LABELS, PEOPLE, type Said, YAI } from "../people-words";
 import { Guide, Msg, Seen } from "../people";
@@ -259,13 +260,13 @@ export default function PracticeClient({ no, lang, next, preview }: { no: string
       placeholder={typing ? u("answer") : s.at < 0 || s.at >= STEPS.length || stage?.t === "qa" ? "Prompt box" : u("noPrompt")} /></>;
   const app = <div ref={screen} className="min-h-0 flex-1 overflow-y-auto p-4">
           {s.app ? <CoffeeApp key={s.app} kind={s.app} t={t} sold={s.sold} onSold={(x) => set({ sold: x, look: false })} />
-            : <div className="mx-auto mt-4 grid h-[340px] max-w-[230px] place-items-center rounded-[28px] border-[3px] border-dashed border-s-field p-5 text-center text-s-quiet"><p><Num n={4} />{u("noApp")}</p></div>}
+            : <Screens t={t} empty={<p><Num n={4} />{u("noApp")}</p>} />}
   </div>;
   const file = <div ref={code} className="min-h-0 flex-1 overflow-y-auto p-4">
           {s.app ? <><p className="text-[15px]">{u("codeNote")}</p><p className="mt-1 text-[15px]">{u("colours")}</p><p lang="en" className="mb-1.5 mt-3 font-mono text-[14px] font-semibold">coffee-shop.html</p><Lines of={CODE[s.app]} /></> : <p className="text-s-quiet"><Num n={5} />{u("noCode")}</p>}
   </div>;
-  return <Towers<Pane> t={t} title={t.of(COFFEE.title)} back={preview ? next : "/claude-exam/training#my-studies"} pane={pane} side={side} where={where} active={s.at >= 0 && s.at < STEPS.length} news={news ? u("news", first) : undefined} count={mail(s.at + 1).length} guide={step && (!working || wrong) && <Guide text={news && line === YAI.good ? YAI.newMessage : line || lead!} t={t}>{seen}</Guide>} nextText={nextText} show={show} towers={[
+  return <Towers<Pane> screens t={t} title={t.of(COFFEE.title)} back={preview ? next : "/claude-exam/training#my-studies"} pane={pane} side={side} where={where} active={s.at >= 0 && s.at < STEPS.length} news={news ? u("news", first) : undefined} count={mail(s.at + 1).length} guide={step && (!working || wrong) && <Guide text={news && line === YAI.good ? YAI.newMessage : line || lead!} t={t}>{seen}</Guide>} nextText={nextText} show={show} towers={[
     { id: "messages", name: u("messages"), Icon: MessageSquare, look: "bg-s-soft", body: inbox }, { id: "chat", name: u("chat"), full: t.of(LABELS.chatTitle), Icon: Sparkles, look: "", body: talk },
-    { id: "app", name: u("app"), Icon: Smartphone, look: "bg-s-soft", body: app }, { id: "code", name: u("code"), Icon: Code2, look: "bg-s-card", body: file },
+    { id: "app", name: u("app"), Icon: MonitorSmartphone, look: "bg-s-soft", body: app }, { id: "code", name: u("code"), Icon: Code2, look: "bg-s-card", body: file },
   ]} />;
 }

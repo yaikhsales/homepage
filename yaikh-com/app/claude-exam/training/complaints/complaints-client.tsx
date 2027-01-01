@@ -6,7 +6,7 @@
  * `at` is the step (-1 = introduction, STEPS.length = end), `stage` the place inside it: "why" → "fix" → "send" → "look" → "extra" → "done"
  * (the live step: "ask" → "judge" → "done"). */
 import { useEffect, useRef, useState } from "react";
-import { Bot, Check, FilePen, FileText, Lightbulb, MessageSquare, Send, Smartphone, Sparkles, UserRound } from "lucide-react";
+import { Bot, Check, FilePen, FileText, Lightbulb, MessageSquare, MonitorSmartphone, Send, Sparkles, UserRound } from "lucide-react";
 import type { StudyLang } from "@/lib/exam-plan";
 import type { Pair } from "@/lib/exam-training";
 import { CoffeeApp } from "../coffee-shop/coffee-app";
@@ -193,10 +193,10 @@ export default function ComplaintsClient({ no, lang, next, preview }: { no: stri
       <h4 className="mt-3 flex items-center gap-2 border-t border-s-line pt-2.5 text-[15px] font-bold text-s-link"><Lightbulb size={18} aria-hidden="true" className="shrink-0" />{t.of(COMPLAINTS.claudeTitle)}</h4><p className="mt-0.5">{t.of(x.claude!)}</p></article>)}
   </div>;
 
-  return <Towers<Pane> t={t} title={t.of(COMPLAINTS.title)} back={preview ? next : "/claude-exam/training#my-studies"} pane={pane} side={side} where={where} active={!!step} show={show}
+  return <Towers<Pane> screens t={t} title={t.of(COMPLAINTS.title)} back={preview ? next : "/claude-exam/training#my-studies"} pane={pane} side={side} where={where} active={!!step} show={show}
     news={news ? u("news", first) : undefined} count={people(STEPS[s.at + 1]).length} guide={step && (line || lead) && (!working || s.wrong.length > 0) && <Guide text={line || lead!} t={t}>{seen}</Guide>}
     nextText={where === "chat" ? u("toChat") : where === "app" ? u("toApp") : news ? u("read", first) : u("back")} towers={[
       { id: "messages", name: t.of(MESSAGES.title), Icon: MessageSquare, look: "bg-s-soft", body: inbox }, { id: "chat", name: u("chat"), full: t.of(CHAT.title), Icon: Sparkles, look: "", body: talk },
-      { id: "app", name: t.of(APP.title), Icon: Smartphone, look: "bg-s-soft", body: app }, { id: "why", name: t.of(WHY.title), Icon: Lightbulb, look: "bg-s-card", body: why },
+      { id: "app", name: t.of(APP.title), Icon: MonitorSmartphone, look: "bg-s-soft", body: app }, { id: "why", name: t.of(WHY.title), Icon: Lightbulb, look: "bg-s-card", body: why },
     ]} />;
 }

@@ -4,7 +4,7 @@
  * or accepts it; a flaw that the student has not seen is found by a customer. No "right", "wrong" or points, and everything is prepared: no live AI.
  * `part` 0 = introduction, 1 = the plan, 2 to 4 = the three pages, 5 = the own project, 6 = end. */
 import { useEffect, useRef, useState } from "react";
-import { Check, ClipboardCheck, ClipboardList, ExternalLink, KanbanSquare, Lock, MessageSquare, MessagesSquare, Plus, Smartphone, UserRound, X } from "lucide-react";
+import { Check, ClipboardCheck, ClipboardList, ExternalLink, KanbanSquare, Lock, MessageSquare, MessagesSquare, MonitorSmartphone, Plus, UserRound, X } from "lucide-react";
 import { PLAN_COURSES, PORTAL, type StudyLang } from "@/lib/exam-plan";
 import type { Pair } from "@/lib/exam-training";
 import { CAR_WASH, type Person } from "../car-wash/content";
@@ -16,6 +16,7 @@ import { UI } from "../coffee-shop/words";
 import { shuffled } from "../mix";
 import { Guide, Msg } from "../people";
 import { LABELS, type PersonId, YAI } from "../people-words";
+import { Screens } from "../screens";
 import { EndLink, FOCUS, LINK, PRIMARY, useStudyLang } from "../shared";
 import { Ai, OPTION, PLAIN, Progress, smooth, StepDone, Towers, useSteps, Yours } from "../towers";
 import { BUILD, type Detail, flaws, type Kind, type Task } from "./content";
@@ -155,7 +156,7 @@ export default function BuildClient({ no, lang, next, preview }: { no: string; l
     <div className="min-h-0 flex-1 overflow-y-auto p-4"><style>{"@keyframes rise{from{opacity:0;transform:translateY(14px)}}"}</style>
       {building && phase !== "done" && <p data-round className="mb-3 text-center text-[16px] font-bold text-s-link">{t.of(L.round)} {t.num(page.rounds)}</p>}
       {pages.length ? <TheApp key={`${building || "all"} ${t.lang}`} t={t} made={pages} building={building} bad={bad.map((d) => d.id)} tint={page.tint} />
-        : <p className="mx-auto mt-6 grid min-h-[220px] max-w-[300px] place-items-center rounded-2xl border-2 border-dashed border-s-field p-6 text-center text-s-quiet">{u("noApp")}</p>}</div>
+        : <Screens t={t} empty={<p>{u("noApp")}</p>} />}</div>
     {task && phase === "check" && <div className={`${FOOT} space-y-2`}><button type="button" data-found onClick={() => { change({ phase: "tell" }); show("chat"); }} className={wide}>{t.of(L.found)}</button><button type="button" data-accept onClick={accept} className={`${PLAIN} w-full leading-snug`}>{t.of(L.accept)}</button></div>}</>;
 
   /* ── tower 4: my checks ── */
@@ -171,11 +172,11 @@ export default function BuildClient({ no, lang, next, preview }: { no: string; l
   const own: OwnProject = made.own, board = <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">{own.goal.trim() ? <><p className={H}>{own.goal}</p><Board t={t} own={own} /></> : <YaiAsks t={t} text={SAY.noProject} />}</div>;
 
   const guide = task && ["vague", "already", "surprise"].includes(page.news.at(-1) || "") && phase === "check" ? { vague: BUILD.vagueYai, already: BUILD.yai.noFlawSeen, surprise: BUILD.yai.surprise }[page.news.at(-1) as "vague"] : yai;
-  return <Towers<Pane> t={t} title={t.of(BUILD.title)} back={preview ? next : "/claude-exam/training#my-studies"} pane={pane} side={side} where={where} active={s.part > 0 && s.part < DONE} show={show}
+  return <Towers<Pane> screens t={t} title={t.of(BUILD.title)} back={preview ? next : "/claude-exam/training#my-studies"} pane={pane} side={side} where={where} active={s.part > 0 && s.part < DONE} show={show}
     guide={guide && <Guide text={guide} t={t} />} nextText={where === "app" ? u("toApp") : where === "chat" ? (task ? u("toChat") : t.of(TITLES[Math.max(0, s.part - 1)])) : u("messages")} towers={[
       { id: "messages", name: t.of(TOWER.messages), Icon: MessageSquare, look: "bg-s-soft", body: inbox },
       s.part === 1 ? { id: "chat", name: t.of(CAR_WASH.towers.plan), Icon: ClipboardList, look: "bg-s-card", body: plan } : s.part >= OWN ? { id: "chat", name: t.of(CAR_WASH.own.title).replace(/^.*[:៖]\s*/, ""), Icon: ClipboardList, look: "bg-s-card", body: project } : { id: "chat", name: u("chat"), full: t.of(TOWER.chat), Icon: MessagesSquare, look: "bg-s-card", body: talk || plan },
-      { id: "app", name: t.of(TOWER.app), Icon: Smartphone, look: "bg-s-soft", body: app },
+      { id: "app", name: t.of(TOWER.app), Icon: MonitorSmartphone, look: "bg-s-soft", body: app },
       s.part === OWN ? { id: "notes", name: t.of(CAR_WASH.own.board), Icon: KanbanSquare, look: "bg-s-card", body: board } : { id: "notes", name: t.of(TOWER.notes), Icon: ClipboardCheck, look: "bg-s-card", body: notes },
     ]} />;
 }
