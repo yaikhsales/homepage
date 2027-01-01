@@ -369,6 +369,7 @@ export default function App() {
           <Route path="ce/ie-master" element={<IeMaster onBack={handleBack} />} />
           <Route path="ce/settings" element={<CeIeMasterV2 />} />
           <Route path="ce/settings/gsd-codes" element={<CeGsdCodes />} />
+          <Route path="ce/settings/ai-motion-interpreter" element={<CeGsdCodes />} />
           <Route path="ce/machine-layout" element={<CeMachineLayout />} />
           <Route path="ce/machine-layout/:line/:view" element={<CeMachineLayout />} />
           <Route path="ce/machine-inventory" element={<CeMachineInventory />} />

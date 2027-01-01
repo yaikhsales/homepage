@@ -37,7 +37,7 @@ export const fromVideo = (study, total) => {
 export const sample = (r, set, total) => {
   const sewing = deptId(r.dept) === "Sewing" && r.mc !== "MAN", cut = deptId(r.dept) === "Cutting", check = deptId(r.dept) === "Quality Control";
   const main = sewing ? "guide" : cut ? "cut" : check ? "inspect" : "position";
-  const t = (k) => { const c = codeOf(set, k); return c ? c.tmu : 20; };
+  const t = (k) => { const c = codeOf(set, k); return c && c.tmu != null ? c.tmu : 20; };
   let list = (sewing ? ["reach", "grasp", "position", "move", main, "cut", "release"] : ["reach", "grasp", main, "release"]).map((k) => motion(k, k === main ? 0 : t(k), { src: "table" }));
   while (list.length > 2 && sum(list) > total * 0.7) list = list.filter((m, i) => i !== list.findIndex((x) => x.k !== main && x.k !== "grasp"));
   if (sum(list) > total * 0.7) list = list.map((m) => (m.k === main ? m : { ...m, tmu: Math.round(total * 0.3) }));
@@ -48,4 +48,4 @@ export const codeIn = (set, m) => (m.pick && set.codes.find((c) => c.id === m.pi
 /** Same motions, not looking at their ids. */
 export const same = (a, b) => JSON.stringify(a.map((m) => [m.k, m.tmu, m.n, m.hand, m.pick || 0])) === JSON.stringify(b.map((m) => [m.k, m.tmu, m.n, m.hand, m.pick || 0]));
 /** The same motions with the times of a code set, to compare the standards. Machine time follows the seam, so it stays as measured. */
-export const inSet = (set, list) => list.map((m) => { const c = codeIn(set, m); return !c || c.machine || m.k === "guide" ? m : { ...m, tmu: c.tmu, src: "table" }; });
+export const inSet = (set, list) => list.map((m) => { const c = codeIn(set, m); return !c || c.tmu == null || c.machine || m.k === "guide" ? m : { ...m, tmu: c.tmu, src: "table" }; });

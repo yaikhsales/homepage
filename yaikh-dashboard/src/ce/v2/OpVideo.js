@@ -223,13 +223,13 @@ export const AiMotion = () => {
         h("div", { className: "text-[10.5px] text-slate-400" }, cyc.length ? [h("span", { key: "a" }, "Cycles from the rhythm of the hands' motion (period ≈"), " " + fmt(D.period, 1) + "s) — " + cyc.length + " ", h("span", { key: "b" }, live ? "measured so far, updating as the video plays." : "measured in the saved study.")] : live ? "Measuring… the cycle time appears once the operator has done one or two pieces (about 10–20 s)." : "Press ▶ on the video to analyse it live."),
         h("div", { className: "flex items-center justify-between rounded-lg border border-slate-700 px-2 py-1.5 text-[11px]" }, h("span", null, h("span", { className: "text-blue-400" }, "● "), "CeSystem Sync Ready"), h("button", { disabled: !st, onClick: () => toast("SMV " + fmt(st.smv, 3) + " min sent to the Operation Library (demo)"), className: "rounded bg-emerald-600 px-2 py-0.5 font-semibold text-white disabled:opacity-40" }, "Sync CeSMV"))),
         h("div", { className: "rounded-lg border border-slate-700 p-2" },
-          h("div", { className: "flex flex-wrap items-center gap-1" }, h("b", { className: "text-[12px]" }, h("span", { className: "text-emerald-400" }, "● "), "GSD STANDARD & EFFICIENCY"),
+          h("div", { className: "flex flex-wrap items-center gap-1" }, h("b", { className: "text-[12px]" }, h("span", { className: "text-emerald-400" }, "● "), "MOTION STANDARD & EFFICIENCY"),
             h("span", { className: "ml-auto flex gap-1" }, dkBtn("+ Code", false, () => setModal("code")), dkBtn("ƒ Formulas", false, () => setModal("formulas")))),
-          gsdRows.length === 0 ? h("div", { className: "mt-2 text-[11px] text-slate-400" }, "GSD elements build themselves from the hand tracker once the first cycles are measured. Add your own with + Code.")
+          gsdRows.length === 0 ? h("div", { className: "mt-2 text-[11px] text-slate-400" }, "The motions build themselves from the hand tracker once the first cycles are measured. Add your own with + Code.")
             : h("table", { className: "mt-2 w-full text-[11px]" }, h("tbody", null,
               gsdRows.map((g) => h("tr", { key: g.id, className: "border-t border-slate-800" }, h("td", { className: "py-0.5 font-mono text-sky-300" }, g.code), h("td", null, (g.sym ? g.sym + " " : "") + g.desc), h("td", { className: "text-right font-mono whitespace-nowrap" }, g.tmu + " TMU"))),
-              h("tr", { className: "border-t border-slate-600 font-bold" }, h("td", { colSpan: 2 }, "Σ " + gsdTmu + " TMU · GSD SAM (+15%)"), h("td", { className: "text-right font-mono text-orange-300" }, fmt(gsdStd, 3) + " min")))),
-          st && gsdRows.length > 0 && h("div", { className: "mt-1.5 text-[10.5px] text-slate-400" }, "GSD SAM " + fmt(gsdStd, 3) + " ", h("span", null, "vs observed SMV"), " " + fmt(st.smv, 3) + " ", h("span", null, "min → method efficiency"), " " + fmt((gsdStd / st.smv) * 100, 0) + "%. ", h("span", null, "GSD counts the busier hand's value-added elements per cycle; idle / delay is the gap."))),
+              h("tr", { className: "border-t border-slate-600 font-bold" }, h("td", { colSpan: 2 }, "Σ " + gsdTmu + " TMU · Motion SAM (+15%)"), h("td", { className: "text-right font-mono text-orange-300" }, fmt(gsdStd, 3) + " min")))),
+          st && gsdRows.length > 0 && h("div", { className: "mt-1.5 text-[10.5px] text-slate-400" }, h("span", null, "Motion SAM"), " " + fmt(gsdStd, 3) + " ", h("span", null, "vs observed SMV"), " " + fmt(st.smv, 3) + " ", h("span", null, "min → method efficiency"), " " + fmt((gsdStd / st.smv) * 100, 0) + "%. ", h("span", null, "This counts the busier hand's value-added elements per cycle; idle / delay is the gap."))),
         h("div", { className: "rounded-lg border border-slate-700 p-2" },
           h("div", { className: "flex items-center justify-between gap-1" }, h("b", { className: "text-[12px]" }, h("span", { className: "text-indigo-400" }, "● "), "TWO-HANDED PROCESS BREAKDOWN"), h("span", { className: "rounded border border-orange-700 px-1.5 text-[10px] text-orange-300 font-mono" }, fmt(len, 1) + "s · " + Math.round(len * TMU) + " TMU")),
           h("div", { className: "mt-1.5 grid grid-cols-2 gap-2 text-[10.5px]" },
@@ -273,8 +273,8 @@ export const AiMotion = () => {
         h("li", null, "Observed Time OT = average cycle (s) ÷ 60"), h("li", null, "Basic Time BT = OT × Rating % ÷ 100"),
         h("li", null, "SMV / SAM = BT × (1 + Allowance % ÷ 100)"), h("li", null, "Pieces / hour = 60 ÷ SMV"),
         h("li", null, "Consistency CV = standard deviation ÷ average × 100 (≤ 10% is a steady operator)"), h("li", null, "1 TMU = 0.036 s (27.78 TMU per second)"),
-        h("li", null, "GSD SAM = Σ element TMU per cycle ÷ 27.78 ÷ 60 × 1.15"))),
-    h(Modal, { open: modal === "code", onClose: () => setModal(null), title: "+ GSD code" }, h(CodeForm, { onAdd: (g) => { setExtraGsd((x) => [...x, { ...g, id: "x" + Date.now() }]); setModal(null); } })),
+        h("li", null, "Motion SAM = Σ element TMU per cycle ÷ 27.78 ÷ 60 × 1.15"))),
+    h(Modal, { open: modal === "code", onClose: () => setModal(null), title: "Add code" }, h(CodeForm, { onAdd: (g) => { setExtraGsd((x) => [...x, { ...g, id: "x" + Date.now() }]); setModal(null); } })),
     h(Modal, { open: modal === "save", onClose: () => setModal(null), title: "Review & Save Study" },
       st && h("div", { className: "text-[13px] space-y-2" },
         h("div", { className: "grid grid-cols-2 gap-2" }, [["Video", sel ? sel.file : ""], ["Operation", form.op], ["Machine", form.machine], ["Cycles", cyc.length], ["Rating / Allowance", form.rating + "% / " + form.allow + "%"], ["SMV", fmt(st.smv, 3) + " min"], ["Pieces / hour", fmt(st.pph, 1)], ["Consistency", fmt(st.cv, 1) + "%"], ["L/H utilisation", fmt(L.util, 0) + "%"], ["R/H utilisation", fmt(R.util, 0) + "%"]].map(([l, v]) => h("div", { key: l }, h("div", { className: "text-[11px] text-gray-500" }, l), h("b", null, v)))),
@@ -287,7 +287,7 @@ export const AiMotion = () => {
 const CodeForm = ({ onAdd }) => {
   const [g, setG] = useState({ code: "", desc: "", tmu: 20 });
   return h("div", { className: "space-y-2 text-[13px]" },
-    h("label", { className: "block" }, "GSD code", h(Input, { value: g.code, onChange: (e) => setG({ ...g, code: e.target.value.toUpperCase() }), placeholder: "e.g. BF1S" })),
+    h("label", { className: "block" }, "Code", h(Input, { value: g.code, onChange: (e) => setG({ ...g, code: e.target.value.toUpperCase() }), placeholder: "e.g. TAKE1" })),
     h("label", { className: "block" }, "Description", h(Input, { value: g.desc, onChange: (e) => setG({ ...g, desc: e.target.value }), placeholder: "e.g. Pick panel with one hand" })),
     h("label", { className: "block" }, "TMU", h(Input, { type: "number", value: g.tmu, onChange: (e) => setG({ ...g, tmu: Number(e.target.value) }) })),
     h("div", { className: "flex justify-end" }, h(Btn, { tone: "orange", disabled: !g.code, onClick: () => onAdd(g) }, "Add code")));

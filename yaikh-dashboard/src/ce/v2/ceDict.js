@@ -4,6 +4,108 @@
 // (operation names, machine models, codes, people) stays as written. Matching ignores case and any leading
 // or trailing symbols / numbers, so "⚡ Auto balance" and "12 machines placed" find their phrase.
 const RAW = `
+Where the time comes from|ប្រភពនៃពេលវេលា|时间来源|Nguồn của thời gian|Pinagmulan ng oras|Sumber masa
+AI Motion Interpreter|អ្នកបកប្រែចលនា AI|AI 动作翻译|Trình dịch động tác AI|AI Motion Interpreter|Penterjemah Gerakan AI
+Watch and teach|មើល និងបង្រៀន|观看与教学|Xem và dạy|Manood at magturo|Tonton dan ajar
+Dictionary|វចនានុក្រម|词典|Từ điển|Diksiyonaryo|Kamus
+The AI sees what the hands do. Each standard shows the code it uses for that motion. A wrong name? Press Teach.|AI មើលឃើញអ្វីដែលដៃធ្វើ។ ស្តង់ដារនីមួយៗបង្ហាញកូដសម្រាប់ចលនានោះ។ ឈ្មោះខុស? ចុច បង្រៀន។|AI 看到双手在做什么。每个标准显示该动作的代码。名称不对？点“教学”。|AI thấy tay đang làm gì. Mỗi tiêu chuẩn hiện mã của động tác đó. Tên sai? Bấm Dạy.|Nakikita ng AI ang ginagawa ng mga kamay. Ipinapakita ng bawat pamantayan ang code nito. Maling pangalan? Pindutin ang Turuan.|AI melihat apa yang tangan lakukan. Setiap piawaian menunjukkan kodnya untuk gerakan itu. Nama salah? Tekan Ajar.
+One line for each natural motion, one column for each standard. Type a code to change it.|ចលនានីមួយៗមានមួយបន្ទាត់ ស្តង់ដារនីមួយៗមានមួយជួរឈរ។ វាយកូដដើម្បីប្តូរ។|每个自然动作一行，每个标准一列。输入代码即可修改。|Mỗi động tác một dòng, mỗi tiêu chuẩn một cột. Gõ mã để đổi.|Isang linya bawat galaw, isang hanay bawat pamantayan. I-type ang code para baguhin.|Satu baris bagi setiap gerakan, satu lajur bagi setiap piawaian. Taip kod untuk mengubahnya.
+Edit motion|កែចលនា|编辑动作|Sửa động tác|I-edit ang galaw|Sunting gerakan
+Delete motion|លុបចលនា|删除动作|Xóa động tác|Burahin ang galaw|Padam gerakan
+Add standard|បន្ថែមស្តង់ដារ|添加标准|Thêm tiêu chuẩn|Magdagdag ng pamantayan|Tambah piawaian
+Delete standard|លុបស្តង់ដារ|删除标准|Xóa tiêu chuẩn|Burahin ang pamantayan|Padam piawaian
+Teach|បង្រៀន|教学|Dạy|Turuan|Ajar
+Teach the AI|បង្រៀន AI|教 AI|Dạy AI|Turuan ang AI|Ajar AI
+What the AI saw|អ្វីដែល AI បានឃើញ|AI 看到的|AI đã thấy|Ang nakita ng AI|Apa yang AI nampak
+What the AI looks for|អ្វីដែល AI ស្វែងរក|AI 寻找的动作|AI tìm gì|Ang hinahanap ng AI|Apa yang AI cari
+A basic motion. Its time goes into every motion made of it.|ចលនាមូលដ្ឋាន។ ពេលរបស់វាចូលក្នុងចលនាទាំងអស់ដែលផ្សំពីវា។|基本动作。它的时间计入由它组成的每个动作。|Động tác cơ bản. Thời gian của nó vào mọi động tác ghép từ nó.|Pangunahing galaw. Kasama ang oras nito sa bawat galaw na binubuo nito.|Gerakan asas. Masanya masuk ke setiap gerakan yang terdiri daripadanya.
++ motion before|+ ចលនាមុន|+ 前一个动作|+ động tác trước|+ galaw bago|+ gerakan sebelum
++ motion after|+ ចលនាបន្ទាប់|+ 后一个动作|+ động tác sau|+ galaw pagkatapos|+ gerakan selepas
+− first|− ដំបូង|− 第一个|− đầu tiên|− una|− pertama
+− last|− ចុងក្រោយ|− 最后一个|− cuối cùng|− huli|− terakhir
+What is the worker doing?|តើកម្មករកំពុងធ្វើអ្វី?|工人在做什么？|Công nhân đang làm gì?|Ano ang ginagawa ng manggagawa?|Apa yang pekerja sedang buat?
+e.g. Pick up the garment from the hanger|ឧ. យកសម្លៀកបំពាក់ពីប្រដាប់ព្យួរ|例如：从衣架取下衣服|vd. Lấy áo từ móc treo|hal. Kunin ang damit mula sa hanger|cth. Ambil pakaian dari penyangkut
+Both hands together|ដៃទាំងពីរព្រមគ្នា|双手同时|Hai tay cùng lúc|Sabay ang dalawang kamay|Kedua-dua tangan serentak
+What is it called in each standard?|តើវាហៅអ្វីក្នុងស្តង់ដារនីមួយៗ?|在每个标准中叫什么？|Mỗi tiêu chuẩn gọi là gì?|Ano ang tawag dito sa bawat pamantayan?|Apakah namanya dalam setiap piawaian?
+Written by itself|សរសេរដោយស្វ័យប្រវត្តិ|自动填写|Tự điền|Kusang isusulat|Ditulis sendiri
+Only the code names are shown, to help an IE who knows GSD. GSD belongs to its owner. Its times are not here: a factory with a licence brings in its own.|បង្ហាញតែឈ្មោះកូដ ដើម្បីជួយ IE ដែលស្គាល់ GSD។ GSD ជារបស់ម្ចាស់វា។ គ្មានពេលវេលារបស់វានៅទីនេះទេ៖ រោងចក្រដែលមានអាជ្ញាប័ណ្ណនាំយករបស់ខ្លួនមក។|只显示代码名称，帮助熟悉 GSD 的 IE。GSD 属于其所有者。这里没有它的时间：有许可的工厂自行导入。|Chỉ hiện tên mã, để giúp IE đã biết GSD. GSD thuộc về chủ sở hữu. Không có thời gian của nó ở đây: nhà máy có giấy phép tự đưa vào.|Pangalan lang ng code ang ipinapakita, para sa IE na marunong ng GSD. Pag-aari ito ng may-ari ng GSD. Wala rito ang mga oras nito: ang pabrikang may lisensya ang maglalagay.|Hanya nama kod ditunjukkan, untuk membantu IE yang tahu GSD. GSD milik pemiliknya. Masanya tiada di sini: kilang berlesen membawa masuk sendiri.
+The AI writes in this standard|AI សរសេរក្នុងស្តង់ដារនេះ|AI 用此标准书写|AI ghi theo tiêu chuẩn này|Dito sumusulat ang AI|AI menulis dalam piawaian ini
+Let the AI write in this standard|ឱ្យ AI សរសេរក្នុងស្តង់ដារនេះ|让 AI 用此标准书写|Cho AI ghi theo tiêu chuẩn này|Dito pasulatin ang AI|Biar AI menulis dalam piawaian ini
+Import times|នាំចូលពេលវេលា|导入时间|Nhập thời gian|Mag-import ng oras|Import masa
+Copy rows from Excel: code, name, TMU. Your times stay in this browser.|ចម្លងជួរពី Excel៖ កូដ ឈ្មោះ TMU។ ពេលវេលារបស់អ្នកនៅតែក្នុងកម្មវិធីរុករកនេះ។|从 Excel 复制行：代码、名称、TMU。您的时间只保存在此浏览器。|Chép dòng từ Excel: mã, tên, TMU. Thời gian của bạn chỉ ở trình duyệt này.|Kopyahin ang mga hilera sa Excel: code, pangalan, TMU. Nasa browser na ito lang ang mga oras mo.|Salin baris dari Excel: kod, nama, TMU. Masa anda kekal dalam pelayar ini.
+Take this standard and its codes away?|យកស្តង់ដារនេះ និងកូដរបស់វាចេញ?|移除此标准及其代码？|Bỏ tiêu chuẩn này và các mã của nó?|Alisin ang pamantayang ito at mga code nito?|Buang piawaian ini dan kodnya?
+Standard added. Type its codes in the dictionary.|បានបន្ថែមស្តង់ដារ។ វាយកូដរបស់វាក្នុងវចនានុក្រម។|已添加标准。请在词典中输入代码。|Đã thêm tiêu chuẩn. Gõ mã trong từ điển.|Naidagdag ang pamantayan. I-type ang mga code sa diksiyonaryo.|Piawaian ditambah. Taip kodnya dalam kamus.
+The AI sees|AI ឃើញ|AI 看到|AI thấy|Nakikita ng AI|AI nampak
+Left hand|ដៃឆ្វេង|左手|Tay trái|Kaliwang kamay|Tangan kiri
+Right hand|ដៃស្តាំ|右手|Tay phải|Kanang kamay|Tangan kanan
+Both hand|ដៃទាំងពីរ|双手|Hai tay|Dalawang kamay|Kedua-dua tangan
+Both hands|ដៃទាំងពីរ|双手|Hai tay|Dalawang kamay|Kedua-dua tangan
+One hand|ដៃម្ខាង|单手|Một tay|Isang kamay|Satu tangan
+add code|បន្ថែមកូដ|添加代码|thêm mã|magdagdag ng code|tambah kod
+Motion by motion|ចលនាម្តងមួយ|逐个动作|Từng động tác|Bawat galaw|Gerakan demi gerakan
+Show waiting and very short motions|បង្ហាញការរង់ចាំ និងចលនាខ្លីៗ|显示等待和极短动作|Hiện lúc chờ và động tác rất ngắn|Ipakita ang paghihintay at napakaikling galaw|Tunjuk menunggu dan gerakan sangat pendek
+Natural motion|ចលនាធម្មជាតិ|自然动作|Động tác tự nhiên|Likas na galaw|Gerakan semula jadi
+Found in the videos|រកឃើញក្នុងវីដេអូ|视频中出现|Thấy trong video|Nakita sa mga video|Ditemui dalam video
+Our time|ពេលវេលារបស់យើង|我们的时间|Thời gian của chúng tôi|Ang aming oras|Masa kami
+Not by the AI yet|AI មិនទាន់ឃើញ|AI 尚不能识别|AI chưa nhận ra|Hindi pa nakikita ng AI|Belum oleh AI
+Taught|បានបង្រៀន|已教|Đã dạy|Naituro|Diajar
+No motion matches.|គ្មានចលនាត្រូវគ្នា។|没有匹配的动作。|Không có động tác phù hợp.|Walang tumugmang galaw.|Tiada gerakan sepadan.
+No time yet|មិនទាន់មានពេលវេលា|暂无时间|Chưa có thời gian|Wala pang oras|Belum ada masa
+Code names only|តែឈ្មោះកូដប៉ុណ្ណោះ|仅代码名称|Chỉ tên mã|Pangalan lang ng code|Nama kod sahaja
+will be taken out of the dictionary. The AI will not use this name any more.|នឹងត្រូវដកចេញពីវចនានុក្រម។ AI នឹងមិនប្រើឈ្មោះនេះទៀតទេ។|将从词典中移除。AI 不再使用此名称。|sẽ bị bỏ khỏi từ điển. AI không dùng tên này nữa.|ay aalisin sa diksiyonaryo. Hindi na gagamitin ng AI ang pangalang ito.|akan dikeluarkan daripada kamus. AI tidak akan menggunakan nama ini lagi.
+The first motions and standards come back. What you taught, added or changed here is removed.|ចលនា និងស្តង់ដារដំបូងត្រឡប់មកវិញ។ អ្វីដែលអ្នកបានបង្រៀន បន្ថែម ឬកែនៅទីនេះត្រូវលុប។|恢复最初的动作和标准。您在此教的、添加或修改的内容将被移除。|Các động tác và tiêu chuẩn ban đầu trở lại. Những gì bạn đã dạy, thêm hoặc đổi ở đây bị xóa.|Babalik ang mga unang galaw at pamantayan. Aalisin ang itinuro, idinagdag o binago mo rito.|Gerakan dan piawaian asal kembali. Apa yang anda ajar, tambah atau ubah di sini dibuang.
+Training demo. The times are our own, measured in these videos or added up from them. GSD and Quick Sew belong to their owners; only code names are shown, as a guide, and an IE should confirm them. Changes stay in this browser.|ការសាកល្បងបណ្តុះបណ្តាល។ ពេលវេលាជារបស់យើង វាស់ក្នុងវីដេអូទាំងនេះ ឬបូកពីវា។ GSD និង Quick Sew ជារបស់ម្ចាស់វា; បង្ហាញតែឈ្មោះកូដជាការណែនាំ ហើយ IE គួរបញ្ជាក់។ ការកែប្រែនៅក្នុងកម្មវិធីរុករកនេះ។|培训演示。时间是我们自己的，在这些视频中测得或由其相加。GSD 和 Quick Sew 属于其所有者；仅显示代码名称作参考，应由 IE 确认。更改只保存在此浏览器。|Bản demo đào tạo. Thời gian là của chúng tôi, đo trong các video này hoặc cộng từ đó. GSD và Quick Sew thuộc chủ sở hữu; chỉ hiện tên mã để hướng dẫn, IE nên xác nhận. Thay đổi chỉ ở trình duyệt này.|Training demo. Amin ang mga oras, sinukat sa mga video na ito o pinagsama mula rito. Pag-aari ng kani-kanilang may-ari ang GSD at Quick Sew; pangalan lang ng code ang ipinapakita bilang gabay, at dapat kumpirmahin ng IE. Nasa browser na ito lang ang mga pagbabago.|Demo latihan. Masa ini milik kami, diukur dalam video ini atau dijumlahkan daripadanya. GSD dan Quick Sew milik pemiliknya; hanya nama kod ditunjukkan sebagai panduan, dan IE perlu mengesahkannya. Perubahan kekal dalam pelayar ini.
+Pick up the garment and bring it to the table, one hand|យកសម្លៀកបំពាក់មកដាក់លើតុ ដោយដៃម្ខាង|单手拿起衣服放到台面|Cầm áo đưa đến bàn, một tay|Kunin ang damit at dalhin sa mesa, isang kamay|Ambil pakaian dan bawa ke meja, satu tangan
+Pick up the garment and bring it to the table, both hands|យកសម្លៀកបំពាក់មកដាក់លើតុ ដោយដៃទាំងពីរ|双手拿起衣服放到台面|Cầm áo đưa đến bàn, hai tay|Kunin ang damit at dalhin sa mesa, dalawang kamay|Ambil pakaian dan bawa ke meja, dua tangan
+Learned. Found # times in the videos.|បានរៀន។ រកឃើញ # ដងក្នុងវីដេអូ។|已学会。在视频中找到 # 次。|Đã học. Thấy # lần trong video.|Natutunan. Nakita nang # beses sa mga video.|Dipelajari. Ditemui # kali dalam video.
+# times brought in|បាននាំចូលពេលវេលា #|已导入 # 个时间|Đã đưa vào # thời gian|# oras ang naipasok|# masa dibawa masuk
+Built from motions|បង្កើតពីចលនា|由动作组成|Ghép từ động tác|Binuo mula sa galaw|Dibina daripada gerakan
+Entered by hand|បញ្ចូលដោយដៃ|手动输入|Nhập bằng tay|Manwal na inilagay|Dimasukkan secara manual
+Practice figure|តួលេខសម្រាប់អនុវត្ត|练习数据|Số liệu thực hành|Numerong pang-ensayo|Angka latihan
+Made of|ផ្សំពី|组成|Gồm có|Binubuo ng|Terdiri daripada
+Time from|ប្រភពពេលវេលា|时间来源|Nguồn thời gian|Pinagmulan ng oras|Sumber masa
+Build it from motions|បង្កើតវាពីចលនា|用动作组成|Ghép từ các động tác|Buuin mula sa mga galaw|Bina daripada gerakan
+Motion SAM|SAM ចលនា|动作 SAM|SAM động tác|Motion SAM|SAM gerakan
+MOTION STANDARD & EFFICIENCY|ស្តង់ដារចលនា និងប្រសិទ្ធភាព|动作标准与效率|CHUẨN ĐỘNG TÁC & HIỆU SUẤT|PAMANTAYAN NG GALAW AT KAHUSAYAN|PIAWAI GERAKAN & KECEKAPAN
+TMU · Motion SAM (+15%)|TMU · SAM ចលនា (+15%)|TMU · 动作 SAM（+15%）|TMU · SAM động tác (+15%)|TMU · Motion SAM (+15%)|TMU · SAM gerakan (+15%)
+The motions build themselves from the hand tracker once the first cycles are measured. Add your own with + Code.|ចលនាត្រូវបានបង្កើតដោយស្វ័យប្រវត្តិពីការតាមដានដៃ បន្ទាប់ពីវាស់វដ្តដំបូងៗ។ បន្ថែមរបស់អ្នកដោយចុច + Code។|测量最初几个循环后，动作由手部跟踪自动生成。用 + Code 添加自己的代码。|Các động tác tự tạo từ bộ theo dõi tay sau khi đo các chu kỳ đầu tiên. Thêm mã của bạn bằng + Code.|Kusang nabubuo ang mga galaw mula sa hand tracker kapag nasukat na ang mga unang cycle. Magdagdag ng sarili mo gamit ang + Code.|Gerakan terbina sendiri daripada penjejak tangan selepas kitaran pertama diukur. Tambah kod anda dengan + Code.
+This counts the busier hand's value-added elements per cycle; idle / delay is the gap.|នេះរាប់ចលនាបន្ថែមតម្លៃរបស់ដៃដែលរវល់ជាងក្នុងមួយវដ្ត; ការទំនេរ / ពន្យារ គឺជាគម្លាត។|这里统计每个循环中较忙那只手的增值动作；空闲/延迟即为差距。|Ở đây tính các động tác tạo giá trị của tay bận hơn trong mỗi chu kỳ; thời gian rảnh / trễ là khoảng chênh.|Binibilang nito ang mga galaw na may halaga ng mas abalang kamay sa bawat cycle; ang idle / antala ang agwat.|Ini mengira gerakan bernilai tambah tangan yang lebih sibuk bagi setiap kitaran; melahu / lengah ialah jurangnya.
+Motion SAM = Σ element TMU per cycle ÷ 27.78 ÷ 60 × 1.15|SAM ចលនា = Σ TMU នៃចលនាក្នុងមួយវដ្ត ÷ 27.78 ÷ 60 × 1.15|动作 SAM = 每循环动作 TMU 之和 ÷ 27.78 ÷ 60 × 1.15|SAM động tác = Σ TMU động tác mỗi chu kỳ ÷ 27.78 ÷ 60 × 1.15|Motion SAM = Σ TMU ng galaw bawat cycle ÷ 27.78 ÷ 60 × 1.15|SAM gerakan = Σ TMU gerakan setiap kitaran ÷ 27.78 ÷ 60 × 1.15
+Training demo. These are our own practice codes, not GSD or any other published system. A factory that has a licence brings in its own table with Import. The sets are kept in this browser only.|ការសាកល្បងបណ្តុះបណ្តាល។ ទាំងនេះជាកូដអនុវត្តរបស់យើងផ្ទាល់ មិនមែន GSD ឬប្រព័ន្ធបោះពុម្ពផ្សេងទេ។ រោងចក្រដែលមានអាជ្ញាប័ណ្ណ អាចនាំចូលតារាងរបស់ខ្លួនដោយចុច នាំចូល។ សំណុំរក្សាទុកតែក្នុងកម្មវិធីរុករកនេះ។|培训演示。这些是我们自己的练习代码，不是 GSD 或其他已发布的系统。有许可的工厂可用“导入”带入自己的表。代码集只保存在此浏览器中。|Bản demo đào tạo. Đây là mã thực hành của chúng tôi, không phải GSD hay hệ thống đã công bố nào khác. Nhà máy có giấy phép đưa bảng của mình vào bằng Nhập. Các bộ mã chỉ lưu trong trình duyệt này.|Training demo. Sarili naming mga code ito para sa ensayo, hindi GSD o iba pang inilathalang sistema. Ang pabrikang may lisensya ay maglalagay ng sarili nitong table gamit ang Import. Nasa browser na ito lang ang mga set.|Demo latihan. Ini kod latihan kami sendiri, bukan GSD atau sistem terbitan lain. Kilang yang berlesen membawa masuk jadualnya sendiri dengan Import. Set disimpan dalam pelayar ini sahaja.
+The AI sees the motions of both hands in a video. A code set turns every motion into a code with a time. When a motion gets a new time, every code built from it follows. Keep one set or several, like account codes in bookkeeping.|AI មើលឃើញចលនាដៃទាំងពីរក្នុងវីដេអូ។ សំណុំកូដប្តូរចលនានីមួយៗទៅជាកូដដែលមានពេលវេលា។ ពេលចលនាមួយមានពេលថ្មី កូដទាំងអស់ដែលបង្កើតពីវាប្តូរតាម។ រក្សាទុកសំណុំមួយ ឬច្រើន ដូចកូដគណនីក្នុងបញ្ជីគណនេយ្យ។|AI 看到视频中双手的动作。代码集把每个动作变成带时间的代码。动作时间更新后，由它组成的所有代码随之更新。可保留一套或多套，就像记账的科目代码。|AI thấy động tác của hai tay trong video. Bộ mã biến mỗi động tác thành một mã có thời gian. Khi một động tác có thời gian mới, mọi mã ghép từ nó đổi theo. Giữ một hoặc nhiều bộ, như mã tài khoản trong kế toán.|Nakikita ng AI ang galaw ng dalawang kamay sa video. Ginagawa ng code set ang bawat galaw na code na may oras. Kapag may bagong oras ang isang galaw, susunod ang lahat ng code na binuo mula rito. Magtago ng isa o higit pang set, gaya ng account code sa bookkeeping.|AI melihat gerakan kedua-dua tangan dalam video. Set kod menukar setiap gerakan menjadi kod dengan masa. Apabila gerakan mendapat masa baharu, semua kod yang dibina daripadanya ikut berubah. Simpan satu set atau beberapa, seperti kod akaun dalam simpan kira.
+Built from what the AI sees|បង្កើតពីអ្វីដែល AI មើលឃើញ|根据 AI 所见建立|Xây từ những gì AI thấy|Binuo mula sa nakikita ng AI|Dibina daripada apa yang AI lihat
+Short list for a fast first time|បញ្ជីខ្លីសម្រាប់ប៉ាន់ស្មានពេលដំបូងឱ្យរហ័ស|快速初估时间的短清单|Danh sách ngắn để ước tính nhanh|Maikling listahan para sa mabilis na unang tantiya|Senarai ringkas untuk anggaran awal yang cepat
+Grasp the part|ចាប់កាន់ផ្នែក|抓住裁片|Nắm chi tiết|Hawakan ang piyesa|Genggam bahagian
+Take one part with one hand|យកផ្នែកមួយដោយដៃម្ខាង|单手拿一片|Lấy một chi tiết bằng một tay|Kumuha ng isang piyesa gamit ang isang kamay|Ambil satu bahagian dengan satu tangan
+Take one part with both hands|យកផ្នែកមួយដោយដៃទាំងពីរ|双手拿一片|Lấy một chi tiết bằng hai tay|Kumuha ng isang piyesa gamit ang dalawang kamay|Ambil satu bahagian dengan dua tangan
+Take two parts together and match them|យកផ្នែកពីរព្រមគ្នា ហើយផ្គុំឱ្យត្រូវ|同时拿两片并对齐|Lấy hai chi tiết cùng lúc và so khớp|Kumuha ng dalawang piyesa nang sabay at itugma|Ambil dua bahagian serentak dan padankan
+Take two parts one by one and match them|យកផ្នែកពីរម្តងមួយ ហើយផ្គុំឱ្យត្រូវ|逐一拿两片并对齐|Lấy lần lượt hai chi tiết và so khớp|Kumuha ng dalawang piyesa nang isa-isa at itugma|Ambil dua bahagian satu demi satu dan padankan
+Take a part and add it to the work|យកផ្នែកមួយ ហើយបន្ថែមលើការងារ|拿一片加到工件上|Lấy một chi tiết và ghép vào sản phẩm|Kumuha ng piyesa at idagdag sa gawa|Ambil satu bahagian dan tambah pada kerja
+Place the part exactly|ដាក់ផ្នែកឱ្យត្រូវទីតាំង|准确放置裁片|Đặt chi tiết chính xác|Ilagay nang eksakto ang piyesa|Letak bahagian dengan tepat
+Bring the work to the needle|នាំការងារទៅម្ជុល|把工件送到针下|Đưa sản phẩm đến kim|Dalhin ang gawa sa karayom|Bawa kerja ke jarum
+Line up one edge|តម្រឹមគែមមួយ|对齐一条边|Căn một mép|Ihanay ang isang gilid|Jajarkan satu tepi
+Line up two edges|តម្រឹមគែមពីរ|对齐两条边|Căn hai mép|Ihanay ang dalawang gilid|Jajarkan dua tepi
+Turn the work at the needle|បង្វិលការងារនៅម្ជុល|在针处转动工件|Xoay sản phẩm tại kim|Iikot ang gawa sa karayom|Pusing kerja pada jarum
+Lift the work and set it again|លើកការងារ ហើយដាក់ឡើងវិញ|抬起工件重新放置|Nhấc sản phẩm và đặt lại|Iangat ang gawa at ilagay muli|Angkat kerja dan letak semula
+Fold the part|បត់ផ្នែក|折叠裁片|Gấp chi tiết|Itupi ang piyesa|Lipat bahagian
+Smooth the part flat|រាបផ្នែកឱ្យស្មើ|抚平裁片|Vuốt phẳng chi tiết|Patagin ang piyesa|Ratakan bahagian
+Sew one run without a stop|ដេរមួយខ្សែដោយមិនឈប់|不停顿缝一段|May một đoạn không dừng|Tumahi ng isang takbo nang walang hinto|Jahit satu larian tanpa henti
+First stitches to hold the seam|ថ្នេរដំបូងដើម្បីទប់ថ្នេរ|起针固定缝线|Các mũi đầu để giữ đường may|Unang mga tahi para hawakan ang seam|Jahitan pertama untuk menahan kelim
+Press the pedal or a button|ចុចឈ្នាន់ ឬប៊ូតុង|踩踏板或按按钮|Nhấn bàn đạp hoặc nút|Apakan ang pedal o pindutin ang button|Tekan pedal atau butang
+Backtack with the lever|ដេរថយក្រោយដោយដងគន្លឹះ|用扳手倒针|Lại mũi bằng cần gạt|Mag-backtack gamit ang lever|Jahit undur dengan tuil
+Turn the hand wheel|បង្វិលកង់ដៃ|转动手轮|Xoay bánh đà tay|Iikot ang hand wheel|Pusing roda tangan
+Make one cut|កាត់ម្តង|剪一下|Cắt một nhát|Isang gupit|Buat satu potongan
+Cut the thread, snips in the hand|កាត់អំបោះ ដោយកន្ត្រៃតូចនៅក្នុងដៃ|手持纱剪剪线|Cắt chỉ, kéo bấm sẵn trong tay|Gupitin ang sinulid, hawak ang snips|Potong benang, pemotong di tangan
+Pick up scissors, cut, put them down|យកកន្ត្រៃ កាត់ ហើយដាក់ចុះ|拿剪刀、剪、放下|Cầm kéo, cắt, đặt xuống|Kunin ang gunting, gumupit, ibaba|Ambil gunting, potong, letak semula
+Pull the thread over a fixed blade|ទាញអំបោះកាត់លើកាំបិតថេរ|把线拉过固定刀片|Kéo chỉ qua lưỡi dao cố định|Hilahin ang sinulid sa nakapirming talim|Tarik benang pada bilah tetap
+Let go and put aside|លែង ហើយដាក់មួយឡែក|松手放到一旁|Buông và để sang bên|Bitawan at itabi|Lepas dan ketepikan
+Put the work away with one hand|ដាក់ការងារចេញដោយដៃម្ខាង|单手把工件放走|Cất sản phẩm bằng một tay|Itabi ang gawa gamit ang isang kamay|Ketepikan kerja dengan satu tangan
+Put the work away with both hands|ដាក់ការងារចេញដោយដៃទាំងពីរ|双手把工件放走|Cất sản phẩm bằng hai tay|Itabi ang gawa gamit ang dalawang kamay|Ketepikan kerja dengan dua tangan
+Put the work neatly on the stack|ដាក់ការងារលើគំនរឱ្យមានរបៀប|把工件整齐放到堆上|Đặt sản phẩm ngay ngắn lên chồng|Ilagay nang maayos ang gawa sa salansan|Letak kerja dengan kemas pada timbunan
+One step or a turn of the body|បោះជំហានមួយ ឬបង្វិលខ្លួន|走一步或转身|Một bước hoặc xoay người|Isang hakbang o ikot ng katawan|Satu langkah atau pusingan badan
+Bend down and come up|ឱនចុះ ហើយងើបឡើង|弯腰再起身|Cúi xuống và đứng lên|Yumuko at tumayo|Membongkok dan bangun
+Stand up and sit down again|ក្រោកឈរ ហើយអង្គុយវិញ|站起再坐下|Đứng lên rồi ngồi lại|Tumayo at umupo muli|Berdiri dan duduk semula
+Quick estimate|ប៉ាន់ស្មានរហ័ស|快速估算|Ước tính nhanh|Mabilis na tantiya|Anggaran pantas
 No operations in this department.|មិនមានប្រតិបត្តិការក្នុងផ្នែកនេះទេ។|该部门没有工序。|Bộ phận này không có công đoạn.|Walang operasyon sa departamentong ito.|Tiada operasi dalam jabatan ini.
 Attachment|គ្រឿងបន្ថែម|附件|Phụ kiện gá|Attachment|Alat tambahan
 Needle|ម្ជុល|机针|Kim|Karayom|Jarum

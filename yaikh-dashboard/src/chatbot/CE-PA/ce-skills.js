@@ -43,7 +43,7 @@ const SK = {
   },
   async gsd(lang) {
     const d = await loadCe();
-    return { text: `🧩 **${T(lang, "gsd", { n: d.std.gsd.filter((c) => c.active && !c.verified).length, all: d.std.gsd.length })}**\n${bodyOf(A.gsdUnverified(d)).split("\n").filter((l) => l.startsWith("•")).join("\n")}`, fn: "GSD Code Master", path: "/ce/settings/gsd-codes" };
+    return { text: `🧩 **${T(lang, "gsd", { n: d.std.gsd.filter((c) => c.active).length, set: d.std.gsdSet })}**\n${bodyOf(A.codeSet(d)).split("\n").filter((l) => l.startsWith("•")).join("\n")}`, fn: "AI Motion Interpreter", path: "/ce/settings/ai-motion-interpreter" };
   },
   async styles(lang) {
     const d = await loadCe(); const c = (s) => d.prod.styles.filter((x) => x.status === s).length;
@@ -192,7 +192,7 @@ const ROUTES = [
   [/pending ai|not studied|no smv|without smv|need.*stud|រង់ចាំការសិក្សា|等待 ?ai|chờ nghiên cứu|naghihintay ng ai|menunggu kajian/, "pending"],
   [/older than|stale|re-?study|old stud|ចាស់ជាង|超过 ?30|quá 30|lampas 30|lebih 30/, "stale"],
   [/highest smv|longest|slowest op|heaviest op|top smv|smv ខ្ពស់|最高.*smv|smv.*最高|smv cao nhất|pinakamataas na smv|smv tertinggi/, "topSmv"],
-  [/\bgsd\b|\btmu\b|unverified|verify/, "gsd"],
+  [/\bgsd\b|\btmu\b|motion codes?|code sets?/, "gsd"],
   [/repair|maintenance|broken|ជួសជុល|ខូច|维修|đang sửa|hỏng|inaayos|sira|dibaiki|rosak/, "repair"],
   [/overdue|service|ថែទាំ|保养|bảo dưỡng|serbisyo|servis/, "overdue"],
   [/absent|\blate\b|attendance|present|អវត្តមាន|វត្តមាន|យឺត|缺勤|考勤|迟到|出勤|vắng|chấm công|trễ|absent|attendance|huli|kehadiran|tidak hadir|lewat/, "attendance"],

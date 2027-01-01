@@ -1,5 +1,5 @@
 // CE v2 · Standard Time — Operation Library, IE Master Catalog & Taxonomy and
-// the way to the Motion Code Sets (CodeSetPage.js), laid out like the CE Dashboard V2 screens. Training demo: TEST FACTORY CO LTD,
+// the way to the AI Motion Interpreter (CodeSetPage.js), laid out like the CE Dashboard V2 screens. Training demo: TEST FACTORY CO LTD,
 // every op, study and code is made up; changes live only in this browser tab (nothing is stored).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { TwoHandChart } from "./TwoHand";
@@ -271,13 +271,13 @@ export const IeMasterV2 = () => {
       h("div", { className: "min-w-0 max-w-xl" }, h("h1", { className: "text-[22px] font-extrabold text-gray-900" }, "⚙️ IE Master Catalog & Taxonomy"),
         h("p", { className: "text-[12.5px] text-gray-600" }, "Configure master Garment Parts, Operations, Machines, Measurements and Specs that sync across all CE AI Video, SMV and Production modules.")),
       h("div", { className: "flex flex-wrap gap-2" },
-        h(Btn, { onClick: () => navigate(OV + "/analysis") }, "⚡ AI Motion Analysis"), h(Btn, { onClick: () => navigate("/dashboard/ce/settings/gsd-codes") }, "Motion Code Sets"),
+        h(Btn, { onClick: () => navigate(OV + "/analysis") }, "⚡ AI Motion Analysis"), h(Btn, { onClick: () => navigate("/dashboard/ce/settings/ai-motion-interpreter") }, "AI Motion Interpreter"),
         h(Btn, { onClick: () => { if (own) { setReset(true); return; } setData(seedMaster()); toast("Defaults restored"); } }, "↺ Restore Defaults"), !own && h(Btn, { tone: "orange", onClick: () => setEdit({ cat: cat === "all" ? "parts" : cat, item: { code: "", name: "", notes: "", dept: "Sewing", active: true } }) }, "+ Add Item"))),
     h("div", { className: "rounded-xl border border-gray-200 bg-white p-2 mb-3 flex gap-1 overflow-x-auto" },
       h("button", { onClick: () => setCat("setup"), "aria-pressed": own, className: "shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold " + (own ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-100") }, h(ListTree, { size: 14 }), h("span", null, "Departments, Categories & Styles")),
       CATDEF.map(([k, ic, label]) => h("button", { key: k, onClick: () => setCat(k), className: "shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold " + (cat === k ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-100") },
         ic, label, h("span", { className: "rounded px-1 text-[10px] " + (cat === k ? "bg-white/20" : "bg-gray-100") }, k === "all" ? all.length : data[k].length))),
-      h("button", { onClick: () => navigate("/dashboard/ce/settings/gsd-codes"), className: "shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold text-gray-600 hover:bg-gray-100" }, h(Puzzle, { size: 14 }), h("span", null, "Motion Code Sets"), h("span", { className: "rounded bg-gray-100 px-1 text-[10px]" }, codeSetsNow.sets.length))),
+      h("button", { onClick: () => navigate("/dashboard/ce/settings/ai-motion-interpreter"), className: "shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold text-gray-600 hover:bg-gray-100" }, h(Puzzle, { size: 14 }), h("span", null, "AI Motion Interpreter"), h("span", { className: "rounded bg-gray-100 px-1 text-[10px]" }, codeSetsNow.sets.length))),
     own && h(LibSetup, { toast }),
     h(Modal, { open: reset, onClose: () => setReset(false), title: "Restore Defaults", width: 460 }, h("p", { className: "text-[13px] text-gray-700" }, "The first departments, categories and styles come back, with the demo's own operations. What you added or changed is removed."),
       h("div", { className: "mt-4 flex justify-end gap-2" }, h(Btn, { onClick: () => setReset(false) }, "Cancel"), h(Btn, { tone: "red", onClick: () => { resetSetup(); setReset(false); toast("Defaults restored"); } }, "Restore Defaults"))),

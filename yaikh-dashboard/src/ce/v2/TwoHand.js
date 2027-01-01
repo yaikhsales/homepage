@@ -10,17 +10,17 @@ export const TMU_PER_S = 27.78;
 export const SYMS = ["op", "tr", "dl", "hd", "in"];
 export const SYM_CH = { op: "○", tr: "⇨", dl: "D", hd: "▽", in: "□" };
 export const SYM_NAME = { op: "Operation", tr: "Transport", dl: "Delay", hd: "Hold", in: "Inspect" };
-// hand elements → GSD code, description, symbol, 4-action phase
+// hand elements → motion code, description, symbol, 4-action phase
 export const EL = {
-  reach: { code: "TZYW", desc: "Reach to panel / hanger", sym: "tr", ph: "pick" },
-  grasp: { code: "BF1S", desc: "Grasp panel", sym: "op", ph: "pick" },
-  move: { code: "YZYJ", desc: "Move panel to presser foot", sym: "tr", ph: "adjust" },
-  position: { code: "DZ1W", desc: "Position / align parts", sym: "op", ph: "adjust" },
-  guide: { code: "GD1H", desc: "Guide fabric at needle (sewing)", sym: "op", ph: "sew" },
-  hold: { code: "HD1W", desc: "Hold panel", sym: "hd", ph: "sew" },
-  inspect: { code: "JC1S", desc: "Inspect / check seam", sym: "in", ph: "sew" },
-  release: { code: "FP1S", desc: "Release / aside finished part", sym: "tr", ph: "place" },
-  idle: { code: "IDLE", desc: "Idle / Delay", sym: "dl", ph: "idle" },
+  reach: { code: "REACH", desc: "Reach to panel / hanger", sym: "tr", ph: "pick" },
+  grasp: { code: "GRASP", desc: "Grasp panel", sym: "op", ph: "pick" },
+  move: { code: "MOVE", desc: "Move panel to presser foot", sym: "tr", ph: "adjust" },
+  position: { code: "PLACE", desc: "Position / align parts", sym: "op", ph: "adjust" },
+  guide: { code: "SEW", desc: "Guide fabric at needle (sewing)", sym: "op", ph: "sew" },
+  hold: { code: "HOLD", desc: "Hold panel", sym: "hd", ph: "sew" },
+  inspect: { code: "CHECK", desc: "Inspect / check seam", sym: "in", ph: "sew" },
+  release: { code: "ASIDE", desc: "Release / aside finished part", sym: "tr", ph: "place" },
+  idle: { code: "WAIT", desc: "Idle / Delay", sym: "dl", ph: "idle" },
 };
 // the company's main code set gives the codes (codeSets.js); without one the names above are used
 let coder = () => null;

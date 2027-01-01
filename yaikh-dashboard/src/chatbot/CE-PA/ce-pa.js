@@ -1,7 +1,7 @@
 /* CE PA — the M4 method, as the HR PA (Gamini 2026-12-17): data first, then the model words it.
  *
  * 1. Every answer starts from the CE v2 demo's own records (TEST FACTORY CO LTD, fake data) — the same in-tab
- *    stores the CE screens show: Operation Library, IE Master + GSD codes, Product Development versions,
+ *    stores the CE screens show: Operation Library, IE Master + motion codes, Product Development versions,
  *    Operation Breakdowns, Line Balancing, Machine Layout + Attendance, Machine Inventory. Edits made on a screen
  *    show in the PA at once.
  * 2. A question the PA recognises is answered straight from those records — exact, always matching the page.
@@ -24,7 +24,7 @@ const BUSY_LINE = { km: "ម៉ាស៊ីន Yai កំពុងរវល់�
 
 /* ---------------- which CE screen ---------------- */
 const SUB = [
-  [/\/ce\/settings\/gsd-codes/, "gsd-codes", "Motion Code Sets"], [/\/ce\/(settings|ie-master)/, "settings", "IE Master Settings"],
+  [/\/ce\/settings\/(gsd-codes|ai-motion-interpreter)/, "gsd-codes", "AI Motion Interpreter"], [/\/ce\/(settings|ie-master)/, "settings", "IE Master Settings"],
   [/\/ce\/standard-time-library/, "standard-time-library", "Operation Library"], [/\/ce\/operation-video\/analysis/, "ai-motion", "AI Motion Analysis"],
   [/\/ce\/operation-video\/work-hours/, "work-hours", "Video Comparison"], [/\/ce\/operation-video\/ai-standing/, "ai-standing", "AI Standing Analysis"],
   [/\/ce\/operation-video\/ai-feeling/, "ai-feeling", "AI Feeling Analysis"], [/\/ce\/operation-video/, "operation-video", "Operation Video"],
@@ -78,14 +78,14 @@ export const A = {
     const s = d.std.lib.filter((r) => r.smv != null);
     return `📚 Operation Library: ${d.std.lib.length} operations · ${s.length} with SMV (${s.filter((r) => r.ai).length} AI study, ${s.filter((r) => !r.ai).length} manual) · ${d.std.lib.length - s.length} pending AI · average SMV ${fmt(s.reduce((a, r) => a + r.smv, 0) / s.length, 3)} min.`;
   },
-  gsdUnverified: (d) => {
-    const xs = d.std.gsd.filter((c) => c.active && !c.verified);
-    return `🧩 ${d.std.gsdSet} codes not checked yet: ${xs.length} of ${d.std.gsd.length}\n\n${list(xs.map((c) => `• ${c.code} ${c.desc} · ${c.cat} · ${c.tmu} TMU (${fmt(c.tmu * 0.036, 2)} s)`))}\n\nAI Motion shows GSD SMV as Provisional until every code it uses is verified (Motion Code Sets → click Not checked).`;
+  codeSet: (d) => {
+    const xs = d.std.gsd.filter((c) => c.active), from = (k) => xs.filter((c) => c.src === k).length;
+    return `🧩 Motion code set ${d.std.gsdSet}: ${xs.length} codes\n\n${from("video")} measured in the station videos, ${from("built")} built from those motions.\n\n${list(xs.map((c) => `• ${c.code} ${c.desc} · ${c.cat} · ${c.tmu == null ? "no time yet" : `${c.tmu} TMU (${fmt(c.tmu * 0.036, 2)} s)`}${c.as && c.as.GSD ? ` · GSD name ${c.as.GSD}` : ""}`))}\n\nOpen AI Motion Interpreter to watch a video and see the code each standard uses.`;
   },
   master: (d) => {
     const rows = d.std.cats.slice(1).map(([k, ic, l]) => `• ${ic} ${l}: ${(d.std.master[k] || []).length}${(d.std.master[k] || []).some((x) => !x.active) ? ` (${d.std.master[k].filter((x) => !x.active).length} inactive)` : ""}`);
     const n = d.std.cats.slice(1).reduce((a, [k]) => a + (d.std.master[k] || []).length, 0);
-    return `⚙️ IE Master Catalog: ${n} items\n\n${rows.join("\n")}\n\nMotion code set ${d.std.gsdSet}: ${d.std.gsd.length} codes, ${d.std.gsd.filter((c) => c.verified).length} verified.`;
+    return `⚙️ IE Master Catalog: ${n} items\n\n${rows.join("\n")}\n\nMotion code set ${d.std.gsdSet}: ${d.std.gsd.length} codes.`;
   },
   samFlow: (d) => `🔀 SAM flow: ${d.sam.total} orders\n\n${d.sam.stages.map((s, i) => `${i + 1}. ${s.title}: ${s.orders.length}${s.orders.length ? ` (${s.orders.slice(0, 4).map((o) => o.fsn).join(", ")}${s.orders.length > 4 ? ` and ${s.orders.length - 4} more` : ""})` : ""}`).join("\n")}\n\nLate: ${d.sam.late.join(", ") || "none"}.`,
   styles: (d, want) => {
@@ -143,12 +143,12 @@ export const A = {
 function factsBlock(d, page) {
   const att = (kind) => (x) => A.attendance(x, page, kind);
   const focus = {
-    "standard-time-library": [A.stdSummary, A.pendingAi, A.topSmv, A.staleStudies], settings: [A.master, A.gsdUnverified], "gsd-codes": [A.gsdUnverified, A.master],
+    "standard-time-library": [A.stdSummary, A.pendingAi, A.topSmv, A.staleStudies], settings: [A.master, A.codeSet], "gsd-codes": [A.codeSet, A.master],
     "product-development": [A.samFlow, A.styles, A.drafts], "operation-breakdown": [A.breakdowns], "line-balancing": [(x) => A.balance(x, page), (x) => A.bottleneck(x, page), A.allBalances],
     "machine-layout": [A.layout, A.empty, att()], "assign-line": [A.layout, A.empty], attendance: [att(), att("absent"), att("late")],
     "machine-inventory": [A.inventory, A.repair, A.overdue, A.inactive],
   }[page.sub] || [A.stdSummary, A.styles, A.allBalances, A.inventory, A.layout];
-  const rest = [A.stdSummary, A.pendingAi, A.gsdUnverified, A.drafts, A.breakdowns, A.allBalances, A.inventory, A.repair, A.layout].filter((f) => !focus.includes(f));
+  const rest = [A.stdSummary, A.pendingAi, A.codeSet, A.drafts, A.breakdowns, A.allBalances, A.inventory, A.repair, A.layout].filter((f) => !focus.includes(f));
   return [
     `TODAY: ${today()}. COMPANY: TEST FACTORY CO LTD (training demo, fake data). PAGE: ${page.page}${page.section ? ` · ${page.section}` : ""}.`,
     page.summary ? `ON SCREEN: ${page.summary}` : "",
@@ -160,9 +160,9 @@ function factsBlock(d, page) {
 const PAGE_CHIPS = {
   home: ["Summarize this page", "Ops pending AI", "Bottleneck station", "Machines under repair"],
   "standard-time-library": ["Summarize this page", "Ops pending AI", "Highest SMV operations", "Studies older than 30 days"],
-  "operation-video": ["Ops pending AI", "Highest SMV operations"], "ai-motion": ["Ops pending AI", "Unverified GSD codes"], "work-hours": ["Highest SMV operations", "Ops pending AI"],
+  "operation-video": ["Ops pending AI", "Highest SMV operations"], "ai-motion": ["Ops pending AI", "Motion codes"], "work-hours": ["Highest SMV operations", "Ops pending AI"],
   "ai-standing": ["Attendance today", "Absent today"], "ai-feeling": ["Attendance today", "Late today"],
-  settings: ["Summarize this page", "Unverified GSD codes"], "gsd-codes": ["Unverified GSD codes", "Summarize this page"],
+  settings: ["Summarize this page", "Motion codes"], "gsd-codes": ["Motion codes", "Summarize this page"],
   "product-development": ["Summarize this page", "Styles in development", "Versions to approve"], "operation-breakdown": ["Summarize this page", "Breakdowns"],
   "line-balancing": ["Bottleneck station", "Balance efficiency", "Stations over takt"],
   "machine-layout": ["Summarize this page", "Empty stations", "Absent today", "Late today"], "assign-line": ["Empty stations", "Absent today"], attendance: ["Absent today", "Late today", "Attendance today"],
@@ -173,7 +173,6 @@ export async function cePaChips() {
   const d = await loadCe();
   const x = balOnScreen(d, page.sub === "line-balancing" ? page : {});
   const pend = d.std.lib.filter((r) => r.smv == null).length;
-  const unv = d.std.gsd.filter((c) => c.active && !c.verified).length;
   const rep = d.mach.machines.filter((m) => m.status === "Maintenance").length;
   const att = d.mach.lines.filter((l) => l.slots.some((s) => s.worker)).filter((l) => page.sub !== "attendance" || l.name === page.section).map((l) => d.lineAttendance(l, page.date || today()));
   const absent = att.reduce((a, r) => a + r.absent, 0), late = att.reduce((a, r) => a + r.late, 0);
@@ -191,7 +190,7 @@ export async function cePaChips() {
     { text: "Machines under repair", label: `Under repair ${rep}`, alert: rep > 0 },
     { text: "Service overdue", label: `Service overdue ${overdue}`, alert: overdue > 0 },
     { text: "Inactive machines", label: `Inactive ${d.mach.machines.filter((m) => m.status === "Inactive").length}` },
-    { text: "Unverified GSD codes", label: `GSD unverified ${unv}`, alert: unv > 0 },
+    { text: "Motion codes", label: `Motion codes ${d.std.gsd.filter((c) => c.active).length}` },
     { text: "Highest SMV operations", label: "Highest SMV ops" },
     { text: "Studies older than 30 days", label: `Studies >30d ${d.std.lib.filter((r) => r.date && daysAgo(r.date) > 30).length}` },
     { text: "Styles in development", label: `In development ${dev}` },
@@ -203,7 +202,7 @@ export async function cePaChips() {
     { text: "Attendance today", label: "Attendance today" },
   ];
   const own = (PAGE_CHIPS[page.sub] || PAGE_CHIPS.home).filter((t) => !l || t === "Bottleneck station").map((t) => ({ ...all.find((c) => c.text === t), page: true }));
-  const home = ["Ops pending AI", "Versions to approve", "Bottleneck station", "Machines under repair", "Unverified GSD codes", "Absent today"].map((t) => all.find((c) => c.text === t));
+  const home = ["Ops pending AI", "Versions to approve", "Bottleneck station", "Machines under repair", "Motion codes", "Absent today"].map((t) => all.find((c) => c.text === t));
   const seen = new Set(own.map((c) => c.text));
   return { page, chips: [...own, ...home.filter((c) => !seen.has(c.text))] };
 }
@@ -229,8 +228,8 @@ export async function cePaAnswer(message, history = [], uiLang = "en") {
   if (/what page|which page|this page|summari[sz]e|ទំព័រនេះ|这个页面/.test(t)) {
     const own = {
       home: () => [A.stdSummary(d), A.allBalances(d), A.inventory(d)].join("\n\n"), "standard-time-library": () => `${A.stdSummary(d)}\n\n${A.pendingAi(d)}`,
-      "operation-video": () => `${A.stdSummary(d)}\n\n${A.topSmv(d)}`, "ai-motion": () => A.gsdUnverified(d), "work-hours": () => A.topSmv(d),
-      settings: () => A.master(d), "gsd-codes": () => A.gsdUnverified(d),
+      "operation-video": () => `${A.stdSummary(d)}\n\n${A.topSmv(d)}`, "ai-motion": () => A.codeSet(d), "work-hours": () => A.topSmv(d),
+      settings: () => A.master(d), "gsd-codes": () => A.codeSet(d),
       "product-development": () => (styleOnScreen ? `${A.styles(d).split("\n").find((l) => l.includes(styleOnScreen.fsn))}\n\n${A.drafts(d)}` : `${A.samFlow(d)}\n\n${A.drafts(d)}`),
       "operation-breakdown": () => (bdOnScreen ? A.breakdownOne(d, bdOnScreen) : A.breakdowns(d)), "line-balancing": () => `${A.balance(d, page)}\n\n${A.bottleneck(d, page)}`,
       "machine-layout": () => `${A.layout(d)}\n\n${A.attendance(d, page)}`, "assign-line": () => `${A.layout(d)}\n\n${A.empty(d)}`, attendance: () => A.attendance(d, page),
@@ -243,7 +242,7 @@ export async function cePaAnswer(message, history = [], uiLang = "en") {
   else if (/pending ai|not studied|no smv|without smv|need.*stud/.test(t)) exact = A.pendingAi(d);
   else if (/older than|stale|re-?study|old stud/.test(t)) exact = A.staleStudies(d);
   else if (/highest smv|longest|slowest op|heaviest op|top smv/.test(t)) exact = A.topSmv(d);
-  else if (/gsd|tmu|unverified|verify/.test(t)) exact = A.gsdUnverified(d);
+  else if (/gsd|tmu|motion code|code set/.test(t)) exact = A.codeSet(d);
   else if (/repair|maintenance|broken|ជួសជុល|ខូច|维修/.test(t)) exact = A.repair(d);
   else if (/overdue|service/.test(t)) exact = A.overdue(d);
   else if (/inactive/.test(t)) exact = A.inactive(d);
@@ -266,5 +265,5 @@ export async function cePaAnswer(message, history = [], uiLang = "en") {
   const worded = await m4Words({ pa: "ce", page: { page: page.page, key: page.sub, month: null }, question: raw, facts: factsBlock(d, page), lang });
   if (worded) return { text: worded, source: "m4" };
   if (lang !== "en") return { text: BUSY_LINE[lang] || BUSY_LINE.en, source: "busy" };
-  return { text: "The Yai Mac is busy right now. Try a chip, or ask about ops pending AI, SMV, GSD codes, styles, breakdowns, the bottleneck, line balance, machines under repair or attendance.", source: "none" };
+  return { text: "The Yai Mac is busy right now. Try a chip, or ask about ops pending AI, SMV, motion codes, styles, breakdowns, the bottleneck, line balance, machines under repair or attendance.", source: "none" };
 }
