@@ -11,6 +11,7 @@ import { type ExamMark, type ExamTry, markExam, PARTNER_EMAIL_USD, type Status, 
 import { studyPath, studyProgress, type Study } from "@/lib/exam-plan";
 import { percent, type MockResult } from "@/lib/exam-training";
 import { MAX, MIN, RULE, STARS } from "@/lib/password-rule";
+import { type Domain, DOMAINS, splitUser } from "@/lib/student-domains";
 import { INPUT, makePassword, NAVY, PLAIN } from "./StudentListAccess";
 
 export type Student = {
@@ -106,11 +107,12 @@ const LOGIN_WRONG: Record<string, string> = {
 function Access({ s, busy, send, edit }: { s: Student; busy: boolean; send: Send; edit: boolean }) {
   const has = !!s.loginAt;
   const [open, setOpen] = useState(!has || edit), [password, setPassword] = useState(""), [wrong, setWrong] = useState(""), [copied, setCopied] = useState(""), [closing, setClosing] = useState(false);
-  const [user, setUser] = useState((s.partnerEmail || (s.name || "").normalize("NFD").toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/ +/g, ".")).replace(/@yaikh\.com$/, ""));
+  const [user, setUser] = useState((s.partnerEmail || (s.name || "").normalize("NFD").toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/ +/g, ".")).replace(/@.*$/, ""));
+  const [domain, setDomain] = useState<Domain>(splitUser(s.partnerEmail || "").domain || DOMAINS[0]);
   const [given, setGiven] = useState<{ username: string; password: string } | null>(null);
   async function give(e: React.FormEvent) {
     e.preventDefault();
-    const username = `${user.trim().toLowerCase().replace(/@yaikh\.com$/, "")}@yaikh.com`;
+    const username = `${user.trim().toLowerCase()}@${domain}`;
     const error = await send({ ...(s.status === "accepted" ? {} : { status: "accepted" }), login: { username, ...(password ? { password } : {}) } });
     setWrong(error && (LOGIN_WRONG[error] || "Could not save. Please try again."));
     if (!error) { setGiven(password ? { username, password } : null); setPassword(""); setCopied(""); setOpen(false); }
@@ -130,7 +132,7 @@ function Access({ s, busy, send, edit }: { s: Student; busy: boolean; send: Send
   return <>
     {open ? (
       <form onSubmit={give} className="grid gap-2">
-        <label className="text-[13px] font-semibold text-gray-700">Username<span className="mt-0.5 flex items-center gap-1.5"><input required value={user} onChange={(e) => setUser(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} className={`${INPUT} !min-h-[38px] min-w-0 !px-2 !text-[15px]`} /><span className="text-[14px]">@yaikh.com</span></span></label>
+        <label className="text-[13px] font-semibold text-gray-700">Username<span className="mt-0.5 flex items-center gap-1.5"><input required value={user} onChange={(e) => { const x = splitUser(e.target.value); setUser(x.name); if (x.domain) setDomain(x.domain); }} autoComplete="off" autoCapitalize="none" spellCheck={false} className={`${INPUT} !min-h-[38px] min-w-0 !px-2 !text-[15px]`} /><select aria-label="Domain" value={domain} onChange={(e) => setDomain(e.target.value as Domain)} className="min-h-[38px] shrink-0 rounded border border-gray-300 bg-white px-1 text-[14px] font-normal outline-none focus:border-yai-orange">{DOMAINS.map((d) => <option key={d} value={d}>@{d}</option>)}</select></span></label>
         <label className="text-[13px] font-semibold text-gray-700">{has ? "New password" : "Password"}<span className="mt-0.5 flex items-center gap-1.5"><input required={!has} minLength={MIN} maxLength={MAX} title={RULE} placeholder={has ? "Empty: the old one stays" : STARS} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} className={`${INPUT} !min-h-[38px] min-w-0 !px-2 font-mono !text-[15px] placeholder:font-sans placeholder:text-[13px]`} /><button type="button" onClick={() => setPassword(makePassword())} className={`${PLAIN} !min-h-[38px] shrink-0 !px-3`}>Make one</button></span></label>
         <div className="flex flex-wrap items-center gap-2"><button type="submit" disabled={busy} className={`${NAVY} !min-h-[38px]`}>{s.status === "accepted" ? "Save" : "Accept and save"}</button>{has && <button type="button" className={LINK} onClick={() => { setOpen(false); setWrong(""); }}>Cancel</button>}</div>
       </form>

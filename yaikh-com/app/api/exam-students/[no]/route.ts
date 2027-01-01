@@ -9,6 +9,7 @@ import { NextResponse } from "next/server";
 import { EXAM_MARKS, markExam, type Status } from "@/lib/exam-program";
 import { badPassword, studentStaff } from "@/lib/exam-staff";
 import { hashPassword, students } from "@/lib/exam-students";
+import { goodUser } from "@/lib/student-domains";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -23,7 +24,7 @@ export async function PATCH(request: Request, { params }: { params: { no: string
   const note = typeof body?.note === "string" ? body.note.trim().slice(0, 500) : undefined;
   const username = typeof body?.login?.username === "string" ? body.login.username.trim().toLowerCase() : "", password = body?.login?.password;
   const give = !!body?.login, close = body?.login === null;
-  if (give && !/^[a-z0-9][a-z0-9._-]{0,60}@yaikh\.com$/.test(username)) return NextResponse.json({ ok: false, error: "username" }, { status: 400 });
+  if (give && !goodUser(username)) return NextResponse.json({ ok: false, error: "username" }, { status: 400 });
   const bad = give && password !== undefined && badPassword(password);
   if (bad) return NextResponse.json({ ok: false, error: bad === "public" ? "public" : "password" }, { status: 400 });
   const marks = { paidAt: body?.paid, internAt: body?.intern };
