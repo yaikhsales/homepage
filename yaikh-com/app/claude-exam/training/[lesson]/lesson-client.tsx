@@ -10,6 +10,7 @@ import FinalQuestions from "./final-questions";
 import FourD from "./four-d";
 import CheckCases from "./check-cases";
 import CodeBox from "./code-notes";
+import KeyPractice from "./key-practice";
 import PromptCases from "./prompt-cases";
 
 
@@ -24,7 +25,7 @@ export default function LessonClient({ view, no, start, lang }: { view: LessonVi
   const { ticks, toggle, answered, wrong } = useTicks(start);
   const stage = useContext(Stage), Animation = ANIMATIONS[view.tick.slice(1)];
   const [asking, setAsking] = useState(false);
-  const [rest, setRest] = useState(!view.cases && !view.checks); // the cases come first: what follows would give their answers away
+  const [rest, setRest] = useState(!view.cases && !view.checks && !view.key); // the cases come first: what follows would give their answers away
   const id = view.tick.slice(1), ask = !!view.quiz && !ticks.includes(`q${id}`);
   const onward = view.next?.href || "/claude-exam/training";
   const { parts, remember, exercise } = view.lesson;
@@ -70,6 +71,7 @@ export default function LessonClient({ view, no, start, lang }: { view: LessonVi
         ))}
         {view.cases && <PromptCases t={t} lesson={view.cases} no={no} all={ticks.includes(view.tick)} onDone={() => setRest(true)} />}
         {view.checks && <CheckCases t={t} lesson={view.checks} id={id} no={no} all={ticks.includes(view.tick)} onDone={() => setRest(true)} />}
+        {view.key && <KeyPractice t={t} lesson={view.key} all={ticks.includes(view.tick)} onDone={() => setRest(true)} />}
         {view.final && <FinalQuestions t={t} final={view.final} />}
         {rest && remember && <section className="rounded-2xl bg-s-warm p-6"><h2 className={h2}>{t.w("remember")}</h2><ul className="mt-3 list-disc space-y-3 pl-5">{remember.map((r) => <li key={r[0]}>{t.of(r)}</li>)}</ul></section>}
         {rest && exercise && <section className="mt-5 rounded-2xl border border-s-line p-6"><h2 className={h2}>{t.w("try")}</h2><p className="mt-2">{t.of(exercise)}</p></section>}

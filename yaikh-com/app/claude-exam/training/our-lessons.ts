@@ -1665,6 +1665,52 @@ print(reply.content[0].text)`,
       hint: ["Not yet. Look for the number of tokens. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមរកចំនួន token។ សូមព្យាយាមម្តងទៀត។"],
     }],
   },
+  "296766": {
+    about: ["Rithy's app needs its own API key. Here you make a practice key, put it in the right place, and see what happens when a key gets out.", "កម្មវិធីរបស់រិទ្ធីត្រូវការ API key ផ្ទាល់ខ្លួន។ នៅទីនេះ អ្នកបង្កើត key សម្រាប់អនុវត្ត ដាក់វានៅកន្លែងត្រឹមត្រូវ ហើយមើលអ្វីដែលកើតឡើងពេល key លេចធ្លាយ។"],
+    parts: [], // the practice is in key-lesson.ts
+    remember: [
+      ["You see the whole key only once. Copy it at once to a safe place.", "អ្នកឃើញ key ទាំងមូលតែម្តងប៉ុណ្ណោះ។ សូមចម្លងវាភ្លាមទៅកន្លែងមានសុវត្ថិភាព។"],
+      ["The key stays on the server. Not in the app, not on GitHub, not in a chat.", "Key ត្រូវនៅលើ server។ មិនមែននៅក្នុងកម្មវិធី មិនមែនលើ GitHub ហើយក៏មិនមែនក្នុង chat ដែរ។"],
+      ["When a key gets out: delete it first, then make a new one.", "ពេល key លេចធ្លាយ៖ សូមលុបវាមុន បន្ទាប់មកបង្កើត key ថ្មី។"],
+    ],
+    quiz: [{
+      q: ["You closed the window and did not copy the key. What now?", "អ្នកបានបិទផ្ទាំង ហើយមិនបានចម្លង key ទេ។ តើត្រូវធ្វើអ្វីឥឡូវ?"],
+      a: [
+        ["Ask support to send the key again", "សុំឱ្យផ្នែកជំនួយផ្ញើ key ឱ្យម្តងទៀត"],
+        ["Make a new key", "បង្កើត key ថ្មី"],
+        ["Guess the missing letters", "ទាយអក្សរដែលបាត់"],
+      ],
+      right: 1,
+      hint: ["Not yet. The whole key is shown only once. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ Key ទាំងមូលត្រូវបានបង្ហាញតែម្តងប៉ុណ្ណោះ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Why do you give the key a clear name?", "ហេតុអ្វីអ្នកដាក់ឈ្មោះច្បាស់លាស់ឱ្យ key?"],
+      a: [
+        ["A clear name makes Claude faster", "ឈ្មោះច្បាស់ធ្វើឱ្យ Claude លឿនជាងមុន"],
+        ["The customers can read it", "អតិថិជនអាចអានវាបាន"],
+        ["Later you know which app uses it", "ពេលក្រោយ អ្នកដឹងថាកម្មវិធីមួយណាប្រើវា"],
+      ],
+      right: 2,
+      hint: ["Not yet. Think of ten keys in your list. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមគិតអំពី key ដប់ក្នុងបញ្ជីរបស់អ្នក។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Where can the key be without danger?", "តើ key អាចនៅកន្លែងណាដោយគ្មានគ្រោះថ្នាក់?"],
+      a: [
+        ["In the settings of the server", "ក្នុងការកំណត់របស់ server"],
+        ["In the prompt", "ក្នុង prompt"],
+        ["In the code of the phone app", "ក្នុងកូដរបស់កម្មវិធីលើទូរសព្ទ"],
+      ],
+      right: 0,
+      hint: ["Not yet. Which place can the customers not open? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើកន្លែងណាដែលអតិថិជនមិនអាចបើកបាន? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Your key was on GitHub for five minutes. What is right?", "Key របស់អ្នកនៅលើ GitHub អស់រយៈពេលប្រាំនាទី។ តើចម្លើយណាត្រឹមត្រូវ?"],
+      a: [
+        ["Five minutes are not dangerous", "ប្រាំនាទីមិនគួរឱ្យបារម្ភទេ"],
+        ["Delete the key and make a new one", "លុប key ហើយបង្កើត key ថ្មី"],
+        ["Change only the name of the key", "ប្តូរតែឈ្មោះ key ប៉ុណ្ណោះ"],
+      ],
+      right: 1,
+      hint: ["Not yet. Could somebody copy the key in this time? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើមាននរណាអាចចម្លង key ក្នុងអំឡុងពេលនោះបានទេ? សូមព្យាយាមម្តងទៀត។"],
+    }],
+  },
 };
 
 /** The questions by lesson number, and the keys that record a right answer. */
