@@ -1,6 +1,6 @@
 /* What the pretend editor knows: files, cells and results. Nothing runs. The lesson is played through once, and the book of results from that answers
  * every run of the student, also in another order: a cell knows only what was run before it. */
-import type { Lesson, Show, Step } from "./types";
+import type { Lesson, Repair, Show, Step } from "./types";
 
 /** `key` = the code of this run and everything it depended on. */
 export type Out = Show & { n: number; key: string; code: string };
@@ -17,15 +17,29 @@ export function runCell(w: World, cell: number, { needs, shows }: Book): World {
 export const putFile = (w: World, name: string, text: string): World => ({ ...w, files: w.files.some((f) => f.name === name) ? w.files.map((f) => (f.name === name ? { name, text } : f)) : [...w.files, { name, text }] });
 export const putCode = (w: World, cell: number, code: string): World => ({ ...w, code: { ...w.code, [cell]: code } });
 
+/** An app to repair: all cells run together, and the last one shows everything. `repair` = one try of the student. */
+export function repaired(w: World, show: number, text: string, repair?: Repair): World {
+  const code = { ...w.code }; for (const e of repair?.edits || []) code[e.cell] = code[e.cell].replace(e.from, e.to);
+  const outs: World["outs"] = {}; for (let c = 1; c <= show; c++) outs[c] = { n: repair?.edits.some((e) => e.cell === c) ? show + 1 : c, key: "", code: code[c], text: c === show ? text : "", error: c === show && /^\w+Error:/.test(text), asks: true };
+  return { ...w, code, outs };
+}
+/** What stands ready when a step begins. */
+function ready(s: Step, w: World): World {
+  const d = s.do;
+  if (d.type === "fix") return repaired(w, d.show, d.before);
+  return d.type === "ready" ? { ...putFile(w, d.file, ""), code: { ...w.code, ...d.cells } } : w;
+}
+
 /** The world before each step, and at the end after the last one. */
-export function play(steps: Step[], needs: Lesson["needs"]): { worlds: World[]; book: Book } {
-  const book: Book = { needs, shows: {} }, worlds = [EMPTY];
+export function play(steps: Step[], { needs, begin }: Pick<Lesson, "needs" | "begin">): { worlds: World[]; book: Book } {
+  const book: Book = { needs, shows: {} }, worlds = [begin ? { ...putFile(EMPTY, begin.file, ""), code: begin.cells } : EMPTY];
   for (const s of steps) {
-    let w = worlds[worlds.length - 1]; const d = s.do;
+    let w = worlds[worlds.length - 1] = ready(s, worlds[worlds.length - 1]); const d = s.do;
     if (d.type === "newFile") w = putFile(w, d.name, d.text || "");
     if (d.type === "file") w = putFile(w, d.file, d.text);
-    if (d.type === "cell" || d.type === "edit") {
-      w = putCode(w, d.cell, d.type === "cell" ? d.code : w.code[d.cell].replace(d.from, d.to));
+    if (d.type === "fix") { const good = d.choices.find((c) => c.go)!; w = repaired(w, d.show, good.out, good); }
+    if (d.type === "cell" || d.type === "edit" || d.type === "ready") {
+      if (d.type !== "ready") w = putCode(w, d.cell, d.type === "cell" ? d.code : w.code[d.cell].replace(d.from, d.to));
       (d.type === "cell" ? [d.cell] : d.run).forEach((c, i) => { book.shows[keyOf(w, c, needs)] = s.shows![i]; w = runCell(w, c, book); });
     }
     worlds.push(w);
@@ -37,7 +51,7 @@ export function isDone(s: Step, w: World, goal: World): boolean {
   const d = s.do, file = (n: string) => w.files.find((f) => f.name === n)?.text;
   if (d.type === "newFile") return file(d.name) === (d.text || "");
   if (d.type === "file") return file(d.file) === d.text;
-  if (d.type === "choose") return false;
+  if (d.type === "choose" || d.type === "fix") return false; // the choice says it
   return (d.type === "cell" ? [d.cell] : d.run).every((c) => w.outs[c]?.key === goal.outs[c].key);
 }
 /** Spaces at the end of a line and empty lines at the end do not matter. */

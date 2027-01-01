@@ -1953,77 +1953,105 @@ for block in reply.content:
       ["Every customer has an own list. Never mix them.", "អតិថិជនម្នាក់ៗមានបញ្ជីផ្ទាល់ខ្លួន។ កុំលាយបញ្ចូលគ្នាឱ្យសោះ។"],
     ],
     quiz: [{
-      q: ["Who keeps the conversation?", "តើនរណារក្សាទុកការសន្ទនា?"],
+      q: ["A customer writes: \"And how much is it?\" Claude answers: \"How much is what?\" What is the best repair?", "អតិថិជនសរសេរ៖ «ចុះវាថ្លៃប៉ុន្មាន?» Claude ឆ្លើយ៖ «អ្វីថ្លៃប៉ុន្មាន?» តើការជួសជុលមួយណាល្អបំផុត?"],
       a: [
-        ["Your app", "កម្មវិធីរបស់អ្នក"],
-        ["The Claude API", "Claude API ជាអ្នករក្សាទុក"],
-        ["The phone company", "ក្រុមហ៊ុនទូរសព្ទ"],
-      ],
-      right: 0,
-      hint: ["Not yet. What did cell 4 show you? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើ cell ៤ បានបង្ហាញអ្វីដល់អ្នក? សូមព្យាយាមម្តងទៀត។"],
-    }, {
-      q: ["Malis asks a second question. What does the app send?", "ម៉ាលីសសួរសំណួរទីពីរ។ តើកម្មវិធីផ្ញើអ្វី?"],
-      a: [
-        ["Only the second question", "តែសំណួរទីពីរ"],
-        ["Only the last answer of Claude", "តែចម្លើយចុងក្រោយរបស់ Claude"],
-        ["All messages until now, with the new question at the end", "សារទាំងអស់រហូតមកដល់ពេលនេះ ដោយដាក់សំណួរថ្មីនៅចុងក្រោយ"],
+        ["Use a stronger model", "ប្រើម៉ូដែលខ្លាំងជាង"],
+        ["Make max_tokens bigger", "ដំឡើង max_tokens"],
+        ["Send all messages of the conversation with every request", "ផ្ញើសារទាំងអស់នៃការសន្ទនាជាមួយរាល់ request"],
       ],
       right: 2,
-      hint: ["Not yet. Claude is a new worker every time. What must this worker read? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ Claude ជាបុគ្គលិកថ្មីរាល់ពេល។ តើបុគ្គលិកនេះត្រូវអានអ្វី? សូមព្យាយាមម្តងទៀត។"],
+      hint: ["Not yet. max_tokens is for what comes out. What must go in? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ max_tokens សម្រាប់អ្វីដែលចេញមក។ តើត្រូវដាក់អ្វីចូល? សូមព្យាយាមម្តងទៀត។"],
     }, {
-      q: ["Which role has the answer of Claude in the list?", "តើចម្លើយរបស់ Claude មាន role អ្វីក្នុងបញ្ជី?"],
-      a: [
-        ["user", "គឺ user"],
-        ["assistant", "គឺ assistant"],
-        ["customer", "គឺ customer"],
-      ],
-      right: 1,
-      hint: ["Not yet. Look at the list in cell 8. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមមើលបញ្ជីក្នុង cell ៨។ សូមព្យាយាមម្តងទៀត។"],
-    }, {
-      q: ["You forget add_assistant_message. What happens?", "អ្នកភ្លេច add_assistant_message។ តើនឹងមានអ្វីកើតឡើង?"],
+      q: ["The app saves the messages of Malis, but not the answers of Claude. What happens?", "កម្មវិធីរក្សាទុកសាររបស់ម៉ាលីស ប៉ុន្តែមិនរក្សាទុកចម្លើយរបស់ Claude ទេ។ តើនឹងមានអ្វីកើតឡើង?"],
       a: [
         ["Claude does not know what it said before", "Claude មិនដឹងថាខ្លួនបាននិយាយអ្វីពីមុនទេ"],
-        ["The API key is deleted", "API key ត្រូវបានលុប"],
-        ["Claude writes it down by itself", "Claude កត់ទុកដោយខ្លួនឯង"],
+        ["Nothing, Claude remembers its own answers", "គ្មានអ្វីទេ Claude ចងចាំចម្លើយរបស់វា"],
+        ["The app stops with an error", "កម្មវិធីឈប់ដោយមានកំហុស"],
       ],
       right: 0,
       hint: ["Not yet. What is missing on the page? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើអ្វីបាត់ពីទំព័រនេះ? សូមព្យាយាមម្តងទៀត។"],
     }, {
-      q: ["Why does a long conversation cost more?", "ហេតុអ្វីបានជាការសន្ទនាវែងថ្លៃជាង?"],
+      q: ["After 200 messages the answers become slow and expensive. What is a good first step?", "បន្ទាប់ពីសារ ២០០ ចម្លើយក្លាយជាយឺត និងថ្លៃ។ តើជំហានដំបូងដែលល្អគឺអ្វី?"],
       a: [
-        ["Claude gets tired", "Claude ហត់"],
-        ["Old messages are more expensive", "សារចាស់មានតម្លៃថ្លៃជាង"],
-        ["The whole list is sent again with every question", "បញ្ជីទាំងមូលត្រូវបានផ្ញើម្តងទៀតជាមួយសំណួរនីមួយៗ"],
-      ],
-      right: 2,
-      hint: ["Not yet. Count the tokens that go in each time. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមរាប់ token ដែលចូលរាល់ពេល។ សូមព្យាយាមម្តងទៀត។"],
-    }, {
-      q: ["Two customers write at the same time. What is right?", "អតិថិជនពីរនាក់សរសេរក្នុងពេលតែមួយ។ តើអ្វីត្រឹមត្រូវ?"],
-      a: [
-        ["One list for both saves money", "បញ្ជីមួយសម្រាប់ទាំងពីរសន្សំប្រាក់"],
-        ["One list for each customer", "បញ្ជីមួយសម្រាប់អតិថិជនម្នាក់ៗ"],
-        ["Sophal must wait until Malis is finished", "សុផលត្រូវរង់ចាំរហូតដល់ម៉ាលីសចប់"],
+        ["Send only the last question", "ផ្ញើតែសំណួរចុងក្រោយ"],
+        ["Make a short summary of the old messages and keep the newest ones", "សង្ខេបសារចាស់ៗឱ្យខ្លី ហើយរក្សាទុកសារថ្មីៗបំផុត"],
+        ["Make a new API key", "បង្កើត API key ថ្មី"],
       ],
       right: 1,
-      hint: ["Not yet. Think of the white car of Sophal. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមគិតអំពីរថយន្តពណ៌សរបស់សុផល។ សូមព្យាយាមម្តងទៀត។"],
+      hint: ["Not yet. Claude must still know what the conversation is about. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ Claude នៅតែត្រូវដឹងថាការសន្ទនានិយាយអំពីអ្វី។ សូមព្យាយាមម្តងទៀត។"],
     }, {
-      q: ["What does malis = [] do?", "តើ malis = [] ធ្វើអ្វី?"],
+      q: ["Sophal writes, and the app uses the page of Malis. What is the problem?", "សុផលសរសេរមក ហើយកម្មវិធីប្រើទំព័ររបស់ម៉ាលីស។ តើបញ្ហាជាអ្វី?"],
       a: [
-        ["It deletes Malis from the app", "វាលុបម៉ាលីសចេញពីកម្មវិធី"],
-        ["It sends a message to Malis", "វាផ្ញើសារទៅម៉ាលីស"],
-        ["It opens an empty list for the messages of Malis", "វាបើកបញ្ជីទទេសម្រាប់សាររបស់ម៉ាលីស"],
+        ["No problem, one page saves money", "គ្មានបញ្ហាទេ ទំព័រមួយសន្សំប្រាក់"],
+        ["Claude answers in the wrong language", "Claude ឆ្លើយជាភាសាខុស"],
+        ["Sophal can get private things of Malis. Every customer needs an own list", "សុផលអាចមើលឃើញព័ត៌មានផ្ទាល់ខ្លួនរបស់ម៉ាលីស។ អតិថិជនម្នាក់ៗត្រូវការបញ្ជីផ្ទាល់ខ្លួន"],
       ],
       right: 2,
-      hint: ["Not yet. The brackets have nothing inside yet. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ វង់ក្រចកមិនទាន់មានអ្វីនៅខាងក្នុងទេ។ សូមព្យាយាមម្តងទៀត។"],
-    }, {
-      q: ["What does the small word chat in your code do?", "តើពាក្យខ្លី chat ក្នុងកូដរបស់អ្នកធ្វើអ្វី?"],
+      hint: ["Not yet. Whose car would Claude talk about? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើ Claude នឹងនិយាយពីរថយន្តរបស់នរណា? សូមព្យាយាមម្តងទៀត។"],
+    }],
+  },
+  "287727": {
+    about: ["Rithy's chat has four faults. You do not write code: you look at the problem, choose a repair, and see at once if it works.", "Chat របស់រិទ្ធីមានកំហុសបួន។ អ្នកមិនចាំបាច់សរសេរកូដទេ៖ អ្នកគ្រាន់តែមើលបញ្ហា ជ្រើសរើសការជួសជុល ហើយឃើញភ្លាមថាតើវាដំណើរការឬទេ។"],
+    parts: [], // on the simulator
+    remember: [
+      ["Error 404 with a model name: the model is not there. Error 401: the key is wrong.", "កំហុស ៤០៤ ជាមួយឈ្មោះម៉ូដែល៖ គ្មានម៉ូដែលនោះទេ។ កំហុស ៤០១៖ key មិនត្រឹមត្រូវ។"],
+      ["Cut in the middle: look at max_tokens. Forgotten: look at the messages that you send.", "ដាច់នៅកណ្តាល៖ មើល max_tokens។ ភ្លេច៖ មើលសារដែលអ្នកផ្ញើ។"],
+      ["A stronger model does not repair a mistake in the app.", "ម៉ូដែលខ្លាំងជាងមិនជួសជុលកំហុសក្នុងកម្មវិធីទេ។"],
+    ],
+    quiz: [{
+      q: ["A chat answers well, but the last sentence often stops in the middle. What do you check first?", "Chat ឆ្លើយបានល្អ ប៉ុន្តែប្រយោគចុងក្រោយតែងតែដាច់នៅកណ្តាល។ តើអ្នកពិនិត្យអ្វីមុនគេ?"],
       a: [
-        ["It sends the list to Claude and gives back the text", "វាផ្ញើបញ្ជីទៅ Claude ហើយប្រគល់អត្ថបទមកវិញ"],
-        ["It keeps all conversations forever", "វារក្សាទុកការសន្ទនាទាំងអស់ជារៀងរហូត"],
-        ["It calls Rithy", "វាទូរសព្ទទៅរិទ្ធី"],
+        ["The API key", "API key របស់កម្មវិធី"],
+        ["stop_reason and max_tokens", "ពិនិត្យ stop_reason និង max_tokens"],
+        ["The name of the customer", "ឈ្មោះអតិថិជន"],
+      ],
+      right: 1,
+      hint: ["Not yet. Which word in the response says why Claude stopped? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើពាក្យមួយណាក្នុង response ប្រាប់ថាហេតុអ្វី Claude ឈប់? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Yesterday the app worked. Today every request gives 404 not_found_error with the model name. What is the best repair?", "ម្សិលមិញ កម្មវិធីដំណើរការ។ ថ្ងៃនេះ រាល់ request ផ្តល់ 404 not_found_error ជាមួយឈ្មោះម៉ូដែល។ តើការជួសជុលមួយណាល្អបំផុត?"],
+      a: [
+        ["Change to a model that is still active", "ប្តូរទៅម៉ូដែលដែលនៅប្រើបាន"],
+        ["Send the request again until it works", "ផ្ញើ request ម្តងទៀតរហូតទាល់តែវាដំណើរការ"],
+        ["Send fewer messages", "ផ្ញើសារឱ្យតិចជាងមុន"],
       ],
       right: 0,
-      hint: ["Not yet. Look at cell 2: what goes in, and what comes back? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមមើល cell ២៖ តើអ្វីចូល ហើយអ្វីត្រឡប់មកវិញ? សូមព្យាយាមម្តងទៀត។"],
+      hint: ["Not yet. Old models are retired one day. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ម៉ូដែលចាស់ៗនឹងឈប់ប្រើនៅថ្ងៃណាមួយ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You want short answers of two sentences. What is best?", "អ្នកចង់បានចម្លើយខ្លីពីរប្រយោគ។ តើអ្វីល្អបំផុត?"],
+      a: [
+        ["Set max_tokens to 20", "កំណត់ max_tokens ត្រឹម ២០"],
+        ["Delete the old messages", "លុបសារចាស់ៗ"],
+        ["Ask for two sentences in the instructions", "សុំឱ្យឆ្លើយពីរប្រយោគក្នុងការណែនាំ"],
+      ],
+      right: 2,
+      hint: ["Not yet. One of these only cuts the text. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ មួយក្នុងចំណោមទាំងនេះគ្រាន់តែកាត់អត្ថបទ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["A customer sees the address of another customer in the chat. What is the most likely reason?", "អតិថិជនម្នាក់ឃើញអាសយដ្ឋានរបស់អតិថិជនផ្សេងទៀតក្នុង chat។ តើមូលហេតុដែលទំនងបំផុតជាអ្វី?"],
+      a: [
+        ["Claude looked into the phone of the other customer", "Claude បានមើលក្នុងទូរសព្ទរបស់អតិថិជនផ្សេងទៀត"],
+        ["The app uses one message list for both", "កម្មវិធីប្រើបញ្ជីសារតែមួយសម្រាប់អ្នកទាំងពីរ"],
+        ["max_tokens is too big", "max_tokens ធំពេក"],
+      ],
+      right: 1,
+      hint: ["Not yet. Claude knows only what the app sends. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ Claude ដឹងតែអ្វីដែលកម្មវិធីផ្ញើ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["An app sends the full history. After many messages it is slow and expensive. What is best?", "កម្មវិធីផ្ញើប្រវត្តិទាំងមូល។ បន្ទាប់ពីសារជាច្រើន វាយឺត និងថ្លៃ។ តើអ្វីល្អបំផុត?"],
+      a: [
+        ["Summarize old messages, keep the newest and the important facts", "សង្ខេបសារចាស់ៗ រក្សាទុកសារថ្មីៗបំផុត និងព័ត៌មានសំខាន់ៗ"],
+        ["Send only the last message", "ផ្ញើតែសារចុងក្រោយ"],
+        ["Use the strongest model", "ប្រើម៉ូដែលខ្លាំងបំផុត"],
+      ],
+      right: 0,
+      hint: ["Not yet. The booking time must not get lost. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ម៉ោងកក់មិនត្រូវបាត់ទេ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Claude does not know the prices of Rithy and guesses. What helps?", "Claude មិនដឹងតម្លៃរបស់រិទ្ធី ហើយទាយ។ តើអ្វីអាចជួយបាន?"],
+      a: [
+        ["Ask again with big letters", "សួរម្តងទៀតដោយប្រើអក្សរធំ"],
+        ["Raise max_tokens", "ដំឡើង max_tokens"],
+        ["Put the price list into the request", "ដាក់បញ្ជីតម្លៃចូលក្នុង request"],
+      ],
+      right: 2,
+      hint: ["Not yet. Where can Claude read the price? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើ Claude អាចអានតម្លៃនៅកន្លែងណា? សូមព្យាយាមម្តងទៀត។"],
     }],
   },
 };

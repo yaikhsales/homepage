@@ -31,7 +31,7 @@ export type Day = Part[];
 export const isBlock = (p: Part): p is Block => "lessons" in p;
 
 /** Lessons of Anthropic that our students do on the simulator (app/claude-exam/training/simulator). */
-export const SIMULATOR = ["287725", "287735"];
+export const SIMULATOR = ["287725", "287735", "287727"];
 const B = (course: CourseKey, section: string, list: string): Block => ({
   course, section,
   lessons: list.split("|").map((x) => {
