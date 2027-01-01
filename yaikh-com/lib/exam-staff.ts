@@ -4,18 +4,20 @@ import "server-only";
  * nothing private (Gamini, 2026-12-31: "it should be [my email] and then [a password] to login").
  *
  * The owner comes from Railway: YAI_STUDENT_OWNER = <email>|<hash of a first password>, the hash made by hashPassword().
- * The first sign-in must choose an own password. The owner adds the other people in the team calendar, tab "Claude
+ * The first sign-in must choose an own password. Forgotten? Put the hash of a new first password there: it opens the list
+ * once, closes the old sessions and asks for an own password again. The owner adds the other people in the team calendar, tab "Claude
  * certification"; they also choose their own password first. Rows live in `exam_staff`; passwords only as scrypt hashes. */
 import type { Collection } from "mongodb";
 import type { NextResponse } from "next/server";
-import { findCode } from "@/lib/codes";
+import { findCode, loadCodes } from "@/lib/codes";
 import { hashPassword, hashToken, newToken, passwordOk } from "@/lib/exam-students";
 import { getDb } from "@/lib/mongo";
+import { goodPassword } from "@/lib/password-rule";
 
 export const STAFF_COOKIE = "yai_student_staff";
 const HOURS = 12;
 
-type Staff = { email: string; password: string; /** Has to choose an own password first. */ first: boolean; sessions: { hash: string; until: Date }[]; addedBy: string; addedAt: Date };
+type Staff = { email: string; password: string; /** Has to choose an own password first. */ first: boolean; /** Owner: the hash from Railway that was used last. Each one works only once. */ seed?: string; sessions: { hash: string; until: Date }[]; addedBy: string; addedAt: Date };
 type Jar = { get(name: string): { value: string } | undefined };
 
 let ready: Promise<unknown> | null = null;
@@ -32,15 +34,20 @@ function owner() {
 }
 export const isOwner = (email: string) => owner()?.email === email;
 
-/** Why a password cannot be used, or "" when it is fine. */
+/** Why a password cannot be used, or "" when it is fine. A calendar code with something added is refused too. */
 export function badPassword(p: unknown): "" | "short" | "public" {
-  if (typeof p !== "string" || p.length < 10 || p.length > 72 || p !== p.trim()) return typeof p === "string" && findCode(p) ? "public" : "short";
-  return findCode(p) ? "public" : "";
+  if (typeof p !== "string") return "short";
+  if (findCode(p) || loadCodes().some((c) => c.code.length >= 6 && p.toUpperCase().includes(c.code))) return "public";
+  return goodPassword(p) ? "" : "short";
 }
 
 export async function signIn(email: string, password: string): Promise<{ token: string; first: boolean } | null> {
   const col = await staff(), own = owner();
-  if (own && email === own.email) await col.updateOne({ email }, { $setOnInsert: { email, password: own.hash, first: true, sessions: [], addedBy: "Railway", addedAt: new Date() } }, { upsert: true });
+  if (own && email === own.email) {
+    await col.updateOne({ email }, { $setOnInsert: { email, password: own.hash, first: true, seed: own.hash, sessions: [], addedBy: "Railway", addedAt: new Date() } }, { upsert: true });
+    // Only the right new first password starts again; until then the owner's own password stays as it is.
+    if (await col.findOne({ email, seed: { $ne: own.hash } }) && (await passwordOk(password, own.hash))) await col.updateOne({ email, seed: { $ne: own.hash } }, { $set: { password: own.hash, first: true, seed: own.hash, sessions: [] } });
+  }
   const row = email ? await col.findOne({ email }) : null;
   if (!(await passwordOk(password, row?.password)) || !row) return null;
   const token = newToken();

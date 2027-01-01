@@ -3,6 +3,7 @@
 /* Opening the student list with an own email and password, and the people who may open it. Server side: lib/exam-staff.ts. */
 
 import { useState } from "react";
+import { goodPassword, MAX, MIN, RULE, STARS } from "@/lib/password-rule";
 
 export const INPUT = "min-h-[44px] w-full rounded border border-gray-300 bg-white px-3 text-[16px] outline-none focus:border-yai-orange";
 export const NAVY = "min-h-[44px] rounded bg-yai-navy px-5 text-[15px] font-bold text-white disabled:opacity-40";
@@ -11,8 +12,8 @@ export type Person = { email: string; first: boolean; owner: boolean };
 
 const WRONG: Record<string, string> = {
   wrong: "The email or password is not correct.", "too many": "Too many tries. Please wait 15 minutes.", email: "Please check the email.", yourself: "This is you. You are the owner and can already open this list.",
-  short: "The password needs 10 characters or more.", same: "This is the password you have now. Please choose a different one.",
-  public: "This is a calendar code, and those can be read on the internet. Please choose another password.",
+  short: `The password needs ${RULE}.`, same: "This is the password you have now. Please choose a different one.",
+  public: "There is a calendar code in this password, and those can be read on the internet. Please choose another password.",
 };
 
 async function call(method: string, body: object): Promise<{ error: string; people?: Person[] }> {
@@ -22,11 +23,12 @@ async function call(method: string, body: object): Promise<{ error: string; peop
   } catch { return { error: "No connection. Please try again." }; }
 }
 
-/** Easy to read from paper: no 0/o, 1/l/i. 12 letters and digits in three groups. */
-export function makePassword() {
+/** Easy to read from paper: no 0/o, 1/l/i. 12 letters and digits in three groups with "-" between them. */
+export function makePassword(): string {
   const abc = "abcdefghjkmnpqrstuvwxyz23456789", out: string[] = [];
   while (out.length < 12) for (const n of crypto.getRandomValues(new Uint8Array(24))) if (n < 248 && out.length < 12) out.push(abc[n % 31]);
-  return out.join("").replace(/(.{4})(?=.)/g, "$1-");
+  const made = out.join("").replace(/(.{4})(?=.)/g, "$1-");
+  return goodPassword(made) ? made : makePassword(); // once in a while there is no digit
 }
 
 const Box = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -34,14 +36,19 @@ const Box = ({ title, children }: { title: string; children: React.ReactNode }) 
 );
 const Wrong = ({ text }: { text: string }) => (text ? <p role="alert" className="mt-2 text-[15px] font-semibold text-rose-700">{text}</p> : null);
 
+/** For the browser's password manager only. The student login is on this site too, often with the same email, and the browser then saves one
+ *  password over the other. With a name of its own, the password of the list is kept apart. */
+const Keeper = () => <input type="text" name="username" autoComplete="username" value="Student list" readOnly hidden />;
+
 export function SignIn({ onOpen }: { onOpen: () => void }) {
   const [email, setEmail] = useState(""), [password, setPassword] = useState(""), [wrong, setWrong] = useState(""), [busy, setBusy] = useState(false);
   return (
     <Box title="Student list">
       <p className="mt-2">Please sign in with your own email and password.</p>
       <form className="mt-4 grid max-w-md gap-3" onSubmit={async (e) => { e.preventDefault(); setBusy(true); const { error } = await call("POST", { email, password }); setBusy(false); setWrong(error); if (!error) onOpen(); }}>
-        <label className="text-[14px] font-semibold">Email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" className={`${INPUT} mt-1`} /></label>
-        <label className="text-[14px] font-semibold">Password<input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" className={`${INPUT} mt-1`} /></label>
+        <Keeper />
+        <label className="text-[14px] font-semibold">Email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} name="staff-email" autoComplete="email" className={`${INPUT} mt-1`} /></label>
+        <label className="text-[14px] font-semibold">Password<input type="password" placeholder={STARS} required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" className={`${INPUT} mt-1`} /></label>
         <button type="submit" disabled={busy} className={`${NAVY} justify-self-start`}>Sign in</button>
       </form>
       <Wrong text={wrong} />
@@ -57,8 +64,9 @@ export function OwnPassword({ first, onDone, onCancel }: { first?: boolean; onDo
     <Box title={first ? "Choose your own password" : "Change my password"}>
       {first && <p className="mt-2">You signed in with a first password. Now make your own. You use it from the next time on, and only you know it.</p>}
       <form className="mt-4 grid max-w-md gap-3" onSubmit={async (e) => { e.preventDefault(); setBusy(true); const { error } = await call("PUT", { password: old, next }); setBusy(false); setWrong(error); if (!error) onDone(); }}>
-        {!first && <label className="text-[14px] font-semibold">Password now<input type={type} required value={old} onChange={(e) => setOld(e.target.value)} autoComplete="current-password" className={`${INPUT} mt-1`} /></label>}
-        <label className="text-[14px] font-semibold">New password, 10 characters or more<input type={type} required value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" className={`${INPUT} mt-1`} /></label>
+        <Keeper />
+        {!first && <label className="text-[14px] font-semibold">Password now<input type={type} placeholder={STARS} required value={old} onChange={(e) => setOld(e.target.value)} autoComplete="current-password" className={`${INPUT} mt-1`} /></label>}
+        <label className="text-[14px] font-semibold">New password<input type={type} placeholder={STARS} required value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" className={`${INPUT} mt-1`} /><span className="mt-1 block font-normal text-gray-700">{RULE}</span></label>
         <label className="flex items-center gap-2 text-[15px]"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="h-5 w-5" />Show password</label>
         <div className="flex gap-2"><button type="submit" disabled={busy} className={NAVY}>Save password</button>{onCancel && <button type="button" className={PLAIN} onClick={onCancel}>Cancel</button>}</div>
       </form>
@@ -90,7 +98,7 @@ export function Access({ me, people, onPeople }: { me: string; people?: Person[]
         {given ? <div role="status" className="mt-4 rounded-lg bg-green-50 p-4"><p className="font-bold text-green-900">Give this to the person now. The password is not shown again.</p><p className="mt-1 text-[17px]">{email}<br /><span className="font-mono font-semibold">{given}</span></p><button type="button" className={`${PLAIN} mt-3`} onClick={() => { setGiven(""); setEmail(""); setAdding(false); }}>Done</button></div> : !adding ? <button type="button" className={`${PLAIN} mt-4`} onClick={() => setAdding(true)}>Let another person of the team open this list</button> : (
           <form className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto_auto]" onSubmit={async (e) => { e.preventDefault(); if (await act("PATCH", { email, password })) { setGiven(password); setPassword(""); } }}>
             <label className="text-[14px] font-semibold">Email of the person (not a student)<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" className={`${INPUT} mt-1`} /></label>
-            <label className="text-[14px] font-semibold">First password<span className="mt-1 flex gap-2"><input required minLength={10} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} className={`${INPUT} font-mono`} /><button type="button" className={`${PLAIN} shrink-0`} onClick={() => setPassword(makePassword())}>Make one</button></span></label>
+            <label className="text-[14px] font-semibold">First password<span className="mt-1 flex gap-2"><input required minLength={MIN} maxLength={MAX} placeholder={STARS} title={RULE} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} className={`${INPUT} font-mono`} /><button type="button" className={`${PLAIN} shrink-0`} onClick={() => setPassword(makePassword())}>Make one</button></span></label>
             <button type="submit" className={NAVY}>Save person</button>
             <button type="button" className={PLAIN} onClick={() => { setAdding(false); setWrong(""); }}>Cancel</button>
           </form>)}

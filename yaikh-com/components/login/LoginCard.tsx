@@ -110,7 +110,7 @@ export function LoginCard({ redirectTo = "/plan", title }: { redirectTo?: string
             required
             autoComplete="off"
             spellCheck={false}
-            placeholder="Enter your code"
+            placeholder="********" /* eight on purpose: it says nothing about the length of a code */
             value={code}
             onChange={(e) => setCode(e.target.value)}
             disabled={loading}

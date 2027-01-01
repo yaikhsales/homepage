@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { STARS } from "@/lib/password-rule";
 import { FIELD, LABEL, SUBMIT } from "../[track]/enrol-form";
 import { Lines, Page, PANEL, SOFT, TELEGRAM_URL, useCopy } from "../ui";
 
@@ -32,7 +33,7 @@ export default function LoginClient() {
         <p className={`mt-3 text-[16px] ${SOFT}`}><Lines of={say("loginhint")} rest="" /></p>
         <form onSubmit={signIn} className="mt-6 space-y-5">
           <label className={LABEL}>{line("user")}<input required value={email} onChange={(e) => setEmail(e.target.value)} maxLength={160} autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="name@yaikh.com" className={FIELD} /></label>
-          <label className={LABEL}>{line("e2")}<input type={show ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} maxLength={200} autoComplete="current-password" className={FIELD} /></label>
+          <label className={LABEL}>{line("e2")}<input type={show ? "text" : "password"} placeholder={STARS} required value={password} onChange={(e) => setPassword(e.target.value)} maxLength={200} autoComplete="current-password" className={FIELD} /></label>
           <label className="flex min-h-[44px] items-center gap-3 text-[16px]"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="h-5 w-5 accent-yai-blue" />{line("pwShow")}</label>
           <div role="alert">{wrong && <p className="text-[16px] font-semibold text-red-700"><Lines of={say(`x.${wrong}`)} rest="" /></p>}</div>
           <div className="flex"><button type="submit" disabled={busy} className={SUBMIT}>{line(busy ? "wait" : "signin")}</button></div>

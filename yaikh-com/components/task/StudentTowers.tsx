@@ -10,6 +10,7 @@ import { Check, ChevronRight } from "lucide-react";
 import { type ExamMark, type ExamTry, markExam, PARTNER_EMAIL_USD, type Status, type Track } from "@/lib/exam-program";
 import { studyPath, studyProgress, type Study } from "@/lib/exam-plan";
 import { percent, type MockResult } from "@/lib/exam-training";
+import { MAX, MIN, RULE, STARS } from "@/lib/password-rule";
 import { INPUT, makePassword, NAVY, PLAIN } from "./StudentListAccess";
 
 export type Student = {
@@ -99,7 +100,7 @@ function lastMark(s: Student): [string, Change] | null {
 const LOGIN_URL = "yaikh.com/claude-exam/login";
 const LOGIN_WRONG: Record<string, string> = {
   username: "Please check the username. Use a-z, 0-9, dot and hyphen only.", taken: "Another student has this username. Please choose a different one.",
-  password: "The password needs 8 characters or more, without a space at the start or end.",
+  password: `The password needs ${RULE}, without a space at the start or end.`, public: "There is a calendar code in this password, and those can be read on the internet. Please choose another one.",
 };
 /** The username and password of a student: give, change, close. `edit` = opened with "Change". */
 function Access({ s, busy, send, edit }: { s: Student; busy: boolean; send: Send; edit: boolean }) {
@@ -130,7 +131,7 @@ function Access({ s, busy, send, edit }: { s: Student; busy: boolean; send: Send
     {open ? (
       <form onSubmit={give} className="grid gap-2">
         <label className="text-[13px] font-semibold text-gray-700">Username<span className="mt-0.5 flex items-center gap-1.5"><input required value={user} onChange={(e) => setUser(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} className={`${INPUT} !min-h-[38px] min-w-0 !px-2 !text-[15px]`} /><span className="text-[14px]">@yaikh.com</span></span></label>
-        <label className="text-[13px] font-semibold text-gray-700">{has ? "New password" : "Password"}<span className="mt-0.5 flex items-center gap-1.5"><input required={!has} minLength={8} maxLength={72} placeholder={has ? "Empty: the old one stays" : ""} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} className={`${INPUT} !min-h-[38px] min-w-0 !px-2 font-mono !text-[15px] placeholder:font-sans placeholder:text-[13px]`} /><button type="button" onClick={() => setPassword(makePassword())} className={`${PLAIN} !min-h-[38px] shrink-0 !px-3`}>Make one</button></span></label>
+        <label className="text-[13px] font-semibold text-gray-700">{has ? "New password" : "Password"}<span className="mt-0.5 flex items-center gap-1.5"><input required={!has} minLength={MIN} maxLength={MAX} title={RULE} placeholder={has ? "Empty: the old one stays" : STARS} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} className={`${INPUT} !min-h-[38px] min-w-0 !px-2 font-mono !text-[15px] placeholder:font-sans placeholder:text-[13px]`} /><button type="button" onClick={() => setPassword(makePassword())} className={`${PLAIN} !min-h-[38px] shrink-0 !px-3`}>Make one</button></span></label>
         <div className="flex flex-wrap items-center gap-2"><button type="submit" disabled={busy} className={`${NAVY} !min-h-[38px]`}>{s.status === "accepted" ? "Save" : "Accept and save"}</button>{has && <button type="button" className={LINK} onClick={() => { setOpen(false); setWrong(""); }}>Cancel</button>}</div>
       </form>
     ) : <>
