@@ -7,6 +7,7 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Braces, Check, CircleCheck, ClipboardPaste, Code2, ExternalLink, FileLock2, FilePlus2, FileText, Lock, MessageSquare, MonitorCheck, NotebookText, Play, RotateCcw, ShieldAlert, Smartphone, SquarePen } from "lucide-react";
 import type { StudyLang } from "@/lib/exam-plan";
+import type { Pair } from "@/lib/exam-training";
 import { LABEL, RISE } from "../[lesson]/case-box";
 import { CopyBox } from "../[lesson]/guide";
 import { newKey } from "../[lesson]/key-practice";
@@ -20,7 +21,7 @@ import Output from "./output";
 import type { KeyChoice } from "../key-lesson";
 import type { Lesson } from "./types";
 import { NOT_REAL, PHONE, SIM, TOWERS } from "./words";
-import { isDone, play, putCode, putFile, repaired, runCell, tidy, type World } from "./world";
+import { isDone, isNew, play, putCode, putFile, repaired, runCell, tidy, type World } from "./world";
 
 type Pane = "messages" | "work" | "output" | "code";
 const NOTEBOOK = /\.ipynb$/;
@@ -143,12 +144,17 @@ export default function Simulator({ id, no, lang, lesson }: { /** The number of 
     </form>}
     <div className="p-3 pb-8">
       {!file ? <p className="grid min-h-[190px] place-items-center text-s-quiet"><Braces size={52} strokeWidth={1.3} aria-hidden="true" /></p>
+        : lesson.page ? <div data-page className="space-y-3">
+          <h3 className="text-[19px] font-semibold leading-snug">{t.of(lesson.page.title)}</h3>
+          <ol lang="en" className="space-y-2">{(w.code[lesson.page.cell].match(/"""([\s\S]*)"""/)?.[1] || "").split("\n").map((l) => { const fresh = fix && pick !== null && isNew(worlds[at].code[lesson.page!.cell].replace(/^.*?"""/, ""), l); return <li key={l} data-rule data-changed={fresh ? "" : undefined} className={`rounded-xl border-2 px-4 py-3 text-[18px] leading-snug ${fresh ? `border-s-main bg-s-warm font-semibold ${RISE}` : "border-s-line bg-s-soft"}`}>{l}</li>; })}</ol>
+          {Object.keys(w.code).map(Number).filter((c) => c !== lesson.page!.cell).map((c) => <details key={c} className="rounded-xl border-2 border-s-line"><summary className={`min-h-[44px] cursor-pointer px-4 py-2 text-[15px] font-semibold text-s-quiet ${FOCUS}`}>{t.w("cell", c)}</summary><pre lang="en" data-code={c} className="whitespace-pre-wrap break-words px-4 pb-3 font-mono text-[13px] leading-[1.55]"><code>{w.code[c]}</code></pre></details>)}
+        </div>
         : NOTEBOOK.test(file.name) ? <div className="space-y-4">{Array.from({ length: Math.min(most, shownCells) }, (_, i) => i + 1).map((c) => {
           const code = w.code[c] || "", now = c === cell, can = !ok && !intro && (d.type === "cell" || d.type === "edit" || d.type === "ready") && !busy && !!code.trim();
           return <div key={c} ref={now ? target : undefined} data-cell={c} className="grid grid-cols-[44px_minmax(0,1fr)] gap-x-2.5">
             <div className="text-center"><button type="button" data-run={c} disabled={!can} onClick={() => run(c)} aria-label={t.w("runCell", c)} title={t.w("runCell", c)} className={`grid h-11 w-11 place-items-center rounded-full ${FOCUS} ${can ? "bg-s-main text-s-on-main hover:bg-s-main-over" : "border-2 border-s-line text-s-off-text"}`}><Play size={19} fill="currentColor" aria-hidden="true" className="ml-0.5" /></button><span lang="en" data-runs className="mt-0.5 block font-mono text-[13px] text-s-quiet">[{busy === c || (fix && busy) ? "*" : fix ? c : w.outs[c]?.n ?? " "}]</span></div>
             <div className="min-w-0"><p className="text-[14px] font-semibold leading-snug text-s-quiet">{t.w("cell", c)}</p>
-              <div className="mt-0.5">{now ? <Code cell={c} label={t.w("cell", c)} value={code} onChange={write} readOnly={busy > 0} /> : <pre lang="en" data-code={c} className="min-h-[38px] whitespace-pre-wrap break-words rounded-lg border-2 border-s-line bg-s-soft px-3 py-2 font-mono text-[14px] leading-[1.55]"><code>{!fix || pick === null ? code : code.split("\n").map((l, i) => <span key={i} data-changed={worlds[at].code[c].split("\n").includes(l) ? undefined : ""} className={`block min-h-[1.55em] ${worlds[at].code[c].split("\n").includes(l) ? "" : MARK}`}>{l}</span>)}</code></pre>}</div>
+              <div className="mt-0.5">{now ? <Code cell={c} label={t.w("cell", c)} value={code} onChange={write} readOnly={busy > 0} /> : <pre lang="en" data-code={c} className="min-h-[38px] whitespace-pre-wrap break-words rounded-lg border-2 border-s-line bg-s-soft px-3 py-2 font-mono text-[14px] leading-[1.55]"><code>{!fix || pick === null ? code : code.split("\n").map((l, i) => <span key={i} data-changed={isNew(worlds[at].code[c], l) ? "" : undefined} className={`block min-h-[1.55em] ${isNew(worlds[at].code[c], l) ? MARK : ""}`}>{l}</span>)}</code></pre>}</div>
               {now && !changed && clip && ((d.type === "cell" && clip === d.code) || (d.type === "edit" && clip === d.to && tidy(code) === tidy(before))) && paste(() => write(want), whole)}
               {now && unknown}
             </div>
@@ -164,14 +170,14 @@ export default function Simulator({ id, no, lang, lesson }: { /** The number of 
 
   /* ── 3: what comes out ── */
   /** On the phone: only the last answer; while there is an error, somebody is still writing. */
-  const text = fix ? w.outs[fix.show]?.text || "" : s.phone?.text || s.shows?.[s.shows.length - 1].text || "", answer = fix && w.outs[fix.show]?.error ? "" : text.split("\n").pop()!.replace(/^Claude: /, "");
+  const last2 = fix ? w.outs[fix.show]?.text || "" : s.phone?.text || s.shows?.[s.shows.length - 1].text || "", answer = fix && w.outs[fix.show]?.error ? "" : typeof last2 === "string" ? last2.split("\n").pop()!.replace(/^Claude: /, "") : t.of(last2), said = (x: string | Pair) => (typeof x === "string" ? x : t.of(x));
   const output = <><div ref={result} data-output className="min-h-0 flex-1 overflow-y-auto p-4 pb-8">
     {Object.keys(w.outs).length > 0 && !lesson.begin && <div role="group" aria-label={t.of(TOWERS.output)} className="mb-3 flex flex-wrap gap-1">{Object.keys(w.outs).map(Number).map((c) => <button key={c} type="button" data-result={c} aria-label={t.w("cell", c)} title={t.w("cell", c)} aria-pressed={seen === c} disabled={busy > 0} onClick={() => setSeen(c)} className={`min-h-[36px] min-w-[36px] rounded-full border-2 px-2 text-[15px] font-bold leading-none ${FOCUS} ${seen === c ? "border-s-ink bg-s-ink text-s-on-ink" : w.outs[c].error ? "border-s-bad-text bg-s-card text-s-bad-text" : "border-s-line bg-s-card hover:border-s-main"}`}>{seen === c ? t.w("cell", c) : t.num(c)}</button>)}</div>}
-    <Output t={t} out={w.outs[seen]} busy={!busy ? "" : asks ? "asks" : "runs"} />
-    {(ok || fix) && !busy && !finished && d.type !== "choose" && <div key={`${s.id}-${pick}`} data-after className={RISE}>
-      {s.phone && <figure data-phone={s.phone.who} className="mt-4"><figcaption className="mb-1.5 flex items-center justify-center gap-1.5 text-[15px] font-semibold leading-snug text-s-quiet"><Smartphone size={17} aria-hidden="true" />{t.of(PHONE[s.phone.who])}</figcaption>
-        <div lang="en" className="mx-auto max-w-[290px] space-y-2 rounded-[26px] border-[6px] border-s-ink bg-s-card px-3 py-4 text-[15px] leading-snug"><p className="ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-md bg-s-link px-3 py-2 text-s-card">{s.phone.asked}</p><p data-answer className="w-fit max-w-[88%] rounded-2xl rounded-bl-md border border-s-line bg-s-soft px-3 py-2">{answer === "" ? <span role="img" aria-label="…" className="flex gap-1 py-1.5">{[0, 1, 2].map((i) => <span key={i} className="h-2 w-2 rounded-full bg-s-quiet motion-safe:animate-pulse" style={{ animationDelay: `${i * 0.2}s` }} />)}</span> : answer}</p></div></figure>}
-      {fix && choice && <p data-then role="status" className={`mt-4 rounded-xl border-2 px-3.5 py-2.5 ${ok ? "border-s-tick bg-s-good" : "border-s-link bg-s-card"}`}>{t.of(choice.then)}</p>}
+    {(!lesson.page || busy > 0) && <Output t={t} out={w.outs[seen]} busy={!busy ? "" : asks ? "asks" : "runs"} />}
+    {(ok || fix) && !busy && (!finished || lesson.page) && d.type !== "choose" && <div key={`${s.id}-${pick}`} data-after className={RISE}>
+      {s.phone && <figure data-phone={s.phone.who || s.phone.name![0]} className={lesson.page ? "" : "mt-4"}><figcaption className="mb-1.5 flex items-center justify-center gap-1.5 text-[15px] font-semibold leading-snug text-s-quiet"><Smartphone size={17} aria-hidden="true" />{t.of(s.phone.name || PHONE[s.phone.who!])}</figcaption>
+        <div lang={lesson.page ? t.lang : "en"} className={`mx-auto space-y-2 border-[6px] border-s-ink bg-s-card px-3 ${lesson.page ? `max-w-[340px] rounded-[30px] py-6 text-[17px] ${t.km ? "leading-[1.7]" : "leading-snug"}` : "max-w-[290px] rounded-[26px] py-4 text-[15px] leading-snug"}`}><p className="ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-md bg-s-link px-3 py-2 text-s-card">{said(s.phone.asked)}</p><p data-answer className="w-fit max-w-[88%] rounded-2xl rounded-bl-md border border-s-line bg-s-soft px-3 py-2">{answer === "" ? <span role="img" aria-label="…" className="flex gap-1 py-1.5">{[0, 1, 2].map((i) => <span key={i} className="h-2 w-2 rounded-full bg-s-quiet motion-safe:animate-pulse" style={{ animationDelay: `${i * 0.2}s` }} />)}</span> : answer}</p></div></figure>}
+      {fix && choice && !finished && <p data-then role="status" className={`mt-4 rounded-xl border-2 px-3.5 py-2.5 ${ok ? "border-s-tick bg-s-good" : "border-s-link bg-s-card"}`}>{t.of(choice.then)}</p>}
       {s.see && <p data-see className="mt-4 flex items-start gap-2.5 rounded-xl border border-s-link bg-s-card px-3.5 py-2.5"><CircleCheck size={22} aria-hidden="true" className="mt-1 shrink-0 text-s-good-text" /><span className="min-w-0">{t.of(s.see)}</span></p>}
     </div>}
   </div>{ok && !busy && !finished && d.type !== "choose" && <div className={FOOT}>{NEXT}</div>}</>;

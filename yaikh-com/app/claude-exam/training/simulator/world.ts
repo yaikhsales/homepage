@@ -17,10 +17,13 @@ export function runCell(w: World, cell: number, { needs, shows }: Book): World {
 export const putFile = (w: World, name: string, text: string): World => ({ ...w, files: w.files.some((f) => f.name === name) ? w.files.map((f) => (f.name === name ? { name, text } : f)) : [...w.files, { name, text }] });
 export const putCode = (w: World, cell: number, code: string): World => ({ ...w, code: { ...w.code, [cell]: code } });
 
+/** Is this line new? The quotes around a long text move down with its last line, so they do not count. */
+export const isNew = (old: string, line: string) => { const bare = (x: string) => x.replace(/"""/g, ""); return !old.split("\n").map(bare).includes(bare(line)); };
+
 /** An app to repair: all cells run together, and the last one shows everything. `repair` = one try of the student. */
-export function repaired(w: World, show: number, text: string, repair?: Repair): World {
+export function repaired(w: World, show: number, text: Show["text"], repair?: Repair): World {
   const code = { ...w.code }; for (const e of repair?.edits || []) code[e.cell] = code[e.cell].replace(e.from, e.to);
-  const outs: World["outs"] = {}; for (let c = 1; c <= show; c++) outs[c] = { n: repair?.edits.some((e) => e.cell === c) ? show + 1 : c, key: "", code: code[c], text: c === show ? text : "", error: c === show && /^\w+Error:/.test(text), asks: true };
+  const outs: World["outs"] = {}; for (let c = 1; c <= show; c++) outs[c] = { n: repair?.edits.some((e) => e.cell === c) ? show + 1 : c, key: "", code: code[c], text: c === show ? text : "", error: c === show && typeof text === "string" && /^\w+Error:/.test(text), asks: true };
   return { ...w, code, outs };
 }
 /** What stands ready when a step begins. */

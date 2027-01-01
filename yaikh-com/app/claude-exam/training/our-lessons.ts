@@ -2054,6 +2054,52 @@ for block in reply.content:
       hint: ["Not yet. Where can Claude read the price? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើ Claude អាចអានតម្លៃនៅកន្លែងណា? សូមព្យាយាមម្តងទៀត។"],
     }],
   },
+  "287733": {
+    about: ["Customers write to Rithy's chat, and Claude answers wrong things. You choose the rule that helps, and see the answer change. You do not write or copy any code.", "អតិថិជនផ្ញើសារទៅ chat របស់រិទ្ធី ហើយ Claude ឆ្លើយខុស។ អ្នកជ្រើសរើសច្បាប់ដែលជួយ ហើយមើលការផ្លាស់ប្តូរនៃចម្លើយ។ អ្នកមិនចាំបាច់សរសេរ ឬចម្លងកូដទេ។"],
+    parts: [], // on the simulator
+    remember: [
+      ["A system prompt holds the rules for every answer: who Claude is, what it knows, what it may do, and how it speaks.", "System prompt ផ្ទុកច្បាប់សម្រាប់គ្រប់ចម្លើយ៖ Claude ជានរណា វាដឹងអ្វី វាអាចធ្វើអ្វីបាន និងវានិយាយបែបណា។"],
+      ["Write clear rules. \"Be good\" is not a rule.", "សូមសរសេរច្បាប់ច្បាស់លាស់។ «ធ្វើឱ្យល្អ» មិនមែនជាច្បាប់ទេ។"],
+      ["A rule that must never fail, for example about money, is also checked in code.", "ច្បាប់ដែលមិនអាចខុសបាន ឧទាហរណ៍អំពីប្រាក់ ត្រូវពិនិត្យក្នុងកូដផងដែរ។"],
+    ],
+    quiz: [{
+      q: ["A rule must be true for every customer. Where do you write it?", "ច្បាប់មួយត្រូវអនុវត្តសម្រាប់អតិថិជនគ្រប់គ្នា។ តើអ្នកសរសេរវានៅឯណា?"],
+      a: [
+        ["In the system prompt", "ក្នុង system prompt"],
+        ["In the message of each customer", "ក្នុងសាររបស់អតិថិជនម្នាក់ៗ"],
+        ["In the name of the API key", "ក្នុងឈ្មោះ API key"],
+      ],
+      right: 0,
+      hint: ["Not yet. Write once, use for every answer. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សរសេរម្តង ប្រើសម្រាប់គ្រប់ចម្លើយ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Which rule is the best one?", "តើច្បាប់មួយណាល្អបំផុត?"],
+      a: [
+        ["Be careful with complaints", "ប្រុងប្រយ័ត្នចំពោះពាក្យបណ្តឹង"],
+        ["Do your best", "ធ្វើឱ្យអស់ពីសមត្ថភាព"],
+        ["If a customer complains about damage, say sorry and call Rithy", "បើអតិថិជនតវ៉ាអំពីការខូចខាត សូមសុំទោស ហើយហៅរិទ្ធី"],
+      ],
+      right: 2,
+      hint: ["Not yet. A good rule says when, and what to do. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ច្បាប់ល្អប្រាប់ថានៅពេលណា និងត្រូវធ្វើអ្វី។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["The system prompt says: no refunds over 20 dollars. One time Claude promised 50. What is the best repair?", "System prompt ប្រាប់ថា៖ មិនសងប្រាក់លើសពី ២០ ដុល្លារ។ មានម្តងនោះ Claude បានសន្យា ៥០។ តើការជួសជុលមួយណាល្អបំផុត?"],
+      a: [
+        ["Write the rule again in big letters", "សរសេរច្បាប់ម្តងទៀតជាអក្សរធំ"],
+        ["Let the app check the amount in code before any refund", "ឱ្យកម្មវិធីពិនិត្យទឹកប្រាក់ក្នុងកូដ មុនពេលសងប្រាក់"],
+        ["Use a longer system prompt", "ប្រើ system prompt វែងជាង"],
+      ],
+      right: 1,
+      hint: ["Not yet. A system prompt is not a lock. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ System prompt មិនមែនជាសោសុវត្ថិភាពទេ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Claude helps with homework in your shop chat. What is missing in the system prompt?", "Claude ជួយធ្វើកិច្ចការសាលាក្នុង chat របស់ហាងអ្នក។ តើ system prompt ខ្វះអ្វី?"],
+      a: [
+        ["A longer greeting", "ពាក្យស្វាគមន៍វែងជាង"],
+        ["The telephone number of the school", "លេខទូរសព្ទរបស់សាលា"],
+        ["What Claude may talk about, and what it does with other questions", "អ្វីដែល Claude អាចនិយាយបាន និងអ្វីដែលវាត្រូវធ្វើចំពោះសំណួរផ្សេង"],
+      ],
+      right: 2,
+      hint: ["Not yet. Nobody told it where its work ends. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ គ្មាននរណាប្រាប់វាថាការងាររបស់វាចប់ត្រឹមណាទេ។ សូមព្យាយាមម្តងទៀត។"],
+    }],
+  },
 };
 
 /** The questions by lesson number, and the keys that record a right answer. */
