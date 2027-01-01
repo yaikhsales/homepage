@@ -9,6 +9,8 @@ export type Item = { /** Its place in the address, after "#". */ id: string; key
 export type Topic = { title: Pair; course?: string; items: Item[] };
 export type StudyDay = { title?: Pair; date?: string; n?: number; week?: number; topics: Topic[]; class?: Pair };
 
+/** The certificate of a course is often taken for the exam. */
+const CERTIFICATE: Pair = ["This certificate is for the course. It is not the Architect exam.", "វិញ្ញាបនបត្រនេះសម្រាប់វគ្គសិក្សា។ វាមិនមែនជាការប្រឡង Architect ទេ។"];
 const both = (name: string): Pair => [name, KM_NAMES[name] || name];
 const OWN_LESSONS: Pair = ["Texlink lessons", "មេរៀនរបស់ Texlink"], OWN_WORK: Pair = ["Your own work", "ការងារផ្ទាល់ខ្លួនរបស់អ្នក"];
 
@@ -18,7 +20,7 @@ function topics(parts: Part[], day: number, ours: string[]): Topic[] {
     const at: [number, number] = [day, out.length], p = l.practice && ours.includes(l.practice.slug) ? l.practice : undefined;
     if (p) return { id: l.id, key: l.key, kind: "practice", slug: p.slug, name: both(p.name), under: both(l.name), href: l.href, at };
     if (l.own) return { id: l.id, key: l.key, kind: "practice", slug: l.id, name: both(l.name), at };
-    return { id: l.id, key: l.key, kind: ours.includes(l.id) ? "lesson" : "portal", slug: l.id, name: both(l.name), href: l.href, at };
+    return { id: l.id, key: l.key, kind: ours.includes(l.id) ? "lesson" : "portal", slug: l.id, name: both(l.name), href: l.href, about: l.name === "Certificate of completion" ? CERTIFICATE : undefined, at };
   };
   const step = (s: Step): Item => {
     const slug = s.href?.match(/^\/claude-exam\/training\/([\w-]+)$/)?.[1];

@@ -12,7 +12,9 @@ export type Quiz = { q: Pair; a: Pair[]; right: number; hint: Pair };
 /** `note` is Texlink speaking to the student: words that are not in Anthropic's lesson. `video` is our own short
  * video after the reading, the address of the English and of the Khmer file. `quiz` comes last: see quiz.tsx.
  * The order on the page is reading, video, questions, next lesson (Gamini, 2026-12-31). */
-export type OurLesson = Lesson & { about: Pair; note?: Pair[]; video?: Pair; quiz?: Quiz[] };
+/** The questions at the end of the course: `count` of them, mixed from the lessons in `from`, at least one of each. */
+export type FinalQuiz = { title: Pair; text: Pair; count: number; from: string[] };
+export type OurLesson = Lesson & { about: Pair; note?: Pair[]; video?: Pair; quiz?: Quiz[]; finalQuiz?: FinalQuiz };
 
 /** Gamini's own message to every student, above the plan. */
 export const WELCOME: { title: Pair; text: Pair[] } = {
@@ -1140,6 +1142,67 @@ export const OUR_LESSONS: Record<string, OurLesson> = {
       right: 1,
       hint: ["Not yet. Words are not a proof. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ពាក្យសម្តីមិនមែនជាភស្តុតាងទេ។ សូមព្យាយាមម្តងទៀត។"],
     }],
+  },
+  "291908": {
+    about: ["You have finished all four skills. Here you see them together one more time.", "អ្នកបានរៀនចប់ជំនាញទាំងបួនហើយ។ នៅទីនេះ អ្នកនឹងឃើញជំនាញទាំងនោះរួមគ្នាម្តងទៀត។"],
+    parts: [
+      {
+        title: ["The 4 Ds in Rithy's car wash", "4 Ds ក្នុងសេវាលាងរថយន្តរបស់រិទ្ធី"],
+        text: [
+          ["You built one app and used every skill.", "អ្នកបានបង្កើតកម្មវិធីមួយ ហើយបានប្រើជំនាញទាំងអស់។"],
+        ],
+        list: [
+          ["Delegation: you decided what AI does and what the team does. AI offers free times. Sophal keeps the keys.", "Delegation៖ អ្នកបានសម្រេចថា AI ធ្វើអ្វី ហើយក្រុមការងារធ្វើអ្វី។ AI បង្ហាញម៉ោងទំនេរ។ សុផលជាអ្នករក្សាសោ។"],
+          ["Description: you told AI clearly what you need. One time can be booked only once.", "Description៖ អ្នកបានប្រាប់ AI ឱ្យច្បាស់ពីអ្វីដែលអ្នកត្រូវការ។ ម៉ោងនីមួយៗអាចកក់បានតែម្តងប៉ុណ្ណោះ។"],
+          ["Discernment: you checked the work of AI and found the mistakes.", "Discernment៖ អ្នកបានពិនិត្យការងាររបស់ AI ហើយរកឃើញកំហុស។"],
+          ["Diligence: you protected private data, you were honest, and you took responsibility.", "Diligence៖ អ្នកបានការពារព័ត៌មានផ្ទាល់ខ្លួន ស្មោះត្រង់ និងទទួលខុសត្រូវ។"],
+        ],
+      },
+      {
+        title: ["Three ways to work with AI", "របៀបធ្វើការជាមួយ AI ចំនួនបី"],
+        text: [
+          ["You know these three from the start of the course. All of them are in the car wash.", "អ្នកស្គាល់របៀបទាំងបីនេះតាំងពីដើមវគ្គសិក្សា។ របៀបទាំងអស់មានក្នុងសេវាលាងរថយន្ត។"],
+        ],
+        list: [
+          ["Automation: AI writes the message \"Your car is ready\".", "Automation៖ AI សរសេរសារ «រថយន្តរបស់អ្នករួចរាល់ហើយ»។"],
+          ["Augmentation: Vanna and AI plan the night together when Piseth is sick.", "Augmentation៖ វណ្ណា និង AI រៀបចំផែនការសម្រាប់ការងារពេលយប់ជាមួយគ្នា ពេលពិសិដ្ឋឈឺ។"],
+          ["Agency: AI offers free times all night by itself and follows the rules of the team.", "Agency៖ AI ផ្តល់ម៉ោងទំនេរពេញមួយយប់ដោយខ្លួនឯង ហើយធ្វើតាមច្បាប់របស់ក្រុមការងារ។"],
+        ],
+      },
+      {
+        title: ["AI is not magic", "AI មិនមែនជាវេទមន្តទេ"],
+        text: [
+          ["AI is only as useful and as safe as we make it.", "AI មានប្រយោជន៍ និងមានសុវត្ថិភាព អាស្រ័យលើរបៀបដែលយើងប្រើវា។"],
+          ["Nobody books on Mondays. A new AI does not solve this. Rithy must first ask the car owners why.", "គ្មាននរណាកក់នៅថ្ងៃចន្ទទេ។ AI ថ្មីមិនដោះស្រាយបញ្ហានេះទេ។ ដំបូង រិទ្ធីត្រូវសួរម្ចាស់រថយន្តថាហេតុអ្វី។"],
+          ["The better you know your own work, the more AI can help you.", "អ្នកកាន់តែស្គាល់ការងាររបស់ខ្លួនច្បាស់ AI កាន់តែអាចជួយអ្នកបានច្រើន។"],
+          ["You do not need to be perfect. Practice a little every day.", "អ្នកមិនចាំបាច់ល្អឥតខ្ចោះទេ។ សូមអនុវត្តបន្តិចម្តងៗរាល់ថ្ងៃ។"],
+        ],
+      },
+      {
+        title: ["AI changes, these skills stay", "AI ផ្លាស់ប្តូរ ប៉ុន្តែជំនាញទាំងនេះនៅដដែល"],
+        text: [
+          ["New AI tools come every month. Use the same four questions with each of them.", "មានឧបករណ៍ AI ថ្មីៗចេញមករៀងរាល់ខែ។ សូមប្រើសំណួរទាំងបួនដដែលជាមួយឧបករណ៍នីមួយៗ។"],
+        ],
+        list: [
+          ["What does AI do, and what do I do?", "តើ AI ធ្វើអ្វី ហើយខ្ញុំធ្វើអ្វី?"],
+          ["Did I explain it clearly?", "តើខ្ញុំបានពន្យល់ច្បាស់ទេ?"],
+          ["Is the work good and right?", "តើការងារនេះល្អ និងត្រឹមត្រូវទេ?"],
+          ["Can I be responsible for it?", "តើខ្ញុំអាចទទួលខុសត្រូវចំពោះវាបានទេ?"],
+        ],
+      },
+      {
+        title: ["What comes next?", "តើត្រូវធ្វើអ្វីបន្ទាប់?"],
+        text: [
+          ["Get your certificate for this course on the Claude partner portal. Then start the next course.", "សូមទទួលវិញ្ញាបនបត្រសម្រាប់វគ្គសិក្សានេះនៅលើ Claude partner portal។ បន្ទាប់មក ចាប់ផ្តើមវគ្គសិក្សាបន្ទាប់។"],
+          ["This certificate is for the course. It is not the Architect exam.", "វិញ្ញាបនបត្រនេះសម្រាប់វគ្គសិក្សា។ វាមិនមែនជាការប្រឡង Architect ទេ។"],
+        ],
+      },
+    ],
+    remember: [
+      ["AI helps you. You think, you check and you decide.", "AI ជួយអ្នក។ អ្នកជាអ្នកគិត ពិនិត្យ និងសម្រេចចិត្ត។"],
+    ],
+    exercise: ["Explain the 4 Ds to a friend or to your family with one example from your own life. Can they understand it?", "សូមពន្យល់ 4 Ds ដល់មិត្តភក្តិ ឬគ្រួសាររបស់អ្នក ដោយប្រើឧទាហរណ៍មួយពីជីវិតរបស់អ្នក។ តើពួកគេអាចយល់បានទេ?"],
+    finalQuiz: { title: ["Final questions", "សំណួរចុងក្រោយ"], text: ["Twelve questions from the whole course. You can try as often as you like.", "មានសំណួរចំនួនដប់ពីរពីវគ្គសិក្សាទាំងមូល។ អ្នកអាចសាកល្បងឆ្លើយប៉ុន្មានដងក៏បាន។"], count: 12, from: ["291863","291870","291876","291879","291880","291883","291891","291895","291898","291904"] },
   },
 };
 

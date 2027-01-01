@@ -6,6 +6,7 @@ import type { StudyLang } from "@/lib/exam-plan";
 import type { LessonView } from "../lesson-view";
 import QuizDialog from "../quiz";
 import { LINK, PRIMARY, Shell, Stage, useStudyLang, useTicks } from "../shared";
+import FinalQuestions from "./final-questions";
 import FourD from "./four-d";
 import CheckCases from "./check-cases";
 import PromptCases from "./prompt-cases";
@@ -65,6 +66,7 @@ export default function LessonClient({ view, no, start, lang }: { view: LessonVi
         ))}
         {view.cases && <PromptCases t={t} lesson={view.cases} no={no} all={ticks.includes(view.tick)} onDone={() => setRest(true)} />}
         {view.checks && <CheckCases t={t} lesson={view.checks} no={no} all={ticks.includes(view.tick)} onDone={() => setRest(true)} />}
+        {view.final && <FinalQuestions t={t} final={view.final} />}
         {rest && remember && <section className="rounded-2xl bg-s-warm p-6"><h2 className={h2}>{t.w("remember")}</h2><ul className="mt-3 list-disc space-y-3 pl-5">{remember.map((r) => <li key={r[0]}>{t.of(r)}</li>)}</ul></section>}
         {rest && exercise && <section className="mt-5 rounded-2xl border border-s-line p-6"><h2 className={h2}>{t.w("try")}</h2><p className="mt-2">{t.of(exercise)}</p></section>}
         {view.video && <video key={t.lang} controls playsInline preload="metadata" src={t.of(view.video)} className="mt-6 w-full rounded-2xl bg-s-ink" />}
