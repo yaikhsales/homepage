@@ -8,12 +8,18 @@
 import { OURS, PROJECTS, type MockSet, type Pair } from "./exam-training";
 
 export const PORTAL = "https://anthropic-partners.skilljar.com/";
+/** `part` = how we call it in "My studies" (Gamini, 2027-01-01: the parts follow Anthropic's list of courses for the exam). */
 export const PLAN_COURSES = {
-  f: { name: "AI Fluency: Framework & Foundations", slug: "ai-fluency-framework-foundations" },
-  o: { name: "Claude 101", slug: "claude-101" },
-  a: { name: "Building with the Claude API", slug: "claude-with-the-anthropic-api" },
-  c: { name: "Claude Code in Action", slug: "claude-code-in-action" },
+  f: { name: "AI Fluency: Framework & Foundations", slug: "ai-fluency-framework-foundations", part: ["Part 1", "ផ្នែកទី ១"] },
+  o: { name: "Claude 101", slug: "claude-101", part: ["Extra", "បន្ថែម"] },
+  a: { name: "Building with the Claude API", slug: "claude-with-the-anthropic-api", part: ["Part 2", "ផ្នែកទី ២"] },
+  c: { name: "Claude Code in Action", slug: "claude-code-in-action", part: ["Part 3", "ផ្នែកទី ៣"] },
 } as const;
+/** The other courses on Anthropic's list for the exam. Google and Amazon come last (Gamini, 2027-01-01). Only links: no ticks, and not in the progress. */
+export const LATER: { name: string; slug: string; extra?: true }[] = [
+  { name: "Introduction to Model Context Protocol", slug: "introduction-to-model-context-protocol", extra: true },
+  { name: "Claude on Google Cloud", slug: "claude-with-google-vertex" }, { name: "Claude with Amazon Bedrock", slug: "claude-in-amazon-bedrock" },
+];
 export type CourseKey = keyof typeof PLAN_COURSES;
 /** `own` = made by us, not a lesson of Anthropic's course. */
 export type LessonItem = { id: string; name: string; key: string; href: string; own?: boolean; /** Our practice that is this lesson. */ practice?: { slug: string; name: string } };
