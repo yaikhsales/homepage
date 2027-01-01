@@ -1,0 +1,84 @@
+/* All colours of the study pages: lessons, practices, "My studies" and mock exams. Change a colour here and it changes everywhere.
+ * Soft on purpose: students look at these pages for hours (Gamini, 2027-01-01). Every text has at least 4.5 to 1 on its background.
+ * In the pages the names are bg-s-page, text-s-quiet, border-s-line and so on (tailwind.config.ts). */
+:root {
+  --s-page: #F6F3EC;
+  --s-card: #FCFAF5;
+  --s-head: #DCE6E8;
+  --s-line: #DDD8CC;
+  --s-field: #85867F; /* edge of a box to write in or to tick */
+
+  --s-text: #2B3340;
+  --s-quiet: #56606D;
+  --s-link: #2C5F7C;
+
+  --s-main: #A3533A; /* the button to press next */
+  --s-main-over: #8C4531;
+  --s-on-main: #FFFFFF;
+  --s-edge: #BC6C4C; /* frame around the place with work to do */
+  --s-area: #EBCDB9; /* welcome, online class */
+  --s-warm: #F5E8DD; /* the quiet orange behind a question or "now" */
+
+  --s-soft: #EAEFEC; /* quiet blue-green box */
+  --s-ink: #3B4858; /* dark box: a prompt, a chosen tab */
+  --s-on-ink: #F8F6F1;
+  --s-night: #27364A;
+
+  --s-tick: #4A7A5E;
+  --s-on-tick: #FFFFFF;
+  --s-good: #E4ECE1;
+  --s-good-text: #37614A;
+  --s-bad: #F4E1DC;
+  --s-bad-text: #96383A;
+  --s-slow: #F3EACF;
+  --s-slow-edge: #94701F;
+  --s-off: #DBD7CC; /* a button that waits */
+  --s-off-text: #525963;
+}
+
+html[data-study="evening"] {
+  --s-page: #1F252B;
+  --s-card: #282F36;
+  --s-head: #2B3B45;
+  --s-line: #3A444D;
+  --s-field: #7C8892;
+
+  --s-text: #D6D9DA;
+  --s-quiet: #A3ACB3;
+  --s-link: #93BBD0;
+
+  --s-main: #D99A7C;
+  --s-main-over: #E3AF95;
+  --s-on-main: #1F252B;
+  --s-edge: #C98B6E;
+  --s-area: #5A4337;
+  --s-warm: #39312D;
+
+  --s-soft: #2A343B;
+  --s-ink: #465562;
+  --s-on-ink: #EEF0F0;
+  --s-night: #151C24;
+
+  --s-tick: #86B598;
+  --s-on-tick: #1F252B;
+  --s-good: #2A3832;
+  --s-good-text: #A3CBB2;
+  --s-bad: #44312F;
+  --s-bad-text: #E8B0A9;
+  --s-slow: #403927;
+  --s-slow-edge: #C9AB68;
+  --s-off: #3A444D;
+  --s-off-text: #A9B2B8;
+}
+
+/* Only inside the study pages (class "study"): boxes to write in, scroll bars, and the page behind them. */
+html:has(.study) body { background: var(--s-page); }
+html[data-study="evening"] .study { color-scheme: dark; }
+.study :where(textarea, input, select) { background-color: var(--s-card); color: var(--s-text); }
+
+/* The stage of "My studies". A wide box of a lesson takes the room that the stage has. */
+.stage { container-type: inline-size; }
+.stage-wide { margin-inline: calc(-1 * clamp(0px, (100cqw - 660px) / 2 - 28px, 150px)); }
+@keyframes stage { from { opacity: 0; transform: translateY(10px); } }
+@keyframes slide { from { opacity: 0; transform: translateX(-24px); } }
+html[data-stage="practice"] [data-site-chat] { display: none; }

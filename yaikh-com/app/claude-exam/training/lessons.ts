@@ -2,7 +2,9 @@
  * Our words and examples; every rule comes from the guide's task statements named above each lesson. [English, Khmer]. */
 import type { Pair } from "@/lib/exam-training";
 
-export type Lesson = { parts: { title?: Pair; text: Pair[]; list?: Pair[]; code?: string }[]; remember?: Pair[]; exercise?: Pair };
+/** `words` = the box of new words at the start: each line of the list is "word: what it means"; `after` stands under the list.
+ *  `story` = the business that a topic plans from its first page to its practice. */
+export type Lesson = { parts: { words?: true; story?: true; title?: Pair; text: Pair[]; list?: Pair[]; after?: Pair[]; code?: string }[]; remember?: Pair[]; exercise?: Pair };
 
 export const LESSONS: Record<string, Lesson> = {
   /* Task statements 1.1 to 1.7 */

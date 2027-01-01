@@ -13,6 +13,37 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        /* The study pages: app/claude-exam/study-colours.css */
+        s: {
+          "page": "var(--s-page)",
+          "card": "var(--s-card)",
+          "head": "var(--s-head)",
+          "line": "var(--s-line)",
+          "field": "var(--s-field)",
+          "text": "var(--s-text)",
+          "quiet": "var(--s-quiet)",
+          "link": "var(--s-link)",
+          "main": "var(--s-main)",
+          "main-over": "var(--s-main-over)",
+          "on-main": "var(--s-on-main)",
+          "edge": "var(--s-edge)",
+          "area": "var(--s-area)",
+          "warm": "var(--s-warm)",
+          "soft": "var(--s-soft)",
+          "ink": "var(--s-ink)",
+          "on-ink": "var(--s-on-ink)",
+          "night": "var(--s-night)",
+          "tick": "var(--s-tick)",
+          "on-tick": "var(--s-on-tick)",
+          "good": "var(--s-good)",
+          "good-text": "var(--s-good-text)",
+          "bad": "var(--s-bad)",
+          "bad-text": "var(--s-bad-text)",
+          "slow": "var(--s-slow)",
+          "slow-edge": "var(--s-slow-edge)",
+          "off": "var(--s-off)",
+          "off-text": "var(--s-off-text)",
+        },
         "yai-blue": {
           DEFAULT: "#1E4DAA",
           dark:    "#0F2D6B",

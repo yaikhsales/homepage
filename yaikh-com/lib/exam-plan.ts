@@ -16,7 +16,7 @@ export const PLAN_COURSES = {
 } as const;
 export type CourseKey = keyof typeof PLAN_COURSES;
 /** `own` = made by us, not a lesson of Anthropic's course. */
-export type LessonItem = { id: string; name: string; key: string; href: string; own?: boolean };
+export type LessonItem = { id: string; name: string; key: string; href: string; own?: boolean; /** Our practice that is this lesson. */ practice?: { slug: string; name: string } };
 export type Block = { course: CourseKey; section: string; lessons: LessonItem[] };
 /** Something of our own to do. With `mock` the finished mock exam ticks it, not the student. */
 export type Step = { key: string; text: Pair; about?: Pair; href?: string; mock?: MockSet };
@@ -31,6 +31,16 @@ const B = (course: CourseKey, section: string, list: string): Block => ({
     return { id, name: x.slice(0, at), key: `l${id}`, href: `${PORTAL}${PLAN_COURSES[course].slug}/${id}` };
   }),
 });
+/** Our practices, at the place where students need them. */
+const practice = (...list: [slug: string, key: string, name: string][]): Block => ({ course: "f", section: "Practice", lessons: list.map(([slug, key, name]) => ({ id: slug, name, key, href: `/claude-exam/training/${slug}`, own: true })) });
+const PRACTICE = practice(["coffee-shop", "l-coffee", "Practice: an app for a coffee shop"]),
+  PRACTICE_2 = practice(["ai-check", "l-aicheck", "Warm-up: Is the AI right?"], ["complaints", "l-complaints", "Practice 2: Customers complain!"]);
+/** Anthropic's lesson "Project planning and Delegation" asks for a project, its goal, its jobs and who does them. That is our practice 3, so both are one entry (Gamini, 2026-12-31). */
+const DELEGATION = B("f", "Delegation", "A closer look at Delegation=291883|Project planning and Delegation=291886");
+/** The same for the exercise about the loop: our practice 4 is the lesson. */
+const LOOP = B("f", "The Description-Discernment loop", "The Description-Discernment loop=291901");
+LOOP.lessons[0].practice = { slug: "build-app", name: "Practice 4: Build the night car wash app" };
+DELEGATION.lessons[1].practice = { slug: "car-wash", name: "Practice 3: The night car wash" };
 const ours = (key: string): Step => { const l = OURS.find((x) => x.key === key)!; return { key, text: l.title, about: l.topic, href: `/claude-exam/training/${l.slug}` }; };
 const OWN_LESSONS = OURS.map((l) => ours(l.key));
 const project = (key: string): Step => {
@@ -84,12 +94,14 @@ export const WEEKS: Day[][] = [
   [
     [B("f", "Introduction to AI Fluency", "Introduction to AI Fluency=291863"),
     B("f", "The AI Fluency Framework", "Why do we need AI Fluency?=291870|The 4D Framework=291876"),
-    B("f", "Deep Dive 1: What is Generative AI?", "Generative AI fundamentals=291879|Capabilities & limitations=291880")],
-    [B("f", "Delegation", "A closer look at Delegation=291883|Project planning and Delegation=291886"),
+    PRACTICE,
+    B("f", "Deep Dive 1: What is Generative AI?", "Generative AI fundamentals=291879|Capabilities & limitations=291880"),
+    PRACTICE_2],
+    [DELEGATION,
     B("f", "Description", "A closer look at Description=291891"),
     B("f", "Deep Dive 2: Effective prompting techniques", "Effective prompting techniques=291895")],
     [B("f", "Discernment", "A closer look at Discernment=291898"),
-    B("f", "The Description-Discernment loop", "The Description-Discernment loop=291901"),
+    LOOP,
     B("f", "Diligence", "A closer look at Diligence=291904"),
     B("f", "Conclusion & certificate", "Conclusion=291908|Certificate of completion=309598|Additional activities=314863")],
     [B("o", "Meet Claude", "What is Claude?=383389|Your first conversation with Claude=383390|Getting better results=383392|How you'll work with Claude on your desktop=440908"),

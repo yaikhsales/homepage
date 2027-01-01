@@ -1,0 +1,42 @@
+/* The study plan as the three towers show it: days → topics → lessons. Names are Anthropic's own (lib/exam-plan.ts). */
+import { BEFORE, CLASSES, datedPlan, isBlock, PLAN_COURSES, WEEKS, type Block, type LessonItem, type Part, type Step, type Study } from "@/lib/exam-plan";
+import { KM_NAMES } from "@/lib/exam-plan-km";
+import type { MockSet, Pair } from "@/lib/exam-training";
+
+/** lesson = ours, opens on the stage; practice = ours with towers of its own; portal = opens at Anthropic; step = something to do; mock = a mock exam. */
+export type Kind = "lesson" | "practice" | "portal" | "step" | "mock";
+export type Item = { /** Its place in the address, after "#". */ id: string; key: string; kind: Kind; name: Pair; /** Our practice is this lesson of Anthropic. */ under?: Pair; slug?: string; href?: string; about?: Pair; mock?: MockSet; at: [day: number, topic: number] };
+export type Topic = { title: Pair; course?: string; items: Item[] };
+export type StudyDay = { title?: Pair; date?: string; n?: number; week?: number; topics: Topic[]; class?: Pair };
+
+const both = (name: string): Pair => [name, KM_NAMES[name] || name];
+const OWN_LESSONS: Pair = ["Texlink lessons", "មេរៀនរបស់ Texlink"], OWN_WORK: Pair = ["Your own work", "ការងារផ្ទាល់ខ្លួនរបស់អ្នក"];
+
+function topics(parts: Part[], day: number, ours: string[]): Topic[] {
+  const out: Topic[] = [];
+  const lesson = (l: LessonItem): Item => {
+    const at: [number, number] = [day, out.length], p = l.practice && ours.includes(l.practice.slug) ? l.practice : undefined;
+    if (p) return { id: l.id, key: l.key, kind: "practice", slug: p.slug, name: both(p.name), under: both(l.name), href: l.href, at };
+    if (l.own) return { id: l.id, key: l.key, kind: "practice", slug: l.id, name: both(l.name), at };
+    return { id: l.id, key: l.key, kind: ours.includes(l.id) ? "lesson" : "portal", slug: l.id, name: both(l.name), href: l.href, at };
+  };
+  const step = (s: Step): Item => {
+    const slug = s.href?.match(/^\/claude-exam\/training\/([\w-]+)$/)?.[1];
+    return { id: slug || s.key, key: s.key, kind: slug ? "lesson" : s.mock ? "mock" : "step", slug, name: s.text, about: s.about, href: s.href, mock: s.mock, at: [day, out.length] };
+  };
+  parts.filter(isBlock).forEach((b: Block) => out.push({ title: both(b.section), course: PLAN_COURSES[b.course].name, items: b.lessons.map(lesson) }));
+  const own = parts.filter((p): p is Step => !isBlock(p)), made = own.filter((s) => s.href?.includes("/training/")), rest = own.filter((s) => !made.includes(s));
+  if (made.length) out.push({ title: OWN_LESSONS, items: made.map(step) });
+  if (rest.length) out.push({ title: OWN_WORK, items: rest.map(step) });
+  return out;
+}
+
+export function studyDays(study: Study | undefined, ours: string[]): StudyDay[] {
+  const short = study?.plan === "short", before: [Pair, Block[]][] = short ? [[both(PLAN_COURSES.f.name), BEFORE.f], [both(PLAN_COURSES.a.name), BEFORE.a]] : [];
+  const days: { date: string; day: Part[] }[] = study ? datedPlan(study) : WEEKS.flat().map((day) => ({ date: "", day }));
+  return [
+    ...before.map(([title, parts], i) => ({ title, topics: topics(parts, i, ours) })),
+    ...days.map(({ date, day }, i): StudyDay => ({ n: i + 1, date: date || undefined, week: !short && i % 5 === 0 ? i / 5 + 1 : undefined, topics: topics(day, before.length + i, ours), class: !short && i % 5 === 4 ? CLASSES[(i - 4) / 5] : undefined })),
+  ];
+}
+export const itemsOf = (d: StudyDay) => d.topics.flatMap((x) => x.items);

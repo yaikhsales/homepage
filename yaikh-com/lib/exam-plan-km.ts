@@ -1,6 +1,13 @@
 /* Khmer for the names of Anthropic's sections and lessons in lib/exam-plan.ts. The page shows the Khmer name with the
  * English one under it, because the portal is in English. A name without a line here shows in English only. */
 export const KM_NAMES: Record<string, string> = {
+  /* Our own practice */
+  "Practice": "ការអនុវត្ត",
+  "Practice: an app for a coffee shop": "ការអនុវត្ត៖ កម្មវិធីសម្រាប់ហាងកាហ្វេ",
+  "Warm-up: Is the AI right?": "លំហាត់ត្រៀម៖ តើ AI ត្រឹមត្រូវទេ?",
+  "Practice 4: Build the night car wash app": "លំហាត់អនុវត្តទី ៤៖ បង្កើតកម្មវិធីលាងរថយន្តពេលយប់",
+  "Practice 3: The night car wash": "លំហាត់អនុវត្តទី ៣៖ សេវាលាងរថយន្តពេលយប់",
+  "Practice 2: Customers complain!": "លំហាត់អនុវត្តទី ២៖ អតិថិជនត្អូញត្អែរ!",
   /* Sections */
   "Introduction to AI Fluency": "សេចក្តីផ្តើមអំពី AI Fluency",
   "The AI Fluency Framework": "ក្របខ័ណ្ឌ AI Fluency",

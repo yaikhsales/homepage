@@ -313,6 +313,834 @@ export const OUR_LESSONS: Record<string, OurLesson> = {
       hint: ["Not yet. You are responsible for following the rules and for protecting client data and private data. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ អ្នកមានកាតព្វកិច្ចគោរពតាមបទប្បញ្ញត្តិ និងការពារទិន្នន័យរបស់អតិថិជនព្រមទាំងទិន្នន័យឯកជន។ សូមព្យាយាមម្តងទៀត។"],
     }],
   },
+  "291879": {
+    about: ["Generative AI makes new things, such as text, pictures and code. In this lesson you learn how it works.", "Generative AI បង្កើតអ្វីថ្មី ដូចជាអត្ថបទ រូបភាព និងកូដ។ ក្នុងមេរៀននេះ អ្នករៀនអំពីរបៀបដែលវាដំណើរការ។"],
+    parts: [{
+      words: true,
+      title: ["New words in this lesson", "ពាក្យថ្មីនៅក្នុងមេរៀននេះ"],
+      text: [
+        ["In this lesson you will meet six English words that may be new to you. People who work with AI use these words in English, so we keep them in English.", "នៅក្នុងមេរៀននេះ អ្នកនឹងជួបពាក្យអង់គ្លេសប្រាំមួយ ដែលអាចថ្មីសម្រាប់អ្នក។ អ្នកដែលធ្វើការជាមួយ AI ប្រើពាក្យទាំងនេះជាភាសាអង់គ្លេស ដូច្នេះយើងរក្សាវាទុកជាភាសាអង់គ្លេស។"],
+        ["These words explain how AI works inside. They help you work well with AI. You do not need to build them into your app.", "ពាក្យទាំងនេះពន្យល់អំពីរបៀបដែល AI ដំណើរការនៅខាងក្នុង។ វាជួយអ្នកឱ្យធ្វើការជាមួយ AI បានល្អ។ អ្នកមិនចាំបាច់បញ្ចូលវាទៅក្នុងកម្មវិធីរបស់អ្នកទេ។"],
+      ],
+      list: [
+        ["Generative AI: AI that makes new things, such as text, pictures and code.", "Generative AI៖ AI ដែលបង្កើតអ្វីថ្មី ដូចជាអត្ថបទ រូបភាព និងកូដ។"],
+        ["LLM (large language model): an AI that learned from a huge amount of text and can write text. Claude is one example.", "LLM (large language model)៖ AI ដែលបានរៀនពីអត្ថបទច្រើនមហាសាល ហើយអាចសរសេរអត្ថបទបាន។ Claude គឺជាឧទាហរណ៍មួយ។"],
+        ["Transformer: a design from 2017 that helps AI keep track of how words connect.", "Transformer៖ ការរចនាពីឆ្នាំ ២០១៧ ដែលជួយ AI ឱ្យតាមដានទំនាក់ទំនងរវាងពាក្យ។"],
+        ["Pre-training: the first step. The model reads a huge amount of text and learns to guess the next word.", "Pre-training៖ ជំហានទីមួយ។ ម៉ូដែលអានអត្ថបទច្រើនមហាសាល ហើយរៀនទាយពាក្យបន្ទាប់។"],
+        ["Fine-tuning: the second step. The model learns to follow instructions and give helpful answers.", "Fine-tuning៖ ជំហានទីពីរ។ ម៉ូដែលរៀនធ្វើតាមការណែនាំ និងផ្តល់ចម្លើយមានប្រយោជន៍។"],
+        ["Context window: all the text the AI can see at one time, like papers on a desk.", "Context window៖ អត្ថបទទាំងអស់ដែល AI អាចមើលឃើញក្នុងពេលតែមួយ ដូចជាក្រដាសនៅលើតុ។"],
+      ],
+      after: [
+        ["You do not need to remember them all now. Read them once, and come back here when you need them.", "អ្នកមិនចាំបាច់ចងចាំពាក្យទាំងអស់ឥឡូវនេះទេ។ សូមអានម្តង ហើយត្រឡប់មកទីនេះវិញ ពេលអ្នកត្រូវការ។"],
+      ],
+    }, {
+      title: ["Traditional AI and Generative AI", "Traditional AI និង Generative AI"],
+      text: [
+        ["Traditional AI sorts, checks or predicts. Generative AI makes something new.", "Traditional AI តម្រៀប ពិនិត្យ ឬទស្សន៍ទាយ។ Generative AI បង្កើតអ្វីថ្មី។"],
+      ],
+      list: [
+        ["A fixed rule: an auto-reply in WhatsApp sends the same text every time. This is not AI.", "ក្បួនកំណត់៖ សារឆ្លើយតបស្វ័យប្រវត្តិក្នុង WhatsApp ផ្ញើអត្ថបទដដែលរាល់ដង។ នេះមិនមែនជា AI ទេ។"],
+        ["Traditional AI: an email filter decides which email is spam.", "Traditional AI៖ តម្រងអ៊ីមែលកំណត់ថាអ៊ីមែលណាជា spam។"],
+        ["Generative AI: it writes a new email from your words.", "Generative AI៖ វាសរសេរអ៊ីមែលថ្មីតាមពាក្យរបស់អ្នក។"],
+      ],
+    }, {
+      text: [
+        ["Example: In a factory, Traditional AI can check a photo and say if a seam is good. Generative AI can write the defect report.", "ឧទាហរណ៍៖ នៅរោងចក្រ Traditional AI អាចពិនិត្យរូបថត ហើយប្រាប់ថាថ្នេរល្អឬទេ។ Generative AI អាចសរសេររបាយការណ៍កំហុស។"],
+      ],
+    }, {
+      title: ["Why did it become so good?", "ហេតុអ្វីបានជាវាមានសមត្ថភាពខ្លាំង?"],
+      text: [
+        ["Three things came together.", "កត្តាបីបានរួមបញ្ចូលគ្នា។"],
+      ],
+      list: [
+        ["A better design (algorithm): in 2017, researchers made the transformer. It keeps track of how words connect, even in a long text.", "ការរចនាល្អជាងមុន (algorithm)៖ នៅឆ្នាំ ២០១៧ អ្នកស្រាវជ្រាវបានបង្កើត transformer។ វាតាមដានទំនាក់ទំនងរវាងពាក្យ ទោះបីក្នុងអត្ថបទវែងក៏ដោយ។"],
+        ["A lot of data: websites, code and other text.", "ទិន្នន័យច្រើន៖ គេហទំព័រ កូដ និងអត្ថបទផ្សេងៗ។"],
+        ["Strong computing power: many fast chips working together.", "កម្លាំងគណនាខ្លាំង៖ បន្ទះឈីបលឿនៗជាច្រើនធ្វើការរួមគ្នា។"],
+      ],
+    }, {
+      text: [
+        ["Bigger models became better, and they gained new abilities.", "ម៉ូដែលកាន់តែធំ កាន់តែល្អ ហើយទទួលបានសមត្ថភាពថ្មីៗ។"],
+      ],
+    }, {
+      title: ["How does the model learn?", "តើម៉ូដែលរៀនដោយរបៀបណា?"],
+      text: [
+        ["A large language model (LLM), such as Claude, learns in two steps.", "Large language model (LLM) ដូចជា Claude រៀនជាពីរជំហាន។"],
+      ],
+      list: [
+        ["Pre-training: it reads a huge amount of text and learns to guess the next word.", "Pre-training៖ វាអានអត្ថបទច្រើនមហាសាល ហើយរៀនទាយពាក្យបន្ទាប់។"],
+        ["Fine-tuning: it learns to follow instructions, give helpful answers and avoid harm. People's feedback helps.", "Fine-tuning៖ វារៀនធ្វើតាមការណែនាំ ផ្តល់ចម្លើយមានប្រយោជន៍ និងចៀសវាងគ្រោះថ្នាក់។ មតិកែលម្អពីមនុស្សជួយវា។"],
+      ],
+    }, {
+      text: [
+        ["Example: A new sewing operator first practises for a long time. Then the supervisor says what is good and what is not good.", "ឧទាហរណ៍៖ ជាដំបូង កម្មករដេរថ្មីហាត់អនុវត្តអស់រយៈពេលយូរ។ បន្ទាប់មក ប្រធានក្រុមប្រាប់ថាអ្វីល្អ និងអ្វីមិនល្អ។"],
+        ["Another example: an image AI has learned \"cup\" and \"red\" from many pictures. So it can change a white cup into a red cup when you ask for it.", "ឧទាហរណ៍មួយទៀត៖ AI សម្រាប់បង្កើតរូបភាពបានរៀនស្គាល់ «ពែង» និង «ពណ៌ក្រហម» ពីរូបភាពជាច្រើន។ ដូច្នេះ វាអាចប្តូរពែងពណ៌សទៅជាពែងពណ៌ក្រហម ពេលអ្នកស្នើសុំ។"],
+      ],
+    }, {
+      title: ["What happens when you write a prompt?", "តើមានអ្វីកើតឡើងពេលអ្នកសរសេរ prompt?"],
+      text: [
+        ["The model reads your prompt and writes a new answer, one small piece at a time. It is not a database with ready answers.", "ម៉ូដែលអាន prompt របស់អ្នក ហើយសរសេរចម្លើយថ្មីម្តងបន្តិចៗ។ វាមិនមែនជា database ដែលមានចម្លើយស្រាប់ទេ។"],
+        ["So an answer can sound good and still be wrong. Always check it.", "ដូច្នេះ ចម្លើយអាចហាក់ដូចជាល្អ ប៉ុន្តែនៅតែខុស។ សូមពិនិត្យជានិច្ច។"],
+        ["You can show two or three examples in your prompt. The model follows them without new training.", "អ្នកអាចបង្ហាញឧទាហរណ៍ពីរ ឬបីក្នុង prompt របស់អ្នក។ ម៉ូដែលធ្វើតាមឧទាហរណ៍ទាំងនោះ ដោយមិនចាំបាច់ហ្វឹកហាត់ថ្មីទេ។"],
+      ],
+    }, {
+      title: ["The context window: the working memory", "Context window៖ ការចងចាំពេលធ្វើការ"],
+      text: [
+        ["The context window is like a desk. The model can only use the papers on the desk: your prompts, its answers and your files.", "Context window ដូចជាតុធ្វើការមួយ។ ម៉ូដែលអាចប្រើបានតែឯកសារដែលនៅលើតុ៖ prompt របស់អ្នក ចម្លើយរបស់វា និងឯកសាររបស់អ្នក។"],
+        ["The desk is big, but it has a limit. Give only what the job needs.", "តុនេះធំ ប៉ុន្តែមានកម្រិត។ សូមផ្តល់តែអ្វីដែលការងារត្រូវការ។"],
+        ["If something is missing, give it to the model, or use a tool such as web search.", "បើខ្វះអ្វីមួយ សូមផ្តល់វាឱ្យម៉ូដែល ឬប្រើឧបករណ៍ដូចជាការស្វែងរកលើអ៊ីនធឺណិត។"],
+      ],
+    }],
+    remember: [
+      ["Generative AI makes new things from the patterns it has learned.", "Generative AI បង្កើតអ្វីថ្មីពីលំនាំដែលវាបានរៀន។"],
+      ["Training is what the model learned before. The context window is what it can see now.", "ការហ្វឹកហាត់គឺជាអ្វីដែលម៉ូដែលបានរៀនពីមុន។ Context window គឺជាអ្វីដែលវាអាចមើលឃើញឥឡូវនេះ។"],
+      ["Your prompt guides one conversation. It does not train the model.", "Prompt របស់អ្នកដឹកនាំការសន្ទនាមួយ។ វាមិនហ្វឹកហាត់ម៉ូដែលទេ។"],
+    ],
+    exercise: ["Ask an AI chat to write a short message to a customer. Then give it two examples of your own style and ask again. What changed? Do not use real names.", "សុំឱ្យ AI chat សរសេរសារខ្លីមួយទៅអតិថិជន។ បន្ទាប់មក ផ្តល់ឧទាហរណ៍ពីរអំពីរបៀបសរសេររបស់អ្នក ហើយសុំម្តងទៀត។ តើមានអ្វីផ្លាស់ប្តូរ? កុំប្រើឈ្មោះពិត។"],
+    quiz: [{
+      q: ["Which one is Traditional AI?", "តើមួយណាជា Traditional AI?"],
+      a: [
+        ["Ask Gemini to create an image of you.", "សុំឱ្យ Gemini បង្កើតរូបភាពរបស់អ្នក។"],
+        ["Sort your emails: spam or not spam.", "តម្រៀបអ៊ីមែលរបស់អ្នក៖ ជា spam ឬមិនមែន។"],
+        ["Ask AI to write a reply to a customer's question.", "សុំឱ្យ AI សរសេរចម្លើយតបទៅសំណួររបស់អតិថិជន។"],
+      ],
+      right: 1,
+      hint: ["Not yet. Traditional AI sorts or checks. It does not make something new. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ Traditional AI តម្រៀប ឬពិនិត្យ។ វាមិនបង្កើតអ្វីថ្មីទេ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["What helped AI move from Traditional AI to Generative AI?", "តើអ្វីបានជួយ AI ឱ្យផ្លាស់ពី Traditional AI ទៅ Generative AI?"],
+      a: [
+        ["Buying a MacBook Pro", "ការទិញ MacBook Pro"],
+        ["Buying one NVIDIA graphics card", "ការទិញកាតក្រាហ្វិក NVIDIA មួយ"],
+        ["A new design called the transformer", "ការរចនាថ្មីមួយឈ្មោះ transformer"],
+      ],
+      right: 2,
+      hint: ["Not yet. Think about the new design from 2017. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមគិតអំពីការរចនាថ្មីពីឆ្នាំ ២០១៧។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Which three things made Generative AI possible?", "តើកត្តាបីណាដែលធ្វើឱ្យ Generative AI កើតមាន?"],
+      a: [
+        ["Algorithms, data and computing power", "Algorithm ទិន្នន័យ និងកម្លាំងគណនា"],
+        ["Delegation, Diligence and ethics", "Delegation, Diligence និងក្រមសីលធម៌"],
+        ["Data, computing power and government rules", "ទិន្នន័យ កម្លាំងគណនា និងបទប្បញ្ញត្តិរបស់រដ្ឋាភិបាល"],
+      ],
+      right: 0,
+      hint: ["Not yet. Think of the design, the text the model reads, and the computers. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមគិតអំពីការរចនា អត្ថបទដែលម៉ូដែលអាន និងកុំព្យូទ័រ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["An LLM learns from public data and from books that were made digital. Is this right or wrong?", "LLM រៀនពីទិន្នន័យសាធារណៈ និងសៀវភៅដែលបានបម្លែងជាទម្រង់ឌីជីថល។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [["Right", "ត្រឹមត្រូវ"], ["Wrong", "ខុស"]],
+      right: 0,
+      hint: ["Not yet. An LLM can learn from public data, and from books when they are in digital form. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ LLM អាចរៀនពីទិន្នន័យសាធារណៈ និងសៀវភៅ នៅពេលដែលវាមានជាទម្រង់ឌីជីថល។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["In pre-training, Claude reads a huge amount of text and learns to guess the next word. Is this right or wrong?", "ក្នុង pre-training Claude អានអត្ថបទច្រើនមហាសាល ហើយរៀនទាយពាក្យបន្ទាប់។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [["Right", "ត្រឹមត្រូវ"], ["Wrong", "ខុស"]],
+      right: 0,
+      hint: ["Not yet. Pre-training comes first: read and guess the next word. Following instructions comes later, in fine-tuning. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ Pre-training គឺជាជំហានដំបូង៖ អាន និងទាយពាក្យបន្ទាប់។ ការរៀនធ្វើតាមការណែនាំ គឺនៅជំហានបន្ទាប់ក្នុង fine-tuning។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["An LLM writes by probability: it chooses a word that is likely to come next. Is this right or wrong?", "LLM សរសេរដោយប្រើប្រូបាប៊ីលីតេ៖ វាជ្រើសរើសពាក្យដែលទំនងជាមកបន្ទាប់។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [["Right", "ត្រឹមត្រូវ"], ["Wrong", "ខុស"]],
+      right: 0,
+      hint: ["Not yet. The model learned from many texts which words usually come together. It uses this to choose the next word. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ម៉ូដែលបានរៀនពីអត្ថបទជាច្រើនថា ពាក្យណាខ្លះច្រើនតែនៅជាមួយគ្នា។ វាប្រើចំណេះដឹងនេះដើម្បីជ្រើសរើសពាក្យបន្ទាប់។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["In fine-tuning, the model learns to follow instructions, give helpful answers and avoid harmful content. Is this right or wrong?", "ក្នុង fine-tuning ម៉ូដែលរៀនធ្វើតាមការណែនាំ ផ្តល់ចម្លើយមានប្រយោជន៍ និងចៀសវាងខ្លឹមសារដែលបង្កគ្រោះថ្នាក់។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [["Right", "ត្រឹមត្រូវ"], ["Wrong", "ខុស"]],
+      right: 0,
+      hint: ["Not yet. Fine-tuning comes after pre-training. The model learns from examples and from people's feedback how to be a good helper. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ Fine-tuning ធ្វើឡើងបន្ទាប់ពី pre-training។ ម៉ូដែលរៀនពីឧទាហរណ៍ និងមតិកែលម្អរបស់មនុស្ស ដើម្បីក្លាយជាជំនួយការល្អ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["In fine-tuning, the model learns alone. People's feedback is not used. Is this right or wrong?", "ក្នុង fine-tuning ម៉ូដែលរៀនដោយខ្លួនឯង។ មតិកែលម្អរបស់មនុស្សមិនត្រូវបានប្រើទេ។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [["Right", "ត្រឹមត្រូវ"], ["Wrong", "ខុស"]],
+      right: 1,
+      hint: ["Not yet. People compare the answers and say which one is better. The model learns from this feedback. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ មនុស្សប្រៀបធៀបចម្លើយ ហើយប្រាប់ថាចម្លើយណាល្អជាង។ ម៉ូដែលរៀនពីមតិកែលម្អនេះ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["An AI model can only use a limited amount of text at one time. This limit is called the context window. Yes or no?", "ម៉ូដែល AI អាចប្រើអត្ថបទបានតែក្នុងបរិមាណកំណត់ប៉ុណ្ណោះក្នុងពេលតែមួយ។ ដែនកំណត់នេះហៅថា context window។ តើត្រឹមត្រូវទេ?"],
+      a: [["Yes", "បាទ/ចាស"], ["No", "ទេ"]],
+      right: 0,
+      hint: ["Not yet. Think of the desk: it is big, but it has a limit. Your prompts, the answers and your files are all on it. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមគិតពីតុធ្វើការ៖ វាធំ ប៉ុន្តែមានកំណត់។ Prompt របស់អ្នក ចម្លើយ និងឯកសាររបស់អ្នក សុទ្ធតែដាក់នៅលើតុនោះ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["The context window is the data the AI model stored during training. Is this right or wrong?", "Context window គឺជាទិន្នន័យដែលម៉ូដែល AI បានរក្សាទុកក្នុងពេលហ្វឹកហាត់។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [["Right", "ត្រឹមត្រូវ"], ["Wrong", "ខុស"]],
+      right: 1,
+      hint: ["Not yet. Training is what the model learned before. The context window is what it can see now, in this conversation. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ការហ្វឹកហាត់គឺជាអ្វីដែលម៉ូដែលបានរៀនពីមុន។ Context window គឺជាអ្វីដែលវាអាចមើលឃើញឥឡូវនេះ ក្នុងការសន្ទនានេះ។ សូមព្យាយាមម្តងទៀត។"],
+    }],
+  },
+  "291880": {
+    about: ["An LLM can do many things well, but it also has limits. In this lesson you learn both.", "LLM អាចធ្វើការងារច្រើនបានល្អ ប៉ុន្តែវាក៏មានដែនកំណត់ដែរ។ ក្នុងមេរៀននេះ អ្នកនឹងរៀនអំពីទាំងពីរ។"],
+    parts: [{
+      words: true,
+      title: ["New words in this lesson", "ពាក្យថ្មីនៅក្នុងមេរៀននេះ"],
+      text: [
+        ["In this lesson you will meet five English words that may be new to you. People who work with AI use these words in English, so we keep them in English.", "នៅក្នុងមេរៀននេះ អ្នកនឹងជួបពាក្យអង់គ្លេសប្រាំ ដែលអាចថ្មីសម្រាប់អ្នក។ អ្នកដែលធ្វើការជាមួយ AI ប្រើពាក្យទាំងនេះជាភាសាអង់គ្លេស ដូច្នេះយើងរក្សាវាទុកជាភាសាអង់គ្លេស។"],
+        ["These words explain how AI works inside. They help you work well with AI. You do not need to build them into your app.", "ពាក្យទាំងនេះពន្យល់អំពីរបៀបដែល AI ដំណើរការនៅខាងក្នុង។ វាជួយអ្នកឱ្យធ្វើការជាមួយ AI បានល្អ។ អ្នកមិនចាំបាច់បញ្ចូលវាទៅក្នុងកម្មវិធីរបស់អ្នកទេ។"],
+      ],
+      list: [
+        ["LLM (large language model): an AI that learned from a huge amount of text and can write text. Claude is one example.", "LLM (large language model)៖ AI ដែលបានរៀនពីអត្ថបទច្រើនមហាសាល ហើយអាចសរសេរអត្ថបទបាន។ Claude គឺជាឧទាហរណ៍មួយ។"],
+        ["Knowledge cutoff: the date when the model's training data ends.", "Knowledge cutoff៖ កាលបរិច្ឆេទដែលទិន្នន័យហ្វឹកហាត់របស់ម៉ូដែលបញ្ចប់។"],
+        ["Hallucination: a wrong answer from AI that sounds right.", "Hallucination៖ ចម្លើយខុសពី AI ដែលហាក់ដូចជាត្រឹមត្រូវ។"],
+        ["Context window: all the text the AI can see at one time, like papers on a desk.", "Context window៖ អត្ថបទទាំងអស់ដែល AI អាចមើលឃើញក្នុងពេលតែមួយ ដូចជាក្រដាសនៅលើតុ។"],
+        ["RAG: the system first finds the right information in your documents, and then the AI answers from it.", "RAG៖ ប្រព័ន្ធស្វែងរកព័ត៌មានត្រឹមត្រូវនៅក្នុងឯកសាររបស់អ្នកជាមុនសិន រួច AI ឆ្លើយតាមព័ត៌មាននោះ។"],
+      ],
+      after: [
+        ["You do not need to remember them all now. Read them once, and come back here when you need them.", "អ្នកមិនចាំបាច់ចងចាំពាក្យទាំងអស់ឥឡូវនេះទេ។ សូមអានម្តង ហើយត្រឡប់មកទីនេះវិញ ពេលអ្នកត្រូវការ។"],
+      ],
+    }, {
+      title: ["What AI does well", "អ្វីដែល AI ធ្វើបានល្អ"],
+      text: [
+        ["Think of AI as a new colleague. Learn what it does well and what it does badly.", "សូមគិតថា AI ដូចជាមិត្តរួមការងារថ្មី។ សូមរៀនថាវាធ្វើអ្វីបានល្អ និងធ្វើអ្វីមិនបានល្អ។"],
+      ],
+      list: [
+        ["Language: it writes emails, makes long reports short, translates and explains hard topics.", "ភាសា៖ វាសរសេរអ៊ីមែល សង្ខេបរបាយការណ៍វែងៗ បកប្រែ និងពន្យល់ប្រធានបទពិបាក។"],
+        ["Many jobs: the same AI can write a poem and then explain a sales report. It needs no new training.", "ការងារច្រើនប្រភេទ៖ AI ដដែលអាចសរសេរកំណាព្យ រួចពន្យល់របាយការណ៍លក់។ វាមិនត្រូវការហ្វឹកហាត់ថ្មីទេ។"],
+        ["Conversation: it can use what you said earlier in the same chat.", "ការសន្ទនា៖ វាអាចប្រើអ្វីដែលអ្នកបាននិយាយពីមុនក្នុង chat ដដែល។"],
+        ["Tools: it can search the web or read your files, if the tool is connected.", "ឧបករណ៍៖ វាអាចស្វែងរកលើអ៊ីនធឺណិត ឬអានឯកសាររបស់អ្នក បើឧបករណ៍នោះត្រូវបានភ្ជាប់។"],
+      ],
+    }, {
+      title: ["What AI does badly", "អ្វីដែល AI ធ្វើមិនបានល្អ"],
+      text: [
+        ["AI has six limits. Check important answers yourself.", "AI មានដែនកំណត់ប្រាំមួយ។ សូមពិនិត្យចម្លើយសំខាន់ៗដោយខ្លួនឯង។"],
+      ],
+      list: [
+        ["Knowledge cutoff: the model does not know new things that happened after its training ended.", "Knowledge cutoff៖ ម៉ូដែលមិនដឹងរឿងថ្មីដែលកើតឡើងក្រោយពេលការហ្វឹកហាត់របស់វាបានបញ្ចប់ទេ។"],
+        ["Hallucination: it can give a wrong answer that sounds right.", "Hallucination៖ វាអាចផ្តល់ចម្លើយខុស ដែលហាក់ដូចជាត្រឹមត្រូវ។"],
+        ["Context window: it can only use a limited amount of text at one time.", "Context window៖ វាអាចប្រើអត្ថបទបានតែក្នុងបរិមាណកំណត់ក្នុងពេលតែមួយ។"],
+        ["Different answers: the same question can get slightly different answers.", "ចម្លើយខុសគ្នា៖ សំណួរដដែលអាចទទួលបានចម្លើយខុសគ្នាបន្តិចបន្តួច។"],
+        ["Many steps: it can make mistakes in long maths or logic problems.", "ជំហានច្រើន៖ វាអាចធ្វើខុសក្នុងលំហាត់គណិតវិទ្យា ឬបញ្ហាតក្កវិជ្ជាវែងៗ។"],
+        ["No access: it cannot see your data if nobody gives it or connects it.", "គ្មានសិទ្ធិចូលមើល៖ វាមិនអាចឃើញទិន្នន័យរបស់អ្នកទេ បើគ្មាននរណាផ្តល់ ឬភ្ជាប់ទិន្នន័យនោះ។"],
+      ],
+    }, {
+      title: ["What can you do?", "តើអ្នកអាចធ្វើអ្វីបាន?"],
+      text: [
+        ["Example: You ask which needle the buyer wants. The AI has not seen the buyer's manual, so it may guess. Give it the right page and ask it to answer only from that page.", "ឧទាហរណ៍៖ អ្នកសួរថាអ្នកទិញចង់បានម្ជុលប្រភេទណា។ AI មិនទាន់បានឃើញសៀវភៅណែនាំរបស់អ្នកទិញទេ ដូច្នេះវាអាចស្មាន។ សូមផ្តល់ទំព័រត្រឹមត្រូវឱ្យវា ហើយស្នើឱ្យវាឆ្លើយតែតាមទំព័រនោះ។"],
+      ],
+      list: [
+        ["For new facts, give an official document or use web search. Then check the source.", "សម្រាប់ព័ត៌មានថ្មី សូមផ្តល់ឯកសារផ្លូវការ ឬប្រើការស្វែងរកលើអ៊ីនធឺណិត។ បន្ទាប់មក សូមពិនិត្យប្រភព។"],
+        ["For exact sums, use normal software or a calculator tool.", "សម្រាប់ការគណនាដែលត្រូវការភាពត្រឹមត្រូវ សូមប្រើកម្មវិធីធម្មតា ឬឧបករណ៍គណនា។"],
+        ["For hard problems, ask the AI to think step by step and show its steps.", "សម្រាប់បញ្ហាពិបាក សូមស្នើឱ្យ AI គិតម្តងមួយជំហានៗ ហើយបង្ហាញជំហានរបស់វា។"],
+        ["Allow the AI to say \"I don't know\".", "សូមអនុញ្ញាតឱ្យ AI ឆ្លើយថា «ខ្ញុំមិនដឹងទេ»។"],
+      ],
+    }, {
+      title: ["People and AI together", "មនុស្ស និង AI ធ្វើការរួមគ្នា"],
+      text: [
+        ["Some limits are becoming smaller. For example, with RAG the system first finds the right information in your documents, and then the AI answers from it.", "ដែនកំណត់ខ្លះកំពុងថយចុះ។ ឧទាហរណ៍ ជាមួយ RAG ប្រព័ន្ធស្វែងរកព័ត៌មានត្រឹមត្រូវក្នុងឯកសាររបស់អ្នកជាមុនសិន រួច AI ឆ្លើយតាមព័ត៌មាននោះ។"],
+      ],
+      list: [
+        ["People bring critical thinking, judgment, creativity and care for what is right.", "មនុស្សផ្តល់ការគិតពិចារណា ការវិនិច្ឆ័យ ភាពច្នៃប្រឌិត និងការយកចិត្តទុកដាក់លើអ្វីដែលត្រឹមត្រូវ។"],
+        ["AI brings speed, large-scale work, finding patterns and processing a lot of information.", "AI ផ្តល់ល្បឿន ការងារទ្រង់ទ្រាយធំ ការរកលំនាំ និងការដំណើរការព័ត៌មានច្រើន។"],
+      ],
+    }],
+    remember: [
+      ["An answer that sounds sure can still be wrong.", "ចម្លើយដែលហាក់ដូចជាប្រាកដ ក៏អាចខុសដែរ។"],
+      ["If information is missing, give it to the AI or connect a tool.", "បើខ្វះព័ត៌មាន សូមផ្តល់ព័ត៌មាននោះឱ្យ AI ឬភ្ជាប់ឧបករណ៍។"],
+      ["People make the final decision.", "មនុស្សជាអ្នកធ្វើការសម្រេចចិត្តចុងក្រោយ។"],
+    ],
+    exercise: ["Ask an AI chat a question about your own town or school, where you know the answer. What is right? What is wrong or made up? Do not share private information.", "សូមសួរ AI chat អំពីស្រុកកំណើត ឬសាលារបស់អ្នក ដែលអ្នកដឹងចម្លើយ។ តើអ្វីត្រឹមត្រូវ? តើអ្វីខុស ឬប្រឌិត? កុំចែករំលែកព័ត៌មានផ្ទាល់ខ្លួន។"],
+    quiz: [{
+      q: ["Which job does an LLM do very well?", "តើ LLM ធ្វើការងារណាបានល្អណាស់?"],
+      a: [
+        ["Make a long report into a short summary", "សង្ខេបរបាយការណ៍វែងឱ្យខ្លី"],
+        ["Know today's news without any tool", "ដឹងព័ត៌មានថ្ងៃនេះ ដោយគ្មានឧបករណ៍ណាមួយ"],
+        ["Promise that every fact is correct", "ធានាថាព័ត៌មានទាំងអស់សុទ្ធតែត្រឹមត្រូវ"],
+      ],
+      right: 0,
+      hint: ["Not yet. Think of language work. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមគិតអំពីការងារភាសា។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["The same AI model can write a poem and then explain a sales report, without new training. Is this right or wrong?", "ម៉ូដែល AI ដដែលអាចសរសេរកំណាព្យ រួចពន្យល់របាយការណ៍លក់ ដោយមិនចាំបាច់ហ្វឹកហាត់ថ្មី។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [["Right", "ត្រឹមត្រូវ"], ["Wrong", "ខុស"]],
+      right: 0,
+      hint: ["Not yet. One model can do many different jobs. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ម៉ូដែលតែមួយអាចធ្វើការងារខុសៗគ្នាជាច្រើន។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["In a new chat, the AI always remembers what you said in the old chat. Is this right or wrong?", "ក្នុង chat ថ្មី AI តែងតែចាំអ្វីដែលអ្នកបាននិយាយក្នុង chat ចាស់។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [["Right", "ត្រឹមត្រូវ"], ["Wrong", "ខុស"]],
+      right: 1,
+      hint: ["Not yet. A new chat normally starts empty. Tell the AI again what it needs to know. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ជាធម្មតា chat ថ្មីចាប់ផ្តើមដោយគ្មានព័ត៌មានអ្វីទេ។ សូមប្រាប់ AI ម្តងទៀតនូវអ្វីដែលវាត្រូវដឹង។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["What is the knowledge cutoff?", "តើ knowledge cutoff គឺជាអ្វី?"],
+      a: [
+        ["The date your account ends", "កាលបរិច្ឆេទដែលគណនីរបស់អ្នកផុតកំណត់"],
+        ["The longest answer the AI can write", "ចម្លើយវែងបំផុតដែល AI អាចសរសេរ"],
+        ["The date after which the model has no training data", "កាលបរិច្ឆេទដែលម៉ូដែលគ្មានទិន្នន័យហ្វឹកហាត់បន្ទាប់ពីនោះ"],
+      ],
+      right: 2,
+      hint: ["Not yet. Think about when the training ended. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមគិតអំពីពេលដែលការហ្វឹកហាត់បានបញ្ចប់។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You need this month's minimum wage. What should you do?", "អ្នកត្រូវការដឹងប្រាក់ឈ្នួលអប្បបរមាសម្រាប់ខែនេះ។ តើអ្នកគួរធ្វើអ្វី?"],
+      a: [
+        ["Trust the first answer", "ជឿចម្លើយដំបូង"],
+        ["Give the AI the official document, or let it search the web and check the source", "ផ្តល់ឯកសារផ្លូវការឱ្យ AI ឬឱ្យវាស្វែងរកលើអ៊ីនធឺណិត ហើយពិនិត្យប្រភព"],
+        ["Ask the same question three times", "សួរសំណួរដដែលបីដង"],
+      ],
+      right: 1,
+      hint: ["Not yet. The model may only know an old number. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ម៉ូដែលអាចដឹងតែតួលេខចាស់។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["What is a hallucination?", "តើ hallucination គឺជាអ្វី?"],
+      a: [
+        ["The AI answers slowly", "AI ឆ្លើយយឺត"],
+        ["The AI says \"I don't know\"", "AI ឆ្លើយថា «ខ្ញុំមិនដឹងទេ»"],
+        ["The AI gives a wrong answer that sounds right", "AI ផ្តល់ចម្លើយខុស ដែលហាក់ដូចជាត្រឹមត្រូវ"],
+      ],
+      right: 2,
+      hint: ["Not yet. The answer sounds good, but it is not true. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ចម្លើយនោះហាក់ដូចជាល្អ ប៉ុន្តែមិនមែនជាការពិតទេ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You ask an LLM the same question twice. What can happen?", "អ្នកសួរ LLM នូវសំណួរដដែលពីរដង។ តើអាចមានអ្វីកើតឡើង?"],
+      a: [
+        ["You always get exactly the same words", "អ្នកតែងតែទទួលបានពាក្យដូចគ្នាទាំងស្រុង"],
+        ["You can get slightly different answers", "អ្នកអាចទទួលបានចម្លើយខុសគ្នាបន្តិចបន្តួច"],
+        ["The AI refuses to answer the second time", "AI បដិសេធមិនឆ្លើយនៅលើកទីពីរ"],
+      ],
+      right: 1,
+      hint: ["Not yet. The model chooses words by probability. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ម៉ូដែលជ្រើសរើសពាក្យដោយប្រើប្រូបាប៊ីលីតេ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You need the total wages for 500 workers. What is the safest way?", "អ្នកត្រូវការប្រាក់ឈ្នួលសរុបសម្រាប់កម្មករ ៥០០ នាក់។ តើវិធីណាមានសុវត្ថិភាពបំផុត?"],
+      a: [
+        ["Let normal software or a calculator tool do the sum, then check it", "ឱ្យកម្មវិធីធម្មតា ឬឧបករណ៍គណនាបូកសរុប រួចពិនិត្យលទ្ធផល"],
+        ["Ask the AI to guess the total", "ស្នើឱ្យ AI ស្មានចំនួនសរុប"],
+        ["Ask the AI to answer faster", "ស្នើឱ្យ AI ឆ្លើយលឿនជាងមុន"],
+      ],
+      right: 0,
+      hint: ["Not yet. Wages must be exact. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ប្រាក់ឈ្នួលត្រូវតែគណនាឱ្យត្រឹមត្រូវ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["What helps an AI with a hard problem that has many steps?", "តើអ្វីជួយ AI ដោះស្រាយបញ្ហាពិបាកដែលមានជំហានច្រើន?"],
+      a: [
+        ["A very short answer", "ចម្លើយខ្លីបំផុត"],
+        ["A new chat for every word", "Chat ថ្មីសម្រាប់ពាក្យនីមួយៗ"],
+        ["Thinking step by step", "ការគិតម្តងមួយជំហានៗ"],
+      ],
+      right: 2,
+      hint: ["Not yet. One small mistake at the start can make the rest wrong. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ កំហុសតូចមួយនៅដំបូងអាចធ្វើឱ្យផ្នែកបន្ទាប់ខុសទាំងអស់។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You ask: \"How many pieces did line 4 finish today?\" The AI has no access to your production data. What is the best answer?", "អ្នកសួរថា៖ «តើខ្សែសង្វាក់ទី ៤ ធ្វើបានប៉ុន្មានផលិតផលថ្ងៃនេះ?» AI គ្មានសិទ្ធិចូលមើលទិន្នន័យផលិតកម្មរបស់អ្នកទេ។ តើចម្លើយណាល្អបំផុត?"],
+      a: [
+        ["\"About 1,200 pieces\"", "«ប្រហែល ១,២០០ ផលិតផល»"],
+        ["\"I do not have this data. Please give it to me or connect the system.\"", "«ខ្ញុំគ្មានទិន្នន័យនេះទេ។ សូមផ្តល់ទិន្នន័យនេះឱ្យខ្ញុំ ឬភ្ជាប់ប្រព័ន្ធ។»"],
+        ["\"The same as yesterday\"", "«ដូចម្សិលមិញ»"],
+      ],
+      right: 1,
+      hint: ["Not yet. The AI cannot know a number it cannot see. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ AI មិនអាចដឹងតួលេខដែលវាមើលមិនឃើញទេ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["What should people still do when they work with AI?", "តើមនុស្សនៅតែត្រូវធ្វើអ្វី នៅពេលធ្វើការជាមួយ AI?"],
+      a: [
+        ["Check the answer and make the final decision", "ពិនិត្យចម្លើយ និងធ្វើការសម្រេចចិត្តចុងក្រោយ"],
+        ["Nothing, because AI is always right", "មិនចាំបាច់ធ្វើអ្វីទេ ព្រោះ AI តែងតែត្រឹមត្រូវ"],
+        ["Read everything faster than AI", "អានអ្វីៗទាំងអស់ឱ្យលឿនជាង AI"],
+      ],
+      right: 0,
+      hint: ["Not yet. Think about judgment and responsibility. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមគិតអំពីការវិនិច្ឆ័យ និងការទទួលខុសត្រូវ។ សូមព្យាយាមម្តងទៀត។"],
+    }],
+  },
+  "291883": {
+    about: ["Delegation means deciding what work you do and what work AI does. In this lesson you learn how to divide the work.", "Delegation គឺជាការសម្រេចថា ការងារណាដែលអ្នកធ្វើ និងការងារណាដែល AI ធ្វើ។ ក្នុងមេរៀននេះ អ្នកនឹងរៀនអំពីរបៀបបែងចែកការងារ។"],
+    parts: [
+      {
+        story: true,
+        title: ["Our example: a night car wash", "ឧទាហរណ៍របស់យើង៖ សេវាលាងរថយន្តពេលយប់"],
+        text: [
+          ["In this topic we plan one real business idea. First you learn the theory, and then you use it to plan the app.", "ក្នុងប្រធានបទនេះ យើងរៀបចំផែនការសម្រាប់គំនិតអាជីវកម្មពិតមួយ។ ដំបូង អ្នករៀនទ្រឹស្តី បន្ទាប់មក អ្នកប្រើវាដើម្បីរៀបចំផែនការកម្មវិធី។"],
+          ["A housing project has a car park for 500 to 600 cars. Rithy opens a small shop there and sells car wash products.", "បុរីមួយមានចំណតសម្រាប់រថយន្ត ៥០០ ទៅ ៦០០ គ្រឿង។ រិទ្ធីបើកហាងតូចមួយនៅទីនោះ ហើយលក់ផលិតផលលាងរថយន្ត។"],
+          ["But the real money comes from the service. The car owners come home from work and go to sleep. At night, Rithy's team cleans their cars. The car park has no car wash, so the team cleans softly, with little water.", "ប៉ុន្តែប្រាក់ចំណូលសំខាន់បានមកពីសេវាកម្ម។ ម្ចាស់រថយន្តត្រឡប់មកពីធ្វើការ ហើយចូលគេង។ នៅពេលយប់ ក្រុមការងាររបស់រិទ្ធីលាងសម្អាតរថយន្តរបស់ពួកគេ។ ចំណតនេះគ្មានកន្លែងលាងរថយន្តទេ ដូច្នេះក្រុមការងារលាងសម្អាតថ្នមៗ ដោយប្រើទឹកតិច។"],
+        ],
+        list: [
+          ["The goal: car owners register in the app and book a cleaning for the night.", "គោលដៅ៖ ម្ចាស់រថយន្តចុះឈ្មោះក្នុងកម្មវិធី ហើយកក់ការលាងសម្អាតសម្រាប់ពេលយប់។"],
+          ["The shop, posters and the Telegram channel of the house owners tell people about the app.", "ហាង ផ្ទាំងផ្សព្វផ្សាយ និងឆានែល Telegram របស់ម្ចាស់ផ្ទះ ជួយផ្សព្វផ្សាយអំពីកម្មវិធី។"],
+          ["The app shows each car owner photos of the car before and after the cleaning.", "កម្មវិធីបង្ហាញរូបថតរថយន្តមុន និងក្រោយពេលលាងសម្អាត ដល់ម្ចាស់រថយន្តម្នាក់ៗ។"],
+          ["Car owners should not leave valuable things in the car. If the team finds something, only the car owner sees the photo.", "ម្ចាស់រថយន្តមិនគួរទុករបស់មានតម្លៃក្នុងរថយន្តទេ។ បើក្រុមការងារឃើញរបស់អ្វីមួយ មានតែម្ចាស់រថយន្តប៉ុណ្ណោះដែលឃើញរូបថត។"],
+        ],
+        after: [
+          ["Now the question is: who does which work?", "ឥឡូវនេះ សំណួរគឺ៖ តើនរណាធ្វើការងារណា?"],
+        ],
+      },
+      {
+        words: true,
+        title: ["New words in this lesson", "ពាក្យថ្មីនៅក្នុងមេរៀននេះ"],
+        text: [
+          ["In this lesson you will meet four English words that may be new to you. People who work with AI use these words in English, so we keep them in English.", "នៅក្នុងមេរៀននេះ អ្នកនឹងជួបពាក្យអង់គ្លេសបួន ដែលអាចថ្មីសម្រាប់អ្នក។ អ្នកដែលធ្វើការជាមួយ AI ប្រើពាក្យទាំងនេះជាភាសាអង់គ្លេស ដូច្នេះយើងរក្សាវាទុកជាភាសាអង់គ្លេស។"],
+          ["These words help you plan your work with AI. You do not need to build them into your app.", "ពាក្យទាំងនេះជួយអ្នករៀបចំផែនការធ្វើការជាមួយ AI។ អ្នកមិនចាំបាច់ដាក់វាចូលទៅក្នុងកម្មវិធីរបស់អ្នកទេ។"],
+        ],
+        list: [
+          ["Problem Awareness: you understand your goal and the work before you use AI. Example: Rithy asks for a shop app, but the business needs bookings for the night.", "Problem Awareness៖ អ្នកយល់ច្បាស់អំពីគោលដៅ និងការងាររបស់អ្នក មុនពេលប្រើ AI។ ឧទាហរណ៍៖ រិទ្ធីសុំកម្មវិធីសម្រាប់ហាង ប៉ុន្តែអាជីវកម្មនេះត្រូវការការកក់សម្រាប់ពេលយប់។"],
+          ["Platform Awareness: you know what different AI systems do well and what they do badly. Example: AI writes a good Telegram post, but normal code is better for the list of bookings.", "Platform Awareness៖ អ្នកដឹងថាប្រព័ន្ធ AI ផ្សេងៗធ្វើអ្វីបានល្អ និងធ្វើអ្វីមិនបានល្អ។ ឧទាហរណ៍៖ AI សរសេរអត្ថបទ Telegram បានល្អ ប៉ុន្តែកូដធម្មតាល្អជាងសម្រាប់បញ្ជីការកក់។"],
+          ["Task Delegation: you divide the work between people and AI. Example: AI offers free times, the app saves the booking, and Piseth cleans the car.", "Task Delegation៖ អ្នកបែងចែកការងាររវាងមនុស្ស និង AI។ ឧទាហរណ៍៖ AI ប្រាប់អំពីម៉ោងទំនេរ កម្មវិធីរក្សាទុកការកក់ ហើយពិសិដ្ឋលាងសម្អាតរថយន្ត។"],
+          ["AI agent: an AI that does work for you by itself, inside the rules that you set. Example: at night it answers Malis, a car owner, and offers a free time.", "AI agent៖ AI ដែលធ្វើការឱ្យអ្នកដោយខ្លួនឯង តាមច្បាប់ដែលអ្នកបានកំណត់។ ឧទាហរណ៍៖ នៅពេលយប់ វាឆ្លើយទៅម៉ាលីស ដែលជាម្ចាស់រថយន្ត ហើយផ្តល់ម៉ោងទំនេរ។"],
+        ],
+        after: [
+          ["You do not need to remember them all now. Read them once, and come back here when you need them.", "អ្នកមិនចាំបាច់ចងចាំពាក្យទាំងអស់ឥឡូវនេះទេ។ សូមអានម្តង ហើយត្រឡប់មកទីនេះវិញ ពេលអ្នកត្រូវការ។"],
+        ],
+      },
+      {
+        title: ["Problem Awareness: know your goal first", "Problem Awareness៖ ដឹងគោលដៅរបស់អ្នកជាមុនសិន"],
+        text: [
+          ["Good Delegation starts with you, not with AI. First understand what you want and what work is needed.", "Delegation ល្អចាប់ផ្តើមពីអ្នក មិនមែនពី AI ទេ។ ដំបូង សូមយល់ថាអ្នកចង់បានអ្វី និងត្រូវការការងារអ្វីខ្លះ។"],
+          ["Rithy says: \"Make an app for my shop.\" Do not build yet. Ask first: Where does the money come from? What happens during the night? Who needs what?", "រិទ្ធីនិយាយថា៖ «សូមបង្កើតកម្មវិធីសម្រាប់ហាងរបស់ខ្ញុំ។» កុំទាន់បង្កើតភ្លាម។ សូមសួរជាមុនសិន៖ តើប្រាក់ចំណូលបានមកពីណា? តើនៅពេលយប់មានការងារអ្វីខ្លះ? តើនរណាត្រូវការអ្វី?"],
+          ["Example: \"I want a car wash app\" is not clear. \"In the first month, 100 car owners register in the app\" is clear.", "ឧទាហរណ៍៖ «ខ្ញុំចង់បានកម្មវិធីលាងរថយន្ត» មិនច្បាស់ទេ។ «ក្នុងខែដំបូង ម្ចាស់រថយន្ត ១០០ នាក់ចុះឈ្មោះក្នុងកម្មវិធី» គឺច្បាស់។"],
+        ],
+        list: [
+          ["What do I want to make or solve? Example: car owners can book a cleaning for the night.", "តើខ្ញុំចង់បង្កើត ឬដោះស្រាយអ្វី? ឧទាហរណ៍៖ ម្ចាស់រថយន្តអាចកក់ការលាងសម្អាតសម្រាប់ពេលយប់។"],
+          ["How will I know that the result is good? Example: 100 car owners register in the first month.", "តើខ្ញុំនឹងដឹងដោយរបៀបណាថា លទ្ធផលល្អ? ឧទាហរណ៍៖ ម្ចាស់រថយន្ត ១០០ នាក់ចុះឈ្មោះក្នុងខែដំបូង។"],
+          ["What kind of work is needed? Example: bookings, keys, cleaning, photos and messages.", "តើត្រូវការការងារប្រភេទណា? ឧទាហរណ៍៖ ការកក់ សោ ការលាងសម្អាត រូបថត និងសារ។"],
+        ],
+      },
+      {
+        title: ["What kind of work is it?", "តើវាជាការងារប្រភេទណា?"],
+        text: [
+          ["Look at each part of the work.", "សូមមើលផ្នែកនីមួយៗនៃការងារ។"],
+        ],
+        list: [
+          ["The work is simple but takes a long time: let AI do it, and check the result. Example: copy 50 product prices from paper into a list.", "ការងារសាមញ្ញ តែចំណាយពេលយូរ៖ សូមឱ្យ AI ធ្វើ ហើយពិនិត្យលទ្ធផល។ ឧទាហរណ៍៖ ចម្លងតម្លៃផលិតផល ៥០ ពីក្រដាសទៅក្នុងបញ្ជី។"],
+          ["You are not sure: think about it together with AI. Example: how can we fill the free times?", "អ្នកមិនប្រាកដ៖ សូមគិតអំពីវាជាមួយ AI។ ឧទាហរណ៍៖ តើយើងធ្វើដូចម្តេចឱ្យមានអ្នកកក់ម៉ោងទំនេរ?"],
+          ["You are missing information: get the information first. AI can help you search and explain. Example: are we allowed to clean in this car park? Ask the managers.", "អ្នកខ្វះព័ត៌មាន៖ សូមស្វែងរកព័ត៌មានជាមុនសិន។ AI អាចជួយអ្នកស្វែងរក និងពន្យល់។ ឧទាហរណ៍៖ តើយើងត្រូវបានអនុញ្ញាតឱ្យលាងសម្អាតនៅក្នុងចំណតនេះទេ? សូមសួរអ្នកគ្រប់គ្រង។"],
+          ["The work needs judgment: a person decides. AI can show both sides. Example: Malis's sunglasses are missing. Rithy decides what to do.", "ការងារត្រូវការការវិនិច្ឆ័យ៖ មនុស្សជាអ្នកសម្រេច។ AI អាចបង្ហាញចំណុចល្អ និងចំណុចមិនល្អ។ ឧទាហរណ៍៖ វ៉ែនតាការពារកម្តៅថ្ងៃរបស់ម៉ាលីសបាត់។ រិទ្ធីសម្រេចថាត្រូវធ្វើអ្វី។"],
+        ],
+      },
+      {
+        title: ["Platform Awareness: know your tools", "Platform Awareness៖ ស្គាល់ឧបករណ៍របស់អ្នក"],
+        text: [
+          ["No AI is the best for every job. Some are fast, some think more deeply, and some cost less. They change often, so try them yourself.", "គ្មាន AI ណាមួយល្អបំផុតសម្រាប់ការងារទាំងអស់ទេ។ ខ្លះលឿន ខ្លះគិតបានស៊ីជម្រៅជាង ហើយខ្លះមានតម្លៃថោកជាង។ វាប្រែប្រួលញឹកញាប់ ដូច្នេះសូមសាកល្បងដោយខ្លួនឯង។"],
+          ["Example: In this app, AI answers messages and looks at photos. Normal code saves the bookings, because the result must be the same every time.", "ឧទាហរណ៍៖ ក្នុងកម្មវិធីនេះ AI ឆ្លើយសារ និងមើលរូបថត។ កូដធម្មតារក្សាទុកការកក់ ព្រោះលទ្ធផលត្រូវតែដូចគ្នារាល់លើក។"],
+        ],
+        list: [
+          ["For many simple jobs, a small and fast model is often enough. Example: answer \"Is 10 o'clock free?\"", "សម្រាប់ការងារសាមញ្ញច្រើន ម៉ូដែលតូច និងលឿនច្រើនតែគ្រប់គ្រាន់។ ឧទាហរណ៍៖ ឆ្លើយសំណួរ «តើម៉ោង ១០ ទំនេរទេ?»"],
+          ["For difficult planning, a bigger model can be better. Example: plan how the app can grow.", "សម្រាប់ការរៀបចំផែនការស្មុគស្មាញ ម៉ូដែលធំជាងអាចល្អជាង។ ឧទាហរណ៍៖ រៀបចំផែនការអំពីរបៀបដែលកម្មវិធីអាចរីកចម្រើន។"],
+          ["Test with your own work, and compare quality, speed and cost.", "សូមសាកល្បងជាមួយការងាររបស់អ្នក ហើយប្រៀបធៀបគុណភាព ល្បឿន និងតម្លៃ។"],
+        ],
+      },
+      {
+        title: ["Task Delegation: divide the work", "Task Delegation៖ បែងចែកការងារ"],
+        text: [
+          ["Now you know the goal and the tools. Decide who does each part.", "ឥឡូវនេះ អ្នកដឹងអំពីគោលដៅ និងឧបករណ៍ហើយ។ សូមសម្រេចថា នរណាធ្វើផ្នែកនីមួយៗ។"],
+          ["Example: AI writes a post for Telegram, and Rithy checks it. The app takes the bookings. The team cleans the cars. If something is missing, Rithy decides what to do.", "ឧទាហរណ៍៖ AI សរសេរអត្ថបទសម្រាប់ Telegram ហើយរិទ្ធីពិនិត្យមើលវា។ កម្មវិធីទទួលការកក់។ ក្រុមការងារលាងសម្អាតរថយន្ត។ បើបាត់របស់អ្វីមួយ រិទ្ធីសម្រេចថាត្រូវធ្វើអ្វី។"],
+        ],
+        list: [
+          ["Automation: AI does the work, and you check it. Example: AI copies the price list, and Rithy checks it.", "Automation៖ AI ធ្វើការងារ ហើយអ្នកពិនិត្យវា។ ឧទាហរណ៍៖ AI ចម្លងបញ្ជីតម្លៃ ហើយរិទ្ធីពិនិត្យវា។"],
+          ["Augmentation: you and AI work together. Example: AI suggests the schedule for tonight. Vanna knows that a cleaner is sick, and changes it.", "Augmentation៖ អ្នក និង AI ធ្វើការជាមួយគ្នា។ ឧទាហរណ៍៖ AI ណែនាំកាលវិភាគសម្រាប់យប់នេះ។ វណ្ណាដឹងថាអ្នកលាងសម្អាតម្នាក់ឈឺ ហើយកែវា។"],
+          ["Agency: an AI agent works for you inside your rules. Example: the AI agent tells car owners about free times, if they agreed to get messages.", "Agency៖ AI agent ធ្វើការឱ្យអ្នក តាមច្បាប់របស់អ្នក។ ឧទាហរណ៍៖ AI agent ប្រាប់ម្ចាស់រថយន្តអំពីម៉ោងទំនេរ បើពួកគេបានយល់ព្រមទទួលសារ។"],
+          ["Only people: important decisions, for example about safety or about a person's job. Example: giving the car key to the right person.", "មនុស្សប៉ុណ្ណោះ៖ ការសម្រេចចិត្តសំខាន់ៗ ឧទាហរណ៍អំពីសុវត្ថិភាព ឬអំពីការងាររបស់នរណាម្នាក់។ ឧទាហរណ៍៖ ប្រគល់សោរថយន្តឱ្យមនុស្សត្រឹមត្រូវ។"],
+        ],
+      },
+    ],
+    remember: [
+      ["First the goal, then the tools, then divide the work.", "ដំបូងគោលដៅ បន្ទាប់មកឧបករណ៍ រួចបែងចែកការងារ។"],
+      ["Know your own work. Then you can see if the answer of AI is good.", "សូមយល់ច្បាស់អំពីការងាររបស់ខ្លួនឯង។ ពេលនោះ អ្នកអាចដឹងថាចម្លើយរបស់ AI ល្អឬទេ។"],
+      ["You can give work to AI, but you stay responsible.", "អ្នកអាចប្រគល់ការងារឱ្យ AI ប៉ុន្តែអ្នកនៅតែទទួលខុសត្រូវ។"],
+    ],
+    exercise: ["Choose one job that you do every week. Write down its parts. Which parts can AI do? Which parts do you do together? Which parts must only you do? Do not use private information.", "សូមជ្រើសរើសការងារមួយដែលអ្នកធ្វើរៀងរាល់សប្តាហ៍។ សូមសរសេរផ្នែករបស់វា។ តើផ្នែកណាដែល AI អាចធ្វើបាន? តើផ្នែកណាដែលអ្នកធ្វើជាមួយ AI? តើផ្នែកណាដែលមានតែអ្នកប៉ុណ្ណោះត្រូវធ្វើ? កុំប្រើព័ត៌មានផ្ទាល់ខ្លួន។"],
+    quiz: [{
+      q: ["What do you do first?", "តើអ្នកធ្វើអ្វីមុនគេ?"],
+      a: [
+        ["Choose the newest AI", "ជ្រើសរើស AI ថ្មីបំផុត"],
+        ["Understand your goal and the work", "យល់ច្បាស់អំពីគោលដៅ និងការងាររបស់អ្នក"],
+        ["Write a long prompt", "សរសេរ prompt វែង"],
+      ],
+      right: 1,
+      hint: ["Not yet. Good Delegation starts with you, not with AI. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ Delegation ល្អចាប់ផ្តើមពីអ្នក មិនមែនពី AI ទេ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["What does Platform Awareness mean?", "តើ Platform Awareness មានន័យដូចម្តេច?"],
+      a: [
+        ["Knowing what different AI systems do well and badly", "ការដឹងថាប្រព័ន្ធ AI ផ្សេងៗធ្វើអ្វីបានល្អ និងមិនបានល្អ"],
+        ["Knowing how to repair your computer", "ការចេះជួសជុលកុំព្យូទ័ររបស់អ្នក"],
+        ["Having many accounts", "ការមានគណនីច្រើន"],
+      ],
+      right: 0,
+      hint: ["Not yet. In the car wash app, AI writes messages and normal code saves bookings. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ក្នុងកម្មវិធីលាងរថយន្ត AI សរសេរសារ ហើយកូដធម្មតារក្សាទុកការកក់។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["What does Task Delegation mean?", "តើ Task Delegation មានន័យដូចម្តេច?"],
+      a: [
+        ["Giving all the work to AI", "ការប្រគល់ការងារទាំងអស់ឱ្យ AI"],
+        ["Doing all the work alone", "ការធ្វើការងារទាំងអស់តែម្នាក់ឯង"],
+        ["Dividing the work between people and AI", "ការបែងចែកការងាររវាងមនុស្ស និង AI"],
+      ],
+      right: 2,
+      hint: ["Not yet. Some parts are for you, and some parts are for AI. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ផ្នែកខ្លះសម្រាប់អ្នក ហើយផ្នែកខ្លះសម្រាប់ AI។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Good Delegation starts with knowing your own work. Is this right or wrong?", "Delegation ល្អចាប់ផ្តើមពីការយល់ច្បាស់អំពីការងាររបស់អ្នក។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [
+        ["Right", "ត្រឹមត្រូវ"],
+        ["Wrong", "ខុស"],
+      ],
+      right: 0,
+      hint: ["Not yet. If you know your work, you can see mistakes in the answer of AI. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ បើអ្នកយល់ច្បាស់អំពីការងាររបស់អ្នក អ្នកអាចមើលឃើញកំហុសក្នុងចម្លើយរបស់ AI។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["One AI system is the best for every job. Is this right or wrong?", "ប្រព័ន្ធ AI តែមួយល្អបំផុតសម្រាប់ការងារទាំងអស់។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [
+        ["Right", "ត្រឹមត្រូវ"],
+        ["Wrong", "ខុស"],
+      ],
+      right: 1,
+      hint: ["Not yet. Some AI systems are fast, and some think more deeply. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ប្រព័ន្ធ AI ខ្លះលឿន ហើយខ្លះគិតបានស៊ីជម្រៅជាង។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Which work should stay with a person?", "តើការងារណាគួរឱ្យមនុស្សធ្វើ?"],
+      a: [
+        ["Putting 200 reports into groups", "ការចាត់ក្រុមរបាយការណ៍ ២០០"],
+        ["Deciding if a worker loses the job", "ការសម្រេចថាតើកម្មករម្នាក់ត្រូវបាត់បង់ការងារឬទេ"],
+        ["Translating a notice", "ការបកប្រែសេចក្តីជូនដំណឹង"],
+      ],
+      right: 1,
+      hint: ["Not yet. Which decision changes a person's life? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើការសម្រេចចិត្តណាប៉ះពាល់ដល់ជីវិតមនុស្សម្នាក់? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Which goal is clear?", "តើគោលដៅណាច្បាស់?"],
+      a: [
+        ["Make the line better.", "ធ្វើឱ្យខ្សែសង្វាក់ដំណើរការល្អជាងមុន។"],
+        ["Use more AI.", "ប្រើ AI ឱ្យច្រើនជាងមុន។"],
+        ["Bring the defects from 8% down to 4% in one month.", "កាត់បន្ថយកំហុសពី ៨% មក ៤% ក្នុងរយៈពេលមួយខែ។"],
+      ],
+      right: 2,
+      hint: ["Not yet. A clear goal has a number and a time. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ គោលដៅច្បាស់ត្រូវមានតួលេខ និងកំណត់ពេល។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["After you give work to AI, your job is finished. Is this right or wrong?", "ក្រោយពេលអ្នកប្រគល់ការងារឱ្យ AI ការងាររបស់អ្នកក៏ចប់។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [
+        ["Right", "ត្រឹមត្រូវ"],
+        ["Wrong", "ខុស"],
+      ],
+      right: 1,
+      hint: ["Not yet. Who is responsible for the result? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើនរណាទទួលខុសត្រូវចំពោះលទ្ធផល? សូមព្យាយាមម្តងទៀត។"],
+    }],
+  },
+  "291891": {
+    about: ["Description means telling AI clearly what you want. In this lesson you learn three things to tell it.", "Description គឺជាការប្រាប់ AI ឱ្យច្បាស់ថាអ្នកចង់បានអ្វី។ ក្នុងមេរៀននេះ អ្នកនឹងរៀនអំពីចំណុចទាំងបីដែលត្រូវប្រាប់វា។"],
+    parts: [
+      {
+        story: true,
+        title: ["Our example: the booking page", "ឧទាហរណ៍របស់យើង៖ ទំព័រកក់"],
+        text: [
+          ["You have a plan for Rithy's night car wash. Now you want AI to build the booking page.", "អ្នកមានផែនការសម្រាប់សេវាលាងរថយន្តពេលយប់របស់រិទ្ធីហើយ។ ឥឡូវនេះ អ្នកចង់ឱ្យ AI បង្កើតទំព័រកក់។"],
+          ["You write: \"Make a booking page.\" AI makes a page for a hotel, in English, with prices in dollars.", "អ្នកសរសេរថា៖ «សូមបង្កើតទំព័រកក់។» AI បង្កើតទំព័រសម្រាប់សណ្ឋាគារ ជាភាសាអង់គ្លេស ហើយតម្លៃគិតជាដុល្លារ។"],
+          ["AI did not do anything wrong. It did not know what you wanted, so it had to guess.", "AI មិនបានធ្វើខុសទេ។ វាមិនដឹងថាអ្នកចង់បានអ្វី ដូច្នេះវាត្រូវស្មាន។"],
+        ],
+        list: [
+          ["Step 1: tell AI what to build.", "ជំហានទី ១៖ ប្រាប់ AI ថាត្រូវបង្កើតអ្វី។"],
+          ["Step 2: tell AI how to work on it.", "ជំហានទី ២៖ ប្រាប់ AI ពីរបៀបធ្វើការងារនេះ។"],
+          ["Step 3: tell AI how to behave with you while you build.", "ជំហានទី ៣៖ ប្រាប់ AI ថាវាត្រូវធ្វើការជាមួយអ្នកបែបណា ពេលកំពុងបង្កើត។"],
+        ],
+        after: [
+          ["In this lesson you build the booking page with these three steps.", "ក្នុងមេរៀននេះ អ្នកបង្កើតទំព័រកក់តាមជំហានទាំងបីនេះ។"],
+        ],
+      },
+      {
+        words: true,
+        title: ["New words in this lesson", "ពាក្យថ្មីនៅក្នុងមេរៀននេះ"],
+        text: [
+          ["In this lesson you will meet four English words that may be new to you. People who work with AI use these words in English, so we keep them in English.", "នៅក្នុងមេរៀននេះ អ្នកនឹងជួបពាក្យអង់គ្លេសបួន ដែលអាចថ្មីសម្រាប់អ្នក។ អ្នកដែលធ្វើការជាមួយ AI ប្រើពាក្យទាំងនេះជាភាសាអង់គ្លេស ដូច្នេះយើងរក្សាវាទុកជាភាសាអង់គ្លេស។"],
+          ["These words help you write to AI. You do not need to build them into your app.", "ពាក្យទាំងនេះជួយអ្នកសរសេរទៅ AI។ អ្នកមិនចាំបាច់ដាក់វាចូលទៅក្នុងកម្មវិធីរបស់អ្នកទេ។"],
+        ],
+        list: [
+          ["Context: the information that AI needs to understand your situation. Example: the car park has no car wash.", "Context៖ ព័ត៌មានដែល AI ត្រូវការដើម្បីយល់អំពីស្ថានភាពរបស់អ្នក។ ឧទាហរណ៍៖ ចំណតរថយន្តនេះគ្មានកន្លែងលាងរថយន្តទេ។"],
+          ["Product Description: you tell AI what you want at the end. Example: a booking page for the phone.", "Product Description៖ អ្នកប្រាប់ AI ថាអ្នកចង់បានអ្វីនៅចុងបញ្ចប់។ ឧទាហរណ៍៖ ទំព័រកក់សម្រាប់ទូរសព្ទ។"],
+          ["Process Description: you tell AI how to do the work. Example: make a plan first, and then build.", "Process Description៖ អ្នកប្រាប់ AI ពីរបៀបធ្វើការងារ។ ឧទាហរណ៍៖ រៀបចំផែនការជាមុនសិន រួចបង្កើត។"],
+          ["Performance Description: you tell AI how to behave with you. Example: ask me questions before you start.", "Performance Description៖ អ្នកប្រាប់ AI ថាវាត្រូវធ្វើការជាមួយអ្នកបែបណា។ ឧទាហរណ៍៖ សូមសួរសំណួរខ្ញុំ មុនពេលចាប់ផ្តើម។"],
+        ],
+        after: [
+          ["You do not need to remember them all now. Read them once, and come back here when you need them.", "អ្នកមិនចាំបាច់ចងចាំពាក្យទាំងអស់ឥឡូវនេះទេ។ សូមអានម្តង ហើយត្រឡប់មកទីនេះវិញ ពេលអ្នកត្រូវការ។"],
+        ],
+      },
+      {
+        title: ["Step 1. Product Description: what do you want?", "ជំហានទី ១៖ Product Description៖ តើអ្នកចង់បានអ្វី?"],
+        text: [
+          ["AI cannot read your mind. Tell it everything that is important.", "AI មិនអាចអានចិត្តរបស់អ្នកបានទេ។ សូមប្រាប់វានូវអ្វីៗដែលសំខាន់។"],
+          ["Example: \"Make a booking page for car owners, for the phone, in Khmer and English. They choose a night and a time. One time can be booked only once.\"", "ឧទាហរណ៍៖ «សូមបង្កើតទំព័រកក់សម្រាប់ម្ចាស់រថយន្ត សម្រាប់ទូរសព្ទ ជាភាសាខ្មែរ និងអង់គ្លេស។ ពួកគេជ្រើសរើសយប់ និងម៉ោង។ ម៉ោងនីមួយៗអាចកក់បានតែម្តងប៉ុណ្ណោះ។»"],
+        ],
+        list: [
+          ["Context: we clean cars at night in a car park, with little water.", "Context៖ យើងលាងសម្អាតរថយន្តនៅពេលយប់ក្នុងចំណតរថយន្ត ដោយប្រើទឹកតិច។"],
+          ["Work: make a booking page.", "ការងារ៖ បង្កើតទំព័រកក់។"],
+          ["Form: one phone screen with free times and one button.", "ទម្រង់៖ អេក្រង់ទូរសព្ទមួយ ដែលមានម៉ោងទំនេរ និងប៊ូតុងមួយ។"],
+          ["Readers: car owners who come home tired at 8 in the evening.", "អ្នកអាន៖ ម្ចាស់រថយន្តដែលមកដល់ផ្ទះម៉ោង ៨ យប់ ទាំងហត់នឿយ។"],
+          ["Style: short and friendly.", "រចនាបថ៖ ខ្លី និងរួសរាយរាក់ទាក់។"],
+        ],
+      },
+      {
+        title: ["Step 2. Process Description: how should AI do it?", "ជំហានទី ២៖ Process Description៖ តើ AI ត្រូវធ្វើដោយរបៀបណា?"],
+        text: [
+          ["Sometimes the way is as important as the result. You can explain the way with rules, with steps or with an example.", "ពេលខ្លះ របៀបធ្វើការសំខាន់ដូចលទ្ធផលដែរ។ អ្នកអាចពន្យល់របៀបនោះដោយប្រើច្បាប់ ជំហាន ឬឧទាហរណ៍។"],
+        ],
+        list: [
+          ["Rules: \"Never give the same time to two car owners.\"", "ច្បាប់៖ «កុំឱ្យម្ចាស់រថយន្តពីរនាក់កក់បានម៉ោងដូចគ្នា។»"],
+          ["Steps: \"First show me a plan. Wait for my OK. Then build the page and test it.\"", "ជំហាន៖ «ដំបូង សូមបង្ហាញផែនការដល់ខ្ញុំ។ សូមរង់ចាំការយល់ព្រមពីខ្ញុំ។ បន្ទាប់មក បង្កើតទំព័រ ហើយសាកល្បងវា។»"],
+          ["Example: \"When a time is taken, write it like this: This time is already booked.\"", "ឧទាហរណ៍៖ «ពេលម៉ោងមួយមានអ្នកកក់ហើយ សូមសរសេរបែបនេះ៖ ម៉ោងនេះមានអ្នកកក់រួចហើយ។»"],
+          ["Data: \"Use only our price list and the bookings of tonight.\"", "ទិន្នន័យ៖ «សូមប្រើតែបញ្ជីតម្លៃរបស់យើង និងការកក់សម្រាប់យប់នេះ។»"],
+        ],
+      },
+      {
+        title: ["Step 3. Performance Description: how should AI behave?", "ជំហានទី ៣៖ Performance Description៖ តើ AI ត្រូវធ្វើការជាមួយអ្នកបែបណា?"],
+        text: [
+          ["AI is not a machine that sells drinks. It is more like a colleague. Tell it what kind of partner you need now.", "AI មិនមែនជាម៉ាស៊ីនលក់ភេសជ្ជៈទេ។ វាដូចជាមិត្តរួមការងារច្រើនជាង។ សូមប្រាប់វាថាឥឡូវនេះអ្នកត្រូវការដៃគូបែបណា។"],
+        ],
+        list: [
+          ["It asks: \"Ask me five questions before you start.\"", "ដៃគូដែលសួរ៖ «សូមសួរខ្ញុំ ៥ សំណួរ មុនពេលចាប់ផ្តើម។»"],
+          ["It finds problems: \"What can go wrong with the car keys at night?\"", "ដៃគូដែលរកបញ្ហា៖ «តើអាចមានបញ្ហាអ្វីជាមួយសោរថយន្តនៅពេលយប់?»"],
+          ["It teaches: \"I am new. Explain it one step at a time.\"", "ដៃគូដែលបង្រៀន៖ «ខ្ញុំទើបចាប់ផ្តើមរៀន។ សូមពន្យល់មួយជំហានម្តងៗ។»"],
+          ["It is quick: \"Give me only the answer.\"", "ដៃគូដែលឆ្លើយខ្លី៖ «សូមផ្តល់តែចម្លើយប៉ុណ្ណោះ។»"],
+        ],
+      },
+    ],
+    remember: [
+      ["Say what you want, how to do it, and how AI should behave.", "សូមប្រាប់ថាអ្នកចង់បានអ្វី ធ្វើដោយរបៀបណា និង AI ត្រូវធ្វើការជាមួយអ្នកបែបណា។"],
+      ["If you do not tell AI something important, it must guess.", "បើអ្នកមិនប្រាប់ AI អំពីអ្វីដែលសំខាន់ទេ វាត្រូវស្មាន។"],
+      ["If the answer goes the wrong way, explain again and guide it back.", "បើចម្លើយខុសពីអ្វីដែលអ្នកចង់បាន សូមពន្យល់ម្តងទៀត ហើយណែនាំវាឱ្យត្រឹមត្រូវ។"],
+    ],
+    exercise: ["Ask an AI chat for a short post about your favorite shop. First write only one short sentence. Then ask again and tell it the context, the readers and the style. What is different? Do not use private information.", "សូមសុំឱ្យ AI chat សរសេរអត្ថបទខ្លីអំពីហាងដែលអ្នកចូលចិត្ត។ ដំបូង សូមសរសេរតែមួយប្រយោគខ្លី។ បន្ទាប់មក សូមសុំម្តងទៀត ដោយប្រាប់ context អ្នកអាន និងរចនាបថ។ តើមានអ្វីខុសគ្នា? កុំប្រើព័ត៌មានផ្ទាល់ខ្លួន។"],
+    quiz: [{
+      q: ["You write only \"Make a booking page\", and AI makes a page for a hotel. Why?", "អ្នកសរសេរតែ «សូមបង្កើតទំព័រកក់» ហើយ AI បង្កើតទំព័រសម្រាប់សណ្ឋាគារ។ ហេតុអ្វី?"],
+      a: [
+        ["AI likes hotels.", "AI ចូលចិត្តសណ្ឋាគារ។"],
+        ["You did not tell AI the context, so it had to guess.", "អ្នកមិនបានប្រាប់ context ដល់ AI ទេ ដូច្នេះវាត្រូវស្មាន។"],
+        ["The computer is too slow.", "កុំព្យូទ័រយឺតពេក។"],
+      ],
+      right: 1,
+      hint: ["Not yet. Can AI read your mind? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើ AI អាចអានចិត្តរបស់អ្នកបានទេ? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Which prompt is the clearest?", "តើ prompt ណាច្បាស់ជាងគេ?"],
+      a: [
+        ["\"Write a short, friendly post in Khmer for car owners. Tell them that they can book a night cleaning in the app.\"", "«សូមសរសេរអត្ថបទខ្លី និងរួសរាយរាក់ទាក់ ជាភាសាខ្មែរ សម្រាប់ម្ចាស់រថយន្ត។ សូមប្រាប់ថាពួកគេអាចកក់ការលាងសម្អាតពេលយប់ក្នុងកម្មវិធី។»"],
+        ["\"Write something good.\"", "«សូមសរសេរអ្វីមួយដែលល្អ។»"],
+        ["\"Write a post. You know what I want.\"", "«សូមសរសេរអត្ថបទ។ អ្នកដឹងថាខ្ញុំចង់បានអ្វី។»"],
+      ],
+      right: 0,
+      hint: ["Not yet. Which one says what, for whom and in which style? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើ prompt ណាប្រាប់ថាសរសេរអ្វី សម្រាប់នរណា និងតាមរចនាបថណា? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["\"First check the free times, then offer two.\" What is this?", "«ដំបូង សូមពិនិត្យម៉ោងទំនេរ បន្ទាប់មក សូមផ្តល់ជម្រើសពីរ។» តើនេះជាអ្វី?"],
+      a: [
+        ["Product Description", "Product Description"],
+        ["Performance Description", "Performance Description"],
+        ["Process Description", "Process Description"],
+      ],
+      right: 2,
+      hint: ["Not yet. It tells AI how to do the work. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ វាប្រាប់ AI ពីរបៀបធ្វើការងារ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["\"Ask me questions before you start.\" What is this?", "«សូមសួរសំណួរខ្ញុំ មុនពេលចាប់ផ្តើម។» តើនេះជាអ្វី?"],
+      a: [
+        ["Performance Description", "Performance Description"],
+        ["Product Description", "Product Description"],
+        ["A password", "ពាក្យសម្ងាត់"],
+      ],
+      right: 0,
+      hint: ["Not yet. It tells AI how to behave with you. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ វាប្រាប់ AI ថាវាត្រូវធ្វើការជាមួយអ្នកបែបណា។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["AI is like a machine that sells drinks: it always works the same way. Is this right or wrong?", "AI ដូចជាម៉ាស៊ីនលក់ភេសជ្ជៈ៖ វាធ្វើការដូចគ្នាជានិច្ច។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [
+        ["Right", "ត្រឹមត្រូវ"],
+        ["Wrong", "ខុស"],
+      ],
+      right: 1,
+      hint: ["Not yet. AI is more like a colleague. It works differently when you explain differently. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ AI ដូចជាមិត្តរួមការងារច្រើនជាង។ វាធ្វើការខុសគ្នា ពេលអ្នកពន្យល់ខុសគ្នា។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You can show AI an example of what you want. Is this right or wrong?", "អ្នកអាចបង្ហាញឧទាហរណ៍អំពីអ្វីដែលអ្នកចង់បានដល់ AI។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [
+        ["Right", "ត្រឹមត្រូវ"],
+        ["Wrong", "ខុស"],
+      ],
+      right: 0,
+      hint: ["Not yet. Rules, steps and examples all help AI. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ច្បាប់ ជំហាន និងឧទាហរណ៍ សុទ្ធតែជួយ AI។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["The answer of AI goes the wrong way. What do you do?", "ចម្លើយរបស់ AI ខុសពីអ្វីដែលអ្នកចង់បាន។ តើអ្នកធ្វើអ្វី?"],
+      a: [
+        ["Send the same prompt ten times", "ផ្ញើ prompt ដដែលដប់ដង"],
+        ["Explain what is wrong and what you want", "ពន្យល់ថាខុសត្រង់ណា និងអ្នកចង់បានអ្វី"],
+        ["Use the answer anyway", "ប្រើចម្លើយនោះដដែល"],
+      ],
+      right: 1,
+      hint: ["Not yet. Description is a conversation. You can guide AI back. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ Description គឺជាការសន្ទនា។ អ្នកអាចណែនាំ AI ឱ្យត្រឹមត្រូវវិញ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You want to know what can go wrong with your plan. What do you write?", "អ្នកចង់ដឹងថាផែនការរបស់អ្នកអាចមានបញ្ហាអ្វី។ តើអ្នកសរសេរអ្វី?"],
+      a: [
+        ["\"Say that my plan is great.\"", "«សូមនិយាយថាផែនការរបស់ខ្ញុំល្អណាស់។»"],
+        ["\"Make my plan longer.\"", "«សូមធ្វើឱ្យផែនការរបស់ខ្ញុំវែងជាងមុន។»"],
+        ["\"Find the problems in my plan. Be honest.\"", "«សូមរកបញ្ហាក្នុងផែនការរបស់ខ្ញុំ។ សូមនិយាយដោយស្មោះត្រង់។»"],
+      ],
+      right: 2,
+      hint: ["Not yet. Tell AI what kind of partner you need now. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមប្រាប់ AI ថាឥឡូវនេះអ្នកត្រូវការដៃគូបែបណា។ សូមព្យាយាមម្តងទៀត។"],
+    }],
+  },
+  "291895": {
+    about: ["Now you learn how to write good prompts. You fix six weak prompts from Rithy's night car wash.", "ឥឡូវនេះ អ្នកនឹងរៀនពីរបៀបសរសេរ prompt ឱ្យបានល្អ។ អ្នកនឹងកែ prompt ខ្សោយចំនួនប្រាំមួយ ពីសេវាលាងរថយន្តពេលយប់របស់រិទ្ធី។"],
+    parts: [
+      {
+        words: true,
+        title: ["New words in this lesson", "ពាក្យថ្មីនៅក្នុងមេរៀននេះ"],
+        text: [
+          ["In this lesson you will meet four English words that may be new to you. People who work with AI use these words in English, so we keep them in English.", "នៅក្នុងមេរៀននេះ អ្នកនឹងជួបពាក្យអង់គ្លេសបួន ដែលអាចថ្មីសម្រាប់អ្នក។ អ្នកដែលធ្វើការជាមួយ AI ប្រើពាក្យទាំងនេះជាភាសាអង់គ្លេស ដូច្នេះយើងរក្សាវាទុកជាភាសាអង់គ្លេស។"],
+          ["These words help you write to AI. You do not need to build them into your app.", "ពាក្យទាំងនេះជួយអ្នកសរសេរទៅ AI។ អ្នកមិនចាំបាច់ដាក់វាចូលទៅក្នុងកម្មវិធីរបស់អ្នកទេ។"],
+        ],
+        list: [
+          ["Prompt engineering: writing good instructions for AI, testing them and making them better.", "Prompt engineering៖ ការសរសេរការណែនាំល្អៗសម្រាប់ AI ការសាកល្បង និងការកែលម្អ។"],
+          ["Few-shot prompting: you show AI a few examples of what you want.", "Few-shot prompting៖ អ្នកបង្ហាញឧទាហរណ៍មួយចំនួនអំពីអ្វីដែលអ្នកចង់បានដល់ AI។"],
+          ["Output: the answer or the work that AI gives you.", "Output៖ ចម្លើយ ឬការងារដែល AI ផ្តល់ឱ្យអ្នក។"],
+          ["Role: who AI should be in this chat, for example a friendly helper at the shop.", "Role៖ តួនាទីរបស់ AI ក្នុង chat នេះ ឧទាហរណ៍ ជំនួយការរួសរាយនៅហាង។"],
+        ],
+        after: [
+          ["You do not need to remember them all now. Read them once, and come back here when you need them.", "អ្នកមិនចាំបាច់ចងចាំពាក្យទាំងអស់ឥឡូវនេះទេ។ សូមអានម្តង ហើយត្រឡប់មកទីនេះវិញ ពេលអ្នកត្រូវការ។"],
+        ],
+      },
+    ],
+    remember: [
+      ["AI is like a new colleague. Explain the work clearly.", "AI ដូចជាមិត្តរួមការងារថ្មី។ សូមពន្យល់ការងារឱ្យច្បាស់។"],
+      ["Give context, show examples and say which form you need.", "សូមផ្តល់ context បង្ហាញឧទាហរណ៍ និងប្រាប់ទម្រង់ដែលអ្នកត្រូវការ។"],
+      ["Test your prompt, compare the answers and make it better.", "សូមសាកល្បង prompt របស់អ្នក ប្រៀបធៀបចម្លើយ និងកែលម្អវា។"],
+    ],
+    exercise: ["Think of an AI answer that was not good. Which of the six tips can make it better? Write the prompt again.", "សូមគិតអំពីចម្លើយ AI មួយដែលមិនល្អ។ តើគន្លឹះណាក្នុងចំណោមគន្លឹះទាំង ៦ អាចធ្វើឱ្យវាល្អជាង? សូមសរសេរ prompt នោះម្តងទៀត។"],
+    quiz: [{
+      q: ["What is prompt engineering?", "តើ prompt engineering ជាអ្វី?"],
+      a: [
+        ["Repairing computers", "ការជួសជុលកុំព្យូទ័រ"],
+        ["Building a new AI model", "ការបង្កើតម៉ូដែល AI ថ្មី"],
+        ["Writing good instructions for AI and testing them", "ការសរសេរការណែនាំល្អៗសម្រាប់ AI និងសាកល្បងវា"],
+      ],
+      right: 2,
+      hint: ["Not yet. It is about what you write to AI. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ វាទាក់ទងនឹងអ្វីដែលអ្នកសរសេរទៅ AI។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["What is few-shot prompting?", "តើ few-shot prompting ជាអ្វី?"],
+      a: [
+        ["Showing AI a few examples", "ការបង្ហាញឧទាហរណ៍មួយចំនួនដល់ AI"],
+        ["Writing very short prompts", "ការសរសេរ prompt ខ្លីណាស់"],
+        ["Asking only a few times a day", "ការសួរតែប៉ុន្មានដងក្នុងមួយថ្ងៃ"],
+      ],
+      right: 0,
+      hint: ["Not yet. Here, \"shot\" means example. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ នៅទីនេះ «shot» មានន័យថា ឧទាហរណ៍។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["\"Write only two sentences.\" Which tip is this?", "«សូមសរសេរតែពីរប្រយោគ។» តើនេះជាគន្លឹះណា?"],
+      a: [
+        ["Give AI a role", "ផ្តល់ role ដល់ AI"],
+        ["Set limits for the output", "កំណត់ទម្រង់នៃ output"],
+        ["Show examples", "បង្ហាញឧទាហរណ៍"],
+      ],
+      right: 1,
+      hint: ["Not yet. It tells AI how long the answer may be. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ វាប្រាប់ AI ថាចម្លើយអាចវែងប៉ុនណា។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["\"You are a friendly helper at the shop.\" Which tip is this?", "«អ្នកជាជំនួយការរួសរាយនៅហាង។» តើនេះជាគន្លឹះណា?"],
+      a: [
+        ["Give AI a role", "ផ្តល់ role ដល់ AI"],
+        ["Break the work into steps", "បែងចែកការងារជាជំហានតូចៗ"],
+        ["Set limits for the output", "កំណត់ទម្រង់នៃ output"],
+      ],
+      right: 0,
+      hint: ["Not yet. It tells AI who it is in this chat. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ វាប្រាប់ AI ថាវាជានរណាក្នុង chat នេះ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["AI can copy the mistakes in your examples. Is this right or wrong?", "AI អាចធ្វើតាមកំហុសក្នុងឧទាហរណ៍របស់អ្នក។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [
+        ["Right", "ត្រឹមត្រូវ"],
+        ["Wrong", "ខុស"],
+      ],
+      right: 0,
+      hint: ["Not yet. AI follows your examples closely. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ AI ធ្វើតាមឧទាហរណ៍របស់អ្នកយ៉ាងជិតស្និទ្ធ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["A prompt that works today will always work with every new AI model. Is this right or wrong?", "Prompt ដែលដំណើរការល្អថ្ងៃនេះ នឹងដំណើរការល្អជានិច្ចជាមួយម៉ូដែល AI ថ្មីទាំងអស់។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [
+        ["Right", "ត្រឹមត្រូវ"],
+        ["Wrong", "ខុស"],
+      ],
+      right: 1,
+      hint: ["Not yet. AI models change. Test your prompts again. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ម៉ូដែល AI ផ្លាស់ប្តូរ។ សូមសាកល្បង prompt របស់អ្នកម្តងទៀត។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Why do you tell AI the reason for your question?", "ហេតុអ្វីបានជាអ្នកប្រាប់ AI អំពីមូលហេតុនៃសំណួររបស់អ្នក?"],
+      a: [
+        ["So that it answers faster", "ដើម្បីឱ្យវាឆ្លើយលឿនជាង"],
+        ["So that it costs nothing", "ដើម្បីកុំឱ្យអស់ប្រាក់"],
+        ["So that it knows what is important for you", "ដើម្បីឱ្យវាដឹងថាអ្វីសំខាន់សម្រាប់អ្នក"],
+      ],
+      right: 2,
+      hint: ["Not yet. Think of a new colleague who does not know your business. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមគិតអំពីមិត្តរួមការងារថ្មី ដែលមិនស្គាល់អាជីវកម្មរបស់អ្នក។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["The answer is not good. What do you do first?", "ចម្លើយមិនល្អ។ តើអ្នកធ្វើអ្វីមុនគេ?"],
+      a: [
+        ["Stop using AI", "ឈប់ប្រើ AI"],
+        ["Say what is wrong and give the missing information", "ប្រាប់ថាខុសត្រង់ណា ហើយផ្តល់ព័ត៌មានដែលខ្វះ"],
+        ["Send the same prompt again", "ផ្ញើ prompt ដដែលម្តងទៀត"],
+      ],
+      right: 1,
+      hint: ["Not yet. What would you say to a colleague? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើអ្នកនឹងនិយាយអ្វីទៅមិត្តរួមការងារ? សូមព្យាយាមម្តងទៀត។"],
+    }],
+  },
+  "291898": {
+    about: ["Discernment means checking the work of AI. In this lesson you check six AI answers from Rithy's night car wash.", "Discernment គឺជាការពិនិត្យការងាររបស់ AI។ ក្នុងមេរៀននេះ អ្នកនឹងពិនិត្យចម្លើយ AI ចំនួនប្រាំមួយ ពីសេវាលាងរថយន្តពេលយប់របស់រិទ្ធី។"],
+    parts: [
+      {
+        words: true,
+        title: ["New words in this lesson", "ពាក្យថ្មីនៅក្នុងមេរៀននេះ"],
+        text: [
+          ["In this lesson you will meet four English words that may be new to you. People who work with AI use these words in English, so we keep them in English.", "នៅក្នុងមេរៀននេះ អ្នកនឹងជួបពាក្យអង់គ្លេសបួន ដែលអាចថ្មីសម្រាប់អ្នក។ អ្នកដែលធ្វើការជាមួយ AI ប្រើពាក្យទាំងនេះជាភាសាអង់គ្លេស ដូច្នេះយើងរក្សាវាទុកជាភាសាអង់គ្លេស។"],
+          ["These words help you check the work of AI. You do not need to build them into your app.", "ពាក្យទាំងនេះជួយអ្នកពិនិត្យការងាររបស់ AI។ អ្នកមិនចាំបាច់ដាក់វាចូលទៅក្នុងកម្មវិធីរបស់អ្នកទេ។"],
+        ],
+        list: [
+          ["Product Discernment: is the result good? Example: is the price in the message right?", "Product Discernment៖ តើលទ្ធផលល្អទេ? ឧទាហរណ៍៖ តើតម្លៃក្នុងសារត្រឹមត្រូវទេ?"],
+          ["Process Discernment: did AI get there in a good way? Example: are the steps of the calculation right?", "Process Discernment៖ តើ AI ធ្វើការតាមរបៀបត្រឹមត្រូវទេ? ឧទាហរណ៍៖ តើជំហាននៃការគណនាត្រឹមត្រូវទេ?"],
+          ["Performance Discernment: did AI behave in a way that helps you? Example: did it tell you the problems honestly?", "Performance Discernment៖ តើ AI ធ្វើការជាមួយអ្នកតាមរបៀបដែលជួយអ្នកទេ? ឧទាហរណ៍៖ តើវាប្រាប់បញ្ហាដោយស្មោះត្រង់ទេ?"],
+          ["Feedback: you tell AI what is wrong and what it should change.", "Feedback៖ អ្នកប្រាប់ AI ថាខុសត្រង់ណា និងត្រូវកែអ្វី។"],
+        ],
+        after: [
+          ["You do not need to remember them all now. Read them once, and come back here when you need them.", "អ្នកមិនចាំបាច់ចងចាំពាក្យទាំងអស់ឥឡូវនេះទេ។ សូមអានម្តង ហើយត្រឡប់មកទីនេះវិញ ពេលអ្នកត្រូវការ។"],
+        ],
+      },
+    ],
+    remember: [
+      ["A nice answer is not always a right answer.", "ចម្លើយដែលអានទៅពីរោះ មិនមែនត្រឹមត្រូវជានិច្ចទេ។"],
+      ["Check the result, the steps and the behavior.", "សូមពិនិត្យលទ្ធផល ជំហាន និងរបៀបដែល AI ធ្វើការជាមួយអ្នក។"],
+      ["Tell AI exactly what is wrong. Then check again.", "សូមប្រាប់ AI ឱ្យច្បាស់ថាខុសត្រង់ណា។ បន្ទាប់មក ពិនិត្យម្តងទៀត។"],
+    ],
+    exercise: ["Ask an AI chat about something that you know very well, for example your village or your favorite sport. Use the checklist. What is good, and what is wrong? Do not use private information.", "សូមសួរ AI chat អំពីអ្វីមួយដែលអ្នកស្គាល់ច្បាស់ ឧទាហរណ៍ ភូមិរបស់អ្នក ឬកីឡាដែលអ្នកចូលចិត្ត។ សូមប្រើបញ្ជីពិនិត្យ។ តើអ្វីល្អ ហើយអ្វីខុស? កុំប្រើព័ត៌មានផ្ទាល់ខ្លួន។"],
+    quiz: [{
+      q: ["What is Discernment?", "តើ Discernment ជាអ្វី?"],
+      a: [
+        ["Writing long prompts", "ការសរសេរ prompt វែងៗ"],
+        ["Checking if the work of AI is good enough to use", "ការពិនិត្យថាការងាររបស់ AI ល្អគ្រប់គ្រាន់សម្រាប់ប្រើឬទេ"],
+        ["Choosing a new computer", "ការជ្រើសរើសកុំព្យូទ័រថ្មី"],
+      ],
+      right: 1,
+      hint: ["Not yet. Think of quality control in a factory. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមគិតអំពីការត្រួតពិនិត្យគុណភាពក្នុងរោងចក្រ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You check if the price in the message is right. What is this?", "អ្នកពិនិត្យថាតម្លៃក្នុងសារត្រឹមត្រូវឬទេ។ តើនេះជាអ្វី?"],
+      a: [
+        ["Product Discernment", "Product Discernment"],
+        ["Process Discernment", "Process Discernment"],
+        ["Performance Discernment", "Performance Discernment"],
+      ],
+      right: 0,
+      hint: ["Not yet. You look at the result. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ អ្នកកំពុងមើលលទ្ធផល។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You check the steps of a calculation. What is this?", "អ្នកពិនិត្យជំហាននៃការគណនា។ តើនេះជាអ្វី?"],
+      a: [
+        ["Performance Discernment", "Performance Discernment"],
+        ["Product Discernment", "Product Discernment"],
+        ["Process Discernment", "Process Discernment"],
+      ],
+      right: 2,
+      hint: ["Not yet. You look at how AI got there. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ អ្នកកំពុងមើលថា AI ធ្វើការដោយរបៀបណា។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["AI says that every plan is great, but you need honest help. What do you check here?", "AI និយាយថាផែនការទាំងអស់ល្អណាស់ ប៉ុន្តែអ្នកត្រូវការជំនួយស្មោះត្រង់។ តើអ្នកពិនិត្យអ្វីនៅទីនេះ?"],
+      a: [
+        ["Performance Discernment", "Performance Discernment"],
+        ["Process Discernment", "Process Discernment"],
+        ["The price of the AI", "តម្លៃរបស់ AI"],
+      ],
+      right: 0,
+      hint: ["Not yet. You look at how AI behaves with you. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ អ្នកកំពុងមើលថា AI ធ្វើការជាមួយអ្នកបែបណា។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["If the text sounds good, the facts are right. Is this right or wrong?", "បើអត្ថបទអានទៅពីរោះ ព័ត៌មានក៏ត្រឹមត្រូវដែរ។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [
+        ["Right", "ត្រឹមត្រូវ"],
+        ["Wrong", "ខុស"],
+      ],
+      right: 1,
+      hint: ["Not yet. AI can sound sure and still be wrong. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ AI អាចនិយាយដូចជាប្រាកដ ប៉ុន្តែនៅតែខុស។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["It is easier to check the work of AI when you know the subject. Is this right or wrong?", "ការពិនិត្យការងាររបស់ AI ងាយជាង ពេលអ្នកស្គាល់ប្រធានបទនោះ។ តើនេះត្រឹមត្រូវ ឬខុស?"],
+      a: [
+        ["Right", "ត្រឹមត្រូវ"],
+        ["Wrong", "ខុស"],
+      ],
+      right: 0,
+      hint: ["Not yet. Piseth saw the mistake with the water at once. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ពិសិដ្ឋបានឃើញកំហុសអំពីទឹកភ្លាមៗ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["AI repaired the same mistake three times, but it is still there. What do you do?", "AI បានកែកំហុសដដែលបីដង ប៉ុន្តែវានៅតែមាន។ តើអ្នកធ្វើអ្វី?"],
+      a: [
+        ["Send the same prompt again", "ផ្ញើ prompt ដដែលម្តងទៀត"],
+        ["Say nothing", "មិននិយាយអ្វី"],
+        ["Give new information, or start a new chat with a summary", "ផ្តល់ព័ត៌មានថ្មី ឬចាប់ផ្តើម chat ថ្មីជាមួយសេចក្តីសង្ខេប"],
+      ],
+      right: 2,
+      hint: ["Not yet. The old way did not help three times. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ របៀបចាស់មិនបានជួយបីដងហើយ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["AI says: \"I tested it. It works!\" What do you do?", "AI និយាយថា៖ «ខ្ញុំបានសាកល្បងវាហើយ។ វាដំណើរការ!» តើអ្នកធ្វើអ្វី?"],
+      a: [
+        ["Give it to the customers at once", "ផ្តល់វាឱ្យអតិថិជនភ្លាមៗ"],
+        ["Look at the test and try it yourself", "មើលការសាកល្បង ហើយសាកវាដោយខ្លួនឯង"],
+        ["Thank AI and finish", "អរគុណ AI ហើយបញ្ចប់"],
+      ],
+      right: 1,
+      hint: ["Not yet. Words are not a proof. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ពាក្យសម្តីមិនមែនជាភស្តុតាងទេ។ សូមព្យាយាមម្តងទៀត។"],
+    }],
+  },
 };
 
 /** The questions by lesson number, and the keys that record a right answer. */
