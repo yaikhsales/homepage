@@ -2,9 +2,9 @@
 
 /* "My studies" (Gamini, 2027-01-01: "this need to be tower method"): days, topics and lessons are three towers, and the lesson opens beside them on
  * a stage, without leaving the page. Made for laptops: one thin bar on top, every tower scrolls by itself, the page does not. A practice has towers of
- * its own, so ours fold to a strip and open over it. Below 1024 px one level shows at a time, with a way back. */
+ * its own, so it takes the whole stage, and a Back button leads out of it; nothing ever lies over it (Gamini, 2027-01-01: "cut here and there"). Below 1024 px one level shows at a time, with a way back. */
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, ChevronDown, ChevronRight, ClipboardCheck, ExternalLink, Hammer, type LucideIcon, PanelLeftClose, PanelLeftOpen, PencilLine, Timer, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, ChevronDown, ChevronRight, ClipboardCheck, ExternalLink, Hammer, type LucideIcon, PanelLeftClose, PencilLine, Timer, UserRound } from "lucide-react";
 import { studyProgress, type Study, type StudyLang } from "@/lib/exam-plan";
 import { EXAM_GUIDE } from "@/lib/exam-program";
 import type { MockSet } from "@/lib/exam-training";
@@ -56,8 +56,8 @@ function Tower({ n, name, icon: Icon, level, width, look, top, children }: { n: 
   );
 }
 
-/** A lesson that we do not have yet, a project or a mock exam. */
-function Card({ t, item, course, done, best, tick, next }: { t: Words; item: Item; course?: string; done: boolean; best: number; tick: () => void; next: () => void }) {
+/** A lesson that we do not have yet, a project, a mock exam, or a practice from outside. */
+function Card({ t, item, course, done, best, tick, next, onOpen }: { t: Words; item: Item; course?: string; done: boolean; best: number; tick: () => void; next: () => void; /** For a practice that the student left. */ onOpen?: () => void }) {
   const Icon = ICON[item.kind];
   return (
     <div className="grid min-h-full place-items-center px-5 py-10">
@@ -68,6 +68,7 @@ function Card({ t, item, course, done, best, tick, next }: { t: Words; item: Ite
         {t.km && item.name[0] !== item.name[1] && item.kind === "portal" && <p lang="en" className="text-s-quiet">{item.name[0]}</p>}
         {item.about && <p className="mt-3">{t.of(item.about)}</p>}
         {item.kind === "portal" && <><p className="mt-3">{t.w("atAnthropic")}</p><a href={item.href} target="_blank" rel="noopener noreferrer" className={`${PRIMARY} mt-5 gap-2`}>{t.w("openThere")}<ExternalLink size={18} aria-hidden="true" /></a></>}
+        {onOpen && <button type="button" data-open onClick={onOpen} className={`${PRIMARY} mt-5 gap-2`}>{t.w("openPractice")}<ArrowRight size={18} aria-hidden="true" /></button>}
         {item.key.startsWith("p-") && <p className="mt-4"><a href={EXAM_GUIDE} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-[44px] items-center gap-1.5 font-semibold ${LINK}`}>{t.w("guide")}<ExternalLink size={17} aria-hidden="true" /></a></p>}
         {item.kind === "mock" ? <><p className="mt-3">{best >= 0 ? <b>{t.w("best", best)}</b> : t.w("mockt")}</p><a href={item.href} className={`${PRIMARY} mt-5`}>{t.w("openMock")}</a></>
           : <label className="mt-6 flex min-h-[48px] cursor-pointer items-center gap-3 font-semibold"><input type="checkbox" checked={done} onChange={tick} className="h-6 w-6 accent-s-tick" />{t.w("finishedPart")}</label>}
@@ -87,11 +88,11 @@ export default function StudioClient({ no, name, email, start, plan: saved, lang
   const first = Math.max(0, all.findIndex((x) => !done(x)));
   const [now, setNow] = useState(first), item = all[Math.min(now, all.length - 1)];
   const [day, setDay] = useState(item.at[0]), [topic, setTopic] = useState(item.at[1]), [level, setLevel] = useState<Level>(3), [prep, setPrep] = useState(false);
-  const [wide, setWide] = useState(true), [over, setOver] = useState(false); // wide = the towers stand beside a lesson; over = they lie over a practice
-  const stage = useRef<HTMLDivElement>(null), store = `yai-studies-${no}`, room = item.kind === "practice" && !choosing && !prep, shown = room ? over : wide;
+  const [wide, setWide] = useState(true), [out, setOut] = useState(false); // wide = the towers stand beside the stage; out = the student went back from a practice, which waits unseen
+  const stage = useRef<HTMLDivElement>(null), store = `yai-studies-${no}`, room = item.kind === "practice" && !choosing && !prep && !out, shown = !room && wide;
 
   /* ── where the student is: in the address, so that Back works, and on this device ── */
-  const show = useCallback((i: number) => { setNow(i); setDay(all[i].at[0]); setTopic(all[i].at[1]); setLevel(3); setPrep(false); setChoosing(false); setOver(false); }, [all]);
+  const show = useCallback((i: number) => { setNow(i); setDay(all[i].at[0]); setTopic(all[i].at[1]); setLevel(3); setPrep(false); setChoosing(false); setOut(false); }, [all]);
   const open = useCallback((i: number) => { show(i); try { localStorage.setItem(store, all[i].id); } catch { /* not remembered */ } if (window.location.hash !== `#${all[i].id}`) try { window.history.pushState(null, "", `#${all[i].id}`); } catch { /* a frame without an address */ } }, [all, show, store]);
   const next = useCallback(() => open(Math.min(all.length - 1, all.indexOf(item) + 1)), [all, item, open]);
   useEffect(() => {
@@ -115,7 +116,6 @@ export default function StudioClient({ no, name, email, start, plan: saved, lang
   useEffect(() => { stage.current?.scrollTo({ top: 0 }); }, [now, prep, choosing]);
   useEffect(() => { document.documentElement.dataset.stage = room ? "practice" : "lesson"; return () => { delete document.documentElement.dataset.stage; }; }, [room]);
   useEffect(() => { document.querySelectorAll("[data-go][aria-current]").forEach((x) => x.scrollIntoView({ block: "nearest" })); }, [day, topic, now, shown]);
-  useEffect(() => { if (!over) return; const shut = (e: KeyboardEvent) => { if (e.key === "Escape") setOver(false); }; window.addEventListener("keydown", shut); return () => window.removeEventListener("keydown", shut); }, [over]);
 
   const tick = (x: Item) => { const on = !done(x); if (on && x.slug && quizzes[x.slug] && !ticks.ticks.includes(`q${x.slug}`)) setAsking(x.slug); else ticks.toggle(x.key, on); };
   const goTopic = (i: number) => { setTopic(i); const list = days[day].topics[i].items, to = list.find((x) => !done(x)) || list[0]; if (window.innerWidth < 1024 && list.length > 1) setLevel(2); else open(all.indexOf(to)); };
@@ -135,7 +135,7 @@ export default function StudioClient({ no, name, email, start, plan: saved, lang
   /* ── the towers ── */
   const back = (to: Level, text: string) => <button type="button" onClick={() => setLevel(to)} className={`mx-2 mb-1 flex min-h-[44px] items-center gap-2 rounded-lg px-2 font-semibold lg:hidden ${LINK}`}><ArrowLeft size={18} aria-hidden="true" />{text}</button>;
   const towers = <>
-    <Tower n={0} name={t.w("towerDays")} icon={CalendarDays} level={level} width="lg:w-[clamp(122px,9.2vw,175px)]" look="bg-s-head" top={<button type="button" data-plan onClick={() => { setChoosing(true); setPrep(false); setLevel(3); setOver(false); }} className={`mx-3.5 mb-2 w-fit text-left text-[15px] leading-snug ${LINK}`}>{t.w(plan ? "change" : "choose")}</button>}>
+    <Tower n={0} name={t.w("towerDays")} icon={CalendarDays} level={level} width="lg:w-[clamp(122px,9.2vw,175px)]" look="bg-s-head" top={<button type="button" data-plan onClick={() => { setChoosing(true); setPrep(false); setLevel(3); }} className={`mx-3.5 mb-2 w-fit text-left text-[15px] leading-snug ${LINK}`}>{t.w(plan ? "change" : "choose")}</button>}>
       {days.map((d, i) => { const list = itemsOf(d), ok = list.filter(done).length, here = item.at[0] === i; return <div key={i}>
         {d.week && <p className="px-2.5 pb-1 pt-3 text-[14px] font-bold text-s-quiet">{t.w("week", d.week)}</p>}
         <button type="button" data-go={`day-${i}`} aria-current={day === i ? "true" : undefined} onClick={() => { setDay(i); setTopic(here ? item.at[1] : 0); setLevel(1); }} className={`${ROW(day === i)} !gap-2 !px-2`}>
@@ -172,32 +172,32 @@ export default function StudioClient({ no, name, email, start, plan: saved, lang
   const wait = <p role="status" className="p-8 text-s-quiet">{t.w("wait")}</p>;
   const content = prep ? <div className="px-5 py-7 sm:px-8"><div className="mx-auto max-w-[1120px]"><Preparation t={t} ticks={ticks.ticks} plan={plan} onStudies={() => { setPrep(false); open(all.indexOf(item)); }} /></div></div>
     : choosing ? <div className="px-5 py-7 sm:px-8"><Chooser t={t} plan={plan} today={today} onCancel={() => setChoosing(false)} onSaved={(d) => { const days = studyDays(d.study, ours), list = days.flatMap(itemsOf), i = Math.max(0, list.findIndex((x) => x.id === item.id)); ticks.setTicks(d.training); setPlan(d.study); setNow(i); setDay(list[i].at[0]); setTopic(list[i].at[1]); setChoosing(false); }} /></div>
-    : Practice ? <Suspense fallback={wait}><Practice no={no} lang={t.lang} next="/claude-exam/training" preview={preview} /></Suspense>
+    : Practice ? <><div className={room ? "h-full" : "hidden"}><Suspense fallback={wait}><Practice no={no} lang={t.lang} next="/claude-exam/training" preview={preview} /></Suspense></div>{!room && <Card t={t} item={item} done={done(item)} best={-1} tick={() => tick(item)} next={next} onOpen={() => show(now)} />}</>
     : item.kind === "lesson" ? <Suspense fallback={wait}><LessonStage slug={item.slug!} no={no} lang={t.lang} /></Suspense>
     : <Card t={t} item={item} course={upper.course} done={done(item)} best={item.mock ? best[item.mock] : -1} tick={() => tick(item)} next={next} />;
-  const fold = <button type="button" data-fold aria-expanded={shown} aria-label={t.w(shown ? "foldTowers" : "openTowers")} title={t.w(shown ? "foldTowers" : "openTowers")} onClick={() => (room ? setOver(!over) : setWide(!wide))} className={`hidden h-10 w-10 shrink-0 place-items-center rounded-lg text-s-link hover:bg-s-soft lg:grid ${FOCUS}`}>{shown ? <PanelLeftClose size={21} aria-hidden="true" /> : <PanelLeftOpen size={21} aria-hidden="true" />}</button>;
+  const fold = <button type="button" data-fold aria-label={t.w("foldTowers")} title={t.w("foldTowers")} onClick={() => setWide(false)} className={`hidden h-10 w-10 shrink-0 place-items-center rounded-lg text-s-link hover:bg-s-soft lg:grid ${FOCUS}`}><PanelLeftClose size={21} aria-hidden="true" /></button>;
+  /* Out of a practice, or out of a lesson that has the whole width: the towers stand there again. On a phone: to the lessons of this topic. */
+  const leave = () => { setWide(true); if (room) setOut(true); setLevel(2); };
   const TAB = (on: boolean) => `inline-flex h-10 items-center whitespace-nowrap rounded-full px-3.5 text-[16px] font-bold leading-none ${FOCUS} ${on ? "bg-s-card text-s-text" : "text-s-quiet hover:text-s-text"}`;
   return (
     <main lang={t.lang} className={`study flex h-[100dvh] flex-col overflow-clip bg-s-page text-[17px] text-s-text ${t.km ? "leading-[1.75]" : "leading-normal"}`}>
       <header data-bar className="z-20 flex h-[52px] shrink-0 items-center gap-2.5 border-b border-s-line bg-s-head px-3">
-        <h1 lang="en" className="hidden min-w-0 truncate font-serif text-[19px] font-semibold leading-none min-[1180px]:block">Claude Certified Architect – Foundations</h1>
-        <nav className="flex shrink-0 min-[1180px]:ml-2"><a href={`#${PREP}`} aria-current={prep ? "page" : undefined} className={TAB(prep)}><span className="hidden sm:inline">{t.w("tab1")}</span><span className="sm:hidden">{t.w("tab1s")}</span></a><a href={`#${item.id}`} aria-current={prep ? undefined : "page"} className={TAB(!prep)}>{t.w("tab2")}</a></nav>
+        <h1 lang="en" className="hidden min-w-0 truncate font-serif text-[19px] font-semibold leading-none min-[1360px]:block">Claude Certified Architect – Foundations</h1>
+        <nav className="flex shrink-0 min-[1360px]:ml-2"><a href={`#${PREP}`} aria-current={prep ? "page" : undefined} className={TAB(prep)}><span className="hidden sm:inline">{t.w("tab1")}</span><span className="sm:hidden">{t.w("tab1s")}</span></a><a href={`#${item.id}`} onClick={(e) => { if (room) { e.preventDefault(); leave(); } }} aria-current={prep ? undefined : "page"} className={TAB(!prep)}>{t.w("tab2")}</a></nav>
         <div className="ml-auto hidden shrink-0 items-center gap-2.5 whitespace-nowrap text-[15px] font-semibold md:flex" title={t.w("parts")}>
           {left >= 0 && <span className="text-s-main">{t.w(left === 0 ? "examToday" : left === 1 ? "dayLeft" : "daysLeft", left)} {t.w(left === 0 ? "isExam" : "untilExam")}</span>}
           <span aria-hidden="true" className="h-2 w-20 overflow-hidden rounded-full bg-s-card"><span className="block h-full rounded-full bg-s-tick motion-safe:transition-[width] motion-safe:duration-700" style={{ width: `${(parts.done / parts.total) * 100}%` }} /></span><span data-count>{t.w("count", parts.done, parts.total)}<span className="sr-only"> {t.w("parts")}</span></span></div>
         <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-1"><span className="hidden items-center gap-1.5 sm:flex"><Look t={t} small /><LangSwitch t={t} small /></span>
-          <details className="group relative"><summary aria-label={`${t.w("signed")} ${name}`} className={`flex h-10 cursor-pointer list-none items-center gap-1.5 rounded-full bg-s-card px-2.5 text-[15px] font-semibold [&::-webkit-details-marker]:hidden ${FOCUS}`}><UserRound size={18} aria-hidden="true" /><span className="hidden max-w-[120px] truncate xl:inline">{name}</span><ChevronDown size={16} aria-hidden="true" className="group-open:rotate-180" /></summary>
+          <details className="group relative"><summary aria-label={`${t.w("signed")} ${name}`} className={`flex h-10 cursor-pointer list-none items-center gap-1.5 rounded-full bg-s-card px-2.5 text-[15px] font-semibold [&::-webkit-details-marker]:hidden ${FOCUS}`}><UserRound size={18} aria-hidden="true" /><span className="hidden max-w-[280px] truncate min-[1440px]:inline">{name}</span><ChevronDown size={16} aria-hidden="true" className="group-open:rotate-180" /></summary>
             <div className="absolute right-0 top-12 z-30 w-[270px] rounded-2xl border border-s-line bg-s-card p-4 shadow-[0_10px_30px_rgba(20,25,35,.25)]"><span className="mb-3 flex flex-wrap items-center gap-2 [&>div]:!ml-0 sm:hidden [&>div]:!bg-s-soft"><Look t={t} /><LangSwitch t={t} /></span><p className="font-bold">{name}</p><p className="break-all text-[15px] text-s-quiet">{email}</p><a href="/claude-exam/my" className={`mt-2 flex min-h-[44px] items-center ${LINK}`}>{t.w("steps")}</a><button type="button" onClick={signOut} className={`flex min-h-[44px] items-center ${LINK}`}>{t.w("signout")}</button></div></details></div>
       </header>
       {ticks.wrong && <p role="alert" className="bg-s-bad px-4 py-2 font-semibold text-s-bad-text">{t.w(ticks.wrong)}</p>}
       <div className="relative flex min-h-0 flex-1 overflow-clip">
-        {!prep && !shown && <div data-strip className="hidden w-12 shrink-0 flex-col items-center border-r border-s-line bg-s-head pt-1 lg:flex">{fold}{([CalendarDays, ClipboardCheck, BookOpen] as const).map((Icon, i) => <Icon key={i} size={18} aria-hidden="true" className="mt-4 text-s-quiet" />)}</div>}
-        {!prep && room && over && <><div data-strip className="hidden w-12 shrink-0 bg-s-head lg:block" /><button type="button" aria-label={t.w("foldTowers")} tabIndex={-1} onClick={() => setOver(false)} className="absolute inset-0 z-10 hidden cursor-default bg-black/30 lg:block" /></>}
-        {!prep && <div data-towers className={`min-h-0 w-full lg:w-auto lg:shrink-0 ${level < 3 ? "flex" : "hidden"} ${shown ? "lg:flex" : "lg:hidden"} ${room ? "lg:absolute lg:inset-y-0 lg:left-0 lg:z-10 lg:shadow-[8px_0_30px_rgba(20,25,35,.3)] motion-safe:lg:animate-[slide_.25s_ease-out]" : ""}`}>{towers}</div>}
+        {!prep && <div data-towers className={`min-h-0 w-full lg:w-auto lg:shrink-0 ${level < 3 ? "flex" : "hidden"} ${shown ? "lg:flex" : "lg:hidden"}`}>{towers}</div>}
         <section data-stage aria-label={prep ? t.w("tab1") : t.of(item.name)} className={`min-h-0 min-w-0 flex-1 flex-col bg-s-page ${level === 3 || prep ? "flex" : "hidden"} lg:flex`}>
           {!prep && <div className="flex min-h-[44px] shrink-0 items-center gap-2 border-b border-s-line bg-s-card px-2.5 text-[15px]">
             {shown && fold}
-            <button type="button" onClick={() => setLevel(2)} className={`flex min-h-[44px] items-center gap-1.5 font-semibold lg:hidden ${LINK}`}><ArrowLeft size={18} aria-hidden="true" />{t.w("towerLessons")}</button>
+            <button type="button" data-back onClick={leave} className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border-2 border-s-ink px-3.5 font-bold leading-none hover:bg-s-soft ${shown ? "lg:hidden" : ""} ${FOCUS}`}><ArrowLeft size={17} aria-hidden="true" /><span className="max-sm:sr-only">{t.w("backStudies")}</span><span aria-hidden="true" className="sm:hidden">{t.w("backShort")}</span></button>
             <p data-crumb className="min-w-0 truncate text-s-quiet max-lg:hidden">{choosing ? t.w("choose") : <>{t.of(upper.title)} <span aria-hidden="true">›</span> <b className="text-s-text">{t.of(item.name)}</b></>}</p>
             {room && <span className="ml-auto flex shrink-0 items-center gap-3"><label className="flex min-h-[40px] cursor-pointer items-center gap-2 font-semibold"><input type="checkbox" checked={done(item)} onChange={() => tick(item)} className="h-5 w-5 accent-s-tick" /><span className="max-sm:sr-only">{t.w("finishedPart")}</span></label><button type="button" data-next onClick={next} className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border-2 border-s-ink px-3.5 font-bold leading-none ${FOCUS}`}>{t.w("next")}<ArrowRight size={16} aria-hidden="true" /></button></span>}
           </div>}

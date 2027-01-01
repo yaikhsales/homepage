@@ -10,7 +10,7 @@ export const WORDS: Record<string, Pair> = {
   lang: ["Language", "ភាសា"],
   colours: ["Colours", "ពណ៌"], dayLook: ["Day", "ថ្ងៃ"], eveningLook: ["Evening", "ល្ងាច"],
   towerDays: ["Days", "ថ្ងៃ"], towerTopics: ["Topics", "ប្រធានបទ"], towerLessons: ["Lessons", "មេរៀន"],
-  foldTowers: ["Close the towers", "បិទជួរឈរ"], openTowers: ["Open the towers", "បើកជួរឈរ"],
+  foldTowers: ["Close the towers", "បិទជួរឈរ"], backStudies: ["Back to My studies", "ត្រឡប់ទៅការសិក្សារបស់ខ្ញុំ"], backShort: ["Back", "ត្រឡប់"], openPractice: ["Open the practice", "បើកលំហាត់អនុវត្ត"],
   markOurs: ["Khmer and English", "ខ្មែរ និងអង់គ្លេស"], markPortal: ["Opens at Anthropic", "បើកនៅ Anthropic"],
   atAnthropic: ["This lesson is on Anthropic's website, in English. Come back here when you have finished it.", "មេរៀននេះនៅលើគេហទំព័ររបស់ Anthropic ជាភាសាអង់គ្លេស។ សូមត្រឡប់មកទីនេះវិញ ពេលអ្នកបញ្ចប់។"],
   openThere: ["Open the lesson at Anthropic", "បើកមេរៀននៅលើគេហទំព័រ Anthropic"], openMock: ["Open the mock exam", "បើកការប្រឡងសាកល្បង"],
