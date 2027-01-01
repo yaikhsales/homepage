@@ -10,7 +10,9 @@ import FinalQuestions from "./final-questions";
 import FourD from "./four-d";
 import CheckCases from "./check-cases";
 import CodeBox from "./code-notes";
+import GuideBox from "./guide";
 import KeyPractice from "./key-practice";
+import NotebookBox from "./notebook";
 import PromptCases from "./prompt-cases";
 
 
@@ -55,7 +57,7 @@ export default function LessonClient({ view, no, start, lang }: { view: LessonVi
           <section key={i} className="mb-9 rounded-2xl bg-s-soft p-6">
             <h2 className={`flex items-start gap-3 ${h2}`}><Lightbulb size={26} aria-hidden="true" className="mt-1 shrink-0 text-s-link" />{t.of(p.title!)}</h2>
             {p.text.map((x) => <p key={x[0]} className="mt-3">{t.of(x)}</p>)}
-            <ul className="mt-4 space-y-3">{p.list!.map((x) => { const n = step(t.of(x)); return <li key={x[0]} className="flex items-center gap-3 rounded-xl bg-s-card px-4 py-3">{n ? <><b aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-s-main text-[22px] leading-none text-s-on-main">{n[0]}</b><span className="sr-only">{t.of(x)}</span><span aria-hidden="true" className="block first-letter:uppercase">{n[1]}</span></> : <><Check size={20} aria-hidden="true" className="mt-1 shrink-0 self-start text-s-good-text" /><span>{t.of(x)}</span></>}</li>; })}</ul>
+            {p.list && <ul className="mt-4 space-y-3">{p.list.map((x) => { const n = step(t.of(x)); return <li key={x[0]} className="flex items-center gap-3 rounded-xl bg-s-card px-4 py-3">{n ? <><b aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-s-main text-[22px] leading-none text-s-on-main">{n[0]}</b><span className="sr-only">{t.of(x)}</span><span aria-hidden="true" className="block first-letter:uppercase">{n[1]}</span></> : <><Check size={20} aria-hidden="true" className="mt-1 shrink-0 self-start text-s-good-text" /><span>{t.of(x)}</span></>}</li>; })}</ul>}
             {p.after?.map((x) => <p key={x[0]} className="mt-4 text-[20px] font-semibold">{t.of(x)}</p>)}
           </section>
         ) : (
@@ -65,6 +67,8 @@ export default function LessonClient({ view, no, start, lang }: { view: LessonVi
             {p.list && (p.list.every((x) => /^\d+\. /.test(x[0])) ? <ol className="mt-4 space-y-3">{p.list.map((x, n) => <li key={x[0]} className="flex gap-3"><b aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-s-ink text-[17px] leading-none text-s-on-ink">{t.num(n + 1)}</b><span>{t.of(x).replace(/^[0-9០-៩]+\.\s*/, "")}</span></li>)}</ol>
               : <ul className="mt-3 list-disc space-y-3 pl-6">{p.list.map((x) => <li key={x[0]}>{t.of(x)}</li>)}</ul>)}
             {p.code && typeof p.code !== "string" && <CodeBox t={t} code={p.code} answer={p.answer} />}
+            {p.notebook && <NotebookBox t={t} task={p.notebook} />}
+            {p.guide && <GuideBox t={t} guide={p.guide} store={`guide-${id}-${no}`} />}
             {typeof p.code === "string" && <pre tabIndex={0} lang="en" className="mt-4 overflow-x-auto rounded-2xl bg-s-ink p-5 text-[16px] leading-relaxed text-s-on-ink"><code>{p.code}</code></pre>}
             {p.after?.map((x) => <p key={x[0]} className="mt-4">{t.of(x)}</p>)}
           </section>

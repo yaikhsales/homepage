@@ -6,6 +6,7 @@
  * check it while they learn and report wrong words on Telegram (Gamini, 2026-12-31). */
 import type { Pair } from "@/lib/exam-training";
 import type { Lesson } from "./lessons";
+import { NOTEBOOK, PYTHON_GUIDE } from "./notebook-lesson";
 
 /** One question with one right answer, `right` counted from 0. The hint shows after a wrong answer. */
 export type Quiz = { q: Pair; a: Pair[]; right: number; hint: Pair };
@@ -1709,6 +1710,154 @@ print(reply.content[0].text)`,
       ],
       right: 1,
       hint: ["Not yet. Could somebody copy the key in this time? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើមាននរណាអាចចម្លង key ក្នុងអំឡុងពេលនោះបានទេ? សូមព្យាយាមម្តងទៀត។"],
+    }],
+  },
+  "python-notebook": {
+    about: ["In the next video, a Jupyter Notebook is suddenly open. What is it, and why is it there? This lesson tells the story before.", "ក្នុងវីដេអូបន្ទាប់ Jupyter Notebook បើកឡើងភ្លាមៗ។ តើវាជាអ្វី ហើយហេតុអ្វីវានៅទីនោះ? មេរៀននេះប្រាប់រឿងដែលកើតឡើងមុននោះ។"],
+    parts: [
+      {
+        story: true,
+        title: ["Rithy is worried", "រិទ្ធីបារម្ភ"],
+        text: [
+          ["Rithy's app has a server and an API key now. You want to add Claude to the chat. Rithy says: \"Wait! Tonight 80 cars come. Do not break my app.\"", "ឥឡូវនេះ កម្មវិធីរបស់រិទ្ធីមាន server និង API key ហើយ។ អ្នកចង់បន្ថែម Claude ទៅក្នុង chat។ រិទ្ធីនិយាយថា៖ «ចាំសិន! យប់នេះមានរថយន្ត ៨០ គ្រឿងមក។ កុំធ្វើឱ្យកម្មវិធីរបស់ខ្ញុំខូច។»"],
+          ["He is right. A good cook does not test a new soup on the guests. The cook tries it first in the kitchen, one step at a time, and tastes it after every step.", "គាត់និយាយត្រូវ។ ចុងភៅល្អមិនសាកល្បងស៊ុបថ្មីលើភ្ញៀវទេ។ ចុងភៅសាកវានៅក្នុងផ្ទះបាយជាមុន ម្តងមួយជំហាន ហើយភ្លក់វាក្រោយជំហាននីមួយៗ។"],
+          ["Developers also have such a kitchen. One of them is called Jupyter Notebook. You write a few lines of code, run them, and see the result at once. The real app stays safe.", "អ្នកអភិវឌ្ឍកម្មវិធីក៏មានផ្ទះបាយបែបនេះដែរ។ មួយក្នុងចំណោមនោះឈ្មោះ Jupyter Notebook។ អ្នកសរសេរកូដពីរបីបន្ទាត់ ដំណើរការវា ហើយឃើញលទ្ធផលភ្លាម។ កម្មវិធីពិតនៅមានសុវត្ថិភាព។"],
+        ],
+      },
+      {
+        words: true,
+        title: ["New words in this lesson", "ពាក្យថ្មីនៅក្នុងមេរៀននេះ"],
+        text: [
+          ["In this lesson you will meet six English words that may be new to you. Developers use these words in English, so we keep them in English.", "នៅក្នុងមេរៀននេះ អ្នកនឹងជួបពាក្យអង់គ្លេសប្រាំមួយ ដែលអាចថ្មីសម្រាប់អ្នក។ អ្នកអភិវឌ្ឍកម្មវិធីប្រើពាក្យទាំងនេះជាភាសាអង់គ្លេស ដូច្នេះយើងរក្សាវាទុកជាភាសាអង់គ្លេស។"],
+        ],
+        list: [
+          ["Python: a programming language. It is easy to read, and very many AI programs use it.", "Python៖ ភាសាសរសេរកម្មវិធីមួយ។ វាងាយអាន ហើយកម្មវិធី AI ជាច្រើនប្រើវា។"],
+          ["Jupyter Notebook: a page where you write code in small boxes and see the result under each box.", "Jupyter Notebook៖ ទំព័រដែលអ្នកសរសេរកូដក្នុងប្រអប់តូចៗ ហើយឃើញលទ្ធផលនៅក្រោមប្រអប់នីមួយៗ។"],
+          ["Cell: one box of the notebook.", "Cell៖ ប្រអប់មួយនៃ notebook។"],
+          ["Package: ready-made code from other people that you add to your own. Your code depends on it, so it is also called a \"dependency\".", "Package៖ កូដដែលអ្នកដទៃបានសរសេររួច ហើយអ្នកបន្ថែមទៅក្នុងកូដរបស់អ្នក។ កូដរបស់អ្នកពឹងផ្អែកលើវា ដូច្នេះវាក៏ត្រូវបានហៅថា «dependency»។"],
+          ["pip: the small program that downloads and installs Python packages.", "pip៖ កម្មវិធីតូចដែលទាញយក និងដំឡើង package របស់ Python។"],
+          [".env file: a small file on your computer for secrets, such as the API key. It never goes to GitHub.", "ឯកសារ .env៖ ឯកសារតូចមួយក្នុងកុំព្យូទ័ររបស់អ្នកសម្រាប់ទុកការសម្ងាត់ ដូចជា API key។ វាមិនត្រូវដាក់លើ GitHub ឡើយ។"],
+        ],
+        after: [
+          ["You do not need to remember them all now. Read them once, and come back here when you need them.", "អ្នកមិនចាំបាច់ចងចាំពាក្យទាំងអស់ឥឡូវនេះទេ។ សូមអានម្តង ហើយត្រឡប់មកទីនេះវិញ ពេលអ្នកត្រូវការ។"],
+        ],
+      },
+      {
+        title: ["Try it: your first notebook", "សាកល្បង៖ notebook ដំបូងរបស់អ្នក"],
+        text: [
+          ["Rithy asks: \"How much money do we make tonight?\" This is a small practice notebook. Press the play button of a cell to run it.", "រិទ្ធីសួរ៖ «តើយប់នេះយើងរកប្រាក់បានប៉ុន្មាន?» នេះជា notebook តូចមួយសម្រាប់អនុវត្ត។ សូមចុចប៊ូតុង ▶ នៅលើ cell ដើម្បីដំណើរការវា។"],
+          ["First run cell 2, before cell 1. What happens?", "ដំបូង សូមដំណើរការ cell ២ មុន cell ១។ តើមានអ្វីកើតឡើង?"],
+        ],
+        after: [
+          ["Most first mistakes in a notebook come from this: a cell was forgotten, or the order was wrong.", "កំហុសភាគច្រើននៅពេលដំបូងក្នុង notebook មកពីចំណុចនេះ៖ ភ្លេចដំណើរការ cell មួយ ឬលំដាប់ខុស។"],
+        ],
+        notebook: NOTEBOOK,
+      },
+      {
+        title: ["The four cells in the next video", "Cell បួនក្នុងវីដេអូបន្ទាប់"],
+        text: [
+          ["Now you can read the notebook in the video. It has four cells, like four steps in the kitchen:", "ឥឡូវនេះ អ្នកអាចអាន notebook ក្នុងវីដេអូបាន។ វាមាន cell បួន ដូចជំហានទាំងបួនក្នុងផ្ទះបាយ៖"],
+        ],
+        list: [
+          ["1. Install dependencies: bring the tools into the kitchen. The package \"anthropic\" is the SDK for Claude.", "១. Install dependencies៖ យកឧបករណ៍ចូលផ្ទះបាយ។ Package «anthropic» គឺជា SDK សម្រាប់ Claude។"],
+          ["2. Load env variables: take the key out of the safe. The code reads the API key from the .env file.", "២. Load env variables៖ យក key ចេញពីទូដែក។ កូដអាន API key ចេញពីឯកសារ .env។"],
+          ["3. Create an API client: open the telephone line to Claude.", "៣. Create an API client៖ បើកខ្សែទូរសព្ទទៅ Claude។"],
+          ["4. Make a request: ask the question, and wait for the answer.", "៤. Make a request៖ សួរសំណួរ ហើយរង់ចាំចម្លើយ។"],
+        ],
+        after: [
+          ["The video shows the notebook inside VS Code, a program for writing code. The notebook itself works in the same way.", "វីដេអូបង្ហាញ notebook នៅក្នុង VS Code ដែលជាកម្មវិធីសម្រាប់សរសេរកូដ។ ការប្រើប្រាស់ notebook ក៏ដូចគ្នាដែរ។"],
+        ],
+      },
+      {
+        title: ["Do you want to try it for real?", "តើអ្នកចង់សាកល្បងពិតប្រាកដទេ?"],
+        text: [
+          ["You do not have to. Our lessons work without it. But it is free, and it is a good feeling to run your first code.", "អ្នកមិនចាំបាច់ធ្វើទេ។ អ្នកអាចរៀនមេរៀនរបស់យើងបានដោយមិនចាំបាច់មានវា។ ប៉ុន្តែវាឥតគិតថ្លៃ ហើយអ្នកនឹងសប្បាយចិត្ត ពេលដំណើរការកូដដំបូងរបស់អ្នក។"],
+          ["Yai goes with you, one small step at a time: click, copy, look. Then comes the next step.", "Yai នៅជាមួយអ្នក ម្តងមួយជំហានតូច៖ ចុច ចម្លង មើល។ បន្ទាប់មកទើបមានជំហានបន្ទាប់។"],
+        ],
+        after: [
+          ["Later, in your real work, Claude Code can install these things for you and write much of the code. So why learn it? Because you must understand and check what it does. That is Discernment.", "ពេលក្រោយ ក្នុងការងារពិតរបស់អ្នក Claude Code អាចដំឡើងរបស់ទាំងនេះជំនួសអ្នក និងសរសេរកូដជាច្រើន។ ដូច្នេះហេតុអ្វីត្រូវរៀនវា? ព្រោះអ្នកត្រូវយល់ និងពិនិត្យអ្វីដែលវាធ្វើ។ នេះគឺជា Discernment។"],
+        ],
+        guide: PYTHON_GUIDE,
+      },
+    ],
+    remember: [
+      ["A notebook is a safe place to try code, one step at a time.", "Notebook ជាកន្លែងមានសុវត្ថិភាពសម្រាប់សាកល្បងកូដ ម្តងមួយជំហាន។"],
+      ["Run the cells from the top to the bottom. The order is important.", "ដំណើរការ cell ពីលើចុះក្រោម។ លំដាប់មានសារៈសំខាន់។"],
+      ["The API key stays in the .env file, never in a cell.", "API key ត្រូវរក្សាទុកក្នុងឯកសារ .env មិនត្រូវដាក់ក្នុង cell ឡើយ។"],
+    ],
+    exercise: ["Rithy also wants to know the money for one week. Which new line of code would you write in cell 3? Write it on paper first.", "រិទ្ធីក៏ចង់ដឹងចំនួនប្រាក់សម្រាប់មួយសប្តាហ៍ដែរ។ តើអ្នកនឹងសរសេរកូដបន្ទាត់ថ្មីអ្វីក្នុង cell ៣? សូមសរសេរវាលើក្រដាសជាមុន។"],
+    quiz: [{
+      q: ["What is Python?", "តើ Python ជាអ្វី?"],
+      a: [
+        ["An AI model", "ម៉ូដែល AI មួយ"],
+        ["A programming language", "ភាសាសរសេរកម្មវិធីមួយ"],
+        ["A website for students", "គេហទំព័រសម្រាប់និស្សិត"],
+      ],
+      right: 1,
+      hint: ["Not yet. You write code with it. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ អ្នកសរសេរកូដដោយប្រើវា។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Why do we try the code in a notebook first?", "ហេតុអ្វីយើងសាកល្បងកូដក្នុង notebook ជាមុន?"],
+      a: [
+        ["The real app stays safe, and we see every step", "កម្មវិធីពិតនៅមានសុវត្ថិភាព ហើយយើងឃើញជំហាននីមួយៗ"],
+        ["The customers like to read it", "អតិថិជនចូលចិត្តអានវា"],
+        ["Claude works only in a notebook", "Claude ដំណើរការតែក្នុង notebook ប៉ុណ្ណោះ"],
+      ],
+      right: 0,
+      hint: ["Not yet. Think of the cook and the new soup. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ សូមគិតអំពីចុងភៅ និងស៊ុបថ្មី។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You see: NameError: name 'cars' is not defined. What is the best first step?", "អ្នកឃើញ៖ NameError: name 'cars' is not defined។ តើជំហានដំបូងល្អបំផុតជាអ្វី?"],
+      a: [
+        ["Buy a new computer", "ទិញកុំព្យូទ័រថ្មី"],
+        ["Delete the notebook", "លុប notebook"],
+        ["Run the cell where \"cars\" gets its number", "ដំណើរការ cell ដែលកំណត់តម្លៃឱ្យ «cars»"],
+      ],
+      right: 2,
+      hint: ["Not yet. Python does not know this name yet. Where is it written? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ Python មិនទាន់ស្គាល់ឈ្មោះនេះទេ។ តើវាត្រូវបានសរសេរនៅឯណា? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You change cars from 8 to 12, but the money stays the same. Why?", "អ្នកផ្លាស់ប្តូរ cars ពី ៨ ទៅ ១២ ប៉ុន្តែចំនួនប្រាក់នៅដដែល។ ហេតុអ្វី?"],
+      a: [
+        ["The price is wrong", "តម្លៃខុស"],
+        ["You did not run the cells again", "អ្នកមិនបានដំណើរការ cell ម្តងទៀត"],
+        ["Python cannot multiply", "Python មិនចេះគុណ"],
+      ],
+      right: 1,
+      hint: ["Not yet. When does a cell change its result? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើ cell ផ្លាស់ប្តូរលទ្ធផលរបស់វានៅពេលណា? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["What does \"Install dependencies\" do?", "តើ «Install dependencies» ធ្វើអ្វី?"],
+      a: [
+        ["It asks Claude a question", "វាសួរសំណួរទៅ Claude"],
+        ["It makes an API key", "វាបង្កើត API key"],
+        ["It brings the ready-made packages that the code needs", "វាយក package ដែលមានស្រាប់មកឱ្យកូដប្រើ"],
+      ],
+      right: 2,
+      hint: ["Not yet. First the tools come into the kitchen. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ដំបូង ឧបករណ៍ត្រូវចូលផ្ទះបាយ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Where does the API key belong when you work with a notebook?", "តើ API key គួរទុកនៅឯណា នៅពេលអ្នកធ្វើការជាមួយ notebook?"],
+      a: [
+        ["In the .env file", "ក្នុងឯកសារ .env"],
+        ["In the first cell", "ក្នុង cell ទីមួយ"],
+        ["In the name of the notebook", "ក្នុងឈ្មោះ notebook"],
+      ],
+      right: 0,
+      hint: ["Not yet. You may share the notebook with a friend one day. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ថ្ងៃណាមួយ អ្នកអាចចែករំលែក notebook ជាមួយមិត្តភក្តិ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You press \"Restart\". What does the notebook still know?", "អ្នកចុច «Restart»។ តើ notebook នៅចងចាំអ្វី?"],
+      a: [
+        ["All numbers", "លេខទាំងអស់"],
+        ["Nothing from before. You run the cells again", "គ្មានអ្វីពីមុនទេ។ អ្នកត្រូវដំណើរការ cell ម្តងទៀត"],
+        ["Only the last answer", "តែចម្លើយចុងក្រោយ"],
+      ],
+      right: 1,
+      hint: ["Not yet. Restart means: begin with an empty head. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ Restart មានន័យថា៖ ចាប់ផ្តើមដោយមិនចាំអ្វីទាំងអស់។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Claude Code can write the code for you. Why do you still learn this?", "Claude Code អាចសរសេរកូដជំនួសអ្នក។ ហេតុអ្វីអ្នកនៅតែរៀនវា?"],
+      a: [
+        ["To write everything by hand", "ដើម្បីសរសេរអ្វីៗទាំងអស់ដោយដៃ"],
+        ["Because Claude Code cannot use Python", "ព្រោះ Claude Code មិនអាចប្រើ Python"],
+        ["To understand and check its work", "ដើម្បីយល់ និងពិនិត្យការងាររបស់វា"],
+      ],
+      right: 2,
+      hint: ["Not yet. Which D from Part 1 is this? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើនេះត្រូវនឹង D ណាមួយពីផ្នែកទី ១? សូមព្យាយាមម្តងទៀត។"],
     }],
   },
 };

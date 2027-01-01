@@ -81,3 +81,6 @@ html[data-study="evening"] .study { color-scheme: dark; }
 .stage-wide { margin-inline: calc(-1 * clamp(0px, (100cqw - 660px) / 2 - 28px, 150px)); }
 @keyframes stage { from { opacity: 0; transform: translateY(10px); } }
 html[data-stage="practice"] [data-site-chat] { display: none; }
+
+/* Something new comes up from below. */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }

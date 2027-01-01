@@ -24,6 +24,7 @@ function topics(parts: Part[], day: number, ours: string[]): Topic[] {
   const lesson = (l: LessonItem): Item => {
     const at: [number, number] = [day, out.length], p = l.practice && ours.includes(l.practice.slug) ? l.practice : undefined;
     if (p) return { id: l.id, key: l.key, kind: "practice", slug: p.slug, name: both(p.name), under: both(l.name), href: l.href, at };
+    if (l.reading) return { id: l.id, key: l.key, kind: "lesson", slug: l.id, name: both(l.name), at };
     if (l.own) return { id: l.id, key: l.key, kind: "practice", slug: l.id, name: both(l.name), at };
     return { id: l.id, key: l.key, kind: ours.includes(l.id) ? "lesson" : "portal", slug: l.id, name: both(l.name), href: l.href, about: l.name === "Certificate of completion" ? CERTIFICATE : undefined, at };
   };

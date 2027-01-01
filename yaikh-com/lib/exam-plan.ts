@@ -22,7 +22,7 @@ export const LATER: { name: string; slug: string; extra?: true }[] = [
 ];
 export type CourseKey = keyof typeof PLAN_COURSES;
 /** `own` = made by us, not a lesson of Anthropic's course. */
-export type LessonItem = { id: string; name: string; key: string; href: string; own?: boolean; /** Our practice that is this lesson. */ practice?: { slug: string; name: string } };
+export type LessonItem = { id: string; name: string; key: string; href: string; own?: boolean; /** Ours, but a lesson to read and not a practice with a page of its own. */ reading?: true; /** Our practice that is this lesson. */ practice?: { slug: string; name: string } };
 export type Block = { course: CourseKey; section: string; lessons: LessonItem[] };
 /** Something of our own to do. With `mock` the finished mock exam ticks it, not the student. */
 export type Step = { key: string; text: Pair; about?: Pair; href?: string; mock?: MockSet };
@@ -47,6 +47,8 @@ const DELEGATION = B("f", "Delegation", "A closer look at Delegation=291883|Proj
 const LOOP = B("f", "The Description-Discernment loop", "The Description-Discernment loop=291901");
 LOOP.lessons[0].practice = { slug: "build-app", name: "Practice 4: Build the night car wash app" };
 DELEGATION.lessons[1].practice = { slug: "car-wash", name: "Practice 3: The night car wash" };
+/** Between "Getting an API key" and "Making a request": where the Jupyter Notebook in Anthropic's video comes from (Gamini, 2027-01-01). */
+const BEFORE_CODE: LessonItem = { id: "python-notebook", name: "Before the code: Python and Jupyter Notebook", key: "lpython-notebook", href: "/claude-exam/training/python-notebook", own: true, reading: true };
 const ours = (key: string): Step => { const l = OURS.find((x) => x.key === key)!; return { key, text: l.title, about: l.topic, href: `/claude-exam/training/${l.slug}` }; };
 const OWN_LESSONS = OURS.map((l) => ours(l.key));
 const project = (key: string): Step => {
@@ -96,6 +98,9 @@ const ccB: Day = [
     B("c", "Verify and Share", "Trust It: Verifying Unsupervised Runs=486938|Plugins=486939"),
     B("c", "Quiz", "Course Quiz=487234")];
 
+const FIRST_CODE = B("a", AC, "Accessing the API=287726|Getting an API key=296766|Making a request=287725|Multi-Turn conversations=287735|Chat exercise=287727");
+FIRST_CODE.lessons.splice(2, 0, BEFORE_CODE);
+
 export const WEEKS: Day[][] = [
   [
     [B("f", "Introduction to AI Fluency", "Introduction to AI Fluency=291863"),
@@ -119,7 +124,7 @@ export const WEEKS: Day[][] = [
   [
     [B("a", "Introduction", "Welcome to the course=287818"),
     B("a", "Anthropic overview", "Overview of Claude models=287722"),
-    B("a", AC, "Accessing the API=287726|Getting an API key=296766|Making a request=287725|Multi-Turn conversations=287735|Chat exercise=287727")],
+    FIRST_CODE],
     [B("a", AC, "System prompts=287733|System prompts exercise=287724|Temperature=287728|Structured data=287732|Structured data exercise=287729|" + q1)],
     [B("a", PE, "Prompt evaluation=287731|A typical eval workflow=287736|Generating test datasets=287739|Running the eval=287743|Model based grading=287742|Code based grading=287737|Exercise on prompt evals=287738|" + q2)],
     [B("a", PT, "Prompt engineering=287745|Being clear and direct=287744|Being specific=287740|Structure with XML tags=287741|Providing examples=287746|Exercise on prompting=287748|" + q3)],

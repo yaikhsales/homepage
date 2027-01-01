@@ -5,6 +5,7 @@ export const KM_NAMES: Record<string, string> = {
   "Practice": "ការអនុវត្ត",
   "Practice: an app for a coffee shop": "ការអនុវត្ត៖ កម្មវិធីសម្រាប់ហាងកាហ្វេ",
   "Warm-up: Is the AI right?": "លំហាត់ត្រៀម៖ តើ AI ត្រឹមត្រូវទេ?",
+  "Before the code: Python and Jupyter Notebook": "មុនចាប់ផ្តើមកូដ៖ Python និង Jupyter Notebook",
   "Practice 4: Build the night car wash app": "លំហាត់អនុវត្តទី ៤៖ បង្កើតកម្មវិធីលាងរថយន្តពេលយប់",
   "Practice 3: The night car wash": "លំហាត់អនុវត្តទី ៣៖ សេវាលាងរថយន្តពេលយប់",
   "Practice 2: Customers complain!": "លំហាត់អនុវត្តទី ២៖ អតិថិជនត្អូញត្អែរ!",
