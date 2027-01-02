@@ -2100,6 +2100,123 @@ for block in reply.content:
       hint: ["Not yet. Nobody told it where its work ends. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ គ្មាននរណាប្រាប់វាថាការងាររបស់វាចប់ត្រឹមណាទេ។ សូមព្យាយាមម្តងទៀត។"],
     }],
   },
+  "287731": {
+    about: ["You wrote a prompt, and the first answer is good. Is the prompt ready for real customers? In this lesson you learn how to find out.", "អ្នកបានសរសេរ prompt មួយ ហើយចម្លើយដំបូងល្អ។ តើ prompt នេះរួចរាល់សម្រាប់អតិថិជនពិតហើយឬនៅ? ក្នុងមេរៀននេះ អ្នកនឹងរៀនពីរបៀបស្វែងរកចម្លើយ។"],
+    parts: [
+      {
+        words: true,
+        title: ["New words in this lesson", "ពាក្យថ្មីក្នុងមេរៀននេះ"],
+        text: [
+          ["You will hear these words often. You do not need to remember them all now.", "អ្នកនឹងឮពាក្យទាំងនេះញឹកញាប់។ អ្នកមិនចាំបាច់ចាំវាទាំងអស់ឥឡូវនេះទេ។"],
+        ],
+        list: [
+          ["Prompt engineering: ways to make a prompt better.", "Prompt engineering៖ វិធីធ្វើឱ្យ prompt ប្រសើរជាងមុន។"],
+          ["Prompt evaluation: testing a prompt and giving it a score.", "Prompt evaluation៖ ការសាកល្បង prompt ហើយឱ្យពិន្ទុវា។"],
+          ["Corner case: an unusual message that you did not expect.", "Corner case៖ សារប្លែកដែលអ្នកមិនបានរំពឹងទុក។"],
+        ],
+      },
+      {
+        story: true,
+        title: ["The key at night", "សោនៅពេលយប់"],
+        text: [
+          ["Claude sorts the messages for Rithy's night car wash. It answers with one word: BOOKING, QUESTION or PROBLEM. At a PROBLEM, Rithy's phone rings.", "Claude តម្រៀបសារសម្រាប់សេវាលាងរថយន្តពេលយប់របស់រិទ្ធី។ វាឆ្លើយដោយពាក្យតែមួយ៖ BOOKING (ការកក់) QUESTION (សំណួរ) ឬ PROBLEM (បញ្ហា)។ ពេលមាន PROBLEM ទូរសព្ទរបស់រិទ្ធីនឹងរោទ៍។"],
+          ["Vanna tests one message: \"I want a wash tonight at 9.\" Claude answers BOOKING. Right! The app goes live.", "វណ្ណាសាកល្បងសារមួយ៖ «ខ្ញុំចង់លាងរថយន្តយប់នេះ ម៉ោង ៩។» Claude ឆ្លើយថា BOOKING។ ត្រឹមត្រូវ! កម្មវិធីចាប់ផ្តើមប្រើជាផ្លូវការ។"],
+          ["At night a customer writes: \"Where is my key? I have waited for one hour.\" Claude answers QUESTION. Rithy's phone does not ring, and the customer goes home angry.", "នៅពេលយប់ អតិថិជនម្នាក់សរសេរថា៖ «តើសោរបស់ខ្ញុំនៅឯណា? ខ្ញុំរង់ចាំមួយម៉ោងហើយ។» Claude ឆ្លើយថា QUESTION។ ទូរសព្ទរបស់រិទ្ធីមិនរោទ៍ទេ ហើយអតិថិជនត្រឡប់ទៅផ្ទះទាំងខឹង។"],
+        ],
+      },
+      {
+        title: ["Three ways after the first prompt", "វិធីបី បន្ទាប់ពី prompt ដំបូង"],
+        text: [
+          ["You have written a prompt. What do people do next?", "អ្នកបានសរសេរ prompt មួយហើយ។ តើមនុស្សធ្វើអ្វីបន្ទាប់?"],
+        ],
+        list: [
+          ["Way 1: test it once and say \"good enough\". This is what Vanna did. It can go wrong with real customers.", "វិធីទី ១៖ សាកល្បងម្តង ហើយនិយាយថា «ល្អគ្រប់គ្រាន់ហើយ»។ នេះជាអ្វីដែលវណ្ណាបានធ្វើ។ វាអាចមានបញ្ហាជាមួយអតិថិជនពិត។"],
+          ["Way 2: test it a few times and repair one or two corner cases. Better, but customers still write things that you never thought of.", "វិធីទី ២៖ សាកល្បងពីរបីដង ហើយកែ corner case មួយឬពីរ។ ល្អជាងមុន ប៉ុន្តែអតិថិជននៅតែសរសេរអ្វីដែលអ្នកមិនធ្លាប់នឹកឃើញ។"],
+          ["Way 3: test it with a list of messages, get a score, repair the prompt and test again. This is the best way.", "វិធីទី ៣៖ សាកល្បងវាជាមួយបញ្ជីសារ ទទួលបានពិន្ទុ កែ prompt ហើយសាកល្បងម្តងទៀត។ នេះជាវិធីល្អបំផុត។"],
+        ],
+        after: [
+          ["Ways 1 and 2 are traps. Almost everybody falls into them, because they are fast. Way 3 takes more time and a little money, but you can trust your prompt more.", "វិធីទី ១ និងទី ២ គឺជាអន្ទាក់។ មនុស្សស្ទើរតែទាំងអស់ធ្លាក់ចូលអន្ទាក់ទាំងនេះ ព្រោះវាលឿន។ វិធីទី ៣ ត្រូវការពេលច្រើនជាង និងប្រាក់បន្តិចបន្តួច ប៉ុន្តែអ្នកអាចទុកចិត្ត prompt របស់អ្នកបានច្រើនជាងមុន។"],
+        ],
+      },
+      {
+        title: ["Vanna tries way 3", "វណ្ណាសាកល្បងវិធីទី ៣"],
+        text: [
+          ["Vanna writes a list of ten messages. Next to each message stands the right answer.", "វណ្ណាសរសេរបញ្ជីសារ ១០។ នៅក្បែរសារនីមួយៗ មានចម្លើយត្រឹមត្រូវ។"],
+        ],
+        list: [
+          ["First test: 6 of 10 are right. Now Vanna knows which four are wrong.", "ការសាកល្បងទី ១៖ ត្រឹមត្រូវ ៦ ក្នុងចំណោម ១០។ ឥឡូវនេះវណ្ណាដឹងថាសារបួនណាខុស។"],
+          ["Repair: the prompt now explains what PROBLEM means: \"something is wrong, or the customer is waiting\".", "ការកែ៖ ឥឡូវនេះ prompt ពន្យល់ពីអត្ថន័យនៃ PROBLEM៖ «មានអ្វីមួយខុសប្រក្រតី ឬអតិថិជនកំពុងរង់ចាំ»។"],
+          ["Second test, the same ten messages: 9 of 10. The prompt is really better.", "ការសាកល្បងទី ២ ជាមួយសារ ១០ ដដែល៖ ៩ ក្នុងចំណោម ១០។ Prompt ពិតជាប្រសើរជាងមុន។"],
+        ],
+        after: [
+          ["Repairing the prompt is prompt engineering. Counting the right answers is prompt evaluation. You need both.", "ការកែ prompt គឺជា prompt engineering។ ការរាប់ចម្លើយត្រឹមត្រូវគឺជា prompt evaluation។ អ្នកត្រូវការទាំងពីរ។"],
+        ],
+      },
+      {
+        title: ["What a test can show you", "អ្វីដែលការសាកល្បងអាចបង្ហាញអ្នក"],
+        text: [
+          ["A test answers three questions.", "ការសាកល្បងឆ្លើយសំណួរបី។"],
+        ],
+        list: [
+          ["Is the answer the same as the right answer?", "តើចម្លើយដូចនឹងចម្លើយត្រឹមត្រូវទេ?"],
+          ["Which of two prompts is better? Give both the same messages and compare the scores.", "ក្នុងចំណោម prompt ទាំងពីរ តើមួយណាល្អជាង? សូមប្រើសារដូចគ្នាសម្រាប់ prompt ទាំងពីរ ហើយប្រៀបធៀបពិន្ទុ។"],
+          ["Where are the mistakes? Read the wrong answers: they tell you what to repair.", "តើកំហុសនៅកន្លែងណា? សូមអានចម្លើយខុស៖ វាប្រាប់អ្នកថាត្រូវកែអ្វី។"],
+        ],
+      },
+    ],
+    remember: [
+      ["Prompt engineering makes a prompt better. Prompt evaluation measures how good it is.", "Prompt engineering ធ្វើឱ្យ prompt ប្រសើរជាងមុន។ Prompt evaluation វាស់ថាវាល្អប៉ុនណា។"],
+      ["One good answer proves nothing. Use a list of messages with the right answers, also unusual ones, and count.", "ចម្លើយល្អមួយមិនបញ្ជាក់អ្វីទេ។ សូមប្រើបញ្ជីសារដែលមានចម្លើយត្រឹមត្រូវ រួមទាំងសារប្លែកៗ ហើយរាប់ពិន្ទុ។"],
+      ["10 of 10 is not a promise for ever. When a customer finds a new mistake, add it to the list.", "១០ ក្នុងចំណោម ១០ មិនមែនជាការធានាជារៀងរហូតទេ។ ពេលអតិថិជនរកឃើញកំហុសថ្មី សូមបន្ថែមវាទៅក្នុងបញ្ជី។"],
+    ],
+    exercise: ["Think of one message that a difficult customer could send to Rithy. What is the right answer: BOOKING, QUESTION or PROBLEM? Now you have the first line of your own test list.", "សូមគិតអំពីសារមួយដែលអតិថិជនដែលពិបាកផ្គាប់ចិត្តអាចផ្ញើទៅរិទ្ធី។ តើចម្លើយត្រឹមត្រូវជាអ្វី៖ BOOKING, QUESTION ឬ PROBLEM? ឥឡូវនេះ អ្នកមានបន្ទាត់ដំបូងនៃបញ្ជីសាកល្បងផ្ទាល់ខ្លួនរបស់អ្នកហើយ។"],
+    quiz: [{
+      q: ["Your new prompt gave one right answer. What do you do before customers use it?", "Prompt ថ្មីរបស់អ្នកបានផ្តល់ចម្លើយត្រឹមត្រូវមួយ។ តើអ្នកធ្វើអ្វី មុនពេលអតិថិជនប្រើវា?"],
+      a: [
+        ["Nothing, it works", "មិនធ្វើអ្វីទេ វាដំណើរការហើយ"],
+        ["Run it on many test messages with known answers, and count", "សាកល្បងវាជាមួយសារសាកល្បងច្រើនដែលមានចម្លើយត្រឹមត្រូវ រួចរាប់ពិន្ទុ"],
+        ["Make the prompt longer", "ធ្វើឱ្យ prompt វែងជាងមុន"],
+      ],
+      right: 1,
+      hint: ["Not yet. How do you know that it works for other messages too? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើអ្នកដឹងដោយរបៀបណាថាវាដំណើរការសម្រាប់សារផ្សេងទៀតដែរ? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["What is the difference between prompt engineering and prompt evaluation?", "តើ prompt engineering និង prompt evaluation ខុសគ្នាដូចម្តេច?"],
+      a: [
+        ["They are two names for the same work", "ទាំងពីរជាឈ្មោះសម្រាប់ការងារតែមួយ"],
+        ["Engineering is for programmers, evaluation is for customers", "Engineering សម្រាប់អ្នកសរសេរកម្មវិធី evaluation សម្រាប់អតិថិជន"],
+        ["Engineering makes the prompt better, evaluation measures it", "Engineering ធ្វើឱ្យ prompt ប្រសើរជាងមុន evaluation វាស់វា"],
+      ],
+      right: 2,
+      hint: ["Not yet. One changes the prompt, the other gives a score. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ មួយកែ prompt មួយទៀតផ្តល់ពិន្ទុ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["You have two versions of a prompt. How do you choose fairly?", "អ្នកមាន prompt ពីរកំណែ។ តើអ្នកជ្រើសរើសដោយយុត្តិធម៌យ៉ាងដូចម្តេច?"],
+      a: [
+        ["Give both the same test messages and compare the scores", "ប្រើសារសាកល្បងដដែលសម្រាប់ទាំងពីរ ហើយប្រៀបធៀបពិន្ទុ"],
+        ["Give each version different messages", "ប្រើសារខុសគ្នាសម្រាប់កំណែនីមួយៗ"],
+        ["Take the newer one", "យកកំណែថ្មីជាង"],
+      ],
+      right: 0,
+      hint: ["Not yet. In a fair race, both run the same way. Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ ក្នុងការប្រណាំងដោយយុត្តិធម៌ កំណែទាំងពីរត្រូវរត់លើផ្លូវតែមួយ។ សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Your test says 10 of 10, but a customer finds a new mistake. What is the best next step?", "ការសាកល្បងរបស់អ្នកបង្ហាញ ១០ ក្នុងចំណោម ១០ ប៉ុន្តែអតិថិជនម្នាក់រកឃើញកំហុសថ្មី។ តើជំហានបន្ទាប់មួយណាល្អបំផុត?"],
+      a: [
+        ["Ignore it, the score is perfect", "មិនអើពើនឹងវា ព្រោះពិន្ទុល្អឥតខ្ចោះ"],
+        ["Add this message to the test list, repair the prompt and run all tests again", "បន្ថែមសារនេះទៅក្នុងបញ្ជីសាកល្បង កែ prompt រួចសាកល្បងម្តងទៀតទាំងអស់"],
+        ["Stop testing, because tests do not help", "ឈប់សាកល្បង ព្រោះការសាកល្បងមិនជួយអ្វីទេ"],
+      ],
+      right: 1,
+      hint: ["Not yet. How do you make sure that this mistake never comes back? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ តើអ្នកធ្វើដូចម្តេច ដើម្បីកុំឱ្យកំហុសនេះកើតឡើងវិញ? សូមព្យាយាមម្តងទៀត។"],
+    }, {
+      q: ["Your test gives 7 of 10. A friend says: \"Take the three difficult messages off the list, then you have a perfect score.\" What do you say?", "ការសាកល្បងរបស់អ្នកបាន ៧ ក្នុងចំណោម ១០។ មិត្តម្នាក់និយាយថា៖ «ដកសារពិបាកទាំងបីចេញពីបញ្ជីទៅ នោះអ្នកនឹងបានពិន្ទុល្អឥតខ្ចោះ។» តើអ្នកនឹងឆ្លើយថាអ្វី?"],
+      a: [
+        ["No. I keep them and repair the prompt, because real customers write like this", "ទេ។ ខ្ញុំរក្សាទុកវា ហើយកែ prompt ព្រោះអតិថិជនពិតសរសេរបែបនេះ"],
+        ["Good idea, 10 of 10 looks better", "គំនិតល្អ ១០ ក្នុងចំណោម ១០ មើលទៅល្អជាង"],
+        ["I take all ten messages off the list", "ខ្ញុំដកសារទាំង ១០ ចេញពីបញ្ជី"],
+      ],
+      right: 0,
+      hint: ["Not yet. Does the customer get a better answer then? Try again.", "មិនទាន់ត្រឹមត្រូវទេ។ បើធ្វើដូច្នេះ តើអតិថិជនទទួលបានចម្លើយល្អជាងមុនទេ? សូមព្យាយាមម្តងទៀត។"],
+    }],
+  },
 };
 
 /** The questions by lesson number, and the keys that record a right answer. */
